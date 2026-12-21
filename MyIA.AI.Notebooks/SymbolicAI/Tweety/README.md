@@ -43,6 +43,18 @@ Quelques séances plus tard, vous dessinerez les mêmes flèches pour reconstitu
 
 Le titre aide à choisir entre deux carnets qui portent le même numéro. En C#, le carnet `03-Dung` rejoint l’argumentation abstraite du 05 et le `04-Aspic` l’argumentation structurée du 06. Vous pouvez les lire au moment de rencontrer ces sujets. Une lettre après le numéro ouvre un détour facultatif, décrit ci-dessous.
 
+### Trois itinéraires pour préparer une séance
+
+| Question de départ | Parcours | Ce que vous pouvez vérifier avant de poursuivre |
+|---|---|---|
+| Qu’impose ma base de connaissances ? | 01, 02, 03 et 04 | Écrivez un monde qui satisfait la base. Ajoutez un fait qui le rend impossible. Faut-il écarter ce monde ou réviser la base elle-même ? |
+| Qu’accepter dans un débat ? | 01, partie propositionnelle du 02, puis 05, 06, 07 et 07b | Dessinez d’abord les attaques entre arguments. Ouvrez ensuite les arguments pour voir de quelles règles ils dépendent. Décidez enfin si vous voulez les accepter en bloc ou les classer. |
+| Comment faire délibérer un groupe ? | 01, 02 et 05, puis 08 et 09 | Reconstituez un dialogue tour par tour. Faites ensuite voter les interlocuteurs. Le dernier à avoir parlé aurait-il gagné le vote ? |
+
+Pour un premier passage, savoir lire une implication et vérifier une table de vérité suffit. Avant de passer aux prédicats du 02, essayez de distinguer « chaque étudiant a lu un livre » et « un livre a été lu par tous les étudiants ». Intervertir les quantificateurs change ce qu’il faut exhiber comme témoin. Pour le 05, revoyez surtout l’inclusion entre ensembles, les chemins orientés et les cycles. La récurrence intervient quand on veut justifier ce qui reste vrai d’un tour à l’autre.
+
+Le suffixe du nom de fichier indique aussi où le calcul a lieu. Un `-CSharp` peut contenir un algorithme écrit en C# ou utiliser TweetyProject via IKVM. Un `-Lean-Python` s’ouvre en Python et pilote Lean. Le `-Lean` du 05b s’ouvre directement dans un noyau Lean. Pour retrouver les dépendances d’un résultat, consultez [la préparation des environnements](#installation-et-prérequis) et [l’index des modules](#retrouver-une-expérience-dans-lapi-java).
+
 ## Approfondissements — De la licence à la recherche
 
 ### La ligne qui change la réponse
@@ -105,6 +117,25 @@ Le [03 Dung en C#](Tweety-03-Dung-CSharp.ipynb) permet d’essayer un cycle et u
 
 Entre « aucune réponse » et « une réponse qui ne retient rien », la différence tient à une paire d’accolades. Elle compte si un programme doit décider de solliciter un nouvel argument ou d’appliquer un autre critère.
 
+<details>
+<summary>Passer d’un groupe d’arguments à un étiquetage du débat</summary>
+
+Reprenez la chaîne sans la flèche pointillée. Pour un groupe donné, marquez `in` les arguments du groupe, `out` ceux qu’il attaque et `undec` ceux qui restent en suspens. Commencez par un groupe sans conflit interne pour éviter d’attribuer deux étiquettes au même argument.
+
+| Groupe tenté | Étiquettes de `a`, `b` et `c` | Qu’est-ce qui manque ? |
+|---|---|---|
+| Ensemble vide | `undec`, `undec`, `undec` | Personne n’attaque `a`. Le groupe le défend donc déjà, sans l’avoir retenu. |
+| `{a}` | `in`, `out`, `undec` | Toutes les objections à `c` ont une réponse. Il reste à l’admettre. |
+| `{a, c}` | `in`, `out`, `in` | Le groupe défend exactement ses membres et attaque tout argument extérieur. |
+
+Un ensemble sans conflit qui défend tous ses membres est **admissible**. Il est **complet** s’il inclut aussi tout argument qu’il défend. Parmi les ensembles admissibles, une extension **préférée** est maximale pour l’inclusion. Deux extensions préférées peuvent être incomparables. Une extension **stable** attaque de surcroît tous les arguments qu’elle laisse dehors, ce qui élimine le statut `undec`.
+
+Essayez maintenant deux arguments qui s’attaquent mutuellement. Vous pouvez défendre l’un en rejetant l’autre, dans les deux sens. Vous pouvez aussi laisser les deux en suspens. Quelle solution obtient-on en partant du vide ? Cette petite variante sépare les critères qui coïncidaient sur la chaîne.
+
+La [fonction caractéristique](argumentation_lean/Argumentation/Characteristic.lean) donne une traduction précise du geste qui consiste à dresser la liste des arguments défendus. Dans `Grounded.lean`, `F_preserves_admissible` explique comment l’admissibilité passe d’un tour au suivant. `grounded_fixed` et `grounded_defends_iff_mem` donnent deux façons de lire le résultat au point fixe.
+
+</details>
+
 ### D’où viennent les objections
 
 Dans le [06 Python](Tweety-06-Structured-Argumentation-Python.ipynb), partez des faits `b` et `c`. Une règle permet d’inférer `d` à partir de `b`. Une autre conduit de `b` et `c` à `a`, puis une dernière de `a` à `¬d`. ASPIC+ conserve la construction des deux arguments et fait apparaître leurs attaques mutuelles. L’extension fondée conserve les arguments pour `b`, `c` et `a`. Elle laisse les deux conclusions adverses en suspens.
@@ -132,6 +163,14 @@ Le comité a-t-il prévu une règle de départage ? Changez seulement l’ordre 
 ### Deux façons de prendre au sérieux une exception
 
 Dans le [10 Python](Tweety-10-MLN-Python.ipynb), « les oiseaux volent » devient une règle pondérée dans un réseau logique de Markov. Chaque monde reçoit un poids qui dépend des instances de formules qu’il satisfait. Une règle de poids nul cesse de favoriser certains mondes. Les autres règles continuent de compter.
+
+Dans un domaine fini, notons $n_i(x)$ le nombre d’instances vraies de la formule $i$ dans le monde $x$, et $w_i$ son poids. Parmi les mondes compatibles avec les contraintes strictes, le modèle attribue la probabilité
+
+$$
+P(x)=\exp(\sum_i w_i n_i(x))/Z.
+$$
+
+Le facteur $Z$ ramène la somme des probabilités à un. Pour en comprendre le mécanisme, prenez deux mondes identiques du point de vue de toutes les autres règles. Si le premier satisfait une instance de plus de la règle étudiée, le rapport de leurs probabilités est $\exp(w_i)$. Un poids de $\ln 2$ double donc la probabilité relative du premier. Pour obtenir une distribution uniforme sur les mondes autorisés, on peut annuler tous les poids souples. Une interdiction stricte continue alors d’écarter les mondes qui la violent.
 
 La règle stricte sur les pingouins exclut le vol de l’oiseau auquel elle s’applique. Pour l’autre oiseau de l’exemple, la probabilité de vol affichée vaut 0,787. Revenez maintenant au [pingouin du 04](Tweety-04-Aspic-CSharp.ipynb). Quel calcul vous permet de citer l’argument qui s’oppose au vol ? Lequel vous permet de donner une probabilité ?
 
@@ -220,11 +259,53 @@ Si une note ancienne signale un module indisponible, comparez les versions et le
 
 </details>
 
+### Retrouver la cellule qui initialise Java
+
+Les laboratoires 02d, 02e et 03b et les carnets Python 07, 10 et 11 importent `init_tweety`. Le 07 demande en outre le chemin des outils externes. Le 09 prépare lui-même la machine virtuelle. Si le 09 fonctionne et que le 11 échoue, comparez le répertoire courant et les chemins de chargement dans ces deux cellules avant de réinstaller Java.
+
+Le [module partagé](tweety_init.py) cherche d’abord un dossier `libs/` dans le répertoire courant, puis à côté du module. Un dossier vide au premier endroit peut donc masquer le bon. Le programme tente de repérer un JDK portable et vérifie `JAVA_HOME`. Si la JVM est déjà lancée, il peut renvoyer `True` sans charger les JAR que vous venez d’ajouter. Relancez le noyau pour tester la nouvelle sélection.
+
+Dans un noyau neuf, depuis le dossier Tweety, séparez ces deux questions. La machine virtuelle a-t-elle démarré ? Quels programmes le pont Python a-t-il trouvés ?
+
+```python
+from tweety_init import init_tweety, print_tools_summary
+
+prete = init_tweety()
+print("JVM prête", prete)
+print_tools_summary()
+```
+
+<details>
+<summary>Un outil manque ou une classe ne se charge pas</summary>
+
+| Symptôme | Vérification à faire dans l’ordre |
+|---|---|
+| Une classe Java manque | Comparez `TWEETY_VERSION` dans le 01 aux noms des JAR de `libs/`. Le téléchargeur ajoute `arg.eaf` à partir de la version 1.29, puis `causal`, `arg.explanations` et `comparator` à partir de la 1.30. Un mélange de versions complique le diagnostic. |
+| Le 06 ne trouve pas Clingo | Essayez `clingo --version` depuis le terminal du noyau. Le détecteur cherche aussi dans `ext_tools/clingo/` et `../ext_tools/clingo/`. Pour Clingo, il conserve le **répertoire** contenant l’exécutable. Pour SPASS et EProver, il conserve le **fichier**. |
+| Une requête du premier ordre ne termine pas | Reprenez un exemple sans égalité avec une petite base, puis réintroduisez les faits progressivement. Si vous avez choisi EProver, contrôlez son exécutable dans le `PATH` ou sous `ext_tools/EProver/`. Un délai dépassé laisse la question ouverte. |
+| Un cadre dialectique abstrait du 07 ne se résout pas | Vérifiez la bibliothèque native demandée par le solveur Java, notamment Lingeling, MiniSat ou PicoSAT. Pouvoir importer PySAT côté Python ne vérifie pas cette liaison. |
+| Un conflit de chargement apparaît en C# | Repartez d’un noyau vierge avec le seul carnet spécialisé. Vérifiez la version du projet IKVM, le contenu de la DLL puis la visibilité du type. La [sonde](_probes/Tweety-IKVM-Init-Probe.ipynb) permet d’abord de tester le démarrage du moteur. |
+
+Si le contrôle indique une dépendance absente, voici comment cibler la récupération depuis le dossier de la série. Ces commandes peuvent accéder au réseau et écrire sur le disque. Choisissez la ligne qui correspond au besoin.
+
+```bash
+python scripts/download_tweety_tools.py --jars --resources --keep-old-generations
+python scripts/download_tweety_tools.py --clingo
+python scripts/download_tweety_tools.py --spass
+python scripts/download_tweety_tools.py --native-sat
+```
+
+La première commande préserve les générations antérieures. Évitez de les mettre toutes ensemble sur le chemin de chargement de la JVM. L’option `--spass` vise Linux. Le [test de l’initialisation](test_tweety_init.py) vérifie notamment les emplacements de repli sur Windows et Linux avec des chemins temporaires. Pour le rejouer avec pytest installé, lancez `python -m pytest -q test_tweety_init.py`. Les tests simulent JPype. Pour vérifier le dialogue effectif avec Java, poursuivez dans le 01 jusqu’au premier appel d’une classe Tweety.
+
+</details>
+
 ### C# et .NET Interactive
 
 Les fichiers `-CSharp` se lisent avec le noyau `.net-csharp`. Certains exemples reconstruisent l’algorithme avec les classes de base de .NET puis interrogent une bibliothèque Java convertie en DLL par IKVM. Cherchez à quel endroit le carnet passe d’une mise en œuvre à l’autre.
 
-En cas d’erreur de chargement, la [sonde IKVM](_probes/Tweety-IKVM-Init-Probe.ipynb) permet de vérifier l’amorçage du moteur et le calcul d’une racine carrée par une classe Java convertie. Il reste à trouver dans l’assemblage du cours le type dont vous avez besoin. Pour le 07, par exemple, les modules SetAF et Extended ont leurs propres DLL. Le [guide de reconstruction](dotnet-build/README.md) relie chaque projet à son archive d’entrée, à la version d’IKVM et à une opération à vérifier dans le carnet.
+En cas d’erreur de chargement, la [sonde IKVM](_probes/Tweety-IKVM-Init-Probe.ipynb) permet de vérifier l’amorçage du moteur et le calcul d’une racine carrée par une classe Java convertie. Il reste à trouver dans l’assemblage du cours le type dont vous avez besoin.
+
+Les projets de reconstruction ciblent `net8.0`. La recette de révision utilise IKVM 8.15.0, celle de logique modale 8.14.0. Si la conversion signale `IKVM0101`, examinez le fichier `.class` correspondant. Les recettes visent une version majeure au plus égale à 52, celle de Java 8. Il faut donc distinguer le JDK qui lance le compilateur de la cible qu’on lui demande de produire. Pour le 07, par exemple, les modules SetAF et Extended ont leurs propres DLL. Le [guide de reconstruction](dotnet-build/README.md) relie chaque projet à son archive d’entrée, à la version d’IKVM et à une opération à vérifier dans le carnet.
 
 ### Lean et les laboratoires croisés
 
@@ -246,7 +327,30 @@ Pour comparer deux solveurs, conservez donc pour chaque tirage la liste des argu
 - **Du débat à la décision.** [Choix social](../../GameTheory/SocialChoice/README.md) étudie les propriétés d’une règle de vote au-delà d’un profil. [Planification](../Planners/README.md) permet d’envisager un tour de parole comme une action soumise à des conditions.
 - **De l’intervention à la mesure.** [Infer.NET](../../Probas/Infer/Infer-05-Causal-Inference.ipynb) et [PyMC](../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb) introduisent des distributions là où notre baromètre répond par un booléen. [Émergence causale](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) demande ensuite à quelle échelle décrire le système.
 
+- **D’une règle à un programme.** Écrivez « un versement requiert une autorisation » comme implication, puis examinez une transition d’état dans [SmartContracts](../SmartContracts/README.md). Quel fait initial et quel invariant faudrait-il donner à [Lean](../Lean/README.md) pour garantir la propriété après une suite d’opérations ?
+- **D’une prédiction à une règle.** Prenez un classement produit par un modèle de [ML](../../ML/README.md). Une performance moyenne sur un jeu d’essai peut aider à choisir le modèle. Pour savoir si une décision précise respecte toutes les contraintes d’une procédure, cherchez les faits, les règles et le contre-exemple qui la rendrait inadmissible. Que perdrait-on en traitant chaque prédiction comme un fait certain ?
+
+Les [ponts causaux du parcours IIT](../../IIT/README.md#ponts-causaux--le-do-calculus-de-pearl-à-travers-les-paradigmes) permettent de reprendre le baromètre à trois niveaux. Pour l’**association**, on sélectionne les mondes où l’aiguille est descendue. Pour l’**intervention**, on remplace l’équation qui explique cette baisse. Pour le **contrefactuel**, on cherche ce qui aurait changé dans la situation observée en conservant les mêmes causes extérieures. Dans un modèle probabiliste, cette dernière étape demande de tenir compte de ce que l’observation nous a appris sur ces causes.
+
 ## Ressources — Tous niveaux
+
+### Retrouver une expérience dans l’API Java
+
+Dans les cellules Python, cherchez `org.tweetyproject.` suivi de l’un des noms de la colonne centrale. Par exemple, `logics.ml` désigne ici la logique modale. Pour retrouver les réseaux logiques de Markov, cherchez `logics.mln`. Cette lettre change le problème, le langage des formules et le sens de la réponse.
+
+| Carnet | Familles de classes à chercher | Quel objet passe d’une étape à la suivante ? |
+|---|---|---|
+| 02 et ses laboratoires | `logics.pl`, `logics.fol`, `logics.commons` | Le lecteur transforme les chaînes de caractères en formules. Regardez quels prédicats et constantes doivent être déclarés pour passer au premier ordre. |
+| 03 | `logics.dl`, `logics.ml`, `logics.qbf`, `logics.cl` | Comparez une inclusion entre concepts, une nécessité, une quantification booléenne et une règle conditionnelle. Quel raisonneur peut recevoir la formule obtenue ? |
+| 04 | `beliefdynamics.kernels`, `beliefdynamics.operators`, `beliefdynamics.mas`, `logics.pl.analysis`, `logics.pl.sat` | Un conflit identifié peut donner lieu à plusieurs révisions. Cherchez où intervient le choix des formules à retirer, puis où intervient l’identité de l’informateur. |
+| 05 et 12 | `arg.dung.syntax`, `arg.dung.reasoner`, `arg.dung.semantics` | Gardez le graphe identique en changeant de sémantique. Comparez les ensembles d’extensions obtenus. |
+| 06 | `arg.aspic`, `arg.delp`, `arg.aba`, `arg.deductive`, `lp.asp` | Retrouvez les prémisses, les règles et les hypothèses que l’argumentation abstraite laissait à l’intérieur des nœuds. Pour la programmation par ensembles de réponses, suivez l’appel à Clingo. |
+| 07 | `arg.adf`, `arg.bipolar`, `arg.setaf`, `arg.extended`, `arg.weighted`, `arg.social` | Repérez ce qui porte la condition d’acceptation, le soutien, une attaque collective ou une attaque contre une attaque. Identifiez ensuite ce que mesurent les poids ou les votes. |
+| 07b | `arg.rankings`, `arg.prob` | Distinguez l’ordre des arguments du modèle probabiliste qui décrit les graphes possibles. |
+| 08 | `agents.dialogues.oppmodels`, `arg.prob.lotteries` | Suivez le choix d’un coup par `ArguingAgent`, puis la comparaison des issues possibles par une loterie. |
+| 09 | `preferences`, `preferences.aggregation` | Passez des bulletins à une préférence collective. Relevez les égalités avant tout départage. |
+| 10 | `logics.mln.syntax`, `logics.mln.reasoner` | Distinguez le réseau pondéré de la méthode retenue pour répondre à la requête. |
+| 11 | `causal.syntax`, `causal.semantics`, `causal.reasoner` | Comparez les équations avant et après intervention, puis relisez ce que le moteur peut déduire. |
 
 La [documentation de l’API](https://tweetyproject.org/api/), le [code de TweetyProject](https://github.com/TweetyProjectTeam/TweetyProject) et la [documentation JPype](https://jpype.readthedocs.io/) permettent de remonter d’un appel Python à la classe Java. L’[inventaire Lean](LEAN_INVENTORY.md) situe les modules formels. Le [catalogue](../../../COURSE_CATALOG.generated.md) recense les carnets de la série.
 
@@ -255,10 +359,13 @@ La [documentation de l’API](https://tweetyproject.org/api/), le [code de Tweet
 
 | Question | Lectures |
 |---|---|
-| Que peut-on déduire ou réviser ? | *A Mathematical Introduction to Logic* (2001), *On the Logic of Theory Change* (1985). |
-| Pourquoi un argument est-il acceptable ? | *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming and n-Person Games* (1995), *Elements of Argumentation* (2008). |
-| Comment construire une objection ? | *Defeasible Logic Programming* (2004), *The ASPIC+ Framework for Structured Argumentation* (2014), *Answer Set Programming at a Glance* (2011). |
-| Comment élargir le cadre ou passer au collectif ? | *Abstract Dialectical Frameworks* (2010), *Social Choice and Individual Values* (1951). |
+| Quelles formules découlent de ma base ? | Pour les 02 et 03, Herbert Enderton, *A Mathematical Introduction to Logic* (2001), et Stuart Russell et Peter Norvig, *Artificial Intelligence: A Modern Approach*, 4ᵉ édition, chapitres 7 et 8. |
+| Quel fait abandonner quand une information arrive ? | Pour le 04, Alchourrón, Gärdenfors et Makinson, « On the Logic of Theory Change » (1985). La notion d’enracinement épistémique chez Gärdenfors et Makinson (1988) permet ensuite de justifier un ordre de priorité entre les croyances. |
+| Pourquoi un argument est-il acceptable ? | Pour le 05 et le 12, Phan Minh Dung, « On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming and n-Person Games » (1995), et Besnard et Hunter, *Elements of Argumentation* (2008). |
+| Que faire des arguments en suspens ? | Pour l’étiquetage à trois valeurs, lire Caminada (2006), puis Modgil et Caminada (2009). Pour retrouver la décomposition d’un graphe en composantes fortement connexes et la sémantique CF2, revenir à Baroni, Giacomin et Guida (2005). |
+| Comment construire une objection ? | Pour le 06, García et Simari, « Defeasible Logic Programming » (2004), Modgil et Prakken, « The ASPIC+ Framework for Structured Argumentation » (2014), et Brewka, Eiter et Truszczyński, « Answer Set Programming at a Glance » (2011). |
+| Comment généraliser l’attaque ? | Pour le 07, comparer les cadres bipolaires de Cayrol et Lagasquie-Schiex (2005) aux conditions d’acceptation de Brewka et Woltran, « Abstract Dialectical Frameworks » (2010). |
+| Comment comparer des classements ? | Pour les critères d’un classement argumentatif dans le 07b, voir Bonzon, Delobelle, Konieczny et Maudet (2016). Pour l’agrégation des préférences individuelles dans le 09, Kenneth Arrow, *Social Choice and Individual Values* (1951). |
 
 </details>
 
