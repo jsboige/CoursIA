@@ -1,5 +1,5 @@
 {
-  "ref": "c634532f292b5f4f8e765135e5bb9233fb8b66d2",
+  "ref": "HEAD",
   "blind_spots": [
     {
       "test": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py",
