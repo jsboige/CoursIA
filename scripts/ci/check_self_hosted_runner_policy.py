@@ -812,7 +812,14 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
     "live-read-freshness.yml",
     "pr-gate-rerun.yml",
-    "pr-gate-sweep-health-advisory.yml",
+    # 2026-12-20 (#17397, pilote de routage, lane myia-ai-01:CoursIA-2) :
+    #   `pr-gate-sweep-health-advisory.yml` SORT de l'allowlist dans le meme
+    #   commit que son routage vers `ubuntu-latest`. L'observateur d'un gate
+    #   ne doit pas tourner sur le parc que ce gate mesure : ce qu'il
+    #   observe (`pr-gate-stale-sweep.yml`) est deja heberge, lui etait sur
+    #   le pool `coursia-linux`. L'audit des besoins locaux le certifie sans
+    #   besoin local (`audit_self_hosted_needs.py` : `has_local_need = false`,
+    #   `families = []`). Rollback = revert de la PR (l'entree revient).
     "stale-guard-red-sweep.yml",
     "adjacency-stale-sweep.yml",
     "concurrency-conj-guard.yml",
