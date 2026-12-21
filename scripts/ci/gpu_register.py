@@ -260,6 +260,7 @@ _MARGIN_RE = re.compile(r"marge de\s*(\d+(?:[.,]\d+)?)\s*Go", re.IGNORECASE)
 _PCT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
 _VRAM_RE = re.compile(r"([\d\s]+?)\s*Mio sur\s*([\d\s]+?)\s*Mio utilises")
 _UTIL_RE = re.compile(r"utilisation du device\s*:\s*\*\*(\d+)\s*%\*\*")
+_LIGNE_GPU_RE = re.compile(r"\*\*GPU \d+ \(le mien\) : (.+?)\.\*\*[^\n]*")
 
 
 def _nombre(mot: str) -> float:
@@ -325,16 +326,24 @@ def _ecarts_etat_gpu(texte: str) -> list[str]:
     utilisation non nulle, ou une memoire tenue au-dela du seuil, se
     contredit : il invite a lancer un job sur un device occupe. C'est le meme
     defaut que la paire -- le controle compare le texte a lui-meme.
+
+    Le controle porte sur la **ligne du device** (l etat et ses grandeurs),
+    pas sur le texte entier : un contexte peut citer l ancien etat fausse
+    sans que le registre s en contredise.
     """
     ecarts: list[str] = []
-    if "reserve mais inactif" not in texte:
+    ligne = _LIGNE_GPU_RE.search(texte)
+    if ligne is None:
         return ecarts
-    util = _UTIL_RE.search(texte)
+    ligne_gpu = ligne.group(0)
+    if "reserve mais inactif" not in ligne.group(1):
+        return ecarts
+    util = _UTIL_RE.search(ligne_gpu)
     if util is not None and int(util.group(1)) > 0:
         ecarts.append(
             f"le registre se dit 'reserve mais inactif' alors qu'il publie "
             f"une utilisation de {util.group(1)} % : les deux se contredisent")
-    vram = _VRAM_RE.search(texte)
+    vram = _VRAM_RE.search(ligne_gpu)
     if vram is not None:
         used = float(vram.group(1).replace(" ", "").replace(",", "."))
         if used >= MEMOIRE_REPOSEE_MIN_MIB:

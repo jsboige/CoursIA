@@ -628,6 +628,19 @@ def test_un_registre_redige_qui_dit_inactif_avec_de_la_memoire_tenue_est_refuse(
     assert ecarts and "memoire tenue" in " ".join(ecarts)
 
 
+def test_un_contexte_qui_cite_un_etat_faux_ne_fait_pas_rejeter_le_registre():
+    """Le controle porte sur la LIGNE du device, pas sur le texte entier.
+
+    Un registre peut citer l'ancien etat fausse ("l organe le publishait
+    comme 'reserve mais inactif'") pour expliquer une correction : la
+    citation ne doit pas faire rejeter un registre coherent.
+    """
+    texte = mod.render(mesure_fictive(gpu_util_pct=92))
+    contexte = ("\n\n**Ce qui change.** L ancien organe le publishait comme "
+                "`reserve mais inactif` -- un etat faux.\n")
+    assert mod.divergences(texte + contexte) == []
+
+
 def test_une_lecture_sans_le_champ_d_utilisation_leve(monkeypatch):
     """Un nvidia-smi qui ne rend pas le champ d'occupation ne permet pas de
     conclure : l'organe leve au lieu de publier un etat invente."""
