@@ -12,6 +12,14 @@ Recevoir un mentorat et progresser vont de pair. Cela signifie-t-il qu'attribuer
 - Vous creusez un palier : choisissez la difficulté qui vous concerne, par exemple un instrument faible ou un confondeur caché.
 - Vous cherchez la recherche en cours : comparez les effets conditionnels sur deux populations au palier 10b.
 
+### Construire la comparaison avant de mesurer l’effet
+
+Pour le mentorat, commencez par décrire la décision qui pourrait changer. Proposer le programme à toute une promotion, y inscrire les volontaires et ajouter une séance à ceux qui y participent déjà définissent trois interventions différentes. Le groupe de comparaison et les variables à recueillir changent avec elles.
+
+[Le calcul d’intervention](Causalite-01-Calcul-Do-Python.ipynb) apprend à lire sur un graphe les chemins qui rendent trompeuse une comparaison brute. [L’estimation avec DoWhy](Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb) oblige à écrire la quantité recherchée avant de choisir un estimateur. Puis [le contrefactuel individuel](Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb) resserre la question. Même si vous aviez tiré les inscriptions au sort, vous n’auriez observé pour une étudiante qu’un seul des deux résultats possibles.
+
+Il reste à savoir d’où viennent les sommets du graphe. [La découverte de structure](Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb) suppose déjà que vous avez nommé les variables. Dans [les expériences de représentation causale](Causalite-04b-Apprentissage-Representation-Causale-Python.ipynb), elles sont elles-mêmes cachées. Une rotation des coordonnées latentes, compensée par la transformation inverse au décodage, peut reconstruire aussi bien les observations. Pour donner un sens causal à un axe, il faut motiver ce qui distingue cette base des autres. Testez tour à tour ce qu’apportent indépendance, parcimonie et ordre temporel.
+
 ## Parcours principal — licence avancée et master
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -129,6 +137,12 @@ Pour mettre une identification à l'épreuve, reprendre le palier 01 avec un che
 3. **GANITE from scratch** — générateur de contrefactuels + discriminateur ; comparer sa PEHE à TARNet sur 3 graines.
 4. **CEVAE simplifié** — VAE à facteur latent z portant confondeur et hétérogénéité ; ITE par différence de décodages à z échantillonné.
 5. **Dragonnet** — tronc partagé + tête outcome + tête propension, régularisation ciblée ε ∈ {0, 0.1, 1} ; mesurer la PEHE par strate de propension.
+
+### Quand une évaluation change de population
+
+Supposez que le programme soit proposé en priorité au-dessous d’un seuil de notes. Les [quasi-expériences](Causalite-06-Quasi-Experimentales-Python.ipynb) invitent à étudier les élèves juste de part et d’autre du seuil. Si l’offre ne change que très peu la participation, le [problème de l’instrument faible](Causalite-07-DoWhy-Instrument-Faible-Python.ipynb) devient concret. Dans les deux cas, indiquez pour quels élèves l’effet obtenu est interprétable.
+
+Pour élargir l’étude, rédigez le protocole de [l’essai cible](Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) que vous voudriez émuler. Alignez l’éligibilité, la date d’inscription et le début du suivi. Puis demandez à l’[étude des effets hétérogènes](Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) quelles différences elle peut estimer entre groupes comparables. Une prédiction très fine pour un profil rarement traité peut reposer presque entièrement sur l’extrapolation du modèle.
 
 ## Installation — pratique
 
