@@ -1697,16 +1697,23 @@ def test_paths_glob_match(capsys):
     assert rc == 2
 
 
-def test_paths_basename_match(capsys):
-    # Caller-supplied pattern `Reidemeister.lean` should match the basename
-    # of any PR file, regardless of its directory. The fnmatch helper
-    # checks both full path AND basename (same as `gh pr view --files`
-    # filtering by filename).
+def test_paths_literal_is_root_anchored(capsys):
+    # #32290 -- a LITERAL pattern designates the ROOT file of that name:
+    # `Reidemeister.lean` is the root file, NOT every file carrying that
+    # basename (the old basename fallback caught nested READMEs and blocked
+    # a legitimate root claim). The universal basename form is explicit:
+    # `*Reidemeister.lean`.
     prs = [
         _pr(8003, ["knot_lean/Knots/Reidemeister.lean"]),
     ]
     rc = clc._run_check_paths(
         paths=["Reidemeister.lean"],
+        my_lane="myia-po-2024:CoursIA-2",
+        prs=prs,
+    )
+    assert rc == 0
+    rc = clc._run_check_paths(
+        paths=["*Reidemeister.lean"],
         my_lane="myia-po-2024:CoursIA-2",
         prs=prs,
     )
@@ -4053,7 +4060,7 @@ F2_PROSE_AFTER_CLAUSE = (
     "MyIA.AI.Notebooks/GameTheory/**, MyIA.AI.Notebooks/GenAI/**, "
     "MyIA.AI.Notebooks/SymbolicAI/**, MyIA.AI.Notebooks/Probas/**, "
     "MyIA.AI.Notebooks/Search/**, MyIA.AI.Notebooks/ML/**, "
-    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/RL/**, "
+    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/**, "
     "MyIA.AI.Notebooks/Sudoku/** — Phase 2 : repositionnement des 39 interps "
     "survivants (baseline #10864) sur 29 notebooks, markdown-only, partition "
     "par famille (G.4). Scope notebooks disjoint du gate couvert par "
@@ -4212,7 +4219,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     body = (
         "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
         "paths: MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb, "
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb\n"
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb\n"
         "[RELEASED] lane myia-ai-01:CoursIA — annule mes marqueurs du "
         "05:53:20Z et du 07:06:23Z\n"
         "[CLAIMED] lane myia-ai-01:CoursIA -- "
@@ -4227,7 +4234,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     ]
     assert events[0].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert events[2].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -4250,7 +4257,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     assert set(active) == {"myia-po-2024:CoursIA-2", "myia-ai-01:CoursIA"}
     assert active["myia-po-2024:CoursIA-2"].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert active["myia-ai-01:CoursIA"].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -6501,7 +6508,7 @@ def test_parse_claimed_amend_open_with_single_line_paths_clause():
     ev = clc.parse_claim_event(comment(
         "[CLAIMED-AMEND] lane myia-po-2027:CoursIA-2 -- paths: "
         "MyIA.AI.Notebooks/ML/learning_theory_lean/**, "
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-1b-*.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-1b-*.ipynb",
         "2026-08-25T23:28:41Z",
     ))
     assert ev is not None

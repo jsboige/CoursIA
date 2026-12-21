@@ -164,7 +164,7 @@ def resolve_repo_path(arg, repo_root, notebooks_subdir="MyIA.AI.Notebooks") -> P
     ``arg`` peut etre :
 
       - un **path absolu** (``/d/dev/.../RL/x.ipynb``) -> retourne tel quel ;
-      - un **path repo-relatif complet** (``MyIA.AI.Notebooks/RL/x.ipynb``) ->
+      - un **path repo-relatif complet** (``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/notebook.ipynb``) ->
         retourne ``repo_root / arg`` (existe sur disque, on ne double PAS le
         prefixe) ;
       - un **path serie-relatif** (``RL/x.ipynb``) -> retourne
@@ -193,7 +193,7 @@ def resolve_repo_path(arg, repo_root, notebooks_subdir="MyIA.AI.Notebooks") -> P
 def list_figures(serie_path, relative_to=None) -> dict:
     """Inventorie les figures PNG des notebooks d'une serie.
 
-    ``serie_path`` : chemin de la serie (ex. ``MyIA.AI.Notebooks/RL``). Parcourt
+    ``serie_path`` : chemin de la serie (ex. ``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement``). Parcourt
     recursivement les ``.ipynb`` (hors checkpoints) et collecte tous les
     outputs ``image/png`` committes. Retourne un dict :
 

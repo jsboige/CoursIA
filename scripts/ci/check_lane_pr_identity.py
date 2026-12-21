@@ -63,7 +63,7 @@ try:  # pragma: no cover - le module est local au depot
     from gh_identity import (  # noqa: PLC0415
         APP_DOSSIER_LANES,
         APP_LOGIN_PREFIX,
-        HOST_ACCOUNTS,
+        NOMINAL_SEAT_ACCOUNTS,
         SHARED_LOGIN,
         canonical_login,
     )
@@ -126,8 +126,16 @@ def seat_suffix(machine: str) -> str:
 
 
 def seat_account(machine: str) -> str | None:
-    """Compte GitHub du siege, ou None s'il n'en existe pas (mesure #17418)."""
-    table = {key.lower(): value for key, value in HOST_ACCOUNTS.items()}
+    """Compte GitHub du siege (login NOMINAL), ou None s'il n'en existe pas.
+
+    La table lue est `NOMINAL_SEAT_ACCOUNTS`, pas `HOST_ACCOUNTS` : la
+    question posee ici est « ce login est-il l'identite de ce siege ? », et
+    elle ne depend pas de l'existence du compte sur GitHub (mesure 404 du
+    19/12 sur po-2024..po-2027 ; le plan #17437 Phase C les cree). La table
+    des jetons (`HOST_ACCOUNTS`, comptes REELS) sert, elle, a resoudre un
+    jeton : les deux questions ne se melangent pas.
+    """
+    table = {key.lower(): value for key, value in NOMINAL_SEAT_ACCOUNTS.items()}
     return table.get(machine.lower())
 
 
@@ -167,7 +175,7 @@ def known_fleet_logins() -> dict[str, str]:
     Sert a distinguer « identite d'une AUTRE lane » de « identite inconnue ».
     """
     table: dict[str, str] = {}
-    for machine, account in HOST_ACCOUNTS.items():
+    for machine, account in NOMINAL_SEAT_ACCOUNTS.items():
         table[account.lower()] = machine
     for suffix in APP_DOSSIER_LANES:
         table[f"{APP_LOGIN_PREFIX}{suffix}[bot]".lower()] = f"myia-{suffix}"

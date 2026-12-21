@@ -1,0 +1,18 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: c76f6f70468b03e458b28dca9b935869f4c4b7f6
+csharp_sha: 2b440ac419f0428d44afef4f8f0db59074bba545
+content_python_sha: 372be35693678d0a348c31615ec2b82e3aa5a023e11119d076080013eb976a20
+content_csharp_sha: c5a506e2c3761d990b9b61819eda6aba2302e2e27427c0f255f7879b37e2c9a9
+rust_sha: 4135d284e3b8193aed3fbfe4a855dbdef4684155
+content_rust_sha: a8df59ce6c45cbce7f16ce805346dfc8cfccb10285a177780f54d02d889360b9
+reason: 'Correctif de revue #32781 (signalement po-2028:CoursIA-3, DM msg-20261218T114533-qkmzux)
+  : l''affirmation fausse « aucun electeur ne peut etre dictateur au sens d''Arrow
+  » avec 2 alternatives est corrigee cote Rust (cellule 17 markdown et cellule 18
+  code reexecutee : 15/15 cellules, 0 erreur, 86.7 s ; la ligne imprimee devient «
+  Une dictature reste possible (suivre toujours l''electeur 1) : / c''est la contrainte
+  de non-dictature qui l''exclut ici. ») et cote Python (cellule 18 markdown, markdown
+  seul, 0 cellule de code, 0 sortie, 0 execution_count). Le jumeau C# conserve la
+  formulation d''origine, gele (C# gele 18/12 01:15Z). Mesure cell_18 de rust_conformance.d
+  scindee en cell_18_entete et cell_18_note (63 mesures, 0 divergence).'
+audit_kind: measured
