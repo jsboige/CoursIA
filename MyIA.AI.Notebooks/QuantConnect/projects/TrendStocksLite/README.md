@@ -1,60 +1,59 @@
-# TrendStocksLite
+# TrendStocksLite — combien reste-t-il en espèces le lundi ?
 
-**Asset class:** US Equities (15 stocks)
-**Cloud project ID:** None (local only)
-**Projets de la mesure #21594 :** `38163246` (code actuel, avec les modes de référence) · `38163245` (contrôle, code d'origine)
+[↑ Projets QuantConnect](../README.md) · [Carnet de recherche](research.ipynb) · [Version à signaux séparés](../TrendStocks-Alpha/README.md)
 
-## Description
+Sur quinze actions suivies, deux seulement sont en hausse selon les critères du modèle. Que fait le programme des treize parts qui auraient pu revenir aux autres ? Il partage **tout le capital entre les deux actions retenues**. Si une seule passe encore les filtres la semaine suivante, elle peut recevoir la totalité du portefeuille.
 
-Simplified trend-following strategy on a 15-stock universe using SMA200 + EMA filter.
-Weekly rebalance: goes long stocks above SMA200 with positive EMA slope, flat otherwise.
-Lighter version of TrendStocks-Alpha (which uses 50 stocks + monthly rebalance).
+Ce choix concentre le risque précisément quand les tendances favorables se raréfient. Pour juger la règle, on peut comparer le portefeuille à un indice large, à une allocation associant actions et obligations, puis aux quinze actions elles-mêmes. Chacune de ces comparaisons pose une question différente.
 
-## Paramètres
+## Comment lire ce README — Découverte
 
-| Paramètre | Valeurs | Défaut | Rôle |
-|---|---|---|---|
-| `mode` | `strategy`, `spy`, `6040`, `ew15` | `strategy` | `strategy` garde la décision du code ; `spy` détient SPY à 100 % ; `6040` détient SPY à 60 % et BND à 40 % ; `ew15` détient les 15 titres de l'univers à poids égal. Les références sont rééquilibrées au début de chaque mois, une minute après l'ouverture |
-| `start_date` | date `%Y%m%d` | 2015-01-01 | début de la fenêtre |
-| `end_date` | date `%Y%m%d` | 2024-12-31 | fin de la fenêtre |
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par [la décision du lundi](#objectif--refaire-la-décision-du-lundi), puis examinez [le rôle des témoins](#résultats--changer-de-témoin). Le [carnet](#fichiers--explorer-les-paramètres) permet de faire varier les moyennes et le rythme des décisions.
 
-Les quatre modes tracent chaque jour la valeur du portefeuille à l'ouverture de SPY (graphique `shadow`, séries `e0` à `e4`). En mode référence, le rééquilibrage hebdomadaire de la stratégie ne fait rien. BND n'est abonné qu'en mode `6040`. Sans paramètre, la décision de la stratégie ne change pas : le contrôle ci-dessous le vérifie ordre par ordre.
+## Objectif — refaire la décision du lundi
 
-## Verdict contre références détenues (#21594)
+[`main.py`](main.py) suit AAPL, MSFT, GOOGL, AMZN, NVDA, JPM, V, MA, UNH, JNJ, XOM, CVX, HD, PG et KO. Le lundi, trente minutes après l’ouverture de SPY, la fonction `rebalance` examine les titres dont la moyenne longue est prête et dont le prix est positif.
 
-Le protocole a été écrit dans #21594 avant le premier backtest, sur le modèle de #21329. Les deux références du verdict, SPY détenu et le 60/40, tournent dans le même algorithme que la stratégie, sous le même modèle de courtage. Une troisième référence, les 15 titres de l'univers à poids égal (`ew15`), sert de diagnostic et ne compte pas dans le verdict.
+- Le cours doit dépasser la moyenne mobile simple des 200 dernières séances (SMA200).
+- La moyenne mobile exponentielle sur 20 séances doit dépasser celle sur 50 séances (EMA20 et EMA50). Seul l’ordre des deux moyennes intervient. Le programme ne calcule pas leur pente.
 
-Trois propriétés du code sont gardées telles quelles :
+| Titre fictif | Cours | SMA200 | EMA20 | EMA50 | Décision |
+|---|---:|---:|---:|---:|---|
+| A | 120 | 100 | 110 | 104 | Retenu |
+| B | 120 | 100 | 105 | 104 | Retenu |
+| C | 100 | 100 | 110 | 104 | Écarté dès le premier filtre |
 
-- chaque lundi, la stratégie répartit tout le portefeuille à poids égal entre les titres retenus. Un titre hors tendance ne laisse pas sa part en liquidités : elle va aux autres titres retenus, et un seul titre retenu porte tout le portefeuille. La stratégie ne passe en liquidités que si aucun titre n'est retenu ;
-- le compte est déclaré sur marge. Les poids visés somment à 100 %, mais l'exposition observée dépasse légèrement 1 : au plus 1,042 sur la fenêtre codée (avril 2020), au-dessus de 1 sur 203 des 3 654 points quotidiens du graphique d'exposition de QC. Après la fenêtre codée, le maximum est de 1,023 (avril 2025), sur 14 points de 569 ;
-- les ordres de la stratégie sont soumis à 10 h, heure de New York, 30 minutes après l'ouverture, sur les deux fenêtres. Aucun n'est passé à minuit.
+Supposons que les autres titres soient déjà écartés. Le programme liquide les positions exclues et vise 50 % sur A et B. Si l’EMA20 de B revient à 104, l’égalité l’écarte et la cible de A passe à 100 %. Si, de plus, A tombe à 99, le programme liquide tout. La [version TrendStocks-Alpha](../TrendStocks-Alpha/README.md) emploie la même liste et les mêmes filtres, mais transmet les décisions à un constructeur de portefeuille distinct.
 
-Les séries comparées sont la valeur du portefeuille à chaque ouverture de SPY. Les tests passent par `Paradox46Benchmarks/significance.py`, avec un taux sans risque nul :
+### De la cible à l’exposition observée
 
-- écart de Sharpe de Ledoit-Wolf ;
-- bootstrap stationnaire ;
-- écart de moyennes de Newey-West.
+Le compte sur marge démarre avec 100 000. Les cibles d’achat totalisent 100 % quand la sélection est non vide. L’exposition effectivement relevée a atteint 1,042 en avril 2020 et dépassé 1 sur 203 des 3 654 points du graphique quotidien. Sur la période suivante, elle a culminé à 1,023 en avril 2025 et dépassé 1 sur 14 points sur 569. Les ordres observés partaient à 10 h, heure de New York.
 
-Sur chaque fenêtre, la correction de Holm porte sur les six p-valeurs du verdict. Le diagnostic est une exécution séparée, avec sa propre correction de Holm sur trois p-valeurs.
+## Résultats — changer de témoin
 
-Règle de verdict, écrite avant la mesure :
-
-- `BEATS` : écart de Sharpe positif et significatif (Holm < 0,05, Ledoit-Wolf) contre les deux références ;
-- `NO BEATS` : Sharpe de la stratégie inférieur à celui de SPY détenu ;
-- `INCONCLUSIVE` : tous les autres cas.
-
-**Contrôle d'innocuité : tenu.** En mode `strategy`, sur la fenêtre codée, le code instrumenté reproduit le backtest du code d'origine (`b78394a166cf681bc471760cc20f92b7`, projet 38163245) :
-
-- 3 671 ordres sur 3 671, sans écart de date, de symbole ni de quantité ;
-- 27 statistiques QC sur 27.
+La [comparaison du 20 octobre 2026](https://github.com/jsboige/CoursIA/issues/21594) utilise les valeurs du portefeuille relevées à chaque ouverture de SPY. Le ratio de Sharpe est recalculé à taux sans risque nul. Les deux témoins du test détiennent respectivement SPY seul et un portefeuille à 60 % de SPY et 40 % de BND.
 
 | Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|
 | Codée, 2015-01-02 → 2024-12-31 | 2516 | 1,217 | 0,786 | 0,802 | 0,0276 / 0,0575 | **INCONCLUSIVE** |
 | Hors échantillon, 2025-01-02 → 2026-07-22 | 388 | −0,120 | 1,063 | 1,180 | 0,71 / 0,71 | **NO BEATS** |
 
-Statistiques QC (calculées par QC avec son propre taux sans risque). Leurs Sharpe ne se comparent pas à ceux de la table du dessus : QC retranche un taux sans risque non nul et part de ses propres séries quotidiennes, alors que le protocole prend un taux nul sur la valeur du portefeuille à l'ouverture. Le verdict se lit sur la table du dessus.
+La règle annoncée exige une avance significative face **aux deux témoins**, avec une valeur de p corrigée inférieure à 0,05 au test de Ledoit-Wolf. Sur la première période, le premier seuil est franchi et le second manqué de peu. Le résultat reste donc indécis. Sur la période suivante, le Sharpe de la stratégie passe sous celui de SPY. C’est le critère de `NO BEATS`. Aucun écart n’y est significatif. La demande allait jusqu’au 20 octobre 2026, mais le service limitait l’historique aux données antérieures d’environ 90 jours. Les 388 séances disponibles réduisent la puissance du test.
+
+### Que reste-t-il de l’avance sans les filtres ?
+
+Le mode `ew15` détient les quinze titres à parts égales. Il donne 1,168 sur la première période, déjà bien au-dessus des 0,786 de SPY. Cette dernière comparaison n’a pas fait l’objet d’un test. La liste a été choisie rétrospectivement parmi des valeurs qui ont prospéré au cours de la décennie.
+
+Par rapport au panier de quinze actions, la stratégie gagne 0,048 point de Sharpe avant arrondi, avec un intervalle de −0,21 à +0,33. Les trois valeurs de p corrigées valent 1,0. Sur la période suivante, le panier affiche 1,357 contre −0,120 pour la stratégie. La valeur de p brute de 0,029 passe à 0,087 après correction. Le diagnostic reste incertain, même si les deux courbes ont divergé.
+
+<details>
+<summary>Examiner le protocole et les statistiques des simulations</summary>
+
+Le [programme statistique](../Paradox46Benchmarks/significance.py) combine un test d’écart de Sharpe de Ledoit-Wolf, un rééchantillonnage stationnaire et un test d’écart de moyennes de Newey-West. Pour chaque fenêtre, la correction de Holm porte sur les six valeurs de p des deux témoins. Le diagnostic `ew15` a sa propre correction sur trois valeurs.
+
+Sur la première fenêtre, les intervalles de rééchantillonnage à 95 % vont de +0,13 à +0,79 face à SPY et de +0,08 à +0,81 face au 60/40. Le protocole fonde le verdict sur le test de Ledoit-Wolf corrigé. Les intervalles seuls ne suffisent donc pas à conclure.
+
+Le rapport QuantConnect (QC) part de ses propres séries journalières et soustrait un taux sans risque. Ses Sharpe sont sur une autre échelle. Le CAGR est la croissance annuelle composée.
 
 | Fenêtre | Mode | Sharpe QC (taux de QC, autre échelle) | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|
@@ -67,32 +66,27 @@ Statistiques QC (calculées par QC avec son propre taux sans risque). Leurs Shar
 | Hors échantillon | 60/40 | 0,546 | 12,68 % | 11,2 % | 30 | `2af5e094a8b6c49f8631395089d8b9f7` |
 | Hors échantillon | 15 titres à poids égal | 0,825 | 18,87 % | 13,9 % | 189 | `b42acdc71f09577e33f1363ec348be8d` |
 
-Le backtest hors échantillon a été demandé jusqu'au 2026-10-20, mais il s'arrête le 2026-07-22 : les nœuds QC utilisés coupent les backtests environ 90 jours avant la date du jour. Sur ses 388 séances, la fenêtre a peu de puissance. Aucun paramètre n'a été réglé sur cette période.
+Sur 2015–2024, le projet instrumenté `38163246` reproduit les 3 671 ordres de la simulation `b78394a166cf681bc471760cc20f92b7` du projet témoin `38163245`. Dates, symboles, quantités et 27 statistiques QC concordent. Les deux identifiants désignent des projets de mesure.
 
-**Lecture.** Sur la fenêtre codée, la stratégie a le Sharpe ponctuel le plus élevé des trois portefeuilles du verdict. Contre SPY détenu, l'écart est significatif après correction (p de Holm 0,0276 pour Ledoit-Wolf, intervalle bootstrap à 95 % de +0,13 à +0,79). Contre le 60/40, il ne l'est pas tout à fait : la p de Holm de Ledoit-Wolf vaut 0,0575, juste au-dessus du seuil, alors que l'intervalle bootstrap (+0,08 à +0,81) exclut zéro. La règle demande un écart significatif contre les deux références : le verdict est `INCONCLUSIVE`, de justesse. Hors échantillon, le Sharpe de la stratégie devient négatif (−0,120) quand SPY détenu fait 1,063 : `NO BEATS`. Sur cette fenêtre courte, aucun écart n'est significatif.
+</details>
 
-**Diagnostic : la règle de tendance ne change presque rien au Sharpe des 15 titres.** Sur la fenêtre codée, les 15 titres détenus à poids égal ont un Sharpe à taux nul de 1,168, contre 1,217 pour la stratégie. L'écart (+0,048) n'est pas significatif : p de Holm 1,0 pour les trois tests, intervalle bootstrap de −0,21 à +0,33. Selon la règle écrite avant la mesure, la question reste ouverte : la règle de tendance n'ajoute rien de mesurable, sans retirer non plus. L'avance de la stratégie sur SPY détenu se retrouve dans son univers détenu tel quel (Sharpe 1,168 contre 0,786 ; cet écart-là n'a pas été testé). Cet univers a été choisi après coup parmi les grands gagnants de la décennie. Hors échantillon, la stratégie fait nettement moins bien que les mêmes titres détenus (−0,120 contre 1,357). La p brute de Ledoit-Wolf vaut 0,029, mais l'écart n'est plus significatif après correction (p de Holm 0,087).
+## Fichiers — explorer les paramètres
 
-## How to Run
+Dans [`research.ipynb`](research.ipynb), `yfinance` fournit 4 023 dates pour seize actifs, du 4 janvier 2010 au 30 décembre 2025. En configuration hebdomadaire sur les quinze actions avec SMA200 et EMA20/50, la sortie donne une croissance annuelle de 18,2 %, une pire baisse de 33,7 % et un indicateur nommé Sharpe de 1,05. Le carnet divise ici la croissance composée par la volatilité annualisée.
 
-**Lean CLI:** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendStocksLite"`
+Faites varier un seul paramètre à la fois. À liste inchangée, le calcul hebdomadaire et le calcul mensuel donnent 1,05 et 1,18. La combinaison SMA150, EMA10/30 et début de mois, choisie après exploration de ces mêmes données, donne 1,31. Elle reste à tester sur une période indépendante.
+
+Pour comparer le carnet à celui de [TrendStocks-Alpha](../TrendStocks-Alpha/quantbook.ipynb), repérez `prev_date`. Le jour d’un rééquilibrage, le carnet Lite utilise le signal de la séance précédente. Si le premier franchissement des seuils provient d’une hausse soudaine le lundi, le gain de ce lundi est déjà passé au moment où le signal devient observable.
+
+## Exécution
+
+Après [configuration de LEAN](../../GETTING-STARTED.md), lancer les deux simulations suivantes depuis la racine du dépôt.
+
 ```bash
-lean backtest --project .
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendStocksLite"
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendStocksLite" --parameter mode ew15
 ```
 
-**QC Cloud:** Not yet deployed. Copy files to a new QC Cloud project to run.
-**Mesure du 2026-10-20 (#21594) :** voir la section « Verdict contre références détenues ». Les paramètres `mode`, `start_date` et `end_date` se passent au backtest.
+Le paramètre `mode` accepte `strategy` par défaut, `spy`, `6040` et `ew15`. Seul `6040` souscrit à BND. Les témoins rétablissent leurs poids une minute après l’ouverture de la première séance du mois. La stratégie prépare ses indicateurs sur 200 séances et utilise le modèle de courtage IBKR.
 
-## Backtest Metrics
-
-| Metric | Value |
-|--------|-------|
-| Universe | 15 US stocks |
-| Rebalance | Weekly |
-| Indicators | SMA200 + EMA slope |
-| Leverage | Standard (equal weight) |
-
-## Files
-
-- `main.py` - Strategy (SMA200 trend + EMA filter, 15 stocks)
-- `research.ipynb` - Universe selection and rebalance frequency analysis
+Les paramètres `start_date` et `end_date` s’écrivent au format `AAAAMMJJ`. Sans paramètres, le programme demande le 1er janvier 2015 et le 31 décembre 2024. Pour suivre chaque simulation, réunir par date les points `e0` à `e4` du graphique `shadow`. Ils se relayent à l’ouverture de SPY, avant les ordres du jour.
