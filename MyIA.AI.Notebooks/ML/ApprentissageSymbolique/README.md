@@ -33,6 +33,14 @@ Trois situations où les données seules ne suffisent pas :
 
 Le fil rouge de la série : l'apprentissage symbolique réussit là où les données seules échouent, non pas en ignorant la connaissance, mais en l'écrivant explicitement, en l'induisant des exemples, puis en la réconciliant avec le connexionnisme. Le geste profond : transformer une théorie du domaine (une détermination, une preuve, une ontologie) en un programme qui apprend, et montrer au capstone que l'on peut tenir les deux bouts, LLM et logique, dans une même boucle où chacun corrige l'autre.
 
+### D’où vient la règle que le programme propose ?
+
+Pour apprendre le lien de grand-parent, donnez d’abord au programme une liste de couples positifs et négatifs. Ajoutez ensuite une relation de parenté. L’hypothèse devient exprimable en quelques mots. Il faut un intermédiaire qui soit enfant de la première personne et parent de la seconde. La présence de cette relation dans les connaissances disponibles modifie profondément la recherche.
+
+[Les espaces de versions](SL-01-LogicalLearning-Python.ipynb) délimitent les hypothèses encore compatibles avec les exemples. [Les connaissances préalables](SL-02-KnowledgeBasedLearning-Python.ipynb) permettent d’expliquer un exemple, et [la pertinence](SL-03-RelevanceLearning-Python.ipynb) conduit à choisir les propriétés dont l’explication a réellement besoin. Dans [la programmation logique inductive](SL-04-InductiveLogicProgramming-Python.ipynb), retrouvez ce qui est donné comme fait, ce qui peut apparaître dans le corps d’une règle et ce qui doit être découvert. Limiter le nombre de variables ou la profondeur des clauses peut rendre la recherche praticable et exclure la règle espérée.
+
+Les [graphes de connaissances](SL-08-KnowledgeGraphs-ILP-Python.ipynb) rendent visible une difficulté supplémentaire. Si un lien familial manque dans le graphe, est-il faux ou simplement inconnu ? Faites deux jeux de contre-exemples selon ces conventions. Comparez les règles apprises puis faites contrôler sur les mêmes cas une règle [proposée par un modèle de langage](SL-09-LLM-SymbolicLearning-Python.ipynb). Vous retrouvez dans [l’IA symbolique](../../SymbolicAI/README.md) les outils qui calculent les conséquences d’une règle une fois qu’elle est fixée.
+
 ## Objectifs d'apprentissage
 
 À l'issue de la série, un lecteur sait faire ce qui suit. Les objectifs sont groupés par nature : les gestes techniques, la méthode qui rend leurs résultats croyables, et les situations où ils s'appliquent.
@@ -298,7 +306,7 @@ Niveau Recherche.
 
 ## Jumeaux C#
 
-Les jumeaux C# (.NET Interactive) reprennent les algorithmes de leur carnet Python et ajoutent chacun un pont vers un moteur de production ou un solveur de référence.
+Les jumeaux C# (.NET Interactive) reprennent les algorithmes de leur carnet Python et certains ajoutent un pont vers un moteur de production ou un solveur de référence.
 
 | Carnet | Jumeau | Ce qu'il ajoute |
 |--------|--------|------------------|
@@ -309,12 +317,19 @@ Les jumeaux C# (.NET Interactive) reprennent les algorithmes de leur carnet Pyth
 | 05 | [SL-05 C#](SL-05-InverseResolution-CSharp.ipynb) | LGG de Plotkin, θ-subsomption, clause bottom par saturation bornée, recherche Progol sur `grandmother/2` ; parité vérifiée avec SWI-Prolog. |
 | 06 | [SL-06 C#](SL-06-ModernILP-CSharp.ipynb) | Le noyau algorithmique FOIL (gain de Quinlan, couverture extensionnelle, récursion), un benchmark sur un graphe `parent` croissant et un verdict de portabilité des quatre moteurs du carnet Python ; parité vérifiée avec clingo. |
 | 08 | [SL-08 C#](SL-08-KnowledgeGraphs-ILP-CSharp.ipynb) | Le même graphe de connaissances familial avec dotNetRDF, le mining de règles à la main et la complétion ; la récursion et les contraintes d'intégrité sous clingo restent dans le carnet Python. |
+| 09 | [SL-09 C#](SL-09-LLM-SymbolicLearning-CSharp.ipynb) | Génération et vérification d’hypothèses à partir du repli déterministe, sans appel réseau ni modèle de langage. |
 | 10 | [SL-10 C#](SL-10-ActiveAutomataLearning-CSharp.ipynb) | L*, table d'observation et exécution complète sur le langage cible, avec les garanties de minimalité et de complexité ; écrit avec la seule bibliothèque standard de .NET. |
 | 12b | [SL-12b C#](SL-12b-SpectralLogicSynthesis-CSharp.ipynb) | Walsh, coefficients exacts, poids ternaires, routage par Sinkhorn et recherche discrète (Metropolis, parallel tempering) aux mêmes budgets ; Math.NET fait les moindres carrés du port C#, les générateurs aléatoires diffèrent et les figures C# sont des SVG statiques. |
 
 ## Sous-séries
 
 Cette série n'a pas de sous-série.
+
+### Quand la logique devient une architecture entraînable
+
+On peut choisir une clause parmi des candidates ou apprendre une porte logique en rendant le choix différentiable. Les [réseaux de portes](SL-12-DifferentiableLogicGateNetworks-Python.ipynb) et la [synthèse spectrale](SL-12b-SpectralLogicSynthesis-Python.ipynb) permettent de comparer l’objet que l’on optimise à la fonction discrète que l’on souhaite finalement réaliser.
+
+Dans la [reproduction expérimentale](SL-12c-PavlovDLS-Reproduction-Python.ipynb), commencez par les petites tables de vérité dont on peut énumérer les entrées. Le contrôle par reconstruction a une limite instructive. Une erreur de signe appliquée de manière cohérente à l’aller et au retour peut lui échapper. Gardez donc une table indépendante et comparez les sorties terme à terme. Le carnet distingue les expériences à deux entrées et les opérations temporelles à quatre entrées reproduites sur CPU, les vérifications partielles à trois entrées et la recherche MCMC à quatre entrées restée hors exécution.
 
 ## Installation
 
