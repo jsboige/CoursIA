@@ -1,12 +1,16 @@
-# MyIA.AI.Notebooks - Ecosysteme de Notebooks CoursIA
+<a id="myiaainotebooks---ecosysteme-de-notebooks-coursia"></a>
 
-CoursIA est un curriculum d'intelligence artificielle pensé comme un parcours continu, des fondations jusqu'aux frontières de la recherche. Plutôt qu'une collection d'exemples isolés, il tisse un même fil conducteur à travers toutes les familles de ce dépôt : on y apprend autant à **faire** — générer des images et de l'audio, entraîner et déployer des modèles, backtester des stratégies de trading, résoudre des problèmes de contraintes — qu'à **comprendre et prouver** : formaliser un théorème en Lean 4, raisonner sur l'incertitude, vérifier qu'un smart contract ou un algorithme se comporte comme attendu.
+# MyIA.AI.Notebooks — guide des parcours de CoursIA
 
-Deux partis pris structurent l'ensemble. D'abord une **double culture technique** : Python (PyTorch, Diffusers, PyMC, OpenSpiel) et .NET / C# (Semantic Kernel, Infer.NET, ML.NET) cohabitent au sein de notebooks exécutables, parce que l'IA appliquée se pratique dans les deux écosystèmes. Ensuite une **dualité simulation / preuve** : un concept est d'abord illustré numériquement, puis — quand c'est possible — formalisé et vérifié mécaniquement (Lean 4, Z3, vérification formelle). Chaque notebook est rédigé en français, exécutable de bout en bout, et accompagné d'exemples guidés et d'exercices pour un apprentissage en autonomie.
+Ce guide vous aide à choisir une première expérience d’intelligence artificielle et à construire un parcours de cours, des fondations à la recherche. Vous apprendrez à résoudre un problème sous contraintes, à raisonner dans l’incertitude, à entraîner et déployer des modèles, à produire des images et de l’audio ou à tester une stratégie de marché sur des données historiques. Plusieurs parcours prolongent l’expérience par une vérification formelle, du comportement d’un algorithme ou d’un contrat intelligent jusqu’à la preuve d’un théorème en Lean 4.
+
+Deux partis pris structurent l'ensemble. D'abord une **double culture technique** : Python (PyTorch, Diffusers, PyMC, OpenSpiel) et .NET / C# (Semantic Kernel, Infer.NET, ML.NET) cohabitent au sein de notebooks exécutables, parce que l'IA appliquée se pratique dans les deux écosystèmes. Ensuite une **dualité simulation / preuve** : un concept est d'abord illustré numériquement, puis — quand c'est possible — formalisé et vérifié mécaniquement (Lean 4, Z3, vérification formelle). Les carnets en français associent exemples guidés et exercices pour le travail en autonomie. Certaines séries proposent aussi des versions Rust. Les guides indiquent le noyau, les données et les éventuels services nécessaires pour reproduire une expérience.
 
 Le catalogue rassemble **plusieurs centaines de notebooks pédagogiques** répartis sur les familles ci-dessous — le décompte exact par série est tenu à jour automatiquement dans le marqueur de catalogue ci-dessous, régénéré quotidiennement, qui fait foi. Une bonne porte d'entrée : **GenAI** pour la création assistée par IA, **QuantConnect** pour le ML appliqué à un domaine concret, ou **Search / GameTheory / SymbolicAI** pour les fondements algorithmiques et formels.
 
 > **À propos des nombres cités dans ce hub** : les **volumes** (notebooks par série, maturité, breakdown) sont *uniquement* ceux du marqueur `CATALOG-STATUS` ci-dessous — c'est lui qui fait foi, pas la prose (leçon #2572 : un compte en dur qui dérive avec le temps est une source de désalignement silencieux). En revanche, les **claims techniques précis** — exemples du livre *Hands-On AI Trading* implémentés, nombre d'architectures testées dans le Ladder ML-Training-Pipeline, lake phare par famille, volumétrie Lean — restent *dans la prose* parce qu'ils sont **spécifiques et stables**, vérifiés à la main dans les README de série correspondants ; un renvoi explicite est ajouté quand c'est utile.
+
+<a id="catalog-status"></a>
 
 <!-- CATALOG-STATUS
 series: ALL
@@ -17,7 +21,7 @@ maturity: BETA=2308, DRAFT=98, ALPHA=84, TEMPLATE=4
 
 <sub>*Marqueur auto-régénéré quotidiennement par `.github/workflows/catalog-cron.yml` (file [`COURSE_CATALOG.generated.md`](../COURSE_CATALOG.generated.md) — source de vérité sur les volumes et la maturité). Toute PR qui modifierait ce bloc est signalée par `catalog-drift.yml` (read-only, catalog-pr-hygiene R1).*</sub>
 
-Dernière mise à jour : 2026-12-05
+Vous préparez un cours ? Les [travaux pratiques qui relient plusieurs familles](#travaux-pratiques-qui-relient-plusieurs-familles) proposent trois sujets pour un binôme ou un groupe. Vous pouvez faire comparer deux calendriers sportifs, étudier le prix d’un examen médical ou faire vérifier les sources d’une réponse générée.
 
 ## Comment lire ce README
 
@@ -31,11 +35,27 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 
 **Où sont les preuves.** Les sorties committées sont des exécutions réelles (la [galerie de rendus](#galerie-de-rendus--un-aperçu-visuel-du-dépôt) en montre quatre), la [parité Python / .NET / Lean](#parité-python--net--lean--différenciant-structurant) dit ce que chaque famille prouve mécaniquement, et le [pont vers les preuves formelles](#pont-vers-les-preuves-formelles-lean-4--différenciant-coursia) cartographie les lakes Lean 4 branchés sur les carnets.
 
+### Choisir une première séance
+
+Vous pouvez lire les cellules et leurs sorties avant d’installer un noyau. Choisissez ci-dessous un résultat à expliquer. Avant de descendre jusqu’à la sortie, écrivez ce qui devrait changer si vous modifiiez une seule donnée.
+
+| Je veux apprendre à… | Point de départ | Premier essai | Suite du parcours |
+|---|---|---|---|
+| Trouver une solution sous contraintes | [Les états d’un aspirateur](Search/Part1-Foundations/Search-01-StateSpace.ipynb) | Dessiner les états accessibles en une action, puis chercher un chemin qui nettoie les deux pièces. | [Search](Search/README.md) et [Sudoku](Sudoku/README.md) pour passer du chemin à l’affectation de valeurs. |
+| Expliquer une conclusion | [Les facteurs de certitude](SymbolicAI/CLIPS/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | Repérer les règles qui utilisent la même observation. Que se passe-t-il si deux règles soutiennent la même conclusion ? | [SymbolicAI](SymbolicAI/README.md) pour les justifications et [Probas](Probas/README.md) pour l’inférence à partir d’un modèle probabiliste. |
+| Choisir quand les autres choisissent aussi | [Le dilemme du voyageur](GameTheory/GameTheory-02c-Travelers-Dilemma-Python.ipynb) | Calculer ce que rapporte une déclaration inférieure d’une unité à celle de l’autre joueur. | [GameTheory](GameTheory/README.md), puis [apprentissage par renforcement](ML/ApprentissageParRenforcement/README.md) pour les décisions répétées. |
+| Mesurer ce qu’un modèle a appris | [Les données et les modèles](ML/DataScienceWithAgents/02-ML-Cours/README.md) | Fixer les observations réservées au test et la règle simple à battre. | [ML](ML/README.md), puis [QuantConnect](QuantConnect/README.md) pour une prévision où la date de disponibilité de chaque donnée compte. |
+| Construire un assistant documentaire | [Recherche de passages](GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb) | Retrouver la phrase qui justifie la réponse et vérifier qu’elle est accessible au lecteur. | [GenAI](GenAI/README.md) pour l’application, [NLP](NLP/README.md) pour les représentations du texte. |
+| Confronter un modèle au phénomène décrit | [L’accès aux équipements](SciencesCalcul/Geographie/SIG-03-Accessibilite-Equipements-Localisation-Python.ipynb) | Comparer les distances à vol d’oiseau et par la route avant de proposer un nouveau site. | [Sciences et calcul](SciencesCalcul/README.md) pour choisir un contrôle indépendant dans chaque discipline. |
+| Étudier l’organisation causale d’un réseau | [Le problème de frontière](IIT/IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) | Relever tous les sous-systèmes qui maximisent Φ et comparer avec celui qu’affiche le logiciel. | [IIT](IIT/README.md) pour la structure à un instant donné, [ICT](IIT/ICT-Series/README.md) pour son évolution. |
+
+Pour travailler directement sur une application, les [études de cas](CaseStudies/README.md) précisent les acquis nécessaires à chaque projet. Les [ateliers transversaux](cross-series/README.md) permettent de reprendre une même notion dans un exercice interactif, une application à plusieurs agents ou un protocole d’évaluation.
+
 ## Vue d'ensemble
 
 | Famille | Ce qu'on y apprend | Porte d'entrée |
 |---|---|---|
-| **GenAI** | Générer des médias (image, audio, vidéo, texte) **en hébergeant les modèles soi-même** — donc comprendre leurs coûts et leurs limites — jusqu'à l'orchestration Semantic Kernel et le vibe-coding. | [GenAI](GenAI/README.md) |
+| **GenAI** | Générer des médias (image, audio, vidéo, texte) avec des modèles hébergés localement ou accessibles par API — donc comprendre leurs coûts et leurs limites — jusqu'à l'orchestration Semantic Kernel et le développement assisté avec [Vibe-Coding](GenAI/Vibe-Coding/README.md). Étudier l’évaluation et la sécurité des agents. | [GenAI](GenAI/README.md) |
 | **QuantConnect** | Le ML appliqué aux marchés : du premier backtest à une discipline de validation (walk-forward, multi-seed, coûts) sans laquelle tout résultat est une illusion. | [QuantConnect](QuantConnect/README.md) |
 | **SymbolicAI** | Comprendre et **prouver** : preuves Lean 4, smart contracts testés, web sémantique, argumentation, planification. | [SymbolicAI](SymbolicAI/README.md) |
 | **Search** | Réduire un espace de recherche exponentiel : algorithmes classiques, contraintes (CP-SAT), métaheuristiques, sur des applications réelles. | [Search](Search/README.md) |
@@ -45,11 +65,11 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 | **Information et calcul** | Le socle « mesurer, coder, compresser, protéger » : information, compression, signal, cryptographie. | [Informatique](SciencesCalcul/Informatique/README.md) |
 | **Physique** | Des modèles aux **calculs vérifiables** : lois de conservation, symétries, intégrales et information quantique, contrôlés par des voies de calcul indépendantes. | [Physique](SciencesCalcul/Physique/README.md) |
 | **NLP** | Du mot aux modèles du langage : étiquetage, n-grammes, CRF, grammaires probabilistes et représentations — sur CPU, sans clé d'API. | [NLP](NLP/README.md) |
-| **SciencesCalcul** | Passer d'une question scientifique à un calcul contrôlable : cinq portes (mathématiques, physique, biologie, information, droit). | [SciencesCalcul](SciencesCalcul/README.md) |
+| **SciencesCalcul** | Passer d'une question scientifique à un calcul contrôlable : mathématiques, physique, biologie, informatique, droit et géographie. | [SciencesCalcul](SciencesCalcul/README.md) |
 | **GameTheory** | L'optimisation quand les autres aussi optimisent : jeux combinatoires et équilibres, choix social porté en Lean 4. | [GameTheory](GameTheory/README.md) |
 | **ML** | Le ML classique sans folklore, avec ses **jumeaux de parité** Python (sklearn) ⇄ .NET (ML.NET) ; sous ML, l'apprentissage par renforcement (RL) : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [ML](ML/README.md) · [RL](ML/ApprentissageParRenforcement/README.md) |
 | **CaseStudies** | Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème. | [CaseStudies](CaseStudies/README.md) |
-| **IIT** | La théorie de l'information intégrée et la mesure Phi, prolongée vers les trajectoires causales et l'émergence — la frontière la plus spéculative. | [IIT](IIT/README.md) |
+| **IIT** | La théorie de l'information intégrée et la mesure Phi, prolongée vers les trajectoires causales et l'émergence — la frontière la plus spéculative. | [IIT](IIT/README.md) · [ICT](IIT/ICT-Series/README.md) |
 | **cross-series** | Annexe transversale : des projets capstones qui rejouent plusieurs séries sur une application de bout en bout. | [cross-series](cross-series/README.md) |
 
 ### Les familles en détail
@@ -74,7 +94,7 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 
 **[NLP](NLP/README.md)** — Le traitement automatique des langues, du mot aux modèles. La série part des tokens, lemmes, catégories et dépendances, puis construit n-grammes et lissages, CRF, grammaires probabilistes (CYK) et représentations vectorielles — sur de petits corpus où l'on peut suivre les calculs et examiner les erreurs phrase par phrase, sans clé d'API. Série **plate** assumée : la numérotation continue ordonne la progression, les approfondissements vivent dans les carnets.
 
-**[SciencesCalcul](SciencesCalcul/README.md)** — Cinq portes disciplinaires — mathématiques, physique, biologie, information, droit — réunies par une même exigence : dire ce qu'un calcul établit. Les disciplines restent distinctes (un calcul exact, une simulation et une preuve ne répondent pas à la même question), et les rapprochements entre portes se lisent dans les approfondissements du README de série.
+**[SciencesCalcul](SciencesCalcul/README.md)** — Six portes disciplinaires — mathématiques, physique, biologie, informatique, droit et géographie — réunies par une même exigence : dire ce qu'un calcul établit. Les disciplines restent distinctes (un calcul exact, une simulation et une preuve ne répondent pas à la même question), et les rapprochements entre portes se lisent dans les approfondissements du README de série.
 
 **[GameTheory](GameTheory/README.md)** — Que devient l'optimisation quand les autres aussi optimisent ? Jeux combinatoires avec OpenSpiel, équilibres à la von Neumann, et un volet formel singulier : les théorèmes du choix social (Arrow, Sen, la valeur de Shapley) portés en Lean 4 — démontrés mécaniquement, pas seulement énoncés.
 
@@ -102,11 +122,18 @@ GenAI
 ├── PostTraining/ - Chaîne SOTA : SFT, DPO, GRPO, RLVR
 ├── CaseStudies/ - Études de cas étudiants
 ├── Plateformes-Conversationnelles/ - OWUI (tour + QA Playwright E2E) + AI-Engine WordPress
+├── 3D/ - Rendu neuronal et synthèse de vues
+├── Security/ - Supervision, contrôle des agents et sécurité des outils
+├── Integrations-DotNet/ - Aspire, Orleans, CopilotSDK, Scrutor, CSharpRepl et EF Core
+├── FallacyDetection/ et HumorDetection/ - Annotation de corpus et évaluation
 ├── Vibe-Coding/ - Claude-Code + Roo-Code + Claw-Systems + Claudish
 └── RAG-et-Memoire-Semantique/ - Qdrant, embeddings, grounding SDDD
 
 QuantConnect
 ├── Python/ - Cours progressifs QC-Py (fondamentaux → stratégies)
+├── CSharp/ - Valorisation des dérivés et validité des backtests
+├── research/ - Expériences sur données locales
+├── kelly_lean/ - Dimensionnement de position
 ├── projects/ - Stratégies backtestées et ML (GARCH, Kelly, ensemble)
 ├── ML-Training-Pipeline/ - Pipeline training thermal-safe + Ladder #1409 (6 niveaux)
 └── partner-course-quant-trading/ - Cours partenaire Hands-On AI Trading
@@ -118,26 +145,33 @@ SymbolicAI
 ├── Planners/ - PDDL, Fast-Downward, OR-Tools, LLM planning
 ├── Tweety/ - Logiques classiques, argumentation (Dung, Walton-Krabbe)
 ├── SMT/ - Z3, Satisfiability Modulo Theories (LINQ C# + Python)
+├── CLIPS/ - Règles et facteurs de certitude
+├── SymPy/ - Calcul formel
 └── ArgumentAnalysis/ - Analyse d'arguments
 
 Search
 ├── Part1-Foundations/ - BFS, A*, Minimax, MCTS (agents et espaces d'états)
 ├── Part2-CSP/ - Propagation de contraintes, CP-SAT
+├── Part3-Cas-pratiques/ - Projets réels (planning, routage, niveaux)
 ├── Part4-Metaheuristics/ - Génétique, recuit, essaims, MGS
-├── Applications/ - Projets réels (planning, routage, niveaux)
+├── Part5-Frontieres/ - Mise à l’épreuve des garanties sur des instances concrètes
 └── search_lean/ - Lake d'optimalité A* (consistance + heuristique)
 
 Probas
 ├── Infer/ - notebooks Infer.NET (graphes de facteurs, C#)
 ├── PyMC/ - notebooks PyMC (MCMC, Python) — miroir Infer
+├── Fondations/ - Échantillonnage et diagnostics
+├── Applications/ - Modèles probabilistes appliqués
+├── Causalite/ - Observation et intervention
 └── DecisionTheory/ - Arc décision DecInfer 1-10 (vNM, Gittins, Thompson) + Causalité (do(·) Pearl cross-paradigmes) + lake decision_theory_lean (axiomes VNM + Gittins)
 
 Sudoku
-└── (à plat) - 19 problèmes × N méthodes : Backtracking → CNN/LLM
-    ├── 1..9 méthodologies (Python + C# jumeaux)
-    └── 10..19 spécialisations (Z3, OR-Tools, Choco, Lean, LLM, NN)
+├── Carnets à la racine - Une grille, plusieurs représentations, du retour arrière aux CNN et LLM
+├── 01 à 09 - Méthodes de résolution (Python, C# et Rust selon le carnet)
+├── 10 à 19 - Spécialisations (Z3, OR-Tools, Choco, Lean, LLM, réseaux de neurones)
+└── 20 à 24 - Corpus, difficulté, symétries et recherche de programmes
 
-Complexity
+Complexity (sous SciencesCalcul/Informatique/)
 └── (à plat) - hommages fondateurs exécutés : Hartmanis-Stearns (hiérarchie temps, machines comptées), conjectures online (secrétaire matroïdal, k-server), Aaronson-Arkhipov (permanente/BosonSampling, Ryser réemployé de Sudoku-15)
 
 Informatique (sous SciencesCalcul/)
@@ -148,7 +182,7 @@ Informatique (sous SciencesCalcul/)
 ├── Automata/ - Automates finis, expressions régulières, machines de Turing
 └── Complexity/ - Machines comptées pas à pas, busybeaver_lean
 
-Physique
+Physique (sous SciencesCalcul/)
 ├── Chaines/ - Les axiomes de la mécanique quantique en chaîne : intrication, Born et unitarité, mesure POVM
 ├── Constructeur/ - Les lois comme tâches (Python, C#, et un carnet Rust)
 ├── Integrales/ - Triangle scalaire, sunrise, bulle : les intégrales de la théorie des champs
@@ -162,10 +196,15 @@ NLP
 SciencesCalcul
 ├── Mathematiques/ - Calculs exacts et résidus
 ├── Biologie/ - Structures, séquences, évolution, dynamiques
+├── Physique/ - Modélisation et contrôles numériques
+├── Informatique/ - Information, calcul et complexité
+├── Geographie/ - Projections, accessibilité et localisation
 └── Droit/ - Recherche bornée sur un cas juridique
 
 GameTheory
 ├── (à plat) - Nash, Minimax, Coopétition, MARL, Mechanism Design
+├── Coalitions/ et Dynamics/ - Partage des gains et évolution des comportements
+├── GameTheory-17-MultiAgent-RL/ - Apprentissage et information privée
 ├── SocialChoice/ - Arrow, Sen, Condorcet (Lean 4)
 └── *_lean/ + lean_game_defs(_ext)/ - 8 lakes (game_theory_lean [Arrow, Shapley, Stable Marriage], conway_cgt_lean, minimax_lean, assignment_lean, asymmetric_information_lean, social_choice_lean_peters [lake de référence externe, sous SocialChoice/], lean_game_defs, lean_game_defs_ext — ces deux derniers en `lakefile.toml`, pas `.lean`)
 
@@ -176,6 +215,7 @@ ML
 └── DataScienceWithAgents/ - Agents Python sklearn + ONNX jumeaux
 
 CaseStudies
+├── Audit-Algorithme/ - Étudier le comportement d’un algorithme
 ├── Diagnostic-Medical/ - LLM-assisted diagnosis
 ├── Planification-Oncologie/ - Planification oncologique
 └── Reseau-Electrique-Intelligent/ - Optimisation énergétique
@@ -185,6 +225,9 @@ IIT
 └── (à plat) - notebooks PyPhi : Intro, Advanced, Coarse-Graining Phi
 
 cross-series/
+├── AgentSystems/ - Composer des agents
+├── Evaluation-Livraison/ - Évaluer une réalisation
+├── NotionsInteractives/ - Explorer les effets d’un paramètre
 └── (capstones) - Projets transversaux multi-séries (ex. matching-cv : ML + GenAI + GameTheory)
 ```
 
@@ -250,7 +293,7 @@ Le dépôt sert ainsi doublement de support de cours : par son contenu, et comme
 ### QuantConnect / Finance
 - **LEAN Engine**: Backtesting, live trading, optimisation
 - **sklearn / XGBoost / PyTorch**: Modèles ML financiers
-- **QuantConnect Cloud**: projets et backtests cloud (volume exact → [CATALOG-STATUS](#catalog-status) ci-dessus + [hub QuantConnect](QuantConnect/README.md))
+- **QuantConnect Cloud**: projets et backtests cloud (volume exact → [catalogue généré](../COURSE_CATALOG.generated.md) + [hub QuantConnect](QuantConnect/README.md))
 - **Hands-On AI Trading**: les exemples du livre (chapitres 04 à 08) sont rattachés aux notebooks et aux projets de la série, avec le statut de chaque exemple (couvert, partiel, ébauche, absent) : [inventaire du livre](QuantConnect/BOOK_MAPPING.md)
 
 ### Infrastructure
@@ -291,6 +334,20 @@ dotnet restore dotnet/MyIA.CoursIA.sln
 cd docker-configurations/services/comfyui-qwen
 docker-compose up -d
 ```
+
+## Travaux pratiques qui relient plusieurs familles
+
+### Construire un calendrier et défendre le choix du modèle
+
+Dans [le tournoi sportif](Search/Part3-Cas-pratiques/App-15-SportsScheduling-Python.ipynb), la distance totale reste fixe si chaque paire d’équipes se rencontre une fois. Proposez deux contraintes qui changent la vie des joueurs. Dessinez ensuite le graphe du tournoi comme dans [la coloration des arêtes](Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb). Indiquez laquelle de vos contraintes est visible sur le graphe coloré et quelle information supplémentaire il faut pour contrôler l’autre. Le travail à rendre est un calendrier accompagné d’un exemple que votre première modélisation aurait accepté à tort.
+
+### Donner un prix à une mesure puis laisser les acteurs réagir
+
+En [souscription d’assurance](Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb), calculez le gain moyen d’un examen avant et après son coût. Passez ensuite au [bilan de l’assureur](GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb). Lorsque les tarifs changent, qui accepte encore le contrat ? Présentez deux calculs séparés, le premier à population fixée, le second sur la population qui décide de souscrire.
+
+### Faire vérifier une réponse par un autre lecteur
+
+Le [graphe du cursus](SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb) permet de retrouver la série à laquelle appartient un carnet. Posez la même question à un [assistant documentaire](GenAI/Plateformes-Conversationnelles/Open-WebUI/00-Tour-Plateforme/README.md). Donnez à un camarade la requête, le chemin dans le graphe et le passage cité. Demandez-lui de reproduire la réponse avec son propre compte, puis de distinguer une erreur dans les données, une erreur de génération et un problème de droits.
 
 ## Parcours recommandé
 
