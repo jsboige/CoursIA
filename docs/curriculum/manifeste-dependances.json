@@ -1,16 +1,16 @@
 {
   "schema_version": 2,
-  "generated_from": "12582bb8a58841ac81558556c22815ff203114c4",
+  "generated_from": "1d495bbaa04292f123fbb5058e5682faa13f37f2",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 24377,
-    "notebooks": 2739,
+    "tracked_files": 24383,
+    "notebooks": 2740,
     "dependency_files": 59,
     "curriculum_dependency_files": 51,
     "infra_dependency_files": 8,
     "groups": 306,
     "series": 13,
-    "included": 82,
+    "included": 81,
     "conflicts": 54,
     "version_normalization_fallbacks": 0
   },
@@ -6801,7 +6801,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -21788,11 +21788,11 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 15,
-        "coursia-argumentanalysis": 39,
+        "coursia-argumentanalysis": 40,
         "python3": 2,
         "rust": 12
       },
-      "notebook_count": 68,
+      "notebook_count": 69,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
@@ -21804,14 +21804,18 @@
         "gpu": false,
         "gpu_notebooks": [],
         "api_key_count": 3,
-        "network_services": [],
+        "network_services": [
+          "planners-fast-downward"
+        ],
         "local_endpoints": [
           "127.0.0.1:5002",
-          "localhost:11434"
+          "localhost:11434",
+          "localhost:8200"
         ],
-        "service_call_count": 14,
-        "dynamic_service_calls": 14,
+        "service_call_count": 17,
+        "dynamic_service_calls": 17,
         "companion_files": [
+          "MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py",
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/collective_adoption.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/concept_inoculation.py",
@@ -21820,17 +21824,21 @@
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/symbol_invention.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/truth_maintenance.py",
           "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_dated_graphs_mod.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_atms_core.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_config.py"
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_atms_core.py"
         ]
       },
-      "verdict": "inclus",
-      "service_optionnel": false,
+      "verdict": "service optionnel",
+      "service_optionnel": true,
       "motifs": [
+        {
+          "origin": "declaration",
+          "policy": "container_services",
+          "text": "service conteneurise requis (patron Planners) : planners-fast-downward"
+        },
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 14"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 17"
         }
       ],
       "gaps": [
@@ -26508,7 +26516,6 @@
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
@@ -26548,7 +26555,6 @@
         ">=1.4"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety"
@@ -26902,7 +26908,6 @@
         ">=1.6.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
@@ -27012,7 +27017,6 @@
         ">=2.0.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
@@ -27152,7 +27156,6 @@
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -27444,7 +27447,6 @@
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests",
@@ -27530,7 +27532,6 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
@@ -27576,7 +27577,6 @@
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety",
@@ -27648,7 +27648,6 @@
         ">=2.28"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -27771,7 +27770,6 @@
         ">=1.39.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",

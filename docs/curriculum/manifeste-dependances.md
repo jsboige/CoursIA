@@ -1,8 +1,8 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `12582bb8a58841ac81558556c22815ff203114c4`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `1d495bbaa04292f123fbb5058e5682faa13f37f2`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
-Mesure : 2739 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 306 groupes de repertoires, 82 groupes inclus dans l'image CPU, 54 conflits de versions.
+Mesure : 2740 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 306 groupes de repertoires, 81 groupes inclus dans l'image CPU, 54 conflits de versions.
 
 **Origine des motifs** : `mesure` = deduit d'une lecture du depot ; `declaration` = regle ecrite dans la politique versionnee, contestable.
 
@@ -273,7 +273,7 @@ Mesure : 2739 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/Search/_archive` | Search | _archive | Python | aucun | 2 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Sudoku` | Sudoku | - | .NET, Rust, Python, autre | MyIA.AI.Notebooks/Sudoku/requirements.txt | 62 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (JAX, PyTorch (roues CUDA)) | python-dotenv |
 | `MyIA.AI.Notebooks/SymbolicAI` | SymbolicAI | - | .NET | aucun | 1 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` | SymbolicAI | ArgumentAnalysis | autre, .NET, Rust, Python | MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt | 68 | non | 3 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 14 | scikit-learn, torch, torchvision |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` | SymbolicAI | ArgumentAnalysis | autre, .NET, Rust, Python | MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt | 69 | non | 3 | planners-fast-downward | **service optionnel** | oui | declaration : service conteneurise requis (patron Planners) : planners-fast-downward ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 17 | scikit-learn, torch, torchvision |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive` | SymbolicAI | ArgumentAnalysis | Python | aucun | 4 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic` | SymbolicAI | ArgumentAnalysis | Python | aucun | 1 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Clips` | SymbolicAI | Clips | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
@@ -403,9 +403,9 @@ Mesure : 2739 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `google-generativeai` | a resoudre | 1 | non |
 | `graphviz` | a resoudre | 13 | non |
 | `httpx` | a resoudre | 1 | oui |
-| `ipykernel` | 7.4.0 | 12 | oui |
+| `ipykernel` | 7.4.0 | 11 | oui |
 | `ipywidgets` | a resoudre | 13 | oui |
-| `jpype1` | 1.8.0 | 4 | oui |
+| `jpype1` | 1.8.0 | 3 | oui |
 | `jupyter` | a resoudre | 9 | non |
 | `jupyter-kernel-gateway` | a resoudre | 3 | oui |
 | `jupyterlab` | a resoudre | 1 | non |
@@ -426,18 +426,18 @@ Mesure : 2739 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `mpmath` | a resoudre | 1 | non |
 | `mpyc` | a resoudre | 7 | non |
 | `nashpy` | a resoudre | 7 | non |
-| `nest-asyncio` | 1.6.0 | 13 | oui |
+| `nest-asyncio` | 1.6.0 | 12 | oui |
 | `networkx` | a resoudre | 15 | oui |
 | `numpy` | a resoudre | 28 | oui |
 | `open-spiel` | a resoudre | 7 | oui |
-| `openai` | 2.54.0 | 21 | oui |
+| `openai` | 2.54.0 | 20 | oui |
 | `opentelemetry-api` | 1.45.2 | 1 | oui |
 | `opentelemetry-sdk` | a resoudre | 1 | non |
 | `optuna` | a resoudre | 7 | oui |
 | `ortools` | a resoudre | 14 | oui |
 | `owlready2` | a resoudre | 1 | non |
 | `owlrl` | a resoudre | 1 | non |
-| `pandas` | 3.0.6 | 28 | oui |
+| `pandas` | 3.0.6 | 27 | oui |
 | `papermill` | a resoudre | 6 | non |
 | `phe` | a resoudre | 7 | non |
 | `playwright` | a resoudre | 1 | non |
@@ -456,25 +456,25 @@ Mesure : 2739 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `pyproj` | a resoudre | 1 | non |
 | `pyshacl` | a resoudre | 1 | non |
 | `pysui` | a resoudre | 7 | non |
-| `pytest` | 9.2.0 | 13 | oui |
+| `pytest` | 9.2.0 | 12 | oui |
 | `pytest-asyncio` | a resoudre | 1 | non |
 | `pytest-html` | a resoudre | 1 | non |
 | `pytest-playwright` | a resoudre | 1 | non |
 | `python-bitcoinlib` | a resoudre | 7 | non |
 | `python-constraint` | a resoudre | 6 | non |
-| `python-dotenv` | 1.2.4 | 28 | oui |
-| `python-sat` | 1.9.dev25 | 17 | oui |
+| `python-dotenv` | 1.2.4 | 27 | oui |
+| `python-sat` | 1.9.dev25 | 16 | oui |
 | `pyvis` | a resoudre | 1 | non |
 | `rasterio` | a resoudre | 1 | non |
 | `rdflib` | a resoudre | 1 | oui |
 | `realalg` | a resoudre | 1 | non |
 | `reasonable` | a resoudre | 1 | non |
-| `requests` | 2.34.2 | 12 | oui |
+| `requests` | 2.34.2 | 11 | oui |
 | `rustuna` | a resoudre | 6 | non |
 | `scikit-learn` | a resoudre | 16 | oui |
 | `scipy` | a resoudre | 18 | oui |
 | `seaborn` | a resoudre | 16 | non |
-| `semantic-kernel` | 1.47.0 | 13 | oui |
+| `semantic-kernel` | 1.47.0 | 12 | oui |
 | `shapely` | a resoudre | 1 | non |
 | `snappy` | a resoudre | 1 | non |
 | `sparqlwrapper` | a resoudre | 1 | non |

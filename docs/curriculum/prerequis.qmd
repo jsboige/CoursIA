@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1650. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1709. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -197,14 +197,15 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 21 | 14 % |
-| Compression | 142 / 142 | 23 / 32 | 71 % |
-| GameTheory | 194 / 194 | 57 / 290 | 19 % |
+| Compression | 142 / 142 | 23 / 33 | 69 % |
+| GameTheory | 194 / 194 | 57 / 291 | 19 % |
 | IIT | 62 / 62 | 10 / 172 | 5 % |
 | Planners | 111 / 111 | 26 / 33 | 78 % |
-| Probas | 135 / 135 | 34 / 120 | 28 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 26 | 11 % |
+| Probas | 135 / 135 | 34 / 121 | 28 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 44 | 6 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
-| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 95 | 25 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
+| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 101 | 23 % |
 | Search | 121 / 121 | 26 / 241 | 10 % |
 | SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 51 | 15 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
@@ -236,21 +237,27 @@ flowchart LR
     s3["Probas"]
     s4["Search"]
     s5["Z3-Linq2Z3"]
-    s6["Planners"]
-    s7["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
+    s6["IIT"]
+    s7["SciencesCalcul (`sciencescalcul-mathematiques-nombres`)"]
+    s8["Planners"]
+    s9["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
     s0 ---|"6 notions"| s1
     s2 ---|"3 notions"| s3
     s2 ---|"Jeu a somme nulle"| s4
     s2 ---|"Insatisfiabilité comme preuve…"| s5
-    s6 ---|"Empreinte des axiomes d'une preuve"| s7
-    s6 ---|"20 notions"| s4
-    s6 ---|"Ordonnancement d'atelier…"| s5
+    s6 ---|"Inverse modulaire"| s7
+    s8 ---|"Empreinte des axiomes d'une preuve"| s9
+    s8 ---|"Contrôle par témoins indépendants…"| s7
+    s8 ---|"20 notions"| s4
+    s8 ---|"Ordonnancement d'atelier…"| s5
+    s7 ---|"Contrôle par témoins indépendants…"| s4
+    s7 ---|"Largeur des entiers fixes et…"| s5
     s4 ---|"Ordonnancement d'atelier…"| s5
 ```
 
 ### Arêtes de prérequis inter-séries
 
-Aucune : sur 1650 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
+Aucune : sur 1709 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
 les prérequis référencés restent tous dans leur série d'origine.
 
 ### Notions qui relient les séries
@@ -262,7 +269,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-32 alignement(s) déclaré(s) entre séries :
+36 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -287,6 +294,10 @@ citée dans un carnet d'une autre série.
 | Statut d'un résultat : mesuré, cité, ouvert | SciencesCalcul (`sciencescalcul-mathematiques`) | Statut d'un résultat | BioMedecine | close |
 | Statuts établi, cité et ouvert | SciencesCalcul (`sciencescalcul-mathematiques`) | Statut d'un résultat | BioMedecine | close |
 | Empreinte des axiomes d'une preuve | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | Audit des axiomes d'une preuve | Planners | exact |
+| Inverse modulaire | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Inverse modulaire et rang sur F_p | IIT | close |
+| Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Planners | close |
+| Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
+| Largeur des entiers fixes et débordement arithmétique | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Bit-vectors et débordement arithmétique | Z3-Linq2Z3 | close |
 | Jeu a somme nulle | Search | Jeu à somme nulle | GameTheory | exact |
 | Contraintes globales | Search | Contraintes globales | Planners | exact |
 | Modèle CSP : variables, domaines, contraintes | Search | Modèle CSP : variables, domaines, contraintes | Planners | exact |
