@@ -1,62 +1,61 @@
-# `myia_nb` — l'aide partagée des carnets Rust
+# `myia_nb` — comparer les sorties des carnets Rust et Python
 
-Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs et la mesure d'un temps d'exécution.
+[↑ Séries du cours](../../../README.md) · [Exécuter un carnet Rust](../../../../docs/reference/kernels-runtime.md) · [Guide de portage](../../../../docs/reference/rust-porting-spec.md)
 
-## Pourquoi une crate
+Le solveur de Sudoku termine par `Résolu en 0.3 ms : True` en Rust et `Résolu en 3.1 ms : True` en Python. Dans les deux sorties enregistrées, la grille est résolue. La durée varie. Si l’un des programmes écrivait `true`, une comparaison ligne à ligne signalerait encore une différence. Laquelle mérite une enquête ?
 
-Les carnets Rust comparent leurs sorties à celles de leur jumeau Python : `True`/`False`, `[1, 2, 3]`, `['a', 'b']`, `(1, 2)`. Ces fonctions d'affichage étaient recopiées dans chaque carnet, et les copies ont dérivé — la même fonction de booléen s'écrit avec deux types de retour différents selon le carnet, ce qui fait diverger la sortie visible d'un carnet à l'autre. Une version unique, versionnée et testée, remplace les copies.
+La bibliothèque locale `myia_nb` donne aux carnets Rust des conventions communes pour écrire un résultat et chronométrer un appel. **Séparez le texte imprimé, la valeur calculée et le temps de calcul.** Chacun demande un contrôle différent.
 
-La crate ne réduit pas le nombre de lignes de chaque carnet, et le `:dep` **coûte** un chargement par exécution (mesuré sur le carnet pilote : quelques secondes, body de la PR de livraison). Ce qu'elle supprime, c'est la dérive des copies — pas le temps de démarrage.
+## Comment lire ce README — Découverte
 
-## Utilisation dans un carnet
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour un premier essai, [affichez un booléen](#afficher-un-premier-verdict). Pour comparer des exécutions, [lisez les carnets par paires](#lire-les-carnets-par-paires). Pour reprendre un carnet existant, [vérifiez les imports](#réutiliser-la-bibliothèque-dans-un-autre-carnet) avant toute modification.
 
-Le `:dep` se pose **en tête du premier bloc de code**, une seule fois :
+## Afficher un premier verdict
+
+Dans un noyau Rust `evcxr` ouvert depuis le dossier [Sudoku](../../../Sudoku/README.md), placez la dépendance une seule fois en tête du premier bloc de code. Un ajout tardif peut provoquer une recompilation et la perte des variables de la session.
 
 ```rust
 :dep myia_nb = { path = "../Config/rust/myia_nb" }
 use myia_nb::py_bool;
+let valide = 2 + 2 == 4;
+println!("{} / {}", valide, py_bool(valide));
 ```
 
-**Le chemin est relatif au dossier du carnet**, pas à la racine du dépôt : le noyau résout un `path` de dépendance contre son répertoire de travail, qui est celui du carnet. Un carnet un niveau sous `MyIA.AI.Notebooks/` (comme `Sudoku/`) porte `../Config/rust/myia_nb`, deux niveaux `../../Config/rust/myia_nb`. Le chemin se calcule, il ne se recopie pas :
+On lit `true / True`. Le test a eu lieu une seule fois. La première écriture utilise l’affichage de Rust, la seconde emprunte une chaîne statique à la bibliothèque. Le chemin part du répertoire de travail du noyau. Depuis `SymbolicAI/SemanticWeb`, il faut remonter de deux niveaux avec `../../Config/rust/myia_nb`.
+
+## Lire les carnets par paires
+
+| Expérience | Deux lectures | Ce qu'on y apprend |
+|---|---|---|
+| Sudoku et diagrammes de décision | [Rust](../../../Sudoku/Sudoku-14-BDD-Rust.ipynb) · [Python](../../../Sudoku/Sudoku-14-BDD-Python.ipynb) | Comparer d’abord le verdict sur une grille valide puis sur une grille invalide. Un seul chronométrage par langage ne permet pas de classer les solveurs. |
+| Contraintes SHACL | [Rust](../../../SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb) · [Python](../../../SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb) | Retrouver la contrainte violée, puis la correction qui fait passer le verdict à `True`. Une autre contrainte peut encore échouer plus loin. |
+| Extension d’une ontologie | [Rust](../../../SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb) · [Python](../../../SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb) | L’état inféré passe de 32 à 43 triplets côté Rust et de 174 à 196 côté Python. Chercher quel fait nouveau chaque moteur déduit et quelles règles il applique avant de comparer les totaux. |
+
+## Approfondissements — Licence et Master
+
+### Choisir une représentation
+
+Les trois carnets emploient surtout `py_bool`. Les [fonctions et leurs tests](src/lib.rs) précisent ce qui se passe pour les autres types.
+
+| Besoin | Fonction | Point de vigilance |
+|---|---|---|
+| Afficher un booléen ou en garder une copie | `py_bool`, `py_bool_string` | La première renvoie `&'static str`, la seconde une `String`. Pour une tranche, `py_bool_list` donne `[True, False]`. |
+| Conserver les guillemets des chaînes | `py_str`, `py_str_list` | Les apostrophes, tabulations et retours à la ligne comptent quand on compare les sorties. |
+| Afficher une liste ou un tuple | `py_list`, `py_tup` | Le tuple à un élément conserve sa virgule, comme `(1,)`. Les éléments suivent `Display` de Rust. Un flottant comme `2.0` peut s’écrire `2`. |
+| Mesurer un appel | `time_it`, `ms` | `time_it` appelle une fois la fonction et rend le résultat avec sa durée. `ms` écrit cette durée en millisecondes avec trois décimales. |
+
+Pour mesurer le solveur seul, préparez la grille avant l’appel à `time_it`. Pour mesurer un démarrage complet, incluez aussi le chargement du noyau et de ses dépendances. Ces deux expériences répondent à des questions différentes.
+
+### Réutiliser la bibliothèque dans un autre carnet
+
+Depuis la racine du dépôt, ces commandes testent la [bibliothèque sans dépendance](Cargo.toml), puis examinent le carnet pilote.
 
 ```bash
-python scripts/notebook_tools/wire_myia_nb.py --apply <carnet>
+cargo test --offline --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
+python scripts/notebook_tools/wire_myia_nb.py --check MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Rust.ipynb
+python scripts/notebook_tools/check_rust_notebook_contract.py MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Rust.ipynb
 ```
 
-Un `:dep` ajouté en cours de carnet recompile la session et efface les variables déjà saisies : il ne bouge pas de la tête (le validateur `check_rust_notebook_contract.py` le refuse).
+Le [script de raccordement](../../../../scripts/notebook_tools/wire_myia_nb.py) calcule le chemin et reconnaît deux définitions locales de `py_bool`. Avec `--apply`, il modifie le carnet et peut importer `py_bool_string as py_bool` pour préserver le type du résultat. Relisez les autres fonctions signalées. Un `py_list` local peut très bien décoder un masque de bits.
 
-## API
-
-| Fonction | Sortie |
-|---|---|
-| `py_bool(b)` | `True` / `False`, en `&'static str` |
-| `py_bool_string(b)` | même texte, en `String` |
-| `py_bool_list(v)` | `[True, False]` |
-| `py_list(v)` | `[1, 2, 3]` |
-| `py_str_list(v)` | `['a', 'b']` (representation `repr`) |
-| `py_tup(v)` | `(1, 2)`, `(1,)` pour un singleton, `()` pour le vide |
-| `time_it(f)` | le résultat du calcul et sa `Duration` ; le calcul est exécuté **une fois** |
-| `ms(d)` | `12.345 ms`, trois décimales |
-
-## Migrer une définition locale
-
-| Définition locale | Remplacement |
-|---|---|
-| `fn py_bool(x: bool) -> &'static str { if x { "True" } else { "False" } }` | `use myia_nb::py_bool;` |
-| même corps, `.to_string()` sur les deux branches, retour `String` | `use myia_nb::py_bool_string as py_bool;` — le nom appelé est conservé, aucun site d'appel ne bouge |
-
-**Rien d'autre ne se migre à l'aveugle.** Les variantes de `py_list` / `py_tup` mesurées sur `main` diffèrent par le type d'argument et parfois par la sémantique (une fonction homonyme affiche un masque de bits : ce n'est pas un formateur de tranche). Le fixer les **signale** sans les toucher ; une adoption est un geste par carnet, relu.
-
-## Construire et tester
-
-```bash
-cargo test --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
-```
-
-Aucune dépendance, aucun réseau : la crate se construit avec la toolchain épinglée du pli 0. Le dossier `target/` et le fichier `Cargo.lock` sont ignorés : une bibliothèque sans dépendance ne publie pas de verrou, dont le format dépend de la version de `cargo` qui l'a produit.
-
-## Référence
-
-- [rust-porting-spec.md](../../../../docs/reference/rust-porting-spec.md) § « L'aide partagée ne se recopie pas » — la règle de `:dep` et de migration
-- [kernels-runtime.md](../../../../docs/reference/kernels-runtime.md) § Rust — toolchain, exécution, timings, `:dep` en tête
-- Pli 3 de l'Epic [Parité Rust #26510](https://github.com/jsboige/CoursIA/issues/26510) — organe 3 : [#27098](https://github.com/jsboige/CoursIA/issues/27098)
+Le [validateur](../../../../scripts/notebook_tools/check_rust_notebook_contract.py) examine la position des dépendances, certaines macros d’arrêt et les compteurs d’exécution. Pour vérifier le calcul, redémarrez ensuite le noyau, rejouez le carnet dans l’ordre et confrontez ses résultats à ceux du jumeau Python.
