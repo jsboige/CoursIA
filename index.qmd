@@ -38,8 +38,7 @@ toc: false
 MyIA.AI.Notebooks/         # Séries pédagogiques par thème
   Search/                  # Algorithmes de recherche + métaheuristiques
   Sudoku/                  # Résolution multi-paradigme
-  ML/                      # Machine Learning (.NET C#)
-  RL/                      # Reinforcement Learning (Python)
+  ML/                      # Machine Learning (.NET C#, Python) : ML.NET, apprentissage symbolique, apprentissage par renforcement (RL)
   GameTheory/              # Théorie des jeux + Lean (Arrow, Sen)
   GenAI/                   # IA générative multimodale (image, audio, texte, Semantic Kernel, Vibe Coding)
   Probas/                  # Probabilités (Infer.NET, PyMC)
