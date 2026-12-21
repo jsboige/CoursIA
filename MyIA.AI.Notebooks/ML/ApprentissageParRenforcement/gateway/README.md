@@ -17,6 +17,8 @@ Les deux carnets disposent du plan de la grille, des probabilités de déplaceme
 
 ## Comment lire ce README — Découverte
 
+Pour apprendre la programmation dynamique, commencez par le cours RL-05. Ce dossier de service expose les deux algorithmes du cours dans des modules Python testables hors noyau, chacun associé à un point d’entrée `POST`.
+
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Suivez un déplacement sur la grille, puis comparez les compteurs. Si vous connaissez l'espérance et les boucles Python, [un exemple à deux états](#deux-états-pour-vérifier-le-calcul-à-la-main) permet de retrouver les valeurs sur papier. La dernière expérience sépare le calcul local du transport HTTP.
 
 - **Pour préparer une requête**, consultez le [contrat](#contrat), le [démarrage](#démarrage) et les [exemples mesurés](#exemples-mesurés).
@@ -27,8 +29,8 @@ Les deux carnets disposent du plan de la grille, des probabilités de déplaceme
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Itération de la valeur](mdp-value-iteration-service.ipynb) | Évaluer les conséquences de chaque direction, puis lire la politique gloutonne, la valeur approchée, le nombre de balayages et le témoin de convergence. Examiner le refus d’une transition invalide. | Licence, probabilités | [Lire la grille](#valeur-dun-pas-vers-lest) |
-| 02 | [Itération de la politique](mdp-policy-iteration-service.ipynb) | Évaluer une politique fixée, l'améliorer et comparer les décisions aux résultats du premier calcul. Lire le nombre de cycles, le témoin de convergence et le message d’erreur du deuxième essai. | Licence, programmation dynamique | [Interpréter les compteurs](#deux-critères-darrêt) |
+| 01 | [Itération de la valeur](mdp-value-iteration-service.ipynb) | Évaluer les conséquences de chaque direction, puis lire la politique gloutonne, la valeur approchée, le nombre de balayages et le témoin de convergence. Examiner le refus d’une transition invalide avec `status: invalid`, sans exception levée. | Licence, probabilités | [Lire la grille](#valeur-dun-pas-vers-lest) |
+| 02 | [Itération de la politique](mdp-policy-iteration-service.ipynb) | Évaluer une politique fixée, l'améliorer et comparer les décisions aux résultats du premier calcul. Lire le nombre de cycles, le témoin de convergence et le message d’erreur du deuxième essai, renvoyé avec `status: invalid` sans exception levée. | Licence, programmation dynamique | [Interpréter les compteurs](#deux-critères-darrêt) |
 
 ### Valeur d'un pas vers l'est
 
@@ -192,6 +194,8 @@ python -m pytest -q test_mdp_value_iteration_core.py test_mdp_policy_iteration_c
 
 Depuis le répertoire des carnets, ouvrez un terminal par service. Chacun lance son propre noyau `python3` et sert une seule route. La cellule de préparation charge le module voisin par chemin relatif. Les deux carnets s’exécutent aussi avec Papermill ou `jupyter nbconvert --execute` en mode démonstration, sans serveur.
 
+Dans un noyau sans le paquet `kernel_gateway`, la tentative de charger `HTTPRequest` déclenche une `ImportError` que la cellule intercepte. Le module `kernel_gateway` n’est alors pas importé et la démonstration appelle directement le calcul. Le même mode s’active si le paquet est installé mais ne fournit pas `HTTPRequest`.
+
 ```bash
 python -m kernel_gateway --KernelGatewayApp.api=kernel_gateway.notebook_http \
   --KernelGatewayApp.seed_uri=mdp-value-iteration-service.ipynb \
@@ -219,7 +223,9 @@ curl -i -H 'Content-Type: application/json' --data-binary @mdp.json \
 
 ## Exemples mesurés
 
-Les démonstrations exécutées le 27 novembre 2026 via Papermill (noyau `python3`) appellent directement les modules Python. Les extraits arrondis ci-dessous proviennent de ces calculs. Le MDP est une **variante du gridworld 4 × 3 d’AIMA** (ch. 17, § 17.1). Les obstacles `1,1` et `1,3` laissent dix états accessibles. Un pas ordinaire rapporte −0,04. Les trois contributions de 0,8, 0,1 et 0,1 se regroupent sur le même axe, comme dans [le calcul du pas vers l’est](#valeur-dun-pas-vers-lest). Les récompenses +1 en `0,3` et −1 en `2,0` sont versées à l’entrée. Les deux états deviennent alors absorbants, avec une récompense nulle quelle que soit l’action affichée.
+Exécutés le 2026-11-27 via Papermill (kernel `python3`), hors gateway : les exemples ci-dessous présentent des extraits arrondis des résultats des démonstrations, et non une preuve d'exécution HTTP. Pour vérifier le transport, comparez le corps de la réponse de chaque route avec les sorties ci-dessous, même si le serveur indique HTTP 200.
+
+Les démonstrations appellent directement les modules Python. Le MDP est une **variante du gridworld 4 × 3 d’AIMA** (ch. 17, § 17.1). Les obstacles `1,1` et `1,3` laissent dix états accessibles. Un pas ordinaire rapporte −0,04. Les trois contributions de 0,8, 0,1 et 0,1 se regroupent sur le même axe, comme dans [le calcul du pas vers l’est](#valeur-dun-pas-vers-lest). Les récompenses +1 en `0,3` et −1 en `2,0` sont versées à l’entrée. Les deux états deviennent alors absorbants, avec une récompense nulle quelle que soit l’action affichée.
 
 Pour soumettre la grille, remplacez les points de suspension du schéma par les données complètes du carnet. La commande avec `@mdp.json` de la section précédente permet de tester la route directement.
 
@@ -276,13 +282,31 @@ pytest MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_
 
 ## Verdict SOTA
 
-**SOTA-OK** pour les calculs de programmation dynamique de RL-05. Les deux modules reprennent directement les algorithmes enseignés dans le carnet, sans importer ce dernier ni déléguer le calcul à une bibliothèque externe de renforcement. Les obstacles, les deux gains terminaux opposés et les déviations aléatoires permettent d’observer les effets de l’incertitude sur le choix d’une action. La politique renvoyée choisit une action par état. Le Q-learning relève de la suite du carnet pédagogique.
+Le verdict d’origine concerne les deux modules de calcul de RL-05. Le carnet pédagogique n’est pas modifié. Le Q-learning relève de la suite du cours.
+
+> **SOTA-OK.** Les deux services exposent l'iteration de la valeur et de la politique du
+> carnet phare RL-05 — l'**organe natif** de la serie RL pour ces algorithmes
+> (programmation dynamique sur MDP). Les reprises sont **auto-contenues et
+> fideles** aux algorithmes du carnet ; la démonstration utilise une variante du gridworld, sans import du carnet.
+>
+> Copie pedagogique declaree : le carnet **enseigne precisement** les algorithmes que les
+> services exposent, il n'y a pas d'outil externe que le service pretendrait utiliser sans
+> le faire. Des solveurs RL externes existent, mais le point d'un service de cette serie
+> pedagogique est d'exposer l'**implementation de reference du carnet**, pas de la deleger
+> a une bibliotheque.
+>
+> Le probleme de demonstration est **non degenere** : cette variante du gridworld 4x3, avec
+> obstacles, terminals competiteurs (`+1` / `-1`) et bruit 0.8/0.2 — la capacite annoncee
+> (calcul d'une politique sur un MDP stochastique) est visible dans les sorties.
+> Les compteurs affichés ne constituent toutefois pas une comparaison de performance.
+
+Le « bruit 0.8/0.2 » du verdict désigne un poids de 0,8 pour la commande et deux contributions de 0,1. Dans la grille exécutée, l’une de ces contributions renforce la direction demandée. Les décisions différentes en `0,0` et `2,3` se vérifient dans les deux sorties. Le verdict ne valide ni le transport HTTP ni la supériorité d’une méthode.
 
 ## Notes
 
 - **Compteurs.** Pour comparer la quantité de calcul, comptez aussi les balayages internes de chaque évaluation. Les deux compteurs publiés ont des unités différentes.
 - **MDP complet.** Une action contre un mur ou un obstacle laisse l’agent sur place. Cette transition doit figurer dans le modèle.
-- **Noyaux.** Le port 8993 correspond à la valeur et le port 8994 à la politique. Le verdict sur les calculs et l’essai des routes HTTP portent sur deux étapes distinctes.
+- **Noyaux.** La configuration est mono-kernel (une feuille = un kernel). Chaque serveur `kernel_gateway` sert une seule route. Le port 8993 correspond à la valeur et le port 8994 à la politique. Le verdict sur les calculs et l’essai des routes HTTP portent sur deux étapes distinctes.
 
 ## Pour aller plus loin — Étudier le coût d’un pas
 
