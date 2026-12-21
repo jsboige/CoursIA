@@ -4,6 +4,18 @@
 
 > **Visiteur ?** Lire le [Quick Tour](../QUICK_TOUR.md) (2 min) pour comprendre l'ensemble.
 
+## Comment lire ce README — de la stratégie publiée à sa reproduction
+
+Choisissez un projet dont vous savez formuler la règle en une phrase. Avant de regarder son meilleur résultat, retrouvez dans le code la date de constitution de l’univers, la donnée qui déclenche l’ordre et le traitement d’une position déjà ouverte. Les exemples ci-dessous demandent des contrôles différents.
+
+| Projet | Ce qu’on y apprend | Comparaison à conserver |
+|---|---|---|
+| [Sélection de valeurs moyennes](InvestmentPayoff-MidCaps/README.md) | Relier la décision de sélection aux [règles de calcul](InvestmentPayoff-MidCaps/payoff_rules.py). | Retrouver les titres éligibles à la date du choix. |
+| [Arbitrage statistique](PCA-StatArbitrage/README.md) | Séparer la construction des [résidus](PCA-StatArbitrage/residuals.py), leur modélisation et le [témoin placebo](PCA-StatArbitrage/placebo.py). | Garder les mêmes coûts et dates lorsqu’on retire l’information supposée utile. |
+| [TrendWeather avec univers historique](TrendWeatherPointInTime/README.md) | Reconstruire la liste des titres connus à chaque date. | Distinguer une répétition du calcul avec la liste finale et une décision possible ce jour-là. |
+
+Les indicateurs historiques du catalogue servent à retrouver une expérience. Avant de les rapprocher, consultez la période, le capital, le mode de sélection et les réserves de reproduction qui accompagnent les projets.
+
 ## Classification
 
 | Label | Sharpe | Action |
@@ -49,13 +61,13 @@
 
 Stratégies ML/AI basées sur *Hands-On AI Trading* et implémentations internes. Toutes backtestées sur QC Cloud.
 
-Voir [STRATEGIES_DETAIL.md](STRATEGIES_DETAIL.md#machine-learning--deep-learning--rl-intermediaireavance) pour le catalogue complet.
+Voir [STRATEGIES_DETAIL.md](STRATEGIES_DETAIL.md#machine-learning--deep-learning--rl-intermédiaireavancé) pour le catalogue complet.
 
 ### QC Strategy Library Clones — 8 projets
 
 Références avancées clonées depuis la QC Cloud Library (avril 2026). Top performer : [LongShortHarvest-QC](LongShortHarvest-QC/) (OOS Sharpe 3.39).
 
-Voir [STRATEGIES_DETAIL.md](STRATEGIES_DETAIL.md#qc-strategy-library-clones-avance) pour le catalogue complet.
+Voir [STRATEGIES_DETAIL.md](STRATEGIES_DETAIL.md#qc-strategy-library-clones-avancé) pour le catalogue complet.
 
 ### Livrables en attente de classement (présents sur disque, non encore départis par robustesse)
 
@@ -121,6 +133,12 @@ La résistance aux frais **n'est pas** l'asset-class ni ML-vs-indicateur : c'est
 Détail complet, comparatifs best-vs-aligned et diagnostics par stratégie : [docs/qc/qc-comparative-backtests.md](../../../docs/qc/qc-comparative-backtests.md) (See #1630).
 
 ---
+
+## Approfondissements — reproduire un chiffre et reproduire une décision
+
+Le backtest de TrendWeather sur sa fenêtre d’origine peut redonner un Sharpe voisin de 1,15. Une partie de la recette est une liste de titres écrite en 2026. Pour rejouer une date antérieure, il faut établir que l’on aurait su choisir ces mêmes titres à l’époque.
+
+Dans la [variante à univers reconstruit](TrendWeatherPointInTime/README.md), l’avantage ne passe plus les critères face à SPY et au portefeuille 60/40. Conservez les deux relevés, chacun avec son univers. Le premier documente la reproductibilité du calcul publié. Le second met à l’épreuve la sélection qui aurait été accessible à la date de l’ordre. Même à paramètres identiques, le rejeu de cette variante donne un Sharpe de 0,92 contre 1,05 initialement. Conservez aussi la version et la date des données fondamentales. Même à paramètres identiques, le rejeu de cette variante donne un Sharpe de 0,92 contre 1,05 initialement. Conservez aussi la version et la date des données fondamentales. Le [pipeline d’entraînement](../ML-Training-Pipeline/README.md) soumet les variables fournies aux modèles au même contrôle de disponibilité.
 
 ## Structure d'un Projet
 
