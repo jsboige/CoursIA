@@ -17,6 +17,12 @@ réaudit de P3 dans [FORMAL_STATUS.md](FORMAL_STATUS.md) ; suivi : #17845.
 **Première formalisation du sujet** ni dans le dépôt ni dans Mathlib
 (vérifié 2026-08-24 : `beck.?fiala|banaszczyk|komlos` = 0 hit).
 
+## Comment lire ce README — de la coloration au théorème
+
+Commencez avec trois éléments et les trois paires qu’ils forment. Donnez à chacun un signe. Au moins deux signes coïncident et la paire correspondante a une somme de valeur absolue deux. Vous venez de trouver un obstacle qui vaut pour **toutes** les colorations de ce petit système. Pour une borne supérieure, il faut au contraire exhiber une coloration assez équilibrée pour toutes les paires à la fois.
+
+Le [carnet de Beck et Fiala](../Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) relie le nombre d’ensembles auxquels participe un élément aux bornes de discrépance. [Le passage à Komlós](../Part1-Foundations/Search-09e-Komlos-Lean.ipynb) remplace les appartenances par des coefficients réels. Relisez dans les définitions la condition imposée aux colonnes avant de comparer les conclusions.
+
 ## Désambiguïsation (une ligne)
 
 « Discrepancy » dans [Search-03c](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch.ipynb)
@@ -66,6 +72,10 @@ lake build
 Dépendance cross-lake : `require learning_theory_lean` (chemin relatif
 `../../ML/learning_theory_lean`, kernel `PacLearning.Hoeffding` importé
 pour P2, jamais dupliqué) — le lake frère fait partie du build.
+
+## Approfondissements — quelle partie a été transférée ?
+
+Dans [l’approximation](Discrepancy/Komlos/Approximation.lean), la troncature vers zéro limite l’erreur de chaque coordonnée sans en augmenter la valeur absolue. Le [passage aux réels](Discrepancy/Komlos/GridApproximation.lean) transporte ensuite une borne uniforme sur les grilles aux matrices réelles en conservant la même constante. Où trouver cette borne ? Le [cas discret](Discrepancy/Komlos/GridCase.lean) donne une estimation conditionnelle qui dépend encore d’un rayon. Retrouvez dans [l’état de formalisation](FORMAL_STATUS.md) l’hypothèse qui manque pour conclure.
 
 ## Le fil « découplage » (pourquoi ce lake ici)
 
