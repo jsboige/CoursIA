@@ -16,6 +16,14 @@ Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://githu
 
 Le début du parcours explique la coopération par l'histoire des interactions. À partir de 04, l'information disponible porte aussi sur le programme adverse : ses réponses possibles deviennent examinables. Le budget de calcul, le coût du raisonnement, la simulation mutuelle et les certificats publics donnent ensuite des modèles distincts de cette coopération. Les biens publics et les joueurs simulés prolongent ce parcours en revenant aux jeux introduits dans GameTheory-03.
 
+### Une coopération peut durer pour des raisons différentes
+
+Reprenez deux joueurs qui coopèrent aujourd’hui. Pour découvrir pourquoi, modifiez ce qu’ils savent de demain. Dans [les jeux répétés](Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb), comparez le bénéfice immédiat d’une déviation à la perte actualisée si l’autre joueur cesse de coopérer. Puis vérifiez que l’autre a réellement intérêt à exécuter la sanction annoncée. [La formalisation](Dynamics-02-Jeux-Repetes-Lean-Python.ipynb) permet de repérer dans l’énoncé les hypothèses sur les suites de gains.
+
+Changez ensuite une seule chose. Les deux joueurs ne se retrouveront jamais, mais ils ont accès au programme de leur partenaire. Une instruction conditionnelle peut-elle jouer le rôle que tenait la menace de demain ? Dans [les jeux à code public](Dynamics-04-Open-Source-Game-Theory-Python.ipynb), le comportement d’un programme dépend de ce qu’il lit ou démontre à propos de l’autre. Avec [FairBot](Dynamics-04b-FairBot-Loeb-Lean.ipynb), distinguez la phrase « mon partenaire coopère » de « il existe une preuve que mon partenaire coopère ».
+
+Les [agents bornés](Dynamics-05-Agents-Bornes-Python.ipynb) introduisent une troisième situation. Disposer d’une preuve possible et parvenir à la trouver avant de jouer sont deux capacités différentes. Le [coût du raisonnement](Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb) devient une variable de l’expérience. Notez le résultat rendu quand le budget s’épuise. Cette convention peut modifier à elle seule la matrice des gains.
+
 ## Parcours principal — lecture guidée et prérequis
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
@@ -51,6 +59,12 @@ Ouvrir les carnets depuis un clone du dépôt : certains lisent des modules ou a
 - **C#** : noyau .NET Interactive ; le carnet 01 charge MathNet.Numerics par sa directive NuGet.
 - **Lean** : les carnets natifs 04b et 05 utilisent le noyau `lean4-wsl` et les modules du projet [game_theory_lean](../game_theory_lean/README.md). Suivre sa procédure de construction et sa toolchain.
 - **Modèle de langage** : le parcours central de 10 simule des règles locales. Son exercice de connexion utilise une passerelle configurée par `CLAUDISH_BASE_URL`, `CLAUDISH_PROXY_KEY` et `CLAUDISH_MODEL`. La sortie enregistrée de cet exercice dépend d'un service externe ; sa cassette en mémoire n'est pas un jeu de données committé permettant un rejeu autonome.
+
+### D’une rencontre à une institution
+
+Avec les [équilibres par simulation](Dynamics-07-Equilibres-par-Simulation-Python.ipynb), représentez les appels entre joueurs. Une simulation peut en déclencher une autre. Qui impose une limite à cette chaîne et qui supporte son coût ? Les [institutions transparentes](Dynamics-08-Institutions-Transparentes-Python.ipynb) déplacent une partie de la décision vers une règle commune que chacun peut examiner. Dans les [biens publics](Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb), plusieurs contributions deviennent interdépendantes. Évaluez ce que coûte un participant supplémentaire et pour qui le bénéfice change.
+
+Le [joueur simulé du dernier carnet](Dynamics-10-Joueur-LLM-Python.ipynb) permet de réutiliser cette grille de lecture. Conservez les observations fournies au joueur, les règles de réponse et l’historique des coups. Deux politiques peuvent obtenir le même gain moyen tout en réagissant de manière opposée à une première défection.
 
 ## Pour aller plus loin — recherche
 
