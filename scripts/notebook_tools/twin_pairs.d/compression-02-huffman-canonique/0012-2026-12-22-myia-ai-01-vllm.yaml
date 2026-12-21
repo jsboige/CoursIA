@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 2e0be0ae5e3daaf73b7b8c91135b6650744e500a
+csharp_sha: eb2db71ea205d45b7c650194961c872e5fa91691
+content_python_sha: 4e9f69a7c9e43db7220b28c1e3d8bd7d713a03c36f253fd8f8349e1a0dbaff64
+content_csharp_sha: a9e19b17e45dc335310dc7286c85d92f7e29967f3fdd7c557a0891d1c2b44351
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Compression-02-HuffmanCanonique-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,32) ; comparée exactement au
+  blob attesté eddd9d9eb36f / contenu a4bb32e87a7c (attestation scripts/notebook_tools/twin_pairs.d/compression-02-huffman-canonique/0011-2026-12-16-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
