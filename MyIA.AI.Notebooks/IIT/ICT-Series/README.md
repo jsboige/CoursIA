@@ -445,6 +445,10 @@ Ces cinq expériences font de la **coopération un opérateur** plutôt qu'un é
 
 > La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 étudie les liens entre longueur de description (#5099), indicateurs d’intégration, surprise et compression (#5090), en particulier sur les modèles de langage (#5102). La convergence de ces grandeurs reste à établir.
 
+### Pourquoi une famille peut-elle être plus simple à décrire qu’un exemple ?
+
+Le [carnet de lecture sur Tegmark et Schmidhuber](ICT-MUH-FibreTegmark-Python.ipynb) met cette idée à l’épreuve sur des ensembles finis. Une règle courte suffit pour décrire toutes les suites binaires d’une longueur donnée. Pour en désigner une en particulier, il faut encore dire laquelle. Retrouvez cette distinction dans [le code en deux parties](ICT-16-MDLTwoPartCode-Python.ipynb) en séparant ce qui décrit le modèle de ce qui permet d’identifier les observations à l’intérieur de ce modèle. Ces exemples précisent le sens du mot « simple » dans l’argument de compression et laissent ouverte la portée cosmologique du texte d’origine.
+
 ### Quand une correction modifie la conclusion
 
 Dans les expériences sur les modèles de langage, on peut d’abord étalonner un détecteur de rupture sur des [traces synthétiques](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb), puis éprouver la stabilité de [caractéristiques d’un modèle](lentilles/ICT-21-SAETrajectoires-Python.ipynb) sur des consignes réservées. Une sonde capable de lire une propriété avant qu’elle se manifeste dans les réponses suggère une étape à étudier. Pour tester son rôle, le parcours passe de la lecture à l’intervention.
