@@ -14,7 +14,7 @@ honnêtement MiniCPM5-2B à la baseline Qwen3.5-0.8B (même recette, ≥2 seeds)
 
 `BytedTsinghua-SIA/DAPO-Math-17k` (l'id `openbmb/...` n'existe pas — 401) :
 
-- 1 791 700 lignes = **17 917 problèmes uniques × 100 répliques** (clé :
+- **17 917 problèmes uniques × 100 répliques** (clé :
   `extra_info.index`) ; le « 17k » désigne les problèmes uniques.
 - Colonnes : `data_source` (uniforme `math_dapo`), `prompt` (array chat
   user-only, consigne « step by step... last line `Answer: $X$` »), `ability`
