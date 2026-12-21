@@ -42,7 +42,7 @@ prouvé ci-dessous l'est intégralement (zéro sorry).
 
 **Ponts vers les notebooks** : la mécanique du choix de `D` et le proxy
 `log|Δ| / log rad(|Δ|)` vivent dans `App-32` (kernel python3) ; les formes
-modulaires et les opérateurs de Hecke dans `SymbolicAI/Lean/Langlands/`
+modulaires et les opérateurs de Hecke dans `SciencesCalcul/Mathematiques/Langlands/`
 (01, 02) et le carnet 06 (ex-`Lean-29`). Ce module en est le versant formel : mêmes
 définitions, preuve par le noyau.
 -/
