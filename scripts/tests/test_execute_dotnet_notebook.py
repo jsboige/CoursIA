@@ -54,8 +54,17 @@ def _load_module(monkeypatch):
             self.mode = mode
             self._n = 0
             self.executed: list[str] = []
+            self.setup_calls = []
+            self.ready_timeouts = []
 
-        def execute(self, code):
+        def wait_for_ready(self, timeout):
+            self.ready_timeouts.append(timeout)
+
+        def execute(self, code, **kwargs):
+            if kwargs.get("reply"):
+                assert not self.executed, "Culture must be set before the first cell"
+                self.setup_calls.append((code, kwargs))
+                return {"content": {"status": "error" if self.mode == "init_error" else "ok"}}
             self.executed.append(code)
             self._n = 0  # each submission replays the scripted scenario
 
@@ -253,7 +262,7 @@ class TestBookkeeping:
         assert res["successful"] == 2
 
 
-# ── Execution evidence: count persisted, cwd given, no setup submission ───
+# ── Execution evidence: count persisted, cwd given, silent setup ───
 
 class TestExecutionEvidence:
     """The organ used to leave `execution_count` null on every cell (the
@@ -313,6 +322,25 @@ class TestExecutionEvidence:
     def test_no_setup_submission_consumes_a_count(self, monkeypatch):
         mod, _, _ = self._run_and_keep(monkeypatch)
         client = mod._fake_km_class.instances[-1]._client
-        assert len(client.executed) == 2, (
-            "seules les cellules de code doivent etre soumises ; une "
-            f"soumission de setup decalerait les comptes : {client.executed}")
+        assert client.executed == ["var a = 1;", "var b = 2;"]
+
+    def test_initialization_is_silent_and_does_not_consume_history(self, monkeypatch):
+        mod, _, _ = self._run_and_keep(monkeypatch)
+        client = mod._fake_km_class.instances[-1]._client
+        assert client.ready_timeouts == [1]
+        assert client.setup_calls == [(
+            'System.Globalization.CultureInfo.DefaultThreadCurrentCulture = '
+            'System.Globalization.CultureInfo.GetCultureInfo("fr-FR");',
+            {"silent": True, "store_history": False, "reply": True, "timeout": 1},
+        )]
+
+    def test_failed_initialization_does_not_write_notebook(self, monkeypatch, tmp_path):
+        _MODE[0] = "init_error"
+        mod, _ = _load_module(monkeypatch)
+        path = tmp_path / "test.ipynb"
+        original = '{"cells": [{"cell_type": "code", "source": "var a = 1;"}]}\n'
+        path.write_text(original, encoding="utf-8")
+        with pytest.raises(RuntimeError, match="Failed to initialize C# culture"):
+            mod.execute_dotnet_notebook(str(path), timeout=7)
+        assert path.read_text(encoding="utf-8") == original
+        assert mod._fake_km_class.instances[-1]._client.executed == []
