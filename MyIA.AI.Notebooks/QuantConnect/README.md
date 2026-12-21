@@ -11,9 +11,11 @@ maturity: BETA=95, DRAFT=35, ALPHA=7, TEMPLATE=1
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
 
-Le trading algorithmique transforme les marchés financiers : plus de 60 % des volumes aux États-Unis sont générés par des algorithmes. Cette série vous apprend à construire, tester et déployer vos propres stratégies de trading automatisées sur la plateforme **QuantConnect LEAN** — un framework open-source utilisé par des milliers de quants professionnels. Le parcours va des fondements (cycle de vie d'un algorithme, gestion des données) aux frontières de l'IA (Transformers, RL, LLMs pour signaux de trading).
+# Trading algorithmique avec QuantConnect et LEAN
 
-Le parcours principal progresse par blocs : les **fondations** de l'écosystème QuantConnect (architecture LEAN, univers dynamiques, classes d'actifs), le **trading avancé et la gestion du risque**, l'**Algorithm Framework** modulaire, la **préparation ML** (données alternatives, feature engineering), puis le **machine learning** classique et profond appliqué aux séries temporelles financières, jusqu'à la **production** (RL, LLMs, déploiement). Chaque notebook du parcours s'exécute sur le cloud QuantConnect (offre gratuite) sans installation locale ; les compléments de recherche s'exécutent le plus souvent en local avec des données publiques.
+Le trading algorithmique consiste à traduire une règle de décision en ordres exécutables sur un marché. Avec **LEAN**, le moteur open source de QuantConnect, vous apprendrez à construire une stratégie, à la tester sur des données historiques et à préparer son déploiement. Vous examinerez en particulier les conditions qui permettent de comparer deux backtests. Le parcours va des fondements (cycle de vie d'un algorithme, gestion des données) aux frontières de l'IA (Transformers, RL, LLMs pour signaux de trading).
+
+Le parcours principal progresse par blocs : les **fondations** de l'écosystème QuantConnect (architecture LEAN, univers dynamiques, classes d'actifs), le **trading avancé et la gestion du risque**, l'**Algorithm Framework** modulaire, la **préparation ML** (données alternatives, feature engineering), puis le **machine learning** classique et profond appliqué aux séries temporelles financières, jusqu'à la **production** (RL, LLMs, déploiement). L’offre gratuite de QuantConnect Cloud permet de commencer sans installation locale. Selon le carnet, vous exécuterez le calcul dans QuantBook, reprendrez un exemple dans un projet LEAN ou travaillerez en local avec des données publiques. Les ressources et les données accessibles dépendent du compte.
 
 **À qui s'adresse cette série** : étudiants en finance quantitative, ingénieurs ML souhaitant appliquer leurs compétences aux marchés, et développeurs curieux de trading algorithmique. Le livre de référence est *"Hands-On AI Trading"* (Jared Broad, 2025) — le fichier [BOOK_MAPPING.md](BOOK_MAPPING.md) rattache chaque exemple du livre aux notebooks et projets de la série. Aucun capital de départ n'est nécessaire : tout se passe en backtest et en paper trading.
 
@@ -23,6 +25,19 @@ Le parcours principal progresse par blocs : les **fondations** de l'écosystème
 - **Vous voulez backtester une stratégie** : allez directement dans [`projects/`](projects/README.md), copiez un `main.py` dans votre projet QuantConnect Lab, cliquez Backtest.
 - **Vous voulez comprendre la rigueur méthodologique** : lisez [Pour aller plus loin](#pour-aller-plus-loin) — baselines vérifiées, échelle de complexité des modèles, formalisation Lean du critère de Kelly.
 - Les nombres d'inventaire (carnets par sous-série, maturité) vivent dans le [catalogue généré](../../COURSE_CATALOG.generated.md) et dans les README feuilles ; ce README ne les recopie pas.
+
+### Suivre un signal depuis la donnée jusqu’au résultat du portefeuille
+
+Le plus court chemin pour comprendre un backtest consiste à choisir une seule décision et à reconstruire ce que l’algorithme savait lorsqu’il l’a prise. Gardez côte à côte la date de l’observation, celle où elle devient disponible, celle de l’ordre et celle de l’exécution.
+
+| Étape | Lecture | Contrôle à faire |
+|---|---|---|
+| Construire le signal | [Indicateurs techniques](Python/QC-Py-11-Technical-Indicators-Python.ipynb) et [sentiment des nouvelles](Python/QC-Py-17-Sentiment-Analysis-Python.ipynb) | À quelle heure la barre de prix est-elle complète ? L’article était-il publié à cette heure ? |
+| Apprendre une direction | [Classification supervisée](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) et [campagnes d’entraînement](ML-Training-Pipeline/README.md) | Reconstituer la cible et la comparer à une règle simple avec les mêmes informations disponibles à la date du signal. |
+| Passer au portefeuille | [Projets exécutables](projects/README.md) et [critère de Kelly](kelly_lean/README.md) | Retrouver la quantité commandée, les limites de risque et les frais. Quelles hypothèses du modèle de dimensionnement s’appliquent encore ? |
+| Éprouver le résultat | [Validité des backtests en C#](CSharp/QC-12b-Validite-Backtests-CSharp.ipynb) et [recherche sur données locales](research/README.md) | Changer de période et compter les variantes essayées avant de retenir la stratégie. |
+
+**Comment lire une statistique de marché ?** Prenez l’affirmation selon laquelle le trading algorithmique représenterait « plus de 60 % des volumes aux États-Unis ». Pour la vérifier, il faudrait connaître la période, les marchés couverts et l’unité de mesure. Un gérant qui choisit ses titres lui-même et délègue à un algorithme le découpage de ses ordres entre-t-il dans le décompte ? Cette distinction entre décision et exécution se retrouve dans les modèles de LEAN.
 
 ## Parcours principal
 
@@ -164,6 +179,14 @@ Ces carnets portent chacun une question de recherche avec protocole complet (wal
 |--------|--------------------|
 | [QC-Py-Outils-01-Dataset-Workflow-Python](Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb) | Workflow de gestion des datasets QuantConnect |
 
+### Une prévision correcte suffit-elle à rendre une stratégie rentable ?
+
+Dans [QC-Py-19](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb), la forêt aléatoire classe correctement **84,76 %** des observations de test. Une règle qui prédit toujours la classe majoritaire de l’entraînement obtient **36,59 %**. Si l’on attend la fin de la période de test pour choisir sa classe majoritaire, on obtient **63,41 %**. La première règle pouvait être fixée le jour du départ. Le second calcul décrit, après coup, le changement de composition de l’échantillon.
+
+Les observations bien classées ont toutes le même poids dans ce score. Une petite hausse anticipée et une forte baisse évitée ont pourtant des effets différents sur un portefeuille. Reprenez les fenêtres chronologiques du carnet et ajoutez pour chaque ordre la taille de position et le coût de transaction. Cherchez une fenêtre où le classement des modèles par exactitude change lorsqu’on les classe par résultat net.
+
+Le [cas des nouvelles financières](Python/QC-Py-17-Sentiment-Analysis-Python.ipynb) fait apparaître une autre limite. Le statut *Completed* de l’essai sur QC Cloud entre 2015 et 2024 atteste que l’algorithme a terminé son exécution. Le rendement annualisé, la baisse maximale et le ratio de Sharpe se lisent dans le rapport du backtest référencé dans le carnet. Conservez ce rapport avec le code et les paramètres quand vous comparez deux variantes.
+
 ## Sous-séries du dossier
 
 Le matériel QuantConnect se répartit en zones, chacune avec son README feuille :
@@ -180,13 +203,13 @@ Le matériel QuantConnect se répartit en zones, chacune avec son README feuille
 
 Les deux zones « research » de la série ne sont pas la même chose : `research/` est le hub de recherche autonome (données locales, hors QC Cloud), `Python/research/` regroupe les companions du parcours, exécutés sur QuantConnect Cloud. Chaque zone porte son README feuille.
 
-Une particularité de cette famille : le parcours et la recherche sont en **Python**, tandis que la preuve formelle du dimensionnement de position (critère de Kelly) vit dans le lake **Lean 4** [`kelly_lean/`](kelly_lean/README.md) — présenté sous [Pour aller plus loin](#pour-aller-plus-loin), car il formalise le parcours sans en être une étape.
+Le parcours principal et les travaux de recherche utilisent **Python**. Les [jumeaux C#](CSharp/README.md) permettent d’étudier localement la valorisation des dérivés et la validité des backtests avec .NET Interactive. De son côté, la preuve formelle du dimensionnement de position (critère de Kelly) vit dans le lake **Lean 4** [`kelly_lean/`](kelly_lean/README.md) — présenté sous [Pour aller plus loin](#pour-aller-plus-loin), car il formalise le parcours sans en être une étape.
 
 Les carnets de la famille relèvent de quatre modalités d'exécution : **(a)** quantbook exécuté sur QC Cloud, **(b)** recherche compagnon d'un quantbook, **(c)** recherche autonome locale, **(d)** support de cours à lire (code à copier dans un projet QC). La classification détaillée par carnet vit dans [docs/qc/qc-strategies-status.md](../../docs/qc/qc-strategies-status.md).
 
 ## Installation
 
-1. **Créer un compte gratuit** : [quantconnect.com/signup](https://www.quantconnect.com/signup) — le free tier suffit pour toute la série (backtests illimités dans un quota mensuel de calcul, données depuis 2010, paper trading inclus ; seuls le live trading, les données deep-learning payantes et le GPU cloud sont réservés aux offres payantes).
+1. **Créer un compte gratuit** sur [QuantConnect](https://www.quantconnect.com/signup). Le parcours a été conçu pour des backtests sans limite de nombre dans un quota mensuel de calcul, avec un historique remontant à 2010 et l’accès au paper trading. Vérifiez sur votre compte le quota actuel et la profondeur de l’historique pour chaque classe d’actifs. Le trading réel, certaines données pour l’apprentissage profond et les GPU distants peuvent exiger une offre payante.
 2. **Créer un projet Python** dans QC Lab (File > New Project).
 3. **Copier un `main.py`** depuis `projects/` (par exemple `EMA-Cross-Stocks/`) dans votre projet, puis cliquer Backtest.
 
