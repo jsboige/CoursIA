@@ -65,6 +65,14 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte deux portages Rust, de MGS-28 et de MGS-29, exécutés par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
 
+### Ce que l’on apprend en reconstruisant un algorithme
+
+Une population de candidats évolue sur la fonction de Rastrigin. Si vous gardez tous les parents et remplacez la seule règle de variation, à quel moment les deux expériences commencent-elles à diverger ? C’est une bonne manière d’aborder [MetaGeneticSharp](MGS-01-Introduction.ipynb). Dessinez le trajet d’un individu depuis son tirage jusqu’au remplacement. Pour chaque opérateur, donnez ce qu’il reçoit, ce qu’il émet et le nombre d’évaluations qu’il consomme.
+
+Avec les [îles](MGS-04-Islands.ipynb), deux populations peuvent partager une partie de leur histoire. La migration introduit de la diversité dans une île et peut aussi effacer la différence que l’on souhaitait entretenir entre elles. Lisez donc [le premier essai de coopération](MGS-11-IslandSynergy.ipynb) avant [le second](MGS-14-IslandSynergyFound.ipynb). Le premier compare à budget égal des îles homogènes et un mélange par moitiés. Le second espace les migrations et confie l’exploration à trois îles d’évolution différentielle pour une île de raffinement. Le verdict change. Dans le second essai, la migration est commune aux constituants et au mélange. Pour expliquer la différence entre les deux essais, il reste à faire varier séparément la fréquence des migrations et la proportion des deux populations.
+
+Cette précaution prépare les essais sur les fonctions tests. [Déplacer l’optimum](MGS-10-CenterBias.ipynb) révèle ce que le centre du domaine apportait gratuitement. [Tourner les axes](MGS-12-AxisAlignment.ipynb) révèle ce qu’apportait la possibilité de régler chaque coordonnée séparément. La [sélection d’un algorithme](MGS-16-AlgorithmSelection.ipynb) et le [contrôle de ses paramètres](MGS-17-ParameterControl.ipynb) prennent alors des sens différents. L’une exploite ce que l’on connaît de l’instance au départ, l’autre peut tirer parti du déroulement de la recherche.
+
 ## Parcours principal (Découverte)
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -135,6 +143,12 @@ La campagne **MGS vs mealpy** (carnets MGS-22 à MGS-31) oppose la bibliothèque
 - **Lecture** : la sous-série se lit après le parcours principal ; son protocole de représentation continue est celui du carnet 21, et ses limites (un seul paysage, un seul budget, quatre graines) sont exposées dans son propre « Pour aller plus loin ».
 
 <a id="configuration-requise"></a>
+
+### Quand un opérateur sait déjà résoudre une partie du problème
+
+Dans [le plan croisé sur le Sudoku](MGS-21-Representation-vs-Algorithme.ipynb), arrondir des coordonnées continues autorise les doublons en ligne. Permuter les chiffres manquants de chaque ligne les interdit dès la construction. À budget voisin de 8 000 évaluations sur la grille facile, le même algorithme génétique passe de zéro réussite sur quatre graines à quatre sur quatre. Comparez les candidats initiaux avant même le premier croisement. Une part du travail vient de changer de place.
+
+La [comparaison avec mealpy](MGS-vs-mealpy/README.md) fixe la représentation continue pour étudier un autre effet. Retrouvez dans chaque paire les bornes, le traitement des valeurs hors domaine et la dépense initiale. À la lecture de la synthèse, annotez chaque conclusion avec le facteur qui a réellement varié. Pour en tirer un conseil sur les grilles difficiles, il faudrait changer le corpus et répéter le plan croisé.
 
 ## Installation
 
