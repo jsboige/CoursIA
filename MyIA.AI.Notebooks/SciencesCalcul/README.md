@@ -16,12 +16,24 @@ Choisissez une discipline et ouvrez sa première étape. Les parcours sont indé
 
 | Parcours | Ce qu'on y apprend | Prérequis | Première étape |
 |---|---|---|---|
-| **Mathématiques** | Objets et structures : l'énoncé exact d'un problème, sa solution fermée, et ce qu'une preuve ajoute au calcul. Le parcours se construit ; le calcul exact s'apprend avec l'outil, dans la série SymPy. | Dérivées et intégration ; Python pour les exemples numériques. | L'outil d'abord : la [série SymPy](../SymbolicAI/SymPy/README.md), dont l'étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur ; le [triangle scalaire](Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente les intégrales par plusieurs voies de calcul. |
+| **Mathématiques** | Objets et structures : l'énoncé exact d'un problème, sa solution fermée, et ce qu'une preuve ajoute au calcul. Le [parcours de mathématiques](Mathematiques/README.md) va du résidu fractionnaire et des séries de Ramanujan à l’algèbre linéaire et à la géométrie. SymPy fournit les outils du calcul exact. | Dérivées et intégration ; Python pour les exemples numériques. | L'outil d'abord : la [série SymPy](../SymbolicAI/SymPy/README.md), dont l'étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur ; le [triangle scalaire](Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente les intégrales par plusieurs voies de calcul. |
 | **Physique** | Lois de conservation, symétries, intégrales et information quantique : confronter un modèle à un calcul et à ses limites. | Python et calcul différentiel pour débuter ; algèbre linéaire ou mécanique selon la branche. | [Parcours Physique](Physique/README.md), puis [équation de Burgers et volumes finis](Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb). |
 | **Biologie** | Croissance des populations, épidémies et structures moléculaires : contrôler un modèle du vivant par une référence indépendante. | Python et équations différentielles pour les dynamiques ; géométrie spatiale pour les structures. | [Bio & Médecine](Biologie/README.md), puis [populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb). |
 | **Information et calcul** | Entropie, compression, canaux bruités, automates et complexité : mesurer l'information et le coût des opérations. | Python et probabilités élémentaires pour l'entrée par l'entropie. | [Information et calcul](Informatique/README.md), puis [entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb). |
 | **Droit** | Règles écrites traduites en hypothèses déclarées : frontières de conformité, chaînes maximales et témoins — et la frontière où l'interprétation, qui n'est pas un calcul, commence. | Python et logique élémentaire. | [Droit](Droit/README.md), pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888), puis [successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb). |
 | **Géographie** | La carte comme calcul contrôlé : projections et systèmes de référence, déformations mesurées (aires, distances, simplification) sur des contours administratifs réels. | Python et géométrie élémentaire. | [Géographie](Geographie/README.md), puis [projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb). |
+
+### Comment une molécule se replie-t-elle ?
+
+La série [Structures](Biologie/Structures/README.md) part de la géométrie des protéines et aboutit au dénombrement des repliements possibles d’un ARN circulaire. À chaque étape, une contrainte réduit l’ensemble des formes. Pour savoir si elle suffit à choisir une structure, il faut aussi compter ce qui reste.
+
+1. **Géométrie d’une hélice.** Dans les [liaisons hydrogène du squelette protéique](Biologie/Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb), les distances puis les angles sélectionnent des régions sur la carte des couples d’angles dièdres. Les 154 cases retenues se partagent également entre deux régions en miroir. Une torsion signée permet de distinguer les orientations.
+2. **Énergie d’une chaîne sur un réseau carré.** Le [modèle hydrophobe et polaire](Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb) énumère les conformations, borne le nombre de contacts et étudie la marche qui cherche le minimum. Pour des chaînes de longueur douze, 87 séquences sur 4 096 présentent un pli optimal unique dans ce modèle. Pour retrouver ce nombre, il faut préciser quelles conformations désignent le même pli.
+3. **Appariements de l’ARN.** Le [calcul sur le cercle](Biologie/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb) confronte dénombrement et programmation linéaire en nombres entiers. Sur les 512 séquences de neuf bases de l’alphabet binaire étudié, 510 admettent au moins une paire. Parmi ces 510, aucune n’a un optimum unique. Toutes les paires autorisées valent un point. Pour prédire un repliement par énergie minimale, il faudrait changer le critère lui-même.
+
+Le parcours mobilise géométrie dans l’espace, graphes, optimisation combinatoire et probabilités. Pour travailler la modélisation, rapprochez-le des [contraintes de Search](../Search/Part2-CSP/README.md) et des [solveurs SMT](../SymbolicAI/SMT/README.md).
+
+Le [parcours de biologie](Biologie/README.md) change ensuite d’échelle. Une séquence permet de chercher l’alignement qui raconte le mieux une parenté ou le motif qui signale une région particulière. La dynamique d’un neurone demande de suivre une tension dans le temps. En passant à une population, on peut étudier les motifs d’activité, puis l’information échangée entre deux régions. Avant de donner un sens physiologique à une mesure de complexité du signal, les carnets l’étalonnent sur des signaux dont on connaît le mode de fabrication.
 
 ## Approfondissements — relier les parcours
 
@@ -30,6 +42,38 @@ Une équation différentielle relie les dynamiques de population aux modèles ph
 Les six parcours vivent désormais sous ce hub, chacun dans son dossier ; seules les séries d'outils restent à leur emplacement. Les preuves Lean restent dans leurs séries et sont reliées depuis les sujets qu'elles éclairent, sans déplacement de leurs bibliothèques.
 
 Le calcul exact a sa série d'outil dans la famille SymbolicAI : [SymPy](../SymbolicAI/SymPy/README.md) apprend à construire, transformer et résoudre des expressions, puis à passer au numérique et à lire une preuve. Les carnets de ce hub s'en servent ; ils n'enseignent pas l'outil.
+
+### Que signifie une distance sur une carte d’accès aux soins ?
+
+Dans [l’étude de localisation des équipements en Corse](Geographie/SIG-03-Accessibilite-Equipements-Localisation-Python.ipynb), après regroupement par commune pour le calcul de localisation, la population située à moins de 30 km d’une maternité représente **77,37 %** selon le modèle géométrique et **67,79 %** avec les distances routières du fichier. Gardez les sites fixes pour expliquer cet écart. Puis gardez la distance fixe et changez l’objectif. Réduire la distance moyenne favorise-t-il les mêmes communes que faire passer davantage d’habitants sous le seuil ?
+
+Le scénario qui ajoute trois sites atteint 99,73 % de couverture **dans le modèle géométrique**. Une estimation routière pour ces sites hypothétiques demanderait de nouveaux trajets. La distinction vaut aussi en [droit du travail](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb). Une chaîne de contrats conforme aux contraintes encodées fournit un exemple dans le domaine exploré. Son interprétation juridique suppose de revenir aux textes et aux hypothèses retenues.
+
+### Vérifier une approximation ou une identité
+
+Pour une première comparaison, [la série de Ramanujan pour 1/π](Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) permet de compter les chiffres gagnés à chaque terme. Dans [les volumes finis pour l’équation de Burgers](Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb), suivez ce qui entre et sort de chaque cellule. Deux cellules voisines doivent compter leur flux commun avec des signes opposés. En [géométrie](Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb), le lecteur peut remultiplier un certificat algébrique puis retrouver les hypothèses dans l’énoncé Lean. Selon le problème, on contrôle ainsi une erreur, une conservation ou une identité.
+
+### Droit — quelle suite de contrats la règle autorise-t-elle ?
+
+Le [parcours de droit](Droit/README.md) commence par la succession de contrats à durée déterminée. Sur un même calendrier, il faut poser deux questions. Le motif autorise-t-il à enchaîner les contrats ? Dispense-t-il aussi du délai de carence ? Le pilote en [Python](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) et son jumeau C# permettent de conserver les dates et de changer seulement l’interprétation de l’exception. Dans l’exemple du remplacement après un contrat de six jours, le paramétrage conduit à zéro ou deux jours de carence.
+
+Le passage d’une paire de contrats au calendrier entier transforme ce travail de lecture en recherche bornée. Énumérez les chaînes possibles sur un petit horizon. Une chaîne réalisable donne un minimum de ce que l’on sait loger dans l’horizon. L’exclusion de toutes les chaînes plus longues en établit la maximalité. La conclusion porte sur les hypothèses juridiques déclarées et la période explorée. Elle ne tranche pas à elle seule la lecture du texte de droit.
+
+### Géographie — de la coordonnée à la décision d’implantation
+
+Avant de comparer des implantations, [les systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb) permettent de retrouver les coordonnées d’un lieu après projection. [Le changement d’unité territoriale](Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb) étudie les écarts produits par l’agrégation. Revenez alors à l’accès aux maternités avec deux objectifs. Réduire la distance moyenne favorise les gains sur les trajets nombreux. Accroître la population située sous un seuil valorise les déplacements qui franchissent cette limite. Sur les exemples du carnet, le meilleur site isolé ne fait plus partie des solutions optimales obtenues avec plusieurs sites. On comprend ainsi pourquoi il faut réexaminer l’ensemble du réseau quand le budget change.
+
+### Quelle quantité la méthode numérique doit-elle conserver ?
+
+Dans le [cours de physique](Physique/README.md), la propagation d’une onde donne une raison de diviser l’espace en cellules. Ce qui sort d’une cellule par une face entre dans la suivante. Pour la loi de Burgers sans viscosité, vérifiez ce bilan puis observez la formation d’un choc. Un schéma plus précis dans les régions lisses peut perdre cet avantage au voisinage de la discontinuité.
+
+Les [réseaux informés par la physique](Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb) reprennent Burgers avec viscosité. Le terme diffusif change la solution attendue. La référence de Cole–Hopf permet de comparer, pour cette même équation, le calcul du réseau et celui du solveur classique. En [problème inverse](Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb), l’observation est donnée et l’on cherche le paramètre qui pourrait l’expliquer. Avec [l’assimilation de données](Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb), les mesures arrivent successivement et corrigent la trajectoire prévue.
+
+### De l’observation au fichier
+
+Entre le signal du capteur et la figure publiée, [l’informatique](Informatique/README.md) étudie ce que la représentation permet de conserver. Un code de compression exploite les régularités des données. Un code correcteur ajoute au contraire de la redondance pour que le lecteur retrouve un message malgré les erreurs de transmission. Pour distinguer ces deux usages, suivez le même message jusqu’à sa relecture, notez sa longueur après chaque opération et indiquez à quelles étapes la reconstruction exacte est exigée.
+
+On retrouve une question de représentation dans les deux autres disciplines. En [géographie](Geographie/README.md), le calcul sur les carreaux habités donne, au seuil de 30 km, 76,98 % à vol d’oiseau et 67,71 % par la route. Regrouper les observations par commune avant de comparer les implantations conduit aux valeurs de départ citées plus haut. En [droit](Droit/README.md), décider si la date de fin désigne le dernier jour travaillé ou le premier jour libre peut déplacer une frontière d’admissibilité. Pour pouvoir discuter le résultat, il faut conserver les unités, les conventions et la règle de passage du document au modèle.
 
 ## Lean appliqué — apprendre Lean, ou apprendre un sujet avec Lean
 
@@ -82,6 +126,12 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-37-Capstone-Serre100](../SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb) — le capstone d'une sous-série
 - [VERIF-04-Calibration-Lean](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
+### Comment entrer dans la carte mathématique ?
+
+Le [guide de mathématiques](Mathematiques/README.md) permet de choisir d’abord un objet. Prenez par exemple les racines d’un polynôme. Apprendre à les permuter conduit à la notion de groupe. Demander quelles opérations ces permutations préservent mène aux automorphismes de corps. Fixer certaines quantités permet alors de distinguer des sous-groupes. C’est le fil qui unit les trois premières entrées de la carte.
+
+Deux autres lectures sont possibles. En partant d’une transformation géométrique, suivez sa matrice vers l’algèbre linéaire et ce qu’elle préserve vers la géométrie ou la topologie. En partant d’une suite d’approximations, demandez à l’analyse de contrôler l’erreur, puis à la théorie des nombres de préciser ce qu’il est possible d’approcher par des rationnels. À chaque étape, la carte distingue le calcul qui donne un exemple, le résultat général qui l’explique et les connaissances qu’un carnet de recherche suppose déjà acquises.
+
 ## Carte des théories
 
 Cette carte porte sur neuf théories présentes dans les sous-séries mathématiques sous `MyIA.AI.Notebooks/SymbolicAI/Lean/` : elle lit les sujets, et ne reprend pas l'ordre du tutoriel Lean. Un **palier occupé** contient un carnet qui expose ou applique effectivement la notion ; un objet seulement rencontré dans une preuve ne suffit pas à occuper un palier. Un **palier vide** nomme une première notion ou une étape intermédiaire sans carnet dédié. Les carnets d'hommage et les digestions de recherche servent d'illustrations ou de sommets, non de rampe d'accès à toute la théorie.
@@ -123,14 +173,14 @@ Le chaînage est : racines et automorphismes → correspondance avec les sous-gr
 
 | Palier | Carnets existants |
 |---|---|
-| P0 — polynômes, racines et automorphismes | **VIDE** : aucun carnet de première introduction à ces notions. |
-| P1 — correspondance de Galois | **VIDE** : aucun carnet ne construit la correspondance sous-groupes/extensions intermédiaires. |
+| P0 — polynômes, racines et automorphismes | [GALOIS-01 — Polynômes, racines et automorphismes](Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb). |
+| P1 — correspondance de Galois | [GALOIS-02 — Correspondance de Galois et extensions intermédiaires](Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb). |
 | P2 — calcul et décomposition | [25-groupe-galois-calcule](../SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb) ; [17-chebotarev-frobenius-types-cycles](../SymbolicAI/Lean/Serre100/17-chebotarev-frobenius-types-cycles.ipynb) ; [18-discriminant-ramification-critere-dedekind](../SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb). Ces trois carnets supposent la correspondance plutôt qu'ils ne l'introduisent. |
 | P3 — problème inverse | [GALOIS-03-Probleme-Inverse-M23-Python](Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) ; [GALOIS-03-Probleme-Inverse-M23-Lean](Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb). Les deux fichiers forment une même entrée avancée. |
 
-**Lecture franche :** la sous-série `Galois` n'a qu'un objet, le problème inverse M₂₃, décliné en deux noyaux. Le capstone thématique n'a pas d'accès propre : l'escalier élémentaire P0–P1 est vide, et les carnets `Serre100` commencent à la factorisation et au Frobenius. Le README de `Galois` renvoie à un capstone MIMO : il ne remplace pas une introduction à la théorie de Galois.
+Pour atteindre le problème inverse, commencez par regarder comment un automorphisme permute les racines d’un polynôme. La correspondance de Galois donne ensuite un sens aux sous-groupes rencontrés. Avec les exemples de `Serre100`, on peut passer de la factorisation modulo un nombre premier à des renseignements sur le groupe. La question change enfin de sens avec M₂₃. En partant du groupe souhaité, peut-on retrouver une extension qui le réalise ?
 
-**Numérotation prévue :** l'escalier s'encode dans les numéros de carnet. Le capstone actuel `GALOIS-01` (M₂₃) devient **`GALOIS-03`**, dernier palier ; les deux marches d'entrée créées à P0 et P1 (aujourd'hui `VIDE`) porteront **`GALOIS-01`** et **`GALOIS-02`**. Les marches P2–P3 réemploient les carnets `Serre100` (17, 18, 25), sans numéro `GALOIS`. Les cinq marches sont tracées en issues filles de #30001 : P0 #30144, P1 #30145, P2 #30146, P3 #30147, capstone #30148. La mesure ci-dessus reflétait l'état de `main` avant renumération (capstone sous le nom `GALOIS-01`). La renumération du capstone en `GALOIS-03` et la création du palier P0 (`GALOIS-01`) s'exécutent par la PR du palier P0 ; le palier P1 (`GALOIS-02`) attend sa propre PR.
+**Repère de lecture pour les anciens liens.** Le problème inverse pour M₂₃, auparavant numéroté `GALOIS-01`, est devenu `GALOIS-03` dans les versions Python et Lean. Les entrées `GALOIS-01` et `GALOIS-02` assurent désormais P0 et P1. P2 réemploie les carnets 17, 18 et 25 de `Serre100`. Le suivi des étapes figure sous #30001 (P0 #30144, P1 #30145, P2 #30146, P3 #30147, synthèse #30148).
 
 ### 4. Algèbre linéaire
 
@@ -232,7 +282,7 @@ Le chaînage est : notions topologiques → langage catégorique → faisceaux e
 | P3 — champs, Stacks Project et théorèmes globaux | [GROTH-08-Stacks-Enonce-Faux-Python](../SymbolicAI/Lean/Grothendieck/GROTH-08-Stacks-Enonce-Faux-Python.ipynb) ; [11-riemann-roch](Mathematiques/Riemann200/11-riemann-roch.ipynb). |
 | Hors escalier de la théorie | [GROTH-02-Tribut-Python](../SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb) est un hommage biographique et lexique du langage grothendieckien dans Mathlib, non un cours de catégories. [GROTH-05-MvPowerSeries-Lean](../SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb), [GROTH-05b-GelfandKirillov-Python](../SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb) et [GROTH-07-Capacity-Python](../SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb) relèvent de l'algèbre commutative (séries formelles, croissance des algèbres) : ils sont placés en anneaux et corps. [GROTH-06-FormalGroups-Lean](../SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) est placé en groupes et actions. |
 
-**Lecture franche :** la théorie la plus mince après Galois. Les séries formelles, la croissance des algèbres et les groupes formels vivent dans la sous-série `Grothendieck` sans être de la topologie ou des catégories : les compter ici masquerait le trou. Restent sept carnets, dont aucun n'ouvre la topologie générale ; les sites, topos et schémas sont lus dans un lake ou cités, non enseignés depuis leurs définitions.
+Les sept fichiers retenus dans la carte ci-dessous laissent ouverte l’introduction à la topologie générale. Le dossier Grothendieck a progressé au-delà de cette sélection. [Les sites](../SymbolicAI/Lean/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) introduisent cribles et axiomes sur un exemple fini. [Les faisceaux](../SymbolicAI/Lean/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) permettent de poursuivre jusqu’aux tiges. Les séries formelles, la croissance des algèbres et les groupes formels du même dossier relèvent d’autres parcours.
 
 ### 9. Nœuds
 
@@ -255,7 +305,7 @@ Le chaînage est : représenter un nœud → le distinguer par invariants → re
 
 Les comptes de sous-séries mesurent **tous** les fichiers `.ipynb` sous `origin/main`, après exclusion des seuls suffixes `_en.ipynb`. Les comptes par palier reprennent les placements détaillés ci-dessus, y compris les réemplois d'un même carnet dans plusieurs théories ou paliers lorsqu'il couvre réellement ces sujets. Un total par théorie compte une fois chaque chemin placé dans son escalier ; les illustrations explicitement hors escalier ne sont pas ajoutées. Les paliers vides valent zéro. Ces deux conventions évitent de présenter les réemplois comme des carnets nouveaux ou les variantes de noyau comme des notions nouvelles.
 
-Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`. Les introductions des carnets ont été lues à la révision précédente `05bd1588163337f1871df972bac1251584347654` ; entre les deux, seuls `ANALYSE-13` et `ANALYSE-14` ont été modifiés et `ANALYSE-14b/c/d` ajoutés. Ces trois carnets et le README de la sous-série `Analyse` ont été lus à la révision courante, et tous les chemins cités y sont revalidés. Depuis, `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python`, puis son jumeau `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust`, ont été ajoutés au palier P0 de la branche élémentaire (section 5) : les comptes de cette branche et les deux lignes de synthèse qui la reprennent sont remesurés avec eux. Le 2026-12-17, `NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python` a été ajouté au palier P2 de la même branche : le compte P2 de la table ci-dessous passe de 7 à 8 chemins, celui de la branche élémentaire de 13 à 14, et le total dédoublonné des trois branches de 36 à 37 — remesurés sous la convention de comptage ci-dessus, chaque chemin compté une fois par théorie.
+Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`. Les introductions des carnets ont été lues à la révision précédente `05bd1588163337f1871df972bac1251584347654` ; entre les deux, seuls `ANALYSE-13` et `ANALYSE-14` ont été modifiés et `ANALYSE-14b/c/d` ajoutés. Ces trois carnets et le README de la sous-série `Analyse` ont été lus à la révision courante, et tous les chemins cités y sont revalidés. Depuis, `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python`, puis son jumeau `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust`, ont été ajoutés au palier P0 de la branche élémentaire (section 5) : les comptes de cette branche et les deux lignes de synthèse qui la reprennent sont remesurés avec eux. Le 20 décembre 2026, à la fusion de `464955772f2`, `NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python` a été ajouté au palier P2 de la même branche : le compte P2 de la table ci-dessous passe de 7 à 8 chemins, celui de la branche élémentaire de 13 à 14, et le total dédoublonné des trois branches de 36 à 37 — remesurés sous la convention de comptage ci-dessus, chaque chemin compté une fois par théorie.
 
 ### Comptes par théorie et par palier
 
@@ -271,8 +321,8 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 |  | P1 | 4 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/02-valeurs-zeta-multiples-finies.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb` |
 |  | P2 | 5 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/22-vecteurs-witt-frobenius.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb` |
 |  | P3 | 8 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Lean.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-08-Stacks-Enonce-Faux-Python.ipynb` ; `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/11-riemann-roch.ipynb` ; `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/05-szpiro-pasten-2026.ipynb` ; `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/07-chabauty-kim-iwasawa-python.ipynb` |
-| Théorie de Galois | P0 | 0 | VIDE |
-|  | P1 | 0 | VIDE |
+| Théorie de Galois | P0 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb` |
+|  | P1 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb` |
 |  | P2 | 3 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/17-chebotarev-frobenius-types-cycles.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb` |
 |  | P3 | 2 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` ; `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` |
 | Algèbre linéaire | P0 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` |
@@ -315,7 +365,7 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 |---|---:|---:|---:|---|
 | Groupes et actions | 4 | 11 | 1 (P0) | rampe des définitions et morphismes élémentaires |
 | Anneaux et corps | 4 | 17 | 1 (P0) | anneaux, morphismes, idéaux et quotients généraux |
-| Théorie de Galois | 4 | 5 | 2 (P0, P1) | correspondance de Galois ; **capstone sans accès propre** |
+| Théorie de Galois | 4 | 7 | 0 | la correspondance est introduite en P1, le calcul du groupe emprunte ses exemples à Serre100 |
 | Algèbre linéaire | 4 | 5 | 1 (P2) | produit scalaire, spectral et formes canoniques ; **capstones applicatifs sans accès complet** |
 | Théorie des nombres — élémentaire | 4 | 14 | 0 | hommages et illustrations encore seuls à P2–P3 |
 | Théorie des nombres — algébrique | 4 | 11 | 0 | entiers algébriques et anneaux d'entiers généraux |
@@ -323,14 +373,14 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 | **Théorie des nombres — trois branches, dédoublonnée** | **12 paliers de branche** | **37** | **0** | illustrations encore seules à P2–P3 |
 | Analyse | 4 | 28 | 0 | parcours progressif limites–continuité–dérivation ; 7 carnets périphériques hors escalier |
 | Géométrie | 4 | 18 | 0 | variétés différentielles ; rampe de géométrie hyperbolique |
-| Topologie et catégories | 4 | 7 | 1 (P0) | première topologie générale ; sites, topos et schémas non enseignés depuis leurs définitions |
+| Topologie et catégories | 4 | 7 | 1 (P0) | première topologie générale ; sites et faisceaux abordés hors de cette sélection, topos et schémas à prolonger |
 | Nœuds | 4 | 9 | 0 | groupe fondamental/groupe de nœud ; première marche indépendante du récit |
 
-Les théories dont le **capstone n'a pas d'accès complet** sont donc : **théorie de Galois** (P0 et P1 vides), **algèbre linéaire appliquée** (socle P0–P1 présent, mais P2–P3 non construits) et **topologie et catégories** (P0 vide, et sites/schémas lus dans un lake plutôt qu'enseignés). Les anneaux et corps et les groupes ont eux aussi un premier palier vide, mais disposent de carnets intermédiaires plus nombreux ; cela ne supprime pas le trou d'entrée.
+Deux accès restent particulièrement incomplets. En **algèbre linéaire**, des applications avancées s’appuient sur un palier spectral encore à construire. En **topologie et catégories**, les exemples de sites et de faisceaux supposent des notions de topologie générale. Les groupes, les anneaux et les corps ont eux aussi un premier palier vide dans cette sélection, malgré de nombreux exemples intermédiaires. En **théorie de Galois**, on peut maintenant partir des racines et atteindre le problème inverse.
 
 ### Commandes de reproduction des comptes d'inventaire
 
-Ces commandes reproduisent les comptes **par sous-série**, indépendamment de la proposition de paliers. Elles se lancent depuis la racine du clone, à la révision mesurée ci-dessus ; y substituer `origin/main` donne les comptes courants :
+Ces commandes reproduisent les comptes **par sous-série**, indépendamment de la proposition de paliers. Elles se lancent depuis la racine du clone, à la révision mesurée ci-dessus. Elles utilisent les chemins du 3 décembre 2026. Pour une révision ultérieure, tenez compte des déplacements indiqués après la table.
 
 ```bash
 rev=1cdc867124f3
@@ -357,7 +407,38 @@ Résultat à la révision mesurée, comparé au compte de référence de l'Epic 
 | LINEAR | 2 | 2 | 0 |
 | **Total** | **116** | **116** | **0** |
 
-Les comptes par palier proviennent de la table détaillée ci-dessus ; leur reproduction consiste à dédupliquer les chemins par théorie et à vérifier chaque chemin par :
+#### Refaire l’inventaire après les déplacements de séries
+
+Le tableau rapproche le relevé historique du 3 décembre et celui du 21 décembre sur les mêmes dossiers. La comparaison porte sur les chemins des carnets, y compris les versions en plusieurs langages. Elle ne mesure ni le nombre de notions introduites ni le nombre de paliers couverts. Ainsi, les deux nouvelles entrées de Galois ouvrent un chemin vers un problème déjà présent, tandis qu’un transfert de carnet peut augmenter l’effectif d’un dossier sans ajouter de leçon au dépôt.
+
+| Dossier | 3 décembre 2026 | 21 décembre 2026 |
+|---|---:|---:|
+| Serre100 | 34 | 34 |
+| Analyse | 27 | 34 |
+| Riemann200 | 16 | 18 |
+| Grothendieck | 10 | 19 |
+| Geometry | 9 | 13 |
+| Noeuds | 9 | 14 |
+| Langlands | 7 | 7 |
+| Galois | 2 | 5 |
+| LINEAR devenu AlgebreLineaire | 2 | 2 |
+| **Ensemble des neuf dossiers** | **116** | **146** |
+
+```bash
+rev=6aa60e683b171cee788bbf7d4ba17b97e6770828
+for dir in \
+  SymbolicAI/Lean/Serre100 SymbolicAI/Lean/Analyse \
+  SciencesCalcul/Mathematiques/Riemann200 SymbolicAI/Lean/Grothendieck \
+  SciencesCalcul/Mathematiques/Geometry SymbolicAI/Lean/Noeuds \
+  SciencesCalcul/Mathematiques/Langlands SciencesCalcul/Mathematiques/Galois \
+  SciencesCalcul/Mathematiques/AlgebreLineaire; do
+  printf '%s=' "$dir"
+  git ls-tree -r --name-only "$rev" -- "MyIA.AI.Notebooks/$dir/" |
+    grep '\.ipynb$' | grep -v '_en\.ipynb$' | wc -l
+done
+```
+
+Les comptes par palier proviennent de la table détaillée ci-dessus ; leur reproduction consiste à dédupliquer les chemins par théorie et à vérifier chaque chemin à la révision où il figure. Pour la sélection du 21 décembre, utilisez `6aa60e683b17` dans la commande suivante. Pour les fichiers historiques, utilisez :
 
 ```bash
 git cat-file -e 1cdc867124f3:'<chemin-du-carnet>'
