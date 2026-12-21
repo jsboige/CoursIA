@@ -10,6 +10,8 @@ Le même problème se pose lorsqu'il faut retrouver une suite de catégories gra
 
 ## Comment lire ce README — Découverte
 
+Le carnet pédagogique n’est pas modifié. Il enseigne le raisonnement probabiliste dans le temps. Le carnet de service permet de réutiliser ses algorithmes sur un modèle et des observations de votre choix.
+
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par les deux scores du carnet. Si vous connaissez les probabilités conditionnelles, [refaites le calcul avec deux nouvelles distributions d'émission](#poids-du-chemin-gagnant). Pour utiliser le code, l'[exemple Python](#installation--pratique) fonctionne sans serveur.
 
 ## Parcours principal — Licence
@@ -81,7 +83,9 @@ Le contrat prévoit HTTP 200 avec un objet JSON. La sortie ci-dessous est celle 
 - `best_path_log_prob` est le logarithme naturel de ce poids maximal.
 - `observation_log_prob` est le logarithme naturel de la somme des poids de tous les chemins. Pour un modèle probabiliste normalisé dont le lissage ne modifie aucun poids, c’est le logarithme de la vraisemblance des observations, `log P(observations | modèle)`.
 
-Pour les erreurs de validation traitées, comme une clé manquante, des longueurs incompatibles ou un poids négatif, le calcul renvoie un objet de la forme `{"status": "invalid", "error": "motif du refus"}`. Un symbole absent de `B[état]` reçoit le poids plancher `EPS = 1e-9`.
+Pour les erreurs de validation traitées, comme une clé manquante, des longueurs incompatibles ou un poids négatif, le calcul renvoie sans exception un objet de la forme `{"status": "invalid", "error": "motif du refus"}`. Un symbole absent de `B[état]` reçoit le poids plancher `EPS = 1e-9`.
+
+La garantie vaut pour les erreurs que `run()` intercepte. Dans le modèle à deux états, remplacez `pi` par `[0.6, 0.4, 0.0]` en Python. Vous obtenez `status: invalid`. Avec `[10**400, 0]`, le contrôle de la somme tente de convertir un entier trop grand en nombre flottant et laisse remonter une `OverflowError`.
 
 ## Fichiers
 
@@ -140,7 +144,7 @@ python -m pytest -q test_hmm_viterbi_core.py
 
 ### Démarrage
 
-Ouvrez un terminal dans le dossier du carnet. La cellule de préparation charge `hmm_viterbi_core.py` par chemin relatif. Pour examiner les démonstrations hors serveur, le carnet s’exécute aussi avec Papermill ou `jupyter nbconvert --execute`.
+Ouvrez un terminal dans le dossier du carnet. La cellule de préparation charge `hmm_viterbi_core.py` par chemin relatif. Pour examiner les démonstrations hors serveur, le carnet s’exécute aussi avec Papermill ou `jupyter nbconvert --execute`. Quand le paquet manque, la cellule intercepte l’échec du chargement de `HTTPRequest`. Le module `kernel_gateway` n’est alors pas importé et le carnet passe en mode démonstration.
 
 ```bash
 python -m kernel_gateway \
@@ -161,7 +165,7 @@ curl -i -H 'Content-Type: application/json' --data-binary @meteo.json \
 
 ## Exemples mesurés
 
-Les sorties du 24 novembre 2026 proviennent de l’appel direct à `run()` dans les cellules de démonstration exécutées par Papermill avec le noyau `python3`. Pour comparer ce calcul et le transport HTTP, envoyez à la route les poids du carnet. Ils diffèrent des distributions normalisées du fichier `meteo.json` utilisé plus haut.
+Les sorties du 24 novembre 2026 proviennent de l’appel direct à `run()` dans les cellules de démonstration exécutées par Papermill avec le noyau `python3`. Elles ne constituent pas une preuve d’exécution HTTP. Pour comparer ce calcul et le transport HTTP, envoyez à la route les poids du carnet. Ils diffèrent des distributions normalisées du fichier `meteo.json` utilisé plus haut.
 
 ```bash
 curl -s -X POST http://localhost:8991/nlp/viterbi \
@@ -209,13 +213,27 @@ pytest MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py -v
 
 ## Verdict SOTA
 
-**SOTA-OK** pour le décodage et le calcul de l’avant. Le module reprend les récurrences enseignées dans le carnet du chapitre 14 d’AIMA. Il les calcule dans l’espace des logarithmes pour la stabilité numérique. Le plancher évite de calculer le logarithme de zéro. Les deux algorithmes sont implémentés directement dans le module de service. La bibliothèque externe `hmmlearn` constitue une autre implémentation possible.
+Le verdict d’origine concerne les deux algorithmes du module Python.
+
+> **SOTA-OK.** Le service expose le decodage Viterbi / avant du carnet phare —
+> l'**organe natif** de la serie NLP pour cet algorithme (construit a la main dans le
+> carnet, ch. 14 AIMA). La reprise est **auto-contenue et fidele** au carnet : meme
+> algorithme, en **espace des logarithmes** pour la stabilite numerique (un symbole
+> inconnu est plafonne a `EPS`, jamais `log(0) = -inf`).
+>
+> Copie pedagogique declaree : le carnet **enseigne precisement** l'algorithme que le
+> service expose, il n'y a pas d'outil externe que le service pretendrait utiliser sans
+> le faire. `hmmlearn` existe comme alternative externe, mais le point d'un service de
+> cette serie pedagogique est d'exposer l'**implementation de reference du carnet**,
+> pas de la deleger a une bibliotheque.
+
+Dans le code, `EPS` est précisément un **plancher**. Le calcul de `log(max(p, EPS))` préserve les poids supérieurs au seuil et remonte les poids plus petits à ce seuil. La comparaison des scores reste valable pour les poids non normalisés du carnet. Leur interprétation probabiliste demande les vérifications du contrat.
 
 ## Notes
 
 - **Échelle des scores.** Les deux logarithmes sont naturels. Avec des distributions valides, le logarithme d’une probabilité ne dépasse pas zéro. Avec des poids libres, il faut vérifier leur normalisation avant toute interprétation probabiliste.
 - **Majoration.** Le test dédié vérifie `observation_log_prob >= best_path_log_prob`, puisque la somme prend en compte le chemin choisi par Viterbi.
-- **Noyau.** Le serveur de l’exemple utilise un seul noyau pour `POST /nlp/viterbi` sur le port 8991. Le verdict sur les algorithmes porte sur les calculs locaux.
+- **Mono-kernel.** Une feuille = un kernel. Le serveur de l’exemple utilise un seul noyau pour `POST /nlp/viterbi` sur le port 8991. Le verdict sur les algorithmes porte sur les calculs locaux.
 
 ## Pour aller plus loin — Introduire une activité inconnue
 
