@@ -151,8 +151,26 @@ def main(argv: list[str] | None = None) -> int:
             res["path"] = path
             per_notebook.append(res)
     else:
-        rel = str(args.notebook)
+        # `git show` n'accepte que des chemins POSIX : sous Windows,
+        # `str(Path("a/b.ipynb"))` rend "a\\b.ipynb" et `git show` echoue en
+        # silence (sortie vide -> base vide -> "aucun churn" : un VERT FAUX).
+        # Mesure : le meme carnet detecte 1 churn par la voie correcte, 0 par
+        # la CLI Windows (2026-12-22).
+        rel = args.notebook.as_posix()
+        if args.notebook.is_absolute():
+            print(
+                "ERREUR : le carnet doit etre designe par un chemin RELATIF "
+                "a la racine du depot (git show ne resout pas un chemin absolu) ; "
+                f"recu : {args.notebook}"
+            )
+            return 2
         base_cells = cells_from_text(git_show(args.base, rel))
+        if not base_cells:
+            print(
+                f"ERREUR : base illisible pour {rel} @ {args.base} ; "
+                "le churn n'est pas mesure (ni vert ni rouge)"
+            )
+            return 2
         if args.head:
             head_cells = cells_from_text(git_show(args.head, rel))
         else:

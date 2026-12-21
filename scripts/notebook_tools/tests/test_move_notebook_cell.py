@@ -1,0 +1,128 @@
+"""Tests de l'organe de deplacement de cellule (#33471).
+
+Le contrat tient en une phrase : deplacer une cellule ne doit RIEN changer de
+la cellule elle-meme (id, metadata, source, sorties) ni des autres cellules ;
+seul l'ordre change. Ces tests sont le temoin qui echoue avant le correctif
+(l'edition manuelle / le couple remove_cell + add_cell du MCP re-identifie la
+cellule) et passe apres.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import nbformat
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+TOOL = REPO_ROOT / "scripts" / "notebook_tools" / "move_notebook_cell.py"
+
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools"))
+
+from move_notebook_cell import move_cell  # noqa: E402
+
+
+def _write_notebook(path: Path) -> Path:
+    """Carnet minimal : une cellule code (avec sortie) et deux cellules markdown."""
+    nb = nbformat.v4.new_notebook()
+    code = nbformat.v4.new_code_cell(
+        source="print('bonjour')",
+        execution_count=3,
+        outputs=[nbformat.v4.new_output("stream", name="stdout", text="bonjour\n")],
+    )
+    code.id = "code-01"
+    head = nbformat.v4.new_markdown_cell(source="## References\n\nOsborne (1994).")
+    head.id = "head-01"
+    tail = nbformat.v4.new_markdown_cell(source="## A retenir\n\nUn jeu.")
+    tail.id = "tail-01"
+    nb.cells = [head, code, tail]
+    nb.metadata["kernelspec"] = {"name": "python3"}
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        nbformat.write(nb, handle)
+    return path
+
+
+def test_deplacement_preserve_identifiant_et_contenu(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    before = json.loads(path.read_text(encoding="utf-8"))
+
+    result = move_cell(path, cell_id="head-01", before_heading="## A retenir", apply=True)
+
+    assert result["status"] == "ecrit", result
+    after = json.loads(path.read_text(encoding="utf-8"))
+    assert [cell["id"] for cell in after["cells"]] == ["code-01", "head-01", "tail-01"]
+    moved = next(cell for cell in after["cells"] if cell["id"] == "head-01")
+    base_moved = next(cell for cell in before["cells"] if cell["id"] == "head-01")
+    assert moved["source"] == base_moved["source"]
+    assert moved["metadata"] == base_moved["metadata"]
+    # Les autres cellules (sorties comprises) sont intactes.
+    code_after = next(cell for cell in after["cells"] if cell["id"] == "code-01")
+    code_before = next(cell for cell in before["cells"] if cell["id"] == "code-01")
+    assert code_after == code_before
+    assert code_after["execution_count"] == 3
+    assert code_after["outputs"]
+
+
+def test_dry_run_ecrit_rien(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    before = path.read_bytes()
+
+    result = move_cell(path, cell_id="head-01", before_heading="## A retenir")
+
+    assert result["status"] == "plan", result
+    assert result["ecrit"] is False
+    assert path.read_bytes() == before
+
+
+def test_cellule_introuvable_refuse_sans_ecrire(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    before = path.read_bytes()
+
+    result = move_cell(path, cell_id="inexistant", before_heading="## A retenir", apply=True)
+
+    assert result["status"] == "refus"
+    assert path.read_bytes() == before
+
+
+def test_cible_introuvable_refuse_sans_ecrire(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    before = path.read_bytes()
+
+    result = move_cell(path, cell_id="head-01", before_heading="## Titre absent", apply=True)
+
+    assert result["status"] == "refus"
+    assert path.read_bytes() == before
+
+
+def test_cli_signale_le_refus_avec_un_code_de_sortie(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+
+    proc = subprocess.run(
+        [sys.executable, str(TOOL), str(path), "--cell-id", "inexistant",
+         "--before-heading", "## A retenir", "--apply"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+
+    assert proc.returncode == 1
+    assert "REFUS" in proc.stdout
+
+
+def test_cli_dry_run_n_ecrit_pas(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    before = path.read_bytes()
+
+    proc = subprocess.run(
+        [sys.executable, str(TOOL), str(path), "--cell-id", "head-01",
+         "--before-heading", "## A retenir"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "PLAN" in proc.stdout
+    assert path.read_bytes() == before
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q"]))
