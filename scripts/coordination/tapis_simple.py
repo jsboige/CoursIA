@@ -47,6 +47,13 @@ ecrit. Le texte du tirage est rendu par ``tapis_simple_texte.py`` (extraction
 pour tenir le plafond des lignes), re-exporte ici sous ``texte``. La ligne de
 commande reste celle-ci, qui delegue.
 
+Depuis #29540 (T4-b), le tirage rend aussi les **files d'actions par role**
+(D.5) : la tete classee par ``tapis_files.classer`` (T4-a, pur), sur des claims
+lus **en groupe** au moment du tirage (``lire_claims_gh``) -- une seule lecture
+des fils des numeros de la tete, jamais issue par issue. Une lecture echouee
+se dit (``claims_lecture``, ``claims_lus``), elle ne laisse jamais croire
+« sans claim ». ``--sans-files`` saute ce bloc.
+
 La couche de **decision** -- dates, predicats, echeances, cle de tri, tirage
 conservatif, historique, decisions du Project, garde du tampon, couverture --
 vit dans ``tapis_simple_decision.py``, un module pur re-exporte ici sous ses
@@ -62,6 +69,7 @@ Usage ::
 
     python scripts/coordination/tapis_simple.py tirer [--n 60] [--conteneurs 15] [--json]
     python scripts/coordination/tapis_simple.py tirer --dashboard-line  # couverture D.7
+    python scripts/coordination/tapis_simple.py tirer --sans-files      # sans files d'actions
     python scripts/coordination/tapis_simple.py historique      # remontee seule
     python scripts/coordination/tapis_simple.py planifier <N>... --dans 14            # Project
     python scripts/coordination/tapis_simple.py planifier <N> --tampon --lane <siege> \
@@ -127,6 +135,16 @@ try:
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_simple_decision
     from coordination import tapis_couverture
+
+try:
+    # Les files d'actions par role (D.5, #29540 T4-a : classification pure) et
+    # la lecture groupee des claims (T4-b : le tirage les lit lui-meme, en une
+    # seule passe sur les numeros de sa tete, jamais issue par issue).
+    import tapis_files
+    import claims_sans_avancee
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_files
+    from coordination import claims_sans_avancee
 
 # Les labels propres au tirage (urne de cloture, pause) restent dans l'organe :
 # ils filtrent les issues lues, ils ne decident pas de l'ordre.
@@ -326,6 +344,34 @@ def lister_prs_ouvertes_gh() -> list[dict] | None:
         return None
 
 
+def lire_claims_gh(numeros: list[int]) -> dict | None:
+    """Les claims actifs des numeros de la tete, en une lecture GROUPEE (T4-b).
+
+    Deux passes, celles de ``claims_sans_avancee`` : la premiere isole les
+    issues qui portent un claim actif (issues seules), la seconde lit les PRs
+    par la timeline de CES issues seulement. Avec le seuil 0, la sortie rend
+    **tous** les claims actifs -- c'est l'entree que ``tapis_files.classer``
+    attend (T4-a) : un claim recent doit y figurer, sinon son grain retombe
+    dans ``worker``. Rend ``None`` si la lecture echoue : l'appelant le dit,
+    il ne laisse jamais croire « sans claim ».
+    """
+    if not numeros:
+        return None
+    try:
+        maintenant = claims_sans_avancee.maintenant_utc()
+        issues = list(claims_sans_avancee.lire_issues_gh(sorted(set(numeros))).values())
+        prealable = claims_sans_avancee.analyser_claims(issues, [], maintenant, 0.0)
+        candidats = sorted({int(e["issue"]) for e in prealable["claims"]})
+        prs: list[dict] = []
+        if candidats:
+            prs, _ = claims_sans_avancee.lire_references_pr(candidats)
+        return claims_sans_avancee.analyser_claims(issues, prs, maintenant, 0.0)
+    except (RuntimeError, OSError, subprocess.SubprocessError, ValueError) as exc:
+        print(f"avertissement : claims illisibles ({exc}) ; les files d'actions "
+              "se rendent sans relance ni en_service", file=sys.stderr)
+        return None
+
+
 # --- les decisions explicites (champs d'un GitHub Project) -------------------
 #
 # Chaque issue peut porter, dans un Project dedie, trois champs :
@@ -503,6 +549,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="n'imprimer que la ligne de couverture D.7 (#29540, T5)")
     t.add_argument("--sans-parents", action="store_true",
                    help="ne pas lire la table fille -> parent (mesure du delta, diagnostic)")
+    t.add_argument("--sans-files", action="store_true",
+                   help="ne pas lire les claims ni rendre les files d'actions par role (D.5, T4-b)")
     hi = sous.add_parser("historique", help="tenir l'historique des PR fusionnees, sans tirer")
     hi.add_argument("--pages-max", type=int, default=1000)
     pl = sous.add_parser("planifier", help="poser la decision de prochain tirage")
@@ -590,6 +638,22 @@ def main(argv: list[str] | None = None) -> int:
               etat_dec, prs_ouvertes=lister_prs_ouvertes_gh(), pages_max=args.pages_max,
               parents=parents, etat_parents=etat_parents)
     r["tampons"] = {"lus": len(tampons), "journal": journal}
+    # Les files d'actions par role (D.5, T4-b) : la tete classee, claims lus en
+    # groupe au moment du tirage. Une lecture echouee se dit, elle ne se tait
+    # pas : le bloc reste rendu (revue, adjoint, worker) avec claims_lus false.
+    if not args.sans_files:
+        numeros = ([g["numero"] for g in r["grains"]]
+                   + [c["numero"] for c in r["conteneurs"]]
+                   + [u["numero"] for u in r["urne_plus_vieilles"]])
+        if not numeros:
+            origine = "tete vide (rien a lire)"
+            claims = None
+        else:
+            claims = lire_claims_gh(numeros)
+            origine = "lue" if claims is not None else (
+                "ILLISIBLE -- files rendues sans relance ni en_service")
+        r["files_actions"] = tapis_files.classer(r, claims)
+        r["files_actions"]["claims_lecture"] = origine
     if args.dashboard_line:
         print(tapis_couverture.ligne(r["couverture"]["d7"]))
         return 0

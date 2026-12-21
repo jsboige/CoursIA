@@ -105,6 +105,6 @@ Cette série est **6ᵉ dans le rollout** à présenter exclusivement des **figu
 - [c.491 Probas racine MANIFEST](../../assets/readme/MANIFEST.md) — pattern frère (racine mono-figure, sommaire narratif)
 - [c.490 GameTheory racine MANIFEST](../../../../GameTheory/assets/readme/MANIFEST.md) — pattern frère (0 corrections strictes + 6 enrichissements)
 - [c.490b GenAI/Audio racine MANIFEST](../../../../GenAI/Audio/assets/readme/MANIFEST.md) — pattern frère (5ᵉ profil = dette cumulative majeure)
-- [c.489 RL racine MANIFEST](../../../../RL/assets/readme/MANIFEST.md) — pattern frère (6/6 ACCURATE + 1 correction attribution cellule)
+- [c.489 RL racine MANIFEST](../../../../ML/ApprentissageParRenforcement/assets/readme/MANIFEST.md) — pattern frère (6/6 ACCURATE + 1 correction attribution cellule)
 - [c.488 ML/DataScienceWithAgents/02-ML-Cours MANIFEST](../../../../ML/DataScienceWithAgents/02-ML-Cours/assets/readme/MANIFEST.md) — pattern frère (17% alt-text bug-rate mono-auteur pédagogue)
 - issue [#5780](../../../issues/5780) ; EPIC [#5654](../../../issues/5654)

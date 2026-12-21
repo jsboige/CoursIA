@@ -226,6 +226,9 @@ class TestBaseRefMode:
         (repo / "old").mkdir(parents=True)
 
         def _git(*args: str) -> _sp.CompletedProcess:
+            # Pas de `core.quotePath=false` ici : ce fichier est un TEMOIN du
+            # cite octal, et le drapeau neutraliserait le piege qu'il mesure
+            # (l'invariant #30957 l'exempte : `WITNESS_FILES`).
             return _sp.run(["git", "-C", str(repo), *args],
                            capture_output=True, check=True)
 
@@ -259,6 +262,14 @@ class TestBaseRefMode:
         # Le temoin du piege : sans -z, la destination est quotee en octal.
         plain = _git("diff", "--name-status", "-M", base_ref, "HEAD")
         plain_text = plain.stdout.decode("utf-8", "replace")
+        # Le chemin rendu est CITE : la colonne du chemin commence par un
+        # guillemet. C'est cette assertion qui autorise ce fichier a garder
+        # une invocation `git` nue (l'invariant #30957 l'exempte).
+        cite = [ligne.split("\t")[-1] for ligne in plain_text.splitlines()
+                if "\t" in ligne and ligne.split("\t")[-1].startswith('"')]
+        assert cite, (
+            "le temoin suppose core.quotePath=true : la destination accentuee "
+            f"doit etre citee, recu {plain_text!r}")
         assert "\\303" in plain_text, (
             "le temoin suppose core.quotePath=true : la destination accentuee "
             f"doit etre quotee en octal, recu {plain_text!r}")

@@ -24,7 +24,7 @@ absent de l'artefact.
 Incident fondateur
 ------------------
 Trois PRs distinctes ont rendu ce type de defaut (les SHAs avant-fix sont le
-golden set, voir `tests/notebook_tools/test_detect_fabricated_verbatim.py`) :
+golden set, voir `scripts/notebook_tools/tests/test_detect_fabricated_verbatim.py`) :
 
   PR #14105 (Lean-22b)
     -- ancres « Sortie observee de code[N] (verbatim) » qui citaient des

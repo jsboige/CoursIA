@@ -1,11 +1,12 @@
 - name: "RL-12 Distributional RL C51"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-12-Distributional-RL-C51-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-12-Distributional-RL-C51-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le carnet C# implémente le réseau catégoriel, la projection, la rétropropagation et Adam avec la BCL ; les témoins numériques vérifient la projection et le gradient."
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 34 ; le jumeau C# ne porte pas ce lien) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
     - "La précision des paramètres et les générateurs diffèrent : System.Random et double en C#, NumPy et PyTorch float32 en Python. Les trajectoires ne sont pas appariées."
     - "L’état d’illustration C# utilise un flux d’actions explicitement semé ; le témoin Python ne sème pas le flux d’actions."
     - "Les figures C# sont rendues en SVG par le noyau .NET Interactive, sans dépendance de tracé externe."
