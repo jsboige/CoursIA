@@ -1,6 +1,8 @@
-# Notions interactives — que cherchez-vous en déplaçant le curseur ?
+# Notions interactives — atelier Python transversal
 
 [↑ Projets transversaux](../README.md) · [Comparer des agents](../AgentSystems/README.md) · [Évaluer avant de livrer](../Evaluation-Livraison/README.md)
+
+Cet atelier Python rassemble dix notions de plusieurs séries du cursus dans un carnet exécutable. Chaque expérience fait varier un paramètre et montre son effet sur une figure ; les figures statiques permettent une première lecture, tandis que les widgets demandent un noyau actif.
 
 Sur une courbe d'apprentissage, un pas plus grand peut faire gagner du temps. Un peu plus grand encore, il fait perdre de vue la solution. Sur un autre graphique, augmenter la température d'échantillonnage répartit de plus en plus la probabilité entre les mots possibles. À quel endroit faut-il s'arrêter ?
 
@@ -19,6 +21,23 @@ Le geste est identique. Ce que l'on cherche change d'une figure à l'autre. On p
 Commencez par la température et le *top-p*. Dans la distribution de l'exemple, quand la température passe de 0,2 à 1,5, la probabilité du jeton favori tombe de 0,993 à 0,471. Le *top-p* intervient autrement. Il conserve les jetons les plus probables jusqu'à atteindre une masse cumulée suffisante. À 0,80, il en retient quatre, qui représentent ensemble 0,87 de la masse. Pourquoi le dernier jeton fait-il dépasser le seuil demandé ?
 
 Cet écart donne une première habitude de lecture. Repérez sur chaque figure la grandeur que vous réglez et celle que vous mesurez. Elles ont parfois toutes deux l'air de probabilités, alors qu'elles ne jouent pas le même rôle.
+
+## Les dix notions et leurs paramètres
+
+| # | Notion | Série d'origine | Paramètre | Effet étudié |
+| --- | --- | --- | --- | --- |
+| 1 | Température d'échantillonnage | GenAI | Température `T` | Répartition des probabilités et entropie |
+| 2 | Top-p | GenAI | Seuil de masse `p` | Taille du noyau et masse retenue |
+| 3 | Descente de gradient | ML | Pas `eta` | Convergence ou divergence |
+| 4 | Classification | ML | Seuil de décision | Précision, rappel et F1 |
+| 5 | Mise à jour bayésienne Beta | Probas | Pseudo-comptes `(a, b)` | Concentration de la distribution postérieure |
+| 6 | Metropolis-Hastings | Probas | Largeur de proposition `sigma` | Taux d'acceptation et exploration |
+| 7 | Recuit simulé | Search | Température `T` | Possibilité de quitter un minimum local |
+| 8 | Bandit epsilon-greedy | RL | Exploration `epsilon` | Regret cumulé |
+| 9 | Dilemme du prisonnier | GameTheory | Tentation `T` | Bascule des décisions selon les gains |
+| 10 | Satisfiabilité 3-SAT | Complexity | Ratio clauses/variables `alpha` | Proportion de formules satisfaisables |
+
+Ces expériences invitent à distinguer une tendance, un compromis et un effet de seuil ; les courbes observées dépendent des paramètres et des tirages retenus.
 
 ## Approfondissements — Licence
 
