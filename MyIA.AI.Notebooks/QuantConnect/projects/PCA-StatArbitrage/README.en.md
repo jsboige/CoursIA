@@ -36,7 +36,7 @@ The residual computation, the extractors and the allocation live in `residuals.p
 
 | QC parameter | Values | Role |
 |---|---|---|
-| `extractor` | `zscore` (default), `fourier` | original z-score, or the paper's Fourier filter |
+| `extractor` | `zscore` (default), `fourier`, `conv_transformer` | original z-score, the paper's Fourier filter, or its convolutional transformer (tranche 3a, below) |
 | `fourier_window`, `fourier_keep` | 30, 3 | filter window and number of low frequencies kept |
 | `signal_input` | `residuals` (default), `raw` | PCA residuals, or centred raw log prices (the paper's contrast) |
 | `permute_seed` | -1 (default, off), integer >= 0 | negative control: time order of the window shuffled |
@@ -86,11 +86,36 @@ Three limits:
 - the controls place three to four times fewer orders than the candidate, so they do not control for turnover;
 - the candidate's worst drawdown (59%) is consistent with finding #1630 above, a momentum-driven 2024-2025 window hostile to mean reversion, but the mechanism is not measured here.
 
+### Convolutional transformer (tranche 3a)
+
+`extractor=conv_transformer` replaces the z-score with the paper's extractor: a two-layer causal convolution on the cumulative residuals of the last 30 sessions, a one-layer transformer with 4 heads, then an allocation layer trained to maximise a Sharpe ratio. The network learns on the last 500 sessions, with a 21-session holding objective, and is retrained every 6 months. It reads nothing after the current session. Weights are dollar-neutral with gross exposure 1; `allocation` and `z_score_threshold` are not read in this mode. The grid and the decision rule were published on the issue before the first backtest: the signal is **present at one seed** if the Sharpe of R1 is positive, above that of the same network on raw log prices (R2) and above that of the same network on permuted residuals (R3).
+
+| Run | Variant | Sharpe | CAGR | MaxDD | Orders |
+|---|---|---|---|---|---|
+| R0 | Long only, z-score on residuals (default, non-regression) | 0.201 | 5.4% | 31.9% | 2,973 |
+| R1 | Convolutional transformer on residuals | -0.184 | 1.2% | 15.8% | 13,119 |
+| R2 | Same, raw log prices (`signal_input=raw`) | -0.327 * | -1.1% * | 21.1% * | 12,356 * |
+| R3 | Same, permuted residuals (`permute_seed=0`) | -1.006 | -4.1% | 39.0% | 13,111 |
+
+**Reading.** The signal is **not established** at this seed: the first condition fails, R1 ends with a Sharpe of -0.184 (1.2% a year). It does better than R2 (-0.327) and R3 (-1.006), but these two contrasts are worthless without the first condition. The permuted control is negative again, like those of the neutral modes above: beating it does not show a signal. On the same window, the dollar-neutral z-score (`long_short`, 0.190) does better than the network; this comparison was not pre-registered. The network places more than four times as many orders as the default, broker fees included.
+
+\* R2 stopped on 3 July 2023, during a retraining, on the QC limit of 10 minutes per time step: its figures cover January 2015 to July 2023. The stop does not change the verdict, which the first condition decides on its own.
+
+Five limits:
+
+- a single seed (`ct_seed=0`): a gap between R1, R2 and R3 can come from the network's initialisation; tranche 3b moves to 5 seeds and the Diebold-Mariano test;
+- a panel of 100 stocks instead of 550, and one session in 5 in the training sample (`ct_stride=5`), to bound training time on QC;
+- a single window, 2015-2024, with no out-of-sample period;
+- R1 is dollar-neutral: R0, long only, is not its comparator; it only checks that the default path has not moved;
+- the QC limit of 10 minutes per time step bounds each training, and R2 exceeded it; lead for tranche 3b: move it into `self.train(...)`, the LEAN scheduled training that `ML-Temporal-CNN` already uses.
+
 ## Files
 
 - `main.py` — Strategy (sklearn PCA + OLS mean-reversion, consolidated from PCA-StatArb + ML-PCA-StatArb, IBKR brokerage).
 - `residuals.py` — PCA residuals, extractors (z-score, Fourier), controls (raw log prices, permutation) and allocation (long, dollar-neutral, beta-neutral), backtest window; numpy, pandas and scikit-learn, importable outside LEAN (issue #31791).
-- `tests/` — pytest tests of `residuals.py` (69 tests): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
+- `conv_transformer.py` — the paper's convolutional transformer extractor (2-layer causal CNN, one-layer transformer, Sharpe objective); numpy, pandas and PyTorch, imported by `main.py` in that mode only (issue #31791, tranche 3a).
+- `placebo.py` — constant-turnover control (weight labels permuted).
+- `tests/` — pytest tests of `residuals.py`, `placebo.py` and `conv_transformer.py` (95 tests; the transformer ones are skipped without PyTorch): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
 
 ## References
 

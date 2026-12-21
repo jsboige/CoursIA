@@ -59,6 +59,7 @@ import re
 import subprocess
 import sys
 import threading
+from collections.abc import Iterable
 
 # Ajoute le root du dépôt au sys.path pour permettre l'absolu
 # `from scripts.notebook_tools.check_duplicate_notebook_index import ...`.
@@ -412,38 +413,29 @@ KS_PATTERN = '"kernelspec"'
 KS_METADATA_PATTERN = '"metadata"'
 
 
-def _objet_kernelspec(texte: str) -> tuple[bool, str | None]:
-    """Extrait le kernelspec d'un texte de carnet.
+def _nom_kernelspec(texte: str) -> tuple[bool, str | None]:
+    """Nom du noyau, dans le texte qui porte l'occurrence de kernelspec.
 
-    Retourne `(trouve, nom)` : `trouve` dit si l'objet `kernelspec` a pu
-    etre lu et analyse ; `nom` est le nom du noyau, `None` quand l'objet
-    n'en porte pas (kernelspec sans `name` ni `display_name`).
+    L'occurrence retenue est la DERNIERE du texte, et l'objet JSON est
+    pris a partir du premier `{` qui suit la cle. La CONDITION
+    ("l'occurrence est precedee d'une occurrence de `metadata`") n'est
+    PAS verifiee ici : elle est decidee par l'appelant -- par
+    `_objet_kernelspec` sur le bloc entier, par `_specs_depuis_flux` au
+    fil des lignes, ou la condition est deja tranchee quand le bloc
+    arrive.
 
-    La regle du nom est celle de `inventory_names_classify.kernelspec_bytes`
-    -- `name`, sinon `display_name`, une valeur vide valant `None` -- pour
-    que la lecture ciblee et la lecture exhaustive rendent le MEME nom.
-
-    L'occurrence retenue est la DERNIERE qui est precedee d'une
-    occurrence de `"metadata"` : dans un carnet ecrit par nbformat les
-    cellules precedent les metadonnees, donc le kernelspec de `metadata`
-    est le dernier precede de la cle. Une cellule qui mentionne la cle
-    ne peut ni la cacher derriere elle, ni se faire passer pour elle.
+    Retourne `(trouve, nom)` : `trouve` dit si l'objet a pu ete lu et
+    analyse ; `nom` est le nom du noyau, `None` quand l'objet n'en
+    porte pas (kernelspec sans `name` ni `display_name`).
 
     `trouve` a `False` quand l'objet n'a pas pu etre analyse : l'appelant
     relit alors le blob, plutot que de publier un noyau absent.
     """
     occurrences_ks = [m.start() for m in
                       re.finditer(re.escape(KS_PATTERN), texte)]
-    occurrences_meta = [m.start() for m in
-                        re.finditer(re.escape(KS_METADATA_PATTERN), texte)]
-    if not occurrences_ks or not occurrences_meta:
+    if not occurrences_ks:
         return False, None
-    accepte = None
-    for pos in occurrences_ks:
-        if any(m < pos for m in occurrences_meta):
-            accepte = pos
-    if accepte is None:
-        return False, None
+    accepte = occurrences_ks[-1]
     debut = texte.find("{", accepte + len(KS_PATTERN))
     if debut < 0:
         return False, None
@@ -480,6 +472,144 @@ def _objet_kernelspec(texte: str) -> tuple[bool, str | None]:
     return False, None
 
 
+def _objet_kernelspec(texte: str) -> tuple[bool, str | None]:
+    """Extrait le kernelspec d'un texte de carnet.
+
+    Retourne `(trouve, nom)` : `trouve` dit si l'objet `kernelspec` a pu
+    etre lu et analyse ; `nom` est le nom du noyau, `None` quand l'objet
+    n'en porte pas (kernelspec sans `name` ni `display_name`).
+
+    La regle du nom est celle de `inventory_names_classify.kernelspec_bytes`
+    -- `name`, sinon `display_name`, une valeur vide valant `None` -- pour
+    que la lecture ciblee et la lecture exhaustive rendent le MEME nom.
+
+    L'occurrence retenue est la DERNIERE qui est precedee d'une
+    occurrence de `"metadata"` : dans un carnet ecrit par nbformat les
+    cellules precedent les metadonnees, donc le kernelspec de `metadata`
+    est le dernier precede de la cle. Une cellule qui mentionne la cle
+    ne peut ni la cacher derriere elle, ni se faire passer pour elle.
+
+    Quand une occurrence est retenue, c'est aussi la DERNIERE du texte
+    : une occurrence laterale serait elle-aussi precedee de la meme
+    `"metadata"`. La lecture du nom est donc celle de `_nom_kernelspec`,
+    que la lecture par flux appelle sur le bloc qui suit l'occurrence.
+
+    `trouve` a `False` quand l'objet n'a pas pu etre analyse : l'appelant
+    relit alors le blob, plutot que de publier un noyau absent.
+    """
+    occurrences_ks = [m.start() for m in
+                      re.finditer(re.escape(KS_PATTERN), texte)]
+    occurrences_meta = [m.start() for m in
+                        re.finditer(re.escape(KS_METADATA_PATTERN), texte)]
+    if not occurrences_ks or not occurrences_meta:
+        return False, None
+    accepte = None
+    for pos in occurrences_ks:
+        if any(m < pos for m in occurrences_meta):
+            accepte = pos
+    if accepte is None:
+        return False, None
+    return _nom_kernelspec(texte)
+
+
+def _specs_depuis_flux(ref: str, lignes: Iterable[str]) -> dict[str, str | None]:
+    """Kernelspec de chaque carnet, depuis les lignes rendues par `git grep`.
+
+    `lignes` est un ITÉRAL de lignes : la sortie de `git grep` se consomme
+    ligne par ligne, et rien n'est conservé au-delà de ce qui sert au
+    kernelspec du carnet courant. Mesure du 2026-12-20 sur `origin/main` :
+    la sortie brute fait 262 Mio (1 451 235 lignes) ; la conserver d'un
+    bloc (octets + texte décodé + liste des lignes) portait le pic du
+    processus à 2 373,40 Mio -- au-delà du cgroup de 4 Gio du runner,
+    qui tuait le job en SIGKILL (#33210).
+
+    La RÈGLE est celle de `_objet_kernelspec` : l'occurrence de
+    `"kernelspec"` retenue est la DERNIÈRE précédée d'une occurrence de
+    `"metadata"`. Les deux états sont donc filés au fil des lignes :
+
+      * `meta_avant` dit si une occurrence de `"metadata"` a déjà été vue
+        dans le carnet courant (occurrence ou ligne de contexte) ;
+      * le tampon ne retient que les lignes depuis la DERNIÈRE occurrence
+        de `"kernelspec"` -- c'est là que vit l'objet JSON à analyser.
+
+    Une occurrence de `"kernelspec"` qui n'est précédée d'aucune
+    `"metadata"` INVALIDE le carnet : plus aucune occurrence ne peut
+    convenir, et le carnet est laissé au repli exhaustif. C'est la même
+    décision que la lecture d'un bloc, où la DERNIÈRE occurrence est
+    retenue qu'elle convienne ou non.
+
+    Le découpage des lignes est celui du flux lu par `readline` (saut de
+    ligne) ; `str.splitlines()` coupait en plus aux séparateurs exotiques
+    (`\\v`, `\\f`, `\\x1c`-`\\x1e`, `\\x85`, U+2028, U+2029) -- mesuré le
+    2026-12-20 : ZERO occurrence de ces caractères dans les 262 Mio de la
+    sortie de `git grep` sur `origin/main`, la lecture est donc la même.
+    """
+    prefixe = "%s:" % ref
+    specs: dict[str, str | None] = {}
+    courant: str | None = None
+    meta_avant = False
+    tampon: list[str] = []
+    exploitable = False
+
+    def cloturer(chemin: str | None, bloc: list[str], exploitable_: bool) -> None:
+        if chemin is None or not exploitable_:
+            return
+        # La CONDITION (occurrence precedee d'une `"metadata"`) est deja
+        # tranchee -- `exploitable_` ; le tampon commence a l'occurrence
+        # retenue, c'est donc `_nom_kernelspec` qui lit le nom.
+        trouve, nom = _nom_kernelspec("\n".join(bloc))
+        if trouve:
+            specs[chemin] = nom
+
+    for ligne in lignes:
+        if not ligne.startswith(prefixe):
+            continue
+        reste = ligne[len(prefixe):]
+        morceaux = reste.split(":", 2)
+        if len(morceaux) == 3 and morceaux[1].isdigit():
+            # Occurrence : `<chemin>:<ligne>:<texte>`.
+            chemin = morceaux[0]
+            if chemin != courant:
+                # Un autre carnet commence : le précédent est clos.
+                cloturer(courant, tampon, exploitable)
+                courant = chemin
+                meta_avant = False
+                tampon = []
+                exploitable = False
+            texte = morceaux[2]
+        else:
+            if courant is None:
+                continue
+            # Contexte : `<chemin>-<ligne>-<texte>`. Le chemin est connu, on
+            # le retire : le reste se coupe sur le premier `-`.
+            reste_c = reste[len(courant) + 1:]
+            numero, sep, texte = reste_c.partition("-")
+            if not sep or not numero.isdigit():
+                continue
+        # Le séparateur de fin de ligne ne fait pas partie du texte lu :
+        # `splitlines()` le retirait, le flux le rend -- on l'enlève, pour
+        # que le bloc d'un carnet soit le MÊME qu'avant.
+        if texte.endswith("\n"):
+            texte = texte[:-1]
+        pos_ks = texte.rfind(KS_PATTERN)
+        if pos_ks >= 0:
+            # Occurrence de `"kernelspec"` : c'est celle-ci qui sera
+            # analysée (la DERNIÈRE du carnet).
+            meme_ligne = texte.find(KS_METADATA_PATTERN, 0, pos_ks) >= 0
+            if meta_avant or meme_ligne:
+                tampon = [texte]
+                exploitable = True
+            else:
+                tampon = []
+                exploitable = False
+        elif exploitable:
+            tampon.append(texte)
+        if KS_METADATA_PATTERN in texte:
+            meta_avant = True
+    cloturer(courant, tampon, exploitable)
+    return specs
+
+
 def _kernelspecs_par_grep(ref: str, paths: list[str]) -> dict[str, str | None] | None:
     """Kernelspec de chaque carnet par `git grep` -- lecture ciblee.
 
@@ -503,50 +633,42 @@ def _kernelspecs_par_grep(ref: str, paths: list[str]) -> dict[str, str | None] |
     cle `metadata` qui le contient. C'est cette cle qui prouve que
     l'occurrence trouvee est bien celle du carnet.
 
+    La sortie se lit FLUIDE (`_specs_depuis_flux`) : la sortie de `git
+    grep` fait 262 Mio sur `origin/main` (mesure du 2026-12-20), la
+    capturer d'un bloc portait le pic du processus a 2 264,89 Mio, au-dela
+    du cgroup de 4 Gio du runner qui tuait le job en SIGKILL (#33210).
+    Le CONTENU lu est le meme -- ce sont les memes lignes.
+
     Un carnet absent de la sortie n'est PAS un carnet sans kernelspec : il
     n'a pas ete trouve par la recherche, et l'appelant le relit. C'est
     ce qui garde la mesure exacte (cf #23623 : le contenu vient de la
     revision mesuree, jamais de l'arbre local).
     """
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = subprocess.run(
+    # Lecture FLUIDE (#33210) : la sortie de `git grep` est consommee
+    # ligne par ligne, jamais capturee d'un bloc. Mesure du 2026-12-20
+    # sur `origin/main` : cette sortie fait 262 Mio (1 451 235 lignes) ;
+    # capturee d'un bloc (octets + texte decode + liste des lignes), elle
+    # portait le pic du processus a 2 264,89 Mio -- au-dela du cgroup de
+    # 4 Gio du runner, qui tuait le job en SIGKILL (returncode -9). Le
+    # CONTENU est le meme : ce sont les memes lignes, lues une par une.
+    proc = subprocess.Popen(
         ["git", "-c", "core.quotePath=false", "grep", "-n",
          "-A", str(KS_CONTEXT_LINES),
          "-e", KS_PATTERN, "-e", KS_METADATA_PATTERN,
          ref, "--", "*.ipynb"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-        env=env)
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        env=env, text=True, encoding="utf-8", errors="replace")
+    try:
+        specs = _specs_depuis_flux(ref, proc.stdout)
+    finally:
+        proc.stdout.close()
+    code = proc.wait()
     # 0 = trouve, 1 = rien trouve (les deux sont des mesures) ; tout
     # autre code est un Echec de la lecture ciblee : on ne publie rien
     # sur une lecture qui n'a pas abouti.
-    if r.returncode not in (0, 1):
+    if code not in (0, 1):
         return None
-    prefixe = "%s:" % ref
-    blocs: dict[str, list[str]] = {}
-    courant = None
-    for ligne in r.stdout.splitlines():
-        if not ligne.startswith(prefixe):
-            continue
-        reste = ligne[len(prefixe):]
-        morceaux = reste.split(":", 2)
-        if len(morceaux) == 3 and morceaux[1].isdigit():
-            # Occurrence : `<chemin>:<ligne>:<texte>`.
-            courant = morceaux[0]
-            blocs.setdefault(courant, []).append(morceaux[2])
-            continue
-        if courant is None:
-            continue
-        # Contexte : `<chemin>-<ligne>-<texte>`. Le chemin est connu, on
-        # le retire : le reste se coupe sur le premier `-`.
-        reste_c = reste[len(courant) + 1:]
-        numero, sep, texte = reste_c.partition("-")
-        if sep and numero.isdigit():
-            blocs[courant].append(texte)
-    specs: dict[str, str | None] = {}
-    for chemin, lignes in blocs.items():
-        trouve, nom = _objet_kernelspec("\n".join(lignes))
-        if trouve:
-            specs[chemin] = nom
     return specs
 
 
