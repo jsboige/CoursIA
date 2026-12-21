@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA
+python_sha: 1e2d2189c50362a5fea6a047fe6f541247266b5e
+csharp_sha: dde794440b3cb9719b8d544ab2dc2cc32cd2cde9
+content_python_sha: e1be1decbaf194e17d39c6f4b9b76a3c943edd861da186913a866eec043d7f75
+content_csharp_sha: 763d8167b8762041c5f9bfd5bb4bbbe468692d49dc553391ad2fa677dba1e9ef
+reason: 'non-structurel : renommage #31802 (DL-00..DL-08) ; les deux cotes ont bouge
+  sans changement de structure : python : aucun compteur bouge ; csharp : aucun compteur
+  bouge. Ecarts limites a la substitution de chemin en markdown ; sources de code,
+  sorties et execution_count identiques au bit des deux cotes (audit firsthand cellule
+  a cellule). Parite structurelle conservee.'
+audit_kind: measured
