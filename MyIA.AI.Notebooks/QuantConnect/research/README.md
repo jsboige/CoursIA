@@ -23,6 +23,12 @@ Suivez [votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-
 2. **Comparer** une règle à un témoin sur des périodes ultérieures, avec les mêmes frais.
 3. **Expliquer** ce qui, dans un résultat, dépend de l'échantillon, de la mesure choisie ou de la manière de décider.
 
+### Décider d’abord ce qui ferait abandonner l’hypothèse
+
+Dans l’[étude du jour de la semaine](QCResearch-02-Day-Of-Week-Python.ipynb), on peut calculer un rendement moyen par jour, puis retenir le meilleur. Le choisir sur toute la période utilise déjà les observations sur lesquelles on voudrait le juger. Pour construire un test, fixez une première fenêtre, annoncez le jour et mesurez le résultat sur une autre fenêtre, en comptant les changements de position.
+
+L’[anomalie de volatilité idiosyncratique](QCResearch-06-Idio-Vol-Anomaly-Python.ipynb) permet d’introduire un contrôle différent. Le ratio net observé vaut 0,183. En permutant les données selon le protocole du carnet, on obtient une valeur p de 0,158 sur cent permutations. Le signe positif décrit l’échantillon. Le contrôle laisse l’interprétation incertaine. C’est le sens du verdict `INCONCLUSIVE` dans cette expérience.
+
 ## Parcours principal — Licence
 
 Les carnets sont en Python. La dernière colonne indique la provenance des données ou le calcul à examiner de près. Le [guide d'exécution](#données-et-environnement) précise ce qu'il faut réunir pour reproduire une expérience.
@@ -84,6 +90,12 @@ En **23**, la récompense fondée sur le ratio de Sharpe devance le témoin pour
 Dans **27**, les corrélations entre secteurs changent autour de certaines crises. Le [module de calcul](correlation_states.py) permet de retrouver ces périodes dans des groupes de matrices construits sur l'échantillon entier. Une alerte en temps réel demanderait de former les groupes avec le seul passé. Pour utiliser les groupes, il faut encore améliorer la prévision de la covariance, puis transformer cette prévision en poids de portefeuille. Ici, le test sur les erreurs de prévision reste indécis (p = 0,416). Après frais, le ratio de Sharpe de l'allocation hiérarchique conditionnée par l'état atteint 0,8094, contre 0,8187 à parts égales.
 
 Pour prolonger l'enquête, reprenez les mélanges de **09** et **10**. Plusieurs initialisations produisent des résultats identiques et la colonne `Edge` affiche `nan`. Quelle information gagnerait-on en déplaçant la date de départ ? La [validité des simulations historiques](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) donne un autre moyen d'étudier l'effet de la sélection du meilleur résultat.
+
+### Les marchés se regroupent-ils de la même façon selon ce qu’on mesure ?
+
+Le [carnet des états de corrélation](QCResearch-27-Correlation-States-Python.ipynb) regroupe les matrices de corrélation de onze ETF sur 131 fenêtres. Les quatre groupes obtenus sont peu séparés. Ils recouvrent à peine les régimes identifiés par des modèles de Markov cachés sur les rendements. Un régime de rendement et une modification des dépendances entre titres décrivent donc ici des aspects différents de la période.
+
+Cette différence est-elle exploitable ? Le test sur la prévision de covariance donne une valeur p de 0,416. Avec dix points de base de coûts, le Sharpe de l’équipondération atteint 0,8187 contre 0,8094 pour l’allocation hiérarchique conditionnée par le régime. Le regroupement fournit un objet à étudier, sans établir d’avantage pour cet usage sur l’univers et la période 2015–2026.
 
 ## Données et environnement
 
