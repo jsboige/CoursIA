@@ -26,6 +26,14 @@ Les carnets conduisent d’une partie de jeu dont on connaît l’issue à un ag
 - **Pour évaluer un système**, choisissez un tableau du [parcours](#parcours-principal--de-la-découverte-à-lexpérimentation). Avant d’en lire les chiffres, nommez l’événement compté, le témoin et le sens dans lequel vous souhaiteriez voir évoluer la mesure.
 - **Pour concevoir un agent**, partez de [la décision d’envoi](#capability--la-défense-par-construction). Remontez vers les contrôles du client et les essais qui rendraient visible le coût de cette décision.
 
+### Décomposer la surveillance d’un assistant
+
+Un assistant produit un compte rendu et propose de l’enregistrer. Vous pouvez vérifier les phrases du document, observer si l’assistant tient compte d’une restriction et contrôler quel outil recevra la demande d’écriture. Chaque opération réclame des observations différentes.
+
+Dans [le banc statistique de supervision](Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb), l’écart simulé entre deux participants est connu. Une différence réelle de 50 points Elo donne une estimation de 70,4 avec une incertitude importante dans l’essai. Avant de conclure qu’un juge distingue bien les réponses, regardez la largeur de l’intervalle et le nombre de comparaisons qu’il a reçues.
+
+[La mesure du refus](Control/Security-08-Control-Refusal-Direction-Python.ipynb) demande ce qui se conserve lorsqu’on passe des exemples de calibration à une épreuve de régression. Un indicateur très discriminant sur les premiers peut manquer une modification de comportement ailleurs. Conservez le résultat observé de la tâche avec celui de la sonde. Pour l’appel d’un outil, revenez aux droits effectifs du compte, indépendamment de la formulation produite par l’assistant.
+
 ## Parcours principal — De la découverte à l’expérimentation
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
@@ -134,6 +142,12 @@ Dans [l’agent par capacités](Capability/Security-12-Capability-Plan-Data-Sepa
 Le plan séparé obtient davantage de réussites dans le second groupe que dans le premier. Les scénarios diffèrent entre les groupes et chacun est joué deux fois. Pour isoler l’effet d’une consigne parasite, il faudrait repartir des mêmes tâches dans les deux conditions. Dans le second groupe, le diagnostic rattache les 22 échecs du plan séparé au refus d’une étape légitime. La question de départ a désormais un coût mesurable.
 
 La règle porte sur les opérations simulées et les arguments dont la provenance est conservée et vérifiée. Un résumé en texte libre peut encore donner un renseignement trompeur sans provoquer d’appel. C’est là que la question du juge revient.
+
+### Quel contrôle reste à exercer après la découverte d’un outil ?
+
+Le [relevé en lecture seule du catalogue public](Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) permet de rapprocher deux descriptions recueillies à faible intervalle. Leur concordance documente ce que le client pouvait voir à ces instants. Pour encadrer une application, il faut encore déterminer les données qu’elle peut transmettre, les opérations autorisées et ce qu’un utilisateur peut vérifier après l’appel.
+
+Dans un exercice sur des documents fictifs, séparez l’autorisation de lire, celle de rédiger un brouillon et celle de publier. Faites indiquer sur la trace où chacune est vérifiée. Le [parcours sur les plateformes](../Plateformes-Conversationnelles/README.md) poursuit le contrôle depuis le navigateur, où l’on peut examiner ce que le compte destinataire reçoit réellement.
 
 ## Limites et verdicts
 
