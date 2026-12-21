@@ -135,7 +135,7 @@ La déclaration de durée est une **estimation d'auteur** ; le profil fixe la re
 
 ### B.2 Longueur d'une séance (cellules de code)
 
-Un carnet est une séance. Le plus long de la série en compte **36** (`GameTheory-18c-Humour-Banc-Python`). Le plafond retenu est **40 cellules de code par carnet** : au-delà, la séance n'est plus une séance, et le carnet doit être scindé ou allégé.
+Un carnet est une séance. Le plus long de la série est `GameTheory-18c-Humour-Banc-Python`. Le plafond retenu est celui déclaré sous `cellules_code_par_carnet` : au-delà, la séance n'est plus une séance, et le carnet doit être scindé ou allégé. La mesure elle-même (le nombre de cellules de code du carnet le plus long) est produite par l'organe, pas figée ici.
 
 ### B.3 Longueur d'une suite de cellules sans interprétation
 
@@ -156,7 +156,7 @@ Mesures brutes, 295 carnets :
 | Carnets | 295 |
 | Étapes (famille + numéro) | 122, dont 78 pour la famille `GameTheory` |
 | Sous-séries (familles) | `GameTheory`, `ChoixSocial`, `Coalitions`, `Dynamics`, `Metajeux` |
-| Carnet le plus long | 36 cellules de code (`GameTheory-18c-Humour-Banc-Python`) |
+| Carnet le plus long | `GameTheory-18c-Humour-Banc-Python` (mesure : voir §B.2) |
 | Plus longue suite de code sans interprétation | 4 (`GameTheory-14-DifferentialGames-CSharp`, `GameTheory-15-CooperativeGames-Python`) |
 | Plus longue durée déclarée | 120 min |
 | Déclarant un prérequis | 179 / 295 |
