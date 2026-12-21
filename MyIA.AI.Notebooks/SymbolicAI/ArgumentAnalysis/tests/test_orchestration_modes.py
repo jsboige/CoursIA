@@ -5,7 +5,13 @@ Fige les comportements mesures du carnet source : registres d'arret,
 asymetrie d'axes, regle de calibration et sa limite mesuree.
 """
 
+import os
+import sys
 import unittest
+
+# pytest collecte en mode importlib (pytest.ini) : le dossier de la serie
+# doit etre sur sys.path, comme pour les tests voisins (#33367).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from orchestration_modes import (
     DEPTH_PARITY,
