@@ -111,7 +111,7 @@ Cinq limites :
 
 ### Entraînement planifié et cinq graines (tranche 3b)
 
-L'entraînement du réseau passe dans `self.train(...)`, l'entraînement planifié de LEAN. Il a lieu à 8 h (heure de New York) à chaque date de rééquilibrage, avant l'ordre de 9 h 31, et n'est plus borné par la limite de 10 minutes par pas de temps. Le pas de temps de l'ordre ne fait plus que lire le dernier réseau entraîné. Trois effets sont à connaître, et ils interdisent de comparer les chiffres de la tranche 3a à ceux de cette tranche :
+L'entraînement du réseau passe dans `self.train(...)`, l'entraînement planifié de LEAN. Il a lieu à 8 h (heure de New York) à chaque date de rééquilibrage, avant l'ordre de 9 h 31 ; il devait ainsi échapper à la limite de 10 minutes par pas de temps, ce que les résultats démentent en partie (plus bas). Le pas de temps de l'ordre ne fait plus que lire le dernier réseau entraîné. Trois effets sont à connaître, et ils interdisent de comparer les chiffres de la tranche 3a à ceux de cette tranche :
 
 - avant l'ouverture, aucune cotation du jour n'est connue : l'entraînement lit toute la sélection du mois, et non les seuls titres cotés à l'heure de l'ordre ;
 - si un entraînement est sauté (moins de 10 titres, historique trop court), le réseau précédent continue de servir ; tant qu'aucun réseau n'existe, aucun ordre n'est passé ;
@@ -124,7 +124,29 @@ L'entraînement du réseau passe dans `self.train(...)`, l'entraînement planifi
 
 Sinon, il est **non établi**. Pour le test, la perte d'un jour est le rendement quotidien changé de signe : le test compare donc des rendements moyens. Les rendements viennent de la courbe de capital de chaque backtest. Le calcul reprend le module `dm_test` de `ML-Training-Pipeline`, avec la correction de Harvey, Leybourne et Newbold et un retard de n^(1/3).
 
-Résultats : à compléter quand les 16 backtests auront tourné.
+**Résultats (21/12/2026) : non établi.** 11 des 16 backtests ont tourné ; la grille s'est arrêtée sur une règle publiée sur l'issue avant les résultats qui l'ont déclenchée.
+
+| Run | Graine | Fin | Sharpe (QC) | Sharpe sans taux sans risque | CAGR | MaxDD |
+|---|---|---|---|---|---|---|
+| R0 | — | 29/12/2023 | 0,201 | 0,331 | 5,3 % | 31,8 % |
+| R1 | 0 | 29/12/2023 | −0,178 | 0,236 | 1,2 % | 16,3 % |
+| R1 | 1 | 01/07/2022 * | −0,513 | −0,305 | −2,0 % | 18,5 % |
+| R1 | 2 | 29/12/2023 | −0,325 | 0,019 | −0,1 % | 23,8 % |
+| R1 | 3 | 01/07/2022 * | −0,334 | −0,115 | −1,0 % | 23,8 % |
+| R1 | 4 | 29/12/2023 | −0,163 | 0,220 | 1,2 % | 18,5 % |
+| R2 | 0 | 03/01/2023 * | −0,158 | 0,062 | 0,2 % | 21,2 % |
+| R2 | 1 | 03/07/2023 * | −0,283 | −0,026 | −0,5 % | 20,3 % |
+| R2 | 2 | 01/07/2022 * | −0,231 | −0,090 | −1,4 % | 26,5 % |
+| R3 | 0 | 03/01/2023 * | −0,656 | −0,415 | −2,4 % | 21,4 % |
+| R3 | 1 | 03/01/2023 * | −0,661 | −0,387 | −2,0 % | 17,8 % |
+
+\* Run arrêté en erreur à cette date (voir plus bas). Le Sharpe de QC déduit un taux sans risque ; les trois colonnes suivantes sont calculées sur la courbe de capital quotidienne, jusqu'à la fin du run, d'où un léger écart avec le CAGR et le drawdown affichés par QC.
+
+- **Condition 1, non tenue.** La pré-inscription ne disait pas quel Sharpe compte. Les deux lectures ont été posées sur l'issue avant les graines 2 à 4 de R1, et elles concluent pareil : le Sharpe de QC de R1 n'est positif à aucune graine, le Sharpe sans taux sans risque l'est à 3 graines sur 5 (0, 2 et 4). Il en fallait 4.
+- **Condition 2, non tenue.** Sur la fenêtre commune à tous les runs, du 1er janvier 2015 au 1er juillet 2022 (n = 1957), la moyenne des 5 graines de R1 ne bat ni celle des 3 graines de R2 (p = 0,517), ni celle des 2 graines de R3 (p = 0,289). En Sharpe sans taux sans risque sur cette fenêtre, la moyenne de R1 fait −0,113 et celle de R2 −0,083.
+- **Lecture.** L'écart entre graines de R1 (Sharpe sans taux sans risque de −0,305 à 0,236) dépasse de loin l'écart entre R1 et R2 : l'initialisation du réseau pèse plus que l'entrée qu'on lui donne, résidus ou log-prix bruts. Seul le témoin permuté R3 reste nettement plus bas, comme en 3a ; le battre ne montre pas un signal. R0, long seul, garde le meilleur Sharpe, mais il n'est pas un comparateur de R1, qui est neutre en dollars.
+- **Arrêt de la grille.** Après les graines 0 et 1, la condition 1 était déjà en doute. La règle publiée alors sur l'issue : terminer R1, laisser finir la graine 2 de R2 déjà lancée, et ne lancer les graines 2 à 4 de R2 et de R3 que si la condition 1 tenait encore en lecture sans taux sans risque. Elle est tombée avec la graine 3 de R1. Les graines 3 et 4 de R2 et 2 à 4 de R3 n'ont donc pas tourné : elles ne pouvaient plus changer le verdict, que la condition 1 tranche seule. C'est un écart au protocole, et c'est pourquoi la condition 2 compare 5 graines de R1 à 3 de R2 et 2 de R3.
+- **Les arrêts en erreur.** Sept runs du réseau sur dix se sont arrêtés sur la limite de QC de 10 minutes par pas de temps, tous à 8 h un jour d'entraînement (1er juillet 2022, 3 janvier 2023 ou 3 juillet 2023), alors que le message d'erreur donne une minute pour le pas de temps lui-même. `self.train(...)` n'a donc pas levé la limite comme prévu. La documentation de QC borne le temps d'entraînement planifié par un seau percé de 120 minutes ; elle ne dit pas s'il est compté par backtest ou pour l'ensemble des backtests, ni s'il se remplit en temps simulé ou en temps d'horloge. Ces arrêts tardifs sont compatibles avec un seau épuisé, mais la cause n'est pas établie. Les runs concernés ne couvrent que la période qui précède leur arrêt, d'où le test sur la fenêtre commune.
 
 ## Fichiers
 
