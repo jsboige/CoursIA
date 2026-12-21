@@ -11,6 +11,8 @@ maturity: BETA=60
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
 
+# Sudoku — résoudre une grille, vérifier une solution et comparer les méthodes
+
 Comment résoudre la même grille par des méthodes aussi différentes que le retour arrière, la programmation par contraintes et un réseau de neurones ? Le Sudoku offre un problème commun pour étudier ce que chaque représentation rend possible : explorer des candidats, propager une déduction, déclarer les règles à un solveur ou apprendre à prédire les cases.
 
 Cette série s'adresse aux étudiants en informatique et aux enseignants cherchant un fil conducteur pour comparer les paradigmes de l'IA. Les bases de Python ou de C# suffisent pour commencer ; les notions de recherche et de contraintes sont introduites dans les premiers paliers. Les approches probabilistes, neuronales et formelles demandent ensuite les prérequis indiqués ci-dessous. Les variantes C# et Python permettent de choisir son langage ; elles présentent le même problème pédagogique avec des bibliothèques et parfois des expériences différentes.
@@ -55,6 +57,14 @@ flowchart LR
     E --> F["Comparer, prouver, auditer"]
 ```
 
+### Une grille, trois vérifications à faire dans l’ordre
+
+Conservez une copie des indices de départ. Sur une même grille, le [retour arrière](Sudoku-01-Backtracking-Python.ipynb), [Dancing Links](Sudoku-02-DancingLinks-Python.ipynb) et le [réseau de neurones](Sudoku-16-NeuralNetwork-Python.ipynb) produisent des objets que l’on peut soumettre au même premier contrôle.
+
+1. **La grille proposée est-elle valide ?** Vérifiez chaque indice, puis chaque ligne, colonne et bloc. Une seule case erronée peut invalider une prédiction presque parfaite. Notez séparément les cases dont la valeur était déjà donnée.
+2. **La solution est-elle unique ?** Repartez des seuls indices et poursuivez la recherche après la première solution, jusqu’à en trouver une seconde ou à épuiser les possibilités. Dans [l’étude de la difficulté](Sudoku-21-DifficultyMeasures-Python.ipynb), la recherche qui choisit la case au plus petit domaine et la couverture exacte donnent le même verdict d’unicité sur les 18 grilles de l’échantillon.
+3. **Pourquoi cette grille coûte-t-elle plus cher à résoudre ?** Dans [l’audit des corpus](Sudoku-20-CorpusAudit-Python.ipynb), relevez d’abord les cases remplies par propagation, puis les décisions prises pour continuer. La [preuve Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) explique pourquoi une élimination justifiée conserve les solutions. Une grille peut encore exiger un choix une fois ces éliminations épuisées.
+
 ## Parcours principal — Découverte, Licence et lectures avancées
 
 Le public indiqué reprend la profondeur des contenus : les preuves du palier 19 et la méthodologie du 20 demandent une lecture avancée. Les bases de récursion de 01 préparent 02 et 06 ; les contraintes de 06–07 préparent les solveurs et la preuve de propagation. Les paliers 15–16 supposent probabilités et apprentissage, 19 une initiation à Lean.
@@ -85,9 +95,22 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 21 | Difficulty Measures — [Python](Sudoku-21-DifficultyMeasures-Python.ipynb) | Mesurer la difficulté par quatre axes distincts (propagation, recherche, indices, répartition) sur les six corpus et comparer les échelles héritées et générées. | Recherche | — |
 | 22 | Distribution symétrique — [C#](Sudoku-22-SymmetryDistribution-CSharp.ipynb) · [Python](Sudoku-22-SymmetryDistribution-Python.ipynb) · [Rust](Sudoku-22-SymmetryDistribution-Rust.ipynb) | Mesurer la distribution du corpus : classes d'équivalence sous les huit symétries du carré, doublons exacts et part de grilles invariantes. | Recherche | — |
 | 23 | AlexNot — [Python](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | Exécuter le solveur symbolique AlexNot sur un exemple ARC borné, puis cartographier son langage de programmes face à celui des recettes Sudoku. | Recherche | — |
-| 24 | AlexNot, budget égal — [Python](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Comparer à budget égal (motif ≤ 3) l'énumération exhaustive de la série et une proposition guidée inspirée d'AlexNot : coût, candidats, diversité et généralisation sur un jeu d'évaluation séparé. | Recherche | — |
+| 24 | AlexNot, même taille maximale des motifs — [Python](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Comparer à grammaire commune (motif ≤ 3) l'énumération exhaustive de la série et une proposition guidée inspirée d'AlexNot : coût, candidats, diversité et généralisation sur un jeu d'évaluation séparé. | Recherche | — |
 
 ## Approfondissements — Licence et Recherche
+
+### Travaux pratiques — changer de représentation en conservant les indices
+
+Pour comparer les solveurs, préparez deux grilles. Choisissez la première parmi celles que la propagation suffit à terminer et la seconde parmi celles sur lesquelles elle s’arrête. Gardez pour chaque grille une copie des indices, la solution contrôlée et la liste des candidats au moment du premier choix. Ces trois documents serviront aussi pour étudier les méthodes qui n’explorent pas un arbre de recherche.
+
+| Dans le modèle | Ce que signifie « placer un 7 » | Où chercher la raison d’un refus |
+|---|---|---|
+| [Retour arrière](Sudoku-01-Backtracking-Python.ipynb) | Écrire le chiffre et poursuivre avec une case de moins. | Une case déjà remplie dans la ligne, la colonne ou le bloc. |
+| [Couverture exacte](Sudoku-02-DancingLinks-Python.ipynb) | Sélectionner la ligne de la matrice qui représente ce placement. | Une des quatre obligations couvertes l’était déjà. |
+| [Domaines](Sudoku-06-AIMA-CSP-Python.ipynb) et [propagation](Sudoku-07-Norvig-Python.ipynb) | Réduire un domaine à un singleton et en propager les conséquences. | Une case n’a plus de candidat ou une unité n’a plus de place pour un chiffre. |
+| [Modèle SMT](Sudoku-12-Z3-Python.ipynb) | Ajouter une égalité aux contraintes du problème. | L’ensemble ainsi augmenté devient insatisfaisable, parfois après plusieurs déductions. |
+
+Si les solveurs s’accordent sur le résultat, revenez à leur premier désaccord sur la manière de l’obtenir. Un choix de branche chez l’un a-t-il déjà été imposé par une règle chez l’autre ? Une opération de suppression dans la matrice remplace-t-elle plusieurs inspections de cases ? La réponse explique pourquoi les compteurs d’opérations ne se comparent directement qu’à définition commune.
 
 ### Autour de 12 — une interface LINQ (Licence)
 
@@ -132,6 +155,8 @@ Dans cette figure de [03](Sudoku-03-Genetic-Python.ipynb), le codage par cases c
 Le recuit de [04](Sudoku-04-SimulatedAnnealing-Python.ipynb) autorise parfois une dégradation du score suivant une probabilité liée à la température : cette possibilité aide à quitter un minimum local, puis diminue avec le refroidissement. Le PSO de [05](Sudoku-05-PSO-Python.ipynb) adapte des notions de position, de déplacement et de mémoire collective à des grilles discrètes ; sa représentation demande autant d'attention que ses paramètres.
 
 **À expérimenter :** garder la grille et le budget fixés, puis changer une seule dimension — encodage, voisinage, température ou population. Rapporter les conflits restants et la proportion de grilles valides sur plusieurs essais. La meilleure courbe isolée ne décrit pas la fiabilité d'un solveur.
+
+Une autre manière de réduire la recherche consiste à changer ce qu’un candidat a le droit de représenter. Le [plan croisé de Search](../Search/Part4-Metaheuristics/README.md) remplit chaque ligne par permutation des chiffres manquants. Les indices et l’absence de doublons en ligne deviennent alors des propriétés de construction. Il reste à faire disparaître les conflits de colonnes et de blocs. Ce partage change profondément le travail du même algorithme génétique. Il donne aussi une manière de lire les stratégies humaines. Une déduction peut-elle garantir avant toute recherche qu’une famille entière de propositions serait inutile ?
 
 ### Vérifier, résoudre et optimiser
 
@@ -231,6 +256,14 @@ Sous Windows, activer l'environnement avec `.\.venv-sudoku\Scripts\Activate.ps1`
 
 ## Pour aller plus loin — Recherche
 
+### De la grille au programme que l’on veut réutiliser
+
+Les premiers solveurs reçoivent les indices et rendent des chiffres. Dans les dernières expériences, l’objet que l’on voudrait emporter sur une grille inconnue peut être une règle de propagation, les poids d’un réseau ou un programme construit à partir d’opérations autorisées. Le choix du corpus fait alors partie de la question scientifique.
+
+Un changement de noms de chiffres peut rendre deux fichiers très différents tout en laissant intactes les possibilités de déduction. Avant de réserver des exemples pour l’évaluation, cherchez ces parentés dans [la distribution des grilles](Sudoku-22-SymmetryDistribution-Python.ipynb). Rapprochez ensuite la difficulté mesurée en [21](Sudoku-21-DifficultyMeasures-Python.ipynb) des opérations que votre méthode sait exploiter. Un corpus difficile pour une recherche avec retour arrière pourrait contenir précisément les motifs qu’un autre solveur reconnaît.
+
+C’est dans cet ordre que se lisent [la construction d’un programme](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) et [la comparaison à grammaire commune](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb). Pour départager deux méthodes de recherche de programmes, accordez-leur les mêmes opérations et comptez ce qu’elles essaient. Pour juger la recette trouvée, figez-la avant de lui présenter de nouvelles grilles. Une méthode peut être coûteuse à construire et très économique à appliquer.
+
 ### Comparer des solveurs et auditer les puzzles
 
 Les temps dépendent du solveur, de ses paramètres, de la machine et surtout des instances. [18](Sudoku-18-Comparison-Python.ipynb) construit la comparaison ; [18b](Sudoku-18b-Statistical-Comparison-Python.ipynb) en examine la variabilité. Pour ajouter une méthode, conserver les puzzles et le protocole, puis vérifier les solutions produites avant de comparer les temps.
@@ -257,7 +290,9 @@ La question du **biais du générateur** — qu'une grille symétrique soit prod
 
 [23 — AlexNot : le programme comme objet transférable](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) ouvre une **tranche de recherche** vers un solveur symbolique d'un autre genre : AlexNot (Nicky Case et Nora Danger, 2026), un solveur **sans LLM** qui cherche, sur des grilles ARC, un petit programme dans un DSL. Le carnet **appelle le vrai outil** — le code amont est récupéré à un commit épinglé, sa licence (CC0 1.0) et celle des niveaux (Apache 2.0) sont vérifiées dans la source, puis le solveur est exécuté sur six niveaux d'un échantillon borné : 4 sont résolus sur leurs démos, en 35,8 s, sans plantage, et les **programmes induits sont lus** (par exemple `for shape in all(type="rect"): shape.move(x=-2)`). Le carnet compare ensuite les deux langages — état, opérateurs, prémisses, conclusions, fonction de coût, stratégie de sélection — et en tire un **témoin de divergence** qui corrige une intuition trompeuse : la série Sudoku **cherche déjà** (énumération exhaustive dans une grammaire bornée, puis écran de soundness contre l'oracle exact), et l'écart avec AlexNot tient à trois points — une grammaire ouverte et guidée contre une grammaire fermée et énumérée, un score unique mêlant erreur et complexité contre deux mesures séparées, et un programme-hypothèse contre un programme-confronté. Ce que le carnet **ne** tranche pas — la comparaison à budget égal, les traces contrôlées, le placement du code — est explicitement renvoyé aux tranches suivantes.
 
-[24 — AlexNot : la comparaison à budget égal](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) sert le point 3 de #30948 : la **comparaison reproductible** que 23 avait laissée en suspens. Le protocole est déclaré d'abord : trois corpus déclarés, split 50/50 stratifié (77 grilles d'entraînement / 78 d'évaluation, disjoints par construction), **motif ≤ 3 pour les deux bras** (c'est le « budget égal »), l'oracle DLX exact pour l'un comme pour l'autre, et **cinq graines fixées (0, 1, 7, 42, 99) pour le bras stochastique** — mesuré une fois par graine, la plage rapportée au-dessus des cinq mesures. Le **bras A** est l'organe existant de la série : 435 recettes canoniques, écran de soundness contre l'oracle sur l'entraînement (43,9 s), **111 survivantes sonores et utiles**. Le **bras B** est une **implémentation locale** de la mécanique amont transposée au langage de recettes : 15 générations, population 60, mutations grammar-aware, juge de type MDL (UNSOUND sur 8 grilles d'entraînement + longueur du motif) — 900 évaluations du juge par recherche, **305–316 clés canoniques explorées (70–73 % des 435)** et **51–56 candidats distincts retenus**, **7–17 survivantes**, à coût moindre (31,5–37,8 s par graine). La généralisation se mesure sur le jeu d'évaluation, jamais servi à la sélection : **23/78 grilles résolues par l'énumération (mesure unique, déterministe) ; la guidée est à 23/78 pour quatre des cinq graines, 22/78 pour la cinquième — la plage [22, 23]/78 couvre la valeur de l'énumération**. La conclusion est bornée à ce qu'elle établit : dans une **grammaire fermée**, l'énumération est complète à ce budget, et le bras guidé achète **du coût, pas de la portée** — il retrouve la performance de généralisation mesurée pour moins de coût, sans prétendre à la complétude. La comparaison ne revendique **aucune frontière générale** (corpus restreint), le troisième bras de l'issue (la recherche évolutive de #30417) est déclaré **prévu, non simulé**, et les différences de biais de langage sont **rapportées, pas moyennées**.
+[24 — AlexNot : la comparaison à grammaire commune](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) sert le point 3 de #30948 : la **comparaison reproductible** que 23 avait laissée en suspens. Le protocole est déclaré d'abord : trois corpus déclarés, split 50/50 stratifié (77 grilles d'entraînement / 78 d'évaluation, disjoints par construction), **motif ≤ 3 pour les deux bras** (même borne sur les motifs), l'oracle DLX exact pour l'un comme pour l'autre, et **cinq graines fixées (0, 1, 7, 42, 99) pour le bras stochastique** — mesuré une fois par graine, la plage rapportée au-dessus des cinq mesures. Le **bras A** est l'organe existant de la série : 435 recettes canoniques, écran de soundness contre l'oracle sur l'entraînement (43,9 s), **111 survivantes sonores et utiles**. Le **bras B** est une **implémentation locale** de la mécanique amont transposée au langage de recettes : 15 générations, population 60, mutations grammar-aware, juge de type MDL (UNSOUND sur 8 grilles d'entraînement + longueur du motif) — 900 évaluations du juge par recherche, **305–316 clés canoniques explorées (70–73 % des 435)** et **51–56 candidats distincts retenus**, **7–17 survivantes**, à coût moindre (31,5–37,8 s par graine). La généralisation se mesure sur le jeu d'évaluation, jamais servi à la sélection : **23/78 grilles résolues par l'énumération (mesure unique, déterministe) ; la guidée est à 23/78 pour quatre des cinq graines, 22/78 pour la cinquième — la plage [22, 23]/78 couvre la valeur de l'énumération**. La conclusion est bornée à ce qu'elle établit : dans une **grammaire fermée**, l'énumération est complète à ce budget, et le bras guidé achète **du coût, pas de la portée** — il retrouve la performance de généralisation mesurée pour moins de coût, sans prétendre à la complétude. La comparaison ne revendique **aucune frontière générale** (corpus restreint), le troisième bras de l'issue (la recherche évolutive de #30417) est déclaré **prévu, non simulé**, et les différences de biais de langage sont **rapportées, pas moyennées**.
+
+**Que signifie un budget commun dans cette comparaison ?** Dans [l’expérience sur les recettes](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb), la taille maximale du motif fixe le langage de recherche. Le nombre d’évaluations et le temps de calcul restent propres à chaque méthode. Sur les 78 grilles réservées à l’évaluation, l’énumération en résout 23. La recherche guidée en résout 23 pour quatre graines et 22 pour la graine 42. Pour aller au-delà du score, comparez les identifiants des grilles résolues. Deux méthodes à égalité peuvent être intéressantes à combiner si elles réussissent sur des grilles différentes.
 
 ### Réseaux relationnels récurrents
 
@@ -284,6 +319,8 @@ Un taux élevé reste une mesure sur un jeu d'évaluation. Pour une application 
 [19 — Propagation en Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) étudie la correction des déductions de type *naked single* et *hidden single*, notamment via `peer_excludes_value`. Le projet [sudoku_lean](sudoku_lean/) fournit les définitions et preuves : on examine ce que les hypothèses permettent de conclure, ainsi que les dépendances affichées par `#print axioms`. La correction d'une règle de propagation ne constitue pas une preuve de complétude d'un solveur entier.
 
 L'inventaire des modules et des toolchains figure dans [LEAN_INVENTORY.md](LEAN_INVENTORY.md).
+
+Une paire cachée en donne un exemple particulièrement utile. Dans une ligne, seuls deux emplacements acceptent encore les chiffres 3 et 7. Ces emplacements peuvent avoir beaucoup d’autres candidats. Pourquoi est-il permis de tous les retirer ? La [preuve sur les ensembles](sudoku_lean/README.md) fait intervenir l’obligation de placer chaque chiffre de la ligne. Les candidats verrouillés étendent le raisonnement au recouvrement d’un bloc et d’une ligne. Pour relier le théorème au solveur, il faut encore vérifier que les domaines produits par le programme respectent les hypothèses au moment de la suppression.
 
 ### Prolonger le problème commun
 
