@@ -1,4 +1,4 @@
-"""Tests for scripts/validate_qc_projects.py — QC project structure validation."""
+"""Tests for scripts/quantconnect/validate_qc_projects.py — QC project structure validation."""
 
 import sys
 import textwrap
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "quantconnect"))
 from validate_qc_projects import (
     check_duplicate_sources,
     find_projects,
