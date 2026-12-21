@@ -7,6 +7,12 @@ Sujets de rattrapage 2024 et 2025 du cours « Introduction au Trading Algorithmi
 | Rattrapage 2024 | [rattrapage-2024.tex](rattrapage-2024.tex) | [rattrapage-2024-corrige.tex](rattrapage-2024-corrige.tex) — bonnes réponses préfixées `(CORRECT)` |
 | Rattrapage 2025 | [rattrapage-2025.tex](rattrapage-2025.tex) | [rattrapage-2025-corrige.tex](rattrapage-2025-corrige.tex) — bonnes réponses surlignées `\hl{...}` |
 
+## Comment lire ce README — travailler sans le corrigé
+
+Ouvrez d’abord la source LaTeX de l’énoncé. Pour chaque question, écrivez la décision que vous prendriez et l’information disponible à cette date. Consultez ensuite le carnet correspondant, puis le corrigé de la même année. Dans le sujet 2025, la mention d’un surlignage vert provient de la convention du corrigé. Les réponses ne sont pas surlignées dans l’énoncé.
+
+La table permet aussi une révision par thème. Un ordre à cours limité peut ne jamais être exécuté. Recherchez les conséquences de cette possibilité sur le poids réel du titre, puis sur la performance du portefeuille.
+
 ## Rattachement aux notebooks de la série
 
 | Notion traitée dans les sujets | Notebook d'accueil |
@@ -20,6 +26,10 @@ Sujets de rattrapage 2024 et 2025 du cours « Introduction au Trading Algorithmi
 | Indicateurs techniques, scalping, HFT | [`Python/QC-Py-11-Technical-Indicators-Python.ipynb`](../Python/QC-Py-11-Technical-Indicators-Python.ipynb) |
 | API Lean (`SetStartDate`, `OnData`, warm-up) — section pratique | [`Python/QC-Py-02-Platform-Fundamentals-Python.ipynb`](../Python/QC-Py-02-Platform-Fundamentals-Python.ipynb) et [`GETTING-STARTED.md`](../GETTING-STARTED.md) |
 | Analyse technique (prix/volume) en théorie générale | couverte par les indicateurs ci-dessus ; pas de notebook dédié « analyse technique » — signalé, sans place inventée |
+
+## Approfondissements — justifier une mauvaise réponse
+
+Choisissez une proposition écartée sur le risque ou le backtest. Construisez le cas le plus simple qui la rend fausse. Pour un ratio de Sharpe favorable, essayez par exemple de sélectionner le meilleur résultat parmi de nombreux réglages sur la même période. Indiquez quelle observation hors échantillon vous demanderiez avant de retenir la stratégie.
 
 ## Notes d'import (28/09/2026)
 
