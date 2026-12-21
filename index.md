@@ -33,7 +33,7 @@ Chaque série est introduite par son thème central, ses prérequis et un pointe
 ### Apprentissage automatique
 
 - **[ML](MyIA.AI.Notebooks/ML/README.md)** — Machine Learning avec ML.NET et agents ADK : régression, feature engineering, entraînement, évaluation, TP de prévision de ventes. *Intermédiaire.*
-- **[RL](MyIA.AI.Notebooks/RL/README.md)** — Reinforcement Learning (PPO, DQN, Stable Baselines3). *Avancé.*
+- **[RL](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md)** — Reinforcement Learning (PPO, DQN, Stable Baselines3). *Avancé.*
 
 ### Intelligence artificielle générative
 

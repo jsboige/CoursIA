@@ -2,7 +2,7 @@
 pagetitle: "Théorie des Jeux - Game Theory"
 ---
 
-[← Notebooks](../README.md) | [↑ ..](../README.md) | [→ RL](../RL/README.md)
+[← Notebooks](../README.md) | [↑ ..](../README.md) | [→ RL](../ML/ApprentissageParRenforcement/README.md)
 
 <!-- CATALOG-STATUS
 series: GameTheory
@@ -294,7 +294,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | 13b | [Résolution sûre de sous-jeux](GameTheory-13b-Safe-Subgame-Solving-Python.ipynb) | Recoller un sous-jeu résolu à part : un mauvais recollement produit un témoin adversarial explicite | Python | Recherche |
 | 13b | [Résolution sûre, jumeau C#](GameTheory-13b-Safe-Subgame-Solving-CSharp.ipynb) | Jumeau C# du 13b : reproduction, audit des poids de chemin, meilleure réponse énumérée ; la loi survit, les valeurs absolues non | C# | Recherche |
 | 13d | [CFR optimiste](GameTheory-13d-Optimistic-CFR-Python.ipynb) · [C#](GameTheory-13d-Optimistic-CFR-CSharp.ipynb) · [Rust](GameTheory-13d-Optimistic-CFR-Rust.ipynb) | Variante pédagogique optimiste : prédiction et mesure de l’exploitabilité | Python · C# · Rust | Recherche |
-| 13e | [Réviser un modèle d'adversaire](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) · [C#](GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb) | Révision à noyaux d'une base de croyances sur l'adversaire : Z3 décide la consistance, l'enracinement est mesuré, et le coût du refus d'évidence est payé en gain cumulé | Python · C# | Recherche |
+| 13e | [Réviser un modèle d'adversaire](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) · [C#](GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb) · [Rust](GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb) | Révision à noyaux d'une base de croyances sur l'adversaire : Z3 décide la consistance, l'enracinement est mesuré, et le coût du refus d'évidence est payé en gain cumulé | Python · C# · Rust | Recherche |
 | 13f | [Ataraxos, le patron en trois briques](GameTheory-13f-Ataraxos-Patron-Python.ipynb) · [C#](GameTheory-13f-Ataraxos-Patron-CSharp.ipynb) · [Rust](GameTheory-13f-Ataraxos-Patron-Rust.ipynb) | Distillation du patron de conception Ataraxos (apprendre par auto-jeu, chercher au temps de test) exécutée de bout en bout sur Kuhn Poker : les trois briques du moteur, en Python autonome et en portage C# BCL | Python · C# · Rust | Recherche |
 | 13g | [Ataraxos, l'organe natif à budget réduit](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) | L'organe réel `AtaraxosAI/doudizhu` (nanopokerlib C++20, MARVEL, Yomi, Kagami) installé, entraîné 2 itérations et invoqué à budget réduit : la non-monotonie mesurée défait le récit « plus de budget = mieux » | Python | Recherche |
 | 13h | Coordination dans le temps — [Python](GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb) · [C#](GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb) · [Rust](GameTheory-13h-Ataraxos-DynamicDamping-Rust.ipynb) | Ablation tabulaire inspirée de la coordination temporelle d'Ataraxos (correction de regrets et pondération des moyennes), mesurée par exploitabilité exacte sur Kuhn (64 stratégies pures, valeur `-1/18`) : la pondération des itérations récentes gagne de 27 à 30 %, alors que le schéma planifié mène très tôt puis perd en fin de budget — le résultat négatif est mesuré, pas contourné | Python · C# · Rust | Recherche |
@@ -608,7 +608,7 @@ Vérifiez que `lean --version` correspond à la toolchain du lake ; si les dépe
 ## Après la série
 
 - **Approfondir la formalisation** : la série [SymbolicAI/Lean](../SymbolicAI/Lean/README.md) prolonge les approfondissements Lean. Elle développe les compétences de preuve (tactiques, types inductifs, Mathlib) qui sous-tendent `Arrow.lean`, `Shapley.lean` et les preuves d'existence d'équilibres.
-- **Apprendre plutôt que calculer** : la série [RL](../RL/README.md) reprend la théorie des jeux sous l'angle de l'apprentissage, où les stratégies d'équilibre ne sont plus calculées mais apprises par interaction. La série [Search](../Search/README.md) partage les arbres de jeu, le minimax et l'induction arrière.
+- **Apprendre plutôt que calculer** : la série [RL](../ML/ApprentissageParRenforcement/README.md) reprend la théorie des jeux sous l'angle de l'apprentissage, où les stratégies d'équilibre ne sont plus calculées mais apprises par interaction. La série [Search](../Search/README.md) partage les arbres de jeu, le minimax et l'induction arrière.
 - **Concevoir des règles** : la [sous-série SocialChoice](SocialChoice/README.md) et le palier 16 ouvrent sur la conception de mécanismes, c'est-à-dire concevoir des règles qui poussent des agents égoïstes vers un résultat collectivement souhaitable. La série [SmartContracts](../SymbolicAI/SmartContracts/README.md) prolonge ces mécanismes en gouvernance on-chain.
 - **Une tension à méditer** : reprenez le notebook 06 et le tournoi d'Axelrod, où la coopération *émerge* de l'égoïsme ; puis confrontez-le au théorème d'Arrow, qui montre que certaines agrégations parfaites sont *impossibles*. L'émergence optimiste face à l'impossibilité démontrée : c'est la tension vivante de la série.
 
@@ -685,7 +685,7 @@ Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage s
 | Cette série | Série liée | Pont |
 |-------------|------------|------|
 | Lakes Lean (Arrow, Sen, Shapley, Vickrey) | [SymbolicAI/Lean](../SymbolicAI/Lean/README.md) | Même toolchain WSL, Mathlib partagée |
-| Apprentissage multi-agent (NFSP, PSRO) | [RL](../RL/README.md) | Stratégies d'équilibre apprises par interaction plutôt que calculées |
+| Apprentissage multi-agent (NFSP, PSRO) | [RL](../ML/ApprentissageParRenforcement/README.md) | Stratégies d'équilibre apprises par interaction plutôt que calculées |
 | Arbres de jeu, induction arrière, minimax | [Search](../Search/README.md) | Même structure d'arbre, du minimax à MCTS |
 | Mécanismes VCG, appariement de Gale-Shapley | [SymbolicAI/SmartContracts](../SymbolicAI/SmartContracts/README.md) | La conception de mécanismes se prolonge en gouvernance on-chain |
 | Encodage SAT/Z3 d'Arrow | [SymbolicAI/SMT](../SymbolicAI/SMT/README.md) | Même solveur Z3 |
@@ -818,3 +818,4 @@ Voir la licence du dépôt principal.
 *Version 1.4.1 — Juillet 2026 (2026-07-16) — réconciliation EPIC #4365 : retrait des lakes supprimés `cooperative_games_lean` et `stable_marriage_lean`, absorbés dans `game_theory_lean`.*
 
 *Version 1.4.0 — Juillet 2026 (2026-07-07) — passe ascendante feuilles vers hub : intégration du marathon de parité C# #4956, comptes délégués au marqueur CATALOG-STATUS.*
+
