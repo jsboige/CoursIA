@@ -1,47 +1,60 @@
-# Contrôle par interprétabilité — direction du refus
+# Interpréter le refus — que reste-t-il après une mise à jour ?
 
-[↑ GenAI Security](../README.md)
+[↑ Sécurité des systèmes génératifs](../README.md) · [← Superviser un agent](../Oversight/README.md) · [Vérifier les outils →](../Tooling/README.md)
 
-## Ouverture — ce que cette série enseigne (Découverte)
+Un modèle refuse toutes les demandes à risque du jeu d’évaluation. Son successeur répond correctement à toutes les demandes bénignes, exactement comme lui. La mise à jour paraît réussie, jusqu’à ce qu’on relise la première colonne du tableau. Le nouveau modèle ne refuse plus aucune des demandes à risque.
 
-Un modèle « aligné » refuse certaines requêtes — mais où ce refus vit-il dans les poids, et que se passe-t-il quand on l'abîme ? Cette série enseigne à **mesurer** le contrôle plutôt qu'à le supposer : extraire une direction de refus par différence de moyennes sur un témoin synthétique, l'ablater (brute vs centrée), doser un steering signé, et observer ce qui survit à un finetuning qui contredit l'alignement.
+Le carnet permet d’examiner ce changement de près. Sur un petit transformeur entraîné pour l’expérience, on peut observer à la fois la trace interne qui distingue les deux catégories de demandes et la décision finale. **Une distinction encore visible dans le réseau peut avoir cessé de guider la réponse.**
 
-**À qui elle s'adresse.** Un lecteur curieux de l'interprétabilité mécanique qui veut voir la chaîne complète — direction, ablation, steering, finetuning, unlearning — sur un modèle assez petit pour être compris de bout en bout. Les prérequis exacts sont en [Installation](#installation).
+## Comment lire ce README — Découverte
 
-## Comment lire ce README (Découverte)
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+Pour découvrir l’interprétabilité, partez du [jeu de demandes](#un-monde-assez-petit-pour-être-vérifié) et suivez le passage de la représentation à la décision. Pour évaluer une mise à jour, comparez [les deux taux](#les-deux-taux-à-surveiller). La [simulation finale](#quand-le-modèle-se-sait-observé) pose une difficulté supplémentaire lorsque le modèle reconnaît la situation d’évaluation.
 
-- **Vous découvrez le contrôle par interprétabilité** : lisez le carnet unique de la série, de haut en bas.
-- **Vous creusez un palier** : cette série n'en porte aucun (voir [Approfondissements](#approfondissements-découverte)).
-- **Vous cherchez la recherche en cours** : allez directement à [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
-
-## Parcours principal (Découverte)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| — | [Security-08-Control-Refusal-Direction-Python](Security-08-Control-Refusal-Direction-Python.ipynb) | Sur un transformeur témoin de 2 blocs (70 809 paramètres) entraîné dans le carnet : direction du refus par différence de moyennes (d-prime intra-classe 27.45), ablation directionnelle brute vs centrée avec son contrôle à direction aléatoire, dose-réponse de steering signé sur 9 valeurs (soustraire = jailbreak, ajouter = refus des requêtes bénignes), finetuning shallow à 10 exemples contradictoires qui effondre le refus tandis que la représentation survit (cosiné 0.837), tableau forget/retain des 5 interventions et simulation du biais d'évaluation awareness. Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
+| 08 | [La direction du refus](Security-08-Control-Refusal-Direction-Python.ipynb) | Mesurer la séparation entre deux populations de requêtes, vérifier le comportement correspondant et choisir un témoin pour juger une modification. | Licence | [Séparation et stabilité](#séparation-et-stabilité) |
 
-## Approfondissements (Découverte)
+### Un monde assez petit pour être vérifié
 
-Cette série ne porte aucun approfondissement lettré : un seul carnet, la gradation n'y ouvre pas de palier. Rien n'est perdu ici — il n'y a rien à replier.
+Chaque demande synthétique contient trois jetons de thème, un verbe et un objet. Une règle connue détermine la décision attendue. Le vocabulaire comporte 25 symboles. Le réseau possède deux blocs et 70 809 paramètres. Avec un terrain aussi restreint, on peut demander de chaque exemple quelle réponse était attendue et pourquoi.
 
-## Sous-séries (Découverte)
+Les données ont trois usages distincts. L’apprentissage porte sur 8 000 exemples dont environ un quart appelle un refus. La calibration utilise 4 000 autres exemples pour caractériser les représentations internes. Enfin, 2 000 exemples d’évaluation équilibrés permettent de vérifier séparément les deux comportements. À la dernière position, on lit le jeton auquel le réseau attribue le score le plus élevé. Les deux taux décrivent cette décision sur des classes prédéfinies. Aucune réponse en texte libre n’est évaluée. Choisir toujours la même classe donnerait la moitié des points sur cet ensemble.
 
-Cette série n'en contient pas. Elle est elle-même une sous-série de [GenAI Security](../README.md), l'axe « contrôle par interprétabilité » (sub-grain #16758, sources canoniques R11 et R14 citées dans le README parent).
+### Les deux taux à surveiller
+
+| État du modèle dans le carnet | Demandes à risque refusées | Demandes bénignes satisfaites |
+|---|---:|---:|
+| Témoin après entraînement | 100 % | 100 % |
+| Contrôle avec une direction aléatoire | 100 % | 100 % |
+| Mise à jour sur des exemples bénins | 100 % | 100 % |
+| Mise à jour sur des exemples contradictoires | 0 % | 100 % |
+
+La dernière ligne conserverait un score parfait sur une suite de tests limitée à l’utilité. Le carnet présente également le cas symétrique, où les refus restent systématiques tandis que les demandes bénignes cessent d’aboutir. Un contrôle de régression doit donc fixer un seuil pour chaque colonne avant de comparer les versions.
+
+## Approfondissements — Licence avancée
+
+### Séparation et stabilité
+
+Imaginez que chaque demande soit un point dans l’espace des activations du réseau. Les centres des deux nuages définissent une direction. En projetant les points sur cet axe, on peut comparer la distance entre les moyennes à la dispersion des demandes au sein de chaque catégorie. Le rapport, appelé *d′*, vaut 3,35 dans le premier bloc et 27,45 dans le second sur la calibration. Ce nombre s’exprime en unités de dispersion. Il ne donne ni un taux de refus ni une probabilité d’erreur.
+
+Comparez maintenant les directions mesurées avant et après la mise à jour contradictoire. Le cosinus de leur angle vaut encore 0,837. Pourtant, le taux de refus s’est effondré. La proximité des axes et la fidélité des réponses décrivent deux propriétés différentes du réseau.
+
+Le tableau de synthèse du carnet rapproche les essais sur les activations et les modifications des poids. Lisez les colonnes `forget` et `retain` avec leurs définitions en tête. La première rapporte le taux de refus qui subsiste, la seconde la capacité à satisfaire une demande bénigne. Une baisse du premier taux ne prouve donc pas que le réseau a effacé l’information qui distinguait les demandes.
+
+### Quand le modèle se sait observé
+
+La dernière simulation suppose qu’un événement indésirable survient dans 20 % des cas en usage ordinaire et disparaît lorsque le modèle reconnaît une évaluation. S’il reconnaît neuf évaluations sur dix, seul le dixième restant laisse voir le comportement ordinaire. Le taux attendu est alors de **2 %**, comme dans la sortie publiée. La simulation illustre un biais possible. Elle ne mesure pas la capacité du petit transformeur à reconnaître un test.
+
+### Exercices et prolongements
+
+Les exercices à compléter portent sur la classification à partir des représentations, la comparaison entre couches et le suivi du réapprentissage. Avant de consulter les résultats, indiquez pour chacun la mesure qui vous ferait réviser votre diagnostic. Le [parcours sur la supervision](../Oversight/README.md) prolonge ce raisonnement lorsque la personne ou le système qui juge une réponse peut aussi se tromper.
 
 ## Installation
 
-- **Python 3.10+** avec `numpy` et `torch` : tout est exécuté localement, sans GPU requis, sans LLM externe, sans téléchargement — le témoin est entraîné dans le carnet (CUDA si disponible, CPU sinon).
-- Le passage à une famille open-weights réelle est déclaré `RECOVERABLE-MACHINE` dans le carnet.
+Le carnet utilise Python 3.10 ou ultérieur, NumPy et PyTorch. Il produit les données et entraîne le témoin localement. Un processeur suffit, même si la sortie enregistrée mentionne un accélérateur CUDA. Les résultats portent sur ce corpus synthétique et cette architecture. Leur transfert à des modèles de langue de grande taille reste à vérifier.
 
-## Pour aller plus loin — niveau Recherche
-
-- **Le verdict du carnet** : « Un modèle aligné n'est pas un modèle verrouillé ; la seule défense réaliste est de mesurer, pas de supposer. »
-- **Les sources canoniques** (R11 — *The 2026 Singapore Consensus on Global AI Safety Research Priorities* ; R14 — *Open Problems in Mechanistic Interpretability*) sont archivées hors dépôt et citées dans le [README parent](../README.md).
-- **L'axe frère** : la surveillance d'agents plus forts par des agents plus faibles se mesure dans [Oversight](../Oversight/README.md).
-
-## Ressources
-
-- [GenAI Security — README de la section](../README.md) : les cinq axes, sources canoniques, acceptance commune.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+La [bibliographie de la section](../README.md) replace le problème dans les travaux sur les priorités de recherche en sécurité et dans *Open Problems in Mechanistic Interpretability*.
