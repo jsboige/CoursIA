@@ -244,6 +244,76 @@ def test_point_d_entree_sort_non_nul_si_depassement(tmp_path: Path, capsys) -> N
     assert "depassement" in capsys.readouterr().out.lower()
 
 
+# --- declarations epinglees (revue Hermes du 21/12, PR #33406) -----------------
+#
+# Ces quatre tests pinnent les chiffres que le profil publie (179/122/125/38 sur
+# la serie GameTheory). Sans eux, quatre mutations de l'organe passaient la
+# suite : chacune changeait un nombre publie sans qu'aucun test ne bronche.
+
+
+def test_socle_seul_compte_comme_un_prerequis(tmp_path: Path) -> None:
+    """« socle » seul, sans le mot « prerequis », compte comme un socle declare.
+
+    Mutation tuee : un motif de prerequis ampute de « socle » faisait perdre
+    quatre carnets de la serie reelle (179 -> 175).
+    """
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_markdown("# Setup\n\nSocle : matrices\n")])
+
+    assert mapa.mesurer(serie)["declarations"]["prerequis"] == 1
+
+
+def test_precedent_seul_compte_comme_une_navigation(tmp_path: Path) -> None:
+    """Une cellule qui ne dit que « precedent » porte une navigation.
+
+    Mutation tuee : un motif de navigation ampute de « precedent » faisait
+    perdre seize carnets de la serie reelle (38 -> 22).
+    """
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(
+        serie,
+        "Serie-01-Setup-Python.ipynb",
+        [_markdown("# Setup\n\nNavigation : [<< carnet precedent](a.ipynb)\n")],
+    )
+
+    assert mapa.mesurer(serie)["declarations"]["navigation"] == 1
+
+
+def test_objectifs_compte_independant_de_la_casse(tmp_path: Path) -> None:
+    """« Objectifs » capitalise compte comme des objectifs declares.
+
+    Mutation tuee : une recherche sans IGNORECASE faisait tomber la serie
+    reelle de 125 a 10 objectifs.
+    """
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(
+        serie,
+        "Serie-01-Setup-Python.ipynb",
+        [_markdown("# Setup\n\n### Objectifs d'apprentissage\n- un\n")],
+    )
+
+    assert mapa.mesurer(serie)["declarations"]["objectifs"] == 1
+
+
+def test_duree_maximale_est_la_plus_grande(tmp_path: Path) -> None:
+    """La duree maximale declaree est la plus grande, pas la derniere de la liste.
+
+    Mutation tuee : prendre le dernier element de la liste triee au lieu du
+    premier faisait tomber la duree max de la serie reelle de 120 a 15 minutes.
+    """
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-A-Python.ipynb", [_markdown("# A\n\nDuree : 30 min\n")])
+    _ecrire(serie, "Serie-02-B-Python.ipynb", [_markdown("# B\n\nDuree : 90 min\n")])
+
+    mesures = mapa.mesurer(serie)
+    assert mesures["max_duree_declaree"]["valeur"] == 90
+    assert mesures["max_duree_declaree"]["carnets"] == ["Serie-02-B-Python"]
+
+
 def test_point_d_entree_sort_zero_si_conforme(tmp_path: Path) -> None:
     """Le point d'entree sort en zero quand la serie respecte les plafonds."""
     serie = tmp_path / "Serie"
