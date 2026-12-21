@@ -1,149 +1,207 @@
-# Théorie de la décision — de la croyance à l'action
+# Théorie de la décision — À quel moment une information change-t-elle le choix ?
 
-[↑ Série Probas](../README.md)
+[↑ Probabilités](../README.md) · [Le cours en C#](DecInfer/README.md) · [Le cours en Python](DecPyMC/README.md) · [Les règles de décision](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb)
 
-Une loi a posteriori est l'entrée d'une décision, pas son résultat. Savoir qu'un patient est probablement malade ne dit pas s'il faut le traiter ; connaître la loi du rendement d'un actif ne dit pas combien y investir. Il manque ce que vaut chaque issue pour celui qui décide, et une règle pour arbitrer entre des actes aux conséquences incertaines. Ce dossier construit les deux. Il part de la fonction d'utilité et du principe de l'utilité espérée maximale, passe aux décisions structurées par un réseau, au prix d'une information et aux critères qui tiennent quand les probabilités manquent, puis aux décisions répétées, où chaque action modifie ce que l'on saura ensuite.
+Une étude sismique vous apprend qu’un terrain a plus de chances de contenir du pétrole que vous ne le pensiez. Vous le vendez quand même. L’étude aurait-elle été plus utile si l’acheteur vous avait offert un peu moins ?
 
-Le même cours y est écrit deux fois. [DecInfer](DecInfer/README.md) le déroule en C# sur Infer.NET, [DecPyMC](DecPyMC/README.md) en Python sur PyMC, et les sept premières étapes portent le même numéro des deux côtés. La théorie ne dépend pas du moteur : une utilité espérée se calcule aussi bien par propagation de messages que par échantillonnage, et lire les deux versions montre ce que la méthode numérique change sans la confondre avec le principe. Autour de cette paire, la sous-série [Actuariat](Actuariat/README.md) applique la décision bayésienne au métier de l'assurance, un carnet posé à la racine du dossier compare les règles de décision elles-mêmes, un banc fait calculer la même valeur de l'information par les deux moteurs, et un projet Lean 4 énonce et vérifie les théorèmes que le cours cite. Le dossier s'adresse à des étudiants de licence avancée et de master qui ont suivi l'une des deux séries bayésiennes, [Infer](../Infer/README.md) ou [PyMC](../PyMC/README.md). Aucune connaissance de la théorie de la décision n'est supposée : les axiomes sont introduits depuis le début.
+Sur un autre bureau attend un questionnaire d’assurance. Il permet de mieux distinguer les risques. Pourtant, au tarif proposé, l’assureur accepterait chaque candidat quelle que soit sa réponse. À quoi bon lui faire remplir le formulaire ?
+
+Ces deux histoires ont un point commun. Pour donner un prix à un renseignement, il faut savoir ce que l’on en fera. On peut décrire très précisément l’incertitude sur le sous-sol ou sur les dépenses à venir et rester incapable de dire s’il faut payer pour la réduire. Il manque la liste des **actions possibles**, la **valeur de leurs conséquences** et le **moment où l’on devra choisir**.
+
+Au fil du parcours, la décision prend une place croissante dans la production de l’information. Vous commencerez par acheter un résultat avant d’agir. Puis vous devrez essayer une action pour savoir ce qu’elle rapporte. Enfin, face à un prédicteur, vous vous demanderez ce que votre propre choix vous apprend sur un événement déjà survenu.
 
 ## Comment lire ce README — Découverte
 
-Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous découvrez** : choisissez un moteur, C# ou Python, et suivez sa sous-série dans l'ordre des numéros. La table du parcours principal donne, question par question, le carnet de chaque côté.
-- **Vous creusez un palier** : la dernière colonne de la table renvoie aux carnets compagnons et aux suites. La section « Approfondissements » décrit les compagnons Lean, le banc qui confronte les deux moteurs et les exercices du carnet sur les règles de décision.
-- **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce que la formalisation Lean démontre et ce qu'elle laisse énoncé sans preuve, et où se prolongent les questions de causalité, d'apprentissage et de jeux.
+- **Pour une première séance**, prenez une calculatrice et [l’offre de l’acheteur](#le-prix-qui-fait-basculer-le-choix). Retrouvez le seuil de forage, puis essayez le même raisonnement sur [la décision de souscrire](#un-questionnaire-qui-ne-rapporte-rien).
+- **Pour apprendre à construire une politique**, choisissez [DecInfer](DecInfer/README.md) avec C# ou [DecPyMC](DecPyMC/README.md) avec Python. Les étapes 01 à 07 suivent la même progression. Les probabilités conditionnelles et l’espérance suffisent pour commencer.
+- **Pour comparer les méthodes de calcul**, rejoignez le [banc de comparaison](voi/README.md) au moment d’évaluer une étude. Revenez ensuite aux exemples où les deux cours changent les données du problème.
+- **Pour étudier les fondements**, lisez [les actes et leurs conséquences](#ce-que-mon-choix-révèle) après une première rencontre avec la [causalité](../Causalite/README.md). Le [projet Lean](decision_theory_lean/README.md) permet d’examiner les hypothèses que l’on utilise pour passer du calcul à une règle générale.
 
-## Parcours principal — Licence avancée et Master
+## Parcours principal — De la découverte à l’expérimentation
 
-Chaque ligne pose une question et donne le carnet qui y répond de chaque côté de la paire. Il suffit de suivre un seul des deux moteurs : les numéros se suivent dans chaque sous-série.
-
-| Question | Carnets | Ce qu'on y apprend | Prérequis et public | Pour approfondir |
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| Qu'est-ce qu'un choix rationnel ? | [DecInfer-01](DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb) · [DecPyMC-01](DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | Une loterie représente un choix risqué. Quatre axiomes (complétude, transitivité, continuité, indépendance) décrivent des préférences rationnelles, et le théorème de représentation en tire une fonction d'utilité : préférer revient à maximiser une utilité espérée. Les deux carnets l'appliquent à la même décision médicale. Après un test positif, la probabilité d'être malade vaut `65,9 %` du côté Infer.NET ; l'échantillonneur de PyMC rend `66.3%`, à côté de la même valeur analytique. Tous deux montrent ensuite comment mesurer une utilité par indifférence. | Licence avancée : probabilités conditionnelles, règle de Bayes. | [DecInfer-01b](DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) : le théorème de représentation en Lean 4. [DecInfer-01c](DecInfer/DecInfer-01c-Coherence-Lean.ipynb) : pourquoi les prix d'un parieur cohérent sont des probabilités. |
-| Combien vaut un pari risqué ? | [DecInfer-02](DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb) · [DecPyMC-02](DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | Le paradoxe de Saint-Pétersbourg : l'espérance du jeu croît sans borne alors que son équivalent certain, sous utilité logarithmique, reste à 4 euros. Suivent les familles CARA et CRRA, les coefficients d'Arrow-Pratt, l'équivalent certain, la prime de risque et la dominance stochastique, puis un choix de placements selon l'aversion au risque. Chaque carnet estime enfin le profil de risque d'un agent à partir de ses choix ; côté PyMC, l'incertitude sur ce profil se propage jusqu'à la prime de risque. DecInfer-02 ajoute le paradoxe d'Allais, que l'utilité espérée ne reproduit pas. | Licence avancée : dérivées, espérance. | Suite métier : [Actuariat-01](Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb), où la prime de risque est distinguée de la prime pure et de la prime commerciale. |
-| Comment décider sur plusieurs critères ? | [DecInfer-03](DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) · [DecPyMC-03](DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb) | Fonction de valeur et fonction d'utilité, indépendance préférentielle qui autorise la forme additive, poids fixés par la méthode des swing weights, forme multiplicative, méthode SMART, analyse de sensibilité. Sur l'achat d'une voiture, les deux carnets retiennent l'hybride avec la même valeur, `0,768` et `0.768`. Tous deux apprennent ensuite les poids à partir de choix observés ; DecPyMC-03 ajoute une simulation quand les attributs sont incertains et un modèle de choix discret. | Licence avancée : étapes 01 et 02. | Les exercices des deux carnets, listés dans les README des sous-séries. |
-| Dans quel ordre observer et décider ? | [DecInfer-04](DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) · [DecPyMC-04](DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) | Un réseau de décision ajoute au réseau bayésien des nœuds de décision et d'utilité, et des arcs informationnels qui disent ce que l'on sait au moment de choisir. La politique optimale se calcule par induction arrière. Les exemples sont communs aux deux carnets : un test médical positif dans `18,5 %` des cas, une étude de marché qui vaut `24 000 EUR`, une décision en deux temps, le choix d'un site d'aéroport. DecInfer-04 affiche les graphes de facteurs compilés par le moteur ; DecPyMC-04 rend la probabilité que chaque site soit le meilleur. | Licence avancée et Master : réseaux bayésiens ([Infer-04](../Infer/Infer-04-Bayesian-Networks.ipynb) ou [PyMC-04](../PyMC/PyMC-04-Bayesian-Networks.ipynb)). | Les exercices des deux carnets, listés dans les README des sous-séries. |
-| Faut-il payer pour savoir ? | [DecInfer-05](DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) · [DecPyMC-05](DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) | La valeur de l'information parfaite (EVPI) plafonne ce que l'on paierait pour tout savoir ; celle d'un test imparfait (EVSI) se compare à son coût. Les deux carnets traitent un forage pétrolier, avec des montants différents : l'information parfaite vaut `390 000 EUR` dans DecInfer-05 et `90k EUR` dans DecPyMC-05, et le test sismique paie son coût dans le premier, pas dans le second. Une annexe de DecPyMC-05 reprend les gains et les probabilités du carnet jumeau et les fait calculer par trois instruments indépendants. | Master : étapes 01 à 04. | Le banc [`voi/`](voi/README.md), décrit plus bas. Suite métier : [Actuariat-05](Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb). |
-| Que faire quand les probabilités manquent ? | [DecInfer-06](DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [DecPyMC-06](DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | Un système expert bayésien pose d'abord un diagnostic à plusieurs sources, qui conclut à une grippe à `67,7 %` des deux côtés. Quand les probabilités manquent, les critères Minimax, Minimax Regret et Hurwicz remplacent l'utilité espérée. Sur un même tableau de placements ils ne retiennent pas la même option : l'utilité espérée choisit les actions, le Minimax les obligations, le regret minimax l'immobilier. DecPyMC-06 estime en plus la fiabilité de capteurs et compare un modèle conjugué, exact, à un modèle hiérarchique, où l'échantillonnage devient nécessaire. | Master : étapes 01 à 05. | Les exercices des deux carnets, listés dans les README des sous-séries. |
-| Comment décider plusieurs fois de suite ? | [DecInfer-07](DecInfer/DecInfer-07-Sequential.ipynb) · [DecPyMC-07](DecPyMC/DecPyMC-07-Sequential-Python.ipynb) · [DecPyMC-07b](DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [DecPyMC-07c](DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) | Les processus de décision markoviens et l'équation de Bellman : l'itération de valeur converge en `14` itérations sur l'exemple commun, l'itération de politique se stabilise à la troisième. Les bandits manchots posent le dilemme entre explorer et exploiter et introduisent l'indice de Gittins. Dans un POMDP l'état n'est plus observé : sur le problème du tigre, trois écoutes concordantes portent la croyance de 50 % à `85,0 %`, `97,0 %` puis `99,5 %`. Une maintenance prédictive conclut de continuer. | Master : étapes 01 à 06. | [DecInfer-07b](DecInfer/DecInfer-07b-Gittins-Lean.ipynb) : le bandit actualisé et l'indice de Gittins écrits en Lean 4. Suite pratique : la série [RL](../../ML/ApprentissageParRenforcement/README.md). |
-| Explorer ou exploiter ? | [DecInfer-08](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) · [DecPyMC-07b](DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) | Le bandit devient un programme probabiliste : le moteur calcule lui-même la loi a posteriori de chaque bras, et le Thompson Sampling joue le bras dont un tirage de cette loi est le plus élevé. Dans DecInfer-08, sur 15 répétitions de 200 tours, son regret cumulé moyen vaut `6,1`, contre `17,5` pour ε-greedy et `19,3` pour UCB1. DecPyMC-07b traite le même algorithme par la formule conjuguée, puis par échantillonnage. | Master : bandits de l'étape 07, lois Beta. | Exercices de DecInfer-08 : quatrième bras, bandit non stationnaire, loi a priori informative. |
-| Comment une décision devient-elle un tarif ? | [DecPyMC-08](DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb), puis [Actuariat-01](Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb) | Le passage au métier de l'assurance. DecPyMC-08 pose les quatre questions de l'assureur (tarifer, mutualiser, capitaliser, souscrire) et calcule de bout en bout un premier tarif : une prime pure de `208.50`, une prime commerciale de `305.79` après deux chargements. La sous-série Actuariat reprend ensuite chaque question avec des modèles bayésiens. | Master : étapes 02 et 07 au minimum. | La sous-série [Actuariat](Actuariat/README.md), décrite plus bas. |
-| Que compte-t-on comme conséquence de son choix ? | [ReglesDeDecision-01](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb), puis [ReglesDeDecision-01b](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | Sur un même modèle causal fini, énuméré exactement, trois calculs distincts : conditionner sur l'acte (règle évidentielle, EDT), intervenir sur l'acte (règle causale, CDT), intervenir sur la procédure qui produit l'acte (lignée UDT). Deux versions du cas du tabagisme ont les mêmes probabilités conditionnelles. Quand fumer cause le cancer, les deux règles recommandent d'arrêter. Dans le cas de Fisher, où un gène cause à la fois l'envie de fumer et le cancer, la règle évidentielle recommande encore d'arrêter (`8.0` contre `5.0`) et la règle causale de fumer (`7.0` contre `6.0`). Le carnet traite ensuite le problème de Newcomb, la décision causale conditionnelle (CCDT), qui coïncide avec la règle évidentielle sur toute une famille de mondes générés, et un dilemme du prisonnier où choisir une politique mène à coopérer. ReglesDeDecision-01b reprend ces règles face à un prédicteur. | Master : probabilités conditionnelles, différence entre observer et intervenir ([Causalite-00](../Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb)). Outils : Python, numpy, pandas, dowhy. | Trois exercices, décrits plus bas. Le dossier frère [Causalité](../Causalite/README.md). |
+| 01 | Utilité espérée · [C#](DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb) · [Python](DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | Partir d’un choix entre loteries et exprimer la valeur d’un résultat incertain. | Licence | [01b](DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) · [01c](DecInfer/DecInfer-01c-Coherence-Lean.ipynb) |
+| 02 | Prix du risque · [C#](DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb) · [Python](DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | Trouver la somme certaine qui ferait renoncer à un pari. | Licence | [Primes d’assurance](Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb) |
+| 03 | Plusieurs critères · [C#](DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) · [Python](DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb) | Mesurer ce que l’on gagne en passant du pire au meilleur niveau d’un attribut. | Licence | [Apprendre les préférences](#ce-que-vaut-un-euro) |
+| 04 | Réseaux de décision · [C#](DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) · [Python](DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) | Préciser ce que l’on saura à chaque étape et résoudre les décisions en remontant le temps. | Licence et master | [L’étude de marché](#commencer-par-la-fin) |
+| 05 | Valeur de l’information · [C#](DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) · [Python](DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) | Chiffrer l’avantage d’un test imparfait et le prix maximal d’une réponse certaine. | Master | [Contrats et résultats](voi/README.md) |
+| 06 | Expertise et robustesse · [C#](DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [Python](DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | Combiner les observations de plusieurs sources et décider lorsque les probabilités font débat. | Master | [Autre mise en œuvre en C#](DecPyMC/DecPyMC-06-Expert-Systems-CSharp.ipynb) |
+| 07 | Décisions successives · [C#](DecInfer/DecInfer-07-Sequential.ipynb) · [Python](DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | Calculer ce que l’action rapporte maintenant et ce qu’elle permet de faire ensuite. | Master | [07b](DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [07c](DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) · [07b en Lean](DecInfer/DecInfer-07b-Gittins-Lean.ipynb) |
+| 08 | [Explorer en C#](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) ou [tarifer en Python](DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | Choisir entre l’apprentissage du rendement d’une option et la construction d’un premier tarif. | Master | [Tarification en C#](DecPyMC/DecPyMC-08-Actuariat-Capstone-CSharp.ipynb) · [Actuariat](Actuariat/README.md) |
+| Règles | [Actes, causes et politiques](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) | Comparer ce que le choix révèle, ce qu’il provoque et ce que changerait une autre façon de choisir. | Master | [01b](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
+
+Les numéros repartent au début de chaque série. Le dernier parcours se lit directement dans ce dossier. Pour les deux versions du cours, choisissez un langage jusqu’à la fin du 07. Si ce sont les bandits qui vous intéressent, le rendez-vous se fait ensuite entre le 08 de DecInfer et le détour 07b de DecPyMC.
+
+## Approfondissements — Licence et master
+
+### Le prix qui fait basculer le choix
+
+Commencez par le [contrat de forage commun](voi/problems/forage-petrolier.json). Vous estimez à 30 % la probabilité de trouver du pétrole. Votre gain net si vous forez sera de 1 500 000 € en cas de succès et de −500 000 € en cas d’échec. La vente vous assure 200 000 €. Supposons pour commencer que vous cherchiez à maximiser votre gain moyen.
+
+Écrivons les montants en milliers d’euros. Si `p` est la probabilité de succès, forer rapporte en moyenne `1 500 p − 500 (1 − p)`, soit `2 000 p − 500`. Pour dépasser les 200 offerts, il faut que `p` dépasse **35 %**. Aujourd’hui, vous vendez.
+
+L’étude prévue au contrat répond positivement sur 90 % des terrains avec pétrole et 20 % des terrains sans pétrole. Sur cent terrains de même profil, on attend donc 27 vrais positifs et 14 faux positifs. Parmi les réponses positives, la proportion de terrains avec pétrole monte à `27/41`. Elle franchit le seuil. Parmi les réponses négatives, elle tombe à `3/59`.
 
 ```mermaid
-flowchart TD
-    BAY["Séries Infer et PyMC<br/>lois a posteriori"]
-    F["<b>Fondations</b> (01-02)<br/>axiomes · utilité de l'argent<br/>aversion au risque"]
-    S["<b>Décisions structurées</b> (03-05)<br/>plusieurs critères · réseaux de décision<br/>valeur de l'information"]
-    R["<b>Robustesse et séquentiel</b> (06-07)<br/>Minimax, regret · MDP · Bellman · POMDP"]
-    B["<b>Bandits bayésiens</b><br/>DecInfer-08 · DecPyMC-07b"]
-    ACT["<b>Actuariat</b><br/>DecPyMC-08, puis Actuariat 01 à 05"]
-    REG["<b>Règles de décision</b><br/>ReglesDeDecision-01, puis ReglesDeDecision-01b"]
-    VOI["Banc voi<br/>deux moteurs, une valeur exacte"]
-    LAKE["Lake decision_theory_lean<br/>compagnons 01b, 01c, 07b"]
-    BAY -->|"la loi a posteriori entre dans la décision"| F
-    F --> S --> R --> B
-    R --> ACT
-    F -->|"utilité espérée d'un acte"| REG
-    S -.->|"étape 05"| VOI
-    F -.->|"formalisation"| LAKE
-    R -.->|"formalisation"| LAKE
-    %% color: explicite -- sans lui, libelle clair sur fond clair en mode sombre GitHub ; ne pas harmoniser le ton avec le stroke (libelle sinon illisible)
-    classDef lean fill:#fff3cd,stroke:#856404,stroke-width:2px,color:#856404;
-    class LAKE lean;
+flowchart LR
+    A["Avant de connaître le résultat"] --> B["Vendre tout de suite"]
+    B --> V["200 000 €"]
+    A --> C["Acheter l’étude"]
+    C --> P["Réponse positive · 41 %"]
+    C --> N["Réponse négative · 59 %"]
+    P --> D["Forer"]
+    N --> E["Vendre"]
 ```
 
-À la sortie du parcours, on sait :
+Combien rapporte cette **politique**, c’est-à-dire la règle qui prescrit une action pour chaque réponse possible ? Sur les cent terrains, on forerait 27 fois avec succès et 14 fois à perte. On vendrait les 59 autres. Divisez la somme des gains par cent pour retrouver les montants du tableau.
 
-- fonder une décision sur des axiomes de préférence et maximiser une utilité espérée plutôt qu'une valeur monétaire ;
-- modéliser l'aversion au risque (CARA, CRRA, coefficients d'Arrow-Pratt) et décider sur plusieurs critères (utilité multi-attributs, swing weights) ;
-- structurer une décision par un réseau et en extraire la politique optimale ;
-- chiffrer la valeur d'une information avant de l'acquérir (EVPI, EVSI) et choisir un critère quand les probabilités manquent (Minimax, regret) ;
-- résoudre une décision séquentielle par programmation dynamique (processus de décision markoviens, équation de Bellman) et arbitrer entre explorer et exploiter (Thompson Sampling, UCB1, indice de Gittins) ;
-- distinguer ce qu'un acte indique de ce qu'il cause, et dire sur lequel des deux s'appuie chaque règle de décision ;
-- lire dans un assistant de preuve ce qui est démontré et ce qui reste énoncé.
+| Information disponible | Gain espéré avant frais d’information | Supplément par rapport à la vente immédiate |
+|---|---:|---:|
+| Aucune étude | 200 000 € | 0 € |
+| Signal sismique | 453 000 € | 253 000 € |
+| Sous-sol connu avec certitude | 590 000 € | 390 000 € |
 
-## Approfondissements — Master et Recherche
+Le supplément de 390 000 € donne la valeur espérée de l’information parfaite, ou EVPI. C’est le plafond de ce qu’un renseignement pourrait apporter dans cette décision. Le supplément de 253 000 € donne la valeur brute de l’étude, ou EVSI. Au prix de 60 000 €, l’étude procure donc un **gain net attendu de 193 000 €** par rapport à la vente immédiate.
 
-### Autour de 01 et de 07 : les carnets compagnons en Lean 4
+<details>
+<summary>Un autre signal pour répondre à la question de départ</summary>
 
-[DecInfer-01b](DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) reprend le théorème de représentation de l'étape 01 et en démontre une direction : si une fonction d'utilité représente une préférence, cette préférence satisfait les quatre axiomes. [DecInfer-01c](DecInfer/DecInfer-01c-Coherence-Lean.ipynb) explique pourquoi les degrés de croyance d'un agent cohérent sont des probabilités : un système de prix de paris qui n'est pas additif expose à un livret de mises perdant dans tous les états du monde. Ces deux carnets demandent des bases de Lean 4, mais se lisent sans exécuter : les signatures et les axiomes utilisés sont affichés dans les sorties.
+Essayez cette variante sur une copie du contrat. Faites répondre le test positivement dans 55 % des cas avec pétrole et 45 % des cas sans pétrole. Complétez la ligne des réponses négatives avec 45 % et 55 % respectivement.
 
-[DecInfer-07b](DecInfer/DecInfer-07b-Gittins-Lean.ipynb) réécrit en Lean 4 le bandit actualisé de l'étape 07, définit un indice de Gittins et énonce son théorème d'optimalité, sans le prouver. Il travaille en nombres flottants, sans Mathlib, pour rester lisible. Le [README de DecInfer](DecInfer/README.md) décrit ces carnets en détail.
+Sur mille terrains, on attend 165 vrais positifs et 315 faux positifs. Une réponse positive porte donc la probabilité de succès à `165/480 = 34,375 %`. C’est mieux que 30 %. Pourtant, même après cette bonne nouvelle, vous vendez. La valeur brute du signal est nulle.
 
-### La paire et le banc `voi/` : deux moteurs, une valeur exacte
+L’acheteur ramène maintenant son offre à 180 000 €. Le seuil descend à 34 %. Sur les 480 terrains où la réponse est positive, l’espérance de gain du forage atteint 187 500 € par terrain. Le signal vaut désormais `0,48 × (187 500 − 180 000) = 3 600 €`. Le test a gardé exactement la même précision. À 60 000 €, l’achèteriez-vous ?
 
-Les étapes 01 à 07 ont le même numéro et le même titre des deux côtés. Sur les étapes 03, 04 et 06, et sur les processus de décision markoviens de l'étape 07, les deux carnets traitent les mêmes exemples et retrouvent les mêmes valeurs. Ils se séparent là où le moteur change la question. Infer.NET propage des messages dans un graphe de facteurs et rend une loi ; PyMC rend des tirages, et la décision hérite de leur dispersion. Chaque README de la paire donne la correspondance étape par étape. Qui modifie une étape commune dans l'un des deux dossiers vérifie l'autre.
+Le [contrat témoin](voi/problems/forage-non-informatif.json) donne une autre raison de toujours vendre. Sa réponse est indépendante du sous-sol. Comment distingueriez-vous ces deux tests si vous n’aviez conservé que la liste des ventes au tarif initial ?
 
-L'étape 05 est la seule où les deux carnets ne posent pas le même problème chiffré. Le banc [`voi/`](voi/README.md) y remédie. Un contrat JSON décrit un problème de valeur de l'information : états, lois a priori, actions, gains, vraisemblance du signal, coût du test. Deux adaptateurs indépendants le font calculer par Infer.NET et par PyMC, et un comparateur journalise l'accord ou le désaccord à partir de leurs sorties. Deux moteurs qui s'accordent à peu près ne disent pas lequel a raison : un troisième adaptateur traduit le même contrat en fractions exactes pour une formalisation Lean hébergée dans la série GameTheory, qui donne la valeur de référence.
+</details>
 
-L'annexe D de [DecPyMC-05](DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) exécute les trois instruments. Sur le forage, la valeur du test imparfait vaut `253000` pour le calcul du carnet, pour Lean et pour Infer.NET, et `252796` pour PyMC : l'écart est le bruit de l'échantillonnage. Un second contrat, où le signal ne dépend pas de l'état, sert de contrôle ; la valeur y est nulle pour les quatre calculs.
+### Ce que vaut un euro
 
-### Exercices des carnets
+En forant, on risque de perdre 500 000 €. Pour quelqu’un que cette perte obligerait à cesser son activité, maximiser le gain moyen peut paraître bien peu raisonnable. Les premières étapes des deux cours servent à découvrir quelle fonction d’utilité traduirait les préférences du décideur.
 
-Chaque sous-série liste ses exercices dans son README. Le carnet [ReglesDeDecision-01](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) en propose trois, du plus mécanique au plus ouvert.
+Dans [DecInfer 01b](DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), deux loteries jugées équivalentes le restent si l’on multiplie toutes les utilités par trois puis ajoute une unité à chacune. Remplacer les montants par leurs logarithmes peut en revanche changer le classement. Essayez sur le pari du 02.
 
-- **Un gène moins déterminant** : relâcher l'hypothèse selon laquelle le gène décide entièrement du fait de fumer, puis chercher à partir de quand la recommandation de la règle évidentielle bascule alors que celle de la règle causale ne change pas.
-- **La description des conséquences** : retirer ou ajouter une composante à la conséquence d'un acte, et observer si la coïncidence entre CCDT et la règle évidentielle tient encore.
-- **Une population qui apprend** : faire varier la part d'agents causalistes, ajouter une réplication proportionnelle au gain, et discuter ce que cette dynamique mesure.
+Le 02 propose une richesse finale de 15 000 € avec probabilité 0,6 et de 7 000 € sinon. Son espérance vaut 11 800 €. Une personne qui évalue la richesse par son logarithme serait indifférente entre cette loterie et environ 11 058 € à coup sûr. La différence de 742 € est sa **prime de risque**. Dans DecPyMC, on remonte aussi des choix observés à l’aversion au risque. Chaque valeur plausible de ce paramètre donne une autre prime.
 
-Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas complétées.
+Revenez au forage et ajoutez une richesse de départ suffisante pour rester au-dessus de zéro, même en cas d’échec. Quel seuil obtenez-vous en comparant les logarithmes des richesses finales ? Pour chiffrer l’étude dans ce modèle, déduisez son prix de la richesse dans chaque branche avant de calculer l’utilité.
 
-## Sous-séries — ce que contient chaque dossier
+Le 03 fait intervenir plusieurs attributs. Pour choisir une voiture, comparez le passage du plus mauvais au meilleur niveau de sécurité à une amélioration analogue sur l’échelle du prix. Les poids ainsi obtenus dépendent de l’étendue des améliorations proposées. L’hybride arrive en tête avec 0,768 dans les deux carnets. Changez les bornes d’une échelle, puis demandez-vous s’il est cohérent de conserver les mêmes poids.
 
-### DecInfer — Licence avancée et Master
+### Commencer par la fin
 
-[DecInfer](DecInfer/README.md) est la version C# du cours, sur le moteur Infer.NET. Ses carnets 01 à 07 suivent le plan commun, des axiomes de préférence aux processus de décision markoviens. Des carnets compagnons, 01b, 01c et 07b, énoncent et vérifient en Lean 4 les théorèmes sur lesquels le cours repose. Le carnet 08 fait calculer au moteur les lois a posteriori d'un bandit et compare le Thompson Sampling à deux autres stratégies. Le prolongement Python de ce parcours, [`ReglesDeDecision-01b`](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb), examine ce que devient la règle de décision quand un prédicteur est corrélé au choix ; il se lit après le carnet des règles de décision de ce dossier. Prérequis : les réseaux bayésiens de la série [Infer](../Infer/README.md).
+Dans un réseau de décision, une flèche qui entre dans un nœud de choix indique une information disponible à cet instant. Si le rapport de l’étude arrive après la signature de la vente, sa précision devient sans intérêt pour cette transaction. Pour décider de le commander, on commence donc par résoudre les choix à venir. C’est le principe de l’induction à rebours.
 
-### DecPyMC — Licence avancée et Master
+Le 04 l’applique au lancement d’un produit. En adaptant le lancement à la réponse d’une étude de marché, le profit espéré passe de 80 000 à 104 000 € avant frais. On peut offrir jusqu’à 24 000 € pour l’étude. Dans l’exemple de l’aéroport en Python, le site rural est le meilleur sur 76 % des tirages. Pour choisir un site, que faudrait-il encore savoir sur les gains et les pertes dans les autres tirages ?
 
-[DecPyMC](DecPyMC/README.md) est la version Python, sur PyMC. Ses carnets 01 à 07 suivent le même plan. L'échantillonneur rend des tirages de la loi a posteriori, pas une formule, et la décision hérite de cette incertitude : le carnet 04 calcule la probabilité que chaque site d'aéroport soit le meilleur. De l'étape 01 à l'étape 06, chaque carnet ajoute un modèle que la formule ne résout pas et affiche ses diagnostics de convergence. Six figures tirées des carnets illustrent la progression dans le README. Le carnet 08 ouvre sur l'actuariat. Prérequis : la modélisation bayésienne de la série [PyMC](../PyMC/README.md).
+Au 06, conservez le tableau des rendements et changez ce que vous demandez à la règle de choix. Les actions maximisent l’espérance sous les probabilités retenues. Les obligations garantissent le meilleur des pires rendements. L’immobilier limite le regret maximal, c’est-à-dire le plus grand manque à gagner par rapport à ce que l’on aurait choisi en connaissant l’avenir. Quelle promesse accepteriez-vous de faire avant de connaître le scénario ?
 
-### Actuariat — Master
+### Un questionnaire qui ne rapporte rien
 
-[Actuariat](Actuariat/README.md) applique la décision bayésienne au métier de l'assurance, dans l'ordre où les questions se posent à un assureur : à quel prix couvrir un risque (01), comment tarifer des segments dont les historiques sont inégaux (02), quel poids donner à l'expérience propre d'un groupe (03), combien de capital immobiliser pour traverser les mauvaises années (04), quand payer pour mieux connaître un candidat (05). Les données sont simulées, à vérité connue, ce qui permet de mesurer l'erreur d'un tarif. Deux portefeuilles reviennent d'un carnet à l'autre : une assurance automobile aux sinistres fréquents et légers, une responsabilité civile médicale aux sinistres rares et lourds. Aucune connaissance actuarielle n'est supposée. La porte d'entrée est [DecPyMC-08](DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb).
+Dans [Actuariat](Actuariat/README.md), il faut d’abord fixer le prix auquel on s’engage à couvrir le risque. Le premier tarif de DecPyMC 08 part d’une prime pure de 208,50 €, le coût attendu des sinistres. Une fois les chargements appliqués, la prime commerciale atteint 305,79 €. Comparez ces deux montants à la prime de risque du 02. Qui évalue la perte dans chacun des trois calculs ?
 
-### `voi/` et `decision_theory_lean/` — Master et Recherche
+Avant d’estimer une prime pure, on peut déjà se demander si plusieurs primes sont compatibles entre elles. Le [01c de DecInfer](DecInfer/DecInfer-01c-Coherence-Lean.ipynb) vous propose de fixer le prix de tickets qui paient une unité quand un événement se produit. Deux événements incompatibles coûtent 0,40 et 0,35 à couvrir séparément. Si leur union coûte 0,80, que gagne celui qui vend le ticket commun et achète les deux autres ? Vérifiez ce qu’il lui reste à verser dans chaque cas.
 
-Ces deux dossiers ne contiennent pas de carnets. [`voi/`](voi/README.md) est le banc décrit plus haut : deux contrats JSON, un adaptateur C# qui appelle Infer.NET, un adaptateur Python qui appelle PyMC, un adaptateur vers Lean, un comparateur et ses tests. Le résultat de sa dernière comparaison est conservé dans `comparison.json`. [`decision_theory_lean/`](decision_theory_lean/README.md) est le projet Lean 4 que lisent les carnets compagnons. Il regroupe trois bibliothèques, `Utility`, `Coherence` et `Gittins` ; « Pour aller plus loin » dit ce que chacune démontre.
+Pour une assurance automobile ou la responsabilité civile d’un cabinet médical, les historiques peuvent être très inégaux. [Mutualiser une partie de l’expérience](Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb) aide à estimer un tarif sur peu de données. Le portefeuille simulé fournit un contrôle précieux, le coût moyen véritable de chaque groupe. Comparez les erreurs des tarifs communs, séparés et partiellement mutualisés. Le classement change entre les échantillons des carnets Python et C#. Retrouvez d’abord les effectifs et les diagnostics d’inférence. Cherchez ensuite le groupe atypique pour lequel emprunter l’expérience des autres augmente l’erreur.
 
-## Installation — pratique, tous niveaux
+La suite demande quel capital permettra d’honorer les contrats. Une réserve qui repasse au-dessus de zéro en fin d’année a pu manquer au moment d’une indemnisation. Ouvrez [la simulation des réserves](Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb) et repérez la première date de passage sous zéro. Quels incidents peuvent échapper à une observation mensuelle ?
 
-Le dossier utilise trois noyaux Jupyter. Aucun carnet ne demande de GPU.
+Dans [l’expérience de souscription](Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb), le prix proposé vaut 2 640 €. Au-delà de 38 % de probabilité d’appartenir au groupe le plus coûteux, accepter le contrat fait perdre de l’argent en moyenne. Le questionnaire porte cette probabilité à 28,3 % ou 32,9 %. Les deux réponses conduisent à accepter. Comme dans la variante du forage, la prévision s’affine et la décision reste la même.
 
-- **Carnets C#** (DecInfer 01 à 08, hors lettres) : noyau `.net-csharp` de .NET Interactive, avec le SDK .NET 9. Chaque carnet télécharge lui-même les paquets NuGet d'Infer.NET. Les commandes d'installation sont dans le [README de DecInfer](DecInfer/README.md).
-- **Carnets Python** (DecPyMC, Actuariat, `ReglesDeDecision-01`, ReglesDeDecision-01b) : noyau `python3`. Les dépendances sont celles de la série Probas, listées dans [requirements.txt](../requirements.txt) : PyMC 6 et ArviZ 1, qui demandent Python 3.12 ou plus récent, et `dowhy` pour les deux carnets sur les règles de décision.
-- **Carnets Lean** (DecInfer 01b, 01c et 07b) : noyau `lean4-wsl`, Lean 4 exécuté sous WSL. Les deux premiers importent le lake, qui doit avoir été construit avec Mathlib. La construction est décrite dans le [README du lake](decision_theory_lean/README.md), l'installation du noyau dans [kernels-runtime.md](../../../docs/reference/kernels-runtime.md).
+L’examen, lui, change certaines décisions. Il apporte 310,80 € en moyenne avant de coûter 90 €. La télématique apporte encore plus, 478,30 €, pour un coût de 500 €. Si vous pouviez renégocier un seul de ces prix, de combien devrait-il baisser pour que vous changiez de dispositif ?
+
+### Quand choisir permet d’apprendre
+
+Au 07, un agent se déplace sur une grille. Il connaît les probabilités de transition. L’équation de Bellman ajoute à la récompense immédiate la valeur future attendue, actualisée, des états qu’il peut atteindre. L’itération de valeur et l’itération de politique retrouvent les mêmes actions dans l’exemple. Avant de comparer leur vitesse, comptez les calculs qu’exige une étape d’évaluation de politique.
+
+Deux difficultés peuvent alors apparaître.
+
+- **L’état est caché.** Dans [DecPyMC 07c](DecPyMC/DecPyMC-07c-POMDP-Python.ipynb), chaque écoute renseigne sur la porte derrière laquelle se tient un tigre. Trois indices concordants font passer la croyance de 50 % à 85 %, puis 97 % et 99,5 %. À quel prix une écoute supplémentaire serait-elle raisonnable ? L’exercice de maintenance remplace les bruits par des mesures de capteur.
+- **Le rendement de l’action est inconnu.** Dans [DecPyMC 07b](DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) et [DecInfer 08](DecInfer/DecInfer-08-Thompson-Sampling.ipynb), il faut jouer un bras du bandit pour apprendre sa probabilité de succès. Une loi uniforme mise à jour après sept succès et trois échecs devient une loi bêta de paramètres 8 et 4. L’échantillonnage de Thompson tire une probabilité pour chaque bras et joue celui qui obtient le meilleur tirage.
+
+Sur quinze répétitions de deux cents tours dans DecInfer 08, le pseudo-regret cumulé moyen vaut 6,1 pour cette dernière règle, 17,5 pour la stratégie ε-greedy (ε = 0,1) et 19,3 pour UCB1. Après l’initialisation, ε-greedy choisit au hasard une fois sur dix en moyenne et joue le bras dont la moyenne estimée est la plus haute le reste du temps. On additionne ici les écarts entre le rendement moyen du meilleur bras et celui du bras joué. Si votre mission était d’annoncer le meilleur bras au terme de l’expérience, conserveriez-vous ce critère ?
+
+### Ce que mon choix révèle
+
+Le [premier carnet des règles de décision](ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) propose deux mondes fictifs. Dans les deux, les taux observés chez les fumeurs et les non-fumeurs sont identiques d’un monde à l’autre, 60 % et 20 % pour la maladie considérée. Dans le premier monde, l’acte modifie le risque. Dans le second, une cause commune détermine la propension à fumer et influe sur le risque. Le second graphe supprime volontairement tout effet du tabagisme sur la maladie. Cet exemple de logique ne décrit pas les effets sanitaires réels.
+
+Sur les échantillons simulés, le contraste brut vaut 0,4161 dans les deux cas. Avec les graphes correspondants, DoWhy estime un effet de 0,4161 dans le premier et de zéro dans le second. Le calcul exact sur les mondes finis aide à comprendre pourquoi deux règles de décision peuvent alors diverger.
+
+- La théorie **évidentielle** (EDT) compare les conséquences auxquelles on peut s’attendre sachant que l’on a choisi tel acte.
+- La théorie **causale** (CDT) compare les conséquences auxquelles on peut s’attendre si l’on impose cet acte par intervention.
+
+Le [01b sur les prédicteurs](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) reprend le problème de Newcomb. Une boîte transparente contient 1 000 dollars. Une boîte opaque contient un million si le prédicteur a annoncé que vous prendriez seulement celle-ci. Sinon, elle est vide. Allez-vous prendre la boîte opaque seule ou emporter les deux ?
+
+Avec la symétrie du modèle et une fiabilité de 90 %, choisir la seule boîte opaque est un indice très favorable sur son contenu. Si vous tenez le remplissage pour acquis et changez votre geste au dernier moment, prendre aussi la boîte transparente ajoute toujours 1 000 dollars.
+
+| Calcul dans le monde du carnet | Boîte opaque seule | Deux boîtes |
+|---|---:|---:|
+| Conditionnement sur le choix, EDT | 900 000 $ | 101 000 $ |
+| Intervention sur le geste, CDT, avec une chance sur deux que la boîte soit pleine | 500 000 $ | 501 000 $ |
+
+Retrouvez le seuil d’indifférence de la première ligne en égalant `1 000 000 p` et `1 000 000 (1 − p) + 1 000`. Il vaut 0,5005. Dans la seconde ligne, faites varier la probabilité que la boîte soit pleine. Que devient l’écart ?
+
+Le premier carnet examine aussi une règle causale conditionnelle (CCDT). Elle retrouve les scores évidentiels sur une famille de mondes où la description fine des conséquences permet de retrouver l’acte choisi. Le plaisir associé à l’acte est par exemple codé par `J = S` dans le monde de Fisher. Le 01b permet de retirer cette composante et de regarder ce que deviennent les poids attribués aux conséquences. Avant de conclure à l’équivalence de deux règles, il faut ainsi préciser ce que chacune compte comme une conséquence.
+
+La démarche UDT déplace le choix vers la politique adoptée avant l’observation. Si deux agents suivent des versions d’une même procédure, changer la procédure commune et changer le dernier geste de l’un des agents sont deux expériences différentes. Dans le dilemme du prisonnier du premier carnet, retrouvez les variables que l’on modifie dans chaque expérience.
+
+<details>
+<summary>Reprendre les exercices des deux carnets</summary>
+
+Les cellules qui affichent « à compléter » signalent le travail à fournir. Gardez les tableaux précédents comme points de comparaison.
+
+- Dans le **01**, affaiblissez le lien entre la cause commune et le choix, changez la description d’une conséquence, puis faites évoluer la proportion de chaque règle dans une population en fonction des gains.
+- Dans le **01b**, donnez au prédicteur deux précisions différentes selon le choix. Étudiez ensuite le chantage XOR, modifiez les gains du dilemme du prisonnier et changez la distribution initiale de productivité dans l’expérience sur le coût de l’attention.
+
+</details>
+
+## Installation et prérequis
+
+Les sorties se lisent sans installation. Pour refaire un calcul, gardez l’arborescence du dépôt. Certains carnets accèdent aux fichiers de leurs voisins, en particulier le 05 et le 08 de DecPyMC.
+
+- **Python.** Pour l’ensemble du cours, prévoyez un environnement Python 3.12 ou plus récent et le noyau `python3`. Les [dépendances de Probabilités](../requirements.txt) incluent PyMC, ArviZ et DoWhy. Depuis la racine du dépôt, les commandes ci-dessous ouvrent le premier carnet consacré aux règles.
+- **C#.** Le [guide DecInfer](DecInfer/README.md) décrit le SDK .NET 9, le noyau `.net-csharp` de .NET Interactive et les dépendances NuGet. Les exemples actuariels qui appellent Python.NET ont aussi besoin de l’environnement Python.
+- **Lean.** Consultez les [instructions pour les noyaux](../../../docs/reference/kernels-runtime.md) et celles du [projet Lean](decision_theory_lean/README.md). Les compagnons 01b et 01c de DecInfer importent des modules à construire avec Mathlib. Le 07b de DecInfer permet aussi de commencer par des calculs en virgule flottante.
 
 ```bash
 python -m pip install -r MyIA.AI.Notebooks/Probas/requirements.txt
+python -m pip install jupyterlab ipykernel
 jupyter lab MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb
 ```
 
-Plusieurs carnets chargent des fichiers voisins par chemin relatif : ouvrez-les depuis leur dossier, dans un clone complet du dépôt.
+Pour vérifier le forage en arithmétique exacte, la [procédure du comparateur](voi/README.md) commence par `python lean_voi_adapter.py problems/*.json` depuis `voi/`. Vous pouvez lire les [résultats enregistrés](voi/comparison.json) avant de refaire la comparaison des moteurs sur une copie. Cette seconde opération réécrit les résultats.
 
 ## Pour aller plus loin — Recherche
 
-**Formalisations Lean.** Le lake [`decision_theory_lean/`](decision_theory_lean/README.md) regroupe trois bibliothèques, chacune avec un jumeau anglais suffixé `_en`. `Utility` et `Coherence` sont démontrées sans `sorry` : une direction du théorème de représentation (une utilité qui représente une préférence la rend rationnelle), et le lien entre cohérence des paris et probabilités, avec sa lecture du côté de l'assureur. Deux résultats y sont nommés comme jalons ouverts et ne sont pas formalisés : l'existence d'une utilité pour toute préférence rationnelle, et la caractérisation complète de la cohérence par une mesure de probabilité. Dans `Gittins`, les identités de l'actualisation géométrique sont prouvées ; le théorème d'optimalité de l'indice est énoncé, non prouvé. Sa démonstration demande une formalisation des processus de décision markoviens que Mathlib ne fournit pas encore.
+### Deux chiffres proches peuvent-ils donner deux décisions différentes ?
 
-**Ce que le carnet des règles de décision ne tranche pas.** Il exhibe les conséquences chiffrées de définitions précises et s'arrête là. La coïncidence entre CCDT et la règle évidentielle est vérifiée sur une famille de modèles, pas démontrée en général ; elle dépend de la façon dont on décrit les conséquences d'un acte, et le problème de Newcomb sert de témoin où elle ne s'applique pas. La corrélation entre deux exécutions d'une même procédure est représentée par une disposition commune : c'est un modèle de l'idée, pas une preuve de sa validité. Dans une population où personne ne reconnaît les types, les agents causalistes gagnent davantage (`4.638` contre `2.690` en gain moyen) ; l'avantage s'inverse dès que la reconnaissance dépasse un seuil, `r* = 0.5135` pour une minorité de 10 %. Un gain dans un environnement mesure le succès d'une politique, pas sa rationalité.
+L’information parfaite sur le forage vaut 390 000 € dans DecInfer 05 et 90 000 € dans le scénario principal de DecPyMC 05. Les gains diffèrent entre les deux énoncés. Pour comparer les moteurs, passez à l’annexe D de DecPyMC 05 et au contrat commun. Vérifiez aussi le tarif de l’étude. Le premier calcul de DecInfer la paie 50 000 €, ce qui explique son gain net de 203 000 €.
 
-**Observer ou intervenir.** Le carnet des règles de décision suppose acquise la différence entre conditionner et intervenir. Le dossier frère [Causalité](../Causalite/README.md) de la série Probas la construit, de l'association au contrefactuel, avec l'outil `dowhy` : [Causalite-00](../Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb) suffit comme prérequis, [Causalite-01](../Causalite/Causalite-01-Calcul-Do-Python.ipynb) développe le do-calculus.
+Sur le contrat commun, la valeur brute enregistrée vaut 253 000 € avec Infer.NET et 252 796 € avec PyMC. Au tarif du contrat, les deux calculs conduisent à acheter l’étude. Imaginez maintenant qu’elle coûte 252 900 €. Le calcul exact donne un avantage de 100 €, l’estimation par tirages une perte de 104 €. Quel degré de précision demanderiez-vous à la simulation avant de conseiller l’acheteur ?
 
-**Du calcul d'une politique à son apprentissage.** L'étape 07 calcule une politique optimale à partir d'un modèle connu. La série [RL](../../ML/ApprentissageParRenforcement/README.md) traite le cas où l'agent doit l'apprendre par interaction.
+### Lire la portée d’un théorème
 
-**Décider face à un autre décideur.** Les carnets sur les règles de décision s'arrêtent à un prédicteur ou à une population donnés. La série [Théorie des jeux](../../GameTheory/README.md) étudie le cas où chaque agent modélise l'autre ; [GameTheory-04e](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) en donne le point de départ.
+Les compagnons de DecInfer et les [sources de la théorie de la décision](decision_theory_lean/README.md) permettent de distinguer plusieurs niveaux de garantie.
 
-## Ressources — tous niveaux
+| Expérience | Résultat établi dans le projet | Question qui demeure |
+|---|---|---|
+| 01b, représenter une préférence | Une représentation par l’utilité espérée entraîne complétude, transitivité, indépendance et continuité. | Comment construire la représentation à partir des axiomes ? |
+| 01c, donner des prix aux paris | Un défaut d’inclusion-exclusion permet de construire un portefeuille perdant à coup sûr. | Comment traiter tous les portefeuilles de taille arbitraire ? |
+| 07b, actualiser les gains | Deux unités par tour, actualisées de moitié à chaque tour, donnent 3,5 après trois tours et tendent vers 4. La bibliothèque établit la convergence. | Comment prouver qu’une politique d’allocation est optimale ? |
 
-- [La série Infer](../Infer/README.md) et [la série PyMC](../PyMC/README.md) : les fondations d'inférence bayésienne, en C# et en Python.
-- Les README des sous-séries, [DecInfer](DecInfer/README.md), [DecPyMC](DecPyMC/README.md) et [Actuariat](Actuariat/README.md) : le détail carnet par carnet, les exercices et l'installation.
-- Chaque carnet se termine par sa bibliographie. Cinq textes fondent l'ensemble :
-  - Von Neumann, J. & Morgenstern, O. (1944). *Theory of Games and Economic Behavior*.
-  - Howard, R. A. & Matheson, J. E. (1984). *Influence Diagrams*.
-  - Gittins, J. C. (1979). *Bandit Processes and Dynamic Allocation Indices*. Weber, R. (1992), preuve simplifiée.
-  - Pearl, J. (2009). *Causality: Models, Reasoning, and Inference* (2ᵉ éd.).
-  - de Finetti, B. (1937). *La prévision : ses lois logiques, ses sources subjectives*.
+Dans le module sur les bandits, les moyennes des bras sont connues et la politique d’indice coïncide avec celle qui choisit la meilleure moyenne. Examinez `#print axioms Gittins.gittins_optimality`. La preuve de l’optimalité comporte encore un `sorry`. Pour rejoindre le problème d’exploration de DecInfer 08, il faudrait aussi que l’état représente ce que les observations ont appris au décideur.
 
-[↑ Série Probas](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+### Quand l’attention elle-même a un prix
+
+À la fin du 01b sur les prédicteurs, un décideur choisit une prime en fonction de la productivité. Distinguer davantage de situations coûte de l’information. L’algorithme de Blahut–Arimoto et une optimisation sous contraintes retrouvent la même valeur de l’objectif à moins d’un milliardième près sur les trois coûts comparés. Repérez les primes qui cessent d’être utilisées, puis celles qui réapparaissent. Si vous deviez décider quelles distinctions conserver, lesquelles changeraient encore le montant versé ?
+
+## Ressources — Tous niveaux
+
+- [Réseaux bayésiens en C#](../Infer/Infer-04-Bayesian-Networks.ipynb) et [en Python](../PyMC/PyMC-04-Bayesian-Networks.ipynb) pour reconstruire une croyance avant de choisir.
+- [Observer ou intervenir](../Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb) pour reprendre le geste de la théorie causale. [Apprentissage par renforcement](../../ML/ApprentissageParRenforcement/README.md) pour apprendre une politique par interaction.
+- [Théorie des jeux](../../GameTheory/README.md) et [oracles réflexifs](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb) pour passer du prédicteur donné à deux décideurs qui se modélisent mutuellement.
+
+Les bibliographies des carnets permettent de retrouver *Theory of Games and Economic Behavior* (1944) sur l’utilité, *Influence Diagrams* (1984) pour les réseaux de décision, *Bandit Processes and Dynamic Allocation Indices* (1979) sur l’exploration, *Causality* (2ᵉ édition, 2009) sur l’intervention et *La prévision, ses lois logiques, ses sources subjectives* (1937) sur les prix cohérents.
