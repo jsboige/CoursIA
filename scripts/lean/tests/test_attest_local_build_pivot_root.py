@@ -45,11 +45,17 @@ def racine_courte():
     l'organe soit exerce. Sur Windows la racine est posee a la racine du
     lecteur courant (`C:\\pXXXXXX`, ~10 caracteres) ; ailleurs, le
     repertoire temporaire systeme suffit (aucun plafond de 260).
+    Sur Windows, poser la racine a la racine du lecteur exige le droit
+    d'ecriture sur cette racine : sans lui, la fixture est sautee
+    (`pytest.skip`), jamais levee comme un echec des tests.
     """
-    if os.name == "nt":
-        base = tempfile.mkdtemp(prefix="p", dir=os.path.abspath(os.sep))
-    else:
-        base = tempfile.mkdtemp(prefix="piv")
+    try:
+        if os.name == "nt":
+            base = tempfile.mkdtemp(prefix="p", dir=os.path.abspath(os.sep))
+        else:
+            base = tempfile.mkdtemp(prefix="piv")
+    except OSError as exc:
+        pytest.skip("racine courte indisponible : {}".format(exc))
     try:
         yield Path(base)
     finally:
@@ -161,7 +167,19 @@ def test_un_lecteur_court_ne_donne_pas_de_faux_vert(racine_courte):
         organ._make_junction(lien, racine)
     except Exception as exc:  # pragma: no cover - Windows sans junction
         pytest.skip("junction indisponible : {}".format(exc))
+    try:
+        _mesure_lecteur_court(lien, racine, lac)
+    finally:
+        # Retirer la jonction avant le rmtree de la fixture : sinon
+        # `shutil.rmtree(..., ignore_errors=True)` masquerait un echec
+        # et laisserait un orphelin `racine_courte/L` sur le lecteur.
+        try:
+            organ._remove_junction(lien)
+        except OSError:
+            pass
 
+
+def _mesure_lecteur_court(lien, racine, lac):
     mesure = organ.measure_artifact_depth(lien)
     artefact_physique = (
         lac / ".lake" / "build" / "lib" / "lean" / "UnModuleAuNomTresLong.olean"
