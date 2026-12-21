@@ -43,7 +43,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean` | 5 | 2 | declare | couverte | ok (2) | - | 2026-10-31 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean` | 5 | 0 | declare | couverte | non consomme | - | 2026-11-13 |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean` | 5 | 4 | declare | couverte | 1 hors site (2 carnets) | - | 2026-06-24 |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean` | 4 | 0 | declare | hors matrice | non consomme | - | 2026-10-18 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-18 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-08 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-06-24 |
