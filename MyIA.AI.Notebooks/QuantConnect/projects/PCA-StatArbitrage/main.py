@@ -62,6 +62,20 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
     Backtest window (issue #31791, tranche 2c). The default reproduces the
     original 2015-2024 window exactly:
     - start_date, end_date: "YYYY-MM-DD" (default "2015-01-01", "2024-01-01")
+
+    Conv-transformer extractor (issue #31791, tranche 3a), selected by
+    extractor="conv_transformer" (module ``conv_transformer``, PyTorch,
+    imported only in this mode). The network of the reference paper reads
+    30-session windows of the series and outputs the weights directly, so
+    z_score_threshold and allocation are not read in this mode; weights are
+    dollar-neutral with gross exposure 1. signal_input and permute_seed keep
+    their meaning:
+    - ct_seed: seed of the network initialisation and batches (default 0)
+    - ct_train_days: sessions of each training window (default 500)
+    - ct_retrain_months: months between two trainings (default 6)
+    - ct_horizon: holding sessions of the training objective (default 21)
+    - ct_stride: one training session every ct_stride sessions (default 5,
+      to keep each training within the time limit of a backtest)
     """
 
     def initialize(self):
@@ -88,8 +102,19 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         self._permute_rng = (
             np.random.default_rng(permute_seed) if permute_seed >= 0 else None
         )
-        if self._extractor not in ("zscore", "fourier"):
+        if self._extractor not in ("zscore", "fourier", "conv_transformer"):
             raise ValueError(f"unknown extractor: {self._extractor}")
+        if self._extractor == "conv_transformer":
+            # PyTorch is imported only here: the default paths never load it.
+            import conv_transformer
+            self._ct = conv_transformer
+            self._ct_seed = self.get_parameter("ct_seed", 0)
+            self._ct_train_days = self.get_parameter("ct_train_days", 500)
+            self._ct_retrain_months = self.get_parameter("ct_retrain_months", 6)
+            self._ct_horizon = self.get_parameter("ct_horizon", 21)
+            self._ct_stride = self.get_parameter("ct_stride", 5)
+            self._ct_model = None
+            self._ct_trained_at = None
         if self._signal_input not in ("residuals", "raw"):
             raise ValueError(f"unknown signal_input: {self._signal_input}")
         if self._allocation not in ALLOCATIONS:
@@ -138,9 +163,14 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         if len(tradeable_assets) < 10:
             return
 
-        # Get historical close prices, scaled for splits/dividends
+        # Get historical close prices, scaled for splits/dividends; the
+        # conv-transformer reads its whole training window
+        sessions = (
+            self._ct_train_days if self._extractor == "conv_transformer"
+            else self._lookback
+        )
         history = self.history(
-            tradeable_assets, self._lookback, Resolution.DAILY,
+            tradeable_assets, sessions, Resolution.DAILY,
             data_normalization_mode=DataNormalizationMode.SCALED_RAW
         ).close.unstack(level=0)
 
@@ -191,10 +221,17 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
 
         if self._signal_input == "residuals":
             series = result.residuals
+        elif self._extractor == "conv_transformer":
+            # Same stocks as the residuals, so that R1 and R2 trade the
+            # same cross-section
+            series = centered_log_prices(history[result.residuals.columns])
         else:
             series = centered_log_prices(history)
         if self._permute_rng is not None:
             series = permute_rows(series, self._permute_rng)
+
+        if self._extractor == "conv_transformer":
+            return self._conv_transformer_weights(series, history)
 
         # Extract the signal of the last session (z-score by default)
         if self._extractor == "zscore":
@@ -215,5 +252,54 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         )
         self.plot('Selection', 'Selected', len(weights))
         if self._allocation != "long" and not weights.empty:
+            self.plot('Selection', 'Short', int((weights < 0).sum()))
+        return weights
+
+    def _conv_transformer_weights(self, series, history):
+        """
+        Weights of the conv-transformer extractor (tranche 3a of #31791).
+
+        The network is retrained when none exists yet or when
+        ``ct_retrain_months`` months have passed since the last training,
+        on the windows of ``series`` and the forward returns of ``history``
+        known today (nothing after the current session is read). Between
+        two trainings, the last trained network weights the stocks of the
+        current window.
+        """
+        ct = self._ct
+        retrain = (
+            self._ct_model is None
+            or ct.months_between(self._ct_trained_at, self.time)
+            >= self._ct_retrain_months
+        )
+        if retrain:
+            windows, targets = ct.training_panel(
+                series, history[series.columns], horizon=self._ct_horizon,
+                stride=self._ct_stride,
+            )
+            if windows.shape[0] < 2 or windows.shape[1] < 2:
+                if self._ct_model is None:
+                    return {}
+            else:
+                import time
+                started = time.perf_counter()
+                self._ct_model, report = ct.train_conv_transformer(
+                    windows, targets, seed=self._ct_seed
+                )
+                self._ct_trained_at = self.time
+                self.log(
+                    f"conv_transformer trained: {report.samples} sessions x "
+                    f"{report.stocks} stocks, in-sample Sharpe "
+                    f"{report.in_sample_sharpe:.3f} per {self._ct_horizon} "
+                    f"sessions, {time.perf_counter() - started:.0f} s"
+                )
+                self.plot(
+                    'Conv-transformer', 'In-sample Sharpe',
+                    report.in_sample_sharpe
+                )
+
+        weights = ct.conv_transformer_weights(self._ct_model, series)
+        self.plot('Selection', 'Selected', len(weights))
+        if not weights.empty:
             self.plot('Selection', 'Short', int((weights < 0).sum()))
         return weights

@@ -1,83 +1,84 @@
-# ML-SVM — SVM linéaire sur ETF sectoriels (le contre-point de ML-RandomForest)
+# ML-SVM — Que reçoit le seul fonds au-dessus du seuil ?
 
-**Classe d'actifs :** Actions US via ETF sectoriels (8 ETF)
-**Cloud project ID :** 29434752
-**Période backtestée :** 2015-01-01 → 2024-12-31
+Quatre fonds se partagent 90 % du capital, soit 22,5 % chacun. Au rééquilibrage suivant, un seul franchit encore le seuil d’achat. Son poids cible passe à 90 %. Le modèle a pu lui attribuer exactement le même score lors des deux décisions. Ce sont les prévisions relatives aux autres fonds qui ont changé son poids.
 
-## Description
+## Comment lire ce README — Découverte
 
-Stratégie de classification par **SVM** (sklearn `SVC`, **noyau linéaire**, `C=0.5`) sur 8 ETF actions US (SPY, QQQ, IWM, DIA, XLK, XLF, XLV, XLY). Utilise 8 features techniques (RSI, position Bollinger, MACD, momentum, volatilité, prix/SMA) pour classifier le signe du rendement à 10 jours.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Entraînement mensuel, rebalancement bimensuel. Seuil 0.55, 4 positions max.
+Pour retrouver ce calcul, suivez [la règle de sélection](#objectif--de-la-marge-à-la-position). Pour comparer les noyaux d’une machine à vecteurs de support, ouvrez le [carnet de recherche](quantbook.ipynb). Pour interpréter le résultat financier, commencez par [identifier l’univers et les dates](#mesures--deux-expériences-sur-des-marchés-différents).
 
-**Version anglaise préservée** : [README.en.md](README.en.md).
+## Objectif — De la marge à la position
 
-## Configuration déployée (v3, `main.py` Cloud 29434752)
+Un SVM linéaire cherche une frontière qui sépare deux classes en ménageant une marge autour d’elle. Ici, chaque observation résume le comportement récent d’un fonds. La classe vaut un lorsque son rendement sur les dix séances suivantes est strictement positif.
 
-| Composant | Paramètre | Rôle |
-|-----------|-----------|------|
-| Univers | SPY, QQQ, IWM, DIA, XLK, XLF, XLV, XLY | 8 ETF sectoriels |
-| Features | 8 (RSI, BB, MACD, mom, vol, prix/SMA) | Signal technique |
-| Noyau | `linear` | SVM linéaire (sous-ajustement — cf. lecture) |
-| `C` | 0.5 | Régularisation (conservatif) |
-| Lookback | 120 jours | Fenêtre d'entraînement |
-| Seuil | 0.55 | Probabilité min pour ouvrir |
-| Positions max | 4 @ 22.5 % | Concentration |
-| Rebalance | Bimensuel | Tous les 2 lundis |
-| Entraînement | Mensuel | recalibrage |
-| Graine | `random_state=42` | **Single seed** (cf. lecture honnête) |
+Dans [main.py](main.py), un même modèle apprend sur SPY, QQQ, IWM, DIA, XLK, XLF, XLV et XLY. L’ensemble mêle de grands indices d’actions américaines et des expositions sectorielles. Chaque mois, le programme demande 120 séances par fonds et standardise les variables avant d’ajuster `SVC` avec un noyau linéaire et `C=0.5`.
 
-## Backtest réel (QC Cloud, frais IBKR inclus)
+Le score signé du SVM situe un exemple par rapport à la frontière. Avec `probability=True`, une étape de calibration transforme les scores en estimations de probabilité. La stratégie classe les fonds par probabilité de hausse, en retient au plus quatre **strictement au-dessus de 0,55** et les pondère à égalité. Elle reprend la décision un lundi sur deux.
 
-| Métrique | Valeur |
-|----------|--------|
-| Sharpe ratio | **0.166** |
-| CAGR | **5.70 %** |
-| Drawdown max | **32.50 %** |
-| Rendement total net | 90.2 % (+90 168 $ sur 100 k $) |
-| PSR (Probabilistic Sharpe Ratio) | **0.028 %** |
+| Prévisions disponibles | Fonds retenus | Poids visé par fonds |
+|---|---:|---:|
+| Aucune ne dépasse 0,55 | 0 | Liquidation des positions existantes |
+| Une seule dépasse 0,55 | 1 | 90 % |
+| Deux dépassent 0,55 | 2 | 45 % |
+| Quatre ou davantage dépassent 0,55 | 4 | 22,5 % |
+
+Si aucune prévision n’a pu être calculée, `rebalance` quitte la fonction avant les ordres. Pour interpréter une journée sans achat, il faut ainsi distinguer une absence de données d’une sélection vide après application du seuil.
+
+<details>
+<summary>Vérifier la première et la dernière observation de chaque historique</summary>
+
+Le vecteur d’entrée comprend le RSI, la position dans les bandes de prix, l’écart du MACD à son signal rapporté au cours, les rendements à dix et vingt séances, la volatilité à vingt séances et les écarts aux moyennes de vingt et cinquante séances. Les indicateurs encore indisponibles en début de fenêtre sont remplacés par zéro.
+
+À l’autre extrémité, le décalage de dix séances laisse les dix derniers rendements futurs inconnus. La comparaison avec zéro les convertit en faux. Après passage en entiers, ces dix zéros restent dans le tableau malgré `dropna()`. Pour mesurer l’effet sur la fréquence de hausse apprise, comparez les effectifs avant et après exclusion des dates dont la cible manque.
+
+</details>
+
+## Mesures — Deux expériences sur des marchés différents
+
+### Choisir un noyau dans le carnet
+
+Le carnet initialise une période de 2020 à 2024. La requête d’historique remonte depuis la date de départ et la sortie affiche **du 28 septembre 2012 au 31 décembre 2019**, soit 1 825 séances. Les données portent sur SPY, QQQ, IWM, TLT et GLD. Le carnet construit treize variables par actif et étudie la direction de SPY le lendemain.
+
+Sur les 365 observations de test, le noyau radial donne 51,78 % de bonnes réponses. Le noyau linéaire atteint 55,89 %, le polynomial 53,97 % et le sigmoïde 45,48 %. Parmi ces mêmes observations, 204 hausses sur 365 représentent déjà **55,89 %**. À cet arrondi, annoncer toujours une hausse égale donc la meilleure exactitude du tableau.
+
+La validation glissante du noyau radial apprend sur 252 séances puis en évalue 63 à la fois. Elle atteint 53,44 % de bonnes réponses. En retenant les 929 observations sur 1 512 dont la marge absolue dépasse 0,5, ce taux passe à 53,61 %. Ce filtre porte sur une distance à la frontière de décision. La stratégie LEAN applique, elle, un seuil à une probabilité.
+
+La simulation finale du carnet applique aux différents fonds le modèle ajusté sur SPY. Elle conserve au plus deux positions, dont la taille dépend de la marge. Ses 100 000 dollars deviennent 139 031,20 dollars, soit +39,03 %. Pour retrouver cette valeur, il faut conserver ces règles et ces cinq actifs.
+
+### Évaluer la stratégie à huit fonds
+
+Le code du [projet Cloud 29434752](config.json) fixe les bornes du 1er janvier 2015 au 31 décembre 2024. Le relevé du 6 août 2026 rapporte les résultats suivants, frais de courtage inclus.
+
+| Indicateur rapporté | Valeur |
+|---|---:|
+| Sharpe | 0,166 |
+| Croissance annualisée | 5,70 % |
+| Recul maximal | 32,50 % |
+| Gain net sur 100 000 dollars | 90 168 dollars, soit 90,2 % |
+| Ratio de Sharpe probabiliste (PSR) | 0,028 % |
 | Ordres exécutés | 841 |
-| Jours tradés | 2914 |
 
-*Backtest frais via QC Cloud project 29434752 (compile `BuildSuccess`, 2026-08-06). Sharpe documenté 0.147 confirmé reproductible (0.166, Δ < seed-variance).*
+**La période effective du relevé reste à confirmer.** Il mentionne 2 914 jours. Sur les dix années du code, une croissance composée de 5,70 % par an donnerait un gain de 74,1 %. Pour obtenir 90,168 % en dix ans, il faudrait environ 6,64 % par an.
 
-### Lecture honnête — quasi-bruit, plafond structurel confirmé
+La [notice anglaise](README.en.md) mentionne un Sharpe antérieur de 0,147. Une seule graine, 42, figure dans le programme. L’écart entre ces deux valeurs ne mesure donc pas la variabilité entre graines.
 
-Le README anglais disait déjà : « *Structural ceiling: SVM for ETF direction prediction has limited signal-to-noise ratio. Sharpe 0.147 reflects this ceiling, not a code issue.* » Le backtest frais (Sharpe 0.166, **PSR 0.028 %**) **confirme et durcit** ce diagnostic :
+Le PSR dépend notamment du Sharpe de référence retenu pour le test. Le résultat rapporté appelle à la prudence. Il ne permet pas de départager une calibration inadéquate, un problème de cible et un modèle trop simple. Une première expérience consiste à regrouper les prévisions autour de 0,55 et à mesurer la proportion de hausses réellement constatées dix séances plus tard.
 
-1. **PSR 0.028 % ≈ zéro** : la probabilité que le Sharpe observé soit statistiquement supérieur à zéro est **quasi nulle** (0.03 %). C'est le PSR le plus bas de la famille ML — la stratégie est **indiscernable du bruit**. Le CAGR 5.70 % (à peine au-dessus du cash sur la décennie) est compatible avec une fluctuation aléatoire.
+## Fichiers et exécution
 
-2. **Noyau linéaire = sous-ajustement** : un SVM linéaire ne capture que des frontières de décision *affines*. Les features techniques (RSI, momentum) ont une relation **non linéaire** avec les rendements futurs — un noyau linéaire ne peut pas l'exprimer. Contrast avec ML-RandomForest (`max_depth=5`) qui, via les arbres, capture ces non-linéarités. Le SVM linéaire sous-ajuste là où le RF sur-ajuste : **deux échecs ML différents** (underfit vs overfit).
+Le [programme de la stratégie](main.py) et le [carnet](quantbook.ipynb) proposent deux usages du SVM. Pour comparer le premier à [la forêt aléatoire](../ML-RandomForest/README.md), fixez l’univers, les dates, l’horizon, les frais et la règle de pondération. En passant directement des fonds aux actions individuelles, vous changez aussi la concentration du portefeuille.
 
-3. **Platt scaling + seuil 0.55 = bruit de décision** : `SVC(probability=True)` calibre les probabilités via **Platt scaling** (régression logistique sur les scores), connu pour être **bruité** loin des marges. Un seuil de décision à 0.55 sur des probabilités Platt = couper au cœur du bruit calibration. La moitié des positions ouvertes sont probablement des artifacts de calibration, pas du signal.
+### Exécution locale
 
-4. **Univers ETF vs Mag7 (contraste avec ML-RandomForest)** : ML-RandomForest (10 actions dont 7 Mag7) atteint CAGR 24.25 % — mais c'est du **beta Mag7** (§C pt5). ML-SVM (8 ETF sectoriels) atteint seulement 5.70 % : l'univers ETF **dilue** l'effet de concentration Mag7 que RF exploite (XLK/QQQ portent du Mag7-beta, mais dilué dans SPY/DIA/IWM). **Aucune des deux n'est de l'alpha** : RF sur-performe par beta Mag7, SVM sous-performe par under-fit. Le duo forme un **diptyque pédagogique** sur (a) l'univers comme variable confondante et (b) le choix du modèle.
+Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la commande suivante.
 
-5. **Single seed (`random_state=42`)** : §C exige ≥4 seeds. PSR 0.028 % rend la question académique (aucune graine ne sauvera un signal absent), mais la robustesse n'est pas démontrée.
-
-**Conclusion honnête** : ne PAS présenter ML-SVM comme une stratégie « qui marche moyennement ». C'est une **stratégie au plafond structurel** — SVM linéaire sur ETF avec Platt scaling = quasi-bruit confirmé (PSR 0.03 %). Sa **valeur pédagogique est le contre-point de ML-RandomForest** : même pipeline ML, modèle linéaire vs arbres, univers ETF vs Mag7 → résultats radicalement différents (CAGR 5.7 % vs 24.2 %), et **aucun des deux n'est de l'alpha** (RF = beta Mag7, SVM = bruit).
-
-## Comment exécuter
-
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-SVM"`
-**QC Cloud :** Déployé comme project 29434752.
-
-## Fichiers
-
-- `main.py` — Stratégie `MLSVMAlgorithm` v3 (`SVC` linéaire).
-- `quantbook.ipynb` — Recherche.
-
-## Concepts enseignés
-
-- **SVM linéaire vs arbres (RF)** : frontière affine vs frontière par morceaux. Sur features non linéaires, le SVM linéaire sous-ajuste (under-fit), le RF peut sur-ajuster (over-fit). Deux modes d'échec ML distincts.
-- **Platt scaling (`probability=True`)** : la calibration probabiliste d'un SVM est **bruitée** loin des marges — un seuil de décision à 0.55 sur probabilités Platt = couper dans le bruit.
-- **Univers comme variable confondante** : ETF sectoriels (SVM) vs actions Mag7 (RF) → dilution vs concentration du beta Mag7. Comparer les deux isole l'effet de l'univers.
-- **Probabilistic Sharpe Ratio (PSR)** : PSR 0.028 % = la stratégie est indiscernable du bruit (le diagnostic le plus tranché de la famille ML).
-- **Single seed** : `random_state=42` seul ; §C exige ≥4 seeds + edge 2σ pour tout claim.
-- **Diptyque ML-RF ↔ ML-SVM** : même pipeline, modèle/univers différents → résultats divergents, **aucun des deux n'est de l'alpha** (RF = beta, SVM = bruit).
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-SVM"
+```
 
 ## Références
 
-- Vapnik (1995), *Support-Vector Networks*.
-- *Hands-On AI Trading* (Jared Broad), Section 06.
-- Diptyque : [ML-RandomForest](../ML-RandomForest/README.md) (contre-point : RF sur Mag7, CAGR 24 % = beta ; vs SVM sur ETF, CAGR 5.7 % = bruit).
+*Support-Vector Networks* (1995) présente le principe de la marge. La section 06 de *Hands-On AI Trading* replace la classification dans la construction d’une stratégie.
+
+[Retrouver les projets](../README.md) · [Étudier le passage d’une probabilité à un ordre](../ML-Classification/README.md)
