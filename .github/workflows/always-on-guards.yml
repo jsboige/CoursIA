@@ -275,6 +275,10 @@ jobs:
       - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest)"
         run: pip install --quiet pyyaml Pillow pytest
 
+      # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
+      - name: "Vérifier les références à la liste d’exemption G-VAR-3"
+        run: python scripts/ci/check_variation_exemptions.py
+
       - name: "Vérifier les motifs des listings Quarto (#25680)"
         run: python scripts/ci/check_quarto_listings.py
 
@@ -348,6 +352,16 @@ jobs:
           # Grain:, ## Grain, **Grain** :, sans tolerer l'absence de
           # substance).
           printf '%s' "${PR_BODY:-}" > /tmp/pr_body.txt
+          EXEMPT_JSON=$(python3 scripts/ci/variation_tag_required.py --body-file /tmp/pr_body.txt --head-ref "${HEAD_REF:-}" --exempt-only) && RC=0 || RC=$?
+          EXEMPT="False"
+          if [ "$RC" -eq 0 ]; then
+            EXEMPT=$(printf '%s' "$EXEMPT_JSON" |
+              python3 -c 'import json, sys; print(json.load(sys.stdin)["exempt"] is True)' 2>/dev/null) && RC=0 || RC=$?
+          fi
+          if [ "$RC" -ne 0 ]; then
+            echo "::warning::Impossible de verifier l'exemption Grain ; diagnostic ordinaire."
+            EXEMPT="False"
+          fi
           python3 scripts/grain_tag.py --body-file /tmp/pr_body.txt > /tmp/tag.json 2>/dev/null || true
 
           _field() { python3 -c "import json; print(json.load(open('/tmp/tag.json')).get('$1'))" 2>/dev/null || echo "None"; }
@@ -361,7 +375,9 @@ jobs:
           DEFECTS=""
           note_defect() { DEFECTS="$DEFECTS $1"; }
 
-          if [ "$PRESENT" = "True" ]; then
+          if [ "$EXEMPT" = "True" ]; then
+            echo "Exemption Grain applicable."
+          elif [ "$PRESENT" = "True" ]; then
             echo "Tag lu : TIER=$TIER GENRE=$GENRE lane=$LANE"
 
             if [ "$TIER_VALID" != "True" ]; then
@@ -414,9 +430,9 @@ jobs:
             esac
           done
 
-          if [ -z "$DEFECTS" ]; then
+          if [ "$EXEMPT" != "True" ] && [ -z "$DEFECTS" ]; then
             echo "Tag conforme : TIER + GENRE dans la liste §1 + lane declaree + prev: (ou exemption premier grain)."
-          else
+          elif [ -n "$DEFECTS" ]; then
             echo "Defauts signales (advisory, non bloquant) :$DEFECTS"
           fi
           exit 0
