@@ -255,6 +255,207 @@ def render_sheet_html(sheet_markdown: str, stamp: str = "") -> tuple[str, dict[s
     return "\n".join(parts), {"sections": len(sections), "questions": number}
 
 
+def document_body_html(document_xml: bytes) -> str:
+    """Rend le corps d'un `word/document.xml` en HTML simple.
+
+    Rendu volontairement grossier : un paragraphe par `<p>`, un titre de
+    niveau `n` par `<h{n}>`, une liste par `<ul>`/`<li>`. C'est la forme que
+    l'organe réécrit dans le Doc : elle préserve le texte et l'ordre, ce qui
+    suffit à la garde d'intégrité (le squelette des titres et le texte des
+    blocs insérés).
+
+    Les runs d'un paragraphe sont concaténés : Word les fragmente pour la
+    mise en forme, pas pour le contenu.
+    """
+    root = ET.fromstring(document_xml)
+    parts: list[str] = ["<html><head><meta charset='utf-8'></head><body>"]
+    in_list = False
+    for para in root.iter(W + "p"):
+        style = para.find(f"{W}pPr/{W}pStyle")
+        style_val = style.get(W + "val", "") if style is not None else ""
+        text = "".join(t.text or "" for t in para.iter(W + "t")).strip()
+        level = _heading_level(style_val)
+        is_item = "listparagraph" in style_val.lower()
+        if is_item:
+            if not in_list:
+                parts.append("<ul>")
+                in_list = True
+            parts.append(f"<li>{html.escape(text)}</li>")
+            continue
+        if in_list:
+            parts.append("</ul>")
+            in_list = False
+        if not text:
+            continue
+        if level:
+            parts.append(f"<h{level}>{html.escape(text)}</h{level}>")
+        else:
+            parts.append(f"<p>{html.escape(text)}</p>")
+    if in_list:
+        parts.append("</ul>")
+    parts.append("</body></html>")
+    return "\n".join(parts)
+
+
+def _heading_level(style_val: str) -> int:
+    """Niveau d'un titre Word (`Heading1`..`Heading3`), 0 si ce n'est pas un titre."""
+    match = re.search(r"heading\s*([1-6])", style_val, re.IGNORECASE)
+    return int(match.group(1)) if match else 0
+
+
+def _html_text(markup: str) -> str:
+    """Texte nu d'un fragment HTML : balises retirées, entités déréférencées.
+
+    Le texte seul sert à comparer deux écritures du même contenu : le HTML
+    publié et le DOCX ré-exporté ne portent jamais les mêmes attributs, mais
+    le texte rendered est le même.
+    """
+    without = re.sub(r"<[^>]+>", " ", markup)
+    return html.unescape(without)
+
+
+def check_insert_preserves_document(
+    outline_before: list[str], outline_after: list[str], section_html: str
+) -> None:
+    """Vérifie qu'une insertion n'a perdu ni déplacé de section du document.
+
+    Le squelette après doit être le squelette avant, plus le titre de la
+    section insérée. Un titre disparu ou dupliqué est refusé : le Doc serait
+    abîmé par l'écriture.
+    """
+    expected = list(outline_before)
+    inserted_title = next(
+        (_html_text(m.group(1)).strip()
+         for m in re.finditer(r"<h[1-3][^>]*>(.*?)</h[1-3]>", section_html, re.DOTALL)),
+        None,
+    )
+    if inserted_title:
+        expected.append(inserted_title)
+    if list(outline_after) != expected:
+        raise OrganError(
+            "intégrité du document non préservée : "
+            f"{len(outline_before)} section(s) avant, {len(outline_after)} après "
+            f"(attendu {len(expected)})"
+        )
+
+
+def render_section_html(section_markdown: str, title: str = "") -> str:
+    """Rend une section Markdown (un `## Titre` et son corps) en HTML insérable.
+
+    Le rendu est celui de `render_sheet_html` pour une section isolée : mêmes
+    conventions d'import Google Docs (liens de retour, `hr` de séparation).
+    Une section sans titre est refusée : l'insertion serait invisible dans le
+    sommaire du Doc.
+    """
+    text = section_markdown.strip()
+    if not text:
+        raise OrganError("section vide")
+    heading = title.strip()
+    if not heading:
+        first = next((line for line in text.splitlines() if line.startswith("## ")), "")
+        if not first:
+            raise OrganError(
+                "section sans titre `## ` : elle serait invisible dans le sommaire"
+            )
+        heading = first[3:].strip()
+        text = "\n".join(text.splitlines()[1:]).strip()
+    parts = [f'<h2 id="section-inseree">{_inline(heading)}</h2>']
+    body = _md(text).strip()
+    if body:
+        parts.append(body)
+    parts.append("<hr/>")
+    return "\n".join(parts)
+
+
+def insert_section_html(body_html: str, section_html: str) -> str:
+    """Insère une section HTML dans un corps de document, sans rien écraser.
+
+    L'insertion se fait juste avant la balise `</body>` (à défaut, avant
+    `</html>`, à défaut en fin de texte) : tout ce qui précède et tout ce
+    qui suit le point d'insertion est conservé **octet pour octet**.
+
+    Le bloc inséré est délimité par deux marqueurs de section (`<!--
+    section-inseree: debut -->` / `<!-- section-inseree: fin -->`) qui
+    permettent de le retrouver ensuite dans une vérification d'intégrité.
+    """
+    if not section_html.strip():
+        raise OrganError("section à insérer vide")
+    block = (
+        "<!-- section-inseree: debut -->\n"
+        f"{section_html.rstrip()}\n"
+        "<!-- section-inseree: fin -->"
+    )
+    for closing in ("</body>", "</html>"):
+        index = body_html.lower().rfind(closing)
+        if index != -1:
+            return f"{body_html[:index]}{block}\n{body_html[index:]}"
+    return f"{body_html.rstrip()}\n{block}\n"
+
+
+def split_inserted_sections(body_html: str) -> tuple[str, list[str]]:
+    """Sépare un corps de document en (avant, blocs insérés).
+
+    `avant` est le document privé de ses blocs insérés, reconstitué exactement
+    comme il l'était avant l'insertion ; les blocs sont rendus dans l'ordre.
+    Un document sans bloc inséré rend `(body_html, [])`.
+    """
+    pattern = re.compile(
+        r"<!--\s*section-inseree:\s*debut\s*-->\n?(.*?)\n?<!--\s*section-inseree:\s*fin\s*-->",
+        re.DOTALL,
+    )
+    blocks = [match.group(1) for match in pattern.finditer(body_html)]
+    without = pattern.sub("", body_html)
+    return without, blocks
+
+
+def _text_blocks(markup: str) -> list[str]:
+    """Le texte de chaque bloc de niveau (titre, paragraphe, item de liste).
+
+    Un bloc vide est ignoré (`<hr/>`, `<p></p>`) : il ne prouve rien.
+    """
+    blocks: list[str] = []
+    for match in re.finditer(
+        r"<h[1-6][^>]*>(.*?)</h[1-6]>|<p[^>]*>(.*?)</p>|<li[^>]*>(.*?)</li>",
+        markup, re.DOTALL | re.IGNORECASE,
+    ):
+        text = _normalize_space(_html_text(next(g for g in match.groups() if g is not None)))
+        if text:
+            blocks.append(text)
+    return blocks
+
+
+def section_presence(body_html: str, section_html: str) -> bool:
+    """La section insérée est-elle bien présente dans le corps ?
+
+    La comparaison se fait sur le **texte** des deux côtés : le HTML publié
+    et le DOCX ré-exporté ne portent pas les mêmes balises
+    (`<h2 id="section-inseree">` contre `<h2>`), mais le texte rendu est le
+    même. Chaque bloc de la section doit se retrouver dans le corps : une
+    insertion partielle — le titre seul, sans le corps — n'est pas une
+    insertion vérifiée.
+    """
+    blocks = _text_blocks(section_html)
+    if not blocks:
+        return False
+    haystack = _normalize_space(_html_text(body_html))
+    return all(block in haystack for block in blocks)
+
+
+def _normalize_space(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace(" ", " ")).strip()
+
+
+def document_outline(body_html: str) -> list[str]:
+    """Squelette d'un corps de document : la suite de ses titres.
+
+    Sert à vérifier qu'une insertion n'a pas déplacé ni perdu de section :
+    le squelette avant et le squelette après doivent coïncider, le bloc inséré
+    en tête compris.
+    """
+    return [_html_text(m.group(1)).strip()
+            for m in re.finditer(r"<h[1-3][^>]*>(.*?)</h[1-3]>", body_html, re.DOTALL)]
+
+
 def check_sheet_publishable(counts: Mapping[str, int]) -> None:
     """Refuse une feuille à 0 section ou 0 question ; ne rend rien sinon.
 

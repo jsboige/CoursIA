@@ -82,7 +82,7 @@ DEFAULT_PAGES = (
     "/MyIA.AI.Notebooks/SciencesCalcul/Physique/README.html",
     "/MyIA.AI.Notebooks/Probas/README.html",
     "/MyIA.AI.Notebooks/QuantConnect/README.html",
-    "/MyIA.AI.Notebooks/RL/README.html",
+    "/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.html",
     "/MyIA.AI.Notebooks/Search/README.html",
     "/MyIA.AI.Notebooks/Sudoku/README.html",
     "/MyIA.AI.Notebooks/SymbolicAI/README.html",

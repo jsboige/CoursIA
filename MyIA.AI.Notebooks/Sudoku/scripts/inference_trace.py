@@ -306,7 +306,8 @@ class InferenceSolver:
                   "empty_rectangle", "xy_wing", "xyz_wing", "remote_pairs",
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
-                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
+                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+                  "bug_plus_one")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -1813,6 +1814,43 @@ class InferenceSolver:
                     return step
         return None
 
+    def _bug_plus_one(self) -> Optional[Step]:
+        """Une technique d'unicite : un candidat evite une seconde completion.
+
+        En retirant le candidat surnumeraire, chaque case vide est bivalente
+        et chaque chiffre manquant a exactement deux positions par unite.
+        Toute completion evitant ce candidat admet alors une completion
+        distincte obtenue en echangeant les deux candidats de chaque case.
+        La deduction suppose donc que la grille possede une solution unique.
+        """
+        empty = [(r, c) for r in range(9) for c in range(9)
+                 if not self.grid[r][c]]
+        triples = [(r, c) for r, c in empty if len(self.cands[r][c]) == 3]
+        if len(triples) != 1 or any(len(self.cands[r][c]) != 2
+                                    for r, c in empty if (r, c) != triples[0]):
+            return None
+        row, col = triples[0]
+        for extra in sorted(self.cands[row][col]):
+            valid = True
+            for _, unit in self._all_units():
+                present = {self.grid[r][c] for r, c in unit if self.grid[r][c]}
+                for digit in range(1, 10):
+                    count = sum(digit in self.cands[r][c]
+                                and not ((r, c) == (row, col) and digit == extra)
+                                for r, c in unit if not self.grid[r][c])
+                    if count != (0 if digit in present else 2):
+                        valid = False
+                        break
+                if not valid:
+                    break
+            if valid:
+                elims = self._place(row, col, extra)
+                return Step(0, "bug_plus_one",
+                            f"unicite BUG+1 : case ({row},{col}), candidat {extra}",
+                            placements=[(row, col, extra)], eliminations=elims,
+                            grid_after=grid_to_string(self.grid))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1854,6 +1892,7 @@ class InferenceSolver:
             "unique_rectangle": self._unique_rectangle,
             "hidden_rectangle": self._hidden_rectangle,
             "avoidable_rectangle": self._avoidable_rectangle,
+            "bug_plus_one": self._bug_plus_one,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]
