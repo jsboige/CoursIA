@@ -4,7 +4,11 @@ pagetitle: "Droit — des règles écrites aux calculs contrôlés"
 
 [↑ Sciences et calcul](../README.md) · [Parcours de notebooks](../../README.md) · [Modèles en physique](../Physique/README.md) · [Modèles en biologie](../Biologie/README.md)
 
-# Droit — que change une exception dans un calendrier de contrats ?
+# Droit — des règles écrites aux calculs contrôlés
+
+Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Son premier pilote propose deux carnets jumeaux, Python et C#, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
+
+## Que change une exception dans un calendrier de contrats ?
 
 Sur un poste fictif, un premier contrat à durée déterminée (CDD) couvre six jours d'ouverture. Le même salarié doit assurer un nouveau remplacement dès le jour suivant. Dans le carnet, le programme accepte cet enchaînement. On change une seule hypothèse de lecture du code du travail, on lui soumet les mêmes dates, et il le refuse.
 
@@ -15,6 +19,18 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 ## Comment lire ce README — Découverte
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les deux langages, partez du même calendrier et des mêmes hypothèses.
+
+## Méthode et cadrage du pilote
+
+Le parcours distingue cinq étapes :
+
+1. **Modèle** : expliciter les hypothèses et les interprétations concurrentes.
+2. **Calcul** : construire les enchaînements et rechercher un témoin maximal.
+3. **Contrôle indépendant** : confronter les résultats à des verdicts manuels et à une énumération sans mémoïsation.
+4. **Contre-témoin** : soumettre une variante volontairement fautive au même contrôle.
+5. **Statut** : distinguer les résultats mesurés, les sources citées et les questions d'interprétation ouvertes.
+
+Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsboige/CoursIA/issues/29888), présentée pour examen. Une suite vers des propriétés formellement démontrées est envisagée selon le cadrage de cette recette ; elle ne constitue pas un résultat déjà livré. Les sorties enregistrées sont consultables sans ré-exécution, et la comparaison des langages ne remplace pas le contrôle indépendant.
 
 ## Parcours principal — Licence
 
