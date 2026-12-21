@@ -73,6 +73,11 @@ plan, les mêmes exemples et les mêmes exercices ; seules les références exte
 bibliothèque. L'implémentation pédagogique est écrite à partir de zéro ; elle ne prétend pas
 remplacer une bibliothèque d'automates de production.
 
+Le **jumeau Rust** d'Automata-02 ([Automata-02-ExpressionsRegulieres-Rust.ipynb](Automata-02-ExpressionsRegulieres-Rust.ipynb)) reprend le plan et les exemples du carnet
+Python. Au lieu de la bibliothèque `re`, il apporte un mini-moteur d'expressions régulières
+écrit dans le carnet, et ses sorties sont confrontées à celles du carnet Python, cellule par
+cellule.
+
 - **Automata-01** : les deux carnets vérifient 2047 mots sur `{0,1}` pour l'AFD de parité et
   1023 mots sur `{a,b}` pour l'AFN du suffixe `abb`, avec zéro divergence contre les
   références externes. La minimisation du cycle redondant produit deux classes dans les deux
