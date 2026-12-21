@@ -14,6 +14,12 @@ et, depuis [#16549](https://github.com/jsboige/CoursIA/issues/16549), le module
 
 ---
 
+## Comment lire ce README — retrouver l’argument d’A* dans Lean
+
+Le [carnet de recherche informée](../Part1-Foundations/Search-03-Informed.ipynb) donne à voir une file de candidats. À côté du premier but extrait, dessinez un chemin optimal quelconque. S’il n’a pas encore été entièrement parcouru, quel sommet de ce chemin reste représenté dans la file ?
+
+Sur ce sommet, le coût d’un préfixe optimal et une estimation admissible du reste donnent une borne supérieure pour sa priorité `f`, égale au plus au coût optimal. Le but extrait a une priorité encore inférieure ou égale. Si l’estimation y vaut zéro, sa priorité est le prix du chemin trouvé. Le [carnet de formalisation](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb) permet de retrouver dans les hypothèses du lemme ce que le dessin supposait sur la frontière.
+
 ## Motivation pédagogique : BFS vs A* sur un graphe pondéré
 
 Le grief fondateur (registre #3801) : démontrer A* sur un **graphe à coût uniforme**
@@ -100,6 +106,12 @@ flowchart TD
     BOUND --> STAR
     STAR --> OPT
 ```
+
+## Approfondissements — pourquoi garder une trace des réouvertures ?
+
+Avec une heuristique consistante, passer d’un sommet à son voisin ne fait pas baisser la somme du prix déjà payé et du prix estimé. Additionnez les inégalités le long d’un chemin. Les valeurs intermédiaires s’annulent et il reste la propriété d’admissibilité lorsque l’estimation au but est nulle.
+
+Pour relier le lemme à un programme, vérifiez aussi comment il traite un meilleur chemin vers un sommet connu. Quel invariant maintient-il sur les candidats restant à extraire ? Une preuve qui prend cet invariant comme hypothèse laisse cette vérification au lecteur de l’implémentation. Le module arithmétique sur Szpiro et Pasten partage l’environnement de compilation et se lit indépendamment.
 
 ## Consistance ⟹ admissibilité (téléscopage) — phase 2
 
