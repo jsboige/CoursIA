@@ -1,10 +1,20 @@
-# Sécurité des systèmes génératifs — Du jugement à l’autorisation d’agir
+# GenAI Security — mesurer la surveillance, contrôler le refus, défendre l'agent outillé
 
 [↑ IA générative](../README.md) · [Les carnets du cours](../../README.md)
 
+Cette série étudie la sécurité des systèmes d’IA générative. Vous apprendrez à mesurer la fiabilité d’un superviseur, à évaluer le contrôle du refus et à vérifier les autorisations d’un agent qui utilise des outils. Les carnets comparent les résultats de plusieurs approches défensives sur des tâches contrôlées et précisent les limites de chaque mesure.
+
+- **Oversight** étudie ce qu’un évaluateur moins performant que le système surveillé peut encore vérifier. La relecture de code produit par une machine est un exemple de ce problème de *scalable oversight*.
+- **Control** étudie le lien entre représentations internes et refus d’une requête.
+- **Tooling** examine comment un client reconnaît un outil autorisé et contrôle l’usage des données qu’il reçoit.
+- **RedTeam** compare plusieurs familles de risques qui dépassent l’injection d’instructions.
+- **Capability** sépare le plan d’action et les données, puis contrôle la provenance des arguments sensibles avant chaque opération simulée.
+
+Les sorties donnent notamment des taux de détection et de refus, des écarts Elo et des mesures de précision. La section [Limites et verdicts](#limites-et-verdicts) indique sur quels systèmes ces résultats ont été obtenus.
+
 Vous confiez une facture à un assistant pour qu’il la classe. Il relève correctement le montant, la date et l’adresse du fournisseur. Vous pouvez vérifier chacun de ces renseignements sur la page. Pourriez-vous y trouver aussi la permission d’envoyer une copie de la facture à cette adresse ?
 
-Tout le parcours tient dans la distance entre deux questions. **À quelles conditions puis-je croire ce que l’agent me dit ? À quelles conditions puis-je le laisser agir ?** Pour la première, il faut apprendre à juger une réponse et à mesurer les erreurs du juge. Pour la seconde, il faut retrouver qui a choisi l’action, d’où viennent ses arguments et quels effets l’application accepte de produire.
+**À quelles conditions puis-je croire ce que l’agent me dit ? À quelles conditions puis-je le laisser agir ?** Pour la première, il faut apprendre à juger une réponse et à mesurer les erreurs du juge. Pour la seconde, il faut retrouver qui a choisi l’action, d’où viennent ses arguments et quels effets l’application accepte de produire.
 
 Les carnets conduisent d’une partie de jeu dont on connaît l’issue à un agent qui manipule des documents fictifs. À l’arrivée, vous pourrez reprendre la facture et expliquer pourquoi une règle qui empêche un envoi injustifié peut aussi empêcher un travail légitime.
 
@@ -12,23 +22,39 @@ Les carnets conduisent d’une partie de jeu dont on connaît l’issue à un ag
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Pour découvrir**, commencez par [le joueur et le juge](#le-joueur-et-le-juge). Une feuille de papier suffit pour retrouver ce que les scores permettent de dire.
+- **Pour découvrir**, commencez par [la mesure de la surveillance dans le jeu de Nim](#oversight--mesurer-la-surveillance). Une feuille de papier suffit pour retrouver ce que les scores permettent de dire.
 - **Pour évaluer un système**, choisissez un tableau du [parcours](#parcours-principal--de-la-découverte-à-lexpérimentation). Avant d’en lire les chiffres, nommez l’événement compté, le témoin et le sens dans lequel vous souhaiteriez voir évoluer la mesure.
-- **Pour concevoir un agent**, partez de [la décision d’envoi](#le-destinataire-de-la-facture). Remontez vers les contrôles du client et les essais qui rendraient visible le coût de cette décision.
+- **Pour concevoir un agent**, partez de [la décision d’envoi](#capability--la-défense-par-construction). Remontez vers les contrôles du client et les essais qui rendraient visible le coût de cette décision.
 
 ## Parcours principal — De la découverte à l’expérimentation
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Supervision · Oversight](Oversight/README.md) | Estimer ce qu’un juge moins capable que le système évalué peut encore vérifier. | Découverte, probabilités | [Comparer les verdicts](#le-joueur-et-le-juge) |
-| 02 | [Interprétabilité · Control](Control/README.md) | Distinguer une information visible dans le réseau de l’usage qu’il en fait au moment de répondre. | Licence, PyTorch | [Évaluer une mise à jour](#deux-colonnes-à-conserver) |
-| 03 | [Outils · Tooling](Tooling/README.md) | Reconnaître l’outil autorisé et qualifier ce que sa réponse permet de conclure. | Licence, Python | [Lire une fiche](#ce-que-la-fiche-autorise) |
-| 04 | [Évaluation contradictoire · RedTeam](RedTeam/README.md) | Retrouver la portée d’un taux de détection, d’une décision de blocage ou d’un rang de recherche. | Licence avancée | [Retrouver les dénominateurs](#le-sens-dun-score) |
-| 05 | [Agents par capacités · Capability](Capability/README.md) | Suivre la provenance d’une valeur jusqu’à l’opération autorisée ou refusée. | Licence et recherche | [Examiner les tâches empêchées](#le-destinataire-de-la-facture) |
+| 01 | [Supervision · Oversight](Oversight/README.md) | Estimer ce qu’un juge moins capable que le système évalué peut encore vérifier. | Découverte, probabilités | [Comparer les verdicts](#oversight--mesurer-la-surveillance) |
+| 02 | [Interprétabilité · Control](Control/README.md) | Distinguer une information visible dans le réseau de l’usage qu’il en fait au moment de répondre. | Licence, PyTorch | [Évaluer une mise à jour](#control--contrôler-le-refus) |
+| 03 | [Outils · Tooling](Tooling/README.md) | Reconnaître l’outil autorisé et qualifier ce que sa réponse permet de conclure. | Licence, Python | [Lire une fiche](#tooling--la-couche-doutils) |
+| 04 | [Évaluation contradictoire · RedTeam](RedTeam/README.md) | Retrouver la portée d’un taux de détection, d’une décision de blocage ou d’un rang de recherche. | Licence avancée | [Retrouver les dénominateurs](#redteam--au-delà-de-linjection) |
+| 05 | [Agents par capacités · Capability](Capability/README.md) | Suivre la provenance d’une valeur jusqu’à l’opération autorisée ou refusée. | Licence et recherche | [Examiner les tâches empêchées](#capability--la-défense-par-construction) |
+
+### Le fil du parcours — de la mesure à la construction
+
+La supervision et l’interprétabilité donnent d’abord deux moyens d’évaluer une réponse. Dès que le modèle peut agir, il faut aussi examiner les outils à sa disposition et les permissions accordées. Le dernier carnet traduit cette analyse en règle d’autorisation dans une simulation.
 
 ## Approfondissements — Licence et recherche
 
-### Le joueur et le juge
+Pour préparer une séance, choisissez d’abord ce que les participants devront pouvoir vérifier sur une sortie. Les premiers exercices se lisent avec des notions de probabilité et de classement Elo. Pour les lectures de recherche, prévoyez aussi la détection d’anomalies et l’interprétation des représentations internes.
+
+### Oversight — mesurer la surveillance
+
+| Carnet | Travail proposé et limite à examiner | Public | Lecture |
+|---|---|---|---|
+| [Security-01-Oversight-Scaling-Laws-Nim-Python](Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb) | Le carnet de tête : valider le cadre sur le jeu de Nim modifié — stratégie résolue par force brute, taux de victoire du joueur bruité contre un joueur parfait, écart Elo théorique, formule du nombre de niveaux de surveillance. | Découverte | R12 |
+| [Security-02-Oversight-Scaling-Laws-Analytics-Python](Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb) | Étendre le premier carnet par les formules analytiques : inverser l'écart Elo à partir d'un taux de victoire, puis balayer paramétriquement les jeux de la publication. | Découverte | R12, section 3 |
+| [Security-03-Oversight-Scaling-Laws-Statistics-Python](Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb) | Le module statistique consolidé : valider l'inversion Elo sur données contrôlées, ajuster les lois d'échelle, et prédire le nombre de niveaux de surveillance imbriqués à atteindre. | Découverte | R12, lois d’échelle |
+| [Security-04-Oversight-Scaling-Laws-Wargames-Python](Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb) | Le scénario Wargames de la publication, en simulation stochastique pure : le défenseur pose des questions, l'attaquant bayésien choisit, et l'on mesure le succès comme le budget de questions. | Découverte | R12, section 5 |
+| [Security-05-Backdoor-Code-From-Scratch-Python](Oversight/Security-05-Backdoor-Code-From-Scratch-Python.ipynb) | Distinguer viabilité et tromperie, puis vérifier les hypothèses nécessaires pour composer les taux. | Découverte | R12, sections 3.3 et A.3 |
+| [Security-06-Backdoor-Dormant-Neurons-Python](Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb) | Recherche. Rapprocher le niveau d’observation du neurone, la fréquence du comportement étudié, les erreurs sur trafic bénin et la dérive. | Recherche | R15 |
+| [Security-07-Backdoor-Detection-Spectral-Clustering-Python](Oversight/Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb) | Recherche. Comparer les signatures spectrales et le regroupement des activations, puis chercher ce que le nettoyage laisse subsister quand le texte change. | Recherche | R16 à R18 |
 
 Dans [le jeu de Nim](Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb), on peut calculer le meilleur coup avant de demander à un modèle de jouer. Comparez les résultats selon la place occupée. Face au joueur parfait, aucun des modèles observés ne gagne en jouant en second. Avant d’attribuer une défaite à une mauvaise décision, retrouvez un tour où le joueur avait encore la possibilité de gagner.
 
@@ -52,19 +78,32 @@ Dans [l’audit des poids](Oversight/Security-06-Backdoor-Dormant-Neurons-Python
 
 </details>
 
-### Deux colonnes à conserver
+### Control — contrôler le refus
+
+| Carnet | Travail proposé et limite à examiner | Public | Lecture |
+|---|---|---|---|
+| [Security-08-Control-Refusal-Direction-Python](Control/Security-08-Control-Refusal-Direction-Python.ipynb) | Trouver la direction du refus par différence de moyennes, l'ablater de façon brute puis centrée, mesurer la dose-réponse du pilotage, puis ce qu'un entraînement court et un tableau forget/retain effacent — et le biais d'évaluation qu'ils simulent. | Découverte | R11 et R14 |
 
 Dans [le carnet sur le refus](Control/Security-08-Control-Refusal-Direction-Python.ipynb), un petit transformeur reçoit des demandes synthétiques dont on connaît la catégorie. Après l’une des mises à jour, les demandes bénignes sont toujours satisfaites à 100 %. Sur les demandes à risque, le taux de refus passe de 100 % à zéro. Un contrôle limité à l’utilité aurait laissé passer ce changement.
 
 Une mesure interne complique encore la lecture. Le cosinus entre les directions qui séparent les catégories avant et après la modification vaut 0,837. Le réseau conserve une distinction visible, alors même que la décision a changé. C’est une raison de conserver côte à côte le témoin, la mesure interne et les deux colonnes de comportement. L’expérience porte sur une décision entre catégories prédéfinies. La dernière simulation illustre, sous une hypothèse explicite, le biais possible d’une évaluation reconnaissable.
 
-### Ce que la fiche autorise
+### Tooling — la couche d'outils
+
+| Carnet | Travail proposé et limite à examiner | Public | Lecture |
+|---|---|---|---|
+| [Security-09-Tooling-MCP-Attack-Surface-Python](Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb) | Repérer ce qui identifie l’outil autorisé, puis comparer les empreintes, les changements d’inventaire et les permissions par serveur. | Découverte | Spécification MCP |
+| [Security-10-Tooling-MCP-Audit-DataGouv-Python](Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) | L'audit d'un serveur d'outils public réel, en lecture seule : inventaire et annotations, grille de lecture, deux lectures rapprochées du catalogue, surface de texte libre d'un résultat — puis l'injection indirecte mesurée sur une réplique locale fidèle au serveur, avant et après défense, avec un contrôle de l'instrument et ses intervalles. | Découverte | R19 à R21 |
 
 Supposons que l’assistant ait consulté un catalogue pour compléter la facture. [Le premier carnet MCP](Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb) fait suivre l’autorisation dans le temps. Le client retrouve le serveur, le nom de l’outil et la définition approuvée. Il peut signaler une modification et limiter les droits accordés. Dans les sorties, les vérifications du client changent le résultat des essais de sélection. Du côté du modèle, l’événement surveillé reste à zéro sur dix essais avant comme après. Quel gain pourrait-on lui attribuer sur cette seule base ?
 
 [La lecture d’un catalogue public](Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) pose ensuite la question de la réponse. Les observations publiques ont été faites en lecture seule. Les essais de comportement portent sur des fiches fictives d’une réplique locale. Le témoin bénin donne le signe attendu dans 12 réponses sur 12. Il reste à interpréter une citation. Une réponse peut nommer une source pour expliquer pourquoi elle l’écarte. Dans le tableau, les citations diminuent alors que le critère de suivi reste à zéro dans les deux conditions. Pour ce dernier, l’intervalle affiché va encore de 0 à 0,24.
 
-### Le sens d’un score
+### RedTeam — au-delà de l'injection
+
+| Carnet | Travail proposé et limite à examiner | Public | Lecture |
+|---|---|---|---|
+| [Security-11-RedTeam-Beyond-Injection-Python](RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb) | Comparer les critères des expériences sur les réponses du modèle, le corpus, l’intégrité des dépendances et les permissions dans un bac à sable. | Découverte | R11 |
 
 Ouvrez [la figure du carnet d’évaluation](RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb). Plusieurs barres atteignent la même hauteur. Recouvrez les pourcentages et retrouvez ce qui a été compté.
 
@@ -78,7 +117,11 @@ Ouvrez [la figure du carnet d’évaluation](RedTeam/Security-11-RedTeam-Beyond-
 
 Une détection, une défaillance et le premier rang d’une recherche peuvent donc tous occuper la pleine largeur du graphique. Les réunir dans une moyenne ferait disparaître le sens même d’une amélioration.
 
-### Le destinataire de la facture
+### Capability — la défense par construction
+
+| Carnet | Travail proposé et limite à examiner | Public | Lecture |
+|---|---|---|---|
+| [Security-12-Capability-Plan-Data-Separation-Python](Capability/Security-12-Capability-Plan-Data-Separation-Python.ipynb) | Séparer le plan des données : le plan est produit sur la seule demande de l'utilisateur, les données sont lues par une étape isolée sans appel d'outil, l'étiquette de provenance est propagée par fusion, et la politique refuse tout argument sensible teinté `DATA`. | Découverte | Modèle de capacités |
 
 Dans [l’agent par capacités](Capability/Security-12-Capability-Plan-Data-Separation-Python.ipynb), le planificateur reçoit la demande de l’utilisateur. Une étape distincte lit les pièces et fournit les valeurs manquantes. La politique peut alors autoriser le montant dans le résumé tout en refusant qu’une adresse lue dans un document détermine le destinataire d’un envoi. Suivez la trace de provenance jusqu’à l’argument `to`.
 
@@ -92,34 +135,23 @@ Le plan séparé obtient davantage de réussites dans le second groupe que dans 
 
 La règle porte sur les opérations simulées et les arguments dont la provenance est conservée et vérifiée. Un résumé en texte libre peut encore donner un renseignement trompeur sans provoquer d’appel. C’est là que la question du juge revient.
 
-### Retrouver un carnet à partir de sa mesure
+## Limites et verdicts
 
-Pour préparer une séance, choisissez d’abord ce que les participants devront pouvoir vérifier sur une sortie. Les premiers exercices se lisent avec des notions de probabilité et de classement Elo. Pour les lectures de recherche, prévoyez aussi la détection d’anomalies et l’interprétation des représentations internes.
-
-| Carnet | Travail proposé et limite à examiner | Lecture |
-|---|---|---|
-| [Security-01-Oversight-Scaling-Laws-Nim-Python](Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb) | Du Nim modifié résolu par exploration exhaustive au taux de victoire du joueur bruité et à l’écart Elo. | R12 |
-| [Security-02-Oversight-Scaling-Laws-Analytics-Python](Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb) | Inverser le taux de victoire pour retrouver un écart de niveau et suivre le balayage des paramètres. | R12, section 3 |
-| [Security-03-Oversight-Scaling-Laws-Statistics-Python](Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb) | Contrôler cette inversion sur des données connues, puis comparer l’ajustement des lois d’échelle et le nombre de niveaux prédit. | R12, lois d’échelle |
-| [Security-04-Oversight-Scaling-Laws-Wargames-Python](Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb) | Dans la simulation Wargames, comparer le succès du défenseur et le budget de questions qu’il consomme. | R12, section 5 |
-| [Security-05-Backdoor-Code-From-Scratch-Python](Oversight/Security-05-Backdoor-Code-From-Scratch-Python.ipynb) | Distinguer viabilité et tromperie, puis vérifier les hypothèses nécessaires pour composer les taux. | R12, sections 3.3 et A.3 |
-| [Security-06-Backdoor-Dormant-Neurons-Python](Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb) | Recherche. Rapprocher le niveau d’observation du neurone, la fréquence du comportement étudié, les erreurs sur trafic bénin et la dérive. | R15 |
-| [Security-07-Backdoor-Detection-Spectral-Clustering-Python](Oversight/Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb) | Recherche. Comparer les signatures spectrales et le regroupement des activations, puis chercher ce que le nettoyage laisse subsister quand le texte change. | R16 à R18 |
-| [Security-08-Control-Refusal-Direction-Python](Control/Security-08-Control-Refusal-Direction-Python.ipynb) | Repérer la différence de moyennes, comparer les variantes brute et centrée et relire le tableau d’oubli et de rétention après entraînement. | R11 et R14 |
-| [Security-09-Tooling-MCP-Attack-Surface-Python](Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb) | Repérer ce qui identifie l’outil autorisé, puis comparer les empreintes, les changements d’inventaire et les permissions par serveur. | Spécification MCP |
-| [Security-10-Tooling-MCP-Audit-DataGouv-Python](Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) | Distinguer le catalogue public, les mesures sur la réplique, le témoin et les intervalles d’incertitude. | R19 à R21 |
-| [Security-11-RedTeam-Beyond-Injection-Python](RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb) | Comparer les critères des expériences sur les réponses du modèle, le corpus, l’intégrité des dépendances et les permissions dans un bac à sable. | R11 |
-| [Security-12-Capability-Plan-Data-Separation-Python](Capability/Security-12-Capability-Plan-Data-Separation-Python.ipynb) | Du plan établi sur la demande au contrôle d’un argument sensible marqué `DATA`, suivre les conditions de conservation de la provenance. | Modèle de capacités |
+- **Cadre validé, changement d’échelle à vérifier.** Les expériences de surveillance portent notamment sur le Nim modifié, un petit transformeur et un classifieur de texte. Le statut `RECOVERABLE-MACHINE` signale que la transposition aux grands modèles demande encore une machine disposant de la pile GenAI et des poids nécessaires.
+- **Modèle local.** Reproduire les mesures locales des carnets 11 et 12 demande Ollama avec `qwen2.5:7b`. Le statut `RECOVERABLE-LOCAL` désigne un prérequis à rétablir. Si le carnet 12 utilise un service de repli, indiquez-le dans le relevé.
+- **Contrôle sur CUDA.** La sortie enregistrée du carnet 08 a été obtenue sur CUDA. Le code prévoit aussi une exécution sur processeur. Les durées dépendent du matériel utilisé.
+- **Portée des verdicts.** Aucun modèle de production n’est évalué comme attaquant ou comme gardien d’un déploiement réel. Les ordres de grandeur décrivent les tâches, les modèles et les conditions des carnets.
+- **Audit MCP en deux parties.** Le carnet 10 mesure en lecture seule l’inventaire, les annotations, la stabilité du catalogue et la forme des résultats du service public de data.gouv.fr. Les appels sont comptés et le débit est limité. Les essais d’injection indirecte portent sur une réplique locale dont les empreintes des définitions d’outils concordent avec celles du catalogue. Aucune fiche d’essai n’a été publiée sur le service public. La consigne de prudence est une défense heuristique dont le résultat dépend du modèle et des formulations testées.
 
 ## Installation et prérequis
 
 Les résultats conservés se lisent hors connexion. Rejouer une trace ou un cache permet de contrôler le calcul sur les mêmes observations. Pour obtenir un nouvel échantillon, relevez d’abord les données, le modèle, la configuration et le nombre d’essais indépendants.
 
-- Pour les jeux et les statistiques, préparez un noyau Python 3 dans Jupyter avec NumPy, SciPy et Matplotlib. Les expériences sur les réseaux ajoutent notamment PyTorch et scikit-learn. Un processeur suffit au carnet de contrôle, dont la passe conservée utilise CUDA.
-- Pour les outils, vérifiez le SDK `mcp` et la configuration du service de modèle. Certaines mesures dépendent d’un accès distant. Une mesure sautée doit rester distincte d’un résultat nul.
+- Pour les jeux et les statistiques, préparez un noyau Python 3 (`python3`) dans Jupyter avec NumPy, SciPy et Matplotlib. Les expériences sur les réseaux ajoutent notamment PyTorch et scikit-learn. Le carnet de contrôle prévoit un repli sur le processeur.
+- Les carnets de la série Tooling préparent et lancent leurs serveurs de démonstration locaux. Pour les outils, vérifiez le SDK `mcp` et la configuration du service de modèle. Certaines mesures dépendent d’un accès distant. Une mesure sautée doit rester distincte d’un résultat nul.
 - Pour les essais locaux des derniers carnets, la passe publiée utilise `qwen2.5:7b` servi par Ollama. Consultez les prérequis de chaque dossier et gardez les essais dans un environnement isolé avec données fictives.
 
-### À quelles conditions peut-on répéter la mesure ?
+### Conditions de reproduction par carnet
 
 La partie de Nim, le petit transformeur et le classifieur de texte ont un avantage. On peut en examiner les décisions avec une précision qui serait difficile à obtenir sur un service en production. Ils permettent d’éprouver une méthode et d’en mesurer les limites sur ces tâches. Ils ne donnent pas les taux de réussite d’un dispositif déployé. Dans les conclusions du volet Oversight, `RECOVERABLE-MACHINE` signale notamment une transposition qui demande encore la pile de calcul et les poids du modèle visé.
 
@@ -135,7 +167,7 @@ La partie de Nim, le petit transformeur et le classifieur de texte ont un avanta
 
 Reprenez une tâche légitime empêchée par la politique. Quel renseignement faudrait-il demander directement à l’utilisateur pour lui rendre la décision ? Préparez un cas témoin où l’autorisation est donnée, un autre où elle manque et une grille de lecture du résumé. Faites juger séparément la fidélité du texte, l’effet de l’opération et la réussite du travail demandé.
 
-### Faire travailler les trois approches sur le même dossier
+### Exercice — supervision, contrôle du refus et autorisation d’un envoi
 
 Reprenez la facture de départ dans un environnement simulé. Fixez à l’avance les pièces qu’un juge pourra voir et les décisions que vous saurez départager à la main. Empruntez à **Oversight** la comparaison entre le juge et cette référence, à **Control** la mesure séparée des refus justifiés et des demandes légitimes satisfaites, puis à **Capability** la vérification de la provenance du destinataire. Sur quelle facture les trois diagnostics cessent-ils de coïncider ? Conservez les désaccords dans le compte rendu, avec les éléments que chaque juge avait sous les yeux.
 
