@@ -2,8 +2,8 @@
 
 Perimetre strict : forme de l'appel et qualite des messages. Aucun test ne
 juge un calcul ni un verdict d'organe ; chacun verifie qu'une forme d'appel
-est acceptee, qu'un message nomme le remede attendu, ou que le defaut de
-portee/verdict est inchange.
+est acceptee, qu'un message nomme le remede attendu ou que le controle
+porte sur les carnets demandes.
 """
 from __future__ import annotations
 
@@ -106,7 +106,7 @@ class TestCheminPositionnel:
 
 
 # ---------------------------------------------------------------------------
-# Friction 2 -- check_exec_sequence.py : --diff-base opt-in, portee inchangee
+# Friction 2 -- check_exec_sequence.py : portee du diff et chemin explicite
 # ---------------------------------------------------------------------------
 
 def _git(cwd: Path, *args):
@@ -181,6 +181,95 @@ class TestDiffBaseOptIn:
     def test_help_nomme_l_option(self):
         res = _run(TOOLS / "check_exec_sequence.py", "--help")
         assert "--diff-base" in res.stdout
+
+
+class TestPorteeCheck:
+    def test_diff_sale_et_json_depuis_sous_dossier(self, depot_diff):
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json",
+                   "--diff-base", "HEAD~1", cwd=depot_diff / "MyIA.AI.Notebooks")
+        assert res.returncode == 1, res.stderr
+        data = json.loads(res.stdout)
+        assert data["basis"]["scope"] == {"type": "diff", "ref": "HEAD~1"}
+        assert data["records"][0]["family"] == "S"
+        assert [Path(r["notebook"]).name for r in data["records"]] == ["introduit.ipynb"]
+
+    def test_defaut_et_diff_propre_ignorent_dette(self, depot_diff):
+        _git(depot_diff, "update-ref", "refs/remotes/origin/main", "HEAD")
+        _dirty_dir_nb(depot_diff / "MyIA.AI.Notebooks/S/nouveau.ipynb", [1, 2])
+        _git(depot_diff, "add", ".")
+        _git(depot_diff, "commit", "-qm", "propre")
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", cwd=depot_diff)
+        assert res.returncode == 0, res.stdout + res.stderr
+        assert "portee : diff origin/main...HEAD" in res.stdout
+        assert "scanned            : 1" in res.stdout
+
+    def test_diff_vide_et_ref_inconnue(self, depot_diff):
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json",
+                   "--diff-base", "HEAD", cwd=depot_diff)
+        assert res.returncode == 0
+        assert json.loads(res.stdout)["summary"]["scanned"] == 0
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json",
+                   "--diff-base", "absente", cwd=depot_diff)
+        assert res.returncode == 2 and "git diff impossible" in res.stderr
+
+    @pytest.mark.parametrize("ref", ["", "--stat"])
+    def test_ref_invalide(self, depot_diff, ref):
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", f"--diff-base={ref}", cwd=depot_diff)
+        assert res.returncode == 2 and "git diff impossible" in res.stderr
+
+    def test_suppression_et_checkpoint_exclus(self, depot_diff):
+        _git(depot_diff, "rm", "MyIA.AI.Notebooks/S/anterieur.ipynb")
+        _dirty_dir_nb(depot_diff / "MyIA.AI.Notebooks/S/.ipynb_checkpoints/x.ipynb", [1, 1])
+        _git(depot_diff, "add", "-f", ".")
+        _git(depot_diff, "commit", "-qm", "suppression et checkpoint")
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json", "--diff-base", "HEAD~1", cwd=depot_diff)
+        assert res.returncode == 0, res.stderr
+        assert json.loads(res.stdout)["records"] == []
+
+    def test_all_balaie_la_dette(self, depot_diff):
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--all", cwd=depot_diff)
+        assert res.returncode == 1
+        assert "scanned            : 3" in res.stdout
+
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--all", "--json",
+                   "--diff-base", "HEAD~1", cwd=depot_diff)
+        assert res.returncode == 1
+        assert json.loads(res.stdout)["diff_base"] == {"ref": "HEAD~1", "prior": 1, "introduced": 1}
+
+    def test_fichier_explicite_hors_depot(self, tmp_path):
+        fichier = _dirty_dir_nb(tmp_path / "gt06-ci.ipynb", [1, 2, 3])
+        res = _run(TOOLS / "check_exec_sequence.py", str(fichier), "--check", cwd=tmp_path)
+        assert res.returncode == 0, res.stderr
+        assert "OK (--check)" in res.stdout
+
+    def test_exemption_et_renommage_accentue(self, depot_diff):
+        root = depot_diff / "MyIA.AI.Notebooks"
+        _dirty_dir_nb(root / "QuantConnect" / "ancien.ipynb", [None])
+        _git(depot_diff, "add", ".")
+        _git(depot_diff, "commit", "-qm", "exemption")
+        _git(depot_diff, "mv", "MyIA.AI.Notebooks/QuantConnect/ancien.ipynb",
+             "MyIA.AI.Notebooks/QuantConnect/renommé.ipynb")
+        _git(depot_diff, "commit", "-qm", "renommage")
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json",
+                   "--diff-base", "HEAD~1", cwd=depot_diff)
+        assert res.returncode == 0, res.stderr
+        records = json.loads(res.stdout)["records"]
+        assert len(records) == 1 and records[0]["exempt"]
+        assert records[0]["notebook"].endswith("renommé.ipynb")
+
+    def test_cible_manquante_et_invalide(self, depot_diff):
+        nb = depot_diff / "MyIA.AI.Notebooks/S/introduit.ipynb"
+        nb.unlink()
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--diff-base", "HEAD~1", cwd=depot_diff)
+        assert res.returncode == 2 and "introuvable" in res.stderr
+        nb.write_text("{}", encoding="utf-8")
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json", "--diff-base", "HEAD~1", cwd=depot_diff)
+        assert res.returncode == 1
+        assert json.loads(res.stdout)["records"][0]["verdict"] == "EMPTY"
+        nb.write_text("not json", encoding="utf-8")
+        res = _run(TOOLS / "check_exec_sequence.py", "--check", "--json", "--diff-base", "HEAD~1", cwd=depot_diff)
+        assert res.returncode == 1
+        assert json.loads(res.stdout)["records"][0]["verdict"] == "PARSE_ERROR"
 
 
 # ---------------------------------------------------------------------------
