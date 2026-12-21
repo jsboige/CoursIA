@@ -2783,13 +2783,18 @@ def test_bug_plus_one_rejects_wrong_unit_counts_without_mutation() -> None:
 
 def test_xor_coloring_real_stalled_witness() -> None:
     """Temoin multi-chiffres : les 29 regles anterieures sont bloquees."""
+    import copy
+
     puzzle = "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64..."
     solver = InferenceSolver(puzzle)
     trace = solver.solve(rules=solver.RULE_ORDER[:-1])
     assert len(trace.steps) == 31 and trace.stalled
+    expected_grid, expected_cands = copy.deepcopy((solver.grid, solver.cands))
+    expected_cands[3][7].remove(8)
     step = solver._xor_coloring()
     assert step is not None
     assert step.eliminations == [(3, 7, 8)]
+    assert (solver.grid, solver.cands) == (expected_grid, expected_cands)
     # L'oracle controle les valeurs, pas la fidelite de la derivation ;
     # les 29 regles precedentes incluent des deductions par unicite.
     step.index = len(trace.steps)

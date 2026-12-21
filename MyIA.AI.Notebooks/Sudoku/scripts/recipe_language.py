@@ -275,7 +275,7 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 29 regles de l'organe, transcrites depuis
+#: Recettes des 30 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
