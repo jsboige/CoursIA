@@ -62,6 +62,8 @@ Réservez une demi-journée pour l’ensemble du parcours. Les démonstrations d
 
 Python 3 suffit pour l’expérience de dispersion. Le catalogue utilise Python 3.11 ou ultérieur et le SDK MCP de la branche 1.x à partir de la version 1.29. La procédure de connexion est donnée pour Bash. Le [mode sûr des carnets](../notebooks/README.md) désactive notamment les compétences, les serveurs MCP et les hooks. Tenez compte de cette différence lorsque vous comparez vos observations aux sorties enregistrées.
 
+Avant de brancher le catalogue, lancez `claude mcp list` depuis le répertoire de l’exercice. Une fois la connexion ajoutée, comparez les deux listes et inspectez le serveur avec `claude mcp get nom`, où `nom` désigne celui que vous avez choisi. La présence d’une entrée prouve que le client connaît le serveur. Seule une requête au catalogue permet de vérifier qu’il répond. Retrouvez dans [l’aide-mémoire](../docs/CHEAT-SHEET.md) les variantes de `claude mcp add` pour HTTP et pour un processus local. Vérifiez la syntaxe de votre version avec `claude mcp --help` avant de retirer la configuration de l’exercice avec `claude mcp remove nom`.
+
 ## Pour aller plus loin — Recherche
 
 Ajoutez *La Jetée* au catalogue fictif et redémarrez la connexion. Avant de refaire la demande, prédisez ce qui doit changer dans la réponse et ce qui doit rester identique dans l’avis. Imaginez maintenant qu’une personne ne conserve que les avis pour estimer les demandes satisfaites. Pourrait-elle détecter la différence entre les deux expériences ?
@@ -73,4 +75,4 @@ Reprenez la même question avec le [carnet Vibe-05](../notebooks/Vibe-05-Claude-
 - [Exercices de conception et de délégation](taches-demo.md)
 - [Référence des compétences](https://code.claude.com/docs/en/skills)
 - [Événements et filtres des hooks](https://code.claude.com/docs/en/hooks)
-- [Clients et serveurs MCP](https://modelcontextprotocol.io/)
+- [Clients et serveurs MCP](https://modelcontextprotocol.io/) et [serveurs de référence](https://github.com/modelcontextprotocol/servers) pour comparer les outils exposés et les autorisations qu’ils demandent.
