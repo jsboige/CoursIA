@@ -98,6 +98,16 @@ du user** (registre global, `ASK-USER` de la lane).
      (sinon `UNKNOWN reason=...`, et la porte refuserait tout demarrage).
      Mesure du 2026-12-20 dans cet environnement : `UNBILLED profile='Livebox-7860'`,
      `GO link-unbilled` ; sans le `PATH` du drop-in : `UNKNOWN reason=powershell-5.1-missing`.
+     Cet essai ne couvre pas le wrapper. Mesure du 2026-12-21 (#33203) : sous
+     systemd, `coursia-runner-start.sh` posait son propre `PATH` restreint, qui
+     ecrasait celui du drop-in ; la porte, lancee par le wrapper, rendait
+     `REFUSE link-verdict-unknown ... reason=powershell-5.1-missing` a chaque
+     tentative (33 de 01:06Z a 03:46Z, un toutes les 5 minutes), sur un lien que
+     le contrat rendait `UNBILLED` -- refus ferme, donc aucune fuite, mais
+     aucun redemarrage. Depuis #33203 le wrapper ajoute lui-meme le dossier de
+     Windows PowerShell a son `PATH` (bloc repere dans le fichier, temoin
+     « cas 6 » de `test_link_verdict_guard.sh`) ; le `PATH` du drop-in n'est
+     plus ce qui tient la porte et peut rester.
 3. **Veille pour l'instance en marche** (sans redemarrer le service) :
    `systemd-run --unit=coursia-link-watch --collect` avec les memes variables
    d'environnement, `/bin/bash <depot>/scripts/ci/docker/linux-runner/persist/link-watch.sh`.
