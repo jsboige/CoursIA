@@ -1,143 +1,80 @@
-# `MyIA.AgentSafetyAnalyzer` — sous-série Roslyn comme garde-fous d'agent
+# Roslyn — que prouve un avertissement sur du code C# ?
 
-> **Axe Roslyn de l'Epic [#10473](https://github.com/jsboige/CoursIA/issues/10473)** —
-> *The Unexpected AI Stack: C#/.NET, Part 1* (Charles Chen, 08/2026).
-> Sub-grain [#10500b](https://github.com/jsboige/CoursIA/issues/10500) — packaging
-> `.csproj` standalone des analyseurs prototypés dans
-> [`Vibe-01-Roslyn-Code-Guardrails-CSharp.html`](Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb) (PR #10502).
-> Sub-grain #10500c — extension `AGSEC004` (HttpClient non-constant URL).
-> Sub-grain #10500d — registry de suppressions `#pragma warning disable AGSECxxx`.
-> Sub-grain #10500e — extension `AGSEC005` (credentials hardcodées).
+[↑ Vibe-Coding](../README.md) · [↑ GenAI](../../README.md) · [Intégrations .NET](../../Integrations-DotNet/README.md)
 
-## Pourquoi ce dossier
+Deux appels à `Process.Start` apparaissent dans le même extrait de C#. Une recherche textuelle les trouve tous les deux. L’analyseur du carnet n’en signale qu’un. Pour comprendre cet écart, placez-vous au moment où le compilateur connaît déjà les expressions du programme, avant que la moindre commande ne parte.
 
-Le notebook [`Vibe-01-Roslyn-Code-Guardrails-CSharp`](Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb),
-désormais hébergé dans ce dossier `analyzers/`, a prototypé trois analyseurs Roslyn
-en cellules .NET Interactive (cell 4) et un `CodeFixProvider` (cell 10) — c'est la
-**démonstration pédagogique** de l'axe.
+Ce point de vue est utile quand un agent propose du code. On peut repérer une opération qui mérite une revue, localiser l’argument en cause et suggérer une autre écriture. Reste à savoir ce que la nouvelle écriture garantit. L’exemple SQL du carnet permet de faire cette dernière vérification.
 
-Cette sous-série `analyzers/` est la **forme production-ready** des mêmes
-analyseurs : un projet .NET `netstandard2.0` qui peut être packagé en
-`MyIA.AgentSafetyAnalyzer` (NuGet-ready, prêt à être référencé comme
-`ProjectReference` ou `PackageReference` dans n'importe quel `.csproj`).
+## Comment lire ce README — Découverte
 
-## Cinq règles
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-| ID | Règle | Exemple (snippet d'agent dangereux) |
-|----|-------|------------------------------------|
-| `AGSEC001` | `Process.Start` dont le premier argument n'est **pas** une constante de compilation | `Process.Start(userInput)` |
-| `AGSEC002` | Concaténation de chaîne SQL (`"SELECT …" + variable`) | `"SELECT * FROM users WHERE name='" + userInput` |
-| `AGSEC003` | Opération `File.Read/Write/Delete` sur un chemin non-constant | `File.ReadAllText(name)` |
-| `AGSEC004` | `HttpClient.Get*/Post*/Put*/Delete*/Send*` avec URL non-constante (SSRF) | `httpClient.GetAsync(userInput)` |
-| `AGSEC005` | Littéral de chaîne commençant par un préfixe de credential connu (`sk-`, `ghp_`, `AKIA`, `AIza`, `hf_`, `xoxb-`, ...) | `const string apiKey = "sk-proj-..."` |
+Pour découvrir Roslyn, [lisez les diagnostics du carnet](#deux-appels-un-avertissement). Pour examiner une règle, [retrouvez le test qui la déclenche](#les-règles-du-projet-c). Pour intégrer l’analyseur, [essayez-le sur un projet témoin](#du-projet-au-compilateur).
 
-Le pivot sémantique (`SemanticModel.GetConstantValue`) est ce qu'un `grep` naïf ne
-peut pas distinguer : une **littérale littérale** est sûre (l'agent a écrit
-`"notepad.exe"`), une **variable contrôlée par l'attaquant** ne se replie pas en
-constante et déclenche le diagnostic avec localisation précise. C'est exactement
-la capacité distinctive que l'axe Roslyn de l'Epic met en avant : la vérification
-se fait **dans la compilation**, pas en post-processing.
+## Parcours principal — Licence
 
-Pour `AGSEC005`, la logique est différente : pas de constante à vérifier —
-on cherche un **préfixe de credential connu** (`sk-`, `ghp_`, `AKIA`, ...)
-dans n'importe quel littéral de chaîne. Le diagnostic nomme le préfixe
-matché pour orienter le développeur vers le bon provider.
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Garde-fous pour le code C#](Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb) | Passer d’un nœud de l’arbre syntaxique à un diagnostic localisé, puis examiner le code que propose une action de correction. | Licence | [Relire la correction](#quand-le-diagnostic-disparaît) |
 
-## Registry de suppressions par `#pragma warning` (sub-grain #10500d)
+### Deux appels, un avertissement
 
-Quand un appel **délibéré et audité** doit malgré tout passer un argument
-non-constant (par exemple un `Path.Combine(baseDir, userInput)` validé par une
-allow-list en amont), le développeur peut silencer la règle localement avec
-la directive standard du compilateur C# :
+La cellule de comparaison compte deux occurrences de `Process.Start`. Pour chacune, Roslyn donne accès à l’arbre syntaxique, qui décrit la forme de l’appel, et au modèle sémantique, qui permet ici de poser une question précise. Le compilateur connaît-il la valeur du premier argument ?
 
-```csharp
-#pragma warning disable AGSEC001
-Process.Start("/usr/bin/safe-tool", "--safe-flag", userInput);  // reviewed: whitelisted exe + safe args
-#pragma warning restore AGSEC001
-```
+`SemanticModel.GetConstantValue` répond positivement pour la chaîne écrite en toutes lettres. L’expression `userCmd`, elle, dépend d’une valeur fournie à l’exécution. Le diagnostic `AGSEC001` pointe sur cet argument. Une constante C# nommée peut elle aussi avoir une valeur connue du compilateur, même quand son nom ressemble à celui d’une variable ordinaire.
 
-Le contrat est **per-rule** : `disable AGSEC001` n'affecte que AGSEC001. Une
-directive **sans** identifiant (`#pragma warning disable`) éteint toutes les
-règles AGSEC* à ce site. Les séquences `disable … restore …` à l'intérieur
-d'un même bloc sont honorées (la dernière directive qui couvre la règle
-l'emporte). C'est exactement la sémantique que le compilateur applique aux
-CS-warnings ; la cohérence entre diagnostics compilateur et diagnostics
-analyzer est volontaire.
+| Ligne de l’extrait dans le carnet | Diagnostic affiché | Question à reprendre lors de la revue |
+|---|---|---|
+| 7 | `AGSEC001` | D’où vient la commande ? |
+| 8 | `AGSEC002` | La valeur et le texte de la requête SQL voyagent-ils séparément ? |
+| 9 | `AGSEC003` | Quels fichiers l’application a-t-elle le droit de lire ? |
 
-L'implémentation (méthode `IsSuppressedByPragma`) marche les *leading trivia*
-du `SyntaxNode` suspect et cherche les `PragmaWarningDirectiveTrivia`
-correspondantes. C'est le pattern recommandé dans la doc Roslyn pour les
-`DiagnosticSuppressor`.
+Une valeur constante peut désigner une opération interdite. Une valeur calculée peut déjà avoir fait l’objet d’un contrôle. Pour trancher, il faut remonter à l’origine de la donnée et lire les vérifications qui précèdent son utilisation.
 
-## Structure
+### Quand le diagnostic disparaît
 
-```
-analyzers/
-├── AgentSafetyAnalyzer/                  # netstandard2.0, IsPackable=true
-│   ├── AgentSafetyAnalyzer.csproj
-│   ├── AgentSafetyAnalyzer.cs            # 5 règles + IsSuppressedByPragma
-│   ├── SqlConcatCodeFixProvider.cs       # Correctif auto pour AGSEC002
-│   └── HardcodedCredentialCodeFixProvider.cs  # Correctif auto pour AGSEC005
-└── AgentSafetyAnalyzer.Tests/            # net8.0, xUnit
-    ├── AgentSafetyAnalyzer.Tests.csproj
-    └── AgentSafetyAnalyzerTests.cs       # 23 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 6 AGSEC005)
-```
+Le carnet transforme une concaténation SQL en chaîne interpolée. Dans les deux écritures, la valeur de `userId` rejoint le texte de la requête avant que celle-ci soit exécutée. Le signe `+` a disparu, et avec lui le motif que cherchait l’analyseur.
 
-## Build & test (CPU-only, pas d'Aspire requis)
+Le [correctif SQL du projet](AgentSafetyAnalyzer/SqlConcatCodeFixProvider.cs) illustre la même transformation. **L’interpolation ne paramètre pas la requête.** Pour terminer l’exercice, réservez une place au paramètre dans le texte SQL, puis liez effectivement la valeur à la commande. Vérifiez séparément le texte transmis et les paramètres associés. Un commentaire qui suggère cette liaison laisse le travail à faire.
+
+## Approfondissements — Master et pratique
+
+### Les règles du projet C#
+
+Le carnet affiche Roslyn 4.13 et définit ses classes dans des cellules .NET Interactive. Le [projet autonome](AgentSafetyAnalyzer/AgentSafetyAnalyzer.csproj) cible `netstandard2.0` et référence Roslyn 4.12. Dans [le code de l’analyseur](AgentSafetyAnalyzer/AgentSafetyAnalyzer.cs), partez de `Initialize` pour retrouver le traitement associé à chaque forme syntaxique.
+
+| Règle | Ce qui déclenche l’examen | Limite à vérifier |
+|---|---|---|
+| `AGSEC001` | Le texte de l’appel contient `Process.Start` et son premier argument est non constant. | Les autres arguments peuvent aussi modifier l’opération. |
+| `AGSEC002` | À gauche d’une addition figure un littéral contenant un des mots SQL reconnus. | Même une constante à droite peut déclencher l’alerte. |
+| `AGSEC003` | Un nom qui commence par `File.Read`, `File.Write` ou `File.Delete` reçoit un premier argument non constant. | La règle ignore les contrôles du chemin en amont. |
+| `AGSEC004` | Un nom de méthode HTTP reconnu par son suffixe reçoit un premier argument non constant. | Le type du récepteur reste à établir. Pour `SendAsync`, l’argument peut être un objet requête. |
+| `AGSEC005` | Un littéral de chaîne commence par un préfixe de secret connu. | Un exemple fictif peut suffire. Le diagnostic peut reproduire tout ou partie du littéral. |
+
+Le premier exercice du carnet propose d’ajouter une règle sur les expressions régulières sous l’identifiant `AGSEC004`. Cet identifiant est déjà pris par les appels HTTP dans le projet. Si vous y transposez l’exercice, choisissez un identifiant libre et ajoutez un cas témoin pour chaque règle.
+
+### Une correction à recompiler
+
+Le [second fournisseur de correctifs](AgentSafetyAnalyzer/HardcodedCredentialCodeFixProvider.cs) remplace un littéral reconnu par la lecture d’une variable d’environnement. Vérifiez le nom proposé et le comportement de l’application quand la variable manque. L’expression de repli renvoie alors une chaîne vide.
+
+Essayez aussi une déclaration `const` avec une valeur fictive. Une lecture d’environnement se fait à l’exécution et ne peut pas initialiser une constante C#. Un test qui compare seulement le texte avant et après la transformation laisse passer cette erreur.
+
+N’utilisez que des valeurs factices pour les essais et la publication des journaux. Si un véritable secret a été exposé, il faut le révoquer et le remplacer. Modifier le fichier courant laisse les anciennes copies accessibles.
+
+### Du projet au compilateur
+
+Le [projet de tests](AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzer.Tests.csproj) cible `net8.0`. Les [cas xUnit](AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzerTests.cs) construisent des compilations en mémoire, recueillent les diagnostics et, pour certaines corrections, inspectent le document modifié. Cherchez deux cas qui ne diffèrent que par la nature de l’argument.
+
+Examinez ensuite les tests de `#pragma warning`. Le contrôle local `IsSuppressedByPragma` lit les directives placées en tête du nœud examiné. Il intervient pour les règles `AGSEC001` à `AGSEC004`. Pour connaître l’effet d’une directive sur tout un bloc, vérifiez les avertissements produits par le compilateur avant, pendant et après sa portée.
+
+## Prérequis et exécution
+
+Pour le carnet, utilisez un noyau C# .NET Interactive avec accès aux paquets NuGet. Pour le projet et les tests, prévoyez un SDK compatible et le runtime .NET 8. Depuis le répertoire de ce README, lancez les commandes suivantes.
 
 ```bash
-cd analyzers/AgentSafetyAnalyzer && dotnet build
-cd ../AgentSafetyAnalyzer.Tests && dotnet test
+dotnet build AgentSafetyAnalyzer/AgentSafetyAnalyzer.csproj
+dotnet test AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzer.Tests.csproj
 ```
 
-Résultat attendu : **23 tests verts**, dont
-- 6 tests analyzer (3 règles × 2 — discriminant littéral littéral vs variable attaquant-contrôlée) ;
-- 5 tests AGSEC004 (HttpClient no-diagnostic + 4 variants `GetAsync`/`PostAsync`/`SendAsync`/`GetStringAsync`) ;
-- 1 test codefix (`AGSEC002_CodeFix_TransformsConcatToInterpolatedString`) ;
-- 5 tests suppression par pragma (`AGSEC001_NoDiagnostic_OnPragmaDisable_ForSameRule`,
-  `…StillDiagnostic_OnPragmaDisable_ForOtherRule`, `…NoDiagnostic_OnBarePragmaDisable`,
-  `…Diagnostic_OnPragmaRestoreAfterDisable`, `AGSEC002_NoDiagnostic_OnPragmaDisable_ForSqlConcat`) ;
-- 6 tests AGSEC005 (diagnostic sur `sk-`, `ghp_`, `AKIA`, `sk-ant-` + no-diagnostic sur littéral neutre et littéral vide).
-
-## Comparaison avec le notebook
-
-| Aspect | Notebook (`Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb`) | Cette sous-série (`analyzers/`) |
-|--------|------------------------------------------------|--------------------------------|
-| **Forme** | Cellules .NET Interactive, classes définies en cellule | Projet .NET standard, classes en fichiers `.cs` |
-| **Réutilisable** | Non (le notebook est un parcours linéaire) | Oui (NuGet-ready) |
-| **Tests** | Cellule qui appelle l'analyzer sur un snippet | xUnit + `Microsoft.CodeAnalysis.CSharp.Analyzer.Testing` |
-| **CI** | Exécuté dans le kernel du notebook | `dotnet build` + `dotnet test` |
-| **Verdict Prong-A** | SOTA-OK (vrai `Microsoft.CodeAnalysis` 4.13) | SOTA-OK (vrai `Microsoft.CodeAnalysis` 4.12, compatible `netstandard2.0`) |
-
-Les deux formes **ne se doublonnent pas** : le notebook enseigne le *pourquoi*
-(discrimination sémantique vs grep, localisation précise, `CodeAction` vs
-`CodeFixProvider`), la sous-série fournit le *livrable prêt à intégrer*. Le
-reader apprend avec l'un et embarque l'autre.
-
-## Sub-grains du ticket parent [#10500](https://github.com/jsboige/CoursIA/issues/10500)
-
-- `10500b` (PR #10559) : packaging `.csproj` standalone — **livré**.
-- `10500c` (ce grain, PR #10563) : `HttpClient.Get*/Post*/Put*/Delete*/Send*` URL non-constante (SSRF, AGSEC004) — **livré**.
-- `10500d` (PR #10571) : registry de suppressions `#pragma warning disable
-  AGSECxxx` pour les faux positifs assumés — **livré**.
-- `10500e` (PR #10575) : `AGSEC005` — détection de credentials hardcodées
-  par préfixe de provider (`sk-`, `ghp_`, `AKIA`, `AIza`, `hf_`, `xoxb-`, ...)
-  — **livré**.
-- `10500f` (ce grain, PR #10582) : `HardcodedCredentialCodeFixProvider` — CodeFix
-  companion qui transforme un littéral credential en `Environment.GetEnvironmentVariable`
-  — **livré**.
-
-## Garde-fous respectés
-
-- **Prong A** : vrai `Microsoft.CodeAnalysis` 4.12 (`netstandard2.0` compatible),
-  verdict **SOTA-OK** (cf. infra de test `Microsoft.CodeAnalysis.CSharp.Analyzer.Testing`
-  et `CSharpCodeFixTest`).
-- **Prong B** : discrimination sémantique sur les 5 règles (chaque règle a son
-  test « no diagnostic sur littéral littéral » ET « diagnostic sur variable
-  attaquant-contrôlée ») + discrimination de la suppression (per-rule vs all,
-  disable vs restore) + discrimination de préfixes de credentials (6 tests
-  AGSEC005 : 4 préfixes matchés, 1 littéral neutre, 1 littéral vide).
-- **C.1** : pas d'erreur volontaire, `Build` et `Test` Successful attendus.
-- **C.2** : n/a (pas de notebook ici — `.cs` + `.csproj`).
-- **three-exercises-per-notebook** : n/a (pas un notebook).
-- **prose FR d'abord** : README en français (cf. `[readme-french-first.md]`).
+Le dernier exercice porte sur l’installation dans un projet consommateur. Le projet fourni autorise l’empaquetage. Pour vérifier le chargement effectif, référencez-le depuis un projet témoin avec `OutputItemType="Analyzer"` et `ReferenceOutputAssembly="false"` sur la référence de projet. Compilez un exemple qui doit produire un avertissement et un témoin qui doit rester silencieux. C’est à cette étape que vous saurez si la règle atteint le code soumis à la revue.
