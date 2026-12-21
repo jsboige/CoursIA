@@ -31,6 +31,7 @@ import argparse
 import fnmatch
 import json
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -164,6 +165,48 @@ def guard_applies(guard: Guard, changed: list[str]) -> bool:
     if not guard.paths:
         return True
     return any(path_matches(f, p) for f in changed for p in guard.paths)
+
+
+# -- cache de verdicts (#27012 point 2b) ------------------------------------
+# Un verdict n'est reuse que si l'arbre de HEAD et la base sont byte-identiques
+# a un passage precedent : la cle est (tree-hash de HEAD, sha resolu de la
+# base, empreinte d'environnement, nom de la garde, argv, fichiers iteres).
+# Seuls les verdicts PASS (rc == 0) sont mis en cache -- un echec (panne
+# reseau, infra, detecteur en rade) doit etre rejoue, jamais persiste. Les
+# gardes delta (verdict issue d'une bascule d'arbre) et les gardes a effets de
+# bord (verdict publie) ne sont jamais caches. Le cache vit sous `tmp` : en CI
+# c'est RUNNER_TEMP, neuf a chaque job (aucun hit, zero changement de
+# comportement) ; en local c'est `.tmp/fast-lane/`, persistant d'un passage a
+# l'autre -- c'est la ou les 25 min de `--dry-run` repetes se reprennent.
+# Le cache n'est jamais bloquant : lecture ou ecriture impossible = cache
+# desactive pour le passage, jamais un verdict fabrique.
+
+
+def _cache_env() -> str:
+    return (f"{sys.version_info.major}.{sys.version_info.minor}."
+            f"{sys.version_info.micro}|{platform.platform()}")
+
+
+def _verdict_key(head_tree: str, base_sha: str, guard: Guard,
+                 iterated: tuple[str, ...] = ()) -> str:
+    return json.dumps([head_tree, base_sha, _cache_env(), guard.name,
+                       list(guard.argv or ()), list(iterated)])
+
+
+def _cache_load(path: Path) -> dict[str, list]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _cache_save(path: Path, data: dict[str, list]) -> None:
+    try:
+        path.write_text(json.dumps(data, ensure_ascii=False),
+                        encoding="utf-8")
+    except OSError:
+        pass
 
 
 def _run_diff(base_ref: str) -> subprocess.CompletedProcess:
@@ -959,6 +1002,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="ne rien publier ; afficher les verdicts")
     parser.add_argument("--only", default="",
                         help="ne lancer qu'un garde, par nom")
+    parser.add_argument("--paths", default="",
+                        help="restreindre le perimetre aux fichiers modifies "
+                             "repondant aux motifs (separes par des virgules) ; "
+                             "semantique path_matches du moteur (#27012 point 2b)")
+    parser.add_argument("--no-cache", dest="cache", action="store_false",
+                        help="desactiver le cache de verdicts (#27012 point 2b)")
+    parser.set_defaults(cache=True)
     # Separation des privileges (#22209 tranche 1b) : par DEFAUT le moteur
     # n'ecrit rien sur la PR -- il emet des check-runs, rien de plus. Les
     # gardes a `commenters` sont donc EXCLUS sans ce drapeau, et n'ont qu'un
@@ -974,6 +1024,14 @@ def main(argv: list[str] | None = None) -> int:
     changed = changed_files(args.base_ref)
     print(f"[fast-lane] {len(changed)} fichier(s) modifie(s) "
           f"contre {args.base_ref}")
+
+    if args.paths:
+        patterns = [p.strip() for p in args.paths.split(",") if p.strip()]
+        before = len(changed)
+        changed = [f for f in changed
+                   if any(path_matches(f, p) for p in patterns)]
+        print(f"[fast-lane] --paths : {before} -> {len(changed)} "
+              f"fichier(s) dans le perimetre")
 
     guards = [g for g in PILOT + TRANCHE51 + TRANCHE52
               # #27098 : tranche 53 ajoutee sur la meme ligne que la 51 (ligne
@@ -1056,6 +1114,25 @@ def main(argv: list[str] | None = None) -> int:
     tmp = Path(os.environ.get("RUNNER_TEMP") or (REPO_ROOT / ".tmp" / "fast-lane"))
     tmp.mkdir(parents=True, exist_ok=True)
 
+    cache_path = tmp / "verdict_cache.json"
+    cache: dict[str, list] = _cache_load(cache_path) if args.cache else {}
+    # Cle de cache : tree-hash de HEAD + sha resolu de la base. Si l'un ou
+    # l'autre est illisible, le cache est desactive pour ce passage (jamais
+    # de cle partielle -- un verdict fabrique sur une cle partielle serait
+    # pire qu'un passage entier).
+    head_tree = base_sha_resolved = ""
+    if args.cache:
+        ht = git("rev-parse", "HEAD^{tree}")
+        if ht.returncode == 0:
+            head_tree = ht.stdout.strip()
+        bs = git("rev-parse", args.base_sha or args.base_ref)
+        if bs.returncode == 0:
+            base_sha_resolved = bs.stdout.strip()
+    cache_active = bool(head_tree and base_sha_resolved)
+    if args.cache and not cache_active:
+        print("[fast-lane] cache desactive : tree-hash ou base illisible",
+              file=sys.stderr)
+
     effect_failures: list[str] = []
     # Le CORPS de la PR est un canal de la voie rapide (#22209, tranche 58).
     # Deux sources, un seul etat :
@@ -1130,13 +1207,34 @@ def main(argv: list[str] | None = None) -> int:
                                 for p in iter_patterns
                                 if path_matches(f, p)
                                 and (REPO_ROOT / f).is_file()})
+            key = None
+            if cache_active:
+                key = _verdict_key(head_tree, base_sha_resolved, guard,
+                                   tuple(arg_paths))
+                hit = cache.get(key)
+                if hit is not None and hit[0] == 0:
+                    results[guard.name] = (0, hit[1])
+                    print(f"[fast-lane] cache {guard.name} : exit 0 "
+                          f"({len(arg_paths)} fichier(s), verdict reutilise)")
+                    continue
             rc, log = run_iter(guard.argv, arg_paths, ctx,
                                warn_rc=guard.warn_rc,
                                fail_on_all_warn=guard.fail_on_all_warn)
             results[guard.name] = (rc, log)
             print(f"[fast-lane] phase 1 {guard.name} (iter sur {len(arg_paths)} "
                   f"fichier(s)) : exit {rc}")
+            if key is not None and rc == 0:
+                cache[key] = [rc, log]
             continue
+        key = None
+        if cache_active and not guard.delta_argv:
+            key = _verdict_key(head_tree, base_sha_resolved, guard)
+            hit = cache.get(key)
+            if hit is not None and hit[0] == 0:
+                results[guard.name] = (0, hit[1])
+                print(f"[fast-lane] cache {guard.name} : exit 0 "
+                      "(verdict reutilise)")
+                continue
         rc, log = run_argv(guard.argv, ctx)
         if guard.delta_argv:
             dest = tmp / f"{tmp_id(guard.name)}.head.json"
@@ -1146,6 +1244,11 @@ def main(argv: list[str] | None = None) -> int:
         else:
             results[guard.name] = (rc, log)
             print(f"[fast-lane] phase 1 {guard.name} : exit {rc}")
+            if key is not None and rc == 0:
+                cache[key] = [rc, log]
+
+    if args.cache:
+        _cache_save(cache_path, cache)
 
     # -- phase 2 : UNE bascule pour tous les gardes delta --------------------
     delta_guards = [g for g in selected if g.delta_argv]
