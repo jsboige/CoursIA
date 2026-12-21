@@ -57,24 +57,22 @@ import sys
 # balayage horaire execute ce detecteur depuis un checkout eparpille
 # (pr-gate-stale-sweep.yml) : tout module importe ici doit y etre liste.
 from pr_gate_missing_texts import (
-    AUTO_REMEDIATE_CAUSES, BOT_LOGINS, COMMENT_MARKER_END, COMMENT_MARKER_START,
+    AUTO_REMEDIATE_CAUSES, COMMENT_MARKER_END, COMMENT_MARKER_START,
     COMMENT_TITLE_ABSENT, COMMENT_TITLE_SYNTHETIC, GATE_NAME, GATE_REAL_SEGMENT,
     LABEL_BOT_COLOR, LABEL_BOT_DEFAULT, LABEL_BOT_DESC, LABEL_COLOR,
     LABEL_CONFLICT_COLOR, LABEL_CONFLICT_DEFAULT, LABEL_CONFLICT_DESC,
     LABEL_DEFAULT, LABEL_DESC, LABEL_SYNTHETIC_COLOR, LABEL_SYNTHETIC_DEFAULT,
-    LABEL_SYNTHETIC_DESC, MAX_AUTO_REMEDIATE, REMEDIATION_BOT,
-    REMEDIATION_CONFLICT, REMEDIATION_RETARGET, REMEDIATION_SKIP_CI,
-    REMEDIATION_SYNTHETIC, REMEDIATION_UNKNOWN)
+    LABEL_SYNTHETIC_DESC, MAX_AUTO_REMEDIATE, REMEDIATION_SYNTHETIC)
 
-
-def is_bot_author(login: object) -> bool:
-    """L'auteur est-il le bot du depot, quelle que soit l'orthographe rendue ?
-
-    Point de comparaison UNIQUE : les deux sites (`classify`, verdict
-    `bot_missing`, et `prescribe`, cause `bot`) l'appellent, donc une
-    quatrieme orthographe ne peut pas n'en corriger qu'un seul.
-    """
-    return (login or "") in BOT_LOGINS
+# #32688 : la PRESCRIPTION (nommer la cause mesuree d'un `PR gate` absent et
+# le remede qui lui correspond) sort dans un module voisin PUR, sur le modele
+# des tranches T7 de #26364 pour la porte de fusion : une couche de decision
+# pure, testee seule, qui ne rend aucun code de sortie a la ligne de
+# commande. L'organe garde la lecture des PRs, le classement du rollup et les
+# ecritures. Les noms sont RE-EXPOSES ici : la surface publique de l'organe
+# ne retrecit pas.
+from pr_gate_missing_causes import (  # noqa: E402
+    is_bot_author, prescribe, remediation_for)
 
 
 def _entry_name(entry: object) -> str:
@@ -183,76 +181,6 @@ def classify(pr: dict) -> tuple[str, str]:
                 f"#{number} bot PR, no PR gate (structural; auteur "
                 f"{pr.get('author_login')})")
     return ("missing", f"#{number} PR gate absent du rollup")
-
-
-def head_subject(pr: dict) -> str:
-    """Sujet du commit de tete (champ ``head_subject``, fourni par le driver)."""
-    return (pr.get("head_subject") or "").strip()
-
-
-def prescribe(pr: dict) -> tuple[str, str]:
-    """Prescrire le remede par cause -- design-gate #14477.
-
-    Entrees mesurees par le driver (noms du contrat, valeur lue jamais
-    supposee : ``mergeable_state``, ``base_changed_at`` (horodatage du dernier
-    evenement ``base_ref_changed``, None si jamais), ``last_pr_run_at``
-    (horodatage du dernier run ``pull_request`` du workflow PR gate sur la
-    tete, None si aucun), ``head_subject``, ``author_login``).
-
-    Ordre impose par #14477 (le dirty domine : il supprime TOUT run
-    ``pull_request``, meme apres re-push -- mesure sur #14220 ; les causes
-    suivantes agissent ensuite) :
-
-        conflict  -> ``mergeable_state == "dirty"`` : remede = resoudre le
-                     conflit, JAMAIS la re-poussee a vide
-        retarget  -> un ``base_ref_changed`` postérieur au dernier run
-                     ``pull_request`` : remede = commit vide a arbre identique
-        skip_ci   -> token ``[skip ci]`` dans le sujet de tete (cause #10898)
-        bot       -> auteur = bot du depot, quelle que soit l'orthographe
-                     rendue (cause #10558 ; multi-orthographe #15758)
-        unknown   -> aucune des quatre : nommer les mesures, ne rien prescrire
-
-    Returns:
-        ``(cause, detail)`` ou ``detail`` porte les VALEURS lues.
-    """
-    ms = pr.get("mergeable_state")
-    if ms == "dirty":
-        return ("conflict", "mergeable_state=dirty (PR en conflit avec main)")
-    changed = pr.get("base_changed_at")
-    last = pr.get("last_pr_run_at")
-    if changed and (not last or changed > last):
-        return ("retarget",
-                f"base_ref_changed={changed}, dernier run PR gate={last or 'aucun'}")
-    if "[skip ci]" in head_subject(pr):
-        return ("skip_ci", f"sujet de tete porte le token [skip ci] : {head_subject(pr)[:72]!r}")
-    if is_bot_author(pr.get("author_login")):
-        return ("bot",
-                f"auteur {pr.get('author_login')} (bot du depot) -- "
-                "push GITHUB_TOKEN sans run")
-    return ("unknown",
-            f"mergeable_state={ms}, pas de base_ref_changed, sujet sans [skip ci], "
-            f"auteur {pr.get('author_login')}")
-
-
-def remediation_for(cause: str, detail: str) -> str:
-    """Texte de remediation pour une cause, valeurs mesurees ajoutees."""
-    if cause == "conflict":
-        return REMEDIATION_CONFLICT
-    if cause == "retarget":
-        return REMEDIATION_RETARGET
-    if cause == "skip_ci":
-        return REMEDIATION_SKIP_CI
-    if cause == "bot":
-        return REMEDIATION_BOT
-    # unknown : le detail nomme les mesures faites (#14477 : "nommer les trois
-    # mesures" -- pas de remede au hasard). On y relit les deux valeurs que le
-    # texte du remede re-expose ; la forme du detail est garantie par
-    # prescribe() et verifiee par les tests.
-    ms = next((p.split("=", 1)[1] for p in detail.split(", ") if p.startswith("mergeable_state=")),
-              "?")
-    author = next((p[len("auteur "):] for p in detail.split(", ") if p.startswith("auteur ")),
-                  "?")
-    return REMEDIATION_UNKNOWN.format(ms=ms, author=author)
 
 
 # ---------------------------------------------------------------------------
@@ -400,7 +328,10 @@ def enrich_candidate(repo: str, number: int) -> dict:
         pulls/N        -> mergeable_state (REST field; the gh CLI's
                           --json has no equivalent -- `mergeable` is a bool,
                           `mergeStateStatus` conflates BLOCKED with DIRTY)
-        pr view        -> sujet du commit de tete (commits[-1].messageHeadline)
+        pr view        -> message du commit de tete : sujet
+                          (commits[-1].messageHeadline) ET corps
+                          (commits[-1].messageBody) -- #32688 : le marqueur
+                          de saut de CI agit sur le message complet
         issues/N/events-> dernier `base_ref_changed` (None si jamais)
         runs           -> dernier run `pull_request` du workflow PR gate
                           (None si aucun)
@@ -411,6 +342,11 @@ def enrich_candidate(repo: str, number: int) -> dict:
                      "--json", "commits"]) or {}
     commits = view.get("commits") or []
     head_subject = (commits[-1].get("messageHeadline") or "") if commits else ""
+    # #32688 : le CORPS du message de tete compte comme le sujet -- GitHub
+    # applique le marqueur de saut de CI au message complet (mesure du
+    # 2026-12-17, PR #32498 : 0 run cree avec le marqueur dans le corps,
+    # 16 runs apres amend du message seul).
+    head_body = (commits[-1].get("messageBody") or "") if commits else ""
     # /events pages are reverse-chronological: the FIRST emitted document is
     # the most recent selection. jq takes .[0] within each page for the same
     # reason.
@@ -431,6 +367,7 @@ def enrich_candidate(repo: str, number: int) -> dict:
         "mergeable_state": (pull or {}).get("ms"),
         "head_sha": (pull or {}).get("sha"),
         "head_subject": head_subject,
+        "head_body": head_body,
         "base_changed_at": changed_rows[0] if changed_rows else None,
         "last_pr_run_at": gate_run_rows[0] if gate_run_rows else None,
     }

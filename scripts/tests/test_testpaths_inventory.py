@@ -519,6 +519,32 @@ class TestPerimetresTestCwd:
         )
         assert verdict["problems"] == []
 
+    def test_les_entrees_de_matrice_ne_sont_pas_croisees(self):
+        texte = (
+            '    - suite-name: premier\n      test-cwd: A\n      test-args: x\n'
+            '    - suite-name: second\n      test-args: y\n      test-cwd: B\n'
+        )
+        verdict = inv.verify_test_cwd_verdict(
+            {"w.yml": texte}, {"w.yml": ["A/x", "B/y", "A/y", "B/x"]}, False,
+        )
+        assert len(verdict["problems"]) == 2
+        assert any("A/y" in p for p in verdict["problems"])
+        assert any("B/x" in p for p in verdict["problems"])
+
+    def test_entrees_sans_args_et_commentaires_ne_se_croisent_pas(self):
+        texte = (
+            '    - test-cwd: "A"\n'
+            '      # test-args: faux\n'
+            '    - test-args: x\n'
+            '      suite-name: autre\n'
+            '    - test-cwd: B\n'
+            '      test-args: "-n 2"\n'
+        )
+        verdict = inv.verify_test_cwd_verdict(
+            {"w.yml": texte}, {"w.yml": ["A", "B", "A/x", "A/faux", "B/-n"]}, False,
+        )
+        assert len(verdict["problems"]) == 3
+
     def test_un_perimetre_absent_rougit(self):
         verdict = inv.verify_test_cwd_verdict(
             {"w.yml": "        - test-cwd: S/tests\n"},

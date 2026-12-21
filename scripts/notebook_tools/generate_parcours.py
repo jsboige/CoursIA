@@ -85,6 +85,10 @@ PARCOURS = {
             "Du raisonnement déductif à la vérification formelle."
         ),
         "series": ["SymbolicAI"],
+        # Serie deplacee sous une autre racine (#17417 geste B) : ses carnets
+        # gardent leur matiere mais changent de serie racine ("ML"). Le
+        # parcours les suit par leur sous-serie, pas par leur racine.
+        "sub_series": ["ML/ApprentissageSymbolique"],
         "maturity_filter": ["PRODUCTION", "BETA", "ALPHA"],
         "icon": "symbolic",
     },
@@ -109,6 +113,13 @@ PARCOURS = {
             "probabilistes. Du backtesting basique au reinforcement learning."
         ),
         "series": ["QuantConnect", "ML", "Probas"],
+        # "ML" est une racine large : les sous-series deplacees sous ML par
+        # #17417 (gestes A et B) appartiennent a d'autres parcours et ne sont
+        # pas du trading.
+        "excluded_sub_series": [
+            "ML/ApprentissageParRenforcement",
+            "ML/ApprentissageSymbolique",
+        ],
         "maturity_filter": ["PRODUCTION", "BETA", "ALPHA"],
         "icon": "trading",
     },
@@ -120,7 +131,12 @@ PARCOURS = {
             "intégrée (IIT), reinforcement learning avancé, théorie des jeux "
             "(OpenSpiel). Pour étudiants en master/recherche."
         ),
+        # "RL" reste listee tant que le catalogue peut preceder le deplacement
+        # (#17417 geste A) : une entree encore assise sur "RL/" reste dans le
+        # parcours. Une fois le catalogue regenere, la sous-serie prend le
+        # relais.
         "series": ["Probas", "IIT", "RL", "GameTheory"],
+        "sub_series": ["ML/ApprentissageParRenforcement"],
         "maturity_filter": ["PRODUCTION", "BETA", "ALPHA"],
         "icon": "research",
     },
@@ -223,16 +239,46 @@ def resolve_moved_entries(entries: list[dict], root: Path | None = None) -> list
     return resolved
 
 
+def sub_series_key(path: str) -> str:
+    """Cle `<serie>/<sous-serie>` d'un chemin de carnet, ou `<serie>` seul.
+
+    Meme partition que le catalogue : `serie` est le premier segment du
+    chemin, `sous_serie` le deuxieme quand le carnet est range dans un
+    sous-dossier de la serie. Un deplacement sous une autre racine (#17417,
+    geste A : `RL/` -> `ML/ApprentissageParRenforcement/`) change la serie
+    sans changer la sous-serie : la cle est lue sur le chemin, que
+    `resolve_moved_entries` repointe deja, et non sur les seuls champs
+    `serie`/`sous_serie` d'un catalogue qui peut etre en retard.
+    """
+    parts = path.split("/")
+    if not parts or not parts[0]:
+        return ""
+    if len(parts) > 2 and parts[1]:
+        return f"{parts[0]}/{parts[1]}"
+    return parts[0]
+
+
 def filter_for_parcours(entries: list[dict], parcours_id: str) -> list[dict]:
-    """Filter catalog entries for a specific parcours."""
+    """Filter catalog entries for a specific parcours.
+
+    Un carnet est retenu quand sa serie racine appartient a `series` ou que
+    sa cle `serie/sous-serie` appartient a `sub_series`, puis qu'il n'est pas
+    dans `excluded_sub_series` (l'exclusion l'emporte sur l'inclusion), sa
+    maturite etant admise et son statut non BROKEN.
+    """
     config = PARCOURS[parcours_id]
     series_set = set(config["series"])
     maturity_set = set(config["maturity_filter"])
+    sub_series_set = set(config.get("sub_series", []))
+    excluded_set = set(config.get("excluded_sub_series", []))
     keywords = config.get("sous_series_keywords", [])
 
     filtered = []
     for entry in entries:
-        if entry.get("serie") not in series_set:
+        key = sub_series_key(entry.get("path", ""))
+        if key.split("/")[0] not in series_set and key not in sub_series_set:
+            continue
+        if key in excluded_set:
             continue
         if entry.get("maturity") not in maturity_set:
             continue

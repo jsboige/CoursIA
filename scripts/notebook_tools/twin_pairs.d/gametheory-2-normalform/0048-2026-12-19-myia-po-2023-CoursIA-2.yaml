@@ -1,0 +1,17 @@
+date: '2026-12-19'
+by: myia-po-2023:CoursIA-2
+python_sha: 516fc6cbaec733792bb24195510d4145d2023fda
+csharp_sha: 3f31737ccd64674fc7ef554d0bbd2a9ac03a17c5
+content_python_sha: 3e56742c246530b6292386715815f7720d9e9f17141d1419a95c892d23cee81f
+content_csharp_sha: 19616b98de72cc99022057eff4dc0390fa8b5c33337423305db8ee161400e064
+rust_sha: a165ce6047dc7fcfca3dcb1b93bf7b52560dcf49
+content_rust_sha: 1740b16f11754bdc7e18db5225ffc4a943f62314a8c3ac4dbaff9c92b0e2f5ce
+reason: 'PR #32692 (#32399) : le cote C# bouge (retrait de la banniere discovery des
+  sorties, strip_probe_banner.py --apply --variant both ; 115 lignes de sortie, 0
+  ligne de source). Cote Python : blob 516fc6cb inchange depuis le merge #32396 (ajout
+  du lien de navigation vers le twin Rust) -- le contenu python 3e56742c est celui
+  atteste par 0044 et 0047 ; les attestations 0045 et 0046 de cette lane enregistrerent
+  l''ancien blob 7a42e257, anterieur au merge #32396, et sont donc perimees. Cote
+  Rust : inchange sur cette branche (a165ce60, le blob d159930a de la PR #32855 n''est
+  pas ici).'
+audit_kind: manual

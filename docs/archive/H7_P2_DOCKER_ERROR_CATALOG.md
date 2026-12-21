@@ -122,7 +122,7 @@ DirectoryNotFoundException: Could not find a part of the path
 **Root cause**: Docker image missing Python modules expected by notebooks.
 
 **Affected notebooks**:
-- `ML-Training-Pipeline/ML-Research-Template.ipynb` (cells 3, 9, 10: `train_classification`, `train_lstm`)
+- `ML-Training-Pipeline/QCPipeline-01-ML-Research-Template-Python.ipynb` (cells 3, 9, 10: `train_classification`, `train_lstm`)
 
 **Example error**:
 ```

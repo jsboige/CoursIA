@@ -1,0 +1,20 @@
+date: '2026-12-20'
+by: myia-po-2026:CoursIA
+python_sha: f0fd63c2978148e5f063b6277db1bcc8dd0281ea
+csharp_sha: e1f28271aaa705e589ec08561bb8d9dd968919e4
+content_python_sha: d95769392211a4832a1908f21d4154b183e3246e94254f8d0c7d7e2b0e75931b
+content_csharp_sha: 75f20334bc2939c6a9990f660402e2e4b87f2fada091504bf7e6bcf454b6ffdc
+rust_sha: 472fc612932cc17d3e26db524ad88713dc0e98f4
+content_rust_sha: 1f075bd34c1cbc447f3e1ff7971af7a9255af8be82e7ff09915896291cf95fd0
+reason: 'Re-attestation apres fusion de main : la paire porte sur main l''attestation
+  0030 de #32711, sans cote Rust, qui masquait les attestations 0028 et 0029 de la
+  branche. Cote Python = jumeau de main (sorties reexecutees par #32711) plus le seul
+  lien de navigation Rust. Cote Rust reexecutee le 2026-12-20 (21/21 cellules de code,
+  0 erreur, kernel evcxr) apres alignement du commentaire de l''exercice de la cellule
+  43 sur l''enonce (v(N) = 1) et retrait de l''avertissement de la cellule 42 devenu
+  faux ; sorties identiques a la livraison, ces quatre lignes de source pres. Cellules
+  35, 38 et 40 relues cote a cote sur les sorties committees : libelle de statut LP
+  different (35), support dual du jeu de gants different (38), sorties de la cellule
+  40 identiques depuis #32711. Conformite Rust : 30 mesures conformes, 0 divergence.
+  Cote C# inchangee.'
+audit_kind: measured

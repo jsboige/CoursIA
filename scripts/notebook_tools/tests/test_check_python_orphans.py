@@ -77,6 +77,24 @@ def test_un_module_importe_par_un_carnet_n_est_pas_signale(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_filtre_serie_conserve_les_racines_et_chemins_inter_series(tmp_path):
+    """Le filtre porte sur le resultat, pas sur le graphe de visibilite."""
+    racine = _arbre(tmp_path)
+    cible = "MyIA.AI.Notebooks/Cible"
+    autre = "MyIA.AI.Notebooks/Autre"
+    _ecrire(racine, f"{cible}/visible.py", "")
+    _ecrire(racine, f"{cible}/absent.py", "")
+    _ecrire(racine, f"{autre}/relais.py", "import visible")
+    _carnet(racine, f"{autre}/Carnet.ipynb", ["import relais"])
+    global_ = cpo.analyser(racine)
+    filtre = cpo.analyser(racine, series="Cible")
+    assert f"{cible}/visible.py" in global_["exposes"]
+    assert filtre["exposes"] == [f"{cible}/visible.py"]
+    assert filtre["orphelins_non_couverts"] == [f"{cible}/absent.py"]
+    assert filtre["modules_univers"] == 2
+    assert filtre["modules_exposes"] == 1
+
+
 def test_magic_matplotlib_ne_masque_pas_imports(tmp_path):
     """Deux imports reels restent visibles apres une magic d'affichage."""
     racine = _arbre(tmp_path)

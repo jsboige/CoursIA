@@ -1,41 +1,80 @@
-# Orleans — acteurs stateful pour les workloads IA
+# Orleans — de quoi une conversation se souvient-elle après une panne ?
 
-Axe **Orleans** de la série *The Unexpected AI Stack: C#/.NET* ([EPIC #10473](https://github.com/jsboige/CoursIA/issues/10473)) — dernier axe de la Part 1 non encore distillé. Le registre des axes de la série vit dans [`../Aspire/distilled-axes-registry.md`](../Aspire/distilled-axes-registry.md).
+[↑ Intégrations .NET](../README.md) · [← Observer un processus vivant](../CSharpRepl/README.md) · [Orchestrer les services avec Aspire →](../Aspire/README.md)
 
-## Comment lire ce README (Découverte)
+Un utilisateur rouvre son application. Il retrouve les derniers messages et poursuit la conversation. Vous pourriez en conclure que son historique a été enregistré sur disque. Un serveur qui serait simplement resté en mémoire aurait pourtant pu lui rendre exactement le même service.
 
-- **Vous découvrez Orleans** : commencez par le carnet des grains acteurs — il pose le modèle (une session isolée par clé, un état qui survit au client) sur un silo co-hosté en mémoire.
-- **Vous voulez le déploiement** : les carnets suivants font monter le silo dans un AppHost Aspire, puis lui donnent un stockage Redis réel, puis un cluster de répliques.
-- **Vous cherchez la place de cet axe** : le registre des axes de la série, et le voisinage (Aspire, EF Core, Scrutor), sont dans le [README de la section .NET](../README.md).
+Les expériences de cette série font disparaître tour à tour le client, le serveur qui porte une session et enfin le stockage. À chaque reprise, vous disposez d'une clé de session et d'un nombre de tours attendu. C'est assez pour commencer à distinguer **l'identité d'une conversation, l'endroit où elle s'exécute et la durée de vie de ses données**.
 
-## Parcours principal (Découverte)
+Il faut savoir lire des interfaces C# et des appels asynchrones. Le premier carnet introduit Orleans. Vous y manipulerez un *grain*, l'acteur que l'application désigne par une clé, et un *silo*, le processus qui héberge ses instances actives. Une telle instance s'appelle une *activation*.
+
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) en fonction de la panne que vous voulez expliquer.
+
+- **Découvrir le modèle.** Suivez d'abord deux conversations dans le même processus, puis retrouvez-en une depuis un autre client.
+- **Étudier la persistance.** Comparez la même suite d'opérations en mémoire et avec Redis. Cherchez ensuite ce qui empêche une écriture périmée d'effacer une mise à jour plus récente.
+- **Étudier la disponibilité.** Observez séparément le routage des requêtes, le placement des activations et le temps de reprise après la perte d'un silo.
+
+## Parcours principal — De la découverte à l'expérimentation
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Orleans-Grains-Agents](01-Orleans-Grains-Agents.ipynb) | Grains acteurs : sessions d'agents isolées par clé, compteurs de tokens partagés sans verrou, concurrence turn-based, routage grain-à-grain. | Découverte | [Intégrations .NET](../README.md) |
-| 02 | [Orleans-Aspire-CoHost](02-Orleans-Aspire-CoHost.ipynb) | Le silo orchestré par un AppHost Aspire (`Aspire.Hosting.Orleans` + CLI `aspire run`), identités générées `IGrainWithGuidKey`, reprise par identité, client process séparé. | Découverte | [Intégrations .NET](../README.md) |
-| 03 | [Orleans-Persistance-Redis](03-Orleans-Persistance-Redis.ipynb) | L'état des grains dans un Redis réel (`IPersistentState<T>` + `Microsoft.Orleans.Persistence.Redis`) : survie au redémarrage du process contre perte avec le stockage mémoire, document stocké lu avec `redis-cli`, concurrence optimiste par ETag entre deux silos. | Recherche | [Intégrations .NET](../README.md) |
-| 04 | [Orleans-Aspire-Cluster-Redis](04-Orleans-Aspire-Cluster-Redis.ipynb) | Un cluster de deux silos (`WithReplicas(2)`) dont l'appartenance et l'état sont déclarés par l'AppHost (`WithClustering`, `WithGrainStorage`) : silo sans code d'infrastructure, activation unique quelle que soit la réplique appelée, reprise d'une session après arrêt propre puis mort brutale du silo qui l'héberge, et ce que le redémarrage complet perd. | Recherche | [Intégrations .NET](../README.md) |
+| 01 | [Grains et agents](01-Orleans-Grains-Agents.ipynb) | Isoler les historiques par clé et vérifier le total d'un compteur partagé sous des appels concurrents. | Découverte | [Les effets des appels](#autour-de-01--compter-les-appels-et-leurs-effets) |
+| 02 | [Un silo piloté par Aspire](02-Orleans-Aspire-CoHost.ipynb) | Séparer le client du silo et reprendre une session à partir de son identifiant. | Licence | [Changer de client](#autour-de-02--changer-de-client) |
+| 03 | [Persistance avec Redis](03-Orleans-Persistance-Redis.ipynb) | Comparer les fournisseurs de stockage après arrêt du processus, puis provoquer un conflit d'écriture. | Licence avancée | [La version de l'état](#autour-de-03--deux-écritures-sur-la-même-version) |
+| 04 | [Un cluster sous Aspire](04-Orleans-Aspire-Cluster-Redis.ipynb) | Suivre une même session entre plusieurs répliques, mesurer une interruption et vérifier la reprise. | Recherche | [Éprouver le stockage](#autour-de-04--les-limites-de-la-reprise) |
 
-Le dossier `OrleansAgentLab/` contient le projet .NET 10 réel exécuté par le notebook 01 (silo co-hosté en mémoire, `Microsoft.Orleans.Server` 10.3.1). Les scénarios sont pilotés par argument : `demo`, `ex1`, `ex2`, `ex3` — les trois derniers consomment les méthodes à compléter de `Grains.cs`.
+## Approfondissements — Licence et recherche
 
-Le dossier `OrleansAspireLab/` contient l'application distribuée du notebook 02 : `apphost.cs` (AppHost Aspire file-based) orchestre `Silo/` (projet silo, gateway 30000), `ClientDriver/` (client process séparé) et `Grains/` (contrat partagé). Mêmes scénarios par argument (`demo`, `ex1`–`ex3`, `resume <guid>`) ; la CLI Aspire (`dotnet tool install -g aspire.cli`) est requise.
+### Autour de 01 — Compter les appels et leurs effets
 
-Le dossier `OrleansPersistenceLab/` contient le projet du notebook 03 : un grain `PersistentSessionGrain` dont l'état est un `IPersistentState<SessionState>`, et un silo qui choisit son fournisseur au démarrage (Redis ou mémoire). Chaque scénario est un process distinct (`write`, `read`, `conflict`, `ex1`–`ex3`), pour que la survie de l'état se mesure d'un process à l'autre. Redis tourne dans un conteneur `redis:7-alpine` que le notebook démarre et arrête ; l'adresse passe par la variable `ORLEANS_REDIS`. Les silos du lab écoutent sur 11131/30031 et 11132/30032, pour ne pas entrer en collision avec les labs 01 et 02.
+Dans le [laboratoire en mémoire](OrleansAgentLab/Grains.cs), les sessions `alpha` et `beta` conservent chacune leur historique. Que se passe-t-il si plusieurs clients s'adressent au même compteur de jetons ?
 
-Le dossier `OrleansClusterLab/` contient l'application distribuée du notebook 04 : `apphost.cs` déclare un Redis, un service Orleans qui s'en sert pour l'appartenance au cluster et pour le stockage `sessions`, et deux répliques de `Silo/` derrière le port HTTP 5310. Le silo n'appelle que `UseOrleans()` : fournisseurs, identifiants et ports arrivent par la configuration qu'Aspire injecte. Son API HTTP (`/cluster`, `/redis/members`, `/session/{id}/turn`...) sert d'instrument de mesure au notebook. Les exercices 1 et 2-3 se complètent dans `apphost.cs` et `Silo/Grains.cs`.
+Le carnet part de 1 625 jetons et lance 50 appels concurrents de 10 jetons. Il retrouve 2 125 au total. Il conserve aussi les valeurs intermédiaires renvoyées aux appelants. Elles sont toutes distinctes. La somme vérifie l'effet cumulé des appels, tandis que les réponses individuelles permettent de vérifier comment le compteur a progressé au fil des tours.
 
-## Approfondissements (Découverte)
+### Autour de 02 — Changer de client
 
-Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal — le silo en mémoire, puis le silo orchestré, puis la persistance, puis le cluster. Les prolongements se trouvent dans les deux index voisins :
+[L'AppHost](OrleansAspireLab/apphost.cs) démarre le silo. Le [client](OrleansAspireLab/ClientDriver/) crée des sessions identifiées par des GUID, puis quitte le processus. Un nouveau client lance `resume <guid>` et retrouve les deux tours de la conversation choisie. Le silo, lui, est resté actif. Pour connaître la durée de vie de l'historique, il faut désormais arrêter celui qui s'en souvient.
 
-- **le registre des axes** de la série *The Unexpected AI Stack: C#/.NET*, dans [`../Aspire/distilled-axes-registry.md`](../Aspire/distilled-axes-registry.md) ;
-- **les axes voisins** de la section .NET, dans le [README de la section](../README.md) ;
-- **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+### Autour de 03 — Deux écritures sur la même version
 
-## Prérequis
+Dans [le laboratoire de persistance](OrleansPersistenceLab/), l'écriture et la relecture s'exécutent dans des processus distincts. Avec Redis, le second retrouve trois tours et 240 jetons. Avec le fournisseur en mémoire, il repart de zéro. Dans [le code du grain](OrleansPersistenceLab/Grains.cs), cherchez à quel moment `WriteStateAsync` rend une modification visible au prochain processus.
 
-- .NET SDK 10 (`dotnet --version` >= 10.0)
-- kernel Jupyter `.net-csharp` (extension .NET Interactive)
-- Docker, pour le Redis des notebooks 03 et 04
-- CLI Aspire (`aspire`, outil .NET global), pour les notebooks 02 et 04
+Le scénario `conflict` fait ensuite partager le même stockage à deux clusters distincts. Ils peuvent donc avoir chacun une activation de la même session. Après l'écriture de A, la version lue par B est périmée. L'étiquette de version, ou *ETag*, permet de détecter le désaccord. B reçoit une `InconsistentStateException` et doit relire l'état. Il reste à l'application à décider si elle peut rejouer son opération sans la compter deux fois.
+
+### Autour de 04 — Les limites de la reprise
+
+Dans [le cluster](OrleansClusterLab/apphost.cs), Redis conserve à la fois la liste des membres et les données des sessions. Aspire répartit les requêtes HTTP entre deux répliques. Observez les identifiants dans la trace. Les requêtes passent par les deux répliques alors qu'une seule activation fait avancer la conversation.
+
+| Expérience | Observation enregistrée | Question à se poser |
+|---|---|---|
+| Arrêt propre du silo qui héberge la session | Le tour suivant fait passer le compteur de 3 à 4 sur l'autre silo. | Où le nouveau silo a-t-il retrouvé l'état ? |
+| Arrêt brutal | Après des erreurs HTTP 500, la session reprend au quatrième tour. Il a fallu 15,4 s dans cet essai. | Que voit le client pendant la détection de la panne ? |
+| Redémarrage de l'ensemble, Redis compris | La session revient à zéro. | Quelles données auraient dû survivre à la recréation du conteneur ? |
+
+Le délai observé dépend de cette exécution. Le retour à zéro dépend, lui, d'un choix de configuration. Le Redis du laboratoire est éphémère. Si vous lui donnez un volume persistant, vérifiez aussi ce que devient la liste des anciens silos au prochain démarrage.
+
+## Installation — Pratique
+
+Ouvrez les carnets depuis ce dossier dans .NET Interactive avec le noyau C# et le SDK .NET 10. Les projets compagnons utilisent Orleans 10.3.1. Conservez leurs chemins relatifs et exécutez les cellules d'arrêt avant de passer au laboratoire suivant.
+
+| Projet | Préparation et points de contrôle |
+|---|---|
+| [OrleansAgentLab](OrleansAgentLab/) | Le silo vit dans l'application. Après modification de `Grains.cs`, recompilez avant de rejouer `demo` ou les exercices `ex1` à `ex3` avec `--no-build`. |
+| [OrleansAspireLab](OrleansAspireLab/) | Installez la CLI avec `dotnet tool install -g aspire.cli`. Le client rejoint le silo sur la passerelle 30000. Redémarrez le silo après avoir modifié les grains. |
+| [OrleansPersistenceLab](OrleansPersistenceLab/Program.cs) | Docker fournit `redis:7-alpine`. L'adresse passe par `ORLEANS_REDIS`. Les couples de ports des silos sont 11131/30031 et 11132/30032. |
+| [OrleansClusterLab](OrleansClusterLab/) | Prévoyez Docker et la CLI Aspire. Le proxy HTTP écoute sur le port 5310. Comparez les réponses de `/cluster` et de `/redis/members` avant de solliciter `/session/{id}/turn`. |
+
+## Pour aller plus loin — Recherche
+
+Le dernier exercice met en jeu un incident plus discret qu'une panne franche. Le client perd la réponse et renvoie le même message. Dans l'essai fourni, le compteur avance encore et l'ETag change. Comment reconnaître la répétition d'un même tour sans confondre deux messages identiques voulus par l'utilisateur ? Modifiez [le grain de session](OrleansClusterLab/Silo/Grains.cs), puis rejouez la requête avant et après une reprise.
+
+Ce test d'idempotence complète le test de persistance. Un système peut conserver fidèlement toutes les écritures et néanmoins enregistrer deux fois le même tour de conversation.
+
+## Ressources
+
+- [Les contrats partagés entre le client et le silo](OrleansAspireLab/Grains/)
+- [La configuration du cluster et du stockage](OrleansClusterLab/apphost.cs)
+- [Les expériences de la série .NET et leurs sources](../Aspire/distilled-axes-registry.md)
+- [Documentation d'Orleans](https://learn.microsoft.com/fr-fr/dotnet/orleans/)
