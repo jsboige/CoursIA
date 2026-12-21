@@ -6800,7 +6800,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
