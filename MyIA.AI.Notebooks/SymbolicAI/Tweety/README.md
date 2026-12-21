@@ -1,6 +1,4 @@
-# TweetyProject — raisonner avec des connaissances explicites
-
-[↑ SymbolicAI](../README.md) | [SemanticWeb →](../SemanticWeb/README.md)
+# TweetyProject — Que peut-on encore conclure ?
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Tweety
@@ -9,765 +7,257 @@ breakdown: Tweety=39
 maturity: BETA=37, ALPHA=2
 -->
 
-**Ce que vous y apprenez.** Cette série découvre l'intelligence artificielle symbolique avec [TweetyProject](https://tweetyproject.org/). TweetyProject est une collection de bibliothèques Java couvrant plusieurs domaines. Le décompte exact des notebooks et leur maturité figurent dans le catalogue généré ci-dessus ; la série cible la version **Tweety 1.30**.
+[↑ IA symbolique](../README.md) · [Analyse de l’argumentation](../ArgumentAnalysis/README.md) · [Web sémantique](../SemanticWeb/README.md)
 
-- **Logiques formelles** : Propositionnelle, Premier ordre, Modale, Description, QBF
-- **Argumentation computationnelle** : Dung, ASPIC+, DeLP, ABA, ADF
-- **Révision de croyances** : AGM, Mesures d'incohérence, MUS/MCS
-- **Agents et dialogues** : Multi-agents, Protocoles argumentatifs
-- **Préférences et vote** : Ordres de préférence, Agrégation
+Sur le tableau, quelqu’un a écrit `a → b → c`. Dans le carnet Python, le programme conclut que `c` est vrai. Dans un carnet C#, l’écran montre un monde où `a`, `b` et `c` sont tous faux. Les deux programmes ont raison. Il faut relire une ligne de la base de connaissances pour voir pourquoi.
 
-## Série en quelques mots
+Quelques séances plus tard, vous dessinerez les mêmes flèches pour reconstituer un débat. Cette fois, `a` conteste `b`, qui conteste `c`. Si personne ne s’en prend à `a`, son intervention peut sauver `c`. Que se passe-t-il si `a` conteste aussi `c` ? En logique, la flèche directe de `a` à `c` n’ajoutait rien aux deux implications de départ. Dans le débat, elle change le dénouement.
 
-**Découverte.** **À qui s'adresse cette série** : étudiants en IA, chercheurs en argumentation computationnelle, développeurs intéressés par le raisonnement formel, et tout curieux souhaitant comprendre les bases mathématiques derrière le raisonnement explicite. Aucun prérequis en logique formelle n'est supposé : les concepts sont introduits progressivement, des opérateurs propositionnels de base jusqu'aux sémantiques d'argumentation les plus avancées.
+**De quelle information et de quelle règle dépend une conclusion ?** C’est la question que la série vous propose de garder en tête en passant des formules aux débats, puis aux décisions collectives et aux explications causales. Les bibliothèques Java de [TweetyProject](https://tweetyproject.org/) permettent d’essayer plusieurs manières de raisonner sur de petits exemples. On peut dessiner les cas possibles, interroger le moteur et, quand les deux résultats diffèrent, retrouver l’hypothèse qui manque.
 
-À l'heure des modèles statistiques et des LLMs, pourquoi étudier ces logiques symboliques ? Parce qu'elles apportent ce que l'apprentissage seul ne garantit pas : un raisonnement **explicite, vérifiable et explicable**. L'argumentation computationnelle (cadres de Dung, ASPIC+, ABA) modélise la façon dont des agents confrontent des arguments, gèrent les contradictions et aboutissent à des conclusions justifiées — avec des applications en raisonnement juridique, en aide à la décision, en négociation multi-agents, et de plus en plus comme couche de contrôle au-dessus des LLMs (détecter les incohérences, structurer un débat). La révision de croyances (AGM) formalise comment un agent rationnel met à jour ses connaissances face à une information nouvelle ou contradictoire. L'intérêt de TweetyProject est de réunir tous ces formalismes sous un même toit : on expérimente d'une logique à l'autre sans avoir à réimplémenter chaque solveur.
+## Comment lire ce README — Découverte
 
-Le pitch de Tweety tient en un mot : **explicabilité**. Là où un LLM produit une réponse, Tweety produit un *argument* — une chaîne de raisonnement inspectable, attaquable, défendable. Les logiques changent (propositionnelle, FOL, modale, DL), les *frameworks* changent (Dung, ASPIC+, ABA), mais l'exigence reste — *raisonner de façon transparente, pas opaquement*. C'est elle que vous emportez au-delà de cette série, et c'est ce qui fait de l'IA symbolique un garde-fou naturel pour l'IA générative.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Symbolique vs. Statistique
+- **Pour une première rencontre**, ouvrez les sorties de [la logique propositionnelle](#la-ligne-qui-change-la-réponse) et gardez une feuille de papier pour le [débat à trois arguments](#quand-la-flèche-devient-une-attaque). Vous pouvez suivre les deux expériences sans installation.
+- **Pour apprendre à modéliser**, suivez le parcours principal. Les premières étapes introduisent les connecteurs et les quantificateurs. Pour la suite, il est utile de savoir lire un ensemble, une inclusion et un graphe orienté.
+- **Pour animer une séance sur les décisions collectives**, partez du graphe d’attaque, donnez la parole aux agents puis [réunissez le jury](#du-dialogue-au-vote). Demandez à chacun de prévoir le résultat avant d’ouvrir les sorties.
+- **Pour étudier une preuve**, choisissez un laboratoire dans les approfondissements. Suivez la même formule depuis l’essai sur des exemples jusqu’à [l’énoncé que Lean vérifie](#ce-que-dit-le-théorème).
 
-Pour comprendre où se positionne cette série, voici une comparaison entre les approches symbolique et statistique de l'IA :
+## Parcours principal — De la découverte à l’expérimentation
 
-| Aspect | IA Symbolique (TweetyProject) | IA Statistique (ML/LLMs) |
-|--------|-------------------------------|--------------------------|
-| **Représentation** | Logiques formelles (PL, FOL, DL) | Vecteurs embeddings, poids neuronaux |
-| **Raisonnement** | Déduction formelle, vérification | Inférence probabiliste, approximation |
-| **Vérifiabilité** | Preuves mathématiques, solveurs | Benchmarks empiriques, statistiques |
-| **Explicabilité** | Chaînes de raisonnement lisibles | Boîte noire, attention maps |
-| **Incohérence** | Détection MUS/MCS, SAT solver | Gradient instability, divergence |
-| **Force** | Garanties de correction | Adaptabilité, généralisation |
-| **Limite** | Complexe à grande échelle | Manque de garanties formelles |
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Préparer une première expérience](Tweety-01-Setup-Python.ipynb) | Retrouver la machine virtuelle Java, les bibliothèques chargées et les solveurs disponibles. | Pratique | [Choisir son environnement](#installation-et-prérequis) |
+| 02 | [Formules et modèles](Tweety-02-Basic-Logics-Python.ipynb) | Construire une formule, chercher un monde qui la satisfait et établir une conséquence. | Découverte | [C#](Tweety-02-Basic-Logics-CSharp.ipynb) · [02b](Tweety-02b-Semantics-CSharp.ipynb) · [02c](Tweety-02c-FOL-CSharp.ipynb) · [02d](Tweety-02d-FOL-Lab-Lean-Python.ipynb) · [02e](Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb) · [02f](Tweety-02f-Modal-Zoo-Lean-Python.ipynb) |
+| 03 | [Changer de langage logique](Tweety-03-Advanced-Logics-Python.ipynb) | Décrire des catégories, des mondes accessibles, des choix booléens quantifiés ou des règles qui admettent des exceptions. | Licence | [Description en C#](Tweety-03-Advanced-Logics-CSharp.ipynb) · [03b](Tweety-03b-Modal-Lab-Lean-Python.ipynb) |
+| 04 | [Réviser ses croyances](Tweety-04-Belief-Revision-Python.ipynb) | Isoler une contradiction et décider ce qu’on peut conserver en acceptant une nouvelle information. | Licence | [Révision en C#](Tweety-04-Belief-Revision-CSharp.ipynb) |
+| 05 | [Argumentation abstraite](Tweety-05-Abstract-Argumentation-Python.ipynb) | Chercher les arguments que l’on peut accepter ensemble et comparer les critères dans un cycle. | Découverte et licence | [C#](Tweety-05-Abstract-Argumentation-CSharp.ipynb) · [05b](Tweety-05b-Argumentation-Lean.ipynb) · [05d](Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) · [05e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb) |
+| 06 | [Argumentation structurée](Tweety-06-Structured-Argumentation-Python.ipynb) | Construire les arguments à partir de faits et de règles, puis retrouver l’origine d’une attaque. | Licence | [C#](Tweety-06-Structured-Argumentation-CSharp.ipynb) |
+| 07 | [Cadres étendus](Tweety-07-Extended-Frameworks-Python.ipynb) | Modéliser un soutien, une attaque collective ou une condition d’acceptation. | Master | [C#](Tweety-07-Extended-Frameworks-CSharp.ipynb) · [07b](Tweety-07b-Ranking-Probabilistic-Python.ipynb) |
+| 08 | [Dialogues entre agents](Tweety-08-Agent-Dialogues-Python.ipynb) | Suivre ce qu’un agent s’engage à défendre et ce qu’il espère gagner à intervenir. | Licence | [C#](Tweety-08-Agent-Dialogues-CSharp.ipynb) |
+| 09 | [Préférences et vote](Tweety-09-Preferences-Python.ipynb) | Comparer un classement par points aux résultats des duels entre candidats. | Licence | [C#](Tweety-09-Preferences-CSharp.ipynb) |
+| 10 | [Réseaux logiques de Markov](Tweety-10-MLN-Python.ipynb) | Donner un poids à une règle et mesurer l’effet d’une exception sur la probabilité d’une conclusion. | Master | [C#](Tweety-10-MLN-CSharp.ipynb) |
+| 11 | [Modèles causaux](Tweety-11-Causal-Python.ipynb) | Comparer ce qu’on apprend en regardant un instrument et ce qu’on provoque en déplaçant son aiguille. | Master | [C#](Tweety-11-Causal-CSharp.ipynb) |
+| 12 | [Retour au graphe d’attaque](Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) | Confronter une itération écrite à la main à l’extension calculée par la bibliothèque. | Master et recherche | [Du calcul au point fixe](#le-retour-aux-trois-flèches) |
 
-Cette série ne propose pas de choisir l'un ou l'autre, mais de **comprendre les deux**. L'intersection est d'ailleurs le front actif de la recherche : argumentation pour contrôler les LLMs, logiques neuronales, vérification formelle de modèles génératifs.
+Le titre aide à choisir entre deux carnets qui portent le même numéro. En C#, le carnet `03-Dung` rejoint l’argumentation abstraite du 05 et le `04-Aspic` l’argumentation structurée du 06. Vous pouvez les lire au moment de rencontrer ces sujets. Une lettre après le numéro ouvre un détour facultatif, décrit ci-dessous.
 
-## Comment lire ce README
+## Approfondissements — De la licence à la recherche
 
-**Tous niveaux.** Le dépôt se lit à trois vitesses ([choisir sa vitesse de lecture](../../../README.md#choisir-sa-vitesse-de-lecture)) ; la série Tweety aussi :
+### La ligne qui change la réponse
 
-| Vitesse | Vous voulez… | Lisez… |
+Dans [02b, les mondes possibles en C#](Tweety-02b-Semantics-CSharp.ipynb), les flèches abrègent deux formules, `a → b` et `b → c`. Un monde indique quelles lettres sont vraies. Une implication est fausse dans un seul cas, lorsque sa prémisse est vraie et sa conclusion fausse. Appliquez ce critère aux huit mondes possibles. Voici ceux qui restent.
+
+| Lettres vraies | Les deux implications tiennent-elles ? | Au moins une lettre est-elle vraie ? |
 |---|---|---|
-| **Découverte** | comprendre ce que Tweety peut faire pour vous | [Série en quelques mots](#série-en-quelques-mots), puis le [parcours principal](#parcours-principal), en suivant ses numéros nus |
-| **Licence** | maîtriser un palier (logiques, argumentation, causalité…) | le parcours principal d'un palier (ses numéros nus), puis ses [approfondissements](#approfondissements) quand une lettre vous retient |
-| **Recherche** | les laboratoires croisés Python/Lean, les compagnons natifs Lean, le lac d'argumentation | [Pour aller plus loin](#pour-aller-plus-loin), puis, dans chaque palier, les lettres et les `*-Lean*` |
+| Aucune | Oui | Non |
+| `c` | Oui | Oui |
+| `b, c` | Oui | Oui |
+| `a, b, c` | Oui | Oui |
 
-### Lire un nom de fichier
+Dans le [02 Python](Tweety-02-Basic-Logics-Python.ipynb), cherchez `kb_str` près de `SimplePlReasoner`. Une ligne supplémentaire impose `a || b || c`. Elle écarte précisément le premier monde. Dans tous les autres, `c` est vrai. Le commentaire affiché sous la réponse du moteur cite les deux implications. Il vous appartient maintenant de le compléter.
 
-Un nom de notebook Tweety suit la forme `Tweety-<NN>[<lettre>]-<Titre>-<Noyau?>.ipynb` :
+Pour vérifier une conséquence avec un solveur de satisfaisabilité (SAT), ajoutez la négation de la conclusion à la base. Si vous trouvez un monde qui satisfait encore le tout, vous tenez un contre-exemple. Essayez avec `¬c` avant et après l’ajout de la disjonction. Les [scripts de comparaison](scripts/README.md) donnent un autre exercice où deux solveurs proposent des solutions différentes à une même formule.
 
-| Élément | Exemple | Ce qu'il vous dit |
+Passez aux prédicats avec [02c, le premier ordre en C#](Tweety-02c-FOL-CSharp.ipynb). Si tous les humains sont mortels et que Socrate est un humain, la conclusion suit. Que sait-on de Platon ? Dans un monde ouvert, l’échec d’une requête vous laisse encore la possibilité de chercher un modèle où elle est vraie. Essayez aussi la requête opposée.
+
+### Du langage au raisonneur
+
+La logique de description du 03 sépare les relations entre catégories, dans la *TBox*, des faits sur les individus, dans l’*ABox*. En lisant les requêtes du [carnet C#](Tweety-03-Advanced-Logics-CSharp.ipynb), demandez-vous quelle assertion changer pour faire basculer une réponse. Le [03 Python](Tweety-03-Advanced-Logics-Python.ipynb) élargit ensuite l’expérience à d’autres langages. Lisez chaque sortie jusqu’à la dernière opération réellement effectuée.
+
+| Question | Où regarder | Limite visible dans les sorties |
 |---|---|---|
-| numéro nu `01`–`12` | `Tweety-01-Setup-Python` | une marche du parcours principal : on peut s'arrêter là |
-| lettre après le numéro | `Tweety-02b-Semantics-CSharp` | un approfondissement du palier `02`, facultatif |
-| suffixe `-Python` / `-CSharp` / `-Lean` / `-Lean-Python` | `Tweety-03b-Modal-Lab-Lean-Python` | le kernel à installer ; `-Lean-Python` désigne un notebook Python qui pilote Lean |
+| Une propriété est-elle vraie dans tous les mondes accessibles ? | [Logique modale en C#](Tweety-03-ModalLogic-CSharp.ipynb) | Le lecteur de formules reconnaît les modalités. Côté Python, la traduction vers le format DFG de SPASS fait obstacle à l’essai de raisonnement. |
+| Existe-t-il un choix de vérité qui convient ? | [Formules booléennes quantifiées en C#](Tweety-03-QBF-CSharp.ipynb) | On peut rendre `a` vrai. Le raisonneur embarqué renvoie pourtant `false` pour `∃a. a`. Le témoin propositionnel `a ∨ ¬a` réussit. |
+| Que déduire d’une règle qui admet des exceptions ? | [Logique conditionnelle en C#](Tweety-03-Conditional-Logics-CSharp.ipynb) | L’assemblage se charge. Les types attendus restent inaccessibles dans cet essai et le code des raisonneurs est présenté en commentaire. |
 
-Le suffixe du port C# s'écrit `-CSharp` dans toute la série ; la colonne **Stack** des tables fait foi.
+Pour travailler la modalité malgré la difficulté de traduction, ouvrez le [laboratoire 03b](Tweety-03b-Modal-Lab-Lean-Python.ipynb). Dans un cadre de Kripke, chaque monde voit certains mondes, parfois lui-même. Si un monde ne se voit pas, donnez à une proposition la valeur « vrai » partout où il regarde et « faux » chez lui. Vous venez de construire un contre-exemple à `□p → p`. Le carnet retrouve exactement cette correspondance en examinant les 512 relations possibles sur trois mondes. Le [laboratoire 02f](Tweety-02f-Modal-Zoo-Lean-Python.ipynb) élargit la question aux systèmes de logique modale. Sur son diagramme, cherchez pourquoi K4 et KT sont incomparables.
 
-### Deux implémentations, un même contenu
+### Changer d’avis sans tout perdre
 
-Les notebooks utilisent **deux implémentations** pour exécuter TweetyProject, selon le langage d'apprentissage visé :
+La [révision en C#](Tweety-04-Belief-Revision-CSharp.ipynb) part de `a`, `a → b` et `¬c`. On vient d’apprendre `¬b`. Une simple addition laisse déduire à la fois `b` et `¬b`. Le programme conserve finalement `a`, `¬b` et `¬c`. Il a renoncé à la règle. Quel autre choix aurait permis de conserver cette règle ?
 
-| Implémentation | Stack | Kernel | JVM requise ? | Notebooks |
-|---|---|---|---|---|
-| **Python** (originelle) | JPype (pont Java↔Python) | Python 3 | Oui (JDK téléchargé par le setup) | `Tweety-01` à `Tweety-12` (+ `Tweety-02d-FOL-Lab-Lean-Python` labo FOL croisé, `Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python` calculs de preuve Hilbert/LK, `Tweety-05d-Stable-Synthesis-Lean-Python` synthèse Z3→Lean, `Tweety-05e-Propositional-Lab-Lean-Python` laboratoire propositionnel, `Tweety-03b-Modal-Lab-Lean-Python` laboratoire modal et `Tweety-02f-Modal-Zoo-Lean-Python` sous-cube modal certifié — huit systèmes et leur diagramme de Hasse), et le compagnon natif `Tweety-05b-Argumentation-Lean` (kernel Lean) |
-| **C#/.NET** (port natif) | IKVM 8.14.0 (recettes de build ; runtime 8.14.0 ou 8.15.0 selon la DLL chargée, cf. [dotnet-build/README.md](dotnet-build/README.md)) | `.net-csharp` | **Non** (runtime IKVM pur .NET) | les notebooks `-CSharp` (de `Tweety-02-Basic-Logics-CSharp` à `Tweety-11-Causal-CSharp` ; ex. `2b-Semantics`, `3-Dung`, `4-Aspic` — inventaire chiffré au catalogue) |
+L’identité de Levi décrit la révision comme une contraction suivie d’une expansion. On retire d’abord assez de la base pour qu’elle cesse d’impliquer ce que la nouvelle information contredit. On introduit ensuite cette information. La théorie AGM donne des critères pour examiner la rationalité de ce changement.
 
-Les deux implémentations couvrent les mêmes concepts fondamentaux (logique propositionnelle, sémantique des mondes possibles, logique du premier ordre, argumentation de Dung) ; le port C# les expose **sans JVM**, directement dans le runtime .NET, ce qui les rend exécutables côté .NET Interactive comme n'importe quel notebook C#. Les notebooks `-CSharp` vivent **à côté** de leurs homologues Python (pas dans un sous-dossier), pour faciliter la comparaison des deux stacks sur un même concept.
+Dans le [04 Python](Tweety-04-Belief-Revision-Python.ipynb), un sous-ensemble minimal insatisfaisable (MUS) localise un conflit. Enlevez-en une formule quelconque et ce sous-ensemble redevient satisfaisable. D’autres conflits peuvent subsister ailleurs dans la base. C’est là qu’intervient le choix des corrections. Dans l’exemple MaxSAT, les poids donnent un coût aux renoncements. Le coût optimal affiché vaut 25. Si vous modifiez les poids sans toucher aux formules, quelles contradictions retrouverez-vous ?
 
-**Schéma de numérotation C#** : la série Tweety mêle deux conventions de nommage pour le port C# :
+### Quand la flèche devient une attaque
 
-- **Twin par numéro** : `Tweety-NN-<Topic>-CSharp` jumelle le notebook Python `Tweety-NN-<Topic>-Python` (ex. `Tweety-02-Basic-Logics-Python` + `-CSharp`, `Tweety-05-Abstract-Argumentation-Python` + `-CSharp`). Le `-CSharp` apparaît à côté du Python pour la comparaison stack-à-stack.
-- **Extension C#-only par suffixe lettre** : `Tweety-02b-Semantics-CSharp`, `Tweety-02c-FOL-CSharp`, `Tweety-03-Conditional-Logics-CSharp`, `Tweety-03-ModalLogic-CSharp`, `Tweety-03-QBF-CSharp` sont des extensions logiques pures sous le bloc 3 (Advanced Logics).
-
-**Cas Dung(3) / Aspic(4) — particularité** : `Tweety-03-Dung-CSharp` et `Tweety-04-Aspic-CSharp` sont des extensions C#-only de **l'argumentation computationnelle** placées sous les numéros 3 (logique) et 4 (révision AGM) **par proximité chronologique d'implémentation**. La coexistence (Dung sous 3, ASPIC+ sous 4) est documentée comme intentionnelle et pédagogiquement défendable (comparaison directe stack-à-stack entre Python et C# possible).
-
-## Parcours principal
-
-**Découverte.** Chaque ligne du tableau constitue un palier ; choisissez le langage qui vous convient. Les notebooks C# supplémentaires des paliers 03 et 04 portent des sujets distincts, indiqués explicitement dans la colonne de droite.
+Lisez maintenant les flèches de gauche à droite comme des objections. Un groupe défend un argument lorsqu’il peut répondre à **chacun** de ses attaquants en l’attaquant à son tour. Un argument sans attaquant est donc défendu dès le départ.
 
 ```mermaid
 flowchart LR
-    P1["<b>Phase 1</b><br/>Fondations<br/>logiques PL / FOL / DL / modale<br/>NB 1-3"]
-    P2["<b>Phase 2</b><br/>Révision de croyances<br/>AGM, MUS, MaxSAT<br/>NB 4"]
-    P3["<b>Phase 3</b><br/>Argumentation<br/>Dung + ASPIC/DeLP<br/>NB 5-6"]
-    P4["<b>Phase 4</b><br/>Frameworks avancés<br/>ADF, WAF, ranking, probabiliste<br/>NB 7-7b"]
-    P5["<b>Phase 5</b><br/>Applications<br/>dialogues, vote, préférences<br/>NB 8-9"]
-    P1 --> P2 --> P3 --> P4 --> P5
-    classDef core fill:#fff3cd,stroke:#856404,stroke-width:2px,color:#856404;
-    class P3 core;
+    A["a"] -->|attaque| B["b"]
+    B -->|attaque| C["c"]
+    A -.->|objection supplémentaire| C
 ```
 
-Le cœur de la série est la **Phase 3** (argumentation, surlignée) — les fondations logiques et la révision de croyances y mènent, les frameworks avancés et les applications en découlent. Le détail de chaque phase suit.
+Cachez d’abord la flèche pointillée. L’argument `a` est à l’abri. Il attaque `b`, le seul adversaire de `c`. Au tour suivant, `c` est défendu. Le groupe obtenu en partant de l’ensemble vide et en reprenant à chaque tour tous les arguments défendus s’appelle ici l’**extension fondée** (*grounded*). Elle vaut `{a, c}`. Rétablissez la flèche pointillée. Pour continuer de défendre `c`, il faudrait répondre à `a`. Personne ne le fait. Il reste `{a}`.
 
-| # | Notebook | Ce qu'on y apprend | Stack | Pour approfondir |
-|---|---|---|---|---|
-| 01 | [Tweety-01-Setup-Python](Tweety-01-Setup-Python.ipynb) | Chaîne JVM → JPype → JARs → solveurs externes | Python | — |
-| 02 | [Tweety-02-Basic-Logics-Python](Tweety-02-Basic-Logics-Python.ipynb) | Logique propositionnelle (SAT, pySAT) et du premier ordre (FOL, EProver) | Python · [C#](Tweety-02-Basic-Logics-CSharp.ipynb) | [02b](Tweety-02b-Semantics-CSharp.ipynb) · [02c](Tweety-02c-FOL-CSharp.ipynb) · [02d](Tweety-02d-FOL-Lab-Lean-Python.ipynb) · [02e](Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb) · [02f](Tweety-02f-Modal-Zoo-Lean-Python.ipynb) |
-| 03 | [Tweety-03-Advanced-Logics-Python](Tweety-03-Advanced-Logics-Python.ipynb) | Ontologies OWL (DL), logique modale (SPASS), QBF, conditionnelle | Python · [C#](Tweety-03-Advanced-Logics-CSharp.ipynb) | [03b](Tweety-03b-Modal-Lab-Lean-Python.ipynb) · [Conditionnelle C#](Tweety-03-Conditional-Logics-CSharp.ipynb) · [Dung C#](Tweety-03-Dung-CSharp.ipynb) · [Modale C#](Tweety-03-ModalLogic-CSharp.ipynb) · [QBF C#](Tweety-03-QBF-CSharp.ipynb) |
-| 04 | [Tweety-04-Belief-Revision-Python](Tweety-04-Belief-Revision-Python.ipynb) | MUS, MaxSAT, Mesures d'incohérence, AGM | Python · [C#](Tweety-04-Belief-Revision-CSharp.ipynb) | [ASPIC+ C#](Tweety-04-Aspic-CSharp.ipynb) |
-| 05 | [Tweety-05-Abstract-Argumentation-Python](Tweety-05-Abstract-Argumentation-Python.ipynb) | Dung AF, sémantiques grounded/stable/CF2, frameworks aléatoires | Python · [C#](Tweety-05-Abstract-Argumentation-CSharp.ipynb) | [05b](Tweety-05b-Argumentation-Lean.ipynb) · [05d](Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) · [05e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb) |
-| 06 | [Tweety-06-Structured-Argumentation-Python](Tweety-06-Structured-Argumentation-Python.ipynb) | ASPIC+, DeLP, ABA, ASP — quel cadre selon le domaine | Python · [C#](Tweety-06-Structured-Argumentation-CSharp.ipynb) | — |
-| 07 | [Tweety-07-Extended-Frameworks-Python](Tweety-07-Extended-Frameworks-Python.ipynb) | ADF, Bipolar, WAF, SAF, SetAF, Extended | Python · [C#](Tweety-07-Extended-Frameworks-CSharp.ipynb) | [07b Python](Tweety-07b-Ranking-Probabilistic-Python.ipynb) · [07b C#](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) |
-| 08 | [Tweety-08-Agent-Dialogues-Python](Tweety-08-Agent-Dialogues-Python.ipynb) | Agents, dialogues argumentatifs, loteries | Python · [C#](Tweety-08-Agent-Dialogues-CSharp.ipynb) | — |
-| 09 | [Tweety-09-Preferences-Python](Tweety-09-Preferences-Python.ipynb) | Préférences, théorie du vote (Borda, Condorcet) | Python · [C#](Tweety-09-Preferences-CSharp.ipynb) | — |
-| 10 | [Tweety-10-MLN-Python](Tweety-10-MLN-Python.ipynb) | Markov Logic Networks : FOL pondérée, marginales, exceptions (le pingouin) | Python · [C#](Tweety-10-MLN-CSharp.ipynb) | — |
-| 11 | [Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | do-calculus de Pearl, interventions, contrefactuels | Python · [C#](Tweety-11-Causal-CSharp.ipynb) | — |
-| 12 | [Tweety-12-Grounded-Via-TweetyProject-Python](Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) | Bouclage de la sémantique grounded entre Python et Lean | Python | — |
+Le [03 Dung en C#](Tweety-03-Dung-CSharp.ipynb) permet d’essayer un cycle et une auto-attaque. Le 05 pousse la comparaison plus loin. Dessinez `a → b → c → d → e → a`. Une extension **stable** doit rester sans conflit interne et attaquer tout argument laissé dehors. Choisir `a` impose d’écarter `b`, puis de retenir `c` puisque son unique attaquant est écarté. Continuez jusqu’à rejoindre le point de départ. Où l’alternance se brise-t-elle ?
 
-Le parcours **s'arrête où vous voulez** : le palier 5 (argumentation abstraite) ou le palier 6 (argumentation structurée) se suffisent à eux-mêmes pour qui ne vise que la modélisation du raisonnement. Le notebook 12 demande en plus le noyau Lean et le lake `argumentation_lean`.
+| Critère sur le cycle impair du 05 | Sortie | Lecture |
+|---|---|---|
+| Stable | `[]` | Aucun ensemble ne remplit les conditions. |
+| Préférée | `[{}]` | Une seule extension est maximale parmi les ensembles admissibles. Elle est vide. |
+| CF2 | `{a,c}`, `{a,d}`, `{b,d}`, `{b,e}`, `{c,e}` | Sur cette composante fortement connexe, on retient les ensembles sans conflit maximaux pour l’inclusion. |
 
-### Les cinq phases
+Entre « aucune réponse » et « une réponse qui ne retient rien », la différence tient à une paire d’accolades. Elle compte si un programme doit décider de solliciter un nouvel argument ou d’appliquer un autre critère.
 
-#### Phase 1 : Fondations (Notebooks 1-3)
+### D’où viennent les objections
 
-La série débute avec le notebook 1 (Setup) qui configure toute l'environnement : téléchargement automatique du JDK Zulu, des JARs des modules TweetyProject 1.30 (plus 3 dépendances externes), et des outils externes (Clingo pour ASP, SPASS pour la logique modale, EProver pour le premier ordre). Une fois la JVM initialisée via JPype, le notebook 2 plonge dans les logiques fondamentales : la logique propositionnelle avec les opérateurs booléens, la satisfaisabilité (SAT) via pySAT, et la logique du premier ordre avec la construction de signatures et le raisonnement avec EProver. Le notebook 3 étend ces fondations aux logiques de Description (DL) pour les ontologies, la logique modale (nécessité/possibilité) pour le raisonnement sur les mondes possibles, les formules booléennes quantifiées (QBF), et la logique conditionnelle pour le raisonnement defeasible. À l'issue de cette phase, vous maîtrisez les outils de base du raisonnement formel.
+Dans le [06 Python](Tweety-06-Structured-Argumentation-Python.ipynb), partez des faits `b` et `c`. Une règle permet d’inférer `d` à partir de `b`. Une autre conduit de `b` et `c` à `a`, puis une dernière de `a` à `¬d`. ASPIC+ conserve la construction des deux arguments et fait apparaître leurs attaques mutuelles. L’extension fondée conserve les arguments pour `b`, `c` et `a`. Elle laisse les deux conclusions adverses en suspens.
 
-#### Phase 2 : Révision de Croyances (Notebook 4)
+Le [04 ASPIC+ en C#](Tweety-04-Aspic-CSharp.ipynb) distingue les règles strictes de celles qu’une exception peut faire céder. Dans le [06 C#](Tweety-06-Structured-Argumentation-CSharp.ipynb), comparez les attaques construites par le code pédagogique à celles du moteur. Pour déplacer la question vers les hypothèses que l’on peut contester, revenez en Python à l’argumentation par hypothèses (ABA). Pour étudier des règles sujettes à exception, suivez le programme DeLP. La dernière expérience passe par Clingo pour calculer des ensembles de réponses (ASP).
 
-Ce notebook unique introduit la gestion de l'incohérence dans les systèmes intelligents. Plutôt que d'échouer face à des connaissances contradictoires, un système rationnel doit identifier les sources de conflit (MUS - Minimal Unsatisfiable Subsets), mesurer l'incohérence (scores et indices), et réélaborer ses croyances (révision AGM). Les outils pratiques incluent MaxSAT pour l'optimisation sous contraintes et le raisonnement multi-agents avec CrMas. C'est un pont entre les logiques pures et les systèmes multi-agents.
+Le 07 donne au désaccord d’autres formes. Deux témoignages peuvent être convaincants ensemble alors qu’aucun ne suffit à lui seul. Dessiner deux attaques indépendantes changerait le sens de ce témoignage collectif. Dans l’exemple SetAF, le calcul retrouve `{b, c, d}` dans les deux langages. Comparez cette représentation aux conditions d’acceptation des cadres dialectiques abstraits (ADF), puis aux cadres où un argument peut en soutenir un autre, où une attaque porte un poids ou devient elle-même la cible d’une attaque.
 
-#### Phase 3 : Argumentation — De l'abstrait au structuré (Notebooks 5-6)
+Le [07b Python](Tweety-07b-Ranking-Probabilistic-Python.ipynb) demande ensuite de classer les arguments. Le score produit par `Categorizer` et la fréquence d’acceptation sur des sous-graphes aléatoires répondent à deux questions différentes. Le [07b C#](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) étudie des probabilités conditionnelles relationnelles. Dans la sortie conservée, le solveur configuré refuse l’optimisation sous contraintes. Les probabilités marginales restent à calculer.
 
-Les notebooks 5 et 6 constituent le cœur de la série. Le notebook 5 introduit l'argumentation abstraite de Dung (1995) : un cadre où des arguments s'attaquent mutuellement sans regarder leur contenu interne. On y explore les sémantiques classiques (grounded, preferred, stable, semi-stable), la sémantique CF2 pour les cycles, et les nouveautés 1.30 (équivalence de frameworks, explications, raisonnement causal). Le notebook 6 monte d'un cran de granularité avec l'argumentation structurée : ASPIC+ (arguments construits à partir de règles defeasibles), DeLP (logique defeasible programmée), ABA (argumentation par hypothèse), et l'Answer Set Programming (ASP) via Clingo. La comparaison entre ces cadres montre que chacun offre un compromis différent entre expressivité et calculabilité.
+### Du dialogue au vote
 
-#### Phase 4 : Frameworks avancés et probabilistes (Notebooks 7-7b)
+Dans le [08 C#](Tweety-08-Agent-Dialogues-CSharp.ipynb), un agent défend le télétravail. Faute de contre-argument jouable, son adversaire concède le point. Dans la négociation immobilière, c’est le proposant qui retire sa thèse. Pour expliquer la victoire, retrouvez les engagements de l’agent qui devait parler et le coup qu’il aurait pu jouer. Dans le [08 Python](Tweety-08-Agent-Dialogues-Python.ipynb), la loterie argumentative donne au compromis une probabilité d’acceptation de 0,750 dans l’exemple de négociation. Quelle information sur les arguments disponibles faudrait-il connaître pour passer d’une telle prévision à l’explication d’une partie précise ?
 
-Le notebook 07 explore les extensions du cadre de Dung : ADF (Abstract Dialectical Frameworks, où les arguments peuvent avoir plusieurs préconditions), les frameworks bipolaires (support + attaque), les WAF (Weighted Argument Frameworks avec attaques pondérées), les SAF (Social Argumentation Frameworks), les SetAF (attaques collectives), et les frameworks étendus (attaques récursives sur des attaques). Le notebook 7b aborde deux axes différents : les sémantiques de classement (ranking) qui assignent un niveau de crédibilité à chaque argument plutôt que des extensions binaires, et l'argumentation probabiliste où les arguments portent des probabilités.
+Dans le [jury du 09 C#](Tweety-09-Preferences-CSharp.ipynb), chaque membre classe les projets. Recopiez les bulletins et cachez la fin de la cellule. À qui le jury donnera-t-il le premier prix ?
 
-#### Phase 5 : Applications multi-agents (Notebooks 8-9)
+| Règle | Calcul à refaire | Résultat pour ce jury |
+|---|---|---|
+| Borda | Attribuer trois points au premier, deux au deuxième, un au troisième et zéro au dernier. | A obtient neuf points, devant C avec huit. |
+| Condorcet | Chercher un projet que la majorité place devant chaque rival en duel. | Aucun ne gagne tous ses duels. |
+| Copeland | Soustraire les défaites aux victoires dans les duels. | A et B ont le même score de +1. Le programme affiche A. |
 
-La série se conclut par deux notebooks applicatifs. Le notebook 8 modélise les dialogues argumentatifs entre agents : protocoles d'échange, jeux grounded, et loteries argumentatives. Le notebook 9 traite des préférences et de la théorie du vote : ordres de préférence, règles d'agrégation (Borda, Condorcet, Copeland), et leur connexion avec l'argumentation. C'est la passerelle vers la théorie des jeux et le choix social.
+Le comité a-t-il prévu une règle de départage ? Changez seulement l’ordre de présentation des projets dans le programme, en gardant les préférences intactes. Indiquez à l’avance quels nombres devraient rester identiques.
 
-### Parcours alternatifs
+### Deux façons de prendre au sérieux une exception
 
-#### Parcours logique (focus fondations)
+Dans le [10 Python](Tweety-10-MLN-Python.ipynb), « les oiseaux volent » devient une règle pondérée dans un réseau logique de Markov. Chaque monde reçoit un poids qui dépend des instances de formules qu’il satisfait. Une règle de poids nul cesse de favoriser certains mondes. Les autres règles continuent de compter.
 
-Pour ceux qui souhaitent une base solide en logiques formelles avant l'argumentation :
+La règle stricte sur les pingouins exclut le vol de l’oiseau auquel elle s’applique. Pour l’autre oiseau de l’exemple, la probabilité de vol affichée vaut 0,787. Revenez maintenant au [pingouin du 04](Tweety-04-Aspic-CSharp.ipynb). Quel calcul vous permet de citer l’argument qui s’oppose au vol ? Lequel vous permet de donner une probabilité ?
 
-1. **Setup** (1) → **Logiques de base** (2) → **Logiques avancées** (3) → **Révision** (4)
-2. Puis choisir : **Argumentation abstraite** (5) pour la théorie pure, ou **Applications** (8-9) pour les cas d'usage
+Avant de comparer les langages, comparez les méthodes. Sur une même requête du 10, la valeur de référence affichée vaut 0,8301. L’estimation par échantillonnage donne 0,8905 dans la trace Python et 0,8381 dans [celle de C#](Tweety-10-MLN-CSharp.ipynb). Pour savoir si l’un des calculs est plus précis, il faudrait répéter les tirages à budget comparable et observer la distribution des écarts.
 
-#### Parcours argumentation intensive (focus 5-7b)
+### La flèche que l’on coupe
 
-Pour les étudiants en argumentation computationnelle, aller droit au but :
-
-1. **Setup rapide** (1) : ne garder que la partie configuration JVM
-2. **Logiques de base** (2) : section PL uniquement, skip FOL si déjà connu
-3. **Argumentation abstraite** (5) : Dung + sémantiques
-4. **Argumentation structurée** (6) : ASPIC+ et DeLP
-5. **Frameworks avancés** (07) : ADF + bipolarité
-6. **Ranking et probabiliste** (7b) : sémantiques de classement
-
-#### Parcours applications (focus 8-9)
-
-Pour les praticiens intéressés par les applications multi-agents :
-
-1. **Setup** (1) + **Logiques de base** (2) : juste pour l'environnement
-2. **Argumentation abstraite** (5) : sémantiques de Dung essentielles
-3. **Dialogues multi-agents** (8) : protocoles et jeux grounded
-4. **Préférences et vote** (9) : théorie du vote et agrégation
-
-### Du raisonnement à la délibération
-
-Le parcours part des formules propositionnelles et de leurs modèles, puis ajoute prédicats et quantificateurs. Les logiques de description servent aux ontologies ; la logique modale introduit des mondes accessibles ; les QBF quantifient des variables booléennes ; les logiques conditionnelles raisonnent sur des règles sujettes à exception. En présence de contradictions, la révision distingue expansion, contraction et intégration cohérente d'une information : les MUS localisent des conflits et MaxSAT cherche une satisfaction partielle.
-
-Dans un cadre abstrait, les arguments sont des nœuds et leurs attaques des relations. Les sémantiques grounded, preferred, stable, complete, semi-stable et ideal peuvent répondre différemment, notamment en présence de cycles : le notebook 05 mesure sur un cycle impair l'absence d'extension stable et montre comment CF2 répare ce vide. ASPIC+ ouvre ensuite la boîte noire : prémisses, règles strictes ou défaisables et conflits entre arguments rendent leur construction explicite ; DeLP, ABA et l'answer set programming complètent le comparatif. Les cadres étendus ajoutent conditions d'acceptation, supports, poids, valeurs ou attaques collectives ; le classement remplace le choix binaire par des degrés.
-
-Les dialogues appliquent ces mécanismes aux échanges d'agents : le notebook 08 déroule les jeux grounded et les loteries argumentatives ; les préférences et règles de vote du notebook 09, notamment Borda, Condorcet et Copeland, déplacent la question vers une décision collective, avec une section qui demande si le consensus de l'exemple est représentatif. Les réseaux logiques de Markov pondèrent des formules pour traiter les exceptions ; les modèles causaux du notebook 11 distinguent observer, intervenir et raisonner en contrefactuel, du baromètre au réseau Sprinkler. Enfin, le notebook 12 confronte un calcul grounded naïf au moteur Tweety et relie l'itération à une formalisation Lean : une implémentation qui oublie la défense peut produire un résultat trompeur.
-
-### Ce que le parcours fait acquérir
-
-Tweety est l'outil où **le raisonnement devient explicite et vérifiable** — le contre-pied des approches purement statistiques. En parcourant cette série, vous allez du connecteur booléen au débat multi-agent :
-
-- **Les logiques classiques** (notebooks 1-4) : propositionnelle, du premier ordre, modale, de description. Un même énoncé se *décide* mécaniquement — un SAT solver tranche, un reasoner DL classe, sans intuition.
-- **L'argumentation** (notebooks 5-7b) : la contribution la plus originale de Tweety. Les *frameworks* de Dung, ASPIC+, ABA, ADF, l'argumentation bipolaire et probabiliste — chaque modèle définit non pas « quelle conclusion est vraie » mais « quel argument résiste à l'attaque ». C'est une logique du *débat*, pas de la vérité.
-- **Les applications** (notebooks 8-9) : dialogues multi-agents, préférences et vote. La boucle se ferme — du raisonnement individuel à la délibération collective.
-
-### Un framework de Dung, visualisé
-
-L'argumentation abstraite de Dung (notebook 5) se réduit à un **graphe orienté** : des nœuds (les arguments) et des flèches (les attaques). La question n'est pas « l'argument est-il vrai ? » mais **« survit-il aux attaques ? »** — c'est ce que calculent les sémantiques. Exemple minimal :
+Le [11](Tweety-11-Causal-Python.ipynb) donne une troisième lecture des flèches. L’orage fait baisser le baromètre et provoque la pluie. Dans le modèle booléen du carnet, apprendre que l’aiguille est descendue permet de conclure qu’il pleut. Si vous déplacez l’aiguille vous-même, quelle information avez-vous apprise sur l’orage ?
 
 ```mermaid
 flowchart LR
-    C(["<b>C</b>"]) -->|"attaque"| B["<b>B</b>"]
-    B -->|"attaque"| A["<b>A</b>"]
-    classDef acc fill:#d4edda,stroke:#28a745,stroke-width:2px,color:#155724;
-    classDef rej fill:#f8d7da,stroke:#dc3545,stroke-width:2px,color:#721c24;
-    class C acc;
-    class A acc;
-    class B rej;
+    subgraph O["Observer"]
+        S["Orage"] --> D["Baisse de l’aiguille"]
+        S --> R["Pluie"]
+    end
+    subgraph I["Intervenir"]
+        A["Action imposée"] --> B["Baisse de l’aiguille"]
+        T["Orage"] --> P["Pluie"]
+    end
 ```
 
-**Extension grounded** : `C` n'est attaqué par personne → **accepté** ; `B` est attaqué par l'accepté `C` → **rejeté** ; `A` n'est attaqué que par le rejeté `B` → **accepté**. D'où `{A, C}`. La règle se tient en une phrase : *un argument est acceptable si tous ses attaquants sont eux-mêmes défaits*. Les sémantiques preferred/stable, les cycles (CF2) et le raisonnement causal du notebook 5 raffinent ce même calcul.
+L’intervention `do(drops=True)` remplace l’équation du baromètre par une constante. L’équation de la pluie reste intacte. La réponse `False` à la requête indique alors que la pluie ne découle plus des données disponibles. Il peut toujours pleuvoir. Ces réponses sont des verdicts logiques. Pour chiffrer un effet, il faut préciser la distribution des causes.
 
-## Approfondissements
+Avec l’arroseur, une nouvelle question se pose. L’herbe est mouillée. L’aurait-elle été si l’arroseur était resté éteint ? Cherchez ce que l’on conserve du monde observé dans le monde contrefactuel. Le [11 C#](Tweety-11-Causal-CSharp.ipynb) permet de suivre le raisonnement dans le code avant de comparer les réponses à celles de la bibliothèque.
 
-**Licence et recherche.** Une section par palier qui ouvre des lettres. Chaque lettre est **facultative** : on l'ouvre si le palier vous retient ou si vous préparez un pont vers un autre cours. Les laboratoires Python/Lean se lisent **après** avoir installé le noyau Lean (`elan toolchain install stable`, kernel Lean 4) ; les compagnons Lean natifs n'ont besoin que du noyau Lean.
+### Le retour aux trois flèches
 
-### Laboratoires croisés : calculer, contrôler, certifier
+Le [12](Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) reprend notre graphe avec l’objection supplémentaire. La fonction caractéristique `F` envoie un ensemble `S` sur l’ensemble des arguments qu’il défend. Voici deux manières de transformer `S`.
 
-Les laboratoires confrontent des opérations de nature différente : un moteur produit une réponse ou un témoin, un calcul indépendant permet de le contrôler, puis Lean vérifie des objets formels. En premier ordre, le laboratoire 02d interroge une même théorie avec `SimpleFolReasoner`, énumère des interprétations en Python et relie conséquences et contre-modèles à Lean : une réponse négative à une requête n'est pas nécessairement une preuve de sa négation. Le laboratoire 05e applique cette distinction à la validité, la satisfiabilité et l'insatisfiabilité propositionnelles.
+| Point de départ | Arguments défendus par `S` | Arguments attaqués par `S` |
+|---|---|---|
+| `∅` | `{a}` | `∅` |
+| `{a}` | `{a}` | `{b, c}` |
 
-Le laboratoire 02e oppose une preuve de Hilbert, suite d'axiomes et de modus ponens, à une dérivation en arbre dans le calcul des séquents LK ; il étudie l'élimination des coupures. Le laboratoire 03b relie les axiomes modaux aux propriétés des cadres de Kripke : réflexivité, transitivité et caractère euclidien. Le zoo modal 02f extrait des profils formalisés, recalcule leur ordre en Python et dessine le diagramme correspondant : des systèmes peuvent être incomparables plutôt que simplement classés du plus faible au plus fort.
+Le carnet teste la variante fautive sur `{a}` et trouve `{b, c}`. Essayez aussi la première ligne du tableau. En partant du vide, la colonne de droite donne un résultat qui ne change plus dès le premier calcul. Elle a convergé. Elle a aussi laissé de côté le seul argument que personne ne conteste. La colonne du milieu retrouve l’extension fondée que vous aviez calculée sur le dessin.
 
-Avec 05d, Z3 cherche une extension stable et Lean vérifie le témoin : le générateur et le vérificateur ont des rôles distincts. Le compagnon natif 05b expose quant à lui la fonction caractéristique et le point fixe grounded dans `argumentation_lean`.
+Dans les sorties du premier exercice, `Python=None` signale une fonction à compléter. Avancez jusqu’à la correction, puis jusqu’à la variante qui confond attaque et défense. La première divergence vous invite à écrire le programme. La seconde vous oblige à relire sa définition.
 
-### Autour de 02 — sémantique propositionnelle, FOL, et laboratoires
+### Quand une recherche s’arrête
 
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 02a | [Tweety-02-Basic-Logics-CSharp](Tweety-02-Basic-Logics-CSharp.ipynb) | Jumeau C#/.NET du 02 (IKVM) : formules, `PlParser`, `PlBeliefSet`, `PossibleWorld` et `SimplePlReasoner` — le premier pont Java→.NET de la série | C# et .NET Interactive | Licence |
-| 02b | [Tweety-02b-Semantics-CSharp](Tweety-02b-Semantics-CSharp.ipynb) | Sémantique propositionnelle .NET (mondes possibles) : `PlSignature`, `PossibleWorldIterator`, `PossibleWorld.satisfies` et `SatReasoner.query` — le côté sémantique (énumération) opposé au côté syntaxique (SAT) | C# et .NET Interactive | Licence |
-| 02c | [Tweety-02c-FOL-CSharp](Tweety-02c-FOL-CSharp.ipynb) | FOL porté .NET via IKVM (`tweetyproject.logics.fol.*` réel, DLL `tweety-pl`) : termes, prédicats, atomes et quantificateurs, syllogisme par `SimpleFolReasoner`, contrôle négatif, monde ouvert (`false` ≠ « non »), complexité | C#, quantificateurs | Licence |
-| 02d | [Tweety-02d-FOL-Lab-Lean-Python](Tweety-02d-FOL-Lab-Lean-Python.ipynb) | **Labo croisé** : un même syllogisme exécuté par `SimpleFolReasoner` (six verdicts) et certifié par le noyau Lean sur le corpus **FFL épinglé** — conséquences quantifiées, contre-modèles finis exhibés ; la distinction `FALSE` ≠ « négation prouvée » y est mesurée | Python, FOL et environnement Lean (WSL, elan) | Recherche |
-| 02e | [Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python](Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb) | **Calculs de preuve** : trois axiomes de Hilbert vérifiés par deux oracles réels (`SimplePlReasoner`, `SatReasoner`), une preuve de Hilbert construite par **chaînage avant** (coût mesuré), puis le calcul des séquents **LK** — hauteur et taille d'un arbre **avant/après** élimination des coupures, le Hauptsatz étant invoqué comme **théorème du noyau** (`Derivation.Canonical.constructiveHauptsatz`, témoin `IsCutFree`) ; le syllogisme hypothétique que le chaînage avant ne retrouve pas est rapporté comme résultat négatif | Logique propositionnelle, Lean et calculs de preuve | Recherche |
-| 02f | [Tweety-02f-Modal-Zoo-Lean-Python](Tweety-02f-Modal-Zoo-Lean-Python.ipynb) | **Zoo modal certifié** : huit systèmes normaux (`K`, `KD`, `KT`, `KTB`, `K4`, `S4`, `KD45`, `S5`) et **l'ordre** qui les relie. Les listes du module `FormalLogic.ModalZoo` sont **exportées** par `lake env lean` (`ModalZoo.toJson`), l'ordre est **recalculé** en Python sur les seuls profils exportés, puis la carte est dessinée : 21 inclusions strictes sur 28 paires du cube, dont 11 arêtes de couverture, et 7 paires **incomparables** — chacune certifiée par le noyau (`strict_of_mem_covers`, `incomparable_of_mem`, `#print axioms`) | Logique modale, WSL et environnement Lean | Recherche |
+Dans le [02d](Tweety-02d-FOL-Lab-Lean-Python.ipynb), le moteur répond à des questions du premier ordre. Python explore ensuite les interprétations de quatre prédicats sur deux individus. Parmi les 256 possibilités, douze satisfont la théorie. Pour réfuter une conséquence générale, un seul contre-modèle suffit. Pour établir une conséquence sur tout domaine, il reste à dépasser la taille de cet exemple.
 
-### Autour de 03 — logiques avancées : modal et laboratoire
+Dans le [02e](Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb), la recherche de preuves établit `p → p` en cinq étapes. Avec les instances d’axiomes retenues, elle ne retrouve pas le syllogisme hypothétique, pourtant reconnu valide par les deux tests sémantiques. Comparez les formules intermédiaires autorisées, puis suivez une dérivation en arbre dans le calcul des séquents. Que devient l’arbre quand on élimine les coupures ?
 
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 03b | [Tweety-03b-Modal-Lab-Lean-Python](Tweety-03b-Modal-Lab-Lean-Python.ipynb) | **Labo modal croisé** : schémas `K`/`T`/`4`/`5` — syntaxe `MlParser` Tweety (bug SPASS documenté), balayage exhaustif des 512 cadres 3-mondes en Python (correspondances T/réflexif, 4/transitif, 5/euclidien mesurées en égalités exactes), certificats du kernel Lean sur le pont `FormalLogic.ModalBridge` | Modalité, Python et Lean | Recherche |
-| 03c-DL | [Tweety-03-Advanced-Logics-CSharp](Tweety-03-Advanced-Logics-CSharp.ipynb) | Logiques de description en C#/.NET (module `logics-dl`) : TBox/ABox, `DlParser`, `NaiveDlReasoner` ; limites connues sous IKVM avec Java 17 : conflits de noms entre `logics.ml` + `logics.cl` + `logics.qbf` chargés simultanément | C#, logiques de description | Licence |
-| 03c-CL | [Tweety-03-Conditional-Logics-CSharp](Tweety-03-Conditional-Logics-CSharp.ipynb) | Logique conditionnelle .NET (IKVM, module `logics-cl`) : `ClBeliefSet`, `ClParser`, raisonneurs `SimpleCReasoner`, `ZReasoner` (Système Z) et `RuleBasedCReasoner` (Système P) ; diagnostic IKVM avec verdict exact | C#, conditionnelles | Licence |
-| 03c-Dung | [Tweety-03-Dung-CSharp](Tweety-03-Dung-CSharp.ipynb) | Argumentation de Dung .NET (IKVM, module `arg-dung`) : frameworks, attaques et cycles, sémantiques grounded/stable/preferred/complete, cycle à trois et auto-attaque | C#, cadres de Dung | Licence |
-| 03c-ML | [Tweety-03-ModalLogic-CSharp](Tweety-03-ModalLogic-CSharp.ipynb) | Logique modale .NET (IKVM, module `logics-ml`) : `[]`/`<>`, `MlBeliefSet`, `MlParser`, systèmes K/D/T/S4/S5, usages épistémique, déontique et temporel ; SPASS optionnel | C#, modalité | Licence |
-| 03c-QBF | [Tweety-03-QBF-CSharp](Tweety-03-QBF-CSharp.ipynb) | QBF .NET (IKVM, module `logics-qbf`) : `QbfParser`, `QdimacsParser`, `QCirParser`, `NaiveQbfReasoner`, `CaqeSolver`, `CadetSolver`, `QuteSolver`, `GhostQSolver` ; état réel du module sous IKVM ; exercice de model checking `AG(p -> EF q)` | C#, QBF | Licence |
+Le [05e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb) offre une expérience plus courte. Faites passer une formule valide, une disjonction et une contradiction par la table de vérité, le raisonneur et le vérificateur de preuves. Pour chaque réponse négative, précisez quelle propriété vous cherchiez à établir.
 
-### Autour de 04 — belief revision et ASPIC+
+### Ce que dit le théorème
 
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 04c-BR | [Tweety-04-Belief-Revision-CSharp](Tweety-04-Belief-Revision-CSharp.ipynb) | Belief Revision .NET (IKVM, module `beliefdynamics`) : base incohérente, contraction par noyaux, identité de révision, pingouin non-monotone ; expansion, contraction et révision AGM expliquées | C#, ensembles | Licence |
-| 04c-Aspic | [Tweety-04-Aspic-CSharp](Tweety-04-Aspic-CSharp.ipynb) | ASPIC+ .NET (IKVM, module `arg-aspic`) : axiome / règle stricte `->` / défaisable `=>`, conversion `asDungTheory()`, exemple canonique du pingouin (une extension fondée, deux préférées, deux stables), exercice de débat juridique ou médical | C#, argumentation | Licence |
+Le [projet d’argumentation](argumentation_lean/README.md) définit l’extension fondée comme le plus petit point fixe de la fonction de défense. Dans [Grounded.lean](argumentation_lean/Argumentation/Grounded.lean), lisez les hypothèses de `grounded_least_complete`. Si une extension est complète, elle contient l’extension fondée. Prouver dans ce développement que l’extension fondée est elle-même complète constitue une étape distincte, encore signalée comme ouverte. Repérez aussi les axiomes qu’affiche `#print axioms` dans le 05b.
 
-### Autour de 05 — argumentation abstraite et compagnons Lean
+Dans le [05d](Tweety-05d-Stable-Synthesis-Lean-Python.ipynb), Z3 propose `{1, 2, 5}`. Ouvrez [Synthesis.lean](argumentation_lean/Argumentation/Synthesis.lean), retrouvez les attaques et vérifiez à la main que le groupe est sans conflit et atteint tous les arguments extérieurs. Lean vérifie ce témoin. Pour le cycle à trois sommets, la tâche change de nature. Il faut exclure tous les candidats. Comment écririez-vous la différence entre « je n’en ai trouvé aucun » et « il n’en existe aucun » ?
 
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 05b | [Tweety-05b-Argumentation-Lean](Tweety-05b-Argumentation-Lean.ipynb) | **Compagnon natif** (kernel Lean) : preuve formelle 0-sorry de Dung dans le lake `argumentation_lean` (grounded = plus petit point fixe, Knaster–Tarski), `#check` + `#print axioms` in-kernel ; sans-conflit et défense, `ArgLattice`, morphisme monotone, cinq extensions, lemme fondamental | Noyau Lean et lake construit | Recherche |
-| 05c | [Tweety-05-Abstract-Argumentation-CSharp](Tweety-05-Abstract-Argumentation-CSharp.ipynb) | Twin C# Dung AF **from-scratch** (BCL .NET, pas IKVM/JVM) : fonction caractéristique, acceptabilité, ensembles admissibles/complets, sémantiques grounded (plus petit point fixe) / stable / preferred, labeling 3 valeurs (in/out/undec), génération aléatoire ; puis la parité avec la lib réelle via IKVM : CF2 et neuf notions d'équivalence | C# et .NET Interactive | Licence |
-| 05d | [Tweety-05d-Stable-Synthesis-Lean-Python](Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) | **Synthèse certifiée** d'extensions stables : spécification → **Z3** (générateur ≠ vérificateur) → témoin `{1, 2, 5}` → certificat Lean `by decide` dans le lake `argumentation_lean` (module `Argumentation.Synthesis`) ; cas UNSAT du 3-cycle certifié (`afB_no_stable`) | Python, Z3 et Lean | Recherche |
-| 05e | [Tweety-05e-Propositional-Lab-Lean-Python](Tweety-05e-Propositional-Lab-Lean-Python.ipynb) | **Compagnon transversal** : trois formules-témoins (`SYL` valide, `ORB` satisfiable non valide, `CONTR` insatisfiable) traversent **trois lectures** — Tweety via JPype (verdicts et contre-modèles **calculés**), recomptage Python indépendant des 8 mondes du fragment `{a, b, c}`, certification du kernel Lean natif sur **Foundation (FFL)** au commit épinglé ; la même chaîne de formule est sérialisée pour les deux moteurs | Logique propositionnelle, Python et Lean | Recherche |
+## Installation et prérequis
 
-### Autour de 06 — argumentation structurée et jumeau .NET
+Les résultats cités sont ceux des exécutions conservées. Pour refaire un calcul, choisissez le noyau d’après le suffixe du fichier. Gardez une copie du carnet initial pour comparer les sorties et distinguer un exercice ouvert d’un exemple exécuté.
 
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 06c | [Tweety-06-Structured-Argumentation-CSharp](Tweety-06-Structured-Argumentation-CSharp.ipynb) | Twin C# ASPIC+ from-scratch (BCL, pas IKVM) : axiomes, règles, construction récursive des arguments par point fixe, attaques rebut, conversion Dung + grounded ; DeLP/ABA/ASP conceptuels ; puis la parité avec la lib Tweety réelle via IKVM | C# et .NET Interactive | Licence |
+### Python et la machine virtuelle Java
 
-### Autour de 07 — cadres étendus et probabilistes
-
-Le palier 07 est porté par le **07** (Python) et son jumeau **07c** (C#) ; le **07b** (probabiliste) en est l'approfondissement.
-
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 07c | [Tweety-07-Extended-Frameworks-CSharp](Tweety-07-Extended-Frameworks-CSharp.ipynb) | Twin C# hybride : ADF/SetAF/EAF/VAF from-scratch (BCL, Kleene 3-valued) + lib Tweety réelle via IKVM (DLL shade versionnée à la racine, rebuildable via `dotnet-build/rebuild-7a.sh`) | C# et .NET Interactive | Licence |
-| 07b | [Tweety-07b-Ranking-Probabilistic-Python](Tweety-07b-Ranking-Probabilistic-Python.ipynb) | Sémantiques de classement (ranking) : `Categorizer`, Burden-Based, Discussion-Based, Tuples*, SAF-Based ; distributions sur sous-graphes, loteries et utilité ; section de parité cross-langage | Cadres de Dung et notions de probabilité | Licence |
-| 07bc | [Tweety-07b-Ranking-Probabilistic-CSharp](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) | Logique conditionnelle probabiliste relationnelle (IKVM, module `logics-rpcl`) : `RelationalProbabilisticConditional` (B\|A)[p], `RpclBeliefSet`, `RpclMeReasoner` (Maximum Entropy), `ReferenceWorld`, exercice de chaînage causal médical — un angle différent du 07b Python | Logique du premier ordre, probabilités et C# | Licence |
-
-### Autour de 08 et 09 — applications multi-agents
-
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 08c | [Tweety-08-Agent-Dialogues-CSharp](Tweety-08-Agent-Dialogues-CSharp.ipynb) | Twin C# dialogues argumentatifs from-scratch (BCL .NET, pas IKVM/JVM ; Dung AF + agents à commitment store + protocole Claim/Argue/Concede/Retract + loterie argumentative Monte-Carlo), scénarios de négociation immobilière et de télétravail ; puis la parité via la DLL `tweety-dialogues` | C# et .NET Interactive | Licence |
-| 09c | [Tweety-09-Preferences-CSharp](Tweety-09-Preferences-CSharp.ipynb) | Préférences .NET (IKVM, module `org.tweetyproject.preferences`) : ordres de préférence, agrégation Borda/Condorcet/Copeland, même plan que le 09 Python, exercices ; conclusion du port C# de la série | C# et .NET Interactive | Licence |
-
-### Autour de 10 et 11 — synthèse
-
-| Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
-|---|---|---|---|---|
-| 10c | [Tweety-10-MLN-CSharp](Tweety-10-MLN-CSharp.ipynb) | MLN porté .NET (IKVM, DLL `tweety-mln`) : `MarkovLogicNetwork`, formules strictes et pondérées, mêmes parties que le 10 Python, raisonneurs approximatifs et par échantillonnage ; vérification indépendante du moteur | C# et .NET Interactive | Licence |
-| 11c | [Tweety-11-Causal-CSharp](Tweety-11-Causal-CSharp.ipynb) | Twin C# moteur causal booléen from-scratch .NET : SCM booléens (atomes de fond/expliqués), observation/intervention/contrefactuel, baromètre, réseau Sprinkler (cinq verdicts), contrefactuels par mondes possibles ; parité jpype ⇔ IKVM | C# et .NET Interactive | Licence |
-
-### Concepts clés
-
-| Concept | Description |
-|---------|-------------|
-| **Logique Propositionnelle** | Opérateurs booléens, DNF, satisfaisabilité (SAT) |
-| **Logique du Premier Ordre** | Quantificateurs (∀, ∃), prédicats, fonctions |
-| **Logique de Description** | Ontologies, TBox/ABox, sous-typage, OWL |
-| **Logique Modale** | Nécessité (□) et possibilité (◇), mondes possibles |
-| **Argumentation de Dung** | Frameworks abstraits, attaques, sémantiques (grounded, stable) |
-| **Argumentation structurée** | Arguments construits à partir de prémisses et règles |
-| **Révision AGM** | Mise à jour rationnelle de croyances face à l'information contradictoire |
-| **MUS/MCS** | Sous-ensembles insatisfaisables/maximaux — identifier les conflits |
-| **Answer Set Programming** | Programmation par modèles (ASP) via Clingo |
-| **Agrégation de préférences** | Borda, Condorcet, Copeland — combiner des opinions |
-
-### Domaines d'application
-
-| Domaine | Notebooks | Exemple concret |
-|---------|-----------|----------------|
-| **Juridique** | 5, 6, 8 | Argumentation légale, débats en cour, preuve par argument |
-| **Aide à la décision** | 4, 9 | Diagnostic médical, planification de ressources, vote |
-| **Multi-agents** | 8 | Négociation automatique, protocoles de dialogue |
-| **Ontologies** | 3 | Représentations de connaissances, OWL, Web sémantique |
-| **Vérification formelle** | 2, 3, 4 | SAT/SMT solving, proof checking, model checking |
-| **LLM control** | 5, 6, 7b | Détection d'incohérences, structuration de débats, argumentation probabiliste |
-
-### Exemples concrets
-
-Derrière chaque cadre de la série se cache une application réelle ou un problème de recherche actif :
-
-- **L'argumentation de Dung** (notebook 5) est le fondement mathématique de nombreux systèmes d'aide à la décision juridique : des arguments se confrontent, les sémantiques déterminent quels arguments sont "acceptables", et le résultat guide la conclusion. C'est aussi la base des frameworks d'explicabilité des LLMs — détecter les incohérences entre réponses d'un modèle.
-- **ASPIC+ et DeLP** (notebook 6) modélisent des débats où les arguments ont une structure interne : prémisses, règles defeasibles, et priorités. Applications en aide à la décision médicale, en gestion de conflits de règles, et en vérification de contrats.
-- **La révision de croyances AGM** (notebook 4) formalise comment un système rationnel met à jour ses connaissances quand une information contradictoire arrive. Applications en intégration de données, diagnostic de bases de connaissance, et fusion de sources d'information.
-- **Les frameworks étendus** (notebook 07) généralisent Dung pour capturer des situations réelles où des arguments ont plusieurs préconditions (ADF), où des attaques ont des poids variés (WAF), ou des groupes d'arguments attaquent collectivement (SetAF).
-- **La théorie du vote** (notebook 9) est au cœur des systèmes de recommandation collective, de l'agrégation de préférences en intelligence artificielle, et des mécanismes d'incitation (mechanism design).
-
-### Du symbolique au statistique : le notebook 10 (MLN)
-
-Le notebook 10 introduit les **Markov Logic Networks**, qui font varier le « degré de logique » d'une formule via son poids `w`. À une extrémité (`w → ∞`), on retrouve la **logique classique** (un seul monde violant rend la base inconsistante) ; à l'autre (`w = 0`), la **statistique pure** (tous les mondes équiprobables). Le **paradoxe du pingouin** illustre comment ce spectre résout des cas qu'aucune des deux extrêmes ne sait traiter seule :
-
-```mermaid
-flowchart LR
-    LOGIC["<b>Logique classique</b><br/>FOL stricte<br/><i>w → ∞ (règle dure)</i><br/>un seul monde violant = ⊥"]
-    MLN["<b>Markov Logic Network</b><br/>P(world) ∝ exp(Σ wᵢ · nᵢ)<br/>chaque formule FOL = une contrainte <i>souple</i>"]
-    STAT["<b>Statistique pure</b><br/>mondes équiprobables<br/><i>w = 0 (aucune contrainte)</i>"]
-    LOGIC -.->|"poids croissant"| MLN
-    MLN -.->|"poids décroissant"| STAT
-    PENG(["<b>Paradoxe du pingouin</b> — discrimine les deux extrêmes<br/>Flies(tweety) = 0.00 : l'exception stricte « pingouin ⇒ ¬vole » l'emporte<br/>Flies(robin)  = 0.79 : la règle pondérée « oiseau ⇒ vole » seule, sans exception"])
-    MLN --> PENG
-```
-
-### L'échelle causale de Pearl (notebook 11 — Causalité)
-
-Le notebook 11 monte d'un niveau par rapport aux approches probabilistes : il distingue **corrélation** et **causalité** grâce à l'opérateur `do(X)`. Judea Pearl formalise cette distinction par une **échelle à trois niveaux**, chaque saut étant inaccessible au niveau inférieur. Le scénario du **baromètre** illustre le saut crucial entre les niveaux 1 et 2 : observer la baisse du baromètre prédit la pluie (corrélation via l'orage), mais **forcer** le baromètre à baisser ne fait pas pleuvoir (pas de causalité) :
-
-```mermaid
-flowchart TD
-    L1["<b>Niveau 1 — Association</b><br/>observe(X) → Y<br/>P(rain | drops) = <b>True</b><br/><i>corrélation : drops et rain coïncident via le confondeur storm</i>"]
-    L2["<b>Niveau 2 — Intervention</b><br/>do(X) → Y<br/>P(rain | do(drops)) = <b>False</b><br/><i>l'opérateur do ROMPT l'équation storm → drops ; drops ne porte plus d'info sur rain</i>"]
-    L3["<b>Niveau 3 — Contrefactuel</b><br/>« si X avait été différent, Y aurait-il eu lieu ? »<br/>observe(wet) ∧ ¬sprinkler → wet = <b>True</b><br/><i>twin model : rain aurait suffi à mouiller l'herbe</i>"]
-    L1 -->|"saut inaccessible à la statistique seule"| L2
-    L2 -->|"saut inaccessible à l'intervention seule"| L3
-```
-
-La signature du do-calculus — **P(rain | drops) ≠ P(rain | do(drops))** — est exactement ce que la logique classique (notebooks 1-4) et les MLN (notebook 10) restent **incapables d'exprimer** : ils ne connaissent que l'association.
-
-## Sous-séries
-
-**Recherche.** Trois objets accompagnent les notebooks sans être des marches du parcours.
-
-- Le lake [`argumentation_lean/`](argumentation_lean/README.md) : lake Lean 4 (toolchain `v4.33.0`) qui porte les fichiers `.lean` du dossier `Argumentation/` — les modules Basic, Characteristic, Extensions, Fundamental, Grounded, Synthesis, chacun avec son sibling `_en`. C'est lui que certifient 05b, 05d et 12. Voir aussi [l'inventaire Lean](LEAN_INVENTORY.md) pour les projets, modules et dépendances.
-- Le lake [`formal_logic_lean/`](../Lean/formal_logic_lean/README.md), voisin de la série : il porte le corpus **FFL épinglé** (Foundation), le module `FormalLogic.ModalZoo` et le pont `FormalLogic.ModalBridge`, mobilisés par les laboratoires 02d, 02e, 02f, 03b et 05e.
-- Le dossier [`_probes/`](_probes/) : une [sonde d'initialisation IKVM](_probes/Tweety-IKVM-Init-Probe.ipynb), instrument de mesure et non une étape d'apprentissage — elle configure le runtime IKVM, le bootstrap, charge une DLL convertie et invoque des méthodes Java recompilées ; utile pour diagnostiquer .NET après le notebook 01.
-
-Les notebooks 5 et 6 sont la **couche Tweety** de la sous-série Argumentation : ils portent les fondations de Dung et d'ASPIC+. **Argumentum**, le partenaire agentique, vit dans un dépôt externe et applique ces sémantiques à des textes. Voir [ArgumentAnalysis](../ArgumentAnalysis/README.md) pour la série partenaire, et le sous-module pour le code source de l'agent — il vit dans `ArgumentAnalysis/Argumentum`. La sous-série Argumentation a son propre parcours principal — Argumentum est un dépôt partenaire, ce README n'en est pas l'inventaire.
-
-## Installation
-
-**Pratique.** Depuis le dossier Tweety, installer les dépendances Python et ouvrir le notebook de configuration :
+Depuis le dossier de cette série, dans un environnement Python dédié, préparez les [dépendances](requirements.txt) puis ouvrez le carnet de configuration.
 
 ```bash
-# 1. Installer les packages Python
-pip install jpype1 requests tqdm clingo z3-solver python-sat
-
-# 2. Ouvrir le notebook de setup (auto-télécharge JDK + JARs)
+python -m pip install jupyter -r requirements.txt
 jupyter notebook Tweety-01-Setup-Python.ipynb
-
-# 3. Exécuter toutes les cellules, puis passer à Tweety-02
 ```
 
-JDK 17 et les JARs (modules TweetyProject 1.30 + dépendances externes : args4j, commons-math, sat4j) sont téléchargés automatiquement par le notebook de setup. Aucune installation système requise.
+Le 01 prépare un JDK 17 et les archives Java de TweetyProject, en visant la version 1.30. JPype donne accès aux classes Java depuis Python. Plusieurs carnets s’appuient sur [l’initialisation partagée](tweety_init.py), d’autres préparent directement la machine virtuelle. Si vous changez les bibliothèques chargées, redémarrez le noyau avant de reprendre l’initialisation.
 
-### Niveau mathématique attendu
+Dans l’exécution conservée du 01, la machine virtuelle démarre sans SPASS configuré. Regardez ensuite les besoins de l’exercice choisi. Le premier ordre peut mobiliser [EProver](https://eprover.org/), la logique modale [SPASS](https://www.spass-prover.org/download/binaries/), la programmation par ensembles de réponses l’exécutable Clingo, et certains cadres dialectiques un solveur SAT natif. Pour les exercices ASP, vous pouvez ajouter la bibliothèque Python avec `python -m pip install clingo`. Le 06 appelle un programme externe. Vérifiez aussi le chemin de cet exécutable.
 
-Cette série suppose une **maîtrise de base en logique et raisonnement** :
+<details>
+<summary>Diagnostiquer une installation ou un rapport vide</summary>
 
-| Concept | Utilisation dans la série | Notes de révision |
-|---|---|---|
-| Logique propositionnelle (ET, OU, NON, →) | Notebook 2 (PL), 5+ (argumentation) | Tables de vérité, DNF/CNF, satisfaisabilité |
-| Logique du premier ordre (quantificateurs) | Notebook 2 (FOL), 3 (DL) | ∀, ∃, variables, prédicats |
-| Graphes (nœuds, arêtes) | Notebook 5 (Dung AF), 07 (SetAF) | Chemins, cycles, orientés |
-| Ensembles (inclusion, union, intersection) | Partout (extensions, bases) | Ensembles finis, parties |
-| Raisonnement par récurrence | Notebook 3 (DL), 5 (sémantiques) | Principe de récurrence bien-fondée |
-
-**Inutile de maîtriser** : théorie de la preuve formelle, complexité computationnelle avancée (la complexité des sémantiques de Dung est expliquée en contexte). Les concepts logiques sont introduits progressivement dans chaque notebook.
-
-### Prérequis techniques
-
-#### Python et dépendances
+Depuis ce même dossier, inspectez d’abord les options du programme de téléchargement et la sélection du vérificateur.
 
 ```bash
-pip install jpype1 requests tqdm clingo z3-solver python-sat
-```
-
-Le fichier [requirements.txt](requirements.txt) liste les mêmes paquets (JPype1, python-sat, z3-solver, networkx, matplotlib, requests, tqdm) ; `pip install -r requirements.txt` convient aussi.
-
-#### Java/JVM
-
-- **JDK 17+** — téléchargé automatiquement (Zulu) par le notebook de setup
-- **JPype** — bridge Python ↔ Java (charge automatiquement les JARs)
-
-#### Outils externes (optionnels mais recommandés)
-
-| Outil | Usage | Installation |
-|-------|-------|--------------|
-| **Clingo 5.4+** | ASP (Answer Set Programming) | `download_tweety_tools.py --clingo` |
-| **SPASS** | Logique modale | Binaire inclus ou auto-download Linux |
-| **EProver** | FOL haute performance | Installation manuelle ou dossier inclus |
-| **Z3** | SMT solver, MARCO | `pip install z3-solver` |
-| **PySAT** | SAT/MaxSAT moderne | `pip install python-sat` |
-
-#### C#/.NET
-
-Les notebooks `-CSharp` s'exécutent avec .NET Interactive. Certains chargent les assemblages IKVM livrés à côté d'eux (`org.tweetyproject.tweety-*.dll`, placés à côté du notebook qui les charge), d'autres présentent des implémentations pédagogiques en C# pur sur la base de classes .NET, sans JVM. Les recettes de build (un `*.csproj` à `<IkvmReference>` + son POM shade par module) et leurs versions sont documentées dans [dotnet-build/README.md](dotnet-build/README.md). La version du runtime IKVM peut différer entre assemblages : suivre la recette du module utilisé.
-
-#### Lean (laboratoires et compagnons)
-
-Les laboratoires croisés Python/Lean exigent WSL et `elan` (`elan toolchain install stable`), puis la construction du lake indiqué dans leurs cellules ; le compagnon natif 05b n'a besoin que du noyau Lean (`jupyter kernelspec list` pour le vérifier).
-
-### Vérification de l'environnement
-
-```bash
-# Lancer le notebook de setup
-jupyter notebook Tweety-01-Setup-Python.ipynb
-# Exécuter toutes les cellules — il télécharge JDK, JARs, outils externes
-
-# Ou utiliser le script de validation, depuis le dossier scripts/
-python scripts/verify_all_tweety.py --quick
-```
-
-### Architecture
-
-```text
-Tweety/
-├── Tweety-NN-*.ipynb                              # les notebooks de la série (tables ci-dessus)
-├── tweety_init.py                                 # Module d'initialisation JPype/JVM
-├── requirements.txt                               # Dépendances Python (JPype1, python-sat, z3-solver, networkx, matplotlib)
-├── org.tweetyproject.tweety-*.dll                 # Assemblages .NET (shades IKVM), un par module C#
-├── dotnet-build/                                  # Build Maven/.csproj des shades IKVM
-├── libs/                                          # JARs Tweety (modules 1.30 + deps externes) — téléchargé
-├── jdk-17-portable/                               # JDK Zulu — téléchargé auto par le setup
-├── ext_tools/                                     # Solveurs externes (Clingo, SPASS, EProver) — téléchargé
-├── resources/                                     # Fichiers d'exemples — téléchargé
-├── scripts/
-│   ├── download_tweety_tools.py                  # Téléchargement des dépendances
-│   ├── verify_all_tweety.py                      # Validation
-│   ├── validate_syntax.py                        # Validation syntaxe Python
-│   ├── sat_calibration.py                        # Calibration SAT
-│   ├── sat_comparison_demo.py                    # Démo comparative SAT
-│   ├── test_*.py                                  # Tests unitaires de ces scripts
-│   └── _archive/                                  # Scripts archivés (reorganize_tweety.py)
-├── _probes/                                       # Sonde de diagnostic IKVM
-├── argumentation_lean/                            # Lake Lean 4 (modules .lean + siblings _en)
-├── LEAN_INVENTORY.md                              # Inventaire des projets Lean 4 de la série
-└── README.md                                      # Ce fichier
-```
-
-> **Note** : les dossiers `libs/`, `jdk-17-portable/`, `ext_tools/` et `resources/` sont des répertoires d'exécution (non suivis par Git, téléchargés automatiquement par `Tweety-01-Setup-Python.ipynb` ou `scripts/download_tweety_tools.py`).
-
-### Notebooks qui importent `tweety_init`
-
-Les notebooks listés ci-dessous importent le module d'initialisation `tweety_init` (JVM JPype) au lieu de dérouler eux-mêmes la configuration de la JVM :
-
-| Notebook | Cellule | Import |
-|---|---|---|
-| `Tweety-02d-FOL-Lab-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
-| `Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
-| `Tweety-03b-Modal-Lab-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
-| `Tweety-07-Extended-Frameworks-Python.ipynb` | 1 | `from tweety_init import init_tweety, EXTERNAL_TOOLS, get_tool_path, print_tools_summary` |
-| `Tweety-10-MLN-Python.ipynb` | 1 | `from tweety_init import init_tweety` |
-| `Tweety-11-Causal-Python.ipynb` | 4 | `from tweety_init import init_tweety` |
-
-Les autres notebooks Python de la série configurent la JVM eux-mêmes, dans une cellule de code dédiée — c'est le cas de `Tweety-09-Preferences-Python.ipynb` (cellule 1, « Initialisation JVM Tweety + Outils Externes »). `Tweety-05d-Stable-Synthesis-Lean-Python.ipynb` n'utilise pas la JVM.
-
-### Outils externes : script de téléchargement
-
-Un script autonome est disponible pour télécharger toutes les dépendances :
-
-```bash
-cd MyIA.AI.Notebooks/SymbolicAI/Tweety
-
-# Télécharger tout (JARs, ressources, outils)
-python scripts/download_tweety_tools.py --all
-
-# Télécharger uniquement les JARs
-python scripts/download_tweety_tools.py --jars
-
-# Télécharger uniquement les ressources
-python scripts/download_tweety_tools.py --resources
-
-# Télécharger Clingo (ASP solver)
-python scripts/download_tweety_tools.py --clingo
-
-# Voir toutes les options
 python scripts/download_tweety_tools.py --help
+python scripts/verify_all_tweety.py --check-env
+python scripts/verify_all_tweety.py --quick --analyze-outputs --notebook Tweety-01-Setup-Python --json
 ```
 
-#### Liste des dépendances
+L’installation des archives Java peut retirer d’anciennes versions. Le [guide des scripts](scripts/README.md) détaille les options de conservation et les modes qui réécrivent les carnets. Le vérificateur cherche les noms dans une liste fixe. Avec `--notebook Tweety-12`, on peut obtenir zéro erreur et une sélection vide. Lisez `notebooks_found` et les noms retenus.
 
-| Outil | Usage | Téléchargement Auto | Versionné Git |
-|-------|-------|---------------------|---------------|
-| **Clingo** | ASP (Answer Set Programming) | Oui (Win/Linux) | Oui (binaire Windows) |
-| **SPASS** | Logique Modale | Oui (Linux) | Oui (binaire + docs Windows) |
-| **EProver** | FOL haute performance | Non | Oui (installation complète) |
-| **Z3** | SMT solver, MARCO | `pip install z3-solver` | N/A (package Python) |
-| **PySAT** | SAT/MaxSAT moderne | `pip install python-sat` | N/A (package Python) |
-| **Native SAT** | Bibliothèques SAT JNI | Oui | Oui (DLLs Minisat, Lingeling) |
-| **JDK 17** | JVM pour JPype | Oui (Zulu) | Non (trop volumineux) |
-| **JARs Tweety** | Bibliothèques Java | Oui (Maven Central) | Non (trop volumineux) |
-| **Resources** | Fichiers exemples | Oui (GitHub) | Non (fichiers de données) |
+Si une note ancienne signale un module indisponible, comparez les versions et les sorties. Les classes de révision multi-agents CrMas se chargent dans la trace du 04 Python. Dans le 05, la section d’apprentissage d’un graphe reste désactivée à la suite d’une `ClassCastException`. Le reste des calculs d’extensions peut s’étudier séparément.
 
-#### Notes d'installation
+</details>
 
-##### Clingo
+### C# et .NET Interactive
 
-- Télécharge automatiquement pour Windows et Linux
-- Version 5.4.0 depuis GitHub releases (potassco/clingo)
-- Si déjà installé dans le PATH, utilise la version système
+Les fichiers `-CSharp` se lisent avec le noyau `.net-csharp`. Certains exemples reconstruisent l’algorithme avec les classes de base de .NET puis interrogent une bibliothèque Java convertie en DLL par IKVM. Cherchez à quel endroit le carnet passe d’une mise en œuvre à l’autre.
 
-##### SPASS (Windows)
+En cas d’erreur de chargement, la [sonde IKVM](_probes/Tweety-IKVM-Init-Probe.ipynb) permet de vérifier l’amorçage du moteur et le calcul d’une racine carrée par une classe Java convertie. Il reste à trouver dans l’assemblage du cours le type dont vous avez besoin. Pour le 07, par exemple, les modules SetAF et Extended ont leurs propres DLL. Le [guide de reconstruction](dotnet-build/README.md) relie chaque projet à son archive d’entrée, à la version d’IKVM et à une opération à vérifier dans le carnet.
 
-- Le téléchargement automatique n'est PAS disponible sur Windows (l'installeur ne peut pas être automatisé)
-- **Deux options** :
+### Lean et les laboratoires croisés
 
-  1. Utiliser le binaire déjà inclus dans le dépôt Git (`ext_tools/spass/SPASS.exe`)
-  2. Installation manuelle :
-     - Télécharger depuis <https://www.spass-prover.org/download/binaries/>
-     - Exécuter l'installeur `spass30windows.exe`
-     - Copier `SPASS.exe` et le dossier `SPASS-3.0/` vers `ext_tools/spass/`
+Les fichiers `-Lean-Python` s’ouvrent avec le noyau Python. Ils appellent Lean selon les commandes du laboratoire. Le [05b](Tweety-05b-Argumentation-Lean.ipynb) utilise directement un noyau Lean et importe le projet d’argumentation. Vérifiez les noyaux avec `jupyter kernelspec list`. Pour les cellules qui passent par WSL, installez aussi `elan` dans cet environnement et vérifiez le chemin du projet.
 
-##### SPASS (Linux)
+Suivez la version inscrite dans le [fichier de la chaîne de compilation](argumentation_lean/lean-toolchain). Depuis `argumentation_lean/`, la commande `lake build Argumentation` prépare les modules avec Mathlib. Les expériences de logique formelle emploient [un autre projet Lean](../Lean/formal_logic_lean/README.md) et sa version fixée de la bibliothèque Foundation. La première construction peut demander des téléchargements et de l’espace disque.
 
-- Télécharge automatiquement (version 64-bit ou 32-bit selon l'architecture)
+## Pour aller plus loin — Recherche
 
-##### EProver
+### Peut-on reproduire un désaccord entre deux solveurs ?
 
-- Doit être installé manuellement : <https://eprover.org/>
-- L'installation complète est déjà incluse dans `../ext_tools/EProver/`
-- Contient tous les utilitaires : eprover, eground, enormalizer, etc.
+Revenez à la génération aléatoire du [05 Python](Tweety-05-Abstract-Argumentation-Python.ipynb). Chaque graphe a dix arguments et le paramètre de probabilité d’attaque vaut 0,3. Dans la sortie conservée, 92 des 100 graphes admettent une extension stable. Le commentaire en compte 91. La taille moyenne de l’extension fondée passe elle aussi de 0,83 dans la sortie à 0,87 dans le commentaire. Le générateur tire de nouveaux graphes à chaque exécution.
 
-##### Bibliothèques natives SAT
+Pour comparer deux solveurs, conservez donc pour chaque tirage la liste des arguments, y compris les arguments isolés, et celle des attaques. Donnez exactement ces listes aux deux programmes. Comparez les extensions graphe par graphe, à l’ordre près. Deux solveurs qui trouvent autant de graphes avec une extension stable pourraient-ils être en désaccord sur un cas particulier ? Si vous trouvez un tel cas, retirez les attaques une à une tant que le désaccord persiste. Essayez de le trancher à la main.
 
-- DLLs Windows (Minisat, Lingeling, Picosat) pour Tweety JNI
-- Téléchargeables automatiquement ou déjà incluses dans `libs/native/`
+### Changer de terrain
 
-### Validation des notebooks
+- **Du texte au graphe.** Dans [ArgumentAnalysis](../ArgumentAnalysis/README.md), choisissez une objection en langue naturelle. Construisez deux graphes qui diffèrent par une seule attaque. Quelle phrase du texte justifie ce choix ? La [lecture transversale du cours](../../../docs/cadrage/grothendieckian-lens.md) prolonge la question du changement de représentation.
+- **Du débat à la décision.** [Choix social](../../GameTheory/SocialChoice/README.md) étudie les propriétés d’une règle de vote au-delà d’un profil. [Planification](../Planners/README.md) permet d’envisager un tour de parole comme une action soumise à des conditions.
+- **De l’intervention à la mesure.** [Infer.NET](../../Probas/Infer/Infer-05-Causal-Inference.ipynb) et [PyMC](../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb) introduisent des distributions là où notre baromètre répond par un booléen. [Émergence causale](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) demande ensuite à quelle échelle décrire le système.
 
-#### Script de vérification
+## Ressources — Tous niveaux
 
-```bash
-cd MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts
+La [documentation de l’API](https://tweetyproject.org/api/), le [code de TweetyProject](https://github.com/TweetyProjectTeam/TweetyProject) et la [documentation JPype](https://jpype.readthedocs.io/) permettent de remonter d’un appel Python à la classe Java. L’[inventaire Lean](LEAN_INVENTORY.md) situe les modules formels. Le [catalogue](../../../COURSE_CATALOG.generated.md) recense les carnets de la série.
 
-# Vérification structurelle rapide
-python verify_all_tweety.py --quick
+<details>
+<summary>Retrouver les textes de référence par question</summary>
 
-# Vérification environnement
-python verify_all_tweety.py --check-env
+| Question | Lectures |
+|---|---|
+| Que peut-on déduire ou réviser ? | *A Mathematical Introduction to Logic* (2001), *On the Logic of Theory Change* (1985). |
+| Pourquoi un argument est-il acceptable ? | *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming and n-Person Games* (1995), *Elements of Argumentation* (2008). |
+| Comment construire une objection ? | *Defeasible Logic Programming* (2004), *The ASPIC+ Framework for Structured Argumentation* (2014), *Answer Set Programming at a Glance* (2011). |
+| Comment élargir le cadre ou passer au collectif ? | *Abstract Dialectical Frameworks* (2010), *Social Choice and Individual Values* (1951). |
 
-# Analyse des sorties existantes
-python verify_all_tweety.py --analyze-outputs --verbose
+</details>
 
-# Exécution complète (lent)
-python verify_all_tweety.py --execute --verbose
-
-# Notebook spécifique
-python verify_all_tweety.py --notebook Tweety-02 --analyze-outputs
-```
-
-#### Options disponibles
-
-| Option | Description |
-|--------|-------------|
-| `--quick` | Validation structure uniquement |
-| `--check-env` | Vérifier JDK, JARs, outils |
-| `--analyze-outputs` | Analyser sorties existantes |
-| `--execute` | Exécution Papermill complète |
-| `--cell-by-cell` | Exécution cellule par cellule |
-| `--execute-missing` | Exécuter cellules sans output |
-| `--clean-errors` | Nettoyer sorties en erreur |
-| `--verbose` | Sortie détaillée |
-| `--json` | Format JSON (CI/CD) |
-
-### FAQ / Troubleshooting
-
-#### `JPypeError` ou JVM déjà démarrée
-
-Tweety utilise JPype pour intégrer la JVM. Si un notebook signale que la JVM est déjà démarrée, c'est que le notebook précédent ne l'a pas arrêtée proprement. Relancer Jupyter et exécuter depuis le notebook 1.
-
-#### Clingo non trouvé
-
-Si `clingo` n'est pas dans le PATH, utiliser le script de téléchargement :
-
-```bash
-python scripts/download_tweety_tools.py --clingo
-```
-
-Le binaire Windows sera téléchargé dans `ext_tools/`.
-
-#### EProver ne répond pas ou heap space
-
-EProver peut bloquer sur des formules FOL complexes avec égalité. La solution est d'utiliser un solveur plus léger ou de réduire la taille de la base de connaissances. Voir la section "Limitations connues" ci-dessus.
-
-#### Erreur de chargement d'un JAR Tweety
-
-Vérifier que la version Tweety dans `Tweety-01-Setup-Python.ipynb` correspond à la version téléchargée. La version recommandée est 1.30. Pour changer de version, modifier la variable `TWEETY_VERSION` puis relancer le notebook 1.
-
-#### `ClassCastException` en argumentation
-
-Le notebook 5 signale un bug connu (AF Learning — ClassCastException). La section correspondante est désactivée. Suivre les autres sections sans problème.
-
-#### JPype lent au premier appel
-
-Le premier appel à un module Java déclenche le chargement de la JVM et des classes Tweety. Attendez 5-10 secondes avant la première réponse. Les appels suivants sont rapides.
-
-#### Comment passer d'un notebook à l'autre ?
-
-Chaque notebook présuppose la configuration faite dans Tweety-01-Setup (JDK, JARs, JVM). Une fois le notebook 1 exécuté, les notebooks 2 à 12 peuvent être exécutés dans l'ordre logique de la série. Les outils externes (Clingo, SPASS, EProver) sont configurés par le notebook 1.
-
-### Versions TweetyProject
-
-| Version | Date | Nouveautés |
-|---------|------|------------|
-| **1.28** | Janvier 2025 | arg.caf, k-admissibility, API refactoring |
-| **1.29** | Juillet 2025 | arg.eaf (Epistemic AF), graph rendering |
-| **1.30** | Janvier 2026 | causal reasoning, arg.explanations, equivalence checking |
-
-La version est configurable dans `Tweety-01-Setup-Python.ipynb` (variable `TWEETY_VERSION`). La version 1.30 est recommandée — elle inclut les sémantiques de causalité, les explications en argumentation, et le checking d'équivalence de frameworks.
-
-## Pour aller plus loin
-
-**Recherche.** Les résultats formels et les limites des moteurs demandent de distinguer calcul, hypothèses et certificats.
-
-### Ponts causaux — le do-calculus au-delà du symbolique
-
-Tweety raisonne sur le do-calculus en **logique propositionnelle** : `do(X)` y est *qualitatif* — un atome forcé, un SCM réécrit, une réponse vrai/faux. C'est idéal pour *voir* la différence entre `observe` et `do` sans nombres, mais Tweety **ne chiffre pas** un effet causal ni ne lève quantitativement un paradoxe de Simpson. Les séries probabilistes du dépôt reprennent **exactement ce notebook** avec des distributions :
-
-- [Infer-05-Causal-Inference](../../Probas/Infer/Infer-05-Causal-Inference.ipynb) — le **jumeau distributionnel par message passing** : `P(Y|do(X))` calculé par mutilation de graphe en Infer.NET (EP/VMP), ajustements backdoor / front-door, paradoxe de Simpson résolu numériquement.
-- [PyMC-05-Causal-Inference](../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb) — la version **MCMC** avec l'opérateur natif `pm.do` et le contrefactuel par abduction.
-- [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) — le même `do` monte d'un cran : à **quelle échelle** un système fait-il le plus de travail causal ?
-
-Vue d'ensemble des quatre paradigmes : le [README IIT](../../IIT/README.md#ponts-causaux--le-do-calculus-de-pearl-à-travers-les-paradigmes), section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes ».
-
-### Formalisations Lean
-
-Les laboratoires confrontent certains résultats calculés par Tweety à des formalisations dans deux lakes : `argumentation_lean` (Dung, extensions, synthèse stable — notebooks 05b, 05d, 12) et [`formal_logic_lean`](../Lean/formal_logic_lean/README.md) (FOL, séquents, zoo modal — laboratoires 02d, 02e, 02f, 03b, 05e). Consulter [l'inventaire Lean](LEAN_INVENTORY.md) pour les projets, modules et dépendances, sans confondre résultat calculé et preuve vérifiée.
-
-### Ponts avec les autres séries
-
-| Série | Connection | Détails |
-|-------|------------|---------|
-| **[ArgumentAnalysis](../ArgumentAnalysis/README.md)** | Argumentation agentique | Utilise Tweety comme backend Java pour le raisonnement argumentatif. Les sémantiques de Dung (notebook 5) sont directement appliquées dans l'analyse de textes : détection de sophismes via cadres de Dung, avec Semantic Kernel pour le contrôle des LLMs. |
-| **[Lean](../Lean/README.md)** | Vérification formelle | Les logiques propositionnelles et FOL (notebooks 2-3) correspondent aux tactiques de preuve Lean. Les SAT solvers de Tweety complètent la vérification Lean ; les logiques modales et QBF s'y formalisent dans l'assistant de preuve Lean 4. |
-| **[SmartContracts](../SmartContracts/README.md)** | Méthodes formelles | La vérification formelle SC-14 (Certora/SMTChecker) utilise les mêmes solveurs SAT/SMT. La logique propositionnelle de Tweety est la base des invariants Solidity ; la révision de croyances (notebook 4) y devient une logique de mise à jour on-chain. |
-| **[SemanticWeb](../SemanticWeb/README.md)** | Logique de Description / OWL | La logique de Description (Tweety-3) est le fondement du raisonnement OWL : les ontologies OWL DL (SW-6/SW-7) utilisent les mêmes solveurs DL que Tweety — même formalisme, deux écosystèmes. |
-| **[GameTheory](../../GameTheory/SocialChoice/README.md)** | Théorie du vote | Le notebook 9 (Préférences/Vote) couvre les concepts de choix social formalisés dans `GameTheory/SocialChoice/` (Arrow, Sen, Voting) : les préférences individuelles y deviennent une fonction de choix social (Borda, Condorcet, Arrow). |
-| **[ML](../../ML/)** | Inférence causale | Le do-calculus de Pearl du notebook 11 correspond aux modèles causaux structurels (Pearl 2009) traités avec des distributions ; voir [Ponts causaux](#ponts-causaux--le-do-calculus-au-delà-du-symbolique). |
-| **[Planners](../Planners/README.md)** | Planification argumentative | Les dialogues argumentatifs (notebook 8) peuvent être modélisés comme des problèmes de planification PDDL. |
-| Lecture transversale | [La mer qui monte](../../../docs/cadrage/grothendieckian-lens.md) | Grille de lecture grothendieckienne du dépôt : changement de représentation, certification A/B/C |
-
-Tweety est le **carrefour logique** du dépôt — chaque sous-série partenaire (Lean, SemanticWeb, ArgumentAnalysis, GameTheory, SmartContracts, ML) y trouve un point d'entrée formel vers l'argumentation computationnelle. Le pipeline complet relie les **notebooks** (qui motivent la pertinence du raisonnement explicite) aux **ports C#/.NET** (qui rendent Tweety invocable sans JVM, via IKVM) et aux **lakes** (qui formalisent les théorèmes sous-jacents, comme Arrow en Lean 4).
-
-### Limitations connues
-
-Limitations constatées à l'origine sous Tweety 1.28/1.29 et toujours documentées dans les notebooks courants (série 1.30 — le notebook 4 cite les changements de package 1.28 pour CrMas, le notebook 5 le `ClassCastException`) :
-
-| Limitation | Impact | Contournement |
-|------------|--------|---------------|
-| **CrMas/InformationObject** | Section révision multi-agents échoue | API refactorisée, classe supprimée |
-| **SimpleMlReasoner** | Bloque indéfiniment | Utiliser SPASS externe |
-| **AF Learning** | ClassCastException | Bug interne, section désactivée |
-| **ADF natif SAT** | Raisonnement ADF incomplet | Nécessite solveur SAT natif (non JPype) |
-| **FOL avec égalité** | Heap space sur grandes requêtes | Utiliser EProver externe |
-
-S'y ajoutent, côté .NET, les conflits de chargement entre modules du notebook C# des logiques avancées (préférer les notebooks C# spécialisés pour étudier séparément chaque formalisme), et SPASS sous Windows, qui requiert les droits administrateur.
-
-### Modules TweetyProject couverts
-
-#### Logiques (Notebooks 2-3)
-
-| Module | Description | Notebook |
-|--------|-------------|----------|
-| `logics.pl` | Logique Propositionnelle | 2 |
-| `logics.fol` | Logique du Premier Ordre | 2 |
-| `logics.dl` | Logique de Description | 3 |
-| `logics.ml` | Logique Modale | 3 |
-| `logics.qbf` | Quantified Boolean Formulas | 3 |
-| `logics.cl` | Logique Conditionnelle | 3 |
-| `logics.mln` | Markov Logic Networks (FOL pondérée) | 10 |
-| `causal` | Raisonnement causal (do-calculus, SCM, contrefactuels) | 11 |
-
-#### Révision de Croyances (Notebook 4)
-
-| Module | Description |
-|--------|-------------|
-| `beliefdynamics` | Opérateurs de révision AGM |
-| `logics.pl.analysis` | Mesures d'incohérence |
-| `logics.pl.sat` | MUS, MaxSAT |
-
-#### Argumentation (Notebooks 5-7)
-
-| Module | Description | Notebook |
-|--------|-------------|----------|
-| `arg.dung` | Frameworks de Dung | 5 |
-| `arg.aspic` | ASPIC+ | 6 |
-| `arg.delp` | Defeasible Logic Programming | 6 |
-| `arg.aba` | Assumption-Based Argumentation | 6 |
-| `lp.asp` | Answer Set Programming | 6 |
-| `arg.adf` | Abstract Dialectical Frameworks | 07 |
-| `arg.bipolar` | Frameworks Bipolaires | 07 |
-| `arg.weighted` | Frameworks Pondérés | 07 |
-| `arg.social` | Argumentation Sociale | 07 |
-| `arg.setaf` | Attaques Collectives | 07 |
-| `arg.extended` | Attaques Récursives | 07 |
-| `arg.rankings` | Sémantiques de Classement | 7b |
-| `arg.prob` | Argumentation Probabiliste | 7b |
-
-#### Agents et Préférences (Notebooks 8-9)
-
-| Module | Description | Notebook |
-|--------|-------------|----------|
-| `agents` | Framework agents de base | 8 |
-| `agents.dialogues` | Dialogues argumentatifs | 8 |
-| `agents.dialogues.oppmodels` | Jeux grounded (ArguingAgent) | 8 |
-| `agents.dialogues.lotteries` | Loteries argumentatives | 8 |
-| `preferences` | Ordres de préférence, agrégation | 9 |
-
-Selon le notebook, certaines notions sont illustrées conceptuellement ou par une implémentation pédagogique (notamment dans les jumeaux C# from-scratch) plutôt que par un appel direct au module.
-
-### Prochaines étapes
-
-- **Appliquez l'argumentation à du texte réel** : la série **[ArgumentAnalysis](../ArgumentAnalysis/README.md)** utilise Tweety comme backend pour analyser des argumentations naturelles — c'est le terrain où les sémantiques de Dung rencontrent du langage humain.
-- **Certifiez** : les SAT/SMT solvers de Tweety et la vérification formelle partagent le même socle. La série **[Lean](../Lean/README.md)** pousse la logique jusqu'à la preuve de programmes ; **[SmartContracts](../SmartContracts/README.md)** (SC-14) l'applique aux invariants Solidity.
-- **Reliez aux ontologies** : la logique de description de Tweety-3 est le moteur de raisonnement OWL. La série **[SemanticWeb](../SemanticWeb/README.md)** (SW-6/SW-7) en fait le cœur des graphes de connaissances.
-- **Élargissez au choix social** : le notebook 9 (vote, préférences) est la porte d'entrée vers la théorie du choix social formalisée en Lean dans la série **[GameTheory](../../GameTheory/SocialChoice/README.md)** (Arrow, Sen, Voting).
-- Les ponts détaillés ci-dessus (`## Ponts avec les autres séries`) cartographient l'ensemble de ces connexions ; la [Lecture transversale](../../../docs/cadrage/grothendieckian-lens.md) les relie au fil rouge du dépôt.
-
-## Ressources
-
-**Tous niveaux.**
-
-### Références académiques
-
-| Référence | Couverture |
-|-----------|------------|
-| Dung, "On the Acceptability of Arguments" (1995) | Notebook 5, sémantiques de Dung |
-| Modgil & Prakken, "The ASPIC+ Framework" (2014) | Notebook 6, argumentation structurée |
-| Alchourrón, Gärdenfors & Makinson, "On the Logic of Theory Change" (1985) | Notebook 4, révision AGM |
-| Enderton, *A Mathematical Introduction to Logic* (2001) | Notebooks 2-3, logiques formelles |
-| Besnard & Hunter, *Elements of Argumentation* (2008) | Notebooks 5-7, théorie argumentation |
-| Brewka, Eiter & Truszczynski, "Answer Set Programming at a Glance" (2011) | Notebook 6, ASP/Clingo |
-| Russell & Norvig, *AIMA* 4e éd., ch. 7-8 | Cadre général logique et SAT |
-| Gärdenfors & Makinson (1988) | Notebook 4, enracinement épistémique (caractérisation AGM) |
-| Caminada (2006); Modgil & Caminada (2009) | Notebook 5, labellings trivalués (in/out/undec) |
-| Baroni et al. (2005) | Notebook 5, sémantique CF2 (cycles impairs) |
-| García & Simari, "Defeasible Logic Programming" (2004) | Notebook 6, DeLP |
-| Brewka & Woltran, "Abstract Dialectical Frameworks" (2010) | Notebook 07, ADF |
-| Cayrol & Lagasquie-Schiex (2005) | Notebook 07, frameworks bipolaires (BAF) |
-| Bonzon, Delobelle, Konieczny & Maudet (2016) | Notebook 7b, sémantiques de classement |
-| Arrow, "Social Choice and Individual Values" (1951) | Notebook 9, théorème d'impossibilité (choix social) |
-
-### Ressources en ligne
-
-- [TweetyProject](https://tweetyproject.org/) et sa [documentation API](https://tweetyproject.org/api/).
-- [Code source de TweetyProject](https://github.com/TweetyProjectTeam/TweetyProject) et [documentation JPype](https://jpype.readthedocs.io/).
-- [SPASS](https://www.spass-prover.org/download/binaries/) et [EProver](https://eprover.org/) pour les solveurs externes.
-- [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) pour l'inventaire et la maturité des notebooks.
-
-## Licence
-
-**Tous niveaux.** Les notebooks sont distribués sous licence MIT.
-TweetyProject est sous licence LGPL 3.0.
+Les carnets relèvent de la [licence MIT du dépôt](../../../LICENSE). TweetyProject est distribué sous licence LGPL 3.0.
