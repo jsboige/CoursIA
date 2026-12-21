@@ -77,9 +77,9 @@ Les deux routes attendent le même corps JSON. Le schéma ci-dessous indique l�
 | Champ | Convention commune aux deux calculs |
 |---|---|
 | `states`, `actions` | Listes non vides de noms distincts. En cas d'égalité, l'ordre des actions départage les choix. |
-| `T[s][a]` | Pour chaque état et chaque action, probabilités non négatives sur les destinations connues. Leur somme doit valoir 1 à 10⁻⁶ près. |
-| `R[s][a]` | Récompense immédiate moyenne finie, déjà pondérée si elle dépend de la destination. |
-| `gamma`, `theta` | Facteur d'actualisation entre 0 inclus et 1 exclu, par défaut 0,9. Seuil strictement positif, par défaut 10⁻⁶. |
+| `T[s][a]` | Pour chaque paire `(s, a)`, `T[s][a][s']` donne la probabilité d’arriver dans l’état `s'` après avoir choisi l’action `a` dans l’état `s`. Les probabilités sont non négatives et leur somme sur les destinations connues doit valoir 1 à 10⁻⁶ près. |
+| `R[s][a]` | Récompense immédiate moyenne pour la paire `(s, a)`. Elle doit être finie. Si la récompense dépend de l’arrivée, pondérez-la par les probabilités de transition avant l’appel. |
+| `gamma`, `theta` | Facteur d’actualisation `0 <= gamma < 1`, par défaut 0,9. Seuil strictement positif, par défaut 10⁻⁶. |
 | `max_iterations` | Donner un entier positif. Le plafond par défaut est de 1 000 balayages pour la valeur. Pour la politique, il est de 100 cycles et s'applique aussi aux balayages de chaque évaluation. |
 
 Le résultat contient `n_states`, les choix dans `policy`, les estimations dans `value`, le compteur propre à la méthode et `converged`. Dans les deux carnets, la modification d'une ligne de transition dont la somme tombe à 0,6 produit `status: invalid` et un champ `error` qui désigne l'état `0,0` et l'action `N`.
@@ -126,7 +126,7 @@ Pour `POST /rl/mdp-policy-iteration`, le contrat prévoit également HTTP 200. L
 - Sur ce MDP, la `policy` est identique et la `value` est proche de celle obtenue par
   itération de la valeur (tolérance absolue de `1e-3` dans le test dédié).
 
-Les erreurs de validation traitées donnent `status: invalid` avec un champ `error`. C’est le cas d’une clé de transition manquante, d’une somme incorrecte, d’une probabilité négative ou d’un facteur `gamma` hors domaine.
+En cas d’erreur de validation, les deux modules renvoient un objet de la forme `{"status": "invalid", "error": "motif du refus"}`. C’est le cas d’une clé de transition manquante, d’une somme incorrecte, d’une probabilité négative ou d’un facteur `gamma` hors domaine.
 
 ## Fichiers
 
@@ -293,4 +293,4 @@ Dans le code qui construit la grille, augmentez le coût d'un déplacement ordin
 - [Le carnet RL-05](../RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) prolonge la programmation dynamique par le Q-learning, qui permet d’apprendre des valeurs d’action à partir de transitions observées.
 - [Mode HTTP de Kernel Gateway](https://jupyter-kernel-gateway.readthedocs.io/en/latest/http-mode.html) pour le traitement des cellules annotées.
 
-La feuille fait partie du chantier [AIMA-Gateway #19571](https://github.com/jsboige/CoursIA/issues/19571). Deux carnets de service indépendants du carnet pédagogique suivent le même principe que les pilotes GameTheory, Probas/Infer, Z3-API et NLP.
+La feuille fait partie du chantier [AIMA-Gateway #19571](https://github.com/jsboige/CoursIA/issues/19571). Deux carnets de service indépendants du carnet pédagogique suivent le même principe que les pilotes [GameTheory](../../../GameTheory/gateway/README.md), [Probas/Infer](../../../Probas/Infer/gateway/README.md), [Z3-API](../../../SymbolicAI/SMT/Z3-API/gateway/README.md) et [NLP](../../../NLP/gateway/README.md).
