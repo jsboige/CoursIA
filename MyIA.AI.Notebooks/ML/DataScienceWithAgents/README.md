@@ -91,8 +91,8 @@ Les carnets lettrés ne sont pas des étapes : chacun approfondit un palier et s
 
 ### Autour du socle ML (02)
 
-- **Autour de 2.3** : [2.3b](02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb), le pont génératif par le classifieur naïf de Bayes ; [2.3c](02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb), la régression quand p > n (ridge, PCR, PLS) ; [2.3d](02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb), l'analyse discriminante linéaire et quadratique.
-- **Autour de 2.4** : [2.4b](02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb), AdaBoost écrit à la main, borne d'erreur vérifiée.
+- **Autour de 2.3** : [2.3b](02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb), le pont génératif par le classifieur naïf de Bayes ; [2.3c](02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb), la régression quand p > n (ridge, PCR, PLS) ; [2.3d](02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb), l'analyse discriminante linéaire et quadratique.
+- **Autour de 2.4** : [2.4b](02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb), AdaBoost écrit à la main, borne d'erreur vérifiée.
 - **Autour de 2.5** : [2.5b](02-ML-Cours/2.5b-Calibration-Probabilites.ipynb), la calibration des probabilités ; [2.5c](02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb), l'équité par sous-groupe ; [2.5d](02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb), la dérive de distribution au déploiement, avec des détecteurs réimplémentés puis confrontés à `alibi-detect`.
 - **Autour de 2.7** : [2.7b](02-ML-Cours/2.7b-SMO-From-Scratch.ipynb), le solveur SMO écrit à la main (conditions KKT, gap de dualité) ; [2.7c](02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb), LIBSVM lu sous le capot de `sklearn.svm.SVC`.
 - **Autour de 2.8** : [2.8b](02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb), les étapes de la borne PAC (Markov, Hoeffding, borne de l'union, ERM, complexité d'échantillon) suivies dans le lake Lean `learning_theory_lean` ; [2.8c](02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb), la carte transversale et son compagnon numérique (témoin extrémal, inégalité de Hoeffding) ; [2.8d](02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb), la convergence du Perceptron démontrée en Lean.
