@@ -59,7 +59,14 @@ jobs:
     # echec d'infrastructure (runner, pip) compterait comme un check bloquant
     # et la PR serait rouge pour une panne du runner.
     name: "SymbolicAI/Lean CSV freshness (read-only, advisory)"
-    runs-on: ubuntu-latest
+    # Forme hybride de debordement (#22944/#23016) : meme-depot ET
+    # vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale
+    # (coursia-ephemeral/coursia-linux) ; tout le reste (variable absente ou
+    # fausse, forks) retombe sur ubuntu-latest. Le cliquet #23053 refuse
+    # ubuntu-latest NU sur un workflow pull_request : ce routage lit la
+    # variable, donc le job ne rejoint pas la file hebergee quand le parc
+    # local est libre. Retour arriere = variable a 'false' ou supprimee.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
