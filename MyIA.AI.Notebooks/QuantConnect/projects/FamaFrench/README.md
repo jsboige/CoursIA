@@ -1,60 +1,112 @@
-# FamaFrench
+# FamaFrench — un score trois fois plus élevé donne-t-il trois fois plus de capital ?
 
-**Asset class:** US Factor ETFs
-**Cloud project ID:** None (local only)
+[↑ Projets QuantConnect](../README.md) · [Recherche locale](research.ipynb) · [Recherche QuantBook](quantbook.ipynb) · [Combinaison avec AllWeather](../Framework_Composite_FamaFrenchAllWeather/README.md)
 
-## Description
+Le premier jour du mois, deux fonds obtiennent des scores positifs. VLUE atteint 0,3 et QUAL 0,1. Les autres restent à zéro ou en dessous. Si le marché franchit aussi le filtre de tendance, **chacun des deux fonds reçoit 50 % du capital**. Avec le même classement, une règle proportionnelle leur aurait donné 75 % et 25 %.
 
-Factor ETF rotation strategy using risk-adjusted momentum (12m-1m return / 63d realized volatility) with skip-month.
-Universe of 5 Fama-French factor ETFs: VLUE (value), MTUM (momentum), SIZE (size), QUAL (quality), USMV (low-vol).
+Cette différence permet de lire tout le projet. Un signal peut servir à classer des titres, à décider lesquels conserver ou à répartir un budget. Il faut retrouver la décision que le code lui confie avant de juger l’intérêt de corriger un rendement par sa volatilité.
 
-SMA200 regime filter on SPY: in bear markets, rotates to USMV as risk-off asset.
-Dynamic top_n selection (all factors with positive score). Per-position stop-loss at -12%.
+## Comment lire ce README — Découverte
 
-## How to Run
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Suivez [une rotation mensuelle](#objectif--décider-quels-fonds-conserver), puis [comparez les deux carnets](#fichiers--deux-recherches-sur-les-mêmes-facteurs). Les [simulations contre témoins](#résultats--la-rotation-face-à-deux-témoins) et le contrôle des demi-séances répondent à deux questions différentes.
 
-**Lean CLI:** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/FamaFrench"`
+## Objectif — décider quels fonds conserver
+
+[`main.py`](main.py) suit cinq fonds négociés en bourse (ETF). Ils privilégient respectivement la valorisation (VLUE), le momentum (MTUM), la taille (SIZE), la qualité (QUAL) et la faible volatilité (USMV). Le cours de SPY sert de repère pour le marché.
+
+Après 282 séances de préparation, le programme calcule une tendance sur environ un an en laissant de côté le mois le plus récent. La fonction `_risk_adjusted_momentum` utilise le premier cours de la fenêtre conservée et celui de rang `-21`. Elle divise leur rendement par la volatilité annualisée des variations issues des 63 derniers cours. Un historique trop court ou une volatilité nulle écartent le score.
+
+Diviser par une volatilité strictement positive peut inverser le classement de deux fonds, tout en préservant le signe de chacun. Pour la sélection actuelle, c’est ce signe qui compte.
+
+| État au moment de la décision | Conséquence |
+|---|---|
+| Moins de deux scores disponibles | La rotation s’interrompt. Le mois est déjà enregistré et le programme ne réessaie pas chaque jour. |
+| Au moins deux scores et SPY inférieur ou égal à sa moyenne mobile simple sur 200 séances | Le modèle vise 100 % sur USMV. |
+| SPY au-dessus de sa moyenne, aucun score positif | Même repli sur USMV. Ce fonds reste exposé aux actions. |
+| SPY au-dessus de sa moyenne, au moins un score positif | Tous les fonds à score positif se partagent également le capital. Un seul peut donc recevoir 100 %. |
+
+Chaque jour, avant la décision mensuelle, `_check_stop_losses` compare les cours des positions détenues aux prix mémorisés lors du dernier rééquilibrage. Pour un prix de référence de 100, un cours observé de 88 déclenche une demande de liquidation. Le prix d’exécution peut être différent. Le programme actualise la référence lors de la rotation, y compris pour un fonds déjà détenu.
+
+## Fichiers — deux recherches sur les mêmes facteurs
+
+Les carnets explorent le nombre de fonds à retenir parmi les mieux classés. Lorsque ce nombre est fixé à l’avance, la volatilité peut modifier la sélection en déplaçant un titre de part et d’autre du dernier rang admis. C’est une différence essentielle avec le programme qui retient tous les scores positifs.
+
+| Expérience conservée sur 2 766 séances de 2015 à 2025 | [`research.ipynb`](research.ipynb) | [`quantbook.ipynb`](quantbook.ipynb) |
+|---|---|---|
+| Source des prix | Cours ajustés de `yfinance` | Historique QuantBook |
+| Meilleur repli dans l’essai consacré à ce choix | USMV, Sharpe de 0,552 | USMV, Sharpe de 0,459 |
+| Horizon retenu à l’étape suivante | 3 mois, Sharpe de 0,566 | 12 mois, Sharpe de 0,459 |
+| Nombre de facteurs avec correction de volatilité | Quatre, Sharpe de 0,596 | Trois, Sharpe de 0,466 |
+
+Les deux explorations s’accordent sur le repli et divergent ensuite. Pour localiser la première différence, aligner les cours aux dates de décision et comparer les scores à la frontière du classement. Choisir les réglages sur ces mêmes données ne permet pas de mesurer leur efficacité future.
+
+## Résultats — la rotation face à deux témoins
+
+La [comparaison du 11 novembre 2026](https://github.com/jsboige/CoursIA/issues/25615) emploie trois modes du même algorithme, sur le projet Cloud `39232628`. Les témoins détiennent SPY ou rétablissent mensuellement 60 % de SPY et 40 % de BND. Le [calcul statistique](../Paradox46Benchmarks/significance.py) part des valeurs journalières du graphique `shadow`. Il utilise un taux sans risque nul, une annualisation par la racine de 252 et une correction de Holm sur les six valeurs de p de chaque période.
+
+### Du 1er janvier 2018 au 1er janvier 2025
+
+Sur les 1 761 séances, la rotation obtient un Sharpe de **0,7495**, face à 0,7215 pour SPY et 0,7201 pour le 60/40.
+
+| Contre | Écart de Sharpe | p Ledoit-Wolf | p de Holm |
+|---|---|---|---|
+| SPY détenu | +0.028 | 0.861 | 1.000 |
+| 60/40 | +0.029 | 0.870 | 1.000 |
+
+L’avance observée ne franchit pas le seuil prévu de 0,05 contre les deux références. La stratégie reste au-dessus de SPY. La règle classe ce cas dans `INCONCLUSIVE`.
+
+### Du 1er janvier 2025 au 31 juillet 2026
+
+Sur les 395 séances suivantes, les Sharpe valent **0,874** pour la stratégie, 0,972 pour SPY et 1,066 pour le 60/40.
+
+| Contre | Écart de Sharpe | p Ledoit-Wolf | p de Holm |
+|---|---|---|---|
+| SPY détenu | −0.098 | 0.815 | 1.000 |
+| 60/40 | −0.192 | 0.640 | 1.000 |
+
+La stratégie se situe cette fois en dessous de SPY, d’où le verdict `NO BEATS`. La trace atteint bien le 31 juillet. Sur dix-neuf mois, l’incertitude reste grande et les écarts ne sont pas significatifs.
+
+<details>
+<summary>Retrouver les simulations et comparer les pertes maximales</summary>
+
+Le rapport standard QuantConnect (QC) retranche son propre taux sans risque. Le taux de croissance annuel composé est noté CAGR. Sur la première fenêtre, la pire baisse de la rotation est de 24,2 %, contre 33,6 % pour SPY et 21,7 % pour le 60/40.
+
+| Mode | Sharpe QC | CAGR | Pire baisse | Net | Ordres | Backtest |
+|---|---|---|---|---|---|---|
+| strategy | 0.446 | 11.084 % | 24.2 % | +108.82 % | 249 | `7a099a68` |
+| SPY détenu | 0.464 | 12.807 % | 33.6 % | +132.60 % | 1 | `5c880591` |
+| 60/40 | 0.354 | 8.293 % | 21.7 % | +74.73 % | 145 | `7de755d1` |
+
+Sur la seconde fenêtre, les trois portefeuilles conservent le même ordre de pertes maximales.
+
+| Mode | Sharpe QC | CAGR | Pire baisse | Net | Ordres | Backtest |
+|---|---|---|---|---|---|---|
+| strategy | 0.406 | 12.083 % | 14.5 % | +19.75 % | 68 | `af0b87f2` |
+| SPY détenu | 0.561 | 16.351 % | 18.7 % | +27.03 % | 2 | `88b38ddc` |
+| 60/40 | 0.444 | 11.228 % | 11.1 % | +18.31 % | 29 | `2807bbc3` |
+
+Le projet témoin `39232629` permet de contrôler l’ajout de la trace et des modes. En mode `strategy` sur la première période, les 249 ordres et les statistiques QC concordent au centime. La valeur finale atteint 208 821,43 dollars, soit +108,821 %, pour 575,11 dollars de frais et 4 209 471,51 dollars de volume. L’ancien relevé de zéro ordre venait de l’extraction des résultats.
+
+</details>
+
+## Exécution et diagnostic
+
+Avec [LEAN configuré](../../GETTING-STARTED.md), lancer les simulations depuis la racine du dépôt. Le programme fixe un capital initial de 100 000 sur un compte sur marge avec le modèle IBKR.
+
 ```bash
-lean backtest --project .
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/FamaFrench"
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/FamaFrench" --parameter mode spy
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/FamaFrench" --parameter mode 6040
 ```
 
-**QC Cloud:** Not yet deployed. Copy files to a new QC Cloud project to run.
+Le mode par défaut est `strategy`. Les paramètres `start_date` et `end_date` utilisent le format `AAAA-MM-JJ` et reprennent par défaut la première fenêtre. Pour comparer une autre période, appliquer les mêmes dates aux trois simulations. Les témoins se rééquilibrent trente minutes après l’ouverture de la première séance du mois. Seul `6040` souscrit à BND. Le compteur `invalid_orders` enregistre les événements de statut `CANCELED`.
 
-## Backtest Metrics (2015-2026)
+<details>
+<summary>Pourquoi le rééquilibrage du 3 juillet pouvait-il manquer ?</summary>
 
-| Metric | Value |
-|--------|-------|
-| Sharpe Ratio | 0.540 |
-| CAGR | 12.1% |
-| Max Drawdown | 24.2% |
-| Net Return | +258% |
-| Rebalance | Monthly |
+En 2017 et en 2023, le premier jour de cotation de juillet était un lundi avec clôture à 13 h, heure de New York. Une demande d’historique à cette clôture pouvait fournir environ 21 barres de moins que prévu. L’ancien calcul en demandait 257 et en exigeait au moins 252. Avec moins de deux scores exploitables, le mois pouvait passer sans décision.
 
-Note d'écart : le `Net Return | +258%` ci-dessus est le rendement net du run long de l'auteur ; le `Net +109%` de la docstring `v3.0` (`main.py`) est le rendement net de la **fenêtre alignée 2018-2025** (table ci-dessous, CAGR 11.111 % ⇒ `1.11111^7 − 1 = 109.07 %`). Les deux chiffres décrivent des fenêtres différentes, ils ne se contredisent pas. Fenêtre de cette première table : l'en-tête dit 2015-2026, le paragraphe d'interprétation ci-dessous dit « 2015-2024 » — l'écart est signalé, non tranché ici (aucun identifiant de backtest auteur n'est cité pour le départager).
-
-### Aligned baseline (2018-2025)
-
-Standardized #1630 backbone run (QC Cloud project `33251801`, backtest `697e96af`).
-
-| Metric | Value |
-|--------|-------|
-| Sharpe Ratio | 0.445 |
-| CAGR | 11.111% |
-| Max Drawdown | 24.100% |
-| Probabilistic Sharpe Ratio | 11.9% |
-| Tradeable dates | 1761 |
-
-Interprétation : le run aligné donne un Sharpe de 0,445 (troisième meilleur socle sans ML, proche des 0,454 de GlobalMacro-Regime) et un CAGR de 11,1 % (deuxième après les 14,1 % de HAR-RV-J-Kelly). La v3.0 antérieure de l'auteur indiquait un Sharpe de 0,540 et une pire baisse de 24,2 %, mais sa fenêtre exacte reste indéterminée ci-dessus ; le run aligné indique une pire baisse de 24,1 %. Ces chiffres historiques portent sur des périodes différentes qui se chevauchent : ils ne démontrent ni la robustesse de la stratégie ni l'absence de surajustement à une période. La rotation combine momentum ajusté du risque, filtre SMA200, repli sur USMV et stop par position ; elle illustre ces mécanismes plutôt qu'une exposition factorielle statique.
-
-Le chiffre historique de 0,684 pour le composite est conservé comme résultat rapporté : il ne démontre pas que le framework apporte de la valeur par rapport à cette rotation autonome, car l'identité des fenêtres, des implémentations et du protocole de comparaison n'est pas établie par ces chiffres. La [mesure du composite](../Framework_Composite_FamaFrenchAllWeather/README.md#mesure-19621--no-beats) conclut elle-même à `NO BEATS` et ne démontre pas d'apport de Sharpe de sa tranche factorielle. Le test de ligue ci-dessous compare la stratégie autonome à SPY et au 60/40 : `INCONCLUSIVE` sur 2018–2025 et `NO BEATS` sur la courte fenêtre 2025–2026. La promotion Tier 4 → 2 (Historique) rappelle le classement antérieur. `totalOrders = 0` était un artefact d'extraction du wrapper ; le contrôle ultérieur ci-dessous compte 249 ordres.
-
-## Demi-séances (#20286)
-
-Quand le 3 juillet tombe un lundi, c'est à la fois le premier jour de cotation du mois et une demi-séance qui ferme à 13:00, heure de New York : en 2017 et en 2023 sur les fenêtres ci-dessus. Sur la tranche de clôture d'une demi-séance, `history()` rend environ 21 barres journalières de moins que demandé (mesuré dans #20286 sur un autre projet). `_risk_adjusted_momentum` demandait `lookback + 5` barres et rejetait le titre sous `lookback`. Il restait moins de deux scores, et `rebalance` sortait sans rien écrire dans le journal. Ces mois-là passaient sans rééquilibrage : juillet 2023 sur 2018-2024, juillet 2017 et juillet 2023 sur 2015-2024.
-
-Correctif dans `main.py` : `_risk_adjusted_momentum` demande le double de barres et garde les `lookback + 5` dernières. Sur une séance pleine, ce sont les mêmes barres qu'avant. Aucune ligne du journal ne montre l'historique court : la cause se déduit du code, et le retour des mois manquants avec ce seul changement la confirme.
-
-Mesure sur les nœuds QC, frais de courtage inclus, protocole fixé avant les backtests ([#20286, c.6115594357](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6115594357)) :
+Le programme demande désormais 514 barres et conserve les 257 dernières au maximum. Sur une séance normale, les bornes du score restent les mêmes. Le [contrôle apparié](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6115594357) compare les simulations suivantes avec frais.
 
 | Fenêtre | Variante | Mois rééquilibrés | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -65,97 +117,22 @@ Mesure sur les nœuds QC, frais de courtage inclus, protocole fixé avant les ba
 | 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 19 / 19 | 0.524 | 14.234 % | 14.5 % | 66 | `7da7535966e9266b2a5ba2600dd49d78` |
 | | après | 19 / 19 | 0.524 | 14.234 % | 14.5 % | 66 | `137d3bd124123133eb4d4426e3599d7e` |
 
-Sharpe calculé par QC, taux sans risque inclus. Les quatre prédictions fixées d'avance ont tenu :
+Les seuls mois récupérés sont ceux des deux lundis. En 2017, le calcul ne demande aucun ordre. En 2023, il en demande deux sur SIZE et USMV. Avant ces dates, les ordres concordent en date, symbole et quantité malgré un ordre de soumission différent le 1er juillet 2016. La dernière période ne commence aucun mois par une demi-séance et les résultats concordent au centime. L’écart de Sharpe QC est nul au millième, sous le seuil de 0,05 du contrôle de calendrier.
 
-- les rééquilibrages des lundis 3 juillet reviennent ;
-- avant le premier de ces lundis, les ordres sont identiques (date, titre, quantité) ; sur 2015-2024, le 2016-07-01, les mêmes ordres partent dans un autre ordre de soumission ;
-- les dates de rééquilibrage sont celles d'avant, plus les lundis ;
-- hors échantillon, aucun mois ne commence par une demi-séance, et les deux variantes sont identiques au centime.
+</details>
 
-L'effet est minime. Le rééquilibrage du 2017-07-03 n'envoie aucun ordre, et celui du 2023-07-03 en envoie deux, sur SIZE et USMV. Les écarts suivants viennent de ces deux ajustements. L'écart de Sharpe est nul au millième, sous le seuil de 0.05 fixé d'avance, et les chiffres publiés plus haut ne sont pas réécrits. Ce n'est pas un verdict de stratégie : il s'agit de la correction d'un défaut, mesurée sur des fenêtres déjà vues.
+<details>
+<summary>Situer les mesures historiques et la stratégie composite</summary>
 
-## Verdict de ligue (#25615)
+La simulation `697e96af` du projet `33251801` couvre les 1 761 dates de la fenêtre 2018–2025. Elle rapporte un Sharpe QC de 0,445, une croissance annualisée de 11,111 %, une pire baisse de 24,100 % et un ratio de Sharpe probabiliste de 11,9 %. Sept ans de capitalisation à ce taux donnent environ +109,07 %.
 
-Mesure de la rotation de facteurs contre les deux références de la ligue — **SPY détenu** et
-**60/40** (SPY 60 % / BND 40 %, rééquilibré en début de mois) — sur les deux fenêtres du
-protocole. Tous les chiffres proviennent de QC Cloud (projet `39232628`), lus à
-`completed: true` le 2026-11-11.
+Un ancien relevé de la version 3.0 mentionne +258 %, un Sharpe de 0,540, une croissance de 12,1 % et une pire baisse de 24,2 %. Il donne deux fins de période, 2024 et 2026, pour un départ en 2015. Faute d’identifiant de simulation, sa fenêtre exacte reste incertaine.
 
-### Contrôle d'innocuité
+Le Sharpe de 0,684 autrefois associé au composite ne permet pas d’isoler l’effet de cette rotation. La [comparaison avec AllWeather](../Framework_Composite_FamaFrenchAllWeather/README.md#mesure-19621--no-beats) examine directement la poche factorielle dans son portefeuille et conclut à `NO BEATS`. Le [registre historique](../../../../docs/qc/qc-strategies-status.md) rassemble des mesures de périodes différentes.
 
-Le code actuel est rejoué le même jour dans un projet séparé (témoin `39232629`). Le mode
-`strategy` du code modifié reproduit les ordres et les statistiques QC du témoin **au centime**
-: 249 ordres, Sharpe 0.446, CAGR 11.084 %, pire baisse 24.2 %, net 108.821 %, equity
-$208 821.43, frais −$575.11, volume $4 209 471.51. Le paramètre `mode`, la trace `shadow` et le
-compteur `invalid_orders` ne modifient pas le comportement du mode `strategy`.
+</details>
 
-### Fenêtre 1 — 2018-01-01 → 2025-01-01 (dans l'échantillon, 1761 séances)
+## Références
 
-| Mode | Sharpe QC | CAGR | Pire baisse | Net | Ordres | Backtest |
-|---|---|---|---|---|---|---|
-| strategy | 0.446 | 11.084 % | 24.2 % | +108.82 % | 249 | `7a099a68` |
-| SPY détenu | 0.464 | 12.807 % | 33.6 % | +132.60 % | 1 | `5c880591` |
-| 60/40 | 0.354 | 8.293 % | 21.7 % | +74.73 % | 145 | `7de755d1` |
-
-### Fenêtre 2 — 2025-01-01 → 2026-07-31 (hors échantillon, 395 séances)
-
-La fin effective, lue sur la trace, est le 2026-07-31 : la fenêtre n'est pas rognée par la
-coupure de fin des nœuds QC. Elle ne couvre qu'environ 19 mois — sa puissance statistique est
-faible, et c'est dit dès le protocole.
-
-| Mode | Sharpe QC | CAGR | Pire baisse | Net | Ordres | Backtest |
-|---|---|---|---|---|---|---|
-| strategy | 0.406 | 12.083 % | 14.5 % | +19.75 % | 68 | `af0b87f2` |
-| SPY détenu | 0.561 | 16.351 % | 18.7 % | +27.03 % | 2 | `88b38ddc` |
-| 60/40 | 0.444 | 11.228 % | 11.1 % | +18.31 % | 29 | `2807bbc3` |
-
-### Significativité (taux sans risque nul)
-
-`Paradox46Benchmarks/significance.py`, sur les traces `shadow` journalières (contrat #18923).
-Le Sharpe est annualisé par racine de 252, taux sans risque nul : il ne recopie pas le Sharpe
-QC, qui retranche le taux. Correction de Holm sur les six p-valeurs de chaque fenêtre.
-
-**Fenêtre 1** — Sharpe 0-rate : strategy **0.7495**, SPY détenu 0.7215, 60/40 0.7201.
-
-| Contre | Écart de Sharpe | p Ledoit-Wolf | p de Holm |
-|---|---|---|---|
-| SPY détenu | +0.028 | 0.861 | 1.000 |
-| 60/40 | +0.029 | 0.870 | 1.000 |
-
-**Fenêtre 2** — Sharpe 0-rate : strategy **0.874**, SPY détenu 0.972, 60/40 1.066.
-
-| Contre | Écart de Sharpe | p Ledoit-Wolf | p de Holm |
-|---|---|---|---|
-| SPY détenu | −0.098 | 0.815 | 1.000 |
-| 60/40 | −0.192 | 0.640 | 1.000 |
-
-### Verdict
-
-- **Fenêtre 1 : `INCONCLUSIVE`.** L'écart de Sharpe est positif contre les deux références,
-  mais sa p de Holm (Ledoit-Wolf) vaut 1.000, très au-dessus de 0.05 : le `BEATS` n'est pas
-  atteint. Le Sharpe ponctuel de la stratégie n'est pas inférieur à celui de SPY détenu : le
-  `NO BEATS` non plus.
-- **Fenêtre 2 : `NO BEATS`.** Le Sharpe ponctuel de la stratégie est inférieur à celui de SPY
-  détenu (0.874 < 0.972), et l'écart est négatif contre les deux références, sans être
-  significatif sur 19 mois.
-
-### Lecture
-
-Le registre `docs/qc/qc-strategies-status.md` classait la rotation *Needs-improvement* sur une
-seule mesure (Sharpe QC 0.445 sur 2018-2025). Ce verdict l'affine : la rotation ne bat pas SPY
-détenu sur la fenêtre codée — l'écart de Sharpe est de l'ordre du bruit — et elle reste en
-deçà en hors-échantillon. Le filtre SMA200 et le repli sur USMV améliorent la pire baisse
-(24.2 % contre 33.6 % en fenêtre 1), pas le Sharpe. Ce n'est pas un verdict de suppression :
-c'est la mesure manquante, posée sur les deux fenêtres du protocole et contre les deux
-références de la ligue.
-
-## Files
-
-- `main.py` - Strategy (v3, risk-adjusted momentum with skip-month)
-- `research.ipynb` - Factor analysis and signal robustness tests
-- `quantbook.ipynb` - Reproduction QuantBook de l'analyse exploratoire sur les donnees natives QC (validation pre-backtest)
-
-## References
-
-- Fama & French (1993), "Common risk factors in the returns on stocks and bonds"
-- Barroso & Santa-Clara (2015), "Momentum has its moments"
+- *Common risk factors in the returns on stocks and bonds* (1993), pour la notion de facteur.
+- *Momentum has its moments* (2015), pour le lien entre tendance et volatilité.
