@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-21
 
 # Palier 15 « Lentilles et représentations ICT » — note de conception (tête ICT-20)
 
