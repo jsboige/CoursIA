@@ -47,6 +47,14 @@ Deux limites doivent être sues d'entrée : un détecteur signale des passages �
 - **Vous voulez creuser un palier** : ouvrez sa section dans [Approfondissements](#approfondissements--approfondissement) ; les lettres prolongent un numéro, elles ne sont ni des jumeaux ni une autre version du carnet principal.
 - **Vous cherchez la recherche en cours** : voyez les [parcours spécialisés](#sous-séries--approfondissement-puis-recherche) et [Pour aller plus loin](#pour-aller-plus-loin--recherche).
 
+### Lire un désaccord sans en perdre la raison
+
+Un rapport conclut qu’un dispositif fonctionne partout parce qu’un essai a réussi dans un établissement. Une objection conteste le résultat de l’essai. Une autre accepte le résultat et refuse la généralisation. La différence est décisive pour la suite du débat. Refaire la mesure peut répondre à la première objection. Pour la seconde, il faut justifier le passage d’un établissement à tous les autres.
+
+Commencez par [le modèle de Toulmin](Argumentation-01-Toulmin-Model-Python.ipynb). Séparez la donnée, la conclusion et la garantie qui autoriserait à les relier. Dans [le cadre de Dung](Argumentation-03-Dung-AF-Semantics-Python.ipynb), tracez ensuite une flèche de l’objection vers l’argument. Une fois les deux rapports réduits au même graphe, aucune sémantique calculée sur ce seul graphe ne pourra retrouver la différence de départ.
+
+Le [carnet sur la perte de structure](Argumentation-03e-Perte-Structure-Dung-ASPIC-FOL-Python.ipynb) confronte précisément deux débats dont la projection est identique. ASPIC+ conserve le point où porte l’attaque. Une traduction en logique du premier ordre permet d’exhiber un monde où une observation existentielle est vraie et la conclusion universelle fausse. Revenez au rapport et désignez la phrase à reformuler. La [vérification formelle](Argumentation-05-Formal-Verification-Python.ipynb) devient utile à la lecture quand on sait rapporter son témoin aux mots de l’auteur.
+
 ## Parcours principal — découverte, puis licence
 
 **Découverte.** Une ligne par numéro nu. Les jumeaux Python, C# et Rust d'un même numéro partagent la ligne et se lisent indépendamment ; les lettres du palier n'apparaissent que comme liens courts dans la dernière colonne. L'ordre des numéros est un ordre de lecture, pas une chaîne d'exécution obligatoire : 01, 03 et 04 sont des fondations autonomes, le fil du pipeline passe par 00, 02, 05, 07 et 08, et 06 suppose 05 pour la logique et 08 pour l'état partagé.
@@ -148,6 +156,12 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 | 08d | [Restitution en trois actes](Argumentation-08d-Restitution-3-Actes-Python.ipynb) | Transformer le résultat dimensionnel d'une analyse en récit lisible : scaffold déterministe (contrat des trois actes, bande de verdict conditionnée à la couverture réelle, extraction de preuves, règle de tissage, rendu fail-loud) et narration par un modèle conduit, sans jamais lui laisser décider de l'honnêteté du rapport | État d'analyse du 08 ; le SDK `openai` et une clé dans `.env` pour la narration réelle — sans clé, repli explicite | Approfondissement |
 | 08e | [Profil d'argument](Argumentation-08e-Argument-Profile-Python.ipynb) | Réunir les dimensions de l'analyse (sophismes, qualité, contre-arguments, croyances JTMS, résultats formels) dans une fiche par argument : baseline remplie à la main, puis même travail par les agents, et comparaison dimension par dimension | 02 et 06 ; un service compatible OpenAI (`VLLM_BASE_URL`, `VLLM_MODEL_ID`, `VLLM_API_KEY`) pour la partie agentique | Approfondissement |
 | 08f | [Synthèse multidimensionnelle](Argumentation-08f-Synthese-Multidimensionnelle-Python.ipynb) | Choisir un niveau d'analyse (light, standard, full) dans le catalogue `workflow_levels.py` : relever et requêter, attaquer, puis décider, synthétiser et prouver les absences ; documenter les dimensions réellement disponibles plutôt qu'une couverture fictive | 03, 07c et 08e ; runtime Tweety et spaCy ; aucun appel de modèle ni clé | Approfondissement |
+
+### À quel moment un assistant d’analyse s’est-il trompé ?
+
+Conservez ensemble l’extrait d’origine, les propositions extraites, leurs relations et le résultat du raisonneur. Demandez à deux lecteurs de contrôler des passages différents. Le premier vérifie qu’une restriction de population ou une exception est encore présente dans la traduction. Le second essaie d’invalider la conclusion **en acceptant cette traduction**. Leurs verdicts peuvent diverger sans contradiction.
+
+La [comparaison entre modèle de langage et solveur](Argumentation-05d-Quatre-Bras-LLM-Solveur-Python.ipynb) donne matière à cet exercice. Les quatre procédures sont confrontées à neuf problèmes sur trois graines. Sur une épreuve de cette taille, un ou deux cas peuvent changer le classement. Lisez les traductions sur lesquelles elles divergent. Une traduction syntaxiquement acceptable peut avoir perdu une prémisse. Retrouvez ensuite dans les parcours d’orchestration et d’observation les traces qui permettraient d’attribuer l’erreur à l’extraction, à l’inférence ou à la restitution.
 
 ## Sous-séries — approfondissement, puis recherche
 
