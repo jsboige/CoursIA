@@ -1142,9 +1142,9 @@ Les chiffres du papier sont cités comme tels, jamais mêlés aux nôtres
 
 > *Provenance : carnet 2 de la sous-série Compression (format Origami), EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
 ",,,,,,,,3abd86a10e57cdca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,c4bd9fe3,markdown,fr,03d3ea6085801821,"# Compression-03 — LZ77 : compresser par références dans une fenêtre glissante
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,c4bd9fe3,markdown,fr,d45feba02b893539,"# Compression-03 — LZ77 : compresser par références dans une fenêtre glissante
 
-**Navigation** : [Index de la série](README.md) | [Compression-02 — Huffman canonique](Compression-02-HuffmanCanonique-Python.ipynb) | [Compression-04 — ANS](Compression-04-ANS-Python.ipynb) | [Jumeau C#](Compression-03-LZ77-CSharp.ipynb)
+**Navigation** : [Index de la série](README.md) | [Compression-02 — Huffman canonique](Compression-02-HuffmanCanonique-Python.ipynb) | [Compression-04 — ANS](Compression-04-ANS-Python.ipynb) | [Jumeau C#](Compression-03-LZ77-CSharp.ipynb) | [Compagnon Lean 03c — DEFLATE, zlib et gzip](Compression-03c-Deflate-zlib-Lean.ipynb) | [Suivant >>](Compression-03b-LZMA-LZMA2-Python.ipynb)
 
 > **Public : Licence.** Prérequis : [Compression-01](Compression-01-ShannonFano-Prefixe-Python.ipynb)
 > (codes préfixes, entropie de Shannon) et
@@ -1165,7 +1165,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Py
 > comme le font zstd et zlib ; chiffrer le coût d'un triplet ; mesurer honnêtement un débit
 > de recherche naïve contre une recherche par tableau de suffixes, et situer les deux face à
 > zlib.
-",,,,,,,,03d3ea6085801821,,,,,,,,,,,,,,,
+",,,,,,,,d45feba02b893539,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,bc7e4f93,code,fr,0ca4a60bb495d833,"import hashlib
 import math
 import statistics
@@ -1191,7 +1191,7 @@ Si la suite d'octets qui arrive est identique à une suite déjà vue à distanc
 émet le couple (décalage $= d$, longueur $= \ell$) : « recopie $\ell$ octets pris $d$
 positions en arrière ». Commençons par voir de propres répétitions dans le corpus.
 ",,,,,,,,06fab6fb1a4e8c86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,9d44da15,code,fr,597feac2efe1c0af,"CORPUS = Path(""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,9d44da15,code,fr,0765480f1df3650b,"CORPUS = Path(""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
 # Le corpus est stocké en LF ; un checkout Windows (core.autocrlf=true) le présente en
 # CRLF. Normaliser ici rend l'extrait — donc tous les chiffres du carnet — identique
 # quel que soit le poste, au lieu de dépendre des fins de ligne du checkout.
@@ -1212,7 +1212,7 @@ gram, positions = max(positions_par_gram.items(), key=lambda kv: len(kv[1]))
 print(f""\n16-gramme le plus répété : {len(positions)} occurrences"")
 print(f""  contenu  : {gram!r}"")
 print(f""  1re pos. : {positions[0]}, 2e pos. : {positions[1]}, ""
-      f""écart : {positions[1] - positions[0]} octets"")",,,,,,,,597feac2efe1c0af,,,,,,,,,,,,,,,
+      f""écart : {positions[1] - positions[0]} octets"")",,,,,,,,0765480f1df3650b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,aa1d03e0,markdown,fr,ec6112092cec4cf8,"### Lecture.
 
 Mesuré : dans les seuls 16 premiers Kio, le 16-gramme le plus fréquent revient trois
@@ -1599,11 +1599,10 @@ incrémentales). zlib, mesuré à côté sur la même tranche, est l'ordre de gr
 implémentation C soignée de la même idée — l'écart avec du Python pédagogique est le
 fait du langage autant que des algorithmes, et c'est affirmé ici plutôt que caché.
 ",,,,,,,,c1de3b3e1096ad7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,fb6e6e32,markdown,fr,f006402b07fe9bc6,"## Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,fb6e6e32,markdown,fr,0de677fc2b1fc90c,"## Exercices
 
-Trois exercices progressifs, directement outillés par les sections précédentes. Chaque
-stub s'exécute sans erreur ; complétez-le, la cellule de test affiche le verdict.
-",,,,,,,,f006402b07fe9bc6,,,,,,,,,,,,,,,
+Quatre exercices progressifs, directement outillés par les sections précédentes. Chaque
+stub s'exécute sans erreur ; complétez-le, la cellule de test affiche le verdict.",,,,,,,,0de677fc2b1fc90c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,643cc4dc,markdown,fr,498cdf4623e8a2c7,"### Exercice 1 — La taille du décodé, sans décoder
 
 Un flux de jetons LZ77 détermine exactement la taille de sa sortie : chaque littéral
@@ -1683,7 +1682,7 @@ if essai is not None:
 else:
     print(""Exercice à compléter"")
 ",,,,,,,,3b387cbb6afdff38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,2c5c0804,markdown,fr,beea0ec33422b6e1,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,2c5c0804,markdown,fr,467aba483f63d26e,"## À retenir
 
 | Notion | Ce qu'elle dit | Où la voir |
 |---|---|---|
@@ -1742,13 +1741,16 @@ mesure le langage et le modèle, pas la fenêtre (section 6).
 - **Carnet voisin** : [Compression-04b — codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb), où la double
   couche devient des codecs de production (zstd, brotli, lzma) mesurés sur
   banc.
+- **Compagnon formel** : [Compression-03c — DEFLATE, zlib et gzip sous Lean 4](Compression-03c-Deflate-zlib-Lean.ipynb) — la double
+  couche DEFLATE lue dans un vrai codec écrit en Lean 4 : aller-retour prouvé,
+  interop mesurée avec la zlib de Python.
 - La double couche en format publié : DEFLATE, RFC 1951 (zlib) — citée
   section 5.
 
 Le fil complet de la série : [EPIC #18706](https://github.com/jsboige/CoursIA/issues/18706).
 
 > *Provenance : carnet 3 de la sous-série Compression (format Origami), EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
-",,,,,,,,beea0ec33422b6e1,,,,,,,,,,,,,,,
+",,,,,,,,467aba483f63d26e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,c9f84e2a,markdown,fr,09c42ff60c0607ad,"# Compression 04 — Codage entropique ANS (rANS et tANS)
 
 **Navigation** : [Index de la série](README.md) | [Version C#](Compression-04-ANS-CSharp.ipynb) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-04b — Codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb) | [Compression-04c — Codage arithmétique](Compression-04c-CodageArithmetique-Python.ipynb)
@@ -18047,7 +18049,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflat
   let r ← IO.Process.output { cmd := ""python3"", args := #[""-c"", py] }
   IO.print r.stdout
   if r.exitCode != 0 then IO.println s!""python3, code {r.exitCode} : {r.stderr}""",,,,,,,,ed93aab417bbb6f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,a6667839,markdown,fr,c7f73547c6b8a1f1,"**Lecture** — 37 déclarations `@[extern]` dans `Zip/`, 4 fichiers C, 4 cibles `extern_lib` : c'est l'ordre de grandeur de ce que la preuve ne couvre pas. La preuve porte sur les corps Lean de référence de ces primitives, pas sur l'implémentation que le compilateur substitue ; les cibles portent les primitives que le README énumère (lectures de mots, copie sur place, extension de tampon, inflate rapide), et le README ajoute que la bibliothèque vérifie l'égalité par des balayages de conformance à l'exécution : un contrôle, pas une preuve.",,,,,,,,c7f73547c6b8a1f1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,a6667839,markdown,fr,01d38d515756f18d,"**Lecture** — 37 déclarations `@[extern]` dans `Zip/`, les fichiers C qui les portent, 4 cibles `extern_lib` : c'est l'ordre de grandeur de ce que la preuve ne couvre pas. La preuve porte sur les corps Lean de référence de ces primitives, pas sur l'implémentation que le compilateur substitue ; les cibles portent les primitives que le README énumère (lectures de mots, copie sur place, extension de tampon, inflate rapide), et le README ajoute que la bibliothèque vérifie l'égalité par des balayages de conformance à l'exécution : un contrôle, pas une preuve.",,,,,,,,01d38d515756f18d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,1e85860c,markdown,fr,fd333638025d8099,"### Interpréteur et code compilé : deux exécutions de la même fonction
 
 Les sommes de contrôle sont un endroit commode pour regarder l'écart entre interpréteur et code compilé, car elles s'évaluent dans le noyau. `Crc32.Native.crc32` est du Lean pur — aucune marque `@[extern]` : sa définition est une table de 256 entrées et un `foldl` sur les octets. L'interpréteur du kernel exécute ce corps ; le programme compilé exécute la même fonction en code natif. La cellule fait les deux sur le même mot, `""DEFLATE""`, et définit au passage `moteur`, le raccourci qui lancera `deflate_cli` pour tout le reste du carnet.",,,,,,,,fd333638025d8099,,,,,,,,,,,,,,,
@@ -18199,7 +18201,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflat
 - **Pas de LZMA.** `lean-zip` couvre DEFLATE, zlib et gzip ; le pli 03b (LZMA et LZMA2) reste hors de portée.
 - **Aucune mesure de vitesse.** Le programme compilé n'imprime aucune durée : un temps dépend de la machine qui l'exécute, et les sorties de ce carnet sont reproductibles d'une exécution à l'autre. Rien ici ne dit lequel de `lean-zip` ou de `zlib` est le plus rapide.
 - **Le C n'est pas prouvé.** Les preuves portent sur les corps Lean de référence des primitives `@[extern]` ; leur version C est réputée équivalente, contrôlée par les balayages de conformance de la bibliothèque (section 3).",,,,,,,,447876d3e97e0554,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3b6568c9,markdown,fr,a925982f5deadc4a,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3b6568c9,markdown,fr,ed20e0508b9c0c49,"## À retenir
 
 | Ce que le carnet montre | Où | Statut |
 |---|---|---|
@@ -18207,12 +18209,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflat
 | Instances vérifiées par le noyau : `allerRetourZlibLean`, `allerRetourGzipLean`, `allerRetourBrutLean` | section 2 | **prouvé** |
 | Base de confiance : 3 axiomes de base + 97 (zlib, gzip) ou 96 (brut) certificats `bv_decide` ; aucun `sorryAx` | section 3 | **prouvé** (l'axiome natif est la part admise) |
 | Cadrage zlib/gzip : tailles, `CMF`/`FLG`, `FLEVEL`/`FCHECK`, Adler-32, CRC-32, ISIZE | sections 5–6 | prouvé pour les en-têtes (`compress_cmf`, `compress_header_check`, `compress_header_bytes`, `compress_size`), **mesuré** octet par octet |
-| 37 marques `@[extern]`, 4 fichiers C, 4 cibles `extern_lib` | section 3 | hors preuve : confiance C, contrôlée par conformance |
+| 37 marques `@[extern]`, leurs fichiers C, 4 cibles `extern_lib` | section 3 | hors preuve : confiance C, contrôlée par conformance |
 | Aller-retour mesuré sur 7 échantillons × 2 niveaux × 3 cadrages | section 4 | mesuré |
 | 21 altérations, 19 refus, 2 acceptations au plafond exact | sections 7–8 | mesuré |
 | Interop Python : 16 lectures (8 chaque sens) identiques ; les tailles, elles, diffèrent sur le texte | section 9 | mesuré |
 
-**La frontière, en une phrase** : le noyau garantit que `lean-zip` relit ce que `lean-zip` a écrit ; tout ce qui touche au format partagé — conformité aux RFC, interopérabilité, taille, refus — est mesuré ici sur un banc, pas prouvé.",,,,,,,,a925982f5deadc4a,,,,,,,,,,,,,,,
+**La frontière, en une phrase** : le noyau garantit que `lean-zip` relit ce que `lean-zip` a écrit ; tout ce qui touche au format partagé — conformité aux RFC, interopérabilité, taille, refus — est mesuré ici sur un banc, pas prouvé.",,,,,,,,ed20e0508b9c0c49,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,d9bc1a77,markdown,fr,b351fd0359c544e6,"## Vérifiez votre compréhension
 
 1. Que suppose exactement le théorème `zlib_decompressSingle_compress` ? Que conclut-il ?
@@ -18257,3 +18259,88 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflat
 - **Le moteur compilé** : [DeflateCLI.lean](Compression_deflate_lean/DeflateCLI.lean) — les commandes `corpus`, `roundtrip`, `sizes`, `header`, `bound`, `errors`, `checksums`, `interop-write`, `interop-verify`, et leur mise en forme.
 
 **Navigation** : [Index de la série](README.md) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-03b — LZMA et LZMA2](Compression-03b-LZMA-LZMA2-Python.ipynb) | [Le lac dédié](Compression_deflate_lean/)",,,,,,,,60b634920f2d51fb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,8829dea1,markdown,fr,b13e3f0473a6224d,"### Exercice 4 — La distance de compression
+
+Deux textes se comparent sans aucune connaissance linguistique, par la seule
+co-compression. Pour un fragment $b$ de $B$ et une référence $A$, notez $L(X)$ la
+taille compressée de $X$ (ici `zlib`) : le coût du fragment sous le code de $A$ est
+$\Delta_{Ab} = L(A+b) - L(A)$. L'article de Benedetto, Caglioti et Loreto
+(*Language Trees and Zipping*, 2002) retranche le coût du fragment sous son propre
+code pour estimer l'entropie relative — équation 1 :
+$S_{AB} = (\Delta_{Ab} - \Delta_{Bb})/|b|$.
+
+Écrivez `distance_relative(a, b, taille_fragment)` qui renvoie cette quantité en
+octets par caractère, puis classez `INCONNU` en choisissant la référence qui donne
+le $S$ le plus faible : c'est la reconnaissance de langue de l'article, correcte
+dès une vingtaine de caractères.
+
+**Témoin négatif obligatoire.** Deux textes de la *même* langue doivent donner une
+distance plus faible que deux textes de langues différentes ; sinon l'exercice
+mesure le hasard, pas la langue.
+
+**Deux limites à garder à l'esprit.** `zlib` n'atteint pas la limite de Shannon : la
+valeur obtenue est une *estimation empirique*, pas la cross-entropy elle-même. Et
+$S_{AB}$ telle quelle ne satisfait pas l'inégalité triangulaire ; l'article
+symétrise et normalise autrement (équation 2),
+$S_{AB} = (\Delta_{Ab} - \Delta_{Bb})/\Delta_{Bb} + (\Delta_{Ba} - \Delta_{Aa})/\Delta_{Aa}$,
+pour en faire une distance propre à un arbre de parenté.
+
+Les deux textes français sont des tranches du *Horla* de Maupassant (le corpus du
+carnet) ; anglais et allemand viennent de la Déclaration universelle des droits de
+l'homme — le document sur lequel l'article de 2002 bâtit son arbre.",,,,,,,,b13e3f0473a6224d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,a8116330,code,fr,265ddb23c1817664,"# Cinq textes : deux tranches du Horla (FR, le corpus du carnet), deux articles de
+# la DUDH (EN, DE), et un texte inconnu (EN) a classer parmi les references.
+FR_A = (""Quelle journée admirable! J'ai passé toute la matinée étendu sur l'herbe, ""
+        ""devant ma maison, sous l'énorme platane qui la couvre, l'abrite et l'ombrage ""
+        ""tout entière. J'aime ce pays, et j'aime y vivre parce que j'y ai mes racines, ""
+        ""ces profondes et délicates racines, qui attachent un homme à la terre où sont ""
+        ""nés et morts ses aïeux, qui l'attachent à ce qu'on pense et à ce qu'on mange, ""
+        ""aux usages comme aux nourritures, aux locutions locales, aux intonations des ""
+        ""paysans, aux odeurs du sol, des villag"")
+FR_B = (""un mont étrange, au milieu des sables. Le soleil venait de disparaître, et ""
+        ""sur l'horizon encore flamboyant se dessinait le profil de ce fantastique ""
+        ""rocher qui porte sur son sommet un fantastique monument. Dès l'aurore, ""
+        ""j'allai vers lui. La mer était basse, comme la veille au soir, et je ""
+        ""regardais se dresser devant moi, à mesure que j'approchais d'elle, la ""
+        ""surprenante abbaye. Après plusieurs heures de marche, j'atteignis l'énorme ""
+        ""bloc de pierres qui porte la petite cité dominée par la grande égl"")
+EN_A = (""All human beings are born free and equal in dignity and rights. They are ""
+        ""endowed with reason and conscience and should act towards one another in a ""
+        ""spirit of brotherhood."")
+DE_A = (""Alle Menschen sind frei und gleich an Würde und Rechten geboren. Sie sind ""
+        ""mit Vernunft und Gewissen begabt und sollen einander im Geiste der ""
+        ""Brüderlichkeit begegnen."")
+INCONNU = (""Everyone is entitled to all the rights and freedoms set forth in this ""
+           ""Declaration, without distinction of any kind, such as race, colour, sex, ""
+           ""language, religion, political or other opinion, national or social origin."")
+
+
+def distance_relative(a, b, taille_fragment=200):
+    """"""Estimation de l'entropie relative S_AB entre deux textes (équation 1).
+
+    `frag` est un début de `b` ; on renvoie le coût de ce fragment sous le code
+    de `a` moins son coût sous son propre code, en octets par caractère.
+    """"""
+    # TODO etudiant : L(x) = len(zlib.compress(x.encode(""utf-8"")))
+    #                 delta_ab = L(a + frag) - L(a) ; delta_bb = L(b + frag) - L(b)
+    # Indice : frag = b[:taille_fragment] ; renvoyer (delta_ab - delta_bb) / len(frag)
+    return None
+
+
+essai = distance_relative(FR_A, FR_B)
+if essai is not None:
+    d_fr_fr = essai
+    d_fr_en = distance_relative(FR_A, EN_A)
+    d_fr_de = distance_relative(FR_A, DE_A)
+    assert d_fr_fr < d_fr_en and d_fr_fr < d_fr_de, (
+        ""témoin négatif échoué : ""
+        f""FR-FR={d_fr_fr:.3f} contre FR-EN={d_fr_en:.3f} / FR-DE={d_fr_de:.3f}"")
+    references = {""FR_A"": FR_A, ""FR_B"": FR_B, ""EN_A"": EN_A, ""DE_A"": DE_A}
+    distances = {nom: distance_relative(ref, INCONNU)
+                 for nom, ref in references.items()}
+    classement = min(distances, key=distances.get)
+    assert classement == ""EN_A"", f""texte inconnu non reclassé : {distances}""
+    print(""Exercice 4 : OK — témoin négatif tenu et INCONNU classé"", classement)
+    print(""  distances :"", {nom: f""{v:.3f}"" for nom, v in distances.items()})
+else:
+    print(""Exercice à compléter"")",,,,,,,,265ddb23c1817664,,,,,,,,,,,,,,,
