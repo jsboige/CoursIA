@@ -12,11 +12,17 @@ reseau :
 4. qu'un appel emis par un THREAD pendant que la boucle tourne n'est pas
    classe `amont` par defaut (fail-OPEN de la revue du 11/12) mais
    `indetermine` (fail-CLOSED) ;
-5. que le critere 1 n'est declare TENU que si la boucle de tirage a
-   ATTEINTE et les grains ont ete servis -- une boucle jamais atteinte
+5. que le critere 1 (aucun appel `gh` attribuable a la boucle) n'est
+   declare TENU que si la boucle de tirage a ete ATTEINTE -- le nombre
+   de grains servis est un AUTRE axe : il distingue `tenu` (des grains
+   servis) de `tenu_sans_grain` (boucle atteinte, aucun grain servi),
+   les deux portant `criterion_1_held = true` ; une boucle jamais atteinte
    (arret fail-CLOSED en amont) ne certifie rien (defaut mesure le
    20/12 : `criterion_1_held = true` sans qu'aucun tirage n'ait eu
-   lieu).
+   lieu) ;
+6. que le CABLAGE de `main()` (le passage des compteurs reels a
+   `summarise`) porte cette garantie : un arret en amont rend
+   `non_measure`, une boucle atteinte sans grain rend `tenu_sans_grain`.
 """
 
 from __future__ import annotations
@@ -336,3 +342,84 @@ def test_une_sortie_picker_absente_nest_pas_un_zero():
     lu = organ.read_picker_output(str(REPO_ROOT / ".tmp" / "absent.json"))
     assert lu["lisible"] is False
     assert lu["picks"] is None
+
+
+# ---------------------------------------------------------------------------
+# Cablage de `main()` (P3 de la revue structurelle du 21/12)
+#
+# Les tests precedents prouvent `summarise()` et ses arguments. Aucun
+# n'appelle `main()` : le passage des compteurs REELS (entrees de boucle,
+# grains servis) a `summarise` n'etait donc couvert par aucun temoin.
+# Deux mutants de cette unique ligne y echappent :
+#   W1 -- argument `loop_entries` retire : la boucle atteinte rendrait
+#         `non_measure` et l'organe ne certifierait plus jamais ;
+#   W2 -- `loop_entries` force a 1 : un arret en amont rendrait
+#         `tenu_sans_grain` et `criterion_1_held = true`, c'est-a-dire le
+#         defaut mesure le 20/12.
+# Les deux tests ci-dessous Ferment ces deux mutants.
+# ---------------------------------------------------------------------------
+
+
+class _PickerFaux:
+    """Faux picker : `main()` ecrit un document JSON sur la sortie standard.
+
+    `entrer=False` reproduit un arret fail-CLOSED en amont (la boucle de
+    tirage n'est jamais atteinte) ; `entrer=True` reproduit une boucle
+    atteinte qui ne sert aucun grain.
+    """
+
+    def __init__(self, document: dict, entrer: bool = False):
+        self.document = document
+        self.entrer = entrer
+
+    def belt_pick_with_replacements(self, *args, **kwargs):
+        return []
+
+    def main(self, argv):
+        if self.entrer:
+            # L'appel passe par l'enveloppe posee par `install_loop_marker` :
+            # c'est elle qui compte l'entree dans la boucle.
+            self.belt_pick_with_replacements()
+        print(json.dumps(self.document))
+        return 2
+
+
+def _rejouer_main(monkeypatch, tmp_path, document: dict, entrer: bool) -> dict:
+    """Rejoue `main()` avec un faux picker et rend le rapport JSON."""
+    organ._LOOP["entries"] = 0
+    picker = _PickerFaux(document, entrer=entrer)
+    monkeypatch.setattr(organ, "load_picker", lambda: picker)
+    # `install_counter` remplace `subprocess.run` : on enregistre la valeur
+    # courante pour que le retour a l'etat initial soit automatique.
+    monkeypatch.setattr(subprocess, "run", subprocess.run)
+    rapport = tmp_path / "rapport.json"
+    sortie = tmp_path / "picker.json"
+    rc = organ.main(["--lane", "test:local", "--out", str(rapport),
+                     "--picker-stdout", str(sortie)])
+    assert rc == 0
+    return json.loads(rapport.read_text(encoding="utf-8"))
+
+
+def test_le_cablage_de_main_ne_certifie_pas_un_arret_en_amont(monkeypatch,
+                                                               tmp_path):
+    """Un arret fail-CLOSED en amont ne certifie PAS le critere 1 (W2)."""
+    document = {"mode": "belt", "picks": [],
+                "error": {"phase": "claims faits: 150 verdicts",
+                          "message": "plafond de la phase d'amont depasse"}}
+    rapport = _rejouer_main(monkeypatch, tmp_path, document, entrer=False)
+    assert rapport["criterion_1_state"] == "non_measure"
+    assert rapport["criterion_1_held"] is False
+    assert rapport["loop_entries"] == 0
+    assert rapport["grains_servis"] == 0
+    assert rapport["picker_rc"] == 2
+
+
+def test_le_cablage_de_main_certifie_la_boucle_atteinte_sans_grain(monkeypatch,
+                                                                   tmp_path):
+    """La boucle atteinte SANS grain reste certifiee : c'est l'autre axe (W1)."""
+    document = {"mode": "belt", "picks": [], "error": None}
+    rapport = _rejouer_main(monkeypatch, tmp_path, document, entrer=True)
+    assert rapport["criterion_1_state"] == "tenu_sans_grain"
+    assert rapport["criterion_1_held"] is True
+    assert rapport["loop_entries"] == 1
+    assert rapport["grains_servis"] == 0
