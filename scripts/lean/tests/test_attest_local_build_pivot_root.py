@@ -22,13 +22,38 @@ Fixtures synthetiques sous ``tmp_path``. Aucun lake, aucun reseau.
 
 import json
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import attest_local_build as organ  # noqa: E402
+
+
+@pytest.fixture
+def racine_courte():
+    """Racine **physiquement courte** pour les sondes de plafond.
+
+    Les tests qui creent des composantes de 249 caracteres doivent partir
+    d'une racine assez courte pour que la creation aboutisse : le
+    `basetemp` impose par le `conftest.py` de la racine
+    (`%LOCALAPPDATA%/CoursIA/pytest/<projet>/run-<pid>/`, ~75 caracteres)
+    rendait ces creations impossibles (WinError 206) avant meme que
+    l'organe soit exerce. Sur Windows la racine est posee a la racine du
+    lecteur courant (`C:\\pXXXXXX`, ~10 caracteres) ; ailleurs, le
+    repertoire temporaire systeme suffit (aucun plafond de 260).
+    """
+    if os.name == "nt":
+        base = tempfile.mkdtemp(prefix="p", dir=os.path.abspath(os.sep))
+    else:
+        base = tempfile.mkdtemp(prefix="piv")
+    try:
+        yield Path(base)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
 
 
 def _arborescence(root: Path) -> Path:
@@ -89,16 +114,19 @@ def test_la_mesure_predit_le_chemin_d_artefact_de_lean(tmp_path):
     assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - mesure["longest"]
 
 
-def test_la_marge_signale_le_depassement_du_plafond(tmp_path):
+def test_la_marge_signale_le_depassement_du_plafond(racine_courte):
     """Une racine trop profonde rend une marge negative : le build echouera."""
-    _arborescence(tmp_path)
-    mesure = organ.measure_artifact_depth(tmp_path)
+    _arborescence(racine_courte)
+    mesure = organ.measure_artifact_depth(racine_courte)
     assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - mesure["longest"]
-    trop_profond = tmp_path / ("x" * organ.LEAN_WRITE_MAX_PATH)
+    # 220 + la racine courte (~12 car.) + `.lake/build/lib/lean/M.olean`
+    # depasse le plafond de 249 ; une composante de 249 caracteres ne
+    # serait pas creable meme sous `C:\` (total > 260).
+    trop_profond = racine_courte / ("x" * 220)
     trop_profond.mkdir()
     (trop_profond / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
     (trop_profond / "M.lean").write_text("x", encoding="utf-8")
-    mesure_profonde = organ.measure_artifact_depth(tmp_path)
+    mesure_profonde = organ.measure_artifact_depth(racine_courte)
     assert mesure_profonde["headroom"] < 0
 
 
@@ -117,7 +145,7 @@ def test_la_mesure_porte_la_racine_physique(tmp_path):
     assert mesure["physical_root"] == os.path.realpath(str(tmp_path))
 
 
-def test_un_lecteur_court_ne_donne_pas_de_faux_vert(tmp_path):
+def test_un_lecteur_court_ne_donne_pas_de_faux_vert(racine_courte):
     """Un lecteur court raccourcit le chemin TYPE, pas le chemin ECRIT.
 
     Lean et Lake resorbent la racine reelle avant d'ecrire l'artefact : le
@@ -126,9 +154,9 @@ def test_un_lecteur_court_ne_donne_pas_de_faux_vert(tmp_path):
     `failed to write` -- c'est le faux vert mesure le 15/12 sur `L:` (212
     caracteres annonces, 280 ecrits).
     """
-    racine = tmp_path / ("cible-" + "c" * 100)
+    racine = racine_courte / ("cible-" + "c" * 100)
     lac = _arborescence(racine)
-    lien = tmp_path / "L"
+    lien = racine_courte / "L"
     try:
         organ._make_junction(lien, racine)
     except Exception as exc:  # pragma: no cover - Windows sans junction
@@ -187,10 +215,12 @@ def test_la_cli_surcharge_la_racine_et_rend_la_mesure(monkeypatch, tmp_path, cap
     assert charge["artifact_depth"]["limit"] == organ.LEAN_WRITE_MAX_PATH
 
 
-def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, tmp_path, capsys):
+def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, racine_courte, capsys):
     """Le message nomme le chemin et le nombre de caracteres manquants."""
-    _arborescence(tmp_path)
-    profond = tmp_path / ("y" * organ.LEAN_WRITE_MAX_PATH)
+    _arborescence(racine_courte)
+    # Meme arithmetique que test_la_marge_signale_le_depassement_du_plafond :
+    # 220 + racine courte + suffixe `.lake/build/lib/lean/M.olean` > 249.
+    profond = racine_courte / ("y" * 220)
     profond.mkdir()
     (profond / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
     (profond / "M.lean").write_text("x", encoding="utf-8")
@@ -200,7 +230,7 @@ def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, tmp_path, cap
 
     monkeypatch.setattr(organ, "attest", _attest_faux)
     code = organ.main(
-        ["32167", "--dry-run", "--json", "--pivots-root", str(tmp_path), "--measure-paths"]
+        ["32167", "--dry-run", "--json", "--pivots-root", str(racine_courte), "--measure-paths"]
     )
     assert code == 0
     sortie = capsys.readouterr()
