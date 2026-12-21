@@ -25,4 +25,5 @@ anthropic>=0.25.0
 
 # Utilities
 requests>=2.31
+python-dotenv>=1.0.0          # lecture du fichier .env (SW-12b a SW-12d)
 tqdm>=4.65

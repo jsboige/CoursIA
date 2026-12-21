@@ -16,6 +16,8 @@ tabulate>=0.9              # Pretty tables
 
 # === Phase 1: Blockchain Core (SC-2 to SC-10, SC-18, SC-24 to SC-26) ===
 web3>=7.0                  # Ethereum interaction (deploy, call, events)
+eth-account>=0.13          # Comptes et signatures (SC-02b)
+eth-utils>=5.0             # Utilitaires Ethereum (SC-02b)
 eth-tester>=0.13.0b1       # In-memory EVM test provider used by SC-11
 py-evm>=0.12.1b1           # Full EVM backend for eth-tester (no mock backend)
 py-solc-x>=1.1             # Solidity compiler from Python

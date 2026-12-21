@@ -1,4 +1,4 @@
-# Requirements for Lean notebooks 7-8
+# Dependances des carnets Python de la serie Lean
 # Install with: pip install -r requirements.txt
 
 # Environment configuration
@@ -7,6 +7,22 @@ python-dotenv>=1.0.0
 # LLM providers
 openai>=1.0.0
 anthropic>=0.20.0
+
+# Calcul et donnees (Analyse, JeuDeLaVie, Noeuds, Lean-12, Lean-13)
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+networkx>=3.0
+mpmath>=1.3.0
+SetReplace>=0.2.0        # hypergraphes (GOL-12), module setreplace
+snappy>=3.2              # invariants de noeuds (Lean-17)
+
+# Interaction avec Lean depuis Python (Lean-07, 07b, 08, 10)
+lean-interact>=0.11
+
+# LeanDojo v2 (Lean-10b) : pile lourde (torch, ray), Linux ou WSL, Python 3.11+.
+# A installer a part :
+#   pip install lean-dojo-v2==1.0.9
 
 # Visualization
 matplotlib>=3.7.0
