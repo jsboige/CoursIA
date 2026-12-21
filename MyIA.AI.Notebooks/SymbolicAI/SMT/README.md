@@ -37,6 +37,14 @@ Z3 n'est qu'un point du spectre des solveurs : savoir le situer face à un backt
 
 Dans les deux séries, les numéros nus forment le parcours principal et les lettres marquent des compagnons, jamais des étapes obligatoires. Un jumeau C# ou Rust porte le numéro de son carnet Python et se lit sur sa ligne. Z3-API n'a pas de numéro 07 ; dans Z3-Linq2Z3, le carnet 07 — la préparation des données réelles du planificateur de repas — est le jumeau C# du compagnon 16b de Z3-API.
 
+### Du problème de satisfaisabilité au diagnostic d’un programme
+
+Vous devez répartir un budget entre plusieurs demandes. Les montants ne doivent pas être négatifs et la somme dépensée ne doit pas dépasser le crédit disponible. Une implémentation qui attribue systématiquement zéro satisfait ces deux obligations. Ce comportement convient-il si certaines demandes sont prioritaires et les fonds suffisants ?
+
+La série apprend à transformer ce désaccord en objets vérifiables. Pour **construire** une répartition, décrivez les montants autorisés et demandez un modèle. Pour **contrôler** un programme, traduisez ses calculs et cherchez une entrée sur laquelle une obligation est violée. Pour **éprouver le contrat**, cherchez deux répartitions qui le satisfont et dont l’une serait refusée par le donneur d’ordre.
+
+Commencez avec [les quantificateurs et la réfutation](Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb). Sur une formule satisfaisable, lisez le modèle variable par variable. Sur une réponse `unsat`, dites exactement de quelle conjonction vous excluez l’existence. Si le moteur répond `unknown`, gardez la question ouverte. Reconstituez ensuite la même expression dans la voie C# avec Linq2Z3. Le partage entre les opérations déjà évaluées par le langage hôte et celles transmises au solveur mérite autant d’attention que la syntaxe logique.
+
 ## Parcours principal — deux portes pour un même solveur
 
 **Découverte.** Le parcours principal de ce répertoire est celui de ses séries : chacune a son README, qui fait foi pour l'ordre de ses carnets, les prérequis et les durées. Les deux lignes ci-dessous ne se suivent pas : ce sont deux portes du même solveur, et l'on entre par celle qui parle son langage — voir [Quelle série choisir ?](#quelle-série-choisir-).
@@ -178,6 +186,12 @@ Le [Sudoku à deux encodages en Rust](Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb) rejo
 ### Les bibliothèques du répertoire
 
 Le répertoire héberge aussi trois bibliothèques. [Z3.Linq](https://github.com/MyIntelligenceAgency/Z3.Linq) et [Automata](https://github.com/MyIntelligenceAgency/Automata) sont des **sous-modules Git** : la première sert toute la série C#, la seconde manipule des automates symboliques et sert la génération de témoins du carnet 10 de Z3-Linq2Z3. [`Resharp/`](Resharp/README.md) porte un moteur d'expressions régulières compilé, en attente de son carnet d'accueil ; son état est détaillé sous [Pour aller plus loin](#re-sharp-point-darrivée-de-larc).
+
+### Comparer un contrat faible et un contrat renforcé
+
+[La vérification appliquée d’une allocation](Z3-API/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb) réunit ces usages. Une référence indépendante donne le résultat attendu sur un domaine fini. Un programme volontairement modifié permet de demander si le contrat repère un défaut connu. Si le mutant passe le premier contrôle, relevez la condition qu’il satisfait encore et celle que le contrat ne lui imposait jamais.
+
+Confrontez le témoin de Z3 à l’énumération puis rejouez-le sur le code. L’énumération contrôle l’encodage sur les bornes choisies. Le rejeu contrôle la correspondance avec l’exécution. Pour passer à une propriété inductive d’un programme, la [série Lean](../Lean/README.md) reprend la question en rendant explicites l’état initial et la transformation qui doit préserver l’invariant.
 
 ## Installation — pratique, tous niveaux
 
