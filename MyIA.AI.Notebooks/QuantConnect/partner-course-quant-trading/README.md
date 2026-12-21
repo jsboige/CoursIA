@@ -238,7 +238,7 @@ BEATS (24/26 symboles, AUC médian 0,5582) venait d'un return-to-go de test tir�
 Re-mesuré sous protocole causal, il ne bat le buy-and-hold sur aucun symbole : 0/26 avec signal,
 AUC médian 0,4962, 104 combinaisons (`../ML-Training-Pipeline/scripts/results/l4_decision_transformer/results.json`).
 Il imite son teacher momentum sans le dépasser : l'approche par actions ne bat pas mieux le marché que la prévision
-(PatchTST). Détail : [carnet L4](../ML-Training-Pipeline/research_l4_decision_transformer.ipynb).
+(PatchTST). Détail : [carnet L4](../ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb).
 
 ### Stratégies QC Cloud alimentées par ces modèles
 

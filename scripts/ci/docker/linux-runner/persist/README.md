@@ -113,6 +113,20 @@ geolocalisation ne doit pas arreter la CI d'un siege qui n'est pas, lui, sur un
 site limite. Les deux harnais qui la verifient sont
 `test_link_site_guard.sh` (10 cas) et `test_install_holder_guard.sh` (6 cas).
 
+**po-2027 — etat mesure le 2026-12-20.** Contrairement a ce que la ligne du
+tableau ci-dessus laisse croire pour `link-verdict.sh` (« tous les sieges »),
+**rien du dispositif n'etait pose sur po-2027** : wrapper `/usr/local/bin/`
+du 25/10 sans porte ni veille, holder du 3/09 sans lecteur, unite sans
+environnement (`Environment=` vide, `PATH` sans PowerShell). Constat de la
+veille demandee par l'alerte « forfait mobile a 80 % » du 20/12. Deux pieces
+manquaient cote depot pour rendre la pose possible : le wrapper
+`po-2027/coursia-runner-start.sh` etait en retard sur la copie vivante
+(4 slots / 16 Go contre 5 slots / 20 Go depuis le 25/10), et aucune des trois
+variables du lecteur n'etait cablee. La pose est decrite dans
+`po-2027/README.md` (§ « Garde de lien facture »), avec
+`po-2027/coursia-runner.service.d/60-link-guard.conf`. La veille (geste 3)
+releve du gel des coupures du 17/12 : elle ne se pose que sur ordre du user.
+
 **Ce qui reste hors de ce depot.** Le contrat publie
 (`scripts/monitoring/test-link-billed.ps1`) et `ROO_METERED_PROFILES` vivent
 dans roo-extensions : cette lane n'y ecrit pas. Si le contrat doit exposer

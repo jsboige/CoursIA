@@ -308,6 +308,139 @@ def two_part_code(states: Sequence, split: float = 0.5,
     }
 
 
+# ---------------------------------------------------------- code deux parties par episodes
+def two_part_code_episodes(episodes: Sequence[Sequence],
+                           states_to_index: dict | None = None) -> dict:
+    """MDL par episodes : modele poole + residuel leave-one-episode-out.
+
+    Contre quoi cette fonction existe (issue #30915) : ``two_part_code`` sur
+    la concatenation APLATIE des episodes code des transitions de frontiere
+    qui n'existent dans aucun episode, et la coupe apprentissage / held-out
+    tombe au milieu d'un episode -- la seule permutation des blocs fait
+    donc varier K (mesure sur les retraits du capstone d'argumentation :
+    3195.43 bits a l'ordre initial, 2581.92 a 3604.68 selon la permutation).
+    Ici :
+
+      - **frontieres** : seules les transitions INTERIEURES a un episode
+        sont codees ; le code predictif est REMIS A ZERO a chaque frontiere
+        -- l'episode suivant ne part jamais des comptes accumules du
+        precedent, et aucune transition fantome de frontiere n'est codee ;
+      - **apprentissage / evaluation separes, episodes apparies** : chaque
+        episode est evalue sous le modele des AUTRES episodes (comptes
+        poolees de tous sauf lui) -- un episode n'est jamais evalue sous un
+        modele qui l'a vu ;
+      - **invariance par permutation** : le total est une fonction symetrique
+        du multi-ensemble d'episodes (modele poole, residuel en somme) --
+        l'ordre des blocs ne change plus K.
+
+    Les deux parties :
+
+      - ``model_bits`` = ``tpm_description_length`` des comptes poolees de
+        TOUS les episodes : la description du modele de la famille (une
+        seule TPM, transmise une fois) ;
+      - ``residual_bits`` = somme sur les episodes du cout predictif KT de
+        l'episode, partant des comptes des AUTRES episodes et accumulant A
+        L'INTERIEUR de l'episode seulement, sous la predictive normalisee
+        ``(n_ij + 1/2) / (n_i* + k/2)``.
+
+    Limite honnete (meme discipline que le reste du module) : ce n'est PAS
+    un code prefixe litteral -- le residuel leave-one-out n'est pas
+    decodable depuis le seul modele transmis (le decodeur devrait retrancher
+    l'episode qu'il n'a pas encore lu). C'est l'estimation MDL par
+    validation croisee leave-one-out (prequentielle), standard pour estimer
+    un cout de generalisation ; la partie modele, elle, reste une codelength
+    KT exacte.
+
+    Parametres :
+      - ``episodes`` : sequence d'au moins 1 episode, chaque episode une
+        sequence d'etats hashables (un episode d'un seul etat ne porte
+        aucune transition).
+      - ``states_to_index`` : mapping optionnel label -> index (alphabet de
+        l'appelant ; sinon alphabet de premiere apparition sur TOUS les
+        episodes).
+
+    Retourne ``{"model_bits", "residual_bits", "total_bits",
+    "bits_per_transition", "n_episodes", "n_transitions", "n_covered",
+    "n_escaped", "states_count"}`` avec ``total_bits = model_bits +
+    residual_bits`` et ``bits_per_transition = total_bits /
+    n_transitions`` (``nan`` si aucune transition : le rapport n'est pas
+    defini, on ne rend pas un faux 0.0). Les symboles absents d'un alphabet
+    injecte suivent la convention d'echappement de ``two_part_code``.
+    """
+    eps_list = [list(ep) for ep in episodes]
+    if not eps_list:
+        raise ValueError("il faut au moins 1 episode, recu 0")
+    if states_to_index is None:
+        labels: List = []
+        for ep in eps_list:
+            for s in ep:
+                if s not in labels:
+                    labels.append(s)
+        mapping = {s: i for i, s in enumerate(labels)}
+    else:
+        mapping = dict(states_to_index)
+        _validate_state_mapping(mapping)
+    k = len(mapping)
+    if k == 0:
+        return {
+            "model_bits": 0.0, "residual_bits": 0.0, "total_bits": 0.0,
+            "bits_per_transition": float("nan"),
+            "n_episodes": int(len(eps_list)), "n_transitions": 0,
+            "n_covered": 0, "n_escaped": 0, "states_count": 0,
+        }
+
+    # Comptes par episode (transitions interieures uniquement : aucune
+    # transition de frontiere n'est comptee, c'est la frontiere du reset).
+    counts_per_ep: List[np.ndarray] = []
+    for ep in eps_list:
+        c = np.zeros((k, k), dtype=float)
+        for a, b in zip(ep[:-1], ep[1:]):
+            if a in mapping and b in mapping:
+                c[mapping[a], mapping[b]] += 1.0
+        counts_per_ep.append(c)
+    pooled = np.zeros((k, k), dtype=float)
+    for c in counts_per_ep:
+        pooled += c
+    model_bits = tpm_description_length(pooled)
+
+    resid = 0.0
+    covered = 0
+    escaped = 0
+    for c, ep in zip(counts_per_ep, eps_list):
+        prior = pooled - c  # modele des AUTRES episodes (episode apparie)
+        run = np.zeros((k, k), dtype=float)  # comptes accumules DANS l'episode
+        for a, b in zip(ep[:-1], ep[1:]):
+            if a not in mapping or b not in mapping:
+                resid += 2.0 * math.log2(k + 1.0)
+                escaped += 1
+                continue
+            i, j = mapping[a], mapping[b]
+            n_i = float(prior[i].sum() + run[i].sum())
+            p = (float(prior[i, j] + run[i, j]) + ALPHA) / (n_i + k * ALPHA)
+            if p <= 0.0:
+                # Numerique : KT evite le zero, garde defensive.
+                resid += 1000.0
+            else:
+                resid += -math.log2(p)
+            run[i, j] += 1.0
+            covered += 1
+
+    n_trans = covered + escaped
+    total = float(model_bits + resid)
+    bits_per = (total / n_trans) if n_trans > 0 else float("nan")
+    return {
+        "model_bits": float(model_bits),
+        "residual_bits": float(resid),
+        "total_bits": total,
+        "bits_per_transition": float(bits_per),
+        "n_episodes": int(len(eps_list)),
+        "n_transitions": int(n_trans),
+        "n_covered": int(covered),
+        "n_escaped": int(escaped),
+        "states_count": int(k),
+    }
+
+
 # ---------------------------------------------------------- selection d'ordre
 def _context_index(seq: Sequence[int], i: int, order: int, k: int) -> int:
     """Index de contexte en base ``k`` des ``order`` symboles precedant ``i``."""

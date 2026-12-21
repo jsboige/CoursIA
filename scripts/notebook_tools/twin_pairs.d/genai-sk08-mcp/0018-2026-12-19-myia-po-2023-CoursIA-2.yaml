@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2023:CoursIA-2
+python_sha: 6c5101a95d61b4e9f5992d1f5d625ff237887f69
+csharp_sha: 9e5e65837304b95d4256d8e3dcf92e6901dc14d0
+content_python_sha: 1702455b7fb407a95eda508264149476dcdb69c554eb09ac333f176bbeac4ae8
+content_csharp_sha: a4c88750897ed29e8a697bc61d8e4e98bf2a76999486a9e827b069c77f58f18c
+reason: 'Lecture firsthand des deux cotes sur la tete fusionnee 9ae459c167 : Python
+  et C# conservent 37 cellules, les memes identifiants, les memes sources, les memes
+  sorties et les memes execution_count ; le C# est inchange et le seul mouvement Python
+  concerne la re-execution Papermill et les horodatages, avec language_info passe
+  de 3.12.3 a 3.13.18. Aucune difference structurelle ni semantique observee.'
+audit_kind: manual

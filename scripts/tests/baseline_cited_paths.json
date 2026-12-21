@@ -301,27 +301,27 @@
       "target": "scripts/results/m4_dlinear_vol_test.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_dm_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/c875_hmm_alpha_dm.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_dm_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/c875_hmm_alpha_dm.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/m15_lstm_rv_h32/results.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m3_har_asymmetric_semivariance.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/m16_har_asymmetric_btc_debiased.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m4_dlinear_vol_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/m4_dlinear_vol_full.json"
     },
@@ -371,7 +371,7 @@
       "target": "docs/research/dl_predictability_finance_2026.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/xrp_dt_foldwise_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb",
       "surface": "notebook",
       "target": "../scripts/dm_test.py"
     },
@@ -386,12 +386,12 @@
       "target": "scripts/training/train.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/RL/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/check_trl_ppo_surface.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/RL/rl04_bandits.py",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/rl04_bandits.py",
       "surface": "code-comment",
       "target": "scripts/notebook_tools/check_rl04_socle_parity.py"
     },
@@ -876,7 +876,7 @@
       "target": "scripts/tmp_backward_probe_v4.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
       "surface": "notebook",
       "target": "docs/averaged-colmez.md"
     },
@@ -1821,19 +1821,9 @@
       "target": "scripts/notebook_tools/json_source_render.py"
     },
     {
-      "source": "scripts/notebook_tools/extract_readme_figures.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/RL/x.ipynb"
-    },
-    {
       "source": "scripts/notebook_tools/inventory_names_classify.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/x.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/notebook_tools.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/RL/x.ipynb"
     },
     {
       "source": "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",
