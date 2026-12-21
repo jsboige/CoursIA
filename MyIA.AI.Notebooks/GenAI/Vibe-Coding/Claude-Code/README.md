@@ -60,6 +60,8 @@ Vous pouvez maintenant écrire le début du cahier des charges de [BookTracker](
 
 Les carnets offrent une autre façon d’examiner une modification. Dans [Vibe-01](notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb), Python peut décoder l’enveloppe JSON rendue par la commande et échouer en lisant le document qu’elle contient. Dans [Vibe-03](notebooks/Vibe-03-Claude-CLI-References-Python.ipynb), cherchez à quel endroit un extrait du projet est tronqué. Pour juger de la réponse, il faut pouvoir reconstituer la demande effectivement transmise.
 
+Si la réponse décrit vos propres serveurs MCP ou le répertoire de travail de l’assistant alors que vous lui demandez d’examiner BookTracker, contrôlez d’abord ce que la session a hérité. Le [diagnostic des carnets](notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) propose de repartir d’un terminal extérieur à cette session, puis de réintroduire les consignes utiles une à une. Le mode sûr peut aussi écarter les consignes que l’on cherche précisément à étudier dans le 03. Il ne garantit pas une exécution hors ligne.
+
 Dans [Vibe-04](notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb), une proposition vise à calculer un écart-type en un seul passage. Un lecteur peut vérifier l’identité algébrique, un autre chercher des valeurs sur lesquelles les arrondis interviennent. Donnez au second les nombres 0, 1 et 2, puis ajoutez un milliard à chacun. L’écart-type de population doit rester proche de 0,8165. Dans la sortie conservée, la soustraction de deux grands nombres arrondis donne zéro. La méthode de Welford retrouve la dispersion en un seul passage.
 
 Plus loin, le carnet rapporte une suite de tests réussie. Retrouvez le nom de la fonction testée, `normalize_data`. Lequel des essais précédents garderiez-vous pour vérifier le calcul de dispersion ? Le même assistant peut aussi jouer plusieurs rôles à la demande. Pour établir qu’une partie du travail a été déléguée, retrouvez dans l’activité de la session l’appel au sous-agent et la mission transmise.
@@ -96,4 +98,4 @@ Recommencez sur un problème de votre choix en inversant les rôles. Si le résu
 - [Compétences, délégation et outils](docs/CONCEPTS-AVANCES.md)
 - [Référence de la ligne de commande](https://code.claude.com/docs/en/cli-reference)
 - [Suivre une requête à travers Claudish](../Claudish/README.md)
-- [Comparer les traces de travail dans Roo Code](../Roo-Code/README.md)
+- [Comparer les traces de travail dans Roo Code](../Roo-Code/README.md). Le [comparatif Claude Code et Roo Code](../docs/COMPARAISON-CLAUDE-ROO.md) aide à retrouver les réglages du fournisseur, de la mémoire, des serveurs MCP et des permissions dans les deux interfaces. Vérifiez les capacités indiquées pour vos versions.
