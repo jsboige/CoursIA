@@ -1,311 +1,108 @@
-# Demo 2 - Debug et Refactoring
+# Débogage et refactorisation — Pourquoi les deux tâches ont-elles les mêmes étiquettes ?
 
-## Objectif
+[← Commits et revue](../demo-1-commit-review/README.md) · [Assistant développeur](../README.md) · [Analyse de code →](../demo-3-analyse-code/README.md)
 
-Apprendre à utiliser Claude Code pour identifier, corriger des bugs et améliorer du code existant de manière sécurisée.
+La première tâche consiste à faire les courses. Vous lui ajoutez l’étiquette `urgent`. La seconde consiste à réviser Python et reçoit `étude`. À l’écran, chacune porte les deux étiquettes. Quelques lignes plus bas, le programme s’arrête en tentant de sauvegarder les tâches.
 
-## Durée estimée
+Par quel défaut commencer ? Les étiquettes sont déjà fausses avant l’écriture du fichier. Vous pouvez donc étudier leur comportement sans ouvrir un seul fichier JSON. C’est le fil conducteur de cette séance d’environ 50 minutes. Isolez un symptôme, écrivez un test qui le rend visible, corrigez sa cause, puis améliorez la structure du code en conservant les résultats acquis.
 
-**50 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Debug avec Claude Code
+- **Pour mener l’enquête**, ouvrez le [programme fourni](ressources/projet-buggy/app.py) à côté du [parcours](#parcours-principal--découverte).
+- **Pour tester sans risque pour vos données**, préparez [une copie de travail](#installation--une-copie-et-un-fichier-jetable) avant toute exécution.
+- **Pour réorganiser le code**, définissez d’abord [ce que la sauvegarde doit préserver](#approfondissements--retrouver-la-même-tâche-après-lecture), puis essayez [les variantes](#pour-aller-plus-loin--recherche).
 
-Claude Code peut vous aider à :
-- Identifier la cause racine d'un bug
-- Proposer des corrections
-- Suggérer des tests pour éviter les régressions
-- Expliquer pourquoi le bug se produit
+## Parcours principal — Découverte
 
-### Refactoring assisté
+| Étape dans [`app.py`](ressources/projet-buggy/app.py) | Question à poser | Ce qu'on y apprend |
+|---|---|---|
+| `main` | À laquelle des deux tâches a-t-on ajouté chaque étiquette ? | Les deux instructions visent des objets distincts. |
+| `Task.__init__` | Quelle liste reçoit une tâche lorsque l’appelant omet `tags` ? | La liste `DEFAULT_TAGS` existe déjà quand le constructeur est appelé. |
+| `Task.add_tag` | Que modifie `append` ? | La liste est modifiée sur place. Deux attributs qui désignent cette même liste rendent la mutation visible sur les deux tâches. |
+| `Task.to_dict` | Sous quelle forme les dates quittent-elles l’objet ? | Le dictionnaire contient encore des objets `datetime`. L’encodeur JSON par défaut ne sait pas les représenter directement. |
 
-Le refactoring avec Claude Code :
-- Analyse le code existant
-- Propose des améliorations structurées
-- Applique des design patterns
-- Maintient la compatibilité
+### Réduire le problème à deux objets
 
-## Étapes
-
-### Étape 1 : Debug simple (15 min)
-
-#### Le bug
-
-Créez ce fichier avec un bug évident :
+Depuis le dossier de votre copie, essayez ces lignes dans une nouvelle session Python.
 
 ```python
-# gestionnaire_stock.py
+from app import Task
 
-class GestionnaireStock:
-    def __init__(self):
-        self.produits = {}
-
-    def ajouter_produit(self, nom, quantite, prix):
-        if nom in self.produits:
-            self.produits[nom]['quantite'] += quantite
-        else:
-            self.produits[nom] = {
-                'quantite': quantite,
-                'prix': prix
-            }
-
-    def retirer_produit(self, nom, quantite):
-        if nom not in self.produits:
-            return False
-        self.produits[nom]['quantite'] -= quantite  # Bug: peut devenir négatif
-        return True
-
-    def valeur_totale(self):
-        total = 0
-        for produit in self.produits.values():
-            total += produit['prix']  # Bug: oubli * quantite
-        return total
+courses = Task("Courses")
+revision = Task("Révision")
+courses.add_tag("urgent")
+print(courses.tags is revision.tags)
+print(revision.tags)
 ```
 
-#### Demandez l'analyse
+Le programme fourni affiche `True` puis `['urgent']`. La comparaison d’identité avec `is` explique ce que la simple égalité de deux listes aurait laissé incertain. Remontez maintenant du symptôme à la règle métier. Une tâche doit pouvoir recevoir une étiquette sans modifier sa voisine.
 
-```
-@gestionnaire_stock.py Ce code a des bugs.
-Quand je retire plus de produits que le stock, ça devient négatif.
-Et la valeur totale semble incorrecte.
-Identifie et corrige les bugs.
-```
-
-#### Observez
-
-Claude va :
-1. Identifier les deux bugs
-2. Expliquer pourquoi ils se produisent
-3. Proposer des corrections
-4. Suggérer des améliorations
-
-### Étape 2 : Debug complexe (15 min)
-
-#### Le bug subtil
+Dans la copie, créez `test_app.py` à côté de `app.py`.
 
 ```python
-# cache.py
+import unittest
+from app import Task
 
-class Cache:
-    def __init__(self, max_size=100):
-        self.max_size = max_size
-        self.data = {}
-        self.access_order = []
 
-    def get(self, key):
-        if key in self.data:
-            # Mettre à jour l'ordre d'accès
-            self.access_order.remove(key)
-            self.access_order.append(key)
-            return self.data[key]
-        return None
-
-    def set(self, key, value):
-        if key in self.data:
-            self.data[key] = value
-            return
-
-        # Éviction si cache plein
-        if len(self.data) >= self.max_size:
-            oldest = self.access_order.pop(0)
-            del self.data[oldest]
-
-        self.data[key] = value
-        self.access_order.append(key)
-
-    def clear(self):
-        self.data = {}
-        # Bug: access_order n'est pas vidé !
+class TestEtiquettes(unittest.TestCase):
+    def test_deux_taches_independantes(self):
+        premiere = Task("Courses")
+        seconde = Task("Révision")
+        premiere.add_tag("urgent")
+        self.assertEqual(seconde.tags, [])
 ```
 
-#### Demandez une analyse approfondie
+Lancez `python -m unittest -v test_app`. Sur la version fournie, l’assertion échoue. Faites ensuite une demande ciblée à l’assistant.
 
-```
-@cache.py Ce cache LRU a un comportement étrange après un clear().
-Analyse le code et trouve le bug.
-Propose aussi des améliorations pour le rendre plus robuste.
-```
+> Compare @app.py et @test_app.py. Explique à quel moment la liste est créée. Propose le plus petit changement qui donnerait sa propre liste à chaque nouvelle tâche. Montre séparément ce qui se passerait si je fournissais moi-même une liste.
 
-### Étape 3 : Refactoring basique (10 min)
+Remplacer la valeur par défaut par `None` et créer une liste dans le constructeur traite le premier cas. Il reste à décider si la tâche doit conserver une référence à la liste fournie ou en recevoir une copie. Écrivez un second test pour cette décision.
 
-#### Code à refactorer
+## Approfondissements — Retrouver la même tâche après lecture
 
-```python
-# user_service.py
+### Distinguer une écriture réussie d’un aller-retour fidèle
 
-def handle_user_request(request_type, data):
-    if request_type == 'create':
-        if not data.get('email'):
-            return {'error': 'Email requis'}
-        if not data.get('password'):
-            return {'error': 'Mot de passe requis'}
-        if len(data['password']) < 8:
-            return {'error': 'Mot de passe trop court'}
+Dans `save_to_file`, l’ouverture en écriture précède `json.dump`. La conversion d’une date peut donc échouer après le début de l’écriture. Un fichier nommé `tasks.json` peut exister et rester illisible. Pour corriger le format, choisissez une représentation de la date, par exemple une chaîne ISO 8601, et définissez comment la relire. Traitez aussi la date d’achèvement encore absente pour une tâche en cours.
 
-        import hashlib
-        hashed = hashlib.sha256(data['password'].encode()).hexdigest()
+Vérifiez ensuite le chargement indépendamment de la sauvegarde. Préparez à la main un fichier JSON valide avec une tâche terminée, un identifiant connu et deux dates distinctes. Dans le code fourni, `load_from_file` reprend le statut, mais recrée la date de création, laisse l’identifiant et la date d’achèvement à `None` et conserve l’ancien compteur `next_id`.
 
-        # Simulation DB
-        print(f"Creating user: {data['email']}")
-        return {'success': True, 'id': 123}
+Pour tester votre correction, relisez la tâche dans un gestionnaire neuf, comparez les champs, puis ajoutez une autre tâche. L’identifiant suivant doit rester disponible. Décidez aussi si un chargement doit remplacer les tâches en mémoire ou les fusionner. Comment conserveriez-vous la dernière sauvegarde valide si une nouvelle écriture échouait ?
 
-    elif request_type == 'update':
-        if not data.get('id'):
-            return {'error': 'ID requis'}
-        print(f"Updating user: {data['id']}")
-        return {'success': True}
+### Écrire les règles qui manquent
 
-    elif request_type == 'delete':
-        if not data.get('id'):
-            return {'error': 'ID requis'}
-        print(f"Deleting user: {data['id']}")
-        return {'success': True}
+| Essai | Comportement du programme fourni | Décision à formaliser |
+|---|---|---|
+| Statistiques sans tâche | `ZeroDivisionError` lors du calcul du taux | Distinguer une activité nulle d’un taux indéfini. |
+| Suppression d’un identifiant absent | `get_task` renvoie `None`, puis la suppression lève `ValueError`. | Choisir le résultat attendu d’une suppression répétée. |
+| Lecture d’un fichier absent | `FileNotFoundError` | Distinguer un premier démarrage d’un fichier que l’utilisateur s’attendait à retrouver. |
+| Filtrage avec `gestionnaire.get_tasks_by_tag("Urgent")` | Si la seule étiquette est `urgent`, le résultat est `[]`. | Décider si la casse fait partie de l’identité d’une étiquette. |
 
-    else:
-        return {'error': 'Type de requête inconnu'}
+## Installation — Une copie et un fichier jetable
+
+Copiez [`app.py`](ressources/projet-buggy/app.py) dans un nouveau dossier vide. Le programme utilise la bibliothèque standard de Python 3. Lancez-le depuis ce dossier, en vérifiant que vous n’y conservez aucun `tasks.json` utile. Le fichier est ouvert en écriture dans le répertoire courant.
+
+```bash
+python app.py
 ```
 
-#### Demandez le refactoring
+Avant toute correction, vous devriez voir deux listes identiques, puis des statistiques sur deux tâches en attente et enfin une erreur de sérialisation de `datetime`. Pour la partie assistée, ouvrez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans la copie. Gardez le programme d’origine comme témoin.
 
-```
-@user_service.py Refactore ce code en appliquant :
-1. Le principe de responsabilité unique
-2. Des classes séparées pour chaque opération
-3. Une meilleure gestion des erreurs avec des exceptions
-4. Un pattern qui facilite l'ajout de nouvelles opérations
-```
+## Pour aller plus loin — Recherche
 
-### Étape 4 : Refactoring avec pattern (10 min)
+Après chaque correction, rejouez les tests et relisez la différence. Lorsque les comportements retenus sont couverts, essayez d’extraire la conversion JSON du gestionnaire. À ce stade, les mêmes tests doivent passer avant et après le déplacement du code.
 
-#### Demande spécifique
+Transférez la démarche à trois exercices courts.
 
-```
-Applique le pattern Command au code refactoré pour :
-- Encapsuler chaque opération
-- Permettre l'annulation (undo)
-- Faciliter le logging
-```
+- **Stock.** Avec trois unités à cinq euros, prévoyez la valeur du stock, puis tentez de retirer quatre unités. Quel état doit rester inchangé en cas de refus ?
+- **Cache.** Un cache à éviction du moins récemment utilisé conserve les valeurs et leur ordre d’accès. Videz-le, ajoutez de nouvelles clés et provoquez une éviction. Une ancienne clé peut-elle encore intervenir ?
+- **Commandes.** Séparez création, modification et suppression d’une fiche. Pour chaque commande, précisez quelle information conserver afin de pouvoir annuler son effet. La signature d’une méthode `undo` suffit-elle à reconstruire la fiche supprimée ?
 
-#### Résultat attendu
+Remettez la copie corrigée, les tests, la version réorganisée et un historique qui permet de retrouver séparément chaque correction et chaque refactorisation.
 
-```python
-from abc import ABC, abstractmethod
+## Ressources — Tous niveaux
 
-class UserCommand(ABC):
-    @abstractmethod
-    def execute(self) -> dict:
-        pass
-
-    @abstractmethod
-    def undo(self) -> dict:
-        pass
-
-class CreateUserCommand(UserCommand):
-    def __init__(self, data: dict):
-        self.data = data
-        self.created_id = None
-
-    def execute(self) -> dict:
-        # Validation et création
-        ...
-
-    def undo(self) -> dict:
-        # Suppression de l'utilisateur créé
-        ...
-```
-
-## Exercice pratique
-
-### Mission
-
-Corrigez et refactorez un module complet.
-
-### Code fourni
-
-Utilisez le fichier dans `ressources/projet-buggy/app.py`.
-
-### Étapes
-
-1. **Identifier les bugs**
-   ```
-   @app.py Liste tous les bugs et problèmes de ce code.
-   ```
-
-2. **Corriger les bugs** (un par un)
-   ```
-   Corrige le bug de [description]. Montre-moi le diff.
-   ```
-
-3. **Ajouter des tests** pour chaque correction
-
-4. **Refactorer** le code corrigé
-   ```
-   Maintenant que les bugs sont corrigés, refactore le code
-   pour améliorer sa maintenabilité.
-   ```
-
-5. **Review finale**
-   ```
-   /review
-   ```
-
-### Livrables
-
-- Code corrigé
-- Tests unitaires
-- Code refactoré
-- Historique Git propre
-
-## Bonnes pratiques
-
-### Pour le debug
-
-1. **Reproduire d'abord**
-   - Comprendre quand le bug se produit
-   - Avoir un cas de test qui échoue
-
-2. **Isoler**
-   - Identifier le fichier/fonction concerné
-   - Réduire le scope de l'analyse
-
-3. **Corriger minimalement**
-   - Ne pas profiter pour "améliorer" autre chose
-   - Une correction = un changement
-
-4. **Tester**
-   - Test qui reproduit le bug
-   - Test qui vérifie la correction
-   - Tests de non-régression
-
-### Pour le refactoring
-
-1. **Tests d'abord**
-   - Avoir des tests avant de refactorer
-   - Ils valident que le comportement ne change pas
-
-2. **Petites étapes**
-   - Un changement à la fois
-   - Commit après chaque étape qui passe les tests
-
-3. **Patterns appropriés**
-   - Ne pas sur-architecturer
-   - Le pattern doit résoudre un problème réel
-
-4. **Documenter**
-   - Expliquer les choix architecturaux
-   - Mettre à jour la documentation
-
-## Points clés à retenir
-
-1. **Debug ≠ Refactoring** : Corrigez d'abord, améliorez ensuite
-
-2. **Tests obligatoires** : Pas de refactoring sans filet de sécurité
-
-3. **Petits pas** : Changements incrémentaux, validés à chaque étape
-
-4. **Review systématique** : `/review` après chaque modification
-
----
-
-**Prochaine étape** : [Demo 3 - Analyse de Code](../demo-3-analyse-code/)
+- Le [tutoriel Python](https://docs.python.org/3/tutorial/controlflow.html) explique quand les arguments par défaut sont évalués.
+- Les références de [`json`](https://docs.python.org/3/library/json.html) et [`unittest`](https://docs.python.org/3/library/unittest.html) précisent les conversions et les assertions disponibles.
+- Les [tâches 3 à 6](../taches-demo.md) prolongent le débogage et la [séance d’analyse](../demo-3-analyse-code/README.md) invite à classer les changements par priorité.
