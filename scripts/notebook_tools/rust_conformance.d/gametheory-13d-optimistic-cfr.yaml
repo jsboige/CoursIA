@@ -4,25 +4,30 @@
 # exécutées des trois carnets (le carnet Rust est commité avec ses sorties dans la
 # même PR) : correspondance par index de cellule (le portage garde la structure du
 # jumeau Python, 20 cellules dont 7 de code : 03, 05, 07, 09, 11, 14, 16),
-# tolérance 0 sur les 66 mesures.
+# tolérance 0 sur les 67 mesures.
 #
-# Classes des 66 mesures (chiffrées sur ce fichier par la lane, générateur
-# gen_registre_gt13d.py) :
-#   - 58 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
+# Classes des 67 mesures (chiffrées sur ce fichier par la lane, générateur
+# gen_registre_gt13d.py ; 2026-12-21, revue Hermes de la PR #33239 : la ligne
+# « Classes » du jumeau Python devient un témoin _ref et la ligne réelle du
+# carnet Rust une mesure reference: rust) :
+#   - 57 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
 #     \s+, groupe capturant unique) ; la cellule 11 compte 17 lignes dont 8 lignes de
 #     table comparées sur leur PRÉFIXE STABLE (colonnes mode, solveur, exploitabilité,
 #     stratégie Q), la colonne temps total (horloge) étant hors mesure ;
-#   - 6 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE côté
+#   - 7 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE côté
 #     Rust — 4 lignes de chargement du socle par exec (cellule 03 : c03_l21_ref,
-#     c03_l23_ref, c03_l24_ref, c03_l25_ref) et 2 valeurs d'horloge Python de la
+#     c03_l23_ref, c03_l24_ref, c03_l25_ref), la ligne « Classes » de la cellule 03
+#     (c03_l22_ref : elle cite CFRPlusSolver, type que le carnet Rust ne définit pas —
+#     le CFR+ y est CFRSolver::new(true)) et 2 valeurs d'horloge Python de la
 #     cellule 11 (c11_t01_ref 7.243s, c11_t02_ref 0.750s) ; une ligne Rust égale à la
 #     référence signale une sortie recopiée ;
-#   - 2 lignes propres au Rust en reference: rust : c03_r01 et c03_r02 (socle redéclaré
-#     localement, exploitabilité locale sans OpenSpiel).
-# Côté C# : les 64 mesures Python (58 exactes + 6 _ref) sont déclarées `absent` sans
+#   - 3 lignes propres au Rust en reference: rust : c03_r01 et c03_r02 (socle redéclaré
+#     localement, exploitabilité locale sans OpenSpiel) et c03_r03 (liste réelle des
+#     classes du carnet Rust).
+# Côté C# : les 64 mesures Python (57 exactes + 7 _ref) sont déclarées `absent` sans
 # cellule (constat lexical sur toutes les sorties C#, structure et mise en forme propres
-# au jumeau -> pattern_not_found) ; les 2 mesures reference: rust n'ont pas de côté C#.
-# Les 6 témoins _ref sont confirmés (confirmed) côté Rust (motif de référence absent de
+# au jumeau -> pattern_not_found) ; les 3 mesures reference: rust n'ont pas de côté C#.
+# Les 7 témoins _ref sont confirmés (confirmed) côté Rust (motif de référence absent de
 # la cellule Rust homologue).
 #
 # Page de spécification : issue #32656 (station 3b), lot #32246.
@@ -312,8 +317,8 @@
         csharp:
           absent: >-
             Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
-    - id: c03_l22
-      description: "Cellule 03 : ligne de socle commune (classes redeclarees localement cote Rust)"
+    - id: c03_l22_ref
+      description: "Cellule 03, ligne Classes du jumeau Python : cite CFRPlusSolver, type absent du carnet Rust, reference"
       tolerance: 0
       reference: python
       sides:
@@ -322,7 +327,8 @@
           pattern: '(Classes:\s+KuhnPoker,\s+RegretMatcher,\s+CFRSolver,\s+CFRPlusSolver,\s+MCCFRSolver)'
         rust:
           cell: 3
-          pattern: '(Classes:\s+KuhnPoker,\s+RegretMatcher,\s+CFRSolver,\s+CFRPlusSolver,\s+MCCFRSolver)'
+          absent: >-
+            le jumeau Python charge le socle GT-13 et imprime la liste de ses classes, dont CFRPlusSolver ; le portage Rust ne definit pas ce type (le CFR+ y est CFRSolver::new(true)) et imprime la liste reelle de ses classes (mesure c03_r03). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
         csharp:
           absent: >-
             Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
@@ -387,6 +393,14 @@
         rust:
           cell: 3
           pattern: '(OpenSpiel\s+non\s+requis\s+:\s+exploitabilite\s+locale)'
+    - id: c03_r03
+      description: "Cellule 03 : ligne de socle propre au jumeau Rust (liste reelle des classes ; CFR+ = CFRSolver::new(true), pas de struct CFRPlusSolver)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 3
+          pattern: '(Classes:\s+KuhnPoker,\s+RegretMatcher,\s+CFRSolver\s+\(CFR\+\s+=\s+CFRSolver::new\(true\)\),\s+MCCFRSolver)'
     - id: c05_l01
       tolerance: 0
       reference: python
