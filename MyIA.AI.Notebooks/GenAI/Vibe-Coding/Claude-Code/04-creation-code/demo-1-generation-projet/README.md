@@ -1,264 +1,95 @@
-# Demo 1 - Génération de Projet
+# Génération de projet — Le livre sera-t-il encore là demain ?
 
-## Objectif
+[← Création de code](../README.md) · [Exercices](../taches-demo.md) · [Tests automatisés →](../demo-2-tests-automatises/README.md)
 
-Apprendre à générer un projet complet et fonctionnel depuis une spécification textuelle.
+Vous venez d’ajouter *Le Phare* à votre bibliothèque. Le terminal vous répond « Livre ajouté ». Le lendemain, la liste est vide. Le programme a-t-il oublié le livre, ou avez-vous ouvert une autre bibliothèque ?
 
-## Durée estimée
+En **50 minutes**, vous allez apprendre à confier la construction d’un petit projet à Claude Code. BookTracker est l’application en ligne de commande que vous allez écrire. Ce dossier contient le sujet de l’atelier. Pour juger la première version, il vous suffira de deux commandes lancées dans deux processus différents et d’une décision très concrète sur l’emplacement d’un fichier.
 
-**50 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Principes de génération
+- **Pour préparer une première demande**, partez du [parcours](#parcours-principal--découverte) et écrivez le résultat attendu avant de lancer Claude Code.
+- **Pour essayer votre version**, vérifiez [l’installation locale](#installation--du-code-à-la-commande), puis jouez [deux lectures possibles](#approfondissements--une-bibliothèque-de-deux-livres) du même catalogue.
+- **Pour concevoir un autre projet**, empruntez [la grille de questions](#pour-aller-plus-loin--recherche) et changez de domaine.
 
-1. **Spécification claire** : Plus vous êtes précis, meilleur est le résultat
-2. **Génération incrémentale** : Structure → Modèles → Logique → Interface
-3. **Validation continue** : Testez à chaque étape
-4. **Itération** : Affinez progressivement
+## Parcours principal — Découverte
 
-### Ce que Claude Code peut générer
+Convenons qu’une bibliothèque correspond à un fichier `lectures.sqlite` dans le répertoire courant. Deux invocations depuis le même dossier ouvrent la même bibliothèque. Un répertoire neuf permet de recommencer l’expérience à vide. Voilà déjà de quoi expliquer un résultat qui surprendrait le lecteur si le guide d’utilisation passait ce choix sous silence.
 
-- Structures de projet complètes
-- Fichiers de configuration (pyproject.toml, setup.py)
-- Code fonctionnel avec gestion d'erreurs
-- Tests associés
-- Documentation
+| Étape | Travail à confier à Claude Code | Ce qu'on y apprend |
+|---|---|---|
+| Spécification · 10 min | Décrire l’ajout et ce que doit retrouver la commande suivante | Rendre une promesse observable |
+| Structure · 10 min | Préparer le paquet, ses dépendances et la commande | Suivre le chemin de l’installation jusqu’au premier appel |
+| Modèle · 10 min | Enregistrer un livre, fermer la session et en ouvrir une seconde | Distinguer l’objet en mémoire de la ligne conservée sur disque |
+| Service · 10 min | Accepter une lecture notée, refuser une note hors limites | Décider quelles règles doivent rester vraies quelle que soit l’interface |
+| Interface · 10 min | Relier les commandes au service et rejouer le scénario | Vérifier les effets que l’utilisateur pourra constater |
 
-## Étapes
+### Donner un premier périmètre à l’assistant
 
-### Étape 1 : Définir la spécification (10 min)
+Dans un dossier de travail vide, formulez une première demande assez courte pour pouvoir en relire toute la réponse.
 
-Une bonne spécification inclut :
+> Prépare un projet Python 3.11+ nommé BookTracker. Il suivra mes lectures en ligne de commande avec Click, SQLite et SQLAlchemy 2. Commence par le paquet sous `src/booktracker/`, la configuration de construction dans `pyproject.toml` et un dossier `tests/`. Déclare un groupe de dépendances optionnelles `test` avec pytest et pytest-cov. Fais en sorte que `booktracker --help` fonctionne. Montre les fichiers créés et attends ma relecture avant de créer la base.
 
-```markdown
-## Projet : [Nom]
+Ouvrez `pyproject.toml`. L’entrée suivante indique que l’installation doit exposer le groupe Click `cli` défini dans `src/booktracker/cli.py`. Vérifiez que le nom correspond bien à l’objet Python.
 
-### Description
-[2-3 phrases décrivant le but]
-
-### Fonctionnalités
-- Fonctionnalité 1
-- Fonctionnalité 2
-- ...
-
-### Stack technique
-- Langage : [Python 3.11+]
-- Framework : [FastAPI / Click / etc.]
-- Base de données : [SQLite / PostgreSQL / etc.]
-- Tests : [pytest]
-
-### Structure attendue
-```
-projet/
-├── src/
-├── tests/
-└── ...
+```toml
+[project.scripts]
+booktracker = "booktracker.cli:cli"
 ```
 
-### Contraintes
-- [Contrainte 1]
-- [Contrainte 2]
+### Passer de la fiche du livre à la lecture
+
+Demandez ensuite de définir `Book` dans `models.py` et l’ouverture de la base dans `database.py`. Un livre reçoit un identifiant entier. Il lui faut un titre, un auteur et un nombre entier de pages strictement positif. Le genre est facultatif. Enregistrez les dates de création et de modification. Faites écrire dans `tests/test_services.py` un premier test qui retrouve le titre par son identifiant **après fermeture de la session**.
+
+À l’ajout, `is_read` vaut faux. La date de lecture, la note et le commentaire sont absents. Dans `services.py`, confiez à `BookService` la transition entre ces deux états.
+
+- `add_book(title, author, pages, genre=None)` rend le livre créé. La commande `add` écrit son seul identifiant sur la sortie standard, pour qu’une autre commande puisse le reprendre.
+- `mark_as_read(book_id, rating, notes=None)` inscrit la date du jour, une note entière de 1 à 5 et le commentaire éventuel. Un identifiant inconnu déclenche `BookNotFound`. Une note invalide déclenche `InvalidRating`. Dans les deux cas, l’état de la bibliothèque reste intact.
+- `list_books(is_read=None, genre=None, min_rating=None)` combine les filtres. Un livre sans note ne satisfait aucun seuil de note.
+
+Au fil des demandes, faites montrer la différence apportée au code et le test qui la justifie. Quand ces règles tiennent, reliez-les aux arguments de Click. Réservez les messages d’erreur à la sortie d’erreur et faites renvoyer un code non nul en cas de refus.
+
+## Installation — Du code à la commande
+
+Prévoyez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md), Git et un environnement virtuel Python 3.11 ou plus récent. Une fois la structure créée et relue, lancez ces commandes **à côté du `pyproject.toml` de votre projet** dans l’environnement activé.
+
+```bash
+python -m pip install -e ".[test]"
+booktracker --help
 ```
 
-### Étape 2 : Générer la structure (10 min)
+L’installation en mode éditable permet de modifier le code source entre deux appels. À chaque étape qui ajoute des tests, lancez `python -m pytest -q` depuis la racine du projet. Gardez bases de travail, exports et environnement virtuel hors de l’historique Git.
 
-#### Demande initiale
+## Approfondissements — Une bibliothèque de deux livres
 
-```
-Crée la structure du projet suivant :
+Une fois les commandes implémentées, placez-vous dans un dossier d’essai neuf. Dans un même terminal Bash, chaque appel ci-dessous démarre un nouveau processus. La variable `livre` contient l’identifiant attribué par votre programme.
 
-Projet : BookTracker - Suivi de lecture
-
-Description : Application CLI pour suivre ses lectures, noter les livres et générer des statistiques.
-
-Fonctionnalités :
-- Ajouter un livre (titre, auteur, pages, genre)
-- Marquer comme lu avec date et note (1-5)
-- Lister les livres (filtres : lu/non lu, genre, note)
-- Statistiques (livres lus par mois, pages totales, moyenne notes)
-- Export CSV
-
-Stack :
-- Python 3.11+
-- Click pour la CLI
-- SQLite avec SQLAlchemy
-- pytest
-
-Génère d'abord uniquement la structure et les fichiers de configuration.
+```bash
+livre=$(booktracker add "Le Phare" Collectif 120 --genre récit)
+booktracker list --unread
+booktracker read "$livre" 4 --notes "À relire"
+booktracker add "Le Pont" Collectif 80
+booktracker list --read --genre récit --min-rating 4
+booktracker stats
+booktracker export lectures.csv
 ```
 
-#### Résultat attendu
+La première liste contient *Le Phare* à lire. La seconde retrouve ce même titre parmi les livres lus. *Le Pont* manque dans les deux listes pour des raisons différentes. Il n’existait pas encore lors de la première consultation. À la seconde, il attend toujours d’être lu.
 
-```
-booktracker/
-├── src/
-│   └── booktracker/
-│       ├── __init__.py
-│       ├── cli.py
-│       ├── models.py
-│       ├── database.py
-│       ├── services.py
-│       └── utils.py
-├── tests/
-│   ├── __init__.py
-│   ├── conftest.py
-│   └── test_services.py
-├── pyproject.toml
-├── README.md
-└── .gitignore
-```
+Avant de demander `get_statistics()`, faites le calcul à la main. La bibliothèque compte deux livres et 200 pages, dont **un livre lu et 120 pages lues**. La moyenne des notes est 4. Compter une note nulle pour *Le Pont* la ferait tomber à 2. Si aucun livre n’est noté, convenez d’afficher une moyenne indisponible. Pour le décompte mensuel, regroupez les livres par date de lecture. Que se passerait-il pour un livre ajouté en décembre et terminé en janvier si vous utilisiez sa date de création ?
 
-### Étape 3 : Générer les modèles (10 min)
+Ouvrez enfin `lectures.csv`. Demandez à `export_to_csv(filepath)` de conserver les deux fiches, les accents et les champs vides. Relancez l’export vers le même chemin et vérifiez que le programme refuse d’écraser le premier fichier. Vous pouvez maintenant essayer une présentation enrichie avec Rich en conservant la sortie de `add` exploitable par le shell.
 
-```
-Maintenant, implémente les modèles SQLAlchemy dans models.py :
+## Pour aller plus loin — Recherche
 
-Modèle Book :
-- id : Integer, primary key
-- title : String, required
-- author : String, required
-- pages : Integer, required
-- genre : String, optional
-- is_read : Boolean, default False
-- read_date : Date, optional
-- rating : Integer (1-5), optional
-- notes : Text, optional
-- created_at : DateTime, auto
-- updated_at : DateTime, auto
+Transposez le scénario à un carnet de notes, un suivi de dépenses, une API de tâches ou un raccourcisseur d’URL. Quelle information doit survivre à la fermeture du programme ? Quelle opération doit échouer sans rien changer ? Quelle observation permet de s’en assurer depuis l’extérieur ?
 
-Ajoute aussi la configuration de la base de données dans database.py.
-```
+Livrez le code, les tests, un README qui permet de refaire l’essai et un historique Git qui sépare les décisions. L’exercice vise une couverture supérieure à 70 %. Dans [l’atelier suivant](../demo-2-tests-automatises/README.md), vous allez chercher un défaut que même une couverture de 100 % peut laisser passer.
 
-### Étape 4 : Générer la logique métier (10 min)
+## Ressources — Tous niveaux
 
-```
-Implémente les services dans services.py :
-
-BookService avec :
-- add_book(title, author, pages, genre=None) -> Book
-- mark_as_read(book_id, rating, notes=None) -> Book
-- list_books(is_read=None, genre=None, min_rating=None) -> List[Book]
-- get_statistics() -> dict avec :
-  - total_books
-  - books_read
-  - total_pages_read
-  - average_rating
-  - books_per_month (dict)
-- export_to_csv(filepath) -> None
-
-Gère les exceptions appropriées (BookNotFound, InvalidRating, etc.)
-```
-
-### Étape 5 : Générer l'interface CLI (10 min)
-
-```
-Implémente la CLI dans cli.py avec Click :
-
-Commandes :
-- booktracker add <title> <author> <pages> [--genre]
-- booktracker read <book_id> <rating> [--notes]
-- booktracker list [--read/--unread] [--genre] [--min-rating]
-- booktracker stats
-- booktracker export <filepath>
-
-Ajoute :
-- Aide pour chaque commande
-- Couleurs pour l'affichage (rich)
-- Confirmation pour les actions destructives
-- Gestion d'erreurs user-friendly
-```
-
-## Exercice pratique
-
-### Mission
-
-Créez un projet complet de votre choix.
-
-### Options suggérées
-
-1. **Note Keeper** : Gestionnaire de notes en CLI
-2. **Expense Tracker** : Suivi de dépenses
-3. **Todo API** : API REST de gestion de tâches
-4. **URL Shortener** : Raccourcisseur d'URL
-
-### Template de spécification
-
-```markdown
-## Projet : [Votre nom de projet]
-
-### Description
-[Description en 2-3 phrases]
-
-### Fonctionnalités
-1. [Fonctionnalité principale 1]
-2. [Fonctionnalité principale 2]
-3. [Fonctionnalité principale 3]
-4. [Fonctionnalité bonus optionnelle]
-
-### Stack technique
-- Langage : Python 3.11+
-- [Framework CLI/Web]
-- Base de données : SQLite
-- Tests : pytest
-
-### Modèles de données
-[Décrivez vos entités principales]
-
-### Interface
-[CLI avec commandes X, Y, Z]
-ou
-[API REST avec endpoints X, Y, Z]
-
-### Contraintes
-- Tests avec couverture > 70%
-- Documentation complète
-- Gestion d'erreurs robuste
-```
-
-### Processus
-
-1. Rédigez votre spécification
-2. Demandez la structure
-3. Générez composant par composant
-4. Testez à chaque étape
-5. Documentez
-
-### Livrable
-
-Projet fonctionnel avec :
-- Code complet
-- Tests
-- README
-- Historique Git propre
-
-## Bonnes pratiques
-
-### DO
-
-- Soyez spécifique dans vos demandes
-- Générez par petites étapes
-- Testez le code généré
-- Demandez des corrections si nécessaire
-- Utilisez `/review` avant de continuer
-
-### DON'T
-
-- Ne demandez pas tout d'un coup
-- Ne supposez pas que le code fonctionne sans tester
-- N'ignorez pas les erreurs
-- Ne sautez pas la phase de planification
-
-## Points clés à retenir
-
-1. **Spécification = Qualité** : Investissez du temps dans la spec
-
-2. **Incrémental** : Structure → Modèles → Services → Interface
-
-3. **Validation** : Testez chaque composant avant de continuer
-
-4. **Itération** : Affinez et améliorez progressivement
-
----
-
-**Prochaine étape** : [Demo 2 - Tests Automatisés](../demo-2-tests-automatises/)
+- [Tâches 1 à 3](../taches-demo.md) pour passer du convertisseur Markdown vers HTML à une API de recettes ou à un paquet Python.
+- [Documentation](../demo-3-documentation/README.md) pour faire essayer le projet à une personne qui n’a pas suivi sa construction.
+- [Points d’entrée des commandes Python](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#creating-executable-scripts) pour relier le paquet installé à la commande du terminal.
