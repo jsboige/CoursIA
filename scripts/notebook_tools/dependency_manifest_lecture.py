@@ -277,7 +277,7 @@ class Group:
 def _git(repo_root: Path, args: list[str]) -> str:
     """Execute un ``git`` local et rend sa sortie standard."""
     completed = subprocess.run(
-        ["git", "-C", str(repo_root), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo_root), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",

@@ -336,11 +336,11 @@ class TestReadmeLinkTargets:
         )
 
     def test_removes_current_directory_segments(self):
-        base = Path("MyIA.AI.Notebooks/RL")
+        base = Path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement")
 
         assert rqr._normalise_readme_target(
             base, "./RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb"
-        ) == "MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb"
+        ) == "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb"
 
     def test_decodes_percent_encoding_before_resolution(self):
         """Un href percent-encode vise le fichier unicode reel (github.com decode).

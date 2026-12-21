@@ -957,7 +957,7 @@ CONCERN_MARKERS = CONCERN_MARKERS + (_CONCERN_LABEL,)
 
 # #27881 — la famille FORMELLE des marqueurs de reserve (la famille de
 # PROSE et le predicat de signalement vivent dans
-# `scripts/ci/nit_signal_markers.py`, extrait pour ne pas grossir
+# `scripts/ci/nit_markers.py`, extrait pour ne pas grossir
 # l'organe). La liste formelle est DERIVEE du registre vivant : elle ne
 # se recopie pas.
 FORMAL_CONCERN_MARKERS = nit_markers.formal_concern_markers(CONCERN_MARKERS)

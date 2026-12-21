@@ -197,15 +197,15 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 21 | 14 % |
-| Compression | 142 / 142 | 23 / 32 | 71 % |
-| GameTheory | 194 / 194 | 57 / 290 | 19 % |
+| Compression | 142 / 142 | 23 / 33 | 69 % |
+| GameTheory | 194 / 194 | 57 / 291 | 19 % |
 | IIT | 62 / 62 | 10 / 172 | 5 % |
 | Planners | 111 / 111 | 26 / 33 | 78 % |
-| Probas | 135 / 135 | 34 / 120 | 28 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 26 | 11 % |
+| Probas | 135 / 135 | 34 / 121 | 28 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 44 | 6 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
-| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 95 | 25 % |
+| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 101 | 23 % |
 | Search | 121 / 121 | 26 / 241 | 10 % |
 | SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 51 | 15 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
