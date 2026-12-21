@@ -11,7 +11,9 @@ maturity: BETA=196, ALPHA=6, DRAFT=3
 
 [↑ Parcours de notebooks](../README.md) · [Cours et supports sur l'apprentissage](../../slides/06-apprentissage/)
 
-Comment transformer des données en un modèle utile, puis vérifier que ses résultats tiennent au-delà de l'exemple d'entraînement ? Cette famille suit le cycle **données → représentation → entraînement → évaluation → usage**. Elle relie les pipelines classiques, les réseaux profonds et les agents de data science autour d'une même exigence : comprendre ce qui a été ajusté, sur quelles données et avec quel critère de réussite.
+# Apprentissage automatique — des données au modèle et à la décision
+
+L’apprentissage automatique étudie comment tirer de l’expérience une règle de prédiction ou de décision qui reste utile sur de nouveaux cas. Cette famille suit le cycle **données → représentation → entraînement → évaluation → usage**. Elle relie les pipelines classiques, les réseaux profonds, l’apprentissage symbolique, le renforcement et les agents de data science autour d'une même exigence : comprendre ce qui a été ajusté, sur quelles données et avec quel critère de réussite.
 
 Trois portes s'adressent à des besoins différents. Les développeurs C# peuvent commencer par ML.NET ; les lecteurs Python peuvent construire leurs bases en manipulation de données puis en apprentissage ; les praticiens des agents apprennent à déléguer des opérations qu'ils savent contrôler. Les variantes C# et Python de ML.NET permettent de comparer les mêmes questions avec des bibliothèques différentes, sans imposer de suivre les deux langages.
 
@@ -71,6 +73,16 @@ Les parcours suivants donnent un premier objectif réalisable et une question à
 | Étudier les représentations du signal et de l'image | [Ondelettes 1D](DataScienceWithAgents/05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb) → [ondelettes 2D](DataScienceWithAgents/05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb) → [scattering](DataScienceWithAgents/05-Wavelet-Scattering/WS-00c-Scattering-from-scratch-Python.ipynb), puis [comparaison avec ResNet](DataScienceWithAgents/05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb). | Quelles variations la représentation conserve-t-elle, et quelles invariances sont construites plutôt qu'apprises ? |
 
 Pour une séance de cours, choisir un problème, une représentation et un contrôle donne un fil conducteur plus précis que parcourir des bibliothèques. Par exemple : prévoir une quantité et inspecter les résidus ; détecter une classe rare et déplacer le seuil ; comparer deux représentations d'une image ; faire vérifier une agrégation produite par un agent.
+
+### Que reçoit le programme pour apprendre ?
+
+| Question | Ce que vous fournissez | Ce que vous vérifiez |
+|---|---|---|
+| Cette observation appartient-elle à une classe connue ? | Des exemples étiquetés, des variables disponibles au moment de la prédiction et un protocole de séparation. | Dans [ML.NET](ML.Net/README.md) et le [cours Python](DataScienceWithAgents/02-ML-Cours/README.md), ajustez les transformations sur les seules données d’entraînement. Examinez ensuite les erreurs par classe. |
+| Quelle règle reste compatible avec les exemples ? | Des observations, des connaissances de départ et un langage dans lequel écrire les hypothèses. | En [apprentissage symbolique](ApprentissageSymbolique/README.md), cherchez deux règles encore possibles et construisez un cas où leurs prédictions divergent. |
+| Quelle action choisir aujourd’hui si elle change les possibilités de demain ? | Des états, des actions et des récompenses. Les conséquences d’un choix peuvent être connues ou devoir être apprises. | Dans [RL-05](ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb), comparez une politique calculée à partir des transitions et une politique apprise en observant des trajectoires. |
+
+Un [agent chargé d’analyser un tableau](DataScienceWithAgents/06-Agents-de-Donnees/README.md) peut préparer et exécuter ces expériences. Pour évaluer son travail, conservez la requête, le code produit, le découpage des données et la métrique. Vous pourrez alors distinguer une erreur dans la préparation du jeu de données d’une erreur de prédiction du modèle.
 
 ## Du pipeline aux décisions — Découverte et Licence
 
@@ -235,6 +247,14 @@ Le carnet [4.2 — Réseaux profonds et résiduelles](DataScienceWithAgents/04-V
 En [transfert avec ResNet](DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb), réutiliser des caractéristiques gelées donne une référence rapide ; ajuster le réseau peut adapter ses représentations à la nouvelle tâche. Le banc apparié conservé donne `89,3 ± 1,3 %` de précision de validation pour la tête gelée, contre `95,4 ± 0,8 %` après fine-tuning. L'écart apparaît dans le même sens sur les trois graines, mais le test exact bilatéral reste à `p = 0,250` : la taille de cette comparaison limite la force de la conclusion statistique.
 
 Le [détecteur construit pas à pas en 4.4](DataScienceWithAgents/04-Vision/4.4-Detection-Anchor-From-Scratch.ipynb) ajoute la localisation. Une tête prédit une classe, une autre une boîte ; l'**IoU**, intersection divisée par union des surfaces, mesure leur recouvrement avec les annotations. Le seuil de confiance et la suppression des boîtes redondantes changent précision et rappel. L'AP résume une courbe précision–rappel selon une convention qu'il faut annoncer. Le [palier 4.5](DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb) confronte ensuite ces idées à des détecteurs de référence ; ses budgets d'entraînement différents font partie de la lecture du résultat.
+
+### Approfondissements — quelle part des erreurs de détection vient de la localisation ?
+
+Le premier détecteur ajuste des boîtes de référence, les *ancres*. Le [détecteur sans ancres](DataScienceWithAgents/04-Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) repère directement des centres sur une grille, puis estime la taille des objets et la position précise du centre dans sa cellule. Sur les mêmes 400 images synthétiques de validation, qui contiennent 817 objets, la mAP au seuil d’IoU de 0,5 selon le protocole VOC 2007 vaut **0,853 avec ancres et 0,652 sans ancres**. Plusieurs choix d’architecture changent ensemble. Le score seul ne dit pas lequel explique l’écart.
+
+Le carnet isole alors un choix. Gardez le détecteur sans ancres et supprimez la correction de position à l’intérieur de la cellule. La mAP tombe de 0,652 à 0,527. Pourquoi une petite erreur de centrage coûte-t-elle davantage à une petite boîte ? Dessinez les deux tailles de boîtes et décalez-les du même nombre de pixels avant de recalculer leur intersection sur union.
+
+La [perte focale](DataScienceWithAgents/04-Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) traite une autre cause d’erreur. Une grande partie de l’image est du fond, que le modèle reconnaît vite. La pondération réduit l’influence de ces exemples faciles pendant l’apprentissage. Pour examiner son effet, gardez cette fois la géométrie des boîtes fixe.
 
 ### Signal : concevoir une invariance ou l'apprendre
 
