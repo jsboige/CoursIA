@@ -21,6 +21,14 @@ Un assistant de codage sans mémoire externe ré-explore le même terrain à cha
 | **Échec typique** | Mauvaise édition de code | Hallucination faute de contexte |
 | **Persistance** | Éphémère (le contexte se résume) | Durable (sur disque, sauvegardée) |
 
+### Comment une phrase du document arrive-t-elle dans la réponse ?
+
+Prenez une notice dont une exception figure dans le paragraphe suivant la règle générale. Posez une question pour laquelle l’exception est décisive. Le [premier carnet](01-Hands-On-Grounding.ipynb) vous laisse examiner les fragments accessibles à la recherche. Marquez à la main ceux qui permettraient de répondre, puis retrouvez leur rang. Un bon passage classé après la limite de contexte ne sera jamais lu par le générateur.
+
+Dans [la recherche avancée](02-Retrieval-Avance.ipynb), le reclassement obtient un nDCG à dix résultats de 0,828 sur le banc français. Ce score récompense la présence de passages pertinents en tête de liste. Des requêtes se dégradent pourtant lorsque la recherche est guidée par un document hypothétique. Comparez alors la question initiale, le texte fictif généré et le premier passage qu’il a fait remonter.
+
+Les étapes sur les représentations vectorielles, la segmentation et la recherche approchée permettent de localiser l’échec. La règle et son exception ont-elles été séparées ? Les fragments sont-ils voisins dans l’espace des vecteurs ? L’index les récupère-t-il dans le même ordre qu’une recherche exacte ? Conservez le résultat intermédiaire de chaque essai.
+
 ## À qui s'adresse cette section
 
 - **Opérateurs d'agents** qui veulent comprendre comment leurs outils sont *ancrés* dans un historique vérifié.
@@ -52,7 +60,7 @@ Cette section regroupe les notebooks pratiques énumérés ci-dessous (Qdrant en
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [01-Hands-On-Grounding.ipynb](01-Hands-On-Grounding.ipynb) | Manipuler Qdrant en mémoire : embeddings, upsert, recherche, index de payload — zéro dépendance externe | Découverte | [01 - Pourquoi la mémoire sémantique](docs/01-Pourquoi-Memoire-Semantique.md) |
+| 01 | [01-Hands-On-Grounding.ipynb](01-Hands-On-Grounding.ipynb) | Manipuler Qdrant en mémoire : embeddings, upsert, recherche, index de payload — sans serveur Qdrant, avec `qdrant-client[fastembed]` | Découverte | [01 - Pourquoi la mémoire sémantique](docs/01-Pourquoi-Memoire-Semantique.md) |
 | 02 | [02-Retrieval-Avance.ipynb](02-Retrieval-Avance.ipynb) | Comparer baseline bi-encoder, HyDE et reranking cross-encoder sur 24 questions françaises avec Recall@k et nDCG@k | Recherche | [03 - Utilisation et indexation](docs/03-Utilisation-MCP-Indexation.md) |
 | 03 | [03-Embeddings-From-Scratch.ipynb](03-Embeddings-From-Scratch.ipynb) | Construire un word2vec (skip-gram NSG) en NumPy : co-occurrences + PMI, la géométrie qui émerge, et le pont vers un transformer contextuel | Découverte | [03b - Espace des embeddings](03b-Espace-Embeddings-Visualisation.ipynb) |
 | 04 | [04-Tokenisation-From-Scratch.ipynb](04-Tokenisation-From-Scratch.ipynb) | Construire une tokenisation BPE à la main, et mesurer le coût du choix de tokenizer sur le chunking et le budget de contexte | Découverte | [04b - Tokeniseurs comparés](04b-Tokenisateurs-Compares.ipynb) |
@@ -63,7 +71,7 @@ Cette section regroupe les notebooks pratiques énumérés ci-dessous (Qdrant en
 | 09 | [09-KernelMemory-Multimodal.ipynb](09-KernelMemory-Multimodal.ipynb) | **Python** — La frontière modale du service KM OSS, mesurée : corpus polarisé par modalité (PDF réel, textes, schéma PNG) — le PNG est accepté (202) mais son pipeline **stand silencieusement** à l'extraction (zéro record), plafond documenté ; puis le pont vision : un modèle de vision décrit l'image, la description est ingérée, et la mesure avant/après montre les termes propres à l'image (`capteur impairfaux`) passant de miss à hit avec citations | Recherche | [04 - Incidents et leçons](docs/04-Incidents-et-Lecons.md) |
 | 10 | [10-RAG-Visuel-Embedding-Conjoint.ipynb](10-RAG-Visuel-Embedding-Conjoint.ipynb) | **Python** — Le RAG visuel **sans OCR ni description intermédiaire** : les 446 pages des decks de slides du dépôt embeddées par SigLIP multilingue dans un espace joint image-texte, interrogées en français, recall@k et MRR mesurés par classe de requête contre une baseline couche-texte — l'écart des requêtes visuelles rendu visible | Recherche | [11 - Alignement cross-modal](11-Alignement-Representationnel-Cross-Modal.ipynb) |
 | 11 | [11-Alignement-Representationnel-Cross-Modal.ipynb](11-Alignement-Representationnel-Cross-Modal.ipynb) | **Python** — Sur 72 paires synthétiques image-légende, comparer voisins mutuels de SigLIP et CKA entre encodeurs, avec contrôle brouillé et plafond lié au contenu des légendes ; la pente de convergence attendue ne se manifeste pas sur ce corpus hors distribution | Recherche | [10 - RAG visuel, embedding joint](10-RAG-Visuel-Embedding-Conjoint.ipynb) |
-| 12 | [12-Redaction-Rapport-STORM.ipynb](12-Redaction-Rapport-STORM.ipynb) | **Python** — Le pipeline [STORM](https://arxiv.org/abs/2402.14207) parcouru en classes : perspectives, conversation simulée, plan et article poli lus dans leurs artéfacts ; le même runner rejoué sur la documentation de la série via `VectorRM` ; le coût du run mesuré (tokens, recherches, durée) et Co-STORM cité par code | Recherche | [5_RAG_Modern - RAG côté application](../Texte/05_RAG_Modern.ipynb) |
+| 12 | [12-Redaction-Rapport-STORM.ipynb](12-Redaction-Rapport-STORM.ipynb) | **Python** — Le pipeline [STORM](https://arxiv.org/abs/2402.14207) parcouru en classes : perspectives, conversation simulée, plan et article poli lus dans leurs artéfacts ; le même runner rejoué sur la documentation de la série via `VectorRM` ; le coût du run mesuré (tokens, recherches, durée) et Co-STORM cité par code | Recherche | [05_RAG_Modern - RAG côté application](../Texte/05_RAG_Modern.ipynb) |
 
 ## Approfondissements (Découverte)
 
@@ -89,6 +97,12 @@ Le dossier `docs/` porte les quatre documents de cadrage de la section :
 | [03 - Utilisation et indexation](docs/03-Utilisation-MCP-Indexation.md) | Brancher un agent via MCP, indexer, rechercher | Licence |
 | [04 - Incidents et leçons](docs/04-Incidents-et-Lecons.md) | Diagnostiquer une dérive de montage, une perte de données, durcir les sauvegardes | Recherche |
 
+### Du passage retrouvé à la source vérifiable
+
+Avec [la mémoire multimodale](09-KernelMemory-Multimodal.ipynb), un fichier peut être accepté sans que son contenu soit exploitable par la recherche. Dans [la recherche visuelle](10-RAG-Visuel-Embedding-Conjoint.ipynb), la disposition d’une page peut aider à retrouver un graphique ou un tableau dont le texte seul décrit mal la structure. Demandez à voir la page avant de demander au modèle de la commenter.
+
+Le [carnet d’alignement entre modalités](11-Alignement-Representationnel-Cross-Modal.ipynb) compare les géométries de représentation. Une ressemblance globale entre deux géométries laisse ouverte la position de la bonne page pour une requête donnée. Avec [le rapport STORM](12-Redaction-Rapport-STORM.ipynb), l’unité de contrôle se déplace encore. Choisissez une phrase du rapport, retrouvez sa référence, puis le passage qui en soutient les termes exacts. Le relevé conserve 129 citations pour 60 références distinctes. Plusieurs citations peuvent donc partager une source et aucune de ces cardinalités ne mesure à elle seule la fidélité du texte.
+
 ## Parcours recommandés
 
 | Profil | Parcours suggéré |
@@ -108,7 +122,7 @@ Le dossier `docs/` porte les quatre documents de cadrage de la section :
 
 ## Limitations connues
 
-- **Dépendance à un service externe pour la production.** Le notebook pratique fonctionne en mémoire sans dépendance, mais l'usage réel (indexation de conversations et de code) requiert Qdrant + service d'embeddings opérationnels.
+- **Dépendance à un service externe pour la production.** Le notebook pratique fonctionne en mémoire sans service distant, avec `qdrant-client[fastembed]` et les poids du modèle d’embeddings, mais l'usage réel (indexation de conversations et de code) requiert Qdrant + service d'embeddings opérationnels.
 - **Coût mémoire / disque.** Qdrant scale linéairement avec le corpus indexé ; un cluster de développement actif consomme rapidement plusieurs dizaines de Go. Prévoir un disque virtuel isolé (VHDX ou volume dédié) pour éviter les collisions de montage avec d'autres services GenAI.
 - **Quantization = précision moindre.** Le service d'embeddings `qwen3-4b-awq` en 2560 dimensions remplace une API 1536 dimensions propriétaire : moins de dimensions, mais c'est *un modèle ouvert* et *auto-hébergé* — pas de dépendance à un fournisseur externe.
 - **Honnêteté sur les incidents.** Le contenu documente des pertes de données et des dérives de montage disque traversées en production. Ces récits ne sont pas là pour décourager, mais pour armer le lecteur en cas de panne similaire.
@@ -161,7 +175,7 @@ Quatre briques coopèrent pour former la chaîne de grounding :
 ```text
 RAG-et-Memoire-Semantique/
 ├── README.md                              # Ce fichier — cadrage et vue d'ensemble
-├── 01-Hands-On-Grounding.ipynb            # Notebook pratique — Qdrant en mémoire, zéro dépendance
+├── 01-Hands-On-Grounding.ipynb            # Notebook pratique — Qdrant en mémoire, sans serveur Qdrant
 ├── 02-Retrieval-Avance.ipynb              # Notebook pratique — HyDE + reranking évalués sur gold français
 ├── 03-Embeddings-From-Scratch.ipynb       # Notebook pratique — word2vec from scratch + pont transformer
 ├── 04-Tokenisation-From-Scratch.ipynb     # Notebook pratique — BPE from scratch + coût du choix de tokenizer
@@ -197,7 +211,7 @@ RAG-et-Memoire-Semantique/
 
 Cette section documente l'**infrastructure** de mémoire sémantique : le backend Qdrant qui ancre des agents. Pour le versant **applicatif** du RAG (*Retrieval-Augmented Generation*) sur des documents texte, deux notebooks de la section [Texte](../Texte/) sont complémentaires :
 
-- [`5_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb) — construire un pipeline RAG moderne (découpage, embeddings, recherche, génération augmentée) : le pendant « application » de l'infrastructure décrite ici.
+- [`05_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb) — construire un pipeline RAG moderne (découpage, embeddings, recherche, génération augmentée) : le pendant « application » de l'infrastructure décrite ici.
 - [`14_Persistent_Memory.ipynb`](../Texte/14_Persistent_Memory.ipynb) — donner une mémoire persistante à un agent conversationnel : le même besoin de mémoire long-terme, vu côté application plutôt que côté infrastructure.
 
 Le notebook pratique de cette section, [`01-Hands-On-Grounding.ipynb`](01-Hands-On-Grounding.ipynb), fait le pont : il manipule Qdrant directement (embeddings → upsert → recherche → index de payload) sur une base **en mémoire**, sans aucune dépendance externe.
@@ -211,10 +225,10 @@ Le notebook pratique de cette section, [`01-Hands-On-Grounding.ipynb`](01-Hands-
 ## FAQ
 
 **Q : Cette section parle-t-elle de RAG ?**
-R : Oui, mais du **côté backend** (base vectorielle, embeddings, indexation). Le côté *application* (pipeline RAG complet : découper, indexer, rechercher, générer) est traité dans la section [Texte](../Texte/) via [`5_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb).
+R : Oui, mais du **côté backend** (base vectorielle, embeddings, indexation). Le côté *application* (pipeline RAG complet : découper, indexer, rechercher, générer) est traité dans la section [Texte](../Texte/) via [`05_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb).
 
 **Q : Faut-il Docker pour suivre le notebook ?**
-R : Non. Le notebook `01-Hands-On-Grounding.ipynb` utilise Qdrant **en mémoire** (client Python Qdrant), zéro dépendance externe. Docker n'est requis que pour reproduire l'infrastructure de production décrite dans le document 02.
+R : Non. Le notebook `01-Hands-On-Grounding.ipynb` utilise Qdrant **en mémoire** (client Python Qdrant), sans serveur Qdrant, avec `qdrant-client[fastembed]`. La pile Qdrant de production décrite dans le document 02 s’installe avec Docker.
 
 **Q : Pourquoi un disque virtuel isolé pour les données Qdrant ?**
 R : Pour éviter les collisions de montage avec d'autres services GenAI qui partagent parfois le même répertoire hôte. C'est aussi un garde-fou anti-split-brain : Qdrant voit un seul volume dédié, pas une agrégation de montages hétérogènes.
@@ -235,7 +249,7 @@ R : La mémoire sémantique est *indexée par le sens* (embeddings + recherche v
 - **Brancher un agent.** Le document [03 - Utilisation et indexation](docs/03-Utilisation-MCP-Indexation.md) montre comment relier Claude Code ou Roo Code à Qdrant via MCP.
 - **Rédiger un rapport sourcé.** Le [carnet 12](12-Redaction-Rapport-STORM.ipynb) parcourt le pipeline [STORM](https://arxiv.org/abs/2402.14207) étage par étage — perspectives, conversation simulée, plan, article poli et table de références — puis rejoue le même runner sur la documentation de cette série via `VectorRM`, et mesure le coût du run (tokens, recherches, durée).
 
-Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`5_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb) et [`14_Persistent_Memory.ipynb`](../Texte/14_Persistent_Memory.ipynb) de la section Texte.
+Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`05_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb) et [`14_Persistent_Memory.ipynb`](../Texte/14_Persistent_Memory.ipynb) de la section Texte.
 
 ## Annexes
 
@@ -260,7 +274,7 @@ Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`
 - [Utilisation et indexation](docs/03-Utilisation-MCP-Indexation.md)
 - [Incidents et leçons](docs/04-Incidents-et-Lecons.md)
 - [Documentation Qdrant officielle](https://qdrant.tech/documentation/)
-- RAG appliqué au texte : [5_RAG_Modern](../Texte/05_RAG_Modern.ipynb) · [14_Persistent_Memory](../Texte/14_Persistent_Memory.ipynb)
+- RAG appliqué au texte : [05_RAG_Modern](../Texte/05_RAG_Modern.ipynb) · [14_Persistent_Memory](../Texte/14_Persistent_Memory.ipynb)
 - [GenAI (parent)](../README.md)
 - [Vibe-Coding — front-ends agents (Claude Code, Roo Code, Claw Systems)](../Vibe-Coding/README.md)
 
