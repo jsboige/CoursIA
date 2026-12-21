@@ -1,80 +1,74 @@
-# Fixtures du harnais v4
+# Tester un narrateur hors ligne — À quoi correspond une voix neutre ?
 
-Ces fichiers sont des **captures**, pas des charges inventées. Leur forme est la
-preuve : un test écrit contre une charge synthétique ne voit pas la dérive d'un
-contrat de service.
+[↑ Applications audio](../../../README.md) · [Mesures de la voix](../../mesures/zonos3/README.md)
 
-## `zonos3_controls_studio_mect60k_x10.json`
+Le lecteur demande une voix neutre. Quel nombre envoyer au moteur ? Pour le degré d’éveil, le réglage central vaut 4. Pour la clarté, il vaut 2. Pour certains réglages de débit, il vaut 0. Un test qui inventerait une même origine pour tous les réglages pourrait réussir tout en laissant la voix changer à l’insu du lecteur.
 
-Réponse de `GET /v2/controls` du service `tts-zonos3`, capturée le
-**2026-11-27 à 17:34:44 UTC**.
+Les fichiers de ce dossier fixent deux observations que les tests peuvent relire sans réseau. L’une décrit les commandes proposées par un service de synthèse vocale. L’autre garde les transcriptions de lectures dont il faut retrouver les omissions.
 
-| --- | --- |
-|---|---|
-| Capture | `GET http://127.0.0.1:1919/v2/controls`, conteneur `tts-zonos3` |
-| Bundle servi | `studio_mect60k_x10` |
-| Runtime (code) | `github.com/Zyphra/ZONOS3-Mini` @ `a50e14117d99181ba7f28047b451ba03ba1a09a9` |
-| Poids | `huggingface.co/Zyphra/ZONOS3-Mini` @ `2921b8821772b0bd10a04456863d21abf9d2f283` |
-| Taille | 38 969 octets |
-| SHA-256 | `4191632b182d5188656f4824a3412cb460dc2d96a2585296a09bffaaff813ad8` |
-| Forme | 65 `directions`, 14 `sets`, 25 `ui.controls`, `embedding_dim` 192, `steer_release` `null` |
+## Comment lire ce README — Découverte
 
-Les vecteurs sont retirés : chaque entrée de `directions` garde `kind`, `norm`,
-`set` et `space`, mais perd sa clé `vector` (192 flottants par direction, sans
-usage dans les tests et sans valeur de preuve). Le reste de la charge est
-**inchangé** ; les clés sont simplement triées à l'écriture.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Pourquoi ces champs comptent
+- **Pour explorer un réglage**, partez du curseur d’éveil et suivez sa traduction jusqu’à la valeur envoyée.
+- **Pour étudier la fidélité**, comparez les transcriptions d’un même passage avant et après découpage.
+- **Pour tester une évolution**, rejouez les deux suites hors ligne et conservez les captures qui fondent la comparaison.
 
-- `ui.controls` porte la correspondance publiée entre un contrôle nommé et les
-  directions qu'il dose (`map`), sa fenêtre d'usage (`range`) et sa fenêtre
-  sûre (`safe`). `v4.zonos3_steering` en tire `span` (demi-largeur du côté
-  visé) et `unit` (multiplicateur du `map`) : c'est ce qui a remplacé une
-  symétrie supposée sur le jeu `mood`.
-- `sets.<jeu>.calibration` porte la dose neutre d'un jeu. Seul `mood` en publie
-  une ; les treize autres jeux rendent `null`, donc un neutre de `0.0` — et non
-  la valeur de `mood` (4.0).
-- `directions` liste ce que le bundle **sert** réellement. Une direction
-  déclarée par la table de correspondance mais absente d'ici dégrade l'axe au
-  lieu de l'envoyer.
+## Parcours principal — Découverte
 
-### Régénérer
+| Étape | Source | Ce qu'on y apprend |
+|---|---|---|
+| Lire les commandes | [Capture des contrôles ZONOS3](zonos3_controls_studio_mect60k_x10.json) | Retrouver la plage du curseur, la zone recommandée et la direction commandée. |
+| Traduire une intention | [Tests du narrateur](../test_zonos3_narrator.py) | Prédire la valeur transmise pour une demande neutre puis pour une demande plus énergique. |
+| Localiser un manque | [Relevé de narration longue](a0c_controls.json) | Aligner plusieurs transcriptions sur le texte de référence de *Boule de Suif*. |
+| Vérifier le vote | [Tests des omissions](../test_p7_omission_control.py) | Distinguer une substitution isolée de la disparition d’un passage entier. |
 
-Le service doit tourner (`docker compose up -d` dans
-`docker-configurations/services/tts-zonos3`), puis :
+### Du curseur à la voix
+
+Dans `ui.controls`, cherchez le contrôle `arousal`. L’interface publie une plage de −6 à 6 (`range`) et une zone recommandée de −4 à 4 (`safe`). La correspondance `map` indique comment le déplacement agit sur `mood.arousal`. Le point neutre, lui, se lit dans `sets.mood.calibration.default`.
+
+Pour une demande de +0,5 sur cet axe, le [module de réglage](../../zonos3_steering.py) ajoute au point neutre la moitié de la borne positive de `safe`. On obtient `4 + 0,5 × 4 = 6`. La même demande sur un autre axe appelle une nouvelle lecture de sa plage et de sa calibration. Seul le groupe `mood` publie une calibration dans cette capture. Pour les groupes sans calibration, le module retient 0 comme origine. Il signale les directions indisponibles pour éviter de les envoyer au moteur.
+
+## Approfondissements — Reconnaître un passage disparu
+
+Le relevé `a0c_controls.json` associe à chaque lecture les transcriptions `tiny`, `large-v3` et `large-v3-turbo`. Le [contrôle de fidélité](../../p7_verify.py) aligne chaque transcription avec la référence puis cherche les passages manquants confirmés par au moins deux transcripteurs. Le test fixe les résultats suivants.
+
+| Lecture | Sans découpage | Avec découpage |
+|---|---:|---:|
+| CosyVoice3 | 2 passages | 2 passages |
+| Zonos | 5 passages | 0 passage |
+
+Dans la lecture Zonos sans découpage, les cinq passages couvrent 248 mots de la référence. Dans la lecture découpée, une ancienne détection par groupes de trois mots signalait onze passages. Une substitution suffit à rompre plusieurs groupes voisins. L’alignement retrouve ici zéro omission confirmée. Pour l’écoute, conservez donc le texte, les hypothèses et la méthode qui a produit le décompte.
+
+## Installation — Rejouer les tests
+
+Depuis ce dossier, le contrôle suivant utilise uniquement Python. Il permet de reconnaître la capture et de repérer une modification de sa structure.
 
 ```python
 import json
 from pathlib import Path
 
-import requests
-
-raw = requests.get("http://127.0.0.1:1919/v2/controls", timeout=30).json()
-for entry in raw.get("directions", {}).values():
-    if isinstance(entry, dict):
-        entry.pop("vector", None)
-out = Path("tests/fixtures/zonos3_controls_studio_mect60k_x10.json")
-out.write_text(
-    json.dumps(raw, indent=1, ensure_ascii=False, sort_keys=True) + "\n",
-    encoding="utf-8",
-)
+path = Path("zonos3_controls_studio_mect60k_x10.json")
+data = json.loads(path.read_text(encoding="utf-8"))
+print(len(data["directions"]), len(data["sets"]), len(data["ui"]["controls"]))
+print([k for k, v in data["sets"].items() if v.get("calibration")])
+assert all("vector" not in d for d in data["directions"].values())
 ```
 
-**Une régénération qui change le SHA-256 est un fait, pas un détail de
-plomberie** : le bundle, le runtime ou les poids ont bougé. Relire alors
-`v4.zonos3_steering.AXIS_MAPPINGS` contre la nouvelle charge avant de mettre la
-fixture à jour — c'est exactement le test
-`test_axis_mapping_uses_the_windows_the_studio_publishes` qui doit rougir le
-premier si la correspondance ne tient plus.
+On retrouve 65 directions, 14 groupes, 25 contrôles et la seule calibration `mood`. Dans l’environnement Python de la série audio, lancez ensuite les tests depuis `v4`. Les requêtes du narrateur y sont simulées.
 
-Le nom du fichier porte le bundle : un nouveau bundle se capture dans un
-**nouveau** fichier, il n'écrase pas celui-ci.
+```bash
+cd ../..
+python -m pytest -q tests/test_zonos3_narrator.py tests/test_p7_omission_control.py
+```
 
-## `a0c_controls.json`
+## Pour aller plus loin — Recherche
 
-Charge du banc A0C (`#19695`, `#17586`) : le texte de référence de *Boule de
-Suif* (Maupassant, 1880, domaine public) et quatre rendus, chacun avec les
-trois hypothèses ASR du banc (`tiny`, `large-v3`, `large-v3-turbo`). Il fixe
-les comptes de spans manquants par modèle pour
-`v4/p7_verify.py::_voted_missing_spans`. Aucune capture réseau ici : c'est un
-relevé de banc conservé tel quel.
+Lors d’une évolution du service, comparez les correspondances et les fenêtres axe par axe. Le test `test_axis_mapping_uses_the_windows_the_studio_publishes` relie les réglages du code à ceux de la capture. Pour examiner une nouvelle version, interrogez `GET /v2/controls` sur le service autorisé, retirez `vector` de chaque direction et écrivez un nouveau fichier identifié par sa version. Gardez l’ancien pour rejouer l’écart.
+
+La capture conserve le type, la norme, le groupe et l’espace de chaque direction. Ces champs permettent de tester le dialogue avec le service. Les vecteurs de dimension 192 ont été retirés. Il faut donc revenir au moteur et au son pour vérifier l’effet audible d’un réglage.
+
+## Ressources — Tous niveaux
+
+- La capture `studio_mect60k_x10` date du 27 novembre 2026 à 17 h 34 min 44 s UTC. Le code correspond à la révision `a50e14117d99181ba7f28047b451ba03ba1a09a9` et les poids à `2921b8821772b0bd10a04456863d21abf9d2f283`. L’empreinte SHA-256 du fichier de 38 969 octets est `4191632b182d5188656f4824a3412cb460dc2d96a2585296a09bffaaff813ad8`.
+- Le [protocole de reprise](../../prosody_lab/a0c_rerun/README.md) propose une expérience en quatre mots pour comprendre les seuils du vote.
