@@ -7,6 +7,12 @@ conditionné à l'acceptation de S6-A1 — PR EPITA #1516, mergée le 2026-07-24
 Code porté : [`ict/extracts_tiers.py`](../ict/extracts_tiers.py) ; validation :
 [`ict/validate_extracts_tiers.py`](../ict/validate_extracts_tiers.py).
 
+## Comment lire ce README — sur quels documents porte la comparaison ?
+
+Le parcours d’analyse de textes de la [série ICT](../README.md) requiert des documents dont on puisse établir la provenance. Commencez par une fable disponible en clair. Notez le texte choisi, le passage effectivement transmis au calcul et la transformation qui en fait une suite d’observations. Pour reproduire une mesure, il faut retrouver cette suite, y compris les choix de découpage.
+
+Le tableau ci-dessous sépare quatre situations d’accès. Une référence bibliographique identifie une œuvre. Elle ne contient pas forcément la transcription utilisée dans une expérience. Avant de mettre deux courbes en regard, vérifiez donc que les mêmes passages étaient disponibles de part et d’autre.
+
 ## Les quatre tiers (source d'autorité : body #7742)
 
 | Tier | Contenu | Forme dans le dépôt |
@@ -50,6 +56,10 @@ partout où il va — c'est précisément ce qui en fait un contrôle honnête.
 4. Le constructeur de blob (`build_encrypted_tier`) **refuse** une source en
    clair suivie par git : le texte historique ne vit jamais en clair dans le
    dépôt.
+
+## Approfondissements — documenter une reproduction partielle
+
+Lorsqu’un texte manque, conservez la liste des documents réellement traités et la raison de chaque exclusion. Une statistique calculée sur les seules fables n’a plus la même population de référence qu’une comparaison entre fables et discours. Pour permettre la vérification du protocole sans redistribuer un texte, relevez sa référence, sa version, la règle de segmentation et les paramètres de l’analyse en respectant les conditions d’accès propres au document.
 
 ## Usage
 
