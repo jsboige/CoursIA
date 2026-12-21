@@ -109,6 +109,23 @@ Cinq limites :
 - R1 est neutre en dollars : R0, long seul, n'est pas son comparateur, il ne sert qu'à vérifier que le chemin par défaut n'a pas bougé ;
 - la limite de QC de 10 minutes par pas de temps borne chaque entraînement, et R2 l'a dépassée ; piste pour la tranche 3b : le déplacer dans `self.train(...)`, l'entraînement planifié de LEAN qu'utilise déjà `ML-Temporal-CNN`.
 
+### Entraînement planifié et cinq graines (tranche 3b)
+
+L'entraînement du réseau passe dans `self.train(...)`, l'entraînement planifié de LEAN. Il a lieu à 8 h (heure de New York) à chaque date de rééquilibrage, avant l'ordre de 9 h 31, et n'est plus borné par la limite de 10 minutes par pas de temps. Le pas de temps de l'ordre ne fait plus que lire le dernier réseau entraîné. Trois effets sont à connaître, et ils interdisent de comparer les chiffres de la tranche 3a à ceux de cette tranche :
+
+- avant l'ouverture, aucune cotation du jour n'est connue : l'entraînement lit toute la sélection du mois, et non les seuls titres cotés à l'heure de l'ordre ;
+- si un entraînement est sauté (moins de 10 titres, historique trop court), le réseau précédent continue de servir ; tant qu'aucun réseau n'existe, aucun ordre n'est passé ;
+- en mode permuté, l'entraînement et l'ordre tirent chacun leur permutation dans le même générateur.
+
+**Pré-inscription**, publiée sur l'issue avant tout backtest de la tranche. La grille croise R1, R2 et R3 avec les graines `ct_seed` 0 à 4 ; le témoin R3 prend `permute_seed` égal à `ct_seed`. La fenêtre est 2015-2024, et les autres paramètres gardent leur valeur par défaut. R0 tourne une fois, pour la non-régression du chemin par défaut. Le signal est **établi** si les deux conditions tiennent :
+
+1. le Sharpe de R1 est positif à au moins 4 graines sur 5 ;
+2. le rendement quotidien moyen des 5 graines de R1 bat celui de R2, et celui de R3, au test de Diebold-Mariano unilatéral au seuil de 5 %.
+
+Sinon, il est **non établi**. Pour le test, la perte d'un jour est le rendement quotidien changé de signe : le test compare donc des rendements moyens. Les rendements viennent de la courbe de capital de chaque backtest. Le calcul reprend le module `dm_test` de `ML-Training-Pipeline`, avec la correction de Harvey, Leybourne et Newbold et un retard de n^(1/3).
+
+Résultats : à compléter quand les 16 backtests auront tourné.
+
 ## Fichiers
 
 - `main.py` — Stratégie (sklearn PCA + OLS mean-reversion, consolidé depuis PCA-StatArb + ML-PCA-StatArb, brokerage IBKR).

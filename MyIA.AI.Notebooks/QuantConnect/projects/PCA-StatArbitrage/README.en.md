@@ -109,6 +109,23 @@ Five limits:
 - R1 is dollar-neutral: R0, long only, is not its comparator; it only checks that the default path has not moved;
 - the QC limit of 10 minutes per time step bounds each training, and R2 exceeded it; lead for tranche 3b: move it into `self.train(...)`, the LEAN scheduled training that `ML-Temporal-CNN` already uses.
 
+### Scheduled training and five seeds (tranche 3b)
+
+The network's training moves into `self.train(...)`, LEAN's scheduled training. It runs at 8 a.m. (New York time) on each rebalancing date, before the 9:31 order, and is no longer bound by the limit of 10 minutes per time step. The order's time step now only reads the last trained network. Three effects should be known, and they rule out comparing the figures of tranche 3a with those of this tranche:
+
+- before the open, no quote of the day is known: the training reads the whole selection of the month, not only the stocks quoted at the time of the order;
+- if a training is skipped (fewer than 10 stocks, history too short), the previous network keeps serving; as long as no network exists, no order is placed;
+- in permuted mode, the training and the order each draw their permutation from the same generator.
+
+**Pre-registration**, published on the issue before any backtest of the tranche. The grid crosses R1, R2 and R3 with the seeds `ct_seed` 0 to 4; the R3 control takes `permute_seed` equal to `ct_seed`. The window is 2015-2024, and the other parameters keep their default value. R0 runs once, for the non-regression of the default path. The signal is **established** if both conditions hold:
+
+1. the Sharpe of R1 is positive at 4 seeds out of 5 at least;
+2. the mean daily return of the 5 seeds of R1 beats that of R2, and that of R3, in a one-sided Diebold-Mariano test at the 5% level.
+
+Otherwise, it is **not established**. For the test, the loss of a day is the daily return with its sign flipped: the test therefore compares mean returns. Returns come from the equity curve of each backtest. The computation reuses the `dm_test` module of `ML-Training-Pipeline`, with the Harvey, Leybourne and Newbold correction and a lag of n^(1/3).
+
+Results: to be completed once the 16 backtests have run.
+
 ## Files
 
 - `main.py` — Strategy (sklearn PCA + OLS mean-reversion, consolidated from PCA-StatArb + ML-PCA-StatArb, IBKR brokerage).
