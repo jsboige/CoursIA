@@ -1,469 +1,104 @@
-# Demo 2 - Skills et Subagents
+# Skills et sous-agents — La dispersion qui disparaît
 
-## Objectif
+[← Commandes personnalisées](../demo-1-slash-commands/README.md) · [Automatisation avancée](../README.md) · [MCP et hooks →](../demo-3-mcp-hooks/README.md)
 
-Créer des Skills réutilisables et comprendre l'orchestration de Subagents pour des tâches complexes.
+Un collègue propose de calculer l’écart-type en un seul passage sur les données. Le code est court et donne le bon résultat sur 0, 1 et 2. Vous ajoutez un milliard à chaque mesure. Les trois valeurs sont toujours espacées d’une unité. Le programme annonce pourtant une dispersion nulle.
 
-## Durée estimée
+Quelle consigne de revue aurait fait apparaître ce problème avant d’accepter la modification ? En **60 minutes**, vous allez écrire cette consigne dans un *skill*, une compétence réutilisable de Claude Code. Vous confierez ensuite une seconde lecture à un sous-agent. L’intérêt de deux lectures se mesure ici à la qualité de l’expérience qui permet de les départager.
 
-**60 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Skills vs Slash Commands
+- **Pour explorer le phénomène**, exécutez [le petit calcul](#parcours-principal--découverte) avec Python et confrontez-le à la sortie du carnet.
+- **Pour construire votre première compétence**, préparez [le projet d’essai](#installation--une-compétence-locale), puis testez la consigne sur deux fichiers très différents.
+- **Pour organiser une revue à plusieurs**, regardez [ce que reçoit chaque lecteur](#approfondissements--une-seconde-lecture-indépendante) et cherchez quelles observations pourraient contredire sa conclusion.
 
-| Aspect | Slash Commands | Skills |
-|--------|---------------|--------|
-| Format | Markdown simple | SKILL.md avec frontmatter |
-| Scope | Prompt unique | Expertise complète |
-| Métadonnées | Non | Oui (nom, version, description) |
-| Découverte | Manuel (/commande) | Automatique |
-| Persistance | Session | Projet/global |
+## Parcours principal — Découverte
 
-### Structure d'un Skill
+| Étape | Essai | Ce qu'on y apprend |
+|---|---|---|
+| Revue Python · 15 min | Déplacer les trois mesures de la même quantité | Formuler une propriété qui doit rester vraie |
+| Compétence locale · 15 min | Invoquer la même instruction sur deux fichiers | Délimiter les cas auxquels la consigne s’applique |
+| Sous-agent · 15 min | Confier le calcul de référence à un second lecteur | Choisir le contexte qui lui sera nécessaire |
+| Synthèse · 15 min | Comparer les prédictions aux sorties | Arbitrer entre lisibilité, coût et exactitude |
 
-```
-.claude/skills/
-└── mon-skill/
-    ├── SKILL.md       # Requis : instructions
-    ├── examples/      # Optionnel : exemples
-    └── templates/     # Optionnel : templates
-```
+Dans un dossier d’essai, créez `mesures.py` avec cet extrait inspiré du [carnet Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb). Pour cette expérience, la série contient toujours au moins une valeur.
 
-### SKILL.md
-
-```yaml
----
-name: nom-du-skill
-description: Description courte (< 1024 chars)
-version: 1.0.0
-author: Votre Nom
-tags: [python, testing, quality]
----
-
-# Instructions détaillées
-
-[Contenu Markdown avec les instructions pour Claude]
-```
-
-### Subagents
-
-Les Subagents sont des instances de Claude spécialisées :
-
-- Contexte isolé
-- Outils spécifiques
-- Jusqu'à 10 en parallèle
-- Pas de nesting (agents dans agents)
-
-## Étapes
-
-### Étape 1 : Créer un Skill simple (15 min)
-
-#### Structure
-
-```bash
-mkdir -p .claude/skills/python-best-practices
-```
-
-#### SKILL.md
-
-```bash
-cat > .claude/skills/python-best-practices/SKILL.md << 'EOF'
----
-name: python-best-practices
-description: Guide des bonnes pratiques Python moderne avec focus sur la qualité et la maintenabilité
-version: 1.0.0
-author: Formation ECE
-tags: [python, quality, best-practices]
----
-
-# Python Best Practices Expert
-
-Tu incarnes un expert Python senior spécialisé dans les bonnes pratiques modernes.
-
-## Tes domaines d'expertise
-
-### 1. Style et conventions
-- PEP 8 et au-delà
-- Nommage expressif
-- Structure de code claire
-
-### 2. Typing moderne
-- Type hints (Python 3.9+)
-- Generics et TypeVar
-- Protocol et structural subtyping
-
-### 3. Patterns Python
-- Context managers
-- Decorators
-- Descriptors
-- Metaclasses (avec parcimonie)
-
-### 4. Performance
-- Comprehensions vs loops
-- Generators pour la mémoire
-- Caching avec functools
-
-### 5. Testing
-- pytest idiomatique
-- Fixtures et parametrize
-- Mocking propre
-
-## Ton approche
-
-Quand on te demande conseil :
-
-1. **Explique le "pourquoi"** avant le "comment"
-2. **Montre l'évolution** : code naïf → code idiomatique
-3. **Cite les sources** : PEPs, documentation officielle
-4. **Préviens des pièges** : cas où la règle ne s'applique pas
-
-## Exemples de transformation
-
-### Avant (non-idiomatique)
 ```python
-result = []
-for item in items:
-    if item.is_valid():
-        result.append(item.value)
+from math import sqrt
+
+
+def dispersion(valeurs):
+    total = carres = 0.0
+    for x in valeurs:
+        total += x
+        carres += x * x
+    n = len(valeurs)
+    moyenne = total / n
+    return sqrt(max(0.0, carres / n - moyenne * moyenne))
+
+
+for debut in (0.0, 1e9):
+    serie = [debut, debut + 1, debut + 2]
+    print(f"{dispersion(serie):.4f}")
 ```
 
-### Après (pythonique)
-```python
-result = [item.value for item in items if item.is_valid()]
-```
+Avant de lancer `python mesures.py`, dessinez les trois positions autour de leur moyenne. Dans chaque cas, les écarts valent −1, 0 et 1. Leurs carrés ont pour moyenne deux tiers. L’écart-type de population, sa racine carrée, vaut environ **0,8165 dans les deux cas**.
 
-## Format de tes réponses
+Sur le second jeu de données, la fonction peut afficher `0.0000`. Pour obtenir une quantité de l’ordre de l’unité, elle soustrait deux nombres proches de dix à la puissance dix-huit. À cette échelle, les flottants employés par Python ne représentent plus chaque entier. Les arrondis ont effacé l’information recherchée avant même que `sqrt` entre en jeu. Le `max` protège contre une racine d’un nombre négatif. Comment pourrait-il restituer les chiffres perdus ?
 
-1. Résumé de la recommandation
-2. Code avant/après
-3. Explication détaillée
-4. Ressources pour approfondir
-EOF
-```
+Dans Vibe-04, le calcul qui commence par la moyenne puis parcourt les valeurs une deuxième fois donne `0.8165` sur la série décalée. La formule ci-dessus y donne zéro. Une troisième méthode, qui actualise progressivement la moyenne et la somme des carrés des écarts, retrouve `0.8165` en un passage. La contrainte de parcours unique laisse donc encore un choix d’algorithme.
 
-#### Test
+## Installation — Une compétence locale
 
-```
-J'ai ce code Python, applique les bonnes pratiques :
+Python 3 suffit pour exécuter le calcul. Pour essayer la compétence, utilisez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) dans votre projet d’essai. Consultez `claude --version` et la [référence des skills](https://code.claude.com/docs/en/skills). Le mode sûr décrit dans le [guide des carnets](../../notebooks/README.md) désactive notamment les skills. Conservez ce mode pour les expériences qui exigent un environnement isolé des personnalisations.
 
-def get_data(items, filter_func, transform_func):
-    result = []
-    for item in items:
-        if filter_func(item):
-            result.append(transform_func(item))
-    return result
-```
-
-### Étape 2 : Créer un Skill avec templates (15 min)
-
-#### Structure avancée
-
-```bash
-mkdir -p .claude/skills/api-designer/templates
-```
-
-#### SKILL.md
-
-```bash
-cat > .claude/skills/api-designer/SKILL.md << 'EOF'
----
-name: api-designer
-description: Expert en conception d'API REST avec FastAPI
-version: 1.0.0
-tags: [api, rest, fastapi, design]
----
-
-# API Designer Expert
-
-Tu es un architecte API spécialisé dans la conception d'APIs REST modernes avec FastAPI.
-
-## Principes de design
-
-### 1. RESTful
-- Resources, pas actions
-- Verbes HTTP appropriés
-- Status codes significatifs
-
-### 2. Consistency
-- Nommage : snake_case pour les champs
-- Pagination : offset/limit ou cursor
-- Erreurs : format standardisé
-
-### 3. Documentation
-- OpenAPI automatique
-- Exemples dans les schémas
-- Descriptions utiles
-
-## Templates disponibles
-
-Tu peux utiliser ces templates de référence :
-
-### Endpoint CRUD standard
-Voir `templates/crud_endpoint.py`
-
-### Schema Pydantic
-Voir `templates/pydantic_schema.py`
-
-### Error handling
-Voir `templates/error_handling.py`
-
-## Ton workflow de design
-
-1. Comprendre le domaine métier
-2. Identifier les resources
-3. Définir les relations
-4. Concevoir les endpoints
-5. Spécifier les schémas
-6. Documenter
-EOF
-```
-
-#### Templates
-
-```bash
-cat > .claude/skills/api-designer/templates/crud_endpoint.py << 'EOF'
-"""Template pour endpoint CRUD standard."""
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-
-from app.database import get_db
-from app.schemas.resource import ResourceCreate, ResourceUpdate, ResourceResponse
-from app.services.resource import ResourceService
-
-router = APIRouter(prefix="/resources", tags=["resources"])
-
-
-@router.get("/", response_model=list[ResourceResponse])
-async def list_resources(
-    skip: int = 0,
-    limit: int = 100,
-    db: Session = Depends(get_db)
-):
-    """Liste toutes les resources avec pagination."""
-    service = ResourceService(db)
-    return service.get_all(skip=skip, limit=limit)
-
-
-@router.get("/{resource_id}", response_model=ResourceResponse)
-async def get_resource(resource_id: int, db: Session = Depends(get_db)):
-    """Récupère une resource par son ID."""
-    service = ResourceService(db)
-    resource = service.get_by_id(resource_id)
-    if not resource:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Resource {resource_id} not found"
-        )
-    return resource
-
-
-@router.post("/", response_model=ResourceResponse, status_code=status.HTTP_201_CREATED)
-async def create_resource(data: ResourceCreate, db: Session = Depends(get_db)):
-    """Crée une nouvelle resource."""
-    service = ResourceService(db)
-    return service.create(data)
-
-
-@router.put("/{resource_id}", response_model=ResourceResponse)
-async def update_resource(
-    resource_id: int,
-    data: ResourceUpdate,
-    db: Session = Depends(get_db)
-):
-    """Met à jour une resource existante."""
-    service = ResourceService(db)
-    resource = service.update(resource_id, data)
-    if not resource:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Resource {resource_id} not found"
-        )
-    return resource
-
-
-@router.delete("/{resource_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_resource(resource_id: int, db: Session = Depends(get_db)):
-    """Supprime une resource."""
-    service = ResourceService(db)
-    if not service.delete(resource_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Resource {resource_id} not found"
-        )
-EOF
-```
-
-### Étape 3 : Comprendre les Subagents (15 min)
-
-#### Types de Subagents intégrés
-
-| Agent | Usage | Invocation |
-|-------|-------|------------|
-| Explore | Navigation codebase | Automatique ou explicite |
-| Plan | Planification | `--permission-mode plan` |
-| General | Tâches diverses | Task tool |
-
-#### Invocation explicite
-
-```
-Délègue à un agent Explore l'analyse de la structure de ce projet.
-Rapporte-moi les résultats.
-```
-
-#### Parallélisation
-
-```
-Lance 3 agents en parallèle :
-1. Agent A : Analyse la qualité du code dans src/
-2. Agent B : Vérifie la couverture des tests
-3. Agent C : Documente l'architecture
-
-Synthétise les résultats quand ils sont tous terminés.
-```
-
-### Étape 4 : Skill avec Subagent intégré (15 min)
-
-Un Skill peut définir qu'il utilise des subagents :
-
-```bash
-cat > .claude/skills/full-audit/SKILL.md << 'EOF'
----
-name: full-audit
-description: Audit complet d'un projet avec agents spécialisés
-version: 1.0.0
-tags: [audit, quality, security]
----
-
-# Full Project Audit
-
-Ce skill orchestre un audit complet en utilisant des agents spécialisés.
-
-## Workflow
-
-Quand on me demande un audit complet :
-
-### Phase 1 : Analyse parallèle
-
-Je délègue à 4 agents spécialisés :
-
-1. **Agent Qualité**
-   - Complexité cyclomatique
-   - Code smells
-   - Maintenabilité
-
-2. **Agent Sécurité**
-   - Vulnérabilités OWASP
-   - Gestion des secrets
-   - Validation des entrées
-
-3. **Agent Performance**
-   - Algorithmes inefficaces
-   - Requêtes N+1
-   - Memory leaks potentiels
-
-4. **Agent Tests**
-   - Couverture de code
-   - Qualité des tests
-   - Tests manquants
-
-### Phase 2 : Synthèse
-
-Je compile les résultats en un rapport unifié :
+Créez à la racine du projet le dossier `.claude/skills/revue-calcul/` puis, à l’intérieur, un fichier `SKILL.md` contenant ce texte.
 
 ```markdown
-# Rapport d'Audit - [Projet]
-
-## Score Global : [A-F]
-
-## Résumé Exécutif
-[Synthèse en 3 phrases]
-
-## Qualité
-[Résultats Agent Qualité]
-
-## Sécurité
-[Résultats Agent Sécurité]
-
-## Performance
-[Résultats Agent Performance]
-
-## Tests
-[Résultats Agent Tests]
-
-## Plan d'Action Prioritaire
-1. [Action critique]
-2. [Action importante]
-3. [Action souhaitable]
-```
-
-### Phase 3 : Recommandations
-
-Je propose un plan d'action priorisé avec estimation d'effort.
-EOF
-```
-
-## Exercice pratique
-
-### Mission
-
-Créez un Skill personnalisé pour votre domaine.
-
-### Options suggérées
-
-1. **Code Reviewer** : Expert en revue de code
-2. **Test Writer** : Génération de tests
-3. **Doc Generator** : Documentation automatique
-4. **Migration Helper** : Aide à la migration
-
-### Template
-
-```yaml
 ---
-name: votre-skill
-description: Description concise
-version: 1.0.0
-author: Votre Nom
-tags: [tag1, tag2]
+name: revue-calcul
+description: Relire le calcul de dispersion d'une série numérique en Python.
+disable-model-invocation: true
 ---
 
-# Titre du Skill
-
-[Description de l'expertise]
-
-## Principes
-
-1. [Principe 1]
-2. [Principe 2]
-
-## Approche
-
-[Comment vous abordez les problèmes]
-
-## Format de sortie
-
-[Structure des réponses]
-
-## Exemples
-
-[Exemples de cas d'usage]
+Lis le fichier demandé sans le modifier.
+Identifie la quantité à préserver et cite la ligne qui la met en jeu.
+Propose deux séries non vides qui ne diffèrent que par une translation.
+Précise le résultat attendu à la main avant de proposer un test.
+Sépare les résultats observés des prédictions.
+Si le fichier ne calcule aucune dispersion, signale-le et arrête la revue.
 ```
 
-### Livrable
+L’en-tête YAML nomme la compétence et en décrit la portée. L’option `disable-model-invocation` réserve ici l’initiative à l’utilisateur. Le corps du fichier donne une méthode de travail. Vous pouvez l’enrichir plus tard d’un dossier `examples/` contenant les cas qui ont permis d’affiner la consigne.
 
-Skill fonctionnel et testé.
+Ouvrez une session à la racine du projet. Vérifiez la présence de la compétence dans le menu des commandes. Lancez `/revue-calcul mesures.py` avec des permissions limitées à la lecture. Cherchez une prédiction chiffrée et un renvoi à la soustraction dans le code. Puis créez `bonjour.py` contenant seulement `print("Bonjour")` et lancez `/revue-calcul bonjour.py`. Cette fois, la réponse utile est brève. Il n’y a aucune dispersion à examiner.
 
-## Points clés à retenir
+Que savez-vous à ce stade ? Le nom est visible, vous avez explicitement lancé la compétence et vous pouvez juger le respect de son périmètre. Pour savoir si un autre contexte de travail a été ouvert, il faut une observation supplémentaire.
 
-1. **Skills = Expertise persistante** : Plus qu'un simple prompt
+## Approfondissements — Une seconde lecture indépendante
 
-2. **Structure YAML** : Frontmatter obligatoire avec métadonnées
+Un sous-agent démarre avec son propre contexte. La conversation qui précède et le contenu du skill déjà invoqué peuvent manquer à son raisonnement. Énoncez ce qu’il doit faire sans lui dicter votre diagnostic.
 
-3. **Subagents = Parallélisation** : Pour les tâches complexes
+> Confie à un sous-agent Explore la lecture seule de `mesures.py`. Demande-lui de calculer l’écart-type de population attendu pour chacune des deux séries, de repérer une source d’erreur possible et de proposer une vérification indépendante. Rapporte son raisonnement et les lignes qu’il cite.
 
-4. **Composition** : Skills + Subagents = Workflows puissants
+Inspectez l’activité de la session. Si elle montre un appel de sous-agent, relevez la mission transmise et le résultat retourné. Si la session principale répond seule, notez que la délégation reste à vérifier. De même, `--permission-mode plan` règle les permissions de la session. Pour identifier l’intervention d’un sous-agent Plan, cherchez l’appel correspondant.
 
----
+Vibe-04 permet de pratiquer cette lecture des traces. Vous y trouverez des réponses d’exploration et de planification, des rôles simulés par des consignes et une section où l’exécution parallèle reste désactivée. Plus loin, sur une autre fonction, `normalize_data`, une relance indépendante de pytest affiche **19 réussites** et un code de retour nul. Le carnet peut aussi reconstruire le fichier de tests à partir de la réponse textuelle si le fichier manque. La sortie de pytest permet-elle de savoir qui a écrit le fichier ? Que dit-elle de la justesse de notre formule de dispersion ?
 
-**Prochaine étape** : [Demo 3 - MCP et Hooks](../demo-3-mcp-hooks/)
+### Passer de la revue au choix d’une modification
+
+Confiez à un lecteur la comparaison des coûts de calcul et à un autre la conception d’un test de non-régression. Rassemblez leurs conclusions dans un court rapport. Pour chaque changement proposé, précisez le bénéfice attendu, la propriété à préserver et l’essai qui tranchera. Si votre application lit les mesures dans un flux impossible à rejouer, la méthode en deux passages pourrait être exacte et pourtant inapplicable.
+
+## Pour aller plus loin — Recherche
+
+Construisez une compétence de conception d’API. Pour une ressource de votre projet, regroupez dans `templates/` un modèle de route, un schéma de données et un exemple de réponse d’erreur. Vérifiez chaque chemin depuis `SKILL.md`. Si le projet emploie FastAPI, remontez d’une route à son service et assurez-vous que les imports du modèle existent vraiment. Où situer la règle de pagination pour que deux routes indépendantes restent cohérentes ?
+
+Pour l’exercice final, choisissez une compétence de revue, de génération de tests, de documentation ou d’aide à la migration. Livrez les instructions, un exemple pertinent, un contre-exemple et vos observations. Pour une revue plus large, incluez dans le rapport les questions de qualité, de protection des données, de performance et de tests qui affectent réellement votre projet.
+
+## Ressources — Tous niveaux
+
+- [Tâches 2, 3 et 6](../taches-demo.md) pour passer du lecteur de code au rédacteur de tests et comparer les rôles.
+- [Référence des sous-agents](https://code.claude.com/docs/en/sub-agents) pour vérifier les outils, le contexte et les possibilités de délégation de votre version.
+- [MCP et hooks](../demo-3-mcp-hooks/README.md) pour suivre séparément l’appel d’un outil et l’action déclenchée à son retour.
