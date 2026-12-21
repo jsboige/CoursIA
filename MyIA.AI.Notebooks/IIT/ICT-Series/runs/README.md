@@ -6,6 +6,12 @@ produit n'est pas relisible : deux bras comparés sous des budgets de complétio
 différents ne se comparent pas (#21998). Cette note existe pour que ce régime soit
 lisible depuis le dossier, sans avoir à reconstituer la révision du producteur.
 
+## Comment lire ce README — retrouver le moment où un effet apparaît
+
+Le protocole d’apparition, ou *onset*, suit un entraînement au fil de ses étapes. Si la réponse correcte n’arrive qu’après une longue explication, un plafond de génération trop court peut la rendre invisible. Avant d’interpréter la première réussite comme un changement du modèle, reconstituez donc les conditions dans lesquelles la réponse a été arrêtée et évaluée.
+
+Pour comparer deux fichiers, alignez modèle de départ, graine, étape de mesure et longueur autorisée. Dans les premières traces, cette dernière doit être retrouvée à partir du programme qui les produisait. Le tableau distingue le réglage reconstitué d’un champ qui aurait été enregistré avec les résultats.
+
 ## Régime de troncature des artefacts onset
 
 | Artefact | Modèle | Graines | Pas | `max_completion_length` déclaré |
@@ -79,6 +85,12 @@ Le controle rejoint la conclusion de la campagne : les bras divergent deja a
 0.8B (fenetre `head` : `N` rend `PAS_DE_DOMINANCE` sur 3 graines sur 4, `Np`
 n'a aucun verdict dominant) -- la divergence constatee a 2B n'est pas
 emergente d'echelle.
+
+## Approfondissements — suivre un désaccord entre deux exécutions
+
+Prenez [la trace du rejeu à 0,8B](rejeu-2026-12-14-bras-I/0p8b/ict25a_I_0p8B_rejeu.json). Comparez les prédictions, les récompenses et les longueurs dans les échantillons du début et de la fin. Pour localiser la première divergence dans les étapes intermédiaires, il faudrait les journaux complets ou un rejeu instrumenté. Pour les campagnes instrumentées, le [manifeste de mesure](ict25a_N-signal_s0_step120.manifeste.json) fournit un autre moyen de rattacher les observations aux conditions de calcul.
+
+Un contrôle sur une taille de modèle documente cette configuration. Pour comparer des tailles différentes, conservez les graines communes et les conditions propres à chaque essai. Un fichier fusionné peut regrouper des graines déjà présentes dans les fichiers sources. Les compter une seconde fois surestimerait le nombre de répétitions indépendantes.
 
 ## Ce que ces artefacts ne disent pas
 
