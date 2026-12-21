@@ -1,124 +1,69 @@
-# ZONOS3-Mini — mesure du banc TTS #19695 sur `extract_C`
+# ZONOS3-Mini — Une voix peut-elle lire fidèlement et lasser l’oreille ?
 
-**Issue** : [#25835](https://github.com/jsboige/CoursIA/issues/25835) (tranche 2 — **mesure seule**)
-**Banc de reference** : [#19695](https://github.com/jsboige/CoursIA/issues/19695) — schema `prosody_lab/bank_schema_v1.json`
-**Lane** : `myia-ai-01:CoursIA-2` · **Graine** : 42 · **Backend** : runtime natif **ggml (C++/CUDA)**, pas le serveur SGLang
+[↑ Applications audio](../../../README.md) · [Comparer des voix](../../../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb)
 
-Ce dossier porte la **mesure** du moteur ZONOS3-Mini sur l'extrait de reference `C`
-(narration longue, 1 650 caracteres). Les WAV restent **hors depot** (GDrive) ; le depot ne
-porte que le JSON de mesure, le pilote de mesure, l'entree de banc et le controle de rejeu.
+Le meilleur des trois transcripteurs sur cet extrait retrouve le texte avec un taux d’erreur de 6,37 %. Le contrôle de prosodie rejette pourtant la lecture. Pour comprendre cet écart, essayez de lire une page entière en revenant sans cesse aux mêmes notes. Chaque mot peut rester reconnaissable alors que la mélodie cesse d’aider à suivre la phrase.
 
----
+L’extrait C est un passage de narration longue. Le moteur utilise ici la voix française fournie avec les poids, une graine fixée à 42 et le moteur d’exécution natif ggml sous CUDA. Les relevés permettent de séparer ce qui tient au texte, au rythme et au calcul.
 
-## 1. Ce qui est mesure
+## Comment lire ce README — Découverte
 
-| Grandeur | Instrument | Fichier |
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Pour suivre la lecture**, partez des pauses et cherchez ce qui allonge la durée.
+- **Pour interpréter le verdict**, rapprochez les transcriptions des mesures mélodiques.
+- **Pour reproduire le contrôle**, reconstruisez l’entrée du banc avec les seuls relevés publiés.
+
+## Parcours principal — Découverte
+
+| Étape | Relevé | Ce qu'on y apprend |
 |---|---|---|
-| Rendu, decoupe, RTF, VRAM, provenance des poids | `zonos3_measure.py` (pilote) | `zonos3-mini-a0c-metrics.json` |
-| WER normalise, omissions votees, prosodie | `prosody_lab/a0c_rerun/measure_3asr.py` | `zonos3-mini-a0c-metrics.json` (champs `wer`, `omissions`, `prosody`) |
-| Entree de banc (schema v1) | `build_bank_entry.py` | `bank_entry.json` |
-| Rejeu a graine fixee | `zonos3_replay.py` | `replay-determinisme.json` |
-| Prosodie (rapport complet) | `scripts/tts_verification/verify_prosody.py --single` | `prosody-verdict.json` |
-| Densite de silence des deux rendus | `zonos3_silence.py` | `silence-comparaison.json` |
+| Vérifier le texte | [Découpage, rendu et transcriptions](zonos3-mini-a0c-metrics.json) | Recomposer le passage avant de chercher les mots absents de l’audio. |
+| Situer les pauses | [Comparaison des silences](silence-comparaison.json) | Rapporter le silence détecté à la durée de chaque lecture. |
+| Suivre la mélodie | [Verdict prosodique](prosody-verdict.json) | Distinguer une voix stable d’une intonation variée. |
+| Lire le résultat synthétique | [Entrée du banc](bank_entry.json) | Identifier les informations que le format commun conserve et celles qu’il faut retrouver dans le rapport complet. |
 
-## 2. Protocole — identique au rendu de reference
+### Près d’une minute de plus pour le même texte
 
-Le comparateur est le rendu **Zonos v0.1** du meme extrait (`A0-review-20261006/A0C-zonos-chunked-metrics.json`).
-La comparabilite n'est pas supposee, elle est **construite** :
+Le [pilote](zonos3_measure.py) regroupe les phrases jusqu’à 280 caractères. Une phrase trop longue est découpée aux limites des propositions et forme son propre groupe. Le contrôle `chunk_identity` retrouve les 1 649 caractères du texte normalisé en réinsérant sept espaces entre les huit morceaux. Cette vérification porte sur le texte envoyé au moteur. La fidélité de la parole produite se mesure ensuite.
 
-- **meme texte** : `extract_C_long_narration.txt`, sha256 `a2cab722b97d2378838e9ca04a246425b168da36e264cce7c2903ce7277bc5bd`
-  (1 650 octets, identique au fichier GDrive de la suite A0C — verifie par hachage, pas par nom) ;
-- **meme decoupe** : fin de phrase (`[.!?]` + espace), repli a une frontiere de proposition
-  (`, ; :`) quand une phrase depasse 280 caracteres, regroupement glouton d'unites entieres,
-  **une phrase trop longue formant un groupe autonome** (ses propositions ne rejoignent jamais
-  le groupe precedent), pause de 0,25 s entre morceaux, jamais de troncature de phrase ;
-- **meme partition** : 8 morceaux de **149 / 138 / 162 / 266 / 231 / 189 / 266 / 241** caracteres,
-  identique caractere pour caractere au rendu de reference ;
-- **meme jeu d'ASR** : `tiny`, `small`, `large-v3` (l'enumeration du schema v1) — le JSON de
-  mesure porte en plus `large-v3-turbo`, votant de la suite A0C de reference, **hors enum du
-  schema v1** : il est mesure et publie, il n'entre pas dans l'entree de banc ;
-- **meme mesure de prosodie** : `scripts/tts_verification/verify_prosody.py --single`.
+| Mesure | ZONOS3-Mini | Zonos v0.1 |
+|---|---:|---:|
+| Durée du rendu | 146,75 s | 88,384 s |
+| Durée cumulée sous le seuil de silence | 36,29 s | 13,12 s |
+| Part de silence | 24,73 % | 14,84 % |
+| Intervalles de silence détectés | 60 | 23 |
 
-La regle de decoupe a ete **corrigee** en cours de route : la premiere version laissait les
-propositions d'une phrase trop longue rejoindre le morceau precedent, ce qui produisait une
-partition differente de celle de la reference (265/277/117 au lieu de 266/231). La regle
-« groupe autonome » est celle du rendu de reference ; elle est portee par le pilote livre ici.
+Le [détecteur](zonos3_silence.py) retient les intervalles d’au moins 0,3 seconde sous −45 dBFS. Divisez 36,29 par 146,75, puis 13,12 par 88,384. En calculant la différence avant tout arrondi, on obtient **9,88 points**. Le silence détecté représente 23,17 des 58,37 secondes supplémentaires. Il reste environ 35 secondes à examiner dans le signal que le détecteur n’a pas classé comme silence. Le champ `voiced_s` désigne ce complément.
 
-## 3. Resultats
+## Approfondissements — Ce que les instruments entendent
 
-Mesure unique : un extrait, une graine, un rendu par moteur. Le comparateur est le rendu
-**Zonos v0.1** du meme extrait, obtenu dans les conditions de la suite A0C (repertoire
-`A0-review-20261006`).
+Le taux d’erreur sur les mots (WER) passe de 29,96 % avec `tiny` à 17,60 % avec `small` et 6,37 % avec `large-v3` sur le même enregistrement. Seul `small` signale une lacune de quatre mots. Le [vote par alignement](../../prosody_lab/a0c_rerun/README.md) exige l’accord d’au moins deux transcripteurs. Aucune omission n’est donc retenue. Pour le rendu découpé de Zonos v0.1, les [tests de référence](../../tests/test_p7_omission_control.py) montrent pourquoi les onze alertes de l’ancienne méthode par trigrammes tombent également à zéro après alignement.
 
-| Grandeur | ZONOS3-Mini (ici) | Zonos v0.1 (reference) |
-|---|---|---|
-| Backend | runtime natif **ggml (C++/CUDA)**, GPU 2 | SGLang / Python |
-| Morceaux | 8 (149 / 138 / 162 / 266 / 231 / 189 / 266 / 241 car.) | 8 (**meme partition**) |
-| Duree du rendu | **146,75 s** | 88,384 s |
-| RTF global (wallclock / duree) | **0,415** | 4,775 |
-| VRAM pic | **1 713 Mo** | 4 125 Mo |
-| WER `tiny` / `small` / `large-v3` | 29,96 % / 17,60 % / **6,37 %** | — (run #14059 : 0,097, protocole anterieur) |
-| Omissions (>= 3 mots, vote >= 2 ASR sur 3) | **0** | 11 segments |
-| Prosodie — verdict de melodie | **DRONE** | EXPRESSIVE (12,85 st d'amplitude) |
-| Prosodie — mouvement | **1,03 st/syll** | 2,83 st/syll |
-| Prosodie — gate | **REJECT** (MONOTONE + FADING) | WARN (ERRATIC + FADING) |
-| Prosodie — voix | CONSISTENT | CONSISTENT |
-| Silences internes (>= 0,3 s, sous -45 dBFS) | 36,29 s en 60 pauses (24,7 % du rendu) | 13,12 s en 23 pauses (14,8 %) |
-| Debit de lecture (car. / s de signal) | 14,87 | 21,82 |
-| Rejeu a graine 42 | **bit-identique** | — |
+La voix reste stable (`CONSISTENT`), mais trois notes concentrent 78,7 % de la mélodie. D’une syllabe à l’autre, la hauteur varie en moyenne de 1,03 demi-ton. Le rapport classe la mélodie `DRONE` et motive le rejet par la monotonie. L’affaiblissement en fin de lecture (`FADING`) est signalé à titre informatif. Le [schéma du banc](../../prosody_lab/bank_schema_v1.json) ne prévoit pas la valeur `DRONE`. D’où `prosody_verdict: null` dans la synthèse, où la décision `REJECT` reste visible.
 
-### Lecture
+### À quelle vitesse le moteur lit-il ?
 
-- **Intelligibilite** : le WER `large-v3` de **6,37 %** est sous le seuil de 0,15 du gate
-  pre-UAT (#17586) et **aucune omission** n'est votee — ou Zonos v0.1 en laissait 11.
-- **Cout** : **11,5x plus rapide** que le temps reel et **2,4x moins de VRAM** que le rendu
-  de reference, sur le meme extrait et le meme materiel de comparaison.
-- **Prosodie : c'est le point faible.** Le gate de prosodie **rejette** le rendu
-  (`MONOTONE` + `FADING`) : 5 notes effectives, 78,7 % de la melody sur trois notes, 82,8 %
-  de motifs a trois notes repetes, amplitude de 7,0 st et mouvement de 1,03 st/syll — sous
-  le seuil de 2,0 st/syll de l'issue #25835. La voix reste **stable** (1 cluster, CONSISTENT).
-- **Le rendu est plus long** (146,75 s contre 88,38 s pour le meme texte) et **plus silencheux**
-  (60 pauses internes contre 23) : le debit tombe a 14,9 car/s de signal contre 21,8 pour
-  Zonos v0.1. L'ecart de duree n'est donc pas un artefact de decoupe — les deux rendus ont
-  **exactement la meme partition** et le meme texte.
+Le facteur de temps réel (RTF) rapporte la durée du calcul à celle du son. Ici, 60,88 secondes de calcul produisent 146,75 secondes d’audio. Un RTF de 0,415 correspond donc à **2,41 secondes d’audio par seconde de calcul**. Le rapport de 11,5 obtenu avec le RTF historique de 4,775 compare les deux configurations. Les moteurs d’exécution diffèrent et on ne dispose que d’un rendu par configuration.
 
-### Verdict pour la shortlist Phase A0 (#17586)
+## Installation — Reconstituer la mesure hors ligne
 
-Sur ce seul extrait, ZONOS3-Mini est **intelligible et peu couteux**, mais **monotone et
-essoufflant** : il ne franchit pas le plancher prosodique du depot. Un PASS sur l'intelligibilite,
-un FAIL sur la prosodie — par moteur, jamais en moyenne.
-
-## 4. Reproduction
+Depuis ce dossier, avec Python et `jsonschema`, écrivez la nouvelle entrée dans un fichier distinct. Le [convertisseur](build_bank_entry.py) la valide contre le schéma commun. La comparaison finale porte sur les données indépendamment des fins de ligne.
 
 ```bash
-# 1. Rendu (GPU 2, runtime natif compile en CUDA)
-python zonos3_measure.py \
-  --binary /chemin/vers/zonos3-cli \
-  --model  /chemin/vers/gguf/backbone-ptq.gguf \
-  --embedding /chemin/vers/Gaspard_fr_M_1.embedding.npy \
-  --text /chemin/vers/extract_C_long_narration.txt \
-  --out-dir /chemin/vers/out --json-out /chemin/vers/zonos3-mini-a0c-metrics.json \
-  --seed 42 --max-frames 449 --device 2 --model-dir /chemin/vers/gguf
-
-# 2. WER + omissions + prosodie (enrichit le JSON en place)
-python ../../prosody_lab/a0c_rerun/measure_3asr.py \
-  --wav /chemin/vers/out/A0C-zonos3-mini-chunked.wav \
-  --ref-text-file /chemin/vers/extract_C_long_narration.txt \
-  --metrics-json /chemin/vers/zonos3-mini-a0c-metrics.json \
-  --asr-models tiny small large-v3 large-v3-turbo --device cuda
-
-# 3. Entree de banc (validee contre le schema v1)
 python build_bank_entry.py --metrics zonos3-mini-a0c-metrics.json \
-  --prosody prosody-verdict.json --out bank_entry.json --schema ../../prosody_lab/bank_schema_v1.json
+  --prosody prosody-verdict.json --out comparaison.json \
+  --schema ../../prosody_lab/bank_schema_v1.json
+python -c "import json; assert json.load(open('comparaison.json', encoding='utf-8')) == json.load(open('bank_entry.json', encoding='utf-8'))"
 ```
 
-## 5. Ce que cette mesure ne dit pas
+Pour une nouvelle synthèse, il faut disposer du texte de référence, du binaire natif, des poids et de la voix associée. Les WAV sont extérieurs au dépôt. Le [rejeu](zonos3_replay.py) a retrouvé [exactement les mêmes octets](replay-determinisme.json) pour le premier morceau de 149 caractères à graine fixée. Les autres morceaux restent à vérifier.
 
-- Le **classement ZTTS2-Eval** de l'editeur (Zyphra) n'est **pas** notre mesure : il est cite
-  comme la mesure de l'editeur, jamais reifie ici.
-- Le WER porte sur **un** extrait et **une** graine : il compare des moteurs sur ce passage,
-  il ne classe pas un modele.
-- La voix employee est la **voix livree** avec le checkpoint (embedding 192-d),
-  pas un zero-shot depuis un clip de reference : le mode zero-shot n'est pas mesure ici.
-- Les WAV et les poids (9 Go) **ne sont pas dans le depot** : les chemins sont cites dans le
-  JSON, les empreintes SHA-256 y sont consignees.
+## Pour aller plus loin — Recherche
+
+À l’écoute, une pause peut préparer une rupture du récit ou interrompre le sens en pleine proposition. Alignez les pauses sur le texte et faites annoter les ruptures gênantes à l’aveugle. Pour départager débit et monotonie, répétez la lecture sur d’autres passages en conservant la même découpe entre moteurs.
+
+## Ressources — Tous niveaux
+
+- Le [protocole d’écoute](../../../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) aide à recueillir les jugements avant de montrer les mesures aux auditeurs.
+- Le [contrôle de prosodie](../../../../../../../scripts/tts_verification/verify_prosody.py) relie les mesures acoustiques à la décision prise sur un fichier audio.
