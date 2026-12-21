@@ -50,79 +50,79 @@ from pathlib import Path
 
 PROFILES = {
     # === Tranche 1 (c.960, ML-Training-Pipeline research) ===
-    "research_l1_tsmom": {
+    "QCPipeline-04-L1-TSMOM-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "Time-Series Momentum (TSMOM) ; pandas/numpy sur séries crypto. CPU pur, 8 cellules.",
     },
-    "research_l2_dual_momentum": {
+    "QCPipeline-05-L2-Dual-Momentum-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "Dual momentum (absolu+relatif) ; pandas. CPU pur, 8 cellules.",
     },
-    "research_l3_trend": {
+    "QCPipeline-06-L3-Trend-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "Stratégies de tendance ; pandas/numpy. CPU pur, 9 cellules.",
     },
-    "research_l4_decision_transformer": {
+    "QCPipeline-07-L4-Decision-Transformer-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 4, "network": False,
         "notes": "Decision Transformer (overview recherche) ; charge/prépare données. CPU, 6 cellules.",
     },
-    "research_what_dl_can_predict": {
+    "QCPipeline-03-What-DL-Can-Predict-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 5, "network": False,
         "notes": "Étude exploratoire deep-learning pour la volatilité ; pandas/numpy. CPU, 15 cellules.",
     },
-    "m3_har_asymmetric_semivariance": {
+    "QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "HAR asymétrique (semi-variance) ; régression OLS numpy. CPU pur, 8 cellules.",
     },
-    "m4_dlinear_vol_research": {
+    "QCPipeline-11-M4-DLinear-Vol-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 2, "network": False,
         "notes": "DLinear (Zeng 2022) pour la volatilité ; petit MLP numpy/torch CPU. 4 cellules.",
     },
-    "m5_hmm_regime_research": {
+    "QCPipeline-12-M5-HMM-Regime-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "HMM de régime (hmmlearn) ; EM sur séries. CPU pur, 5 cellules.",
     },
-    "m9_tft_vol_research": {
+    "QCPipeline-13-M9-TFT-Vol-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 5, "gpu_min": 10, "gpu_required": True, "vram_gb": 4, "vram_tier": "LOW",
         "network": False,
         "notes": "Temporal Fusion Transformer (Lim 2021), 110 801 params, AMP CUDA. Training full ~2h (6 configs) ; le NB analyse outputs/tft_m9_*/results.json + refit léger. Laptop GPU 8 Go suffit.",
     },
-    "m11e_ensemble_research": {
+    "QCPipeline-14-M11e-Ensemble-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "Ensemble (moyenne/stacking des modèles m*) ; pandas/numpy. CPU pur, 5 cellules.",
     },
-    "m12_har_rv_j_research": {
+    "QCPipeline-15-M12-HAR-RV-J-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "HAR-RV-J (jumps) ; régression OLS. CPU pur, 5 cellules.",
     },
-    "m15_lstm_rv_research": {
+    "QCPipeline-16-M15-LSTM-RV-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 4, "gpu_min": 5, "gpu_required": True, "vram_gb": 2, "vram_tier": "LOW",
         "network": False,
         "notes": "LSTM (hidden=32 deployable ~4.8K params, BEATS 52/84 p=0.019 ; hidden>=128 overfitte). torch CUDA, petit modèle. Lit scripts/results/m15_lstm_rv_h32/. Laptop GPU 8 Go suffit.",
     },
-    "hmm_alpha_dm_research": {
+    "QCPipeline-10-HMM-Alpha-DM-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 2, "network": False,
         "notes": "HMM alpha (research c.875) ; hmmlearn. CPU pur, 4 cellules.",
     },
-    "hmm_alpha_research": {
+    "QCPipeline-09-HMM-Alpha-Research-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 8, "network": False,
         "notes": "HMM alpha (recherche complète, 27 cellules) ; hmmlearn + visualisations matplotlib. CPU pur.",
     },
-    "ML-Research-Template": {
+    "QCPipeline-01-ML-Research-Template-Python": {
         "kernel": "python3", "validator": "papermill",
         "cpu_min": 3, "network": False,
         "notes": "Template de notebook de recherche ML (squelette reproductible). CPU, 8 cellules.",

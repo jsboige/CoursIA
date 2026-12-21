@@ -93,7 +93,7 @@ porte à 0,08 et au-delà.
   `causal_eval_returns`, `simulate_dt_portfolio`, `score_actions`). Ses sorties portent
   `eval_protocol`, et ajoutent `mean_hit_rate`, `mean_exposure`, la série du teacher et les
   tests de significativité.
-- Notebook : `research_l4_decision_transformer.ipynb` + figure `research_l4_dt_results.png`
+- Notebook : `QCPipeline-07-L4-Decision-Transformer-Python.ipynb` + figure `research_l4_dt_results.png`
   (lecture de la sortie causale, tableau par symbole, tests avec Holm, verdict qualifié).
 
 ## Historique — mesures antérieures au protocole causal
