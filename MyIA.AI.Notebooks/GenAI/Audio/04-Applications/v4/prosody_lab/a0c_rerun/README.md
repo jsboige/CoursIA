@@ -1,95 +1,76 @@
-# a0c_rerun — scripts de re-rendu A0C pour gate pré-UAT #17586
+# Vérifier une lecture longue — Quel passage manque à l’appel ?
 
-## Cadrage (audio c.1467, DM ai-01 11:09 le 07/10)
+[↑ Applications audio](../../../README.md) · [Retrouver les relevés de référence](../../tests/fixtures/README.md)
 
-Suite à l'audit de la mesure A0C précédente (c.1462) :
+Sur une page bien lue, la disparition d’une phrase courte peut changer le sens du récit tout en laissant un excellent score moyen. À l’inverse, une transcription de quatre mots qui en perd un affiche déjà 25 % d’erreur. Comment retrouver l’endroit précis où reprendre l’écoute ?
 
-- **Qwen3-TTS-12Hz-1.7B-CustomVoice** : 5× inflation "débit lent" sur le WER, trace de l'instruct « voix posée, débit lent, ton narratif » passé au modèle.
-- **Chatterbox Multilingual V3** : 93,65 % WER, voice DRIFTING, hallucination `« Ah, blâme ! Moi... »`, **2 segments omis** sous 3 ASR sur 3 (« des artilleurs sombres alignés avec des fantassins divers », « sur leurs épaules de fanfarons »).
+Ce dossier propose deux manières de refaire la lecture de l’extrait C et une méthode commune pour la contrôler. Le taux d’erreur résume les écarts sur toute la page. L’alignement les situe dans le texte. Le vote de plusieurs transcripteurs permet ensuite de choisir les passages à vérifier en priorité.
 
-Re-rendu A0C ordonné par ai-01 :
+## Comment lire ce README — Découverte
 
-- Qwen3-TTS en réglage **NEUTRE** (sans « débit lent »).
-- Chatterbox **découpé par phrase** avec un wav de référence.
-- Mesure : WER sur 3 ASR (tiny / small / large-v3), prosodie, omissions (segments ≥ 3 mots omis sous ≥ 2 ASR sur 3).
-- Délai : avant 08/10 18:00 (date annoncée à l'association).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Scripts
+- **Pour comprendre le vote**, essayez l’exemple en quatre mots. Il fonctionne sans fichier son.
+- **Pour refaire une lecture**, choisissez le paramètre à étudier avant de lancer la synthèse.
+- **Pour examiner une alerte**, cherchez les transcriptions qui la confirment puis revenez au son.
 
-| Fichier | Rôle | Venv | GPU |
-|---|---|---|---|
-| `rerun_a0c_neutral_qwen3.py` | Synthèse Qwen3-TTS CustomVoice **sans --instruct** (neutre) | `venv-qwen3tts` | cuda |
-| `rerun_a0c_chatterbox_chunked.py` | Synthèse Chatterbox MTL v3 **découpée par phrase** + ref_wav = phrase 1 | `venv` | cuda |
-| `measure_3asr.py` | WER sur 3 ASR (tiny / small / large-v3) + détection d'omissions | `venv` | cuda (tiny/small OK CPU) |
+## Parcours principal — Découverte
 
-## Pipeline complet
+| Étape | Script | Ce qu'on y apprend |
+|---|---|---|
+| Retirer une consigne | [Lecture neutre avec Qwen3-TTS](rerun_a0c_neutral_qwen3.py) | Étudier l’effet du retrait de la consigne de jeu, à voix et texte fixés. |
+| Raccourcir la séquence | [Lecture par phrases avec Chatterbox](rerun_a0c_chatterbox_chunked.py) | Suivre une même voix en utilisant la première phrase synthétisée comme référence pour les suivantes. |
+| Vérifier le texte entendu | [Transcription et alignement](measure_3asr.py) | Localiser les lacunes communes, retrouver les mots concernés et examiner la prosodie séparément. |
 
-```bash
-# 1) Préparer le dossier de revue (côté GDrive, hors dépôt)
-mkdir -p "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007"
-cp "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261006/extract_C_long_narration.txt" \
-   "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007/"
+La lecture neutre passe `instruct=None` au [client CustomVoice](../bakeoff_large/clients/qwen3_tts_customvoice.py). La consigne initiale portait à la fois sur la voix posée, le débit lent et le ton narratif. Pour isoler le seul effet du débit, il faudrait conserver les autres indications.
 
-# 2a) Re-rendu Qwen3-TTS neutre (charge 1.7B, ~3-4 GB VRAM, ~5-10 min)
-cd D:/dev/CoursIA-2
-./venv-qwen3tts/Scripts/python.exe \
-  MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/a0c_rerun/rerun_a0c_neutral_qwen3.py \
-  --text-file "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007/extract_C_long_narration.txt" \
-  --out-dir "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007" \
-  --speaker serena --language French --device cuda --dtype bf16
+L’autre script coupe le texte quand un point, un point d’exclamation ou un point d’interrogation précède un espace ou un saut de ligne. Relisez les frontières autour des abréviations. Une coupure accidentelle modifie ce que le moteur reçoit.
 
-# 2b) Re-rendu Chatterbox chunked (à lancer APRÈS le Qwen3, GPU partagé)
-./venv/Scripts/python.exe \
-  MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/a0c_rerun/rerun_a0c_chatterbox_chunked.py \
-  --text-file "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007/extract_C_long_narration.txt" \
-  --out-dir "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007" \
-  --lang fr --device cuda
+Les scripts fournissent le protocole. Les WAV et les relevés finaux de ces deux reprises ne figurent pas dans ce dossier. Une amélioration du débit ou de la continuité de la voix reste à mesurer.
 
-# 3) Mesure 3 ASR (à lancer après CHAQUE rendu, met à jour metrics.json)
-#    Set ASR = tiny, large-v3, large-v3-turbo (defaut) ; --skip-prosody en debug.
-./venv/Scripts/python.exe \
-  MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/a0c_rerun/measure_3asr.py \
-  --wav "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007/A0C-qwen3tts-customvoice-neutral.wav" \
-  --ref-text-file "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007/extract_C_long_narration.txt" \
-  --metrics-json "G:/Mon Drive/MyIA/Projets/BibliothequesSonores/A0-review-20261007/A0C-qwen3tts-customvoice-neutral-metrics.json"
+## Approfondissements — Deux lectures de la même erreur
+
+Le taux d’erreur sur les mots (WER) divise le nombre minimal d’insertions, de suppressions et de substitutions par la longueur de la référence en mots. Le script normalise le texte en Unicode NFC, passe en minuscules et remplace les caractères non alphanumériques par des espaces. Ainsi, « l’orage » compte ici pour deux mots. Un seuil de 15 % appliqué à ce calcul perd son sens si l’on change la façon de compter.
+
+Pour repérer les omissions, le script recourt à un autre alignement, `SequenceMatcher`. Il examine les suppressions d’au moins trois mots et les remplacements où la référence dépasse l’hypothèse d’au moins trois mots. Deux transcripteurs au moins doivent signaler des passages qui se recouvrent sur trois mots ou plus. Lorsqu’il réunit les alertes qui se chevauchent, le script privilégie le plus long des intervalles candidats. La zone à réécouter peut donc déborder de la partie commune.
+
+## Installation — Refaire le vote avec Python
+
+Depuis ce dossier, l’expérience utilise uniquement la bibliothèque standard. Deux hypothèses identiques simulent un accord, la troisième conserve la référence entière.
+
+```python
+from measure_3asr import _deletion_runs, _lev, _normalize_words, _vote_omissions
+
+reference = _normalize_words("un deux trois quatre")
+for phrase in ("un deux quatre", "un"):
+    mots = _normalize_words(phrase)
+    pertes = _deletion_runs(reference, mots)
+    votes = _vote_omissions({"a": pertes, "b": pertes, "c": []})
+    print(_lev(reference, mots), votes)
 ```
 
-> **WER et omissions -- convention du banc** (c.6115711862, fix #19695) :
-> - WER par distance de Levenshtein sur la normalisation `_normalize_words`
->   (NFC, lower, alnum->espace). Le seuil de 0,15 (c.6034723389) porte sur ce
->   WER normalise, pas sur le `split()` brut.
-> - Omissions = runs de >= 3 mots de reference SUPPRIMES a l'alignement
->   (`difflib.SequenceMatcher` opcodes `delete` + excedent `replace` >= 3),
->   vote >= 2 ASR sur un recouvrement >= 3 mots. Un mot substitue ne casse
->   pas une omission : le verdict tranche sur la disparition du passage.
-> - Jambe prosodie : `verify_prosody.py --single <wav>` -- stocke dans
->   `metrics["prosody"]`. Le script se lance en sous-processus et parse la
->   derniere ligne JSON de stdout.
+Le premier essai donne `0.25` et une liste vide. Le second donne `0.75` et l’intervalle `[1, 4[`, soit « deux trois quatre », confirmé par `a` et `b`. Dans les deux cas, on connaît exactement les mots retirés. Face à un enregistrement, deux transcripteurs peuvent commettre la même erreur.
 
-## Sortie
+### Passer à un enregistrement
 
-Pour chaque run, dans `A0-review-20261007/` :
+Préparez le texte et un répertoire de sortie distinct pour chaque essai. Les scripts de synthèse prennent `--text-file` et `--out-dir`. Lancez-les séparément dans leurs environnements respectifs avec les poids correspondants. Conservez le WAV et le fichier de mesures produit avec lui. Pour analyser un rendu, installez aussi `faster-whisper` et les dépendances du [contrôle prosodique](../../../../../../../scripts/tts_verification/verify_prosody.py).
 
-- `A0C-qwen3tts-customvoice-neutral.wav` (+ `-metrics.json`)
-- `A0C-chatterbox-mtl-v3-chunked.wav` (+ `-metrics.json`)
+Le script enrichit le JSON **sur place**. Voici un exemple en Bash pour un essai Qwen, avec le texte dans `extrait.txt` et les sorties dans `essai/`.
 
-Le `metrics.json` est enrichi en place par `measure_3asr.py` :
+```bash
+cp essai/A0C-qwen3tts-customvoice-neutral-metrics.json essai/mesure.json
+python measure_3asr.py --wav essai/A0C-qwen3tts-customvoice-neutral.wav \
+  --ref-text-file extrait.txt --metrics-json essai/mesure.json \
+  --asr-models tiny large-v3 large-v3-turbo --device cuda
+```
 
-- `wer.by_model` : WER tiny / small / large-v3, hyp complet, durée de transcription.
-- `omissions` : segments ≥ 3 mots absents de ≥ 2 ASR sur 3, avec liste des ASR où l'absence est constatée.
-- `prosody` : à mesurer par `verify_prosody.py` (gate pré-UAT ne dépend pas que de WER).
+Ces trois modèles sont les choix par défaut. Relisez `wer.by_model`, les hypothèses complètes de `wer.hyps_full` et les passages de `omissions.segments`. Vérifiez aussi si `prosody` contient un résultat exploitable ou une erreur de mesure.
 
-## Verdict attendu vs. mesure c.1462
+## Pour aller plus loin — Recherche
 
-| Mesure | c.1462 | Re-rendu attendu |
-|---|---|---|
-| Qwen3-TTS WER (tiny) | 32,94 % (5× inflation "débit lent") | < 15 % (sans l'instruct qui fabrique l'amplification) |
-| Chatterbox WER (tiny) | 93,65 % (DRIFTING, hallucination) | < 30 % (chunking + ref_wav doivent stabiliser) |
-| Omissions Chatterbox | 2 segments omis (3 ASR sur 3) | 0 ou 1 (chunking par phrase ne saute plus) |
+Comparez deux lectures avec le même jeu de transcripteurs. Faites écouter les passages signalés et quelques passages tirés au hasard. Les premiers permettent d’estimer combien d’alertes correspondent à une vraie lacune. Les seconds donnent une chance de découvrir celles qui ont échappé au vote.
 
-## Acceptance
+## Ressources — Tous niveaux
 
-- [ ] Qwen3-TTS neutre livré (WAV + metrics.json enrichi 3ASR)
-- [ ] Chatterbox chunked livré (WAV + metrics.json enrichi 3ASR)
-- [ ] Verdict gate pré-UAT #17586 sur les 2 mesures (pass / fail par moteur)
-- [ ] DM ai-01 avec les chiffres + dépôt `A0-review-20261007/`
+- Les [tests du contrôle des omissions](../../tests/test_p7_omission_control.py) donnent des exemples de lacunes séparées, de substitutions et de désaccords.
+- Les [mesures ZONOS3-Mini](../../mesures/zonos3/README.md) illustrent le cas d’un passage signalé par un seul transcripteur. Le jeu de modèles y inclut `small` à la place de `large-v3-turbo`.
