@@ -1,240 +1,98 @@
-# Demo 3 - Analyse de Code
+# Analyse de code — Quelle modification mérite de passer en premier ?
 
-## Objectif
+[← Débogage et refactorisation](../demo-2-debug-refactor/README.md) · [Assistant développeur](../README.md) · [Création de code →](../../04-creation-code/README.md)
 
-Apprendre à utiliser Claude Code pour évaluer la qualité du code, analyser les dépendances et identifier les axes d'amélioration.
+La méthode de recherche des tâches contient une boucle, une condition et un choix entre deux champs. La méthode de sauvegarde tient en quelques lignes. Si vous deviez décider où consacrer la prochaine heure de travail, commenceriez-vous par la plus compliquée ?
 
-## Durée estimée
+Dans le [gestionnaire de tâches](../demo-2-debug-refactor/ressources/projet-buggy/app.py), la méthode la plus courte des deux peut laisser un fichier incomplet. Pour choisir une priorité, il faut joindre à la lecture de la structure une observation du comportement et une estimation de ses conséquences. Au terme de cette séance d’environ 40 minutes, votre lecteur devra pouvoir vérifier pourquoi vous proposez d’intervenir à un endroit précis.
 
-**40 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Métriques de qualité
+- **Pour lire le programme**, partez de [la carte des responsabilités](#parcours-principal--découverte).
+- **Pour vérifier les chiffres d’un rapport**, préparez [une copie](#installation--une-mesure-sur-une-copie) et suivez [le relevé des méthodes](#approfondissements--une-mesure-avec-sa-convention).
+- **Pour mener une revue collective**, utilisez [la grille de décision](#pour-aller-plus-loin--recherche) et confrontez deux ordres de priorité.
 
-Claude Code peut analyser :
+## Parcours principal — Découverte
 
-| Métrique | Description |
-|----------|-------------|
-| Complexité cyclomatique | Nombre de chemins d'exécution |
-| Couplage | Dépendances entre modules |
-| Cohésion | Unité fonctionnelle d'un module |
-| Couverture | Documentation et tests |
+| Question | Où regarder dans [`app.py`](../demo-2-debug-refactor/ressources/projet-buggy/app.py) | Ce qu'on y apprend |
+|---|---|---|
+| Qui orchestre la démonstration ? | `main` crée deux tâches, les confie au gestionnaire et demande une sauvegarde. | Le point d’entrée fournit un premier scénario de lecture. |
+| Qui détient l’état ? | `Task` conserve le titre, les étiquettes, les dates et le statut. | Deux instances peuvent dépendre l’une de l’autre en partageant une liste, sans appel direct entre elles. |
+| Qui fait évoluer la collection ? | `TaskManager` attribue les identifiants, filtre, recherche, calcule des statistiques et gère les fichiers. | Le nombre de raisons possibles de modifier une classe aide à interroger sa cohésion. |
+| Qui choisit la représentation des données ? | `Task.to_dict` transmet les dates, `TaskManager.save_to_file` envoie les dictionnaires à `json.dump`. | La difficulté se situe ici dans l’accord entre le format produit et le format attendu. |
 
-### Types d'analyse
-
-- **Statique** : Analyse du code sans l'exécuter
-- **Dépendances** : Relations entre modules
-- **Qualité** : Code smells, anti-patterns
-- **Sécurité** : Vulnérabilités potentielles
-
-## Étapes
-
-### Étape 1 : Analyse de complexité (10 min)
-
-#### Demander une analyse de complexité
-
-```
-Analyse la complexité de @src/ :
-- Identifie les fonctions avec une complexité cyclomatique > 10
-- Liste les fichiers avec le plus de lignes de code
-- Trouve les fonctions avec trop de paramètres (> 5)
-```
-
-#### Interpréter les résultats
-
-| Complexité | Évaluation |
-|------------|------------|
-| 1-10 | Simple, facile à tester |
-| 11-20 | Modérée, attention requise |
-| 21-50 | Élevée, refactoring conseillé |
-| > 50 | Très élevée, refactoring urgent |
-
-### Étape 2 : Analyse des dépendances (10 min)
-
-#### Cartographier les imports
-
-```
-Analyse les dépendances de @src/ et crée :
-1. Un graphe des imports entre modules (format Mermaid)
-2. La liste des dépendances circulaires s'il y en a
-3. Les modules les plus couplés
-```
-
-#### Exemple de sortie
+Dessinez d’abord un graphe des imports. Vous y verrez `json` et `datetime`, deux modules de la bibliothèque standard. Dessinez maintenant le trajet d’une sauvegarde. Le second dessin explique pourquoi une donnée produite à un endroit pose problème un peu plus loin.
 
 ```mermaid
-graph TD
-    A[main.py] --> B[services/user.py]
-    A --> C[services/auth.py]
-    B --> D[models/user.py]
-    C --> D
-    C --> E[utils/crypto.py]
-    B --> C
+flowchart LR
+    A["main"] --> B["TaskManager.save_to_file"]
+    B --> C["Task.to_dict"]
+    C -->|dates et autres champs| D["Dictionnaires"]
+    D --> E["json.dump"]
+    E --> F["tasks.json"]
 ```
 
-### Étape 3 : Détection de code smells (10 min)
+Le dernier segment décrit l’écriture tentée. Il faut relire le fichier pour établir que l’opération a abouti. Si vous avez fait [la séance précédente](../demo-2-debug-refactor/README.md), comparez votre version corrigée à l’original avant de reprendre son diagnostic.
 
-#### Demander une analyse de code smells
+## Approfondissements — Une mesure avec sa convention
 
-```
-Analyse @src/ et identifie les code smells :
-- Fonctions trop longues (> 50 lignes)
-- Classes avec trop de responsabilités
-- Code dupliqué
-- Dead code (code non utilisé)
-- Magic numbers et strings
-- Mauvais nommage
-```
+### Compter ce que contient le fichier
 
-#### Code smells courants
+Enregistrez le code suivant dans `releve.py` à côté de la copie de `app.py`. Le module `ast` de Python lit la structure du programme sans exécuter sa fonction principale.
 
-| Smell | Description | Solution |
-|-------|-------------|----------|
-| Long Method | Fonction > 50 lignes | Extraire en sous-fonctions |
-| Large Class | Classe > 500 lignes | Diviser en classes |
-| Feature Envy | Méthode utilise plus une autre classe | Déplacer la méthode |
-| Data Clumps | Groupes de données répétés | Créer une classe |
-| Primitive Obsession | Utilisation excessive de primitifs | Value Objects |
+```python
+import ast
+from pathlib import Path
 
-### Étape 4 : Rapport de qualité (10 min)
-
-#### Générer un rapport complet
-
-```
-Génère un rapport de qualité complet pour @src/ incluant :
-
-1. Score global (A à F)
-2. Métriques clés
-3. Top 5 des problèmes prioritaires
-4. Recommandations d'amélioration
-5. Plan d'action suggéré
-
-Format : Markdown avec tableaux et graphiques Mermaid
+source = Path("app.py").read_text(encoding="utf-8")
+arbre = ast.parse(source)
+for classe in arbre.body:
+    if isinstance(classe, ast.ClassDef):
+        methodes = [
+            ligne.name for ligne in classe.body
+            if isinstance(ligne, (ast.FunctionDef, ast.AsyncFunctionDef))
+        ]
+        print(classe.name, len(methodes), methodes)
 ```
 
-## Exercice pratique
+Sur le fichier fourni, `python releve.py` trouve quatre méthodes dans `Task` et onze dans `TaskManager`. Ce relevé inclut `__init__` et compte les définitions directement dans le corps de chaque classe. Il ignore les méthodes héritées. Classez les méthodes par responsabilité. Lesquelles devraient changer si vous remplaciez le format JSON ?
 
-### Mission
+### Choisir une mesure qui répond à la question
 
-Réalisez un audit de qualité complet sur un projet.
+| Indicateur | Méthode de lecture | Limite à mentionner |
+|---|---|---|
+| Complexité cyclomatique | Examinez les chemins indépendants du graphe de contrôle. Dans `search_tasks`, repérez la boucle, le test et le `or`. | Le comptage des expressions booléennes dépend de la convention de l’outil. Indiquez sa version et ses options avec le résultat. |
+| Couplage | Comparez le graphe d’imports, les appels et les objets partagés. | Un graphe d’imports statique peut manquer un chargement dynamique ou une dépendance à un format de données. |
+| Couverture des tests | Fixez la suite exécutée, le périmètre et le choix entre lignes et branches. | Une ligne exécutée peut produire une valeur que personne ne vérifie. |
+| Documentation | Cherchez les contrats de suppression, de chargement et de recherche. | Une méthode commentée peut encore laisser indéterminé le sort des données en cas d’erreur. |
 
-### Étapes
+Un seuil de dix pour la complexité ou une alerte sur une fonction longue peut servir à sélectionner un passage à relire. Avant d’extraire une méthode, cherchez la difficulté précise que cette extraction ferait disparaître. Faites de même pour une répétition, un nom ambigu ou un groupe de paramètres qui revient souvent.
 
-1. **Analyse initiale**
-   ```
-   Donne-moi une vue d'ensemble de la qualité de ce projet.
-   ```
+## Installation — Une mesure sur une copie
 
-2. **Analyse détaillée par aspect**
-   ```
-   Analyse détaillée de la complexité
-   ```
-   ```
-   Analyse détaillée des dépendances
-   ```
-   ```
-   Analyse détaillée de la sécurité
-   ```
+Placez [le fichier de démonstration](../demo-2-debug-refactor/ressources/projet-buggy/app.py) et `releve.py` dans un répertoire neuf. Python 3 suffit pour cette mesure. Si vous lancez ensuite `app.py`, utilisez ce même répertoire sans fichier `tasks.json` à conserver.
 
-3. **Identification des priorités**
-   ```
-   Parmi tous les problèmes identifiés, lesquels sont prioritaires
-   et pourquoi ?
-   ```
+Pour une lecture assistée, ouvrez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans la copie et formulez une demande dont vous pourrez vérifier les réponses.
 
-4. **Plan d'action**
-   ```
-   Crée un plan d'action avec des sprints de 2 semaines pour
-   améliorer la qualité du code.
-   ```
+> Analyse @app.py sans le modifier. Pour chaque constat, cite la méthode et la ligne, distingue l’effet observé du risque supposé et propose un essai qui pourrait te donner tort. Pour chaque chiffre, donne la méthode de calcul ou marque la mesure comme indisponible.
 
-### Livrable
+## Pour aller plus loin — Recherche
 
-Fichier `quality-report.md` avec :
-- Score global
-- Analyse par catégorie
-- Problèmes prioritaires
-- Plan d'action
+Préparez `quality-report.md` pour la [tâche 7](../taches-demo.md). Commencez par une décision et sa justification en deux phrases. Ajoutez la version du fichier, les mesures reproductibles, le graphe, les limites de l’analyse et les priorités.
 
-## Template de rapport
+| Constat de départ | Conséquence à évaluer | Vérification à proposer |
+|---|---|---|
+| L’écriture peut s’interrompre après ouverture du fichier. | La dernière sauvegarde valide risque d’être perdue. | Provoquer une erreur de conversion sur une copie et vérifier que la version précédente reste lisible après correction. |
+| Des tâches partagent des étiquettes. | Un filtre peut inclure une tâche qui ne devrait pas apparaître. | Ajouter une étiquette à une seule tâche et contrôler les deux résultats du filtrage. |
+| La recherche distingue minuscules et majuscules. | Le résultat peut surprendre selon les attentes des utilisateurs. | Obtenir une règle explicite, puis tester deux graphies du même mot. |
 
-```markdown
-# Rapport de Qualité - [Projet]
+Pour une première période de deux semaines, choisissez les comportements à protéger et les tests associés. Pour la suivante, proposez une réorganisation dont l’intérêt pourra être mesuré. Si vous attribuez une note globale de A à F, publiez votre barème et indiquez comment vous traitez les données manquantes. La priorité changerait-elle si les tâches étaient jetables et les filtres utilisés en permanence ?
 
-## Score Global : [A-F]
+## Ressources — Tous niveaux
 
-## Résumé Exécutif
-[2-3 phrases sur l'état général]
-
-## Métriques
-
-| Métrique | Valeur | Cible | Statut |
-|----------|--------|-------|--------|
-| Complexité moyenne | X | < 10 | ✅/⚠️/❌ |
-| Couverture tests | X% | > 80% | ✅/⚠️/❌ |
-| Documentation | X% | > 70% | ✅/⚠️/❌ |
-| Dépendances circulaires | X | 0 | ✅/⚠️/❌ |
-
-## Graphe des Dépendances
-
-```mermaid
-[Diagramme]
-```
-
-## Problèmes Identifiés
-
-### Critiques (à traiter immédiatement)
-1. [Problème] - [Fichier:ligne]
-
-### Importants (à traiter cette semaine)
-1. [Problème] - [Fichier:ligne]
-
-### Mineurs (à planifier)
-1. [Problème] - [Fichier:ligne]
-
-## Plan d'Action
-
-### Sprint 1 (Semaine 1-2)
-- [ ] Action 1
-- [ ] Action 2
-
-### Sprint 2 (Semaine 3-4)
-- [ ] Action 3
-- [ ] Action 4
-
-## Recommandations Long Terme
-- [Recommandation 1]
-- [Recommandation 2]
-```
-
-## Bonnes pratiques
-
-### Fréquence d'analyse
-
-| Type | Fréquence |
-|------|-----------|
-| Analyse rapide | Chaque PR |
-| Analyse complète | Hebdomadaire |
-| Audit approfondi | Mensuel |
-
-### Métriques à suivre
-
-- Évolution de la complexité
-- Couverture de tests
-- Nombre de code smells
-- Dette technique estimée
-
-## Points clés à retenir
-
-1. **Analyse régulière** : Intégrez l'analyse dans votre workflow
-
-2. **Priorisez** : Tout ne peut pas être corrigé en même temps
-
-3. **Mesurez** : Suivez l'évolution des métriques
-
-4. **Automatisez** : Utilisez des hooks pour les analyses automatiques
-
----
-
-**Prochaine étape** : [Atelier 04 - Création de Code](../../04-creation-code/)
+- La [référence de `ast`](https://docs.python.org/3/library/ast.html) précise ce que représente chaque nœud.
+- Le [programme de statistiques](../../notebooks/examples/sample_project/main.py) offre un second terrain pour comparer appels et imports.
+- Le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) illustre la proposition d’un message de commit et un contrôle automatisé de contenu.
+- L’[atelier de création de code](../../04-creation-code/README.md) permet d’appliquer ces critères dès la conception.
