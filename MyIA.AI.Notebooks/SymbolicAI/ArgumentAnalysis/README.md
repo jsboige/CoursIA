@@ -137,7 +137,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
 | 07b | Canaux de communication : [Python](Argumentation-07b-Communication-Channels-Python.ipynb) · [C#](Argumentation-07b-Communication-Channels-CSharp.ipynb) · [Rust](Argumentation-07b-Communication-Channels-Rust.ipynb) | Construire un bus multi-agents : format de message, contrat de canal avec filtres fail-loud, routage par middleware sans route morte, canal local et corrélation requête-réponse, sans threads ni réseau | Notions d'agents du 07 ; le module `communication_channels.py` ; collections et classes C# pour le jumeau | Approfondissement |
-| 07c | Modes d'orchestration : [Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb) | Comparer plusieurs architectures qui « font la même chose » par leur budget de temps : un classement sous-budget qui a l'air juste, la preuve que ses colonnes ne mesurent pas la même chose, le run calibré qui le renverse, et la règle qui dérive un budget d'une mesure. Trois registres d'arrêt s'y distinguent : ce que le mode déclare, ce que le harnais a réellement interrompu, et la réalité des phases exécutées — un mode peut se déclarer satisfait d'un travail partiel. Les observations sont embarquées, aucun fournisseur n'est exécuté | Orchestration du 07 ; bibliothèque standard ; LINQ pour le jumeau C# | Approfondissement |
+| 07c | Modes d'orchestration : [Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb) · [Rust](Argumentation-07c-Orchestration-Modes-Rust.ipynb) | Comparer plusieurs architectures qui « font la même chose » par leur budget de temps : un classement sous-budget qui a l'air juste, la preuve que ses colonnes ne mesurent pas la même chose, le run calibré qui le renverse, et la règle qui dérive un budget d'une mesure. Trois registres d'arrêt s'y distinguent : ce que le mode déclare, ce que le harnais a réellement interrompu, et la réalité des phases exécutées — un mode peut se déclarer satisfait d'un travail partiel. Les observations sont embarquées, aucun fournisseur n'est exécuté | Orchestration du 07 ; bibliothèque standard ; LINQ pour le jumeau C# | Approfondissement |
 
 ### Autour de 08 — exécution et restitution
 
@@ -184,8 +184,8 @@ Les deux représentations se lisent par un pont exact : dans l'OWL du dépôt, c
 
 | Carnet | Ce qu'il apporte | Prérequis en plus | Public |
 |---|---|---|---|
-| [Règles symboliques de sophismes](Argument_Analysis_Fallacy_Rules_Symboliques.ipynb) | Mesurer et réparer les motifs de tokens du moteur de détection (`fallacy_rules.py`), avec un diagnostic token par token plutôt qu'un score sans explication | spaCy et le modèle `fr_core_news_sm` ; autonome | Approfondissement |
-| [Gouvernance multi-agents](Argument_Analysis_Gouvernance_Multi_Agents.ipynb) | Scrutins, consensus, choix social formel, protocoles de défaillance, justice et satisfaction, manipulation du vote ; prolongement naturel de l'orchestration quand plusieurs agents doivent décider collectivement | `governance_methods.py`, `numpy` ; indépendant du pipeline, naturel après 07 | Approfondissement |
+| [Règles symboliques de sophismes](Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) | Mesurer et réparer les motifs de tokens du moteur de détection (`fallacy_rules.py`), avec un diagnostic token par token plutôt qu'un score sans explication | spaCy et le modèle `fr_core_news_sm` ; autonome | Approfondissement |
+| [Gouvernance multi-agents](Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | Scrutins, consensus, choix social formel, protocoles de défaillance, justice et satisfaction, manipulation du vote ; prolongement naturel de l'orchestration quand plusieurs agents doivent décider collectivement | `governance_methods.py`, `numpy` ; indépendant du pipeline, naturel après 07 | Approfondissement |
 | [Contre-arguments ASPIC+ — groupe I2](groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb) | Générer des contre-arguments par raisonnement formel (attaquer une prémisse, réfuter une conclusion, invalider une règle), construire le cadre de Dung obtenu et mesurer la défendabilité des positions | Runtime Tweety ; dossier [groupe-I2-contre-arguments-aspic/](groupe-I2-contre-arguments-aspic/) et son [README](groupe-I2-contre-arguments-aspic/README.md) | Approfondissement |
 
 L'ancienne chaîne d'agents Semantic Kernel est conservée dans [`_archive/`](_archive/README.md), hors parcours ; son README dit, carnet par carnet, ce qui l'a supplantée.
@@ -282,8 +282,8 @@ Ces tables sont dérivées des déclarations de prérequis et des liens de navig
 | `Obs-01` | Graphes datés et comparaison d'extensions : après `03` |
 | `Obs-02` | Étude empirique consommant l'instrument d'`Obs-01` |
 | `01`, `01b`, `04`, `04b` | Argumentation informelle, schémas, dialogues et mémoire : autonomes, à lire en complément du pipeline |
-| `Fallacy_Rules_Symboliques` | Détection symbolique autonome ; requiert spaCy et `fr_core_news_sm` |
-| `Gouvernance_Multi_Agents` | Choix social et consensus : indépendant du pipeline, naturel après `07` |
+| `Argumentation-12-Fallacy-Rules-Symboliques` | Détection symbolique autonome ; requiert spaCy et `fr_core_news_sm` |
+| `Argumentation-13-Gouvernance-Multi-Agents` | Choix social et consensus : indépendant du pipeline, naturel après `07` |
 
 ```text
 03 ──→ 03b / 03c / 03d
@@ -339,7 +339,6 @@ ArgumentAnalysis/
 ├── Argumentation-NN-*.ipynb         # parcours principal (numéros nus) et approfondissements (lettres), jumeaux compris
 ├── Argumentation-Obs-*.ipynb        # Observatoire de l'argumentation
 ├── Argumentation-Onto-*.ipynb       # socle ontologique Argumentum
-├── Argument_Analysis_*.ipynb        # carnets autonomes (règles symboliques, gouvernance multi-agents)
 ├── Argument_Analysis_*.md           # protocole de preuve et pré-inscription de l'Observatoire
 ├── argumentation_lib/               # shim de la série : état partagé, handlers Tweety, agents, orchestration
 ├── *.py                             # organes déterministes lus par les carnets (argumentation_schemes, fallacy_rules, knowledge_base, dialogue_protocols, communication_channels, governance_methods, orchestration_modes, workflow_levels, _dated_graphs_mod)
