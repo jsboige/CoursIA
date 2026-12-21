@@ -126,6 +126,9 @@ def chapter_of(repo_path: str) -> str:
     lire le début du nom neonnait plus qu'un jeton entier (le nom canonique
     commence par le préfixe de série), et les carnets renommés disparaissaient
     alors de la carte -- ils n'étaient ni dans une plage ni dans un nœud.
+    Règle valable pour le seul pilote z3-linq2z3 : tout autre pilote doit
+    re-vérifier CHAPTERS, car le premier jeton entier d'une série à
+    sous-numérotation (Audio-02-01-…) n'est pas le rang dans la sous-série.
     """
     base = nb_base(repo_path)
     if base.endswith(".ipynb"):
