@@ -1,0 +1,1194 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Mathématiques"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques/Galois",
+      "decimal_path": "1.2.2",
+      "depth": 2,
+      "label_fr": "GALOIS — le problème inverse de Galois, M₂₃ refermé"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Galois/00",
+      "decimal_path": "1.2.2.1",
+      "depth": 3,
+      "label_fr": "Le socle du capstone — M₂₃ et le design de Witt (Python)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Galois/01",
+      "decimal_path": "1.2.2.2",
+      "depth": 3,
+      "label_fr": "Polynômes, racines, corps de rupture et automorphismes — palier P0 (Python)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Galois/02",
+      "decimal_path": "1.2.2.3",
+      "depth": 3,
+      "label_fr": "La correspondance de Galois sur les extensions intermédiaires — palier P1 (Python)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Galois/03-Lean",
+      "decimal_path": "1.2.2.4",
+      "depth": 3,
+      "label_fr": "Le problème inverse de Galois pour M₂₃ — compagnon formel natif (Lean)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Galois/03",
+      "decimal_path": "1.2.2.5",
+      "depth": 3,
+      "label_fr": "Le problème inverse de Galois pour M₂₃ — capstone (Python)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+      "path": "sciencescalcul/socle-m23-design-witt",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Le socle du capstone — M₂₃ et le design de Witt",
+      "label_en": "The capstone's foundation: M₂₃ and the Witt design",
+      "definition_fr": "Le carnet reconstruit, avec les mêmes données et la même méthode que le capstone GALOIS-03, les objets que celui-ci suppose connus : M₂₃ comme groupe de permutations, son ordre par une chaîne de stabilisateurs, le squelette de sa simplicité et le design de Witt S(4,7,23) sur ses 253 heptades.",
+      "definition_en": "The notebook rebuilds, with the same data and the same method as the GALOIS-03 capstone, the objects that capstone assumes: M₂₃ as a permutation group, its order through a stabilizer chain, the skeleton of its simplicity and the Witt design S(4,7,23) on its 253 heptads.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c00"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "aebf5cba-218d-576e-a797-f65848a5835d",
+      "path": "sciencescalcul/socle-m23-design-witt/m23-groupe-permutations",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "M₂₃ comme groupe de permutations",
+      "label_en": "M₂₃ as a permutation group",
+      "definition_fr": "Un groupe de permutations de degré n est un sous-groupe de S_n ; M₂₃ y est défini sur 23 points par clôture de trois permutations explicites, sans être énuméré ; l'ordre d'une permutation est le ppcm des longueurs de ses cycles, et l'orbite de 0 sous les trois générateurs compte 23 points : le groupe est transitif.",
+      "definition_en": "A permutation group of degree n is a subgroup of S_n; M₂₃ is defined there on 23 points as the closure of three explicit permutations, without being enumerated; the order of a permutation is the lcm of its cycle lengths, and the orbit of 0 under the three generators has 23 points: the group is transitive.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c02"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c06"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3b8ee9e3-419a-585d-8214-6462e4143cba",
+      "path": "sciencescalcul/socle-m23-design-witt/chaine-stabilisateurs",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Formule orbite-stabilisateur et chaîne de stabilisateurs",
+      "label_en": "Orbit-stabilizer formula and stabilizer chain",
+      "definition_fr": "Pour un groupe G agissant sur un ensemble, |G| = |orbite de x| × |stabilisateur de x| ; en itérant cette égalité dans les stabilisateurs successifs, le produit des tailles d'orbite donne l'ordre du groupe : |M₂₃| = 23 × |Stab(22)| = 23 × 22 × 21 × 20 × 16 × 3 = 10 200 960, le stabilisateur d'un point étant M₂₂.",
+      "definition_en": "For a group G acting on a set, |G| = |orbit of x| × |stabilizer of x|; iterating this identity through the successive stabilizers, the product of the orbit sizes gives the order of the group: |M₂₃| = 23 × |Stab(22)| = 23 × 22 × 21 × 20 × 16 × 3 = 10 200 960, the stabilizer of a point being M₂₂.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-09"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "aebf5cba-218d-576e-a797-f65848a5835d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c547bbdc-6538-54c9-b711-648d4cb273be",
+      "path": "sciencescalcul/socle-m23-design-witt/transitivite-primitivite",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Transitivité et primitivité",
+      "label_en": "Transitivity and primitivity",
+      "definition_fr": "Le carnet gravit une échelle de transitivité : l'orbite du k-ième point de la base sous le stabilisateur des points précédents vaut 23 − k tant que l'action reste k-transitive ; il mesure ainsi que M₂₃ est 4-transitif mais pas 5-transitif, et primitif (un seul système de blocs minimal).",
+      "definition_en": "The notebook climbs a transitivity ladder: the orbit of the k-th base point under the stabilizer of the previous points has 23 − k points as long as the action is k-transitive; it thus measures that M₂₃ is 4-transitive but not 5-transitive, and primitive (a single minimal block system).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c11"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c12"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "aebf5cba-218d-576e-a797-f65848a5835d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "97af9883-f4af-53ac-9bba-3cd1b3f27af5",
+      "path": "sciencescalcul/socle-m23-design-witt/simplicite-m23",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Simplicité de M₂₃ : un squelette en cinq étapes",
+      "label_en": "Simplicity of M₂₃: a five-step skeleton",
+      "definition_fr": "M₂₃ n'a aucun sous-groupe normal non trivial : un tel N serait transitif, donc |N| = 23 × |N ∩ S|, avec N ∩ S normal dans S = Stab(22) simple ; le cas |N| = 23 est exclu par le centralisateur de ⟨m23c⟩, d'ordre 23, et par j⁵ ≡ 1 (mod 23), qui force j = 1. Le calcul ferme quatre étapes sur cinq.",
+      "definition_en": "M₂₃ has no nontrivial normal subgroup: such an N would be transitive, hence |N| = 23 × |N ∩ S|, with N ∩ S normal in the simple S = Stab(22); the case |N| = 23 is excluded by the centralizer of ⟨m23c⟩, of order 23, and by j⁵ ≡ 1 (mod 23), which forces j = 1. The computation closes four steps out of five.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c12"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "aebf5cba-218d-576e-a797-f65848a5835d",
+        "3b8ee9e3-419a-585d-8214-6462e4143cba",
+        "c547bbdc-6538-54c9-b711-648d4cb273be"
+      ],
+      "matches": []
+    },
+    {
+      "id": "00814a0e-82e7-51a7-8521-feed3e64fb37",
+      "path": "sciencescalcul/socle-m23-design-witt/design-witt",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Système de Steiner et design de Witt S(4,7,23)",
+      "label_en": "Steiner system and Witt design S(4,7,23)",
+      "definition_fr": "Un système S(t, k, v) est un ensemble de v points muni de blocs de k points tels que tout ensemble de t points est contenu dans exactement un bloc ; le design de Witt S(4,7,23) vit sur 23 points, ses blocs de 7 points sont les heptades, au nombre de 253 = C(23,4)/C(7,4) = 8855/35.",
+      "definition_en": "A Steiner system S(t, k, v) is a set of v points with blocks of k points such that every set of t points lies in exactly one block; the Witt design S(4,7,23) lives on 23 points, its blocks of 7 points are the heptads, 253 = C(23,4)/C(7,4) = 8855/35 of them.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "6bdfa409"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-11"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d1cbf65e-fcf0-574f-afeb-5378f1a8b5cb",
+      "path": "sciencescalcul/socle-m23-design-witt/propriete-t-design",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Propriété de t-design et double comptage",
+      "label_en": "t-design property and double counting",
+      "definition_fr": "Chaque quadruplet de points est contenu dans exactement une heptade, propriété vérifiée ici sur les 8855 quadruplets ; pour s < 4, tout s-uplet est contenu dans λ_s = C(23−s, 4−s) / C(7−s, 4−s) heptades (λ₃ = 5, λ₂ = 21, λ₁ = 77), valeurs qui se déduisent du cas s = 4 par double comptage.",
+      "definition_en": "Every quadruple of points lies in exactly one heptad, a property checked here on all 8855 quadruples; for s < 4 every s-tuple lies in λ_s = C(23−s, 4−s) / C(7−s, 4−s) heptads (λ₃ = 5, λ₂ = 21, λ₁ = 77), values that follow from the case s = 4 by double counting.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c22"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "00814a0e-82e7-51a7-8521-feed3e64fb37"
+      ],
+      "matches": []
+    },
+    {
+      "id": "eb4be7ab-ce5e-51ad-a5e4-9d9690b80df4",
+      "path": "sciencescalcul/socle-m23-design-witt/action-m23-heptades",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Action de M₂₃ sur les heptades",
+      "label_en": "Action of M₂₃ on the heptads",
+      "definition_fr": "Si une permutation g envoie toute heptade sur une heptade, elle est une symétrie du design (PreservesHeptads) ; Lean la vérifie par des certificats d'index de blocs, que le carnet recalcule, et l'action de M₂₃ sur les 253 blocs est transitive et fidèle, le stabilisateur d'une heptade étant d'ordre 40 320.",
+      "definition_en": "If a permutation g sends every heptad to a heptad, it is a symmetry of the design (PreservesHeptads); Lean checks it through block-index certificates, which the notebook recomputes, and the action of M₂₃ on the 253 blocks is transitive and faithful, the stabilizer of a heptad having order 40 320.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c25"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+          "cell_id": "g00c27"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "dd8f4507"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "aebf5cba-218d-576e-a797-f65848a5835d",
+        "3b8ee9e3-419a-585d-8214-6462e4143cba",
+        "00814a0e-82e7-51a7-8521-feed3e64fb37"
+      ],
+      "matches": [
+        {
+          "concept": "bd0c621c-a721-4b4a-a189-d998cbce43c1",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+      "path": "sciencescalcul/polynomes-racines-automorphismes",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Polynômes, racines, corps de rupture et automorphismes",
+      "label_en": "Polynomials, roots, rupture field and automorphisms",
+      "definition_fr": "Palier P0 de l'escalier Galois : le carnet construit, mesure et vérifie le vocabulaire que le capstone suppose — division euclidienne, irréductibilité, racines, corps de rupture K = Q[X]/(f), groupe Aut(K/Q) et inégalité |Aut(K/Q)| ≤ [K:Q], dont l'égalité est le critère d'extension galoisienne.",
+      "definition_en": "Step P0 of the Galois staircase: for polynomials over Q, the notebook builds, measures and checks the vocabulary the capstone assumes — Euclidean division, irreducibility, roots, the field K = Q[X]/(f), the group Aut(K/Q) and the inequality |Aut(K/Q)| ≤ [K:Q], whose equality is the criterion for a Galois extension.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "79611980"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "0ee9a3e9-47e5-53e0-96ed-b522852f8f9f",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/division-euclidienne-qx",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Division euclidienne, pgcd et Bézout dans Q[X]",
+      "label_en": "Euclidean division, gcd and Bézout in Q[X]",
+      "definition_fr": "Q[X] est un anneau commutatif intègre muni de la division euclidienne : pour a et b non nuls, il existe un unique couple (q, r) tel que a = b·q + r avec deg(r) < deg(b) ; s'en déduisent l'algorithme d'Euclide, le pgcd et la relation de Bézout pgcd(a, b) = s·a + t·b.",
+      "definition_en": "Q[X] is a commutative integral ring with Euclidean division: for nonzero a and b there is a unique pair (q, r) with a = b·q + r and deg(r) < deg(b); hence Euclid's algorithm, the gcd and Bézout's identity gcd(a, b) = s·a + t·b.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "38c87399"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "f9771147"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003"
+      ],
+      "matches": []
+    },
+    {
+      "id": "30f0ce6e-86fe-51dd-84e7-c5d2fbc26db3",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/irreductibilite-eisenstein-modulo-p",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Irréductibilité : Eisenstein et réduction modulo p",
+      "label_en": "Irreducibility: Eisenstein and reduction modulo p",
+      "definition_fr": "Un polynôme sur Q est irréductible s'il ne se factorise pas en deux polynômes non constants sur Q ; Eisenstein (p divise tous les coefficients sauf le dominant, p² pas le terme constant) et la réduction modulo p sont deux critères suffisants, et une réduction réductible ne prouve rien.",
+      "definition_en": "A polynomial over Q is irreducible if it does not factor into two nonconstant polynomials over Q; Eisenstein (p divides every coefficient but the leading one, p² not the constant term) and reduction modulo p are two sufficient criteria, and a reducible reduction proves nothing.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "f9771147"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "d1d2b605"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7280762f-3ea7-5035-a7ad-0e9336e38cf8",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/racines-multiplicite-pgcd",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Racines complexes, multiplicité et pgcd(f, f')",
+      "label_en": "Complex roots, multiplicity and gcd(f, f')",
+      "definition_fr": "Une racine est multiple d'ordre m si (x − a)^m divise f sans que (x − a)^(m+1) le divise ; f n'a aucune racine multiple si et seulement si pgcd(f, f') = 1, et f possède alors deg(f) racines distinctes dans C : il est séparable.",
+      "definition_en": "A root is multiple of order m if (x − a)^m divides f while (x − a)^(m+1) does not; f has no multiple root if and only if gcd(f, f') = 1, and f then has deg(f) distinct roots in C: it is separable.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "d1d2b605"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "a78ce11f"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+        "0ee9a3e9-47e5-53e0-96ed-b522852f8f9f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "562a5a48-c906-507f-abed-f05c1d096b70",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/corps-de-rupture",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Corps de rupture K = Q[X]/(f) et degré [K:Q]",
+      "label_en": "Rupture field K = Q[X]/(f) and degree [K:Q]",
+      "definition_fr": "Si f est irréductible sur Q, le quotient K = Q[X]/(f) est un corps : chaque élément s'écrit de manière unique p(α) avec deg(p) < n ; les n vecteurs (1, α, …, α^(n−1)) forment une base de K sur Q, donc [K:Q] = deg(f), et l'inverse se calcule par Bézout.",
+      "definition_en": "If f is irreducible over Q, the quotient K = Q[X]/(f) is a field: every element writes uniquely as p(α) with deg(p) < n; the n vectors (1, α, …, α^(n−1)) form a basis of K over Q, so [K:Q] = deg(f), and inverses are computed by Bézout.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "a78ce11f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "766ee0c3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "dd641a3e"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+        "0ee9a3e9-47e5-53e0-96ed-b522852f8f9f",
+        "30f0ce6e-86fe-51dd-84e7-c5d2fbc26db3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "91e92716-632b-5078-a01d-7d7d4a8adc0a",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/automorphismes-k-q",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Automorphismes de K/Q et inégalité |Aut(K/Q)| ≤ [K:Q]",
+      "label_en": "Automorphisms of K/Q and the inequality |Aut(K/Q)| ≤ [K:Q]",
+      "definition_fr": "Un morphisme de corps σ : K → K fixant Q est entièrement déterminé par σ(α), qui doit être une racine de f dans K ; Aut(K/Q) s'identifie donc aux racines de f appartenant à K, d'où |Aut(K/Q)| ≤ [K:Q], avec égalité si et seulement si toutes les racines de f sont dans K.",
+      "definition_en": "A field morphism σ : K → K fixing Q is entirely determined by σ(α), which must be a root of f in K; Aut(K/Q) is thus identified with the roots of f lying in K, hence |Aut(K/Q)| ≤ [K:Q], with equality if and only if all the roots of f lie in K.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "ea149915"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "c1a8868d"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+        "562a5a48-c906-507f-abed-f05c1d096b70",
+        "7280762f-3ea7-5035-a7ad-0e9336e38cf8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "40750d9b-0d46-5474-9e3a-d78c4d67f3d4",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/deux-voies-aut-k-q",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Aut(K/Q) mesuré par deux voies indépendantes",
+      "label_en": "Aut(K/Q) measured by two independent routes",
+      "definition_fr": "La voie A compte les racines de f appartenant à K par algèbre linéaire exacte, chaque réponse étant contrôlée par le témoin f(p) ≡ 0 (mod f) ; la voie B factorise f sur K et contrôle chaque candidat par M·L_α = L_β·M et det(M) ≠ 0 ; leur accord valide deux algorithmes, pas le moteur.",
+      "definition_en": "Route A counts the roots of f lying in K by exact linear algebra, each answer controlled by the witness f(p) ≡ 0 (mod f); route B factors f over K and checks each candidate by M·L_α = L_β·M and det(M) ≠ 0; their agreement validates two algorithms, not the engine.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "7fe1f3b8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "a5b727ad"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "1429c7d8"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+        "562a5a48-c906-507f-abed-f05c1d096b70",
+        "91e92716-632b-5078-a01d-7d7d4a8adc0a"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "5833f0d1-1de6-5872-b082-cdf03c3bc146",
+      "path": "sciencescalcul/polynomes-racines-automorphismes/corps-de-decomposition",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Corps de décomposition et clôture algébrique",
+      "label_en": "Splitting field and algebraic closure",
+      "definition_fr": "Le corps de décomposition L de f sur Q est le plus petit sous-corps de C contenant Q et toutes les racines de f, avec [L:Q] = |Aut(L/Q)| ; K = Q(α) lui est égal exactement quand K contient toutes les racines de f ; la clôture algébrique Q̄ est le corps de décomposition de tous les polynômes de Q[X] à la fois.",
+      "definition_en": "The splitting field L of f over Q is the smallest subfield of C containing Q and all the roots of f, with [L:Q] = |Aut(L/Q)|; K = Q(α) equals it exactly when K already contains all the roots of f; the algebraic closure Q̄ is the splitting field of all the polynomials of Q[X] at once.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "c1a8868d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb",
+          "cell_id": "19d5f0d2"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+        "562a5a48-c906-507f-abed-f05c1d096b70",
+        "91e92716-632b-5078-a01d-7d7d4a8adc0a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+      "path": "sciencescalcul/correspondance-galois",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "La correspondance de Galois sur les extensions intermédiaires",
+      "label_en": "The Galois correspondence on intermediate fields",
+      "definition_fr": "Pour une extension galoisienne finie K/Q de groupe G = Aut(K/Q), le carnet installe la correspondance de Galois — le dictionnaire entre les sous-groupes de G et les corps intermédiaires Q ⊆ L ⊆ K — et la mesure, ligne à ligne, sur trois extensions et un témoin négatif.",
+      "definition_en": "For a finite Galois extension K/Q with group G = Aut(K/Q), the notebook sets up the Galois correspondence — the dictionary between the subgroups of G and the intermediate fields Q ⊆ L ⊆ K — and measures it line by line on three extensions and a negative witness.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "00465a04"
+        }
+      ],
+      "prerequisites": [
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003",
+        "40750d9b-0d46-5474-9e3a-d78c4d67f3d4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3f2bfa97-29be-5629-93f1-0502cb822794",
+      "path": "sciencescalcul/correspondance-galois/groupe-table-de-loi-sous-groupes",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Table de loi, sous-groupes, indice et sous-groupe distingué",
+      "label_en": "Law table, subgroups, index and normal subgroup",
+      "definition_fr": "Un groupe fini se lit en entier dans sa table de loi, où l'on vérifie associativité et inverses et d'où se lit l'ordre d'un élément ; un sous-groupe y est énuméré par fermeture, l'indice [G:H] vaut |G| / |H|, et H est distingué quand g h g⁻¹ ∈ H pour tout g ∈ G et tout h ∈ H.",
+      "definition_en": "A finite group is read entirely from its law table, where associativity and inverses are checked and where the order of an element is read; a subgroup is enumerated there by closure, the index [G:H] is |G| / |H|, and H is normal when g h g⁻¹ ∈ H for all g ∈ G and all h ∈ H.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "b21047ef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "a7a812a9"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "91e92716-632b-5078-a01d-7d7d4a8adc0a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c0f33de0-4956-5cea-a780-e031d9be4d8a",
+      "path": "sciencescalcul/correspondance-galois/corps-fixe",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Corps fixe K^H",
+      "label_en": "Fixed field K^H",
+      "definition_fr": "Pour un sous-groupe H ≤ G, le corps fixe est l'ensemble des éléments de K fixés par tous les σ ∈ H ; c'est un sous-espace vectoriel de K sur Q, noyau commun des endomorphismes M_σ − I, où M_σ est la matrice de σ dans la base des puissances, et sa dimension est le degré [K^H:Q].",
+      "definition_en": "For a subgroup H ≤ G, the fixed field is the set of elements of K fixed by every σ ∈ H; it is a Q-subspace of K, the common kernel of the endomorphisms M_σ − I, where M_σ is the matrix of σ in the power basis, and its dimension is the degree [K^H:Q].",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "4a1a26bb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "e1775cb0"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "562a5a48-c906-507f-abed-f05c1d096b70",
+        "3f2bfa97-29be-5629-93f1-0502cb822794"
+      ],
+      "matches": []
+    },
+    {
+      "id": "25ebbef6-9e40-5313-962a-e106e65e7391",
+      "path": "sciencescalcul/correspondance-galois/correspondance-bijection-artin",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Correspondance de Galois et théorème d'Artin",
+      "label_en": "Galois correspondence and Artin's theorem",
+      "definition_fr": "H ↦ K^H est une bijection décroissante entre les sous-groupes de G et les corps intermédiaires, gouvernée par [G:H] = [K^H:Q] et [K:K^H] = |H| (théorème d'Artin) ; la flèche inverse est le stabilisateur d'un générateur, et les inclusions de corps renversent celles des sous-groupes.",
+      "definition_en": "H ↦ K^H is a decreasing bijection between the subgroups of G and the intermediate fields, governed by [G:H] = [K^H:Q] and [K:K^H] = |H| (Artin's theorem); the inverse arrow is the stabilizer of a generator, and field inclusions reverse subgroup inclusions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "b1ca12cc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "61d9d3b7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "e54c59ee"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "3f2bfa97-29be-5629-93f1-0502cb822794",
+        "c0f33de0-4956-5cea-a780-e031d9be4d8a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "570b4d0a-bb0a-59ca-b8e6-c48f36ef791d",
+      "path": "sciencescalcul/correspondance-galois/element-primitif-groupe-s3",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Élément primitif et groupe S₃ pour x³ − 2",
+      "label_en": "Primitive element and the group S₃ for x³ − 2",
+      "definition_fr": "Le corps de décomposition de x³ − 2 est Q(ρ, ω) ; on le décrit par l'élément primitif θ = ρ + ω, de polynôme minimal de degré 6, et ses six automorphismes, lus comme permutations de (ρ, ρω, ρω'), forment S₃ et non C₆ : deux groupes du même ordre, que seule la table distingue.",
+      "definition_en": "The splitting field of x³ − 2 is Q(ρ, ω); it is described by the primitive element θ = ρ + ω, whose minimal polynomial has degree 6, and its six automorphisms, read as permutations of (ρ, ρω, ρω'), form S₃ rather than C₆: two groups of the same order that only the table tells apart.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "11573208"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "16f3c5aa"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "562a5a48-c906-507f-abed-f05c1d096b70",
+        "5833f0d1-1de6-5872-b082-cdf03c3bc146",
+        "3f2bfa97-29be-5629-93f1-0502cb822794"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0bd9b5ec-b0fe-5f3b-a3be-cf8623e87088",
+      "path": "sciencescalcul/correspondance-galois/distingue-corps-fixe-galoisien",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Sous-groupe distingué et corps fixe galoisien",
+      "label_en": "Normal subgroup and Galois fixed field",
+      "definition_fr": "H est distingué dans G si et seulement si K^H est galoisien sur Q : les classes gH et Hg coïncident alors, et le quotient G/H agit sur K^H comme son groupe de Galois ; sur S₃, A₃ donne Q(ω) galoisien, les trois sous-groupes d'ordre 2 conjugués des corps cubiques à un seul automorphisme.",
+      "definition_en": "H is normal in G if and only if K^H is Galois over Q: the cosets gH and Hg then coincide, and the quotient G/H acts on K^H as its full Galois group; on S₃, A₃ gives the Galois Q(ω), while the three conjugate subgroups of order 2 give cubic fields with a single automorphism.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "0250367a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "b2456abf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "c33899e8"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "3f2bfa97-29be-5629-93f1-0502cb822794",
+        "c0f33de0-4956-5cea-a780-e031d9be4d8a",
+        "570b4d0a-bb0a-59ca-b8e6-c48f36ef791d",
+        "25ebbef6-9e40-5313-962a-e106e65e7391"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d6286b17-a2ff-567d-99a5-50e5ae6d6c98",
+      "path": "sciencescalcul/correspondance-galois/cas-cyclique-zeta5",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Cas cyclique : Q(ζ₅)/Q et exposants dans (Z/n)*",
+      "label_en": "Cyclic case: Q(ζ₅)/Q and exponents in (Z/n)*",
+      "definition_fr": "Dans le corps cyclotomique Q(ζ₅), corps de décomposition de Φ₅, chaque automorphisme envoie ζ sur une puissance ζ^k d'exposant premier à 5 : le groupe est cyclique d'ordre 4 ; les exposants se lisent dans (Z/n)*, où n est l'ordre de ζ, et non dans le degré du corps, qui vaut φ(n).",
+      "definition_en": "In the cyclotomic field Q(ζ₅), the splitting field of Φ₅, every automorphism sends ζ to a power ζ^k with exponent coprime to 5: the group is cyclic of order 4; the exponents are read in (Z/n)*, where n is the order of ζ, not in the degree of the field, which is φ(n).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "02bd3919"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "0621e8f0"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "5833f0d1-1de6-5872-b082-cdf03c3bc146",
+        "3f2bfa97-29be-5629-93f1-0502cb822794",
+        "c0f33de0-4956-5cea-a780-e031d9be4d8a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b148978f-34ec-5748-8448-26bb8ba752e5",
+      "path": "sciencescalcul/correspondance-galois/separable-normale-temoin-negatif",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Séparable, normale : le témoin négatif Q(∜2)/Q",
+      "label_en": "Separable, normal: the negative witness Q(∜2)/Q",
+      "definition_fr": "Une extension galoisienne est à la fois séparable (polynôme minimal à racines simples) et normale (tout polynôme irréductible ayant une racine dans K s'y scinde complètement) ; sur Q(∜2)/Q la séparabilité est acquise, la normalité échoue, et la correspondance échoue avec elle : trois corps pour deux sous-groupes.",
+      "definition_en": "A Galois extension is both separable (minimal polynomials with simple roots) and normal (every irreducible polynomial with a root in K splits completely over K); on Q(∜2)/Q separability holds, normality fails, and the correspondence fails with it: three fields for two subgroups.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "bb55d7fe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb",
+          "cell_id": "d772edc2"
+        }
+      ],
+      "prerequisites": [
+        "03495dfc-1c4c-5f20-8688-28bc3ff29c5e",
+        "91e92716-632b-5078-a01d-7d7d4a8adc0a",
+        "5833f0d1-1de6-5872-b082-cdf03c3bc146",
+        "25ebbef6-9e40-5313-962a-e106e65e7391"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+      "path": "sciencescalcul/probleme-inverse-galois-m23",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "Le problème inverse de Galois : M₂₃ refermé",
+      "label_en": "The inverse Galois problem: M₂₃ settled",
+      "definition_fr": "Le carnet exécute sous Lean 4 + Mathlib les théorèmes `card_M23` et `simple_M23`, vérifie le design de Witt S(4,7,23) et manipule le polynôme explicite f₁ de degré 23 dont le corps de décomposition a pour groupe de Galois M₂₃, en distinguant l'énoncé prouvé de l'énoncé cité.",
+      "definition_en": "The notebook runs the theorems `card_M23` and `simple_M23` under Lean 4 + Mathlib, checks the Witt design S(4,7,23) and handles the explicit degree-23 polynomial f₁ whose splitting field has Galois group M₂₃, keeping the proved statement apart from the quoted one.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "cbd23bde"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "9ad15d06-d13a-5d0c-aaa2-d11bb056f003"
+      ],
+      "matches": []
+    },
+    {
+      "id": "efb39a2d-011f-5c46-8734-aacfcf9fb9fb",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/probleme-inverse-galois-histoire",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Le problème inverse de Galois, de Hilbert au 9 août 2026",
+      "label_en": "The inverse Galois problem, from Hilbert to 9 August 2026",
+      "definition_fr": "Le problème inverse de Galois demande si tout groupe fini est un groupe de Galois sur Q ; le critère de rigidité a réalisé 25 des 26 groupes sporadiques entre 1984 et 1989, et M₂₃, non rigide, a attendu le 9 août 2026 : une triple de classes non rigide et des applications de Belyi calculées numériquement.",
+      "definition_en": "The inverse Galois problem asks whether every finite group is the Galois group of an extension of Q; the rigidity criterion realized 25 of the 26 sporadic groups between 1984 and 1989, and M₂₃, non-rigid, had to wait for 9 August 2026: a non-rigid triple of classes and Belyi maps computed numerically.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "b2927c0b"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c0ca2e6e-c9ae-509f-952e-79707b85edb9",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/deux-enonces-prouve-cite",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "Deux énoncés à ne jamais confondre : prouvé et cité",
+      "label_en": "Two statements never to be confused: proved and quoted",
+      "definition_fr": "« M₂₃ est un groupe simple d'ordre 10 200 960 » est prouvé mécaniquement sous Lean 4 + Mathlib ; « M₂₃ est un groupe de Galois sur Q » est cité d'un préprint (arXiv:2608.08538), non formalisé, et vérifié computationnellement au niveau du polynôme, pas au niveau du groupe de Galois.",
+      "definition_en": "“M₂₃ is a simple group of order 10 200 960” is proved mechanically under Lean 4 + Mathlib; “M₂₃ is a Galois group over Q” is quoted from a preprint (arXiv:2608.08538), not formalized, and checked computationally at the level of the polynomial, not of the Galois group.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "cbd23bde"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-03"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+        "97af9883-f4af-53ac-9bba-3cd1b3f27af5",
+        "91e92716-632b-5078-a01d-7d7d4a8adc0a",
+        "b148978f-34ec-5748-8448-26bb8ba752e5"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "ed1247f2-628d-5f83-8623-ccaf963e6309",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/realisation-galoisienne-citee",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "La réalisation galoisienne : chaîne citée, non formalisée",
+      "label_en": "The Galois realization: a quoted, unformalized chain",
+      "definition_fr": "Le carnet pose que l'énoncé 2 repose sur une chaîne que le dépôt ne formalise pas : extension galoisienne régulière de Q(t) donnée par une triple de classes non rigide, existence de Riemann, descente du corps des modules de Q̄(t) à Q(t), puis spécialisation par l'irréductibilité de Hilbert, qui mène au polynôme f₁.",
+      "definition_en": "The notebook states that statement 2 rests on a chain the repository does not formalize: a regular Galois extension of Q(t) given by a non-rigid triple of classes, Riemann's existence theorem, descent of the field of moduli from Q̄(t) to Q(t), then specialization by Hilbert irreducibility, leading to the polynomial f₁.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "0971b5e7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "8153e2f0"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+        "efb39a2d-011f-5c46-8734-aacfcf9fb9fb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9420a7d3-2a75-5106-ad37-abc732d5530e",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/polynome-f1-empreinte",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Le polynôme f₁ de degré 23 et son empreinte",
+      "label_en": "The degree-23 polynomial f₁ and its fingerprint",
+      "definition_fr": "Le préprint produit un polynôme explicite de degré 23 à coefficients entiers dont le corps de décomposition sur Q a pour groupe de Galois M₂₃ ; le carnet recopie en dur ses coefficients, transcrits de polynomial_f1.gp (aucune lecture de fichier), et recalcule une empreinte à six champs, vérification d'intégrité de la transcription.",
+      "definition_en": "The preprint produces an explicit degree-23 polynomial with integer coefficients whose splitting field over Q has Galois group M₂₃; the notebook hard-codes its coefficients, transcribed from polynomial_f1.gp (no file is read), and recomputes a six-field fingerprint, an integrity check of the transcription.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "e1cbf1d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "2a67eac6"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+        "ed1247f2-628d-5f83-8623-ccaf963e6309"
+      ],
+      "matches": []
+    },
+    {
+      "id": "611ff55f-84c4-5f46-923a-4456e6d0e971",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/cout-importation-fermeture-imports",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "Coût d'importation : la fermeture des imports",
+      "label_en": "Import cost: the closure of the imports",
+      "definition_fr": "Un fichier `.lean` n'est pas autonome : la fermeture de ses `import` détermine ce qu'il faudrait réellement embarquer. Le carnet la mesure sur le corpus au commit épinglé pour M₁₁, M₁₂ et M₂₂ : même le plus petit tire le socle `Certificates/`, d'où la décision « recouper, pas vendorer ».",
+      "definition_en": "A `.lean` file is not self-contained: the closure of its `import` lines determines what would really have to be bundled. The notebook measures it on the corpus at the pinned commit for M₁₁, M₁₂ and M₂₂: even the smallest drags in the `Certificates/` base, hence the decision to cross-check, not to vendor.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "fcb7ab43"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "f4528fec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "e7c6fa3e"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "02fb1f0b-e951-5afc-9fc5-370fa90ec44c",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/f1-verifications-frobenius",
+      "decimal_path": "4.6",
+      "depth": 1,
+      "label_fr": "Vérifications de f₁ et cycles de Frobenius",
+      "label_en": "Checks on f₁ and Frobenius cycles",
+      "definition_fr": "Sur f₁, le carnet mesure l'irréductibilité sur Q (le groupe de Galois agit transitivement sur les 23 racines), un discriminant non nul (f₁ séparable) et les degrés des facteurs mod p, qui donnent les cycles d'un élément de Frobenius — socle computationnel, pas théorème : l'identification à M₂₃ n'est pas reproduite.",
+      "definition_en": "On f₁ the notebook measures irreducibility over Q (the Galois group acts transitively on the 23 roots), a nonzero discriminant (f₁ separable) and the degrees of the factors mod p, which give the cycles of a Frobenius element — computational groundwork, not the theorem: the identification with M₂₃ is not reproduced.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "4c33fd85"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "63f67d15"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+        "9420a7d3-2a75-5106-ad37-abc732d5530e",
+        "30f0ce6e-86fe-51dd-84e7-c5d2fbc26db3",
+        "7280762f-3ea7-5035-a7ad-0e9336e38cf8",
+        "5833f0d1-1de6-5872-b082-cdf03c3bc146",
+        "aebf5cba-218d-576e-a797-f65848a5835d",
+        "c547bbdc-6538-54c9-b711-648d4cb273be"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e79f7976-d0d1-52ef-a13a-774e0008bfed",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/temoin-croise-cfsg",
+      "decimal_path": "4.7",
+      "depth": 1,
+      "label_fr": "Témoin croisé avec le corpus AxiomMath/CFSG",
+      "label_en": "Cross-witness against the AxiomMath/CFSG corpus",
+      "definition_fr": "Deux chaînes de confiance disjointes énoncent l'ordre 10 200 960 et la simplicité de M₂₃ : le carnet extrait ces énoncés du fichier vendored et du corpus AxiomMath/CFSG à un commit épinglé, lit leur convergence comme un témoin croisé sur la fidélité des énoncés, et retient « recouper, pas vendorer ».",
+      "definition_en": "Two disjoint chains of trust state the order 10 200 960 and the simplicity of M₂₃: the notebook extracts these statements from the vendored file and from the AxiomMath/CFSG corpus at a pinned commit, reads their convergence as a cross-witness to the statements' fidelity, and settles on cross-checking, not vendoring.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "d17223ce"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "92551104"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "e7c6fa3e"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+        "c96a2f8f-fa6c-5894-8f17-15918a54ed0d",
+        "611ff55f-84c4-5f46-923a-4456e6d0e971"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "7854d168-818e-594d-9180-e48ae83dff7c",
+      "path": "sciencescalcul/probleme-inverse-galois-m23/errata-preuve-verifiee",
+      "decimal_path": "4.8",
+      "depth": 1,
+      "label_fr": "Le cas errata : ce que vaut une preuve vérifiée par un noyau",
+      "label_en": "The errata case: what a kernel-checked proof is worth",
+      "definition_fr": "L'errata de la formalisation CFSG recense où elle s'est écartée des arguments publiés, sans remettre la classification en cause ; le carnet en retient que le noyau garantit chaque pas formalisé, rien d'autre, et contrôle l'empreinte sha256 du PDF avant d'en compter les 96 entrées.",
+      "definition_en": "The errata of the CFSG formalization lists where it departed from the published arguments, without calling the classification into question; the notebook retains that the kernel guarantees each formalized step, nothing more, and checks the PDF's sha256 fingerprint before counting its 96 entries.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "2e34c01a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "d2b0a511"
+        }
+      ],
+      "prerequisites": [
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c",
+        "ac98b975-5d80-5d26-954b-09f141f66ebe",
+        "e79f7976-d0d1-52ef-a13a-774e0008bfed"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+      "path": "sciencescalcul/lake-galois-lean-enonces",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Le lake galois_lean par ses énoncés — compagnon formel natif",
+      "label_en": "The lake galois_lean through its statements — native formal companion",
+      "definition_fr": "Compagnon natif du carnet Python GALOIS-03, de même objet et de même source de vérité formelle : le lake galois_lean y est importé dans un kernel Lean 4 réel, et chaque énoncé est interrogé par `#check`, `#print axioms` et `#eval`, la signature étant rendue par le compilateur lui-même.",
+      "definition_en": "Native companion of the Python notebook GALOIS-03, with the same object and the same source of formal truth: the lake galois_lean is imported into a real Lean 4 kernel, and every statement is queried by `#check`, `#print axioms` and `#eval`, the signature being rendered by the compiler itself.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-00"
+        }
+      ],
+      "prerequisites": [
+        "294bf07b-616f-5f63-ab1a-80e4f06b1398",
+        "6e43089b-9e9c-5f02-afa7-613cee0c327c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c96a2f8f-fa6c-5894-8f17-15918a54ed0d",
+      "path": "sciencescalcul/lake-galois-lean-enonces/m23-theoremes-dans-le-lake",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Les théorèmes card_M23 et simple_M23 dans le lake",
+      "label_en": "The theorems card_M23 and simple_M23 in the lake",
+      "definition_fr": "Le lake énonce `card_M23 : Nat.card M23 = 10200960`, ordre établi par une chaîne de stabilisateurs, et `simple_M23 : IsSimpleGroup M23`, prouvé par la route du stabilisateur ponctuel ; M₂₃ y est le sous-groupe de `Perm23` engendré par trois permutations explicites.",
+      "definition_en": "The lake states `card_M23 : Nat.card M23 = 10200960`, an order established through a stabilizer chain, and `simple_M23 : IsSimpleGroup M23`, proved along the point-stabilizer route; M₂₃ is there the subgroup of `Perm23` generated by three explicit permutations.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "1374a2ba"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-04"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+        "aebf5cba-218d-576e-a797-f65848a5835d",
+        "97af9883-f4af-53ac-9bba-3cd1b3f27af5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ac98b975-5d80-5d26-954b-09f141f66ebe",
+      "path": "sciencescalcul/lake-galois-lean-enonces/audit-axiomes-print-axioms",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Audit d'intégrité d'une preuve Lean : #print axioms",
+      "label_en": "Integrity audit of a Lean proof: #print axioms",
+      "definition_fr": "La commande Lean `#print axioms` liste les axiomes dont dépend un théorème : une preuve close n'affiche que `propext`, `Classical.choice` et `Quot.sound` ; un `sorryAx` signalerait un énoncé admis, un axiome de décision native une décision déléguée au compilateur.",
+      "definition_en": "The Lean command `#print axioms` lists the axioms a theorem depends on: a closed proof displays only `propext`, `Classical.choice` and `Quot.sound`; a `sorryAx` would betray an admitted statement, a native-decision axiom a decision delegated to the compiler.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "62d7b786"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-07"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+        "c96a2f8f-fa6c-5894-8f17-15918a54ed0d"
+      ],
+      "matches": [
+        {
+          "concept": "5b9e9c79-e926-46ee-ab0c-fc3890fbbebc",
+          "kind": "exact"
+        }
+      ]
+    },
+    {
+      "id": "40e9a89a-7fea-5f27-a319-dc9cc5ada4de",
+      "path": "sciencescalcul/lake-galois-lean-enonces/politique-axiomes-lake",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Politique d'axiomes d'un lake",
+      "label_en": "Axiom policy of a lake",
+      "definition_fr": "Le module M₂₃, vendored dans le lake, revendique ni `sorry` ni axiome de décision native ; à l'import, le carnet Python compte les `sorry` en position de preuve (ceux des commentaires d'en-tête ne comptent pas), les `native_decide` et les déclarations `axiom` : il n'y en a aucun.",
+      "definition_en": "The M₂₃ module vendored in the lake claims neither `sorry` nor native-decision axiom; at import, the Python notebook counts the `sorry` in proof position (those in header comments do not count), the `native_decide` and the `axiom` declarations: there are none.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-01"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "21fed7ef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "6f81858e"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+        "ac98b975-5d80-5d26-954b-09f141f66ebe"
+      ],
+      "matches": []
+    },
+    {
+      "id": "37f7fd58-266c-595c-9961-3b77ed787f13",
+      "path": "sciencescalcul/lake-galois-lean-enonces/completion-adique-troncatures",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Complétion adique et troncatures",
+      "label_en": "Adic completion and truncations",
+      "definition_fr": "Un anneau local ne se voit qu'à travers ses troncatures, les quotients A ⧸ I^n ; la complétion I-adique `AdicCompletion I A` est l'objet compatible avec toutes ces troncatures, l'évaluation `evalₐ I n` la projette sur son niveau n, et, pour I de type fini, le noyau de `evalₐ I n` est exactement l'image de I^n.",
+      "definition_en": "A local ring is seen only through its truncations, the quotients A ⧸ I^n; the I-adic completion `AdicCompletion I A` is the object compatible with all of these truncations at once, the evaluation `evalₐ I n` projects it onto level n, and, for I of finite type, the kernel of `evalₐ I n` is exactly the image of I^n.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-12"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "07bf3a5c"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6fe88333-e50f-5cc7-bf15-5e8cb7d6d784",
+      "path": "sciencescalcul/lake-galois-lean-enonces/completion-adique-locale-transport",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "Idéal maximal de la complétion, quotients et transport",
+      "label_en": "Maximal ideal of the completion, quotients and transport",
+      "definition_fr": "Quand A est local et noethérien, l'idéal maximal de la complétion est le noyau de l'évaluation en degré 1, ses puissances sont les noyaux des troncatures, et les quotients par ses puissances s'identifient à ceux de A ; ces identités se transportent le long d'un isomorphisme de complétions.",
+      "definition_en": "When A is local and noetherian, the maximal ideal of the completion is the kernel of the degree-1 evaluation, its powers are the kernels of the truncations, and the quotients by its powers are identified with those of A; these identities transport along an isomorphism of completions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-22"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-24"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+        "37f7fd58-266c-595c-9961-3b77ed787f13"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6f4a6e34-3063-5d0a-ab76-a985c7412b5f",
+      "path": "sciencescalcul/lake-galois-lean-enonces/troncation-2-adique-entiers",
+      "decimal_path": "5.6",
+      "depth": 1,
+      "label_fr": "Troncature 2-adique de ℤ",
+      "label_en": "The 2-adic truncation of ℤ",
+      "definition_fr": "Évaluer la troncature 2-adique de ℤ en degré 3, c'est réduire modulo 2³ = 8 : l'image de 20 tombe sur la classe de 4, car 20 = 2 × 8 + 4, et l'image de 8, multiple de 2³, s'évanouit dans le noyau ; côté Python, l'inverse de 3 se stabilise chiffre après chiffre.",
+      "definition_en": "Evaluating the 2-adic truncation of ℤ at degree 3 means reducing modulo 2³ = 8: the image of 20 lands on the class of 4, since 20 = 2 × 8 + 4, and the image of 8, a multiple of 2³, vanishes in the kernel; on the Python side, the inverse of 3 stabilizes digit after digit.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-15"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "58a7db93"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+        "37f7fd58-266c-595c-9961-3b77ed787f13"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2025d899-c4b5-5ef0-98b8-fb08c350cb31",
+      "path": "sciencescalcul/lake-galois-lean-enonces/inertie-tour-ramification",
+      "decimal_path": "5.7",
+      "depth": 1,
+      "label_fr": "Inertie et tour de ramification inférieure",
+      "label_en": "Inertia and the lower ramification tower",
+      "definition_fr": "L'inertie d'un idéal est l'ensemble des éléments du groupe qui envoient chaque élément sur un congru modulo cet idéal ; la tour `lowerRamificationGroup R G i`, des σ fixant R modulo 𝔪^(i+1), est antitone, normale à chaque étage, de niveau 0 l'inertie et d'intersection triviale (sous séparation et action fidèle).",
+      "definition_en": "The inertia of an ideal is the set of group elements sending every element to a congruent one modulo that ideal; the tower `lowerRamificationGroup R G i`, of the σ fixing R modulo 𝔪^(i+1), is antitone, normal at each level, of level 0 the inertia and of trivial intersection (given separation and a faithful action).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-31"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb",
+          "cell_id": "galois-native-29"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+          "cell_id": "df47cf61"
+        }
+      ],
+      "prerequisites": [
+        "c966b6ab-4461-508f-8a7c-aebaf3902a75",
+        "37f7fd58-266c-595c-9961-3b77ed787f13"
+      ],
+      "matches": []
+    }
+  ]
+}

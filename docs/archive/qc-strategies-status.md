@@ -219,7 +219,7 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 | `Python/QC-Py-XX-*.ipynb` | (d) | Course material | `Python/QC-Py-15-Parameter-Optimization-Python.ipynb` |
 | `Python/QC-Py-Cloud-XX-*.ipynb` | (a) | QC Cloud descriptor | `Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb` |
 | `Python/QC-Py-XX-<model>-Training.ipynb` | (c) | Local training | `Python/QC-Py-30-LSTM-Training-Python.ipynb` |
-| `ML-Training-Pipeline/*.ipynb` | (c) | Local training | `ML-Training-Pipeline/research_l4_decision_transformer.ipynb` |
+| `ML-Training-Pipeline/*.ipynb` | (c) | Local training | `ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb` |
 | `partner-course-quant-trading/` | (b) | QC Cloud + local | Course examples + kit-transitoire |
 
 ---

@@ -385,7 +385,12 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
                 assert support(pas.rule, pas.step.premises, pas.before) >= 1
     assert rules_seen == set(InferenceSolver.RULE_ORDER) - {
         "avoidable_rectangle", "simple_coloring", "jellyfish", "skyscraper",
-        "remote_pairs"}
+        "remote_pairs", "bug_plus_one"}
+
+
+def test_support_bug_plus_one_compte_toutes_les_cases_vides() -> None:
+    before = _state({(0, 0): {1, 2, 3}, (0, 1): {1, 2}, (4, 4): {4, 5}})
+    assert support("bug_plus_one", "motif global", before) == 3
 
 
 @pytest.mark.parametrize("rule", ["simple_coloring", "w_wing"])
