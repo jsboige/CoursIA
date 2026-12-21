@@ -4,9 +4,9 @@ Sudoku Neural Network Training Pipeline
 Generates diverse-difficulty puzzles and trains RRN/CNN/MLP with grid search.
 
 Usage:
-    python scripts/sudoku_train.py              # Full pipeline: generate + train
-    python scripts/sudoku_train.py --skip-gen   # Skip generation, use cached data
-    python scripts/sudoku_train.py --models rrn cnn  # Train specific models only
+    python scripts/sudoku/train_classical.py              # Full pipeline: generate + train
+    python scripts/sudoku/train_classical.py --skip-gen   # Skip generation, use cached data
+    python scripts/sudoku/train_classical.py --models rrn cnn  # Train specific models only
 
 Architecture references:
     - Palm et al. (2018): Recurrent Relational Networks (RRN) — message passing + GRU
