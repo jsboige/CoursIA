@@ -1,117 +1,51 @@
-# HAR-RV-Kelly
+# HAR-RV-Kelly — quand une prévision change sans déplacer un ordre
 
-**Classe d'actifs :** Multi-actifs (Actions, Obligations, Matières premières)
+[↑ Projets QuantConnect](../README.md) · [Changer la règle de taille](../HAR-RV-J-Kelly/README.md) · [Protéger les positions](../RiskKernel/README.md)
 
-**ID projet Cloud :** Voir `config.json` (local-id : 230839018)
+Le lundi, deux modèles se prononcent sur le risque d’un fonds. Le premier suggère d’y placer 45 % du portefeuille, le second 80 %. Sur le relevé des ordres, impossible de savoir lequel a servi. Les deux propositions ont rencontré la même limite de **30 % par ligne**.
 
-## Description
+À quelle fréquence perd-on ainsi l’information que l’on vient de calculer ? Dans la simulation sur six fonds, **1 213 des 1 215 poids positifs** atteignent cette limite. Le projet permet de remonter du relevé des ordres à la prévision et de découvrir à quel endroit les deux modèles deviennent indiscernables.
 
-Modèle HAR-RV (Heterogeneous Autoregressive Realized Variance, Corsi 2009) pour prévoir la variance réalisée à 5 jours sur six actifs (SPY, EFA, EEM, TLT, GLD, DBC). Utilise le critère de Kelly à fraction 1/4 pour le dimensionnement des positions basé sur la prévision HAR. Inclut la direction du momentum à 5 jours. Ré-ajustement du modèle par OLS tous les 22 jours sur une fenêtre glissante de 500 jours. Rebalancement hebdomadaire.
+## Comment lire ce README — Découverte
 
-## Comment exécuter
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Suivez d’abord [un lundi de décision](#objectif--suivre-un-lundi-de-décision). Pour refaire le calcul, ouvrez [le carnet et le programme](#fichiers-et-exécution). Pour interpréter le résultat, [comparez les témoins](#résultats--remplacer-la-prévision) puis examinez ce que coûte une sortie anticipée.
 
-### Lean CLI
-```bash
-lean backtest --algorithm HAR-RV-Kelly/main.py
-```
+## Objectif — suivre un lundi de décision
 
-### QC Cloud
-Ouvrir le projet cloud (local-id : 230839018), compiler et lancer un backtest.
+SPY, EFA et EEM représentent trois marchés d’actions. TLT, GLD et DBC ajoutent les obligations longues, l’or et un panier de matières premières. Pour chaque fonds, le programme tient séparément la chronique des rendements logarithmiques et celle de leurs carrés. Un mouvement de −2 % et un mouvement de +2 % en rendement logarithmique laissent ainsi la même empreinte dans la seconde chronique.
 
-## Métriques du backtest
+Le modèle HAR cherche dans cette dernière trois mémoires du risque. Il associe la dernière observation aux moyennes de la semaine et du mois, sur 1, 5 et 22 séances, en logarithmes de variance. Une fois 500 observations disponibles, il ajuste la régression par moindres carrés et en renouvelle les coefficients après au moins 22 jours de données.
 
-| Méthode | Rebalancement | Paramètres clés |
-|---------|---------------|-----------------|
-| HAR-RV + Critère de Kelly | Hebdomadaire | Fraction Kelly 1/4, prévision 5 jours, ré-ajustement OLS tous les 22 jours, fenêtre 500 jours |
+La direction vient des rendements. Une somme sur cinq jours négative ou nulle écarte la ligne. Si elle est positive, la moyenne des vingt derniers jours intervient encore dans la taille. Le programme retient le quart du rapport entre espérance et variance annualisées, avec un plancher à zéro et un plafond à 0,30. Quatre lignes au plafond demandent ensemble 120 %. Le programme les ramène à 25 % chacune. Deux lignes au plafond laissent 40 % en liquidités.
 
-## Noyau de risque déterministe (#24698)
+## Fichiers et exécution
 
-Le paramètre `kernel` ajoute à la stratégie le noyau de risque déterministe de Steward (arXiv 2610.30557). Le portage de référence de ce noyau dans le dépôt est le projet `DeterministicRiskKernel-QC`. Avec la valeur par défaut, `kernel=off`, le code de la stratégie est inchangé. Le noyau vit dans `risk_kernel.py`, copie du module commun [`RiskKernel`](../RiskKernel/README.md).
+| Point d’entrée | Ce qu'on y apprend |
+|---|---|
+| [Carnet de recherche](research.ipynb) | Lire les coefficients de la régression puis retrouver la prévision et le poids dans la dernière table. |
+| [Algorithme](main.py) | Relier `_fit_har` et `_har_forecast` à `rebalance`, qui décide des ordres le lundi, trente minutes après l’ouverture. |
+| [Protections](risk_kernel.py) | Situer le second plafond, celui du portefeuille, après la normalisation des lignes. |
+| [Configuration](config.json) et [identifiant distant](cloud-id) | Distinguer l’identifiant local 230839018 du projet distant 31456164. |
 
-| `kernel` | Plafond d'exposition à 90 % | Stop à 2 ATR(14) | Coupe-circuit à −3 % |
-|---|---|---|---|
-| `off` (défaut) | non | non | non |
-| `cap90` | oui | non | non |
-| `kernel_nocb` | oui | oui | non |
-| `kernel` | oui | oui | oui |
+**Ce que conserve le carnet.** Le chargement affiche 5 032 observations. Les tables visibles ne couvrent que SPY et EEM. Les deux régressions affichent les mêmes coefficients et un R² de −48,0000. Les prévisions et les poids s’affichent à zéro. Ces sorties ne confirment ni la plage de R² de 0,30 à 0,50 annoncée en conclusion, ni la prépondérance du terme mensuel. Avant d’interpréter un coefficient, il faut vérifier les séries réellement fournies à la régression.
 
-Sur six lignes rééquilibrées chaque lundi, le noyau fonctionne ainsi :
+### Exécution sur les mêmes dates
 
-- **le plafond** ramène la somme des poids à 0,90 quand elle la dépasse. La normalisation d'origine, qui ramène cette somme à 1, est appliquée avant lui. Le plafond porte sur l'ordre : entre deux lundis, la hausse des prix peut faire monter l'exposition mesurée jusqu'à 0,917 ;
-- **le stop** est un ordre `StopMarket` placé à 2 ATR(14) sous le prix du moment de l'ordre, sur chaque ligne achetée. Il est reposé à chaque rééquilibrage. Une ligne stoppée reste à plat jusqu'au lundi suivant ; les autres lignes restent en place ;
-- **le coupe-circuit** lit la clôture. Si la valeur du portefeuille perd 3 % ou plus sur la séance, toutes les lignes sont vendues à l'ouverture suivante (`MarketOnOpen`). La séance suivante se passe à plat, puis les poids du lundi en cours sont repris ;
-- **la règle de dimensionnement de Steward** (0,5 % du capital au stop) n'est pas implémentée. La taille d'une ligne reste celle du Kelly, bornée à 0,30.
+Dans un espace [LEAN configuré](../../GETTING-STARTED.md), lancez `lean backtest "HAR-RV-Kelly"` depuis le dossier des projets. Gardez `kernel=off` et comparez `mode=strategy` à `mode=naivevol` sur les mêmes dates. Puis fixez `mode=strategy` pour étudier les protections. Après 250 jours de préchauffage, le programme actuel démarre avec 100 000 le 1er janvier 2015 et fixe la fin au 1er juillet 2026.
 
-Le défaut d'échelle relevé dans #26329 n'est pas corrigé ici : dans le code, la variance annuelle est sous-estimée d'un facteur 5. Le noyau est mesuré sur le code tel qu'il est.
+## Approfondissements — Licence et Master
 
-### Mesures
+### Une moyenne quotidienne dans une formule de cumul
 
-Cinq backtests du 2026-11-13, dans l'espace de backtest du cours, tous sur la fenêtre codée : 2015-01-01 → 2025-01-01, soit 2516 dates négociables. Le run `bare` exécute la `main.py` de `0ddc1e46fd`, avant l'ajout du noyau (projet QC 39328653, compile `93edc4052254b0197f7483fb5a12f230-6725a12c2c2991872db58f69a7accbee`). Les quatre autres runs exécutent le code de cette PR (projet QC 39328660, compile `08a275404053555c3da676b2590e98d2-9889056cf07ad03339281937e1ce3e09`). Les deux compiles sont `BuildSuccess`. Les deux codes ont été envoyés puis relus, avec contrôle d'empreinte (sha256 `c80afa6189cd…` et `706eef6cefa3…`).
+L’horizon annoncé est de cinq jours. Dans `_har_forecast`, le premier calcul `log_rv_pred` reste hors de l’historique. La boucle y ajoute quatre valeurs et le retour prend l’exponentielle de leur moyenne. On obtient une moyenne géométrique de variances journalières. L’annualisation dans `rebalance` multiplie pourtant cette valeur par 252/5. Pour une même variance quotidienne, le dénominateur du critère de Kelly est donc cinq fois plus petit qu’avec le facteur 252. Le plafond devient d’autant plus facile à atteindre.
 
-| `kernel` | Backtest | Ordres | Sharpe (QC) | CAGR | Drawdown max | Profit net | PSR | Stops | Coupures | Exposition max | Séances à plat |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| code nu | `995560424f5e0f6e18ff84a126d03bb3` | 1358 | 0,065 | 3,470 % | 15,7 % | 40,681 % | 0,018 % | — | — | — | — |
-| `off` | `c700ad0175a8c8012d5865c2cb7f7379` | 1358 | 0,065 | 3,470 % | 15,7 % | 40,681 % | 0,018 % | 0 | 0 | 1,0191 | 523 / 2516 (21 %) |
-| `cap90` | `be3cbb6e8e7d06918de3264259b2f049` | 1355 | 0,060 | 3,430 % | 15,5 % | 40,147 % | 0,016 % | 0 | 0 | 0,9173 | 523 / 2516 (21 %) |
-| `kernel_nocb` | `021617f247331e060dcf06731c3892c2` | 2163 | −0,025 | 2,781 % | 12,6 % | 31,584 % | 0,004 % | 222 | 0 | 0,9174 | 629 / 2516 (25 %) |
-| `kernel` | `5713297bb5e872b36e7b7b80d4a9090c` | 2164 | −0,022 | 2,809 % | 12,4 % | 31,945 % | 0,005 % | 222 | 2 | 0,9174 | 631 / 2516 (25 %) |
+Pour mesurer l’effet propre de cette convention, il faudrait changer le facteur, conserver les autres règles et recompter les poids plafonnés. Les simulations ci-dessous décrivent le calcul d’origine.
 
-Les ordres comptent aussi les stops annulés : chaque rééquilibrage annule le stop d'une ligne avant de le reposer. Sur `kernel_nocb`, on compte 1158 ordres de rééquilibrage exécutés, 222 stops exécutés, 782 stops annulés et un stop encore actif en fin de fenêtre. Les deux coupures de `kernel` partent des clôtures du 2020-06-11 et du 2022-03-09. Les 222 stops se répartissent entre 16 et 36 par an. Le premier ordre date du 2016-01-11. Avant cette date, une ligne n'est pas négociée tant qu'elle n'a pas 500 variances réalisées ; cette année à plat entre dans les séances à plat de tous les modes.
+### Résultats — remplacer la prévision
 
-**Témoins.** Le run `off` rend les mêmes 1358 ordres que le code nu (date, titre, quantité et type identiques, un par un) et les mêmes statistiques : le code du noyau ne change rien quand il est désactivé. Ces deux runs ne reproduisent pas la ligne publiée dans `docs/qc/qc-strategies-status.md`, qui donne un Sharpe de 0,146, un CAGR de 4,23 % et un drawdown de 12,8 % sur la même fenêtre. Le code n'a pas changé ; la cause de l'écart n'est pas établie.
+Le témoin `naivevol` substitue au HAR la moyenne géométrique des 22 dernières variances. Les deux simulations rapportent les mêmes 1 642 ordres et les mêmes frais. Aucune des 2 889 séances comparées ne sépare leurs traces. Ce constat porte sur les décisions. Il laisse ouverte la question de la précision respective des prévisions.
 
-**Test apparié.** `Paradox46Benchmarks/significance.py` s'applique aux rendements journaliers des traces `shadow` (2516 séances, taux sans risque nul). Il calcule l'écart de Sharpe Ledoit-Wolf, l'écart de moyenne Newey-West et un bootstrap stationnaire (2000 tirages, blocs de 10, graine 0), puis corrige les p-valeurs par Holm. Le Sharpe de QC déduit un taux sans risque ; celui des traces, calculé à taux nul, est d'un autre ordre.
-
-| Mode contre `off` | Sharpe du mode | Sharpe `off` | Écart | Corrélation | p Ledoit-Wolf | IC 95 % bootstrap | p Newey-West | p de Holm |
-|---|---|---|---|---|---|---|---|---|
-| `cap90` | 0,506 | 0,491 | +0,014 | 0,999 | 0,353 | [−0,016 ; 0,043] | 0,650 | 1,0 |
-| `kernel_nocb` | 0,471 | 0,491 | −0,020 | 0,906 | 0,880 | [−0,280 ; 0,239] | 0,432 | 1,0 |
-| `kernel` | 0,476 | 0,491 | −0,016 | 0,906 | 0,906 | [−0,279 ; 0,244] | 0,450 | 1,0 |
-
-### Lecture
-
-- **Le plafond mord souvent, mais pèse peu.** Sous `off`, l'exposition brute dépasse 0,95 après 29 % des 395 rééquilibrages qui passent des ordres, et se situe entre 0,85 et 0,95 après 16 % d'entre eux. Cette exposition est relevée au prix d'exécution et rapportée à la valeur de clôture du jour. Ramener ces semaines à 0,90 ne coûte que 0,04 point de CAGR et ne gagne que 0,2 point de drawdown. L'écart de Sharpe n'est pas significatif.
-- **Le stop échange du rendement contre du drawdown.** Le drawdown passe de 15,7 % à 12,6 % et le CAGR de 3,47 % à 2,78 %, soit un cinquième du rendement annuel. Le Sharpe ponctuel baisse. Les 222 stops font passer à plat 106 séances de plus que `off`, et en ôtent bien davantage à des lignes isolées.
-- **Le coupe-circuit est presque inerte** : deux coupures en dix ans, pour +0,028 point de CAGR et −0,2 point de drawdown face à `kernel_nocb`.
-- **Aucun écart n'est significatif.** Le stop décorrèle la trace (0,906), ce qui élargit l'intervalle du bootstrap à ±0,26 environ autour de l'écart.
-
-**Verdict : NO BEATS** pour `kernel` et `kernel_nocb`, dont le Sharpe ponctuel est inférieur à celui de `off`. Verdict **INCONCLUSIVE** pour `cap90`, dont l'écart positif n'est pas significatif (p de Holm 1,0).
-
-**Prédictions écrites avant les runs** (commentaire `[CLAIMED]` de #24698) :
-
-1. Innocuité tenue : **tenue**.
-2. Le plafond mord souvent et baisse CAGR et drawdown, sans écart de Sharpe significatif : **tenue**, avec un effet plus faible qu'attendu.
-3. Le stop baisse le drawdown à CAGR proche : **en partie fausse**. Le drawdown baisse bien, mais le CAGR perd un cinquième de sa valeur.
-4. Le coupe-circuit est presque inerte : **tenue**.
-5. `kernel` contre `off` donne INCONCLUSIVE : **fausse**. Le Sharpe ponctuel de `kernel` est inférieur, donc NO BEATS, sans significativité dans un sens ni dans l'autre.
-
-**Contraste.** Trois portefeuilles portent maintenant le noyau :
-
-| Projet | Portefeuille | Coût du stop sur le CAGR | Gain sur le drawdown |
-|---|---|---|---|
-| `Cloud-VolTargeting` | une ligne, rééquilibrage mensuel | lourd : CAGR divisé par deux sur 2007-2026 | 6,1 à 6,4 points |
-| `HAR-RV-Kelly` | six lignes, rééquilibrage du lundi | intermédiaire : 0,7 point, un cinquième du CAGR | 3,1 points |
-| `DeterministicRiskKernel-QC` (#25221) | dix ETF, rééquilibrage hebdomadaire | presque nul | net |
-
-Ici, un stop ne vide qu'une ligne, et au plus jusqu'au lundi suivant. Une hypothèse, non mesurée, expliquerait le coût intermédiaire : le rendement de la stratégie est faible (3,5 % par an), si bien que chaque semaine perdue par une ligne stoppée en emporte une part plus grande.
-
-### Mesure de ligue (#26329)
-
-La stratégie est mesurée au protocole de la ligue (#21594, gabarit #22828) : cinq modes dans un seul code (paramètre `mode`), une passe continue 2015-01-01 → 2026-07-01 par mode. Fenêtre F1 = 2015-01-01 → 2024-12-31 (la période codée), fenêtre F2 = 2025-01-01 → 2026-06-30, hors période codée. Le graphique `shadow` (e0..e4) trace les séances d'avant 2025, le graphique `shadow2` les suivantes, chaque compteur repartant de e0. La stratégie est causale : sa trace F1 dans la passe continue est celle d'une passe arrêtée fin 2024, et l'année de liquidités initiale (préchauffage de 500 variances réalisées) entre dans la mesure, telle que le code la vit.
-
-Backtests du 2026-11-14, projet QC 31456164, compile `9ddf80f4c8379d0f5e78e21114f45ca0-2829b9bff149def10e9b688c3ce39622` (`BuildSuccess`, empreinte du `main.py` mesuré : sha256 `59654a6121d06c4d…`).
-
-| `mode` | Backtest | Ordres | Sharpe (QC) | CAGR | Drawdown max | Profit net | PSR |
-|---|---|---|---|---|---|---|---|
-| `strategy` | `4ba35090f1e841fe6ccb820520b55c6a` | 1642 | 0,153 | 4,706 % | 15,700 % | 69,736 % | 0,025 % |
-| `spy` | `35760d7e05958612ddb3022f1d4861be` | 2 | 0,557 | 13,891 % | 33,700 % | 346,619 % | 2,620 % |
-| `6040` | `426393e633ce4a28eadd0f7e34e0bcb6` | 698 | 0,468 | 9,183 % | 21,700 % | 174,790 % | 1,233 % |
-| `ew6` | `2ce5cab10334be61d06565a18ffb4aaf` | 1512 | 0,379 | 7,984 % | 21,500 % | 142,007 % | 0,481 % |
-| `naivevol` | `4f0cfe9d245c282e5a0318bd02937f24` | 1642 | 0,153 | 4,706 % | 15,700 % | 69,736 % | 0,025 % |
-
-**Témoin d'innocuité.** La `main.py` nue de `0ddc1e46fd` (compile `a8567b86…5a12c2c2991872db58f69a7accbee`, empreinte sha256 `c80afa6189cd5638…`, run `e5937392d62a1fb2c6a4277b81ac37df`) et le code instrumenté en mode `strategy`, lancés le même jour, rendent les mêmes 1358 ordres (date, titre, quantité) sur la fenêtre codée : le code de mesure ne change pas la stratégie. Le run nu reproduit aussi la mesure de #24698 (Sharpe QC 0,065, CAGR 3,470 %, drawdown 15,700 %).
-
-Par fenêtre, depuis les traces `shadow` (taux sans risque nul, 252 jours par an) :
+La passe continue du 14 novembre 2026 sépare les clôtures de 2015 à 2024 (F1, 2 516 séances) de celles de janvier 2025 à juin 2026 (F2, 373 séances). Dans chaque fenêtre, le Sharpe des traces est calculé à taux sans risque nul sur une base de 252 séances. `spy` détient SPY, `6040` associe SPY à BND et `ew6` donne le même poids aux six fonds.
 
 | Mode | F1 CAGR | F1 drawdown | F1 Sharpe | F2 CAGR | F2 drawdown | F2 Sharpe |
 |---|---|---|---|---|---|---|
@@ -121,7 +55,10 @@ Par fenêtre, depuis les traces `shadow` (taux sans risque nul, 252 jours par an
 | `ew6` | 5,835 % | 21,480 % | 0,580 | 24,416 % | 9,176 % | 1,849 |
 | `naivevol` | 3,479 % | 15,731 % | 0,491 | 13,487 % | 6,823 % | 1,224 |
 
-**Test apparié.** `Paradox46Benchmarks/significance.py` (écart de Sharpe Ledoit-Wolf, Newey-West, bootstrap stationnaire, Holm) sur les rendements journaliers des traces, fenêtre par fenêtre, candidate contre `spy` et `6040` pour le verdict, contre `ew6` et `naivevol` pour le diagnostic :
+Sur F1, le recul maximal est environ deux fois plus faible que celui de SPY, avec un Sharpe inférieur. Sur F2, la stratégie passe devant SPY de 0,144 en Sharpe, mais le panier équipondéré atteint 1,849. Le choix de l’univers mérite donc autant d’attention que la prévision. Aucun des écarts testés ne résiste à la correction de Holm.
+
+<details>
+<summary>Examiner les tests appariés, les ordres et les références des cinq simulations</summary>
 
 | F1 (2516 séances) | Écart | Corrélation | p Ledoit-Wolf | IC 95 % bootstrap | p Holm |
 |---|---|---|---|---|---|
@@ -135,40 +72,72 @@ Par fenêtre, depuis les traces `shadow` (taux sans risque nul, 252 jours par an
 | contre `6040` | +0,007 | 0,384 | 0,994 | [−1,745 ; +1,520] | 1,0 |
 | contre `ew6` | −0,625 | 0,679 | 0,298 | [−1,777 ; +0,381] | 1,0 |
 
-**Verdict : NO BEATS sur F1** (Sharpe 0,491 sous les 0,794 de SPY détenu) ; **INCONCLUSIVE sur F2** (+0,144 contre `spy`, non significatif, p Holm 1,0). Sur la passe continue, le Sharpe QC (0,153 contre 0,557) confirme le NO BEATS.
+Les statistiques natives de la plateforme déduisent un taux sans risque et couvrent la passe entière. Le CAGR est le rendement annuel composé, le drawdown la plus forte baisse depuis un sommet et le PSR le ratio de Sharpe probabiliste.
 
-**Propriétés publiées (protocole #26329).** Poids bornés à 0,30 avant renormalisation : 1213 sur 1215 poids positifs (99,8 %). Rééquilibrages renormalisés (somme des poids > 1) : 145 sur 492 (29 %). Premier rééquilibrage effectif : 2016-01-04. Ordres envoyés le lundi 30 minutes après l'ouverture, remplissage moyen 21 534 s (environ 6 heures) plus tard, soit la clôture de la même séance (#20264). Séances à plat : 532 sur 2890 (18 %).
+| `mode` | Backtest | Ordres | Sharpe (QC) | CAGR | Drawdown max | Profit net | PSR |
+|---|---|---|---|---|---|---|---|
+| `strategy` | `4ba35090f1e841fe6ccb820520b55c6a` | 1642 | 0,153 | 4,706 % | 15,700 % | 69,736 % | 0,025 % |
+| `spy` | `35760d7e05958612ddb3022f1d4861be` | 2 | 0,557 | 13,891 % | 33,700 % | 346,619 % | 2,620 % |
+| `6040` | `426393e633ce4a28eadd0f7e34e0bcb6` | 698 | 0,468 | 9,183 % | 21,700 % | 174,790 % | 1,233 % |
+| `ew6` | `2ce5cab10334be61d06565a18ffb4aaf` | 1512 | 0,379 | 7,984 % | 21,500 % | 142,007 % | 0,481 % |
+| `naivevol` | `4f0cfe9d245c282e5a0318bd02937f24` | 1642 | 0,153 | 4,706 % | 15,700 % | 69,736 % | 0,025 % |
 
-**Lecture.**
+Projet 31456164, compilation `9ddf80f4c8379d0f5e78e21114f45ca0-2829b9bff149def10e9b688c3ce39622`, empreinte du programme `59654a6121d06c4d…`. Le témoin sans instrumentation `e5937392d62a1fb2c6a4277b81ac37df` retrouve les 1 358 ordres de F1. Les graphiques `shadow` puis `shadow2` répartissent les clôtures sur cinq séries, de `e0` à `e4`. La première trace figure sous `har-rv-kelly` dans [le registre des stratégies](../../ML-Training-Pipeline/shadow/league_members.json).
 
-- **Le modèle HAR n'entre jamais dans le dimensionnement.** Le mode `naivevol` — même code, prévision HAR remplacée par la moyenne géométrique des 22 dernières variances réalisées — reproduit la stratégie **à l'identique** : 0 séance différente sur 2889, statistiques QC égales à l'octet près (mêmes ordres, mêmes frais, même volume). Gonflé par le défaut d'échelle (variance annuelle divisée par 5, cf #26329), le Kelly dépasse le plafond de 0,30 sur presque tous les poids ; après renormalisation, le portefeuille est l'équipondéré des lignes à momentum 5 jours positif. La corrélation avec `ew6`, la plus haute des bancs (0,50 en F1, 0,68 en F2), le confirme. Corriger l'échelle (une autre issue) est la seule voie pour que la prévision compte.
-- **F2 ne sauve pas la stratégie.** La fenêtre 2025-2026 lui donne 13,5 % par an pour 6,8 % de drawdown, mais l'univers détenu à poids égal en fait 24,4 % : la fenêtre favorise l'univers, pas le modèle.
-- **SPY détenu domine F1 en Sharpe ponctuel** (0,794 contre 0,491) avec un drawdown deux fois plus profond (33,7 % contre 15,7 %) : la stratégie paie son rendement faible, pas sa protection.
+La mesure situe le premier calcul de poids au 4 janvier 2016, après l’accumulation des observations, et compte 145 normalisations sur 492 décisions. Les 99,8 % de poids plafonnés sont comptés avant cette opération. Le délai moyen d’exécution annoncé est de 21 534 secondes, jusqu’à la clôture du jour. Le compteur de liquidités donne 532 séances à plat sur 2 890 relevés.
 
-**Prédictions écrites avant les runs** (body de #26329) :
+</details>
 
-1. Innocuité tenue : **tenue**.
-2. F1 : NO BEATS ou INCONCLUSIVE, pas de BEATS : **tenue** (NO BEATS).
-3. Plus de la moitié des poids non nuls bornés à 0,30 : **tenue** (99,8 %).
-4. `naivevol` : écart non significatif face à `strategy`, le plafond dominant : **tenue au-delà** — l'écart est nul, identité parfaite.
-5. `ew6` : écart non significatif : **tenue**.
-6. F2 : sans prédiction (INCONCLUSIVE).
+### Noyau de risque déterministe (#24698)
 
-**Traces et panier (brique 4).** Dépôt : `G:\Mon Drive\MyIA\IA\QC-traces\26329-har-rv-kelly-held-references\` — un dossier par run (`backtest.json` relecture verbatim, `backtest_id.txt`, `chart.json` trace F1, `chart-f2.json` trace F2, `plan.json` avec empreinte du `main.py` mesuré), le témoin nu dans `control/`, `significance-f1/f2.json` (sorties de l'organe), `innocuite.txt` et les journaux d'ordres (`orders-nu.json`, `orders-strategy.json`). La trace F1 de `strategy` est inscrite au panier (`ML-Training-Pipeline/shadow/league_members.json`, entrée `har-rv-kelly`).
+Quand un fonds touche son seuil de vente le mardi, sa place reste libre jusqu’au lundi suivant. Les autres fonds poursuivent leur trajectoire. Le [noyau commun](../RiskKernel/README.md) permet de distinguer le coût de cette attente de celui d’une exposition initiale plus faible.
 
-Suites possibles, non mesurées : corriger le défaut d'échelle (autre issue, autre stratégie), refaire l'ablation du noyau une fois corrigé, tester un stop plus large ou une re-entrée dans la semaine.
+| `kernel` | Plafond d'exposition à 90 % | Stop à 2 ATR(14) | Coupe-circuit à −3 % |
+|---|---|---|---|
+| `off` (défaut) | non | non | non |
+| `cap90` | oui | non | non |
+| `kernel_nocb` | oui | oui | non |
+| `kernel` | oui | oui | oui |
 
-## Fichiers
+Le plafond réduit les cibles proportionnellement. Les cours peuvent ensuite porter l’exposition à 0,917. Le stop est replacé à deux amplitudes vraies moyennes sur 14 séances sous le prix de référence du nouvel ordre. Après une perte journalière d’au moins 3 % à la clôture, le coupe-circuit vend à l’ouverture suivante, laisse passer une séance puis reprend les cibles en vigueur. La taille reste déterminée par Kelly. La règle qui risquerait 0,5 % du capital au stop est absente.
 
-| Fichier | Description |
-|---------|-------------|
-| `main.py` | Prévision de volatilité HAR-RV avec dimensionnement par critère de Kelly sur 6 ETFs multi-actifs |
-| `risk_kernel.py` | Noyau de risque déterministe, copie identique de [`RiskKernel/risk_kernel.py`](../RiskKernel/README.md) |
-| `config.json` | Configuration du projet (local-id) |
-| `research.ipynb` | Notebook de recherche avec analyse du modèle HAR-RV et exploration de la fraction Kelly |
+Du 1er janvier 2015 au 1er janvier 2025, le seul plafond fait passer le recul maximal de 15,7 % à 15,5 %. Avec les stops, il descend à 12,6 %, tandis que le rendement annuel passe de 3,47 % à 2,78 %. Les 222 ventes sur seuil ajoutent 106 séances entièrement en liquidités. Deux coupures générales réduisent encore la baisse de 0,2 point. Aucune différence de Sharpe n’est établie par le test apparié.
 
-## Références
+<details>
+<summary>Retrouver les mesures du 13 novembre 2026 et comparer trois portefeuilles</summary>
 
-- Corsi, F. (2009). *A Simple Approximate Long-Memory Model of Realized Volatility*. Journal of Financial Econometrics.
-- Kelly, J.L. (1956). *A New Interpretation of Information Rate*. Bell System Technical Journal.
-- [QuantConnect Documentation](https://www.quantconnect.com/docs/)
+| `kernel` | Backtest | Ordres | Sharpe (QC) | CAGR | Drawdown max | Profit net | PSR | Stops | Coupures | Exposition max | Séances à plat |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| code nu | `995560424f5e0f6e18ff84a126d03bb3` | 1358 | 0,065 | 3,470 % | 15,7 % | 40,681 % | 0,018 % | — | — | — | — |
+| `off` | `c700ad0175a8c8012d5865c2cb7f7379` | 1358 | 0,065 | 3,470 % | 15,7 % | 40,681 % | 0,018 % | 0 | 0 | 1,0191 | 523 / 2516 (21 %) |
+| `cap90` | `be3cbb6e8e7d06918de3264259b2f049` | 1355 | 0,060 | 3,430 % | 15,5 % | 40,147 % | 0,016 % | 0 | 0 | 0,9173 | 523 / 2516 (21 %) |
+| `kernel_nocb` | `021617f247331e060dcf06731c3892c2` | 2163 | −0,025 | 2,781 % | 12,6 % | 31,584 % | 0,004 % | 222 | 0 | 0,9174 | 629 / 2516 (25 %) |
+| `kernel` | `5713297bb5e872b36e7b7b80d4a9090c` | 2164 | −0,022 | 2,809 % | 12,4 % | 31,945 % | 0,005 % | 222 | 2 | 0,9174 | 631 / 2516 (25 %) |
+
+Le code de référence `0ddc1e46fd` du projet 39328653 et `off` du projet 39328660 produisent les mêmes ordres, titre, date, quantité et type compris. Les compilations sont `93edc4052254b0197f7483fb5a12f230-6725a12c2c2991872db58f69a7accbee` et `08a275404053555c3da676b2590e98d2-9889056cf07ad03339281937e1ce3e09`, avec les empreintes `c80afa6189cd…` et `706eef6cefa3…`. Une mesure antérieure indiquait 0,146 de Sharpe, 4,23 % de rendement annuel et 12,8 % de baisse. L’écart demeure inexpliqué.
+
+Le premier ordre date du 11 janvier 2016. Sur les 395 rééquilibrages avec ordres sous `off`, l’exposition dépasse 0,95 dans 29 % des cas et se situe entre 0,85 et 0,95 dans 16 % des cas. Le décompte de `kernel_nocb` inclut 1 158 ordres ordinaires exécutés, 222 stops exécutés, 782 annulés et un encore actif. Les coupures suivent les clôtures du 11 juin 2020 et du 9 mars 2022.
+
+| Mode contre `off` | Sharpe du mode | Sharpe `off` | Écart | Corrélation | p Ledoit-Wolf | IC 95 % bootstrap | p Newey-West | p de Holm |
+|---|---|---|---|---|---|---|---|---|
+| `cap90` | 0,506 | 0,491 | +0,014 | 0,999 | 0,353 | [−0,016 ; 0,043] | 0,650 | 1,0 |
+| `kernel_nocb` | 0,471 | 0,491 | −0,020 | 0,906 | 0,880 | [−0,280 ; 0,239] | 0,432 | 1,0 |
+| `kernel` | 0,476 | 0,491 | −0,016 | 0,906 | 0,906 | [−0,279 ; 0,244] | 0,450 | 1,0 |
+
+Les intervalles proviennent de 2 000 rééchantillonnages stationnaires par blocs de longueur moyenne 10, graine 0. Le [programme de comparaison](../Paradox46Benchmarks/significance.py) apparie les rendements journaliers à taux nul. Pour les deux modes avec stops, la corrélation de 0,906 s’accompagne d’un intervalle large d’environ ±0,26 autour de l’écart.
+
+| Projet | Portefeuille | Coût du stop sur le CAGR | Gain sur le drawdown |
+|---|---|---|---|
+| `Cloud-VolTargeting` | une ligne, rééquilibrage mensuel | lourd : CAGR divisé par deux sur 2007-2026 | 6,1 à 6,4 points |
+| `HAR-RV-Kelly` | six lignes, rééquilibrage du lundi | intermédiaire : 0,7 point, un cinquième du CAGR | 3,1 points |
+| `DeterministicRiskKernel-QC` | dix ETF, rééquilibrage hebdomadaire | presque nul | net |
+
+Les univers et les calendriers diffèrent. Comparer les coûts suggère une expérience sur la durée d’attente après le stop, sans isoler encore son effet.
+
+</details>
+
+## Sources et prolongements
+
+- *A Simple Approximate Long-Memory Model of Realized Volatility* (2009) pour la mémoire à plusieurs horizons.
+- *A New Interpretation of Information Rate* (1956) pour le critère de taille.
+- [Modèle de risque déterministe](https://arxiv.org/abs/2610.30557), [portage sur dix fonds](../DeterministicRiskKernel-QC/README.md) et [ciblage sur un seul fonds](../Cloud-VolTargeting/README.md) pour étudier la durée d’une sortie.
