@@ -55,10 +55,11 @@ class Releve(dict[str, list[str]]):
 
     def __init__(self) -> None:
         super().__init__()
-        self.preuves = {}
+        self.preuves: dict[str, dict] = {}
 
 
 def _phases_valides(phases: object) -> bool:
+    """Valide uniquement la forme. La décision vérifie les triplets et leur ordre."""
     if not isinstance(phases, list):
         return False
     for phase in phases:
@@ -90,6 +91,8 @@ def _rejouer_fichier(worktree: str, test_file: str, timeout: int) -> dict:
             return {"erreur": f"impossible de lancer pytest ({exc})"}
 
         # Le code 1 peut couvrir dans le même fichier un échec et des succès.
+        if proc.returncode == 5:
+            return {"erreur": "aucun test collecte ou selectionne (code 5)"}
         if proc.returncode not in (0, 1):
             return {"erreur": f"collecte ou session pytest interrompue (code {proc.returncode})"}
         try:
@@ -108,8 +111,8 @@ def replay_on_base(
     base_ref: str,
     test_files: list[str],
     timeout: int = REPLAY_TIMEOUT,
-) -> dict[str, list[str]]:
-    """Conserve le JSON fichier -> échecs et les rapports pour la décision."""
+) -> Releve:
+    """Sérialise les échecs par fichier. Les preuves restent dans Releve.preuves, hors JSON."""
     out = Releve()
     if not test_files:
         return out

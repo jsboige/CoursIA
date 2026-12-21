@@ -52,6 +52,9 @@ def test_skip(): pass
 @pytest.mark.xfail(reason="attendu")
 def test_xfail(): assert 1 == 2
 
+@pytest.mark.xfail(reason="succes inattendu non strict")
+def test_xpass(): pass
+
 @pytest.mark.xfail(strict=True, reason="succes inattendu")
 def test_xpass_strict(): pass
 
@@ -73,6 +76,7 @@ def mauvais_teardown():
 
 def test_ko_teardown(mauvais_teardown): assert 1 == 2
 ''', encoding="utf-8")
+    Path("test_vide.py").write_text("# aucun test\n", encoding="utf-8")
     Path("test_collecte.py").write_text('raise ValueError("collecte")\n', encoding="utf-8")
     Path("test_artefact.py").write_text(
         'from pathlib import Path\n'
@@ -94,9 +98,9 @@ def _ligne(nodeid, verdict="candidat_introduit_par_la_pr"):
 
 def test_un_fichier_rouge_ne_prouve_pas_le_resultat_de_tous_ses_tests(depot):
     # La collecte et le fichier absent ne doivent pas empêcher le rejeu suivant.
-    resultat = replay.replay_on_base("HEAD", ["test_collecte.py", "absent.py", "test_mix.py"])
+    resultat = replay.replay_on_base("HEAD", ["test_collecte.py", "absent.py", "test_vide.py", "test_mix.py"])
     assert json.loads(json.dumps(resultat)) == {
-        "test_collecte.py": [], "absent.py": [], "test_mix.py": ["test_mix.py::test_ko"],
+        "test_collecte.py": [], "absent.py": [], "test_vide.py": [], "test_mix.py": ["test_mix.py::test_ko"],
     }
     lignes = {
         nom: _ligne("test_mix.py::" + nom, "inconnu")
@@ -104,12 +108,14 @@ def test_un_fichier_rouge_ne_prouve_pas_le_resultat_de_tous_ses_tests(depot):
     }
     inconnus = {
         "test_mix.py::test_skip": "ignore",
-        "test_mix.py::test_xfail": "xfail",
-        "test_mix.py::test_xpass_strict": "xfail",
-        "test_mix.py::test_param[3]": "absent",
+        "test_mix.py::test_xfail": "echec attendu (XFAIL) lors du rejeu",
+        "test_mix.py::test_xpass_strict": "succes inattendu du corps du test (XPASS strict) lors du rejeu",
+        "test_mix.py::test_xpass": "succes inattendu du corps du test (XPASS non strict) lors du rejeu",
+        "test_mix.py::test_param[3]": "identifiant absent du rejeu",
         "test_mix.py::test_fixture": "fixture",
         "test_mix.py::test_ko_teardown": "fixture",
         "test_collecte.py::test_x": "collecte",
+        "test_vide.py::test_x": "aucun test collecte ou selectionne",
         "absent.py::test_x": "fichier absent",
     }
     lignes.update({nom: _ligne(nom) for nom in inconnus})
@@ -121,6 +127,9 @@ def test_un_fichier_rouge_ne_prouve_pas_le_resultat_de_tous_ses_tests(depot):
         assert lignes[nom]["verdict"] == "inconnu", nom
         assert indice in lignes[nom]["raison"], nom
         assert lignes[nom]["remede"], nom
+    for nom in ("test_mix.py::test_xfail", "test_mix.py::test_xpass",
+                "test_mix.py::test_xpass_strict", "test_mix.py::test_param[3]"):
+        assert lignes[nom]["raison"] == inconnus[nom]
 
 
 def test_un_delai_ne_constitue_pas_une_reussite(depot, monkeypatch):
@@ -153,3 +162,27 @@ def test_un_artefact_est_signale_sans_perdre_le_diagnostic(depot, tmp_path, caps
         for arbre in tmp_path.glob("classify-pr-gate-red-*"):
             (arbre / "resultat.txt").unlink(missing_ok=True)
             git("worktree", "remove", str(arbre))
+
+
+def test_preuves_absentes_vides_et_erreur_prioritaire():
+    resultat = replay.Releve()
+    resultat["test_a.py"] = ["test_a.py::test_ko"]
+    resultat.preuves["test_a.py"] = {
+        "erreur": "collecte incomplete",
+        "rapports": {"test_a.py::test_ok": [
+            ["setup", "passed", False], ["call", "passed", False],
+            ["teardown", "passed", False],
+        ]},
+    }
+    resultat.preuves["test_b.py"] = {"rapports": {"test_b.py::test_vide": []}}
+    lignes = [_ligne(n) for n in (
+        "test_a.py::test_ko", "test_a.py::test_ok", "test_b.py::test_vide",
+        "test_b.py::test_absent[1]", "test_c.py::test_x",
+    )]
+    decide.apply_replay(lignes, resultat)
+    assert all(ligne["verdict"] == "inconnu" for ligne in lignes)
+    assert [ligne["raison"] for ligne in lignes] == [
+        "collecte incomplete", "collecte incomplete",
+        "preuve du rejeu incomplete ou ambigue", "identifiant absent du rejeu",
+        "preuve du rejeu indisponible",
+    ]

@@ -87,15 +87,16 @@ def apply_replay(classification: list[dict], replay: dict[str, list[str]]) -> No
             continue
         nodeid = row["test"]
         fichier = nodeid.split("::", 1)[0]
-        if nodeid in replay.get(fichier, []):
+        preuve = preuves.get(fichier, {})
+        if not preuve.get("erreur") and nodeid in replay.get(fichier, []):
             row["verdict"] = "herite_de_la_base"
             row["raison"] = "le rejeu sur la base reproduit le meme echec"
             row["remede"] = REMEDES["herite_de_la_base"]
             continue
-        preuve = preuves.get(fichier, {})
-        phases = preuve.get("rapports", {}).get(nodeid, [])
+        rapports = preuve.get("rapports")
+        phases = rapports.get(nodeid, []) if isinstance(rapports, dict) else []
         # Une execution complete exige exactement une phase de chaque type.
-        if phases == [
+        if not preuve.get("erreur") and phases == [
             ["setup", "passed", False],
             ["call", "passed", False],
             ["teardown", "passed", False],
@@ -107,10 +108,16 @@ def apply_replay(classification: list[dict], replay: dict[str, list[str]]) -> No
         row["verdict"] = "inconnu"
         if preuve.get("erreur"):
             motif = preuve["erreur"]
-        elif not phases:
-            motif = "identifiant absent du rejeu ou preuve indisponible"
+        elif not isinstance(rapports, dict):
+            motif = "preuve du rejeu indisponible"
+        elif nodeid not in rapports:
+            motif = "identifiant absent du rejeu"
+        elif any(p == ["call", "passed", True] for p in phases):
+            motif = "succes inattendu du corps du test (XPASS non strict) lors du rejeu"
+        elif any(p == ["call", "failed", True] for p in phases):
+            motif = "succes inattendu du corps du test (XPASS strict) lors du rejeu"
         elif any(p[2] for p in phases):
-            motif = "test marque xfail lors du rejeu"
+            motif = "echec attendu (XFAIL) lors du rejeu"
         elif any(p[1] == "skipped" for p in phases):
             motif = "test ignore lors du rejeu"
         elif any(p[0] != "call" and p[1] == "failed" for p in phases):
