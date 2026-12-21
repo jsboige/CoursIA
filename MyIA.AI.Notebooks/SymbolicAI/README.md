@@ -11,7 +11,9 @@ breakdown: Lean=226, SMT=76, ArgumentAnalysis=61, SemanticWeb=47, SmartContracts
 maturity: BETA=506, ALPHA=16, DRAFT=11
 -->
 
-L'intelligence artificielle n'est pas qu'apprentissage automatique et réseaux de neurones. Une grande partie de l'IA classique repose sur le **raisonnement symbolique** : représenter la connaissance sous forme de propositions, de règles et de structures logiques, puis dériver mécaniquement de nouvelles conclusions. C'est cette tradition — des systèmes experts des années 80 aux assistants de preuve modernes comme Lean 4 — que cette famille de séries explore.
+# Intelligence artificielle symbolique — représenter, déduire et prouver
+
+Le **raisonnement symbolique** consiste à représenter les connaissances par des propositions, des règles et des structures logiques pour en déduire de nouvelles conclusions. Des systèmes experts des années 1980 aux assistants de preuve comme Lean 4, vous apprendrez à choisir une représentation, à interroger un raisonneur et à préciser la portée de sa réponse. Ces outils permettent aussi d’examiner les arguments et les connaissances mobilisés par un modèle de langage.
 
 Les séries couvrent ensemble le **cycle complet du raisonnement vérifiable** :
 
@@ -31,7 +33,7 @@ Chaque série est autonome. Un fil rouge les traverse pourtant : du formalisme p
 **Ce que vous y apprenez.** À l'issue d'un parcours sur la famille **SymbolicAI**, le lecteur est capable de :
 
 1. **Représenter** la connaissance sous forme symbolique et la rendre manipulable par une machine — logiques formelles, révision de croyances, argumentation abstraite (Dung, ASPIC+, AGM, Pearl) côté [Tweety](Tweety/README.md) (cell.0 de `Tweety-01-Setup-Python.ipynb`) ; graphes RDF, interrogation SPARQL 1.1, ontologies RDFS/OWL, validation SHACL, JSON-LD et RDF-Star, puis des standards composés — étendre un vocabulaire, greffer un graphe d'argumentation, livrer une inférence avec son certificat — côté [SemanticWeb](SemanticWeb/README.md) (cell.0 de `SW-02-RDFBasics-Python.ipynb`) ; analyse argumentative outillée (Toulmin, sophismes Walton, sémantiques de Dung) et socle ontologique AIF, OWL 2 et SKOS côté [Argumentation](ArgumentAnalysis/README.md) (cell.0 de `Argumentation-00-Setup-Tweety-Python.ipynb`).
-2. **Prouver** la correction d'un énoncé par assistant de preuve interactif — types dépendants, isomorphisme de Curry-Howard, tactiques Lean, librairie Mathlib4 côté [Lean](Lean/README.md) (cell.0 de `Lean-01-Setup-Lean-Python.ipynb`), puis lire et interroger des formalisations de recherche dans ses sous-séries (analyse, Grothendieck, Langlands, Serre 100, Riemann 200, nœuds, Jeu de la Vie, algèbre linéaire, vérification) ; démonstration automatique en géométrie (vérification probabiliste, bases de Gröbner, méthode de Wu, règles et algèbre) jusqu'au théorème prouvé au noyau Lean côté [Geometry](../SciencesCalcul/Mathematiques/Geometry/README.md) (notebook `Geometry-01-From-Figure-To-Equation-Python`).
+2. **Prouver** la correction d'un énoncé par assistant de preuve interactif — types dépendants, isomorphisme de Curry-Howard, tactiques Lean, librairie Mathlib4 côté [Lean](Lean/README.md) (cell.0 de `Lean-01-Setup-Lean-Python.ipynb`), puis lire et interroger des formalisations de recherche dans ses sous-séries et des séries mathématiques associées (analyse, Grothendieck, Langlands, Serre 100, Riemann 200, nœuds, Jeu de la Vie, algèbre linéaire, vérification) ; démonstration automatique en géométrie (vérification probabiliste, bases de Gröbner, méthode de Wu, règles et algèbre) jusqu'au théorème prouvé au noyau Lean côté [Geometry](../SciencesCalcul/Mathematiques/Geometry/README.md) (notebook `Geometry-01-From-Figure-To-Equation-Python`).
 3. **Décider** la satisfiabilité et optimiser sous contraintes — encodeur SMT-LIB, preuves par `unsat`, arithmétique linéaire/non-linéaire, cœurs d'insatisfiabilité, optimisation modulo théories et lexicographique côté [SMT](SMT/README.md) (cell.0 de `Z3-API/Z3-01-Introduction-Python.ipynb`) ; planification classique PDDL, recherche dans l'espace d'états, heuristiques et leur admissibilité prouvée, CP-SAT, planification temporelle et hiérarchique, mesure de la qualité d'un plan côté [Planners](Planners/README.md) (cell.0 de `00-Environment/Planners-00-Setup-Python.ipynb`).
 4. **Exécuter** dans un monde simulé ou sur blockchain — agents autonomes, recherche heuristique et compromis expressivité/temps de recherche côté Planners (notebooks `Planners-1-*`) ; standards de jetons (ERC-20, ERC-721), DeFi, gouvernance on-chain, ZK, chaînes alternatives, conservation de la valeur observée puis prouvée côté [SmartContracts](SmartContracts/README.md) (cell.0 de `00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb`).
 5. **Apprendre** à partir de connaissances plutôt que de données et **relier** le symbolique au neuronal — version space, explanation-based learning, programmation logique inductive (FOIL), automates, neuro-symbolique, puis portes logiques différentiables, découverte d'équations et conjectures apprises pour un solveur côté [SymbolicLearning](../ML/ApprentissageSymbolique/README.md) (cell.0 de `SL-01-LogicalLearning-Python.ipynb`) ; orchestration d'agents LLM validés par Tweety, détection de sophismes, garde-fous et protocole de débat côté Argumentation (notebooks `Argumentation-07-*` à `Argumentation-11-*`).
@@ -58,6 +60,12 @@ Trois mots reviennent dans tout le document :
 - un **approfondissement** est une lettre (`05b`, `13c`) : il creuse un palier sans faire avancer le parcours ;
 - un **compagnon natif** s'exécute sous un noyau Lean et interroge un **lake**, le projet Lean qui porte les définitions et les preuves (`argumentation_lean`, `planning_lean`, `erc20_lean`, `geometry_lean`…).
 
+### Un premier itinéraire par les systèmes à règles
+
+Le mot « règle » recouvre plusieurs opérations. Pour les distinguer, prenez une alerte de température. Un seuil de 30 °C sépare les mesures en deux classes. Avec [CLIPS](CLIPS/README.md), remplacez ce seuil par un degré d’appartenance à la catégorie « chaud ». Vous venez de changer le sens du prédicat. Si vous conservez le seuil mais doutez de la sonde, la difficulté porte cette fois sur la confiance à accorder à un fait. Le second carnet étudie ce que devient cette confiance quand plusieurs règles contribuent à la même conclusion.
+
+Supposez enfin qu’une autre sonde contredise la première. [Tweety](Tweety/README.md) donne plusieurs manières de raisonner avec des informations qui se contredisent. [L’analyse d’arguments](ArgumentAnalysis/README.md) remonte une étape plus tôt. Dans un rapport, l’objection visait-elle la valeur mesurée, la fiabilité du capteur ou le passage de cette valeur à la décision d’arrêter une machine ? Le choix des propositions et des relations entre elles détermine quelles questions le programme pourra encore poser.
+
 ### Lire un nom de fichier
 
 Un nom de notebook suit la forme `<Prefixe>-<NN><lettre?>-<Titre>[-Part<N>]-<Noyau>.ipynb` :
@@ -70,6 +78,14 @@ Un nom de notebook suit la forme `<Prefixe>-<NN><lettre?>-<Titre>[-Part<N>]-<Noy
 | noyau en dernier | `-Python`, `-CSharp`, `-Rust`, `-Lean`, `-Lean-Python` | le kernel à installer ; `-Lean-Python` désigne un notebook Python qui pilote Lean |
 
 Les sous-séries de Lean ont leur propre préfixe (`ANALYSE-01`, `GROTH-02`, `GOL-03`, `KNOTS-02`, `VERIF-05`…), et Z3-Linq2Z3 numérote ses carnets sans préfixe (`01_Linq2Z3_Intro`). La normalisation des noms est en cours (#16231). Beaucoup de fichiers de la famille n'ont pas encore leur padding ou leur suffixe de noyau (`Lean-02-Dependent-Types-Lean`, `SL-04-InductiveLogicProgramming-Python`). En attendant, la colonne Noyau des tables fait foi.
+
+### Trois sens du mot « vérifier »
+
+**Une règle explique-t-elle la conclusion ?** Dans [CLIPS](CLIPS/README.md), les prémisses satisfaites déclenchent des règles. Suivez le diagnostic d’une plante dans les [facteurs de certitude](CLIPS/CLIPS-02-Facteurs-De-Certitude-Python.ipynb). Pour trois indices de force 60, le cumul de WINEX donne 93,60 et le maximum donne 60. Les mêmes observations conduisent à des scores différents selon la règle de combinaison. Pour interpréter un score, remontez aux règles qui ont apporté chaque indice. Si vous voulez savoir quelle conclusion survit à une objection, poursuivez dans [Tweety](Tweety/README.md) et [l’analyse d’arguments](ArgumentAnalysis/README.md).
+
+**Les données respectent-elles le schéma ?** Le [graphe du cursus](SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb) transforme le catalogue de ce dépôt en triplets RDF. Suivez la relation d’appartenance d’un carnet à sa sous-série, puis à sa série. Les formes SHACL acceptent le graphe du catalogue et rejettent la copie volontairement altérée. Elles peuvent exiger une série de rattachement et un niveau autorisé. Un niveau autorisé peut pourtant être mal choisi. Dans [GraphRAG](SemanticWeb/SW-12-GraphRAG-Python.ipynb), gardez donc les passages sources avec les relations traversées pour contrôler la réponse.
+
+**Une propriété vaut-elle pour toute exécution du modèle ?** Dans [l’étude du contrat ERC-20](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb), le total des soldes coïncide avec la quantité en circulation sur les transitions simulées. Ouvrez ensuite [la preuve Lean](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) et repérez l’hypothèse sur le solde de départ. Transférer déplace une quantité, créer ou détruire change aussi le total. La preuve porte sur les opérations formalisées. Il reste à établir que le programme exécuté les réalise fidèlement.
 
 ## Parcours principal — la carte et l'ordre proposé
 
@@ -184,6 +200,16 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 | Le graphe de connaissances | [SW-11](SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) → [SW-12](SemanticWeb/SW-12-GraphRAG-Python.ipynb) ; [SL-08](../ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb) ; [Argumentation-Onto-01](ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Construire le graphe, l'interroger avec un LLM, en extraire des règles, y lire une ontologie argumentative |
 | Le LLM propose, le symbolique vérifie | [Lean-08](Lean/Lean-08-Agentic-Proving-Python.ipynb) ; [Planners-10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) ; [SL-09](../ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb) et [SL-15](../ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb) ; [Argumentation-08](ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | Le modèle génère une preuve, un espace réduit, une hypothèse ou une synthèse ; un prouveur, un solveur ou un oracle tranche |
 
+### Chercher un contre-exemple avant de prouver
+
+Prenez une règle de conservation et supposez qu’un état initial la respecte. Décrivez une transition autorisée, puis demandez dans [SMT](SMT/README.md) si l’état final peut violer la règle. Un modèle satisfaisant donne des valeurs concrètes à examiner. En cas d’insatisfiabilité, relisez le domaine encodé et vérifiez qu’une transition était bien possible. Avec [Lean](Lean/README.md), la même question devient le pas d’une induction. Pour conclure sur une suite arbitraire d’opérations, il reste à établir la propriété à l’initialisation. Avec les [planificateurs](Planners/README.md), on cherche au contraire une suite d’actions qui mène à un but donné.
+
+### Du texte au raisonneur, où l’information s’est-elle perdue ?
+
+Le [cas de deux débats](ArgumentAnalysis/Argumentation-03e-Perte-Structure-Dung-ASPIC-FOL-Python.ipynb) montre comment des raisonnements distincts peuvent aboutir au même graphe d’attaques. Une fois la distinction effacée, même un calcul exact sur le graphe donnera la même réponse. Pour faire le trajet en sens inverse, rattachez chaque nœud à un passage du texte et relevez les prémisses utilisées pour parvenir à la conclusion.
+
+Le [graphe de connaissances du cursus](SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb) permet un exercice voisin sur des données familières. On peut savoir à quelle série appartient un carnet et quels concepts sont prérequis pour d’autres. Pour répondre à « que devrais-je lire avant ce carnet ? », il faut encore une relation entre le carnet et les concepts qu’il mobilise. Examinez ce que donne la requête sur les faits fournis, puis sur le graphe enrichi par inférence. La validation de la forme des données, l’ajout de conséquences et la recherche d’une justification se laissent ainsi tester séparément.
+
 ## Sous-séries — découverte
 
 **Découverte.** Chaque série se présente en trois temps : ce qu'elle apprend, son **parcours léger** (les numéros nus, qu'on peut enchaîner seuls) et ce qui l'**approfondit** (lettres, jumeaux dans un autre langage, compagnons Lean, lakes, sous-séries). Le détail notebook par notebook est dans le README de chaque série.
@@ -197,6 +223,8 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 - **Pour approfondir** — le compagnon natif [05b](Tweety/Tweety-05b-Argumentation-Lean.ipynb), qui prouve l'argumentation de Dung dans le lake `argumentation_lean` (l'extension fondée comme point fixe de Knaster–Tarski) ; [05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb), qui synthétise des extensions stables de la spécification à Z3 puis à Lean ; 02b et 02c (sémantique propositionnelle, premier ordre en .NET) ; 07b (sémantiques de classement et argumentation probabiliste).
 - **Jumeaux C#** — presque chaque palier : des ports IKVM qui appellent la vraie bibliothèque Java depuis .NET, ou des réécritures sur la bibliothèque standard .NET (Dung, ASPIC+, dialogues, causalité). Quelques modules n'existent qu'en C# : Dung, QBF, logique modale, logiques conditionnelles, ASPIC+.
 - [README de la série Tweety](Tweety/README.md)
+
+Pour relier argumentation et contraintes, reprenez la [synthèse d’une extension stable](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb). Cherchez un ensemble sans attaque interne qui attaque chaque sommet extérieur. Les mêmes conditions servent à demander une réponse à Z3 et à écrire un vérificateur indépendant. Sur un cycle orienté à trois sommets, essayez de construire l’ensemble à la main. Le cas où il n’existe aucune réponse admissible fait partie du problème.
 
 ### SMT / Z3 — décider sous contraintes
 
@@ -253,7 +281,7 @@ Rangée dans `SciencesCalcul/Mathematiques/Geometry/`, la série se lit seule. U
   - [04](../SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb) · [jumeau C#](../SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb) (Licence) : on le prouve par règles (DD) puis par l'algèbre (AR), le duo symbolique des prouveurs géométriques récents — et un énoncé faux y est réfuté deux fois ;
   - [05](../SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb) (Recherche) : le pont formel — le fil rouge prouvé au noyau dans le lake `geometry_lean`, confronté au même théorème décidé par Gröbner, et ce que chacune des deux méthodes garantit réellement.
 - **Pour approfondir** — les accrétions : [02b](../SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) (saturation $I{:}g^\infty$ et Nullstellensatz à cofacteurs vérifiés), [03b](../SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb) (le théorème du papillon et la décomposition de Ritt, avec le bord dégénéré où l'énoncé est muet et non faux) et [04b](../SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb) (IMO-AG-30, la revanche de la méthode de Wu).
-- **Escalier** — [Lean-38](../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb), dans la série Lean, monte le même fil rouge par marches de garantie croissante et lit `geometry_lean` en consommateur.
+- **Escalier** — [Lean-38](../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb), dans la série Geometry, monte le même fil rouge par marches de garantie croissante et lit `geometry_lean` en consommateur.
 - [README de la série Geometry](../SciencesCalcul/Mathematiques/Geometry/README.md) : programme gradué (Epic #17544) et état.
 
 ### Argumentation — le pont avec les LLMs
@@ -265,6 +293,8 @@ Le dossier s'appelle encore `ArgumentAnalysis/`, mais la série s'appelle Argume
 - **Sous-séries** — l'**Observatoire** (Obs-01 à Obs-04) transforme un corpus daté en graphe AIF puis en cadre de Dung, et le réutilise dans une étude pré-inscrite ; le **socle ontologique** (Onto-01 à Onto-03) lit l'ontologie Argumentum en OWL 2, la compare à son CSV canonique et explore le thésaurus SKOS des vertus argumentatives. S'y ajoutent la gouvernance multi-agents, les règles symboliques de sophismes et un travail de groupe sur les contre-arguments ASPIC.
 - La démonstration agentique d'origine est conservée dans [`_archive/`](ArgumentAnalysis/_archive/README.md) ; elle ne fait plus partie du parcours actif.
 - [README de la série Argumentation](ArgumentAnalysis/README.md)
+
+Dans le [calcul formel](SymPy/README.md), simplifier une fraction peut faire disparaître de l’écriture la valeur où le dénominateur s’annulait. Dans la [preuve formelle](Lean/README.md), cette condition revient comme hypothèse d’un énoncé. Ce passage de l’exemple à l’énoncé explique la place de la [géométrie](../SciencesCalcul/Mathematiques/README.md) et de l’algèbre dans les deux parcours. Le guide de mathématiques organise les problèmes par objet étudié. Celui de Lean apprend à construire et à inspecter la démonstration, jusqu’à retrouver les hypothèses admises par les théorèmes qu’elle utilise.
 
 ### Planners — planification automatique
 
@@ -291,6 +321,8 @@ Le dossier s'appelle encore `ArgumentAnalysis/`, mais la série s'appelle Argume
 - **Pour approfondir** — 2b (bac à sable institutionnel), 7b et 7c (l'invariant de conservation ERC-20 observé sur des traces, puis prouvé au noyau dans le lake `erc20_lean`), 8b (le MEV et les fournisseurs de liquidité hors chaîne : frais, perte non permanente, sandwich, backrun).
 - **Jumeaux** — en C# pour [SC-03](SmartContracts/01-Solidity-Foundation/SC-03-Solidity-Basics-CSharp.ipynb) et [SC-04](SmartContracts/01-Solidity-Foundation/SC-04-Functions-State-CSharp.ipynb) (Nethereum, `solc`, chaîne Anvil locale) ; en Rust pour [SC-21](SmartContracts/05-Alternative-Chains/SC-21-Move-Sui-Rust.ipynb), [SC-22](SmartContracts/05-Alternative-Chains/SC-22-Solana-Anchor-Rust.ipynb) et [SC-23](SmartContracts/06-Real-World/SC-23-Cross-Chain-Rust.ipynb), dont les sorties sont calées sur celles du carnet Python.
 - [README de la série SmartContracts](SmartContracts/README.md)
+
+Un [planificateur](Planners/README.md) et un [contrat exécutable](SmartContracts/README.md) décrivent tous deux des changements d’état. Dans le premier, rejouez les actions proposées par une politique ou un modèle de langage et vérifiez les préconditions avant chaque transition. Dans le second, tenez le livre des soldes et de la quantité de jetons en circulation. Un transfert qui conserve le total peut encore être effectué par la mauvaise personne. La conservation et l’autorisation requièrent deux propriétés distinctes.
 
 ### SymbolicLearning — apprendre à partir de connaissances
 
@@ -434,9 +466,11 @@ Elles vivent dans un fichier `.env` non versionné, jamais dans un notebook.
 
 Les séries ne sont pas des sujets indépendants : elles forment un **pipeline du raisonnement symbolique**, du représentationnel au certifié. On représente la connaissance (Tweety, SemanticWeb), on raisonne dessus (argumentation, révision de croyances, décision par Z3), on prouve quand la certitude est exigée (Lean), on décide et on agit (Planners, SmartContracts), on apprend à partir de connaissances (SymbolicLearning), et on relie le tout aux LLMs (Argumentation).
 
-Ce pipeline est aussi un **cercle**. Une décision Z3 peut être certifiée par une preuve Lean ; un plan PDDL peut s'exécuter sur une blockchain qui garantit qu'il n'a pas été altéré ; un argument détecté par un LLM peut être formalisé dans Tweety, validé par un prouveur, puis rejoué dans un notebook d'apprentissage. Les **compagnons Lean** (Tweety-05b et les laboratoires croisés, Planners-5b, SC-07c, SL-01b, Geometry-05) ne sont pas des sous-produits : ce sont les points de certification où le symbolique passe du raisonnement plausible à la preuve vérifiée. Les sous-séries de Lean poussent le même geste jusqu'à des résultats de recherche, lus dans leurs lakes plutôt que résumés.
+On peut réunir ces savoir-faire dans un même projet. Par exemple, demander à un modèle de relever les objections d’un débat, les formaliser dans Tweety, puis vérifier un ensemble d’arguments proposé par un solveur. Les compagnons Lean (Tweety-05b et laboratoires croisés, Planners-5b, SC-07c, SL-01b, Geometry-05) montrent comment énoncer et prouver une propriété du modèle retenu. Les branches de Lean et les séries mathématiques associées prolongent cette démarche jusqu’à des résultats de recherche, dont on peut examiner les dépendances dans les projets sources.
 
 À l'ère des modèles statistiques opaques, l'IA symbolique apporte ce que les LLMs ne garantissent pas : un raisonnement vérifiable, explicable et certifié. Chaque série montre un point de jonction concret avec le neuronal : GraphRAG dans SemanticWeb, les prouveurs assistés par LLM dans Lean, le LLM réducteur d'espace dans Planners, le capstone et les conjectures apprises de SymbolicLearning, le pipeline d'Argumentation et ses garde-fous.
+
+Dans [l’interpréteur de Lean-45](Lean/Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb), deux descriptions d’un calcul sont reliées par une preuve. Les exécutions comparées sur des programmes concrets permettent de tester le raccord avec une implémentation. Pour lire la conclusion, retrouvez de quel côté intervient la limite du nombre de pas. Un calcul interrompu faute de budget laisse ouverte la question de sa terminaison.
 
 ### Vers les autres familles
 
