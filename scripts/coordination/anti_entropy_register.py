@@ -572,7 +572,7 @@ REGISTRE: tuple[Entree, ...] = (
                             # documente au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@A_COMPLETER_LE_SHA_DU_COMMIT_DE_FUSION"),
+                                        "@09de59a2071b0ad1258ee91ccf5a2891598562f2"),
                             empreinte=("d16471bf7f211f66d61eb8b88d529bffe"
                                        "46a9e5d430b09564b3368e20d94a989")),
         # Les points anterieurs de la serie, avec leur SOURCE et
