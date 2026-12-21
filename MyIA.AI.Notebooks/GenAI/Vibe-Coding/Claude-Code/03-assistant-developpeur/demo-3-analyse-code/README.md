@@ -79,7 +79,7 @@ graph TD
 
 ```
 Analyse @src/ et identifie les code smells :
-- Fonctions trop longues (> 50 lignes)
+- Fonctions trop longues (au-delà du seuil recommandé)
 - Classes avec trop de responsabilités
 - Code dupliqué
 - Dead code (code non utilisé)
@@ -91,8 +91,8 @@ Analyse @src/ et identifie les code smells :
 
 | Smell | Description | Solution |
 |-------|-------------|----------|
-| Long Method | Fonction > 50 lignes | Extraire en sous-fonctions |
-| Large Class | Classe > 500 lignes | Diviser en classes |
+| Long Method | Fonction trop longue | Extraire en sous-fonctions |
+| Large Class | Classe trop volumineuse | Diviser en classes |
 | Feature Envy | Méthode utilise plus une autre classe | Déplacer la méthode |
 | Data Clumps | Groupes de données répétés | Créer une classe |
 | Primitive Obsession | Utilisation excessive de primitifs | Value Objects |
