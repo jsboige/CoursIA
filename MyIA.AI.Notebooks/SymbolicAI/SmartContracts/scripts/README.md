@@ -1,96 +1,52 @@
-# Scripts SmartContracts
+# SmartContracts — quel environnement exécute le carnet ?
 
-Ce répertoire contient les scripts de configuration de l'environnement pour la série SmartContracts (Solidity + Foundry + analyse symbolique). L'environnement principal est cross-plateforme (Mac/Linux natif, Windows via WSL) et utilise un kernel Jupyter dédié `smartcontracts`.
+[↑ Contrats intelligents](../README.md) · [SC-01 · Vérifier les outils](../00-Foundations/SC-01-Setup-Foundry-Python.ipynb) · [Essayer le compteur](../mon-premier-projet/README.md)
 
-## Scripts disponibles
+`forge --version` fonctionne dans le terminal. Le carnet, lui, ne trouve pas `forge`. Avant de relancer une installation, demandez au noyau quel interpréteur l’exécute et où il cherche ses programmes. Sous Windows, Jupyter peut afficher le carnet dans une application Windows et exécuter son code dans Ubuntu via WSL.
 
-### Setup principal
+## Comment lire ce README — Découverte
 
-- [setup.sh](setup.sh) — Setup cross-plateforme : installe Foundry (`forge`, `cast`, `anvil`), crée un venv Python `~/.smartcontracts-venv`, installe les dépendances, enregistre le kernel Jupyter `smartcontracts`. Détecte automatiquement l'OS (Mac natif / Linux natif / WSL).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par [interroger le noyau](#interroger-le-noyau). S’il manque un outil, repérez [le parcours adapté à votre système](#choisir-un-parcours). Si le noyau ne démarre pas, [suivez le fichier de connexion](#suivre-le-fichier-de-connexion-sous-windows) depuis le serveur Jupyter.
 
-  ```bash
-  # Mac/Linux (natif)
-  bash scripts/setup.sh
+## Interroger le noyau
 
-  # Windows (depuis PowerShell, délègue à WSL)
-  wsl -d Ubuntu -- bash /mnt/d/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/scripts/setup.sh
-  ```
+Dans une cellule Python du carnet, relevez les chemins.
 
-### Setup alternatif (Python)
+```python
+import shutil
+import sys
 
-- `setup_env.py` (niveau parent) — Orchestrateur Python cross-plateforme. Détecte l'OS, installe les dépendances, gère le cycle de vie anvil (natif sur Mac/Linux, via WSL sur Windows).
+print(sys.executable)
+for outil in ("forge", "cast", "anvil"):
+    print(outil, shutil.which(outil))
+```
 
-  ```bash
-  # Vérification complète de l'environnement
-  python setup_env.py --check
+`None` indique que le noyau ne trouve pas cet exécutable. Dans le terminal Bash où vous avez installé Foundry, comparez avec `command -v forge`, `command -v cast` et `command -v anvil`. Le premier outil compile et teste les contrats, le deuxième permet d’interroger un nœud et le troisième lance un nœud local.
 
-  # Setup complet (Mac/Linux natif, Windows via WSL)
-  python setup_env.py --setup
+Pour aller plus loin, placez-vous dans le dossier **`SmartContracts`**, parent de cette page, et lancez `python setup_env.py --check`. Le [diagnostic Python](../setup_env.py) examine les paquets, les compilateurs connus de `solcx` et les outils visibles de cet interpréteur. Il essaie aussi de joindre un nœud local sur le port 8545. Un nœud arrêté est compatible avec l’exécution des tests unitaires du compteur.
 
-  # Démarrer/Arrêter anvil
-  python setup_env.py --start-anvil
-  python setup_env.py --stop-anvil
-  ```
+## Choisir un parcours
 
-### Setup WSL (Windows uniquement)
+Les commandes ci-dessous partent de `SmartContracts`. Les scripts d’installation téléchargent des programmes, peuvent demander des droits d’administration et créent ou mettent à jour `~/.smartcontracts-venv`. Lisez le script choisi avant de le lancer. Les deux parcours WSL partagent le même environnement et le même fichier de lancement.
 
-- [setup_wsl_smartcontracts.sh](setup_wsl_smartcontracts.sh) — Variante WSL-only de `setup.sh` : installe Foundry, le venv Python avec les paquets Linux-only, et le wrapper de kernel `~/.smartcontracts-kernel-wrapper.sh` qui gère la conversion des chemins Windows -> WSL (workaround pour le bug Jupyter qui mange les backslashes).
-
-  ```bash
-  # À exécuter dans WSL Ubuntu
-  bash setup_wsl_smartcontracts.sh
-  ```
-
-- [setup_wsl_kernel.ps1](setup_wsl_kernel.ps1) — Enregistre le kernel Jupyter `SmartContracts (WSL)` côté Windows, pointe vers le wrapper installé par `setup_wsl_smartcontracts.sh`. À exécuter **après** le script WSL.
-
-  ```powershell
-  # PowerShell Windows, après le setup WSL
-  .\setup_wsl_kernel.ps1
-  ```
-
-### Template
-
-- [_wrapper_template.sh](_wrapper_template.sh) — Template de wrapper de kernel WSL. Gère le bug de conversion des chemins Windows transmis par Jupyter (backslashes mangés par WSL) en recherchant le fichier de connexion dans les locations temp connues. Référence pour créer d'autres wrappers WSL (Tweety, Lean, etc.). **Ne pas exécuter directement** — utilisé comme modèle par `setup_wsl_smartcontracts.sh`.
-
-## Architecture des kernels
-
-| Plateforme | Kernel | Wrapper |
+| Situation | Point d’entrée | Ce qu'on y apprend |
 |---|---|---|
-| Mac/Linux natif | `smartcontracts` | Aucun (direct `~/.smartcontracts-venv/bin/python`) |
-| Windows (via WSL) | `SmartContracts (WSL)` | `~/.smartcontracts-kernel-wrapper.sh` (conversion chemins) |
+| macOS ou Linux avec `apt` | `bash scripts/setup.sh` avec le [script principal](setup.sh) | L’installation prépare Foundry, les [paquets Python](../requirements.txt), le compilateur 0.8.28 via `solcx` et les bibliothèques de `foundry-lib`. Elle enregistre le noyau `smartcontracts`. |
+| Windows avec Ubuntu sous WSL | Depuis le dossier du cours dans Ubuntu, `bash scripts/setup.sh` | La même installation crée un lanceur Linux et tente d’enregistrer le noyau côté Windows si elle trouve le répertoire de configuration. |
+| Installation WSL en deux temps | Dans Ubuntu, `bash scripts/setup_wsl_smartcontracts.sh`, puis sous PowerShell, `.\scripts\setup_wsl_kernel.ps1` | La [variante Ubuntu](setup_wsl_smartcontracts.sh) installe sa propre liste de paquets et écrit le lanceur. Le [script PowerShell](setup_wsl_kernel.ps1) enregistre le noyau `smartcontracts-wsl` dans Windows. |
 
-## Séquence d'installation Windows complète
+Relancez la détection des noyaux, sélectionnez celui de la série et répétez la cellule de diagnostic. Examinez aussi les lignes d’import signalées en échec. Certains contrôles laissent le script se terminer malgré un paquet manquant.
 
-```bash
-# Étape 1 : WSL Ubuntu
-cd /mnt/d/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/scripts
-bash setup_wsl_smartcontracts.sh
-```
+Les carnets [07](../02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) et [10](../02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb) importent des bibliothèques Solidity. Le script principal `setup.sh` installe forge-std, OpenZeppelin et account-abstraction dans `foundry-lib/lib/`, ce qui demande un accès à GitHub. Le parcours en deux temps ne les installe pas. Si l’un de ces carnets signale `Bibliotheques Foundry absentes`, lancez `bash scripts/setup.sh` depuis `SmartContracts`, sous Windows dans Ubuntu.
 
-```powershell
-# Étape 2 : PowerShell Windows
-cd D:\CoursIA\MyIA.AI.Notebooks\SymbolicAI\SmartContracts\scripts
-.\setup_wsl_kernel.ps1
-```
+## Approfondissements — Licence et Master
 
-```text
-# Étape 3 : Redémarrer VSCode pour que le kernel soit détecté
-```
+### Suivre le fichier de connexion sous Windows
 
-## Dépendances installées
+Lancez `jupyter kernelspec list` dans l’environnement qui héberge le serveur. Dans le `kernel.json` du noyau retenu, suivez le tableau `argv`. Il indique comment `wsl.exe` ouvre Ubuntu et transmet au lanceur `~/.smartcontracts-kernel-wrapper.sh` le chemin du fichier de connexion fourni par Jupyter. Le lanceur traduit ce chemin, ajuste `PATH` et démarre Python dans l’environnement virtuel.
 
-- **Foundry** : `forge` (compilation), `cast` (interaction RPC), `anvil` (local node)
-- **Python** : voir `requirements.txt` au niveau de la série SmartContracts
-- **Bibliothèques Solidity** : forge-std, OpenZeppelin et account-abstraction, installées dans `foundry-lib/lib/` par `setup.sh` (nécessite un accès à GitHub) ; les carnets 07 et 10 en dépendent
+Si le parcours en deux temps échoue, vérifiez la présence du lanceur dans Ubuntu, puis consultez son journal local `/tmp/smartcontracts-kernel-wrapper.log`. Les deux installateurs écrivent eux-mêmes leur lanceur. Le [modèle de conversion de chemins](_wrapper_template.sh) sert à en étudier le mécanisme. Pour adapter un autre noyau, retrouvez les [outils de la série](../../scripts/README.md).
 
-## Troubleshooting
+### Passer de la version affichée au premier test
 
-- **Kernel ne démarre pas (Windows)** : vérifier `wsl -d Ubuntu -- cat /tmp/smartcontracts-kernel-wrapper.log` pour les erreurs de conversion de chemin.
-- **`forge` introuvable** : le PATH peut ne pas être chargé ; lancer `source ~/.bashrc` dans WSL avant de démarrer Jupyter.
-- **`Bibliotheques Foundry absentes` dans le carnet 07 ou 10** : lancer `bash scripts/setup.sh` depuis le dossier de la série.
-
-## Voir aussi
-
-- [SmartContracts/README.md](../README.md) — Vue d'ensemble de la série SmartContracts
-- [SymbolicAI/scripts/README.md](../../scripts/README.md) — Scripts SymbolicAI niveau série
-- [.claude/rules/wsl-kernels.md](../../../../.claude/rules/wsl-kernels.md) — Règles HARD pour les kernels WSL
+Les sorties conservées de [SC-01](../00-Foundations/SC-01-Setup-Foundry-Python.ipynb) montrent une session sous Windows où les trois exécutables répondent. La cellule consacrée à Solidity demande à `forge` sa version. Les cellules suivantes affichent les sources de `Hello` et ses tests. Pour vérifier réellement la compilation, ouvrez le [projet du compteur](../mon-premier-projet/README.md). C’est là que la disponibilité du compilateur et la résolution de `forge-std` deviennent observables séparément.
