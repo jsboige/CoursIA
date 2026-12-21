@@ -616,10 +616,18 @@ def compare_searches(
 
 def run(corpus_dir: Path, *, limit: Optional[int] = None,
         **kwargs: object) -> dict[str, object]:
-    """Charge le corpus (organe de la tranche 3) puis compare les deux recherches."""
+    """Compare les recherches et indique le chemin du corpus relatif à Sudoku.
+
+    Pour un corpus externe, le rapport indique null sans exposer son chemin.
+    """
     puzzles, solutions = load_corpus(corpus_dir, limit=limit)
     result = compare_searches(puzzles, solutions, **kwargs)
-    result["corpus_dir"] = str(corpus_dir)
+    resolved_corpus = corpus_dir.resolve()
+    sudoku_root = _SUDOKU.resolve()
+    result["corpus_dir"] = (
+        resolved_corpus.relative_to(sudoku_root).as_posix()
+        if resolved_corpus.is_relative_to(sudoku_root) else None
+    )
     return result
 
 
