@@ -10,6 +10,12 @@ Lean après le retrait des modules CGT de Mathlib.
 
 Référence : Conway, J.H. — *On Numbers and Games* (2001).
 
+## Comment lire ce README — décrire un jeu par ses options
+
+Sur un tas d’une seule allumette, chaque joueur peut la prendre et laisser une position sans coup possible. Dessinez cette position terminale, puis les options qui y conduisent. Dans un jeu partisan, les coups accessibles à gauche et à droite peuvent être différents. Séparer ces deux ensembles permet de décrire des jeux dont les joueurs n’ont pas les mêmes droits.
+
+La bibliothèque Lean visitée ici donne un langage à ce dessin récursif. Relevez les types que renvoie `#check` avant de lire les lois de composition. Une position, sa valeur dans une théorie d’équivalence et un nombre surréel ne sont pas automatiquement interchangeables.
+
 ## Statut
 
 - **Toolchain** : `leanprover/lean4:v4.33.0-rc1` (suit le dépôt amont — dernière révision de sa fenêtre 4.33, #14773 Phase 5)
@@ -95,6 +101,10 @@ flowchart TD
 | Surréels | Basique/Dyadique/Mul | + Division, séries de Hahn, Anniversaire, Pow |
 | Nimbers | Basique/Corps | + Nat, SimplestExtension |
 | Bibliothèque de jeux | modules CGT | modules amont (Impartial, Loopy, Specific…) |
+
+## Approfondissements — ajouter un jeu à un autre
+
+Placez côte à côte deux tas d’une allumette. À chaque tour, on joue dans un seul tas et le dernier joueur à jouer gagne. Le premier joueur gagne avec un tas, le second avec deux. La somme de deux copies d’une position gagnante peut donc être perdante pour celui qui commence. Retrouvez la traduction de cet exemple dans la partie consacrée aux nimbers. En consultant la signature importée, distinguez ce que la bibliothèque démontre de ce que la visite locale illustre par des exemples.
 
 ## Modules
 
