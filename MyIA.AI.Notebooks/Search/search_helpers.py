@@ -15,6 +15,101 @@ from typing import Any, Callable, Optional
 
 
 # =============================================================================
+# Representation canonique du graphe de contraintes (#30890)
+# =============================================================================
+
+class ConstraintGraph:
+    """Representation canonique d'un graphe de contraintes.
+
+    Source unique du graphe : la liste d'adjacences (neighbors) dont derivent
+    le tableau des degres, la figure matplotlib et les vues ASCII. Les trois
+    jumeaux (Python, C#, Rust) doivent produire le meme tableau de degres,
+    verifiable par le registre de conformite Rust.
+
+    Attributes:
+        variables: liste des noms de variables (noeuds).
+        domains: dict variable -> liste de valeurs possibles.
+        neighbors: dict variable -> liste de variables voisines (adjacences).
+        constraint_func: fonction (var1, val1, var2, val2) -> bool.
+
+    Example:
+        >>> graph = ConstraintGraph(
+        ...     variables=['WA', 'NT', 'SA'],
+        ...     domains={'WA': ['R', 'V'], 'NT': ['R', 'V'], 'SA': ['R', 'V']},
+        ...     neighbors={'WA': ['NT', 'SA'], 'NT': ['WA', 'SA'], 'SA': ['WA', 'NT']},
+        ...     constraint_func=lambda v1, val1, v2, val2: val1 != val2
+        ... )
+        >>> graph.degrees()
+        {'WA': 2, 'NT': 2, 'SA': 2}
+    """
+
+    def __init__(self, variables: list, domains: dict, neighbors: dict, constraint_func: Callable):
+        self.variables = variables
+        self.domains = {v: list(d) for v, d in domains.items()}
+        self.neighbors = {v: list(n) for v, n in neighbors.items()}
+        self.constraint_func = constraint_func
+
+    def degrees(self) -> dict:
+        """Calcule le degre de chaque variable (nombre de voisins).
+
+        Returns:
+            dict variable -> degre (nombre de voisins).
+        """
+        return {v: len(self.neighbors.get(v, [])) for v in self.variables}
+
+    def degree_table(self) -> str:
+        """Genere un tableau texte des degres, trie par degre decroissant.
+
+        Returns:
+            Chaine de caracteres representant le tableau des degres.
+        """
+        degs = self.degrees()
+        sorted_vars = sorted(degs.items(), key=lambda x: (-x[1], x[0]))
+        lines = ["Variable | Degre | Voisins"]
+        lines.append("|----------|-------|---------|")
+        for var, deg in sorted_vars:
+            neighbors = ", ".join(self.neighbors.get(var, []))
+            lines.append(f"| {var:8} | {deg:5} | {neighbors}")
+        return "\n".join(lines)
+
+    def constraints_list(self) -> list:
+        """Extrait la liste des paires (var1, var2) de contraintes.
+
+        Chaque paire est unique (pas de doublons) et triee alphabetiquement.
+
+        Returns:
+            Liste de tuples (var1, var2) ou var1 < var2 alphabetiquement.
+        """
+        constraints = []
+        seen = set()
+        for var in self.variables:
+            for neighbor in self.neighbors.get(var, []):
+                pair = tuple(sorted([var, neighbor]))
+                if pair not in seen:
+                    seen.add(pair)
+                    constraints.append(pair)
+        return constraints
+
+    def ascii_view(self) -> str:
+        """Genere une vue ASCII du graphe (adjacences).
+
+        Returns:
+            Chaine de caracteres representant le graphe en ASCII.
+        """
+        lines = []
+        for var in self.variables:
+            neighbors = self.neighbors.get(var, [])
+            if neighbors:
+                lines.append(f"{var} -> {neighbors}")
+            else:
+                lines.append(f"{var} -> []")
+        return "\n".join(lines)
+
+    def __repr__(self) -> str:
+        return f"ConstraintGraph(variables={self.variables}, neighbors={self.neighbors})"
+
+
+# =============================================================================
 # Visualisation d'arbres de recherche
 # =============================================================================
 
