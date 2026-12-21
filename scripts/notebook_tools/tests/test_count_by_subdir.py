@@ -79,11 +79,12 @@ class TestCmdCountBySubdir:
             rc = cmd_count_by_subdir(_args())
         assert rc == 0
         out = buf.getvalue()
-        # All 10 main SERIES_ORDER entries from count_notebooks_by_series.py
-        # appear in the human-readable output (GenAI..RL).
+        # The main SERIES_ORDER entries from count_notebooks_by_series.py
+        # appear in the human-readable output (GenAI..IIT). "RL" left the
+        # order with the move under ML (#17417): "ML" covers its notebooks.
         for name in [
             "GenAI", "Search", "ML", "SymbolicAI", "QuantConnect",
-            "GameTheory", "Sudoku", "Probas", "IIT", "RL",
+            "GameTheory", "Sudoku", "Probas", "IIT",
         ]:
             assert name in out, f"expected series {name} in output"
         # Total line is present and indicates > 800 notebooks (sanity floor).

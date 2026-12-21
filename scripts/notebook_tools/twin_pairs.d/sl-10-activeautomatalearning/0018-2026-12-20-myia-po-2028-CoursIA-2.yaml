@@ -1,0 +1,12 @@
+date: '2026-12-20'
+by: myia-po-2028:CoursIA-2
+python_sha: f12d63bb829066fb4a48f1d304b264ab1f536cd3
+csharp_sha: 2a4c466689c6c4424e1019fc6958ffdb299a0ca8
+content_python_sha: 920ff16f3468ec67e9842041eaa066dcc97fae4491bc269d41b587d80c20f796
+content_csharp_sha: 9a236ea7d33099042ed267bc72ce076e05b5980d4cf21bbb871c3fc43d8aee24
+reason: 'Re-seal markdown-only (PR 32677, grain 31814) : les jumeaux SL-10 suivent
+  la fusion de main (nav bar Version Rust de 0017, cellules 0/46) et le renommage
+  du lien inter-series QCPipeline-09 (0016). Variation symetrique Python+C#, markdown
+  seul, aucune cellule de code ni sortie ni execution_count modifie (C.2, pas de re-execution
+  due). Contenu head : Python 920ff16f, C# 9a236ea7.'
+audit_kind: manual

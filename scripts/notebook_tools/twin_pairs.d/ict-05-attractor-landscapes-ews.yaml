@@ -1,0 +1,13 @@
+- name: "ICT-05 Attractor Landscapes EWS"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Le moteur Python utilise numpy et scipy ; le port C# charge MayBistableBcl.cs en BCL, avec racines cubiques et statistiques implementees localement."
+    - "Les trajectoires stochastiques sont retirees : numpy default_rng versus System.Random et Box-Muller ; les valeurs numeriques et les permutations different, pas leurs conclusions sur les sorties inspectees."
+    - "Le rendu est matplotlib/PNG en Python et SVG inline en C# ; ce dernier ajoute un releve JSON."
+    - "Le C# porte une section supplémentaire Vérification numérique de Kendall : témoin silencieux Erfc et p-value de Kendall à |z| élevé, absent du Python."
+    - "Les assertions C# couvrent le pli a 1e-3 et trois equilibres a 1e-4 ; elles ne certifient pas individuellement potentiel, barrieres et valeurs propres."
+    - "Les approximations Erfc different : math.erfc en Python, serie puis approximation de queue en C# ; les p-values tres petites peuvent sous-deborder en double precision."
+    - "Les exercices incomplets renvoient None en Python et NaN en C# ; les deux parcours conservent les trois exercices."

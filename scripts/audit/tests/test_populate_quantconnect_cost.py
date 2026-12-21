@@ -77,8 +77,8 @@ def test_tranches_reference_valid_profile_keys():
 
 def test_build_cost_cpu_only_profile_canonical_sentinels():
     mod = _load_mod()
-    # research_l1_tsmom = profil CPU pur (pas de gpu_required/gpu_min/vram)
-    cost = mod.build_cost("research_l1_tsmom", by="bot:test", today="2026-01-01")
+    # QCPipeline-04-L1-TSMOM-Python = profil CPU pur (pas de gpu_required/gpu_min/vram)
+    cost = mod.build_cost("QCPipeline-04-L1-TSMOM-Python", by="bot:test", today="2026-01-01")
     # sentinels QC : pas d'API, pas de QCC, alternative = lui-même
     assert cost["api_usd_est"] == 0.0
     assert cost["api_provider"] == "none"
@@ -98,8 +98,8 @@ def test_build_cost_cpu_only_profile_canonical_sentinels():
 
 def test_build_cost_gpu_profile_propagates_gpu_fields():
     mod = _load_mod()
-    # m9_tft_vol_research = profil GPU (gpu_required=True, vram_gb=4, tier LOW)
-    cost = mod.build_cost("m9_tft_vol_research", by="bot", today="2026-01-02")
+    # QCPipeline-13-M9-TFT-Vol-Research-Python = profil GPU (gpu_required=True, vram_gb=4, tier LOW)
+    cost = mod.build_cost("QCPipeline-13-M9-TFT-Vol-Research-Python", by="bot", today="2026-01-02")
     assert cost["gpu_required"] is True
     assert cost["gpu_min"] == 10
     assert cost["vram_gb"] == 4
@@ -108,9 +108,9 @@ def test_build_cost_gpu_profile_propagates_gpu_fields():
 
 def test_build_cost_carries_profile_notes_and_cpu_min():
     mod = _load_mod()
-    cost = mod.build_cost("research_l3_trend", by="bot", today="2026-01-01")
-    assert cost["cpu_min"] == mod.PROFILES["research_l3_trend"]["cpu_min"]
-    assert cost["notes"] == mod.PROFILES["research_l3_trend"]["notes"]
+    cost = mod.build_cost("QCPipeline-06-L3-Trend-Python", by="bot", today="2026-01-01")
+    assert cost["cpu_min"] == mod.PROFILES["QCPipeline-06-L3-Trend-Python"]["cpu_min"]
+    assert cost["notes"] == mod.PROFILES["QCPipeline-06-L3-Trend-Python"]["notes"]
     assert cost["validator"] == "papermill"
 
 
@@ -123,8 +123,8 @@ def test_build_cost_unknown_profile_raises():
 def test_build_cost_gpu_defaults_when_profile_has_no_gpu_keys():
     """Un profil sans gpu_min/vram_gb/vram_tier doit donner les defaults 0/NONE."""
     mod = _load_mod()
-    # ML-Research-Template = profil CPU sans clés GPU
-    cost = mod.build_cost("ML-Research-Template", by="bot", today="2026-01-01")
+    # QCPipeline-01-ML-Research-Template-Python = profil CPU sans clés GPU
+    cost = mod.build_cost("QCPipeline-01-ML-Research-Template-Python", by="bot", today="2026-01-01")
     assert cost["gpu_min"] == 0
     assert cost["vram_gb"] == 0
     assert cost["vram_tier"] == "NONE"
@@ -134,7 +134,7 @@ def test_build_cost_gpu_defaults_when_profile_has_no_gpu_keys():
 def test_build_cost_reduced_pedagogical_is_none():
     """Pas de réduction pédagogique documentée pour les NBs QC research."""
     mod = _load_mod()
-    cost = mod.build_cost("research_l1_tsmom", by="bot", today="2026-01-01")
+    cost = mod.build_cost("QCPipeline-04-L1-TSMOM-Python", by="bot", today="2026-01-01")
     assert cost["reduced_pedagogical"] is None
 
 
@@ -154,7 +154,7 @@ def test_populate_notebook_skipped_no_profile(tmp_path):
 
 def test_populate_notebook_unreadable_returns_error(tmp_path):
     mod = _load_mod()
-    nb = tmp_path / "research_l1_tsmom.ipynb"
+    nb = tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb"
     nb.write_text("{ ceci n'est pas du json valide }}}", encoding="utf-8")
     status = mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=True)
     assert status.startswith("error:")
@@ -164,7 +164,7 @@ def test_populate_notebook_idempotent_skip_when_cost_exists(tmp_path):
     """CRITIQUE : un NB déjà peuplé (metadata.cost présent) N'est JAMAIS écrasé."""
     mod = _load_mod()
     existing_cost = {"api_usd_est": 999.0, "manual": True}  # valeur sentinelle arbitraire
-    nb = _write_notebook(tmp_path / "research_l1_tsmom.ipynb", metadata={"cost": existing_cost})
+    nb = _write_notebook(tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb", metadata={"cost": existing_cost})
     status = mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=True)
     assert status == "skipped-has-cost"
     # le cost existant est préservé (pas écrasé par build_cost)
@@ -175,7 +175,7 @@ def test_populate_notebook_idempotent_skip_when_cost_exists(tmp_path):
 def test_populate_notebook_dry_run_does_not_write(tmp_path):
     """apply=False (dry-run) -> 'populated' retourné MAIS fichier inchangé."""
     mod = _load_mod()
-    nb = _write_notebook(tmp_path / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     original = nb.read_bytes()
     status = mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=False)
     assert status == "populated"
@@ -185,20 +185,20 @@ def test_populate_notebook_dry_run_does_not_write(tmp_path):
 
 def test_populate_notebook_apply_writes_cost_block(tmp_path):
     mod = _load_mod()
-    nb = _write_notebook(tmp_path / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     status = mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=True)
     assert status == "populated"
     data = json.loads(nb.read_text(encoding="utf-8"))
     cost = data["metadata"]["cost"]
     # le bloc écrit matche build_cost
-    expected = mod.build_cost("research_l1_tsmom", by="bot", today="2026-01-01")
+    expected = mod.build_cost("QCPipeline-04-L1-TSMOM-Python", by="bot", today="2026-01-01")
     assert cost == expected
 
 
 def test_populate_notebook_apply_writes_lf_only(tmp_path):
     """Le write post-apply doit être LF-only (pas de CRLF), même sur Windows."""
     mod = _load_mod()
-    nb = _write_notebook(tmp_path / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=True)
     assert b"\r\n" not in nb.read_bytes()
 
@@ -208,7 +208,7 @@ def test_populate_notebook_apply_preserves_existing_metadata(tmp_path):
     mod = _load_mod()
     existing_meta = {"kernelspec": {"name": "python3", "display_name": "Python 3"},
                      "language_info": {"name": "python"}}
-    nb = _write_notebook(tmp_path / "research_l1_tsmom.ipynb", metadata=existing_meta)
+    nb = _write_notebook(tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb", metadata=existing_meta)
     mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=True)
     meta = json.loads(nb.read_text(encoding="utf-8"))["metadata"]
     assert meta["kernelspec"]["name"] == "python3"  # préservé
@@ -219,7 +219,7 @@ def test_populate_notebook_apply_preserves_existing_metadata(tmp_path):
 def test_populate_notebook_apply_creates_metadata_if_absent(tmp_path):
     """Un notebook sans clé metadata du tout -> metadata créée avec cost."""
     mod = _load_mod()
-    nb = tmp_path / "research_l1_tsmom.ipynb"
+    nb = tmp_path / "QCPipeline-04-L1-TSMOM-Python.ipynb"
     nb.write_text(json.dumps({"cells": [], "nbformat": 4}), encoding="utf-8")
     mod.populate_notebook(nb, by="bot", today="2026-01-01", apply=True)
     meta = json.loads(nb.read_text(encoding="utf-8"))["metadata"]
@@ -304,7 +304,7 @@ def test_main_dry_run_does_not_apply(tmp_path, monkeypatch, capsys):
     spec = mod.TRANCHES[1]
     base = tmp_path / spec["dir"]
     # crée UN NB valide de la tranche (nom matchant un profil)
-    nb = _write_notebook(base / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(base / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     original = nb.read_bytes()
     # main utilise cwd relatif -> chdir tmp_path
     monkeypatch.chdir(tmp_path)
@@ -320,7 +320,7 @@ def test_main_apply_populates_notebook(tmp_path, monkeypatch, capsys):
     mod = _load_mod()
     spec = mod.TRANCHES[1]
     base = tmp_path / spec["dir"]
-    nb = _write_notebook(base / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(base / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["x", "--tranche", "1", "--apply", "--by", "bot:test",
                                       "--today", "2026-01-01"])
@@ -338,7 +338,7 @@ def test_main_apply_idempotent_second_run_skips(tmp_path, monkeypatch, capsys):
     mod = _load_mod()
     spec = mod.TRANCHES[1]
     base = tmp_path / spec["dir"]
-    nb = _write_notebook(base / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(base / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     monkeypatch.chdir(tmp_path)
     # 1er run : populate
     monkeypatch.setattr(sys, "argv", ["x", "--tranche", "1", "--apply", "--today", "2026-01-01"])
@@ -369,7 +369,7 @@ def test_main_today_defaults_to_today_iso(tmp_path, monkeypatch):
     mod = _load_mod()
     spec = mod.TRANCHES[1]
     base = tmp_path / spec["dir"]
-    nb = _write_notebook(base / "research_l1_tsmom.ipynb")
+    nb = _write_notebook(base / "QCPipeline-04-L1-TSMOM-Python.ipynb")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["x", "--tranche", "1", "--apply"])
     mod.main()
