@@ -11,6 +11,14 @@ maturity: BETA=7
 
 Cette série couvre les ateliers de **vibe-coding** : décrire ce que vous voulez construire en langage naturel, et l'IA écrit le code. Deux assistants majeurs sont couverts (Claude Code et Roo Code), avec des exercices progressifs allant de la découverte à l'automatisation avancée, plus un module d'agents autonomes (Claw Systems).
 
+## Comment lire ce README — confier une modification et savoir la relire
+
+Le développement assisté par agents associe une demande en langage naturel, un espace de fichiers, des outils d’exécution et des règles de validation. Pour une première séance, partez d’un petit projet dont vous connaissez déjà la commande de démarrage. Donnez à l’agent un comportement attendu et un exemple qui permettrait de constater une erreur. Relisez le changement en partant de ce que l’application doit faire.
+
+Dans [l’atelier d’orchestration de Claude Code](Claude-Code/02-orchestration-taches/README.md), les tests réussissent alors qu’un import empêche le démarrage. Reconstituez ce que les tests ont effectivement chargé et le chemin emprunté au lancement. Le [parcours de création de code](Claude-Code/04-creation-code/README.md) propose des questions du même ordre. Un état peut-il être retrouvé après redémarrage ? Quelle convention de calcul de l’écart-type le logiciel et son test partagent-ils ?
+
+Reprenez une même demande avec [Roo Code](Roo-Code/README.md) et comparez la manière d’attribuer les rôles, de fournir le contexte et de rendre le résultat. Puis passez aux [systèmes Claw](Claw-Systems/README.md) et à [Claudish](Claudish/README.md) pour situer ce qui dépend du modèle, de l’interface et de l’environnement d’exécution.
+
 ## Structure du répertoire
 
 ```text
@@ -112,6 +120,12 @@ Proxy/routeur qui rend les assistants (Claude Code, Roo Code) et les bots (Herme
 ## Mémoire sémantique et grounding — voir la section dédiée
 
 Le **backend de mémoire sémantique** qui donne aux agents de codage une mémoire long-terme et les ancre dans des faits vérifiables (grounding) a été promu en **section top-level** : [RAG et Mémoire Sémantique](../RAG-et-Memoire-Semantique/). Là où les ateliers ci-dessus décrivent les front-ends agents, cette section documente l'infrastructure qui les alimente — base vectorielle Qdrant, embeddings, indexation, et un notebook pratique de grounding — avec les incidents d'ops réels (dérives de montage, pertes de données, durcissement des sauvegardes) comme matière pédagogique.
+
+## Approfondissements — lire une trace de travail
+
+Avec [la simulation des agents en ligne de commande](Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb), suivez une hypothèse depuis le message de délégation jusqu’au fichier consulté, puis au test qui pourrait la réfuter. Dans une session réelle, rapprochez le compte rendu du changement enregistré et du journal d’exécution. Une simulation permet de comprendre le protocole. Pour vérifier ce qui a été fait, il faut les traces du projet considéré.
+
+La [reprise et la bifurcation d’une session](Claude-Code/notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb) et la visualisation de l’historique Git décrivent deux temporalités. Les messages montrent les tentatives et les retours en arrière. Le graphe des commits conserve les modifications enregistrées, avec leurs dates et leurs auteurs. Choisissez un changement visible dans la visualisation et cherchez dans le diff la décision technique correspondante. Le déplacement d’un fichier et la réécriture de son contenu peuvent avoir une apparence très proche dans le film.
 
 ## Notre harnais réel — la couche sous les front-ends
 
@@ -308,7 +322,7 @@ Trois bornes de méthode subsistent. L'OCR de Windows lit mal un nom en fondu ou
 
 Un fichier **déplacé ou renommé** compte pour un ajout à son nouveau chemin, puisque aucun renommage n'est suivi. Un motif de nom (`*GameTheory*`) donne donc le premier instant où un fichier répondant au motif existe dans l'arbre, quel que soit son chemin ; un motif de dossier donne la création de ce dossier : le premier carnet nommé `Z3` date du 2024-05-19 (`1617c61`, `Sudoku-4-Z3.ipynb`), son dossier `Z3/` du 2026-06-11, et le dossier `SMT/` où il est rangé du 2026-06-13, jour du déplacement.
 
-**Trames clés.** Chaque image est une trame extraite du film, réduite à 1600×900 pour le dépôt (de 15 à 198 Ko), et sa date est celle que Gource dessine lui-même en haut, en anglais comme le binaire le fait : la provenance est dans l'image, pas dans une correspondance externe. Six trames sont ancrées sur les jalons du tableau ci-dessus, la septième sur la zone la plus dense du film, la huitième sur la dernière seconde datée ; la neuvième est une découpe à l'échelle 1 de la trame la plus dense du film précédent, la dixième la même découpe dans le film livré — pour juger la lisibilité des étiquettes sans réduction, et l'effet de la dé-collision à l'identique. Pour chacune, deux mesures indépendantes se lisent côte à côte : la date et les noms lus par OCR sur la trame, et l'arbre que git avait à cet instant (`git ls-tree -r` sur le dernier commit antérieur à l'heure du bandeau).
+**Trames clés.** Les vues d’ensemble proviennent du film et sont réduites pour le dépôt. Les images 09 et 10 conservent une découpe à l’échelle 1, et sa date est celle que Gource dessine lui-même en haut, en anglais comme le binaire le fait : la provenance est dans l'image, pas dans une correspondance externe. Six trames sont ancrées sur les jalons du tableau ci-dessus, la septième sur la zone la plus dense du film, la huitième sur la dernière seconde datée ; la neuvième est une découpe à l'échelle 1 de la trame la plus dense du film précédent, la dixième la même fenêtre à la seconde 151 dans le film livré. Les bandeaux datent deux instants distincts ; les découpes éclairent la lisibilité à taille égale. Les images 11 et 12 présentent le film v5 à sa trame finale et dix secondes plus tôt. Pour chacune, deux mesures indépendantes se lisent côte à côte : la date et les noms lus par OCR sur la trame, et l'arbre que git avait à cet instant (`git ls-tree -r` sur le dernier commit antérieur à l'heure du bandeau).
 
 ![2022-08-21 : le premier commit, trois fichiers à la racine](assets/gource/01-2022-08-naissance.jpg)
 
@@ -336,7 +350,7 @@ Un fichier **déplacé ou renommé** compte pour un ajout à son nouveau chemin,
 
 ![2026-09-06 : dix-huit répertoires, la densification](assets/gource/07-2026-09-densification.jpg)
 
-*Bandeau : dimanche 6 septembre 2026, 22:44:12. Neuf mille cent quarante-trois fichiers et dix-huit répertoires de premier niveau — le maximum des huit trames — et l'une des trames les plus denses du film : l'OCR y compte quarante étiquettes, juste sous le pic de la lecture (quarante et une, sur la trame 151). Les noms entiers y voisinent avec les fragments : `screenshots`, `Grothendieck`, `scripts`, à côté de `pro•er`, `ests`, `ra$ing.Backtester`, `-vs-me lpy`. C'est cette trame que découpent les images 09 et 10, à l'échelle 1.*
+*Bandeau : dimanche 6 septembre 2026, 22:44:12. Neuf mille cent quarante-trois fichiers et dix-huit répertoires de premier niveau — le maximum des huit trames — et l'une des trames les plus denses du film : l'OCR y compte quarante étiquettes, juste sous le pic de la lecture (quarante et une, sur la trame 151). Les noms entiers y voisinent avec les fragments : `screenshots`, `Grothendieck`, `scripts`, à côté de `pro•er`, `ests`, `ra$ing.Backtester`, `-vs-me lpy`. Cette trame est découpée dans l’image 10. L’image 09 montre, à la même seconde du film précédent, la même fenêtre avec un bandeau de date différent.*
 
 ![2026-11-26 14:46:43 : l'état final](assets/gource/08-2026-11-etat-final.jpg)
 
@@ -344,7 +358,7 @@ Un fichier **déplacé ou renommé** compte pour un ajout à son nouveau chemin,
 
 ![2026-09-06, la trame la plus dense découpée à l'échelle 1 : hubs en gris, nœuds en transformation en clair](assets/gource/09-2026-09-controle-hubs-echelle-1.jpg)
 
-*Découpe de la seconde 151 du film précédent — une fenêtre de 1920×1080, sans réduction, si bien que chaque nom y garde sa taille de rendu (30 à 38 pixels de haut pour un nom complet). Les deux registres s'y lisent côte à côte : en gris, les étiquettes de hub (`MyIA.AI.Notebooks`, `docs`, `scripts`, `tests`, `prover`) ; en clair, les nœuds qui changent à cette seconde-là (`ICT-Series`, `SymbolicAI`, `GameTheory`, `QuantConnect`, `GenAI`, `SocialChoice`, `Part4-Metaheuristics`, `MGS-vs-mealpy`, `04-NeuroSymbolic-EML-precursor-SL12`). Au centre-gauche, un paquet de noms se chevauchent et aucun ne s'y lit entier : c'est la borne que la dé-collision fait disparaître dans l'image suivante. Avec la suivante, c'est la seule image de la série qui ne soit pas réduite, d'où ses 471 Ko.*
+*Découpe de la seconde 151 du film précédent — une fenêtre de 1920×1080, sans réduction, si bien que chaque nom y garde sa taille de rendu (30 à 38 pixels de haut pour un nom complet). Les deux registres s'y lisent côte à côte : en gris, les étiquettes de hub (`MyIA.AI.Notebooks`, `docs`, `scripts`, `tests`, `prover`) ; en clair, les nœuds qui changent à cette seconde-là (`ICT-Series`, `SymbolicAI`, `GameTheory`, `QuantConnect`, `GenAI`, `SocialChoice`, `Part4-Metaheuristics`, `MGS-vs-mealpy`, `04-NeuroSymbolic-EML-precursor-SL12`). Au centre-gauche, un paquet de noms se chevauchent et aucun ne s'y lit entier : c'est la borne que la dé-collision fait disparaître dans l'image suivante. Les images 09 et 10 conservent chacune leur découpe à cette taille. L’image 09 pèse 471 Ko.*
 
 ![2026-09-06, la même découpe dans le film livré : plus aucune superposition](assets/gource/10-2026-09-controle-decollision-echelle-1.jpg)
 
