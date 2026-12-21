@@ -20,6 +20,18 @@ Des carnets qui ne traitent pas un problème classique pour l'apprendre — ils 
 
 **Critère d'entrée** (carte [#19253](https://github.com/jsboige/CoursIA/issues/19253)) : le carnet vérifie empiriquement un résultat récent — théorème arXiv, preprint de conception de solveurs, garantie d'un mécanisme — avec les outils de la série, et confronte la claim à un oracle indépendant, un certificat ou un témoin vérifiable à la main. La date d'arrivée n'est pas un critère.
 
+## Quelle garantie cherchez-vous à vérifier ?
+
+Pour distribuer les objets d’une enchère combinatoire, on dispose d’offres sur des lots qui se recouvrent. Deux lots individuellement avantageux peuvent demander le même objet. Dans [le carnet sur les enchères](Frontieres-04-CombinatorialAuctions-WDP-VCG-Python.ipynb), les cinq offres donnent 32 sous-ensembles à examiner. Écartez ceux qui sont incompatibles, additionnez les montants des autres et conservez tous les ex æquo. Vous avez de quoi contrôler la formulation du problème en *set packing*.
+
+Que se passe-t-il si un enchérisseur soumet plusieurs offres exclusives ? Si sa capacité de paiement est limitée ? Il faut décider quelles conditions entrent dans le calcul d’allocation et lesquelles interviennent dans les paiements. Retrouver la meilleure allocation sur un exemple ne règle donc qu’une partie de la question posée par le mécanisme de Vickrey, Clarke et Groves. La [théorie des jeux](../../GameTheory/README.md) permet de reprendre le problème du point de vue du déclarant.
+
+Les autres audits se lisent selon l’objet donné au vérificateur.
+
+- **Une solution.** Dans la [planification multi-agent](Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb), rejouez les trajets simultanément. Deux chemins corrects pris séparément peuvent entrer en conflit. Dans [l’ordonnancement de projets](Frontieres-09-RCPSP-Max-Feasibility-Bounds-Python.ipynb), contrôlez aussi les décalages maximaux entre tâches.
+- **Une borne.** Avec les [tableaux couvrants](Frontieres-05-CoveringArrays-Guarantee-Audit-Python.ipynb), un tableau fournit une taille atteignable. Exclure les tailles plus petites demande un autre argument. Le [carnet sur l’approximation](Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) apprend à séparer le rapport obtenu sur une instance de la garantie portant sur toute une classe.
+- **Une politique de recherche.** [Choisir une branche](Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb) et [prédire une coloration partielle](Frontieres-10-NeuralDiving-Coloration-Python.ipynb) interviennent à deux endroits du solveur. Pour chacun, repérez ce que le solveur peut corriger si le modèle se trompe.
+
 ## Objectifs d'apprentissage
 
 1. **Techniques** — construire un oracle indépendant (validateur, certificateur) qui ne partage aucun état avec le solveur audité ; distinguer statut, borne et optimum ; matérialiser un contre-exemple documenté en exécutable.
@@ -53,6 +65,10 @@ La partie n'a **aucun palier lettré** : chaque carnet de la table est une étap
 - **Le verdict honnête.** Frontieres-08 prouve que l'objectif scalarisé `makespan × (B+1) + ergol` est *exactement* lexicographique dès que le budget borne l'ergol, là où le rapport source parlait d'« approximation » ; Frontieres-09 publie un champ `niveau_de_preuve` qui interdit de confondre un écart à une borne calculée avec un écart à un optimum connu ; Frontieres-12 **construit** ses automates au lieu de les invoquer, et affirme leur correction par les propriétés plutôt que de la supposer.
 
 Les jumeaux, les variantes de langage et les écarts de reproductibilité se lisent dans les sections « Jumeaux Frontieres-01 », « Jumeaux Frontieres-11 » et « Covering Arrays : deux langages, trois niveaux de preuve ».
+
+### Reprendre une abstraction à deux échelles
+
+Revenez au [coût de préparation d’une carte](../Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb). Au niveau des régions, deux points de passage peuvent sembler équivalents. Sur le terrain, rejoindre le second depuis le premier impose parfois un long détour. [Le carnet sur la dette d’abstraction](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) permet d’étudier la différence entre le coût annoncé et celui du chemin reconstruit. Comparez sur une même carte le trajet effectivement rejoué, la borne annoncée et l’optimum du graphe complet. Une économie de temps et une perte de qualité peuvent alors être discutées séparément.
 
 ## Prérequis par notebook
 
