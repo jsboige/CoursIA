@@ -21,6 +21,7 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) ou en [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans l'un des deux langages | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) |
+| 02 | Lire une règle, repérer le trou, rédiger le plafond en [Python](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb) | Traduire un régime fictif en opérations licites, laisser une recherche bornée trouver le contournement que la lettre autorise, prouver un plafond et rédiger la correction qui ferme le trou. | Licence avancée, classes et fonctions en Python | [Niches et contournements fiscaux](#niches-et-contournements-fiscaux) |
 
 ### Deux questions entre deux contrats
 
@@ -80,6 +81,12 @@ La variante volontairement fautive mémorise seulement le jour de fin, retient l
 - **Modifier le délai.** Essayez une règle de branche fictive de deux jours fixes, en lien avec L. 1244-4. Après le cas de six jours, testez une durée pour laquelle le nouveau délai diffère de l'ancien.
 - **Prédire le calendrier E.** Un contrat saisonnier de trois jours est suivi sans interruption d'un remplacement de six jours. Écrivez les deux verdicts attendus avant de les comparer au calcul.
 - **Additionner les écarts.** Complétez le calcul de l'écart cumulé et celui de la somme des carences. Dans la lecture `toujours`, pourquoi faut-il exclure le dernier contrat de cette seconde somme ?
+
+### Niches et contournements fiscaux
+
+Le carnet [Droit-02](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb) applique la même démarche en cinq temps à un régime d'épargne **fictif**, écrit pour le carnet et inspiré de la méthode du [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb). On lit la règle article par article, on traduit chaque opération autorisée en code, puis une recherche bornée énumère les séquences licites. Elle trouve un plan que la lettre autorise sans que personne l'ait décrit. Un majorant, vérifié sur chaque opération, prouve qu'aucune séquence ne fait mieux : c'est le plafond. On rédige alors la correction, on mesure l'effet induit qu'elle crée sur les cas légitimes, et un contre-témoin montre ce qu'une correction à moitié rédigée laisse passer.
+
+Python seul, avec la bibliothèque standard, et trois exercices. Aucune règle du carnet n'existe dans un code réel. La qualification d'une opération réelle demande le texte en vigueur, la doctrine et un examen professionnel.
 
 ## Installation — Pratique
 
