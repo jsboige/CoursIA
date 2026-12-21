@@ -36,7 +36,13 @@ def mark_verified_worker_deaths(
         if not run_id:
             continue
         try:
-            jobs = job_deaths.fetch_run_jobs(run_id)
+            # `all_attempts=False` : la sentinelle mesure l'etat COURANT de
+            # main. Inclure les tentatives remplacees ferait entrer dans le
+            # "tous les jobs en echec" des morts deja rejouees -- et une
+            # seule de ces morts, si elle n'etait pas une mort de worker,
+            # ferait echouer le `all(...)` etatcherait le run en rouge de
+            # contenu (mesure 2026-12-20 : run `50514352763`).
+            jobs = job_deaths.fetch_run_jobs(run_id, all_attempts=False)
             failed_jobs = [
                 job for job in jobs
                 if str(job.get("conclusion") or "").lower() == "failure"

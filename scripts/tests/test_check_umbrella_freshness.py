@@ -53,10 +53,10 @@ def test_extract_refs_ignores_short_numbers():
 
 
 def test_extract_paths_accepts_backticked_file_and_dir():
-    body = "livre `docs/ledgers/12204-a3.md` et `MyIA.AI.Notebooks/RL/`"
+    body = "livre `docs/ledgers/12204-a3.md` et `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`"
     assert extract_paths(body) == [
         "docs/ledgers/12204-a3.md",
-        "MyIA.AI.Notebooks/RL/",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/",
     ]
 
 

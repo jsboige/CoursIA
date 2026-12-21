@@ -494,3 +494,102 @@ def test_le_verdict_nomme_l_heure_de_reprise_quand_il_n_a_pas_attendu():
     assert "reset annonce" in verdict["run"], (
         "le verdict doit nommer l'heure de reprise, pas seulement `retente=0`"
     )
+
+
+# --- le contrat entre l'organe et le workflow -------------------------------
+#
+# Temoin de BOUT EN BOUT : la sortie reelle de l'organe, extraite par la
+# commande reelle du workflow.
+#
+# Pourquoi ce temoin existe (defaut du 2026-12-20) : les deux temoins qui
+# veillaient la-dessus passaient tous les deux sans voir le defaut. L'un
+# verifiait que la chaine `reset_at` etait presente dans la commande du
+# workflow, l'autre que la decision portait `quota=EPUISE`. Aucun n'executait
+# l'extraction -- et l'extraction ne rendait RIEN : `reset_at=` etait une cle
+# embarquee dans la ligne de resume `quota=...`, jamais une ligne a part
+# entiere, donc `sed -n 's/^reset_at=//p'` ne trouvait aucune ligne. Le
+# verdict rouge annoncait alors « reset non annonce » alors que l'heure etait
+# connue, et six jambes `PR gate` avaient ete rejouees a l'aveugle le
+# meme jour (mesure du 04/12). Un temoin qui ne fait pas tourner la chaine
+# qu'il surveille ne prouve rien : il faut le mutant.
+
+
+def _motif_extraction_reset() -> str:
+    """Le prefixe de ligne que la commande shippee du workflow extrait.
+
+    La commande du workflow est de la forme `sed -n 's/<prefixe>//p'` : le
+    motif doit etre un prefixe litteral. Une forme plus riche ferait echouer
+    ce temoin, qui doit alors etre mis a jour -- c'est voulu : le temoin
+    verrouille la forme SHIPPEE, pas une copie de celle-ci.
+    """
+    commande = _etape("attente")["run"]
+    motifs = re.findall(r"s/([^/'\n]+)//p", commande)
+    retenus = [m for m in motifs if "reset_at" in m]
+    assert len(retenus) == 1, (
+        f"le workflow doit extraire `reset_at` par une seule commande ; "
+        f"trouve : {motifs}"
+    )
+    motif = retenus[0]
+    assert re.fullmatch(r"\^[A-Za-z0-9_=]+", motif), (
+        f"le motif shippe `{motif}` n'est pas un prefixe litteral : ce temoin "
+        "ne sait l'appliquer que sous cette forme"
+    )
+    return motif[1:]
+
+
+def _appliquer_prefixe(sortie: str, prefixe: str) -> str:
+    """Ce que fait `sed -n 's/<prefixe>//p'` sur une sortie donnee.
+
+    Une seule ligne retenue : le workflow prend la DERNIERE occurrence
+    (`| tail -n1`), et l'organe ne sort qu'une ligne de cette cle.
+    """
+    trouvees = [
+        ligne[len(prefixe):] for ligne in sortie.splitlines() if ligne.startswith(prefixe)
+    ]
+    return trouvees[-1] if trouvees else ""
+
+
+def test_le_reset_annonce_est_reellement_extrait_par_la_commande_du_workflow(
+    tmp_path,
+):
+    """L'extraction shippee rend l'heure du reset annonce.
+
+    C'est le temoin qui tombe quand l'organe cesse d'honorer son contrat
+    « une cle par ligne » : le mutant (revenir a la seule ligne de resume)
+    le fait echouer sur une valeur vide.
+    """
+    prefixe = _motif_extraction_reset()
+    reset = 1796000000
+    fixture = tmp_path / "rate_limit.json"
+    fixture.write_text(
+        json.dumps(
+            {
+                "resources": {
+                    "core": {
+                        "limit": 5000,
+                        "used": 5000,
+                        "remaining": 0,
+                        "reset": reset,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [sys.executable, str(ORGANE), "--from-json", str(fixture), "--dry-run"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=True,
+    )
+    attendu = datetime.fromtimestamp(reset, tz=timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    extrait = _appliquer_prefixe(proc.stdout, prefixe)
+    assert extrait == attendu, (
+        "l'extraction shippee du workflow doit rendre l'heure du reset : "
+        f"attendu `{attendu}`, obtenu `{extrait}`. Sortie de l'organe :\n"
+        f"{proc.stdout}"
+    )
