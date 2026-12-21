@@ -11,9 +11,11 @@ maturity: BETA=95, DRAFT=35, ALPHA=7, TEMPLATE=1
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
 
-Le trading algorithmique transforme les marchés financiers : plus de 60 % des volumes aux États-Unis sont générés par des algorithmes. Cette série vous apprend à construire, tester et déployer vos propres stratégies de trading automatisées sur la plateforme **QuantConnect LEAN** — un framework open-source utilisé par des milliers de quants professionnels. Le parcours va des fondements (cycle de vie d'un algorithme, gestion des données) aux frontières de l'IA (Transformers, RL, LLMs pour signaux de trading).
+# Trading algorithmique avec QuantConnect et LEAN
 
-Le parcours principal progresse par blocs : les **fondations** de l'écosystème QuantConnect (architecture LEAN, univers dynamiques, classes d'actifs), le **trading avancé et la gestion du risque**, l'**Algorithm Framework** modulaire, la **préparation ML** (données alternatives, feature engineering), puis le **machine learning** classique et profond appliqué aux séries temporelles financières, jusqu'à la **production** (RL, LLMs, déploiement). Chaque notebook du parcours s'exécute sur le cloud QuantConnect (offre gratuite) sans installation locale ; les compléments de recherche s'exécutent le plus souvent en local avec des données publiques.
+Le trading algorithmique consiste à traduire une règle de décision en ordres exécutables sur un marché. Avec **LEAN**, le moteur open source de QuantConnect, vous apprendrez à construire une stratégie, à la tester sur des données historiques et à préparer son déploiement. Vous examinerez en particulier les conditions qui permettent de comparer deux backtests. Le parcours va des fondements (cycle de vie d'un algorithme, gestion des données) aux frontières de l'IA (Transformers, RL, LLMs pour signaux de trading).
+
+Le parcours principal progresse par blocs : les **fondations** de l'écosystème QuantConnect (architecture LEAN, univers dynamiques, classes d'actifs), le **trading avancé et la gestion du risque**, l'**Algorithm Framework** modulaire, la **préparation ML** (données alternatives, feature engineering), puis le **machine learning** classique et profond appliqué aux séries temporelles financières, jusqu'à la **production** (RL, LLMs, déploiement). L’offre gratuite de QuantConnect Cloud permet de commencer sans installation locale. Selon le carnet, vous exécuterez le calcul dans QuantBook, reprendrez un exemple dans un projet LEAN ou travaillerez en local avec des données publiques. Les ressources et les données accessibles dépendent du compte.
 
 **À qui s'adresse cette série** : étudiants en finance quantitative, ingénieurs ML souhaitant appliquer leurs compétences aux marchés, et développeurs curieux de trading algorithmique. Le livre de référence est *"Hands-On AI Trading"* (Jared Broad, 2025) — le fichier [BOOK_MAPPING.md](BOOK_MAPPING.md) rattache chaque exemple du livre aux notebooks et projets de la série. Aucun capital de départ n'est nécessaire : tout se passe en backtest et en paper trading.
 
@@ -23,6 +25,19 @@ Le parcours principal progresse par blocs : les **fondations** de l'écosystème
 - **Vous voulez backtester une stratégie** : allez directement dans [`projects/`](projects/README.md), copiez un `main.py` dans votre projet QuantConnect Lab, cliquez Backtest.
 - **Vous voulez comprendre la rigueur méthodologique** : lisez [Pour aller plus loin](#pour-aller-plus-loin) — baselines vérifiées, échelle de complexité des modèles, formalisation Lean du critère de Kelly.
 - Les nombres d'inventaire (carnets par sous-série, maturité) vivent dans le [catalogue généré](../../COURSE_CATALOG.generated.md) et dans les README feuilles ; ce README ne les recopie pas.
+
+### Suivre un signal depuis la donnée jusqu’au résultat du portefeuille
+
+Le plus court chemin pour comprendre un backtest consiste à choisir une seule décision et à reconstruire ce que l’algorithme savait lorsqu’il l’a prise. Gardez côte à côte la date de l’observation, celle où elle devient disponible, celle de l’ordre et celle de l’exécution.
+
+| Étape | Lecture | Contrôle à faire |
+|---|---|---|
+| Construire le signal | [Indicateurs techniques](Python/QC-Py-11-Technical-Indicators-Python.ipynb) et [sentiment des nouvelles](Python/QC-Py-17-Sentiment-Analysis-Python.ipynb) | À quelle heure la barre de prix est-elle complète ? L’article était-il publié à cette heure ? |
+| Apprendre une direction | [Classification supervisée](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) et [campagnes d’entraînement](ML-Training-Pipeline/README.md) | Reconstituer la cible et la comparer à une règle simple avec les mêmes informations disponibles à la date du signal. |
+| Passer au portefeuille | [Projets exécutables](projects/README.md) et [critère de Kelly](kelly_lean/README.md) | Retrouver la quantité commandée, les limites de risque et les frais. Quelles hypothèses du modèle de dimensionnement s’appliquent encore ? |
+| Éprouver le résultat | [Validité des backtests en C#](CSharp/QC-12b-Validite-Backtests-CSharp.ipynb) et [recherche sur données locales](research/README.md) | Changer de période et compter les variantes essayées avant de retenir la stratégie. |
+
+**Comment lire une statistique de marché ?** Prenez l’affirmation selon laquelle le trading algorithmique représenterait « plus de 60 % des volumes aux États-Unis ». Pour la vérifier, il faudrait connaître la période, les marchés couverts et l’unité de mesure. Un gérant qui choisit ses titres lui-même et délègue à un algorithme le découpage de ses ordres entre-t-il dans le décompte ? Cette distinction entre décision et exécution se retrouve dans les modèles de LEAN.
 
 ## Parcours principal
 
@@ -78,6 +93,19 @@ flowchart LR
 ```
 
 Le flux de données traverse cinq modules découplables : l'**Universe** sélectionne les actifs, l'**Alpha** produit les signaux directionnels, la **Portfolio Construction** transforme les signaux en tailles cibles, le **Risk Management** filtre et ajuste ces cibles en continu, et l'**Execution** route les ordres. Chaque module est remplaçable indépendamment — c'est ce qui permet de composer une stratégie complexe sans réécrire l'ensemble.
+
+### Reconstituer la première transaction d’une stratégie
+
+Choisissez une journée où le portefeuille change. Dans le [parcours Python](Python/README.md), repartez du relevé de positions et remontez jusqu’aux observations qui ont déclenché l’ordre. Le premier jour où un indicateur peut être calculé, celui où le modèle le consulte et celui où l’ordre s’exécute peuvent être différents. Une moyenne qui inclut la clôture du jour ne pouvait pas servir à négocier à l’ouverture du même jour.
+
+| Étape | Pièce à conserver | Erreur que l’on peut détecter |
+|---|---|---|
+| [Sélection des titres](Python/QC-Py-05-Universe-Selection-Python.ipynb) | La liste admissible datée et l’information qui a permis d’y entrer | Un titre retenu parce que l’on sait déjà qu’il survivra |
+| [Indicateurs](Python/QC-Py-11-Technical-Indicators-Python.ipynb) | Les barres terminées et la première valeur disponible | Une donnée du futur ou une période d’initialisation incomplète |
+| [Allocation](Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb) et [couverture](Python/QC-Py-08b-Hedging-All-Weather-Python.ipynb) | Les positions cibles et les risques déjà pris par les autres composantes | Plusieurs paris exposés au même mouvement du marché |
+| [Ordres](Python/QC-Py-09-Order-Types-Python.ipynb) | Les quantités demandées, exécutées et encore ouvertes | Un gain calculé sur un ordre que le marché n’a jamais exécuté |
+
+L’Algorithm Framework sépare ces responsabilités. Pour le comprendre, remplacez une composante à la fois. Conservez par exemple les prévisions et modifiez le calcul des poids. Deux portefeuilles provenant des mêmes signaux peuvent avoir des frais et des pertes très différents.
 
 ## Approfondissements
 
@@ -164,6 +192,20 @@ Ces carnets portent chacun une question de recherche avec protocole complet (wal
 |--------|--------------------|
 | [QC-Py-Outils-01-Dataset-Workflow-Python](Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb) | Workflow de gestion des datasets QuantConnect |
 
+### Une prévision correcte suffit-elle à rendre une stratégie rentable ?
+
+Dans [QC-Py-19](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb), la forêt aléatoire classe correctement **84,76 %** des observations de test. Une règle qui prédit toujours la classe majoritaire de l’entraînement obtient **36,59 %**. Si l’on attend la fin de la période de test pour choisir sa classe majoritaire, on obtient **63,41 %**. La première règle pouvait être fixée le jour du départ. Le second calcul décrit, après coup, le changement de composition de l’échantillon.
+
+Les observations bien classées ont toutes le même poids dans ce score. Une petite hausse anticipée et une forte baisse évitée ont pourtant des effets différents sur un portefeuille. Reprenez les fenêtres chronologiques du carnet et ajoutez pour chaque ordre la taille de position et le coût de transaction. Cherchez une fenêtre où le classement des modèles par exactitude change lorsqu’on les classe par résultat net.
+
+Le [cas des nouvelles financières](Python/QC-Py-17-Sentiment-Analysis-Python.ipynb) fait apparaître une autre limite. Le statut *Completed* de l’essai sur QC Cloud entre 2015 et 2024 atteste que l’algorithme a terminé son exécution. Le rendement annualisé, la baisse maximale et le ratio de Sharpe se lisent dans le rapport du backtest référencé dans le carnet. Conservez ce rapport avec le code et les paramètres quand vous comparez deux variantes.
+
+### Choisir le témoin avant d’entraîner le modèle
+
+Le [parcours C#](CSharp/README.md) permet de revenir sur les calculs qui servent d’étalons. Pour une option européenne, on peut comparer l’arbre binomial et Monte-Carlo à un prix de référence en fixant échéance, volatilité et convention de taux. Pour un backtest, on dispose rarement d’une telle référence exacte. Il faut construire un portefeuille témoin accessible aux mêmes dates et lui appliquer les mêmes coûts.
+
+Dans les [recherches autonomes](research/README.md), commencez donc par reconstruire les périodes sur lesquelles les paramètres ont été choisis et celles sur lesquelles on les juge. Ouvrez ensuite le [pipeline d’entraînement](ML-Training-Pipeline/README.md). Le [momentum temporel](ML-Training-Pipeline/QCPipeline-04-L1-TSMOM-Python.ipynb) donne une règle sans apprentissage. Le [LSTM de tendance](ML-Training-Pipeline/QCPipeline-06-L3-Trend-Python.ipynb) exploite plusieurs horizons. Avant de rapprocher deux verdicts, retrouvez pour chacun le panier de titres, les fenêtres, le nombre de répétitions et le test employé. Une comparaison commune peut exiger une nouvelle exécution.
+
 ## Sous-séries du dossier
 
 Le matériel QuantConnect se répartit en zones, chacune avec son README feuille :
@@ -180,13 +222,13 @@ Le matériel QuantConnect se répartit en zones, chacune avec son README feuille
 
 Les deux zones « research » de la série ne sont pas la même chose : `research/` est le hub de recherche autonome (données locales, hors QC Cloud), `Python/research/` regroupe les companions du parcours, exécutés sur QuantConnect Cloud. Chaque zone porte son README feuille.
 
-Une particularité de cette famille : le parcours et la recherche sont en **Python**, tandis que la preuve formelle du dimensionnement de position (critère de Kelly) vit dans le lake **Lean 4** [`kelly_lean/`](kelly_lean/README.md) — présenté sous [Pour aller plus loin](#pour-aller-plus-loin), car il formalise le parcours sans en être une étape.
+Le parcours principal et les travaux de recherche utilisent **Python**. Les [jumeaux C#](CSharp/README.md) permettent d’étudier localement la valorisation des dérivés et la validité des backtests avec .NET Interactive. De son côté, la preuve formelle du dimensionnement de position (critère de Kelly) vit dans le lake **Lean 4** [`kelly_lean/`](kelly_lean/README.md) — présenté sous [Pour aller plus loin](#pour-aller-plus-loin), car il formalise le parcours sans en être une étape.
 
 Les carnets de la famille relèvent de quatre modalités d'exécution : **(a)** quantbook exécuté sur QC Cloud, **(b)** recherche compagnon d'un quantbook, **(c)** recherche autonome locale, **(d)** support de cours à lire (code à copier dans un projet QC). La classification détaillée par carnet vit dans [docs/qc/qc-strategies-status.md](../../docs/qc/qc-strategies-status.md).
 
 ## Installation
 
-1. **Créer un compte gratuit** : [quantconnect.com/signup](https://www.quantconnect.com/signup) — le free tier suffit pour toute la série (backtests illimités dans un quota mensuel de calcul, données depuis 2010, paper trading inclus ; seuls le live trading, les données deep-learning payantes et le GPU cloud sont réservés aux offres payantes).
+1. **Créer un compte gratuit** sur [QuantConnect](https://www.quantconnect.com/signup). Le parcours a été conçu pour des backtests sans limite de nombre dans un quota mensuel de calcul, avec un historique remontant à 2010 et l’accès au paper trading. Vérifiez sur votre compte le quota actuel et la profondeur de l’historique pour chaque classe d’actifs. Le trading réel, certaines données pour l’apprentissage profond et les GPU distants peuvent exiger une offre payante.
 2. **Créer un projet Python** dans QC Lab (File > New Project).
 3. **Copier un `main.py`** depuis `projects/` (par exemple `EMA-Cross-Stocks/`) dans votre projet, puis cliquer Backtest.
 
@@ -210,7 +252,7 @@ Le dépôt ne se limite pas aux notebooks Python : le lake Lean 4 [`kelly_lean/`
 
 > **f\* = (b·p − q) / b**
 
-qui maximise de façon unique le taux de croissance espéré du capital composé. Tout sur-pari (`f > f*`) ou sous-pari (`f < f*`) est strictement sous-optimal. Référence : J. L. Kelly Jr., *A New Interpretation of Information Rate*, BSTJ (1956).
+qui maximise de façon unique le taux de croissance espéré du capital composé. Pour `0 < p < 1` et `b > 0`, dans le domaine admissible `−1/b < f < 1`, tout sur-pari (`f > f*`) ou sous-pari (`f < f*`) est strictement sous-optimal. Référence : J. L. Kelly Jr., *A New Interpretation of Information Rate*, BSTJ (1956).
 
 ```mermaid
 flowchart LR
@@ -226,6 +268,8 @@ flowchart LR
 ```
 
 Sans la couche Lean, la pratique risquerait de s'appuyer sur une formule réputée « standard » mais jamais démontrée ; avec elle, la justification du fractionnement du capital est formellement garantie. Le détail des preuves : [`kelly_lean/README.md`](kelly_lean/README.md) et [`kelly_lean/Kelly.en.md`](kelly_lean/Kelly.en.md).
+
+La [suite sur le biais d’optimisme](kelly_lean/Kelly-02-Companion-Optimist-Bias-Python.ipynb) revient sur une hypothèse décisive de cette formule. La probabilité de réussite du pari y était connue. Remplacez-la par celle du meilleur modèle choisi après de nombreux essais et vous risquez d’augmenter la mise précisément parce que l’estimation était trop favorable. Le [projet Lean](kelly_lean/README.md) distingue le cas canonique, l’extension à deux paris indépendants et les hypothèses qu’il faudrait revoir pour des actifs corrélés.
 
 ### La rigueur méthodologique — baselines vérifiées
 
@@ -249,7 +293,7 @@ flowchart TD
     style DROP fill:#ffebee,color:#721c24
 ```
 
-Les meilleures performances vérifiées (fenêtre alignée 2018-2025) :
+Extrait du [classement historique](../../docs/qc/qc-comparative-backtests.md) sur la fenêtre alignée 2018–2025. Les réserves sur la composition des univers et la reproductibilité figurent sous le tableau.
 
 | Stratégie | Type | Sharpe | CAGR % | MaxDD % | PSR % |
 |-----------|------|--------|--------|---------|-------|
@@ -261,16 +305,20 @@ Les meilleures performances vérifiées (fenêtre alignée 2018-2025) :
 
 \* LeveragedETFMomentum utilise des ETF à levier 3x : profil de risque extrême (MaxDD 53 %), non comparable aux stratégies non leveragées. **TrendFollowing** : ce Sharpe vient d'un état du code cloud antérieur, non reproductible depuis le code versionné du dépôt (le clone du `main.py` du dépôt donne un Sharpe bien inférieur sur une fenêtre différente) — à citer avec ce caveat, pas comme leader incontesté.
 
-Trois enseignements ressortent du comparatif complet : les stars du catalogue ne survivent pas toutes à l'alignement des fenêtres (un Sharpe publié sur une fenêtre glissante peut s'effondrer sur la fenêtre standardisée) ; les composites ne valent que par leur architecture (TrendWeather tient là où une combinaison mal conçue s'effondre) ; et le Sharpe net après frais, pas le Sharpe brut, juge une stratégie. Le catalogue complet des baselines, comparaisons et diagnostics : [docs/qc/qc-comparative-backtests.md](../../docs/qc/qc-comparative-backtests.md).
+Aligner les fenêtres permet de comparer le Sharpe net après frais sur des dates communes. Il reste à vérifier l’univers et la version du code. Le résultat historique de TrendFollowing provient d’un état cloud que le code versionné ne reproduit pas. TrendWeather utilise une liste de titres fixée a posteriori. [L’essai avec univers reconstruit](projects/TrendWeatherPointInTime/README.md) ne franchit pas le seuil préinscrit contre SPY et le portefeuille 60/40. Le [catalogue](projects/README.md) conserve les réserves avec les résultats.
 
 ### L'échelle de complexité des modèles
 
 La sous-série [`ML-Training-Pipeline/`](ML-Training-Pipeline/README.md) applique la même rigueur (walk-forward, multi-seed, Diebold-Mariano) à une question systématique : **quelle complexité de modèle apporte réellement un edge en trading ?**
 
-- **L'échelle de complexité** monte des baselines linéaires jusqu'au **Decision Transformer**, seul modèle à battre significativement les baselines sur le panel nets de frais. L'enseignement central : les modèles **action-based** (qui apprennent directement la politique de trading) surclassent les modèles **forecast-based** (qui prédisent le rendement puis en dérivent une action) — la prédiction de prix est le maillon faible, pas la décision.
+- **L’échelle de complexité** va des références linéaires au **Decision Transformer**. Son avantage initial provenait d’une information future dans le rendement restant à atteindre (*return-to-go*). Après correction, le registre du protocole causal indique `NO BEATS` pour les échelons L1 à L5, y compris le modèle qui choisit directement une action et celui qui prévoit un rendement (PatchTST). Ce résultat est borné aux stratégies, aux panels et aux critères étudiés.
 - **Le curriculum** balaye des familles de modèles sur des tâches de volatilité et de régime : seules quelques familles survivent aux coûts une fois la validation appliquée, le reste — y compris des architectures réputées — ne bat pas les baselines.
 
 Le détail (registre des runs, checkpoints, carnets de recherche, curriculum) vit dans [`ML-Training-Pipeline/README.md`](ML-Training-Pipeline/README.md), [`CURRICULUM.md`](ML-Training-Pipeline/CURRICULUM.md) et [`REGISTRY.md`](ML-Training-Pipeline/REGISTRY.md).
+
+Le [carnet du Decision Transformer](ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb) permet de situer l’erreur. En entraînement, on connaît le rendement qui a suivi chaque décision. En exploitation, l’agent peut se fixer un objectif, mais il ignore encore le rendement qu’il va réaliser. Remplacer le second par le premier au moment du test change l’information dont dispose le modèle. Le carnet donne zéro réussite sur son panel de 25 selon sa règle sigma, avec 24 symboles statistiquement testables. Le registre causal travaille sur 26 symboles. Gardez les dénominateurs et leurs règles avec les résultats.
+
+Pour un projet de fin de cours, partez des [modèles de travaux pratiques](partner-course-quant-trading/README.md) et choisissez dans le [catalogue des projets](projects/README.md) un résultat assorti d’une réserve. Reconstituez le calcul publié, puis modifiez l’hypothèse en cause. Présentez les deux versions en soutenance. Les [sujets d’examen](examens/README.md) donnent des objections à préparer sur le risque, l’exécution des ordres et la validité du test.
 
 ### Ponts vers les autres séries
 
@@ -299,11 +347,11 @@ Le détail (registre des runs, checkpoints, carnets de recherche, curriculum) vi
 
 ### Questions fréquentes
 
-**Sharpe ou CAGR ?** Le CAGR mesure le rendement annualisé ; le Sharpe mesure le rendement ajusté au risque : Sharpe = (rendement − taux sans risque) / volatilité. Un CAGR élevé avec un Sharpe faible signale une stratégie volatile. Un Sharpe supérieur à 0,5 est considéré robuste dans cette série.
+**Sharpe ou CAGR ?** Le CAGR mesure le rendement annualisé ; le Sharpe mesure le rendement ajusté au risque : Sharpe = (rendement − taux sans risque) / volatilité. Un CAGR élevé avec un Sharpe faible signale une stratégie volatile. La valeur de 0,5 est un repère de classement historique. Pour juger la robustesse, il faut aussi examiner l’incertitude, les coûts et les périodes hors échantillon.
 
 **Les performances backtestées sont-elles réalistes en live ?** Non, ou avec une décote significative. Les backtests souffrent de biais connus (look-ahead, survivorship, overfitting) et ignorent le slippage et l'impact de marché réels. La série enseigne le walk-forward et les coûts de transaction précisément pour évaluer la robustesse hors échantillon.
 
-**Peut-on tout exécuter localement sans compte QuantConnect ?** Non. Les carnets du parcours utilisent `QuantBook()`, qui nécessite une connexion au cloud QuantConnect ; les carnets de recherche marqués standalone s'exécutent en local sur données publiques. Créez un compte gratuit pour obtenir votre token API.
+**Peut-on tout exécuter localement sans compte QuantConnect ?** Les recherches autonomes fonctionnent en local avec leurs données et dépendances. Les supports de cours fournissent du code à reprendre dans un projet LEAN. Les expériences reposant sur `QuantBook()` dans QC Cloud nécessitent un compte. Consultez la catégorie du carnet avant de configurer l’accès.
 
 **QuantBook ou QCAlgorithm ?** `QuantBook` est l'API interactive de QuantConnect pour les notebooks : charger des données, calculer des indicateurs, analyser. `QCAlgorithm` est la version production : callbacks (`OnData`, `OnEndOfDay`), portefeuille, moteur d'exécution. Le workflow standard explore en notebook, puis implémente en projet.
 
