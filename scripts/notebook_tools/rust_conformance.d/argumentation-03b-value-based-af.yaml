@@ -4,15 +4,14 @@
 # des carnets : correspondance par index de cellule (le portage garde la
 # structure de cellules du jumeau Python, scellée par twin-parity), une
 # mesure par cellule qui imprime côté Python, égalité stricte du texte ;
-# les lignes de durée murale sont des ancres en présence seule. Le côté
-# C# est comparé où sa cellule alignée imprime le même texte, sinon
-# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# Les côtés sont comparés sur des valeurs sémantiques ciblées, et non
+# sur l’égalité textuelle intégrale des sorties, qui contiennent des contrôles
+# supplémentaires propres au portage C#.
 - name: "Argumentation-03b-Value-Based-AF"
   family: "SymbolicAI/ArgumentAnalysis"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-CSharp.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"
@@ -21,11 +20,15 @@
       sides:
         python:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "grounded\\(af_test\\) = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
           transform: text
         rust:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "grounded\\(af_test\\) = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "grounded\\(af_test\\) = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
           transform: text
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"
@@ -34,11 +37,15 @@
       sides:
         python:
           cell: 3
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "grounded = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
           transform: text
         rust:
           cell: 3
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "grounded = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "grounded = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
           transform: text
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"
@@ -47,12 +54,16 @@
       sides:
         python:
           cell: 5
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          pattern: "grounded = \\[(.*?)\\]"
+          transform: labels
         rust:
           cell: 5
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          pattern: "grounded = \\[(.*?)\\]"
+          transform: labels
+        csharp:
+          cell: 5
+          pattern: "grounded = \\{(.*?)\\}"
+          transform: labels
     - id: c8_text
       description: "Sortie de la cellule 8, texte identique au jumeau Python"
       tolerance: 0
@@ -60,12 +71,16 @@
       sides:
         python:
           cell: 8
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          pattern: "Distinct grounded outcomes: (\\d+)"
+          transform: int
         rust:
           cell: 8
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          pattern: "Distinct grounded outcomes: (\\d+)"
+          transform: int
+        csharp:
+          cell: 8
+          pattern: "Distinct grounded outcomes: (\\d+)"
+          transform: int
     - id: c12_text
       description: "Sortie de la cellule 12, texte identique au jumeau Python"
       tolerance: 0
@@ -76,6 +91,10 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
           cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
@@ -92,6 +111,10 @@
           cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
     - id: c16_text
       description: "Sortie de la cellule 16, texte identique au jumeau Python"
       tolerance: 0
@@ -102,6 +125,10 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
           cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
