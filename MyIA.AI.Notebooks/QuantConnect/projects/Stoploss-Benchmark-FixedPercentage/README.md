@@ -1,67 +1,75 @@
-# Stoploss-Benchmark-FixedPercentage (HandsOn Ex08/01)
+# Stop fixe — à quelle distance du prix faut-il sortir ?
 
-**Asset class:** US Equities (KO)
-**Cloud project ID:** 37362370 (sweep) + 37363104 (buy-and-hold baseline)
+[↑ Projets QuantConnect](../README.md) · [Le stop appris](../Stoploss-Volatility-ML/README.md) · [La couverture par option](../Stoploss-Put-Hedge/README.md)
 
-## Description
+À 100 dollars, un seuil de 95 dollars laisse au titre une marge de 5 %. À 99 dollars, le moindre recul peut provoquer la sortie. Si le cours remonte aussitôt, la protection a aussi privé le portefeuille du rebond. **En rapprochant le stop, que gagne-t-on sur les pertes et que perd-on sur les reprises ?**
 
-Fixed-percentage stop-loss benchmark from Hands-On AI Trading, Section 06, Example 08, part 01. Allocates 100% of the portfolio to KO, places a stop market order `stop_loss_percent` below the price at 9:32 AM on the first trading day of each week, liquidates at the next week's open if the stop was not hit. Book claims: 17/20 of the swept stop distances outperform buy-and-hold KO (Sharpe 0.263); Sharpe collapses for stops tighter than 0.985; published parameter 0.95.
+La première partie de l’exemple 08 du chapitre 06 de *Hands-On AI Trading* fait varier une seule valeur dans la règle hebdomadaire. En parallèle, une seconde simulation achète le même titre, KO, et le conserve.
 
-Sweep (per book footnotes): `stop_loss_percent` from 0.900 to 0.995, step 0.005 = 20 values. Period 2018-12-31 to 2024-04-01, $100k, RAW normalization.
+## Comment lire ce README — Découverte
 
-## How to Run
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour comprendre le paramètre, [suivez une semaine](#objectif--suivre-une-semaine). Comparez ensuite [la référence et trois seuils](#résultats--trois-repères) avant de parcourir [la grille complète](#mesures-sur-les-vingt-seuils). Les [conditions d’exécution](#exécution-et-sources) permettent de distinguer deux essais souvent confondus.
 
-**Lean CLI:** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Stoploss-Benchmark-FixedPercentage"`
-**QC Cloud:** project 37362370, one backtest per `stop_loss_percent` parameter value; baseline project 37363104 (buyhold.py).
+## Objectif — suivre une semaine
 
-## Backtest Metrics
+Le premier jour de bourse de la semaine, [`main.py`](main.py) demande la liquidation de la position restante trente minutes avant l’ouverture. Deux minutes après l’ouverture, à 9 h 32 lors d’une séance ordinaire, il vise une position de 100 % sur KO. Le stop de vente porte sur la quantité demandée à l’achat.
 
-| stop_loss_percent | Sharpe | CAGR | Max DD | Net Profit | vs buy-and-hold (Sharpe) |
-| --- | --- | --- | --- | --- | --- |
-| buy-hold | 0.264 | 7.679% | 36.100% | 47.533% | reference |
-| 0.900 | 0.272 | 7.983% | 31.300% | 49.740% | +0.008 |
-| 0.905 | 0.284 | 8.286% | 30.300% | 51.956% | +0.020 |
-| 0.910 | 0.281 | 8.196% | 29.500% | 51.299% | +0.017 |
-| 0.915 | 0.286 | 8.306% | 28.700% | 52.105% | +0.022 |
-| 0.920 | 0.306 | 8.800% | 27.900% | 55.787% | +0.042 |
-| 0.925 | 0.336 | 9.501% | 25.400% | 61.141% | +0.072 |
-| 0.930 | 0.360 | 10.073% | 24.200% | 65.615% | +0.096 |
-| 0.935 | 0.374 | 10.382% | 23.100% | 68.072% | +0.110 |
-| 0.940 | 0.418 | 11.392% | 22.700% | 76.318% | +0.154 |
-| 0.945 | 0.433 | 11.706% | 22.300% | 78.943% | +0.169 |
-| 0.950 | 0.405 | 10.984% | 21.900% | 72.950% | +0.141 |
-| 0.955 | 0.404 | 10.908% | 21.400% | 72.321% | +0.140 |
-| 0.960 | 0.380 | 10.250% | 21.000% | 67.015% | +0.116 |
-| 0.965 | 0.422 | 11.130% | 20.600% | 74.146% | +0.158 |
-| 0.970 | 0.453 | 11.494% | 20.200% | 77.166% | +0.189 |
-| 0.975 | 0.461 | 11.518% | 19.800% | 77.364% | +0.197 |
-| 0.980 | 0.296 | 7.843% | 24.400% | 48.722% | +0.032 |
-| 0.985 | -0.072 | 1.101% | 28.900% | 5.927% | -0.336 |
-| 0.990 | -0.301 | -1.853% | 30.800% | -9.366% | -0.565 |
-| 0.995 | -0.481 | -2.741% | 24.900% | -13.593% | -0.745 |
+Le paramètre `stop_loss_percent` représente **la fraction du prix courant que l’on conserve pour calculer le seuil**. Le programme multiplie le prix par cette fraction et arrondit au centime. À 100 dollars, `0.95` donne 95 dollars et `0.975` donne 97,50 dollars. Un franchissement déclenche un ordre au marché. Le prix réellement obtenu peut être inférieur au seuil.
 
-## Verdict vs the book
+### Fichiers à comparer
 
-| Claim of the book | Measured on QC Cloud | Verdict |
-| --- | --- | --- |
-| 17 of 20 stop levels beat buy-and-hold KO | **17 of 20** (all but 0.985, 0.990, 0.995) | reproduced exactly |
-| buy-and-hold KO Sharpe 0.263 | **0.264** | reproduced (rounding) |
-| Sharpe collapses for stops tighter than 0.985 | 0.985 is already negative (-0.072); 0.990 and 0.995 fall further (-0.301, -0.481) | reproduced; the threshold is **0.985 inclusive**, not strictly below it |
-| published parameter 0.95 | Sharpe 0.405, CAGR 10.984%, Max DD 21.9%, +0.141 over the baseline | reproduced |
+Dans [`buyhold.py`](buyhold.py), l’achat n’a lieu qu’une fois, le 31 décembre 2018, deux minutes après l’ouverture. La comparaison avec cette référence mesure l’effet de toute la règle hebdomadaire, y compris les sorties et les nouvelles entrées.
 
-The best level measured is **0.975** (Sharpe 0.461, Max DD 19.8%), above the published 0.95. The book presents 0.95 as a choice, not as an optimum, and the curve between 0.940 and 0.980 is flat enough (0.405 to 0.461) that the gap is not a contradiction.
+## Résultats — trois repères
 
-## Method notes
+Le tableau de l’expérience donne un ratio de Sharpe de **0,264** à la conservation, très proche du 0,263 cité dans le livre. Ce ratio rapporte l’excédent de rendement à sa variabilité. Sur la même période, 17 seuils sur 20 dépassent la référence.
 
-- One backtest per stop level, executed serially on the shared QC Cloud node (the organization exposes a single free node, so the runs do not parallelize). The baseline is a separate project.
-- One run (stop 0.990) first completed with an **empty result** — 0 orders, every statistic `-`. A rerun at the same level returned a fully populated row (656 orders) and it is the one carried above. The empty render is a QC-side artifact, not a property of the level; no row in this table comes from a first-render anomaly.
-- `main.py` is the book algorithm at the byte (source commit e025f21), with `stop_loss_percent` driven by `get_parameter`. `buyhold.py` is the baseline project's `main.py`.
+| Fraction | À 100 dollars | Ce qu'on y apprend |
+|---|---|---|
+| 0,950 | 95,00 | Le choix présenté dans le livre atteint un Sharpe de 0,405 et une baisse maximale de 21,9 %. |
+| 0,975 | 97,50 | Le meilleur Sharpe de la grille, 0,461, s’accompagne d’une baisse maximale de 19,8 %. Le choix de ce point après examen de la grille demanderait une validation sur une autre période. |
+| 0,985 | 98,50 | Le Sharpe est déjà négatif, à −0,072. Un seuil plus proche du cours peut aller de pair avec une baisse maximale plus forte. |
 
-## Files
+## Approfondissements — Licence et Master
 
-- main.py - Book algorithm verbatim (commit e025f21), parameter-driven sweep
-- buyhold.py - Buy-and-hold KO baseline (main.py of cloud project 37363104)
+### Mesures sur les vingt seuils
 
-## References
+Le rendement annualisé composé décrit le rythme de croissance du capital. La baisse maximale mesure la plus grande perte depuis un sommet. La dernière colonne soustrait au Sharpe de chaque essai celui de la conservation. Essayez de classer les seuils par baisse maximale, puis par profit net. Les deux classements désignent-ils le même réglage ?
 
-- Hands-On AI Trading, Section 06, Example 08, Part 01 (Benchmark - Fixed Percentage Stop Loss)
+| Fraction | Sharpe | Rendement annualisé | Baisse maximale | Profit net | Écart de Sharpe |
+|---|---:|---:|---:|---:|---:|
+| Conservation | 0,264 | 7,679 % | 36,100 % | 47,533 % | Référence |
+| 0,900 | 0,272 | 7,983 % | 31,300 % | 49,740 % | +0,008 |
+| 0,905 | 0,284 | 8,286 % | 30,300 % | 51,956 % | +0,020 |
+| 0,910 | 0,281 | 8,196 % | 29,500 % | 51,299 % | +0,017 |
+| 0,915 | 0,286 | 8,306 % | 28,700 % | 52,105 % | +0,022 |
+| 0,920 | 0,306 | 8,800 % | 27,900 % | 55,787 % | +0,042 |
+| 0,925 | 0,336 | 9,501 % | 25,400 % | 61,141 % | +0,072 |
+| 0,930 | 0,360 | 10,073 % | 24,200 % | 65,615 % | +0,096 |
+| 0,935 | 0,374 | 10,382 % | 23,100 % | 68,072 % | +0,110 |
+| 0,940 | 0,418 | 11,392 % | 22,700 % | 76,318 % | +0,154 |
+| 0,945 | 0,433 | 11,706 % | 22,300 % | 78,943 % | +0,169 |
+| 0,950 | 0,405 | 10,984 % | 21,900 % | 72,950 % | +0,141 |
+| 0,955 | 0,404 | 10,908 % | 21,400 % | 72,321 % | +0,140 |
+| 0,960 | 0,380 | 10,250 % | 21,000 % | 67,015 % | +0,116 |
+| 0,965 | 0,422 | 11,130 % | 20,600 % | 74,146 % | +0,158 |
+| 0,970 | 0,453 | 11,494 % | 20,200 % | 77,166 % | +0,189 |
+| 0,975 | 0,461 | 11,518 % | 19,800 % | 77,364 % | +0,197 |
+| 0,980 | 0,296 | 7,843 % | 24,400 % | 48,722 % | +0,032 |
+| 0,985 | -0,072 | 1,101 % | 28,900 % | 5,927 % | -0,336 |
+| 0,990 | -0,301 | -1,853 % | 30,800 % | -9,366 % | -0,565 |
+| 0,995 | -0,481 | -2,741 % | 24,900 % | -13,593 % | -0,745 |
+
+### Exécution et sources
+
+Les deux projets utilisent 100 000 dollars au départ, des prix KO non ajustés (`RAW`) et la période du 31 décembre 2018 au 1er avril 2024. Depuis la racine du dépôt, avec [LEAN et les données de marché](../../GETTING-STARTED.md), la commande suivante lance la stratégie. Le code prend **0,99 par défaut**. Pour retrouver le point du livre, fournissez explicitement le paramètre.
+
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Stoploss-Benchmark-FixedPercentage" --parameter stop_loss_percent 0.95
+```
+
+Le projet Cloud `37362370` a été exécuté séparément pour chaque valeur de 0,900 à 0,995, par pas de 0,005. Le projet `37363104` utilise `buyhold.py` comme point d’entrée. Pour 0,990, le premier relevé était vide. La ligne conservée provient du second essai, qui compte 656 ordres. Les journaux bruts ne figurent pas dans ce dossier.
+
+### Sources de la comparaison
+
+La [correspondance avec le livre](../../BOOK_MAPPING.md) identifie la source `e025f21` et une autre mesure à 0,95. Dans le [mode fixe du projet voisin](../Stoploss-Volatility-ML/README.md), la position est soldée en fin de semaine. Le Sharpe de 0,266 obtenu dans cette variante appartient à un calendrier différent.
