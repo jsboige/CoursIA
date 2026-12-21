@@ -2,11 +2,15 @@
 pagetitle: "GenAI - Écosystème IA Générative"
 ---
 
-Ce parcours vous forme à la maîtrise de l'IA générative dans toute sa diversité : générer des images, synthétiser la voix, composer de la musique, produire des vidéos, orchestrer des agents autonomes, et déployer des applications en production. Chaque modalité suit une progression en quatre niveaux, du premier pas avec une API jusqu'aux pipelines multi-modèles de production. Les décomptes par sous-domaine et la maturité de chaque notebook se lisent dans le marqueur `CATALOG-STATUS` en fin de fichier (source autoritative régénérée chaque nuit par `catalog-cron.yml` à 03:37 UTC sur `main`).
+# IA générative — modèles, médias et agents
 
-## Hook — pourquoi cette série
+Cette série présente les modèles qui produisent du texte, des images, de la parole, de la musique et de la vidéo, puis les applications qui les relient à des documents et à des outils. Vous apprendrez à comparer leurs sorties, à orchestrer des agents et à déployer une application dont vous pouvez tester le comportement. Les parcours par modalité proposent une progression en quatre niveaux, du premier pas avec une API jusqu'aux pipelines multi-modèles de production. Les décomptes par sous-domaine et la maturité de chaque notebook se lisent dans le marqueur `CATALOG-STATUS` en fin de fichier (source autoritative régénérée chaque nuit par `catalog-cron.yml` à 03:37 UTC sur `main`).
 
-L'IA générative a transformé la création de contenu en 2024-2026. Un développeur qui sait piloter gpt-image-1 pour générer une illustration, Whisper pour transcrire un podcast, MusicGen pour composer un fond sonore, et orchestrer tout cela via des agents autonomes, possède un avantage décisif sur le marché. Ce parcours ne se contente pas d'énumérer des APIs : il vous apprend à **comprendre** les modèles (leurs forces, leurs limites, leurs pièges), à **comparer** les approches (open-source vs cloud, local vs API), et à **combiner** les modalités dans des pipelines réels.
+<a id="hook--pourquoi-cette-série"></a>
+
+## Pourquoi associer plusieurs modèles dans une application ?
+
+Pour préparer une leçon, on peut produire une illustration avec gpt-image-1, transcrire un podcast avec Whisper, composer un accompagnement avec MusicGen et confier l’enchaînement à un agent. Cette chaîne de production, représentative des usages apparus en 2024–2026, oblige à comprendre les limites de chaque modèle, à comparer les solutions ouvertes et les services cloud et à choisir ce qui s’exécute en local ou par API.
 
 ## À qui s'adresse cette série
 
@@ -23,9 +27,27 @@ L'IA générative a transformé la création de contenu en 2024-2026. Un dévelo
 - **Développer avec des agents IA** (Claude Code, Roo Code) en mode "vibe coding" — formuler les besoins, itérer sur les diffs, automatiser les workflows de développement.
 - **Évaluer la qualité** des sorties générées — métriques objectives (FID, WER, BLEU), validation subjective structurée, comparaison de pipelines.
 
+## Comment lire ce README — choisir un projet et son mode de vérification
+
+### Construire un assistant qui cite ses sources
+
+Commencez par [Texte](Texte/README.md) et posez une question dont vous connaissez la réponse et la source. Avec la [recherche documentaire augmentée](RAG-et-Memoire-Semantique/README.md), conservez la question, les passages retrouvés et la réponse. Si une date est fausse, ouvrez d’abord les passages. Une date absente de la sélection invite à reprendre la recherche. Une date présente et mal reprise invite à étudier la génération.
+
+[Open WebUI](Plateformes-Conversationnelles/Open-WebUI/README.md) est une application web de conversation qui donne accès à des modèles locaux ou distants. Elle gère ses comptes, ses groupes, ses bases documentaires et ses outils. Le [tour de la plateforme](Plateformes-Conversationnelles/Open-WebUI/00-Tour-Plateforme/README.md) suit une conversation depuis le choix du modèle jusqu’au partage et à l’administration. Les [tests Playwright](Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/README.md) permettent ensuite de vérifier ce qu’un autre compte peut ouvrir. Pour intégrer le dialogue à un site WordPress, suivez le parcours [AI Engine](Plateformes-Conversationnelles/AI-Engine-WordPress/README.md).
+
+### Produire un média et en contrôler les transformations
+
+Pour une courte leçon illustrée, gardez le texte de départ, une prononciation difficile et un schéma de référence. Dans [Audio](Audio/README.md), confrontez la narration à sa transcription et réécoutez le passage litigieux. Dans [Image](Image/README.md), vérifiez les relations spatiales du schéma. Avec [Video](Video/README.md), vérifiez encore que le bon élément apparaît au moment où la voix le nomme. Le [rendu neuronal en 3D](3D/README.md) pose une autre question mesurable, celle de la qualité d’une vue laissée hors de l’apprentissage.
+
+### Confier une action à un agent
+
+[Semantic Kernel](SemanticKernel/README.md) sert à relier modèle, fonctions et services. [Vibe-Coding](Vibe-Coding/README.md) place cet agent dans un projet de développement où l’on peut relire les changements et rejouer les tests. Dans [Security](Security/README.md), distinguez la capacité du modèle à accomplir la tâche, le droit d’appeler un outil, la surveillance de l’appel et l’effet constaté. Pour un envoi soumis à confirmation, vérifiez à la fois que le brouillon existe avant accord et qu’aucun envoi n’a encore eu lieu.
+
+Une réponse insatisfaisante ne justifie pas à elle seule de réentraîner le modèle. Fixez d’abord des exemples d’évaluation. Les corpus de [sophismes](FallacyDetection/README.md) et [d’humour](HumorDetection/README.md) montrent notamment pourquoi il faut regarder où les annotateurs divergent. Vous pourrez alors comparer une consigne améliorée, une recherche documentaire et une [adaptation des poids](FineTuning/README.md), puis étudier dans [PostTraining](PostTraining/README.md) comment les préférences ou une récompense vérifiable orientent l’apprentissage.
+
 ## Notebooks
 
-| # | Sous-série | README | Charge | Fil rouge |
+| # | Sous-série | README | Charge | Ce qu'on y apprend |
 |---|-----------|--------|--------|-----------|
 | 1 | 00-GenAI-Environment - Votre point de départ | [README complet](00-GenAI-Environment/README.md) | ~4h | Configuration Docker ComfyUI/Qwen, Whisper, MusicGen, Forge |
 | 2 | Image - Générer, éditer et orchestrer des images | [README complet](Image/README.md) | ~6-8h | Construire un générateur de contenu visuel pour l'éducation |
@@ -41,6 +63,11 @@ L'IA générative a transformé la création de contenu en 2024-2026. Un dévelo
 | 12 | CaseStudies - Projets étudiants | [README complet](CaseStudies/README.md) | (durée libre) | Barbie/Shrek, recettes, chatbot médical, Fort Boyard |
 | 13 | Security - Oversight, contrôle et surface d'attaque des outils | [README complet](Security/README.md) | (durée libre) | Scaling laws d'oversight, interprétabilité du refus, attaques/défenses MCP |
 | 14 | 3D - Neural rendering : NeRF et ses limites | [README complet](3D/README.md) | ~3h | NeRF from scratch + cinq limitations mesurées (Pli 2 Epic #18605) |
+| 15 | FallacyDetection — détection des sophismes | [README complet](FallacyDetection/README.md) | Selon le corpus | Relier la taxonomie des erreurs de raisonnement aux étiquettes disponibles et repérer les catégories absentes. |
+| 16 | HumorDetection — reconnaissance de l’humour | [README complet](HumorDetection/README.md) | Selon le corpus | Comparer les jugements des annotateurs avant d’interpréter le score du modèle. |
+| 17 | Intégrations .NET | [README complet](Integrations-DotNet/README.md) | Selon le projet | Relier un agent C# à des données et suivre les appels entre services avec Aspire. |
+
+Les [intégrations .NET](Integrations-DotNet/README.md) complètent ces parcours pour les développeurs C#. Les [activités de cours](activites/README.md) permettent de partir d’un travail à rendre et de retrouver les briques nécessaires dans la table.
 
 ## Activités de cours
 
@@ -147,10 +174,10 @@ GenAI/
 ├── SemanticKernel/          # Microsoft Semantic Kernel
 ├── FineTuning/              # Fine-tuning de modèles : LoRA/QLoRA/SFT/DPO
 ├── PostTraining/            # Post-training SOTA : SFT/RLHF/DPO/GRPO/RLVR
-├── Aspire/                  # Hosting/observabilité .NET (AppHost, services, OpenTelemetry)
+├── HumorDetection/          # Typologie de l’humour et accord entre annotateurs
 ├── CaseStudies/             # Études de cas étudiants GenAI (4 projets agentiques)
 ├── FallacyDetection/        # Taxonomie + datasets + couverture cross-notebooks fallacy
-├── Integrations-DotNet/     # Hub d'intégrations .NET GenAI (EFCore + CopilotSDK, voir PR #14431)
+├── Integrations-DotNet/     # Aspire, CSharpRepl, CopilotSDK, Orleans, Scrutor et accès aux données
 ├── Plateformes-Conversationnelles/  # Interfaces GenAI conversationnelles (nommées par fonction)
 │   ├── Open-WebUI/          # Tour guidé plateforme + série QA Playwright (30+ tests)
 │   └── AI-Engine-WordPress/ # WordPress comme surface GenAI (Copilot, RAG, serveur MCP)
@@ -218,7 +245,19 @@ Série pédagogique sur [.NET Aspire](https://learn.microsoft.com/en-us/dotnet/a
 
 ### Integrations-DotNet - Hub d'intégrations .NET GenAI
 
-Hub thématique dédié aux **bindings .NET** des API GenAI : EFCore (requêtes compilées sur metadata), CopilotSDK (intégration Microsoft Copilot), et les futurs arrivants (TUnit.Testcontainers, AppHost configurations). Voir [PR #14431](https://github.com/jsboige/CoursIA/pull/14431) pour le contexte de création et la liste à venir.
+Dans les [intégrations .NET](Integrations-DotNet/README.md), suivez une réponse qui arrive en plusieurs fragments. [CopilotSDK](Integrations-DotNet/CopilotSDK/README.md) permet d’observer les événements produits par le SDK. [Aspire](Integrations-DotNet/Aspire/README.md) relie les traces des services et ce que reçoit le client. Si la réponse apparaît d’un bloc dans le navigateur, à quel moment les fragments ont-ils été réunis ?
+
+Pour comprendre la durée de vie des données, comparez une session [CSharpRepl](Integrations-DotNet/CSharpRepl/README.md) et l’état d’un acteur [Orleans](Integrations-DotNet/Orleans/README.md) après redémarrage. [Scrutor](Integrations-DotNet/Scrutor/README.md) permet de retrouver la classe qui traite une requête. Le volet EF Core étudie les requêtes compilées sur les métadonnées. La [proposition initiale](https://github.com/jsboige/CoursIA/pull/14431) décrit aussi les pistes TUnit.Testcontainers et la configuration des AppHosts.
+
+## Approfondissements — comment localiser une erreur dans un assistant documentaire ?
+
+Un assistant cite le règlement de l’an dernier. Pour trouver où intervenir, préparez deux versions du document où seule la date limite d’inscription change. Conservez la même question et la même configuration du modèle pendant les essais.
+
+1. Dans [le carnet de recherche documentaire](RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb), examinez les passages remontés pour la question. Vérifiez la date et la version du document qui les contient.
+2. Donnez directement le bon passage au modèle. S’il cite encore l’ancienne date, examinez la consigne et l’historique de la conversation. S’il la corrige, reprenez la sélection des documents.
+3. Dans [Open WebUI](Plateformes-Conversationnelles/Open-WebUI/README.md), refaites l’essai sur une conversation neuve avec un compte habilité, puis avec un compte qui n’a pas accès à la source. Vérifiez le contenu de la réponse et la possibilité d’ouvrir la pièce citée.
+
+Au terme de l’essai, conservez la question, les passages transmis, la réponse et les droits des comptes de test. Vous pourrez alors vérifier séparément l’effet d’une réindexation, d’un changement de modèle ou d’une correction des permissions.
 
 ## Théorie — Stack self-hosted ⇄ Cloud API
 
@@ -398,11 +437,11 @@ Les notebooks GenAI exposent trois familles d'**outils d'infrastructure** que le
 
 | Outil | Rôle | Référence |
 |-------|------|-----------|
-| **MCP Jupyter** (`mcp__jupyter-papermill__*`) | Exécution kernelisée des notebooks (Python, .NET Interactive, WSL). NB : bug #835 connu — `mcp__jupyter-papermill__*` ne doit **jamais** être appelé naïvement ; re-exécution = `nbconvert --execute` Bash `timeout`-wrap (cf règle F du [CLAUDE.md](../../CLAUDE.md#f-environnement--reparer-ne-jamais-contourner-hard)). | [CLAUDE.md](../../CLAUDE.md) |
+| **MCP Jupyter** (`mcp__jupyter-papermill__*`) | Exécution kernelisée des notebooks (Python, .NET Interactive, WSL). NB : bug #835 connu — `mcp__jupyter-papermill__*` ne doit **jamais** être appelé naïvement ; re-exécution = `nbconvert --execute` Bash `timeout`-wrap (cf règle F du [CLAUDE.md](../../CLAUDE.md#f-environnement--réparer-ne-jamais-contourner-hard)). | [CLAUDE.md](../../CLAUDE.md) |
 | **MCP GenAI hosting** (`scripts/genai-stack/genai.py`) | Validation pre-commit de l'environnement GenAI (services Docker, .env, secrets) | `.claude/rules/genai-config.md` |
 | **MCP QC Cloud** (`mcp__qc-mcp-lite__*`) | Backtest cloud pour notebooks QuantConnect — pas de re-exec locale fictive | [docs/qc/quantconnect.md](../../docs/qc/quantconnect.md) |
 
-**Notebooks GPU-only** : certains notebooks Image/Video sont CUDA-requis (ComfyUI/Qwen) et ne s'exécutent que sur les machines GPU du cluster (po-2023 et po-2024 typiquement). Sur machine CPU-only, ces notebooks sont documentés explicitement et la re-exécution est routée via dashboard workspace + dispatch. Cf règle `F` du [CLAUDE.md](../../CLAUDE.md#f-environnement--reparer-ne-jamais-contourner-hard) — **réparer, jamais contourner**.
+**Notebooks GPU-only** : certains notebooks Image/Video sont CUDA-requis (ComfyUI/Qwen) et ne s'exécutent que sur les machines GPU du cluster (po-2023 et po-2024 typiquement). Sur machine CPU-only, ces notebooks sont documentés explicitement et la re-exécution est routée via dashboard workspace + dispatch. Cf règle `F` du [CLAUDE.md](../../CLAUDE.md#f-environnement--réparer-ne-jamais-contourner-hard) — **réparer, jamais contourner**.
 
 ### Note éditoriale sur les décomptes
 
