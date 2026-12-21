@@ -13,7 +13,7 @@ maturity: BETA=233, ALPHA=5
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ SymbolicAI](../SymbolicAI/README.md)
 
-Tout problème d'IA, du jeu de plateau le plus simple à la planification logistique, se ramène à un même geste : explorer un espace de solutions pour trouver la meilleure. Cette série apprend à **réduire** cet espace plutôt qu'à le parcourir — formaliser le problème pour le rendre calculable, le résoudre par exploration guidée, contraindre les domaines jusqu'à ce que la solution devienne inévitable, ou composer des métaheuristiques quand l'espace est trop vaste pour une garantie.
+La recherche algorithmique consiste à trouver un chemin, une affectation admissible ou une solution de coût minimal dans un espace de possibilités. Du jeu de plateau à la planification logistique, vous apprendrez à formaliser le problème, à guider l’exploration, à réduire les domaines par propagation et à composer des métaheuristiques quand une garantie d’optimalité coûterait trop cher. Vous saurez aussi distinguer ce que le résultat établit sur la solution de ce qu’il établit sur toutes ses concurrentes.
 
 Cette formalisation se voit dans les sorties des carnets. Dans [Search-01-StateSpace](Part1-Foundations/Search-01-StateSpace.ipynb), un aspirateur-robot, un taquin et une recherche d'itinéraire deviennent un seul et même objet mathématique, un espace d'états `(S, s₀, A, T, G)` ; le monde de l'aspirateur y tient en huit états, et sa solution optimale s'affiche sur le graphe d'états. Dans [CSP-01-Fundamentals-Python](Part2-CSP/CSP-01-Fundamentals-Python.ipynb), la carte de l'Australie se résout d'abord par retour arrière, puis par propagation, et les dix-huit solutions se décomposent en six coloriages continentaux, déclinés selon la couleur de la Tasmanie.
 
@@ -28,6 +28,14 @@ Un README de série se lit à plusieurs vitesses. Le principe est exposé à la 
 - **Vous suivez le cœur de la série** : la table du parcours principal, de haut en bas. Chaque étape est la porte d'entrée d'une partie ; le README de la partie porte la table de ses propres carnets, avec les prérequis et les prolongements lettrés.
 - **Vous creusez un palier** : la section [Approfondissements](#approfondissements) — ce qui traverse les cinq parties : les trois familles d'approches et leurs garanties, les lacs Lean, les jumeaux C# et Rust, les ponts vers les autres séries.
 - **Vous cherchez la recherche en cours** : la [partie 5](Part5-Frontieres/README.md) et la [campagne comparative MGS vs mealpy](Part4-Metaheuristics/MGS-vs-mealpy/README.md) ; chaque carnet y nomme le travail dont il part.
+
+### Choisir une méthode selon la réponse attendue
+
+Pour tracer un itinéraire, il faut préciser ce qu’un déplacement coûte et comment reconnaître l’arrivée. Pour établir un calendrier, l’ordre dans lequel on a affecté les rencontres importe peu une fois les dates fixées. Cette différence donne deux entrées dans le cours.
+
+- **Vous devez expliquer une suite de choix.** Partez des [espaces d’états](Part1-Foundations/README.md). Sur un même graphe, annotez chaque nœud du coût déjà payé et d’une estimation du coût restant. Que doit garantir cette estimation pour que l’on puisse s’arrêter à la première solution extraite par A* ?
+- **Vous devez respecter des règles simultanées.** Partez des [domaines et contraintes](Part2-CSP/README.md). Dans les [cas pratiques](Part3-Cas-pratiques/README.md), cherchez d’abord un calendrier admissible. L’exemple ci-dessous montre pourquoi il faut ensuite examiner la fonction à minimiser.
+- **Vous devez rendre une bonne solution à une échéance fixée.** Avec les [métaheuristiques](Part4-Metaheuristics/README.md), gardez la meilleure solution réalisable et son coût au fil des évaluations. Si vous avez aussi besoin d’une garantie, les [frontières de la recherche](Part5-Frontieres/README.md) apprennent à préciser quelle propriété un calcul sur une instance peut établir.
 
 ## Parcours principal — cinq étapes, une par partie
 
@@ -86,6 +94,14 @@ La série juxtapose délibérément trois moyens de réduire un espace de recher
 Un quatrième cas échappe au tableau : quand un adversaire riposte, la recherche devient un jeu — Minimax et élagage alpha-bêta, puis Monte Carlo Tree Search. La partie 1 les traite, et [App-12](Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) les fait s'affronter.
 
 Le choix, en pratique : espace d'états petit et solution optimale requise, A\* avec heuristique admissible ; contraintes complexes sur un domaine discret, CP-SAT ; grands espaces où l'approximation est acceptable, métaheuristiques ; problème NP-difficile sous limite de temps, recherche à grand voisinage dans CP-SAT.
+
+### Un calendrier sportif peut être optimal et mal répartir les déplacements
+
+Dans le [tournoi à six équipes](Part3-Cas-pratiques/App-15-SportsScheduling-Python.ipynb), chaque paire se rencontre une fois. La distance entre les deux villes est la même dans les deux sens. Inverser le terrain change donc **qui voyage**, tout en laissant inchangée la somme des kilomètres. Minimiser cette somme donne la même note à tous les calendriers admissibles.
+
+La correction de l’exercice marque pour chaque équipe les déplacements de plus de 500 km et interdit d’enchaîner deux de ces voyages. Les deux calendriers affichent **7 395 km** et huit longs trajets. Le premier contient un enchaînement interdit, le second aucun. L’écart-type des distances par équipe passe de 268,53 à 257,27 km. C’est une amélioration observée sur ces deux calendriers. Pour établir que la répartition est la meilleure possible, il faudrait optimiser un critère d’équité.
+
+On retrouve les calendriers dans un autre langage avec la [coloration des arêtes](Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb). Représentez chaque équipe par un sommet, une rencontre par une arête et une ronde par une couleur. Deux arêtes qui se touchent doivent recevoir des couleurs différentes. Le graphe permet ainsi de contrôler les simultanéités. Quelle donnée faudrait-il lui rendre pour vérifier aussi les voyages ?
 
 ### Preuves formelles — les lacs Lean 4
 
