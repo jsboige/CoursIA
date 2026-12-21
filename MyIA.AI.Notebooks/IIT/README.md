@@ -4,15 +4,17 @@ pagetitle: "IIT - Integrated Information Theory"
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ Probas](../Probas/README.md)
 
-## Hook — pourquoi cette série
+<a id="hook--pourquoi-cette-série"></a>
 
-La conscience est-elle mesurable ? La Théorie de l'Information Intégrée (IIT), proposée par Giulio Tononi, répond oui : un système est conscient dans la mesure où il intègre de l'information de manière non réductible. Plus formellement, la quantité de conscience d'un système correspond à la valeur **Phi** (big Phi), qui mesure le degré d'intégration causale irréductible. Cette série vous apprend à calculer cette mesure avec **PyPhi**, la bibliothèque de référence du laboratoire Tononi, et à explorer la géométrie informationnelle des systèmes complexes.
+# Théorie de l’information intégrée — calculer Φ et examiner ses hypothèses
+
+La théorie de l’information intégrée (IIT) de Giulio Tononi propose de relier la conscience d’un système à la part irréductible de son organisation causale. Dans la formulation étudiée ici, la grandeur Φ (*big phi*) mesure cette intégration. Avec **PyPhi**, la bibliothèque de référence du laboratoire Tononi, vous apprendrez à la calculer sur des réseaux binaires, à explorer la géométrie de leurs structures de cause à effet et à tester l’influence de la frontière et de l’échelle choisies. L’interprétation de Φ comme quantité de conscience est une hypothèse de la théorie.
 
 Le premier notebook couvre le spectre fondamental : construction de graphes causaux binaires, calcul des Transition Probability Matrices (TPM), définition des sous-systèmes, extraction des Cause-Effect Structures (CES), et exploration des macro-sous-systèmes. Le second approfondit les aspects avancés : partitionnement MIP, répertoires cause-effet, MICE, comparaison big Phi vs small phi, réseaux élargis à 4+ nœuds, coarse-graining et aperçu IIT 4.0. Le troisième est consacré au **coarse-graining et à la question de l'échelle du $\Phi$** : il opérationnalise le module `pyphi.macro` (information efficace de Hoel, énumération des regroupements, comparaison micro/macro) et examine honnêtement la prédiction de *causal emergence*.
 
 ## À qui s'adresse cette série
 
-Étudiants en sciences cognitives, neuroscience computationnelle, et philosophie de l'esprit. Les notebooks (~60-90 min chacun) nécessitent Python 3.9 avec `pyphi` (installé via conda env dédié). Une familiarité avec les graphes et la logique booléenne suffit. Il constitue un complément théorique aux séries [Probas](../Probas/README.md) (modèles probabilistes) et [GameTheory](../GameTheory/README.md) (systèmes multi-agents), avec lesquelles il partage les concepts de causalité et d'interaction.
+Étudiants en sciences cognitives, neuroscience computationnelle, et philosophie de l'esprit. Les carnets PyPhi demandent environ 60 à 90 minutes chacun et utilisent Python 3.9 dans un environnement conda dédié. Les versions C# et les preuves Lean ont leurs propres prérequis. Une familiarité avec les graphes et la logique booléenne suffit. Ce cours constitue un complément théorique aux séries [Probas](../Probas/README.md) (modèles probabilistes) et [GameTheory](../GameTheory/README.md) (systèmes multi-agents), avec lesquelles il partage les concepts de causalité et d'interaction.
 
 ## Comment lire ce README — découverte
 
@@ -21,6 +23,16 @@ Trois vitesses, selon d'où vous arrivez :
 - **En découverte** (la conscience comme quantité calculable, sans prérequis au-delà de Python) : commencez par [IIT-01](IIT-01-IntroToPyPhi-Python.ipynb) — le réseau XOR à 3 nœuds, le premier Φ et la Cause-Effect Structure, construits à la main — ou par son [jumeau C#](IIT-01-IntroToPyPhi-CSharp.ipynb) (le même parcours, moteur PyPhi porté en C# pur, sans NuGet) — puis, si le formalisme vous a pris, [IIT-02](IIT-02-AdvancedTopics-Python.ipynb) démonte la machine (bipartitions MIP, MICE, big Φ).
 - **En licence / master** (un cours à suivre) : le parcours linéaire du notebook 1 au notebook 9 — les fondements PyPhi (1 à 3), la frontière et les théories rivales (4 à 6), puis l'escalier Lean (7 à 9) qui réénonce la controverse en théorèmes. La table [Objectifs → Parcours](#parcours-recommandés) décline ce fil par envie.
 - **En recherche** (une question précise) : entrez par la porte qui la porte — la frontière du système ([IIT-04](IIT-04-Le-Probleme-de-Frontiere-Python.ipynb)), la comparaison exécutable des théories ([IIT-05](IIT-05-Lentilles-et-Dissociations-Python.ipynb) · [jumeau C#](IIT-05-Lentilles-et-Dissociations-CSharp.ipynb)), l'objection Aaronson ([IIT-06](IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb)) ou sa moitié formelle ([IIT-09](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb)) — la table [Notebooks](#notebooks) relie chacun à sa position.
+
+### Quel système mesure-t-on quand on calcule Φ ?
+
+Dans [IIT-01](IIT-01-IntroToPyPhi-Python.ipynb), une matrice indique comment le réseau passe d’un état au suivant. Pour calculer Φ, il faut encore choisir un état et les nœuds dont on étudie ensemble les relations de cause à effet. Le [problème de frontière](IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) montre ce que ce choix engage sur un réseau de quatre éléments.
+
+Le réseau entier ABCD a un Φ nul dans l’état étudié. Les paires AC et BD atteignent chacune **Φ = 1**. PyPhi renvoie BD comme complexe majeur. Les deux paires sont à égalité et l’ordre d’énumération les départage. Si l’on conservait uniquement le nom fourni par le logiciel, on perdrait cette symétrie du résultat.
+
+- **Changer d’échelle** dans [IIT-03](IIT-03-CoarseGrainingMacroPhi-Python.ipynb) revient à regrouper des éléments pour décrire le système. Notez les états que le regroupement rend indiscernables.
+- **Changer de mesure** dans [IIT-05](IIT-05-Lentilles-et-Dissociations-Python.ipynb) demande de préciser les systèmes auxquels chaque mesure s’applique. Dans l’exemple de frontière, l’information effective induite privilégie ABCD sur son domaine de frontières autonomes. AC et BD ne font pas partie de ce domaine.
+- **Changer d’instant** conduit aux [trajectoires causales d’ICT](ICT-Series/README.md). On peut garder le réseau et sa frontière fixes, faire évoluer son état, puis examiner l’effet d’une perturbation. Les expériences de tri abordent ensuite le cas où il faut estimer les transitions elles-mêmes.
 
 ## Objectifs d'apprentissage
 
