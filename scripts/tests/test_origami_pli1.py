@@ -112,7 +112,7 @@ def test_le_marqueur_niege_est_ignore_dans_le_classement():
 
 def test_un_dossier_ouvert_donne_occurrence():
     """Un dossier ouvert a la capture est une occurrence, rien de plus."""
-    faits = _facts = _faits(etat="open")
+    faits = _faits(etat="open")
 
     verdict = pli.classer(faits)
 
@@ -276,3 +276,210 @@ def test_les_limites_sont_rendues_avec_les_effectifs():
 
     assert any("bon objet de cette PR" in limite for limite in rendues)
     assert any("taux de reussite" in limite for limite in rendues)
+
+
+# --------------------------------------------------------------------------
+# Tranche 4 : renommages, remplacements et les trois cas limites.
+# --------------------------------------------------------------------------
+
+def _api_fictive(monkeypatch, issues, chronologies=None, fils=None, pulls=None):
+    """Une API GitHub fictive : le collecteur est mesure sans reseau.
+
+    Le collecteur est ici mesure comme le serait un dossier reel -- issue,
+    fil, chronologie, PR -- mais la reponse est ecrite a la main : le
+    temoin ne depend d'aucun etat du depot.
+    """
+    chronologies = chronologies or {}
+    fils = fils or {}
+    pulls = pulls or {}
+
+    def _gh(*args):
+        route = args[0]
+        for numero, issue in issues.items():
+            if route == f"repos/{pli.REPO}/issues/{numero}":
+                return [issue]
+            if route == f"repos/{pli.REPO}/issues/{numero}/comments?per_page=100":
+                return fils.get(numero, [])
+            if route == f"repos/{pli.REPO}/issues/{numero}/timeline?per_page=100":
+                return chronologies.get(numero, [])
+        for numero, detail in pulls.items():
+            if route == f"repos/{pli.REPO}/pulls/{numero}":
+                return [detail]
+        raise AssertionError(f"route inattendue : {route}")
+
+    monkeypatch.setattr(pli, "_gh", _gh)
+
+
+def test_un_dossier_remplace_par_un_dossier_livre_est_suivi():
+    """Le dossier continue ailleurs : la livraison est etablie, pas perdue.
+
+    Un dossier remplace par un autre dont une PR est fusionnee n'est pas un
+    abandon : le travail a continue, et le remplacement le prouve.
+    """
+    faits = _faits(
+        marqueurs=["abandon"],
+        remplace_par=[201],
+        remplacements=[{"numero": 201, "prs": [{"numero": 77, "fusionnee": True}]}],
+    )
+
+    verdict = pli.classer(faits)
+
+    assert verdict["classe"] == "decision sans code"
+    assert any("#201" in preuve for preuve in verdict["preuves"])
+    assert any("PR #77" in preuve for preuve in verdict["preuves"])
+    assert any("ne concordent pas" in motif for motif in verdict["incertitude"])
+
+
+def test_un_remplacement_sans_livraison_porte_l_incertitude():
+    """Un remplacant qui ne livre rien : l'absence reste une incertitude."""
+    faits = _faits(remplace_par=[201],
+                   remplacements=[{"numero": 201, "prs": []}])
+
+    verdict = pli.classer(faits)
+
+    assert verdict["classe"] != "fusion"
+    assert any("sans livraison etablie" in motif for motif in verdict["incertitude"])
+
+
+def test_une_pr_sans_commentaire_qui_cloture_le_dossier_est_cloturante(monkeypatch):
+    """Cas limite 1 : une PR arrive sans commentaire et cloture le dossier.
+
+    Son corps ne porte aucun lien canonique : seule la chronologie dit
+    qu'elle a ferme l'issue. Elle est donc **cloturante**, pas une cloture
+    administrative.
+    """
+    _api_fictive(
+        monkeypatch,
+        issues={100: {"title": "Dossier livre", "state": "closed", "body": ""}},
+        chronologies={100: [
+            {"event": "cross-referenced",
+             "source": {"issue": {"number": 55, "pull_request": {"url": "u"}}}},
+            {"event": "closed",
+             "source": {"issue": {"number": 55, "pull_request": {"url": "u"}}}},
+        ]},
+        fils={100: []},
+        pulls={55: {"title": "fix(coordination): une correction", "body": "",
+                    "merged_at": "2026-12-01T00:00:00Z"}},
+    )
+
+    faits = pli.collecter(100, "Gouvernance")
+
+    assert faits.cloture == "pr"
+    assert faits.prs[0]["ferme"] is True
+    verdict = pli.classer(faits)
+    assert verdict["classe"] == "fusion"
+    assert "cloturante" in verdict["preuves"][0]
+
+
+def test_une_echeance_depassee_dossier_ouvert_porte_l_incertitude():
+    """Cas limite 2 : l'echeance est un fait, pas une excuse."""
+    faits = _faits(etat="open", echeance="2026-01-10")
+
+    verdict = pli.classer(faits, maintenant="2026-01-20")
+
+    assert verdict["classe"] == "occurrence"
+    assert any("echeance annoncee (2026-01-10) depassee" in motif
+               for motif in verdict["incertitude"])
+
+
+def test_une_source_incomplete_ne_vaut_pas_absence_de_livraison(monkeypatch):
+    """Cas limite 3 : une lecture qui echoue ne prouve aucune absence."""
+    def _gh_casse(*args):
+        if "timeline" in args[0]:
+            raise RuntimeError("chronologie illisible")
+        if "comments" in args[0]:
+            raise RuntimeError("fil illisible")
+        return [{"title": "Dossier dont on ne sait rien", "state": "closed",
+                 "body": ""}]
+
+    monkeypatch.setattr(pli, "_gh", _gh_casse)
+
+    faits = pli.collecter(300, "Recherche")
+
+    assert set(faits.sources_incompletes) == {"fil", "chronologie"}
+    verdict = pli.classer(faits)
+    assert verdict["classe"] == "inconnu"
+    assert any("source incomplete" in motif for motif in verdict["incertitude"])
+
+
+def test_le_collecteur_suit_les_renommages_et_les_remplacements(monkeypatch):
+    """Le renommage et le remplacement sont lus, pas devines."""
+    _api_fictive(
+        monkeypatch,
+        issues={
+            200: {"title": "Consolidation des series", "state": "closed",
+                  "body": "Ce dossier est remplace par #201."},
+            201: {"title": "Suite du dossier", "state": "closed", "body": ""},
+        },
+        chronologies={
+            200: [{"event": "renamed",
+                   "rename": {"from": "Recherche d'un portage Rust",
+                              "to": "Consolidation des series"}}],
+            201: [{"event": "cross-referenced",
+                   "source": {"issue": {"number": 77, "pull_request": {"url": "u"}}}},
+                  {"event": "closed",
+                   "source": {"issue": {"number": 77, "pull_request": {"url": "u"}}}},
+                  ],
+        },
+        fils={200: [{"body": "Dossier repris dans #202."}], 201: []},
+        pulls={77: {"title": "fix(coordination): la suite", "body": "Closes #201",
+                    "merged_at": "2026-12-02T00:00:00Z"}},
+    )
+
+    faits = pli.collecter(200, "Consolidation")
+
+    assert faits.titres == ["Recherche d'un portage Rust"]
+    assert 201 in faits.remplace_par
+    assert 202 in faits.remplace_par
+    assert faits.remplacements[0]["numero"] == 201
+    assert faits.remplacements[0]["prs"][0]["numero"] == 77
+    verdict = pli.classer(faits)
+    assert verdict["classe"] == "decision sans code"
+
+
+def test_un_renommage_ne_cree_pas_d_ecart_de_famille():
+    """Un dossier renomme est compare par son titre d'origine.
+
+    Mesure sur le pilote #13934 (seconde lecture independante) : renomme
+    le 2026-09-05, son titre d'origine relevait de la meme famille que la
+    strate figee. Le titre courant n'a pas a etre le juge.
+    """
+    faits = _faits(famille="Consolidation",
+                   titre="Enrichissement AI-Engine-WordPress : un carnet restant",
+                   titres=["19/20 notebooks sous la norme 1200 c/cell"])
+
+    ecart = pli.ecart_famille(faits)
+
+    assert ecart["renomme"] is True
+    assert ecart["ecart"] is False
+
+
+def test_le_mot_drop_de_rust_n_est_pas_un_abandon():
+    """« le Drop de FFIGCHandle » n'est pas un abandon.
+
+    Mesure : le corps de #14004 (portage C# -> Rust) parle du destructeur
+    `Drop` de Rust ; lu sans distinction de casse, le mot valait un
+    marqueur d'abandon et le dossier passe de `fusion` a `abandon` sur ce
+    seul mot.
+    """
+    corps = ("FFIGCHandle cote Rust comme echo du Drop : le lifetime est "
+             "geree par le destructeur.")
+
+    marqueurs = pli._marqueurs_du_corps(corps)
+
+    assert "abandon" not in marqueurs
+    assert "abandon" in pli._marqueurs_du_corps("dossier drop par la lane")
+    assert "abandon" in pli._marqueurs_du_corps("grain dropped by the lane")
+
+
+def test_les_ecarts_de_famille_sont_comptes_sous_leur_vrai_nom():
+    """Le nom du champ ne doit pas faire croire qu'il compte autre chose."""
+    resultats = [
+        {"numero": 1, "famille": "Portages", "classe": "fusion",
+         "ecart_famille": {"ecart": True}},
+    ]
+
+    compte = pli.effectifs(resultats)
+
+    assert compte["ecarts_famille"] == 1
+    assert compte["erreurs_de_classement"] == 1
