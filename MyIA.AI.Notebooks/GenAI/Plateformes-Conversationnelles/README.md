@@ -1,100 +1,106 @@
-# Plateformes conversationnelles — choisir son interface GenAI
+# Plateformes conversationnelles — De l’atelier d’écriture à la page publique
 
-[← Documentation GenAI](../README.md) | [Open WebUI →](Open-WebUI/README.md) | [AI Engine (WordPress) →](AI-Engine-WordPress/README.md)
+[↑ IA générative](../README.md) · [Open WebUI](Open-WebUI/README.md) · [AI Engine pour WordPress](AI-Engine-WordPress/README.md)
 
-Une plateforme conversationnelle est un produit déployable qui pose une couche de conversation — chat, recherche sur un corpus, outils, assistants — par-dessus des modèles de langage. Cette famille en présente deux, qui répondent à deux terrains : Open WebUI, une plateforme autonome qu'on héberge soi-même, et AI Engine, une extension qui ajoute cette couche à l'intérieur d'un site WordPress. Elle enseigne à s'en servir, à les piloter et à les tester, à choisir entre elles, puis à concevoir les assistants qu'on y déclare : ce que chacun a le droit de faire, et s'il se distingue réellement des autres.
+« Un lecteur m’a dit que mon texte était plat. Par où commencer ? »
 
-Elle s'adresse à qui doit choisir, administrer ou intégrer une telle plateforme, à qui veut apprendre à tester une application d'IA générative, et à qui conçoit un catalogue d'assistants. Les tours, le comparatif et la note de conception se lisent sans prérequis technique ; les carnets demandent de savoir lire du Python, du JSON et une requête HTTP.
+À l’atelier d’écriture de Valmont, vous pouvez poser la question à *Style* ou à *Expression*. L’un vous fait écouter le rythme de vos phrases. L’autre vous parle d’une note tenue trop longtemps. Vous passez de l’un à l’autre avec l’impression d’avoir rencontré deux fois le même professeur.
 
-La famille est nommée par ce qu'elle fait, comme les autres séries de la documentation GenAI, et non par un produit : le bon choix dépend du terrain, pas d'un classement.
+Imaginez maintenant que vous leur confiiez votre manuscrit. Vous aimeriez qu’un comité le relise, qu’un éditeur prépare une notice et qu’un jour les lecteurs puissent la consulter sur le site. Même si les assistants se ressemblent beaucoup, vous avez sans doute un avis assez précis sur celui qui peut lire les commentaires du comité et celui qui peut publier la notice.
 
-## Comment lire ce README
+**À quoi sert de changer d’assistant ?** La réponse tient pour une part aux mots que le modèle choisit. Elle tient aussi à l’endroit où vous travaillez, aux documents qui accompagnent votre demande et aux opérations que le service accepte d’effectuer en votre nom. C’est ce qu’une plateforme de conversation ajoute à la rencontre entre une question et un modèle.
 
-Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+La médiathèque du carnet et la maison d’édition des ateliers WordPress sont fictives. Nous allons les faire travailler ensemble. Pour suivre un texte depuis la première hésitation de son auteur jusqu’à sa présentation en librairie, il faudra apprendre à lire une conversation, une configuration et un résultat d’expérience.
 
-- Vous **découvrez** : suivez le parcours principal dans l'ordre ; chaque plateforme commence par un tour qui se lit sans rien installer.
-- Vous **creusez un palier** : la section « Approfondissements » ajoute le comparatif des deux plateformes et le détail des deux questions de conception.
-- Vous cherchez **ce qui reste ouvert** : « Pour aller plus loin » rassemble ce que la famille mesure sans le trancher.
+## Comment lire ce README — Découverte
 
-## Parcours principal
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-*Niveau Découverte pour les étapes 1 et 2, par leurs tours ; Approfondissement pour les étapes 3 et 4.* Les deux premières étapes sont des dossiers, avec leur propre README.
+- **Vous découvrez les assistants.** Faites les deux visites en images. Cherchez à chaque fois une phrase dont vous pourriez expliquer la présence à l’écran.
+- **Vous choisissez un environnement de travail.** Dessinez le trajet d’un manuscrit et de sa notice, puis consultez [le tableau des usages](#où-vit-le-texte).
+- **Vous intégrez un outil.** Partez du [passage du brouillon à la publication](#qui-peut-publier). Relevez l’identité qui apparaît à chaque étape.
+- **Vous étudiez les réponses du modèle.** Les sorties enregistrées suffisent pour [retrouver les deux professeurs](#reconnaître-une-voix). Une expérience sur quelques mots permet ensuite de mettre la mesure à l’épreuve.
 
-| # | Étape | Ce qu'on y apprend | Public | Pour approfondir |
+## Parcours principal — De la découverte à l’expérimentation
+
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Open WebUI](Open-WebUI/README.md) | Une plateforme autonome, vue par ses deux côtés : comment on s'en sert, dans un tour guidé de ses fonctions, et comment on en garantit la qualité, dans une série de tests de bout en bout avec Playwright. | Utilisateur, futur administrateur, testeur | [Tests de bout en bout avec Playwright](Open-WebUI/Playwright-OWUI/README.md) |
-| 2 | [AI Engine (WordPress)](AI-Engine-WordPress/README.md) | La couche conversationnelle ajoutée à un site de contenu : le tour de l'interface, la carte du plugin, son pilotage par l'API sur une instance jetable, puis ce qu'un navigateur constate et que l'API ne voit pas. | Administrateur ou intégrateur d'un site, développeur d'agents | [Les fonctionnalités par l'API](AI-Engine-WordPress/03-Functional/README.md) |
-| 3 | [Cadrer ce qu'un agent a le droit de faire](cadrer-les-agents.md) | Séparer trois questions qu'on confond — à quoi l'assistant sert, ce qu'il peut proposer d'appeler, si l'appel a le droit d'aboutir — et apparier le mécanisme de cadrage à ce que coûte une erreur. | Concepteur d'assistants, administrateur | [Comparatif des deux plateformes](AI-Engine-WordPress/02-Comparatif/comparatif-owui-vs-ai-engine.md) |
-| 4 | [Différencier plusieurs assistants](differencier-les-assistants.ipynb) | Mesurer si des assistants déclarés comme spécialisés le sont dans leurs réponses : un protocole de sondes, une métrique naïve et ce qu'elle ne permet pas de décider, puis un test qui demande si l'on retrouve l'auteur d'une réponse dont on a caché l'étiquette. | Concepteur d'assistants | [Cadrer ce qu'un agent a le droit de faire](cadrer-les-agents.md) |
+| 01 | [Open WebUI](Open-WebUI/README.md) | Suivre la demande d’un élève dans un espace de conversation autonome. Vérifier la source de la réponse et les droits du groupe. | Découverte | [Visite illustrée](Open-WebUI/00-Tour-Plateforme/README.md) |
+| 02 | [AI Engine pour WordPress](AI-Engine-WordPress/README.md) | Suivre le profil d’un assistant depuis le bureau de l’éditeur jusqu’à la page que consulte le public. | Découverte | [Visite de Maison Valmont](AI-Engine-WordPress/00-Tour-Plateforme/README.md) |
+| 03 | [Cadrer les agents](cadrer-les-agents.md) | Distinguer ce que la consigne demande, les outils proposés au modèle et les droits contrôlés lors d’un appel. | Licence et intégration | [Piloter le site par l’API](AI-Engine-WordPress/03-Functional/README.md) |
+| 04 | [Différencier plusieurs assistants](differencier-les-assistants.ipynb) | Cacher le nom de l’assistant, essayer de le retrouver à partir de ses réponses et interpréter les erreurs. | Licence et master | [Une expérience témoin](#pour-aller-plus-loin--recherche) |
 
-Les étapes 3 et 4 forment une paire, et se posent à l'identique sur les deux plateformes : ce que chaque assistant a le droit de faire, et qui il est réellement.
+## Approfondissements — Licence et master
 
-## Approfondissements
+### Où vit le texte
 
-*Niveau Approfondissement.*
+Dans le tour d’Open WebUI, un tuteur ajoute une petite leçon au poème qu’on lui a demandé. Dans celui d’AI Engine, un assistant accueille le lecteur au nom de la maison d’édition avant même la première question. La salutation est écrite dans le profil. Pour expliquer la leçon, on voudrait lire la consigne du tuteur et refaire l’essai dans un autre fil.
 
-### Autour de 2 — choisir entre les deux plateformes
+À présent, le lecteur demande quels livres publie la maison. Le nom de Valmont dans la salutation suffit à donner à la réponse qui suit un air officiel. Dans le profil étudié, la lecture de la page courante est pourtant désactivée et aucun index du catalogue n’est sélectionné. D’où le modèle tiendrait-il sa réponse ?
 
-Le [comparatif](AI-Engine-WordPress/02-Comparatif/comparatif-owui-vs-ai-engine.md) aligne les deux produits critère par critère : positionnement, fonctionnalités, RAG et embeddings, protocole MCP, extensibilité, sécurité et déploiement, coût. Il ne classe pas un produit au-dessus de l'autre — ils visent des usages différents et cohabitent souvent — mais aide à dire quand l'un convient mieux à un projet donné, avec trois cas : choisir l'un, choisir l'autre, les faire cohabiter. Il se termine par ses limites connues.
+Inventez un livre dont le titre laisse deviner un tout autre sujet que le sien. Préparez une notice publique et un avis confidentiel du comité. Donnez-leur le même titre et placez dans la notice une référence fictive facile à reconnaître. Voici comment choisir un premier terrain d’essai.
 
-Prérequis en plus : aucun.
+| Travail à accomplir | Point de départ | Ce qu’il faut retrouver |
+|---|---|---|
+| Discuter le manuscrit dans un groupe de lecture | [Espaces, groupes et documents dans Open WebUI](Open-WebUI/00-Tour-Plateforme/architecture.md) | Le passage qui a servi à la réponse et le groupe qui peut en consulter la source. |
+| Aider un visiteur à choisir un livre sur le site | [Architecture de l’extension WordPress](AI-Engine-WordPress/01-Architecture/README.md) | Le profil chargé par la page, le modèle appelé et les informations du catalogue qui lui sont parvenues. |
+| Préparer la notice en groupe puis la publier sur le site | [Comparatif des plateformes](AI-Engine-WordPress/02-Comparatif/comparatif-owui-vs-ai-engine.md) | Le texte validé pour le transfert, la personne qui l’approuve et le compte qui le dépose. |
 
-### Autour de 3 — trois couches, et une seule qui tient
+Commencez par poser la question sans fournir de document, puis joignez la notice. Demandez enfin au service de retrouver le livre à partir du titre seul. Réussir avec une fiche jointe laisse encore à éprouver la recherche dans un fonds. L’édition gratuite d’AI Engine étudiée dans les carnets ne fournit pas par son API toutes les opérations nécessaires à cet essai. Les exercices sur corpus synthétique permettent d’en étudier les étapes séparément.
 
-La note [Cadrer ce qu'un agent a le droit de faire](cadrer-les-agents.md) part d'une situation courante : un catalogue d'outils, plusieurs assistants, et la volonté qu'un assistant spécialisé ne déclenche pas les opérations d'un autre domaine. Elle distingue l'intention, portée par le prompt système ; la portée, fixée par le catalogue d'outils attaché ; l'autorité, vérifiée au moment de l'appel. Sa règle : ne jamais faire porter à une couche une garantie qui appartient à une couche plus profonde. Le cloisonnement par persona n'est donc pas une frontière de sécurité.
+Le comparatif s’appuie sur les fonctions documentées en août 2026. Pour l’appliquer à votre projet, ajoutez à chaque ligne la version envisagée, les droits dont vous disposez et le coût d’une séance avec le modèle choisi.
 
-La note compare ce que chaque plateforme prend en charge nativement de la troisième couche, donne un critère de décision — une action réversible se cadre par l'intention, une action irréversible par l'autorité — et fournit la manipulation qui permet de le vérifier sur son propre déploiement : comparer ce qu'un assistant déclare à ce que le point d'accès expose réellement.
+### Qui peut publier
 
-Prérequis en plus : aucun pour la lecture ; un accès d'administration à une plateforme pour refaire le relevé.
+« Prépare la notice pour le comité. » L’assistant rédige un paragraphe. Vous répondez « Parfait, on la garde ». Où vous attendez-vous à retrouver ce texte demain ?
 
-### Autour de 4 — ce que la mesure montre
+La [note de conception](cadrer-les-agents.md) distingue l’**intention** exprimée dans la consigne, la **portée** donnée par les outils que voit le modèle et l’**autorité** contrôlée au moment de l’appel. Appliquez cette distinction au verbe *garder*. L’assistant peut proposer de créer un fichier ou un brouillon. Le service destinataire doit encore décider si le compte qui se présente a le droit d’écrire à cet endroit. La lecture d’un avis privé engage déjà la confidentialité du comité, même si elle ne modifie aucun fichier.
 
-Le carnet [Différencier plusieurs assistants](differencier-les-assistants.ipynb) travaille sur un atelier d'écriture fictif. Parmi ses assistants, deux sont des contrôles placés exprès : une paraphrase d'un autre assistant, et un assistant du même terrain qui adopte une posture différente. Les sondes sont volontairement ambiguës, pour que chaque assistant puisse y révéler son angle.
+Un relevé de la note montre que le catalogue offert à un client extérieur par le protocole MCP est plus large que celui de chacun des assistants du site étudié. Si vous exploitez les deux interfaces, vérifiez l’identité associée à chacune. Qui peut utiliser un outil ? Qui peut en définir un nouveau ? Quels droits conserve le compte de service quand la demande quitte la fenêtre de conversation ?
 
-- **Le recouvrement lexical classe, mais ne décide pas.** Il place bien la paire redondante en tête ; faute de valeur de référence, il ne dit pas si cet écart est grand.
-- **La discriminabilité vient avec son repère.** On retire une réponse, on demande à quel assistant elle ressemble le plus, et on compare au hasard. Dans la sortie enregistrée, l'exactitude vaut 0,47 contre 0,17 pour le hasard.
-- **Un score agrégé ne suffit pas.** La matrice de confusion montre que la paraphrase et son modèle sont systématiquement pris l'un pour l'autre : deux étiquettes, un assistant. Le second contrôle n'est pas reconnu non plus, mais ses réponses se dispersent : ce n'est pas un échange, c'est une absence de signature propre.
-- **La distance entre prompts n'est pas la distance entre réponses.** La paire dont les prompts n'ont presque aucun mot commun est celle dont les réponses se ressemblent le plus. On n'audite pas un catalogue d'assistants en relisant leurs prompts : il faut les faire parler.
+Pour contrôler le résultat, relisez le brouillon depuis le compte de l’éditeur et examinez la page depuis celui du visiteur. Les deux séries donnent de bonnes raisons de poursuivre l’observation après un premier succès.
 
-Le carnet précise que ses valeurs ne se transportent pas d'un modèle à l'autre : ce qu'il transmet est le protocole et la forme des signaux.
+- Dans les [essais Open WebUI](Open-WebUI/Playwright-OWUI/README.md), le scénario censé vérifier la séparation de deux établissements exige deux catalogues de modèles non vides. Le résultat de l’accès entre les espaces figure au journal sans déterminer le verdict.
+- Dans les [essais WordPress](AI-Engine-WordPress/05-Playwright-AI-Engine/README.md), un réglage activé par l’API est bien relu comme actif. À l’ouverture de la page des réglages, le navigateur envoie deux mises à jour qui se chevauchent. À la relecture suivante, l’option est désactivée.
 
-Prérequis en plus : un point d'accès compatible OpenAI servant un modèle de chat, et les paquets `openai` et `numpy`. La collecte des réponses prend quelques minutes.
+Dans votre compte rendu, écrivez qui a observé quoi et à quel moment. Pour l’auteur du manuscrit, la phrase décisive pourrait être « Depuis la page publique, j’ai retrouvé la notice approuvée ». Quelle observation supplémentaire faudrait-il pour le rassurer sur le sort de l’avis du comité ?
 
-## Sous-séries
+### Reconnaître une voix
 
-*Chaque dossier porte son propre niveau, rappelé dans son README.*
+Revenons à *Style* et à *Expression*. Dans le [carnet de la médiathèque](differencier-les-assistants.ipynb), les deux rôles ont été délibérément écrits pour se ressembler. *Relecture* travaille aussi sur la phrase, avec une autre posture. L’expérience pose à chaque assistant les mêmes questions ouvertes. « Je veux écrire une scène dans un port de pêche en 1930. » Allez-vous chercher des archives, construire une scène ou écouter les mots ?
 
-**[Open WebUI](Open-WebUI/README.md).** Une application web libre qui porte ses propres comptes et ses propres rôles, affiche les réponses en flux, interroge des bases de connaissances, donne des outils aux modèles par le protocole MCP et s'administre pour plusieurs organisations. Le dossier l'aborde par un tour de la plateforme, côté utilisateur, puis par une série de tests où chaque module réunit un fichier de tests et un carnet qui en est la couche pédagogique ; la série suit une mission d'ingénieur qualité et se termine par le verdict d'une montée de version. La règle « pas de secret dans les supports » y est posée pour tout le dossier.
+Le premier calcul compare les vocabulaires. L’indice de Jaccard divise le nombre de mots distincts communs par le nombre de mots distincts réunis, une fois les mots fréquents filtrés. *Style* et *Expression* arrivent en tête avec 0,26. À partir de quelle valeur faudrait-il réunir deux entrées du menu ? Le classement seul ne le dit guère.
 
-**[AI Engine (WordPress)](AI-Engine-WordPress/README.md).** Plutôt que de poser une plateforme de chat à côté d'un site, on ajoute la couche conversationnelle dans le site lui-même. Le dossier enseigne à quoi ressemble le plugin, comment il est découpé, ce que son API répond réellement, ce qu'un navigateur constate et que l'API ne voit pas, et ce qu'une installation en service en fait. Ses carnets partagent un terrain commun, une instance jetable au contenu entièrement synthétique ; aucun ne s'adresse à un site en service.
+Le second calcul change la question. Il représente les réponses par des vecteurs de mots pondérés selon leur fréquence dans le texte et dans le corpus, méthode dite TF-IDF. Le vocabulaire et les poids sont calculés sur l’ensemble de la collecte. Pour attribuer une réponse, le programme l’écarte du calcul des profils moyens, puis cherche le profil le plus proche. Sur les sorties conservées, la méthode retrouve l’auteur dans **17 cas sur 36**, soit 0,47 contre 0,17 en choisissant uniformément au hasard.
+
+Lisez la matrice ligne par ligne. Pour ce modèle et les six questions retenues, chaque réponse de *Style* est attribuée à *Expression*, et réciproquement. *Relecture* n’est jamais reconnu non plus, mais ses réponses se répartissent entre quatre autres profils. La première erreur suggère de rapprocher deux rôles. La seconde invite à chercher ce que les questions laissent réellement exprimer à la personne chargée de relire.
+
+Pour décider de conserver un assistant, revenez aussi au texte de l’auteur. Quelle suggestion lui a permis de reprendre son chapitre ? On peut reconnaître une voix avec certitude et rester tout aussi bloqué qu’avant.
 
 ## Installation et prérequis
 
-*Niveau Découverte.*
+Les visites, les schémas, le comparatif et les résultats du carnet se lisent sans compte. Pour refaire une expérience, choisissez son environnement.
 
-| Ce qu'il faut | Pour quoi |
-|---|---|
-| Rien | Lire les tours, le comparatif et la note de conception |
-| Python 3.10 ou plus récent, avec `openai` et `numpy` | Exécuter le carnet [Différencier plusieurs assistants](differencier-les-assistants.ipynb) |
-| Un point d'accès compatible OpenAI servant un modèle de chat, déclaré par les variables d'environnement `COURSIA_LLM_BASE_URL`, `COURSIA_LLM_API_KEY` et `COURSIA_LLM_MODEL` | Ce même carnet : aucune clé n'y est écrite |
-| Une instance Open WebUI et Node.js | Les tests de la série Open WebUI ; son [README](Open-WebUI/README.md#installation-et-prérequis) détaille les besoins |
-| Docker, et l'instance jetable du dossier AI Engine | Les carnets de ce dossier ; son [README](AI-Engine-WordPress/README.md#installation-et-prérequis) détaille les besoins |
+- **Atelier d’écriture.** Prévoyez Jupyter, Python 3.10 ou plus récent, `numpy` et `openai`. Avant de lancer la collecte, définissez `COURSIA_LLM_BASE_URL`, `COURSIA_LLM_API_KEY` et `COURSIA_LLM_MODEL` pour un service de conversation autorisé et compatible. Vérifiez la destination et la prise en charge des paramètres du moteur. Le carnet affiche des extraits et des tableaux. Pour recalculer tous les profils, il faut disposer des réponses complètes.
+- **Open WebUI.** Les [prérequis du parcours](Open-WebUI/README.md#installation-et-prérequis) distinguent les exercices Python, l’inventaire des tests avec Node.js et les essais avec Chromium sur des instances de formation.
+- **WordPress.** Préparez [le site jetable](AI-Engine-WordPress/instance-jetable/README.md) avec Docker Compose. Les [prérequis par atelier](AI-Engine-WordPress/README.md#installation-et-prérequis) indiquent quand un moteur de langage est nécessaire. Certains essais écrivent des pages et modifient la configuration.
 
-Aucun GPU n'est requis par les supports eux-mêmes : le besoin en calcul est celui du moteur de langage que vous servez. Aucun fichier `.env` n'est versionné ; seuls les gabarits `.env.example` documentent les variables attendues.
+Utilisez des textes fictifs. Gardez les paramètres de connexion, les fichiers de session et les traces du navigateur hors du dépôt. Examinez les résultats et les captures avant de les partager.
 
-## Pour aller plus loin
+## Pour aller plus loin — Recherche
 
-*Niveau Recherche.*
+### Quand la question laisse une trace
 
-- **Distinguable ne veut pas dire bon.** Le carnet de l'étape 4 le dit lui-même : des assistants distincts et tous médiocres obtiendraient un excellent score. La distinctivité est une condition nécessaire, jamais suffisante.
-- **Une mesure lexicale.** Le test de discriminabilité voit des mots, pas du sens. Le carnet indique la suite : remplacer la pondération lexicale par des embeddings, sans changer le protocole.
-- **L'autorité, plateforme par plateforme.** La note de l'étape 3 relève ce que chaque plateforme impose nativement et ce qu'elle laisse à l'auteur d'un outil. Refaire ce relevé sur son propre déploiement est la seule façon de s'en servir.
-- **Des vérifications vertes qui ne prouvent rien.** Les deux plateformes en donnent des exemples, par leurs tests de navigateur ; l'étude de cas [Quand la vérification est verte et le système est cassé](../../../docs/reference/verification-verte-systeme-casse.md) en catalogue les classes.
-- **Étendre la famille.** Elle est nommée pour accueillir une troisième plateforme sans réécriture : un nouveau dossier voisin, et un comparatif étendu.
+Imaginez deux assistants qui donnent exactement les mêmes réponses. À la première question, chacun écrit « phare ». Aux suivantes, tous deux écrivent successivement « voile », « écume », « rocher », « marée » et « filet ». Que va prédire le classement du carnet pour le premier « phare » ?
 
-## Ressources
+Retirez cette réponse du profil de son auteur. Chez lui, il ne reste aucune occurrence de « phare ». Chez le voisin, il en reste une. Le calcul attribue donc la réponse au voisin. Il se trompe ainsi à chaque essai, dans les deux sens.
 
-- [Documentation GenAI](../README.md) — les autres séries d'IA générative du dépôt.
-- [Catalogue du cours](../../../COURSE_CATALOG.generated.md) — l'inventaire à jour des carnets, série par série.
-- [Comparatif des deux plateformes](AI-Engine-WordPress/02-Comparatif/comparatif-owui-vs-ai-engine.md) — le tableau structuré.
-- [Spécification du protocole MCP](https://modelcontextprotocol.io) — la référence du protocole que les deux plateformes parlent.
+Retirez maintenant la question entière, donc les deux occurrences de « phare ». Les profils deviennent identiques et les deux scores de proximité valent zéro. La fonction du carnet utilise `argmax` et attribuerait la réponse au premier nom dans l’ordre alphabétique. Notez l’égalité avant cette attribution. Voilà deux résultats très différents pour les mêmes assistants. Ce petit exemple explique comment l’échange systématique des étiquettes peut se produire. Il reste à mesurer la part de cet effet dans les textes de Valmont.
+
+Essayez les deux méthodes sur une nouvelle collecte. Pour la seconde, écartez de tous les profils les réponses à la question évaluée, ajustez le vocabulaire et les poids sur les seules questions restantes et relevez les égalités. Signalez séparément les réponses dont aucun mot ne figure dans le vocabulaire ainsi obtenu. Comparez les résultats par question avant et après la réécriture d’une consigne. Si vous remplacez les mots par des représentations sémantiques, gardez les mêmes découpages. À quelle condition conseilleriez-vous désormais à l’auteur de changer d’assistant ?
+
+## Ressources — Tous niveaux
+
+- [Quand la vérification est verte et le système est cassé](../../../docs/reference/verification-verte-systeme-casse.md) et [méthode de contrôle des pages et des captures](AI-Engine-WordPress/06-Securite-et-Methode/README.md) pour concevoir un essai à partir de l’expérience du lecteur.
+- [Spécification de MCP](https://modelcontextprotocol.io) pour suivre les échanges entre un client et les services qui proposent les outils.
+- [IA générative](../README.md) et [catalogue du cours](../../../COURSE_CATALOG.generated.md) pour poursuivre au-delà des plateformes.
