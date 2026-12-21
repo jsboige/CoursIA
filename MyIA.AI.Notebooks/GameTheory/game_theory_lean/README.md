@@ -12,6 +12,16 @@ historiquement dispersés dans `social_choice_lean/`, `cooperative_games_lean/`,
 en un seul package multi-`lean_lib` aligné sur le modèle éprouvé de
 `decision_theory_lean`.
 
+## Comment lire ce README — du contre-exemple à la propriété générale
+
+Commencez par écrire ce qu’il faudrait exhiber pour réfuter le résultat visé. Dans un appariement stable, ce serait une paire prête à quitter ses partenaires. Dans un partage appartenant au cœur, ce serait un groupe capable de se procurer davantage. Les deux objections se ressemblent, mais le second problème oblige à quantifier sur des ensembles de taille variable.
+
+| Point d’entrée | Ce qu’on y apprend | Objet à suivre dans Lean |
+|---|---|---|
+| [Appariement stable](../SocialChoice/README.md) | Justifier l’absence de paire bloquante après une suite de propositions. | Préférences et partenaires |
+| [Jeux coopératifs](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | Relier la contribution marginale d’un joueur à sa rémunération. | [Valeur de Shapley](CooperativeGames/Shapley.lean) |
+| [Coopération entre programmes](../Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb) | Distinguer une action d’une preuve portant sur une action. | [FairBot](ProgramGames/FairBot.lean) |
+
 ## Statut
 
 - **Type** : Projet Lake multi-module (multi `lean_lib`, racine agrégée)
@@ -231,6 +241,10 @@ Trois sous-modules FR + leurs siblings EN, absorbés depuis l'ancien
   Möbius via la fonction de Möbius du lattice booléen)
 - `shapley_smulGame` / `shapley_addGames` — homogénéité et additivité
   étendues
+
+## Approfondissements — retrouver la dépendance décisive
+
+Dans les jeux coopératifs, reprenez le même joueur et faites-le entrer en premier puis en dernier dans une coalition. Écrivez les deux contributions. Pour obtenir une valeur qui ne privilégie aucun ordre, il faut préciser sur quoi porte la moyenne. Suivez cette opération dans le module de Shapley et cherchez à quel moment le raisonnement utilise la finitude. Revenez ensuite aux exemples d’affectation du cours. Une répartition peut satisfaire un critère d’équité et rester contestée par un groupe. Les énoncés sur la valeur et ceux sur le cœur répondent à deux questions distinctes.
 
 ## Théorème de Bondareva-Shapley — chemin de preuve
 
