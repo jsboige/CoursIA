@@ -1,10 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-20T03:18:37.307815Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-20T09:43:27.836135Z",
    "runners": {
     "myia-po-2027-linux-docker-1": {
@@ -266,12 +262,75 @@
   {
    "ts": "2026-12-21T01:09:44.614869Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-21T08:25:15.749963Z",
+   "runners": {
+    "myia-ai-01-linux-waiter-6": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 20.35,
+       "pool_median_minutes": 5.95,
+       "ratio": 3.42,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-9": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 26.12,
+       "pool_median_minutes": 5.95,
+       "ratio": 4.39,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-1": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 23.17,
+       "pool_median_minutes": 5.95,
+       "ratio": 3.89,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-4": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook-ids gate :: Every PR-added notebook carries a stable id",
+       "duration_minutes": 2.0,
+       "pool_median_minutes": 0.63,
+       "ratio": 3.16,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-10": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: ADK runtime contracts (18)",
+       "duration_minutes": 2.15,
+       "pool_median_minutes": 0.71,
+       "ratio": 3.04,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2027-linux-docker-2": 4,
-  "myia-po-2027-linux-docker-1": 3,
-  "myia-po-2027-linux-docker-5": 3,
+  "myia-po-2027-linux-docker-1": 2,
   "myia-po-2027-linux-docker-4": 2
  }
 }
