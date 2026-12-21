@@ -18,6 +18,20 @@ Trois extensions complètent le panorama. La couverture exacte et les Dancing Li
 
 **Pourquoi cette partie.** Elle est l'alphabet de toute la série : la formalisation en espace d'états, le backtracking et les heuristiques qu'on y construit sont réutilisés tels quels par la programmation par contraintes (Partie 2) et par les notebooks d'application. Mais son véritable enseignement est un réflexe d'ingénieur : chaque algorithme y est présenté comme un compromis — complétude contre mémoire, garantie contre temps de calcul, exploration contre exploitation — et jamais comme une recette. C'est ce réflexe, plus que tel ou tel algorithme, qui distingue celui qui applique une bibliothèque de celui qui choisit une stratégie.
 
+## Quel travail peut-on éviter lors de la prochaine recherche ?
+
+Sur une carte fixe, vous pouvez partir de presque rien. Conservez pour chaque carrefour le meilleur prix auquel vous l’avez atteint et le chemin qui vous y a conduit. [La recherche à coût uniforme](Search-02-Uninformed.ipynb) vous donne alors une référence. Avec [A*](Search-03-Informed.ipynb), une estimation du trajet restant change l’ordre des visites. En comparant les deux tracés, cherchez les carrefours qu’A* a pu ignorer et l’argument qui justifie cette économie.
+
+Une carte sert rarement une seule fois. À partir de la troisième étape, le cours se divise selon ce que vous pourrez réutiliser.
+
+| La prochaine demande | Calcul à conserver | Décision à justifier |
+|---|---|---|
+| Un autre taquin construit avec les mêmes pièces | Les distances dans des [problèmes simplifiés](Search-03b-PatternDatabases.ipynb) | À quelles conditions la distance consultée reste-t-elle une borne pour le problème complet ? |
+| Le même trajet après la fermeture d’une rue | Les coûts encore valides lors de la [réparation locale](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | Quelles valeurs faut-il corriger pour pouvoir garantir de nouveau le chemin ? |
+| Une succession de trajets sur le même terrain | Des passages entre régions ou un [champ de directions](Search-03g-Amortir-La-Planification-Python.ipynb) | Au bout de combien de requêtes le temps économisé compense-t-il la préparation ? |
+
+L’expérience sur les cartes quadrillées donne un sens précis à cette dernière question. Une frontière de région placée le long d’un mur offre peu de passages. Décalez le même découpage et le nombre de connexions à préparer peut changer. Relevez séparément le coût initial, le coût d’une requête et la longueur du trajet obtenu. Vous pouvez gagner du temps en acceptant un détour. Il faut alors le mesurer.
+
 ## Comment lire ce README (Découverte)
 
 Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par les ponts inter-séries. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
@@ -121,6 +135,14 @@ Le fil relaxation / arrondi / convexité, cinq accrétions de Search-9 :
 ### Paysage SDP factorisé en deux langages
 
 [Search-09b en Python](Search-09b-SpuriousMinima.ipynb) et [son compagnon C#](Search-09b-SpuriousMinima-CSharp.ipynb) comparent coupes exhaustives et relaxation SDP numérique, puis recensent des départs de l'ascension factorisée. Le C# pilote les calculs et appelle CVXPY/CLARABEL et NumPy via Python.NET. Les perturbations échantillonnées ne certifient pas un maximum local.
+
+### Du chemin à la population de solutions
+
+Sur un itinéraire, le prédécesseur d’un état aide à reconstruire la réponse. Pour une tournée commerciale, vous pouvez partir d’un ordre de visite complet et le modifier. [La recherche locale](Search-04-LocalSearch.ipynb) entretient une solution courante. [L’algorithme génétique](Search-05-GeneticAlgorithms.ipynb) conserve une population. Le passage de l’une à l’autre pose une question de représentation. Que reste-t-il d’une bonne tournée lorsque vous croisez deux permutations ?
+
+Reprenez d’abord le moteur élémentaire et comptez les évaluations. En passant aux [bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives.ipynb), retrouvez qui assure la sélection, la variation et le remplacement. Le [solveur exact sur le voyageur de commerce](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) donne ensuite une référence pour chiffrer l’écart d’une tournée. Le [prolongement vers la finance et les modèles de langage](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) oblige à expliciter de nouveau ce qui constitue un candidat et ce que coûte son évaluation.
+
+On retrouve cette différence entre **trouver et borner** en fin de parcours. La [programmation linéaire](Search-09-LinearProgramming.ipynb) accepte certaines solutions fractionnaires. Pour un problème entier de maximisation, sa valeur optimale donne un plafond. La [recherche par séparation et évaluation](Search-12-BranchAndBound-Borne-LP-Python.ipynb) peut ainsi abandonner tout un sous-arbre dès que son plafond ne dépasse plus la meilleure valeur réalisable connue.
 
 ## Progression
 
