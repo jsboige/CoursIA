@@ -13,6 +13,12 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 - **Vous voulez construire le jeu de données** : le carnet 05 est le point d'entrée ; il produit les couples (scénario, nœud) et les splits déterministes, et la section « Chaîne des phases » en dessous dit ce qui reste à venir.
 - **Vous cherchez l'état d'avancement** : la chaîne des phases et les trois briques de données de la Phase 2 sont detaillees plus bas, avec le lien de suivi de chaque tranche.
 
+### Que doit reconnaître le classifieur ?
+
+Une objection peut viser la vérité d’une prémisse ou le raisonnement qui mène à la conclusion. Commencez par écrire deux arguments qui partagent la même conclusion. Changez seulement le lien entre les prémisses et celle-ci. Dans [la taxonomie](Fallacy-01-taxonomy-intro-Python.ipynb), cherchez l’étiquette qui décrit ce lien et le passage du texte qui motive votre choix.
+
+Avant de lancer un entraînement, ouvrez [l’inventaire des corpus](Fallacy-02-fallacy-datasets-landscape-Python.ipynb). Un jeu de données qui délimite les arguments d’un texte n’indique pas nécessairement si l’un d’eux contient un sophisme. Et une classe générale dans un corpus peut regrouper plusieurs feuilles de l’arbre théorique. Les 27 classes nominales rapprochées de 894 feuilles dans [l’étude de couverture](Fallacy-03-taxonomy-coverage-gap-Python.ipynb) donnent un rapport de tailles. Pour conclure que telle forme précise est reconnue, il faut encore aligner les définitions et examiner des exemples.
+
 ## Parcours principal (Découverte)
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -20,7 +26,7 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 | 01 | [Fallacy-01-taxonomy-intro-Python.ipynb](Fallacy-01-taxonomy-intro-Python.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 02 | [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | Paysage des datasets annotés en accès réel (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 03 | [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | Écart de couverture taxonomique académique vs Argumentum (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
-| 04 | [Fallacy-04-coverage-matrix-Python.ipynb](Fallacy-04-coverage-matrix-Python.ipynb) | Matrice de couverture cross-notebooks N×M (sophismes, formalismes, domaines, preuve) + heatmap (≥ 3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 04 | [Fallacy-04-coverage-matrix-Python.ipynb](Fallacy-04-coverage-matrix-Python.ipynb) | Matrice de couverture N×M des carnets de la série (sophismes, formalismes, domaines, preuves), carte de chaleur et relevé des consignes avec leurs cellules sources (≥ 3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 05 | [Fallacy-05-dataset-builder-Python.ipynb](Fallacy-05-dataset-builder-Python.ipynb) | Phase 2, tranche A : produit cartésien Scénarii × taxonomies, équilibrage par exposant $\alpha$, splits déterministes sans fuite de scénario, prompts sans circularité (3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 
 ## Approfondissements (Découverte)
@@ -31,6 +37,12 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 - **la chaîne des phases**, avec le livrable et le statut de chaque phase, detaillee juste apres ;
 - **l'inventaire des SAE Qwen**, qui est le gate de succès de l'EPIC : [_research/qwen_sae_inventory.md](../_research/qwen_sae_inventory.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+### Du nom d’une classe à une épreuve indépendante
+
+Dans [la matrice de couverture](Fallacy-04-coverage-matrix-Python.ipynb), partez d’une case « Étiqueter », « Choisir » ou « Argumenter » et retrouvez le commentaire de la cellule source. Un commentaire qui donne la consigne d’étiquetage, une justification de réponse et un exemple d’argument ne constituent pas les mêmes données d’apprentissage. Changez une règle de détection et observez quels cas deviennent ambigus.
+
+[La construction du jeu de données](Fallacy-05-dataset-builder-Python.ipynb) répartit d’abord les scénarios entre les ensembles d’entraînement, de validation et de test. Ainsi, deux textes issus du même scénario ne donnent pas au modèle l’occasion de reconnaître au test l’histoire qu’il vient de voir à l’entraînement. Distinguez les combinaisons prévues par ce plan, les paires de textes effectivement générées et celles dont l’étiquette a fait l’objet d’une vérification indépendante.
 
 ## Chaîne des phases
 
@@ -75,7 +87,7 @@ Huit groupes de colonnes : `text_<lang>`, `desc_<lang>`, `example_<lang>`, `link
 
 Deux voies complémentaires, pas exclusives :
 
-1. **Corpus académiques annotés réellement obtenables** — déjà mesurés en Phase 1 dans [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) (Logic 13 + MAFALDA L2 23 = 27 classes après déduplication de 9 doublons). Le paysage montre un écart de **plus d'un ordre de grandeur** avec la taxonomie Argumentum : couverture ~3 % des feuilles et ~2 % des nœuds (mesuré dans [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb)). C'est utile mais structurellement limité : aucune académie n'a produit 1407 fine-grained fallacies étiquetées.
+1. **Corpus académiques annotés réellement obtenables** — déjà mesurés en Phase 1 dans [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) (Logic 13 + MAFALDA L2 23 = 27 classes après déduplication de 9 doublons). Le paysage montre un écart de **plus d'un ordre de grandeur** avec la taxonomie Argumentum : le nombre de classes fusionnées représente ~3 % du nombre de feuilles et ~2 % du nombre de nœuds (mesuré dans [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb)). Ce rapport de tailles laisse à établir la correspondance sémantique feuille par feuille. Les deux corpus étudiés ne fournissent pas d’annotations pour chacun des 1 407 sophismes d’Argumentum.
 
 2. **Corpus synthétique par produit cartésien Scénarii × taxonomies** — Argumentum fournit aussi `Cards/Scenarii/Argumentum Scenarii - Cards.csv` (167 scénarii en 7 catégories, copie verbatim dans [data/argumentum_scenarii_cards.csv](data/argumentum_scenarii_cards.csv), licence dans [data/NOTICE-SCENARII](data/NOTICE-SCENARII)). Le produit cartésien avec les deux taxonomies hors racine, `167 × (1407 sophismes + 222 vertus) = 272 043` couples (scénario, nœud), fournit, par construction, **un couple étiqueté par construction pour chaque nœud** — une consigne, pas une annotation validée (état des trois briques ci-dessous) — et les vertus donnent au classifieur la classe « argument sain » sans laquelle il ne verrait que des sophismes. La génération du label est triviale (c'est le second facteur du couple) ; la production du `body` est le travail de la Phase 2 — typiquement via un LLM conditionné à l'étiquette (template par sophisme, paraphrase, validation humaine sur un échantillon). Cette voie est **la seule** qui porte la couverture uniforme de la taxonomie qu'aucun corpus naturel ne donne, et c'est ce qui justifie l'échelle des phases 3-5.
 
