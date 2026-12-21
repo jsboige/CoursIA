@@ -37,6 +37,14 @@ Le fil du parcours : le mécanisme d'adaptation et son réglage (`00a`, `00b`), 
 4. **Combiner** plusieurs adaptateurs spécialisés — vecteurs de tâche, interpolation, TIES, DARE — ou router chaque requête vers l'expert compétent
 5. **Calculer** le budget mémoire d'un pas d'entraînement et dire ce que la parallélisation échange contre de la communication
 
+### Quelle partie du modèle doit changer ?
+
+Gardez un jeu d’exemples que l’entraînement ne verra jamais. Faites répondre le modèle de départ avec une consigne explicite, puis avec les informations nécessaires dans le contexte. Un échec dû à l’absence d’un document conduit naturellement vers [la recherche documentaire](../RAG-et-Memoire-Semantique/README.md). Si les informations sont là et que le modèle reproduit mal la forme ou la tâche, vous disposez d’une base pour mesurer l’effet d’un ajustement.
+
+Avec [LoRA construit à la main](FT-00a-LoRA-from-scratch-Python.ipynb), repérez la matrice qui reste gelée et les deux matrices entraînables dont le produit fournit la correction. [Les hyperparamètres](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) méritent deux expériences distinctes. Fixez le rang et faites varier le facteur d’échelle. Puis changez le rang tout en maintenant ce facteur constant. Sinon, augmenter la capacité de l’adaptateur modifie en même temps l’amplitude appliquée.
+
+Le transfert sur Fashion-MNIST donne un contrôle visible. Pour les deux extrêmes des trois réglages à rang 4, lorsque `alpha/r` passe de 0,5 à 2, la norme du produit `BA` divisée par le rang descend de 0,3592 à 0,2353, tandis que la norme de la correction effectivement ajoutée monte de 0,7184 à 1,8824. Il faut donc retrouver dans le code la quantité multipliée par `alpha/r` avant d’interpréter une courbe de normes.
+
 ## Parcours principal — parcours et prérequis
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Calcul | Pour approfondir |
@@ -59,6 +67,12 @@ Quatre carnets lettrés démontent l'adaptation de bas rang avant de la délégu
 | 00b | [Réglage rang × alpha](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) ([C#](FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb)) | L'ablation du réglage `r × alpha` sur une mini-tâche Fashion-MNIST : ce que le rang achète, ce que l'échelle `alpha/r` dégrade, et la trajectoire d'exactitude sur six époques. | CPU |
 | 00c | [La même adaptation avec `peft`](FT-00c-LoRA-SOTA-Comparison-Python.ipynb) | L'adaptation déléguée à `peft.LoraConfig` : mêmes invariants sans écrire la classe, puis le format portable de l'adaptateur — sauvegarde, rechargement, fusion dans le modèle de base. | CPU |
 | 00d | [LoRA et QLoRA face à face](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb) | La question que la quantification 4-bit ne tranche pas : `bitsandbytes` ne convertit que les couches `Linear`. Ce qu'elle atteint se mesure donc avant d'exécuter — la part convertible d'un modèle donné, comparée sur trois architectures. | CPU |
+
+### Choisir ce que l’exemple enseigne
+
+[La quantification avec QLoRA](FT-02-QLoRA-Quantization-Python.ipynb) porte sur la représentation du modèle de base et son coût mémoire. [L’ajustement supervisé](FT-03-Supervised-FineTuning-SFT-Python.ipynb) apprend à reproduire une réponse de démonstration. Dans [l’apprentissage de préférences](FT-04-RLHF-DPO-Python.ipynb), deux réponses à la même demande peuvent être comparées sans que l’une soit une référence parfaite. Un changement de budget mémoire et un changement de signal pédagogique sont donc deux choix séparables.
+
+Pour préparer le [post-entraînement](../PostTraining/README.md), conservez le modèle de départ, l’adaptateur, les données de validation et quelques erreurs typiques avant et après ajustement. Réservez des formulations nouvelles pour éprouver ce qui se transfère au-delà du format de vos démonstrations.
 
 ## Installation
 
