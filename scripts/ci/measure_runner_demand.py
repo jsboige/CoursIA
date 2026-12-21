@@ -29,7 +29,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlencode
@@ -57,6 +57,11 @@ from runner_demand_analyse import (  # noqa: E402
     parse_time,
 )
 
+# L'organe de reprise du quota (#30383). Il est pure et testable : c'est lui
+# qui lit le reset annonce et qui dit s'il vaut la peine d'attendre. La
+# decision qu'il rend est reprise telle quelle par `gh_api` ci-dessous.
+import wait_quota_reset as wqr  # noqa: E402
+
 EXIT_OK = 0
 EXIT_BROKEN = 2
 PER_PAGE = 100
@@ -79,8 +84,124 @@ _TRANSIENT_HTTP = re.compile(r"HTTP 5\d\d")
 GH_API_ATTEMPTS = 3
 GH_API_BACKOFF_SECONDS = 2.0
 
+# Reprise sur quota epuise (#17397, mesure du 20/12). La collecte 24 h est
+# morte a 04:19:26Z sur `HTTP 403 -- API rate limit exceeded for user ID`,
+# apres ~50 min de collecte, sans rien ecrire : le travail etait perdu et le
+# message ne nommait pas l'heure du reset.
+#
+# Deux bornes, et aucune n'est un duree en dur dans le workflow : la decision
+# d'attendre appartient a `wait_quota_reset.decision()`, qui lit le reset
+# annonce (l'appel `rate_limit` ne consomme rien) et le comparant a
+# l'instant present.
+RESET_CAP_SECONDS = 1800.0
+# Un seul couple (attente, rejeu) par appel : le seau se recharge, l'appel
+# qui suit passe. Au-dela, l'organe abandonne en nommant le reset -- une
+# attente sans fin immobiliserait la collecte sur un appel qui ne repassera
+# pas.
+MAX_RESET_WAITS = 2
 
-def gh_api(endpoint: str) -> object:
+
+def _iso_utc(instant: float | None) -> str:
+    """L'instant annonce, en ISO UTC -- le meme format que l'organe de reset.
+
+    L'heure est formatee ici, a partir de la lecture du seau, et non reprise
+    d'un champ de `Decision` : les deux tranches restent independantes, et
+    l'appelant n'a pas a attendre le contrat d'un autre organe.
+    """
+    if instant is None:
+        return ""
+    return datetime.fromtimestamp(instant, tz=timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+
+
+def _gh_api_run(endpoint: str) -> tuple[int, str, str]:
+    """Execute l'appel et rend (code, stdout, stderr).
+
+    Point d'injection : les temoins rejouent la logique de reprise sans
+    lancer `gh`.
+
+    `--include` est demande : la reponse du serveur porte les en-tetes du
+    seau qui a refuse l'appel (`x-ratelimit-remaining`,
+    `x-ratelimit-reset`), et c'est la seule source autoritee -- voir
+    `_decouper_sortie` et `_lecture_depuis_entetes`.
+    """
+    completed = subprocess.run(
+        ["gh", "api", "--include", endpoint],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    return completed.returncode, completed.stdout, completed.stderr
+
+
+def _decouper_sortie(sortie: str) -> tuple[dict[str, str], str]:
+    """Separe les en-tetes HTTP du corps quand ils sont concatenes.
+
+    `gh api --include` ecrit les en-tetes, une ligne vide, puis le corps.
+    Une sortie sans en-tetes (un `gh` qui n'en ecrit pas, une sortie
+    capturee autrement) est rendue telle quelle : le corps reste le corps.
+    """
+    for separateur in ("\r\n\r\n", "\n\n"):
+        if separateur in sortie:
+            entete, corps = sortie.split(separateur, 1)
+            break
+    else:
+        return {}, sortie
+    entetes: dict[str, str] = {}
+    for ligne in entete.splitlines():
+        if ":" not in ligne:
+            # La premiere ligne est le statut ("HTTP/2.0 200 OK").
+            continue
+        cle, _, valeur = ligne.partition(":")
+        entetes[cle.strip().lower()] = valeur.strip()
+    return entetes, corps
+
+
+def _lecture_depuis_entetes(entetes: dict[str, str]) -> wqr.Lecture | None:
+    """La lecture du seau portee par la reponse qui a refuse l'appel.
+
+    Source autoritee : les en-tetes de la reponse decrivent le seau qui a
+    refuse, donc son instant de reset. La lecture `/rate_limit` est un
+    AUTRE seau et ne doit pas la remplacer.
+
+    Mesure du 20/12 a 04:32Z, meme jeton, meme seconde : `gh api user` rend
+    403 avec `X-Ratelimit-Remaining: 0` et `X-Ratelimit-Reset` a
+    04:43:25Z, pendant que `gh api rate_limit` rend 200 avec
+    `core remaining=4380` et un reset a 04:54:47Z. Les deux lectures
+    decrivent deux fenetres differentes, ecart de 682 s. Lire le seau
+    dans `/rate_limit` revient donc a attendre une fenetre qui n'est pas
+    celle qui bloque.
+    """
+    restant = entetes.get("x-ratelimit-remaining")
+    reset = entetes.get("x-ratelimit-reset")
+    if restant is None and reset is None:
+        return None
+    try:
+        restant_int = int(restant) if restant is not None else None
+    except (TypeError, ValueError):
+        restant_int = None
+    try:
+        reset_f = float(reset) if reset is not None else None
+    except (TypeError, ValueError):
+        reset_f = None
+    return wqr.Lecture(
+        ok=True,
+        restant=restant_int,
+        reset=reset_f,
+        raison="en-tetes de la reponse refusee",
+    )
+
+
+def gh_api(
+    endpoint: str,
+    *,
+    executer: Callable[[str], tuple[int, str, str]] | None = None,
+    lire: Callable[[], wqr.Lecture] | None = None,
+    dormir: Callable[[float], None] | None = None,
+    maintenant: Callable[[], float] | None = None,
+) -> object:
     """Lit un endpoint de l'API GitHub, en rejouant un 5xx transitoire.
 
     Mesure fondatrice (04/12) : deux passes consecutives sur une fenetre de
@@ -90,33 +211,78 @@ def gh_api(endpoint: str) -> object:
     normalement deux minutes plus tard. Un 5xx ne dit rien des donnees : la
     page se rejoue, elle ne conclut pas quatre heures de collecte.
 
-    Un ``rate limit`` garde son chemin immediat (``RateLimitError``) : rejouer
-    un quota epuise le consomme, il ne le rend pas.
+    Un ``rate limit`` ne se rejoue pas immediatement -- rejouer un quota
+    epuise le consomme, il ne le rend pas -- mais il ne condamne plus la
+    collecte : l'organe lit le reset annonce, **attend qu'il passe** quand il
+    est proche, et **rejoue le meme appel**. La reprise se fait donc a
+    l'endroit exact de l'echec, et les tranches deja collectees ne sont pas
+    perdues (mesure du 20/12 : la collecte 24 h rendait `exit 2` et n'ecrivait
+    rien apres ~50 min de travail).
+
+    Quand le reset est hors de la borne, l'echec **nomme l'heure du reset** :
+    un abandon nomme est rejouable, un abandon nu ne l'est pas.
+
+    L'heure du reset est lue dans les **en-tetes de la reponse qui a
+    refuse**, pas dans `/rate_limit` : les deux ne decrivent pas le meme
+    seau (mesure du 20/12 a 04:32Z, meme jeton et meme seconde : la
+    reponse refusee annonce `remaining=0` et un reset a 04:43:25Z, quand
+    `gh api rate_limit` rend `remaining=4380` et un reset a 04:54:47Z).
+    `/rate_limit` reste un repli pour un `gh` qui n'ecrirait pas
+    d'en-tetes.
     """
     detail = ""
-    for attempt in range(1, GH_API_ATTEMPTS + 1):
-        completed = subprocess.run(
-            ["gh", "api", endpoint],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        if completed.returncode == 0:
+    transients = 0
+    reprises = 0
+    # Les dependances par defaut sont resolues a l'APPEL, pas a la definition :
+    # un temoin qui remplace `time.sleep` doit voir son remplacement.
+    if executer is None:
+        executer = _gh_api_run
+    if lire is None:
+        lire = wqr.lire_rate_limit
+    if dormir is None:
+        dormir = time.sleep
+    if maintenant is None:
+        maintenant = time.time
+    while True:
+        code, sortie, erreur = executer(endpoint)
+        entetes, corps = _decouper_sortie(sortie)
+        if code == 0:
             try:
-                return json.loads(completed.stdout)
+                return json.loads(corps)
             except json.JSONDecodeError as exc:
                 raise MeasurementError(
                     f"gh api returned invalid JSON for {endpoint}"
                 ) from exc
-        detail = completed.stderr.strip() or completed.stdout.strip()
+        detail = erreur.strip() or corps.strip()
         if "rate limit" in detail.lower():
-            raise RateLimitError(f"gh api rate-limited for {endpoint}: {detail}")
-        if attempt < GH_API_ATTEMPTS and _TRANSIENT_HTTP.search(detail):
-            time.sleep(GH_API_BACKOFF_SECONDS * attempt)
+            # La lecture du seau vient d'abord de la REPONSE qui a refuse :
+            # ses en-tetes decrivent le seau qui bloque. `/rate_limit` en
+            # decrit un autre (mesure du 20/12, 04:32Z) : c'est un repli,
+            # pour un `gh` qui n'ecrirait pas d'en-tetes.
+            lecture = _lecture_depuis_entetes(entetes) or lire()
+            verdict = wqr.decision(
+                lecture, maintenant(), cap_seconds=RESET_CAP_SECONDS
+            )
+            if verdict.retente and reprises < MAX_RESET_WAITS:
+                reprises += 1
+                if verdict.attendre > 0:
+                    dormir(verdict.attendre)
+                continue
+            # Le seau n'est epuise que si `remaining` est nul : sinon l'heure
+            # du reset ne designe rien et la nommer induirait en erreur.
+            reset_annonce = ""
+            if lecture.ok and lecture.restant == 0 and lecture.reset is not None:
+                reset_annonce = _iso_utc(lecture.reset)
+            raise RateLimitError(
+                f"gh api rate-limited for {endpoint}: {detail} ; "
+                f"reset annonce : {reset_annonce or 'aucun (quota lu comme libre ou illisible)'} ; "
+                "rejouer apres ce reset"
+            )
+        if transients < GH_API_ATTEMPTS - 1 and _TRANSIENT_HTTP.search(detail):
+            transients += 1
+            dormir(GH_API_BACKOFF_SECONDS * transients)
             continue
         raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
-    raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
 
 
 def _run_endpoint(repo: str, start: datetime, end: datetime, page: int) -> str:
