@@ -1,64 +1,55 @@
-# Mon Premier Projet Foundry — Counter
+# Premier projet Foundry — jusqu’où peut descendre un compteur ?
 
-Projet Foundry créé dans le cadre du notebook [SC-01-Setup-Foundry-Python](../00-Foundations/SC-01-Setup-Foundry-Python.ipynb). Premier contrat Solidity avec tests unitaires.
+[↑ Contrats intelligents](../README.md) · [SC-01 · Prendre en main Foundry](../00-Foundations/SC-01-Setup-Foundry-Python.ipynb) · [Préparer les outils](../scripts/README.md)
 
-## Contrat : Counter.sol
+Le compteur vaut zéro. Vous demandez de retirer une unité, puis vous relisez zéro. Deux explications restent possibles. Le contrat a pu accepter l’appel en laissant le compteur inchangé. Il a aussi pu refuser l’opération. **Comment distinguer ces deux comportements dans un test ?**
 
-Compteur simple en Solidity 0.8.28 avec protection contre l'underflow.
+L’exercice de SC-01 commence ici, dans [`Counter.sol`](src/Counter.sol). Le carnet affiche les sources d’un premier exemple nommé `Hello`. Dans ce projet, on suit une valeur entière et on apprend à vérifier à la fois le changement d’état et le motif d’un refus.
 
-| Fonction | Type | Description |
-|----------|------|-------------|
-| `increment()` | `public` | Augmente `count` de 1 |
-| `decrement()` | `public` | Diminue `count` de 1 (revert si `count == 0`) |
-| `getCount()` | `public view` | Retourne la valeur de `count` |
-| `count()` | `public view` | Getter automatique (variable `public`) |
+## Comment lire ce README — Découverte
 
-**Protection underflow** : `require(count > 0, "Cannot decrement below zero")` empêche le décrément en dessous de zéro. Solidity 0.8+ a des checks natifs pour l'underflow arithmétique, mais le require explicite fournit un message d'erreur clair.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Crayon en main, [prévoyez le résultat des appels](#suivre-le-compteur), puis confrontez vos réponses aux assertions. Pour exécuter les tests, [vérifiez les imports](#retrouver-la-bibliothèque-de-test) dans ce projet avant de [compiler](#compiler-et-tester-en-local).
 
-## Tests : Counter.t.sol
+## Suivre le compteur
 
-4 tests Foundry couvrant les cas nominal et edge :
+Le contrat conserve un entier non signé `uint256`. À la création, il vaut zéro. Appelez deux fois `increment()` puis une fois `decrement()`. La suite des états est `0 → 1 → 2 → 1`. La déclaration publique de `count` donne automatiquement une fonction de lecture `count()`. Le contrat en définit une seconde, `getCount()`.
 
-| Test | Cas de test |
-|------|-------------|
-| `testIncrement` | Incrémentation successive (0 -> 1 -> 2) |
-| `testDecrement` | Décrémentation (2 -> 1) |
-| `testDecrementZero` | Revert attendu quand `count == 0` |
-| `testPublicGetter` | Cohérence entre `count()` (auto) et `getCount()` (explicite) |
+Dans [`Counter.t.sol`](test/Counter.t.sol), `setUp()` crée un compteur neuf pour chaque test. On peut donc lire les quatre expériences dans n’importe quel ordre.
 
-## Utilisation
+| Test | Observation attendue | Ce qu'on y apprend |
+|---|---|---|
+| `testIncrement` | Les lectures donnent 0, puis 1, puis 2. | Vérifier aussi l’état initial et la valeur intermédiaire. |
+| `testDecrement` | Après deux ajouts et un retrait, il reste 1. | Préparer l’état nécessaire pour isoler l’opération étudiée. |
+| `testDecrementZero` | Le retrait à zéro échoue avec `Cannot decrement below zero`. | Annoncer à Foundry le refus attendu avant de provoquer l’appel. |
+| `testPublicGetter` | Les deux lectures donnent 1 après un ajout. | Comparer une valeur connue et l’accord des deux accès au même état. |
+
+La condition `require(count > 0, …)` intervient avant la soustraction. Si l’on se contentait du contrôle arithmétique de Solidity, le retrait à zéro échouerait encore, avec un autre motif. C’est pourquoi `vm.expectRevert` précise ici le message attendu.
+
+## Approfondissements — Licence et Master
+
+### Retrouver la bibliothèque de test
+
+Placez-vous dans `mon-premier-projet`. La [configuration locale](foundry.toml) cherche les bibliothèques dans `lib/`. Le test importe `forge-std/Test.sol` et le script de création importe `forge-std/Script.sol`. La seule présence de `forge` dans le terminal ne résout aucun de ces imports.
+
+Le [script principal du cours](../scripts/setup.sh) installe `forge-std` dans le projet voisin `foundry-lib`. Si le fichier `../foundry-lib/lib/forge-std/src/Test.sol` existe et si `lib/forge-std` est libre, vous pouvez réutiliser cette copie sous Linux, macOS ou WSL. Le chemin du lien part du dossier `lib` qui va le contenir.
 
 ```bash
-# Compiler
-forge build
-
-# Lancer les tests
-forge test -vv
-
-# Formater
-forge fmt
+mkdir -p lib
+ln -s ../../foundry-lib/lib/forge-std lib/forge-std
 ```
 
-## Structure
+Vérifiez que `lib/forge-std/src/Test.sol` est maintenant lisible. Si la bibliothèque manque aussi dans le projet voisin, installez la version de [référence du cours](../foundry-lib/foundry.lock) dans le projet courant avec `forge install --no-git foundry-rs/forge-std@v1.15.0`. Cette autre option télécharge la dépendance dans `lib/`.
 
-```
-mon-premier-projet/
-├── src/
-│   └── Counter.sol          # Contrat Counter
-├── test/
-│   └── Counter.t.sol        # Tests Foundry
-├── script/
-│   └── Counter.s.sol        # Script de déploiement
-├── foundry.toml              # Configuration Foundry
-└── README.md
+### Compiler et tester en local
+
+Le contrat et ses tests demandent une version compatible avec `^0.8.28`. Le projet ne fixe aucune version précise du compilateur. Pour reproduire l’essai avec Solidity 0.8.28, utilisez les commandes suivantes. Le premier lancement peut télécharger le compilateur.
+
+```bash
+forge build --use 0.8.28
+forge test --use 0.8.28 -vv
+forge fmt --check
 ```
 
-## Documentation Foundry
+Avec Forge 1.7.1, Solidity 0.8.28 et `forge-std` 1.15.0, les quatre tests passent sur une copie locale du projet reliée à la bibliothèque voisine. L’option `--check` contrôle le format sans réécrire les fichiers. Le [script de création](script/Counter.s.sol) contient une séquence de diffusion. Les tests se suffisent à eux-mêmes et ne demandent ni compte ni déploiement.
 
-- [Foundry Book](https://book.getfoundry.sh/) — documentation officielle
-- [Forge CLI](https://book.getfoundry.sh/reference/forge/) — commandes forge
-- [Testing](https://book.getfoundry.sh/forge/tests) — guide de test Foundry
-
-## Auteurs
-
-Nabil Chartouni, Lucas Majerczyk, Wilfrid Wangon Zekou — TP Smart Contracts 2026.
+Pour poursuivre, proposez un cinquième test qui ramène le compteur de 1 à 0, provoque le refus, puis relit la valeur. Le [guide des tests Foundry](https://book.getfoundry.sh/forge/tests) détaille les assertions disponibles.
