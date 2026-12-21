@@ -10,7 +10,9 @@
     bases, dimension finie, formule de Grassmann ;
   - `Linear.ApplicationsLineaires` — chapitre 3, sections 3.A, 3.B et 3.D :
     applications linéaires, noyau, image, théorème fondamental (3.21),
-    inversibilité et isomorphismes.
+    inversibilité et isomorphismes ;
+  - `Linear.Polynomes` — chapitre 4 : facteur linéaire et zéro (4.6),
+    factorisation et zéros d'un exemple exact.
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Cette tranche est FR seule ; les jumeaux `_en` (convention #4980) sont une
@@ -19,3 +21,4 @@
 import Linear.EspacesVectoriels
 import Linear.DimensionFinie
 import Linear.ApplicationsLineaires
+import Linear.Polynomes
