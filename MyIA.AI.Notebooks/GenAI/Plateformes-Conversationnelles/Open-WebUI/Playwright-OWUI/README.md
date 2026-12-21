@@ -1,4 +1,4 @@
-# Playwright-OWUI - Tests E2E pédagogiques pour Open WebUI
+# Playwright et Open WebUI — Peut-on ouvrir la nouvelle version aux classes ?
 
 <!-- CATALOG-STATUS
 series: GenAI-Open-WebUI
@@ -7,284 +7,165 @@ breakdown:
 maturity: 
 -->
 
-[← Open WebUI](../README.md) | [↑ Plateformes conversationnelles](../../README.md) | [AI Engine (WordPress) →](../../AI-Engine-WordPress/README.md)
+[↑ Open WebUI](../README.md) · [Plateformes conversationnelles](../../README.md) · [Tour de l’interface](../00-Tour-Plateforme/README.md)
 
-Cette série enseigne le test de bout en bout avec Playwright sur une application réelle : Open WebUI, une plateforme de chat d'IA générative. Le sujet change la nature de l'exercice. On n'y teste pas un formulaire ou une liste de tâches, mais une application dont les réponses arrivent en flux, varient d'un essai à l'autre, prennent un temps imprévisible et dépendent de ce que chaque instance a configuré. La série suit une mission : tenir le rôle d'ingénieur qualité d'une flotte d'instances partagées entre plusieurs écoles, de la prise en main de l'outillage jusqu'à la question d'un jour de mise en production — peut-on livrer, oui ou non ?
+La première classe se connecte demain à huit heures. Le professeur doit pouvoir choisir le modèle du cours, les élèves interroger un document et chaque école retrouver son propre espace. Le rapport de la répétition générale vient d’arriver. La connexion fonctionne. Le chat a répondu au deuxième essai. Le test d’accès au panneau d’administration ne retrouve plus un bouton. Le scénario intitulé « isolation des données » est au vert.
 
-Elle s'adresse aux étudiants et aux développeurs qui veulent apprendre à tester une application d'IA générative, et aux testeurs qui connaissent le test d'interface classique et découvrent ce que le non-déterminisme lui fait. Il faut savoir lire du TypeScript et du Python ; aucune pratique préalable de Playwright n'est supposée.
+Quel résultat allez-vous vérifier en premier ?
 
-Chaque module réunit deux artefacts. Le fichier TypeScript `.spec.ts`, exécuté par Playwright, est le moteur de test : il contient les tests commentés qui servent de matière. Le carnet Jupyter du même module en est la couche pédagogique : il raconte l'étape, lit le fichier de tests, en dresse l'inventaire sans lancer de test, et propose des exercices en Python. Les carnets s'exécutent donc sans navigateur ni instance en ligne ; les tests, eux, demandent une instance.
+Ce rapport est fictif. Il tient dans une cellule du [carnet d’introduction](00-Parcours-QA-OWUI.ipynb). Vous pouvez ouvrir le fichier TypeScript qui contient le scénario d’isolation et lire ce qui le ferait échouer. Vous y trouverez une raison de vous intéresser de près à l’une des réussites.
 
-## Comment lire ce README
+Playwright permet de conduire le navigateur comme le ferait un utilisateur et d’interroger directement l’API du service. Dans Open WebUI, un clic peut lancer un calcul dont la durée et les mots de la réponse varient. Vous allez apprendre à choisir **le moment où regarder, la propriété à vérifier et la décision que le résultat permet de prendre**.
 
-Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+## Comment lire ce README — Découverte
 
-- Vous **découvrez** : suivez le parcours principal dans l'ordre, en commençant par le carnet chapeau ; les carnets se lisent sans rien installer.
-- Vous **creusez un palier** : la section « Approfondissements » ajoute le projet de certification, le triage d'un test rouge et le suivi des versions de la plateforme ; « Pièges courants » rassemble ce qui fait échouer un premier test.
-- Vous cherchez **ce qui reste ouvert** : « Pour aller plus loin » rassemble les questions que la série pose sans les fermer.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Parcours principal
+- **Pour découvrir**, [lisez le rapport](#le-rapport-de-la-veille) et choisissez une question à poser à la personne qui a mené les essais. Les sorties enregistrées suffisent.
+- **Pour écrire un test**, partez du [sélecteur de modèles](#au-bon-endroit-au-bon-moment). Avec un peu de Python, vous pouvez travailler dans les carnets. Le scénario qui pilote le navigateur est en TypeScript.
+- **Pour préparer une mise en service**, rapprochez [les résultats des deux écoles](#les-deux-écoles) et rédigez [un avis de déploiement](#la-décision-du-lendemain). Vérifiez ce que chaque établissement avait demandé.
+- **Pour étudier les réponses variables**, comparez [une réponse commencée, une réponse complète et une réponse utile](#la-première-réponse). Chaque observation appelle un test différent.
 
-*Niveau Découverte pour les étapes 0 à 2, Approfondissement ensuite.* La mission se déroule des modules 01 à 05 ; le module 06 la prolonge en bonus.
+## Parcours principal — De la découverte à l’expérimentation
 
-| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 0 | [Parcours QA-OWUI — carnet chapeau](00-Parcours-QA-OWUI.ipynb) | La carte de la mission, l'inventaire de la suite tel que Playwright le collecte quand l'outillage Node est installé, et la grille de lecture d'un résultat : succès, échec réel, test sauté pour une raison légitime, test instable. Les exercices mènent à une règle de verdict qu'on sait défendre. | Tout lecteur de la série | [Cadrage de la mission](00-Parcours-QA-OWUI.md) |
-| 1 | [Découverte de Playwright et d'Open WebUI](01-decouverte/01-Decouverte-QA-OWUI.ipynb) | L'architecture d'un projet de tests, la façon dont Playwright observe la page et attend de lui-même, et le choix d'un sélecteur qui résiste aux changements d'interface. | Débutant en test d'interface | [Module 01](01-decouverte/README.md) |
-| 2 | [Navigation et authentification](02-navigation-authentification/02-Navigation-Auth-QA-OWUI.ipynb) | La session authentifiée, sauvegardée une fois et réutilisée ; la différence entre un refus d'authentification et une limite de débit ; les rôles ; les routes d'administration, d'espace de travail et de canaux, dont les libellés changent selon la langue. | Débutant en test d'interface | [Module 02](02-navigation-authentification/README.md) |
-| 3 | [Chat et streaming](03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb) | Tester une réponse générée : saisir dans un éditeur de texte riche, attendre la fin d'un flux, écrire des assertions tolérantes sur un contenu qui varie, sauter proprement un test quand un service manque. | Testeur, développeur d'applications d'IA | [Triage d'un test rouge](TRIAGE-INFRA-VS-TEST.md) |
-| 4 | [RAG, outils MCP et canaux](04-rag-tools-avances/04-RAG-Tools-QA-OWUI.ipynb) | Écrire un test conditionnel pour une fonction que l'instance n'a pas forcément configurée, suivre un parcours d'interface qui change d'une version à l'autre, préférer un sélecteur sémantique à un sélecteur de position, combiner l'API et le navigateur. | Testeur, intégrateur | [Module 04](04-rag-tools-avances/README.md) |
-| 5 | [Multi-tenant, API et intégration continue](05-multi-tenant-ci/05-Multi-Tenant-CI-QA-OWUI.ipynb) | Tester une API sans navigateur, partager un jeton entre les tests pour ne pas buter sur la limite de débit, vérifier ce qui est isolé et ce qui est partagé entre deux instances, puis installer la suite dans un pipeline. | Testeur, ingénieur d'exploitation | [Module 05](05-multi-tenant-ci/README.md) |
-| 6 | [Nouveautés de la ligne v0.10](06-nouveautes-v0.10/06-Nouveautes-v0.10-QA-OWUI.ipynb) | Tester des surfaces récentes et mouvantes — mémoire, dossiers d'équipe, raisonnement affiché en direct, compaction des longues conversations — en prouvant une version par la présence d'un champ, et en nettoyant ce que le test a créé. | Qui a suivi les étapes 3 et 5 | [Nouveautés v0.10](WHATS-NEW-v0.10.md) |
+| 00 | [Parcours de contrôle qualité](00-Parcours-QA-OWUI.ipynb) | Recenser les scénarios, classer les résultats et proposer une règle de décision. | Découverte | [Mission et rapport attendu](00-Parcours-QA-OWUI.md) |
+| 01 | [Découverte de Playwright](01-decouverte/01-Decouverte-QA-OWUI.ipynb) | Repérer le bouton de choix du modèle, ouvrir le menu et attendre une première option. | Découverte | [Du bouton à la liste](01-decouverte/README.md) |
+| 02 | [Navigation et authentification](02-navigation-authentification/02-Navigation-Auth-QA-OWUI.ipynb) | Retrouver la session et reconnaître l’espace d’administration après une redirection. | Découverte | [Les deux onglets Général](02-navigation-authentification/README.md) |
+| 03 | [Chat et réponse progressive](03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb) | Saisir une question et choisir ce que le test peut exiger d’une réponse en cours. | Licence | [Lire le bon message](03-chat-streaming/README.md) |
+| 04 | [Documents, outils et canaux](04-rag-tools-avances/04-RAG-Tools-QA-OWUI.ipynb) | Identifier les conditions d’un essai et chercher la trace d’utilisation d’une source. | Licence | [Interpréter les sauts](04-rag-tools-avances/README.md) |
+| 05 | [Plusieurs instances et intégration continue](05-multi-tenant-ci/05-Multi-Tenant-CI-QA-OWUI.ipynb) | Distinguer une liste accessible, une ressource commune et une donnée réservée à une école. | Intégration | [Lire les assertions](05-multi-tenant-ci/README.md) |
+| 06 | [Complément sur la mémoire et les dossiers](06-nouveautes-v0.10/06-Nouveautes-v0.10-QA-OWUI.ipynb) | Suivre ce qu’une conversation conserve et vérifier ce qui subsiste après un essai. | Après 03 et 05 | [Revenir à l’état initial](06-nouveautes-v0.10/README.md) |
 
-La progression est délibérée : on part de l'interface visible, on descend vers les fonctions transverses, puis on bascule vers l'API. C'est le chemin que suit un test exploratoire quand il devient une suite industrialisée, capable de tourner sans navigateur en intégration continue.
+## Approfondissements — Licence et master
 
-## Approfondissements
+### Le rapport de la veille
 
-*Niveau Approfondissement.*
+Dans le carnet d’introduction, cherchez la variable `rapport_exemple`. Chaque ligne représente un scénario dans un format simplifié. La fonction `qualifier` donne les résultats suivants.
 
-### Autour de 0 — le projet de certification
+| Résultat de l’exemple | Ce que vous pouvez en tirer | Ce qu’il reste à établir |
+|---|---|---|
+| Trois succès au premier essai | Les conditions écrites dans les tests ont été satisfaites. | Ces conditions couvrent-elles les demandes des enseignants ? |
+| Une réussite après une nouvelle tentative | Le chat a fini par répondre. | Que montrait la première tentative au moment de l’arrêt ? |
+| Deux scénarios sautés | Le scénario ne précise aucun nom de modèle local et le rapport indique que les outils MCP ne sont pas configurés. | Le modèle attendu figure-t-il au catalogue ? Une classe a-t-elle besoin de ces outils demain ? |
+| Un échec | Le scénario d’administration n’a pas trouvé le bouton attendu. | Un administrateur peut-il toujours effectuer l’opération à la main ? |
 
-Le [cadrage de la mission](00-Parcours-QA-OWUI.md) décrit le livrable final, que l'étudiant produit lui-même : lancer la suite contre deux instances, interpréter les résultats, et rédiger un rapport qui tranche pour ou contre la mise en production d'une nouvelle version. Le rapport attendu couvre le périmètre testé, les résultats bruts avec la raison de chaque test sauté, l'analyse du non-déterminisme, les dérives d'interface et le verdict argumenté. Le carnet chapeau y prépare : il apprend à lire ce qu'une exécution produit avant de demander d'en lancer une.
+La fonction range tous les sauts dans la catégorie `skip legitime`. Retirez la raison d’un saut dans une copie de l’exemple. Le classement reste le même. Essayez ensuite `qualifier({"status": "timedOut"})`. Ce statut que peut produire Playwright tombe dans la dernière branche de la fonction et devient un succès. Le classement a été écrit pour le petit échantillon de la cellule.
 
-Prérequis en plus : une seconde instance, déclarée par les variables `OWUI_TENANT2_*`.
+Les exercices vous demandent de compléter le comptage par module, le classement puis le verdict. Ajoutez un cas « à examiner » pour un statut inconnu et gardez la raison des sauts. Avant de proposer un seuil, imaginez deux rapports avec le même nombre de sauts. Dans l’un, il manque une fonction de démonstration facultative. Dans l’autre, personne n’a pu lancer la vérification qui concerne les documents de la classe.
 
-### Autour de 3 — un test rouge n'est pas toujours un bug
+### Au bon endroit, au bon moment
 
-Un test qui échoue dit qu'une attente n'a pas été satisfaite ; il ne dit pas pourquoi. Le guide [Triage — un test rouge n'est pas toujours un bug](TRIAGE-INFRA-VS-TEST.md) sépare trois causes qui produisent le même rouge : une régression de l'application, une dérive du test quand l'interface a bougé, une panne d'infrastructure. Il déroule des cas d'étude tirés d'incidents réels, montre comment inscrire ce triage dans le code de la suite — une sonde d'infrastructure exécutée une fois, plutôt qu'une série de tests qui rougissent ensemble — et se termine par une liste de contrôle. Sa règle : on ne conclut pas sans avoir mesuré la couche du dessous.
+Le [premier fichier de tests](01-decouverte/01-decouverte.spec.ts) distingue la présence du bouton, celle de la liste et celle de sa première option. Un comptage juste après le clic peut rendre zéro pendant le chargement. Une assertion de visibilité laisse à l’interface le temps de faire apparaître l’élément attendu.
 
-Prérequis en plus : aucun ; le guide se lit à partir du module 03.
+Attendre plus longtemps ne suffit pourtant pas toujours. Sur la version 0.11, un ancien lien vers les réglages pouvait apparaître quelques secondes avant de disparaître au profit d’une fenêtre à onglets. Un test rapide avait le temps de réussir sur cet écran transitoire. Dans la fenêtre stabilisée, « Général » désigne aussi bien les réglages personnels que ceux de l’administration. L’onglet « Authentification » aide à reconnaître le second espace.
 
-### Autour de 6 — suivre les versions de la plateforme
+Reprenez la ligne rouge du rapport fictif. Vérifiez le rôle du compte, la destination après redirection et le nom accessible de l’élément dans la langue du navigateur. Les [sélecteurs partagés](helpers/selectors.ts) indiquent quels repères les tests connaissent. Le [guide de diagnostic](TRIAGE-INFRA-VS-TEST.md) aide à départager un changement d’interface, une panne du service et une régression de l’application.
 
-Une suite de tests d'interface vieillit avec l'application qu'elle teste. Des notes de version accompagnent les montées successives et répondent chacune aux mêmes questions : ce qui ne change pas, ce qui est nouveau ou cassant, ce qu'on peut tester en bonus.
+### La première réponse
 
-- [Nouveautés v0.9.1](WHATS-NEW-v0.9.1.md) : de nouvelles pages — calendrier, tâches planifiées — et de nouvelles routes d'API.
-- [Nouveautés v0.10](WHATS-NEW-v0.10.md) : la mémoire repensée, les dossiers d'équipe, le raisonnement affiché en direct, la compaction automatique. L'appel d'outils natif y devient le comportement par défaut : un modèle conversationnel interrogé par l'API sans streaming peut alors renvoyer un contenu vide.
-- [Nouveautés v0.11](WHATS-NEW-v0.11.md) : la refonte de l'interface. Les réglages d'administration deviennent des onglets, et la note détaille ce que ce changement a cassé dans la suite, avec les pièges mesurés au passage : un état transitoire sur lequel il ne faut pas asserter, un libellé devenu ambigu.
+Dans [les fonctions de dialogue](helpers/chat.ts), suivez le passage du clavier à la dernière bulle de l’assistant. L’éditeur riche TipTap reçoit des frappes après le clic. La fonction `waitForResponse` attend que le texte dépasse deux caractères après retrait des espaces extérieurs, puis attend encore une demi-seconde avant de le lire.
 
-La suite elle-même a été revalidée sur la flotte v0.11.0 (campagne #9854) : les carnets des modules 01 à 05 le rappellent dans leur note de reproductibilité, et aucun claim de compatibilité n'est porté au-delà de cette version. Le [module 06](06-nouveautes-v0.10/README.md), qui démontre la ligne v0.10, cible v0.10.2.
+Imaginez que le modèle affiche « Hel », marque une pause, puis termine « lo ». Selon la durée de la pause, la recherche de `hello` peut échouer sur une réponse encore incomplète. À l’inverse, « I didn’t say hello » satisfait cette recherche. Et si le message arrive tout entier d’un coup, sa présence suffit à certains contrôles de diffusion progressive.
 
-Prérequis en plus : une instance dans la version concernée, pour rejouer les exemples.
+Pour reprendre le test, notez séparément l’apparition du premier texte, le changement de son contenu et la fin de génération annoncée par l’interface. Quelle observation permet de conclure que le texte a progressé ? Laquelle vous autorise à le comparer à la consigne ? Si vous demandez une modification, partez du message de l’utilisateur. Le dernier bouton « Modifier » de la page peut appartenir à l’assistant.
 
-## Sous-séries
+Le même raisonnement s’applique à un document joint. Dans le module 04, une réponse de plus de cinquante caractères peut satisfaire le test de recherche documentaire. Donnez plutôt à la classe un emploi du temps fictif, changez l’heure d’un cours dans une copie et comparez les réponses obtenues avec chaque version. Vérifiez l’heure, le passage retrouvé et la source annoncée. Prévoyez aussi un essai sans document.
 
-*Mêmes niveaux que le parcours principal.* Chaque module porte son propre README : objectifs, théorie, exercices, et la présentation de son carnet.
+### Les deux écoles
 
-**[Module 01 — Découverte](01-decouverte/README.md).** Installer Playwright et comprendre son architecture, écrire un premier test sur une application réelle, comprendre la structure d'un projet de tests, naviguer avec des sélecteurs robustes, et lancer les tests avec le navigateur visible pour déboguer.
+Une école propose les modèles A et B. L’autre propose B et C. Les deux catalogues ont la même taille. Pour une séance commune consacrée à B, cette différence importe peu. Pour la séance de demain, qui suppose A, elle devient décisive. Le [module 05](05-multi-tenant-ci/README.md) fait calculer ce qui manque de chaque côté.
 
-**[Module 02 — Navigation et authentification](02-navigation-authentification/README.md).** Le mécanisme d'authentification par état de session sauvegardé, le test d'un formulaire de connexion complet, la navigation entre les sections de la plateforme, l'écriture d'une préparation réutilisable, et la gestion des redirections et des états de chargement.
+Ouvrez ensuite le [scénario d’isolation](05-multi-tenant-ci/05-api-multi-tenant.spec.ts) évoqué au début. Repérez les appels à `expect`. Ils imposent que les listes de modèles des deux instances soient non vides. Plus bas, le contrôle d’accès entre les deux espaces écrit son résultat dans le journal. Ce résultat ne commande pas le verdict. De plus, la gestion d’erreur commune ne distingue pas un refus d’accès d’une indisponibilité du service.
 
-**[Module 03 — Chat et streaming](03-chat-streaming/README.md).** Le module le plus riche, consacré à ce que le test d'une IA générative a de propre : une interface de chat dont la zone de saisie est un éditeur de texte riche, une réponse qui arrive jeton par jeton, des attentes adaptées, des assertions sur un contenu non déterministe, et le saut d'un test quand un service est indisponible.
+**Le succès de ce scénario laisse donc l’isolation à établir.** Décrivez dans le rapport les ressources qui doivent être partagées et celles qui doivent rester privées. Si une seule instance était disponible, précisez quelle comparaison manque encore. Un lecteur doit pouvoir reconnaître l’écart entre une fonction absente de l’installation et une propriété qui n’a jamais été vérifiée.
 
-**[Module 04 — RAG, outils MCP et fonctions avancées](04-rag-tools-avances/README.md).** Tester le RAG avec des bases de connaissances, interagir avec les outils MCP, tester les canaux de discussion de groupe, combiner navigation et interactions, gérer les éléments optionnels. Plusieurs tests dépendent de la configuration de l'instance et se sautent d'eux-mêmes quand la fonction est absente.
+### Après la dernière séance
 
-**[Module 05 — Multi-tenant, API et intégration continue](05-multi-tenant-ci/README.md).** Tester des API REST sans navigateur, comprendre l'architecture multi-tenant de la plateforme, vérifier l'isolation des données entre instances et le partage de ressources, intégrer la suite dans un pipeline. Les tests à deux instances s'activent par les variables `OWUI_TENANT2_*`.
+Le complément 06 suit un souvenir puis un dossier de travail. Après avoir demandé la suppression du souvenir, le test relit la liste pour contrôler sa disparition. Pour le dossier, il s’arrête au succès annoncé par le service. Un bloc `finally` prévoit une tentative de secours dans certains cas. Si la suppression a été annoncée comme réussie et que le souvenir est encore présent, la relecture échoue et cette tentative ne se déclenche pas. Vérifiez les objets restants avant de rendre le compte de cours.
 
-**[Module 06 — Nouveautés v0.10](06-nouveautes-v0.10/README.md).** Module bonus, à lire après les modules 03 et 05 dont il réutilise les deux familles de tests, par l'API et par l'interface. Il montre comment écrire des tests pour la mémoire repensée, les dossiers d'équipe partageables, le raisonnement affiché en direct et la compaction automatique des longues conversations.
-
-## Structure du dossier
-
-*Niveau Découverte.*
-
-```
-Playwright-OWUI/
-├── 00-Parcours-QA-OWUI.ipynb      # carnet chapeau
-├── 00-Parcours-QA-OWUI.md         # cadrage de la mission, projet de certification
-├── 01-decouverte/                 # un dossier par module, de 01 à 06 :
-│   ├── README.md                  #   objectifs, théorie, exercices
-│   ├── 01-Decouverte-QA-OWUI.ipynb    # couche pédagogique
-│   └── 01-decouverte.spec.ts      #   moteur de test
-├── helpers/
-│   ├── selectors.ts               # sélecteurs centralisés
-│   ├── chat.ts                    # interactions de chat : modales, envoi, attente de réponse
-│   └── api.ts                     # client de l'API REST
-├── fixtures/
-│   └── auth.setup.ts              # authentification, exécutée une fois avant les tests
-├── playwright.config.ts           # projets, délais, session réutilisée
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── .env.example                   # gabarit de configuration
-├── TRIAGE-INFRA-VS-TEST.md        # guide de triage
-└── WHATS-NEW-v0.9.1.md, WHATS-NEW-v0.10.md, WHATS-NEW-v0.11.md
-```
-
-Le dépôt versionne le code des tests, les utilitaires, la configuration avec son fichier de verrouillage, les carnets, la documentation et le gabarit `.env.example`, qui ne contient que des valeurs neutres. Il ne versionne jamais :
-
-| Motif | Pourquoi |
-|---|---|
-| `.env` | Secret : l'adresse et les identifiants de votre instance. |
-| `.auth/*.json` | Secret : l'état de session sauvegardé par Playwright contient un jeton d'authentification. |
-| `storage-state*.json` (racine), `playwright/.auth/` (racine) | Secret : mêmes cookies de session, scope global du dépôt. |
-| `node_modules/`, `dist/` | Régénérables par `npm install` et par la compilation TypeScript. |
-| `playwright-report/`, `test-results/`, `blob-report/`, `playwright/.cache/` | Régénérables : sorties de chaque exécution et téléchargements de navigateurs. |
-
-Le gabarit [`.env.example`](.env.example) est le seul fichier de configuration committé : il porte des valeurs vides ou des exemples neutres, jamais une adresse ni un identifiant réels. Son inventaire actuel se lit directement dans le fichier : les clés actives couvrent l'instance (`OWUI_URL`, `OWUI_EMAIL`, `OWUI_PASSWORD`), le modèle de chat (`OWUI_CLOUD_MODEL`) et les réglages Playwright (`PLAYWRIGHT_TIMEOUT`, `PLAYWRIGHT_HEADLESS`, `PLAYWRIGHT_BROWSER`, `PLAYWRIGHT_LOCALE`) ; les clés commentées, toutes optionnelles, couvrent la seconde instance (`OWUI_TENANT2_*`), les modèles local et persona (`OWUI_LOCAL_MODEL`, `OWUI_PERSONA_MODEL`) et le modèle de raisonnement (`OWUI_REASONING_MODEL`).
-
-Ce périmètre publiable a été tranché par [#10025](https://github.com/jsboige/CoursIA/issues/10025) (livrable 1 — périmètre publiable ; le livrable 2, les patterns `.gitignore` globaux, est dans la PR [#10057](https://github.com/jsboige/CoursIA/pull/10057)). Vérifications à rejouer avant toute contribution à ce dossier :
-
-```bash
-# 1. Check-ignore sur les 3 chemins sensibles
-git check-ignore -v <racine>/.auth/owui.json          # → ignoré
-git check-ignore -v <racine>/playwright-report/index.html  # → ignoré
-git check-ignore -v <racine>/test-results/.last-run.json  # → ignoré
-
-# 2. git add -An (dry-run) doit ne rien proposer de sensible
-git add -An -- MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/
-# (vide)
-
-# 3. Aucun fichier credential-class dans l'index
-git ls-files | grep -ciE '\.auth/|storage[-_]?state'
-# 0
-```
-
-(``<racine>`` désigne la racine du clone.) Décisions et constats voisins : [#10021](https://github.com/jsboige/CoursIA/issues/10021) — même défaut de fond, un harnais de calcul non committé donne des sorties invérifiables ; [#16](https://github.com/jsboige/CoursIA/issues/16) — provisioning des services OWUI/auth de la flotte.
+Dans la conversation longue, le code fictif `DELTA-42` fournit un autre témoin. Une dernière réponse non vide suffit au contrôle de longueur. La présence du code est consignée à part. Même un rappel exact ne permettrait pas, à lui seul, de savoir si le système a dû résumer l’historique pour poursuivre la conversation.
 
 ## Installation et prérequis
 
-*Niveau Découverte.*
+### Lire les carnets et recenser les tests
 
-**Pour lire et exécuter les carnets** : Python 3 et Jupyter. Leurs cellules n'utilisent que la bibliothèque standard, et s'exécutent sans navigateur ni instance. Si l'outillage Node est installé, le carnet chapeau affiche l'inventaire réel de la suite ; sinon, un inventaire de fichiers.
+Pour les exercices Python, ouvrez le carnet d’introduction depuis le dossier de ce README et chaque carnet de module depuis son propre dossier. Python 3, sa bibliothèque standard et Jupyter suffisent. Aucun compte de cours n’est nécessaire à cette étape.
 
-**Pour exécuter les tests** :
+Lisez la ligne **Source** avant d’interpréter la colonne **Tests**. Quand le carnet ne peut pas obtenir la liste de Playwright, il compte les fichiers `.spec.ts`. Un seul fichier peut décrire plusieurs scénarios. Avec les dépendances disponibles, la commande `--list` recense les scénarios. La préparation commune `owui-setup` est comptée à part dans le tableau du carnet.
 
-- [Node.js](https://nodejs.org) 18 ou plus récent ;
-- une instance Open WebUI : celle du cours, fournie par l'enseignant, ou une instance locale ;
-- un compte sur cette instance, administrateur de préférence pour la suite complète ;
-- au moins un modèle de chat branché sur l'instance, pour les tests qui obtiennent une réponse générée.
-
-Aucun GPU n'est requis par la série elle-même : le besoin en calcul est celui du moteur que sert l'instance.
+Pour obtenir ce second inventaire, utilisez [Node.js](https://nodejs.org/) 18 ou plus récent et npm depuis le dossier de ce README. Sur une copie de travail propre, les commandes suivantes installent les dépendances verrouillées, vérifient les types puis collectent les scénarios.
 
 ```bash
-# Depuis ce dossier
-npm install
-npx playwright install chromium
-cp .env.example .env
+npm ci
+npm run typecheck
+npm run test:list
+npx playwright test 03-chat-streaming --list
 ```
 
-Complétez ensuite le fichier `.env` :
+Le dernier appel isole le module de conversation. À ce stade, le moteur de langage n’a reçu aucun message. Les synthèses en Python qui suivent les inventaires dans les carnets sont des exemples construits pour apprendre à interpréter un rapport.
 
-| Variable | Rôle | Nécessaire pour |
-|---|---|---|
-| `OWUI_URL` | Adresse de l'instance à tester | Tous les tests |
-| `OWUI_EMAIL`, `OWUI_PASSWORD` | Compte de connexion | Tous les tests |
-| `OWUI_CLOUD_MODEL` | Modèle rapide pour les tests de chat. Le nom doit être exactement celui qu'affiche le sélecteur de modèles ; sur une instance à plusieurs connecteurs, il est souvent préfixé par le connecteur. | Les tests de chat |
-| `OWUI_LOCAL_MODEL` | Modèle local, s'il en existe un sur l'instance | Optionnelle |
-| `OWUI_PERSONA_MODEL` | Modèle personnalisé, pour les tests de personas | Optionnelle, module 03 |
-| `OWUI_TENANT2_URL`, `OWUI_TENANT2_EMAIL`, `OWUI_TENANT2_PASSWORD` | Seconde instance | Optionnelles, module 05 |
-| `OWUI_REASONING_MODEL` | Modèle qui affiche son raisonnement ; sans lui, le test correspondant est sauté | Optionnelle, module 06 |
-| `PLAYWRIGHT_TIMEOUT`, `PLAYWRIGHT_LOCALE` | Réglages lus par la configuration de Playwright : délai par test, en millisecondes, et langue du navigateur | Valeurs par défaut fournies |
+### Exécuter un parcours avec un compte de cours
 
-Pour une instance locale, l'image publique de la plateforme suffit ; l'adresse à déclarer est alors `http://localhost:3000`, et il reste à y créer un compte administrateur :
+Réservez les essais à des instances autorisées pour la formation, avec des données fictives. Certains scénarios envoient des messages à un modèle, publient dans un canal ou créent des objets persistants. Installez Chromium avec `npx playwright install chromium`. Si le fichier local `.env` n’existe pas encore, copiez le [gabarit](.env.example) sous ce nom.
+
+| Expérience | Paramètres à vérifier |
+|---|---|
+| Ouvrir une session | `OWUI_URL`, `OWUI_EMAIL` et `OWUI_PASSWORD`. Vérifiez le rôle nécessaire avant les essais d’administration. |
+| Interroger un modèle | `OWUI_CLOUD_MODEL` reprend le nom proposé par le sélecteur. `OWUI_LOCAL_MODEL`, `OWUI_PERSONA_MODEL` et `OWUI_REASONING_MODEL` conditionnent des scénarios particuliers. |
+| Comparer deux espaces | `OWUI_TENANT2_URL`, `OWUI_TENANT2_EMAIL` et `OWUI_TENANT2_PASSWORD` désignent la seconde instance de cours. |
+| Refaire un essai à l’identique | Notez la langue `PLAYWRIGHT_LOCALE` et le délai par test `PLAYWRIGHT_TIMEOUT` en millisecondes, ainsi que les versions du site et du modèle. |
+
+La [configuration Playwright](playwright.config.ts) utilise un seul exécutant et prévoit une nouvelle tentative lorsque la variable `CI` est renseignée. Elle tolère les erreurs de certificat HTTPS pour l’environnement de cours. Vérifiez la destination avant toute connexion. La [préparation de session](fixtures/auth.setup.ts) utilise le navigateur et enregistre son état, y compris pour le projet qui contient les essais par API du module 05.
+
+Commencez par le premier module sur l’instance de cours. Ouvrez ensuite le rapport local.
 
 ```bash
-docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway ghcr.io/open-webui/open-webui:main
+npx playwright test 01-decouverte --headed
+npm run report
 ```
 
-Vérifiez l'installation en trois temps :
+Pour une campagne complète, vérifiez au préalable les destinations, les droits et les conditions de nettoyage, puis lancez `npm test`. Les scripts de [`package.json`](package.json) permettent également de choisir un module. Les captures, vidéos et traces peuvent révéler ce qui a été saisi ou affiché. Gardez aussi le rapport et les fichiers de session en accès restreint.
+
+<details>
+<summary>Vérifier les exclusions Git et diagnostiquer les premières erreurs</summary>
+
+Depuis le dossier de la série, vérifiez les [règles d’exclusion](.gitignore) et l’index. La première commande doit indiquer une règle pour chaque chemin. La seconde ne devrait retourner aucun fichier.
 
 ```bash
-npm run typecheck       # le TypeScript compile
-npm run test:list       # la suite se collecte, sans instance
-npm run test:module1    # le premier module s'exécute contre l'instance
+git check-ignore -v .env .auth/owui.json playwright-report/index.html test-results/.last-run.json
+git ls-files -- .env .auth/ playwright-report/ test-results/ blob-report/
 ```
 
-Les deux premières commandes ne demandent aucune instance : ce sont elles que l'intégration continue du dépôt exécute sur la suite.
+- **Un clic reste sans effet.** La fenêtre des nouveautés peut apparaître avec retard. Examinez `dismissModals` dans [le module de dialogue](helpers/chat.ts) et vérifiez quel élément recouvre la cible.
+- **La connexion répond 429.** Relevez la fréquence des tentatives. Le projet de préparation permet de réutiliser une session, et les groupes de tests par API partagent leur connexion. Relancer toute la suite immédiatement peut prolonger l’incident.
+- **L’API rend du HTML.** Vérifiez le type de contenu et la route appelée. Le [client de l’API](helpers/api.ts) conserve la barre oblique finale de plusieurs chemins pour éviter une redirection vers la page de l’application.
+- **La réponse tarde.** Vérifiez d’abord que le modèle attendu est disponible et que son nom correspond au réglage. Comparez le temps avant le premier texte et le délai maximal du test. Le mode `npx playwright test 03-chat-streaming --debug` permet de suivre le scénario sur l’instance de cours.
 
-### Commandes utiles
+</details>
 
-```bash
-npm test                        # toute la suite
-npm run test:module3            # un module, de test:module1 à test:module6
-npx playwright test --headed    # navigateur visible
-npm run test:debug              # inspecteur de Playwright
-npm run test:ui                 # interface graphique de Playwright
-npm run report                  # rapport HTML de la dernière exécution
-```
+### Lire une campagne ancienne
 
-La suite tourne avec un seul exécutant à la fois, pour ne pas charger le moteur de langage de requêtes concurrentes, et l'authentification est faite une fois, avant les tests, par un projet de préparation dont dépend le projet principal.
+La note [0.9.1](WHATS-NEW-v0.9.1.md) situe le calendrier et les tâches planifiées. La note [0.10](WHATS-NEW-v0.10.md) explique les changements de mémoire et de dossiers ainsi que l’effet du mode d’appel d’outils sur certains modèles. Le complément 06 a été conçu pour la version 0.10.2.
 
-## Pièges courants
-
-*Niveau Approfondissement.* Ces quatre pièges relèvent du test lui-même. Une suite peut aussi rougir sans qu'aucun test ait de défaut : avant de corriger un test rouge, identifiez la cause avec le [guide de triage](TRIAGE-INFRA-VS-TEST.md).
-
-### La fenêtre des nouveautés intercepte les clics
-
-Au premier chargement, ou après une mise à jour, la plateforme affiche une fenêtre modale qui présente les nouveautés. Elle recouvre toute la page et intercepte tous les clics. Elle peut aussi apparaître avec un léger retard : une vérification immédiate la manquerait. La fonction `dismissModals()` sonde la page pendant quelques secondes et ferme toute fenêtre qui apparaît.
-
-```typescript
-import { dismissModals } from '../helpers/chat';
-
-await page.goto('/');
-await dismissModals(page);
-```
-
-### La zone de saisie n'est pas un champ de texte
-
-La zone de saisie du chat est un éditeur de texte riche, pas un `<textarea>`. La méthode `fill()` de Playwright ne déclenche pas les événements que cet éditeur attend ; il faut cliquer puis taper au clavier.
-
-```typescript
-// Ne fonctionne pas :
-await page.locator('#chat-input').fill('Bonjour');
-// Fonctionne :
-await page.locator('#chat-input').click();
-await page.keyboard.type('Bonjour', { delay: 10 });
-```
-
-### La route de connexion limite le débit
-
-La route `/api/v1/auths/signin` tolère peu de connexions rapprochées. Si chaque test s'authentifie, la suite reçoit une réponse 429 avant la fin, et ce 429 n'est pas un échec fonctionnel de l'application. On s'authentifie une fois, dans `beforeAll()`, et on réutilise le jeton.
-
-```typescript
-let token = '';
-test.beforeAll(async ({ request }) => {
-  token = await apiLogin(request, baseUrl, email, password);
-});
-test('lister les modèles', async ({ request }) => {
-  const models = await getModels(request, baseUrl, token);
-});
-```
-
-### Une API répond en HTML
-
-Derrière un serveur mandataire, certaines routes d'API renvoient la page HTML de l'application au lieu de JSON, notamment quand le chemin ne se termine pas par une barre oblique. Les fonctions de `helpers/api.ts` terminent ces chemins par la barre oblique, et celle qui liste les fonctions installées vérifie que la réponse n'est pas du HTML avant de la lire ; dans les tests, une API indisponible conduit à un saut, avec sa raison.
-
-## Questions fréquentes
-
-*Niveau Découverte.*
-
-**`npm install` échoue, ou Playwright ne trouve pas Chromium.** Vérifiez la version de Node par `node --version`, puis installez le navigateur par `npx playwright install chromium`. Sous Linux, `npx playwright install-deps chromium` installe les bibliothèques système qui manqueraient. Derrière un proxy ou un pare-feu, le téléchargement du navigateur peut être dirigé vers un miroir : `PLAYWRIGHT_DOWNLOAD_HOST=https://proxy.example.com npx playwright install chromium`.
-
-**Les tests de chat dépassent leur délai.** Ils attendent la réponse d'un moteur de langage réel, qui peut être lent ou chargé. Vérifiez d'abord que l'instance répond et que le modèle déclaré dans `.env` existe sous ce nom exact ; allongez ensuite le délai, globalement par `PLAYWRIGHT_TIMEOUT` ou pour un test par `test.setTimeout()`. Le module 03 explique les stratégies d'attente et d'assertion sur un contenu non déterministe.
-
-**Peut-on suivre la série sans instance ?** Les carnets, oui, intégralement. Les tests demandent une instance ; sans elle, on peut encore vérifier que la suite compile et se collecte.
-
-**Les tests du module 04 sont presque tous sautés.** C'est attendu sur une instance où ces fonctions ne sont pas configurées : il faut au moins une base de connaissances, des outils MCP configurés et au moins un canal. Chaque test sauté donne sa raison. Lisez-la : un test sauté parce que la fonction est absente est sain, un test sauté parce que son sélecteur est devenu obsolète masque une dérive de l'interface.
-
-**Comment adapter la suite à une autre version de la plateforme ?** Les mécanismes que teste la suite — authentification, éditeur de chat, streaming — sont restés stables de la v0.8 à la v0.11, mais chaque refonte d'interface a cassé des sélecteurs ; la suite est aujourd'hui revalidée sur la flotte v0.11.0 (campagne #9854). Si votre instance diffère :
-
-1. **Sélecteurs** : vérifiez avec le mode debug (`npx playwright test --debug`) que les sélecteurs de [`helpers/selectors.ts`](helpers/selectors.ts) correspondent à votre version.
-2. **Libellés multilingues** : la ligne v0.9 a changé certains libellés. Adaptez les tests ou préférez `getByRole()`, plus robuste que `getByText()`.
-3. **Nouvelles fonctionnalités** : la v0.9.1 ajoute calendrier et tâches planifiées (voir [Nouveautés v0.9.1](WHATS-NEW-v0.9.1.md)) ; la v0.10 ajoute la mémoire persistante, les dossiers d'équipe et le raisonnement streamé (voir [Nouveautés v0.10](WHATS-NEW-v0.10.md) et le [module 06](06-nouveautes-v0.10/README.md)) ; la v0.11 refond l'interface, dont les réglages d'administration devenus des onglets (voir [Nouveautés v0.11](WHATS-NEW-v0.11.md)). Ce sont de bons candidats pour des exercices bonus.
-4. **Changement de comportement v0.10** : l'appel d'outils natif devient le comportement par défaut. Les modèles conversationnels sans outils qui répondaient normalement peuvent renvoyer des réponses vides s'ils héritent de ce mode — à surveiller lors de l'adaptation des tests de chat.
-
-Le [module 01](01-decouverte/README.md) enseigne les sélecteurs robustes (`getByRole`, `getByTestId`), qui résistent aux changements d'interface.
+Les carnets du parcours principal rapportent une revalidation en 0.11.0. La [note de campagne 0.11](WHATS-NEW-v0.11.md) indique qu’elle incluait aussi le complément. Elle relate notamment le lien transitoire des réglages et la confusion entre les commandes d’édition du message et de la réponse. Pour une autre version, consignez les changements de langue, de navigation et de configuration avant de comparer les résultats.
 
 ## Pour aller plus loin
 
-*Niveau Recherche.*
+*Niveau recherche.*
 
-- **Certifier une montée de version.** Le projet final demande un verdict, pas une liste de tests verts : il faut dire ce qui a été testé, ce qui ne l'a pas été, et pourquoi on livre quand même, ou pas.
-- **Que vaut un test sauté ?** Le carnet du module 05 donne l'exemple d'un verdict honnête : sans seconde instance, le tenant principal est validé, mais l'isolation n'est pas certifiée — elle est remise à plus tard. Décider quand un saut est une information et quand il est un angle mort reste un jugement.
-- **Où s'arrête une assertion tolérante ?** Une assertion assez souple pour accepter toutes les réponses d'un modèle n'en refuse plus aucune. Trouver la formulation qui tolère la variation sans devenir vide est la difficulté propre au test d'une IA générative.
-- **Ce que l'API ne voit pas.** Sur l'autre plateforme de la famille, le [parcours QA d'AI Engine](../../AI-Engine-WordPress/05-Playwright-AI-Engine/README.md) montre un état que seule l'ouverture d'une page dans un navigateur modifie ; l'étude de cas [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) catalogue les classes de vérifications trompeuses.
+### La décision du lendemain
 
-## Ressources
+Le [projet final](00-Parcours-QA-OWUI.md) demande un rapport de certification après des essais sur deux instances. Reprenez d’abord le rapport fictif de la veille. Vous pouvez déjà décrire les conditions de reprise des essais. Pour autoriser l’ouverture aux deux classes, il vous manque notamment une vérification concluante de la séparation de leurs données.
 
-- [Open WebUI — tour de la plateforme](../00-Tour-Plateforme/README.md) — l'interface que cette série teste, vue par ses écrans.
-- [Vibe-Coding](../../../Vibe-Coding/README.md) — le développement assisté par IA, dont cette série est le pendant côté validation.
-- [Documentation de Playwright](https://playwright.dev/) — la référence de l'outil.
-- [Dépôt d'Open WebUI](https://github.com/open-webui/open-webui) — le code et les notes de version de la plateforme.
-- [TipTap](https://tiptap.dev/) — l'éditeur de texte riche de la zone de saisie du chat, que le module 03 apprend à piloter au clavier.
-- [Spécification du protocole MCP](https://modelcontextprotocol.io) — la référence du protocole que teste le module 04.
+Rédigez une ligne par engagement pris auprès des enseignants. Pour chacun, indiquez la version et l’espace concernés, l’observation attendue, le résultat de la première tentative, les reprises éventuelles et ce qui reste inconnu. Joignez le motif des sauts et votre diagnostic des échecs. Si vous proposez de différer le déploiement, précisez quelle observation vous ferait changer d’avis. Si vous l’autorisez sous conditions, dites quelle séance pourrait réellement avoir lieu.
+
+Gardez enfin les temps des premières tentatives, y compris celles qui ont échoué. Comparez deux règles de décision sur le même historique. La première retient le dernier résultat de chaque test. La seconde exige que la classe obtienne une première réponse dans le temps prévu pour l’exercice. À partir de quelle fréquence de reprises ces deux règles vous conduisent-elles à des décisions différentes ?
+
+## Ressources — Tous niveaux
+
+- [Playwright](https://playwright.dev/) et [TipTap](https://tiptap.dev/) pour examiner les attentes du navigateur et l’éditeur de texte riche.
+- [Open WebUI](https://github.com/open-webui/open-webui) et [protocole MCP](https://modelcontextprotocol.io/) pour retrouver la version et les fonctions proposées.
+- [Parcours au navigateur d’AI Engine](../../AI-Engine-WordPress/05-Playwright-AI-Engine/README.md) et [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) pour étudier un contrôle qui réussit avant que l’interface ait fini de modifier l’état du site.
+- [Vibe Coding](../../../Vibe-Coding/README.md) pour réfléchir au choix des cas témoins lorsqu’un assistant propose à la fois le code et ses tests.
