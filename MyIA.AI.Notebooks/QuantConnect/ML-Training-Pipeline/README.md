@@ -9,620 +9,258 @@ breakdown: ML-Training-Pipeline=4
 maturity: DRAFT=2, BETA=1, TEMPLATE=1
 -->
 
-[← QuantConnect](../README.md) | [→ research/](../research/README.md)
+# Apprentissage sur les marchés — Que gagne-t-on à mieux prévoir ?
 
-Cette sous-série est le **pipeline d'entraînement ML** de la famille QuantConnect : un cadre complet pour entraîner, valider et documenter des modèles de machine learning sur données financières OHLCV — du HAR économétrique aux Transformers à attention, du LSTM séquentiel au Decision Transformer. Conçu pour l'entraînement GPU avec validation CPU en dry-run. Contrairement au [parcours principal](../README.md) (qui s'exécute sur QC Cloud), ces carnets sont des **recherches standalone de type (c)** : ils tournent en local sur données publiques (yfinance, Binance) et explorent une question méthodologique précise. Le fil rouge est l'**empirisme honnête** : chaque carnet applique un protocole strict (walk-forward 5-fold, multi-seed, Diebold-Mariano, coûts de transaction) et publie un verdict net — `BEATS`, `NO BEATS` ou `INCONCLUSIVE` — sans maquillage.
+[↑ QuantConnect](../README.md) · [Études de marché](../research/README.md) · [Registre des expériences](REGISTRY.md) · [Version anglaise antérieure](README.en.md)
 
-Tous les scripts GPU partagent l'entraînement sécurisé thermiquement via `shared/gpu_training.py` (MAX_TEMP=80C, AMP, `batch_thermal_check`).
+Vous confiez le même historique du bitcoin à deux modèles. L’un résume les fluctuations du dernier jour, de la dernière semaine et du dernier mois. L’autre apprend comment pondérer une séquence de valeurs passées. Vous leur demandez de prévoir les fluctuations à dix jours. La seconde méthode réduit l’erreur de 38 %. Laquelle choisiriez-vous ?
 
-## Comment lire ce README
+Dans le [carnet de comparaison](QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb), on peut prendre trois fois cette décision. À la première lecture, le test ne permet de retenir aucun horizon (`NO BEATS`). À la deuxième, la nouvelle méthode l’emporte sur tous les horizons. À la troisième, la question reste ouverte à dix jours. Les cours du bitcoin n’ont pas changé. C’est en regardant de près **ce qu’on appelle une erreur** qu’on comprend comment ces trois réponses ont été obtenues.
 
-- **Vous voulez comprendre la démarche** : lisez [Ce que ce pipeline démontre](#ce-que-ce-pipeline-demonstre) — l'empirisme honnête appliqué au ML financier, et pourquoi la plupart des idées ne battent pas le buy-and-hold.
-- **Vous voulez relire un verdict** : la table [Les carnets de recherche](#les-carnets-de-recherche) récapitule chaque carnet, la question qu'il pose et le verdict mesuré.
-- **Vous voulez comprendre les fils méthodologiques** : [Approfondissements](#approfondissements) indexe les axes qui traversent les carnets (le triptyque des échecs vol, le contraste action vs forecast, le registre §C).
-- **Vous voulez re-entraîner un modèle** : [Démarrage rapide](#demarrage-rapide) et [Modèles](#modeles) documentent les scripts, leurs hyperparamètres et les commandes GPU recommandées.
-- Les nombres d'inventaire (carnets par catégorie, maturité) vivent dans le [catalogue généré](../../../COURSE_CATALOG.generated.md) et le bloc `CATALOG-STATUS` en tête ; ce README ne les recopie pas.
+Ce parcours relie la préparation des données à l’évaluation de décisions d’investissement. Vous apprendrez à construire un témoin qu’il est intéressant de battre, à repérer les informations dont il disposait et à suivre une prévision jusque dans les frais de transaction. Les carnets se lisent avec leurs sorties enregistrées. Les programmes de recherche s’exécutent localement. Une simulation dans le moteur LEAN et un suivi sur des séances encore inconnues posent ensuite d’autres questions.
 
-## Aperçu — la diversité méthodologique du pipeline en images
+## Comment lire ce README — Découverte
 
-Les notebooks de ce répertoire explorent une gamme de familles de modèles — du HAR économétrique aux Transformers à attention — appliqués à la prévision de la variance réalisée et à la détection de régimes. Plutôt qu'une galerie séparée du propos, les six sorties de diagnostic ci-dessous sont présentées par paradigme, au plus près de la question qu'elles tranchent ; la plupart documentent des **résultats négatifs** (prévisions pures, sophistication structurelle qui nuit, dilution d'ensemble), reflet honnête du ladder expérimental. Provenance et poids de chaque figure : [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Détection de régimes et structure de la variance
+- **Pour une première visite**, partez d’une position qui passe de 20 à 21 % dans [le calcul des frais](#le-montant-échangé). Suivez ensuite [une même stratégie au fil des mois](#après-le-choix). La lecture des tableaux suffit.
+- **Pour un TP de licence ou de master**, construisez [vos premières séquences](#installation-et-prérequis) en Python. Choisissez une cible dans le carnet 03, puis comparez votre règle à une décision qui se passerait d’apprentissage.
+- **Pour examiner un résultat de recherche**, refaites [la comparaison à dix jours](#trois-lectures-dune-même-prévision) avec les carnets 11 et 17. Reprenez ensuite le carnet 18 avec un calendrier sous les yeux. Une familiarité avec les séries temporelles et les tests d’hypothèses est utile.
 
-Deux diagnostics ouvrent le ladder : la **détection de régimes** par HMM et la **structure de la variance** par HAR-RV-J. Le HMM ([m5](QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb)) produit les probabilités postérieures par état (bull/bear/neutral/vol) ; le HAR-RV-J ([m12](QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb)) décompose la variance réalisée en composante continue et sauts discontinus :
+## Parcours principal — De la découverte à l’expérimentation
 
-<p align="center">
-  <a href="QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb"><img src="assets/readme/mltp-hmm-regime.png" alt="Scatter HAR-RV-J vs HAR : 18 points coloré par horizon (h=1 vert, h=5 rouge, h=10 bleu) sur axes Δ-MSE et Δ-Sharpe. Pattern pedagogue : HRJ degrade la precision point (Δ-MSE +60 a +240% pour h=10) mais ameliore le sizing (Δ-Sharpe +0.10 a +0.22), quadrant haut-droit peuples par h=10 (sizing sauve la prevision), haut-gauche par h=1 (HRJ gagne des deux cotes)." width="380"/></a>
-  <a href="QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb"><img src="assets/readme/mltp-har-rv.png" alt="Scatter Log-LSTM vs HAR : pattern dense ~75 points (25 configurations × 3 horizons) sur axes Δ-MSE et Δ-Sharpe. Axes croises a (0,0) en gris tirets ; majorite des points a droite de l'axe Y=0 (LSTM perd en MSE, +5 a +25%) mais au-dessus de l'axe X=0 (LSTM gagne en Sharpe, delta +0.05 a +0.15). h=10 bleus plus disperses, h=5 rouges concentres autour de (10%, 0%), h=1 verts repartis sur tout l'axe X. Conclusion visuelle : LSTM est moins bon en prediction point mais meilleur en allocation sizing." width="380"/></a><br>
-  <em>Sorties des notebooks <a href="QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb">m5</a> (gauche, cellule 6) et <a href="QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb">m12</a> (droite, cellule 6) : régimes HMM et décomposition HAR-RV-J de la variance.</em>
-</p>
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Monter une expérience](QCPipeline-01-ML-Research-Template-Python.ipynb) | Suivre les prix synthétiques jusqu’aux variables, à l’ajustement et à la recherche d’un modèle sauvegardé. | Licence | [Lanceurs et dimensions](scripts/launchers/README.md) |
+| 02 | [Distinguer hausses et baisses dans la variance](QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb) | Tester si la taille des mouvements passés apporte une information différente selon leur signe. | Master | [Le témoin HAR](scripts/har_model.py) |
+| 03 | [Que peut-on espérer prédire ?](QCPipeline-03-What-DL-Can-Predict-Python.ipynb) | Passer d’une revue de la littérature à une hypothèse sur une grandeur mesurable. | Licence | [Modèles de référence](scripts/baselines.py) |
+| 04 | [Suivre la tendance de chaque actif](QCPipeline-04-L1-TSMOM-Python.ipynb) | Faire varier la durée d’observation et le coût de chaque changement d’exposition. | Licence | [Autre convention de frais](docs/L1_tsmom.md) |
+| 05 | [Classer les actifs puis filtrer les perdants](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) | Comparer le premier du classement à un placement d’attente. | Licence | [Double momentum](docs/L2_dual_momentum.md) |
+| 06 | [Prévoir une direction à long terme](QCPipeline-06-L3-Trend-Python.ipynb) | Chercher ce qui distingue un cas favorable parmi les horizons et titres examinés. | Master | [LSTM de tendance](docs/L3_trend_long_horizon.md) |
+| 07 | [Apprendre directement une décision](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) | Vérifier si le rendement visé par un Decision Transformer était disponible au moment du choix. | Master | [Protocole causal](docs/L4_decision_transformer.md) |
+| 08 | [Étudier les périodes de test sur XRP](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) | Construire deux politiques opposées qu’une mesure de perte confond. | Recherche | [Évaluation par période](scripts/validate_xrp_dt_foldwise.py) |
+| 09 | [Inférer un régime de marché](QCPipeline-09-HMM-Alpha-Research-Python.ipynb) | Relier des états cachés à une position et diagnostiquer une transition jamais observée. | Master | [Modèle de régime](scripts/train_regime_classifier.py) |
+| 10 | [Éprouver le signal de régime](QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb) | Comparer la dispersion entre initialisations et l’incertitude d’une série de différences de pertes. | Recherche | [Test de Diebold–Mariano](scripts/dm_test.py) |
+| 11 | [Prévoir la variance avec DLinear](QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb) | Séparer l’effet de l’actif de celui de la longueur d’historique. | Master | [Modèle linéaire](scripts/dlinear_vol.py) |
+| 12 | [Adapter HAR au régime](QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb) | Repérer à quel horizon le changement de régime cesse d’aider. | Master | [Extension à plusieurs actifs](docs/M5_HMM_REGIME.md) |
+| 13 | [Lire la courbe d’apprentissage du TFT](QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb) | Comparer la direction prévue par le réseau à la classe majoritaire au fil des fenêtres. | Master | [Découpage temporel](scripts/walk_forward.py) |
+| 14 | [Assembler des règles de placement](QCPipeline-14-M11e-Ensemble-Research-Python.ipynb) | Comparer les membres et leur moyenne dans les mêmes conditions de marché. | Master | [Ensemble et pondération](docs/M11e_ENSEMBLE.md) |
+| 15 | [Isoler les sauts de cours](QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb) | Lire ensemble l’erreur de prévision et le rendement ajusté du risque. | Recherche | [HAR-RV-J](docs/M12_HAR_RV_J.md) |
+| 16 | [Prévoir la variance par mémoire récurrente](QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb) | Examiner où le LSTM améliore le portefeuille tout en dégradant la précision. | Master | [Programme du LSTM](scripts/m15_lstm_rv.py) |
+| 17 | [Reprendre le test de DLinear](QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb) | Distinguer une erreur moyenne signée, une erreur quadratique et un avantage qui survit à la correction du biais. | Recherche | [Résultats appariés par date](scripts/results/m4_dlinear_vol_cluster_aligned.json) |
+| 18 | [Reprendre le test du LSTM](QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb) | Exiger la même cible, puis vérifier jusqu’à quel jour chaque modèle a pu observer le passé. | Recherche | [Résultats appariés par date](scripts/results/m15_lstm_rv_cluster_aligned.json) |
 
-### Prévisions de volatilité : DL linéaire vs séquentiel
+## Approfondissements — Licence et master
 
-Sur la prévision de variance réalisée, le **DLinear** ([m4](QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb)) teste si un simple réseau linéaire bat la baseline HAR — un résultat négatif typique (la sophistication linéaire n'apporte pas gain net). Le **Log-LSTM** ([m15](QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb)) explore la piste de la mémoire séquentielle :
+### Le montant échangé
 
-<p align="center">
-  <a href="QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb"><img src="assets/readme/mltp-dlinear-vol.png" alt="Bar chart DLinear vs HAR par crypto (7 cryptos, Reduction MSE %) : BTC-USD vert dominant 27.5% (seul gain substantiel, mesure sur 2278 jours), tous les autres gris non significatifs (ADA-USD ~4.5%, DOT-USD ~0.8%, ETH-USD ~4.3% sur 1495j, LTC-USD ~7.5%, SOL-USD ~5.5%, XRP-USD ~2.7%, tous sur ~725 jours). Pattern pedagogue : BTC a assez d'historique pour distinguer DLinear du HAR classique (27.5% reduction), les autres cryptos n'ont pas assez de donnees (periode trop courte)." width="380"/></a>
-  <a href="QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb"><img src="assets/readme/mltp-lstm-vol.png" alt="Bar chart HMM regime-switching vs HAR classique (Reduction MSE %) sur 3 horizons × 2 cryptos, baseline 0% ligne horizontale verte tirets. BTC-USD (orange) : +7% (h=1), -11% (h=5), -28% (h=10). ETH-USD (violet) : +10% (h=1), -18% (h=5), -53% (h=10). Pattern pedagogue : la sophistication regime-switching nuit aux horizons longs (passage de benefique court terme a destructif long terme), confirmant la these 'HMM nuit aux longs horizons' documentee dans le README." width="380"/></a><br>
-  <em>Sorties des notebooks <a href="QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb">m4</a> (gauche, cellule 6) et <a href="QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb">m15</a> (droite, cellule 6) : prévisions DLinear et Log-LSTM de la variance réalisée.</em>
-</p>
+Votre portefeuille vaut 10 000 euros. Vous détenez 2 000 euros d’un fonds et le modèle en demande 2 100. Pour un coût de dix points de base, soit 0,1 % du montant négocié, quel montant allez-vous facturer ?
 
-### Attention temporelle et diagnostic d'ensemble
+- Si vous complétez la position, vous achetez pour 100 euros et payez 0,10 euro.
+- Si vous liquidez toute la ligne avant de la reconstituer, vous négociez pour 4 100 euros et payez 4,10 euros.
 
-Enfin, le **TFT** ([m9](QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb)) apporte l'attention temporelle (pondération des variables d'entrée), tandis que le diagnostic d'**ensemble HAR-Kelly** ([m11e](QCPipeline-14-M11e-Ensemble-Research-Python.ipynb)) illustre un résultat négatif central : la dilution des performances quand on combine des experts :
+Cet exemple laisse de côté les variations de prix, les arrondis et les commissions minimales. Il suffit pourtant à expliquer pourquoi on veut voir **les quantités échangées** avant de juger une règle qui ajuste souvent ses positions.
 
-<p align="center">
-  <a href="QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb"><img src="assets/readme/mltp-tft-vol.png" alt="Boxplot diagnostic ensemble HAR-Kelly : 5 strategies × 35 combinaisons comparees sur Sharpe, ligne horizontale grise tirets a 0 (baseline). K60 (single best) vert mediane -0.65, K30 mu120 bleu clair mediane -0.35 (la moins mauvaise), Vol-target HAR orange mediane -0.85, Ensemble (equal-w) violet mediane -0.80, Buy & hold gris mediane -0.85. Conclusion visuelle : Ensemble (violet) quasi superpose a Vol-target HAR (orange), pas de diversification, juste une moyenne ponderee qui dilue la performance du K60 ; toutes les strategies sous-performent Buy & hold en mediane." width="380"/></a>
-  <a href="QCPipeline-14-M11e-Ensemble-Research-Python.ipynb"><img src="assets/readme/mltp-ensemble.png" alt="Line plot Edge vs n_train (taille du jeu d'entrainement par fold 500-2500+) sur baseline majority-class (ligne pointillee verte horizontale Y=0, edge=0). 4 series principales : BTC h=1 orange + ETH h=1 violet. Catastrophe du fold 1 (708 echantillons, BTC -0.09, ETH -0.075), tendance croissante vers 0 apres ~1500 echantillons, oscillation entre -0.02 et +0.01 sans devenir systematiquement positif. Pattern pedagogue : performance depend fortement de la taille du jeu, fold 1 catastrophe, asymptote a 0 (modele atteint la baseline sans la surpasser)." width="380"/></a><br>
-  <em>Sorties des notebooks <a href="QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb">m9</a> (gauche, cellule 6) et <a href="QCPipeline-14-M11e-Ensemble-Research-Python.ipynb">m11e</a> (droite, cellule 6) : attention TFT et diagnostic d'ensemble HAR-Kelly.</em>
-</p>
+Dans le [carnet 04](QCPipeline-04-L1-TSMOM-Python.ipynb), le momentum temporel privilégie un actif quand sa tendance passée est favorable. Sur la fenêtre de 126 jours, la sortie du carnet donne un ratio de Sharpe de 0,810 avant frais et de −2,258 après frais. Le témoin, un panier acheté à parts égales puis conservé, atteint 1,1504. Une autre [évaluation de la même idée](docs/L1_tsmom.md) facture la variation des poids. Elle modifie aussi les sous-paniers et dates de départ utilisés pour la comparaison.
 
-## Les carnets de recherche
+| Observation à 126 jours | Sharpe brut | Sharpe net | Témoin |
+|---|---:|---:|---:|
+| Sortie du carnet | 0,810 | −2,258 | 1,1504 |
+| Seconde évaluation, ancienne convention de coût | 0,84 | −2,20 | 1,09 |
+| Seconde évaluation, frais proportionnels aux variations | 0,84 | 0,81 | 1,09 |
 
-Les carnets de ce répertoire sont des **recherches indépendantes (c)** — analyses utilisant des données locales (yfinance, sklearn, PyTorch), sans dépendance QuantConnect Cloud. Chacun pose une question précise, applique le protocole complet (walk-forward 5-fold, multi-seed, Diebold-Mariano, coûts de transaction) et publie un verdict net.
+Comparez les deux dernières lignes pour isoler l’effet de la facture. Si vous aviez seulement comparé la première à la dernière, vous auriez aussi changé d’échantillon. La règle reste derrière son témoin dans les deux études. Le coût qu’on lui attribuait, lui, change assez pour modifier la prochaine expérience à tenter.
 
-| Carnet | Question | Ce qu'on y apprend | Verdict mesuré |
-|--------|----------|--------------------|----------------|
-| [ML-Research-Template](QCPipeline-01-ML-Research-Template-Python.ipynb) | Template de recherche réutilisable | Le squelette d'un carnet : chargement, feature engineering, dry-run, évaluation d'un checkpoint | Template (dry-run) |
-| [m3_har_asymmetric_semivariance](QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb) | M16 — le signal HAR survit-il une fois le biais retiré ? | Contrôle de stabilité 4-seed, test Diebold-Mariano, décomposition MSE = biais² + variance | 2/3 BEATS, 1/3 INCONCLUSIVE |
-| [m4_dlinear_vol_research](QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb) | M4 — un réseau linéaire simple bat-il la baseline HAR ? | La longueur des données comme facteur décisif : seul BTC (2278 j) distingue le DLinear du HAR | 5/21 BEATS (BTC-dominant) |
-| [m4_dlinear_vol_sc_validation](QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb) | M4 — entrée §C du registre | Conjonction multi-seed + DM sur perte de précision ; le contrôle de biais par de-biaisage symétrique | 2/3 BEATS (recentré) |
-| [m5_hmm_regime_research](QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb) | M5 — quand la sophistication structurelle nuit | Dégradation croissante avec l'horizon, sensibilité à l'initialisation HMM | 1/6 BEATS, 4/6 INCONCLUSIVE |
-| [m9_tft_vol_research](QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb) | M9 — l'échec du surparamétrage | La catastrophe du fold 1 (overfitting), la courbe d'expressivité inversée | 0/6 BEATS, edge négatif |
-| [m11e_ensemble_research](QCPipeline-14-M11e-Ensemble-Research-Python.ipynb) | M11e — l'ensemble dilute-t-il les performances ? | Ne pas confondre ensemble et diversification : des experts corrélés ne diversifient pas | DILUTION (0/35 p<0.05) |
-| [m12_har_rv_j_research](QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb) | M12 — décomposition de sauts (Andersen-Bollerslev-Diebold 2007) | Revalidation cluster sept actifs, confrontation rendement/précision par horizon | NO BEATS (0/7) |
-| [m15_lstm_rv_research](QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb) | M15 — mémoire séquentielle pour la variance réalisée | Le paradoxe MSE-Sharpe : gains de Sharpe sans la conjonction §C | NO BEATS (44/84, p=0.372) |
-| [m15_lstm_rv_sc_validation](QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb) | M15 — entrée §C du registre | Les trois jambes du protocole §C ; la jambe mse comme vraie mesure de perte de précision | 3/3 BEATS (jambe mse) |
-| [hmm_alpha_research](QCPipeline-09-HMM-Alpha-Research-Python.ipynb) | HMM gaussien pour alpha trading (Broad Ch6 Ex4) | Générer un signal directionnel par Markov cachés, de 2 à 4 états, validation walk-forward | 9 NO BEATS / 9 |
-| [hmm_alpha_dm_research](QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb) | HMM-alpha : validation rigoureuse (test de Diebold-Mariano) | Le stress 50 bps et le test DM face à l'heuristique du carnet d'origine | 2 BEATS, 7 INCONCLUSIVE / 9 |
-| [research_l1_tsmom](QCPipeline-04-L1-TSMOM-Python.ipynb) | L1 — TSMOM, baseline momentum temporelle | Le sweep des 4 lookbacks (21/63/126/252 j) et le stress coûts ×5 | 4/4 NO BEATS |
-| [research_l2_dual_momentum](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) | L2 — Cross-Sectional + Dual Momentum | Top-5 mensuel, filtre absolu (cash = SHY), sélection par outliers winsorisés | 0/6 NO BEATS |
-| [research_l3_trend](QCPipeline-06-L3-Trend-Python.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | NO BEATS (0/75) |
-| [research_l4_decision_transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) | L4 — Decision Transformer (action-based) | Le protocole causal, l'imitation du teacher momentum | NO BEATS (0/25) |
-| [xrp_dt_foldwise_research](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) | XRP Decision Transformer : validation fold-wise §C | Pourquoi des modèles différents rendent le même Sharpe ; fresh vs aged | NO-BEATS (4 buckets) |
-| [research_what_dl_can_predict](QCPipeline-03-What-DL-Can-Predict-Python.ipynb) | Ce que le DL peut réellement prédire en finance | Cibles candidates, preuve académique, faiblesses méthodologiques de la littérature | (carnet de synthèse) |
+Le [carnet 05](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) pose justement une autre question. Pourquoi s’intéresser à la hausse d’un actif pris isolément si l’on peut choisir parmi tous ceux du panier ? Il classe les titres et en retient cinq. La variante de double momentum ajoute une condition de performance absolue et peut attendre sur SHY, un fonds de titres du Trésor à court terme. À 252 jours, le classement seul atteint 0,997 de Sharpe net et la variante filtrée 0,628. Les deux méthodes, essayées à 63, 126 et 252 jours, restent toutes deux sous le témoin. Les [archives des expériences](scripts/_archive/README.md) indiquent quels calculs ont été repris et quelles pistes se sont arrêtées là.
 
-Classification complète par carnet : [docs/qc/qc-strategies-status.md](../../../docs/qc/qc-strategies-status.md).
+### Le titre que l’on aurait choisi après coup
 
-## Approfondissements
+Une fois les résultats du [LSTM directionnel](QCPipeline-06-L3-Trend-Python.ipynb) affichés, il est tentant de retenir TLT à 252 jours. Pour ce fonds obligataire, le gain moyen de Sharpe atteint 0,465. Il dépasse deux fois la dispersion entre initialisations. Voilà précisément le résultat qu’on aurait aimé prévoir avant de regarder le tableau.
 
-Au-delà du verdict de chaque carnet, quelques fils méthodologiques traversent la série. Cette table les indexe ; chacun est développé dans les sections qui suivent ([Ladder de recherche](#ladder-de-recherche--verdicts), [Modèles](#modeles), [Ce que ce pipeline démontre](#ce-que-ce-pipeline-demonstre)).
+C’est la seule combinaison sur 75 qui franchisse le seuil. Pour cette ligne, le modèle classe correctement 46,3 % des mouvements, contre 55,1 % pour la réponse majoritaire. Des réponses moins souvent justes peuvent rapporter davantage si elles tombent sur les grands mouvements. Pour le vérifier, séparez les séances selon l’amplitude des rendements et regardez la position détenue la veille. Le verdict enregistré reste `INCONCLUSIVE`. Le protocole exigeait au moins 25 combinaisons favorables.
 
-| Fil | Carnets | Ce qu'on y apprend |
-|-----|---------|--------------------|
-| Le triptyque des échecs vol | m5, m9, m11e, m12, m15 | Richer features ≠ meilleur modèle : la sophistication structurelle (HMM, TFT, ensemble, HAR-RV-J) ne bat pas la baseline HAR une fois les coûts appliqués |
-| Le contraste action vs forecast | l1, l2, l3, l4 | Prédire une action discrète ou le rendement continu — les deux paradigmes restent NO BEATS sous protocole causal |
-| Le registre §C | m4_sc, m15_sc, xrp | La conjonction multi-seed + Diebold-Mariano comme critère unique de passage, et la jambe mse comme mesure de perte de précision |
-| Le ladder L1–L5 | l1, l2, l3, l4 (+ PatchTST) | L'évaluation systématique des générateurs de signaux, verdicts nets de frais |
+Et si l’on apprenait directement à acheter, attendre ou vendre ? Le [Decision Transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) imite une politique de tendance en tenant compte d’un objectif de rendement. À la date du choix, on peut fixer un objectif. Lui fournir à la place le rendement qui sera effectivement réalisé d’ici la fin du test lui révélerait une partie de l’avenir.
 
-## Architecture
+La reprise avec un objectif disponible à temps distingue les 26 symboles prévus des 25 réellement mesurés. Aucune graine n’a donné de modèle entraîné pour le VIX. Sur les autres symboles, la moyenne des Sharpes du réseau dépasse celle de l’achat conservé dans cinq cas. Aucun ne franchit le seuil de dispersion retenu. Le [cas de XRP](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) permet de pousser le doute plus loin. Prenez les rendements d’une politique gagnante, changez tous leurs signes et comparez les carrés à ceux du témoin. La statistique de test reste à 0,758 pour les deux politiques. Que faudrait-il mettre au carré pour mesurer une erreur de direction ?
 
-Le pipeline enchaîne ingestion → features → entraînement (4 familles de modèles) → validation walk-forward → checkpointing reproductible. Chaque étape est découplée et cache ses sorties (Parquet, `.pt`+`metadata.json`) pour permettre itérations rapides sans relancer l'amont.
+### Reconnaître un marché agité
 
-```mermaid
-flowchart TD
-    DATA["Donnees OHLCV<br/>yfinance / Binance / QC lean-cli"] --> FE["Feature Engineering<br/>features.py (cache Parquet)"]
-    FE --> DS["Dataset V2<br/>panier + cross-asset + labels regime"]
-    DS --> TRAIN{"Famille de modele"}
-    TRAIN -->|"Core direction"| C["RF / XGBoost / LSTM / DQN"]
-    TRAIN -->|"Advanced"| A["MoE / PatchTST / iTransformer / Mamba / DT"]
-    TRAIN -->|"Volatilite & regime"| V["GARCH+DL / HMM / HAR-RV-J (M12)"]
-    TRAIN -->|"Graph"| G["GCN / GAT / MTGNN / ST-GAT"]
-    C & A & V & G --> WF["Validation walk-forward<br/>5-fold expanding, 4-seed"]
-    WF --> VERD{"Verdict BEATS / NO BEATS<br/>(sign-test, p<0.05, win>=60%)"}
-    VERD --> CKPT["Checkpoint<br/>model.pt + metadata.json"]
-    VERD -.-> NO["NO BEATS<br/>(documente honnetement)"]
-    CKPT --> REG["REGISTRY.md"]
-    style VERD fill:#fff3e0,color:#bf360c
-    style CKPT fill:#e8f5e9,color:#1b5e20
-    style NO fill:#ffebee,color:#721c24
-```
+Le [carnet 09](QCPipeline-09-HMM-Alpha-Research-Python.ipynb) cherche des régimes cachés dont les transitions expliqueraient les observations. Avant de donner un nom à un état, vérifiez combien de fois le modèle en est sorti. Sur le bitcoin avec quatre états, le journal signale des lignes de la matrice de transition de somme nulle et un ajustement invalide. Augmenter le nombre d’états peut laisser trop peu de transitions observées pour en estimer la fréquence.
 
-Ci-dessous, l'arborescence des scripts qui implémente ce pipeline.
+Le [carnet 10](QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb) reprend le signal de régime. Son tableau compare une règle fondée sur la variabilité entre graines et un test de Diebold–Mariano, qui examine la série temporelle des écarts de perte entre deux méthodes. La première ne retient aucune configuration. Le second test retient ETH avec trois états et SOL avec quatre. Il laisse les sept autres cas indécis. Pour interpréter une divergence, relevez d’abord la perte utilisée, la dépendance temporelle prise en compte et les frais. Une faible dispersion entre initialisations ne renseigne guère sur ce que donnerait une autre période de marché.
 
-```
-scripts/
-  # --- Data & Features ---
-  features.py                      # Feature engineering réutilisable (indicateurs + cache)
-  build_dataset_v2.py              # Builder dataset V2 : panier + cross-asset features + labels regime
-  data_utils.py                    # Chargement données, génération synthétique, hachage
-  garch_baseline.py                # GARCH(1,1) rolling refit (sans fuite de données) + comparaison leaky
-  regime_detector.py               # Détection regime prix-based (uptrend/downtrend/vol/black_swan)
-  baselines.py                     # Baselines majority-class, buy-hold, momentum + calcul Sharpe
+### Prévoir le risque plutôt que le sens
 
-  # --- Training: Core models ---
-  train_classification.py          # RandomForest + XGBoost (CPU/GPU)
-  train_lstm.py                    # PyTorch LSTM/GRU (GPU recommandé)
-  train_transformer.py             # Transformer financier (GPU requis pour full scale)
-  train_dqn_rl.py                  # DQN Reinforcement Learning (GPU recommandé)
+Un cours peut finir près de son point de départ après une journée agitée. En additionnant les carrés des variations logarithmiques observées à l’intérieur de la journée, on obtient une mesure de cette agitation, la [variance réalisée](scripts/realized_variance.py). Les variations de signes opposés s’y ajoutent. La volatilité en est la racine carrée.
 
-  # --- Training: Advanced architectures ---
-  train_moe_regimes.py             # MoE avec routing régime-aware (Phase B)
-  train_moe.py                     # MoE avec gating network
-  train_patchtst.py                # PatchTST (Nie et al., ICLR 2023)
-  train_itransformer.py            # iTransformer (Li et al., ICLR 2024)
-  train_mamba.py                   # Mamba SSM baseline
-  train_rl_dt.py                   # Decision Transformer pour RL
+Le modèle autorégressif hétérogène, ou **HAR**, résume la persistance du risque à plusieurs échelles. La [mise en œuvre](scripts/har_model.py) travaille sur le logarithme de la variance et mobilise les horizons d’un, cinq et vingt-deux jours. Le [carnet 02](QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb) sépare les contributions des mouvements à la hausse et à la baisse. Sur BTC, après correction du biais des deux prévisions, l’erreur quadratique augmente de 0,52 % à un jour et diminue de 3,42 % à cinq jours et de 5,10 % à dix jours. Les deux derniers horizons passent le test. Répéter une régression déterministe par moindres carrés avec quatre graines ne fournit qu’un seul ajustement par fenêtre.
 
-  # --- Training: Volatility & regime ---
-  train_volatility_garch_dl.py     # GARCH+DL hybrid prévision volatilité
-  train_volatility_regime.py       # Classifieur regime volatilité
-  train_regime_classifier.py       # Détection regime HMM
-  train_har_baseline.py            # HAR(1,5,22d) vs GARCH-rolling vs naive sur crypto RV (M2)
-  train_realized_garch.py          # Realized GARCH (M10, Hansen et al. 2012)
+Le [carnet 12](QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb) propose de changer de coefficients avec le régime. Lisez la figure de gauche à droite. Au-dessus de zéro, le modèle de régime réduit l’erreur du HAR ordinaire. En dessous, il l’augmente.
 
-  # --- Volatility sweep series (M10-M15) ---
-  realized_variance.py             # RV quotidien à partir de OHLCV intraday + transformée log
-  intraday_loader.py               # Loader données horaires yfinance avec cache Parquet
-  har_model.py                     # Modèle HAR(1,5,22) + walk-forward pour baseline
-  simulate_har_kelly.py            # HAR Kelly sweep (baseline M2)
-  m11g_fee_aware_kelly.py          # Framework Kelly fee-aware (shared par tous M-series)
-  m11c_sharpe_test.py              # Ledoit-Wolf Sharpe diff SE + sign-test
-  m12_har_rv_j.py                  # HAR-RV-J jump-augmented (M12)
-  m13_ms_har.py                    # Markov-Switching HAR (M13, Hamilton 1989)
-  m14_heavy.py                     # HEAVY bivariate (M14, Shephard & Sheppard 2010)
-  m15_lstm_rv.py                   # Log-LSTM RV (M15, neural sur log-realized variance)
+[![Pour BTC et ETH, les barres sont positives à un jour, négatives à cinq jours et plus négatives encore à dix jours, jusqu’à −53 % pour ETH.](assets/readme/mltp-hmm-regime.png)](QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb)
 
-  # --- Training: Graph Neural Networks ---
-  train_gnn.py                     # GNN (GCN/GAT/RGCN) sur crypto panier
-  train_mtgnn.py                   # Multivariate Time-series GNN
-  train_stgat.py                   # Spatial-Temporal GAT
+Sur un horizon court, détecter un épisode turbulent peut être utile. Sur dix jours, il faut aussi anticiper combien de temps il durera. L’[étude élargie](docs/M5_HMM_REGIME.md) retrouve un gain de précision à un jour sur six actifs parmi sept après correction du biais. Pourtant, dans [l’essai de portefeuille](docs/M5_STRATEGY_VOLTARGET.md), un signal témoin vieux de cinq jours bat lui aussi la référence dans un des essais. Ce contrôle invalide l’attribution du gain à la fraîcheur de l’information.
 
-  # --- Training: Baselines ---
-  train_baselines_crypto_panier.py # Baselines Stage 0 (10 coins, WF 5-fold x 4 seeds)
+Dans le [carnet 13](QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb), la grandeur mesurée change encore. Le *Temporal Fusion Transformer* est jugé sur sa capacité à prévoir une direction. La ligne à zéro marque l’égalité avec une règle qui répond toujours la classe majoritaire.
 
-  # --- Evaluation ---
-  eval_rl_dt.py                    # Harness évaluation checkpoint Decision Transformer
-  eval_chronos_bolt.py             # Évaluation zero-shot Chronos-Bolt (Amazon, ~200M params)
-  eval_kronos_zeroshot.py          # Évaluation zero-shot Kronos (AAAI 2026, 4 tailles)
-  eval_finstsb.py                  # Évaluation per-regime style FinTSB (4 régimes)
-  eval_existing_checkpoints.py     # Pipeline complet : WF + baselines + régimes + coûts transaction
-  shadow_replay.py                 # Suivi en ombre : candidates gelées par SHA, rejeu mensuel, CSV en ajout seul
+[![Écart de justesse du TFT par rapport à la classe majoritaire. Les courbes démarrent sous zéro et se rapprochent du témoin lorsque la taille d’apprentissage augmente.](assets/readme/mltp-tft-vol.png)](QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb)
 
-  # --- Infrastructure ---
-  checkpoint_utils.py              # Shared sauvegarde checkpoint PyTorch (model.pt + metadata.json)
-  launch_po2025_track_a1.py        # Launcher séquentiel : Transformer -> DQN -> LSTM
-  launch_ai01_track_b.py           # Launcher Track B (ai-01 RTX 4090 baselines)
-  validate_training_package.py     # Valider les 4 scripts de base avec --dry-run (classification, lstm, transformer, dqn_rl)
-  registry_update.py               # Construire REGISTRY.md depuis checkpoints
-  walk_forward.py                  # Splitter walk-forward (expanding window, 5-fold)
+Entre la première et la dernière fenêtre, l’apprentissage passe de 708 à 2 832 exemples et l’écart moyen de −5,69 à +0,39 points de pourcentage. La période évaluée a changé en même temps. Pour isoler le rôle de la taille, gardez la dernière période de test et raccourcissez progressivement l’historique disponible en amont. Dans le tableau publié, les six comparaisons restent indécises.
 
-checkpoints/                       # Modèles sauvés + metadata (auto-created)
-  classification/<timestamp>/
-  lstm/<timestamp>/
-  transformer/<timestamp>/
-  dqn/<timestamp>/
-  moe_regimes/<timestamp>/
-outputs/                           # Logs d'entraînement et artefacts de run
-REGISTRY.md                        # Catalogue checkpoint auto-généré
-```
+## Installation et prérequis
 
-## Démarrage rapide
+### Un premier essai local
 
-### Valider le pipeline (CPU, pas de données requises)
+Partez du dossier `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/`. Dans un environnement Python isolé, installez les dépendances de la classification. Le premier essai utilise des cours générés sur place.
 
 ```bash
-python scripts/validate_training_package.py --verbose
+python -m pip install numpy pandas scikit-learn joblib
+python scripts/validate_training_package.py --script train_classification.py --verbose
 ```
 
-### Entraîner sur données réelles
+Le [validateur](scripts/validate_training_package.py) contrôle les imports, appelle le programme avec `--dry-run` et examine la sauvegarde la plus récente. Il lit `metadata.json` et cherche un fichier `model.*`. Il reste à recharger les poids et à vérifier une prévision. Dans cet essai, le journal de classification indique que sur les 500 observations synthétiques, 352 servent à ajuster le modèle et 89 à le tester. Cherchez à quelle étape disparaissent les autres. Vérifiez la présence d’un nouveau dossier horodaté sous `checkpoints/classification/`. Un ancien modèle resté sur le disque pourrait autrement prêter à confusion.
+
+Ouvrez maintenant le [carnet 01](QCPipeline-01-ML-Research-Template-Python.ipynb). Sa sortie part de 3 000 observations et affiche une table de 2 800 lignes et 38 colonnes après transformation. Dans la dernière étape, le carnet n’a trouvé aucun modèle sauvegardé à évaluer. Les fichiers de votre propre essai et le répertoire depuis lequel vous ouvrez le carnet déterminent ce que vous y verrez.
+
+### Vos premières séquences
+
+Pour isoler l’effet des indicateurs, ouvrez Python dans [`scripts/`](scripts/) et ne changez ni les prix ni la longueur des séquences.
+
+```python
+from data_utils import generate_synthetic_data
+from features import FeatureEngineer
+from sequence_utils import build_sequences
+
+prix = generate_synthetic_data(500)
+groupes = FeatureEngineer.ALL_INDICATORS
+for choix in (groupes[:9], groupes):
+    table = FeatureEngineer(lookback=20, indicators=choix).transform(prix)
+    X, y, noms = build_sequences(table, seq_len=30)
+    print(table.shape, X.shape)
+```
+
+| Indicateurs | Table avec la cible | Séquences, pas de temps, variables |
+|---|---|---|
+| Neuf premiers groupes | `(440, 19)` | `(410, 30, 18)` |
+| Tous les groupes | `(300, 38)` | `(270, 30, 37)` |
+
+Les [indicateurs](scripts/features.py) de rendement, de volume, de volatilité et de tendance n’ont pas tous la même mémoire. En ajouter élimine des lignes au début de la série. La [construction des séquences](scripts/sequence_utils.py) réserve ensuite une colonne à la cible et trente lignes de passé à chaque exemple. Si un modèle enrichi fait mieux, a-t-il bénéficié des nouvelles variables ou de l’absence des 140 premières séquences ? Recommencez sur les seules dates communes.
+
+### Des cours réels à la sauvegarde
+
+Revenez au dossier du pipeline. Vérifiez le format des cours d’ouverture, de plus haut, de plus bas, de clôture et des volumes avec [le lecteur de données](scripts/data_utils.py). Pour une étude sur SPY, placez les CSV `SPY_*.csv` dans `../datasets/yfinance/` et contrôlez les dates en double, la période couverte et les ajustements de prix. Pour la variance réalisée, le [lecteur intrajournalier](scripts/intraday_loader.py) donne accès à une autre fréquence. Les caches Parquet demandent un moteur de lecture tel que `pyarrow` ou `fastparquet`.
+
+Sur une machine personnelle disposant des fichiers voulus, voici le passage à la classification sur historique. Conservez une copie des données et réservez une période finale qui n’intervient dans aucun réglage.
 
 ```bash
-# Classification (RF/XGBoost)
 python scripts/train_classification.py --data-dir ../datasets/yfinance --symbol SPY --start 2010-01-01
-
-# LSTM
-python scripts/train_lstm.py --data-dir ../datasets/yfinance --symbol SPY --hidden-size 256 --epochs 100
-
-# Transformer (full scale pour GPU 24GB)
-python scripts/train_transformer.py --data-dir ../datasets/yfinance --symbol SPY \
-    --d-model 256 --nhead 8 --num-layers 6 --dim-ff 1024 --epochs 100 --batch-size 64
-
-# DQN RL agent
-python scripts/train_dqn_rl.py --data-dir ../datasets/yfinance --symbol SPY \
-    --hidden-size 512 --num-episodes 500
 ```
 
-### Dry-run de n'importe quel script
+Avec PyTorch installé, `python scripts/validate_training_package.py --verbose` appelle également les essais courts du [LSTM](scripts/train_lstm.py), du [Transformer](scripts/train_transformer.py) et de [l’agent DQN](scripts/train_dqn_rl.py). Ces essais réalisent de véritables calculs et écrivent des fichiers. Les dépendances varient ensuite avec la méthode, notamment `arch` pour GARCH et `hmmlearn` pour les modèles de Markov cachés.
 
-```bash
-python scripts/train_<model>.py --dry-run
-```
+Sur une machine partagée, lisez d’abord [le guide des lanceurs](scripts/launchers/README.md). Sur `ai-01`, utilisez le superviseur commun pour chaque entraînement, même court. Contrôlez séparément la mémoire système, la mémoire vidéo et la température. Les chemins des données, l’interpréteur et la sélection du GPU dépendent de l’hôte. Vérifiez dans le journal que le processus d’entraînement lui-même reste supervisé.
 
-Utilise des données synthétiques, epochs minimales. Valide le pipeline complet sans GPU ni données réelles.
+<details>
+<summary>Retrouver les programmes par expérience et les traces à conserver</summary>
 
-## Modèles
+| Question | Où regarder |
+|---|---|
+| Quelles informations circulent entre actifs ? | [Construction du panier](scripts/build_dataset_v2.py), [réseaux sur graphes](scripts/train_gnn.py), [graphe multivarié](scripts/train_mtgnn.py) et [attention spatio-temporelle](scripts/train_stgat.py) |
+| Comment représenter une série ? | [PatchTST](scripts/train_patchtst.py) découpe les séries en segments, [iTransformer](scripts/train_itransformer.py) rapproche les variables, [Mamba](scripts/train_mamba.py) maintient un état. |
+| Peut-on changer de modèle avec le marché ? | [Experts par régime](scripts/train_moe_regimes.py), [régime de volatilité](scripts/train_volatility_regime.py) et [évaluation par régime](scripts/eval_finstsb.py) |
+| Comment établir un témoin de risque ? | [GARCH réajusté](scripts/garch_baseline.py), [HAR](scripts/train_har_baseline.py), [variance et sauts](scripts/m12_har_rv_j.py), [changement de régime](scripts/m13_ms_har.py) et [HEAVY](scripts/m14_heavy.py) |
+| Comment convertir la prévision en exposition ? | [Simulation HAR et Kelly](scripts/simulate_har_kelly.py), [prise en compte des frais](scripts/m11g_fee_aware_kelly.py) et [test de différence de Sharpe](scripts/m11c_sharpe_test.py) |
+| Que reste-t-il à tester sur un modèle déjà ajusté ? | [Évaluation des sauvegardes](scripts/eval_existing_checkpoints.py), [Decision Transformer](scripts/eval_rl_dt.py), [Chronos-Bolt](scripts/eval_chronos_bolt.py) et [Kronos](scripts/eval_kronos_zeroshot.py) |
 
-### Core (prédiction direction)
+- **Pour reprendre un calcul**, cherchez sous `checkpoints/` le dossier horodaté, les paramètres dans `metadata.json` et les poids dans `model.pt` ou `model.joblib` selon la famille. Gardez aussi l’ordre des variables, la normalisation, la graine et l’empreinte des données. Ne chargez que des fichiers de provenance sûre. Le [module de sauvegarde](scripts/checkpoint_utils.py) détaille les champs PyTorch.
+- **Pour expliquer une exécution**, rapprochez les paramètres annoncés des dimensions, des avertissements et de la durée consignés dans les journaux sous `outputs/` quand le lanceur les produit.
+- **Pour citer une mesure**, retrouvez la ligne du [registre](REGISTRY.md), la version du protocole et le fichier de résultats correspondant. Beaucoup d’expériences ont un dossier sous [`scripts/results/`](scripts/results/). D’autres y conservent un manifeste et laissent les séries volumineuses hors dépôt.
 
-| Script | Modèle | Tâche | GPU | Target 24GB |
-|--------|-------|------|-----|-------------|
-| train_classification.py | RandomForest / XGBoost | Classification de direction (haut/bas) | Optionnel | 200+ arbres, profondeur 12 |
-| train_lstm.py | LSTM / GRU | Régression de rendement | Recommandé | hidden=512, layers=4 |
-| train_transformer.py | Transformer encoder | Régression de rendement | Requis | d_model=256, heads=8, layers=6 |
-| train_dqn_rl.py | DQN | Actions de trading (buy/sell/hold) | Recommandé | hidden=512, 500 épisodes |
+</details>
 
-### Architectures avancées
+## Pour aller plus loin — Recherche
 
-| Script | Modèle | Tâche | GPU | Notes |
-|--------|-------|------|-----|-------|
-| train_moe_regimes.py | MoE + routeur regime | Direction via experts régime-aware | Recommandé | Experts LSTM/GRU/Transformer par régime (bull/bear/neutral/vol) |
-| train_moe.py | MoE + gating network | Direction via mixture of experts | Recommandé | Routing soft via gating |
-| train_patchtst.py | PatchTST | Prévision multivariée | Requis | Patch tokenization (ICLR 2023) |
-| train_itransformer.py | iTransformer | Prévision multivariée | Requis | Inverted attention sur variates (ICLR 2024) |
-| train_mamba.py | Mamba SSM | Modélisation séquentielle | Recommandé | Baseline state-space model |
-| train_rl_dt.py | Decision Transformer | RL via modélisation séquentielle | Recommandé | Offline RL, return-conditioned |
+### Trois lectures d’une même prévision
 
-### Volatilité & régime
+Revenons au bitcoin. Le [premier essai de DLinear](QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb) compare un modèle linéaire à la référence HAR. La barre du bitcoin est de loin la plus haute. C’est aussi l’actif pour lequel la série est la plus longue.
 
-| Script | Modèle | Tâche | GPU | Notes |
-|--------|-------|------|-----|-------|
-| train_volatility_garch_dl.py | GARCH(1,1) + DL hybrid | Prévision volatilité | Recommandé | Correction LSTM/Transformer/TFT sur résidus GARCH |
-| train_volatility_regime.py | Regime LSTM | Détection régime volatilité | Optionnel | HMM + classifieur LSTM |
-| train_regime_classifier.py | HMM | Détection régime (bull/bear/neutral/vol) | CPU | Hidden Markov Model |
+[![Réduction moyenne de l’erreur quadratique par actif. BTC dépasse 27 % sur 2 278 jours. Les autres barres restent sous 8 %, avec 1 495 jours pour ETH et 725 pour les séries les plus courtes.](assets/readme/mltp-dlinear-vol.png)](QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb)
 
-### Graph Neural Networks (crypto panier)
+Si la longueur était décisive, que devrait-il arriver quand on ramène BTC à la fenêtre commune ? Le graphique suggère cette expérience sans en donner le résultat. Avant de la mener, il reste à décider ce que signifierait « battre HAR ».
 
-| Script | Modèle | Tâche | GPU | Notes |
-|--------|-------|------|-----|-------|
-| train_gnn.py | GCN / GAT / RGCN | Spillover cross-asset | Requis | Panier crypto 10 coins, adjacency corr rolling |
-| train_mtgnn.py | MTGNN | Apprentissage graph multivarié | Requis | Apprend structure de graphe |
-| train_stgat.py | ST-GAT | Attention spatio-temporelle | Requis | Attention sur dims spatial + temporal |
+Imaginez deux erreurs successives de +3 et −3 pour un modèle, de +1 et +1 pour un autre. Le premier se trompe en moyenne de zéro si l’on conserve les signes. En moyenne des carrés, il perd par 9 contre 1. Le second présente un biais constant qu’on pourrait chercher à estimer sur le passé. Si l’on retire la moyenne de chacune des deux séries d’erreurs, il ne reste plus aucune dispersion dans la seconde. Ces calculs répondent à trois questions différentes.
 
-### Baselines volatilité
+Voici les lectures successives du [carnet 17](QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb) sur BTC. Les pourcentages indiquent la réduction de l’erreur quadratique de DLinear par rapport au témoin de la ligne. Le test porte sur la perte nommée dans la première colonne.
 
-| Script | Modèle | Tâche | GPU | Notes |
-|--------|-------|------|-----|-------|
-| train_har_baseline.py | HAR(1,5,22d) | Prévision Realized Variance | CPU | Walk-forward 5-fold vs GARCH-rolling, crypto OHLCV horaire (M2) |
+| Perte comparée au fil des dates | Un jour | Cinq jours | Dix jours | Résultat du test combiné |
+|---|---:|---:|---:|---|
+| [Erreur signée](scripts/results/m4_dlinear_vol_btc_sc.json) | 15,3 % | 28,3 % | 38,3 % | Aucun horizon retenu |
+| [Carré de l’erreur](scripts/results/m4_dlinear_vol_btc_sc_mse.json) | 15,3 % | 28,3 % | 38,3 % | Les trois horizons passent |
+| [Erreurs recentrées, témoin corrigé](scripts/results/m4_dlinear_vol_btc_sc_debiased_recentered.json) | 10,1 % | 7,3 % | 3,7 % | Un et cinq jours passent, dix jours reste indécis |
 
-### Série volatilité sweep (M10--M15)
+**Les deux premières lignes ont les mêmes erreurs quadratiques.** La première soumet au test statistique les erreurs signées, dont les moyennes renseignent sur le biais. La deuxième teste les carrés et répond à la question de précision. La troisième examine la part qui résiste au retrait du biais. À dix jours, l’erreur quadratique moyenne de HAR passe de 0,571 à 0,368. Une part importante de l’avance apparente s’expliquait donc par un défaut du témoin.
 
-Comparaison systématique de modèles de volatilité contre HAR Classic Kelly sur 7 crypto coins (BTC-USD, ETH-USD, SOL-USD, LTC-USD, XRP-USD, ADA-USD, DOT-USD), 3 horizons (h=1,5,10), 4 seeds (0,1,7,42), walk-forward 5-fold expanding. Kelly cap=1.0, fee=50bps. Verdict : sign-test apparié Sharpe-diff vs HAR Classic, BEATS requiert p<0.05 AND win>=60%.
+La dernière cellule de calcul du carnet vérifie le verdict directement sur les lignes par graine. Elle rejette d’abord une configuration si le test centré donne le modèle perdant pour une graine. Pour établir un gain, elle demande ensuite une réduction moyenne au moins égale à deux fois son écart-type entre graines et une valeur p médiane inférieure à 0,05. À dix jours, cette dernière vaut 0,102. C’est ce qui manque au gain de 3,7 %. En appliquant la [comparaison par date sur sept actifs](scripts/results/m4_dlinear_vol_cluster_aligned.json), seuls les résultats à un et cinq jours sur BTC résistent au contrôle du biais.
 
-| Script | Doc | Modèle | Params | Verdict |
-| ------ | --- | ----- | ------ | ------- |
-| train_realized_garch.py | M10_REALIZED_GARCH_VOL.md | Realized GARCH (Hansen et al. 2012) | ~8 | NO BEATS (MSE +62%) |
-| simulate_har_kelly.py | M2_HAR_BASELINE.md | HAR Classic Kelly (Corsi 2009) | 4 | **Baseline** (Sharpe +0.313 vs BH) |
-| m12_har_rv_j.py | M12_HAR_RV_J.md | HAR-RV-J (jump-augmented) | 7 | NO BEATS (revalidation cluster 0/7, p=1,0) |
-| m13_ms_har.py | M13_MS_HAR.md | Markov-Switching HAR (Hamilton 1989) | 11 | NO BEATS (39/84, p=0.7774) |
-| m14_heavy.py | M14_HEAVY.md | HEAVY (Shephard & Sheppard 2010) | 6 | NO BEATS (48/84, p=0.1149) |
-| m15_lstm_rv.py | M15_LSTM_RV.md | Log-LSTM RV (Hochreiter 1997) | ~4.8K (h=32) / ~17.7K (h=64) / ~68.2K (h=128) | NO BEATS h=32 (44/84, p=0.372, §C) / NO BEATS h=64/128 (runs non trackes) |
+Le recentrage sur les erreurs observées permet de diagnostiquer l’origine d’un écart. Pour corriger effectivement la prévision du lendemain, il faudra encore estimer le biais à partir de réponses déjà connues à la date du calcul.
 
-Modules support : `har_model.py`, `realized_variance.py`, `intraday_loader.py`, `m11g_fee_aware_kelly.py`, `m11c_sharpe_test.py`. Roadmap complète : `docs/M_NEXT_VOL_PROPOSAL.md`.
+### Deux méthodes peuvent viser des jours différents
 
-### Harness d'évaluation
+Le même problème de comparaison se pose pour les méthodes qui cherchent à isoler les sauts de cours ou à mémoriser les fluctuations passées. Dans les deux figures suivantes, l’abscisse augmente quand **l’erreur augmente** par rapport à HAR. L’ordonnée augmente quand **le Sharpe s’améliore**. Cherchez d’abord les points en haut à droite.
 
-| Script | Purpose | Notes |
-|--------|---------|-------|
-| eval_rl_dt.py | Évaluation checkpoint DT | Walk-forward OOS, comparaison majority-class, analyse coûts transaction |
-| eval_chronos_bolt.py | Chronos-Bolt zero-shot | T5-based Amazon, ~200M params, 250x plus rapide que Chronos original |
-| eval_kronos_zeroshot.py | Kronos zero-shot | AAAI 2026, pre-trained sur 12B K-lines, 4 tailles modèle (4M-499M) |
-| eval_finstsb.py | Évaluation per-regime | 4 régimes (uptrend/downtrend/volatility/black_swan) |
-| eval_existing_checkpoints.py | Évaluation pipeline complet | WF + baselines + per-regime + coûts transaction pour tout checkpoint |
-| shadow_replay.py | Suivi en ombre des candidates | Gel par SHA, rejeu mensuel du code gelé (local, ou backtest QC via `plan-qc` puis `ingest-qc`), CSV en ajout seul ; règles et commandes dans `shadow/README.md` |
+[![HAR-RV-J face à HAR. Plusieurs points à dix jours se trouvent au-dessus de zéro malgré de fortes hausses de l’erreur quadratique.](assets/readme/mltp-har-rv.png)](QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb)
 
-### Diagnostic du budget de completion (DAPO/GRPO)
+Dans [HAR-RV-J](QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb), séparer les sauts du reste de la variation peut modifier le poids investi aux dates les plus importantes pour le portefeuille. Les points bleus invitent à examiner ces dates. La [reprise par actif](docs/M12_HAR_RV_J.md) ne retient toutefois aucun des sept actifs selon son critère de supériorité.
 
-| Script | Purpose | Notes |
-|--------|---------|-------|
-| analyse_dapo_saturation.py | Saturation du budget de completion d'un bras GRPO | Lit les artefacts JSON de run, regroupe par bras (`model_key`), rend `SIGNAL_UTILE` / `SIGNAL_PARTIEL` / `SIGNAL_NUL` ; code de sortie 1 si tous les bras sont nuls |
+[![LSTM face à HAR. Le nuage s’étend surtout du côté des erreurs plus fortes, avec des écarts de Sharpe tantôt positifs, tantôt négatifs.](assets/readme/mltp-lstm-vol.png)](QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb)
 
-Une generation tronquee au budget `max_completion_length` voit sa perte
-annulee par `mask_truncated_completions` : le run continue, le code de sortie
-reste nul, le log se remplit de metriques -- et l'echantillon utile se limite
-aux steps qui n'ont pas ete tronquees. L'organe mesure la fraction de steps
-saturees, le nombre de steps qui ont reellement porte un gradient, et le gain
-d'evaluation rapporte a ces steps : un bras qui n'a appris que sur deux steps
-ne se compare pas a un bras qui en a appris sur vingt-quatre.
+Dans le [carnet 16](QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb), la couche cachée du LSTM a une largeur de 32. Avec les frais de 50 points de base du protocole, 44 des 84 écarts de Sharpe sont positifs. Le test de signe donne p = 0,372. À un jour, le test sur les erreurs quadratiques donne une valeur p médiane de 0,027, cette fois **en défaveur du LSTM**. Plusieurs lignes partagent le même actif et les mêmes jours. Compter les lignes ne suffit pas à compter les expériences indépendantes.
+
+Le [carnet 18](QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb) étudie une largeur de 64. Son [premier tableau en perte quadratique](scripts/results/m15_lstm_rv_btc_sc_mse/results.json) retient cinq et dix jours sur BTC. La suite montre pourquoi il faut revenir aux dates.
+
+Imaginez qu’une période de test se termine un vendredi. Un programme retire les dernières prévisions dont la réponse dépasserait cette limite. L’autre recommence une nouvelle série à la période suivante. En décalant une liste d’une ligne, vous risquez de comparer le dernier jour disponible d’une période au premier de la suivante. Vérifiez pour chaque prévision les trois dates suivantes.
+
+1. Jusqu’à quel jour le modèle disposait-il des observations ?
+2. À quelle date commence la fenêtre à prévoir ?
+3. À quelle date se termine-t-elle et quelle valeur a-t-on finalement mesurée ?
+
+La [reprise appariée](scripts/results/m15_lstm_rv_cluster_aligned.json) retrouve les origines communes dans le calendrier complet et vérifie l’égalité des cibles. À chaque couple actif et horizon, le rapport des variances d’erreur LSTM sur HAR dépasse un. Il s’étend de 1,12 à 1,34. Les deux anciens gains disparaissent. Il reste pourtant un jour à expliquer. Pour une fenêtre commençant au jour `t`, HAR exploite les données jusqu’à `t−1` et le LSTM jusqu’à `t−2`. Pour isoler la contribution de l’architecture, donnez-leur ensuite le même dernier jour d’information.
+
+### Ce que rapporte une combinaison
+
+Le [carnet 14](QCPipeline-14-M11e-Ensemble-Research-Python.ipynb) réunit plusieurs règles d’investissement. L’ensemble équipondéré améliore le Sharpe de la règle K60 dans 20 cas sur 35. L’écart médian, +0,023, suffit à faire afficher `HELPS` au programme. Le test de signe donne p = 0,250. Aucune des 35 comparaisons à K60 ne passe au seuil de 5 %.
+
+[![Distributions du Sharpe. La médiane de K30 est plus haute que celle de K60. Celle de l’ensemble se situe près du ciblage de volatilité et de l’achat conservé.](assets/readme/mltp-ensemble.png)](QCPipeline-14-M11e-Ensemble-Research-Python.ipynb)
+
+La médiane de K30 atteint −0,380, celle de K60 −0,633 et celle de l’ensemble −0,802. Comment l’ensemble peut-il devancer K60 dans la majorité des cas et avoir une médiane plus basse ? Classez chaque colonne séparément, puis calculez les différences ligne par ligne avant de les classer. Les observations centrales n’ont aucune raison de tomber sur les mêmes marchés.
+
+La [décomposition de la stratégie composite](docs/L5_vol_targeted_composite.md) offre une autre manière de juger un assemblage. Retirez tour à tour le filtre de tendance et l’ajustement de l’exposition au risque. Dans cet essai, le portefeuille complet L5 réalise une volatilité de 10,3 % pour une cible de 10 %, contre 16,6 % pour la référence S4. Sans filtre de tendance, la différence de Sharpe avec S4 se réduit à −0,025. Pour qui cherche à limiter le risque, cet écart a un sens même si le Sharpe ne s’améliore pas.
+
+### Que reste-t-il d’un entraînement terminé ?
+
+Dans les expériences de renforcement DAPO et GRPO, le modèle produit des réponses sous une limite de longueur. Si les réponses tronquées sont masquées dans le calcul de la perte, une exécution peut aller à son terme avec très peu de mises à jour utiles. Le [diagnostic de saturation](scripts/analyse_dapo_saturation.py) se refait directement sur les journaux enregistrés.
 
 ```bash
 python scripts/analyse_dapo_saturation.py scripts/results/m19_minicpm5_grpo/*_seed*.json scripts/results/m19_minicpm5_grpo/summary.json
 ```
 
-L'agregat mesure par bras est versionne dans
-`scripts/results/m19_minicpm5_grpo/saturation_par_bras.json` ; il se regenere
-avec la commande ci-dessus (la liste est **explicite** : l'agregat lui-meme
-n'est pas un artefact de run, et le `summary.json` y est passe pour montrer
-la quarantaine des fichiers qui ne sont pas des graines). Le verdict par bras
-se lit la, la prose ne le refige pas.
+Le programme sépare les fichiers par modèle et met de côté le résumé, qui ne correspond à aucune graine. Sur les essais `minicpm5` avec une limite de 384 jetons, seules deux étapes sur cent ont un gradient non nul pour une graine, une pour l’autre. Avant de comparer les gains d’évaluation, demandez combien de fois chaque modèle a réellement pu apprendre.
 
-Deux conventions y sont explicites, parce qu'elles décident du verdict :
+Le [tableau par modèle](scripts/results/m19_minicpm5_grpo/saturation_par_bras.json) applique le seuil inclusif de 95 % de saturation. À effectif pair, il retient le verdict le moins sévère des deux graines centrales une fois leurs verdicts ordonnés. Le gain par étape prend la médiane des rapports calculés par graine. Lorsque le nombre médian d’étapes avec gradient est inférieur à un, ce gain reste indéterminé.
 
-- le seuil de saturation est **inclusif** -- une fraction de steps saturées
-  exactement égale à `0,95` est un `SIGNAL_NUL` (c'est le cas mesuré du bras
-  `qwen35`, graine 0) ;
-- à effectif **pair**, le bras suit le verdict le **moins grave** des deux
-  centraux (convention optimiste : un bras dont une graine sur deux sature
-  porte encore du signal). La convention est dans le code et épinglée par un
-  test.
+### Après le choix
 
-Le champ `gain_eval_par_step_avec_gradient` est la **médiane des ratios par
-graine**, chacun divisé par les steps qui ont porté un gradient *de cette
-graine* : il ne se rederive pas de `gain_eval_recompense / steps_avec_gradient`,
-dont le diviseur est une médiane de comptes. Quand cette médiane vaut moins de
-1 (le bras `qwen35` : `0,5`), la métrique vaut `null` et
-`gain_eval_par_step_comparable` vaut `false` — le gain par step n'y est pas
-comparable entre bras.
-
-### Construction de dataset
-
-| Script | Purpose | Notes |
-|--------|---------|-------|
-| build_dataset_v2.py | Builder dataset V2 panier | 26 symboles, 7 classes d'actifs, features cross-asset, labels régime HMM+price (Phase C) |
-
-### Utilitaires partagés
-
-| Script | Purpose | Notes |
-|--------|---------|-------|
-| features.py | Moteur feature engineering | Indicateurs composables avec cache Parquet |
-| data_utils.py | Utilitaires I/O données | Load yfinance/Binance, génération synthétique, hachage SHA256 |
-| baselines.py | Modèles baseline | Majority-class, buy-hold, momentum. Calcul Sharpe |
-| garch_baseline.py | Utilitaires GARCH | Rolling refit (sans fuite de données) vs comparaison leaky. Calcul vol realized |
-| regime_detector.py | Détection régime | Prix-based : uptrend/downtrend/volatility/black_swan |
-| checkpoint_utils.py | I/O checkpoint | `save_pytorch_checkpoint()`: model.pt + metadata.json avec architecture/metrics/history |
-| walk_forward.py | Splitter walk-forward | Expanding window, n_splits configurable |
-
-### Baselines
-
-| Script | Purpose | Notes |
-|--------|---------|-------|
-| train_baselines_crypto_panier.py | Baselines Stage 0 (10 coins) | Majority, buy-hold, momentum, RF. WF 5-fold x 4 seeds, 10bps coûts |
-
-## Variables explicatives
-
-Tous les indicateurs sont disponibles via `scripts/features.py` — fonctions composables avec cache Parquet :
-
-```python
-from features import FeatureEngineer
-
-engineer = FeatureEngineer(lookback=20)
-features = engineer.transform(df, cache_path="cache/spy.parquet")
-```
-
-| Feature | Description |
-|---------|-------------|
-| ret_1d, ret_5d, ret_10d, ret_20d | Rendements multiples horizons |
-| vol_5d, vol_20d | Volatilité réalisée |
-| vol_ratio | Volume vs moyenne 20 jours |
-| ma_ratio_5/10/20/60 | Prix vs ratio moyenne mobile |
-| rsi_14 | Relative Strength Index (14 périodes) |
-| macd, macd_signal | Indicateur MACD |
-| bb_width | Largeur Bollinger Band |
-| true_range, atr_14 | True Range et ATR (requiert OHLC) |
-| obv | On-Balance Volume (normalisé rolling-std) |
-
-## Points de contrôle (checkpoints)
-
-Chaque run d'entraînement sauve dans `checkpoints/<model>/<timestamp>/` :
-
-```
-checkpoints/lstm/20260430_143022/
-  model.pt (ou model.joblib pour sklearn)
-  metadata.json
-```
-
-### Structure metadata.json
-
-```json
-{
-  "timestamp": "20260430_143022",
-  "model_type": "lstm",
-  "hyperparams": { ... },
-  "metrics": { "mse": 0.000123, "direction_accuracy": 0.5432, ... },
-  "history": { "train_loss": [...], "val_loss": [...] },
-  "data_hash": "a1b2c3d4e5f6g7h8",
-  "architecture": { "input_size": 14, "hidden_size": 128, "num_layers": 2 },
-  "files": ["model.pt", "metadata.json"]
-}
-```
-
-### Charger un checkpoint
-
-```python
-import torch, json
-from pathlib import Path
-
-ckpt = Path("checkpoints/lstm/20260430_143022")
-metadata = json.loads((ckpt / "metadata.json").read_text())
-
-# Pour modèles PyTorch (LSTM, Transformer, DQN)
-from train_lstm import build_model
-model = build_model(
-    input_size=metadata["architecture"]["input_size"],
-    hidden_size=metadata["architecture"]["hidden_size"],
-    num_layers=metadata["architecture"]["num_layers"],
-)
-model.load_state_dict(torch.load(ckpt / "model.pt", weights_only=True))
-
-# Pour modèles sklearn (classification)
-import joblib
-model = joblib.load(ckpt / "model.joblib")
-```
-
-## Sources de données
-
-Conçu pour fonctionner avec datasets de `scripts/datasets/` (Track A) :
-
-| Source | Script | Path par défaut |
-|--------|--------|--------------|
-| yfinance | `download_yfinance.py` | `../datasets/yfinance/` |
-| Binance | `download_binance_klines.py` | `../datasets/binance/` |
-| Crypto archive | `manage_crypto_archive.py` | `../datasets/crypto_archive/` |
-| QC lean-cli | `download_qc_data.py` | `../datasets/qc/` |
-
-## Sécurité thermique (entraînement GPU)
-
-Tous les scripts d'entraînement GPU importent de `shared/gpu_training.py` pour protection thermique :
-
-```python
-from shared.gpu_training import batch_thermal_check, setup_amp, get_gpu_temp
-```
-
-| Function | Usage | Défaut |
-|----------|-------|---------|
-| `batch_thermal_check(temp, max_temp)` | Pause 30s si GPU dépasse seuil | max_temp=80C |
-| `thermal_check(max_temp)` | Check entre épisodes (DQN) | max_temp=80C |
-| `setup_amp(model, optimizer)` | Activer Automatic Mixed Precision | Activé par défaut |
-| `get_gpu_temp()` | Lire température GPU via nvidia-smi | n/a |
-
-**Comportement thermique** : Quand GPU dépasse MAX_TEMP, l'entraînement pause 30s. Sur laptops (MSI GE76 RTX 3080 Ti), attendre ~80C baseline, donc pauses thermiques fréquentes. L'efficacité d'entraînement est ~2-5% wall time sur hardware thermiquement contraint.
-
-## Dépendances
-
-### Core (tous les scripts)
-
-```
-numpy
-pandas
-scikit-learn
-joblib
-```
-
-### PyTorch (LSTM, Transformer, DQN)
-
-```
-torch>=2.0
-```
-
-### Optionnel
-
-```
-xgboost      # Classification améliorée (fallback vers RF)
-arch         # Modèles volatilité GARCH (garch_baseline.py, train_har_baseline.py)
-hmmlearn     # Détection régime HMM (train_regime_classifier.py)
-fastparquet  # I/O Parquet pour dataset V2 (build_dataset_v2.py)
-pyarrow      # Parquet backend (build_dataset_v2.py)
-```
-
-## Commandes GPU recommandées (RTX 4090 24GB)
+Supposons que vous ayez retenu un modèle, une règle d’exposition et une convention de frais. À quelle date ont-ils cessé de changer ? Le [suivi en ombre](shadow/README.md) commence à cette date de gel. On rejoue ensuite le code fixé sur un historique qui s’allonge. Pour examiner les relevés disponibles sans solliciter un marché, utilisez cette commande depuis le dossier du pipeline.
 
 ```bash
-# LSTM - full scale
-python scripts/train_lstm.py --data-dir ../datasets/yfinance --symbol SPY \
-    --hidden-size 512 --num-layers 4 --dropout 0.3 \
-    --seq-len 60 --epochs 200 --batch-size 128 --lr 5e-4
-
-# Transformer - utilisation max
-python scripts/train_transformer.py --data-dir ../datasets/yfinance --symbol SPY \
-    --d-model 256 --nhead 8 --num-layers 6 --dim-ff 1024 --dropout 0.15 \
-    --seq-len 60 --epochs 150 --batch-size 64 --lr 3e-4
-
-# DQN - entraînement étendu
-python scripts/train_dqn_rl.py --data-dir ../datasets/yfinance --symbol SPY \
-    --hidden-size 512 --num-episodes 1000 --replay-size 200000 \
-    --batch-size 128 --lr 5e-4 --eps-decay 0.997
+python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv validate
 ```
 
-## Validation (dry-run)
+Retrouvez `levetf-base` dans [les passages acceptés](shadow/passes.csv). Les trois premières lectures portent sur 3, 14 puis 35 rendements. La dernière contient les premiers. Additionner leurs rendements compterait plusieurs fois les mêmes jours. Pour juger la variante que la première baisse vous aura inspirée, il faudra inscrire une autre règle, lui donner sa propre date de départ et lui laisser rencontrer des séances que vous ne connaissez pas encore.
 
-Tous les scripts supportent `--dry-run` (données synthétiques, 2 epochs) sauf `train_moe.py`, `train_volatility_garch_dl.py`, et `train_regime_classifier.py` (pas de flag dry-run).
+## Ressources — Tous niveaux
 
-```bash
-# Valider les 4 scripts couverts par le validateur (TRAINING_SCRIPTS : classification, lstm, transformer, dqn_rl)
-python scripts/validate_training_package.py --verbose
-```
-
-Résultats dry-run (CPU, Python 3.13, torch 2.11.0+cpu) :
-
-| Script | Status | DirAcc / Metric | Time |
-|--------|--------|-----------------|------|
-| train_classification.py | PASS | Acc=0.427 | ~2s |
-| train_lstm.py | PASS | DirAcc=0.476, MSE=0.001 | ~7s |
-| train_transformer.py | PASS | DirAcc=0.512, MSE=0.002 | ~7s |
-| train_dqn_rl.py | PASS | OOS Sharpe OK | ~120s |
-| train_moe_regimes.py | PASS | DirAcc=0.462, 2 folds | ~15s |
-| train_gnn.py | PASS | Edge=-0.035 (FAILS baseline) | ~5s |
-| train_patchtst.py | PASS | Edge=-0.169 (FAILS baseline) | ~5s |
-| train_itransformer.py | PASS | Edge=-0.120 (FAILS baseline) | ~5s |
-| train_mamba.py | PASS | Edge=-0.177 (FAILS baseline) | ~5s |
-| train_mtgnn.py | PASS | Edge=-0.004 (FAILS baseline) | ~5s |
-| train_stgat.py | PASS | Edge=-0.034 (FAILS baseline) | ~5s |
-| train_rl_dt.py | PASS | Edge=+0.223 (BEATS baseline) | ~5s |
-| train_volatility_regime.py | PASS | Acc=0.663, Edge=-0.266 | ~5s |
-
-Note : dry-run utilise des données aléatoires synthétiques. FAILS baseline est attendu avec random walks. Les résultats données réelles sont dans `results/` et sur le dashboard cluster.
-
-## Ladder de recherche — verdicts
-
-Évaluation systématique d'approches de génération de signaux de trading, 7 disciplines strictes (walk-forward 5-fold expanding, multi-seed >= 4, univers anti-FAANG, coûts tx explicites + 50bps stress, Sharpe déflaté, verdict honnête).
-
-Le ladder contraste **deux paradigmes de formulation du signal** : prédire la **direction/action discrète** (Buy/Hold/Sell) vs prédire le **rendement futur continu** puis seuiller. Re-mesurés sous protocole causal, les deux sont NO BEATS — face au buy-and-hold, aucun ne passe le seuil BEATS. Le graphe ci-dessous résume les deux chaînes et leur verdict.
-
-```mermaid
-flowchart LR
-    subgraph PARA["Deux paradigmes de signal"]
-        direction TB
-        P1["Paradigme action<br/>RF / DT / DQN"]
-        P2["Paradigme prevision<br/>PatchTST / LSTM / Transformer"]
-    end
-    P1 --> ACT["Sortie = action discrete<br/>(Buy / Hold / Sell)"]
-    P2 --> RET["Sortie = rendement<br/>(regression continue)"]
-    ACT --> TR1["Trading direct"]
-    RET --> TH["Seuillage / conversion<br/>en position"]
-    TH --> TR2["Trading differe"]
-    TR1 --> RES1["L4 DT : 0/26 BEATS<br/>sous protocole causal"]
-    TR2 --> RES2["PatchTST : 0/26 seeds BEATS<br/>Signal noye dans le bruit"]
-    style P1 fill:#ffebee,color:#721c24
-    style P2 fill:#ffebee,color:#721c24
-    style RES1 fill:#ffcdd2,color:#721c24
-    style RES2 fill:#ffcdd2,color:#721c24
-```
-
-L'hypothèse était qu'un classifieur d'action capte une **non-linéarité directionnelle** qu'un régresseur de rendement lisse et perd dans le seuillage. La mesure causale ne la soutient pas : 0/26 avec signal, AUC médian 0.496, 104 combinaisons (`scripts/results/l4_decision_transformer/results.json`, protocole `causal-v1`). Le carnet montre en outre que le DT imite son teacher momentum (corrélation de 0.936 entre leurs expositions) : le conditionnement par le return-to-go oriente l'imitation, il ne crée pas de signal. Verdict consolidé : tous les échelons sont NO BEATS, qu'ils prédisent une action ou un rendement.
-
-| Rung | Modèle | Approche | Verdict | Métrique clé | Doc |
-|------|-------|----------|---------|--------------|-----|
-| L1 | TSMOM | Momentum time-series | NO BEATS | Sharpe net -2.56 à -2.26 (coûts tuent le signal) | `docs/L1_tsmom.md` |
-| L2 | CS+DM | Carry + momentum dual | NO BEATS | meilleur CS 252d delta -0.153 | `docs/L2_dual_momentum.md` |
-| L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, AUC médian 0.509, 300 combos | `results/l3_trend_long_horizon/` |
-| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, AUC médian 0.496, 104 combos, protocole causal | `docs/L4_decision_transformer.md` |
-| L5 | Composite vol-targeted | Filtre trend + vol-targeting 10% sur composite S7 | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
-| (side) | PatchTST | Forecast-based (prédiction rendement) | NO BEATS | 0/26, AUC médian 0.501 | `results/l5_patchtst/` |
-
-**Key findings** :
-
-1. **Ni action-based ni forecast-based** : l'avance du DT (classifie buy/hold/sell) sur PatchTST (prédit la magnitude du rendement) venait d'un return-to-go de test tiré des rendements futurs réalisés. Re-mesurés sous protocole causal, les deux sont NO BEATS.
-2. **Trend overlays systématiquement destructeurs** sur cet univers/période : L1, L2, L3 tous NO BEATS, et l'ablation L5 isole le filtre TSMOM 12-1 comme cause de son déficit (-0.260 seul vs -0.025 pour vol-targeting seul).
-3. **Vol-targeting = outil de risque, pas alpha** : le vol-target 10% de L5 atteint son objectif de risque (vol réalisée 10.3% vs 16.6%, MaxDD réduit) à coût Sharpe ~nul. À garder comme overlay de risque sur une stratégie candidate, pas comme signal.
-
-Résultats : `scripts/results/{l1_tsmom,l2_dual_momentum,l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted,l5_patchtst}/results.json`.
-
-## Reproductibilité
-
-- **Hachage données** : SHA256 du dataset d'entrée stocké dans metadata
-- **Hyperparams** : Tous les args sauvés verbatim
-- **Historique entraînement** : Courbes de perte par epoch
-- **Seeds** : Données synthétiques utilisent seed=42 ; pour production, configurer `PYTHONHASHSEED` et `torch.manual_seed()`
-
-### Convention de stockage des résultats
-
-Trois familles d'artefacts, trois emplacements distincts, **un seul verdict canonique par expérience** :
-
-| Type | Emplacement canonique | Contenu | Exemple |
-|---|---|---|---|
-| **Verdict canonique** | `scripts/results/<exp>/results.json` (+ `seed_significance.json` si multi-seed) | Métriques finales (Sharpe, edge, BEATS/NO BEATS) + per-seed | `scripts/results/m11c_dm_test/results.json`, `scripts/results/baselines_zeroshot/seed_significance.json` |
-| **Poids du modèle** | `checkpoints/<famille>/<timestamp>/` | `model.pt` + `metadata.json` (args, hash, courbe de perte) | `checkpoints/lstm/20260501_123516/metadata.json` |
-| **Logs de run** | `outputs/<run_id>/` (auto-créé) | stdout/stderr, gradients, telemetry GPU | (générés par `shared/gpu_training.py`) |
-
-**Règle d'or** : un répertoire `<exp>/` = une expérience = un verdict. Pas de JSON plats au racine de `scripts/results/`.
-
----
-
-## Ce que ce pipeline démontre
-
-Ce pipeline matérialise **l'empirisme honnête appliqué au ML financier** : plutôt que de revendiquer un edge sur un backtest unique, il teste systématiquement des familles de modèles (HAR-RV, LSTM, Transformer, DQN, Decision Transformer, GNN, HMM regime) sous une méthodologie stricte et publie les verdicts — y compris les échecs.
-
-- **La rigueur méthodologique d'abord** : walk-forward 5-fold expanding, 4-seed block bootstrap, coûts de transaction réalistes (10bps rebalance + 50bps stress), univers anti-FAANG/Mag7 pour éviter le beta-loading déguisé. Sans ces garde-fous, un Sharpe spectaculaire n'est qu'un artefact.
-- **Le paradigme ne crée pas le signal** : qu'un modèle prédise une action discrète (buy/hold/sell) ou le rendement continu, les échelons du ladder restent NO BEATS sous protocole causal.
-- **Trend overlays systématiquement destructeurs** sur cet univers/période ; **vol-targeting = outil de risque, pas d'alpha** (atteint sa cible de volatilité, réduit le MaxDD, à coût Sharpe quasi nul).
-- **La transparence sur les échecs** : le ladder documente publiquement que la plupart de ses échelons sont NO BEATS. C'est tout aussi instructif qu'un edge — **la plupart des idées ML ne battent pas le buy-and-hold**, et le savoir vaut mieux que l'illusion.
-
-> **Rappel honnête** : ce pipeline est un **standalone research** (type (c), données yfinance locales). Les verdicts (BEATS, NO BEATS) sont valables sur l'univers et la période testés. Un edge en research standalone n'est pas un edge en production — la migration QC Cloud avec les données du fournisseur, les frais effectifs et le slippage est l'étape de validation obligatoire avant tout déploiement.
-
-## Pour aller plus loin
-
-- **La méthode complète** — design d'ablation, courbes, leçons : [`docs/Curriculum_V2_Meta_Analysis.md`](docs/Curriculum_V2_Meta_Analysis.md).
-- **Le plan d'apprentissage** qui ordonne les carnets : [`CURRICULUM.md`](CURRICULUM.md).
-- **Le registre des runs** (checkpoints, verdicts, provenance) : [`REGISTRY.md`](REGISTRY.md).
-- **La rigueur méthodologique de la famille** (baselines vérifiées, échelle de complexité) : [QuantConnect — Pour aller plus loin](../README.md#pour-aller-plus-loin).
-- **Version anglaise** : [`README.en.md`](README.en.md).
+- [Manifeste des figures](assets/readme/MANIFEST.md) pour retrouver le carnet et la cellule à l’origine de chaque diagnostic. Deux descriptions y sont interverties. Dans le carnet 13, `mltp-tft-vol.png` représente la justesse selon la taille de l’échantillon. Dans le 14, `mltp-ensemble.png` compare les distributions du Sharpe.
+- [Plan d’apprentissage](CURRICULUM.md) et [analyse des expériences](docs/Curriculum_V2_Meta_Analysis.md) pour retrouver l’ordre des hypothèses. Certaines conclusions ont évolué depuis. Recherchez les nouvelles évaluations dans le [registre](REGISTRY.md) et comparez les manifestes associés.
+- [État des stratégies](../../../docs/qc/qc-strategies-status.md), [série Python](../Python/README.md) et [projets](../projects/README.md) pour passer de l’expérience locale à la simulation d’ordres avec un univers, des horaires et des coûts explicites.
+- [Catalogue des cours](../../../COURSE_CATALOG.generated.md) pour situer la série dans le parcours général.
