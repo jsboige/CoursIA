@@ -40,6 +40,20 @@ Pour atteindre deux objectifs, il faut préparer un outil, puis s'en servir une 
 
 `h_max` retient le plus cher des deux chemins et donne deux. L'heuristique FF extrait ici un plan de coût trois. Pour savoir ce que cette coïncidence permet de conclure, il faut distinguer le meilleur plan du problème simplifié de celui que l'algorithme y a effectivement trouvé.
 
+### Repères expérimentaux et portée
+
+Les résultats suivants complètent les exemples précédents ; ils portent sur les instances indiquées, pas sur tous les problèmes de planification.
+
+- **Heuristiques sur Blocks World.** Dans le jumeau C# de 05, pour un même coût optimal de 4, LM-cut évalue 10 nœuds, `h_ff` et `h_add` 11, et `h_max` 13. Sur une chaîne de longueur 3 avec seize chaînes leurres, la recherche à coût uniforme développe 172 nœuds, contre 4 pour les variantes guidées.
+- **Optimal ou satisfaisant.** Sur la tour de trois blocs, la recherche gloutonne et A* produisent un plan de coût 4. Sur Logistics, le glouton donne 7 actions contre 6 pour A* sur l'instance à 48 états, puis 11 contre 9 sur celle à 500 états, avec moins de nœuds développés. L'Enforced Hill Climbing échoue sur un cas où la recherche gloutonne réussit : il n'est pas complet.
+- **But inaccessible.** Dans 05c, BFS et A* épuisent chacun les 36 états accessibles lorsque le but est inatteignable. Augmenter l'effort ou guider la recherche ne crée pas une traversée absente du modèle.
+
+### Compléments sur les carnets
+
+- **04** présente les étapes PDDL → SAS+ → recherche, A*, GBFS et EHC, puis un problème Ferry à trois voitures dont le plan optimal compte 11 actions. Sur un même problème `unified-planning`, `pyperplan` et Fast Downward rendent chacun un plan de quatre actions avec le statut `SOLVED_SATISFICING` ; une passe A* avec LM-cut en certifie le coût.
+- **05** compare `h_add`, `h_max`, `h_ff` et LM-cut ; le jumeau C# construit aussi ces estimations et les landmarks avant de les comparer au moteur Fast Downward.
+- **06** parcourt Blocks World, Logistics, Gripper, Ferry et Hanoï. Les plans illustrent notamment quatre actions pour la tour de blocs, six pour Logistics et $2^n - 1$ mouvements pour Hanoï. Le jumeau C# construit un modèle d'états et une recherche en largeur avant d'appeler le moteur.
+
 ## Approfondissements (Découverte)
 
 ### Autour de 05
