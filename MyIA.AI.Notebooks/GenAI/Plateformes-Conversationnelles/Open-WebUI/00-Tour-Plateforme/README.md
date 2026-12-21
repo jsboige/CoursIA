@@ -37,7 +37,7 @@ Les [six captures commentées](assets/README.md) montrent Open WebUI 0.11.0. Les
 
 #### Connexion avec un compte de cours
 
-Ouvrez dans un navigateur l’adresse fournie pour le cours. Si l’instance utilise un compte local, saisissez l’adresse électronique et le mot de passe du compte d’exercice, puis validez. Ailleurs, on peut vous inviter ou vous rediriger vers le service d’identité de l’établissement. Un lien d’inscription permet de demander un compte. Une approbation peut encore être nécessaire pour accéder au chat.
+Ouvrez dans un navigateur l’URL fournie pour le cours (adresse fictive d’exemple, `https://cours.example.org`). Si l’instance utilise un compte local, saisissez l’adresse électronique et le mot de passe du compte d’exercice, puis validez. Ailleurs, on peut vous inviter ou vous rediriger vers le service d’identité de l’établissement. Un lien d’inscription permet de demander un compte. Une approbation peut encore être nécessaire pour accéder au chat.
 
 ![Formulaire de connexion avec champs vides et lien d’inscription](assets/01-connexion.png)
 
@@ -184,9 +184,9 @@ L’édition de juillet 2026 décrivait Open WebUI 0.10.2. Elle introduisait le 
 
 ### Sécurité — Aucun secret dans ce tour
 
-Appliquez la [politique de sécurité du cours](../README.md#sécurité--pas-de-secret-dans-les-supports). Écartez des contributions les adresses d’instances réelles, les adresses électroniques nominatives, les clés d’API, les jetons et les mots de passe. Pour refaire les images, utilisez une instance de démonstration autorisée avec des données fictives et un compte sans droits d’administration. Utilisez de préférence un compte neuf. Conservez les paramètres de connexion dans un fichier local `.env` hors du suivi Git. Seul le [gabarit sans identifiants](capture/.env.example) a sa place dans le [projet de capture](capture/).
+Appliquez la [politique de sécurité du cours](../README.md#sécurité--pas-de-secret-dans-les-supports). Écartez des contributions les adresses d’instances réelles, les adresses électroniques nominatives, les clés d’API, les jetons et les mots de passe. Pour refaire les images, utilisez une instance de démonstration autorisée avec des données fictives et un compte sans droits d’administration. Utilisez de préférence un compte neuf. Conservez les paramètres de connexion dans un fichier local `.env` hors du suivi Git. Le [projet de capture](capture/) fournit un [gabarit sans identifiants](capture/.env.example). Seuls les modèles `*.env.example` sans données de connexion peuvent être publiés.
 
-Le [guide Playwright](capture/README.md) distingue les vues facultatives des prises habituelles. Inspectez les images à leur taille réelle. Les bandes magenta masquent certaines zones et les pièces jointes produites en cas d’échec peuvent échapper au masquage. Gardez ces traces privées et vérifiez aussi les données laissées sur le compte après la séance.
+Le [guide Playwright](capture/README.md) distingue les vues facultatives des prises habituelles. Inspectez les images à leur taille réelle. Dans [le script de capture](capture/tour-captures.spec.ts), l’option Playwright `mask` couvre en magenta les zones sélectionnées par `sensitiveZones(page)`. Les pièces jointes produites en cas d’échec peuvent échapper au masquage. Gardez ces traces privées et vérifiez aussi les données laissées sur le compte après la séance.
 
 ### Avant de mettre une capture à jour
 
