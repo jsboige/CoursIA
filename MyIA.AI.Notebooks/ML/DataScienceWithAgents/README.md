@@ -22,6 +22,16 @@ Le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-
 
 Chaque section annonce son public dans son titre. Les décomptes (carnets, cellules, maturité) vivent dans le [catalogue généré du dépôt](../../../COURSE_CATALOG.generated.md), pas dans ce README.
 
+### La même enquête, du tableau au rapport produit par un agent
+
+Vous devez estimer, à la fin de chaque journée, le risque qu’une commande arrive en retard. Avant d’ouvrir un modèle, donnez un sens à une ligne. Une commande apparaît-elle une fois ou à chaque changement de statut ? La date enregistrée est-elle celle de l’expédition ou celle à laquelle on a appris qu’elle avait eu lieu ? Prenez ce cas comme exercice pour relier les étapes du cours.
+
+Avec [Pandas](01-Python-For-Data-Science/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb), reconstruisez le tableau qu’on aurait pu consulter le soir même. Dans [le premier projet d’apprentissage](02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb), séparez l’entraînement de l’évaluation **avant** d’ajuster les transformations. Une colonne issue de la livraison réelle suffirait à rendre l’exercice très facile et le système inutilisable le jour de la prédiction.
+
+Le service chargé des retards peut traiter vingt dossiers. Pour les ordonner, il a besoin d’un classement. Pour dimensionner l’équipe de demain, il voudrait que le nombre de retards prévu corresponde en moyenne au nombre constaté. Le cours sur [la calibration](02-ML-Cours/2.5b-Calibration-Probabilites.ipynb) montre pourquoi un classement utile peut donner des probabilités trompeuses. Celui sur [la dérive en production](02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb) demande ce qu’il advient de cette correspondance après un changement de clientèle ou de transporteur.
+
+Confiez enfin le rapport aux [agents de données](06-Agents-de-Donnees/README.md). Demandez avec chaque chiffre la requête exécutée et la population retenue. L’[orchestration](07-Orchestration-d-Agents/README.md) introduit alors une responsabilité supplémentaire. Qui peut constater qu’un outil a échoué et empêcher qu’une absence de résultat soit présentée comme zéro retard ?
+
 ## Parcours principal — découverte et Licence
 
 Le fil va des données aux agents. Une seule bifurcation : après le socle 02, la branche 03 → 04 → 05 (réseaux, vision, signal) est un approfondissement, pas un passage obligé avant les agents. La sous-série 06 suppose 01 et gagne à suivre 02, dont elle réutilise les gestes d'évaluation.
@@ -60,7 +70,7 @@ Le maillon qui manquait entre NumPy/Pandas et les labs agents : un socle qui pos
 
 ### 03 — Deep learning
 
-Le chaînon entre le gradient ouvert sur une droite (2.2) et le premier réseau entraîné en boîte noire (2.9) : la rétropropagation écrite à la main. Chaque mécanisme est implémenté en NumPy pur, vérifié par différence finie et par parité pas à pas avec PyTorch, puis relié à l'API que consomment les autres séries du dépôt. Le parcours va de la théorie de l'information (3.0) aux optimiseurs, à la régularisation et à l'attention jusqu'à un mini-GPT entraîné dans le carnet (3.1 à 3.4). Suivent les phénomènes de généralisation, les modèles génératifs (VAE, GAN, diffusion), la distillation, l'apprentissage contrastif et la quantification écrite bit à bit (3.5 à 3.9). Le fil s'étend ensuite au passage à l'échelle. La bibliothèque `diffusers` est confrontée aux implémentations maison (3.10). Le budget mémoire d'un entraînement est calculé à la main puis mesuré (3.11). L'anneau `all-reduce` est écrit contre l'appel natif (3.12). DDP, ZeRO et FSDP sont mesurés à plusieurs rangs, avec le parallélisme de pipeline (3.13). Le parcours se termine par une méthode pour diagnostiquer un entraînement qui n'apprend pas (3.14). Les carnets qui exigent un noyau dédié ou un matériel particulier, jusqu'aux deux cartes réelles de 3.13b, le disent dans le README de la sous-série.
+Le chaînon entre le gradient ouvert sur une droite (2.2) et le premier réseau entraîné en boîte noire (2.9) : la rétropropagation écrite à la main. Chaque mécanisme est implémenté en NumPy pur, vérifié par différence finie et par parité pas à pas avec PyTorch, puis relié à l'API que consomment les autres séries du dépôt. Le parcours va de la théorie de l'information (3.0) aux optimiseurs, à la régularisation et à l'attention jusqu'à un mini-GPT entraîné dans le carnet (3.1 à 3.4). Suivent les phénomènes de généralisation, les modèles génératifs (VAE, GAN, diffusion), la distillation, l'apprentissage contrastif et la quantification écrite bit à bit (3.5 à 3.9). Le fil s'étend ensuite au passage à l'échelle. La bibliothèque `diffusers` est confrontée aux implémentations maison (3.10). Le budget mémoire d'un entraînement est calculé à la main puis mesuré (3.11). L'anneau `all-reduce` est écrit contre l'appel natif (3.12). DDP, ZeRO et FSDP sont mesurés à plusieurs rangs, avec le parallélisme de pipeline (3.13). Une méthode pour diagnostiquer un entraînement qui n'apprend pas (3.14) précède le réseau récurrent écrit à la main et sa mémoire mesurée (3.15). Les carnets qui exigent un noyau dédié ou un matériel particulier, jusqu'aux deux cartes réelles de 3.13b, le disent dans le README de la sous-série.
 
 ### 04 — Vision
 
@@ -140,6 +150,12 @@ Un **compagnon formel** est un carnet lettré à part entière, sous le noyau `l
 ### L'auto-évaluation formative
 
 Le module [`auto_evaluation.py`](auto_evaluation.py), à la racine de la série (#18207), pose des questions à trois moments d'un carnet : un diagnostic de prérequis avant, des vérifications pendant, des questions de transfert après. Il est formatif : aucune note, et rien n'est conservé au-delà de la session (`bilan_session()` en rend le décompte). La cellule s'exécute sans erreur tant que l'apprenant n'a pas répondu ; la correction ne s'affiche qu'une fois `reponse=None` remplacé par une lettre. Il est utilisé par les carnets 2.1 à 2.6 et par 2.4b.
+
+### Qu’est-ce qui a été appris dans la représentation ?
+
+Pour relier le cours de machine learning aux réseaux profonds, partez du problème à une dimension des [représentations adaptatives](02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb). Dessinez les régions où une représentation fixe peine à approcher la cible. Suivez le raffinement de la représentation et comparez la courbe obtenue à celle d’un réseau. La discrétisation sur une grille fait partie de l’expérience. Le carnet précise les écarts de reproduction avec le travail publié.
+
+Revenez ensuite à la [rétropropagation](03-Deep-Learning/3.1-Retropropagation.ipynb) et aux images. Un léger déplacement doit laisser inchangée l’étiquette « chat », mais déplacer la boîte qui situe le chat. La détection et la classification ne demandent donc pas la même réponse à une translation. Lisez en regard les filtres appris par convolution et les opérations imposées dans le parcours sur les ondelettes et le *scattering*. Pour chaque représentation, cherchez une variation qu’elle atténue et une information qu’elle doit préserver pour la tâche.
 
 ## Parcours de lecture — découverte et Licence
 
