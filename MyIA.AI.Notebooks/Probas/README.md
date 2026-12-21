@@ -13,11 +13,13 @@ maturity: BETA=117, ALPHA=1, DRAFT=1
 
 [↑ Notebooks](../README.md) · [Catalogue](../../COURSE_CATALOG.generated.md)
 
+La programmation probabiliste décrit par un programme comment des causes inconnues pourraient produire les données observées. Avec PyMC en Python et Infer.NET en C#, vous apprendrez à réviser des hypothèses, à prédire une nouvelle observation et à évaluer l’intérêt d’une décision ou d’une mesure supplémentaire.
+
 Deux cyclistes peuvent avoir le même temps moyen de trajet sans avoir le même risque de retard. Une distribution prédictive permet de poser la question utile : quelle est la probabilité de manquer le rendez-vous ? Cette série apprend à construire cette distribution, à vérifier ce qu'elle explique, puis à choisir une action quand les erreurs n'ont pas toutes le même coût. Elle s'adresse aux lecteurs familiers des probabilités conditionnelles et de Python ou C#. Les effectifs figurent dans le catalogue.
 
 ## Comment lire ce README — découverte
 
-Vous pouvez [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) sans changer de parcours.
+Le guide [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) permet de suivre le même parcours à différentes profondeurs.
 
 - Vous découvrez : choisissez un langage et lisez les paliers numérotés dans l'ordre.
 - Vous creusez un palier : ouvrez son jumeau ou suivez la dernière colonne ; les lettres désignent des détours facultatifs.
@@ -41,6 +43,12 @@ On écrit comment les données auraient pu être produites : une loi a priori po
 ### Objectifs d’apprentissage — licence et master
 
 Construire un modèle à partir d’hypothèses explicites ; interpréter un intervalle prédictif ; comparer deux approximations sur le même problème ; distinguer conditionnement et intervention ; enfin, intégrer coûts et préférences pour décider. Pour vérifier le dernier acquis, changer le coût du retard **sans changer la distribution** : la meilleure heure de départ peut changer, pas le modèle des trajets.
+
+### Du temps de trajet à l’heure de départ
+
+Reprenez les trajets du cycliste dans [PyMC](PyMC/PyMC-02-Gaussian-Mixtures.ipynb) ou [Infer.NET](Infer/Infer-02-Gaussian-Mixtures.ipynb). Fixez une heure de rendez-vous et comparez deux heures de départ. Pour chacune, comptez dans les trajets simulés la part qui dépasserait le temps disponible. Vous venez de transformer une distribution en un risque de retard.
+
+Changer de modèle pour mieux représenter les trajets longs et partir plus tôt sont deux décisions différentes. La première s’évalue sur des trajets tenus à l’écart de l’ajustement. La seconde dépend de ce que vous coûte une minute d’avance ou de retard. Et si l’heure du départ modifie elle-même la circulation rencontrée, il faut encore comprendre comment ont été choisis les départs observés. C’est le passage de la [prédiction](PyMC/README.md) à la [causalité](Causalite/README.md), puis à la [décision](DecisionTheory/README.md).
 
 ## Parcours principal — licence et master
 
@@ -119,6 +127,10 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 - [Fondations](Fondations/README.md) : Metropolis accepte ou refuse une proposition ; Gibbs tire chaque coordonnée conditionnellement aux autres. Sur une cible bimodale, des chaînes coincées dans des modes opposés peuvent rendre une variance groupée plausible : inspecter aussi leurs moyennes individuelles.
 
 ### Décider : pourquoi une moyenne ne suffit pas — licence avancée
+
+**Quand vaut-il la peine d’acheter une information ?** Dans le [cas de souscription en assurance](DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb), le questionnaire modifie l’estimation du risque. Les deux réponses possibles conduisent pourtant à accepter le dossier. Pour cette décision, le renseignement rapporte donc zéro avant même de payer les 15 € du questionnaire.
+
+L’examen médical, lui, peut faire franchir le seuil de refus. Dans les hypothèses du carnet, il vaut 311 € en moyenne par candidat et coûte 90 €, soit un gain net de 221 €. La classification parfaite fournirait un plafond de 558 €. Pour refaire le calcul, choisissez la meilleure action après chaque résultat possible, pondérez les gains par les probabilités des résultats et retranchez le gain de la meilleure action sans examen. Le prix de l’examen intervient en dernier.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
