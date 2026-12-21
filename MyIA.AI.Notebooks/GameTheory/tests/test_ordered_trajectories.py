@@ -1,6 +1,7 @@
 """Témoins exacts de la perte d'ordre par un histogramme."""
 
 import sys
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -18,10 +19,13 @@ def test_memory_distinguishes_same_histogram_paths():
     assert sum(law.values()) == pytest.approx(1)
 
 
-def test_iid_control_is_invariant_under_reordering():
-    law = trajectory_law(3, initial=0.4, after_zero=0.4, after_one=0.4)
-    assert law[(0, 1, 0)] == pytest.approx(law[(1, 0, 0)])
-    assert law[(1, 0, 0)] == pytest.approx(law[(0, 0, 1)])
+@pytest.mark.parametrize("probability", [0.2, 0.4, 0.8])
+def test_iid_control_is_invariant_under_reordering(probability):
+    law = trajectory_law(3, probability, probability, probability)
+    for path in product((0, 1), repeat=3):
+        ones = sum(path)
+        expected = probability**ones * (1 - probability)**(3 - ones)
+        assert law[path] == pytest.approx(expected)
     assert kl_bits(law, law) == pytest.approx(0)
 
 
@@ -44,9 +48,14 @@ def test_existing_ict_bench_erases_order():
 
         def choice(self, size, p):
             assert size == 2
+            assert p[1] > p[0]  # Le banc calcule bien un softmax non uniforme.
             return next(self.choices)
 
-    game = EvolutiveGame(("agent",), frozenset(), frozenset({"0", "1"}))
+    game = EvolutiveGame(
+        ("agent",), frozenset(), frozenset({"0", "1"}),
+        payoffs={("agent", "1"): 1.0},
+    )
+    # Les tirages sont imposés : ce témoin teste l'observable, pas leur loi.
     forward = simulate_trajectory(game, 2, FixedChoices([0, 1]))
     reverse = simulate_trajectory(game, 2, FixedChoices([1, 0]))
     assert forward == reverse == {"0": 1, "1": 1}
