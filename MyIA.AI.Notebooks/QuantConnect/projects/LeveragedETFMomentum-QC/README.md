@@ -1,242 +1,48 @@
-# LeveragedETFMomentum-QC
+# Rotation d’ETF à levier — du seuil franchi à l’ordre exécuté
 
-**Classe d'actifs :** Actions US (ETF à effet de levier)
-**ID projet Cloud :** 37445148 (mesure #19587) ; 37587862 (mesure #20141) ; clone d'origine 29687520 (2026-04-04)
+À la clôture du vendredi 13 mars 2020, la règle choisit UVXY. Pour l’acheter, il faut vendre TECL. Le lundi, cette vente s’exécute à un prix si bas que la marge disponible ne suffit plus à l’achat prévu. Le portefeuille reste en liquidités pendant une séance. Ce refus est le dernier qui subsiste dans la simulation corrigée. La première version en comptait 51.
 
-> 🇬🇧 **English version** : voir [`README.en.md`](README.en.md). Elle précède les mesures #19587 et #20141 : les sections « Mesure du code de la stratégie » et « Transposition UCITS et règle LRS » n'existent qu'ici.
+Ce seul week-end invite à lire les résultats dans l’ordre où une décision prend effet. **Quel fonds la règle désigne-t-elle ? Combien de parts peut-on acheter ? Quelle période reste-t-il pour éprouver les seuils une fois qu’ils sont publiés ?**
 
-## Description
+## Comment lire ce README — Découverte
 
-Clone de la stratégie 60 de la Strategy Library QuantConnect (*Leveraged ETF Momentum Allocator*, Grant Forman). Chaque jour, en données journalières, `main.py` place le capital sur un seul ETF (98 % de sa valeur depuis le correctif #20388) :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **SPY au-dessus de sa SMA200** : UVXY si le RSI(10) de QQQ dépasse 81 ou celui de SPY dépasse 80, sinon TQQQ (QQQ ×3) ;
-- **SPY sous sa SMA200** : un arbre de seuils RSI(10) choisit entre TECL et SPXL (×3 haussiers), UVXY, TECS (×3 baissier) et BSV (obligations courtes). Les seuils sont 30, 74, 84, 31 et 34, combinés aux SMA20 de QQQ et de TQQQ.
+[Parcourez une branche de l’arbre](#objectif--un-seul-fonds-à-la-fois) puis vérifiez [la quantité envoyée](#fichiers--de-la-cible-au-nombre-de-parts). Les [résultats corrigés](#résultats--une-forte-croissance-et-une-question-ouverte) donnent le point de départ pour interpréter la simulation. Les tableaux repliés permettent ensuite de retrouver les essais sur [les prix](#prix-ajustés-ou-prix-bruts) et [les instruments de substitution](#changer-les-fonds-sans-changer-le-signal).
 
-Le code tourne avec le modèle de frais du courtier choisi par l'auteur (`SetBrokerageModel`), en compte sur marge. La règle ne vise pas plus de 100 % du capital, mais un remplissage sur un écart d'ouverture peut porter la ligne détenue au-delà, jusqu'à la rotation suivante (section #20388).
+## Objectif — un seul fonds à la fois
 
-## Mesure du code de la stratégie (#19587) — verdict INCONCLUSIVE (pas de période hors échantillon)
+Le programme observe chaque jour SPY et sa moyenne mobile simple sur 200 séances. Quand SPY la dépasse, il consulte l’indice de force relative (RSI) à dix séances de QQQ et de SPY. Avec un RSI de 81 pour QQQ et de 80 pour SPY, la règle retient encore TQQQ, qui vise trois fois la variation quotidienne de son indice. À 81,01 pour QQQ ou 80,01 pour SPY, la cible devient UVXY, exposé aux contrats à terme sur la volatilité. Un écart minime peut ainsi changer la nature entière du risque.
 
-**Verdict : INCONCLUSIVE, faute de période hors échantillon.** Les seuils RSI de l'auteur ont été publiés le 31 décembre 2025 : toute la fenêtre de la mesure a pu servir à les régler, et les 184 séances qui suivent la publication sont trop courtes pour en tenir lieu. Sur la fenêtre de la mesure, la stratégie dépasse SPY et QQQ détenus et remplit les trois conditions du protocole, pour `base` comme pour `rule`. Ce résultat reste descriptif : sans période hors échantillon distincte, il ne permet pas de conclure (arbitrage c.6092954192 sur la PR #19599). Les tableaux de cette section ont été mesurés avec le code d'avant le correctif des achats refusés. Recalculé sur le code corrigé, le verdict de `base` ne change pas (section #20388).
+Si SPY touche sa moyenne ou passe en dessous, l’ordre des tests devient essentiel. Un RSI de TQQQ inférieur à 30 conduit à TECL. Si ce premier test échoue, un RSI de SPY inférieur à 30 conduit à SPXL. Dans les autres cas, le RSI d’UVXY détermine la suite.
 
-**Ce que le dépôt publiait avant.** Le catalogue et ce README reprenaient les chiffres de la Strategy Library (Sharpe 1,80, CAGR 101 %). Le registre `docs/qc/qc-strategies-status.md` citait un backtest QC (Sharpe 1,779, PSR 79,8 %) et demandait une confirmation qui n'a jamais eu lieu. Ce README signalait aussi un « SUSPECT overfit haussier » sur la fenêtre 2015-2024. Aucun de ces chiffres n'était comparé à une référence, et aucune différence n'était testée.
+<details>
+<summary>Dérouler la branche de volatilité et les égalités aux seuils</summary>
 
-**Protocole** (règle inscrite sur #19587 avant le premier backtest) : backtests QC sur toute la période où les neuf ETF cotent, 2012-01-01 → 2026-09-25, frais du courtier. La fenêtre inclut donc la baisse de 2022. La candidate `base` (code tel quel) est comparée à SPY et à QQQ détenus, avec les mêmes frais et la même instrumentation. Le test porte sur la différence de Sharpe à taux sans risque nul, par bootstrap circulaire par blocs de 21 séances (10 000 tirages, graine 18921), avec correction de Holm.
+| RSI d’UVXY | Condition suivante | Cible |
+|---|---|---|
+| Au-dessus de 74 et jusqu’à 84 inclus | Aucune | UVXY |
+| Au-dessus de 84 | QQQ au-dessus de sa moyenne sur 20 séances | TECS si le RSI de SQQQ est inférieur à 31, TECL sinon |
+| Au-dessus de 84 | QQQ au niveau de sa moyenne ou en dessous | Le plus fort RSI entre TECS et BSV |
+| 74 ou moins | TQQQ au-dessus de sa moyenne sur 20 séances | TECS si le RSI de SQQQ est inférieur à 34, TECL sinon |
+| 74 ou moins | TQQQ au niveau de sa moyenne ou en dessous | Le plus fort RSI entre TECS et BSV |
 
-La règle préinscrite demande trois conditions contre une même référence pour conclure `BEATS` :
-- une p Holm inférieure à 0,05 ;
-- une différence qui reste positive à frais doublés et sur au moins deux des trois sous-périodes ;
-- une différence positive sur au moins 4 des 5 points de la grille.
+À RSI égal entre TECS et BSV, `GetMaxRsiAsset` conserve TECS, le premier testé. Ces deux possibilités recouvrent des expositions très différentes, de la baisse amplifiée du secteur technologique aux obligations courtes.
 
-La grille fait varier la période des RSI (8, 14), celle de la SMA de SPY (150, 250) et celle des SMA courtes (30). Les seuils RSI de l'auteur ne varient pas : ce protocole ne les teste pas.
+</details>
 
-Deux contrôles descriptifs, hors verdict :
-- `sma200` : TQQQ quand SPY est au-dessus de sa SMA200, BSV sinon, sans aucun seuil RSI ;
-- `tqqq` : TQQQ détenu.
+## Fichiers — de la cible au nombre de parts
 
-**Résultats** (séances de clôture du graphique `shadow`, 3703 séances ; Sharpe à taux sans risque nul) :
+Dans [main.py](main.py), `OnData` choisit le fonds et `RotateTo` calcule la quantité. En données journalières, les ordres attendent l’ouverture suivante. La marge des ventes demandées reste indisponible jusqu’à leur exécution. Le programme déduit les ordres déjà en attente, envoie les ventes en premier puis limite l’achat en fonction de la marge encore libre.
 
-| Run | Sharpe | CAGR | Pire baisse | Rotation / an | Frais / an | Ordres |
-|---|---|---|---|---|---|---|
-| `base` (candidate) | 1,50 | 107,1 % | −52,5 % | 35,8 | 1,95 % | 778 |
-| SPY détenu | 0,93 | 15,0 % | −33,7 % | 0,1 | 0,00 % | 3 |
-| QQQ détenu | 1,00 | 20,1 % | −35,1 % | 0,1 | 0,00 % | 2 |
-| `sma200` (contrôle) | 0,90 | 36,3 % | −59,5 % | 8,8 | 0,54 % | 190 |
-| `tqqq` (contrôle) | 0,91 | 44,4 % | −81,6 % | 0,1 | 0,03 % | 8 |
-| `base`, frais doublés | 1,47 | 103,8 % | −52,8 % | 35,8 | 3,89 % | 775 |
-| `orig` : `base` sur 2015-2024 | 1,52 | 117,5 % | −52,6 % | 43,0 | 1,80 % | 632 |
+Deux seuils jouent des rôles différents. La cible vaut **98 % du portefeuille**. Si la ligne est déjà seule, le complément n’est demandé que sous 97 %, en comptant les achats en attente. Un autre facteur de 0,97 ménage une réserve dans le calcul de marge. Avec 250 dollars de marge, un levier de compte de deux et une part à 10 dollars, le plafond est la partie entière de `0,97 × 250 × 2 / 10`, soit 48 parts. Le levier propre au fonds agit ensuite sur le rendement de ces parts.
 
-Rotation : valeur échangée cumulée divisée par la valeur du portefeuille. Frais : somme des frais de chaque séance divisés par la valeur du portefeuille la veille, par an. Le portefeuille est multiplié par plusieurs dizaines de milliers sur la fenêtre : rapportés au capital de départ, les frais n'auraient plus de sens.
+Ce plafond évite de nombreux refus à l’envoi. Un écart de cours peut encore changer la marge à l’ouverture, comme en mars 2020, ou faire dépasser 100 % d’exposition. En outre, un avis de dividende peut provoquer un nouvel appel avant exécution. C’est pourquoi il faut inclure les quantités en attente dans le calcul.
 
-Statistiques de QC pour `base` : Sharpe 1,68 (calculé avec un taux sans risque), PSR 83,4 %, capacité estimée 260 M$. Le run `orig` redonne l'ordre de grandeur du registre : Sharpe QC 1,76 contre 1,779, PSR 81,3 % contre 79,8 %. L'écart n'a pas été attribué.
+<details>
+<summary>Suivre les deux corrections et le dernier refus d’achat</summary>
 
-| Différence de Sharpe de `base` | Écart | IC 95 % | p Holm | Frais doublés | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
-|---|---|---|---|---|---|---|---|
-| contre SPY | +0,57 | [0,09 ; 1,02] | 0,012 | +0,54 | −0,05 | +1,02 | +0,56 |
-| contre QQQ | +0,50 | [0,12 ; 0,88] | 0,012 | +0,47 | −0,07 | +0,78 | +0,60 |
-
-| Point de grille | Sharpe | Pire baisse | Contre SPY | Contre QQQ |
-|---|---|---|---|---|
-| RSI 8 | 1,31 | −66,6 % | +0,38 | +0,31 |
-| RSI 14 | 1,35 | −59,0 % | +0,42 | +0,35 |
-| SMA de SPY 150 | 1,36 | −72,1 % | +0,43 | +0,36 |
-| SMA de SPY 250 | 1,17 | −77,8 % | +0,24 | +0,17 |
-| SMA courtes 30 | 1,41 | −57,3 % | +0,48 | +0,41 |
-
-**En échantillon, les trois conditions sont remplies** contre les deux références, à titre descriptif. Les deux p Holm valent 0,012. La différence reste positive à frais doublés, sur deux sous-périodes sur trois, et sur les cinq points de la grille. La sous-période 2012-2016 est légèrement négative contre les deux références. Corrélation hebdomadaire avec SPY : 0,41 ; avec QQQ : 0,55.
-
-**Contrôles (descriptifs, hors verdict).**
-
-| Différence de Sharpe | Écart | IC 95 % | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
-|---|---|---|---|---|---|
-| `base` − `sma200` | +0,59 | [0,28 ; 0,90] | +0,05 | +0,89 | +0,73 |
-| `base` − `tqqq` | +0,58 | [0,20 ; 0,97] | −0,04 | +0,83 | +0,76 |
-
-Le filtre de tendance seul (`sma200`) et TQQQ détenu ont un Sharpe voisin de celui de SPY. L'écart avec les références ne vient donc ni du seul levier ni du seul filtre de tendance : il tient aux branches RSI. L'arbre détient TQQQ la plupart du temps : 3390 évaluations sur 4086, contre 225 pour TECL, 184 pour TECS, 144 pour UVXY, 128 pour BSV et 15 pour SPXL. L'arbre est évalué 4086 fois pour 3703 séances, soit parfois plus d'une fois par séance ; la cause n'a pas été recherchée.
-
-**Le résultat de la règle telle qu'elle est écrite (`rule`).** Lean travaille par défaut en prix ajustés. Après les regroupements successifs d'UVXY et de TECS, une part ajustée vaut des centaines de milliers de dollars en début de période. Dans le journal des ordres de `base`, le premier ordre UVXY date du 2017-05-01 (1 part, à 653 000 $) et le premier ordre TECS du 2018-10-23 (11 parts, à environ 185 000 $). Avant ces dates, chaque signal UVXY ou TECS arrondit l'achat à zéro part, et le portefeuille reste en liquide. À l'inverse, une part ajustée de TQQQ vaut quelques centimes : les nombres de parts, donc les frais par part, sont gonflés.
-
-`base` mesure donc la règle telle que QC l'exécute. Le mode `rule` exécute la règle écrite :
-- prix bruts, donc des nombres de parts réalistes ;
-- mêmes RSI de Wilder et SMA, recalculés chaque jour sur 400 séances d'historique ajusté (paramètres `prices=raw`, `signal=history`).
-
-Cette seconde mesure a été ajoutée au protocole avant tout calcul de verdict (commentaire c.6024690039 sur #19587). Le contrôle `check` (signal recalculé, prix ajustés) redonne la courbe de `base` à l'identique : écart relatif maximal nul, 778 ordres, mêmes comptes d'évaluations. Le signal recalculé est donc bien celui de Lean.
-
-| Run (prix bruts) | Sharpe | CAGR | Pire baisse | Rotation / an | Frais / an | Ordres |
-|---|---|---|---|---|---|---|
-| `rule` (candidate) | 1,58 | 121,7 % | −50,6 % | 38,7 | 0,60 % | 866 |
-| SPY détenu | 0,93 | 15,0 % | −33,6 % | 0,1 | 0,00 % | 61 |
-| QQQ détenu | 1,00 | 20,1 % | −35,0 % | 0,1 | 0,00 % | 50 |
-| `sma200` (contrôle) | 0,92 | 36,9 % | −59,4 % | 8,8 | 0,08 % | 215 |
-| `tqqq` (contrôle) | 0,91 | 44,4 % | −81,6 % | 0,1 | 0,00 % | 20 |
-| `rule`, frais doublés | 1,57 | 121,1 % | −50,8 % | 38,6 | 1,14 % | 866 |
-
-QC donne pour `rule` un Sharpe de 1,83 (avec taux sans risque), un PSR de 90,4 % et une capacité estimée de 200 M$.
-
-En prix bruts, SPY et QQQ détenus passent des ordres périodiques, sans doute le réinvestissement des dividendes, versés en liquide dans ce mode (cause non vérifiée dans le journal des ordres). Les frais de `rule` (0,60 % par an) sont plus bas que ceux de `base` (1,95 %) : les nombres de parts n'y sont plus gonflés.
-
-| Différence de Sharpe de `rule` | Écart | IC 95 % | p Holm | Frais doublés | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
-|---|---|---|---|---|---|---|---|
-| contre SPY | +0,65 | [0,17 ; 1,10] | 0,004 | +0,64 | +0,23 | +1,04 | +0,56 |
-| contre QQQ | +0,58 | [0,18 ; 0,97] | 0,004 | +0,57 | +0,20 | +0,80 | +0,60 |
-
-| Différence de Sharpe (descriptive) | Écart | IC 95 % | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
-|---|---|---|---|---|---|
-| `rule` − `sma200` | +0,66 | [0,34 ; 0,97] | +0,29 | +0,90 | +0,72 |
-| `rule` − `tqqq` | +0,66 | [0,27 ; 1,05] | +0,23 | +0,85 | +0,75 |
-
-| Point de grille (prix bruts) | Sharpe | Pire baisse | Contre SPY | Contre QQQ |
-|---|---|---|---|---|
-| RSI 8 | 1,34 | −66,4 % | +0,41 | +0,34 |
-| RSI 14 | 1,33 | −59,0 % | +0,40 | +0,34 |
-| SMA de SPY 150 | 1,42 | −72,8 % | +0,49 | +0,42 |
-| SMA de SPY 250 | 1,27 | −78,0 % | +0,34 | +0,27 |
-| SMA courtes 30 | 1,50 | −55,6 % | +0,57 | +0,50 |
-
-**En échantillon, `rule` remplit aussi les trois conditions**, à titre descriptif. Contre les deux références, p Holm 0,004. La différence reste positive à frais doublés, sur les trois sous-périodes et sur les cinq points de la grille. Corrélation hebdomadaire avec SPY : 0,38 ; avec QQQ : 0,51. `base` décrit la règle telle que QC l'exécute en prix ajustés ; `rule` décrit la règle écrite.
-
-**Ce que la mesure ne dit pas.**
-- **Les seuils ont vu toute la fenêtre, d'où le verdict INCONCLUSIVE.** La Strategy Library date la version 1.0.0 de la stratégie du 31 décembre 2025. Les seuils RSI de l'auteur ont donc pu être réglés sur 2012-2025, et le bootstrap ne corrige pas ce choix. Après la publication, 184 séances seulement (2026-01-02 → 2026-09-25) : `base` y fait un Sharpe de 1,45, contre 1,42 pour SPY et 1,39 pour QQQ, avec une baisse de −31,9 %. C'est trop court pour trancher dans un sens ou dans l'autre.
-- **Une année porte une grande part du résultat.** En 2020, `base` multiplie sa valeur par 16 : UVXY prend la hausse de la volatilité de février-mars, puis TQQQ et TECL le rebond. 2020 retirée, la différence de Sharpe reste positive : +0,31 contre SPY et +0,35 contre QQQ pour `base`, +0,41 et +0,44 pour `rule`. Ces quatre écarts sont descriptifs, non testés.
-- **La pire baisse vient de la fin 2018, en TQQQ** : −52,5 % entre le 2018-08-29 et le 2018-12-24, sommet retrouvé le 2019-04-15. Sur les mêmes dates, TQQQ détenu perd 58,1 % et QQQ 22,8 %. Sur toute la fenêtre, TQQQ détenu perd jusqu'à −81,6 %.
-- **Capacité.** Le portefeuille du backtest est multiplié par environ 45 000 et atteint plusieurs milliards de dollars, bien au-delà de la capacité estimée par QC (200 à 260 M$). Le Sharpe se calcule sur les rendements et ne dépend pas de l'échelle ; le CAGR au-delà de la capacité n'est pas atteignable, et le backtest ne modélise pas l'impact de marché.
-
-**Suivi en ombre.** `base` est gelée sous l'identifiant `levetf-base` au registre du suivi en ombre (`ML-Training-Pipeline/shadow/registry.json`, #18923 — gel du 2026-10-10 au SHA `f1a93779`, projet Cloud dédié 37796612). Premier passage le 2026-10-16 : 4 séances rejouées (2026-10-10 → 2026-10-15) au code gelé, −4,8 % net, pire baisse −6,3 %, rotation 0,33 — chiffres non interprétables à cette taille de fenêtre, la série s'allonge à chaque passage mensuel et constitue le hors-échantillon qui manque au verdict. La ligne vit dans `ML-Training-Pipeline/shadow/passes.csv` ; les traces du passage sont hors dépôt, sous `QC-traces/18923-ombre-levetf-base/2026-10-16/`.
-
-Les traces des runs (graphiques, statistiques, journal des ordres, empreinte du code envoyé à QC) sont conservées hors dépôt, sous `QC-traces/19587-leveraged-etf-momentum/`.
-
-## Transposition UCITS et règle LRS (#20141) — deux verdicts NO BEATS
-
-**La question.** Les six ETF que l'arbre peut détenir (TQQQ, TECL, SPXL, UVXY, TECS, BSV) sont des ETF américains sans document d'informations clés au sens du règlement PRIIPs : un investisseur particulier européen ne peut pas les acheter. Les produits UCITS à levier quotidien se limitent en pratique au facteur 2 sur des indices larges. Il n'existe ni ETF de volatilité longue, ni ETF sectoriel ×3 haussier ou baissier. Deux questions ont été posées :
-1. que reste-t-il de l'avantage que #19587 mesure en échantillon (verdict INCONCLUSIVE, faute de période hors échantillon) quand l'arbre s'exécute sur ce qu'un investisseur européen peut détenir ?
-2. la règle publiée la plus simple de cette famille tient-elle hors échantillon ? Il s'agit de la *Leverage Rotation Strategy* (LRS) de Gayed et Bilello (2016) : S&P 500 ×2 quand l'indice clôture au-dessus de sa moyenne mobile à 200 jours, bons du Trésor sinon.
-
-**Protocole** (règle inscrite dans le corps de #20141 avant le premier backtest, fille de la ligue de stratégies #19821) :
-- **Candidate `ucits`** : le signal de `base` est inchangé et calculé sur les neuf ETF d'origine. Seule l'exécution passe par une table de correspondance :
-  - TQQQ et TECL sont exécutés en QLD (Nasdaq-100 ×2) ;
-  - SPXL est exécuté en SSO (S&P 500 ×2) ;
-  - UVXY, TECS et BSV sont exécutés en SHV (bons du Trésor de 0 à 1 an).
-- **Candidate `lrs`** : SSO quand SPY clôture au-dessus de sa SMA200, SHV sinon. Ce sont les paramètres de l'article, sans réglage.
-  - L'échantillon de l'article s'arrête en octobre 2015 et sa publication date de mars 2016. Le run couvre 2012-01-01 → 2026-06-30, mais **le verdict porte sur la tranche 2016-04-01 → 2026-06-30**, postérieure à la publication.
-  - La position du jour ne dépend que de la SMA200 du moment : la découpe ne change pas la règle.
-- **Contrôles** (descriptifs) :
-  - `sma1x` : la même temporisation sans levier (SPY ou SHV) ;
-  - `sso` et `qld` : levier ×2 constant, détenu.
-- **Références** : SPY et QQQ détenus pour `ucits`, SPY détenu pour `lrs` (la référence de l'article). Correction de Holm sur les trois comparaisons.
-- **Statistique, sous-périodes et conditions du BEATS** : celles de #19587. Le run à frais doublés et les grilles n'étaient prévus que pour une candidate dont la p Holm passe sous 0,05. Aucune ne l'a fait : ils n'ont pas été lancés.
-- **Fin des runs au 2026-06-30** : les nœuds de backtest utilisés s'arrêtent 90 jours avant la date du jour.
-
-QLD, SSO et SHV servent ici d'**équivalents** des produits UCITS : même exposition quotidienne, même remise à niveau du levier chaque jour.
-
-**Résultats** (séances de clôture du graphique `shadow`, 2012-01-03 → 2026-06-30, 3642 séances ; Sharpe à taux sans risque nul) :
-
-| Run | Sharpe | CAGR | Pire baisse | Rotation / an | Frais / an | Ordres |
-|---|---|---|---|---|---|---|
-| `ucits` (candidate) | 1,14 | 40,0 % | −46,1 % | 30,5 | 0,96 % | 633 |
-| `lrs` (candidate) | 0,85 | 18,6 % | −36,5 % | 9,1 | 0,21 % | 190 |
-| SPY détenu | 0,93 | 15,0 % | −33,7 % | 0,1 | 0,00 % | 3 |
-| QQQ détenu | 1,01 | 20,3 % | −35,1 % | 0,1 | 0,00 % | 2 |
-| `sma1x` (contrôle) | 0,97 | 11,2 % | −19,0 % | 9,0 | 0,04 % | 177 |
-| `sso` (contrôle) | 0,83 | 24,7 % | −59,2 % | 0,1 | 0,01 % | 3 |
-| `qld` (contrôle) | 0,94 | 34,7 % | −63,6 % | 0,1 | 0,03 % | 6 |
-| `base` de #19587, même fenêtre | 1,52 | 109,9 % | −52,5 % | 36,4 | 1,98 % | — |
-
-Tranche hors échantillon de `lrs`, 2016-04-01 → 2026-06-30 (2576 séances) :
-
-| Run | Sharpe | CAGR | Pire baisse |
-|---|---|---|---|
-| `lrs` (candidate) | 0,82 | 18,2 % | −36,5 % |
-| SPY détenu | 0,89 | 15,3 % | −33,7 % |
-| `sma1x` (contrôle) | 0,96 | 11,4 % | −19,0 % |
-| `sso` (contrôle) | 0,78 | 23,8 % | −59,2 % |
-
-Statistiques de QC (avec taux sans risque) :
-
-| Run | Sharpe | PSR | Capacité estimée |
-|---|---|---|---|
-| `ucits` | 1,02 | 28,5 % | 19 M$ |
-| `lrs` | 0,64 | 3,4 % | 6,4 M$ |
-
-| Différence de Sharpe de `ucits` | Écart | IC 95 % | p Holm | 2012-2016 | 2017-2021 | 2022 → 2026-06 |
-|---|---|---|---|---|---|---|
-| contre SPY | +0,22 | [−0,12 ; 0,54] | 0,33 | −0,01 | +0,34 | +0,27 |
-| contre QQQ | +0,13 | [−0,11 ; 0,40] | 0,33 | −0,03 | +0,09 | +0,28 |
-
-| Différence de Sharpe de `lrs` (hors échantillon) | Écart | IC 95 % | p Holm | 2016-04 → 2019 | 2020-2022 | 2023 → 2026-06 |
-|---|---|---|---|---|---|---|
-| contre SPY | −0,07 | [−0,48 ; 0,32] | 0,67 | −0,26 | +0,03 | −0,34 |
-
-**Verdicts : NO BEATS pour les deux candidates.**
-- **`ucits`** : ses différences sont positives, mais aucune n'est significative (p Holm 0,33 contre SPY comme contre QQQ). Les deux intervalles de confiance contiennent zéro. Recalculé sur le code corrigé des achats refusés, ce verdict est confirmé (section #20388).
-- **`lrs`** : hors échantillon, son Sharpe est inférieur à celui de SPY détenu (p Holm 0,67), et il l'est sur deux sous-périodes sur trois.
-
-Au sens de la règle, NO BEATS veut dire « avantage non démontré », pas « désavantage démontré ». L'intervalle de `lrs` ([−0,48 ; 0,32]) est large : dix ans de séances ne départagent pas des écarts de Sharpe de cet ordre.
-
-**Contrôles (descriptifs, hors verdict).**
-
-| Différence de Sharpe | Fenêtre | Écart | IC 95 % |
-|---|---|---|---|
-| `ucits` − `base` de #19587 (coût de la transposition) | 2012-01 → 2026-06 | −0,38 | [−0,62 ; −0,15] |
-| `ucits` − `qld` (apport de l'arbre sur QLD détenu) | 2012-01 → 2026-06 | +0,21 | [−0,04 ; 0,47] |
-| `lrs` − `sma1x` (apport du levier, même temporisation) | 2016-04 → 2026-06 | −0,14 | [−0,16 ; −0,13] |
-| `lrs` − `sso` (apport de la temporisation, même levier) | 2016-04 → 2026-06 | +0,04 | [−0,37 ; 0,42] |
-| `sma1x` − SPY | 2016-04 → 2026-06 | +0,08 | [−0,34 ; 0,47] |
-| `lrs` − SPY, fenêtre complète | 2012-01 → 2026-06 | −0,08 | [−0,42 ; 0,24] |
-
-**Ce que la transposition retire.**
-- **Les titres sans équivalent.** Le signal demande TQQQ dans 82,7 % des évaluations de l'arbre, TECL 5,6 %, TECS 4,6 %, UVXY 3,6 %, BSV 3,2 % et SPXL 0,4 %. Les deux titres sans équivalent UCITS (UVXY, TECS) pèsent 8,2 % des évaluations. Une fois exécuté, le portefeuille est en QLD 88,3 % du temps, en SHV 11,3 % et en SSO 0,4 %.
-- **La performance de 2020.** C'est justement là que `base` faisait une grande part de son résultat. En 2020, `base` multiplie sa valeur par 16, `ucits` par 2 (+99 %).
-- **La pire baisse tombe au même endroit.** Pour `ucits`, elle va du 2020-02-19 au 2020-04-07 (−46,1 %), sommet retrouvé le 2020-07-06. Sur les mêmes dates, QLD détenu perd 37,1 % et SPY 21,2 %. C'est l'épisode où `base` gagnait avec UVXY.
-- **Le portefeuille suit davantage les indices.** Sa corrélation hebdomadaire passe à 0,76 avec SPY et 0,86 avec QQQ, contre 0,41 et 0,55 pour `base` sur la fenêtre de #19587. Sans UVXY ni TECS, l'arbre devient un QLD temporisé.
-
-Contre QLD détenu, l'arbre garde un écart positif (+0,21, intervalle contenant zéro), surtout en 2022 : −21,3 % contre −60,4 %.
-
-**Ce que le levier fait à la temporisation.** À temporisation identique, passer de SPY (`sma1x`) à SSO (`lrs`) abaisse le Sharpe de 0,14, avec un intervalle étroit ([−0,16 ; −0,13]). Le levier multiplie le rendement (18,2 % contre 11,4 % par an hors échantillon) mais aussi la pire baisse (−36,5 % contre −19,0 %). Les frais courants de SSO, le coût de financement du levier et la remise à niveau quotidienne sont dans le prix de SSO ; leurs parts respectives n'ont pas été mesurées.
-
-La pire baisse de `lrs` va du 2022-01-03 au 2023-03-14 (−36,5 %), sommet retrouvé le 2024-03-07 ; SSO détenu perd 37,8 % et SPY 16,7 % sur les mêmes dates. D'après la série de clôtures de SPY du backtest, SPY a franchi sa SMA200 une vingtaine de fois entre ces deux dates, alors qu'il ne l'a pas franchie une seule fois en 2017, 2021 et 2024. À chaque franchissement, la règle bascule entre SSO et SHV.
-
-**Ce que les verdicts ne disent pas.**
-- **Des équivalents, pas les produits.** QLD et SSO ont des frais courants de l'ordre de 0,95 % par an. Les produits UCITS à levier ×2 répliquent en général par swap et se traitent en euros. Leur écart de suivi n'est pas mesuré, et l'exposition au change euro-dollar non plus.
-- **Les frais rapportés sont sans doute gonflés.** Les runs sont en prix ajustés, comme `base`, et le nombre de parts y est gonflé en début de période (voir la section précédente). Même tous frais retirés, le Sharpe de `ucits` ne passerait que de 1,14 à 1,17, celui de `lrs` de 0,85 à 0,86 : les verdicts ne changent pas.
-- **`ucits` n'est pas hors échantillon.** Les seuils de l'arbre datent de fin 2025 : la fenêtre est celle sur laquelle ils ont pu être réglés.
-
-**Suivi en ombre.** Seul un BEATS déclenche l'inscription au registre du suivi en ombre (#18923). Aucune des deux candidates n'est gelée.
-
-**Place dans la matrice de la ligue.** `ucits` est inscrite dans la matrice de corrélation hebdomadaire de la ligue (`ML-Training-Pipeline/shadow/league_members.json`, #19821) sous l'identifiant `leveraged-etf-ucits`. Sa série est celle du run ci-dessus, lue dans sa trace sans nouveau backtest. Sur 755 semaines communes (2012-01-13 → 2026-06-26), sa corrélation au cœur actions (#20365) vaut 0,64, avec un intervalle à 95 % de [0,58 ; 0,70] par bootstrap par blocs. L'intervalle s'arrête juste sous le seuil de 0,7 de la règle d'entrée du panier (borne haute 0,696). Sa corrélation à `base` (`leveraged-etf-momentum`) vaut 0,77. Ces chiffres ne décident pas de l'entrée au panier.
-
-Les traces des runs (graphiques, statistiques, empreinte du code envoyé à QC, résultats du calcul) sont conservées hors dépôt, sous `QC-traces/20141-leveraged-etf-ucits/`.
-
-## Achats refusés (#20388) — correctif mesuré
-
-**Le défaut.** Le code d'origine tournait avec `SetHoldings(cible, 1.0, liquidateExistingHoldings=True)`, qui envoie les ventes et l'achat ensemble. En données journalières, tout ordre devient `MarketOnOpen`. Un achat est alors contrôlé deux fois : à l'envoi, à la clôture, puis au remplissage, à l'ouverture suivante. Or les ventes en attente ne libèrent leur marge qu'à leur remplissage, si bien que l'achat, dimensionné à 100 % de la valeur, était refusé faute de marge. La ligne restait alors en liquide jusqu'à la séance suivante. Sur la fenêtre 2012-01-01 → 2026-06-30, 51 ordres sur 778 étaient refusés en `base` et 49 sur 633 en `ucits`. Tous étaient des achats.
-
-**Le correctif** (`RotateTo` dans `main.py`) :
-- les ventes partent d'abord ;
-- l'achat vise 98 % de la valeur et il est plafonné à la marge libre à l'envoi, frais compris ;
-- la part manquante est complétée à la séance suivante.
-
-Il a été mis au point en deux itérations, chacune avec ses prédictions inscrites sur #20388 avant le backtest.
-- La première itération (ventes d'abord, cible 98 %) laissait 39 et 14 refus, tous à l'envoi. Après une rotation remplie sur un écart d'ouverture, la ligne détenue peut dépasser 100 % de la valeur, et l'achat suivant manque alors de marge.
-- La seconde itération ajoute le plafond.
+Sur la fenêtre du 1er janvier 2012 au 30 juin 2026, la première modification donne la priorité aux ventes et vise 98 %. La seconde ajoute la limite de marge. Les chiffres ci-dessous viennent du moteur QC, qui déduit un taux sans risque. La statistique `refused` compte les rejets.
 
 | Mode | Code | Achats refusés | Ordres | Sharpe (QC) | CAGR | Pire baisse |
 |---|---|---|---|---|---|---|
@@ -247,30 +53,41 @@ Il a été mis au point en deux itérations, chacune avec ses prédictions inscr
 | `ucits` | 1re itération | 14 | 515 | 1,076 | 42,1 % | 40,7 % |
 | `ucits` | correctif | 0 | 520 | 1,063 | 41,5 % | 40,9 % |
 
-Ces statistiques sont celles de QC. Son Sharpe intègre un taux sans risque, ce qui le rend non comparable aux différences de Sharpe à taux nul des sections précédentes. Le nombre d'ordres refusés est publié dans la statistique d'exécution `refused`.
+Dans les premiers essais, des refus d’achat de TECL les 12 et 16 mars 2020 ont laissé le portefeuille liquide pendant une partie de la baisse. La première correction donne un multiplicateur annuel de 23,4 en 2020 contre 13,6 après plafonnement. Le refus restant concerne l’achat d’UVXY envoyé le 13 mars. Il réapparaît à frais doublés, avec le RSI sur 14 séances et avec les moyennes courtes sur 30 séances.
 
-**Le refus restant.** Il a lieu au remplissage, et non à l'envoi. L'achat d'UVXY, envoyé le vendredi 2020-03-13 à la clôture, est refusé à l'ouverture du lundi 16. La vente de TECL s'y est remplie en forte baisse, ce qui a réduit la marge sur laquelle l'achat avait été plafonné la veille. Aucune réserve calculée à la clôture ne couvre un tel écart sur un ETF ×3. La ligne reste en liquide une séance, puis la règle reprend.
+Pour `ucits`, les 49 rejets initiaux concernent SHV (23), QLD (22) et SSO (4). Les deux étapes de correction donnent des multiplicateurs de 2,39 et 2,37 en 2020.
 
-**Ce que le correctif change aux mesures précédentes.** Les tableaux des sections #19587 et #20141 ont été mesurés avec le code d'avant le correctif. Les verdicts de `base` et d'`ucits` ont été recalculés sur le code corrigé (paragraphe suivant).
-- **En `base`, une partie du résultat de 2020 tenait à des refus.** En mars 2020, pendant la chute, le code d'avant voit ses achats de TECL refusés le 12 et le 16, et le portefeuille reste en liquide par accident. Avec le correctif, `base` exécute ces achats. Sur l'année 2020, la valeur est multipliée par 13,6, contre 23,4 en 1re itération, où les mêmes achats étaient encore refusés.
-- **En `ucits`, l'effet sur 2020 est négligeable** (×2,37 contre ×2,39). Les refus d'avant portaient sur SHV (23), QLD (22) et SSO (4).
+</details>
 
-**Verdicts recalculés sur le code corrigé.** La règle de #19587 est appliquée telle quelle : mêmes conditions, même statistique, mêmes sous-périodes. Le recalcul a été inscrit sur #19587 avant tout calcul (c.6240032874), et ses résultats y sont publiés (c.6240054542, c.6240360809 ; sous-périodes d'`ucits` : c.6249696050). Seule la fenêtre change : 2012-01-01 → 2026-06-30, soit 3642 séances, car les nœuds de backtest utilisés s'arrêtent 90 jours avant la date du jour. Pour séparer l'effet du code de celui de la fenêtre, le run `base` de #19587 a été recalculé sur la même fenêtre. SPY et QQQ détenus sont les références des sections précédentes.
+## Résultats — une forte croissance et une question ouverte
 
-| Run, fenêtre → 2026-06-30 | Sharpe | CAGR | Pire baisse |
+Sur les 3 642 séances se terminant le 30 juin 2026, les traces rapportées pour `base` corrigé donnent un Sharpe à taux nul de **1,48**, une croissance annualisée de **104,5 %** et un recul maximal de **52,0 %**. Les lignes ci-dessous utilisent la même fenêtre afin de séparer l’effet de la correction de celui de la date de fin. Les statistiques QC du volet précédent reposent sur une autre convention de calcul.
+
+| Essai, fenêtre → 2026-06-30 | Sharpe | CAGR | Pire baisse |
 |---|---|---|---|
-| `base`, code d'avant | 1,52 | 109,9 % | −52,5 % |
+| `base`, code initial | 1,52 | 109,9 % | −52,5 % |
 | `base`, code corrigé | 1,48 | 104,5 % | −52,0 % |
 | `base` corrigé, frais doublés | 1,45 | 101,1 % | −52,5 % |
-| `ucits`, code d'avant | 1,14 | 40,0 % | −46,1 % |
+| `ucits`, code initial | 1,14 | 40,0 % | −46,1 % |
 | `ucits`, code corrigé | 1,19 | 41,6 % | −41,0 % |
+
+Le verdict reste **`INCONCLUSIVE`**. Les seuils de la règle publiée le 31 décembre 2025 ont pu être choisis en observant l’essentiel de la période. Rééchantillonner les rendements de ces mêmes années ne les rend pas indépendants de ce choix. Le seul calcul rapporté sur les 184 séances du 2 janvier au 25 septembre 2026 concerne la version antérieure. Il donne 1,45 de Sharpe contre 1,42 pour SPY et 1,39 pour QQQ, avec un recul de 31,9 %. Ces quelques mois ne suffisent pas à trancher.
+
+Une seconde limite tient à la capacité. Dans les premières simulations, 100 000 dollars deviennent plusieurs milliards, très au-delà des 200 à 260 millions de dollars de capacité estimée. Le modèle ignore la pression de tels ordres sur les prix. Le taux de croissance décrit donc un calcul sur une série de cours, sans établir qu’un portefeuille de cette taille aurait pu le réaliser.
+
+<details>
+<summary>Examiner les écarts corrigés, les sous-périodes et les cinq réglages voisins</summary>
+
+Le test porte sur les différences de Sharpe à taux nul face à SPY et QQQ détenus. Les 10 000 tirages circulaires par blocs de 21 séances utilisent la graine 18921. Contre une même référence, le protocole demande une probabilité corrigée de Holm sous 0,05, un écart positif à frais doublés et sur deux sous-périodes sur trois au moins, ainsi qu’un avantage sur au moins quatre points de grille sur cinq.
 
 | Différence de Sharpe (code corrigé) | Écart | IC 95 % | p Holm | Frais doublés | 2012-2016 | 2017-2021 | 2022 → 2026-06 |
 |---|---|---|---|---|---|---|---|
-| `base` − SPY | +0,55 | [0,10 ; 0,98] | 0,011 | +0,52 | +0,00 | +0,89 | +0,62 |
-| `base` − QQQ | +0,47 | [0,11 ; 0,85] | 0,011 | +0,44 | −0,02 | +0,65 | +0,62 |
-| `ucits` − SPY | +0,26 | [−0,08 ; 0,58] | 0,13 | — | +0,01 | +0,41 | +0,31 |
-| `ucits` − QQQ | +0,18 | [−0,05 ; 0,43] | 0,13 | — | −0,01 | +0,17 | +0,32 |
+| `base` − SPY | +0,55 | [0,10 à 0,98] | 0,011 | +0,52 | +0,00 | +0,89 | +0,62 |
+| `base` − QQQ | +0,47 | [0,11 à 0,85] | 0,011 | +0,44 | −0,02 | +0,65 | +0,62 |
+| `ucits` − SPY | +0,26 | [−0,08 à 0,58] | 0,13 | — | +0,01 | +0,41 | +0,31 |
+| `ucits` − QQQ | +0,18 | [−0,05 à 0,43] | 0,13 | — | −0,01 | +0,17 | +0,32 |
+
+Sur 2012–2016, l’écart arrondi à +0,00 face à SPY vaut +0,001. Les deux probabilités corrigées de `base` atteignent 0,011. Les conditions sont remplies dans l’échantillon. La grille change la durée des indicateurs, en gardant les seuils du RSI fixes.
 
 | Point de grille de `base` (code corrigé) | Sharpe | Pire baisse | Contre SPY | Contre QQQ | p Holm |
 |---|---|---|---|---|---|
@@ -280,40 +97,193 @@ Ces statistiques sont celles de QC. Son Sharpe intègre un taux sans risque, ce 
 | SMA de SPY 250 | 1,22 | −72,7 % | +0,29 | +0,21 | 0,145 |
 | SMA courtes 30 | 1,39 | −57,4 % | +0,46 | +0,38 | 0,045 |
 
-La sous-période 2012-2016 de `base` contre SPY est positive de 0,001. La correction de Holm porte ici sur les deux références. Pour `ucits`, avec la troisième comparaison de #20141 (`lrs`, non relancée), les p Holm montent à 0,20.
+Tous les écarts restent positifs, mais un seul des cinq essais conserve une p corrigée sous 0,05. Le réglage publié dépasse ses cinq voisins, qui vont de 1,22 à 1,39. Pour `ucits`, les probabilités corrigées valent 0,13 sur deux références et montent à 0,20 avec la troisième comparaison de la campagne initiale. Les intervalles contiennent zéro. Le protocole s’arrête avant l’essai à frais doublés et la grille.
 
-- **`base` : INCONCLUSIVE, inchangé.** En échantillon, les trois conditions restent remplies contre les deux références, à titre descriptif. La p Holm vaut 0,011. La différence reste positive à frais doublés et sur au moins deux sous-périodes sur trois. Elle est positive sur les cinq points de la grille. Le motif du verdict ne dépend pas du code : la fenêtre a pu servir à régler les seuils.
-- **La grille renforce ce motif.** Le point publié a le meilleur Sharpe de son voisinage (1,48, contre 1,22 à 1,39 pour les cinq points). Sur ces cinq points, l'écart garde son signe, mais un seul reste sous 0,05 après Holm. Les intervalles de RSI 8, RSI 14 et des deux SMA de SPY contiennent zéro. C'est ce qu'on attend de paramètres choisis sur cette fenêtre. La règle ne demande qu'un écart positif sur la grille : ce constat ne change pas le verdict.
-- **`ucits` : NO BEATS, confirmé.** Le correctif améliore la stratégie : le Sharpe gagne 0,05 et la pire baisse recule de cinq points. Aucune différence n'est pourtant significative, et les deux intervalles contiennent zéro. Comme la règle le prévoit, ni le run à frais doublés ni la grille n'ont été lancés pour `ucits`.
-- **Le refus restant** (UVXY, 2020-03-13) apparaît aussi dans les runs à frais doublés, RSI 14 et SMA courtes 30, et pas dans les trois autres points de la grille.
+</details>
 
-**Ce qui n'a pas été recalculé.** Le mode `rule`, les contrôles (`sma200`, `tqqq`, `sma1x`, `sso`, `qld`), `lrs`, le run `orig`, la tranche de 184 séances après la publication et les écarts hors 2020. Leurs chiffres, dans les sections #19587 et #20141, restent ceux du code d'avant. La copie de `base` gelée au suivi en ombre (`levetf-base`, SHA `f1a93779`) porte elle aussi le code d'avant le correctif.
+## Prix ajustés ou prix bruts
 
-Les traces (plan, empreinte du code envoyé, ordres, journal, graphique `shadow`) sont conservées hors dépôt, sous `QC-traces/20388-levetf-fix/`, pour les projets QC 37801405 (`base`, frais doublés et grille) et 37801425 (`ucits`). Les résultats du recalcul des verdicts (`results-remesure.json`, `results-grid.json`) et les deux scripts qui les produisent y sont aussi.
+Lorsqu’un fonds regroupe ses parts, l’ajustement rétrospectif peut faire apparaître un prix ancien supérieur à la valeur de tout le compte. Dans la première simulation, le premier achat d’UVXY ne survient que le 1er mai 2017, pour une part à 653 000 dollars. Celui de TECS intervient le 23 octobre 2018, pour onze parts à environ 185 000 dollars chacune. Auparavant, le nombre de parts calculé s’arrondit à zéro. À l’inverse, les anciens prix ajustés de TQQQ multiplient les quantités et les frais par part.
 
-## Comment exécuter
+Pour isoler cet effet, l’essai nommé `rule` conserve des indicateurs sur 400 séances d’historique ajusté mais passe les ordres en prix bruts. Les frais annuels passent de 1,95 % à 0,60 %. Le changement de convention modifie ce que le portefeuille peut acheter, même pour un signal identique.
 
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/LeveragedETFMomentum-QC"`
-**QC Cloud :** projet 37445148 (#19587) ; projet 37587862 pour les modes de #20141. Paramètres de backtest :
-- `start`, `end` (défauts : 2015-01-01 et 2024-12-31, les dates d'origine du code) ;
-- `mode` : `base` (règle d'origine), `sma200`, `tqqq`, `spy` ou `qqq` (#19587) ; `ucits` (signal de `base`, exécution sur QLD, SSO et SHV), `lrs` (SSO ou SHV selon la SMA200 de SPY), `sma1x` (SPY ou SHV), `sso` ou `qld` (#20141). QLD, SSO et SHV ne sont souscrits que par les modes qui les utilisent ;
-- `fee_mult` (1 par défaut) ;
-- `prices` : `adjusted` (défaut) ou `raw` ; `signal` : `indicators` (défaut) ou `history`. `raw` impose `history` ;
-- les périodes de la règle : `rsi_period`, `spy_sma_period`, `qqq_sma_period`, `tqqq_sma_period`.
+<details>
+<summary>Retrouver les mesures initiales en prix ajustés, jusqu’au 25 septembre 2026</summary>
 
-Avec les défauts, la règle de trading est celle d'origine.
+Ces essais précèdent la correction des refus. Ils couvrent 3 703 séances à partir de janvier 2012. La rotation rapporte les échanges à la valeur du compte. Les frais annuels additionnent les frais de séance divisés par la valeur de la veille. Le graphique `shadow` stocke pour sa part les frais cumulés rapportés au capital initial.
 
-## Fichiers
+| Essai | Sharpe | CAGR | Pire baisse | Rotation / an | Frais / an | Ordres |
+|---|---|---|---|---|---|---|
+| `base` (candidate) | 1,50 | 107,1 % | −52,5 % | 35,8 | 1,95 % | 778 |
+| SPY détenu | 0,93 | 15,0 % | −33,7 % | 0,1 | 0,00 % | 3 |
+| QQQ détenu | 1,00 | 20,1 % | −35,1 % | 0,1 | 0,00 % | 2 |
+| `sma200` (contrôle) | 0,90 | 36,3 % | −59,5 % | 8,8 | 0,54 % | 190 |
+| `tqqq` (contrôle) | 0,91 | 44,4 % | −81,6 % | 0,1 | 0,03 % | 8 |
+| `base`, frais doublés | 1,47 | 103,8 % | −52,8 % | 35,8 | 3,89 % | 775 |
+| `orig`, `base` sur 2015-2024 | 1,52 | 117,5 % | −52,6 % | 43,0 | 1,80 % | 632 |
 
-- `main.py` — stratégie (clone de la stratégie 60 de la Strategy Library), instrumentée pour les mesures #19587 et #20141, exécution des rotations corrigée par #20388
+Le moteur indique un Sharpe de 1,68, un PSR de 83,4 % et une capacité de 260 millions de dollars pour `base`. Sur la fenêtre d’origine, il donne 1,76 et 81,3 % contre les anciens relevés de 1,779 et 79,8 %. L’écart reste inexpliqué. Les chiffres de la fiche publique, 1,80 et 101 % de croissance, reposent encore sur une autre source.
+
+| Différence de Sharpe de `base` | Écart | IC 95 % | p Holm | Frais doublés | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
+|---|---|---|---|---|---|---|---|
+| contre SPY | +0,57 | [0,09 à 1,02] | 0,012 | +0,54 | −0,05 | +1,02 | +0,56 |
+| contre QQQ | +0,50 | [0,12 à 0,88] | 0,012 | +0,47 | −0,07 | +0,78 | +0,60 |
+
+| Point de grille | Sharpe | Pire baisse | Contre SPY | Contre QQQ |
+|---|---|---|---|---|
+| RSI 8 | 1,31 | −66,6 % | +0,38 | +0,31 |
+| RSI 14 | 1,35 | −59,0 % | +0,42 | +0,35 |
+| SMA de SPY 150 | 1,36 | −72,1 % | +0,43 | +0,36 |
+| SMA de SPY 250 | 1,17 | −77,8 % | +0,24 | +0,17 |
+| SMA courtes 30 | 1,41 | −57,3 % | +0,48 | +0,41 |
+
+| Différence de Sharpe | Écart | IC 95 % | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
+|---|---|---|---|---|---|
+| `base` − `sma200` | +0,59 | [0,28 à 0,90] | +0,05 | +0,89 | +0,73 |
+| `base` − `tqqq` | +0,58 | [0,20 à 0,97] | −0,04 | +0,83 | +0,76 |
+
+Le filtre de tendance seul et TQQQ détenu ont des Sharpe proches de celui de SPY. L’arbre complet présente des corrélations hebdomadaires de 0,41 avec SPY et de 0,55 avec QQQ. Ses 4 086 évaluations se partagent entre TQQQ (3 390), TECL (225), TECS (184), UVXY (144), BSV (128) et SPXL (15). Une séance peut comporter plusieurs évaluations.
+
+En 2020 la valeur est multipliée par 16. Hors de cette année, les écarts de Sharpe restent positifs, +0,31 et +0,35, sans test supplémentaire. La baisse de 52,5 % en TQQQ va du 29 août au 24 décembre 2018, avec retour au sommet le 15 avril 2019. Sur ces dates, TQQQ détenu perd 58,1 % et QQQ 22,8 %. Sur la période entière, le recul de TQQQ atteint 81,6 %.
+
+</details>
+
+<details>
+<summary>Comparer avec les ordres en prix bruts sur les mêmes dates, avant correction</summary>
+
+L’essai `check` recalcule les signaux sur l’historique en conservant les prix ajustés à l’exécution. Il retrouve la même courbe, les mêmes comptes d’évaluations et les 778 ordres de `base`. L’essai `rule` passe ensuite aux prix bruts. Les contrôles SPY et QQQ présentent des ordres périodiques dont la cause n’a pas été vérifiée.
+
+| Essai (prix bruts) | Sharpe | CAGR | Pire baisse | Rotation / an | Frais / an | Ordres |
+|---|---|---|---|---|---|---|
+| `rule` (candidate) | 1,58 | 121,7 % | −50,6 % | 38,7 | 0,60 % | 866 |
+| SPY détenu | 0,93 | 15,0 % | −33,6 % | 0,1 | 0,00 % | 61 |
+| QQQ détenu | 1,00 | 20,1 % | −35,0 % | 0,1 | 0,00 % | 50 |
+| `sma200` (contrôle) | 0,92 | 36,9 % | −59,4 % | 8,8 | 0,08 % | 215 |
+| `tqqq` (contrôle) | 0,91 | 44,4 % | −81,6 % | 0,1 | 0,00 % | 20 |
+| `rule`, frais doublés | 1,57 | 121,1 % | −50,8 % | 38,6 | 1,14 % | 866 |
+
+| Différence de Sharpe de `rule` | Écart | IC 95 % | p Holm | Frais doublés | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
+|---|---|---|---|---|---|---|---|
+| contre SPY | +0,65 | [0,17 à 1,10] | 0,004 | +0,64 | +0,23 | +1,04 | +0,56 |
+| contre QQQ | +0,58 | [0,18 à 0,97] | 0,004 | +0,57 | +0,20 | +0,80 | +0,60 |
+
+| Différence de Sharpe (descriptive) | Écart | IC 95 % | 2012-2016 | 2017-2021 | 2022 → 2026-09 |
+|---|---|---|---|---|---|
+| `rule` − `sma200` | +0,66 | [0,34 à 0,97] | +0,29 | +0,90 | +0,72 |
+| `rule` − `tqqq` | +0,66 | [0,27 à 1,05] | +0,23 | +0,85 | +0,75 |
+
+| Point de grille (prix bruts) | Sharpe | Pire baisse | Contre SPY | Contre QQQ |
+|---|---|---|---|---|
+| RSI 8 | 1,34 | −66,4 % | +0,41 | +0,34 |
+| RSI 14 | 1,33 | −59,0 % | +0,40 | +0,34 |
+| SMA de SPY 150 | 1,42 | −72,8 % | +0,49 | +0,42 |
+| SMA de SPY 250 | 1,27 | −78,0 % | +0,34 | +0,27 |
+| SMA courtes 30 | 1,50 | −55,6 % | +0,57 | +0,50 |
+
+Le Sharpe QC de `rule` atteint 1,83, le PSR 90,4 % et la capacité estimée 200 millions de dollars. Les corrélations hebdomadaires avec SPY et QQQ sont de 0,38 et 0,51. Sans 2020, les écarts de Sharpe à taux nul atteignent +0,41 et +0,44. Malgré les trois conditions remplies sur la fenêtre historique, la question du choix des seuils reste entière. Cette expérience n’a pas été répétée après la correction des refus.
+
+</details>
+
+## Changer les fonds sans changer le signal
+
+Le mode `ucits` conserve les neuf instruments du calcul initial et traduit la décision avant exécution. TQQQ et TECL deviennent QLD, SPXL devient SSO, UVXY, TECS et BSV deviennent SHV. Une position de volatilité peut ainsi devenir une position en bons du Trésor. En 2020, année décisive pour la règle initiale, la première transposition gagne environ 99 %.
+
+QLD, SSO et SHV sont des substituts américains. Cette expérience ne mesure ni les prix des produits européens, ni leur écart de suivi, ni le change euro-dollar. Les fonds à levier réajustent chaque jour leur exposition. Sur plusieurs séances, la trajectoire des cours compte autant que la variation entre les deux dates.
+
+Le mode `lrs` pose une question plus simple. Que produit un passage de SSO à SHV lorsque SPY cesse de dépasser sa moyenne sur 200 séances ? L’étude d’origine s’arrête en octobre 2015 et paraît en mars 2016. La comparaison retient donc les 2 576 séances du 1er avril 2016 au 30 juin 2026. À règle de tendance égale, le levier porte la croissance de 11,4 % à 18,2 % et le recul de 19,0 % à 36,5 %. Le Sharpe baisse de 0,14.
+
+Les deux adaptations reçoivent le verdict **`NO BEATS`** au sens du protocole, faute d’avantage établi. Pour `ucits`, le recalcul après correction confirme cette conclusion. Pour `lrs`, seules les mesures antérieures sont disponibles.
+
+<details>
+<summary>Comparer les transpositions, les placements détenus et les contrôles</summary>
+
+La première comparaison part du 3 janvier 2012 et s’arrête au 30 juin 2026. Ces tableaux précèdent le plafonnement des achats.
+
+| Essai | Sharpe | CAGR | Pire baisse | Rotation / an | Frais / an | Ordres |
+|---|---|---|---|---|---|---|
+| `ucits` (candidate) | 1,14 | 40,0 % | −46,1 % | 30,5 | 0,96 % | 633 |
+| `lrs` (candidate) | 0,85 | 18,6 % | −36,5 % | 9,1 | 0,21 % | 190 |
+| SPY détenu | 0,93 | 15,0 % | −33,7 % | 0,1 | 0,00 % | 3 |
+| QQQ détenu | 1,01 | 20,3 % | −35,1 % | 0,1 | 0,00 % | 2 |
+| `sma1x` (contrôle) | 0,97 | 11,2 % | −19,0 % | 9,0 | 0,04 % | 177 |
+| `sso` (contrôle) | 0,83 | 24,7 % | −59,2 % | 0,1 | 0,01 % | 3 |
+| `qld` (contrôle) | 0,94 | 34,7 % | −63,6 % | 0,1 | 0,03 % | 6 |
+| `base` avant correction, même fenêtre | 1,52 | 109,9 % | −52,5 % | 36,4 | 1,98 % | — |
+
+La tranche suivante commence après la publication de la règle de tendance en mars 2016.
+
+| Essai | Sharpe | CAGR | Pire baisse |
+|---|---|---|---|
+| `lrs` (candidate) | 0,82 | 18,2 % | −36,5 % |
+| SPY détenu | 0,89 | 15,3 % | −33,7 % |
+| `sma1x` (contrôle) | 0,96 | 11,4 % | −19,0 % |
+| `sso` (contrôle) | 0,78 | 23,8 % | −59,2 % |
+
+Les statistiques du moteur intègrent son taux sans risque.
+
+| Essai | Sharpe | PSR | Capacité estimée |
+|---|---|---|---|
+| `ucits` | 1,02 | 28,5 % | 19 M USD |
+| `lrs` | 0,64 | 3,4 % | 6,4 M USD |
+
+Les écarts ci-dessous reviennent aux traces à taux nul. La correction de Holm porte sur les trois comparaisons principales.
+
+| Différence de Sharpe de `ucits` | Écart | IC 95 % | p Holm | 2012-2016 | 2017-2021 | 2022 → 2026-06 |
+|---|---|---|---|---|---|---|
+| contre SPY | +0,22 | [−0,12 à 0,54] | 0,33 | −0,01 | +0,34 | +0,27 |
+| contre QQQ | +0,13 | [−0,11 à 0,40] | 0,33 | −0,03 | +0,09 | +0,28 |
+
+| Différence de Sharpe de `lrs` (hors échantillon) | Écart | IC 95 % | p Holm | 2016-04 → 2019 | 2020-2022 | 2023 → 2026-06 |
+|---|---|---|---|---|---|---|
+| contre SPY | −0,07 | [−0,48 à 0,32] | 0,67 | −0,26 | +0,03 | −0,34 |
+
+| Différence de Sharpe | Fenêtre | Écart | IC 95 % |
+|---|---|---|---|
+| `ucits` − `base` avant correction (coût de la transposition) | 2012-01 → 2026-06 | −0,38 | [−0,62 à −0,15] |
+| `ucits` − `qld` (apport de l'arbre sur QLD détenu) | 2012-01 → 2026-06 | +0,21 | [−0,04 à 0,47] |
+| `lrs` − `sma1x` (apport du levier, même temporisation) | 2016-04 → 2026-06 | −0,14 | [−0,16 à −0,13] |
+| `lrs` − `sso` (apport de la temporisation, même levier) | 2016-04 → 2026-06 | +0,04 | [−0,37 à 0,42] |
+| `sma1x` − SPY | 2016-04 → 2026-06 | +0,08 | [−0,34 à 0,47] |
+| `lrs` − SPY, fenêtre complète | 2012-01 → 2026-06 | −0,08 | [−0,42 à 0,24] |
+
+Les signaux initiaux pour TQQQ, TECL, TECS, UVXY, BSV et SPXL représentent respectivement 82,7 %, 5,6 %, 4,6 %, 3,6 %, 3,2 % et 0,4 % des évaluations. Après substitution, les expositions se répartissent entre QLD (88,3 %), SHV (11,3 %) et SSO (0,4 %). Les corrélations hebdomadaires montent à 0,76 avec SPY et 0,86 avec QQQ.
+
+Entre le 19 février et le 7 avril 2020, `ucits` perd 46,1 %, QLD 37,1 % et SPY 21,2 %. Le sommet est retrouvé le 6 juillet. En 2022, `ucits` perd 21,3 % contre 60,4 % pour QLD. La pire baisse de `lrs` court du 3 janvier 2022 au 14 mars 2023, avec retour au sommet le 7 mars 2024. Sur les mêmes dates, SSO perd 37,8 % et SPY 16,7 %. SPY franchit sa moyenne une vingtaine de fois pendant cet épisode, contre aucun franchissement en 2017, 2021 ou 2024.
+
+Les frais courants de QLD et SSO sont estimés à environ 0,95 % par an. Les prix de SSO incorporent aussi le financement et le réajustement quotidien, sans attribution séparée. En retirant les frais de transaction simulés, le Sharpe complet passerait de 1,14 à 1,17 pour `ucits` et de 0,85 à 0,86 pour `lrs`.
+
+</details>
+
+## Exécution et suivi
+
+Après la [configuration de LEAN](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la simulation par défaut. Elle commence avec 100 000 dollars sur un compte sur marge, du 1er janvier 2015 au 31 décembre 2024. Pour retrouver les mesures corrigées, précisez `start=2012-01-01` et `end=2026-06-30`.
+
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/LeveragedETFMomentum-QC"
+```
+
+| Paramètre | Choix utiles |
+|---|---|
+| `mode` | `base` par défaut, `ucits` pour traduire la cible, `sma200` pour TQQQ ou BSV, `lrs` pour SSO ou SHV, `sma1x` pour SPY ou SHV |
+| Placements détenus | `mode=spy`, `qqq`, `tqqq`, `sso` ou `qld` |
+| `prices` et `signal` | `adjusted` et `indicators` par défaut. Pour l’expérience `rule`, associer `prices=raw` et `signal=history` en mode `base` |
+| Périodes | `rsi_period=10`, `spy_sma_period=200`, `qqq_sma_period=20`, `tqqq_sma_period=20` |
+| `fee_mult` | 1 pour les frais du courtier, 2 pour les doubler |
+
+Le [registre de suivi](../../ML-Training-Pipeline/shadow/registry.json) conserve sous `levetf-base` une révision du 10 octobre 2026 (`f1a93779`, projet 37796612) **antérieure au correctif**. Les [relevés](../../ML-Training-Pipeline/shadow/passes.csv) comptent 3, 14 puis 35 jours au 16 octobre, au 2 novembre et au 1er décembre. Le recul maximal du dernier relevé atteint 45,37 %. Cette série courte ne valide ni le code corrigé ni les seuils.
+
+<details>
+<summary>Retrouver les sources des simulations et la comparaison hebdomadaire</summary>
+
+Le projet initial porte le numéro 29687520. Les traces détaillées des simulations sont conservées hors dépôt. Les protocoles et résultats publiés permettent de distinguer les fenêtres.
+
+- [Sélection et prix](https://github.com/jsboige/CoursIA/issues/19587), projet 37445148, traces `QC-traces/19587-leveraged-etf-momentum/`.
+- [Transposition et règle de tendance](https://github.com/jsboige/CoursIA/issues/20141), projet 37587862, traces `QC-traces/20141-leveraged-etf-ucits/`.
+- [Exécution et refus](https://github.com/jsboige/CoursIA/issues/20388), projets 37801405 et 37801425, traces `QC-traces/20388-levetf-fix/`.
+- Le [relevé des stratégies comparées](../../ML-Training-Pipeline/shadow/league_members.json) référence `leveraged-etf-ucits`. Sur 755 semaines du 13 janvier 2012 au 26 juin 2026, sa corrélation au portefeuille actions atteint 0,64, avec un intervalle à 95 % de 0,58 à 0,70 (borne supérieure non arrondie 0,696). La corrélation à `base` atteint 0,77. Ces mesures décrivent la proximité des rendements.
+
+</details>
 
 ## Références
 
-- QuantConnect Strategy Library, stratégie 60 — *Leveraged ETF Momentum Allocator*, Grant Forman : `https://www.quantconnect.com/strategies/60`
-- #19587 — protocole, ajout de la seconde mesure (c.6024690039) et résultats
-- PR #19599 — arbitrage du verdict, faute de période hors échantillon (c.6092954192)
-- M. A. Gayed, C. V. Bilello, *Leverage for the Long Run — A Systematic Approach to Managing Risk and Magnifying Returns in Stocks*, SSRN 2741701, 2016 — règle LRS mesurée par #20141
-- #20141 — protocole et résultats de la transposition UCITS et de la règle LRS ; #19821 — ligue de stratégies, protocole commun
-- #18923 — suivi en ombre des stratégies mesurées
-- #20388 — achats refusés faute de marge : recensement, prédictions des deux itérations et résultats du correctif
-- #19450 — même protocole, appliqué à `LongShortHarvest-QC`
+[Leveraged ETF Momentum Allocator](https://www.quantconnect.com/strategies/60) décrit la règle initiale. [Leverage for the Long Run](https://ssrn.com/abstract=2741701) fournit la règle de tendance publiée en 2016. La [version anglaise](README.en.md) précède les comparaisons détaillées. [Retour aux projets](../README.md).
