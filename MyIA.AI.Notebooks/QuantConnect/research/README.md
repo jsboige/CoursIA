@@ -9,6 +9,10 @@ maturity:
 
 [↑ QuantConnect](../README.md) · [← Cours Python](../Python/README.md) · [→ Entraînement des modèles](../ML-Training-Pipeline/README.md)
 
+Ce laboratoire réunit des recherches quantitatives en Python : simulations synthétiques, études locales sur données de marché et carnets QuantBook exécutés dans l'environnement QuantConnect. Il couvre notamment les facteurs, l'allocation, la volatilité et l'apprentissage par renforcement ; les verdicts sont à lire avec leurs données, leurs témoins et leurs frais.
+
+## Que reste-t-il du signal après le test ?
+
 Sur une séance de marché fictive, vous avez introduit vous-même une oscillation de trente minutes. Allez-vous la retrouver dans le bruit ? Dans le [premier carnet](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb), à l'amplitude 0,25, cette fréquence arrive en tête onze fois sur vingt. Vous savez pourtant qu'elle est présente à chaque essai. Retirez-la et rejouez les mêmes tirages de bruit. Elle n'arrive plus jamais en tête. Le [script de simulation](intraday_volume_periodicity.py) permet de refaire ce contrôle sans ouvrir le carnet.
 
 Sur les cours historiques, vous perdez ce privilège. Même quand une régularité apparaît, il reste à établir qu'on aurait pu la reconnaître à temps, puis qu'elle aurait justifié les transactions nécessaires. C'est le trajet du laboratoire, des effets de calendrier aux décisions d'un agent qui apprend à répartir un portefeuille.
@@ -57,6 +61,24 @@ Les carnets sont en Python. La dernière colonne indique la provenance des donn�
 | 26 | [Comparer des actions par groupe](QCResearch-26-RL-GRPO-Python.ipynb) | Calculer un avantage relatif avec GRPO et confronter la politique à l'équipondération. | Master | Panier local et PyTorch |
 | 27 | [Les états de corrélation](QCResearch-27-Correlation-States-Python.ipynb) | Regrouper les matrices qui se ressemblent puis tester séparément la prévision du risque et son usage dans une allocation. | Master | [Du diagnostic à la décision](#du-diagnostic-à-la-décision) |
 
+### Repères de verdict et de provenance
+
+Ces repères complètent le parcours sans remplacer les diagnostics de chaque carnet. `NO BEATS` signifie que le témoin n'est pas battu selon le protocole étudié ; `INCONCLUSIVE` ne prouve ni gain ni absence générale d'effet.
+
+| Carnets | Type et données | Résultat ou statut indiqué dans le parcours antérieur |
+|---|---|---|
+| 01 | Local, simulation NumPy | Illustration synthétique, sans verdict de marché. |
+| 02 à 05 | Local, cours téléchargés avec `yfinance` | Effets calendaires 02–04 et sommet à 52 semaines 05 : `NO BEATS` net de coûts. |
+| 06 | Local, panier CSV | Volatilité idiosyncratique : `INCONCLUSIVE`. |
+| 07 à 10, 12 | Local, panier ou cours téléchargés selon le carnet | Facteurs, allocation et composites ; consulter le carnet pour son verdict. |
+| 11 | Local, cours téléchargés | Paires et régimes : `INCONCLUSIVE` net de 10 points de base. |
+| 13 | Local, VIX/SPY et résultats QuantConnect rapportés | Facteurs étudiés : `NO BEATS`. |
+| 14 | Local | Voir les cinq fenêtres et les frais dans le carnet. |
+| 15, 16, 19, 20 | QuantBook, données crypto QuantConnect | 16 présente des cellules de calcul sans sortie ; les autres disposent de sorties enregistrées. |
+| 17, 18 | Local, historiques bitcoin possédés | Comparaison minute/horaire et test des erreurs : lire aussi les limites de cible ci-dessous. |
+| 21 à 26 | Local, panier ou téléchargement selon le carnet | Prototypes RL ; le verdict dépend du modèle et du protocole de chaque expérience. |
+| 27 | Local, cours téléchargés | États de corrélation : `NO BEATS` net de coûts pour l'allocation étudiée. |
+
 ## Approfondissements — Licence avancée
 
 ### Le prix d'une régularité
@@ -79,6 +101,10 @@ Dans **21**, sur les 846 journées de test, 745 conduisent à un état que l'age
 
 En **23**, la récompense fondée sur le ratio de Sharpe devance le témoin pour une seule des quatre initialisations. En **24**, vérifiez aussi les observations utilisées. La première démonstration entraîne la politique sur tout `returns_arr`, période de test comprise. Pour une comparaison hors échantillon, lisez la boucle qui entraîne chaque politique sur `train_data`. Le ratio moyen y atteint 1,741 contre 1,743 à parts égales.
 
+### Intégrité de la récompense multi-actifs
+
+La leçon d'intégrité [#3360](https://github.com/jsboige/CoursIA/issues/3360) porte sur une expérience distincte : diviser la récompense du portefeuille par le nombre d'actifs affaiblissait le signal transmis aux transitions par actif et accompagnait une politique proche de l'uniforme. La correction utilisait la récompense complète du portefeuille pour chaque transition. Le verdict réévalué restait `NO BEATS` sur l'univers étudié : corriger un défaut de protocole ne transforme pas, à lui seul, un résultat négatif en gain.
+
 ## Du diagnostic à la décision
 
 Dans **27**, les corrélations entre secteurs changent autour de certaines crises. Le [module de calcul](correlation_states.py) permet de retrouver ces périodes dans des groupes de matrices construits sur l'échantillon entier. Une alerte en temps réel demanderait de former les groupes avec le seul passé. Pour utiliser les groupes, il faut encore améliorer la prévision de la covariance, puis transformer cette prévision en poids de portefeuille. Ici, le test sur les erreurs de prévision reste indécis (p = 0,416). Après frais, le ratio de Sharpe de l'allocation hiérarchique conditionnée par l'état atteint 0,8094, contre 0,8187 à parts égales.
@@ -88,6 +114,14 @@ Pour prolonger l'enquête, reprenez les mélanges de **09** et **10**. Plusieurs
 ## Données et environnement
 
 Les résultats cités proviennent des sorties enregistrées. Les prix disponibles, les corrections de cours et la composition des paniers peuvent changer. Pour comparer deux essais, conservez la même copie des données et notez les dates de séparation entre apprentissage et test.
+
+Pour préparer une base locale pour les études qui utilisent ces bibliothèques :
+
+```bash
+python -m pip install yfinance pandas matplotlib scikit-learn
+```
+
+Cette commande ne fournit ni les fichiers locaux, ni QuantBook, ni toutes les dépendances spécialisées : compléter l'environnement selon le tableau et les instructions de chaque carnet.
 
 | Point de départ | À prévoir |
 |---|---|
