@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: 513b2342a7623a604e40bc5eeb33dac8071916aa
+csharp_sha: bdf66669feca5037c531e0a312282ee2437679e3
+content_python_sha: 88c37764291a3b622dfd2873bd47c5565a34046144dc77a8f4a2acb1210355e1
+content_csharp_sha: 7ef8dcc50bdf6f4b9daea8729e0cdf124a12d68f32068ea686ef606d841d8414
+reason: 'tranche Serre100 #29533 : fusion de origin/main (1400163a86 Langlands + 11f7250e2c
+  + 576845a481) resolue a la main dans les cellules 36 et 42 (cotes C# et Python)
+  -- liens Langlands/Serre100 reecrits vers SciencesCalcul/Mathematiques/ ; sorties,
+  execution_count et metadonnees identiques, contenu des deux cotes aligne'
+audit_kind: manual
