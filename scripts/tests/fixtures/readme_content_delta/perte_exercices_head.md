@@ -1,6 +1,6 @@
 # Tour de la plateforme
 
-Bienvenue. Version resserree : 100 lignes.
+Bienvenue. Version resserree : 100 éléments.
 
 ## Parcours rapide
 

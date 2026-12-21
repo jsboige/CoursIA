@@ -1,6 +1,6 @@
 # Tour de la plateforme
 
-Bienvenue. Le parcours compte 326 lignes en version initiale.
+Bienvenue. Le parcours compte 326 éléments en version initiale.
 
 ## Exercice 1 — Prendre le chat en main
 
