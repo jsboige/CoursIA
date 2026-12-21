@@ -189,6 +189,7 @@ import twin_parity_base  # noqa: E402
 import twin_parity_census  # noqa: E402
 import twin_parity_cli  # noqa: E402
 import twin_parity_fingerprint  # noqa: E402
+import twin_parity_probe  # noqa: E402
 
 # Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
 # (statut, cotes en drift, reference absente, forme des messages) sort dans
@@ -263,6 +264,12 @@ _GIT_TIMEOUT_S = 300
 # 1800 s couvre ces mesures avec une marge d'un facteur 5 et reste tres en deca
 # du delai de job GitHub (6 h) : un vrai blocage sort toujours en rc 3.
 _GIT_HISTORY_TIMEOUT_S = 1800
+# La sonde RESTREINTE AU CHEMIN du carnet (`twin_parity_probe`) a sa propre
+# borne : elle parcourt l'historique d'UN SEUL chemin, mesure a 5 s sur le
+# clone partiel du 2026-12-17 (contre 144 s pour tout l'historique). 300 s
+# laisse passer le cas le plus defavorable mesure et reste bien sous la borne
+# de l'historique : un blocage sort en rc 3, jamais en faux verdict.
+_GIT_PATH_TIMEOUT_S = 300
 
 
 class GitTimeoutError(RuntimeError):
@@ -566,57 +573,29 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
 
 
 _REACHABLE_OBJECTS: dict[tuple[str, str], set[str]] = {}
+# Memo des objets joignables par CHEMIN : (depot, commit, chemin).
+_REACHABLE_PATH_OBJECTS: dict[tuple[str, str, str], set[str]] = {}
 
 
-def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD") -> bool:
-    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre le reference).
+def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD",
+                       rel_path: str | None = None) -> bool:
+    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre).
 
-    Discrimination cle du fix #11919 : un squash-merge peut re-hasher le git
-    blob SHA d'un notebook sans toucher le contenu didactique. Le recorded
-    `python_sha`/`csharp_sha` pointe alors sur un blob qui n'est PLUS ancre
-    d'aucun commit accessible (orphelin par squash). Mais un cas
-    distinct -- metadata-only drift (Sudoku-08/14 BDD, design-gate #9399
-    critere 2) -- produit lui aussi un recorded blob SHA divergent de HEAD
-    (le `_git_blob_sha` actuel change quand `nb["metadata"]` change, meme si
-    `content_*_sha` est preserve). Les deux cas ont la MEME signature sur
-    `rec_X != cur_X`, mais le deuxieme n'est PAS un orphelin : son blob
-    reste accessible (il est reference par un commit ancetre de HEAD, juste
-    pas le commit HEAD lui-meme).
+    La SONDE elle-meme (les `git rev-list --objects`) vit dans le module frere
+    `twin_parity_probe`, comme la decision de no-op d'`--update` vit dans
+    `twin_parity_base` : cet organe est epingle (plafond de lignes), et la
+    sonde merite d'etre reglee ailleurs (#32699). Sa discrimination
+    ancetre / orphelin par squash y est documentee en entier.
 
-    La discrimination : `git rev-list --objects <ref>` enumere tous les blobs
-    reference par les commits accessibles depuis `<ref>`. Si `blob_sha` y
-    figure, c'est un metadata-only drift (pas un orphelin). Sinon, c'est un
-    orphelin par squash : le rebaseline doit le corriger.
-
-    Cout : `rev-list --objects HEAD` parcourt tout l'historique (~4 s sur
-    CoursIA). Le parcours ne depend que du commit resolu, et la fonction est
-    appelee jusqu'a trois fois par paire : il est donc memorise par
-    (depot, commit).
-
-    Clone partiel : les workflows font leur checkout avec `filter: blob:none`.
-    Sans option, `rev-list --objects` y rapatrie un par un chaque blob absent
-    de l'historique (mesure du 2026-10-14 : 8 slots sur 10 bloques de 45 min a
-    4 h dans ce seul appel). `--missing=print` liste ces blobs sous la forme
-    `?<sha>` sans les telecharger ; l'appartenance se lit de la meme facon.
+    `rel_path` restreint la premiere sonde au chemin du carnet : la question
+    posee porte sur UN chemin, et le parcours de tout l'historique coutait
+    144 s la ou le chemin coutait 5 s. Le resultat ne change pas : quand la
+    sonde restreinte ne voit pas le blob, celle de tout l'historique -- seule
+    a voir un blob porte par un autre chemin (renommage suivi d'une
+    modification) -- fait foi.
     """
-    if not blob_sha or len(blob_sha) != 40:
-        return False
-    head = _run_git(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
-                    cwd=str(repo_root))
-    if head.returncode != 0:
-        return False
-    key = (str(repo_root), head.stdout.strip())
-    reachable = _REACHABLE_OBJECTS.get(key)
-    if reachable is None:
-        r = _run_git(["git", "rev-list", "--objects", "--missing=print", key[1]],
-                     cwd=str(repo_root), timeout=_GIT_HISTORY_TIMEOUT_S)
-        if r.returncode != 0:
-            return False
-        # Chaque ligne est "<sha>", "<sha> <chemin>" ou, pour un objet absent
-        # du clone partiel, "?<sha>".
-        reachable = {line.lstrip("?").split(" ", 1)[0] for line in r.stdout.splitlines()}
-        _REACHABLE_OBJECTS[key] = reachable
-    return blob_sha in reachable
+    return twin_parity_probe.blob_joignable(
+        _self(), repo_root, blob_sha, ref=ref, rel_path=rel_path)
 
 
 def _content_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str | None:
@@ -1101,14 +1080,17 @@ def update_pair(
         rec_py = latest.get("python_sha")
         rec_cs = latest.get("csharp_sha")
         rec_ru = latest.get("rust_sha")
-        py_orphan = rec_py is not None and not _blob_ancestor_in(repo_root, rec_py)
-        cs_orphan = rec_cs is not None and not _blob_ancestor_in(repo_root, rec_cs)
+        py_orphan = rec_py is not None and not _blob_ancestor_in(
+            repo_root, rec_py, rel_path=py)
+        cs_orphan = rec_cs is not None and not _blob_ancestor_in(
+            repo_root, rec_cs, rel_path=cs)
         # Orphelin par squash du cote rust : meme discrimination (#27098).
         ru_orphan = (ru and rec_ru is not None
-                     and not _blob_ancestor_in(repo_root, rec_ru))
+                     and not _blob_ancestor_in(repo_root, rec_ru, rel_path=ru))
         if (py_orphan or cs_orphan or ru_orphan
                 or twin_parity_base.orphan_a_venir(
-                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru)):
+                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru,
+                    chemins={"python": py, "csharp": cs, "rust": ru})):
             is_noop = False
     return audit, cur_py, is_noop
 
@@ -1180,15 +1162,15 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
         audit, mesures)
     ancetres = twin_parity_verify_sha.Ancetres(
         python=(
-            _blob_ancestor_in(repo_root, audit.get("python_sha"))
+            _blob_ancestor_in(repo_root, audit.get("python_sha"), rel_path=py)
             if sonde_py else None
         ),
         csharp=(
-            _blob_ancestor_in(repo_root, audit.get("csharp_sha"))
+            _blob_ancestor_in(repo_root, audit.get("csharp_sha"), rel_path=cs)
             if sonde_cs else None
         ),
         rust=(
-            _blob_ancestor_in(repo_root, audit.get("rust_sha"))
+            _blob_ancestor_in(repo_root, audit.get("rust_sha"), rel_path=ru)
             if sonde_ru else None
         ),
     )
@@ -2263,12 +2245,13 @@ def resolve_base_ref(repo_root: Path, base: str) -> str:
 
 
 def main(argv=None) -> int:
-    """Point d'entree CLI. Un appel git qui depasse sa borne de delai interrompt la
-    mesure : message explicite sur stderr et rc 3 (distinct de 1 = drift et de
-    2 = erreur de registre ou d'usage), jamais une trace brute ni un verdict vide."""
+    """Point d'entree CLI. Un appel git qui depasse sa borne de delai -- ou une
+    mesure de joignabilite impossible -- interrompt la mesure : message
+    explicite sur stderr et rc 3 (distinct de 1 = drift et de 2 = erreur de
+    registre ou d'usage), jamais une trace brute ni un verdict vide."""
     try:
         return _main(argv)
-    except GitTimeoutError as exc:
+    except (GitTimeoutError, twin_parity_probe.MesureIndisponible) as exc:
         print(f"ERREUR : {exc}", file=sys.stderr)
         return 3
 

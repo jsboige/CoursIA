@@ -25,6 +25,9 @@
 #            de la flotte, et sa condition est INDEPENDANTE de l'argument :
 #            avec un nombre de slots (14, comme sur ai-01) le lanceur est
 #            appele, avec `stop` il ne l'est pas.
+#   cas 1k-1n -- PowerShell et socket d'interop TROUVES par le lecteur (PATH
+#            sans PowerShell, WSL_INTEROP absent / mort / dossier) : la porte
+#            ne refuse plus un demarrage pour une variable absente.
 #
 # Chaque cas a un CONTROLE : une variante qui doit passer. Un garde qui
 # refuse tout ne prouverait rien -- c'est ce que le harnais reproche aux
@@ -279,6 +282,63 @@ elif ! printf '%s' "$sortie" | grep -q 'REFUSE'; then
   ko "cas 1j la porte refuse un BILLED/0 (mot REFUSE absent : $sortie)"
 else
   ok "cas 1j la porte refuse un BILLED/0 (le mot fait foi, code 4)"
+fi
+
+# CAS 1k a 1n -- POWERSHELL ET INTEROP TROUVES PAR LE LECTEUR (mesure po-2027
+# du 2026-12-20 19:41Z, en unite systemd) : une unite systemd n'herite ni du
+# PATH d'un shell ni de WSL_INTEROP. Sous le lecteur d'avant, les cas 1k/1l/1n
+# rendaient UNKNOWN (powershell-5.1-missing, no-interop, no-verdict-line) et
+# la porte refusait tout demarrage du runner, pour une raison qui ne disait
+# pas son remede. Le contrat est ici un .ps1 STUB (le chemin non-stub appelle
+# powershell.exe -File) qui rend UNBILLED sans toucher aux API Windows.
+cat >"$TMP/contrat-unbilled-1k.ps1" <<'EOF'
+Write-Output 'UNBILLED reason=stub'
+exit 0
+EOF
+
+if [ -z "${WSL_DISTRO_NAME:-}" ] || ! ls -d /mnt/[a-zA-Z] >/dev/null 2>&1; then
+  skip "cas 1k PATH sans PowerShell : hors WSL, pas de /mnt/<disque> (l'emplacement standard n'existe pas)"
+else
+  sortie="$(env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+    bash "$ICI/link-verdict.sh" 2>&1)"
+  code=$?
+  if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+    ko "cas 1k PATH sans PowerShell -> PowerShell trouve a son emplacement standard (sortie : $sortie, rc=$code)"
+  else
+    ok "cas 1k PATH sans PowerShell -> PowerShell trouve a son emplacement standard (UNBILLED, rc 0)"
+  fi
+fi
+
+sortie="$(env -u WSL_INTEROP COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+  bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+  ko "cas 1l WSL_INTEROP absent -> appel tente, verdict lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1l WSL_INTEROP absent -> appel tente, verdict lu (UNBILLED, rc 0)"
+fi
+
+# CONTROLE : un socket MORT (chemin inexistant) passait deja sous l'ancien
+# lecteur (WSL retombe sur son socket) -- il doit continuer de passer.
+sortie="$(WSL_INTEROP=/run/WSL/999999_interop COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+  bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+  ko "cas 1m CONTROLE socket mort -> appel tente, verdict lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1m CONTROLE socket mort -> appel tente, verdict lu (UNBILLED, rc 0)"
+fi
+
+# Un DOSSIER n'est pas un socket : WSL_INTEROP=/run/WSL echoue (UtilConnectUnix
+# 535, connect failed 111, mesure 19:41Z). Le lecteur ne s'y fie pas.
+sortie="$(WSL_INTEROP=/run/WSL COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+  bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+  ko "cas 1n WSL_INTEROP = dossier -> socket non-socket ignore, verdict lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1n WSL_INTEROP = dossier -> socket non-socket ignore, verdict lu (UNBILLED, rc 0)"
 fi
 
 # --- CAS 2 : ARRET SUR BASCULE -------------------------------------------

@@ -433,7 +433,7 @@ SOURCE_EXTENSIONS = (
 def run_git(cwd: str, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     """Lance une commande git avec capture stricte. cwd doit être un worktree."""
     return subprocess.run(
-        ["git", "-C", cwd, *args],
+        ["git", "-c", "core.quotePath=false", "-C", cwd, *args],
         capture_output=True,
         text=True,
         check=check,
