@@ -1,56 +1,77 @@
-# Fort-Boyard - Duel d'agents Père Fouras vs personnage célèbre
+# Fort Boyard — le mot est dans la question
 
-[← CaseStudies](../README.md) | [↑ GenAI](../../README.md)
+[↑ Études de cas](../README.md) · [← La consultation simulée](../Medical-Chatbot/README.md) · [Comparer avec le duel verbal](../Barbie-Schreck/README.md)
 
-Simulation multi-agents Semantic Kernel du jeu télévisé Fort Boyard : le Père Fouras pose des énigmes à un personnage célèbre (Laurent Jalabert par défaut), qui doit résoudre l'énigme en mobilisant un mot à deviner (par défaut `anticonstitutionnellement`).
+Le candidat demande si le mot à trouver est « anticonstitutionnellement ». Personne ne lui répond. La partie s’arrête et le tableau de score lui attribue 70 points sur 100. Qui a décidé qu’une question valait une bonne réponse ?
 
-## Vue d'ensemble
+Dans ce duel, un agent donne des indices et un autre cherche le mot. Le programme qui les fait dialoguer s’occupe de la parole, de la fin de partie et du score. Les trois décisions s’appuient sur le même historique, mais chacune en lit une partie différente.
 
-| Statistique | Valeur |
-|-------------|--------|
-| Notebooks | 1 |
-| Difficulté | Intermédiaire |
-| Durée | ~1-2h |
-| Thème | Orchestration multi-agents + AgentGroupChat |
+## Comment lire ce README — Découverte
 
-## Comment lire ce README
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Ce cas d'usage se lit à plusieurs vitesses, et le choix vous appartient.
+Pour découvrir le jeu, [reconstituez la partie](#trois-interventions-pour-un-mot) à partir des questions du candidat. Pour adapter les règles, comparez [les deux conditions d’arrêt](#deux-règles-pour-arrêter-la-partie). Pour juger la performance, [recalculez les points](#le-prix-dune-question) en changeant le nombre d’interventions.
 
-- **Vous voulez voir le duel tourner** : exécutez le carnet en lecture suivie — les blocs numérotés construisent chacun une brique (kernel, prompts, agents, groupe, partie) et chaque brique se relit dans sa « Lecture du résultat ».
-- **Vous voulez adapter le duel aux vôtres** : l'exemple guidé sur la personnalisation des personnages se lit seul, en entrée directe par les prompts système.
-- **Vous cherchez un point précis** (terminaison, sélection du locuteur, score, historique) : chaque section est autonome et s'ouvre sur le résultat qu'elle produit.
+## Parcours principal — Licence
 
-Le principe général — les vitesses de lecture et comment les reconnaître dans un README de série — est exposé dans [Choisir sa vitesse de lecture](../../../../README.md#choisir-sa-vitesse-de-lecture).
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 04 | [Orchestrer un duel de devinettes](CaseStudy-04-fort-boyard-Python.ipynb) | Relier la consigne de chaque rôle à l’alternance observée, puis déduire du dernier message la décision d’arrêt et le score. | Licence | [Le barème](#le-prix-dune-question) |
 
-## Parcours principal
+La [version anglaise](CaseStudy-04-fort-boyard-Python_en.ipynb) reprend les mêmes cellules de code et le même journal en français. Vous pouvez passer d’une version à l’autre pour retrouver les explications d’une stratégie.
 
-| # | Notebook | Ce qu'on y apprend |
-|---|----------|--------------------|
-| 1 | [CaseStudy-04-fort-boyard-Python](CaseStudy-04-fort-boyard-Python.ipynb) | Monter un duel d'agents complet avec Semantic Kernel — kernel, prompts système, `ChatCompletionAgent`, stratégies de sélection et de terminaison personnalisées dans un `AgentGroupChat`, jusqu'au système de score et à l'historique de partie |
+### Trois interventions pour un mot
 
-## Approfondissements
+Le carnet fixe `MOT_A_DEVINER` avant le début du dialogue. Le maître du jeu reçoit ce mot dans ses instructions. Le candidat doit le retrouver à partir des indices. Tous deux sont des `ChatCompletionAgent` réunis dans un `AgentGroupChat` de Semantic Kernel.
 
-Aucun carnet de cette série ne porte de palier lettré : le parcours principal ci-dessus couvre tout ce qui s'exécute dans le dossier. Les approfondissements vivent dans le carnet lui-même, à ouvrir au moment où ils servent :
+Une demande initiale lance la partie. Le groupe utilise sa sélection par défaut. Le journal montre l’alternance des deux agents. Pour vérifier le résultat, relevez seulement les messages du candidat.
 
-- les **exemples guidés** — personnaliser les personnages du duel, une terminaison avec détection de renoncement, un système de score — donnent des variantes directement réutilisables ;
-- les **exercices non résolus** — duel au protocole binaire, terminaison sur question répétée, mesure de la concision des indices — reprennent chacun une stratégie du duel ;
-- le carnet jumeau [CaseStudy-04-fort-boyard-Python_en](CaseStudy-04-fort-boyard-Python_en.ipynb) en donne la version anglaise.
+| Intervention | Ce que le candidat cherche à savoir | Décision du programme |
+|---|---|---|
+| Première | Le mot est-il un adverbe ? | Continuer |
+| Deuxième | Commence-t-il par « anti » ? | Continuer |
+| Troisième | Est-ce « anticonstitutionnellement » ? | Arrêter |
 
-La série qui possède l'organe de l'orchestration d'agents est [SemanticKernel](../../SemanticKernel/README.md) : ce cas d'usage en est une application, pas le cours.
+Le candidat a prononcé le mot complet. Dans la partie enregistrée, c’est suffisant. La classe `FortBoyardTerminationStrategy` cherche le mot dans le texte du dernier message converti en minuscules. Le groupe limite cette vérification au candidat et fixe un plafond de vingt itérations. La ponctuation interrogative ne change rien au résultat.
 
-## Technologies
+## Approfondissements — Pratique
 
-- **Semantic Kernel** : orchestration multi-agents (`AgentGroupChat`, `ChatCompletionAgent`)
-- **OpenAI** : moteur de raisonnement des agents (énigmes + résolution)
-- **Python** : orchestration du notebook
+### Deux règles pour arrêter la partie
 
-## Prérequis
+L’exemple guidé `RenoncementTerminationStrategy` reconnaît aussi des phrases d’abandon. Avant de lire sa sortie, prédisez ce que la méthode renverra pour chacun des messages suivants.
+
+| Message | Résultat conservé | Motif |
+|---|---|---|
+| « J'abandonne » | Vrai | Expression de renoncement reconnue dans l’exemple |
+| « Ma réponse est anticonstitutionnellement » | Vrai | Mot attendu présent |
+| « Je pense que c’est un objet » | Faux | Aucune condition satisfaite |
+
+Ces essais portent sur la variante. Lors de la construction du groupe, le carnet installe la stratégie de départ, qui vérifie la présence du mot. Un abandon reconnu par l’exemple guidé ne suffit donc pas à interrompre la partie principale.
+
+Pour mesurer les limites d’une recherche textuelle, imaginez un candidat qui rejette expressément la bonne réponse en la citant. Le programme trouve encore le mot. Avant de modifier les consignes des agents, il faut décider si le règlement récompense une simple mention, une proposition ou une affirmation confirmée par le maître du jeu.
+
+### Le prix d’une question
+
+La fonction `evaluer_partie` filtre les messages du candidat par leur nom. Elle compte **toutes ses interventions**, y compris les demandes d’indice. Elle recherche ensuite le mot dans la dernière. En cas de succès, elle part de 100 et retire 10 points par intervention, avec un plancher à zéro.
+
+On retrouve ainsi 100 − 3 × 10 = **70 points**. Une réussite dès la première intervention en vaudrait 90. À la dixième, une réussite et un échec rapporteraient tous deux zéro. Le booléen `mot_trouve` conserve alors une information que le score a perdue.
+
+L’exemple de personnalisation invite à changer les personnages. Si vous renommez le candidat, contrôlez aussi le nom attendu par la fonction de score. Une partie peut se dérouler normalement et laisser ce filtre sans aucun message à compter.
+
+### Faire évoluer le règlement
+
+Les exercices à compléter reprennent trois moments du duel. Pour le protocole binaire, décidez si une réponse qui commence par « oui » puis donne un indice supplémentaire est recevable. Pour la détection des répétitions, comparez une reprise mot pour mot à une reformulation. Pour la concision, définissez quels messages entrent dans la moyenne et comment traiter une partie sans indice.
+
+Un seul dialogue avec un mot fixé ne permet pas de départager deux stratégies. Pour les comparer, conservez la même liste de mots, répétez les parties et relevez ensemble les réussites, les abandons et le coût en interventions. Le [duel verbal](../Barbie-Schreck/README.md) propose un autre critère de réussite, le respect d’une contrainte de style.
+
+## Prérequis et installation
+
+Le carnet suppose une pratique de Python et des boucles asynchrones. Le [cours sur Semantic Kernel](../../SemanticKernel/README.md) détaille les rôles et les stratégies du groupe.
 
 ```bash
-pip install semantic-kernel python-dotenv jupyter
+python -m pip install jupyter semantic-kernel python-dotenv
 ```
 
----
+Pour une nouvelle partie, suivez le [guide de configuration](../../00-GenAI-Environment/README.md) et vérifiez les variables `OPENAI_API_KEY` et `OPENAI_CHAT_MODEL_ID`. Le service distant peut produire d’autres indices à chaque exécution. Le mode automatisé conserve le mot choisi dans le carnet.
 
-*Adapté d'une production étudiante EPF, refactor [#890](https://github.com/jsboige/CoursIA/pull/890).*
+L’étude est adaptée d’une [production étudiante](../README.md#généalogie-et-provenance).
