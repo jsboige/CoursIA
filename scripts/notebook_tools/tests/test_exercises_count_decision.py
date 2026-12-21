@@ -393,6 +393,30 @@ def test_un_todo_au_dessus_d_un_corps_qui_calcule_n_est_pas_un_stub():
         + "    return total / len(xs)") is False
 
 
+def test_un_stub_rust_avec_fn_utilitaire_est_un_stub():
+    """Le `return` d'une fonction utilitaire recopiee ne fait pas de la
+    cellule un corps qui calcule (#33259, GameTheory-11d c33) : le stub
+    porte `// TODO etudiant` et une liaison vide typee."""
+    assert ecd.is_stub_code(
+        "// TODO etudiant : calculer la solution" + chr(10)
+        + "fn tup_hist(h: &str) -> String {" + chr(10)
+        + "    return \"()\".to_string();" + chr(10)
+        + "}" + chr(10)
+        + "let wse_purs_gamma: Option<Vec<(String, Mu)>> = None;") is True
+
+
+def test_un_return_de_niveau_superieur_rust_apres_fn_n_est_pas_un_stub():
+    """Un `return` derive au niveau de la cellule, apres la fermeture de la
+    `fn` utilitaire, compte toujours comme un corps qui calcule (#33259,
+    temoin negatif : la pile d'accolades de la `fn` est depilee)."""
+    assert ecd.is_stub_code(
+        "fn tup_hist(h: &str) -> String {" + chr(10)
+        + "    return \"()\".to_string();" + chr(10)
+        + "}" + chr(10)
+        + "let histo = tup_hist(\"aabb\");" + chr(10)
+        + "return histo;") is False
+
+
 def test_un_placeholder_none_est_un_stub():
     """`resultat = None` rendu par la suite est le trou laissé à l'étudiant."""
     assert ecd.is_stub_code(

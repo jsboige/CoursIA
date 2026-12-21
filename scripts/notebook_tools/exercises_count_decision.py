@@ -830,6 +830,37 @@ _NON_LOGIC_LINE_RE = re.compile(
 )
 
 
+_FN_HEADER_RE = re.compile(
+    r"^(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:async\s+)?fn\s+\w+\s*\("
+)
+_STRING_OR_COMMENT_RE = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|//.*$')
+
+
+def _return_inside_fn_item(code_lines: list[str], pos: int) -> bool:
+    """True when ``code_lines[pos]`` is a ``return`` inside a ``fn`` item.
+
+    An evcxr exercise cell is autonomous and often re-copies the engine,
+    including a utility ``fn`` whose ``return`` hands control back to its
+    caller -- not the cell's result (#33259, GameTheory-11d c33: ``fn
+    tup_hist`` returning ``"()"`` made a ``// TODO etudiant`` stub read as a
+    computed body). The gate must only credit a ``return`` at the cell's own
+    brace depth. Lines are already stripped by ``_effective_code_lines``, so
+    depth is tracked by net braces, string literals and ``//`` tails
+    excluded. A ``fn`` header without ``{`` on its line (multi-line
+    signature) is not pushed -- the depth check then stays conservative.
+    """
+    depth = 0
+    fn_depths: list[int] = []
+    for ln in code_lines[:pos]:
+        if _FN_HEADER_RE.match(ln) and "{" in ln:
+            fn_depths.append(depth)
+        depth += _STRING_OR_COMMENT_RE.sub("", ln).count("{")
+        depth -= _STRING_OR_COMMENT_RE.sub("", ln).count("}")
+        while fn_depths and depth <= fn_depths[-1]:
+            fn_depths.pop()
+    return bool(fn_depths and depth > fn_depths[-1])
+
+
 def _body_computes_result(source: str) -> bool:
     """True when a cell's body computes a real result (a solution, not a stub).
 
@@ -840,7 +871,8 @@ def _body_computes_result(source: str) -> bool:
     (passthrough), a scaffolded skeleton with no computed return, a template
     dict return, or an empty-typed return remains a stub. This keeps the
     scaffolded C#/Lean exercises (which carry ``// TODO``/``-- TODO`` above a
-    partial skeleton with no computed return) counted as stubs.
+    partial skeleton with no computed return) counted as stubs. A ``return``
+    inside a ``fn`` item re-copied in the cell does not count (#33259).
     """
     code_lines = _effective_code_lines(source)
     if len(code_lines) < 3:
@@ -851,6 +883,8 @@ def _body_computes_result(source: str) -> bool:
     params = _function_param_names(source)
     for pos, ln in enumerate(code_lines):
         if re.match(r"^return\b", ln.strip()):
+            if _return_inside_fn_item(code_lines, pos):
+                continue
             if _return_is_derived(ln, code_lines[:pos], params, code_lines[pos + 1:]):
                 return True
     return False
