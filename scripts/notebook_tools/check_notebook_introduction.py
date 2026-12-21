@@ -34,7 +34,8 @@ PURPOSE_PATTERNS = (
     ),
 )
 OBJECTIVES_HEADING = re.compile(
-    r"^\s*(?:#{1,6}\s*)?(?:\*\*)?objectifs?(?: d['’]apprentissage)?(?:\*\*)?\s*:?[ \t]*$",
+    r"^\s*(?:#{1,6}\s*)?(?:\*\*)?objectifs?(?: d['’]apprentissage)?"
+    r"(?:\*\*)?\s*:?[ \t]*(?P<inline>.*?)\s*$",
     re.IGNORECASE,
 )
 
@@ -50,8 +51,12 @@ def has_purpose_statement(markdown: str) -> bool:
         return True
     lines = markdown.splitlines()
     for index, line in enumerate(lines):
-        if not OBJECTIVES_HEADING.match(line):
+        heading = OBJECTIVES_HEADING.match(line)
+        if not heading:
             continue
+        inline = heading.group("inline").strip()
+        if inline and len(re.findall(r"\w+", inline, flags=re.UNICODE)) >= 3:
+            return True
         for following in lines[index + 1 :]:
             candidate = following.strip()
             if not candidate:
@@ -95,16 +100,17 @@ def analyze(head_cells: list[dict], base_cells: list[dict] | None = None) -> lis
     return head_findings
 
 
-def changed_notebooks(base: str, head: str) -> list[str]:
+def changed_notebooks(base: str, head: str) -> list[tuple[str, str | None]]:
     result = subprocess.run(
         [
             "git",
             "-c",
             "core.quotePath=false",
             "diff",
-            "--name-only",
+            "--name-status",
+            "-z",
+            "-M",
             "--diff-filter=ACMR",
-            "--no-renames",
             f"{base}...{head}",
             "--",
             "*.ipynb",
@@ -118,7 +124,21 @@ def changed_notebooks(base: str, head: str) -> list[str]:
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "git diff a échoué")
-    return sorted(path for path in result.stdout.splitlines() if path.strip())
+
+    records = result.stdout.split("\0")
+    changed: list[tuple[str, str | None]] = []
+    index = 0
+    while index < len(records) - 1:
+        status = records[index]
+        index += 1
+        if status.startswith(("R", "C")):
+            old_path, new_path = records[index : index + 2]
+            changed.append((new_path, old_path))
+            index += 2
+        else:
+            changed.append((records[index], None if status == "A" else records[index]))
+            index += 1
+    return sorted(changed)
 
 
 def load_cells(
@@ -162,10 +182,10 @@ def load_cells(
     try:
         notebook = json.loads(result.stdout)
         cells = notebook["cells"]
-    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+    except (json.JSONDecodeError, KeyError, TypeError, UnicodeDecodeError) as exc:
         raise RuntimeError(f"format de carnet illisible: {path}") from exc
     if not isinstance(cells, list):
-        raise RuntimeError(f"liste de cellules invalide: {path}")
+        raise TypeError(f"liste de cellules invalide: {path}")
     return cells
 
 
@@ -181,8 +201,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         paths = changed_notebooks(args.base, args.head)
         findings = {}
-        for path in paths:
-            base_cells = load_cells(args.base, path, allow_missing=True)
+        for path, old_path in paths:
+            base_path = old_path if old_path is not None else path
+            base_cells = load_cells(args.base, base_path, allow_missing=True)
             head_cells = load_cells(args.head, path)
             if head_cells is None:
                 raise RuntimeError(f"carnet absent de la tête {args.head}: {path}")

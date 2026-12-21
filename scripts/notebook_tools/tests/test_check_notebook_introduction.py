@@ -15,7 +15,7 @@ SPEC.loader.exec_module(checker)
 
 
 def markdown(source: str) -> dict:
-    return {"cell_type": "markdown", "source": source}
+    return {"cell_type": "markdown", "source": source.splitlines(keepends=True)}
 
 
 def code() -> dict:
@@ -35,6 +35,12 @@ def test_objectifs_heading_requires_an_actual_statement() -> None:
     assert not checker.has_purpose_statement("## Objectifs d'apprentissage")
     assert checker.has_purpose_statement(
         "## Objectifs d'apprentissage\n\n- Comprendre les graphes et leurs contraintes."
+    )
+
+
+def test_inline_objectifs_statement_is_recognized() -> None:
+    assert checker.has_purpose_statement(
+        "**Objectifs** : comprendre les graphes et leurs contraintes."
     )
 
 
@@ -84,6 +90,43 @@ def test_english_objective_statement_is_supported() -> None:
     )
 
 
+def test_main_returns_two_for_unreadable_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    assert checker.main(["--base", "missing", "--head", "HEAD"]) == 2
+    assert "Erreur de mesure" in capsys.readouterr().err
+
+
+def test_load_cells_converts_invalid_utf8_to_measurement_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    invalid_notebook = tmp_path / "Invalid.ipynb"
+    invalid_notebook.write_bytes(b"\xff")
+    git("add", "Invalid.ipynb")
+    git("commit", "-m", "test: add invalid notebook")
+    ref = git("rev-parse", "HEAD")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    with pytest.raises(RuntimeError, match="format de carnet illisible"):
+        checker.load_cells(ref, "Invalid.ipynb")
+
+
 def test_git_loading_and_changed_notebook_detection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -112,18 +155,64 @@ def test_git_loading_and_changed_notebook_detection(
             code(),
         ]
     }
-    (tmp_path / "Nouveau.ipynb").write_text(
+    (tmp_path / "Nouveau leçon.ipynb").write_text(
         json.dumps(notebook, ensure_ascii=False), encoding="utf-8"
     )
-    git("add", "Nouveau.ipynb")
+    git("add", "Nouveau leçon.ipynb")
     git("commit", "-m", "test: add notebook")
     head = git("rev-parse", "HEAD")
     monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
 
     paths = checker.changed_notebooks(base, head)
-    assert paths == ["Nouveau.ipynb"]
-    base_cells = checker.load_cells(base, paths[0], allow_missing=True)
-    head_cells = checker.load_cells(head, paths[0])
+    assert paths == [("Nouveau leçon.ipynb", None)]
+    path, old_path = paths[0]
+    base_path = old_path if old_path is not None else path
+    base_cells = checker.load_cells(base, base_path, allow_missing=True)
+    head_cells = checker.load_cells(head, path)
     assert base_cells is None
+    assert head_cells is not None
+    assert checker.analyze(head_cells, base_cells) == []
+
+
+def test_rename_uses_the_old_path_for_base_comparison(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    old_path = tmp_path / "Ancien" / "Leçon.ipynb"
+    old_path.parent.mkdir()
+    notebook = {
+        "cells": [markdown("# Titre"), code()],
+    }
+    old_path.write_text(json.dumps(notebook), encoding="utf-8")
+    git("add", "Ancien/Leçon.ipynb")
+    git("commit", "-m", "test: create inherited notebook")
+    base = git("rev-parse", "HEAD")
+
+    new_path = tmp_path / "Nouveau" / "Leçon.ipynb"
+    new_path.parent.mkdir()
+    git("mv", "Ancien/Leçon.ipynb", "Nouveau/Leçon.ipynb")
+    git("commit", "-m", "test: move inherited notebook")
+    head = git("rev-parse", "HEAD")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    paths = checker.changed_notebooks(base, head)
+    assert paths == [("Nouveau/Leçon.ipynb", "Ancien/Leçon.ipynb")]
+    path, old_path = paths[0]
+    base_cells = checker.load_cells(base, old_path, allow_missing=True)
+    head_cells = checker.load_cells(head, path)
+    assert base_cells is not None
     assert head_cells is not None
     assert checker.analyze(head_cells, base_cells) == []
