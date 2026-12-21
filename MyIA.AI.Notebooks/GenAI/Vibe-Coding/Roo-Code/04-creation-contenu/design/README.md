@@ -1,122 +1,83 @@
-# 🎨 Assistance au Design Graphique avec Roo
+# Design graphique avec Roo — Le bleu du bouton convient-il au texte ?
 
-## Introduction
+[↑ Création de contenu](../README.md) · [Passer à la retouche d’image →](../multimedia/README.md)
 
-Ce guide vous montre comment utiliser Roo pour vous assister dans vos projets de design graphique. Même si Roo ne peut pas créer directement des images, il peut vous aider à conceptualiser, planifier et améliorer vos designs grâce à des conseils experts, des descriptions détaillées et des instructions précises.
+Sur une affiche de boulangerie, un bleu vif attire le regard vers la date du prochain atelier. En réduisant l’affiche à la largeur d’un téléphone, vous distinguez toujours très bien la touche de bleu. Pour lire la date, en revanche, vous devez agrandir l’image.
 
-## Comment Roo peut vous aider en design graphique
+La couleur a bien attiré votre attention. Que faudrait-il changer pour que vous puissiez aussi lire l’information ? Cet atelier permet de passer d’une impression à une demande de révision précise. Vous allez confier à Roo deux propositions de composition, attribuer un rôle à chaque couleur et contrôler le contraste du texte.
 
-### 1. Conceptualisation et idéation
-- Génération d'idées créatives pour vos projets
-- Brainstorming de concepts visuels
-- Définition de l'identité visuelle d'une marque
-- Exploration de différentes directions artistiques
+## Comment lire ce README — Découverte
 
-### 2. Principes et théorie du design
-- Conseils sur les principes fondamentaux du design
-- Explications sur la théorie des couleurs
-- Guidance sur la typographie et la hiérarchie visuelle
-- Recommandations sur la composition et la mise en page
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### 3. Assistance technique
-- Suggestions de palettes de couleurs harmonieuses
-- Recommandations de combinaisons typographiques
-- Conseils sur les dimensions et résolutions adaptées
-- Guidance sur l'accessibilité visuelle
+- **Pour esquisser**, partez d’une phrase que le public doit pouvoir retrouver sur l’affiche.
+- **Pour choisir les couleurs**, essayez les associations du tableau sur un même fond.
+- **Pour justifier une révision**, reproduisez le calcul puis remettez l’affiche à sa taille de lecture.
 
-### 4. Descriptions pour la génération d'images
-- Création de prompts détaillés pour les générateurs d'images IA
-- Description précise d'éléments visuels à créer manuellement
-- Spécifications techniques pour les designers
+## Parcours principal — Découverte
 
-### 5. Évaluation et amélioration
-- Analyse critique de designs existants
-- Suggestions d'améliorations spécifiques
-- Identification de problèmes potentiels
-- Conseils pour optimiser l'impact visuel
+| Étape | Support | Ce qu'on y apprend | Question à trancher |
+|---|---|---|---|
+| Hiérarchiser | [Principes du design](principes-design.md) | Se servir de l’alignement, des blancs et de la taille des caractères pour grouper les informations. | Que lit-on juste après le titre ? |
+| Attribuer les couleurs | [Palettes proposées](palette-couleurs.md) | Passer d’une harmonie à des couples texte et fond. | Quelle couleur peut porter la date ? |
+| Éprouver le résultat | [Exemple de site vitrine](../site-web-simple/README.md) | Retrouver la hiérarchie sur une page qui change de largeur. | La prochaine action reste-t-elle visible et lisible ? |
 
-## Comment procéder avec Roo
+### Donner un ordre de lecture à Roo
 
-### Étape 1: Définir clairement votre projet
+Écrivez le titre « Mon premier pain », une date fictive, le lieu et la mention « Demander le programme ». Décidez si vous cherchez à faire retenir la date ou à faire découvrir l’activité. Demandez ensuite deux compositions qui utilisent exactement les mêmes mots.
 
-Commencez par expliquer à Roo le type de design que vous souhaitez créer et son objectif. Plus vous serez précis, plus l'aide sera pertinente.
+> Dans la première version, commence par la date. Dans la seconde, commence par le geste que l’on apprendra. Décris la position et la taille relative des éléments, les espaces à laisser et la fonction des couleurs. Explique comment réunir la date et le lieu quand le format devient étroit.
 
-**Exemple de prompt:**
-```
-J'ai besoin de créer un logo pour une pâtisserie artisanale nommée "Douceurs d'Antan". 
-L'entreprise met l'accent sur les recettes traditionnelles et les ingrédients de qualité. 
-Le public cible est composé principalement de personnes de 30 à 60 ans qui apprécient 
-les produits authentiques et artisanaux.
-```
+Dessinez les deux versions sans couleur. Remettez-les à un lecteur et demandez-lui de retrouver le lieu. Si la date et le lieu semblent appartenir à deux événements distincts, rapprochez-les avant de changer de police. Une petite distance entre eux peut suffire à les faire lire ensemble.
 
-### Étape 2: Demander des conseils spécifiques
+## Installation — Du croquis à l’écran
 
-Une fois le contexte établi, demandez à Roo des conseils spécifiques sur les aspects qui vous intéressent.
+Une feuille et un crayon suffisent pour la composition. Reproduisez ensuite un titre, une date et un bouton dans l’éditeur graphique de votre choix. Vous pouvez aussi modifier provisoirement les couleurs d’une page dans l’inspecteur du navigateur. Les guides fournissent des exemples de consignes et des codes couleur. Le croquis reste à réaliser.
 
-**Exemple de prompt:**
-```
-Peux-tu me suggérer une palette de couleurs appropriée pour ce logo de pâtisserie? 
-Je recherche quelque chose qui évoque la tradition et la qualité, tout en restant 
-moderne et attrayant. Quelles typographies seraient adaptées à ce concept?
-```
+Pour le calcul ci-dessous, utilisez Python 3 sans paquet supplémentaire. Choisissez des aplats opaques en sRGB. Sur une photographie ou un dégradé, le fond change sous les lettres et il faudra examiner les endroits où elles se distinguent le moins.
 
-### Étape 3: Obtenir des descriptions détaillées
+## Approfondissements — Mesurer un couple de couleurs
 
-Pour la création concrète, demandez à Roo de vous fournir des descriptions détaillées que vous pourrez utiliser vous-même ou transmettre à un designer.
+Reprenez la première palette du [guide des couleurs](palette-couleurs.md). Le bleu vif sert d’accent. Essayez de l’employer tour à tour pour la date et pour le fond du bouton.
 
-**Exemple de prompt:**
-```
-Peux-tu me décrire en détail à quoi pourrait ressembler ce logo? 
-Inclus des éléments spécifiques, leur disposition, les couleurs exactes (avec codes hexadécimaux), 
-et le style typographique. Je veux pouvoir transmettre cette description à un designer graphique.
+| Texte | Fond | Rapport de contraste approximatif |
+|---|---|---:|
+| Bleu marine `#2C3E50` | Gris clair `#ECF0F1` | 9,57 à 1 |
+| Bleu vif `#3498DB` | Gris clair `#ECF0F1` | 2,75 à 1 |
+| Blanc `#FFFFFF` | Bleu vif `#3498DB` | 3,15 à 1 |
+
+Pour du texte courant de taille ordinaire, le [critère 1.4.3 des WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) fixe au niveau AA un minimum de 4,5 à 1. Dans ces conditions, le blanc sur le bouton bleu reste sous le seuil. Essayez de garder le bleu vif pour un motif décoratif et de placer le texte du bouton sur un fond marine.
+
+```python
+def luminance(couleur):
+    def lineariser(octet):
+        x = int(octet, 16) / 255
+        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+    code = couleur.lstrip("#")
+    r, v, b = (lineariser(code[i:i+2]) for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * v + 0.0722 * b
+
+def contraste(texte, fond):
+    sombre, clair = sorted((luminance(texte), luminance(fond)))
+    return (clair + 0.05) / (sombre + 0.05)
+
+for texte, fond in [("#2C3E50", "#ECF0F1"), ("#3498DB", "#ECF0F1"),
+                    ("#FFFFFF", "#3498DB"), ("#FFFFFF", "#2C3E50")]:
+    rapport = contraste(texte, fond)
+    print(texte, fond, round(rapport, 2), rapport >= 4.5)
 ```
 
-### Étape 4: Évaluer et itérer
+Le test porte sur le rapport avant arrondi. Changez maintenant la part du bleu dans l’affiche selon la suggestion de répartition 60-30-10 du guide. Tant que les couleurs sous les lettres restent identiques, le contraste calculé ne bouge pas. La surface occupée par une couleur joue sur la composition, le couple de couleurs sur la lisibilité locale.
 
-Une fois que vous avez créé une première version ou esquisse, vous pouvez demander à Roo de l'évaluer et de suggérer des améliorations.
+## Pour aller plus loin — Recherche
 
-**Exemple de prompt:**
-```
-J'ai créé une première version du logo selon tes suggestions. Les couleurs principales 
-sont un bordeaux (#7D1935) et un beige doré (#F2D6BD). J'ai utilisé un fouet et une 
-toque comme éléments graphiques. Quelles améliorations pourrais-je apporter pour 
-renforcer l'impact et la cohérence du design?
-```
+Transposez le projet à une pâtisserie qui souhaite un logo bordeaux `#7D1935` sur un fond beige `#F2D6BD`. Calculez le contraste, puis comparez deux esquisses, l’une avec un fouet et une toque, l’autre avec un seul de ces motifs. Réduisez-les à la taille d’une icône. Quel détail disparaît le premier ?
 
-## Exemples d'utilisation
+Le critère cité plus haut comporte une exception pour le texte des logotypes. Gardez donc deux questions distinctes. Reconnaît-on la marque à petite taille ? Peut-on lire les horaires ordinaires imprimés à côté ? Demandez à Roo une critique qui décrive pour chacune le problème observé et une seule modification à essayer.
 
-### Création d'une affiche événementielle
+## Ressources — Tous niveaux
 
-```
-Aide-moi à concevoir une affiche pour un festival de musique jazz en plein air. 
-L'événement s'appelle "Jazz sous les Étoiles" et aura lieu le 15 août au Parc Municipal. 
-Je veux une ambiance nocturne, élégante mais accessible.
-```
-
-### Design d'interface utilisateur
-
-```
-Je développe une application mobile de méditation. Peux-tu me suggérer une direction 
-artistique, une palette de couleurs et des principes de design UI qui favoriseraient 
-une sensation de calme et de bien-être? L'application s'adresse principalement aux 
-débutants en méditation âgés de 25 à 40 ans.
-```
-
-### Création d'une carte de visite
-
-```
-J'ai besoin d'une carte de visite pour mon activité de photographe spécialisé en 
-portraits et événements. Mon nom est Thomas Dubois, et je veux un design minimaliste 
-mais mémorable. Quels éléments, couleurs et typographie me recommandes-tu?
-```
-
-## Ressources complémentaires
-
-Pour approfondir vos connaissances en design graphique, consultez les fichiers suivants dans ce répertoire:
-
-- [Principes fondamentaux du design](principes-design.md) - Un guide des principes essentiels du design graphique
-- [Palettes de couleurs](palette-couleurs.md) - Des exemples de palettes de couleurs et leur utilisation
-
-## Conclusion
-
-Roo est un assistant précieux pour guider votre processus créatif en design graphique. En combinant ses conseils experts avec votre vision créative, vous pouvez élever significativement la qualité de vos projets de design. N'hésitez pas à expérimenter différentes approches et à demander des conseils spécifiques adaptés à vos besoins particuliers.
+- [Construire un message autour d’une action](../contenu-marketing/README.md)
+- [Définition de la luminance relative](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance)
+- [Composants de page à adapter](../demo-1-web/ressources/composants-web.md)
