@@ -1,4 +1,4 @@
-# CaseStudies - Projets étudiants en IA Générative
+# Études de cas en IA générative — Qui décide que la conversation est finie ?
 
 <!-- CATALOG-STATUS
 series: GenAI-CaseStudies
@@ -7,104 +7,98 @@ breakdown: CaseStudies=8
 maturity: BETA=5, ALPHA=3
 -->
 
-[← GenAI](../README.md)
+[↑ IA générative](../README.md) · [Semantic Kernel](../SemanticKernel/README.md) · [Études de cas interdisciplinaires](../../CaseStudies/README.md)
 
-> ### Clarification : cran `GenAI/CaseStudies/` vs `MyIA.AI.Notebooks/CaseStudies/`
->
-> Le dépôt porte **deux** répertoires nommés `CaseStudies/` à deux crans :
->
-> | Chemin | Périmètre | Owner | Lien |
-> |---|---|---|---|
-> | `MyIA.AI.Notebooks/GenAI/CaseStudies/` (le présent) | 4 cas GenAI **agentiques** : Barbie-Schreck, Fort-Boyard, Medical-Chatbot, Recipe-Maker | po-2023 | ce README |
-> | `MyIA.AI.Notebooks/CaseStudies/` (top-level) | 3 cas **interdisciplinaires** fin de cycle M1/M2 : Diagnostic-Medical-Python (Z3), Planification-Oncologie-Python (recherche + génétique), Reseau-Electrique-Intelligent (OR-Tools + KG) | po-2025 | [CaseStudies/README.md](../../CaseStudies/README.md) |
->
-> Les deux séries sont **complémentaires** : les cas GenAI montrent l'**orchestration d'un seul paradigme** (LLM + tools), les cas interdisciplinaires montrent la **composition de plusieurs paradigmes IA** (CSP + A* + génétique + OR-Tools + KG + bayésien). Voir [#13581](https://github.com/jsboige/CoursIA/issues/13581) pour le contexte de la clarification (issue #13581 AC7).
+« Est-ce que le mot est *anticonstitutionnellement* ? »
 
-### Clarification du cran GenAI/CaseStudies vs MyIA.AI.Notebooks/CaseStudies
-> **Heuristique de navigation** : si le notebook commence par `import openai` → `GenAI/CaseStudies/` ; si le notebook combine `z3-solver`, `ortools`, `rdflib`, `pyro-ppl` → top-level `CaseStudies/`.
+Le candidat attendrait volontiers que le maître du jeu lui réponde. Dans la partie que vous allez lire, cette question est le dernier message. Le programme accorde au candidat 70 points sur 100 et rend la main.
 
-Quatre projets complets, bout en bout, illustrent la diversité des applications de l'IA générative : un duel verbal multi-agent avec génération d'images, un générateur de recettes orchestré par agents, un chatbot médical multi-agent avec plugins, et une simulation multi-agents inspirée de Fort Boyard. Chaque projet combine appel à un LLM (OpenAI) avec une architecture agentique (Semantic Kernel ou API directe), et inclut des exercices pour étendre le système.
+Pourquoi s’arrêter là ? Une réponse se trouve dans le règlement du jeu. Une autre tient en quelques lignes de Python. Pour savoir si les deux coïncident, remplacez la question du candidat par « Je suis certain que ce n’est pas *anticonstitutionnellement* ». Garderiez-vous le même score ?
 
-Ces notebooks sont le point d'entrée idéal pour découvrir les capacités de l'IA générative avant d'approfondir dans les séries thématiques ([Texte](../Texte/README.md), [SemanticKernel](../SemanticKernel/README.md), [Image](../Image/README.md)).
+Ces projets étudiants mettent des modèles de langage au travail dans un programme qui distribue la parole, conserve des informations et déclenche des opérations. Le dialogue est la partie que nous lisons le plus facilement. **Pour expliquer son dénouement, il faut aussi lire ce que le programme a retenu de chaque intervention.** Dans un jeu, cela tient parfois à un mot. Dans une cuisine, il faut encore retrouver la recette dans un fichier. Dans une consultation simulée, il faut savoir reconnaître le moment où une fonction ne sait pas répondre.
+
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Pour découvrir les agents**, commencez par la devinette. Les sorties enregistrées suffisent pour refaire le calcul du score. L’ordre de lecture proposé diffère de la numérotation des fichiers.
+- **Pour programmer un dialogue**, comparez [les règles d’arrêt](#un-mot-ou-un-tour-de-trop). Cherchez qui parle, qui écoute et qui peut mettre fin à l’échange.
+- **Pour vérifier un résultat**, suivez [la recette jusqu’au document](#une-recette-pour-six), puis [la question jusqu’à la fonction appelée](#une-question-deux-requêtes).
+- **Pour préparer un projet**, choisissez une règle qui vous paraît évidente et construisez un exemple qui la met en défaut. Les exercices des carnets sont à compléter.
+
+## Parcours principal — De la découverte à l’expérimentation
+
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Fort Boyard](Fort-Boyard/README.md) | Retrouver dans l’historique les interventions qui comptent pour l’arrêt et pour le score. | Découverte | [Carnet de la devinette](Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb) |
+| 02 | [Duel verbal sous contrainte](Barbie-Schreck/README.md) | Distinguer une consigne de style, la composition du groupe et la décision d’illustrer une réplique. | Découverte et licence | [Carnet du duel](Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb) |
+| 03 | [Une recette à plusieurs voix](Recipe-Maker/README.md) | Suivre les demandes des convives dans un état partagé et vérifier le document remis à la fin. | Licence | [Carnet de cuisine](Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb) |
+| 04 | [Consultation simulée](Medical-Chatbot/README.md) | Retrouver l’appel d’un outil dans le journal puis, sur un exemple séparé, expliquer le message rassurant produit pour une entrée inconnue. | Licence et master | [Carnet du dialogue fictif](Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb) |
+
+<a name="clarification-du-cran-genaicasestudies-vs-myiaainotebookscasestudies" id="clarification-du-cran-genaicasestudies-vs-myiaainotebookscasestudies"></a>
+
+### Choisir entre les deux séries d’études de cas
+
+Ici, la question commune est celle de l’orchestration. Comment un programme organise-t-il le travail de plusieurs interlocuteurs et que leur permet-il de faire ? Les [études interdisciplinaires](../../CaseStudies/README.md) demandent plutôt comment associer des méthodes différentes pour traiter un problème, par exemple la recherche d’un plan et la résolution de contraintes. Pour choisir entre les deux séries, partez de la décision que vous voulez expliquer.
+
+## Approfondissements — Licence et master
+
+### Un mot ou un tour de trop
+
+Dans la devinette, les agents de conversation de Semantic Kernel rejoignent un groupe, `AgentGroupChat`. Le maître du jeu connaît le mot. Le candidat cherche d’abord s’il s’agit d’un adverbe, puis s’il commence par « anti ». À sa troisième intervention, il prononce le mot entier. La stratégie d’arrêt cherche cette suite de lettres dans le dernier message du candidat. Une question, une affirmation et même une dénégation peuvent lui convenir.
+
+Le calcul du score reprend toutes les interventions du candidat, demandes d’indices comprises. Il retire dix points par intervention à un capital de cent. Voilà les **70 points** de notre partie. À la dixième intervention, une bonne réponse rapporte autant qu’un échec. La variable `mot_trouve` vous apprend encore quelque chose que le score ne permet plus de lire.
+
+Passez au duel verbal. Le sort a choisi « Chanson ». Les personnages échangent quatre répliques avant de se taire. Le code attend pourtant cinq messages. Retrouvez le premier dans l’historique du groupe. C’est l’amorce donnée par le lecteur. L’Arbitre existe bien dans le carnet, mais il ne figure pas parmi les agents invités à ce duel. Que deviendrait le nombre de couplets si vous lui donniez un tour de parole sans changer le plafond ?
+
+Dans la variante, essayez « Je ne capitule pas ». Le fragment `capitul` suffit à déclencher l’arrêt. Dans le dialogue enregistré, c’est pourtant le plafond qui met fin à l’échange. Une expérience utile consiste à noter séparément la dernière réplique, le nombre de messages et la condition qui a pris effet.
+
+Une autre décision de la boucle porte sur l’image. À certaines prises de parole, elle fait décrire une scène, puis transmet cette description au générateur. Comparez les illustrations conservées avec les descriptions intermédiaires. Si un détail du décor disparaît, à quelle étape cesse-t-il de figurer dans ce que vous pouvez observer ?
+
+### Une recette pour six
+
+Les convives souhaitent une recette végétarienne pour six personnes, sans champignons ni produits laitiers. Le premier agent recueille la demande, le suivant propose des ingrédients et des étapes, le dernier prépare le PDF. Entre eux circule un objet Python, `RecipeState`. Choisissez une exclusion et cherchez où elle entre dans cet objet. À quel moment un autre agent pourrait-il encore la perdre ?
+
+Le champ `ready_to_generate` indique qu’on peut passer à l’export. La stratégie d’arrêt attend que `pdf_path` contienne un chemin. Plus loin, si le champ est resté vide, une cellule peut créer le fichier directement. Pour décider à qui attribuer le travail, il faut donc retrouver l’instant où le chemin a été renseigné.
+
+La sortie conservée annonce un fichier de 2 621 octets. La relecture en extrait 1 121 caractères. Vous pouvez y retrouver des ingrédients et des étapes, puis confronter le document à la demande initiale. Essayez de remplacer un ingrédient par « fromage » dans l’exemple de validation. La recherche littérale des mots « produits laitiers » laisse passer cette substitution.
+
+Le carnet donne aussi une estimation de 272 kcal par portion. Avant de la reporter sur la fiche des convives, retrouvez les quantités qui ont servi au calcul. Il s’agit d’un autre exemple, pour quatre personnes, avec du poulet. Les deux sorties sont voisines dans le carnet. Elles répondent à deux demandes différentes.
+
+### Une question, deux requêtes
+
+**Cette consultation est une simulation informatique sans valeur clinique.** Tous les rôles sont joués par des modèles, y compris celui dont le nom évoque un professionnel humain. Travaillez exclusivement avec des données fictives.
+
+Dans le journal, arrêtez-vous à la première question de suivi. Entre la sélection de l’agent et sa réponse, vous trouverez une requête au modèle, l’appel réussi de `doctor-ask_followup_questions` puis une nouvelle requête. Le programme a rendu au modèle le résultat d’une fonction avant de lui laisser terminer sa phrase.
+
+Sur le dialogue conservé, le journal montre six requêtes HTTP et un appel d’outil réussi. Le commentaire en annonce sept et deux. Faites le décompte en associant chaque début d’appel à sa fin. Pour expliquer l’arrêt, il faut encore changer d’unité. L’amorce et les cinq interventions ont rempli l’historique prévu par la stratégie.
+
+Dans un essai séparé, une clé du dictionnaire est saisie avec un accent. La conversion en minuscules conserve l’accent. La recherche échoue, la fonction prend par défaut une liste vide et finit par afficher `OK`. Prévoyez un résultat explicite pour « entrée inconnue ». Où faudrait-il le conserver pour que l’agent suivant puisse en tenir compte ?
+
+## Installation et prérequis
+
+Les dialogues et les contrôles enregistrés se lisent sans clé. Chaque dossier donne accès au carnet français et à sa version anglaise. Les deux versions partagent les cellules de code et les sorties. Les répliques peuvent donc rester en français dans un carnet anglais.
+
+Pour refaire une expérience, préparez un noyau Jupyter avec Python 3.10 ou plus récent, `semantic-kernel` et `python-dotenv`. Les carnets utilisent des appels asynchrones. Le [guide d’environnement](../00-GenAI-Environment/README.md) indique comment configurer le service de conversation et conserver `OPENAI_API_KEY` dans un fichier local hors du dépôt.
+
+| Projet | Préparation particulière |
+|---|---|
+| Devinette et duel | Vérifiez `OPENAI_CHAT_MODEL_ID`. Pour le duel, préparez aussi le client ComfyUI. Une erreur pendant son initialisation peut arrêter la préparation, même si la boucle sait poursuivre après une erreur d’illustration. |
+| Recette | Vérifiez `OPENAI_CHAT_MODEL`, les dépendances indiquées dans le dossier, notamment `reportlab` et `pypdf`, et le droit d’écrire dans le répertoire de travail. |
+| Consultation simulée | Vérifiez le modèle configuré dans `create_kernel`. Le journal d’une nouvelle exécution peut faire apparaître d’autres appels. |
+
+## Pour aller plus loin — Recherche
+
+Donnez à deux équipes le même dialogue enregistré. La première marque les endroits où une personne aurait jugé la tâche terminée. La seconde applique les règles du carnet, message après message. Comparez les premières divergences. Le programme s’arrête-t-il trop tôt, trop tard, ou au bon moment pour une raison que le lecteur n’aurait pas retenue ?
+
+Commencez par changer une règle sur cet historique fixe. Vous pourrez dire à quel endroit la nouvelle règle aurait interrompu le dialogue. Pour savoir ce que les agents auraient répondu si on leur avait laissé la parole plus longtemps, il faudra rejouer la scène. Gardez alors les mêmes situations de départ et relevez à la fois la réussite, le motif d’arrêt et les appels consommés.
 
 ## Généalogie et provenance
 
-Les quatre cas de cette série sont **adaptés de productions étudiantes de l'EPF**
-(École Polytechnique Féminine, session partenaire), universalisées en mai 2026 par le
-refactor de migration [#890](https://github.com/jsboige/CoursIA/pull/890) (design
-[#888](https://github.com/jsboige/CoursIA/pull/888)) — voir le design archivé
-[`docs/archive/epf-universalisation-design.md`](../../../docs/archive/epf-universalisation-design.md).
-L'intention du refactor était de **préserver l'attribution des auteurs** ; elle est
-restituée ici, chaque groupe étant renseigné par ce design.
+Les carnets adaptent des projets étudiants. Les [crédits par projet](https://github.com/jsboige/CoursIA/blob/576845a4816e48a14cab1c46a2a433dbb8f3c71c/MyIA.AI.Notebooks/GenAI/CaseStudies/README.md#généalogie-et-provenance) et le [document de migration](../../../docs/archive/epf-universalisation-design.md) permettent de retrouver les contributions d’origine. Pour la devinette, le dossier initial ne précisait pas le groupe auteur. Les traces présentées ici sont celles des carnets adaptés.
 
-| Cas | Production EPF d'origine |
-|---|---|
-| [Barbie-Schreck](Barbie-Schreck/README.md) | **Carole & Cléo** |
-| [Recipe-Maker](Recipe-Maker/README.md) | **Dorian & Bastien** (cuisine) |
-| [Medical-Chatbot](Medical-Chatbot/README.md) | **Louise et Jeanne Céline** |
-| [Fort-Boyard](Fort-Boyard/README.md) | production EPF — groupe non préservé par le refactor |
+## Ressources — Tous niveaux
 
-> **Garde-fou d'attribution** : seuls les groupes effectivement enregistrés par le refactor
-> #890 sont nommés. Le groupe du cas Fort-Boyard n'apparaît dans aucun sous-répertoire
-> auteur d'origine (`GenAI/EPF/fort-boyard-python.ipynb` était à la racine, sans
-> sous-dossier de groupe) ; il n'est donc pas réattribué nominativement. Les sorties
-> brutes étudiantes (`*_output.ipynb`) sont archivées hors-ligne par l'enseignant et ne
-> font pas partie des livrables du dépôt.
-
-## Pourquoi ces projets
-
-Les séries thématiques de GenAI démontent chaque composant ; ces quatre projets montrent les composants remontés. Adaptés de réalisations étudiantes, ils ont la taille exacte d'un bon projet de fin de module : assez complets pour exiger une vraie architecture — des rôles, une orchestration, des conditions d'arrêt —, assez courts pour être lus en entier. Lire un système complet apprend ce qu'aucun tutoriel ne montre : où placer la logique métier, comment empêcher deux agents de tourner en rond, quand arrêter une conversation. C'est aussi ce qui en fait de bons sujets d'extension, chaque projet se concluant par trois exercices qui ajoutent une contrainte, un agent ou une stratégie.
-
-## Les quatre projets
-
-**[Fort-Boyard](Fort-Boyard/README.md)** est le meilleur point de départ : un Père Fouras qui fait deviner un mot secret à un personnage célèbre, orchestré par deux `ChatCompletionAgent` dans un `AgentGroupChat` de Semantic Kernel. C'est l'occasion de comprendre les stratégies de terminaison : comment décider qu'un dialogue entre deux agents est terminé (mot trouvé, ou borne d'itérations).
-
-**[Barbie-Schreck](Barbie-Schreck/README.md)** est le plus visuel : deux personnages que tout oppose sont forcés de débattre sous contraintes, pendant que ComfyUI illustre la joute. Sous le jeu, la mécanique est sérieuse : c'est un vrai dialogue multi-agent Semantic Kernel, avec ses prompts système rivaux et l'intégration image-dans-conversation.
-
-**[Recipe-Maker](Recipe-Maker/README.md)** fait collaborer plusieurs agents pour produire une recette personnalisée et l'exporter en PDF. Son intérêt est la chaîne complète : de la conversation entre agents jusqu'au livrable final, en passant par la division du travail entre rôles.
-
-**[Medical-Chatbot](Medical-Chatbot/README.md)** est le plus proche d'un système de production : ses plugins de vérification, de journalisation et de terminaison par limite d'échanges montrent comment on encadre un LLM dans un domaine sensible. La leçon dépasse le cas médical — la valeur n'est pas dans la réponse du modèle, mais dans les garde-fous qui l'entourent.
-
-## Objectifs d'apprentissage
-
-À l'issue de ces projets, vous serez capable de :
-
-1. **Orchestrer** des agents conversationnels multi-rôle avec Semantic Kernel ou l'API OpenAI
-2. **Intégrer** la génération d'images (DALL-E) dans un dialogue automatisé
-3. **Concevoir** des stratégies de terminaison et des plugins spécialisés pour des agents
-4. **Étendre** un projet existant en ajoutant des contraintes, des agents ou des fonctionnalités (exercices inclus)
-
-## Projets
-
-| # | Projet | Notebook | Technologies | Contenu |
-|---|--------|----------|-------------|---------|
-| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [CaseStudy-01-barbie-schreck-Python.ipynb](Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb) | Semantic Kernel, OpenAI DALL-E | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
-| 2 | [Recipe-Maker](Recipe-Maker/README.md) | [CaseStudy-02-receipe_maker-Python.ipynb](Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb) | Semantic Kernel, OpenAI, PDF | Collaboration multi-agents pour générer une recette personnalisée avec export PDF |
-| 3 | [Medical-Chatbot](Medical-Chatbot/README.md) | [CaseStudy-03-medical_chatbot-Python.ipynb](Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb) | Semantic Kernel, OpenAI, plugins | Chatbot médical avec plugins de vérification, logging et terminaison par limite d'échanges |
-| 4 | [Fort-Boyard](Fort-Boyard/README.md) | [CaseStudy-04-fort-boyard-Python.ipynb](Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb) | Semantic Kernel, OpenAI | Jeu de devinettes entre le Père Fouras et un candidat, avec stratégies de terminaison |
-
-Chaque projet contient 3 exercices permettant d'étendre le système (ajout de contraintes, nouveaux agents, stratégies de terminaison personnalisées).
-
-## Prérequis & environnement
-
-| Besoin | Détail |
-|--------|--------|
-| Python | 3.10+ |
-| `openai` | Requis pour les 4 projets |
-| `semantic-kernel` | Requis pour les 4 projets |
-| Clé API | `OPENAI_API_KEY` dans `GenAI/.env` (voir [00-GenAI-Environment](../00-GenAI-Environment/README.md)) |
-| `reportlab`, `pypdf` | Recipe-Maker uniquement (génération et relecture du PDF) |
-
-## FAQ
-
-### Quelle clé API est requise ?
-
-Les 4 projets nécessitent `OPENAI_API_KEY` et utilisent Semantic Kernel pour l'orchestration agentique. Configurer les clés dans `GenAI/.env` (voir [00-GenAI-Environment](../00-GenAI-Environment/README.md)).
-
-### Peut-on exécuter Medical-Chatbot sans Semantic Kernel ?
-
-Medical-Chatbot utilise Semantic Kernel pour faire dialoguer trois `ChatCompletionAgent` dans un `AgentGroupChat`, et expose les fonctions médicales par des plugins `@kernel_function`. Pour le faire sans SK, remplacer la boucle `chat.invoke()` de l'`AgentGroupChat` par des appels directs `openai.chat.completions.create()` qui font alterner les trois rôles, et appeler directement les fonctions des plugins -- la logique métier reste la même, seule la couche d'orchestration change.
-
-### Quelle différence avec les autres séries GenAI ?
-
-CaseStudies rassemble des projets complets et autonomes, adaptés de réalisations étudiantes. Les séries thématiques approfondissent chaque composant : [Texte](../Texte/README.md) pour les techniques NLP avancées, [SemanticKernel](../SemanticKernel/README.md) pour le SDK d'orchestration, [Image](../Image/README.md) pour la génération et l'édition d'images.
+- [Semantic Kernel](../SemanticKernel/README.md) pour retrouver les mécanismes de sélection, d’appel d’outils et d’arrêt.
+- [Texte](../Texte/README.md) et [Image](../Image/README.md) pour approfondir le passage d’une réplique à une description puis à une illustration.
+- [Plateformes conversationnelles](../Plateformes-Conversationnelles/README.md) pour étudier ce que devient le partage des rôles lorsque des utilisateurs confient des documents à ces assistants.
