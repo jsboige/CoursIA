@@ -68,7 +68,7 @@ Le litmus LIGHT est le **cœur anti-gaming** (détail §7).
 
 **Exception MED/DEEP mesurable (#14357)** : deux grains consécutifs d'un même genre LIGHT sont autorisés **ssi** (i) le **second** est MED ou DEEP et (ii) les deux PRs ne partagent **aucun fichier**. Le critère est **mécanique, jamais jugé à la main, fail-CLOSED** (rendu par `variation_light_cap.py`, consommé par `variation_adjacency_guard.py`) — un run de ≥3 s'exempte seulement si **chaque paire adjacente** satisfait (i) et (ii).
 
-**Exemption de lane (#26988, décision user Q194 a du 16/11/2026)** : la lane désignée pour les organes de CI est **exempte de G-VAR-3** (liste unique : `G_VAR3_EXEMPT_LANES` dans l'organe) ; **G-VAR-1 et G-VAR-2 restent appliqués**.
+**Exemption de lane (#26988, décision Q194 a du 16/11/2026)**. La lane de CI désignée par `EXEMPT_LANES` de [`scripts/ci/variation_adjacency_decision.py`](../../../scripts/ci/variation_adjacency_decision.py) est **exempte de G-VAR-3**. **G-VAR-1 et G-VAR-2 restent appliqués**.
 
 ## 3. Merge-gate coordinateur (ai-01) — les dents (HARD)
 

@@ -17,6 +17,7 @@ import os
 import re
 import stat
 import subprocess
+import sys
 import textwrap
 
 import pytest
@@ -303,3 +304,84 @@ def test_bootstraps_use_successful_empty_body(
     assert match, contents
     assert match.group(2) == expected
     assert ("::warning::" in result.stdout) == fail
+
+
+@pytest.mark.parametrize("head,body,exempt", [
+    ("claude/session", "Hors flotte", True),
+    ("feature/relay", "TP relayée", True),
+    ("feature/fleet", "Hors flotte", False),
+    ("claude/session", "Travail ordinaire", False),
+])
+def test_grain_advisory_exemptions(tmp_path, head, body, exempt):
+    result, calls = _run_grain_advisory(tmp_path, head, body)
+    assert result.returncode == 0, result.stderr
+    labels = ["missing", "malformed", "genre-offlist", "lane-missing", "prev-absent"]
+    if exempt:
+        assert "exemption" in result.stdout.lower()
+        assert "::warning::" not in result.stdout
+        assert all(f"--remove-label variation-tag-{label}" in calls for label in labels)
+        assert "--add-label" not in calls and "label create" not in calls
+    else:
+        assert "--add-label variation-tag-missing" in calls
+
+
+def _run_grain_advisory(tmp_path, head, body, broken_python=None):
+    step = next(
+        s for s in _steps(_doc()) if s.get("name", "").startswith("Grain tag advisory")
+    )
+    fakes = textwrap.dedent(r"""
+        gh() {
+          printf '%s\n' "$*" >> gh.log
+        }
+
+        python3() {
+          if [ "$1" = "scripts/ci/variation_tag_required.py" ]; then
+            case "$ADVISORY_TEST_FAILURE" in
+              failure) return 1 ;;
+              invalid_json) echo 'invalid-json'; return 0 ;;
+            esac
+          fi
+          case "$1" in
+            scripts/*)
+              local script="$ADVISORY_TEST_REPO/$1"
+              shift
+              "$ADVISORY_TEST_PYTHON" "$script" "$@"
+              ;;
+            *) "$ADVISORY_TEST_PYTHON" "$@" ;;
+          esac
+        }
+    """)
+    # Keep both the shell redirection and the JSON reader inside tmp_path.
+    run = (
+        step["run"].replace("/tmp/pr_body.txt", "pr_body.txt")
+        .replace("/tmp/tag.json", "tag.json")
+    )
+    env = dict(
+        os.environ,
+        ADVISORY_TEST_PYTHON=sys.executable.replace("\\", "/"),
+        ADVISORY_TEST_REPO=REPO_ROOT.replace("\\", "/"),
+        ADVISORY_TEST_FAILURE=broken_python or "",
+        PR_AUTHOR="human",
+        IS_FORK="false",
+        PR_NUMBER="1",
+        HEAD_REF=head,
+        PR_BODY=body,
+    )
+    result = subprocess.run(
+        [_bash_exe(), "-e", "-c", fakes + run],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    log = tmp_path / "gh.log"
+    return result, log.read_text(encoding="utf-8") if log.exists() else ""
+
+
+@pytest.mark.parametrize("failure", ["failure", "invalid_json"])
+def test_grain_advisory_exemption_query_failure_falls_back(tmp_path, failure):
+    result, calls = _run_grain_advisory(tmp_path, "claude/session", "Hors flotte", broken_python=failure)
+    assert result.returncode == 0, result.stderr
+    assert "::warning::Impossible de verifier l'exemption Grain" in result.stdout
+    assert "--add-label variation-tag-missing" in calls

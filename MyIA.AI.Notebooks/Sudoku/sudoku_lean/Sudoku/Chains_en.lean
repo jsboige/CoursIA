@@ -897,4 +897,45 @@ theorem witness_coloring_not_justified :
     chains_not_justified_of_solution skyW_compatible (by decide),
     chains_not_justified_of_solution skyW_compatible (by decide)⟩
 
+/-- simple_coloring witness — the scopes: the full house `{0, 1, 2}` carries the strong
+    link on the value `0`, and the pairs `{0, 3}`, `{1, 3}` make the cell `3` a target that
+    sees both ends of the path. -/
+def colWScopes : Scopes (Fin 4) := {({0, 1, 2} : Finset (Fin 4)), {0, 3}, {1, 3}}
+
+/-- simple_coloring witness — the clues: the cell `2` carries the value `2`, the only fixed
+    cell; it is not a candidate for `0`, so only `0` and `1` are candidates in the house. -/
+def colWState : State (Fin 4) (Fin 3) := fun c => if c = 2 then some 2 else none
+
+/-- simple_coloring witness — the solution: `0, 1, 2, 2`. -/
+def colWSolution : Solution (Fin 4) (Fin 3) := fun c =>
+  if c = 0 then 0 else if c = 1 then 1 else 2
+
+/-- The simple_coloring witness solution respects the scopes and the clues. -/
+theorem colW_compatible :
+    State.Compatible colWScopes colWState colWSolution := by
+  simp only [State.Compatible, IsSolution, AgreesWith, AllDistinctOn]; decide
+
+/-- The strong link `0 — 1` on the value `0` (full house `{0, 1, 2}`). -/
+theorem colW_link : StrongLink colWScopes colWState 0 0 1 := by
+  refine ⟨{0, 1, 2}, by decide, by decide, by decide, by decide, by decide, ?_, ?_⟩
+  · simp only [State.Candidate, IsPeer]; decide
+  · intro σ hσ
+    exact full_house_present σ ({0, 1, 2} : Finset (Fin 4)) 0 (by decide)
+      (hσ.1 ({0, 1, 2} : Finset (Fin 4)) (by decide))
+
+/-- The strong-link path `0 → 1` of the simple_coloring witness: a single link, hence an
+    even length — the two colours of a connected component. -/
+theorem colWPath : StrongLinkPath colWScopes colWState 0 0 [0, 1] :=
+  StrongLinkPath.cons colW_link (StrongLinkPath.single)
+
+/-- The simple_coloring witness applies: the cell `3` sees both ends of the path `0 → 1`
+    (even length, opposite statuses), so the value `0` is eliminated at `3` — and it remains
+    a candidate there before the step. -/
+theorem witness_coloring_fires :
+    (candidateBoard colWScopes colWState).cands 3 0 ∧
+      Justified colWScopes (candidateBoard colWScopes colWState) (Effect.elim 3 0) := by
+  refine ⟨Or.inr (by simp only [State.Candidate, IsPeer]; decide), ?_⟩
+  exact coloring_double_visibility_justified colWPath (by decide) (by decide)
+    (by simp only [IsPeer]; decide) (by simp only [IsPeer]; decide)
+
 end Sudoku_en
