@@ -29,6 +29,14 @@ Le **nom d'un carnet nomme la technique, jamais le modèle** : le modèle est un
 
 Cette série applique la convention depuis #25845 : `PT-04-grpo-Python`, `PT-11a-grpo_rlvr-Python`, `PT-11b-grpo_rlvr_on_verifiers-Python`, `PT-11c-rlvr_model_scale-Python` et `PT-11d-rlvr_multiseed-Python` ne nomment plus le modèle ; les modèles exécutés (Qwen3.5-0.8B, Qwen3-1.7B/2B) restent cités en prose, dans les paramètres et dans les sorties.
 
+### Qui fournit la bonne réponse ?
+
+Pour enseigner une soustraction, vous pouvez montrer une solution, préférer une réponse à une autre ou vérifier le résultat produit. Ces trois façons de superviser le modèle conduisent à des données et à des protocoles différents.
+
+[La référence supervisée](PT-02-sft_baseline-Python.ipynb) ajuste un adaptateur sur cinquante exemples. [DPO](PT-03-dpo_direct_preference-Python.ipynb) exploite des paires ordonnées. Avec [GRPO](PT-04-grpo-Python.ipynb), le modèle propose un groupe de réponses et chacune est évaluée relativement aux autres. Si toutes reçoivent le même score, quel signal reste-t-il pour les départager ? [La récompense vérifiable](PT-05-rlvr_verifiable_rewards-Python.ipynb) amène à examiner ce que le vérificateur accepte réellement. Les calculs CPU permettent de contrôler une formule de mise à jour avant d’engager un entraînement. Un gain de performance doit être établi séparément.
+
+[La mesure après entraînement](PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) donne trois réussites sur les cinq problèmes déjà vus pendant cet entraînement. Elle laisse ouverte la question du transfert à de nouveaux problèmes. Une réponse corrigée changerait le taux de vingt points. La [répétition sur plusieurs graines](PT-11d-rlvr_multiseed-Python.ipynb) permet de voir aussi la dispersion due à l’entraînement. Quand une réponse correcte exige plusieurs étapes, [le crédit différé](PT-12-multistep_delayed_credit-Python.ipynb) pose une question que le score final laisse ouverte. À quelle décision faut-il attribuer la réussite ?
+
 ## Parcours principal — lecture guidée et prérequis
 
 Les variantes du palier 11 sont présentées sous [Approfondissements](#autour-de-11--modèles-de-langage-et-répétition-des-expériences) : il n'existe pas de fichier PT-11 sans lettre, d'où le passage de 10 à 12 dans la table. Les prérequis indiquent la profondeur de lecture ; les expériences sur modèles de langage et les interventions causales demandent un bagage avancé.
@@ -114,6 +122,14 @@ Ces méthodes peuvent se compléter : choisir selon les données disponibles et 
 |---|---|---|
 | [15b — Géométrie des features SAE](PT-15b-geometrie_features_sae-Python.ipynb) | Comparer structures spectrales, axes denses et contrôles de dictionnaires d'autoencodeurs parcimonieux. | Algèbre linéaire ; modules et traces ICT accessibles. Certaines analyses restent partielles ou non concluantes. |
 | [15c — Crosscoder de distillation](PT-15c-crosscoder_distillation-Python.ipynb) | Construire un dictionnaire partagé entre modèle de base et modèle distillé, puis tester une ablation causale. | Après 15 ; GPU et chargement de modèles. Une ressemblance statistique n'établit pas une interprétation sémantique stable. |
+
+### Les données supplémentaires ou l’encodeur plus grand ?
+
+Du [choix de la récompense](PT-17-laya_proper_rewards_toy-Python.ipynb) à [l’ablation de la distillation](PT-18-laya_ablation_distillation-Python.ipynb), cherchez quelle comparaison permet d’attribuer un changement au composant étudié. [La stratification par taille](PT-19-stratification_inter_tailles-Python.ipynb) et les [traces d’entraînement](PT-21-onset_9b_agregat-Python.ipynb) révèlent un problème de méthode. Deux exécutions peuvent différer par la taille du modèle, le volume d’exemples et le moment auquel on les lit.
+
+[Le plan factoriel](PT-23-Factoriel-Encodeur-Volume-Python.ipynb) croise les deux encodeurs aux deux volumes communs, 1 400 et 2 800 exemples, avec quatre graines par case. Lisez la perte ajustée, puis les décisions appariées. Le doublement du volume franchit le critère annoncé pour les deux encodeurs. L’avantage propre à la taille de l’encodeur reste indécis au regard du critère conjoint. Le point à 5 600 exemples n’est disponible que pour le grand encodeur. Il ne complète donc pas une troisième comparaison entre tailles.
+
+Pour reproduire la lecture, distinguez les cellules qui exploitent les mesures sauvegardées de celles qui produisent un nouveau modèle. Recalculer une statistique à partir des traces permet d’en vérifier la construction. Refaire l’entraînement permettrait de mesurer une autre source de variabilité.
 
 ## Installation et exécution — pratique, tous niveaux
 
