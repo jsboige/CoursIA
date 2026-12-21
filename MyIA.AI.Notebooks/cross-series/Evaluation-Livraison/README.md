@@ -37,7 +37,7 @@ Le calcul décisif tient en une division. Sur le thème [Résolution de problèm
 
 - **Route** : déclarer l'adresse et l'accès au service dans l'environnement ou le trousseau local, sans inscrire les secrets dans le carnet.
 - **Référence** : lire la banque publiée sans la modifier et comparer son empreinte au manifeste.
-- **Juge** : appliquer la clé de correction déterministe, vérifiée par des tests avant les questions.
+- **Juge** : appliquer la clé de correction déterministe, vérifiée par des auto-tests avant les questions.
 - **Seuils** : les fixer avant la mesure et ne pas les réécrire après avoir observé les résultats.
 - **Verdict** : comparer chaque mesure à son seuil et indiquer les conditions atteintes ou manquées.
 
@@ -65,12 +65,12 @@ Depuis la racine du dépôt, avec Papermill installé, écrivez le résultat dan
 
 ```bash
 mkdir -p .tmp
-python -m papermill \
+VLLM_BASE_URL='<route du service>' python -m papermill \
   MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/Evaluation-Livraison-01-Protocole-Python.ipynb \
   .tmp/evaluation-livraison-exec.ipynb
 ```
 
-Si le service est inaccessible au départ, le carnet s'arrête. Un incident de transport pendant une passe commencée est consigné et compte comme une abstention. Cette distinction permet de séparer une évaluation impossible à démarrer d'une évaluation incomplète en cours de route.
+Si la configuration manque ou si le service est inaccessible au départ, le carnet s'arrête à sa première cellule de code avec un message qui nomme ce qui manque ou la cause de l'incident ; aucun repli par abstention ne remplace la mesure. Un incident de transport pendant une passe commencée est consigné et compte comme une abstention. Cette distinction permet de séparer une évaluation impossible à démarrer d'une évaluation incomplète en cours de route.
 
 ## Pour aller plus loin — Recherche
 
