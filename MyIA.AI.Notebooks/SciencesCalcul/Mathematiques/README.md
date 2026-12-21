@@ -4,6 +4,10 @@ pagetitle: "Mathématiques — le résidu fractionnaire, la série de Ramanujan 
 
 [↑ Sciences et calcul](../README.md)
 
+# Mathématiques — du calcul d’un exemple à la preuve
+
+Deux chemins sont possibles. Pour apprendre à manipuler des objets mathématiques, partez de la divisibilité, des espaces vectoriels ou d’une figure. Pour suivre l’élaboration d’un résultat avancé, ouvrez les deux études d’analyse présentées ensuite. Elles confrontent une formule, une dérivation et une vérification numérique. Les sous-séries proposent des progressions plus longues, avec des étapes de calcul en Python et des développements formels en Lean.
+
 Ce dossier ouvre l'entrée **Mathématiques** du hub *Sciences et calcul* : la première chose qu'il installe n'est ni un outil, ni une technique de récurrence, mais une **notion** — le **résidu fractionnaire**, c'est-à-dire le résidu que l'on attache à un *point de branche*, une singularité qui n'est pas un pôle.
 
 Le premier carnet s'en sert pour une question très concrète : calculer $\int_{-\infty}^{\infty}\dfrac{dx}{(x^2+a^2)^m}$ par une méthode qui ne fait appel ni à la récurrence de Wallis, ni à la trigonométrie. La réponse tient dans une dérivée d'ordre fractionnaire, évaluée numériquement, dont le point de départ est un point du contour — et non un calcul que l'on peut refaire à la main de mémoire.
@@ -17,6 +21,19 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous découvrez** : le carnet [Résidu fractionnaire](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) se lit de bout en bout. Il part du théorème des résidus classique, construit la dérivée de Riemann–Liouville dont l'outil a besoin, énonce le théorème 3.2, et l'applique à l'intégrale de l'exemple 1 de l'article. Le carnet [série de Ramanujan](Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) · [jumeau C#](Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb) se lit ensuite, sans dépendre du premier : il part de la formule, la mesure, puis remonte à la constante $9801$.
 - **Vous creusez** : chaque section d'un carnet sépare ce qui est **mesuré** dans une cellule, ce qui est **cité** d'une source, et ce qui reste **ouvert**. Les carnets ne séparent jamais ces trois catégories.
 - **Vous cherchez la recherche** : la section « Pour aller plus loin » dit ce que chaque carnet a établi, ce qu'il a seulement cité, et ce qu'il laisse ouvert.
+
+Les dossiers de géométrie, d’algèbre linéaire et de théorie de Galois ont rejoint ce parcours pour rendre accessibles les objets étudiés indépendamment du choix d’un assistant de preuve. Les branches sont à des stades différents. On dispose d’une entrée suivie vers la correspondance de Galois, d’applications avancées en algèbre linéaire et de problèmes d’analyse autonomes. La [carte des théories](../README.md) indique les marches intermédiaires qui restent à construire. On peut donc choisir un sujet dès maintenant sans supposer qu’une progression linéaire relie tous les dossiers.
+
+### Construire les objets dont les théorèmes parlent
+
+| Question | Première construction | Ce qu’on y apprend |
+|---|---|---|
+| Comment prouver qu’une division est possible ? | [Algorithme d’Euclide](Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) | Passer des restes successifs au PGCD et à un certificat arithmétique. La suite sur [l’approximation diophantienne](Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) étudie ce que signifie approcher un réel par des rationnels. |
+| Quelles coordonnées choisir ? | [Espaces vectoriels](AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb), puis [applications linéaires](AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | Construire une base, décrire noyau et image, puis distinguer ce qui change avec les coordonnées de ce qui appartient à l’application. |
+| Quand une figure devient-elle une démonstration ? | [De la figure aux équations](Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) | Traduire les contraintes, [retrouver une preuve](Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) et contrôler les cas dégénérés au [passage au formalisme](Geometry/Geometry-05-Pont-Formel-Python.ipynb). |
+| Que reste-t-il fixe lorsque l’on permute les racines ? | [Polynômes et automorphismes](Galois/GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb) | Distinguer une permutation arbitraire d’une symétrie qui préserve les relations algébriques, puis relier les [corps intermédiaires](Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb) aux sous-groupes. |
+
+Ces parcours se croisent. Une extension de corps est aussi un espace vectoriel. La notion de dimension apprise en [algèbre linéaire](AlgebreLineaire/README.md) fournit le degré qui réapparaît dans [la correspondance de Galois](Galois/README.md). De même, une équation de [géométrie](Geometry/README.md) n’a de sens qu’avec les conditions qui ont permis de choisir le repère et d’effectuer les divisions.
 
 ## Parcours principal — Licence avancée et Master
 
@@ -42,6 +59,14 @@ comptées par la baseline CI du lac — et les carnets les lisent dans l'ordre.
 
 Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire`,
 reste dans la série [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md).
+
+## Approfondissements — de la formule au programme de recherche
+
+Dans l’étude de Ramanujan, ajouter un terme et regarder combien de chiffres de π se stabilisent donne une première prise sur la convergence. Cela n’explique encore ni l’identité ni les constantes de la formule. L’itinéraire sur [les formes modulaires et les opérateurs de Hecke](Langlands/01-formes-modulaires-sl2z-hecke.ipynb) introduit des objets qui permettent d’aborder ce genre de question structurelle. Les études de [Langlands](Langlands/README.md) se lisent avec les prérequis indiqués par thème.
+
+Le parcours [Riemann](Riemann200/README.md) permet une autre remontée. Depuis [la fonction zêta](Riemann200/01-zeta-1859.ipynb), on peut revenir vers les séries et les intégrales qui la définissent, ou avancer vers les liens entre ses zéros et la répartition des nombres premiers. Pour consolider le vocabulaire arithmétique, revenez aux [nombres](Nombres/README.md). Un calcul sur un domaine fini enseigne à tester un énoncé. Pour en faire une preuve générale, il faut pouvoir justifier le passage à toutes les valeurs concernées.
+
+La question « comment employer l’assistant de preuve ? » relève du [cours Lean](../../SymbolicAI/Lean/README.md). Ici, les bibliothèques et les carnets formels accompagnent une question mathématique. Consultez le statut de chaque énoncé. Une signature consultable peut encore comporter une obligation de preuve ouverte.
 
 ## La méthode — le contrat du carnet
 
