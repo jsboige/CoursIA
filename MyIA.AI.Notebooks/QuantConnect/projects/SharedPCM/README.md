@@ -1,92 +1,86 @@
-# SharedPCM — module canonique du PCM par poches
+# SharedPCM — quand deux stratégies demandent le même titre
 
-`pouches_pcm.py` porte `MultiStrategyPouchesPCM`, le Portfolio Construction
-Model partagé par tous les composites multi-alpha du dépôt (brique 1 de la
-ligue #19821). Avant l'extraction, chaque projet composite déclarait sa
-propre copie de `MultiStrategyPCM` dans `portfolio_construction.py` — quatre
-copies divergentes mesurées sur `main` au moment de l'extraction : deux avec
-le mode intent (`Framework_Composite_EMATrend`, `Framework_Composite_MomentumRegime`),
-deux sans (`Framework_Composite_FamaFrenchAllWeather`,
-`Framework_Composite_TrendWeather`). Les projets composites importent
-désormais ce module ; leurs copies sont retirées.
+[↑ Projets QuantConnect](../README.md) · [Du poids cible à l’exécution](../../Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) · [Code du constructeur](pouches_pcm.py)
 
-## Sémantique
+Une stratégie dispose de 60 % du capital et partage ce budget également entre SPY et IEF. Une autre dispose des 40 % restants. Elle veut en consacrer 70 % à SPY et 30 % à QQQ. Les deux instructions sur SPY se complètent. Si le premier modèle change d’avis un instant plus tard, sa nouvelle instruction remplace la sienne seule.
 
-- une poche de capital fixe par alpha (`alpha_allocations`) ;
-- dans chaque poche, le dernier insight actif par couple (symbole,
-  `source_model`) — poids par weight hint, sinon équipartition ;
-- somme des poches par symbole, sans levier : chaque poche plafonne à sa
-  tranche.
+Comment distinguer ces deux situations quand le moteur ne transmet qu’une demande par titre ? C’est le rôle de `MultiStrategyPouchesPCM`, le modèle de construction de portefeuille (*Portfolio Construction Model*, PCM) que plusieurs projets du cours utilisent en commun.
 
-Le mode `base` historique (un insight par symbole, dernier émetteur gagnant)
-est le **défaut** ; il reste disponible explicitement (`additive=False`) pour
-les comparaisons A/B. Le mode intent se demande (`additive=True`) et lit les
-insights actifs à travers l'algorithme : `additive=True` exige
-`algorithm=self` (le constructeur refuse le silence).
+## Comment lire ce README — Découverte
 
-**Le défaut est `additive=False` (#20188).** Le mode intent ne s'hérite pas :
-chaque consommateur écrit son mode explicitement, donc le défaut du canonique
-n'est atteint par aucun d'eux — le remettre ne change le comportement d'aucun
-projet. Un consommateur qui l'omet obtient le mode `base` historique. La garde
-`scripts/quantconnect/check_pcm_single_source.py` refuse un défaut
-`additive=True` sur le canonique, et refuse un consommateur qui instancie le
-canonique sans écrire `additive` (il hériterait du défaut, et son
-comportement changerait si le défaut change).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). [Refaites l’addition](#objectif--calculer-une-position-par-titre), puis [changez une seule instruction](#quand-un-modèle-se-retire). Pour lancer un projet, vérifiez [les paramètres et la bibliothèque](#exécution--relier-un-projet-à-la-bibliothèque). Le [tableau des projets](#fichiers-et-projets-utilisateurs) permet de retrouver la règle dans chaque programme.
 
-## Câblage sur QC Cloud — bibliothèque de projet
+## Objectif — calculer une position par titre
 
-Ce dossier est un projet QC comme les autres. Pour qu'un projet consommateur
-tourne sur QC Cloud, il faut l'attacher une fois comme **bibliothèque de
-projet** (fonctionnalité « Add Library » du panneau Projet —
-[docs](https://www.quantconnect.com/docs/v2/cloud-platform/projects/shared-libraries)),
-puis importer dans le `main.py` du consommateur :
+Un modèle de signal, ou *alpha*, émet une prévision (`Insight`). Elle porte le symbole du titre, le nom du modèle (`source_model`), une direction et parfois un poids. La part du capital confiée au modèle s’appelle ici une poche. Le dictionnaire `alpha_allocations` fixe ces budgets.
+
+| Étape du calcul | SPY | IEF | QQQ |
+|---|---:|---:|---:|
+| Première poche, 60 % en deux parts égales | 30 % | 30 % | 0 % |
+| Seconde poche, 40 % répartis à 70/30 | 28 % | 0 % | 12 % |
+| Cibles après addition | **58 %** | **30 %** | **12 %** |
+
+Le calcul se lit dans [`pouches_pcm.py`](pouches_pcm.py). Avec `additive=True`, `determine_target_percent` retrouve dans l’algorithme les prévisions encore actives. Il garde la plus récente pour chaque couple *symbole, modèle*. En cas d’égalité des dates, la dernière rencontrée l’emporte. `_weights_by_source` répartit le budget de chaque modèle. Les contributions de même symbole sont ensuite additionnées. LEAN reçoit ainsi une cible unique pour chaque titre qui figure dans les prévisions transmises au constructeur.
+
+Avec `additive=False`, réglage par défaut de la classe, le calcul se limite aux prévisions transmises par LEAN. Si la seconde demande sur SPY est la seule des deux à lui parvenir, la première poche n’a plus qu’IEF à financer. Elle lui attribue ses 60 %. SPY reçoit 28 % et QQQ 12 %. **La somme reste égale à 100 % dans les deux cas.** Regarder seulement le montant investi ne suffit donc pas à détecter la différence.
+
+### Quand un modèle se retire
+
+Reprenez la première ligne du tableau. Si ce modèle envoie maintenant `FLAT` pour SPY, sa contribution à SPY tombe à zéro. En mode additif, le second modèle continue d’apporter 28 % sur ce titre. IEF, désormais seul titre actif sans poids imposé dans la première poche, passe à 60 %. Si tous les signaux d’une poche sont plats, elle ne contribue plus aux positions.
+
+### Qui garantit le respect du budget ?
+
+Le constructeur écarte les signaux plats avant de choisir la répartition. Une source sans budget positif reçoit des poids nuls. Pour les autres, deux règles s’appliquent.
+
+- Si **chaque signal actif** de la poche porte un poids strictement positif, le code multiplie directement ce poids par le budget et par la direction. La somme des poids fournis appartient à la stratégie qui les émet.
+- Si un poids manque ou vaut zéro, la poche entière est répartie à parts égales entre les signaux actifs, en tenant compte de leur direction.
+
+Pour une poche de 60 %, deux demandes d’achat dont l’une indique 0,9 et l’autre aucun poids donnent chacune 30 %. Donner 0,9 aux deux produit deux cibles de 54 %, soit 108 % du capital. La méthode ne renormalise pas ces poids. Pour borner l’exposition brute par la somme des budgets, vérifier les poids à la source ou appliquer un plafond explicite.
+
+## Exécution — relier un projet à la bibliothèque
+
+Sur QuantConnect Cloud, ajouter `Library/SharedPCM` au projet utilisateur avec **Add Library**. Le nom `SharedPCM` respecte la règle observée le 17 octobre 2026 qui autorise lettres, chiffres et barre oblique dans les noms de bibliothèque. Dans la méthode `initialize` du projet, une fois les modèles de signal installés, on peut par exemple demander l’addition suivante.
 
 ```python
 from SharedPCM.pouches_pcm import MultiStrategyPouchesPCM
+
+self.set_portfolio_construction(MultiStrategyPouchesPCM(
+    alpha_allocations={"SectorMomentum": 0.60, "RegimeSwitching": 0.40},
+    additive=True,
+    algorithm=self,
+))
 ```
 
-**L'attachement est automatisable par l'API (mesuré le 2026-11-25).** Le
-geste n'est pas réservé à l'interface : `POST /projects/update` accepte un
-champ `libraries` qui liste les identifiants **numériques** des bibliothèques
-à attacher. Le nom de la bibliothèque est refusé (« Given library ID is not
-valid ») ; l'identifiant passe. L'attachement cross-org fonctionne : la
-bibliothèque peut vivre dans une autre organisation que le consommateur, et
-`read_project` renvoie alors `access: true`.
+Le délai de construction par défaut est de 31 jours. Les clés doivent reprendre exactement les noms émis par les modèles. Pour reconstruire les prévisions actives, `additive=True` exige `algorithm=self`. Son absence déclenche une `ValueError`. Pour étudier le comportement historique, écrire explicitement `additive=False`.
 
-La preuve d'attachement est un `read_project` qui liste la bibliothèque, et un
-`/files/read` du consommateur où `pouches_pcm.py` apparaît avec
-`isLibrary: true`. **Une compilation verte ne prouve rien** : la compilation ne
-résout pas les imports de bibliothèque.
+<details>
+<summary>Vérifier l’attachement et diagnostiquer un échec au lancement</summary>
 
-Tant que l'attachement n'est pas fait, **le lancement du backtest** échoue
-dans `initialize()` sur l'`ImportError` ci-dessus — échec fermé et explicite,
-jamais une replique silencieuse du module.
+La [documentation des bibliothèques](https://www.quantconnect.com/docs/v2/cloud-platform/projects/shared-libraries) décrit le geste dans l’interface. Lors du [déploiement du 25 novembre 2026](https://github.com/jsboige/CoursIA/issues/28076), l’API `POST /projects/update` acceptait dans `libraries` les identifiants numériques des bibliothèques. Le nom seul était refusé. Un rattachement entre organisations a aussi été observé avec `access: true`.
 
-**Contrainte de nommage (mesurée au 2026-10-17) :** QC Cloud refuse les
-underscores dans les noms de bibliothèque (« Only letters, numbers and '/' are
-supported in library names ») — le dossier s'appelle donc `SharedPCM`, sans
-underscore, et le chemin d'import suit. Une bibliothèque cloud homonyme
-`Library/SharedPCM` porte ce module ; son déploiement sur les huit
-consommateurs et les backtests d'équivalence sont cités dans [#28076](https://github.com/jsboige/CoursIA/issues/28076).
+Contrôler la présence de la bibliothèque dans `read_project` et celle de `pouches_pcm.py` avec `isLibrary: true` dans `/files/read`. La compilation peut réussir sans résoudre l’import. Une bibliothèque manquante peut donc se révéler seulement par une `ImportError` au lancement.
 
-## Consommateurs
+</details>
 
-| Projet | Poches (`alpha_allocations`) | Rebalance |
-| --- | --- | --- |
-| `Framework_Composite_EMATrend` | EMACross 0.70 / TrendStocks 0.30 | 7 j |
-| `Framework_Composite_MomentumRegime` | SectorMomentum 0.60 / RegimeSwitching 0.40 | 31 j |
-| `Framework_Composite_FamaFrenchAllWeather` | FamaFrench 0.20 / AllWeather 0.80 | 31 j |
-| `Framework_Composite_TrendWeather` | TrendStocks 0.75 / AllWeather 0.25 | 31 j |
-| `composite-c1-multiasset` | Momentum 1/3 / MACD 1/3 / RelStrength 1/3 (sous-classe `CappedPouchesPCM`, plafond de 40 % par ligne) | 7 j |
+## Fichiers et projets utilisateurs
 
-Duplication restante hors périmètre de l'extraction : `TrendWeatherPointInTime`
-conserve son `portfolio_construction.py` **par gel délibéré** — la candidate
-`tw-pit` du suivi en ombre #18923 épingle l'empreinte du fichier
-(`6c325cd73df0`), et le code gelé est le contrat des passages mensuels : la
-déduplication redevient possible à la fin de la campagne d'ombre. Mesure du
-2026-11-04 (PR #24631) : la copie gelée est équivalente en comportement au
-canonique sur ce projet — séries d'équité identiques bit pour bit, Sharpe net
-0,92, CAGR 19,9 %, pire baisse 36,6 % — et la déduplication est possible sans
-changement de résultat. S'y ajoutent
-`partner-course-quant-trading/kit-transitoire` et la cellule pédagogique du
-notebook `QC-Py-14` (déclarée copie d'enseignement).
+Ces réglages se lisent dans les programmes. Les intervalles sont ceux demandés au constructeur. Un modèle de signal peut avoir son propre calendrier.
+
+| Projet | Budget dans la configuration étudiée | Intervalle |
+|---|---|---:|
+| [Croisement de moyennes](../EMA-Cross-Alpha/main.py) | EMACross seul, 100 % | 1 jour |
+| [Tendance sur actions](../TrendStocks-Alpha/README.md) | TrendStocks seul, 100 % | 7 jours |
+| [Croisement et tendance](../Framework_Composite_EMATrend/main.py) | EMACross 70 %, TrendStocks 30 % | 7 jours |
+| [Momentum et régimes](../Framework_Composite_MomentumRegime/README.md) | SectorMomentum 60 %, RegimeSwitching 40 % | 31 jours |
+| [Variante à 85/15](../MomentumRegime-AdaptiveWeights/README.md) | SectorMomentum 85 %, RegimeSwitching 15 % | 31 jours |
+| [Rotation factorielle](../Framework_Composite_FamaFrenchAllWeather/README.md) | FamaFrench 20 %, AllWeather 80 % | 31 jours |
+| [TrendWeather](../Framework_Composite_TrendWeather/README.md) | TrendStocks 75 %, AllWeather 25 % | 31 jours |
+| [Portefeuille multi-actifs](../composite-c1-multiasset/main.py) | Un tiers pour chacun des modèles Momentum, MACD et RelStrength. La [sous-classe](../composite-c1-multiasset/portfolio_construction.py) plafonne chaque position à 40 %. | 7 jours |
+
+## Mesures et contrôles
+
+Pour observer un modèle, régler `watch_source` et éventuellement `watch_tickers`. Les compteurs `calls`, `calls_with_watch` et `watch_up_seen` décrivent les appels non vides et les signaux reçus **avant** reconstruction. Un compteur nul peut donc coexister avec une position financée par la poche surveillée.
+
+La [vérification de source unique](../../../../scripts/quantconnect/check_pcm_single_source.py) contrôle la valeur par défaut et le choix explicite de `additive` dans les programmes. Le [manifeste](../../../../scripts/quantconnect/pcm_single_source.json) répertorie deux copies Python conservées à dessein. Le [kit de cours](../../partner-course-quant-trading/kit-transitoire/03-Framework-Composite/main.py) doit fonctionner de façon autonome. Le [suivi à univers daté](../TrendWeatherPointInTime/README.md) conserve le fichier identifié par `6c325cd73df0` pour rejouer la version de référence `tw-pit`. Le carnet pédagogique [QC-Py-14](../../Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) permet d’étudier la construction dans une cellule.
+
+Sur la fenêtre du 1er janvier 2018 au 25 septembre 2026, le [rejeu du 4 novembre](https://github.com/jsboige/CoursIA/pull/24631) de `tw-pit` retrouve les mêmes valeurs de portefeuille avec la copie et le module partagé. Le Sharpe net vaut 0,92, la croissance annualisée 19,9 % et la pire baisse 36,6 %. Les deux poches de ce projet détiennent des titres distincts. Pour éprouver le cas où deux modèles demandent SPY, revenez à l’exemple d’ouverture.
