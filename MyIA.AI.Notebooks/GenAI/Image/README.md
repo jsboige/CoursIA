@@ -2,11 +2,19 @@
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Docker Management](../00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb)
 
-La génération d'images par IA est la deuxième modalité générative la plus accessible après le texte. Elle couvre un spectre large : génération from scratch (DALL-E, FLUX), édition d'images existantes (Qwen Image Edit), upscaling (Real-ESRGAN), et orchestration de workflows multi-modèles via ComfyUI. La progression va du prompt cloud one-shot au workflow ComfyUI multi-modèles orienté production.
+La génération d'images par IA est la deuxième modalité générative la plus accessible après le texte. Elle couvre un spectre large : génération from scratch (gpt-image-1, FLUX), édition d'images existantes (Qwen Image Edit), upscaling (Real-ESRGAN), et orchestration de workflows multi-modèles via ComfyUI. La progression va du prompt cloud one-shot au workflow ComfyUI multi-modèles orienté production.
 
 ## Fil rouge : construire un générateur de contenu visuel éducatif
 
 L'objectif fil rouge de cette série est de construire un système capable de produire des visuels pédagogiques de qualité : diagrammes, illustrations conceptuelles, et images d'identité pour des supports de cours. Chaque niveau apporte une brique supplémentaire : génération simple via API cloud (niveau 1), modèles avancés et édition fine (niveau 2), comparaison et orchestration multi-modèles (niveau 3), workflows de production (niveau 4), et cas d'usage concrets par domaine (examples).
+
+## Comment lire ce README — conserver ce qui rend l’image juste
+
+Pour illustrer une leçon, partez d’un schéma dont vous connaissez le contenu. Dessinez par exemple deux axes et un objet dont on verra l’ombre. Écrivez ce qui doit rester fixe si vous changez l’éclairage, le cadrage ou le style. Cette liste servira de consigne au générateur et de critères de relecture.
+
+La [première génération par API](01-Foundation/01-1-Generation-Image-Texte-API.ipynb) fournit une proposition. En [génération locale](01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb), notez quels paramètres vous pouvez réellement fixer pour répéter un essai. Puis gardez l’image obtenue et [modifiez-la par itérations](01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb). Comptez séparément les corrections réussies et les éléments déjà justes que la dernière retouche a altérés. Dans la [boucle avec modèle de vision](03-Orchestration/03-4-VLM-Character-Design-Workflow.ipynb), le modèle décrit d’abord une référence pour fournir une consigne à Krea 2. En prolongement, on pourrait le charger de relire la retouche. Conservez des critères vérifiables par une personne, en particulier les textes et relations spatiales du schéma.
+
+Avec les [modèles à peu d’étapes](02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb), comparez le FID et les millisecondes par image en fonction du nombre de passes. Pour la leçon, proposez une seconde mesure du temps écoulé jusqu’à la première image jugée acceptable. Une génération très rapide qui exige davantage de corrections peut coûter plus cher à l’échelle de la leçon.
 
 ## Acquis d'apprentissage
 
@@ -29,7 +37,7 @@ Image/
 ├── 02-Advanced/       # Modèles avancés
 ├── 03-Orchestration/  # Multi-modèles
 ├── 04-Applications/   # Production
-├── 05-History/        # Racines pré-Stable-Diffusion
+├── 05-History/        # Des générateurs symboliques à la diffusion guidée
 ├── assets/            # Médias partagés (couvertures, panneaux)
 └── examples/          # Cas d'usage par domaine
 ```
@@ -162,10 +170,16 @@ Section transversale de guides markdown (pas de notebooks) — quatre référenc
 
 | Guide | Sujet |
 |-------|-------|
-| [dalle3-complete-guide](../tutorials/dalle3-complete-guide.md) | DALL-E 3 de bout en bout via l'API OpenAI — prompt engineering, templates pédagogiques, batch et intégration workflows CoursIA |
+| [dalle3-complete-guide](../tutorials/dalle3-complete-guide.md) | Exemples historiques avec DALL-E 3 via l’API OpenAI — prompt engineering, templates pédagogiques, batch et intégration workflows CoursIA |
 | [educational-workflows](../tutorials/educational-workflows.md) | Supports de cours, évaluations et présentations via API OpenAI (DALL-E 3 + GPT-5) et OpenRouter — contrôle qualité, accessibilité |
 | [gpt5-image-analysis-guide](../tutorials/gpt5-image-analysis-guide.md) | Analyse d'images multimodale GPT-5 via OpenRouter — configuration, templates cas pédagogiques, alt-text, optimisation des coûts |
 | [openrouter-ecosystem-guide](../tutorials/openrouter-ecosystem-guide.md) | Routage DALL-E 3 / GPT-5 via OpenRouter — endpoints multiples, fallback, rate limiting et optimisation des coûts |
+
+## Approfondissements — comment décrire une image sans nommer son sujet ?
+
+Le [parcours historique](05-History/README.md) peut aussi se lire depuis la fin. Partez d’une [rosace](05-History/05-0g-Groupes-De-Rosace-Python.ipynb) et retrouvez les rotations ou les réflexions qui la laissent inchangée. Faites ensuite répéter le motif dans le plan. Les contraintes imposées par un réseau de translations expliquent pourquoi la symétrie d’une rosace isolée n’est pas toujours celle d’un pavage.
+
+La longueur de description pose une autre question. Combien d’information faut-il conserver pour reconstruire une image ? Dans [l’expérience Python](05-History/05-0e-MDL-Mesure-Unique-Python.ipynb) et sa [version C#](05-History/05-0e-MDL-Mesure-Unique-CSharp.ipynb), le même banc d’images donne un rapport de taille de 0,267 pour le plasma contre 1,000 pour le bruit. Cette mesure renseigne sur les régularités que le code exploite. Elle ne classe ni la beauté ni l’utilité pédagogique des images. Prolongez le calcul dans [le cours de compression](../../SciencesCalcul/Informatique/Compression/README.md), puis revenez aux illustrations dont le détail compte pour la compréhension.
 
 ## Technologies
 
@@ -241,7 +255,7 @@ flowchart TD
         A5["01-5 Qwen Image Edit : local"]
     end
     subgraph N2["2 · Éditer & pousser la qualité — 02-Advanced"]
-        B1["02-1 Qwen Edit : édition fine"]
+        B1["01-5b/c Qwen Edit : itérations et workflows"]
         B2["02-2 FLUX : génération haute qualité"]
         B3["02-4 Z-Image/Lumina : rapide"]
         B4["02-5 Bonsai : quantization ternaire ~7 GB"]
