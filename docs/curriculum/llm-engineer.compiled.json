@@ -551,7 +551,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb",
+          "path": "GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb",
           "title": "Controle par interpretabilite — direction du refus, ablation, unlearning",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -564,7 +564,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
+          "path": "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb",
           "title": "Surface d'attaque des outils MCP — le piège de la description",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -813,7 +813,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb",
+          "path": "GenAI/Security/Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb",
           "title": "Oversight-Scaling-Laws-Statistics-Python",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -826,7 +826,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics-Python.ipynb",
+          "path": "GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb",
           "title": "Oversight-Scaling-Laws-Analytics-Python",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -839,7 +839,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb",
+          "path": "GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb",
           "title": "Oversight — Scaling Laws sur le jeu de Nim (R12, validation framework)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -852,7 +852,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb",
+          "path": "GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb",
           "title": "Oversight-Scaling-Laws-Wargames-Python",
           "duration_minutes": 30,
           "kernel": "Python 3",

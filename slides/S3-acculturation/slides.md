@@ -2952,7 +2952,7 @@ au vert. Le sauvetage ne pouvait qu'ajouter une façon d'échouer.
 
 
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-Roslyn-Code-Guardrails-CSharp.ipynb">Vibe-Roslyn-Code-Guardrails-CSharp.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb">Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb</a>.</p>
 ---
 
 

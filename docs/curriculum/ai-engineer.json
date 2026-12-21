@@ -71,9 +71,9 @@
         "GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb",
         "GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb",
-        "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
-        "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
-        "GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb"
+        "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb",
+        "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb",
+        "GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb"
       ]
     },
     {
@@ -112,7 +112,7 @@
       ],
       "notebooks": [
         "GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb",
-        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
+        "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb"
       ]
