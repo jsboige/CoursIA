@@ -13,7 +13,9 @@ Lean 4 pur, dont l'aller-retour est prouvé et vérifié par le noyau de Lean
 recopié dans le dépôt : Lake le tire à la révision épinglée ci-dessous. Le lake
 porte deux modules : `CompressionDeflate`, qui importe le codec, et
 `DeflateCLI`, un programme compilé qui appelle ses fonctions publiques et
-imprime tailles, temps et messages d'erreur (voir l'en-tête du fichier).
+imprime tailles, en-têtes, sommes de contrôle et messages d'erreur (voir
+l'en-tête du fichier). Il n'imprime aucune durée : un temps mesuré dépend de la
+machine, et les sorties commitées du carnet doivent être reproductibles.
 
 ## Attribution et licence
 
@@ -60,7 +62,7 @@ lean_lib «CompressionDeflate»
 `@[extern]` : leur corps Lean est la spécification, et l'interpréteur du noyau
 Jupyter ne les évalue pas. Le carnet appelle donc ce programme par
 `IO.Process` (`./.lake/build/bin/deflate_cli <commande>`) et garde dans ses
-cellules ce que le noyau fait seul — `#check`, `#print axioms`, `example`.
+cellules ce que le noyau fait seul — `#check`, `#print axioms`, `theorem`.
 Même motif que `torchlean_lean` (carnet `Lean-11-TorchLean`). Le programme
 n'ajoute aucun algorithme : il prépare les échantillons, appelle les fonctions
 publiques de `Zip.Native`, et met en forme leurs résultats. -/

@@ -4,8 +4,10 @@ import CompressionDeflate
 # `deflate_cli` — moteur compilé du pli 03c
 
 Toutes les opérations DEFLATE, zlib et gzip montrées par le carnet
-`Compression_lean/Compression-03c-Deflate-zlib-Lean.ipynb` passent par cet
-exécutable, appelé depuis les cellules du noyau `lean4-wsl` par `IO.Process`.
+`Compression-03c-Deflate-zlib-Lean.ipynb` (rangé dans le dossier de la série,
+à côté de ce lac) passent par cet exécutable, appelé depuis les cellules du
+noyau `lean4-wsl` par `IO.Process`. Le noyau démarre à la racine de ce lac
+(`--cwd` de `wsl_papermill.py`) : le programme y est `./.lake/build/bin/deflate_cli`.
 
 **Pourquoi un exécutable.** Les primitives rapides de `lean-zip` sont marquées
 `@[extern]` : leur corps Lean est la spécification, et le programme compilé
@@ -14,11 +16,13 @@ une cellule `#eval` qui comprimerait un tableau d'octets n'appellerait pas le
 code réel. Même motif, même correctif que `torchlean_lean` (carnet
 `Lean-11-TorchLean`) : le lac compile un petit programme, le carnet lit ses
 sorties, et garde dans ses cellules ce que le noyau sait faire seul — `#check`,
-`#print axioms`, `example`.
+`#print axioms`, `theorem`.
 
-Le programme n'ajoute aucun algorithme : il prépare les échantillons, appelle
-les fonctions publiques de `Zip.Native`, et imprime tailles, temps et messages
-d'erreur.
+Le programme n'ajoute aucun algorithme : il prépare des échantillons, appelle
+les fonctions publiques de `Zip.Native` et met en forme leurs résultats :
+tailles, en-têtes, sommes de contrôle, messages d'erreur — aucune durée, car un
+temps mesuré dépend de la machine et les sorties commitées du carnet doivent
+être les mêmes d'une exécution à l'autre.
 -/
 
 namespace CompressionDeflateCLI
@@ -59,10 +63,10 @@ where
 
 /-- Chemin du corpus, relatif à la racine du dépôt. -/
 private def corpusRel : String :=
-  "GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
+  "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
 
 /-- Cherche le corpus en remontant depuis le répertoire courant (sept essais au
-plus), sans dépendre d'un chemin absolu. -/
+plus, cinq depuis la racine du lac), sans dépendre d'un chemin absolu. -/
 private def locateCorpus : IO (Option String) := do
   let mut dir := "."
   for _ in [:7] do
@@ -147,8 +151,10 @@ private def parseLevel (s : String) : IO UInt8 :=
 /-- Plafond par défaut de la bibliothèque : 1 Gio de sortie décompressée. -/
 def capDefault : Nat := 1024 * 1024 * 1024
 
-/-- Encodage par `lean-zip`. Niveau 0 : bloc stocké ; niveau 1 : Huffman fixe ;
-niveaux 2 à 4 : LZ77 paresseux ; à partir de 5 : Huffman dynamique. -/
+/-- Encodage par `lean-zip`. Niveau 0 : blocs stockés (non compressés) ;
+niveaux 1 à 10 : compression — 1 le plus rapide, 10 un parcours optimal par
+programmation dynamique (README de `lean-zip`) ; `lean-zip` se comporte comme
+10 au-delà de 10, et ce programme n'accepte que 0 à 10. -/
 def encodeWith (fmt : Fmt) (data : ByteArray) (level : UInt8) : ByteArray :=
   match fmt with
   | .zlib => ZlibEncode.compress data level
@@ -169,21 +175,15 @@ def decodeWith (fmt : Fmt) (data : ByteArray) (cap : Nat) : Except String ByteAr
     | .error e, _ => .error e
     | _, .error e => .error e
 
-/-- Un aller-retour : l'octet compressé, le décodage de production, les durées. -/
+/-- Un aller-retour : le flux compressé et son décodage de production. -/
 structure Round where
   out : ByteArray
   back : Except String ByteArray
-  msEncode : Nat
-  msDecode : Nat
 
 def roundTrip (fmt : Fmt) (data : ByteArray) (level : UInt8) (cap : Nat := capDefault) :
-    IO Round := do
-  let t0 ← IO.monoMsNow
+    Round :=
   let out := encodeWith fmt data level
-  let t1 ← IO.monoMsNow
-  let back := decodeWith fmt out cap
-  let t2 ← IO.monoMsNow
-  return ⟨out, back, t1 - t0, t2 - t1⟩
+  ⟨out, decodeWith fmt out cap⟩
 
 def Round.identical (r : Round) (data : ByteArray) : Bool :=
   match r.back with
@@ -238,17 +238,27 @@ def cmdCorpus : IO Unit := do
     IO.println (pad s.name 13 ++ pad s.kind 50 ++ pad (toString s.data.size) 8
       ++ hex32 (Crc32.Native.crc32 0 s.data))
 
+/-- Les deux sommes de contrôle d'un mot, calculées par le code **compilé** (les
+primitives `@[extern]` de `lean-zip`). Le carnet compare ces valeurs à celles que
+l'interpréteur du noyau rend sur le même mot : l'interpréteur évalue le corps
+Lean de référence, l'exécutable appelle le C. -/
+def cmdChecksums (word : String) : IO Unit := do
+  let b := word.toUTF8
+  IO.println s!"mot : {word} ({b.size} octets)"
+  IO.println s!"CRC-32   (compilé) : {hex32 (Crc32.Native.crc32 0 b)}"
+  IO.println s!"Adler-32 (compilé) : {hex32 (Adler32.Native.adler32 1 b)}"
+
 def cmdRoundtrip : IO Unit := do
   let (_, samples) ← buildSamples
   IO.println (pad "échantillon" 13 ++ pad "niv" 5 ++ pad "entrée" 8
-    ++ pad "brut" 14 ++ pad "zlib" 14 ++ pad "gzip" 14 ++ "identique brut/zlib/gzip")
+    ++ pad "brut" 10 ++ pad "zlib" 10 ++ pad "gzip" 10 ++ "identique brut/zlib/gzip")
   for s in samples do
     for level in [1, 6] do
-      let rs ← List.mapM (fun f => roundTrip f s.data level) allFmts
-      let cells := rs.map (fun r => toString r.out.size ++ " / " ++ toString r.msEncode ++ " ms")
+      let rs := allFmts.map (fun f => roundTrip f s.data level)
+      let cells := rs.map (fun r => toString r.out.size)
       let oks := String.intercalate "/" (rs.map (fun r => oui (r.identical s.data)))
       IO.println (pad s.name 13 ++ pad (toString level) 5 ++ pad (toString s.data.size) 8
-        ++ cells.foldl (fun acc c => acc ++ pad c 14) "" ++ oks)
+        ++ cells.foldl (fun acc c => acc ++ pad c 10) "" ++ oks)
 
 def cmdSizes (name : String) (levels : List UInt8) : IO Unit := do
   let (_, samples) ← buildSamples
@@ -256,7 +266,7 @@ def cmdSizes (name : String) (levels : List UInt8) : IO Unit := do
   IO.println s!"{s.name} : {s.data.size} octets — taille compressée (octets), ratio en %"
   IO.println (pad "niveau" 7 ++ pad "brut" 18 ++ pad "zlib" 18 ++ "gzip")
   for level in levels do
-    let rs ← List.mapM (fun f => roundTrip f s.data level) allFmts
+    let rs := allFmts.map (fun f => roundTrip f s.data level)
     let cells := rs.map (fun r =>
       toString r.out.size ++ " (" ++ ratio s.data.size r.out.size ++ ")")
     IO.println (pad (toString level) 7
@@ -387,6 +397,7 @@ def cmdInteropVerify (dir : String) : IO UInt32 := do
 private def usage : IO Unit := do
   IO.println "deflate_cli <commande>"
   IO.println "  corpus                          les échantillons et leur CRC-32"
+  IO.println "  checksums <mot>                 CRC-32 et Adler-32 d'un mot, par le code compilé"
   IO.println "  roundtrip                       brut, zlib, gzip : tailles et aller-retour, niveaux 1 et 6"
   IO.println "  sizes <échantillon> [niveaux]   tailles compressées par niveau (défaut : 0 1 6)"
   IO.println "  header <zlib|gzip|brut> <niveau> <échantillon>"
@@ -399,6 +410,7 @@ private def usage : IO Unit := do
 def run (args : List String) : IO UInt32 := do
   match args with
   | ["corpus"] => cmdCorpus; return 0
+  | ["checksums", word] => cmdChecksums word; return 0
   | ["roundtrip"] => cmdRoundtrip; return 0
   | ["sizes", name] => cmdSizes name [0, 1, 6]; return 0
   | "sizes" :: name :: levels => cmdSizes name (← levels.mapM parseLevel); return 0
