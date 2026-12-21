@@ -1,111 +1,89 @@
-# Stratégie TrendFilteredMeanReversion
+# TrendFilteredMeanReversion — pourquoi 59 gains sur 84 ne suffisent-ils pas ?
 
-**Statut** : ❌ PLAFOND STRUCTUREL CONFIRMÉ — Contre-exemple à des fins pédagogiques
+[↑ Projets QuantConnect](../README.md) · [Programme LEAN](main.py) · [Carnet de recherche](research.ipynb) · [Pistes d’exploration](OPTIMIZATION_BACKLOG.md)
 
-## Performance
+Une opération gagnante rapporte en moyenne 1,16 %. Une opération perdante coûte 1,52 %. Sur les 84 positions closes, 59 ont gagné. En pondérant les deux moyennes par ces fréquences, on trouve environ **+0,36 % par opération**. Alors pourquoi la croissance annuelle reste-t-elle sous les 3 % quand SPY approche les 13 % ?
 
-Mesure QC Cloud du `main.py` actuel (v1.0) sur sa fenêtre codée, avec un témoin SPY achat-conservation dans les mêmes conditions (modèle de courtage déclaré dans le code, frais inclus, données journalières) :
+Le calcul a laissé de côté presque tout le calendrier. Pendant près de neuf jours sur dix, la stratégie attend en liquidités. Pour juger de la qualité du signal, il faut étudier à la fois les jours choisis et ceux qui séparent deux achats.
+
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). [Suivez une position jusqu’au cinquième jour](#objectif--acheter-un-repli-dans-une-hausse), puis [comparez les deux portefeuilles](#résultats--compter-aussi-les-jours-sans-position). Dans le carnet, [remplacez le signal par des dates tirées au sort](#fichiers--trois-contre-épreuves-dans-le-carnet) pour distinguer fréquence de réussite et rendement moyen.
+
+## Objectif — acheter un repli dans une hausse
+
+La règle combine deux horizons. Pour que la tendance de fond autorise un achat, SPY doit coter au-dessus de sa moyenne mobile simple sur 200 séances. Pour que le recul récent paraisse assez prononcé, l’indice de force relative sur deux périodes, ou RSI(2), doit descendre sous 10. Quand les deux conditions sont réunies, [le programme](main.py) vise 100 % du portefeuille sur SPY.
+
+Prenons un cours de 101, une moyenne longue de 100 et un RSI à 9. L’achat est permis. Si le cours dépasse sa moyenne sur cinq séances ou si le RSI dépasse 70, le programme demande la vente. À défaut, il sort lorsque le compteur a avancé de cinq observations de SPY depuis l’entrée.
+
+Garder le cours sous la moyenne courte et le RSI à 9 permet de tester le cas limite. Une entrée au premier appel conduit à une vente au sixième. La fonction s’arrête après cette instruction. Un nouvel achat peut intervenir au septième appel si la position est soldée et si les conditions persistent.
+
+## Résultats — compter aussi les jours sans position
+
+Les simulations QC du 12 novembre 2026 comparent la version 1.0 et SPY détenu en continu, avec les mêmes données journalières et le même modèle de courtage, frais inclus.
 
 | Métrique | TrendFilteredMeanReversion | Témoin SPY |
 |----------|----------------------------|------------|
-| Sharpe Ratio | **-0** (arrondi QC au millième : négatif, inférieur à 0,0005 en valeur absolue) | 0,535 |
+| Sharpe QC | **-0** (arrondi QC au millième, négatif et inférieur à 0,0005 en valeur absolue) | 0,535 |
 | CAGR | 2,99 % | 12,99 % |
-| Drawdown maximum | 11,4 % | 33,5 % |
+| Pire baisse | 11,4 % | 33,5 % |
 | PSR | 0,006 % | 3,08 % |
 | Beta | 0,112 | 0,994 |
-| Trades clos | 84 (8,4 par an) | — |
+| Opérations closes | 84 (8,4 par an) | — |
 | Taux de réussite | 70,2 % (59 sur 84) | — |
 | Gain moyen / perte moyenne | 1,16 % / -1,52 % | — |
-| Durée moyenne d'un trade | 4,4 jours | — |
+| Durée moyenne d’une opération | 4,4 jours | — |
 | Période | 2015-01-01 → 2024-12-31 | 2015-01-01 → 2024-12-31 |
 
-*Backtests du 2026-11-12 : projet 39308942, backtest `05c344893b49fb8f28b303efb85f14cb` (stratégie) ; projet 39308949, backtest `e52d55fd4812e0542585f11a3c9ecca4` (témoin SPY). La position est ouverte environ 10 % des jours calendaires de la fenêtre (somme des durées des 84 trades).*
+Les durées cumulées représentent environ 10 % des jours calendaires. Un faible temps de présence réduit l’exposition aux baisses comme aux hausses. La stratégie affiche ainsi un recul maximal de 11,4 % et une volatilité annualisée de 4,9 %. Le résultat dépend aussi de la rémunération du capital disponible entre deux opérations.
 
-Les chiffres publiés jusqu'ici (Sharpe -0,016, CAGR 3,4 %, MaxDD 11,4 %, « 2015-2026 ») ne citaient ni projet ni date, et annonçaient une fenêtre plus longue que celle du code. La mesure ci-dessus les remplace ; le tableau des versions plus bas reste un historique non re-mesuré.
+## Fichiers — trois contre-épreuves dans le carnet
 
-## Pourquoi cette stratégie a échoué
+Dans [`research.ipynb`](research.ipynb), les données du 2 janvier 2015 au 30 décembre 2025 couvrent 2 765 séances. Le premier essai est investi 9,2 % du temps. Le carnet fait varier le seuil, la durée de calcul du RSI, le nombre de fonds et la présence du filtre de tendance. Poursuivre au-delà du premier bilan pour lire les trois expériences de contrôle.
 
-### Cause racine : arbitrage fréquence vs. qualité du signal
+**1. Appliquer le même taux aux deux portefeuilles.** La première comparaison retirait 3 % à la croissance de la stratégie et rien à celle de SPY. Les colonnes de la contre-épreuve H-A rétablissent la même convention pour tous. Le rendement des bons du Trésor retenu sur la période vaut en moyenne 1,96 % par an.
 
-Cette stratégie combine :
-1. **RSI(2) < 10** : signal de survente extrême (repli)
-2. **Filtre SMA200** : ne trader qu'en marché haussier
-3. **Time stop 5 jours** : sortie si le signal ne se matérialise pas
+| Portefeuille | Croissance annualisée | Pire baisse | Croissance moins 3 %, divisée par la volatilité | Croissance divisée par la volatilité | Sharpe des rendements journaliers en excès des bons du Trésor |
+|---|---:|---:|---:|---:|---:|
+| RSI, liquidités à 0 % | 2,7 % | −15,5 % | −0,054 | 0,477 | 0,152 |
+| RSI, liquidités rémunérées | 4,5 % | −12,4 % | 0,267 | 0,798 | 0,463 |
+| SPY détenu | 13,5 % | −33,7 % | 0,591 | 0,759 | 0,693 |
 
-**Le problème** : c'est un **signal valide** (70 % de trades gagnants mesurés) mais qui survient **trop rarement** (8,4 trades par an mesurés).
+**2. Tirer les dates d’entrée au sort.** H-B observe 82 opérations d’une durée moyenne de 3,1 jours. Pour chaque tirage, les dates témoins appartiennent elles aussi à une période où le cours dépasse sa moyenne longue, avec les mêmes durées de détention. Sur 2 000 tirages, quelle proportion fait au moins aussi bien que le signal ?
 
-### Décomposition des performances
+| Critère | Signal | Médiane des tirages | p |
+|---|---:|---:|---:|
+| Fréquence de réussite | 73,2 % | 59,8 % | 0,009 |
+| Rendement moyen par opération | 0,373 % | 0,162 % | 0,083 |
 
-Historique des itérations, chiffres non datés et sans projet cité, annoncés sur « 2015-2026 » et non re-mesurés (seule la v1.0 est le code actuel, mesurée plus haut) :
+Le signal gagne plus souvent que les entrées aléatoires dans cette expérience. Pour le gain moyen, l’écart reste incertain au seuil de 5 %. Les deux conclusions peuvent coexister dès que les pertes et les gains ont des amplitudes différentes.
+
+**3. Contrôler le retour à la moyenne.** Dans H-C, une marche aléatoire synthétique conservant la dérive de SPY produit déjà 60,3 % de gains. À mesure que l’on renforce la tendance des variations à s’inverser, le Sharpe monte de −0,033 en moyenne sans retour à la moyenne à 0,564 pour un coefficient de −0,20. Cet essai teste la sensibilité du moteur à une propriété connue des cours simulés.
+
+## Exécution
+
+Avec [LEAN et les données de SPY](../../GETTING-STARTED.md), lancer depuis la racine du dépôt.
+
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendFilteredMeanReversion"
+```
+
+Le code fixe la période 2015–2024, un capital de 100 000 et 200 séances d’initialisation. Rapprocher les traces `ENTRY` et `EXIT` du journal des ordres. La simulation de référence du projet `39308942` porte l’identifiant `05c344893b49fb8f28b303efb85f14cb`. Le témoin du projet `39308949` porte l’identifiant `e52d55fd4812e0542585f11a3c9ecca4`.
+
+<details>
+<summary>Retrouver les anciens essais et leurs limites</summary>
 
 | Version | Signal | Sharpe | Transactions/an | Taux de réussite | Max DD |
 |---------|--------|--------|-----------------|------------------|--------|
 | v1.0 | RSI(2) < 10 | -0.016 | ~9 | 73% | 11.4% |
 | v2.0 | RSI(2) < 20 | -0.002 | ~31 | 71% | 16.2% |
 | v3.0 | RSI(3) < 15 | -0.050 | ~12 | 72% | 10.3% |
-| v4.0 | Multi-instrument (3x) | -0.129 | ~27 | 65% | 18.5% |
+| v4.0 | SPY, QQQ et IWM | -0.129 | ~27 | 65% | 18.5% |
 
-**Schéma observé** :
-- **Signal strict** (RSI<10) = haute qualité mais trop rare
-- **Signal laxiste** (RSI<20) = plus fréquent mais de moindre qualité
-- **Multi-instrument** = plus de transactions mais dilue l'avantage + risque de corrélation accru
+Ces chiffres annoncés pour 2015–2026, dont la croissance de 3,4 % de la première version, n’ont pas d’identifiant de simulation. Le [journal des essais](OPTIMIZATION_BACKLOG.md) laissait encore ouverte l’extension à plusieurs fonds. Pour cette variante, le tableau et le commentaire du programme donnent des baisses différentes, 18,5 % et 14,4 %. Dans le carnet, la répartition sur trois fonds donne encore une autre mesure, −15,7 % de recul et un Sharpe de −0,284. Ajouter des fonds corrélés ne multiplie pas d’autant les occasions indépendantes.
 
-### Cause de l'échec : cash drag (coût de détention de liquidités)
-
-| Métrique | Valeur |
-|----------|--------|
-| Temps en liquidités | ~90 % (mesuré : position ouverte ~10 % des jours calendaires) |
-| Rendement du cash (2015-2024) | ~0% (aucun intérêt perçu) |
-| Taux sans risque (T-bills) | 2-5% annualisé |
-
-**Le problème structurel** :
-- La stratégie est en liquidités environ 90 % du temps
-- Le cash rapporte 0 % tandis que le sans risque (T-bills) rapporte 2-5 %
-- Ce **coût d'opportunité** crée un alpha négatif
-- Même avec 70 % de trades gagnants, le cash drag détruit la performance
-
-### Pourquoi le multi-instrument a échoué (v4.0)
-
-Nous avons testé SPY + QQQ + IWM pour augmenter les opportunités :
-- **Hypothèse** : 3x plus d'instruments = 3x plus de signaux
-- **Réalité** : les signaux sont corrélés (les 3 se déclenchent ensemble) + la qualité individuelle baisse
-- **Résultat** : Sharpe -0.129 (pire que la baseline)
-
-### Leçons apprises
-
-1. **Qualité vs. fréquence du signal est un véritable arbitrage** : on ne peut pas avoir les deux
-2. **Le cash drag n'est pas théorique** : être en liquidités ~90 % du temps = -2 à -5 % annualisé vs. T-bills
-3. **Multi-instrument ≠ signaux indépendants** : des marchés corrélés n'augmentent pas les vraies opportunités
-4. **Savoir quand s'arrêter** : nous avons testé RSI(2), RSI(3), RSI(7), multi-instrument — tous ont échoué
-5. **Dépendance au régime** : cette stratégie ne fonctionne qu'en marchés haussiers avec replis francs (rares)
-
-## Quand cette approche PEUT fonctionner
-
-Des stratégies similaires peuvent fonctionner en :
-- **Marchés baissiers** : les replis de RSI sont plus fréquents
-- **Forte volatilité** : lectures RSI plus extrêmes
-- **Screening d'actions individuelles** : sélectionner les meilleurs setups (non systématique)
-- **Autres classes d'actifs** : crypto, FX où le retour à la moyenne est plus fort
-
-**Pour SPY (2015-2024, fenêtre mesurée)** : plafond structurel confirmé.
-
-## Valeur pédagogique
-
-Cette stratégie illustre :
-- ❌ L'importance de la **fréquence du signal** dans la conception de stratégie
-- ❌ Le **cash drag** comme coût caché (notamment vs. taux sans risque)
-- ❌ Quand déclarer un **plafond structurel** (après tests exhaustifs)
-- ❌ Le **piège des 70 % de réussite** : taux de réussite élevé ≠ rentabilité si les trades sont trop rares
+</details>
 
 ## Références
 
-- **OPTIMIZATION_BACKLOG.md** : historique complet des itérations (v1.0-v4.0)
-- **MeanReversion** : stratégie similaire avec des paramètres différents
-
----
-
-**Note** : cette stratégie a un signal valide mais est structurellement non rentable à cause du cash drag. Elle sert de leçon sur le coût d'opportunité et la fréquence du signal.
-
----
-
-*Version anglaise préservée dans [README.en.md](README.en.md).*
+Pour voir comment une même séance peut justifier à la fois la sortie et la conservation d’un titre, poursuivre avec [MeanReversion](../MeanReversion/README.md). La [version anglaise](README.en.md) conserve la présentation antérieure.
