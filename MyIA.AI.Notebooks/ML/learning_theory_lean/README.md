@@ -19,7 +19,7 @@ fondamentaux de **théorie de l'apprentissage** sous un même umbrella général
    agnostic** (`Agnostic.lean`, itération 2) — toutes deux **0-sorry**.
 3. **Module `GradientFlow`** — digestion #13106 (forme formalisation) :
    mécanique du **gradient profond** du notebook
-   `4.2-ConvNet-Profonde-Residuelles`. Si chaque bloc contracte la dérivée
+   `CV-02-ConvNet-Profonde-Residuelles-Python`. Si chaque bloc contracte la dérivée
    (`|f'_k| ≤ c`), une pile *plain* voit sa dérivée bornée par `c ^ n`
    (évanouissement exponentiel, ancre `0,4 ^ 20 < 1e-7`) tandis qu'une pile de
    blocs *résiduels* `h ↦ h + f h` la voit **minorée** par `(1-c) ^ n` (survie,
@@ -437,7 +437,7 @@ Exposition par la moitié :
 
 - **Moitié `Perceptron`** — [`02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb`](../DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) (companion natif, kernel `lean4-wsl`) : la borne de Novikoff, ses deux lemmes de croissance et le témoin de saturation `#check`és et exécutés en direct depuis le lake, avec la dynamique rejouée sur des entiers (issue #13199). [`2.8c`](../DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb) en simule le témoin en Python.
 - **Moitié `PacLearning`** — [`02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb`](../DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb) (companion natif, kernel `lean4-wsl`) : Hoeffding, borne de l'union, ERM, complexité d'échantillon, déclaration par déclaration ; le pendant empirique en est [`MLC-08-Theorie-PAC-Python`](../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) (issue #4294).
-- **Moitié `GradientFlow`** — [`04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb`](../DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb) (companion natif, kernel `lean4-wsl`) : la paire plafond/plancher `c ^ n` vs `(1-c) ^ n`, l'anti-inégalité triangulaire et les ancres numériques `#check`és depuis le lake, avec le balayage en profondeur rejoué en `Float` (See #13106). [`4.2-ConvNet-Profonde-Residuelles`](../DataScienceWithAgents/04-Vision/4.2-ConvNet-Profonde-Residuelles.ipynb) en mesure le facteur ≈ 0,4/bloc.
+- **Moitié `GradientFlow`** — [`04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb`](../DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb) (companion natif, kernel `lean4-wsl`) : la paire plafond/plancher `c ^ n` vs `(1-c) ^ n`, l'anti-inégalité triangulaire et les ancres numériques `#check`és depuis le lake, avec le balayage en profondeur rejoué en `Float` (See #13106). [`CV-02-ConvNet-Profonde-Residuelles-Python`](../DataScienceWithAgents/04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) en mesure le facteur ≈ 0,4/bloc.
 
 **Compagnons kernel Lean (`lean4-wsl`)** — le lake exécuté déclaration par
 déclaration dans un notebook :
