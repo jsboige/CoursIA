@@ -31,6 +31,12 @@ Ce module se lit à plusieurs vitesses, et le choix vous appartient.
 
 Le principe général — les vitesses de lecture et comment les reconnaître dans un README de série — est exposé dans [Choisir sa vitesse de lecture](../../../README.md#choisir-sa-vitesse-de-lecture).
 
+### Du premier appel à une séance entière
+
+La configuration est prête pour votre exercice quand vous pouvez expliquer quel programme va traiter une demande, avec quel modèle, et où retrouver le résultat. Commencez par un appel court. Dans [le carnet de validation](GenAIEnv-00-4-Environment-Validation-Python.ipynb), distinguez une authentification refusée, un intermédiaire incapable de joindre son service et une adresse pour laquelle rien n’est disponible. Un essai réussi depuis le terminal renseigne sur ce terminal. Reprenez-le dans le noyau du carnet qui devra utiliser le service.
+
+Pour un atelier collectif, cette vérification est nécessaire à chaque poste, mais la question devient ensuite commune. Si tous les groupes lancent leur génération en même temps, où iront les calculs et qui pourra les terminer ? Les derniers carnets vous placent du côté de la personne qui prépare les ressources.
+
 ## Parcours principal
 
 | # | Notebook | Ce qu'on y apprend |
@@ -46,7 +52,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 | 9 | [GenAIEnv-00-9-File-de-reservation-et-equite-Python](GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) | Partager une carte GPU entre plusieurs agents : l'ordre de service de la file, le verdict de la porte et le routage vers une autre machine |
 | 10 | [GenAIEnv-00-10-Job-et-observabilite-Python](GenAIEnv-00-10-Job-et-observabilite-Python.ipynb) | Lancer un job sous les plafonds du lanceur et lire ce qu'il laisse : verdict d'admission, journal, code de retour |
 
-Trois carnets de la série couvrent le **partage d'une carte GPU entre plusieurs agents** : le carnet 00-8 pose la porte d'admission, le carnet 00-9 la file de réservation, le carnet 00-10 le lancement et son observabilité. Ils ne sont pas nécessaires à un poste qui n'exploite qu'une seule carte, mais ils sont le mode d'emploi de la régie : la porte, la file, puis la trace.
+Trois carnets de la série couvrent le **partage d'une carte GPU entre plusieurs agents** : le carnet 00-8 pose la porte d'admission, le carnet 00-9 la file de réservation, le carnet 00-10 le lancement et son observabilité. Ils ne sont pas nécessaires à des essais individuels hors régie partagée, mais ils sont le mode d'emploi de la régie : la porte, la file, puis la trace.
 
 ## Approfondissements
 
@@ -58,6 +64,12 @@ Aucun carnet de ce module ne porte de palier lettré : toutes les entrées du pa
 | [SWITCH_COMMANDS.md](SWITCH_COMMANDS.md) | Les commandes de bascule entre configurations de services, avec l'état attendu de chacun |
 
 Le module porte enfin deux outils d'exploitation, que les carnets de ce dossier n'invoquent pas : `validate_auth.py` contrôle le jeton d'accès ComfyUI auprès du service, et `param_guard.py` consulte la matrice mesurée `param_matrix.json` pour signaler les paramètres qu'un modèle refuse ou ignore, au lieu de laisser passer un 400 ou un silence.
+
+### Pourquoi une machine joignable peut-elle refuser un travail ?
+
+[L’admission](GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) confronte la demande à la charge mémoire engagée sur l’hôte et à la marge disponible au moment du contrôle. Rejouez les cas juste en dessous, au seuil et juste au-dessus. [La réservation](GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) ajoute la dimension du temps. La tête de file, la détention d’un créneau et la possibilité d’exécuter ailleurs sont trois renseignements différents.
+
+Dans [le suivi d’un travail](GenAIEnv-00-10-Job-et-observabilite-Python.ipynb), un refus avant la création du processus enfant donne le code 5. Le second scénario lance le processus, récupère sa trace et se termine avec le code 0. Retrouvez ensuite l’occupation mesurée et comparez-la à l’état déclaré. À la fin de la séance, chaque groupe devrait pouvoir relier sa demande à un calcul observé et au fichier produit. Ces exercices permettent de raisonner sur les cas documentés sans lancer collectivement une charge réelle.
 
 ## Prérequis & environnement
 
