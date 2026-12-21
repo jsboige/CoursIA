@@ -2,6 +2,12 @@
 
 Définitions de types partagées en Lean 4, utilisées par plusieurs projets Lean de GameTheory. Projet Lake **autonome et self-contained** (zéro dépendance, cœur Lean uniquement) — fournit des définitions de référence recopiées dans les notebooks d'enseignement ; `lake build` est le chemin de vérification (localement et en CI).
 
+## Comment lire ce README — de la matrice au profil de stratégies
+
+Les lignes et les colonnes d’une matrice de gains ont des rôles différents. Une ligne seule ne détermine aucune récompense. Il faut donner à chaque joueur une action pour former le profil sur lequel on évalue les gains. Dans le [carnet des définitions](../GameTheory-02b-Lean-Definitions-Lean.ipynb), retrouvez ces trois objets dans les types Lean.
+
+Pour tester une déviation, choisissez un joueur, gardez les actions de tous les autres et remplacez seulement la sienne. L’équilibre exige une comparaison de gains pour chaque déviation ainsi construite. La simple possibilité d’une amélioration collective n’entre pas dans cette définition.
+
 ## Statut
 
 - **Type** : Projet Lake autonome (`lakefile.toml`, `lean-toolchain` pinné `v4.33.0`, `lake-manifest.json`)
@@ -75,6 +81,10 @@ flowchart TD
     PROJ --> SM
     PROJ --> CGT
 ```
+
+## Approfondissements — passer de la vérification à l’existence
+
+Écrire qu’un profil donné satisfait toutes les inégalités laisse ouverte la question de savoir s’il en existe un. Le [carnet sur l’existence de Nash](../GameTheory-04b-Lean-NashExistence-Lean.ipynb) permet de suivre le changement de quantificateur et le passage aux stratégies mixtes. En choix social, repérez de même quand un énoncé concerne un profil de préférences fixé et quand il porte sur toutes les façons d’agréger les préférences.
 
 ## Les deux preuves d'Arrow et de Sen : ce que chacune établit
 
