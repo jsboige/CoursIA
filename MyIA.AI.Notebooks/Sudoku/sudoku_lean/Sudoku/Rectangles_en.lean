@@ -720,7 +720,7 @@ structure AvoidableRectangle [DecidableEq ι] (scopes : Scopes ι)
   /-- The two values are distinct. -/
   values_ne : a ≠ b
   /-- The current state extends the initial state. -/
-  extends : State.Extends initial current
+  current_extends_initial : State.Extends initial current
   /-- No corner is an initial clue. -/
   initial_free : ∀ x ∈ rectangleCorners geometry.corner, initial x = none
   /-- Corner `0` carries the second value. -/
@@ -757,9 +757,9 @@ theorem avoidable_rectangle_elim_justified [DecidableEq ι] [DecidableEq V]
     · exact Or.inl h2
     · exact Or.inr hval
   obtain ⟨τ, hτ, hne⟩ := R.geometry.exists_swapped R.a R.b R.values_ne σ hstate
-    R.extends R.initial_free hvals
+    R.current_extends_initial R.initial_free hvals
   obtain ⟨σ₀, _, hunique⟩ := State.hasUniqueSolution_iff.mp hUniq
-  exact hne ((hunique τ hτ).trans (hunique σ (State.compatible_of_extends R.extends hstate)).symm)
+  exact hne ((hunique τ hτ).trans (hunique σ (State.compatible_of_extends R.current_extends_initial hstate)).symm)
 
 /-- A justified avoidable elimination preserves exactly the solutions compatible
     with the current state. -/
@@ -797,7 +797,7 @@ def avoidableRectangleWitness :
   a := 1
   b := 0
   values_ne := by decide
-  extends := by
+  current_extends_initial := by
     intro x v hx
     by_cases h0 : x = 0
     · subst x
@@ -835,7 +835,7 @@ def avoidableRectangleCounterexample :
   a := 0
   b := 1
   values_ne := by decide
-  extends := by
+  current_extends_initial := by
     intro x v hx
     by_cases h0 : x = 0
     · subst x
@@ -865,7 +865,7 @@ theorem avoidable_rectangle_counterexample_not_justified :
   | elim hElim =>
       have hstate : State.Compatible rectangleExampleScopes avoidableRectangleCounterState
           rectangleSolutionOne :=
-        State.compatible_of_extends avoidableRectangleCounterexample.extends (by decide)
+        State.compatible_of_extends avoidableRectangleCounterexample.current_extends_initial (by decide)
       exact hElim rectangleSolutionOne
         ((compatible_candidateBoard_iff _ _ _).mpr hstate) rfl
 
