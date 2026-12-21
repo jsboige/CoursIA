@@ -2,6 +2,7 @@
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: 'Z3 décide la consistance des deux côtés : z3-solver 5.4.1.0
@@ -12,3 +13,4 @@
     reset peut différer, les sorties et la prose indiquent les valeurs de chaque exécution.
   - L’incision est gloutonne locale, non un optimum global ; sept prédicats finis
     sont testés, sans prétendre établir les postulats AGM généraux.
+  - "2026-12-18 (myia-po-2027:CoursIA) #32671 (station 3b) : TROISIEME COTE ajoutee a la paire, carnet Rust evcxr (Z3 par la crate z3 0.24.0), 31 cellules dont 13 de code aux indices 2..14, 0 erreur, duree Papermill 57,18 s, id nb-e2f388879f. Parite 11/13 cellules de code identiques au Python. Les 2 ecarts : cellule 1 (banniere z3 5.4.1.0 / crate z3 0.24.0, rand 0.8.8 StdRng) et cellule 20 (temoin reset revise +18.0 contre -15.0 et +432.0 contre +465.0 en Python ; revise +450.0 et refus -765.0 inchanges des deux cotes, ecart revision/refus +1215.0). Markdown : 10/18 cellules identiques au Python ; les 8 ecarts portent l'en-tete Rust, la banniere de crate, les valeurs du temoin reset ou l'enonce de l'exercice 3. Conformite portee par rust_conformance.d/gametheory-13e-revision-croyances.yaml : 83 mesures, temoins rejoues."
