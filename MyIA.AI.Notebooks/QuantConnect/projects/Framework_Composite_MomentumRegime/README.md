@@ -42,7 +42,7 @@ RegimeSwitching réexamine son allocation au changement de mois et au changement
 
 ### Lire le carnet avant de comparer les simulations
 
-[`quantbook.ipynb`](quantbook.ipynb) affiche 7 741 lignes chargées puis 3 717 jours. Vérifier la couverture de chaque fonds séparément. Le carnet donne, pour un partage 55/45, un Sharpe de 0,613, une croissance annualisée de 10 % et une pire baisse de −24 %. Pour 60/40, les valeurs sont 0,596, 9,9 % et −25,1 %.
+[`quantbook.ipynb`](quantbook.ipynb) affiche 7 741 observations au chargement puis 3 717 jours de marché. Vérifier la couverture de chaque fonds séparément. Le carnet donne, pour un partage 55/45, un Sharpe de 0,613, une croissance annualisée de 10 % et une pire baisse de −24 %. Pour 60/40, les valeurs sont 0,596, 9,9 % et −25,1 %.
 
 Le calcul applique le signal au rendement du jour même, avec un risque d’anticipation. Le compteur `rebal_freq` ne pilote pas les poids. Le calcul simplifié de l’indice de force relative et les poids fixes en hausse diffèrent également des règles de l’algorithme. Avant de choisir une proportion, décaler les signaux d’une séance et vérifier sur quelles dates les positions changent réellement.
 
