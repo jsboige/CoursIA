@@ -68,6 +68,7 @@ jobs:
           # compare est celui de la PR, pas celui d'un commit de fusion.
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+          filter: blob:none
 
       - uses: actions/setup-python@v5
         with:
