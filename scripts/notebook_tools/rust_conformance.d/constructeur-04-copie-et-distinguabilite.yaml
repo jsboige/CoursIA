@@ -1,0 +1,70 @@
+- name: "Constructeur-04 Copie et distinguabilite"
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb
+  measures:
+    - id: copie_classique
+      description: "Images des deux etats de base par le copieur CNOT"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 2, pattern: 'Copie classique : 0 -> 00, 1 -> 11', transform: text_lf}
+        csharp: {cell: 2, pattern: 'Copie classique : 0 -> 00, 1 -> 11', transform: text_lf}
+        rust: {cell: 2, pattern: 'Copie classique : 0 -> 00, 1 -> 11', transform: text_lf}
+    - id: orthogonalite_porte
+      description: "Ecart maximal de CNOT transposee CNOT a l'identite"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 2, pattern: 'Orthogonalite de la porte \(ecart max\) : ([0-9.]+)', transform: float}
+        csharp: {cell: 2, pattern: 'Orthogonalite de la porte \(ecart max\) : ([0-9.]+)', transform: float}
+        rust: {cell: 2, pattern: 'Orthogonalite de la porte \(ecart max\) : ([0-9.]+)', transform: float}
+    - id: gram_apres_copie
+      description: "Matrice de Gram des deux sorties du copieur classique"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 2, pattern: 'Gram apres copie : (\[\[1, 0\], \[0, 1\]\])', transform: text_lf}
+        csharp: {cell: 2, pattern: 'Gram apres copie : (\[\[1, 0\], \[0, 1\]\])', transform: text_lf}
+        rust: {cell: 2, pattern: 'Gram apres copie : (\[\[1, 0\], \[0, 1\]\])', transform: text_lf}
+    - id: table_test_gram
+      description: "Table complete du test de Gram sur cinq angles"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 7, pattern: '(theta \| s \| s\^2 \| \|s - s\^2\| \| copie exacte\r?\n\s*0 \|[^\n]*\r?\n\s*30 \|[^\n]*\r?\n\s*45 \|[^\n]*\r?\n\s*60 \|[^\n]*\r?\n\s*90 \|[^\n]*)', transform: text_lf}
+        csharp: {cell: 7, pattern: '(theta \| s \| s\^2 \| \|s - s\^2\| \| copie exacte\r?\n\s*0 \|[^\n]*\r?\n\s*30 \|[^\n]*\r?\n\s*45 \|[^\n]*\r?\n\s*60 \|[^\n]*\r?\n\s*90 \|[^\n]*)', transform: text_lf}
+        rust: {cell: 7, pattern: '(theta \| s \| s\^2 \| \|s - s\^2\| \| copie exacte\r?\n\s*0 \|[^\n]*\r?\n\s*30 \|[^\n]*\r?\n\s*45 \|[^\n]*\r?\n\s*60 \|[^\n]*\r?\n\s*90 \|[^\n]*)', transform: text_lf}
+    - id: test_gram_45_ecart
+      description: "Ecart entre s et s au carre a 45 degres"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 7, pattern: '(?m)^\s*45 \|\s+[0-9.]+ \|\s+[0-9.]+ \|\s+([0-9.]+) \|', transform: float}
+        csharp: {cell: 7, pattern: '(?m)^\s*45 \|\s+[0-9.]+ \|\s+[0-9.]+ \|\s+([0-9.]+) \|', transform: float}
+        rust: {cell: 7, pattern: '(?m)^\s*45 \|\s+[0-9.]+ \|\s+[0-9.]+ \|\s+([0-9.]+) \|', transform: float}
+    - id: copie_plus_ligne
+      description: "Fidelites des deux registres et ecart au produit pour l'etat plus"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 12, pattern: 'copie de \|\+\> par CNOT : fidelite 0\.500000 et 0\.500000 \| ecart au produit ([0-9.]+)', transform: float}
+        csharp: {cell: 12, pattern: 'copie de \|\+\> par CNOT : fidelite 0\.500000 et 0\.500000 \| ecart au produit ([0-9.]+)', transform: float}
+        rust: {cell: 12, pattern: 'copie de \|\+\> par CNOT : fidelite 0\.500000 et 0\.500000 \| ecart au produit ([0-9.]+)', transform: float}
+    - id: succes_orthogonale
+      description: "Probabilite optimale de distinction de la paire orthogonale"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 12, pattern: 'distinguer \|0> et \|1> : s = ([0-9.]+) \| succes optimal 1\.000000', transform: float}
+        csharp: {cell: 12, pattern: 'distinguer \|0> et \|1> : s = ([0-9.]+) \| succes optimal 1\.000000', transform: float}
+        rust: {cell: 12, pattern: 'distinguer \|0> et \|1> : s = ([0-9.]+) \| succes optimal 1\.000000', transform: float}
+    - id: succes_non_orthogonale
+      description: "Probabilite optimale de distinction de la paire non orthogonale"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succes optimal ([0-9.]+)', transform: float}
+        csharp: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succes optimal ([0-9.]+)', transform: float}
+        rust: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succes optimal ([0-9.]+)', transform: float}
