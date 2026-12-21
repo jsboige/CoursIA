@@ -20,8 +20,7 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) ou en [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans l'un des deux langages | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) |
-| 02 | Lire une règle, repérer le trou, rédiger le plafond en [Python](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb) | Traduire un régime fictif en opérations licites, laisser une recherche bornée trouver le contournement que la lettre autorise, prouver un plafond et rédiger la correction qui ferme le trou. | Licence avancée, classes et fonctions en Python | [Niches et contournements fiscaux](#niches-et-contournements-fiscaux) |
+| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) ou en [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans l'un des deux langages | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) · [Contournements fiscaux](#niches-et-contournements-fiscaux) |
 
 ### Deux questions entre deux contrats
 
