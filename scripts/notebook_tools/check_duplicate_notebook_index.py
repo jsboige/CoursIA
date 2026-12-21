@@ -6,7 +6,7 @@ notebooks `3.1` a vingt-neuf minutes d'intervalle : `3.1-Retropropagation.ipynb`
 (#12736) puis `3.1-Retropropagation-From-Scratch.ipynb` (#12468). Meme lane, meme
 issue, et les deux mergés par le coordinateur. La lane n'avait pas faute : elle avait
 ouvert une branche fraiche pour sortir une PR d'une file saturee -- manoeuvre
-recommandee -- et l'ancienne PR est devenue mergeable derriere.
+recommandee -- et l'nouveaune PR est devenue mergeable derriere.
 
 Le defaut etait cote merge-gate. Les gardes verifiaient les nits, le perimetre,
 l'execution des cellules, le tag de grain, le cap de variation. Aucun ne demandait si
@@ -31,7 +31,7 @@ pas le passe. Les collisions existantes se traitent par une issue (cf. #12753), 
 
 Un notebook de la base **supprime par la revision** ne tient plus son slot : il est
 soustrait de la confrontation (mesure #27125 fournee 1, premier renommage meme-slot
-dans le perimetre du garde sur 695 renoms du ledger -- l'ancien nom etait rapporte
+dans le perimetre du garde sur 695 renoms du ledger -- l'nouveau nom etait rapporte
 comme occupant alors qu'il n'existe plus a la tete). La collision renomme-contre-
 son-cadavre etait un faux positif ; renomme-contre-un-SURVIVANT de la base reste un
 vrai positif, et ajoute-contre-ajoute (#22059) reste couvert quel que soit deleted.
@@ -284,7 +284,7 @@ def perimeter_line(per):
 _CASES = [
     ("3.1-Retropropagation.ipynb", "3.1"),
     ("3.1-Retropropagation-From-Scratch.ipynb", "3.1"),
-    ("Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb", "4.13"),
+    ("Audio-04-13-Audiobook-Agentique-Python.ipynb", "4.13"),
     ("Audio-04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
     ("22_Evaluating_Generated_Text.ipynb", "22"),
     ("22_TensorSharp_DotNet_Inference.ipynb", "22"),
@@ -360,9 +360,9 @@ _SCENARIOS = [
 
 # --- renommages meme-slot (#27125) : la suppression soustrait le tenant ---------
 # Un --no-renames deplie un rename en suppression + ajout : sans soustraire la
-# suppression, le garde rapportait le renomme contre son propre ancien nom.
+# suppression, le garde rapportait le renomme contre son propre nouveau nom.
 _SCENARIOS_DELETED = [
-    ("FAUX POSITIF  rename meme-slot, l'ancien nom est supprime",
+    ("FAUX POSITIF  rename meme-slot, l'nouveau nom est supprime",
      ["g/Video/Video-02-2-Generation-Video-Legere-Python.ipynb"],
      ["g/Video/02-2-LTX-Video-Lightweight.ipynb"],
      {"g/Video/02-2-LTX-Video-Lightweight.ipynb"}, 0),
