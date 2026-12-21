@@ -8,6 +8,12 @@ via Jupyter **Kernel Gateway** en mode `notebook-http`.
 Grain du **pli 0** de l'Epic #19571 (issue #21104). Le carnet pédagogique n'est
 pas modifié : ce dossier ajoute un carnet de service à côté.
 
+## Comment lire ce README — vérifier une stratégie au poker
+
+Dans [le cours sur le regret contrefactuel](../GameTheory-13-ImperfectInfo-CFR-Python.ipynb), un joueur agit sans connaître la carte adverse. Le service permet de retrouver la stratégie moyenne calculée par OpenSpiel et d’examiner ce qu’un adversaire pourrait encore gagner en adaptant sa réponse. Choisissez d’abord le poker de Kuhn. Une politique peut mélanger plusieurs actions au même ensemble d’information.
+
+Le [module Python](openspiel_cfr_core.py) réalise le calcul et le [carnet de service](openspiel-cfr-service.ipynb) le rend accessible par HTTP. Comparez les résultats pour le même jeu et le même nombre d’itérations. Chaque requête repart d’un nouveau calcul. Deux requêtes successives de 300 itérations ne constituent donc pas un entraînement de 600 itérations.
+
 ## Contrat
 
 `POST /gametheory/cfr`
@@ -129,6 +135,12 @@ Kernel started: 719e69df-acea-4f73-a417-2bd5c95c8664
 Descripteur OpenAPI servi par le mode `notebook-http` sur
 `/_api/spec/swagger.json` : `title: openspiel-cfr-service`, `version: 0.0.0`,
 `paths: ['/gametheory/cfr']`.
+
+## Approfondissements — examiner la réponse complète
+
+Utilisez d’abord `matrix_rps` pour retrouver le mélange uniforme, puis passez au poker de Kuhn et à celui de Leduc. Une itération traverse des jeux d’ampleurs très différentes. Conservez avec l’exploitabilité le jeu, le budget et la durée du calcul.
+
+Envoyez enfin une demande avec un nombre d’itérations hors domaine. Le code HTTP affiché ne suffit pas à reconnaître un calcul réussi. Inspectez le statut dans le corps de la réponse, comme dans les tests du module. Un essai Python réussi et une requête qui restitue effectivement ce résultat valident deux étapes différentes du service.
 
 ## Tests
 
