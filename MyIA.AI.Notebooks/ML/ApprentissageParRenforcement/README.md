@@ -2,7 +2,7 @@
 pagetitle: "RL - Reinforcement Learning"
 ---
 
-[← Notebooks](../../README.md) | [↑ ..](../../README.md) | [→ GameTheory](../../GameTheory/README.md)
+[← Notebooks](../../README.md) | [↑ ..](../README.md) | [→ GameTheory](../../GameTheory/README.md)
 
 <!-- CATALOG-STATUS
 series: RL
@@ -10,6 +10,8 @@ pedagogical_count: 65
 breakdown: root=51, PostTraining=12, gateway=2
 maturity: BETA=63, ALPHA=1, DRAFT=1
 -->
+
+# Apprentissage par renforcement — apprendre à agir au fil des conséquences
 
 Comment un agent apprend-il à décider quand personne ne lui donne la bonne réponse ? Le reinforcement learning (apprentissage par renforcement) répond par l'essai et l'erreur : l'agent agit, observe la conséquence de son action, et ajuste sa politique. C'est le paradigme derrière AlphaGo, le contrôle de robots, et l'alignement des modèles de langue par retour humain.
 
@@ -113,6 +115,14 @@ La sous-série conserve ses identifiants RLPT propres et son parcours de post-tr
 Le parcours se referme sur un carnet de synthèse qui appartient au socle, à la racine de la série : [RL-20-Capstone-PostTraining-Python](RL-20-Capstone-PostTraining-Python.ipynb) · [C#](RL-20-Capstone-PostTraining-CSharp.ipynb) relit les sorties committées des onze carnets, les tient côte à côte et calcule ce qu'elles autorisent à affirmer — la part du plafond de Bayes atteinte par chaque modèle, le seuil analytique du reward hacking et sa décomposition par canal, le coût par point de gain, et la résolution de chaque instrument de mesure. Il s'exécute sur CPU, sans GPU ni checkpoint, parce que sa matière première est déjà dans les fichiers.
 
 Les anciens carnets `RL-17` et `RL-18` — `k_server_wfa` et le secrétaire matroidal — ne sont plus dans cette série : ce sont désormais `Complexity-04c` et `Complexity-04d`, décrits plus haut. Les numéros `RL-17` et `RL-18` ont été réattribués le 2026-11-15 à `Reward-Tampering` et `Randomisation-Domaine-Sim-to-Real`, décrits dans la table ci-dessus.
+
+### Comment attribuer le mérite d’une réussite ?
+
+Dans [les bandits](RL-04-Bandits-Manchots-Python.ipynb), l’action choisie produit une observation et prive l’agent du résultat qu’auraient donné les autres bras. Dans un [processus de décision markovien](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb), elle modifie aussi les possibilités du tour suivant. La valeur d’un déplacement peut venir entièrement d’une récompense reçue bien plus tard.
+
+Sur une petite grille dont on connaît les transitions, calculez cette valeur par programmation dynamique. Puis masquez les transitions et apprenez à partir des déplacements observés. Le Q-learning met à jour la valeur d’un couple état-action à la fois. Avec [DQN et les gradients de politique](RL-06-DQN-Policy-Gradient-Python.ipynb), un même paramètre peut intervenir dans les réponses à de nombreux états. Une modification locale peut donc changer le comportement loin de l’expérience qui l’a déclenchée.
+
+Les implémentations de [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) et de [GRPO](RL-06e-GRPO-Depuis-Zero-Python.ipynb) mettent au premier plan la référence utilisée pour juger une action. Le [comparatif à graines appariées](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) sur CartPole donne l’avantage à PPO lorsque le signal est distribué au fil de l’épisode. Le classement s’inverse dans le protocole à récompense différée. Avant de transposer ce résultat aux modèles de langage, refaites le schéma temporel du signal. Que sait l’agent à chaque pas et avec quelles autres trajectoires compare-t-il la sienne ?
 
 ## Contenu détaillé du parcours principal
 
@@ -397,6 +407,27 @@ L'installation détaillée, avec les versions épinglées, vit dans [`requiremen
 Chaque carnet se termine sur des exercices à compléter dans les cellules prévues : la correction n'est pas fournie, mais le carnet s'exécute de bout en bout même quand les exercices ne sont pas faits, et la sortie attendue de chaque cellule est visible dans la version committée. Les exercices demandent en général de modifier un hyperparamètre ou une fonction de récompense, puis de relire les courbes — l'objectif est de faire bouger une mesure, pas de recopier une réponse.
 
 Dans `RL-15`, les exercices prolongent le comparatif multi-graines : ils invitent à examiner l'avantage relatif au groupe, le choix du nombre de graines et l'effet de la taille du groupe.
+
+### De la récompense donnée à la préférence apprise
+
+Une personne choisit entre deux réponses au même problème. Le [modèle de Bradley et Terry](PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb) traduit ces comparaisons en différences de scores. En optimisant le score appris, on donne au générateur la possibilité de produire des réponses fort différentes de celles qui ont servi aux comparaisons. [Le détournement de la récompense](PostTraining/RLPT-03-Reward-Hacking-Python.ipynb) s’étudie alors en conservant une mesure indépendante de la réussite.
+
+Le [face-à-face entre DPO et GRPO](PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb) permet de suivre le rôle des données. D’un côté, on ajuste le modèle à partir de préférences déjà constituées. De l’autre, la politique courante produit de nouvelles propositions à évaluer. Ici, les préférences sont générées et l’épreuve porte sur de petites soustractions. Un succès supplémentaire change le taux de réussite de 1/48. Gardez cette résolution à l’esprit en comparant les scores. La [série de post-entraînement](../../GenAI/PostTraining/README.md) reprend les choix de données, de modèle et d’évaluateur à l’échelle d’une application générative.
+
+### Choisir une seconde expérience à partir d’un échec
+
+Une politique a réussi pendant l’entraînement et se comporte mal quand on lui rend la main. Le diagnostic dépend de ce qui a changé entre les deux situations. La suite du parcours permet d’isoler des causes différentes.
+
+| Observation | Ce qu'on y apprend | Expérience à reprendre |
+|---|---|---|
+| Le chemin emprunté hier est bloqué aujourd’hui. | Un modèle appris peut continuer à proposer des transitions devenues impossibles. | [Dyna-Q](RL-08-Dyna-Q-Planification-Python.ipynb) sur le labyrinthe qui change, en distinguant les pas réels des pas rejoués dans le modèle. |
+| Le journal ne contient aucune trace de l’action préférée par le nouvel agent. | L’estimation de cette action repose sur une extrapolation. | [Apprentissage hors ligne](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb), de l’imitation à la restriction aux actions représentées dans les données. |
+| Deux situations donnent la même observation et appellent des actions différentes. | L’historique des observations peut servir à maintenir une distribution sur les états possibles. | [Le problème du tigre](RL-11-POMDP-Croyances-Python.ipynb) et la [décision en information partielle](../../Probas/DecisionTheory/README.md). |
+| L’agent atteint un score élevé en négligeant la tâche. | Il faut distinguer l’aide donnée pendant l’apprentissage, la consigne évaluée et l’intégrité du signal. | [Façonnage de la récompense](RL-10-Reward-Shaping-Curriculum-Python.ipynb), puis [étude du mécanisme de récompense](RL-17-Reward-Tampering-Python.ipynb). |
+| Un réglage physique suffit à faire chuter le score. | On peut apprendre sur un ensemble de paramètres et réserver une plage à l’évaluation. | [Randomisation du domaine](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) dans CartPole. Le transfert est étudié entre simulations. |
+| La stratégie échoue contre un partenaire inédit. | S’entraîner contre soi-même donne accès à une population particulière d’adversaires. | [Auto-jeu et recherche arborescente](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) sur un Puissance 4 réduit, puis [apprentissage multi-agent](../../GameTheory/GameTheory-17-MultiAgent-RL/README.md). |
+
+Le [bilan du post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) reprend les résultats déjà produits. Commencez par le seuil où l’optimisation de la récompense s’écarte de la tâche. Retrouvez les exemples, les préférences et la mesure qui ont permis de le situer. Ouvrez ensuite [les expériences de GenAI](../../GenAI/PostTraining/README.md) si vous voulez étudier la tenue d’un résultat avec d’autres modèles, d’autres volumes de données et plusieurs graines. Cette progression explique le partage du cours. Les carnets RLPT étudient les mécanismes de décision au sein de ML. Les carnets PT les éprouvent sur des campagnes d’adaptation de modèles de langage.
 
 ## Reward model Bradley–Terry : Python et C#
 
