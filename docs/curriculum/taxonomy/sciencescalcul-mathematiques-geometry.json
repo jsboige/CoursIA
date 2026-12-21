@@ -1,0 +1,2397 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Mathématiques"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques/Geometry",
+      "decimal_path": "1.2.3",
+      "depth": 2,
+      "label_fr": "Geometry — la preuve automatique en géométrie, de la figure à la preuve"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/01",
+      "decimal_path": "1.2.3.1",
+      "depth": 3,
+      "label_fr": "De la figure à l'équation — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/02",
+      "decimal_path": "1.2.3.2",
+      "depth": 3,
+      "label_fr": "Prouver par l'algèbre — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/02b",
+      "decimal_path": "1.2.3.3",
+      "depth": 3,
+      "label_fr": "Saturation et Nullstellensatz : l'opération derrière l'astuce — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/03",
+      "decimal_path": "1.2.3.4",
+      "depth": 3,
+      "label_fr": "La méthode de Wu — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/03-CSharp",
+      "decimal_path": "1.2.3.5",
+      "depth": 3,
+      "label_fr": "La méthode de Wu — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/03b",
+      "decimal_path": "1.2.3.6",
+      "depth": 3,
+      "label_fr": "Décomposition de Ritt et composantes dégénérées — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/04",
+      "decimal_path": "1.2.3.7",
+      "depth": 3,
+      "label_fr": "Raisonner comme un géomètre (DD + AR) — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/04-CSharp",
+      "decimal_path": "1.2.3.8",
+      "depth": 3,
+      "label_fr": "Raisonner comme un géomètre (DD + AR) — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/04b",
+      "decimal_path": "1.2.3.9",
+      "depth": 3,
+      "label_fr": "IMO-AG-30 : la revanche de la méthode de Wu — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/05",
+      "decimal_path": "1.2.3.10",
+      "depth": 3,
+      "label_fr": "Prouvé par Gröbner, prouvé par le noyau — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/05-CSharp",
+      "decimal_path": "1.2.3.11",
+      "depth": 3,
+      "label_fr": "Prouvé par Gröbner, prouvé par le noyau — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/capstone-38",
+      "decimal_path": "1.2.3.12",
+      "depth": 3,
+      "label_fr": "Capstone Geometry — l'escalier d'entrée, de la figure au noyau — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/capstone-38-CSharp",
+      "decimal_path": "1.2.3.13",
+      "depth": 3,
+      "label_fr": "Capstone Geometry — l'escalier d'entrée, de la figure au noyau — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "98a75e67-6092-5c33-a207-8535f1f4300a",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "De la figure à l'équation",
+      "label_en": "From figure to equation",
+      "definition_fr": "Le carnet traduit un énoncé de géométrie (hypothèses et conclusion) en polynômes sur les coordonnées des points, le teste numériquement sur des milliers de figures tirées au hasard, puis mesure ce que cette vérification prouve et ne prouve pas — jusqu'au lemme de Schwartz–Zippel.",
+      "definition_en": "The notebook translates a geometric statement (hypotheses and conclusion) into polynomials in the point coordinates, tests it numerically on thousands of randomly drawn figures, then measures what this verification proves and does not prove — up to the Schwartz–Zippel lemma.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "c2c21b11"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "c5f54393"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "5592d260-19d3-5452-b2be-aaadecb7b81b",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-traduction-polynomiale",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Traduction d'un énoncé géométrique en polynômes",
+      "label_en": "Translating a geometric statement into polynomials",
+      "definition_fr": "Dans un repère, « rectangle en A » devient le polynôme H (produit scalaire nul, degré 2) et la conclusion une égalité de carrés de distances ; après substitution du milieu, l'énoncé tient en deux polynômes actifs en six variables, H et C1, C2 étant identiquement nul : si H = 0 (figure non dégénérée) alors C1 = 0.",
+      "definition_en": "In a frame, 'right angle at A' becomes the polynomial H (zero dot product, degree 2) and the conclusion an equality of squared distances; after substituting the midpoint, the statement reduces to two active polynomials in six variables, H and C1, C2 being identically zero: if H = 0 (non-degenerate figure) then C1 = 0.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "3d98fd05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "4d794257"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "706aae8f"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "191d188b-7b05-5baa-a971-796c43203cb1",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-verification-numerique",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Vérification numérique sur figures construites",
+      "label_en": "Numerical verification on constructed figures",
+      "definition_fr": "Au lieu d'une figure, on en tire dix mille en construisant l'angle droit : B = A + u et C = A + k·rot(u), u à coordonnées entières et k un facteur entier indépendant (sans lui, tous les triangles seraient isocèles). L'hypothèse vaut exactement par construction et la conclusion C1 y est exactement nulle.",
+      "definition_en": "Instead of one figure, ten thousand are drawn by constructing the right angle: B = A + u and C = A + k·rot(u), u of integer coordinates and k an independent integer factor (without it, every triangle would be isosceles). The hypothesis holds exactly by construction, the conclusion C1 exactly zero there.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "9984afe2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "74415a90"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "6e28e53b"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f0d9d453-29e2-562f-ba3b-1b8bb8d7d223",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-temoin-negatif",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Témoin négatif : le test sait dire non",
+      "label_en": "Negative witness: the test can say no",
+      "definition_fr": "Un énoncé faux (le milieu de [AB] équidistant de A et de C) est soumis à la même machinerie, sans prévenir le code : il est rejeté sur toutes les figures, car l'identité exacte C' = H − AC² vaut pour toute figure. Un test qui valide tout ne prouve rien : le test discrimine.",
+      "definition_en": "A false statement (the midpoint of [AB] equidistant from A and C) is fed to the same machinery without warning the code: it is rejected on every figure, since the exact identity C' = H − AC² holds for every figure. A test that validates everything proves nothing: the test discriminates.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "f01cd65a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "2aa48fe4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "6d91e641"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b",
+        "191d188b-7b05-5baa-a971-796c43203cb1"
+      ],
+      "matches": [
+        {
+          "concept": "06c6748d-6edd-48b8-941b-def102c63907",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "bea9f5f9-f56d-58a3-84ac-2871a6a180cd",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-trois-regimes-enonce",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Énoncé toujours vrai, parfois vrai, toujours faux",
+      "label_en": "Always true, sometimes true, always false statements",
+      "definition_fr": "Le test numérique distingue les énoncés toujours vrais (le fil rouge), toujours faux (le piège, rejeté sur toute figure) et parfois vrais : un énoncé qui ne tient que sur une sous-famille de figures. Exemple mesuré : un énoncé validé sur environ 5 % des tirages, ceux où le triangle est isocèle en A.",
+      "definition_en": "The numerical test separates statements that are always true (the running example), always false (the trap, rejected on every figure) and sometimes true: a statement holding only on a subfamily of figures. Measured example: a statement validated on about 5% of the draws, those where the triangle is isosceles at A.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "6d91e641"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "278130b2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "e836b7af"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "f0d9d453-29e2-562f-ba3b-1b8bb8d7d223"
+      ],
+      "matches": []
+    },
+    {
+      "id": "80f3f736-3dc2-51d5-9f91-0adc490d78ea",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-limite-test-tirage-biaise",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Limite du test numérique : le tirage biaisé",
+      "label_en": "Limit of the numerical test: biased sampling",
+      "definition_fr": "Un polynôme non nul peut s'annuler en certains points : q = x² + y² − 25 s'annule sur tout le cercle de rayon 5, et un test qui l'évalue uniquement là conclura à tort « q ≡ 0 ». La validité du test numérique dépend donc entièrement du mode de tirage des figures.",
+      "definition_en": "A nonzero polynomial can vanish at some points: q = x² + y² − 25 vanishes on the whole circle of radius 5, and a test evaluating it only there would wrongly conclude 'q ≡ 0'. The validity of the numerical test therefore depends entirely on how the figures are drawn.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "06fd8e28"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "9fb04afb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "b51a6555"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "46740910"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "191d188b-7b05-5baa-a971-796c43203cb1"
+      ],
+      "matches": [
+        {
+          "concept": "ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "780463f9-dc74-52f8-b728-1f42363d8d61",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-lemme-schwartz-zippel",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Lemme de Schwartz–Zippel",
+      "label_en": "Schwartz–Zippel lemma",
+      "definition_fr": "Pour P un polynôme non nul de degré total d en n variables et S un ensemble fini, si chaque variable est tirée indépendamment et uniformément dans S alors Pr[P = 0] ≤ d/|S|. Le carnet le vérifie empiriquement : le taux de zéros mesuré reste sous la borne et décroît comme 1/|S| quand la grille grandit.",
+      "definition_en": "For a nonzero polynomial P of total degree d in n variables and a finite set S, if every variable is drawn independently and uniformly in S then Pr[P = 0] ≤ d/|S|. The notebook checks it empirically: the measured zero rate stays below the bound and decreases like 1/|S| as the grid grows.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "50004117"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "65cb7bcb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "d5520e1d"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "80f3f736-3dc2-51d5-9f91-0adc490d78ea"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a9189f7a-919b-585a-94d4-9604efcfb886",
+      "path": "sciencescalcul/figure-vers-equation-test-numerique/figure-vers-equation-preuve-probabiliste-substitution",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Preuve probabiliste par substitution paramétrique",
+      "label_en": "Probabilistic proof by parametric substitution",
+      "definition_fr": "Tirer les six coordonnées puis filtrer H = 0 ne teste presque rien (une cinquantaine de figures sur 200 000). On substitue donc la construction A = (0,0), B = u, C = k·rot(u) : C1 devient un polynôme de degré au plus 4 en (u1, u2, k), et la borne 4/201 se compose sur 100 tirages : (4/201)^100 ≈ 8·10⁻¹⁷¹.",
+      "definition_en": "Drawing the six coordinates then filtering H = 0 tests almost nothing (about fifty figures out of 200,000). So the construction A = (0,0), B = u, C = k·rot(u) is substituted: C1 becomes a polynomial of degree at most 4 in (u1, u2, k), and the bound 4/201 composes over 100 draws: (4/201)^100 ≈ 8·10⁻¹⁷¹.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "d5520e1d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "e6e47d26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+          "cell_id": "ebd06523"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "780463f9-dc74-52f8-b728-1f42363d8d61"
+      ],
+      "matches": []
+    },
+    {
+      "id": "197a0bb6-993c-52d0-8450-a385f447620f",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Prouver par l'algèbre",
+      "label_en": "Proving by algebra",
+      "definition_fr": "Le carnet remplace le test par la preuve : la conclusion doit appartenir à l'idéal engendré par les hypothèses, par une base de Gröbner qui décide cette appartenance, avec le certificat qui l'accompagne ; il y traite les non-dégénérescences par saturation, un traitement exact.",
+      "definition_en": "The notebook replaces the test by proof: the conclusion must belong to the ideal generated by the hypotheses, decided by a Gröbner basis, with the accompanying certificate; it treats there the non-degeneracy conditions by saturation, an exact treatment.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-01"
+        }
+      ],
+      "prerequisites": [
+        "5592d260-19d3-5452-b2be-aaadecb7b81b",
+        "780463f9-dc74-52f8-b728-1f42363d8d61"
+      ],
+      "matches": []
+    },
+    {
+      "id": "356abc3d-d8ee-5266-ae82-53f6313ed2f2",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-ideal-hypotheses-certificat",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Idéal engendré par les hypothèses",
+      "label_en": "Ideal generated by the hypotheses",
+      "definition_fr": "L'ensemble des multiples A·H de l'hypothèse est l'idéal ⟨H⟩, avec une propriété de transfert : si C ∈ ⟨H⟩, C s'annule partout où H s'annule. L'écriture C = A·H est un certificat, vérifiable d'un simple développement — ici C1 = 1·H : la conclusion est payée cash par les hypothèses.",
+      "definition_en": "The set of multiples A·H of the hypothesis is the ideal ⟨H⟩, with a transfer property: if C ∈ ⟨H⟩, C vanishes wherever H vanishes. The identity C = A·H is a certificate, checkable by a mere expansion — here C1 = 1·H: the conclusion is paid cash by the hypotheses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-15"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b03242ad-64be-5838-ac44-f3010feef73c",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-base-groebner-decideur",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Base de Gröbner : appartenance décidable",
+      "label_en": "Gröbner basis: decidable membership",
+      "definition_fr": "Base de l'idéal dont le reste de division est canonique, indépendant de l'ordre des diviseurs : C appartient à l'idéal si et seulement si son reste par la base est nul — un décideur d'appartenance. La division naïve, elle, dépend de cet ordre ; et l'outil a une complexité doublement exponentielle au pire cas.",
+      "definition_en": "Basis of the ideal whose division remainder is canonical, independent of the order of the divisors: C belongs to the ideal if and only if its remainder by the basis is zero — a membership decider. Naive division does depend on that order; and the tool has a doubly exponential worst-case complexity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "055926d2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-27"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "356abc3d-d8ee-5266-ae82-53f6313ed2f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "825fa727-b69c-5041-b4df-a925ceac37da",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-reste-non-nul-non-appartenance",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Reste non nul : non-appartenance prouvée",
+      "label_en": "Nonzero remainder: proven non-membership",
+      "definition_fr": "Sur la conclusion fausse Ciso = AB² − AC² (« tout triangle rectangle est isocèle »), le reste par la base de Gröbner est non nul : parce que ce reste est canonique, sa non-nullité est une preuve de non-appartenance. Le triangle 3-4-5 confirme : H = 0 mais Ciso = −7.",
+      "definition_en": "On the false conclusion Ciso = AB² − AC² ('every right triangle is isosceles'), the remainder by the Gröbner basis is nonzero: because this remainder is canonical, its being nonzero is a proof of non-membership. The 3-4-5 triangle confirms: H = 0 but Ciso = −7.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-18"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "b03242ad-64be-5838-ac44-f3010feef73c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "258a01b0-ac3f-5b66-9680-16237534f64c",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-non-degenerescence",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Non-dégénérescence d'un énoncé géométrique",
+      "label_en": "Non-degeneracy condition of a geometric statement",
+      "definition_fr": "À deux hypothèses, la base de Gröbner ne prouve pas l'alignement de C, A, D : si B = A, les hypothèses valent 0 trivialement et la conclusion 1. L'énoncé sous-entendait B ≠ A, condition invisible dans les équations — une non-dégénérescence ; un énoncé honnête : un système d'hypothèses plus ses non-dégénérescences.",
+      "definition_en": "With two hypotheses, the Gröbner basis does not prove that C, A, D are aligned: with B = A the hypotheses are trivially 0 and the conclusion is 1. The statement implied B ≠ A, invisible in the equations — a non-degeneracy condition; an honest statement is a system of hypotheses plus its non-degeneracy conditions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-23"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "b03242ad-64be-5838-ac44-f3010feef73c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "69297a50-e432-5111-8d95-9e082ee4f06a",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-astuce-ritt-inverser-g",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Astuce de Ritt : rendre g inversible",
+      "label_en": "Ritt's trick: making g invertible",
+      "definition_fr": "Pour imposer g ≠ 0, on adjoint à l'idéal z·g − 1, avec z une nouvelle variable : si les hypothèses et z·g = 1 tiennent, g y est inversible, donc non nul. On démontre alors la conclusion dans l'idéal saturé — l'opération s'appelle la saturation ; le reste est nul, le théorème vaut pour toute figure avec B ≠ A.",
+      "definition_en": "To impose g ≠ 0, one adjoins z·g − 1 to the ideal, with z a new variable: if the hypotheses and z·g = 1 hold, g is invertible there, hence nonzero. The conclusion is then proved in the saturated ideal — the operation is called saturation; the remainder is zero, the theorem holds for every figure with B ≠ A.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-24"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "cell-02-26"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "258a01b0-ac3f-5b66-9680-16237534f64c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "62a55cf9-7786-5d33-a92c-9200c7685bba",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-decision-reelle-z3",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Décision réelle par Z3 et témoin produit",
+      "label_en": "Real decision by Z3 and the produced witness",
+      "definition_fr": "Sur les réels, le solveur Z3 (théorie des corps ordonnés réels) décide la validité du théorème et, quand il est faux, renvoie le contre-exemple lui-même. Ici il trouve un témoin de « rectangle ⇒ isocèle », imposé non dégénéré (B ≠ A, C ≠ A), puis re-substitué dans sympy : le témoin n'est pas pris sur parole.",
+      "definition_en": "Over the reals, the Z3 solver (theory of ordered real fields) decides the validity of the theorem and, when it is false, returns the counter-example itself. Here it finds a witness for 'rectangle ⇒ isosceles', forced non-degenerate (B ≠ A, C ≠ A), then substituted back into sympy: the witness is not taken on trust.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "029e9db0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "40e8de9f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "lecture-02-45"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "ff3a3967"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "825fa727-b69c-5041-b4df-a925ceac37da",
+        "258a01b0-ac3f-5b66-9680-16237534f64c"
+      ],
+      "matches": [
+        {
+          "concept": "aa48c612-0a6f-41ed-b374-866eb8a65c82",
+          "kind": "close"
+        },
+        {
+          "concept": "06c6748d-6edd-48b8-941b-def102c63907",
+          "kind": "close"
+        },
+        {
+          "concept": "e05aa302-9f51-45d4-a3cb-5fd9fc93a247",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "46abaf42-3797-5b35-a773-01de8c85c271",
+      "path": "sciencescalcul/equation-vers-preuve-appartenance-ideal/equation-vers-preuve-reels-complexes-discriminant",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Réels contre complexes : discriminant d'une conique",
+      "label_en": "Reals versus complexes: discriminant of a conic",
+      "definition_fr": "La base de Gröbner certifie sur les complexes, Z3 décide sur les réels : la frontière se mesure. Une conique ax² + bxy + cy² porte son classifieur dans le discriminant Δ = b² − 4ac : Δ ≥ 0, elle se factorise sur ℝ ; Δ < 0, seulement sur ℂ — pour x² − y² (Δ = 4), un point réel non nul ; pour x² + y² (Δ = −4), aucun.",
+      "definition_en": "The Gröbner basis certifies over the complexes, Z3 decides over the reals: the frontier is measured. A conic ax² + bxy + cy² carries its classifier in the discriminant Δ = b² − 4ac: Δ ≥ 0, it factors over ℝ; Δ < 0, only over ℂ — for x² − y² (Δ = 4) there is a nonzero real point; for x² + y² (Δ = −4), none.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "525ef20c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "01a69e95"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+          "cell_id": "ff3a3967"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "62a55cf9-7786-5d33-a92c-9200c7685bba"
+      ],
+      "matches": [
+        {
+          "concept": "15efa0fa-dfcd-41c9-9e18-8fb4780ba4ed",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "Saturation et Nullstellensatz",
+      "label_en": "Saturation and Nullstellensatz",
+      "definition_fr": "Les carnets 02 et 03 manipulaient sans le nommer la saturation I : g^∞, idéal des conclusions valables sur le lieu non dégénéré V(I) ∖ V(g). Le carnet la nomme, la calcule comme un idéal du plan, en dérive le Nullstellensatz fort depuis le faible et écrit le contrat de « démontre modulo les dégénérescences ».",
+      "definition_en": "Notebooks 02 and 03 handled the saturation I : g^∞ without naming it: the ideal of conclusions valid on the non-degenerate locus V(I) ∖ V(g). The notebook names it, computes it as an ideal of the plane, derives the strong Nullstellensatz from the weak one and writes the contract of 'proved modulo degeneracies'.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c000"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c001"
+        }
+      ],
+      "prerequisites": [
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "69297a50-e432-5111-8d95-9e082ee4f06a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ac3f5613-fe86-55a6-8b33-b0185dd36727",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-colon-ideal-sature",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Colon et saturation I : g^∞",
+      "label_en": "Colon and saturation I : g^∞",
+      "definition_fr": "Pour un idéal I et un polynôme g, I : g^n = { f : f·g^n ∈ I } et I : g^∞ est leur union sur n ; la chaîne I : g ⊆ I : g² ⊆ … croît et se stabilise (l'anneau est noethérien), l'union est donc un idéal. C'est le plus grand idéal qui coïncide avec I partout où g ≠ 0 : les conclusions valables sur V(I) ∖ V(g).",
+      "definition_en": "For an ideal I and a polynomial g, I : g^n = { f : f·g^n ∈ I } and I : g^∞ is their union over n; the chain I : g ⊆ I : g² ⊆ … grows and stabilizes (the ring is Noetherian), so the union is an ideal. It is the largest ideal that coincides with I wherever g ≠ 0: the conclusions valid on V(I) ∖ V(g).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c010"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "356abc3d-d8ee-5266-ae82-53f6313ed2f2",
+        "69297a50-e432-5111-8d95-9e082ee4f06a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3241accb-bbfd-5797-83cc-394ab4c396bb",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-generateurs-par-elimination",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Idéal saturé exhibé par élimination",
+      "label_en": "Saturated ideal exhibited by elimination",
+      "definition_fr": "Au-delà du test d'appartenance, on veut les générateurs de I : g^∞, un objet du plan sans variable auxiliaire : I : g^∞ = ⟨I, 1 − t·g⟩ ∩ k[x], où la variable fraîche t est éliminée par une base de Gröbner lexicographique. La chaîne I : g^n, calculée pour n = 1, 2, 3, se stabilise sur cet idéal saturé.",
+      "definition_en": "Beyond the membership test, one wants the generators of I : g^∞, an object of the plane without auxiliary variable: I : g^∞ = ⟨I, 1 − t·g⟩ ∩ k[x], where the fresh variable t is eliminated by a lexicographic Gröbner basis. The chain I : g^n, computed for n = 1, 2, 3, stabilizes on this saturated ideal.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c016"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "ac3f5613-fe86-55a6-8b33-b0185dd36727",
+        "b03242ad-64be-5838-ac44-f3010feef73c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e2929d8f-545b-5942-89ea-57d43a60ca59",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-theoreme-ritt-rabinowitsch",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Théorème de Ritt–Rabinowitsch",
+      "label_en": "Ritt–Rabinowitsch theorem",
+      "definition_fr": "⟨I, z·g − 1⟩ ∩ k[x] = I : g^∞ : l'astuce du carnet 02 calcule exactement la saturation. Les critères de la série disent la même chose en des forces différentes : reste nul (02) et pseudo-reste nul (test de Wu) prouvent l'appartenance à l'idéal saturé ; le test ⟨H, zJ − 1, wg − 1⟩ = ⟨1⟩, l'appartenance à son radical.",
+      "definition_en": "⟨I, z·g − 1⟩ ∩ k[x] = I : g^∞: the trick of notebook 02 computes exactly the saturation. The series' criteria then say the same thing at different strengths: zero remainder (02) and zero pseudo-remainder (Wu's test) prove membership in the saturated ideal; the test ⟨H, zJ − 1, wg − 1⟩ = ⟨1⟩, membership in its radical.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c034"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "ac3f5613-fe86-55a6-8b33-b0185dd36727",
+        "69297a50-e432-5111-8d95-9e082ee4f06a",
+        "59220408-9fb5-5010-a55e-7021ca01a4e7",
+        "4dbc1919-aacc-5009-8a90-4092491a548b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0a227103-215c-558a-9795-246146a2c1f6",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-nullstellensatz-faible-fort",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Nullstellensatz faible et fort",
+      "label_en": "Weak and strong Nullstellensatz",
+      "definition_fr": "Le Nullstellensatz faible dit que, sur ℂ, un idéal propre J a un zéro commun ; le fort, que les polynômes nuls sur V(J) sont exactement √J. Le carnet exécute la dérivation sur J = ⟨x²⟩, f = x : le faible donne 1 ∈ ⟨J, 1 − t·f⟩, et la substitution t = 1/f suivie du nettoyage par f^m donne le certificat f^m ∈ J.",
+      "definition_en": "The weak Nullstellensatz says that, over ℂ, a proper ideal J has a common zero; the strong one, that the polynomials vanishing on V(J) are exactly √J. The notebook runs the derivation on J = ⟨x²⟩, f = x: the weak one gives 1 ∈ ⟨J, 1 − t·f⟩, and substituting t = 1/f then clearing f^m yields the certificate f^m ∈ J.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c025"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "e2929d8f-545b-5942-89ea-57d43a60ca59"
+      ],
+      "matches": []
+    },
+    {
+      "id": "384324c9-1d16-55f2-81cc-0b6650091dac",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-contrat-radiciel",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Contrat radiciel",
+      "label_en": "Radical contract",
+      "definition_fr": "Sur ℂ, f ∈ √(I : g^∞) si et seulement si f s'annule sur V(I) ∖ V(g) : le critère radiciel teste exactement la question géométrique — la conclusion s'annule-t-elle sur les figures non dégénérées ? — et le critère fort du 02, l'appartenance à l'idéal saturé, est plus fort que nécessaire.",
+      "definition_en": "Over ℂ, f ∈ √(I : g^∞) if and only if f vanishes on V(I) ∖ V(g): the radical criterion tests exactly the geometric question — does the conclusion vanish on the non-degenerate figures? — and the strong criterion of 02, membership in the saturated ideal, is stronger than necessary.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c025"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c026"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c035"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "0a227103-215c-558a-9795-246146a2c1f6"
+      ],
+      "matches": [
+        {
+          "concept": "06c6748d-6edd-48b8-941b-def102c63907",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "2bf772e9-53ac-50b1-b956-9e6d5c278936",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-temoin-non-degenere",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Témoin non dégénéré après saturation",
+      "label_en": "Non-degenerate witness after saturation",
+      "definition_fr": "La saturation retire l'échappatoire dégénérée, rien d'autre. Sur « un triangle rectangle est isocèle en A », le reste par l'idéal saturé n'est pas nul et le contrat radiciel échoue ; l'organe réel Z3, contraint à B ≠ A et C ≠ A, trouve quand même un témoin, avec g ≠ 0 : un vrai triangle rectangle non isocèle.",
+      "definition_en": "Saturation removes the degenerate escape hatch, nothing more. On 'a right triangle is isosceles at A', the remainder by the saturated ideal is nonzero and the radical contract fails; the real organ Z3, constrained to B ≠ A and C ≠ A, still finds a witness, with g ≠ 0: a genuine non-isosceles right triangle.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c028"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c030"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "384324c9-1d16-55f2-81cc-0b6650091dac",
+        "825fa727-b69c-5041-b4df-a925ceac37da",
+        "62a55cf9-7786-5d33-a92c-9200c7685bba"
+      ],
+      "matches": [
+        {
+          "concept": "aa48c612-0a6f-41ed-b374-866eb8a65c82",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "2663f5c1-b8ae-5c39-8af4-a339c37b4ba9",
+      "path": "sciencescalcul/saturation-nullstellensatz-contrat/saturation-prix-trois-recettes",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Prix de la saturation : trois recettes",
+      "label_en": "Price of saturation: three recipes",
+      "definition_fr": "Trois recettes répondent à trois questions : le test f·g^n ∈ I (cette conclusion est-elle prouvée ?), le moins cher ; l'élimination ⟨I, 1 − t·g⟩ ∩ k[x] (quel est l'idéal saturé ?), une variable de plus mais on garde l'objet ; le contrat radiciel ⟨1⟩, deux variables de plus et le plus lent. Faible n'est pas bon marché.",
+      "definition_en": "Three recipes answer three questions: the test f·g^n ∈ I (is this conclusion proved?), the cheapest; elimination ⟨I, 1 − t·g⟩ ∩ k[x] (what is the saturated ideal?), one more variable but the object is kept; the radical contract ⟨1⟩, two more variables and the slowest. Weak is not cheap.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c031"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c032"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb",
+          "cell_id": "c033"
+        }
+      ],
+      "prerequisites": [
+        "fb6b505c-8bf5-5d85-9228-0bb93eeeaed0",
+        "3241accb-bbfd-5797-83cc-394ab4c396bb",
+        "384324c9-1d16-55f2-81cc-0b6650091dac"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+      "path": "sciencescalcul/wu-methode",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "La méthode de Wu",
+      "label_en": "Wu's method",
+      "definition_fr": "En 1977, Wen-tsün Wu introduit un algorithme qui démontre automatiquement des théorèmes de géométrie élémentaire : un théorème automatiquement prouvable est un couple (H, g) d'hypothèses et de conclusion polynomiales, prouvé par élimination incrémentale, une pseudo-division le long d'une chaîne triangulaire.",
+      "definition_en": "In 1977, Wen-tsün Wu introduced an algorithm that automatically proves theorems of elementary geometry: an automatically provable theorem is a pair (H, g) of polynomial hypotheses and conclusion, proved by incremental elimination, a pseudo-division along a triangular chain.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "c154a181"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "6e392f66"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "52f7c655"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "b03242ad-64be-5838-ac44-f3010feef73c"
+      ],
+      "matches": [
+        {
+          "concept": "a18e18ce-402a-4ee2-bcfa-890ed9f6252e",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "7274a12f-3fe9-5884-b13b-f05abc4985da",
+      "path": "sciencescalcul/wu-methode/wu-encodage-choix-repere-controle-numerique",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Encodage : choix du repère et contrôle numérique",
+      "label_en": "Encoding: choice of frame and numerical check",
+      "definition_fr": "Règle d'art : fixer ce qui est libre par isométrie, paramétrer ce qui reste libre, ne garder comme inconnues que les points contraints, paramètres d'abord dans l'ordre des variables. Un rapport dirigé encodé dans le mauvais sens donne un énoncé faux : d'où l'hygiène, sanity check numérique avant le symbolique.",
+      "definition_en": "Rule of art: fix what is free under isometry, parametrize what remains free, keep only the constrained points as unknowns, parameters first in the variable order. A directed ratio encoded the wrong way gives a false statement: hence the hygiene rule, numerical sanity check before the symbolic work.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "41c61afe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "28a63bd6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "3486423a"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "941704d6-b16e-5443-a128-3ce23c50f2b9",
+      "path": "sciencescalcul/wu-methode/wu-pseudo-reste-prem",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "Pseudo-reste et pseudo-division",
+      "label_en": "Pseudo-remainder and pseudo-division",
+      "definition_fr": "Diviser par le coefficient dominant lc_v(g), polynôme des autres variables, ferait sortir des polynômes ; le pseudo-reste multiplie f par une puissance suffisante de lc_v(g) : lc_v(g)^(m−d+1)·f = q·g + r, deg_v r < d. L'identité ne vaut que là où lc ≠ 0 ; elle est confrontée au moteur de référence sympy.prem.",
+      "definition_en": "Dividing by the leading coefficient lc_v(g), polynomial in the other variables, would leave the polynomials; the pseudo-remainder multiplies f by a sufficient power of lc_v(g): lc_v(g)^(m−d+1)·f = q·g + r, deg_v r < d. The identity holds only where lc ≠ 0; it is checked against the reference engine sympy.prem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "030b5571"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "a531ab48"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "c9606c2d"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed"
+      ],
+      "matches": [
+        {
+          "concept": "ad129b4b-247d-4bca-ba4e-adcb628de78c",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "a62abb47-bcfb-5a07-b5a0-bf76a71f075c",
+      "path": "sciencescalcul/wu-methode/wu-ensemble-caracteristique-iteration-chou",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Ensemble caractéristique et itération de Chou",
+      "label_en": "Characteristic set and Chou's iteration",
+      "definition_fr": "La variable principale d'un polynôme est sa plus grande variable pour l'ordre choisi ; une chaîne ascendante a des variables principales deux à deux distinctes. Le basic-set de Chou la construit par sélection gloutonne ; l'itération de Chou pseudo-réduit les écartés et ajoute tout reste non nul jusqu'à stabilité.",
+      "definition_en": "The main variable of a polynomial is its largest variable for the chosen order; an ascending chain has pairwise distinct main variables. Chou's basic set builds it by greedy selection; Chou's iteration pseudo-reduces the discarded polynomials and adds every nonzero remainder until stabilization.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "f333da80"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "c3a7a49e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "54eddcbc"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "941704d6-b16e-5443-a128-3ce23c50f2b9"
+      ],
+      "matches": []
+    },
+    {
+      "id": "59220408-9fb5-5010-a55e-7021ca01a4e7",
+      "path": "sciencescalcul/wu-methode/wu-test-de-wu",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Test de Wu",
+      "label_en": "Wu's test",
+      "definition_fr": "On calcule le pseudo-reste de la conclusion successivement à travers la chaîne, du sommet vers la base ; s'il est identiquement nul, le théorème est prouvé modulo les initiales — sans jamais résoudre le système. La cellule ne met que quelques millisecondes sur T1 ; pour Ceva, le reste est exactement zéro.",
+      "definition_en": "The pseudo-remainder of the conclusion is computed successively through the chain, from the top down to the base; if it is identically zero, the theorem is proved modulo the initials — without ever solving the system. The cell takes only a few milliseconds on T1; for Ceva, the remainder is exactly zero.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "a087e3e6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "f694e993"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "54eddcbc"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "a62abb47-bcfb-5a07-b5a0-bf76a71f075c",
+        "941704d6-b16e-5443-a128-3ce23c50f2b9"
+      ],
+      "matches": []
+    },
+    {
+      "id": "24541aa3-94c6-507f-a1cd-bbb545605a50",
+      "path": "sciencescalcul/wu-methode/wu-initiales-conditions-non-degenerescence",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "Initiales : conditions de non-dégénérescence",
+      "label_en": "Initials: non-degeneracy conditions",
+      "definition_fr": "Les initiales sont les coefficients dominants de la chaîne : la pseudo-division multiplie par elles, on ne raisonne que là où elles ne s'annulent pas. Ce sont les conditions de non-dégénérescence du théorème, produites automatiquement : pour Ceva, les initiales non constantes sont des conditions à conserver.",
+      "definition_en": "The initials are the leading coefficients of the chain: pseudo-division multiplies by them, so one only reasons where they do not vanish. They are the non-degeneracy conditions of the theorem, produced automatically: for Ceva, the non-constant initials become conditions to keep.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "17a779ed"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "ae3bb6fe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "54eddcbc"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "59220408-9fb5-5010-a55e-7021ca01a4e7",
+        "258a01b0-ac3f-5b66-9680-16237534f64c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4dbc1919-aacc-5009-8a90-4092491a548b",
+      "path": "sciencescalcul/wu-methode/wu-verification-groebner-rabinowitsch",
+      "decimal_path": "4.6",
+      "depth": 1,
+      "label_fr": "Vérification indépendante par Gröbner saturé",
+      "label_en": "Independent verification by saturated Gröbner basis",
+      "definition_fr": "Une preuve mérite un second moteur : g s'annule sur V(H) privé de V(J) si et seulement si ⟨H, z·J − 1, w·g − 1⟩ = ⟨1⟩ — z·J − 1 force J ≠ 0, w·g − 1 force g ≠ 0 ; si la base de Gröbner se réduit à ⟨1⟩, aucun contre-exemple n'existe. Les deux organes ne partagent aucune ligne de calcul.",
+      "definition_en": "A proof deserves a second engine: g vanishes on V(H) minus V(J) if and only if ⟨H, z·J − 1, w·g − 1⟩ = ⟨1⟩ — z·J − 1 forces J ≠ 0, w·g − 1 forces g ≠ 0; if the Gröbner basis reduces to ⟨1⟩, no counter-example exists. The two organs share no line of computation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "ae3bb6fe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "2d798649"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "82856239"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "b03242ad-64be-5838-ac44-f3010feef73c",
+        "69297a50-e432-5111-8d95-9e082ee4f06a",
+        "24541aa3-94c6-507f-a1cd-bbb545605a50"
+      ],
+      "matches": [
+        {
+          "concept": "06c6748d-6edd-48b8-941b-def102c63907",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "9056eed4-be55-5790-a881-30ec6551b9e9",
+      "path": "sciencescalcul/wu-methode/wu-temoin-negatif",
+      "decimal_path": "4.7",
+      "depth": 1,
+      "label_fr": "Témoin négatif de la méthode de Wu",
+      "label_en": "Negative witness for Wu's method",
+      "definition_fr": "Un outil de preuve qui n'échoue jamais sur un énoncé faux ne prouve rien. Avec les hypothèses de T1 et la conclusion fausse « MA² = 4·MB² », le pseudo-reste est non nul (−12u₁² − 12u₂²), la base de Gröbner saturée confirme qu'il y a un contre-exemple, et le triangle 3-4-5 en donne un concret : −75/4.",
+      "definition_en": "A proof tool that never fails on a false statement proves nothing. With the hypotheses of T1 and the false conclusion 'MA² = 4·MB²', the pseudo-remainder is nonzero (−12u₁² − 12u₂²), the saturated Gröbner basis confirms that a counter-example exists, and the 3-4-5 triangle gives a concrete one: −75/4.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "128ddcf9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb",
+          "cell_id": "82a55ee1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "09cdb0b8"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "59220408-9fb5-5010-a55e-7021ca01a4e7",
+        "4dbc1919-aacc-5009-8a90-4092491a548b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0bfb569c-f5e4-5b54-b176-c0ffebf94a76",
+      "path": "sciencescalcul/wu-methode/wu-csharp-arithmetique-exacte-polynomes-creux",
+      "decimal_path": "4.8",
+      "depth": 1,
+      "label_fr": "Arithmétique exacte et polynômes creux en C#",
+      "label_en": "Exact arithmetic and sparse polynomials in C#",
+      "definition_fr": "Le jumeau C# réimplémente le calcul symbolique avec la seule BCL : des rationnels exacts réduits par PGCD, des monômes ordonnés lexicographiquement dans l'ordre déclaré des variables et des polynômes creux multivariés — sans NuGet, réseau, solveur ni dépendance externe.",
+      "definition_en": "The C# twin reimplements symbolic computation with the BCL alone: exact rationals reduced by GCD, monomials ordered lexicographically in the declared variable order and sparse multivariate polynomials — without NuGet, network, solver or external dependency.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "c9606c2d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "20148f8e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "52f7c655"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed"
+      ],
+      "matches": []
+    },
+    {
+      "id": "57fd0711-ef30-562e-b6a8-ee4dcb0d773b",
+      "path": "sciencescalcul/wu-methode/wu-csharp-buchberger-s-polynomes",
+      "decimal_path": "4.9",
+      "depth": 1,
+      "label_fr": "Algorithme de Buchberger et S-polynômes",
+      "label_en": "Buchberger's algorithm and S-polynomials",
+      "definition_fr": "Le jumeau C# réimplémente les bases de Gröbner : pour chaque paire de la base, un S-polynôme annule les termes dominants au lcm de leurs monômes dominants ; on le réduit par la base et tout reste non nul la rejoint. La base contient 1 si et seulement si aucun zéro commun ne satisfait les deux inversions.",
+      "definition_en": "The C# twin reimplements Gröbner bases: for each pair in the basis, an S-polynomial cancels the leading terms at the lcm of their leading monomials; it is reduced by the basis and every nonzero remainder joins it. The basis contains 1 if and only if no common zero satisfies the two inversions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "20148f8e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "54eddcbc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb",
+          "cell_id": "98270845"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "0bfb569c-f5e4-5b54-b176-c0ffebf94a76",
+        "b03242ad-64be-5838-ac44-f3010feef73c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+      "path": "sciencescalcul/ritt-decomposition",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Décomposition de Ritt",
+      "label_en": "Ritt decomposition",
+      "definition_fr": "Sur le théorème du papillon, le test de Wu rend un reste non nul : il ne prouve rien. Le carnet met à l'épreuve l'explication par la décomposition de Ritt — chasse aux dénominateurs, scission sur les facteurs d'une initiale, verdict par strate — et en mesure les limites : sur le bord dégénéré, l'énoncé n'est pas faux, il est muet.",
+      "definition_en": "On the butterfly theorem, Wu's test returns a nonzero remainder: it proves nothing. The notebook tests the explanation by Ritt decomposition — hunt for denominators, split on an initial's factors, verdict per stratum — and measures its limits: on the degenerate border, the statement is not false, it is mute.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-01"
+        }
+      ],
+      "prerequisites": [
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "59220408-9fb5-5010-a55e-7021ca01a4e7",
+        "191d188b-7b05-5baa-a971-796c43203cb1",
+        "24541aa3-94c6-507f-a1cd-bbb545605a50"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5893aa30-c34e-5c7c-a05d-75c69e4e3d2b",
+      "path": "sciencescalcul/ritt-decomposition/ritt-papillon-verdict-non-concluant",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Théorème du papillon : test de Wu non concluant",
+      "label_en": "Butterfly theorem: inconclusive Wu test",
+      "definition_fr": "M, milieu de [PQ], est le milieu de [XY], où X et Y sont les intersections de (AD) et (CB) avec (PQ). Le sanity numérique confirme le théorème ; mais la chaîne caractéristique, obtenue en une itération, rend un pseudo-reste non nul : le test global de Wu est NON CONCLUANT — ce critère n'a rien prouvé.",
+      "definition_en": "M, the midpoint of [PQ], is the midpoint of [XY], where X and Y are the intersections of (AD) and (CB) with (PQ). The numerical check confirms the theorem; but the chain, obtained in one iteration, returns a nonzero pseudo-remainder: Wu's global test is INCONCLUSIVE — this criterion proved nothing.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-03"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-r08"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "59220408-9fb5-5010-a55e-7021ca01a4e7"
+      ],
+      "matches": []
+    },
+    {
+      "id": "22c2f899-5ff8-5033-9a96-589771f621c1",
+      "path": "sciencescalcul/ritt-decomposition/ritt-chasse-aux-denominateurs",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Chasse aux dénominateurs",
+      "label_en": "Hunt for denominators",
+      "definition_fr": "La conclusion est rationnelle, pas polynomiale : x_X = (a1·d2 − a2·d1)/(d2 − a2), y_Y = (c1·b2 − c2·b1)/(b2 − c2), et « M milieu de [XY] » s'écrit x_X + y_Y = 0. Le polynôme g2 en est la version après multiplication par (d2 − a2)(b2 − c2), équivalence valable seulement là où ce produit ne s'annule pas.",
+      "definition_en": "The conclusion is rational, not polynomial: x_X = (a1·d2 − a2·d1)/(d2 − a2), y_Y = (c1·b2 − c2·b1)/(b2 − c2), and 'M is the midpoint of [XY]' reads x_X + y_Y = 0. The polynomial g2 is its version after multiplication by (d2 − a2)(b2 − c2), an equivalence valid only where this product does not vanish.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-11"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "5893aa30-c34e-5c7c-a05d-75c69e4e3d2b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "97cdf9b2-24c5-5e09-a788-a841220caa9a",
+      "path": "sciencescalcul/ritt-decomposition/ritt-scission-branches-vides",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Scission de Ritt et branches vides",
+      "label_en": "Ritt split and empty branches",
+      "definition_fr": "Quand une initiale se factorise, la décomposition de Ritt coupe récursivement sur chaque facteur, adjoint au système pour sa branche, jusqu'à des initiales irréductibles : V(H) devient une union finie de composantes, chacune avec sa propre chaîne. Certaines branches sont vides : sur [(x² − 1)y − 2, xz − y], le polynôme scindé vaut −2 en x = ±1.",
+      "definition_en": "When an initial factors, Ritt decomposition splits recursively on each factor, adjoined to the system for its branch, until the initials are irreducible: V(H) becomes a finite union of components, each with its own chain. Some branches are empty: on [(x² − 1)y − 2, xz − y], the split polynomial equals −2 at x = ±1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-12"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-13"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-14"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "24541aa3-94c6-507f-a1cd-bbb545605a50",
+        "a62abb47-bcfb-5a07-b5a0-bf76a71f075c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ebed0644-f03e-59b9-ab2a-8f1bab428c17",
+      "path": "sciencescalcul/ritt-decomposition/ritt-mesure-initiales-irreductibles",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Mesure des initiales du papillon",
+      "label_en": "Measuring the butterfly's initials",
+      "definition_fr": "Le carnet vérifie l'affirmation selon laquelle la chaîne du papillon serait réductible : ses initiales (1, a1, 2a2c + 1, 2cc2 + 1, c1) sont toutes irréductibles. La scission de Ritt ne s'y déclenche donc pas — le résultat corrige l'intuition du 03 : l'obstruction est dans le dénominateur de la conclusion.",
+      "definition_en": "The notebook checks the claim that the butterfly's chain is reducible: its initials (1, a1, 2a2c + 1, 2cc2 + 1, c1) are all irreducible. Ritt's split therefore does not trigger there — the result corrects the intuition of notebook 03: the obstruction lies in the denominator of the conclusion.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-15"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-16"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "97cdf9b2-24c5-5e09-a788-a841220caa9a",
+        "22c2f899-5ff8-5033-9a96-589771f621c1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "dda49b46-efac-5ef5-a54e-cd07f5ad143e",
+      "path": "sciencescalcul/ritt-decomposition/ritt-strates-muet-contre-faux",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "Strates dégénérées : énoncé muet, pas faux",
+      "label_en": "Degenerate strata: a mute statement, not a false one",
+      "definition_fr": "Scinder sur les deux facteurs du dénominateur donne quatre strates. Sur un bord ((AD) parallèle à (PQ)), X est à l'infini : au témoin rationnel g2 vaut 24/5, mais l'énoncé est muet — il n'a plus d'objet ; sur la strate doublement dégénérée, g2 s'annule identiquement : un zéro trivial, pas un certificat de théorème.",
+      "definition_en": "Splitting on both denominator factors gives four strata. On a border ((AD) parallel to (PQ)), X goes to infinity: at the rational witness g2 equals 24/5, yet the statement is mute — it no longer has an object; on the doubly degenerate stratum, g2 vanishes identically: a trivial zero, not a certificate of theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-r18"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-31"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "22c2f899-5ff8-5033-9a96-589771f621c1",
+        "ebed0644-f03e-59b9-ab2a-8f1bab428c17"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9b84d977-a9a6-5aa2-b0df-55d097cf53c5",
+      "path": "sciencescalcul/ritt-decomposition/ritt-lieu-non-degenere-conditionnement",
+      "decimal_path": "5.6",
+      "depth": 1,
+      "label_fr": "Lieu non dégénéré et conditionnement numérique",
+      "label_en": "Non-degenerate locus and numerical conditioning",
+      "definition_fr": "Sur 400 figures du lieu non dégénéré, l'écart relatif de x_X + y_Y a une médiane de 8·10⁻¹⁶ et une queue à 7·10⁻¹² due au conditionnement sur les petits dénominateurs : aucune ne franchit la tolérance déclarée 10⁻⁹. L'énoncé correct porte une hypothèse de position explicite : aucune corde parallèle à (PQ).",
+      "definition_en": "On 400 figures of the non-degenerate locus, the relative gap of x_X + y_Y has median 8·10⁻¹⁶ and a tail at 7·10⁻¹² due to conditioning on small denominators: none crosses the declared tolerance 10⁻⁹. The correct statement carries an explicit position hypothesis: no chord parallel to (PQ).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-22"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "4ad2bcf3"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "dda49b46-efac-5ef5-a54e-cd07f5ad143e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d4c01e4b-0495-52db-b346-62560a919752",
+      "path": "sciencescalcul/ritt-decomposition/ritt-temoin-negatif",
+      "decimal_path": "5.7",
+      "depth": 1,
+      "label_fr": "Témoin négatif sur le lieu non dégénéré",
+      "label_en": "Negative witness on the non-degenerate locus",
+      "definition_fr": "Sur le même lieu non dégénéré, l'énoncé faux « x_X + 2·y_Y = 0 » doit être rejeté : le pseudo-reste de sa conclusion par la chaîne est un polynôme non nul, et sur la figure générique elle vaut +0,1055 contre −1,39·10⁻¹⁷ pour l'énoncé vrai. Une méthode qui pardonne tout n'est pas une méthode.",
+      "definition_en": "On the same non-degenerate locus, the false statement 'x_X + 2·y_Y = 0' must be rejected: the pseudo-remainder of its conclusion by the chain is a nonzero polynomial, and on the generic figure it equals +0.1055 against −1.39·10⁻¹⁷ for the true statement. A method that forgives everything is not a method.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-23"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-24"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb",
+          "cell_id": "g03b-r24"
+        }
+      ],
+      "prerequisites": [
+        "4315a5a6-a57b-58b0-ac09-4ad7baa713cf",
+        "9b84d977-a9a6-5aa2-b0df-55d097cf53c5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre",
+      "decimal_path": "6",
+      "depth": 0,
+      "label_fr": "Raisonner comme un géomètre : DD + AR",
+      "label_en": "Reasoning like a geometer: DD + AR",
+      "definition_fr": "Le carnet construit la moitié symbolique d'AlphaGeometry : une base de faits géométriques close sous un corpus de règles élémentaires (DD) et le raisonnement algébrique (AR), traduction polynomiale des carnets 01 et 02 réutilisée comme oracle. Sur le fil rouge de la série, DD, laissé seul, échoue.",
+      "definition_en": "The notebook builds the symbolic half of AlphaGeometry: a database of geometric facts closed under a corpus of elementary rules (DD) and algebraic reasoning (AR), the polynomial translation of notebooks 01 and 02 reused as an oracle. Left alone, DD fails on the series' guiding theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "55572208"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "219b1c5e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0a445390-47f4-598a-b91f-94c275bfa52c",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-fait-forme-canonique",
+      "decimal_path": "6.1",
+      "depth": 1,
+      "label_fr": "Fait géométrique et forme canonique",
+      "label_en": "Geometric fact and canonical form",
+      "definition_fr": "Un fait est un tuple (nom, *points), comme (\"midp\", \"M\", \"B\", \"C\") ; la géométrie étant symétrique, chaque fait possède une forme canonique : toutes les écritures équivalentes d'un même énoncé tombent sur le même tuple, et la base de faits peut être un simple dictionnaire.",
+      "definition_en": "A fact is a tuple (name, *points), such as (\"midp\", \"M\", \"B\", \"C\"); since geometry is symmetric, each fact has a canonical form: every equivalent writing of a statement maps to the same tuple, so the fact database can be a plain dictionary.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "907ce2e5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "4a27b89f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-002"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "eccfc2a2-75c6-51c7-a178-f555b7c0fecf",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-corpus-regles-elementaires",
+      "decimal_path": "6.2",
+      "depth": 1,
+      "label_fr": "Règles de déduction et corpus de cinq règles",
+      "label_en": "Deduction rules and the five-rule corpus",
+      "definition_fr": "Une règle regarde la base et propose de nouveaux faits, chacun avec son nom de règle et ses faits parents ; le corpus compte cinq règles de lycée (midp_def, midp_coll, cong_trans, perp_para, coll_perp), dont perp_para, que le jumeau C# teste sur quatre placements de la droite commune, hors du fil rouge.",
+      "definition_en": "A rule scans the database and proposes new facts, each with its rule name and parent facts; the corpus has five high-school rules (midp_def, midp_coll, cong_trans, perp_para, coll_perp), including perp_para, which the C# twin tests on four placements of the common line, away from the guiding theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "4a27b89f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "7a5b71c5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-006"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "0a445390-47f4-598a-b91f-94c275bfa52c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7fc5d1f1-28ca-55ad-8c7a-4c727275f8d2",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-fermeture-trace-de-preuve",
+      "decimal_path": "6.3",
+      "depth": 1,
+      "label_fr": "Fermeture à point fixe et trace de preuve",
+      "label_en": "Fixed-point closure and proof trace",
+      "definition_fr": "Le moteur DD applique toutes les règles jusqu'à ce qu'aucun fait nouveau n'apparaisse (point fixe) ; chaque fait dérivé retient la règle qui l'a produit et ses faits parents, et proof_chain remonte cette trace de la cible jusqu'aux hypothèses : la preuve devient une chaîne lisible.",
+      "definition_en": "The DD engine applies every rule until no new fact appears (fixed point); each derived fact keeps the rule that produced it and its parent facts, and proof_chain walks this trace from the target back to the hypotheses: the proof becomes a readable chain.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "7a5b71c5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "52cf0ffa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "0a445390-47f4-598a-b91f-94c275bfa52c",
+        "eccfc2a2-75c6-51c7-a178-f555b7c0fecf"
+      ],
+      "matches": []
+    },
+    {
+      "id": "dc74503b-1760-59dd-94bf-c002b9520a0b",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-echec-dd-limite-de-principe",
+      "decimal_path": "6.4",
+      "depth": 1,
+      "label_fr": "Échec de DD sur le métrique : une limite de principe",
+      "label_en": "DD failing on the metric: a limit of principle",
+      "definition_fr": "Sur le fil rouge, la fermeture de DD ne dérive que le combinatoire (BM = CM, alignement de B, M, C) : MA = MB et MA = MC restent absents. Ce n'est pas un bug : la preuve synthétique construit un point auxiliaire, alors qu'une base de déduction n'exploite que les objets déjà présents.",
+      "definition_en": "On the guiding theorem, DD's closure derives only the combinatorics (BM = CM, alignment of B, M, C): MA = MB and MA = MC stay absent. This is not a bug: the synthetic proof constructs an auxiliary point, whereas a deduction database only exploits objects already present.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "07291b3f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "78edc2c4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "7fc5d1f1-28ca-55ad-8c7a-4c727275f8d2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6bd8e64e-5eab-505a-b6a1-632927fb45f9",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-raisonnement-algebrique-division-travail",
+      "decimal_path": "6.5",
+      "depth": 1,
+      "label_fr": "Raisonnement algébrique (AR) et division du travail",
+      "label_en": "Algebraic reasoning (AR) and the division of labour",
+      "definition_fr": "AR traduit l'énoncé en équations (produit scalaire nul pour l'angle droit, M = (B + C)/2 pour le milieu) et prouve une cible quand son polynôme se réduit à zéro modulo les hypothèses ; il porte les relations métriques que DD n'atteint pas, DD donnant des preuves combinatoires lisibles.",
+      "definition_en": "AR translates the statement into equations (zero dot product for the right angle, M = (B + C)/2 for the midpoint) and proves a target when its polynomial reduces to zero modulo the hypotheses; it carries the metric relations DD cannot reach, while DD yields readable combinatorial proofs.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "f4d82aed"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "a5856235"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-018"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "dc74503b-1760-59dd-94bf-c002b9520a0b",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b",
+        "b03242ad-64be-5838-ac44-f3010feef73c",
+        "356abc3d-d8ee-5266-ae82-53f6313ed2f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5bfc69c1-997b-5af7-987d-b42f9d1857ee",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-temoin-negatif-rejet-double",
+      "decimal_path": "6.6",
+      "depth": 1,
+      "label_fr": "Témoin négatif : un énoncé faux, rejeté deux fois",
+      "label_en": "Negative witness: a false statement, rejected twice",
+      "definition_fr": "Pour l'énoncé faux MA = MB/4, DD ne dérive jamais le fait et AR produit un résidu explicitement non nul, 15/64 (xc² + yc²), qui ne s'annule que si C = B (figure dégénérée) : l'absence et le résidu non nul, ensemble, réfutent, là où une base de déduction seule ne ferait qu'échouer.",
+      "definition_en": "For the false statement MA = MB/4, DD never derives the fact and AR yields an explicitly nonzero residue, 15/64 (xc² + yc²), which vanishes only if C = B (a degenerate figure): absence and nonzero residue together refute, where a deduction database alone would only fail.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "25e8b51b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb",
+          "cell_id": "0de44661"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-021"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "6bd8e64e-5eab-505a-b6a1-632927fb45f9",
+        "7fc5d1f1-28ca-55ad-8c7a-4c727275f8d2",
+        "258a01b0-ac3f-5b66-9680-16237534f64c",
+        "825fa727-b69c-5041-b4df-a925ceac37da"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a7d891ed-a5cd-54fc-a03a-1c1d7937e96f",
+      "path": "sciencescalcul/dd-ar-raisonner-comme-un-geometre/dd-ar-base-groebner-buchberger-csharp",
+      "decimal_path": "6.7",
+      "depth": 1,
+      "label_fr": "Base de Gröbner par l'algorithme de Buchberger (jumeau C#)",
+      "label_en": "Gröbner basis by Buchberger's algorithm (C# twin)",
+      "definition_fr": "Le jumeau C# calcule la base de Gröbner des hypothèses avec son propre moteur de polynômes à coefficients rationnels exacts : division multivariée, S-polynômes, algorithme de Buchberger et son critère. Il contrôle en outre par assertions l'accord de ses résultats avec les références citées du jumeau Python (§1 à §4).",
+      "definition_en": "The C# twin computes the Gröbner basis of the hypotheses with its own engine of polynomials with exact rational coefficients: multivariate division, S-polynomials, Buchberger's algorithm and its criterion. It also checks by assertions that its results match the references quoted from the Python twin (§1 to §4).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-016"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-CSharp.ipynb",
+          "cell_id": "cell-030"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "6bd8e64e-5eab-505a-b6a1-632927fb45f9",
+        "b03242ad-64be-5838-ac44-f3010feef73c",
+        "57fd0711-ef30-562e-b6a8-ee4dcb0d773b",
+        "0bfb569c-f5e4-5b54-b176-c0ffebf94a76"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d6b27835-d16b-58ef-a006-0c88b1837642",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu",
+      "decimal_path": "7",
+      "depth": 0,
+      "label_fr": "IMO-AG-30 : la revanche de la méthode de Wu",
+      "label_en": "IMO-AG-30: the revenge of Wu's method",
+      "definition_fr": "Le carnet prend le problème IMO 2008 P1, résolu par la méthode de Wu et par aucun des systèmes neuro-symboliques évalués, et le traite avec les moteurs de la série : encodage, preuve par le noyau Wu du 03, certification par un second moteur, frontière de DD, témoin négatif et proposeur neuronal jouet.",
+      "definition_en": "The notebook takes IMO 2008 P1, solved by Wu's method and by none of the evaluated neuro-symbolic systems, and handles it with the series' engines: algebraic encoding, proof by the Wu kernel of 03, certification by a second engine, DD's frontier, a negative witness and a toy-scale neural proposer.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-27"
+        }
+      ],
+      "prerequisites": [
+        "60aa7d38-d1f0-5541-a240-85cfc41e7bf3",
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "941704d6-b16e-5443-a128-3ce23c50f2b9",
+        "a62abb47-bcfb-5a07-b5a0-bf76a71f075c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4c7343ca-8605-5fb2-a6ec-ae278c1c961f",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-benchmark-ag-30-probleme-2008-p1",
+      "decimal_path": "7.1",
+      "depth": 1,
+      "label_fr": "Benchmark IMO-AG-30 et problème IMO 2008 P1",
+      "label_en": "The IMO-AG-30 benchmark and problem IMO 2008 P1",
+      "definition_fr": "Benchmark de 30 problèmes de géométrie IMO : Sinha et al. y rapportent AlphaGeometry 25/30, Wu seul réévalué 15 sur 26 traduisibles, Wu + DD + AR 21/30, Wu + AlphaGeometry 27/30 ; deux sont résolus par Wu seul. Le carnet prend IMO 2008 P1, que la traduction JGEX découpe en deux revendications CYCLIC à quatre points.",
+      "definition_en": "Benchmark of 30 IMO geometry problems: Sinha et al. report AlphaGeometry 25/30, Wu alone re-evaluated at 15 of 26 translatable, Wu + DD + AR 21/30, Wu + AlphaGeometry 27/30, two solved by Wu alone. The notebook takes IMO 2008 P1, which the JGEX translation splits into two four-point CYCLIC claims.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-01"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-02"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0640d60d-d475-5d30-8d30-44be6017b64b",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-encodage-triangulaire-sanity-numerique",
+      "decimal_path": "7.2",
+      "depth": 1,
+      "label_fr": "Encodage en système triangulaire et sanity numérique",
+      "label_en": "Encoding into a triangular system and the numerical sanity check",
+      "definition_fr": "Repère B = (0,0), C = (1,0), A = (u, v) ; cinq inconnues auxiliaires (s pour la famille A, p et q pour la famille B, r et t pour la famille C), une hypothèse par inconnue auxiliaire, sans racine carrée : cinq hypothèses, déjà triangulaires. Un sanity numérique exact (trois triangles acutangles, six points par radicaux, concyclicité mesurée exactement) contrôle l'encodage avant la preuve.",
+      "definition_en": "In the frame B = (0,0), C = (1,0), A = (u, v), five auxiliary unknowns (s for family A, p and q for family B, r and t for family C), one hypothesis per auxiliary unknown, with no square root: five hypotheses, already triangular. An exact numerical sanity check (three acute triangles, six points by radicals, cyclicity measured exactly) controls the encoding before the proof.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-04"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-06"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b",
+        "7274a12f-3fe9-5884-b13b-f05abc4985da"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7da44caf-1f9d-51bb-aa0b-c28cd2e7cb1d",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-preuve-wu-six-points-non-degenerescences",
+      "decimal_path": "7.3",
+      "depth": 1,
+      "label_fr": "Preuve par le noyau Wu et non-dégénérescences produites",
+      "label_en": "Proof by the Wu kernel and the produced non-degeneracy conditions",
+      "definition_fr": "Redéclaré en trois cellules (pseudo-reste, chaîne triangulaire, test), le noyau Wu du 03 annule les quatre pseudo-restes : les six points sont concycliques, le cercle ayant pour centre le circoncentre. La preuve vaut modulo les initiales de la chaîne, v ≠ 0, A ≠ C, A ≠ B, les cas où l'énoncé se tait.",
+      "definition_en": "Redeclared in three cells (pseudo-remainder, triangular chain, test), the Wu kernel of 03 zeroes the four pseudo-remainders: the six points are concyclic, the circle being centred at the circumcentre. The proof holds modulo the initials of the chain, v ≠ 0, A ≠ C, A ≠ B, the cases where the statement falls silent.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-12"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642",
+        "0640d60d-d475-5d30-8d30-44be6017b64b",
+        "941704d6-b16e-5443-a128-3ce23c50f2b9",
+        "a62abb47-bcfb-5a07-b5a0-bf76a71f075c",
+        "59220408-9fb5-5010-a55e-7021ca01a4e7",
+        "24541aa3-94c6-507f-a1cd-bbb545605a50"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f4664d6c-e7e4-548a-b396-49b487abd29a",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-litteral-cyclic-determinant-quatre-points",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Littéral du benchmark : déterminant CYCLIC à quatre points",
+      "label_en": "The benchmark literal: the four-point CYCLIC determinant",
+      "definition_fr": "La traduction algébrique canonique d'une cyclicité à quatre points est le déterminant de la matrice de lignes (x² + y², x, y, 1) ; plus gros que les différences de distances au circoncentre, il ignore où est le centre. La chaîne caractéristique du §4 le réduit à zéro pour CYCLIC C1 C2 B1 A1.",
+      "definition_en": "The canonical algebraic translation of a four-point cyclicity is the determinant of the matrix with rows (x² + y², x, y, 1); larger than the distance differences to the circumcentre, it does not know where the centre is. The characteristic set of §4 reduces it to zero for CYCLIC C1 C2 B1 A1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-15"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-27"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642",
+        "7da44caf-1f9d-51bb-aa0b-c28cd2e7cb1d",
+        "4c7343ca-8605-5fb2-a6ec-ae278c1c961f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5f1359e4-8dc7-5d41-8194-f743ea68a292",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-certificat-croise-rabinowitsch-triple-rejet",
+      "decimal_path": "7.5",
+      "depth": 1,
+      "label_fr": "Astuce de Rabinowitsch et triple rejet de l'énoncé faux",
+      "label_en": "Rabinowitsch's trick and the triple rejection of the false statement",
+      "definition_fr": "Astuce de Rabinowitsch : g s'annule sur V(H) hors V(J) si la base de Gröbner de [H, z·J − 1, w·g − 1] vaut [1] ; elle confirme le verdict de Wu sans condition. La variante où Γ_A passe par A est rejetée trois fois : contre-exemple exact, pseudo-reste non nul, non-appartenance au radical.",
+      "definition_en": "Rabinowitsch's trick: g vanishes on V(H) outside V(J) if the Gröbner basis of [H, z·J − 1, w·g − 1] equals [1]; it confirms Wu's verdict unconditionally. The variant where Γ_A passes through A is rejected three times: exact counterexample, nonzero pseudo-remainder, non-membership of the radical.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-13"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-20"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642",
+        "7da44caf-1f9d-51bb-aa0b-c28cd2e7cb1d",
+        "b03242ad-64be-5838-ac44-f3010feef73c",
+        "4dbc1919-aacc-5009-8a90-4092491a548b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "76cd2dd7-c7a1-5a59-9b46-89b2f5454a98",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-frontiere-langage-dd",
+      "decimal_path": "7.6",
+      "depth": 1,
+      "label_fr": "Frontière de DD : une absence dans le langage",
+      "label_en": "DD's frontier: an absence in the language",
+      "definition_fr": "Sur la configuration P1, les points A₁…C₂ sont des intersections d'un cercle et d'une droite, qu'aucune règle du corpus ne sait poser. Ce n'est pas une lenteur, c'est une absence dans le langage : la frontière de DD, le vide que le proposeur neuronal d'AlphaGeometry vient remplir.",
+      "definition_en": "On the P1 configuration, the points A₁…C₂ are intersections of a circle and a line, which no rule of the corpus can state. This is not slowness but an absence in the language: DD's frontier, the gap that AlphaGeometry's neural proposer comes to fill.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-18"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642",
+        "7fc5d1f1-28ca-55ad-8c7a-4c727275f8d2",
+        "dc74503b-1760-59dd-94bf-c002b9520a0b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "49837516-6926-5959-acae-f5e6c254637d",
+      "path": "sciencescalcul/imo-ag-30-revanche-methode-de-wu/imo-proposeur-jouet-proposer-verifier",
+      "decimal_path": "7.7",
+      "depth": 1,
+      "label_fr": "Proposeur neuronal à échelle de jouet : proposer puis vérifier",
+      "label_en": "Toy-scale neural proposer: propose then verify",
+      "definition_fr": "La brique qui sépare DD + AR d'AlphaGeometry est le proposeur de constructions auxiliaires ; le carnet n'en montre que le mécanisme : un classifieur linéaire (régression softmax) prédit, depuis la forme du triangle, la famille à la corde la plus courte, et sa prédiction se vérifie ensuite par les moteurs exacts.",
+      "definition_en": "What separates DD + AR from AlphaGeometry is the proposer of auxiliary constructions; the notebook shows only its mechanism: a linear classifier (softmax regression) predicts, from the triangle's shape, the family with the shortest chord, and its prediction is then verified by the exact engines.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+          "cell_id": "cell-22"
+        }
+      ],
+      "prerequisites": [
+        "d6b27835-d16b-58ef-a006-0c88b1837642",
+        "76cd2dd7-c7a1-5a59-9b46-89b2f5454a98",
+        "0640d60d-d475-5d30-8d30-44be6017b64b"
+      ],
+      "matches": [
+        {
+          "concept": "0780027f-821e-40fb-942b-9ef85b851bf5",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "65e59034-3583-5711-ae7b-00b238f28e31",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau",
+      "decimal_path": "8",
+      "depth": 0,
+      "label_fr": "Prouvé par Gröbner, prouvé par le noyau",
+      "label_en": "Proved by Gröbner, proved by the kernel",
+      "definition_fr": "Sur le même fil rouge (le milieu de l'hypoténuse équidistant des trois sommets), le carnet tient côte à côte la preuve par un calcul de Gröbner et les énoncés Lean du lac geometry_lean : ce que le reste nul certifie, où l'énoncé faux est rejeté, et ce que le verdict devient quand l'encodage change.",
+      "definition_en": "On the same theorem (the hypotenuse midpoint equidistant from the three vertices), the notebook sets side by side a Gröbner-computed proof and the Lean statements of the geometry_lean lake: what a zero remainder certifies, where a false statement is rejected, and what the verdict becomes when the encoding changes.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "2966d615"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "25809295"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "4226fb04"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466",
+        "98a75e67-6092-5c33-a207-8535f1f4300a",
+        "197a0bb6-993c-52d0-8450-a385f447620f",
+        "fd35c4a8-ad39-530c-a6b9-5de370da58ed",
+        "5592d260-19d3-5452-b2be-aaadecb7b81b",
+        "356abc3d-d8ee-5266-ae82-53f6313ed2f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a4ebaa0a-f22e-57d4-9e04-6ae4c463a4ca",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-lire-les-enonces-du-lac",
+      "decimal_path": "8.1",
+      "depth": 1,
+      "label_fr": "Lire les énoncés du lac geometry_lean",
+      "label_en": "Reading the statements of the geometry_lean lake",
+      "definition_fr": "Le carnet lit le module central du lac geometry_lean comme un simple fichier, sans build : quatre énoncés, dont un privé, décomposent le fil rouge en une chaîne, dans un espace à produit scalaire réel quelconque. Ces énoncés ne mentionnent aucune coordonnée.",
+      "definition_en": "The notebook reads the central module of the geometry_lean lake as a plain file, without a build: four statements, one of them private, split the guiding theorem into a chain, in an arbitrary real inner-product space. These statements mention no coordinate.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "d95524ed"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "bac1eb9f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "36aa90f5"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "5dca42b5-4d61-5ca8-8c14-65419eea160f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6713a2ea-9502-54a4-a0cd-3107c2b9840a",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-fil-rouge-prouve-par-un-calcul",
+      "decimal_path": "8.2",
+      "depth": 1,
+      "label_fr": "Le fil rouge prouvé par un calcul",
+      "label_en": "The guiding theorem proved by a computation",
+      "definition_fr": "Sur l'encodage des positions 02 et 03 (angle droit en B à l'origine, milieu M = (xm, ym) laissé variable libre, ses équations parmi les hypothèses), les trois conclusions de distance du fil rouge donnent un reste nul. En Python, le calcul exige domain=sp.QQ, sans quoi les coefficients 1/4 sont refusés.",
+      "definition_en": "On the encoding of positions 02 and 03 (right angle at B, the origin; midpoint M = (xm, ym) kept as a free variable, its equations among the hypotheses), the three distance conclusions of the guiding theorem give a zero remainder. In Python the computation needs domain=sp.QQ, else the 1/4 coefficients are rejected.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "79bb1bcc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "848cf11c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "61d0513e"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "b03242ad-64be-5838-ac44-f3010feef73c",
+        "7274a12f-3fe9-5884-b13b-f05abc4985da"
+      ],
+      "matches": []
+    },
+    {
+      "id": "105843bb-5f3b-5933-9572-ffb6f8a02eb7",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-certificat-cofacteurs-remultiplication",
+      "decimal_path": "8.3",
+      "depth": 1,
+      "label_fr": "Certificat : cofacteurs et remultiplication",
+      "label_en": "Certificate: cofactors and remultiplication",
+      "definition_fr": "Un reste nul annonce un objet : la division rend des cofacteurs tels que conclusion = c₁·g₁ + … + c_k·g_k + reste ; quand le reste est nul, n'importe qui peut remultiplier et vérifier, sans refaire la division ni faire confiance au moteur. Le certificat dépend du jeu d'hypothèses choisi.",
+      "definition_en": "A zero remainder announces an object: the division returns cofactors with conclusion = c₁·g₁ + … + c_k·g_k + remainder; when the remainder is zero, anyone can remultiply and check, without redoing the division or trusting the engine. The certificate depends on the chosen set of hypotheses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "8d5c6527"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "d46bf70e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "baaefc97"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "6713a2ea-9502-54a4-a0cd-3107c2b9840a",
+        "356abc3d-d8ee-5266-ae82-53f6313ed2f2"
+      ],
+      "matches": [
+        {
+          "concept": "e05aa302-9f51-45d4-a3cb-5fd9fc93a247",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "69776d12-31de-59b7-94f2-4c3826315c97",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-residu-polynome-pas-boolean",
+      "decimal_path": "8.4",
+      "depth": 1,
+      "label_fr": "Résidu : un polynôme, pas un booléen",
+      "label_en": "Residue: a polynomial, not a boolean",
+      "definition_fr": "Sur l'énoncé faux MA² = MB²/4, le reste 3(xm² + ym²)/4 est un polynôme, pas un booléen : il ne s'annule sur les réels qu'à l'origine, configuration dégénérée où M est confondu avec B, alors que sur ℂ, par défaut, sympy rend xm = ±i·ym. « Où le reste s'annule » n'a pas de sens sans dire le corps.",
+      "definition_en": "For the false statement MA² = MB²/4, the remainder 3(xm² + ym²)/4 is a polynomial, not a boolean: over the reals it vanishes only at the origin, the degenerate configuration where M coincides with B, whereas over ℂ, the sympy default, xm = ±i·ym. \"Where the remainder vanishes\" makes no sense without naming the field.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "78efaa9b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "f533d8c9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "e7f5aaf6"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "6713a2ea-9502-54a4-a0cd-3107c2b9840a",
+        "825fa727-b69c-5041-b4df-a925ceac37da",
+        "46abaf42-3797-5b35-a773-01de8c85c271",
+        "258a01b0-ac3f-5b66-9680-16237534f64c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "57aea23e-b29e-5d9c-bf95-952de3b3dce0",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-verdict-algebrique-depend-encodage",
+      "decimal_path": "8.5",
+      "depth": 1,
+      "label_fr": "Verdict algébrique et dépendance à l'encodage",
+      "label_en": "Algebraic verdict and its dependence on the encoding",
+      "definition_fr": "Une rotation laisse l'hypothèse xa·xc + ya·yc inchangée, un cisaillement (qui conserve le milieu, pas le produit scalaire) la change : le reste devient non nul et la méthode déclare le fil rouge faux. Le verdict vaut relativement à un encodage ; le noyau, lui, n'a pas d'encodage.",
+      "definition_en": "A rotation leaves the hypothesis xa·xc + ya·yc unchanged, a shear (which keeps the midpoint, not the dot product) changes it: the remainder becomes nonzero and the method declares the guiding theorem false. The verdict is relative to an encoding; the kernel has none.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "9a332f2a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "47013198"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "e7f5aaf6"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "6713a2ea-9502-54a4-a0cd-3107c2b9840a",
+        "69776d12-31de-59b7-94f2-4c3826315c97"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e274c709-dcb9-5e48-be4b-2b7a9c5055c4",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-repartition-garanties",
+      "decimal_path": "8.6",
+      "depth": 1,
+      "label_fr": "Répartition des garanties : calculer ou établir",
+      "label_en": "Division of guarantees: computing versus establishing",
+      "definition_fr": "L'algèbre calcule et produit un certificat remultipliable, mais relative à un encodage qu'elle ne peut pas auditer ; le noyau établit sans encodage ni condition cachée, mais ne calcule rien : le pont n'est pas une hiérarchie, c'est une répartition. Le compte textuel des axiomes interdits n'est qu'un indicateur.",
+      "definition_en": "Algebra computes and yields a certificate anyone can remultiply, but it is relative to an encoding it cannot audit itself; the kernel establishes without encoding or hidden condition, but computes nothing: the bridge is not a hierarchy but a division of roles. A textual count of forbidden axioms is only an indicator.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "57d5318c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
+          "cell_id": "fd914d20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "2d0d2bd8"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "105843bb-5f3b-5933-9572-ffb6f8a02eb7",
+        "57aea23e-b29e-5d9c-bf95-952de3b3dce0",
+        "a4ebaa0a-f22e-57d4-9e04-6ae4c463a4ca",
+        "caf11051-7a61-5e33-85ed-e1f449e1fde6",
+        "258a01b0-ac3f-5b66-9680-16237534f64c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8308f027-e8a4-5828-bc41-1b8b9aee9946",
+      "path": "sciencescalcul/pont-formel-prouve-par-groebner-prouve-par-le-noyau/pont-formel-base-derivee-critere-produit-csharp",
+      "decimal_path": "8.7",
+      "depth": 1,
+      "label_fr": "Base dérivée sur l'exemple et critère du produit (C#)",
+      "label_en": "Basis derived on the example and the product criterion (C#)",
+      "definition_fr": "Le jumeau C# dérive la base de Gröbner de l'exemple sans porter le calcul général de SymPy : les termes dominants xa, ya et xc² de ses trois générateurs moniques sont premiers entre eux deux à deux, donc le critère du produit s'applique. Sa division exacte accumule les quotients servant à la remultiplication.",
+      "definition_en": "The C# twin derives the Gröbner basis of the example itself instead of carrying SymPy's general computation: the leading terms xa, ya and xc² of its three monic generators are pairwise coprime, so the product criterion applies. Its division, exact over the rationals, accumulates the quotients used for remultiplication.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "61d0513e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "baaefc97"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+          "cell_id": "polynomial-core"
+        }
+      ],
+      "prerequisites": [
+        "65e59034-3583-5711-ae7b-00b238f28e31",
+        "6713a2ea-9502-54a4-a0cd-3107c2b9840a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "13397760-7e95-5de8-989e-ae1b1eb47466",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau",
+      "decimal_path": "9",
+      "depth": 0,
+      "label_fr": "Capstone Geometry : l'escalier d'entrée, de la figure au noyau",
+      "label_en": "Capstone Geometry: the entry staircase, from figure to kernel",
+      "definition_fr": "La sous-série Geometry regarde cinq fois le même théorème avec cinq méthodes qui ne garantissent pas la même chose. L'escalier part de la figure, calcule comme le 01, puis monte marche par marche jusqu'à la preuve formelle du lac geometry_lean, chaque marche doublant un carnet.",
+      "definition_en": "The Geometry sub-series looks five times at the same theorem with five methods that do not guarantee the same thing. The staircase starts from the figure, computes as 01 does, then climbs step by step to the formal proof of the geometry_lean lake, each step doubling a notebook.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "1daee616"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "728c7ea8-b16d-54d0-9bff-adebc817fdd7",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-quatre-methodes-quatre-garanties",
+      "decimal_path": "9.1",
+      "depth": 1,
+      "label_fr": "Quatre méthodes, quatre garanties",
+      "label_en": "Four methods, four guarantees",
+      "definition_fr": "« Prouvé » ne veut pas dire la même chose selon le geste : vérifier sur des figures ne garantit rien au-delà des exemples, simplifier avec sympy rend le résultat d'un calcul, pas un certificat, décider par Gröbner ou Wu est exact sous conditions de non-dégénérescence, prouver en Lean donne la validité au noyau.",
+      "definition_en": "\"Proved\" does not mean the same thing depending on the gesture: checking on figures guarantees nothing beyond the examples, simplifying with sympy yields the result of a computation, not a certificate, deciding by Gröbner or Wu is exact under non-degeneracy conditions, proving in Lean gives validity at the kernel.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "d29e66a1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "06ec8e6b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466"
+      ],
+      "matches": [
+        {
+          "concept": "ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "f0c7c6c9-fdc0-5a40-b75e-8bfca9affb34",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-marche-1-figure-exemple-calcule",
+      "decimal_path": "9.2",
+      "depth": 1,
+      "label_fr": "Marche 1 : la figure devient un exemple calculé",
+      "label_en": "Step 1: the figure becomes a computed example",
+      "definition_fr": "Le triangle ABC rectangle en A est placé sur les axes : A à l'origine, B = (b, 0), C = (0, c), et M = (b/2, c/2). Les trois distances MA, MB et MC coïncident à 1e-16 près, la précision flottante, et valent la moitié de l'hypoténuse (BC = 10, MA = 5) : un exemple, pas un théorème.",
+      "definition_en": "The right triangle ABC (right angle at A) is set on the axes: A at the origin, B = (b, 0), C = (0, c), and M = (b/2, c/2). The three distances MA, MB and MC coincide to 1e-16, the floating-point precision, and equal half the hypotenuse (BC = 10, MA = 5): an example, not a theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "796e5604"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "b8470722"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-004"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3bbbe309-eae8-5919-b3eb-194eb496b5b5",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-marche-2-calcul-symbolique-generalite-sur-modele",
+      "decimal_path": "9.3",
+      "depth": 1,
+      "label_fr": "Marche 2 : le même calcul, pour tout triangle",
+      "label_en": "Step 2: the same computation for every triangle",
+      "definition_fr": "On refait la marche 1 en gardant b et c symboliques : sympy calcule les trois carrés de distances et simplifie leurs différences. Les trois carrés valent (b² + c²)/4 et les différences se simplifient en 0 pour tous b et c positifs : l'égalité est vraie sur tout le modèle, ce qui n'est pas encore une preuve.",
+      "definition_en": "Step 1 is redone with b and c kept symbolic: sympy computes the three squared distances and simplifies their differences. The three squares equal (b² + c²)/4 and the differences simplify to 0 for all positive b and c: the equality holds on the whole model, which is not yet a proof.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "f4a4e4c1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "f4ef9312"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466",
+        "f0c7c6c9-fdc0-5a40-b75e-8bfca9affb34"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6b62f6c9-ef66-5dbb-8bb6-eb3d1a510fdf",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-type-polynome-rationnels-exacts-csharp",
+      "decimal_path": "9.4",
+      "depth": 1,
+      "label_fr": "Rationnel exact et type polynôme (jumeau C#)",
+      "label_en": "Exact rational and polynomial type (C# twin)",
+      "definition_fr": "Pour la marche 2, le jumeau C# code lui-même le calcul symbolique : un rationnel exact Rat, de numérateur et dénominateur BigInteger réduits, et un polynôme Poly en (b, c) à coefficients rationnels, sous forme développée canonique ; chaque expression est ensuite retrouvée terme à terme par assertion.",
+      "definition_en": "For step 2 the C# twin codes the symbolic computation itself: an exact rational Rat with reduced BigInteger numerator and denominator, and a polynomial Poly in (b, c) with rational coefficients, in canonical expanded form; each expression is then recovered term by term by assertion.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466",
+        "3bbbe309-eae8-5919-b3eb-194eb496b5b5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b12f0a50-3368-56c4-a14c-b9ceda65d6cd",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-marche-3-calcul-symbolique-ne-certifie-pas",
+      "decimal_path": "9.5",
+      "depth": 1,
+      "label_fr": "Marche 3 : ce que le calcul symbolique ne certifie pas",
+      "label_en": "Step 3: what symbolic computation does not certify",
+      "definition_fr": "Trois raisons pour lesquelles « sympy simplifie à 0 » n'est pas une preuve : le calcul n'est pas certifié, le modèle (des coordonnées choisies) n'est pas l'énoncé, et les hypothèses implicites de non-dégénérescence manquent. Témoin : sur un triangle non rectangle en A, la différence vaut bc/3, non nulle.",
+      "definition_en": "Three reasons why \"sympy simplifies to 0\" is not a proof: the computation is not certified, the model (chosen coordinates) is not the statement, and the implicit non-degeneracy hypotheses are missing. Witness: on a triangle not right-angled at A, the difference is bc/3, nonzero.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "88307160"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "6890f115"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466",
+        "3bbbe309-eae8-5919-b3eb-194eb496b5b5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5dca42b5-4d61-5ca8-8c14-65419eea160f",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-marche-4-enonce-lean-nomme-ses-hypotheses",
+      "decimal_path": "9.6",
+      "depth": 1,
+      "label_fr": "Marche 4 : l'énoncé Lean nomme ses hypothèses",
+      "label_en": "Step 4: the Lean statement names its hypotheses",
+      "definition_fr": "Le module Geometry/MidpointHypotenuse.lean du lac geometry_lean énonce le fil rouge dans le langage des espaces de Hilbert réels, comme une égalité de normes ; lu comme fichier, il porte quatre énoncés. L'énoncé Lean nomme ses hypothèses (⟪u, v⟫_ℝ = 0, l'orthogonalité) au lieu de les enfouir dans des coordonnées.",
+      "definition_en": "The module Geometry/MidpointHypotenuse.lean of the geometry_lean lake states the guiding theorem in the language of real Hilbert spaces, as an equality of norms; read as a file, it carries four statements. The Lean statement names its hypotheses (⟪u, v⟫_ℝ = 0, orthogonality) instead of burying them in coordinates.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "b576bde6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "b8d322a1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-013"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466",
+        "3bbbe309-eae8-5919-b3eb-194eb496b5b5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "caf11051-7a61-5e33-85ed-e1f449e1fde6",
+      "path": "sciencescalcul/capstone-geometry-escalier-de-la-figure-au-noyau/capstone-marche-5-preuve-garantie-noyau-axiomes-controles",
+      "decimal_path": "9.7",
+      "depth": 1,
+      "label_fr": "Marche 5 : la preuve, garantie par le noyau",
+      "label_en": "Step 5: the proof, guaranteed by the kernel",
+      "definition_fr": "Un énoncé n'est pas une preuve : le carnet extrait du fichier réel le texte de la preuve du premier lemme (deux réécritures) et compte les mots interdits sorry et native_decide. La garantie vient de ce qu'un vérificateur indépendant, le noyau de Lean, accepte le terme de preuve, sous axiomes contrôlés par la CI.",
+      "definition_en": "A statement is not a proof: from the real file the notebook extracts the text of the first lemma's proof (two rewritings) and counts the forbidden words sorry and native_decide. The guarantee comes from an independent verifier, the Lean kernel, accepting the proof term, under axioms controlled by the CI.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "b1224e06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
+          "cell_id": "56aebd9e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "13397760-7e95-5de8-989e-ae1b1eb47466",
+        "5dca42b5-4d61-5ca8-8c14-65419eea160f"
+      ],
+      "matches": [
+        {
+          "concept": "5b9e9c79-e926-46ee-ab0c-fc3890fbbebc",
+          "kind": "close"
+        }
+      ]
+    }
+  ]
+}
