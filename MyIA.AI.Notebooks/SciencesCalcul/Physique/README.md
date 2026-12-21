@@ -4,6 +4,8 @@ pagetitle: "Physique — des modèles aux calculs vérifiables"
 
 [↑ Parcours de notebooks](../../README.md)
 
+# Physique — de la loi au calcul, du calcul à la mesure
+
 Comment savoir si un calcul physique représente bien le phénomène annoncé ? Cette famille part de lois de conservation, de symétries, d'intégrales de Feynman et d'états quantiques pour construire des calculs dont on peut examiner les hypothèses, les références et les limites. Une solution analytique, une identité symbolique, une simulation et la reproduction d'un résultat publié apportent des contrôles différents : apprendre à les distinguer fait partie du cours.
 
 Le parcours s'adresse aux étudiants en physique, mathématiques appliquées et informatique scientifique, ainsi qu'aux enseignants qui cherchent des expériences calculables. Python et les bases du calcul différentiel suffisent pour la branche numérique ; les autres portes indiquent leurs prérequis propres. Vous apprendrez à passer d'une équation à une discrétisation, à relier symétrie et conservation, à comparer des voies de calcul indépendantes et à dire précisément ce qu'un résultat établit.
@@ -21,6 +23,22 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Aucune séquence n'est imposée entre les branches. Les numéros des carnets décrivent une progression à l'intérieur de chaque sous-série ; les README locaux portent les arcs, les prérequis et les exercices de chaque parcours.
 
+### Entrer par la physique ou par le calcul
+
+Les six branches initiales ont rejoint SciencesCalcul avec leurs problèmes propres. Numérique traite l’approximation des lois d’évolution. Jauge part des symétries, Intégrales de valeurs à retrouver par plusieurs calculs. L’information quantique étudie notamment comment reconnaître l’intrication. Les deux parcours de fondements demandent une autre forme de lecture. Dans Constructeur, traduisez une loi en tâche possible ou impossible. Dans Chaînes, commencez par reproduire une énumération et soulignez ce que la prépublication utilisée comme source laisse ouvert.
+
+Deux itinéraires relient ces branches. [Les longueurs](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) et [les durées](Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb) apprennent à choisir une unité et à comparer des ordres de grandeur. PhysiqueML reprend des modèles physiques pour étudier une approximation apprise ou l’effet d’une observation. On peut y revenir après les volumes finis ou après le cours d’apprentissage automatique.
+
+### Suivre les modèles de Burgers à travers plusieurs méthodes
+
+Une onde se raidit jusqu’à former un choc. Dans [le problème de Burgers](Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb), découpez le domaine en cellules et comptabilisez ce qui passe d’une cellule à la suivante. Le flux qui quitte une cellule entre dans sa voisine. Ce bilan donne une première raison de faire confiance au calcul. Il ne garantit pas encore que le choc arrive au bon endroit.
+
+Avec [les schémas du second ordre](Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb), raffinez le maillage avant et après la formation du choc. L’ordre observé sur la partie lisse se dégrade au voisinage de la discontinuité. Pour interpréter une erreur globale, il faut savoir à quel instant et sur quelle région elle a été mesurée.
+
+La [physique apprise](PhysiqueML/README.md) introduit un terme diffusif. On passe de l’équation de Burgers sans viscosité à sa version visqueuse. Le [problème direct](PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb) entraîne un réseau à satisfaire les conditions imposées et l’équation en des points choisis. Pour mesurer son erreur, utilisez la référence de Cole–Hopf et le solveur classique du même carnet, qui traitent tous deux la version visqueuse. Dans le [problème inverse](PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb), une partie des paramètres est inconnue. Quelles observations permettraient de distinguer deux valeurs qui donnent des profils voisins ?
+
+Enfin, les [filtres de Kalman](PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb) et le [filtre d’ensemble sur Lorenz 96](PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb) intègrent les observations successives à la simulation. Lisez-les avec [les modèles dynamiques de Probas](../../Probas/PyMC/README.md). Le calcul alterne la prévision donnée par la loi d’évolution et sa correction par une observation incertaine.
+
 ## Parcours principal — choisir une question, de la Licence à la Recherche
 
 | Question | Parcours ou carnet d'entrée | Ce qu'on y apprend | Prérequis et public | Pour approfondir |
@@ -31,7 +49,7 @@ Aucune séquence n'est imposée entre les branches. Les numéros des carnets dé
 | Comment tester l'intrication d'un état mixte par le calcul ? | [Information quantique](InformationQuantique/README.md) → [Werner, PPT, distillabilité](InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb) | États mixtes et purification, critère PPT, seuils de distillabilité des états de Werner, canaux à rupture d'intrication. Chaque seuil cité est recalculé sur des matrices explicites. | Licence avancée et Master : algèbre linéaire, numpy ; jumeau C# du premier carnet. | [InfoQuant-02](InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb) : la question trois-copies du trou de distillabilité, face à un préprint 2026. |
 | Peut-on formuler une loi comme une tâche impossible ? | [Constructeur](Constructeur/README.md) → [Les lois comme tâches](Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) | Tâches, constructeurs, conservation, non-clonage et témoin de non-classicité dans un modèle jouet. | Licence : Python de base ; notions de qubit pour la dernière partie. Jumeaux C# et Rust. | Discuter ce que l'exemple de médiateur permet d'inférer. |
 | Comment examiner un programme physique fondé sur un axiome informationnel ? | [Chaînes](Chaines/README.md) → [Intrication et constante de structure fine](Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb) | Rejouer une énumération, examiner une valeur candidate et distinguer résultats mesurés, cités et ouverts. | Recherche : algèbre linéaire, notions d'intrication, lecture critique d'une prépublication. La plupart des carnets ont un jumeau C#, une partie aussi un jumeau Rust. | Suivre la source chapitre par chapitre : groupes des rotations et de Lorentz, spin, symétries discrètes, jusqu'au groupe de jauge du modèle standard dans [Chaînes-16](Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb). |
-| Comment comparer des grandeurs physiques sur plusieurs ordres de grandeur ? | [Échelles](Echelles/README.md) → [Échelles-01 — longueurs, de Planck à l'univers observable](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) | Recalculer des échelles, distinguer mesures et positions symboliques, puis étudier unités, rapports sans dimension et lois d'échelle. | Licence : Python, logarithmes et calcul numérique ; les prérequis propres à chaque carnet sont indiqués dans le README d'Échelles. | L'arc de dix carnets, ses dépendances et les limites de chaque étape sont détaillés dans [Échelles](Echelles/README.md). |
+| Comment comparer des grandeurs physiques sur plusieurs ordres de grandeur ? | [Échelles](Echelles/README.md) → [Échelles-01 — longueurs, de Planck à l'univers observable](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) | Recalculer des échelles, distinguer mesures et positions symboliques, puis étudier unités, rapports sans dimension et lois d'échelle. | Licence : Python, logarithmes et calcul numérique ; les prérequis propres à chaque carnet sont indiqués dans le README d'Échelles. | L'arc prévu de dix carnets, dont six sont disponibles, ses dépendances et les limites de chaque étape sont détaillés dans [Échelles](Echelles/README.md). |
 | Quels outils mathématiques une méthode apprise doit-elle contrôler ? | [PhysiqueML](PhysiqueML/README.md) → [PhysiqueML-00 — Révision mathématique](PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb) | Rejouer SVD, moindres carrés, EDO, différences finies, FFT, conditionnement et autodiff, en confrontant chaque résultat à un témoin. | Licence avancée : Python, NumPy, PyTorch, algèbre linéaire et dérivation. | La cartographie des méthodes, leurs socles et leurs limites sont détaillées dans [PhysiqueML](PhysiqueML/README.md). |
 
 ## Repères détaillés — sous-séries
@@ -167,6 +185,14 @@ Numérique-02 et Jauge-03 rencontrent chacun un énoncé prouvé en Lean, et dis
 | Retrouver un groupe par deux portes | Jauge-04 et Chaînes-10, ou Jauge-02 et Chaînes-16. | Le groupe est-il posé ou dérivé, et quel calcul le carnet rejoue-t-il lui-même ? |
 
 Les exercices des carnets servent de point de départ à ces comparaisons. Conserver les hypothèses, les paramètres, les références et les sorties dans le compte rendu permet à un autre lecteur de comprendre ce qui a été testé.
+
+### Comment contrôler un résultat lorsque la solution exacte manque ?
+
+En [théorie de jauge](Jauge/README.md), partez de la quantité conservée associée à une symétrie chez [Noether](Jauge/Jauge-01-Theoreme-Noether-Python.ipynb). Avec [la jauge locale](Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb), ce sont les descriptions en des points différents qu’il faut comparer. [L’action de Wilson](Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb) donne ensuite une formulation sur réseau. Le [prolongement sur la transition U(1)](Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb) invite à examiner ce que la taille du réseau autorise à conclure.
+
+Dans les [intégrales de Feynman](Integrales/README.md), comparez les deux chemins de calcul du [triangle scalaire](Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) avant d’aborder les [périodes elliptiques](Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb). Deux quadratures qui partent de la même paramétrisation peuvent s’accorder et partager la même erreur de départ. Cherchez donc quelle hypothèse un calcul de contrôle met réellement à l’épreuve.
+
+La même vigilance porte sur la portée d’un critère. Dans [l’étude des états de Werner](InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb), la positivité de la transposée partielle caractérise la séparabilité en dimensions 2 × 2 et 2 × 3. En dimension supérieure, sa positivité seule ne suffit plus en général. Cette habitude de préciser le domaine d’un énoncé prépare à examiner les hypothèses des parcours [Constructeur](Constructeur/README.md) et [Chaînes](Chaines/README.md).
 
 ## Installation — pratique, tous niveaux
 
