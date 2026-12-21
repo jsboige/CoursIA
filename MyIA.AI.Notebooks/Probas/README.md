@@ -13,11 +13,13 @@ maturity: BETA=117, ALPHA=1, DRAFT=1
 
 [↑ Notebooks](../README.md) · [Catalogue](../../COURSE_CATALOG.generated.md)
 
+La programmation probabiliste décrit par un programme comment des causes inconnues pourraient produire les données observées. Avec PyMC en Python et Infer.NET en C#, vous apprendrez à réviser des hypothèses, à prédire une nouvelle observation et à évaluer l’intérêt d’une décision ou d’une mesure supplémentaire.
+
 Deux cyclistes peuvent avoir le même temps moyen de trajet sans avoir le même risque de retard. Une distribution prédictive permet de poser la question utile : quelle est la probabilité de manquer le rendez-vous ? Cette série apprend à construire cette distribution, à vérifier ce qu'elle explique, puis à choisir une action quand les erreurs n'ont pas toutes le même coût. Elle s'adresse aux lecteurs familiers des probabilités conditionnelles et de Python ou C#. Les effectifs figurent dans le catalogue.
 
 ## Comment lire ce README — découverte
 
-Vous pouvez [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) sans changer de parcours.
+Le guide [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) permet de suivre le même parcours à différentes profondeurs.
 
 - Vous découvrez : choisissez un langage et lisez les paliers numérotés dans l'ordre.
 - Vous creusez un palier : ouvrez son jumeau ou suivez la dernière colonne ; les lettres désignent des détours facultatifs.
@@ -41,6 +43,22 @@ On écrit comment les données auraient pu être produites : une loi a priori po
 ### Objectifs d’apprentissage — licence et master
 
 Construire un modèle à partir d’hypothèses explicites ; interpréter un intervalle prédictif ; comparer deux approximations sur le même problème ; distinguer conditionnement et intervention ; enfin, intégrer coûts et préférences pour décider. Pour vérifier le dernier acquis, changer le coût du retard **sans changer la distribution** : la meilleure heure de départ peut changer, pas le modèle des trajets.
+
+### Du temps de trajet à l’heure de départ
+
+Reprenez les trajets du cycliste dans [PyMC](PyMC/PyMC-02-Gaussian-Mixtures.ipynb) ou [Infer.NET](Infer/Infer-02-Gaussian-Mixtures.ipynb). Fixez une heure de rendez-vous et comparez deux heures de départ. Pour chacune, comptez dans les trajets simulés la part qui dépasserait le temps disponible. Vous venez de transformer une distribution en un risque de retard.
+
+Changer de modèle pour mieux représenter les trajets longs et partir plus tôt sont deux décisions différentes. La première s’évalue sur des trajets tenus à l’écart de l’ajustement. La seconde dépend de ce que vous coûte une minute d’avance ou de retard. Et si l’heure du départ modifie elle-même la circulation rencontrée, il faut encore comprendre comment ont été choisis les départs observés. C’est le passage de la [prédiction](PyMC/README.md) à la [causalité](Causalite/README.md), puis à la [décision](DecisionTheory/README.md).
+
+### Du temps de trajet à l’heure de départ
+
+Voici une manière de traverser le parcours principal. Vous disposez des durées des trajets d’un cycliste et vous voulez lui conseiller une heure de départ pour un rendez-vous. La moyenne des durées est une première indication. Si deux régimes de circulation se succèdent, il peut être rare de mettre précisément ce temps-là.
+
+1. **Décrire la variabilité.** Tracez les observations, puis simulez une semaine de trajets à partir d’une seule loi gaussienne. Quels traits de l’histogramme le modèle sait-il reproduire ? Introduisez une variable cachée qui choisit entre deux régimes et refaites l’expérience. Le [mélange sous PyMC](PyMC/PyMC-02-Gaussian-Mixtures.ipynb) et son [pendant dans Infer.NET](Infer/Infer-02-Gaussian-Mixtures.ipynb) permettent de comparer les prévisions même lorsque les moteurs ont baptisé les régimes dans un ordre différent.
+2. **Prévoir demain.** Gardez une journée à part. Pour chaque départ envisagé, calculez la probabilité d’arriver en retard en tenant compte de ce que vous ignorez des paramètres. Avec davantage d’observations, on apprendra mieux les vitesses habituelles. Il restera à savoir de quel régime relèvera le prochain trajet.
+3. **Conseiller le cycliste.** Évaluez ce que coûte une minute d’avance et ce que coûte un retard. S’il faut absolument prendre un train, un trajet exceptionnellement lent peut peser lourd dans la décision. Le chapitre sur [l’utilité et l’information](DecisionTheory/README.md) permet alors de chiffrer ce qu’on gagnerait à connaître l’état de la circulation avant de partir.
+
+Ce dernier calcul donne une raison de s’intéresser à la qualité d’une prévision dans une région précise de la distribution. Deux modèles peuvent donner presque la même durée moyenne et conseiller des heures de départ différentes.
 
 ## Parcours principal — licence et master
 
@@ -91,6 +109,12 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 [Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-Observabilite-OTel.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
 
+### Quand deux moteurs doivent-ils trouver la même chose ?
+
+Dans les [fondations](Fondations/README.md), les pas de Metropolis ou de Gibbs produisent des échantillons corrélés. Doubler la longueur de la chaîne ne garantit donc pas que l’on dispose de deux fois plus de tirages utiles. Dans les [applications](Applications/README.md), la dépendance peut appartenir au phénomène lui-même. Une marche sur la droite finit presque sûrement par revenir à son point de départ, alors que le temps moyen du premier retour est infini. Arrêter la simulation et ne retenir que les marches déjà revenues change la population dont on calcule la moyenne.
+
+Cette distinction aide à lire les deux grands parcours en parallèle. [PyMC](PyMC/README.md) permet de suivre le comportement des chaînes et de simuler de nouvelles observations. [Infer.NET](Infer/README.md) fait suivre les distributions transmises entre facteurs. Pour vérifier ce que l’on a programmé, cherchez une étape où l’on sait calculer le résultat autrement. Dans le [modèle dynamique linéaire et gaussien](Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb), le filtre de Kalman fournit justement cette référence. Puis changez la dérive. Même un très bon calcul d’inférence ne réparera pas le choix d’une mauvaise dynamique.
+
 ## Sous-séries — de la licence à la recherche
 
 | Dossier | Point d'entrée | Ce qu'on y apprend |
@@ -110,6 +134,8 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 | Quel effet serait identifiable, puis estimable ? | [Calcul do](Causalite/Causalite-01-Calcul-Do-Python.ipynb) et [PyMC-05](PyMC/PyMC-05-Causal-Inference.ipynb) | Le graphe justifie une expression ; le moteur estime une distribution. Un placebo peut révéler un défaut, jamais certifier le graphe. |
 | Quelle échelle de description retenir ? | [Émergence causale](../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) et [matrice de transition](../IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) | Comparer l’information effective des descriptions fine et grossière, plutôt que changer le traitement dans un graphe fixé. |
 
+Supposons maintenant que l’on propose un nouvel itinéraire aux cyclistes qui mettent déjà le plus longtemps. Comparer les temps observés des usagers des deux routes mêle l’effet du trajet à celui de la sélection. [Causalité](Causalite/README.md) apprend à dessiner cette sélection, à déterminer ce que les données permettent d’identifier et à choisir entre une expérience, une comparaison au voisinage d’un seuil et l’émulation d’un essai. Revenez enfin au rendez-vous de départ. Le conseil doit-il valoir pour le cycliste étudié, pour les utilisateurs qui ont accepté la proposition ou pour tous ceux qui pourraient la recevoir ?
+
 ### Applications autonomes et fondations — licence avancée et master
 
 - [Hyperbole](Applications/Pyro_RSA_Hyperbole.ipynb) : l’auditeur infère à la fois un prix et l’irritation du locuteur. Un nombre manifestement excessif peut être informatif sur l’affect plutôt que sur le prix.
@@ -119,6 +145,10 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 - [Fondations](Fondations/README.md) : Metropolis accepte ou refuse une proposition ; Gibbs tire chaque coordonnée conditionnellement aux autres. Sur une cible bimodale, des chaînes coincées dans des modes opposés peuvent rendre une variance groupée plausible : inspecter aussi leurs moyennes individuelles.
 
 ### Décider : pourquoi une moyenne ne suffit pas — licence avancée
+
+**Quand vaut-il la peine d’acheter une information ?** Dans le [cas de souscription en assurance](DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb), le questionnaire modifie l’estimation du risque. Les deux réponses possibles conduisent pourtant à accepter le dossier. Pour cette décision, le renseignement rapporte donc zéro avant même de payer les 15 € du questionnaire.
+
+L’examen médical, lui, peut faire franchir le seuil de refus. Dans les hypothèses du carnet, il vaut 311 € en moyenne par candidat et coûte 90 €, soit un gain net de 221 €. La classification parfaite fournirait un plafond de 558 €. Pour refaire le calcul, choisissez la meilleure action après chaque résultat possible, pondérez les gains par les probabilités des résultats et retranchez le gain de la meilleure action sans examen. Le prix de l’examen intervient en dernier.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
@@ -135,6 +165,8 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 ![Utilité de la richesse : racine carrée, logarithme et droite neutre au risque](assets/readme/probas-utility-functions.png)
 
 Dans [Utilité et argent](DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb), un même gain de richesse apporte de moins en moins d'utilité sur les courbes racine et logarithme ; sur la droite, il apporte toujours le même supplément. C'est cette courbure, non la hauteur relative des courbes, qui explique la préférence pour un gain certain plutôt qu'une loterie de même espérance. Les coefficients d'Arrow-Pratt (Pratt, 1964 ; Arrow, 1965), calculés dans le même carnet, la mesurent.
+
+Pour une décision répétée, il faut aussi préciser ce que l’on saura au tour suivant. Dans les [bandits](DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb), une action renseigne sur son rendement. Dans le [modèle à état partiellement observé](DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb), une écoute renseigne sur un état caché. On met à jour une distribution sur cet état en gardant fixé le modèle d’observation. Apprendre en plus la fiabilité du capteur ou les probabilités de transition demanderait un autre modèle.
 
 ### Projet de synthèse : inférer le seuil de percolation — master et recherche
 
