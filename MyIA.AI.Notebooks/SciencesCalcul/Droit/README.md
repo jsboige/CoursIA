@@ -16,6 +16,14 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les deux langages, partez du même calendrier et des mêmes hypothèses.
 
+### Traduire une règle en question calculable
+
+Sur une ligne du temps, colorez les six jours couverts par le premier contrat. Placez la borne de fin sur le **premier jour libre**. Deux contrats dont la fin du premier coïncide avec le début du second n’ont alors aucun jour commun et aucun jour libre entre eux. Cette convention évite de transformer une ambiguïté de programmation en désaccord sur la règle.
+
+Lisez séparément ce qui autorise la succession et ce qui dispense de délai. Dans le cas paramétré du remplacement après un premier contrat de six jours, l’une des lectures du modèle donne zéro jour de carence, l’autre en donne deux. Le programme peut donc calculer correctement deux réponses opposées. La comparaison devient intéressante lorsqu’on peut désigner, dans le raisonnement, l’hypothèse qui les sépare.
+
+L’expérience se poursuit dans les deux langages avec les mêmes conventions. Pour contrôler le passage du texte au programme, fournissez d’abord au groupe qui utilise [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) les dates et le motif retenus par le groupe qui utilise [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb), sans lui donner le verdict. Demandez à chacun de produire les deux décisions intermédiaires.
+
 ## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -80,6 +88,12 @@ La variante volontairement fautive mémorise seulement le jour de fin, retient l
 - **Modifier le délai.** Essayez une règle de branche fictive de deux jours fixes, en lien avec L. 1244-4. Après le cas de six jours, testez une durée pour laquelle le nouveau délai diffère de l'ancien.
 - **Prédire le calendrier E.** Un contrat saisonnier de trois jours est suivi sans interruption d'un remplacement de six jours. Écrivez les deux verdicts attendus avant de les comparer au calcul.
 - **Additionner les écarts.** Complétez le calcul de l'écart cumulé et celui de la somme des carences. Dans la lecture `toujours`, pourquoi faut-il exclure le dernier contrat de cette seconde somme ?
+
+### Quand peut-on dire qu’une chaîne est maximale ?
+
+Un calendrier accepté montre qu’il est possible de loger un certain nombre de contrats dans l’horizon fixé. Pour aller plus loin, essayez d’en placer un supplémentaire en déplaçant aussi les précédents. Échouer à prolonger le calendrier courant n’exclut pas un meilleur arrangement. D’où la comparaison avec une énumération indépendante sur un domaine borné.
+
+En rapprochant ce travail des [cas pratiques d’ordonnancement](../../Search/Part3-Cas-pratiques/README.md), distinguez la durée autorisée, la règle de transition et l’objectif de recherche. Le résultat maximal porte sur les hypothèses, les motifs et l’horizon du carnet. Il ne tranche pas l’interprétation du droit applicable à une situation individuelle.
 
 ## Installation — Pratique
 
