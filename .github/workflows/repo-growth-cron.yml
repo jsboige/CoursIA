@@ -83,9 +83,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           {
-            echo 'since='
-            echo "$SINCE"
-            echo 'window=7d'
+            # Une ligne de sortie = `cle=valeur` sur UNE seule ligne. Un
+            # `echo 'since='` suivi d'un `echo "$SINCE"` produirait une ligne
+            # sans `=` ni delimiteur `<<`, que le runner refuse ("Invalid
+            # format") : l'etape echouerait a chaque lundi, apres avoir
+            # produit le releve.
+            echo "since=$SINCE"
+            echo "window=7d"
           } >> "$GITHUB_OUTPUT"
 
       - name: Publier le releve
