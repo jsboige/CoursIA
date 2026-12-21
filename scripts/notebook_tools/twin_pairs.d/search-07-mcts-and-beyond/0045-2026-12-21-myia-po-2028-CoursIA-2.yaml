@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: fdcd6e6c8cd8bf39f74ffb80df3be69bf33dbab8
+csharp_sha: 975542196b31705672fa8804ee3ebcc01d7a7cd3
+content_python_sha: 169bc4893938d735b13788e54053680f89a128535160ab71d97918151d00a846
+content_csharp_sha: 45a433bde5cd6a9b2bcd5bca53a4204d1d32c22174293f39704a540bdbfd6b18
+reason: 'Rebaseline mecanique (GO coordinateur c0391) : baseline perime par le renommage
+  Search de cette PR ; parite blob-a-blob deja attestees (0008 du 14/12, 0043 du 13/12)
+  ; main a DRIFT=0. Aucune cellule de code ni sortie modifiee par le renommage.'
+audit_kind: manual
