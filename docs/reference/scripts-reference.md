@@ -419,7 +419,8 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | **extract-titles (top-level)** | 3 | extract_pptx_titles.py, extract_titles.py, extract_readme_figures.py |
 | **slides/** | 2 | slides/post_bake_slides.py, slides/check_slidev_structure.py |
 | **ml/** | 1 | garch_baseline |
-| **autres (top-level + misc)** | 22 | check_docs_links, render_envs (secrets), scan_student_forks, series_progress_manager, update_navigation, validate_qc_projects, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
+| **quantconnect/** | 3 | validate_qc_projects, check_quantconnect_notebook_freshness, relabel_qc_exercises |
+| **autres (top-level + misc)** | 21 | check_docs_links, render_envs (secrets), scan_student_forks, series_progress_manager, update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
 
 Lancer la suite : `python -m pytest scripts/tests/ -v` (depuis la racine du repo).
 
