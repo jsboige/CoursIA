@@ -36,7 +36,7 @@ The residual computation, the extractors and the allocation live in `residuals.p
 
 | QC parameter | Values | Role |
 |---|---|---|
-| `extractor` | `zscore` (default), `fourier` | original z-score, or the paper's Fourier filter |
+| `extractor` | `zscore` (default), `fourier`, `conv_transformer` | original z-score, the paper's Fourier filter, or its convolutional transformer (tranche 3a, below) |
 | `fourier_window`, `fourier_keep` | 30, 3 | filter window and number of low frequencies kept |
 | `signal_input` | `residuals` (default), `raw` | PCA residuals, or centred raw log prices (the paper's contrast) |
 | `permute_seed` | -1 (default, off), integer >= 0 | negative control: time order of the window shuffled |
@@ -90,7 +90,9 @@ Three limits:
 
 - `main.py` — Strategy (sklearn PCA + OLS mean-reversion, consolidated from PCA-StatArb + ML-PCA-StatArb, IBKR brokerage).
 - `residuals.py` — PCA residuals, extractors (z-score, Fourier), controls (raw log prices, permutation) and allocation (long, dollar-neutral, beta-neutral), backtest window; numpy, pandas and scikit-learn, importable outside LEAN (issue #31791).
-- `tests/` — pytest tests of `residuals.py` (69 tests): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
+- `conv_transformer.py` — the paper's convolutional transformer extractor (2-layer causal CNN, one-layer transformer, Sharpe objective); numpy, pandas and PyTorch, imported by `main.py` in that mode only (issue #31791, tranche 3a).
+- `placebo.py` — constant-turnover control (weight labels permuted).
+- `tests/` — pytest tests of `residuals.py`, `placebo.py` and `conv_transformer.py` (94 tests; the transformer ones are skipped without PyTorch): `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` from the repository root.
 
 ## References
 

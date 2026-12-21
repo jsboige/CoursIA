@@ -36,7 +36,7 @@ Le calcul des résidus, les extracteurs et l'allocation vivent dans `residuals.p
 
 | Paramètre QC | Valeurs | Rôle |
 |---|---|---|
-| `extractor` | `zscore` (défaut), `fourier` | z-score d'origine, ou filtre de Fourier du papier |
+| `extractor` | `zscore` (défaut), `fourier`, `conv_transformer` | z-score d'origine, filtre de Fourier du papier, ou son transformer convolutionnel (tranche 3a, plus bas) |
 | `fourier_window`, `fourier_keep` | 30, 3 | fenêtre du filtre et nombre de basses fréquences gardées |
 | `signal_input` | `residuals` (défaut), `raw` | résidus d'ACP, ou log-prix bruts centrés (contraste du papier) |
 | `permute_seed` | −1 (défaut, inactif), entier ≥ 0 | témoin négatif : ordre temporel de la fenêtre mélangé |
@@ -90,7 +90,9 @@ Trois limites :
 
 - `main.py` — Stratégie (sklearn PCA + OLS mean-reversion, consolidé depuis PCA-StatArb + ML-PCA-StatArb, brokerage IBKR).
 - `residuals.py` — Résidus d'ACP, extracteurs (z-score, Fourier), contrôles (log-prix bruts, permutation) et allocation (long, neutre en dollars, neutre en bêta), fenêtre de backtest ; numpy, pandas et scikit-learn, importable hors LEAN (issue #31791).
-- `tests/` — Tests pytest de `residuals.py` (69 tests) : `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` depuis la racine du dépôt.
+- `conv_transformer.py` — Extracteur transformer convolutionnel du papier (CNN causal à 2 couches, transformer à une couche, objectif de Sharpe) ; numpy, pandas et PyTorch, importé par `main.py` dans ce seul mode (issue #31791, tranche 3a).
+- `placebo.py` — Témoin à rotation cible constante (permutation des étiquettes de poids).
+- `tests/` — Tests pytest de `residuals.py`, `placebo.py` et `conv_transformer.py` (94 tests ; ceux du transformer sont sautés sans PyTorch) : `python -m pytest MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests` depuis la racine du dépôt.
 
 ## Références
 
