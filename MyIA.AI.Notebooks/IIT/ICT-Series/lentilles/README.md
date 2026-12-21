@@ -14,6 +14,14 @@ Le dossier se lit par **escaliers** : chaque famille de lentilles a le sien, ran
 
 Les carnets dont le nom finit par `-CSharp` sont les jumeaux C# : même protocole, organes portés en BCL. Chaque carnet porte son statut épistémique en tête.
 
+### Que peut-on lire dans les activations d’un modèle de langage ?
+
+On peut relever la sortie d’une couche après chaque mot et obtenir une suite de vecteurs. Détecter une rupture dans cette suite, lui attribuer une signification et montrer qu’elle intervient dans la prochaine réponse sont trois enquêtes différentes. Le parcours va de l’observation à l’intervention, avec des contrôles propres à chacune.
+
+Dans [les changements brusques de caractéristiques](ICT-20-FeatureCatastrophes-Python.ipynb), étalonnez d’abord les détecteurs sur des trajectoires synthétiques. Les [trajectoires d’autoencodeurs parcimonieux](ICT-21-SAETrajectoires-Python.ipynb) permettent ensuite de sélectionner des caractéristiques sur les activations d’un transformer et d’en éprouver la stabilité sur des consignes réservées et face à un témoin. Le [modèle pris comme substrat](ICT-22-LLMSubstrat-Python.ipynb) permet de revenir à l’échelle des couches et des positions. Avec [l’activation d’un espace de travail](ICT-24-WorkspaceIgnition-Python.ipynb), la question devient celle de la diffusion d’une information entre plusieurs parties du système.
+
+Gardez le texte d’entrée et les positions étudiées à côté des courbes. Un changement de mot, une modification de consigne et un changement de référent peuvent survenir au même endroit. Pour les départager, construisez une paire de textes où l’un de ces facteurs seulement est modifié.
+
 ## Parcours principal
 
 La table suit un ordre de lecture : chaque étape tient dans un carnet, et les paliers lettrés qui la prolongent sont cités en lien court dans la dernière colonne, puis décrits dans [Approfondissements](#approfondissements). Les tables d'escalier plus bas gardent le découpage par famille d'instrument.
@@ -72,9 +80,15 @@ Le modèle de langue lui-même comme substrat : ce qu'il porte (persona, workspa
 
 **Pourquoi ICT-22 et ICT-22b sont ici, et non dans l'escalier SAE.** La carte v2 de #20298 les rangeait avec les SAE ; relus par leur contenu, aucun des deux ne mesure le dictionnaire : ICT-22 installe le LLM comme substrat et se sert des features SAE comme d'une entrée, ICT-22b outille l'intervention causale sur les activations de ce substrat, indépendamment de la lentille qui les a nommées. Ils suivent donc le substrat, et l'escalier SAE garde les six carnets dont l'instrument **est** le dictionnaire. Le choix est écrit ici, comme l'arbitrage le demandait, plutôt que déduit du nom de fichier — les deux carnets portent d'ailleurs « LLMSubstrat » et « CausalInterventionEngine », qui disent la même chose que cette table.
 
+### Une information décodable intervient-elle dans la réponse ?
+
+La [géométrie factorisée](ICT-36-FLens-FactoredGeometry-Python.ipynb) cherche des directions ou des sous-espaces sur des bancs à facteurs connus, dont un réseau récurrent entraîné. Pour évaluer [une représentation des croyances](ICT-37-FLens-BeliefState-Python.ipynb), comparez ce qu’une sonde sait prédire avec ce que le modèle devrait savoir au moment où le vecteur est lu. Dans [le travail sur la référence à soi](ICT-38-SLens-SelfLocation-Python.ipynb), la question est plus exigeante encore. Un même mot peut renvoyer à deux interlocuteurs selon qui parle.
+
+[La composition des regards](ICT-39-CompositionRegards-Python.ipynb) isole sur un petit monde fini une difficulté supplémentaire. Deux lentilles y donnent la même lecture. Demandez-leur de modifier le monde pour obtenir une nouvelle valeur. Sur 18 des 27 cas étudiés, les modifications proposées diffèrent. On peut ainsi vérifier séparément l’accord sur ce qui est lu et l’accord sur ce qu’il faudrait changer.
+
 ## Escalier F-Lens et S-Lens — quatorze carnets
 
-La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise l'espace des représentations, le S-Lens demande si la représentation porte la bonne référence, et les accrétions lettrées (36b à 36i) montent des instruments externes sur le même terrain factorisé. Celles qui transposent le papier LSD (36c à 36h) se lisent dans l'ordre de l'[escalier « papier LSD »](#lescalier-papier-lsd--ordre-de-lecture-de-36c-à-36h) donné après la table, et non dans celui des lettres.
+La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise l'espace des représentations, le S-Lens demande si la représentation porte la bonne référence, et les accrétions lettrées (36b à 36i) montent des instruments externes sur le même terrain factorisé. Celles qui transposent le papier LSD (36c à 36h) se lisent dans l'ordre de l'[escalier « papier LSD »](#lescalier--papier-lsd---ordre-de-lecture-de-36c-à-36h) donné après la table, et non dans celui des lettres.
 
 | Carnet | Ce qu'il mesure |
 |---|---|
@@ -120,7 +134,7 @@ Le papier pose trois hypothèses. **H1** : le LSD déplace les fréquences de pi
 
 ## Escalier inoculation — six carnets
 
-Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix ? L'escalier part du pilote, monte à la troisième échelle, isole l'hystérésis, puis sépare la position de l'histoire avant d'installer un témoin négatif et une grille de lecture corrigée.
+Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix ? L'escalier part du pilote, monte à la troisième échelle, teste l’hypothèse d’une hystérésis, puis apparie position et intensité. La correction de l’aire et du seuil en 42f montre un effet au-delà du témoin. Les traces restent compatibles avec une mémoire comme avec une dynamique de relâchement.
 
 | Carnet | Ce qu'il mesure |
 |---|---|
@@ -130,6 +144,14 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 | [ICT-42d-InoculationMatchedPair-Python](ICT-42d-InoculationMatchedPair-Python.ipynb) | **Contrôle apparié** — la divergence dépend-elle de l'histoire ou de la position ? |
 | [ICT-42e-InoculationNegativeWitness-Python](ICT-42e-InoculationNegativeWitness-Python.ipynb) | **Témoin négatif** — la signature d'histoire survit-elle à un préfixe vierge ? |
 | [ICT-42f-ReadingGrid-SignedArea-Sham-Python](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | **Grille de lecture corrigée** — aire signée, seuil sur l'aire, sham de discrétisation |
+
+### Ce que le signe de l’aire change dans l’interprétation
+
+[Le contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) cherche à distinguer le niveau courant de l’intervention de l’histoire qui a mené à ce niveau. L’aire entre deux courbes mesure un écart cumulé. En prenant la valeur absolue de l’écart à chaque position avant de l’intégrer, on perd le renseignement qui permet de dire quelle courbe est au-dessus de l’autre.
+
+[La relecture signée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) recalcule le seuil sur l’aire elle-même et introduit un témoin de discrétisation. À l’échelle 9B, l’aire vaut −0,0350 pour un seuil témoin de 0,00082. C’est l’intervention constante qui diverge davantage que la rampe appariée. Le sens de l’écart est donc inversé par rapport à la première interprétation.
+
+L’écart dépasse le témoin de discrétisation sur les trois modèles étudiés. Cette relecture s’appuie sur les traces disponibles. Il manque encore l’essai isolé `inocneg_*` pour séparer les effets d’une mémoire de ceux d’une dynamique de relâchement. Gardez cette question ouverte lorsque vous lisez les résultats antérieurs.
 
 ## Escalier douleur — un carnet
 
@@ -168,7 +190,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 - [42b — Inoculation à la troisième échelle (9B)](ICT-42b-InoculationBifurcation-9B-Python.ipynb) — la question du pilote reposée sur Qwen3.5-9B-Base (SAE W64K-L0_50) et la fidélité du relevé linéaire J-Lens sur cinq échelles.
 - [42c — Hystérésis de l'inoculation](ICT-42c-InoculationHysteresis-Python.ipynb) — insertion contrastive séquentielle : inoculer, relâcher, ré-inoculer dans le même contexte, puis lire l'aire d'hystérésis et le retour à l'état initial.
-- [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour séparer ce qui tient à l'histoire de ce qui tient au niveau local du clamp.
+- [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour tester si le niveau local du clamp suffit à expliquer l’écart.
 - [42e — Témoin négatif](ICT-42e-InoculationNegativeWitness-Python.ipynb) — même intensité et même position avec un préfixe vierge : la signature d'histoire survit-elle ?
 - [42f — Grille de lecture corrigée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) — aire signée, seuil sur l'aire et sham de discrétisation, en réponse aux findings de l'audit du contrôle apparié.
 
