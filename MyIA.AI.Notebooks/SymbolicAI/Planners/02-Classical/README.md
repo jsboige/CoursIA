@@ -12,7 +12,7 @@ Chaque balle impose une prise et un dépôt. Ces six gestes sont incompressibles
 
 ## Comment lire ce README — Découverte
 
-Après les [fondations de la planification](../01-Foundation/README.md), vous savez décrire un état, les actions possibles et le but. Suivez les [vitesses de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) en partant de **04** pour observer le moteur, puis de **05** pour reconstruire son raisonnement. Revenez en **06** aux deux pinces. Pour explorer une situation où aucun plan n'existe, rejoignez directement [la traversée en radeau](#une-rivière-sans-pont).
+Après les [fondations de la planification](../01-Foundation/README.md), vous savez décrire un état, les actions possibles et le but. Suivez les [vitesses de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) en partant de **04** pour observer le moteur, puis de **05** pour reconstruire son raisonnement. Revenez en **06** aux deux pinces. Pour explorer une situation où aucun plan n'existe, rejoignez directement [la traversée en radeau](#une-rivière-sans-pont). Les prérequis sont dans [Installation](#installation), et les prolongements dans [Pour aller plus loin](#pour-aller-plus-loin--niveau-recherche).
 
 ### Objectifs d'apprentissage
 
@@ -50,9 +50,11 @@ Les résultats suivants complètent les exemples précédents ; ils portent sur 
 
 ### Compléments sur les carnets
 
-- **04** présente les étapes PDDL → SAS+ → recherche, A*, GBFS et EHC, puis un problème Ferry à trois voitures dont le plan optimal compte 11 actions. Sur un même problème `unified-planning`, `pyperplan` et Fast Downward rendent chacun un plan de quatre actions avec le statut `SOLVED_SATISFICING` ; une passe A* avec LM-cut en certifie le coût.
-- **05** compare `h_add`, `h_max`, `h_ff` et LM-cut ; le jumeau C# construit aussi ces estimations et les landmarks avant de les comparer au moteur Fast Downward.
+- **04** présente les étapes PDDL → SAS+ → recherche, A*, GBFS et EHC ; son jumeau construit un modèle SAS+ `prevail/pre/eff` et des heuristiques par graphe de planification relaxé (RPG). La distinction satisfaisant / optimal est présentée en §5.5 et la comparaison Logistics en §7.2. Suit un problème Ferry à trois voitures dont le plan optimal compte 11 actions. Sur un même problème `unified-planning`, `pyperplan` et Fast Downward rendent chacun un plan de quatre actions avec le statut `SOLVED_SATISFICING` ; une passe A* avec LM-cut en certifie le coût.
+- **05** compare `h_add`, `h_max`, `h_ff` et LM-cut ; LM-cut vise l'optimalité avec une recherche appropriée, tandis que `h_ff` privilégie la vitesse sans garantie générale d'optimalité. Le jumeau C# construit aussi ces estimations et les landmarks, notamment sur trois interrupteurs indépendants, avant de les comparer au moteur Fast Downward ; sur l'instance Blocks World étudiée, $h^*=4$.
 - **06** parcourt Blocks World, Logistics, Gripper, Ferry et Hanoï. Les plans illustrent notamment quatre actions pour la tour de blocs, six pour Logistics et $2^n - 1$ mouvements pour Hanoï. Le jumeau C# construit un modèle d'états et une recherche en largeur avant d'appeler le moteur.
+
+Les durées indicatives des versions historiques sont de 45 min pour 04 Python et C#, 40 min pour 05 Python et C#, 45 min pour 05b et 05c, 50 min pour 06 Python et 45 min pour 06 C#.
 
 ## Approfondissements (Découverte)
 
@@ -63,13 +65,13 @@ Les résultats suivants complètent les exemples précédents ; ils portent sur 
 | 05b | [Relaxation en Lean](Planners-05b-Lean-Relaxation-Lean.ipynb) | Suivre un même plan dans deux sémantiques et voir pourquoi les faits utiles restent disponibles dans la plus permissive. | Induction sur une liste, Lean 4 |
 | 05c | [Atteignabilité en Python](Planners-05c-Differentiel-Atteignabilite-Python.ipynb) · [C#](Planners-05c-Differentiel-Atteignabilite-CSharp.ipynb) · [Rust](Planners-05c-Differentiel-Atteignabilite-Rust.ipynb) | Épuiser un espace fini, augmenter l'effort de recherche, puis ajouter une traversée déclinée en trois actions et compter les nouveaux états accessibles. | Recherche en largeur |
 
-**Licence avancée.** Dans le modèle de **05b**, on conserve les ajouts de faits et on ignore leurs suppressions. Le [théorème de relaxation](../planning_lean/Planning/Admissibility.lean) établit qu'un plan réel qui atteint le but l'atteint encore dans ce modèle simplifié. La même liste d'actions sert de témoin. Lorsqu'un plan réel existe, la longueur minimale dans le modèle relaxé ne peut donc pas dépasser la longueur minimale réelle. Cette borne porte sur les optima. Le choix d'une procédure pour les estimer demande son propre argument.
+**Licence avancée.** Dans le modèle de **05b**, la relaxation sans-delete conserve les ajouts de faits et ignore leurs suppressions. Le [théorème de relaxation](../planning_lean/Planning/Admissibility.lean) établit qu'un plan réel qui atteint le but l'atteint encore dans ce modèle simplifié. La même liste d'actions sert de témoin. Lorsqu'un plan réel existe, la longueur minimale dans le modèle relaxé ne peut donc pas dépasser la longueur minimale réelle. Cette borne porte sur les optima. Le choix d'une procédure pour les estimer demande son propre argument.
 
 ### Une rivière sans pont
 
 La clé se trouve sur la rive de départ. Le trésor et la balise sont sur l'autre rive. Pour la clé, **05c** compare les 36 états développés par la recherche en largeur exhaustive aux quatre que développe A* guidé par `h_max`. Pour les deux autres buts, l'énumération a une vertu particulière. Elle a visité **tous** les états accessibles et aucun ne permet d'atteindre l'autre rive. Même en conservant les faits que les actions effacent, la propagation ne l'atteint jamais. C'est une seconde façon de certifier l'impasse.
 
-Ajoutez la possibilité de franchir la rivière en consommant une planche. Les versions Python, C# et Rust retrouvent 60 états accessibles. Il faut sept actions pour atteindre la balise, six pour prendre le trésor et toujours trois pour obtenir la clé. Cette dernière mesure sert de témoin.
+Ce protocole de différentiel d'atteignabilité, situé en strate 7, compare l'effort de recherche à l'effet d'une primitive nommée et payante. Ajoutez la possibilité de franchir la rivière en consommant une planche. Les versions Python, C# et Rust retrouvent 60 états accessibles. Il faut sept actions pour atteindre la balise, six pour prendre le trésor et toujours trois pour obtenir la clé. Cette dernière mesure sert de témoin.
 
 ### Changer une seule hypothèse
 
@@ -79,13 +81,23 @@ Ajoutez la possibilité de franchir la rivière en consommant une planche. Les v
 
 Cette partie ne contient pas de sous-série : elle est elle-même une étape de la [série Planification](../README.md). Après la modélisation PDDL et les espaces d'états des [fondations](../01-Foundation/README.md), elle étudie les recherches classiques ; la [partie avancée](../03-Advanced/README.md) introduit notamment contraintes, temps et hiérarchie. Les versions C# du parcours principal sont des jumeaux des mêmes numéros, et non des paliers supplémentaires.
 
+### Position dans la série
+
+| Étape | Question |
+| --- | --- |
+| [01-Foundation](../01-Foundation/README.md) | Comment modéliser un problème en PDDL ? |
+| Partie 2 — Classique | Comment le résoudre de façon optimale ou satisfaisante ? |
+| [03-Advanced](../03-Advanced/README.md) | Que faire lorsque l'espace d'états devient trop grand ? |
+
+Cet escalier de difficulté mène de la modélisation à la recherche, puis aux contraintes, au temps et à la hiérarchie.
+
 ## Installation
 
 - **Python.** Partez du [carnet de configuration](../00-Environment/Planners-00-Setup-Python.ipynb) et des [dépendances de la série](../requirements.txt). Les exemples de 05 et 06 utilisent notamment `pyperplan`. Pour 04, le [module Python](../fast_downward_backend.py) cherche le service Fast Downward sur le port 8200 puis le pilote local fourni par `up-fast-downward`.
 - **Service et Docker.** Fast Downward peut être appelé par le service HTTP `jsboige/coursia-fast-downward`, sur le port 8200, ou par le pilote local `up-fast-downward` : Docker n'est donc pas requis si le pilote local est installé. Sans service ni pilote, le carnet Python 04 saute ses exécutions de planification et la seconde tranche des jumeaux C# signale l'installation requise.
-- **C#.** Les premières implémentations fonctionnent dans .NET Interactive avec .NET 9, sans service ni Python. Les comparaisons avec le moteur passent par [le composant C# partagé](../FastDownwardBackend.cs). Sans service ni pilote, elles ne peuvent pas aboutir.
-- **05b et 05c.** Prévoyez le noyau Lean 4 et le [projet de formalisation](../planning_lean/) pour 05b. Les implémentations de 05c utilisent les bibliothèques standard de leurs langages et se lisent sans lancer Lean. Pour Rust, utilisez le noyau `evcxr`.
+- **C#.** Les premières implémentations fonctionnent dans .NET Interactive avec .NET 9, sans service ni Python. Les comparaisons avec le moteur passent par [le composant C# partagé](../FastDownwardBackend.cs). Sans service ni pilote, elles ne peuvent pas aboutir. La version historique du carnet 06 cite Fast Downward 24.06.1 ; les jumeaux C# sont suivis par l'[issue #4956](https://github.com/jsboige/CoursIA/issues/4956).
+- **05b et 05c.** Prévoyez le noyau Lean 4 et le [projet de formalisation](../planning_lean/) pour 05b. Les implémentations de 05c utilisent les bibliothèques standard de leurs langages et se lisent sans lancer Lean. Pour Rust, utilisez le noyau `evcxr`. Selon l'environnement, le noyau Lean peut passer par WSL.
 
 ## Pour aller plus loin — niveau Recherche
 
-Un fait qui apparaît dans le premier plan trouvé est-il indispensable ? Dans **05**, repérez deux manières de produire le même but. Si une seule passe par ce fait, la seconde fournit un contre-exemple. Si les deux passent par lui, il reste à vérifier que l'on a recensé toutes les possibilités. L'[inventaire Lean](../LEAN_INVENTORY.md) précise les résultats déjà formalisés. Le [banc d'essai sur une tour de quatre blocs](../03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) permet ensuite de confronter plusieurs estimations à un optimum calculé indépendamment.
+Un fait qui apparaît dans le premier plan trouvé est-il indispensable ? Dans **05**, repérez deux manières de produire le même but. Si une seule passe par ce fait, la seconde fournit un contre-exemple. Si les deux passent par lui, il reste à vérifier que l'on a recensé toutes les possibilités. L'[inventaire Lean](../LEAN_INVENTORY.md) précise les résultats déjà formalisés, les pins et le comptage des `sorry` ; le README antérieur indiquait une preuve 0-sorry pour 05b, affirmation à vérifier sur la version courante. Les statuts de maturité et notes techniques sont suivis dans le [README parent](../README.md). La partie avancée explore notamment CP-SAT / OR-Tools, la planification temporelle et HTN. Le [banc d'essai sur une tour de quatre blocs](../03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) permet ensuite de confronter plusieurs estimations à un optimum calculé indépendamment.
