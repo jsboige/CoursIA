@@ -11,7 +11,9 @@ maturity: BETA=196, ALPHA=6, DRAFT=3
 
 [↑ Parcours de notebooks](../README.md) · [Cours et supports sur l'apprentissage](../../slides/06-apprentissage/)
 
-Comment transformer des données en un modèle utile, puis vérifier que ses résultats tiennent au-delà de l'exemple d'entraînement ? Cette famille suit le cycle **données → représentation → entraînement → évaluation → usage**. Elle relie les pipelines classiques, les réseaux profonds et les agents de data science autour d'une même exigence : comprendre ce qui a été ajusté, sur quelles données et avec quel critère de réussite.
+# Apprentissage automatique — des données au modèle et à la décision
+
+L’apprentissage automatique étudie comment tirer de l’expérience une règle de prédiction ou de décision qui reste utile sur de nouveaux cas. Cette famille suit le cycle **données → représentation → entraînement → évaluation → usage**. Elle relie les pipelines classiques, les réseaux profonds, l’apprentissage symbolique, le renforcement et les agents de data science autour d'une même exigence : comprendre ce qui a été ajusté, sur quelles données et avec quel critère de réussite.
 
 Trois portes s'adressent à des besoins différents. Les développeurs C# peuvent commencer par ML.NET ; les lecteurs Python peuvent construire leurs bases en manipulation de données puis en apprentissage ; les praticiens des agents apprennent à déléguer des opérations qu'ils savent contrôler. Les variantes C# et Python de ML.NET permettent de comparer les mêmes questions avec des bibliothèques différentes, sans imposer de suivre les deux langages.
 
@@ -29,6 +31,8 @@ Ce README donne les articulations de la famille. Les pages locales portent le pa
 
 Accès directs : [parcours](#parcours-principal--choisir-son-entrée) · [modèles et évaluation](#du-pipeline-aux-décisions--découverte-et-licence) · [interopérabilité](#du-modèle-au-programme-qui-lutilise--licence) · [réseaux, vision et signal](#ouvrir-les-modèles-profonds--licence-et-master) · [agents](#des-analyses-aux-agents--licence-et-lectures-avancées) · [projets](#mettre-les-acquis-en-pratique--licence-et-master) · [installation](#installation--choisir-lenvironnement-du-parcours) · [recherche](#pour-aller-plus-loin--recherche).
 
+Les volumes du catalogue distinguent le renforcement des autres parcours ML. Pour retrouver les méthodes par question, la carte ci-dessous réunit [l’apprentissage par renforcement](ApprentissageParRenforcement/README.md), l’apprentissage à partir d’exemples, la formation de règles et les outils qui permettent de les comparer.
+
 ## Parcours principal — choisir son entrée
 
 | Entrée | Ce qu'on y apprend | Public et prérequis | Suite naturelle |
@@ -41,7 +45,7 @@ Accès directs : [parcours](#parcours-principal--choisir-son-entrée) · [modèl
 | [Ondelettes et scattering](DataScienceWithAgents/05-Wavelet-Scattering/README.md) | Construire des représentations du signal et comparer invariances conçues et caractéristiques apprises. | Algèbre linéaire et traitement du signal ; les parcours ML et vision facilitent la comparaison. | Confronter une implémentation construite pas à pas à des bibliothèques de référence. |
 | [Agents de données — LangChain/LangGraph](DataScienceWithAgents/06-Agents-de-Donnees/README.md) | Passer de la manipulation manuelle aux outils d'un agent, puis vérifier les analyses produites. | Fondations Python nécessaires ; socle ML conseillé pour juger les résultats. | Orchestration de workflows plus longs. |
 | [Orchestration — Google ADK](DataScienceWithAgents/07-Orchestration-d-Agents/README.md) | Séparer planification, code, exécution et vérification ; gérer outils, mémoire et expériences. | Après les agents de données et les bases ML ; services externes selon le lab. | Comparaison de workflows, ablations, Kaggle et BigQuery. |
-| [Apprentissage symbolique](ApprentissageSymbolique/README.md) | Apprendre à partir de connaissances existantes plutôt que de données brutes : espace d'hypothèses et espace de versions, apprentissage guidé par la connaissance (EBL, RBL), programmation logique inductive, apprentissage actif d'automates, puis intégration neuro-symbolique. | Licence ; logique propositionnelle et notions d'apprentissage supervisé suffisent pour commencer. Neuf jumeaux C# (.NET Interactive). | Carnets de recherche 12 à 15 ; les logiques formelles et les solveurs de la famille [SymbolicAI](../SymbolicAI/README.md). |
+| [Apprentissage symbolique](ApprentissageSymbolique/README.md) | Apprendre à partir de connaissances existantes plutôt que de données brutes : espace d'hypothèses et espace de versions, apprentissage guidé par la connaissance (EBL, RBL), programmation logique inductive, apprentissage actif d'automates, puis intégration neuro-symbolique. | Licence ; logique propositionnelle et notions d'apprentissage supervisé suffisent pour commencer. Dix jumeaux C# (.NET Interactive). | Carnets de recherche 12 à 15 ; les logiques formelles et les solveurs de la famille [SymbolicAI](../SymbolicAI/README.md). |
 | [Apprentissage par renforcement](ApprentissageParRenforcement/README.md) | Apprendre à décider par l'expérience : entraîner un agent avec Stable-Baselines3 et Gym, puis reconstruire DQN, PPO, SAC et GRPO depuis zéro en PyTorch, jusqu'au post-training des LLMs. | Licence ; notions d'apprentissage supervisé et bases de Python/PyTorch. Jumeaux C# pour une partie des carnets (.NET Interactive). | Post-training des LLMs ([GenAI / PostTraining](../GenAI/PostTraining/README.md)) et RL appliqué au trading ([QuantConnect](../QuantConnect/README.md)). |
 
 Le portail [DataScienceWithAgents](DataScienceWithAgents/README.md) rassemble le fil Python et les ateliers agents. La progression deep learning → vision constitue une branche d'approfondissement ; elle n'est pas un passage obligatoire avant les premiers agents. La série [ApprentissageSymbolique](ApprentissageSymbolique/README.md) se lit seule : elle apprend à partir de connaissances explicites — règles, programmes logiques, graphes — là où les autres parcours partent de données. La série [ApprentissageParRenforcement](ApprentissageParRenforcement/README.md) prend la suite du socle ML : elle apprend à décider par l'expérience et se prolonge vers le post-training des LLMs.
@@ -71,6 +75,38 @@ Les parcours suivants donnent un premier objectif réalisable et une question à
 | Étudier les représentations du signal et de l'image | [Ondelettes 1D](DataScienceWithAgents/05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb) → [ondelettes 2D](DataScienceWithAgents/05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb) → [scattering](DataScienceWithAgents/05-Wavelet-Scattering/WS-00c-Scattering-from-scratch-Python.ipynb), puis [comparaison avec ResNet](DataScienceWithAgents/05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb). | Quelles variations la représentation conserve-t-elle, et quelles invariances sont construites plutôt qu'apprises ? |
 
 Pour une séance de cours, choisir un problème, une représentation et un contrôle donne un fil conducteur plus précis que parcourir des bibliothèques. Par exemple : prévoir une quantité et inspecter les résidus ; détecter une classe rare et déplacer le seuil ; comparer deux représentations d'une image ; faire vérifier une agrégation produite par un agent.
+
+### Que reçoit le programme pour apprendre ?
+
+| Question | Ce que vous fournissez | Ce que vous vérifiez |
+|---|---|---|
+| Cette observation appartient-elle à une classe connue ? | Des exemples étiquetés, des variables disponibles au moment de la prédiction et un protocole de séparation. | Dans [ML.NET](ML.Net/README.md) et le [cours Python](DataScienceWithAgents/02-ML-Cours/README.md), ajustez les transformations sur les seules données d’entraînement. Examinez ensuite les erreurs par classe. |
+| Quelle règle reste compatible avec les exemples ? | Des observations, des connaissances de départ et un langage dans lequel écrire les hypothèses. | En [apprentissage symbolique](ApprentissageSymbolique/README.md), cherchez deux règles encore possibles et construisez un cas où leurs prédictions divergent. |
+| Quelle action choisir aujourd’hui si elle change les possibilités de demain ? | Des états, des actions et des récompenses. Les conséquences d’un choix peuvent être connues ou devoir être apprises. | Dans [RL-05](ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb), comparez une politique calculée à partir des transitions et une politique apprise en observant des trajectoires. |
+
+Un [agent chargé d’analyser un tableau](DataScienceWithAgents/06-Agents-de-Donnees/README.md) peut préparer et exécuter ces expériences. Pour évaluer son travail, conservez la requête, le code produit, le découpage des données et la métrique. Vous pourrez alors distinguer une erreur dans la préparation du jeu de données d’une erreur de prédiction du modèle.
+
+### Apprentissage symbolique — découvrir une relation dans des exemples
+
+Les méthodes de cette branche étaient autrefois présentées avec les outils de [raisonnement symbolique](../SymbolicAI/README.md). Ce voisinage reste utile pour exécuter des règles. La tâche d’apprentissage commence avec un langage de règles possibles, des observations et des connaissances déjà disponibles. Dans [les espaces de versions](ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb), chaque exemple permet de retrancher des hypothèses incompatibles. Avec les [connaissances préalables](ApprentissageSymbolique/SL-02-KnowledgeBasedLearning-Python.ipynb), on peut chercher à expliquer un cas avant d’en tirer une règle.
+
+La programmation logique inductive fait apparaître le rôle des relations entre objets. L’apprentissage d’automates traite plutôt des mots acceptés ou refusés. Dans les deux cas, un exemple bien choisi peut départager deux règles qui avaient jusque-là répondu de la même façon. Le parcours [neuro-symbolique](ApprentissageSymbolique/README.md) demande ensuite ce que l’entraînement a conservé de la structure recherchée.
+
+### Apprentissage par renforcement — apprendre des conséquences d’une action
+
+Cette branche a rejoint ML avec son parcours propre, des bandits aux politiques apprises par réseaux de neurones. Dans un jeu de données supervisé, le choix du modèle ne modifie généralement pas les exemples déjà recueillis. Dans un environnement interactif, une bonne partie de l’expérience future dépend du choix courant. C’est pourquoi [le cours de renforcement](ApprentissageParRenforcement/README.md) associe chaque algorithme à une manière d’explorer et à un protocole d’évaluation.
+
+Pour comparer les méthodes, partez de la version fournie par une bibliothèque puis reconstruisez la mise à jour. Dans [le comparatif de PPO et GRPO](ApprentissageParRenforcement/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb), la répartition des récompenses au fil de l’épisode change le classement observé. [L’apprentissage hors ligne](ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) étudie le cas où l’on ne peut plus retourner dans l’environnement pour lever un doute. En [apprentissage multi-agent](../GameTheory/GameTheory-17-MultiAgent-RL/README.md), l’environnement lui-même contient d’autres politiques susceptibles de changer.
+
+### Un même service, trois apprentissages possibles
+
+Le service des expéditions dispose chaque soir d’une liste de commandes en cours. Il peut intervenir sur une petite partie d’entre elles. Ce cas de travail, proposé dans [Data Science avec les agents](DataScienceWithAgents/README.md), permet de préciser où s’arrête le problème de prédiction.
+
+- **Estimer un risque de retard.** Reconstituez ce qu’on savait le soir de la décision. Une commande apparaît parfois sur plusieurs lignes, de la préparation au transport. Si vous répartissez les lignes au hasard, le modèle risque de retrouver à l’évaluation une commande qu’il a déjà vue. Choisissez la date de séparation et l’unité à maintenir ensemble. Comparez alors le classement des dossiers les plus urgents et la somme des probabilités qui sert à prévoir la charge de demain.
+- **Expliquer une exception.** Un produit périssable confié à un entrepôt sans chambre froide réclame une intervention indépendamment du score. Les relations entre produits, commandes et entrepôts deviennent des données à part entière. Dans [l’apprentissage symbolique](ApprentissageSymbolique/README.md), cherchez comment écrire une règle à partir de relations déjà connues. Puis retirez du graphe une information sur l’entrepôt. Une absence de renseignement vaut-elle un contre-exemple ?
+- **Choisir une intervention.** Dépêcher aujourd’hui le seul véhicule disponible peut rendre une livraison impossible demain. Pour étudier ce prolongement avec [l’apprentissage par renforcement](ApprentissageParRenforcement/README.md), il faut représenter les conséquences de chaque action et le moment où l’on en observe le coût. Une liste d’anciens retards ne suffit pas à comparer toutes les politiques possibles.
+
+Une expérience complémentaire consisterait à estimer l’effet de l’intervention elle-même. Le dossier le plus menacé peut être celui sur lequel l’équipe ne peut déjà plus rien. Le parcours de [causalité](../Probas/Causalite/README.md) explique quelles comparaisons permettraient de le savoir.
 
 ## Du pipeline aux décisions — Découverte et Licence
 
@@ -202,6 +238,12 @@ Le [TP de prévision de ventes](ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb) asse
 
 Le TP initialise aussi l'infrastructure Infer.NET, mais n'entraîne pas de modèle bayésien dans sa version conservée. Ce point délimite un prolongement possible vers [Probas/Infer](../Probas/Infer/README.md) : définir des distributions sur les paramètres et une distribution prédictive, puis comparer prédiction ponctuelle et incertitude. L'exécution de cette régression bayésienne constitue un travail supplémentaire, distinct du résultat SDCA affiché.
 
+### Quand une application recommande le prochain article
+
+La [recommandation dans ML.NET](ML.Net/README.md) reprend les transformations du pipeline avec une difficulté supplémentaire. Le nombre de réponses possibles croît avec le catalogue. Une factorisation apprend à rapprocher utilisateurs et articles à partir de leurs interactions. Les [identifiants sémantiques](ML.Net/ML-07b-SemanticIDs-Recommandation-Python.ipynb) donnent à chaque article un code que l’on peut produire morceau par morceau. Deux articles qui partagent un début de code peuvent alors rester candidats après la première décision du modèle.
+
+Pour comparer ces approches, choisissez une date, reconstituez l’historique disponible et demandez où apparaît l’article suivant dans la liste proposée. Vérifiez aussi qu’un code produit correspond bien à un article disponible ce jour-là. Les démonstrations de Sona en [Python](ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) et en [C#](ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb) permettent de repérer ce que conserve le résumé d’un historique avant de passer à un véritable modèle de séquence.
+
 ## Ouvrir les modèles profonds — Licence et Master
 
 ### Du gradient calculé à la représentation apprise
@@ -236,6 +278,14 @@ En [transfert avec ResNet](DataScienceWithAgents/04-Vision/CV-03-TransferLearnin
 
 Le [détecteur construit pas à pas en 4.4](DataScienceWithAgents/04-Vision/4.4-Detection-Anchor-From-Scratch.ipynb) ajoute la localisation. Une tête prédit une classe, une autre une boîte ; l'**IoU**, intersection divisée par union des surfaces, mesure leur recouvrement avec les annotations. Le seuil de confiance et la suppression des boîtes redondantes changent précision et rappel. L'AP résume une courbe précision–rappel selon une convention qu'il faut annoncer. Le [palier 4.5](DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb) confronte ensuite ces idées à des détecteurs de référence ; ses budgets d'entraînement différents font partie de la lecture du résultat.
 
+### Approfondissements — quelle part des erreurs de détection vient de la localisation ?
+
+Le premier détecteur ajuste des boîtes de référence, les *ancres*. Le [détecteur sans ancres](DataScienceWithAgents/04-Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) repère directement des centres sur une grille, puis estime la taille des objets et la position précise du centre dans sa cellule. Sur les mêmes 400 images synthétiques de validation, qui contiennent 817 objets, la mAP au seuil d’IoU de 0,5 selon le protocole VOC 2007 vaut **0,853 avec ancres et 0,652 sans ancres**. Plusieurs choix d’architecture changent ensemble. Le score seul ne dit pas lequel explique l’écart.
+
+Le carnet isole alors un choix. Gardez le détecteur sans ancres et supprimez la correction de position à l’intérieur de la cellule. La mAP tombe de 0,652 à 0,527. Pourquoi une petite erreur de centrage coûte-t-elle davantage à une petite boîte ? Dessinez les deux tailles de boîtes et décalez-les du même nombre de pixels avant de recalculer leur intersection sur union.
+
+La [perte focale](DataScienceWithAgents/04-Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) traite une autre cause d’erreur. Une grande partie de l’image est du fond, que le modèle reconnaît vite. La pondération réduit l’influence de ces exemples faciles pendant l’apprentissage. Pour examiner son effet, gardez cette fois la géométrie des boîtes fixe.
+
 ### Signal : concevoir une invariance ou l'apprendre
 
 La branche [Ondelettes et scattering](DataScienceWithAgents/05-Wavelet-Scattering/README.md) construit des ondelettes puis des représentations par convolutions, module et moyennage. Elle permet de demander quelles variations doivent être conservées, atténuées ou rendues invariantes. Cette question rejoint la vision, mais la représentation peut ici être construite à partir de propriétés mathématiques explicites.
@@ -255,6 +305,10 @@ La [synthèse WS-03](DataScienceWithAgents/05-Wavelet-Scattering/WS-03-Synthese-
 | Caractéristiques ResNet18 pré-entraîné | 0,811 | 0,751 |
 
 Le scattering donne le meilleur score sur les images d'origine de ce banc ; les caractéristiques ResNet conservent mieux leur pouvoir prédictif sous translation. La même représentation peut donc être préférable selon un critère et moins adaptée selon un autre. Les exercices proposent d'examiner l'effet de la quantité de données ou de combiner les représentations. Les nombres des autres carnets ne doivent pas être amalgamés à ce tableau : sondes et prétraitements peuvent différer.
+
+### Une représentation peut aussi être une règle
+
+Dans les [réseaux de portes logiques](ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb), l’entraînement peut profiter d’un choix continu entre plusieurs opérations. À la fin, on voudrait lire une formule ou exécuter un circuit discret. Évaluez la sortie avant et après le choix définitif des portes. Une baisse à cette étape localise une difficulté différente de celle d’un modèle déjà en échec à la fin de l’entraînement. C’est le point de rencontre entre l’apprentissage des représentations et la recherche d’hypothèses interprétables.
 
 ## Des analyses aux agents — Licence et lectures avancées
 
@@ -291,6 +345,8 @@ Dans la sortie conservée, l'agent désigne `Gadget X` avec un revenu total de `
 Le [Lab 14](DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb) propose une autre démarche : décomposer un pipeline en blocs, estimer leur importance avec un LLM et suggérer un raffinement ciblé. Cette estimation n'est pas encore une ablation mesurée par réentraînement. Pour passer de l'idée au résultat expérimental, retirer ou modifier le composant retenu, réexécuter et comparer sous le même protocole. La distinction rend explicite le passage d'une suggestion d'agent à une amélioration établie.
 
 Le [Lab 16](DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production/OA-16-Data-Science-Agent-Python.ipynb) étudie le routage d'une question vers une génération SQL ou Python. La trace permet d'observer le transfert choisi ; le code généré demande ensuite validation et exécution dans l'environnement visé. Le volet BigQuery nécessite un projet et ses accès : la sortie archivée indique l'absence des identifiants et n'atteste donc pas un entraînement BQML exécuté. Ces étapes permettent de distinguer raisonnement sur un schéma, production de code et calcul dans un service réel.
+
+L’agent qui écrit et lance un programme rend ses décisions visibles dans une trace. Dans le [post-entraînement par préférences](ApprentissageParRenforcement/PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb), on change les paramètres du modèle lui-même. Suivez la provenance du signal dans les deux cas. Qui a comparé les réponses, à quel moment le modèle a-t-il produit les candidats et le même évaluateur a-t-il aussi servi à mesurer les progrès ? Ces questions relient les ateliers d’analyse à la série [GenAI](../GenAI/PostTraining/README.md).
 
 ## Mettre les acquis en pratique — Licence et Master
 
@@ -371,6 +427,8 @@ Le compagnon [SL-01b — apprentissage logique en Lean](ApprentissageSymbolique/
 | Argumentation | [argumentation_lean](../SymbolicAI/Tweety/argumentation_lean/) |
 
 Le statut des modules, leurs toolchains et leurs points d'entrée sont rassemblés dans [LEAN_INVENTORY.md](LEAN_INVENTORY.md). Lire les hypothèses et dépendances d'un théorème permet de préciser ce qu'il certifie. Une preuve sur un modèle mathématique ne valide pas à elle seule les données, l'implémentation ou le résultat expérimental d'un autre carnet. Les exercices formels restent des activités à compléter lorsque le carnet les présente ainsi.
+
+Le [guide des preuves d’apprentissage](learning_theory_lean/README.md) propose trois lectures d’une courbe. La marge peut borner le nombre de corrections du perceptron sur les exemples présentés. La taille d’une classe d’hypothèses intervient dans une garantie de généralisation. La composition des dérivées renseigne sur la transmission du gradient. Chaque argument explique une phase différente de l’apprentissage. Pour identifier celle qui pose problème, relevez séparément les erreurs à l’entraînement, l’écart sur les exemples réservés et l’évolution des normes par couche.
 
 ### Concevoir une comparaison qui puisse être contredite
 
