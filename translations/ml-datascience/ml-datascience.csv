@@ -1769,23 +1769,55 @@ plt.tight_layout()
 plt.show()
 # La frontiere en escalier est la signature d'un arbre profond : des coupures
 # axis-aligned qui epousent le bruit de l'echantillon.",,,,,,,,e21919884f0cef82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb,2a4c0009,markdown,fr,d17d5252c960a90b,"### Exercice 1 : régler la profondeur maximale
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb,2a4c0009,markdown,fr,9dfa6c1b13216c9b,"### Exemple guidé — régler la profondeur maximale (contribution de `mohamedamiri77500-pixel`, PR #31484)
 
-Un arbre sans contrainte surajuste. Le paramètre `max_depth` limite la profondeur et régularise le modèle. **Objectif** : pour `max_depth` allant de 1 à 15, ajuster un `DecisionTreeClassifier(max_depth=p, random_state=42)` sur `X_train`/`y_train`, mesurer son **accuracy de test** sur `X_test`/`y_test`, puis identifier la profondeur qui maximise ce score.
+Un arbre sans contrainte surajuste. Le paramètre `max_depth` limite la profondeur et régularise le modèle. Pour les profondeurs de 1 à 15, on ajuste un arbre et compare son accuracy sur les jeux d'entraînement et de test.
 
-**Indice** : stockez les accuracies de test dans une liste `acc_test_list`, puis utilisez `np.argmax(acc_test_list)` pour récupérer l'indice de la meilleure profondeur (à mapper vers `profondeurs`).",,,,,,,,d17d5252c960a90b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb,2a4c000a,code,fr,cea55d8f6934e78b,"# Exercice 1 : trouver la profondeur maximale qui maximise l'accuracy de test
+**L'approche.** Le balayage conserve les deux scores et choisit, en cas d'égalité, la plus petite profondeur. Attention : le choix sur le test est une illustration ; en pratique, il faut réserver le test à l'évaluation finale et régler le modèle sur un jeu de validation.",,,,,,,,9dfa6c1b13216c9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb,2a4c000a,code,fr,eee0a96c43f87097,"# Exemple guidé : trouver la profondeur maximale (PR #31484)
 profondeurs = list(range(1, 16))
 
-# TODO etudiant : boucler sur profondeurs, entrainer un
-# DecisionTreeClassifier(max_depth=p, random_state=42) sur (X_train, y_train),
-# puis mesurer accuracy_score(y_test, modele.predict(X_test)) pour chaque p.
-acc_test_list = None  # TODO etudiant : remplacer (liste des accuracies de test)
+# Pour chaque profondeur, on entraine un arbre sur le train et on le note sur le test.
+# On garde aussi l'accuracy d'entrainement pour voir l'ecart train/test grandir.
+acc_test_list = []
+acc_train_list = []
+for p in profondeurs:
+    modele = DecisionTreeClassifier(max_depth=p, random_state=42)
+    modele.fit(X_train, y_train)
+    acc_train_list.append(accuracy_score(y_train, modele.predict(X_train)))
+    acc_test_list.append(accuracy_score(y_test, modele.predict(X_test)))
 
-# TODO etudiant : indice de la meilleure profondeur (np.argmax sur acc_test_list)
-meilleure_profondeur = None  # TODO etudiant : remplacer
+# np.argmax renvoie le PREMIER indice du maximum : en cas d'egalite,
+# on retient donc la profondeur la plus faible, c'est-a-dire l'arbre le plus simple.
+indice_best = int(np.argmax(acc_test_list))
+meilleure_profondeur = profondeurs[indice_best]
 
-print(f""Exercice 1 a completer : meilleure profondeur = {meilleure_profondeur}"")",,,,,,,,cea55d8f6934e78b,,,,,,,,,,,,,,,
+print(f""{'profondeur':>10s} {'acc train':>10s} {'acc test':>9s}"")
+for p, a_tr, a_te in zip(profondeurs, acc_train_list, acc_test_list):
+    repere = ""  <-- meilleure"" if p == meilleure_profondeur else """"
+    print(f""{p:>10d} {a_tr:>10.3f} {a_te:>9.3f}{repere}"")
+
+ex_aequo = [p for p, a in zip(profondeurs, acc_test_list) if a == max(acc_test_list)]
+print(f""\nMeilleure profondeur = {meilleure_profondeur} ""
+      f""(accuracy de test = {acc_test_list[indice_best]:.3f})"")
+print(f""Profondeurs ex aequo au maximum : {ex_aequo}"")
+
+# Cas limite : max_depth=1 (une seule coupure, un ""stump"") doit rester un modele valide
+assert 0.5 < acc_test_list[0] < 1.0
+assert len(acc_test_list) == len(profondeurs)
+
+# Courbe train/test en fonction de la profondeur
+plt.figure()
+plt.plot(profondeurs, acc_train_list, ""o-"", label=""train"")
+plt.plot(profondeurs, acc_test_list, ""s-"", label=""test"")
+plt.axvline(meilleure_profondeur, color=""grey"", linestyle=""--"", label=f""meilleure = {meilleure_profondeur}"")
+plt.xlabel(""max_depth"")
+plt.ylabel(""accuracy"")
+plt.title(""Arbre de decision : accuracy selon la profondeur"")
+plt.legend()
+plt.tight_layout()
+plt.show()
+",,,,,,,,eee0a96c43f87097,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb,2a4c000b,markdown,fr,da0e89c116ab133a,"## 4. Forêt aléatoire
 
 La **forêt aléatoire** entraîne **un grand nombre d'arbres de décision**, chacun sur un **échantillon bootstrap** (tirage avec remise) des données, et en ne considérant qu'un **sous-ensemble aléatoire de variables** à chaque division. La prédiction finale est obtenue par **vote majoritaire** (classification). En moyennant de nombreux arbres à forte variance mais faible biais, la forêt **réduit la variance** sans augmenter beaucoup le biais : c'est le principe du *bagging*.
@@ -33403,14 +33435,14 @@ else:
         print(""Fixtures AdamW validées"" if ok else ""Réponse incorrecte"")
     except (TypeError,ValueError,IndexError,AttributeError): print(""Réponse incorrecte"")
 ",,,,,,,,3bf922281bcd8d23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb,d680cab8,markdown,fr,87b9f5a7eae1a42e,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb,d680cab8,markdown,fr,383e1b278d28b975,"***
 
 ## 8. Le pont : retrouver ces optimisateurs dans les autres séries
 
 Ce notebook a ouvert les cinq boîtes ; partout ailleurs du dépôt, elles sont refermées mais
 vous savez maintenant ce qu'elles contiennent :
 
-- **[RL](../../../RL/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
+- **[RL](../../ApprentissageParRenforcement/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
   — les $(\beta_1, \beta_2, \varepsilon)$ par défaut de ce notebook, la correction de biais
   de la section 4 tournant à chaque step ;
 - **ML-Training-Pipeline** : le lr schedule cosine de la section 7 est celui des entraînements
@@ -33419,7 +33451,7 @@ vous savez maintenant ce qu'elles contiennent :
   l'aura déjà écrit.
 
 La règle de lecture : quand une courbe d'entraînement fait quelque chose d'étrange dans les
-100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,87b9f5a7eae1a42e,,,,,,,,,,,,,,,
+100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,383e1b278d28b975,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb,65597e6c,markdown,fr,b8fce7a7b69cfaf8,"## Exercice 3 : warmup linéaire
 
 Implémentez `lr * min(1,t/200)` puis comparez sur 400 pas Adam mini-batch 32 avec et sans warmup, pour trois graines et batches appariés. `comparer_warmup` retourne pour chaque graine deux bras `froid` et `warmup`, chacun avec paramètres et huit pertes full-data, une tous les 50 pas. Les fixtures vérifient les bornes du schedule et rejouent les deux bras avec l’optimiseur PyTorch réel.
@@ -33820,12 +33852,12 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.i
 
 Avec dropout p=0.3 : accuracy de validation finale `89.0%` (vs `84.0%`), mais surtout la **forme** change — le minimum de val loss est repoussé à l'epoch 2497 (vs 1052) et la remontée finale est de `+0.015` (vs `+0.154`, dix fois moins). Le masquage aléatoire modifie l'apprentissage ; ces courbes ne permettent pas d'établir quelles erreurs ont été mémorisées ni d'attribuer le gain à des unités particulières. Le surapprentissage n'est pas éliminé, il est ralenti et amorti. On verra au tableau multi-seed (section 5) son autre bénéfice : la variance entre seeds tombe de `±2.2%` à `±0.2%`.
 ",,,,,,,,9b8b7e190eb751a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb,sec3hdr33,markdown,fr,9a47b52051476f58,"## 3. Weight decay : L2 dans la loss ou decay dans l'update ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb,sec3hdr33,markdown,fr,39cb72f3f71dda84,"## 3. Weight decay : L2 dans la loss ou decay dans l'update ?
 
-La pénalité L2 ajoute `(lambda/2) * ||w||^2` à la loss — son gradient est `lambda * w`, qui pousse chaque poids vers zéro. En **SGD simple**, l'écrire dans la loss ou directement dans l'update (`w -= lr * (grad + lambda * w)`) est **exactement équivalent**. Avec **momentum**, les deux conventions divergent : en version ""dans la loss"", le terme L2 entre dans la vélocité (il s'accumule) ; en version ""dans l'update"" (style AdamW), il s'applique à chaque pas de façon multiplicative, indépendamment de la vélocité. C'est toute la différence entre `Adam(weight_decay=...)` et `AdamW` — les valeurs par défaut de nos entraînements RL/PostTraining en dépendent.
+La pénalité L2 ajoute `(lambda/2) * ||w||^2` à la loss — son gradient est `lambda * w`, qui pousse chaque poids vers zéro. En **SGD simple**, l'écrire dans la loss ou directement dans l'update (`w -= lr * (grad + lambda * w)`) est **exactement équivalent**. Avec **momentum**, les deux conventions divergent : en version ""dans la loss"", le terme L2 entre dans la vélocité (il s'accumule) ; en version ""dans l'update"" (style AdamW), il s'applique à chaque pas de façon multiplicative, indépendamment de la vélocité. C'est toute la différence entre `Adam(weight_decay=...)` et `AdamW` — les valeurs par défaut de nos entraînements RL de post-training (`ML/ApprentissageParRenforcement/PostTraining/`, carnets `RLPT-*`) en dépendent.
 
 On compare deux intensités : `lambda=3e-3` (douce) et `lambda=1e-2` (forte). Le decay n'agit pas sur les biais.
-",,,,,,,,9a47b52051476f58,,,,,,,,,,,,,,,
+",,,,,,,,39cb72f3f71dda84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb,wdrun33,code,fr,30a3895dd1a6ba82,"# Effet du weight decay sur la trajectoire des normes de poids
 _, hist_wd = train(X_train, y_train, X_val, y_val, seed=0, weight_decay=3e-3)
 _, hist_wd2 = train(X_train, y_train, X_val, y_val, seed=0, weight_decay=1e-2)
@@ -91859,14 +91891,14 @@ else
     }
 }
 ",,,,,,,,3b9c613075d7412a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d680cab8,markdown,fr,87b9f5a7eae1a42e,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d680cab8,markdown,fr,383e1b278d28b975,"***
 
 ## 8. Le pont : retrouver ces optimisateurs dans les autres séries
 
 Ce notebook a ouvert les cinq boîtes ; partout ailleurs du dépôt, elles sont refermées mais
 vous savez maintenant ce qu'elles contiennent :
 
-- **[RL](../../../RL/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
+- **[RL](../../ApprentissageParRenforcement/README.md) et PostTraining** : `torch.optim.Adam(model.parameters(), lr=...)`
   — les $(\beta_1, \beta_2, \varepsilon)$ par défaut de ce notebook, la correction de biais
   de la section 4 tournant à chaque step ;
 - **ML-Training-Pipeline** : le lr schedule cosine de la section 7 est celui des entraînements
@@ -91875,7 +91907,7 @@ vous savez maintenant ce qu'elles contiennent :
   l'aura déjà écrit.
 
 La règle de lecture : quand une courbe d'entraînement fait quelque chose d'étrange dans les
-100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,87b9f5a7eae1a42e,,,,,,,,,,,,,,,
+100 premières itérations, examiner l’échelle du pas, les moments et le schedule, sans en déduire à eux seuls une causalité.",,,,,,,,383e1b278d28b975,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,65597e6c,markdown,fr,e53216426faa11c1,"## Exercice 3 : warmup linéaire
 
 `Warmup` calcule `lr * min(1,t/200)`. `ComparerWarmup` retourne pour chaque graine 0,1,2 les bras `froid` et `warmup`, avec paramètres et huit pertes full-data sur 400 pas mini-batch 32. Les tirages `seed+1000` avec remise sont appariés et les fixtures rejouent les deux bras avec TorchSharp.

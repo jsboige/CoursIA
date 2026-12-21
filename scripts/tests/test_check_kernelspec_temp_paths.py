@@ -26,7 +26,17 @@ Cas couverts :
 10. un **perimetre vide** rend **2**, jamais 0 : un repertoire mal designe ne
     passe pas pour un parc propre ;
 11. un `kernel.json` illisible rend **2** ;
-12. la sortie `--json` porte `verdict`, `offenders` et le compte mesure.
+12. la sortie `--json` porte `verdict`, `offenders` et le compte mesure ;
+13. l'en-tete dit ce qu'il compte : les racines sont les emplacements SCRUTES
+    et le nombre a reprendre est dans l'en-tete (« 1 racine » puis `CLEAN` se
+    lisait comme un residu, #23997 c.7372835383) ;
+14. `literal_ephemeral_reason` lit la forme ECRITE d'un `argv[0]` sans la
+    machine : un chemin `%TEMP%` Windows rougit aussi sur un runner POSIX, et
+    les commandes nues, les chemins relatifs et les emplacements durables
+    (scratchpad durable compris) ne remontent pas ;
+15. GARDE CI : aucun `kernel.json` suivi par le depot ne designe un emplacement
+    ephemere -- la seule part de la classe qu'un runner peut mesurer. Son
+    controle negatif est la definition du cas fondateur, construite.
 
 Le module est charge **par chemin** : `scripts/notebook_tools/` n'est pas un
 paquet importable depuis la racine du depot.
@@ -36,11 +46,13 @@ Usage : python scripts/tests/test_check_kernelspec_temp_paths.py
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1] / "notebook_tools" / "check_kernelspec_temp_paths.py"
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Racines artificielles : les tests ne dependent ni de `%TEMP%` de la machine
 # ni du systeme d'exploitation du runner.
@@ -266,6 +278,142 @@ def test_json_output_carries_verdict():
         assert payload["kernels"] == 2, payload
         assert len(payload["offenders"]) == 1, payload
         assert payload["offenders"][0]["kernel"] == "coursia-canonical", payload
+
+
+def tracked_kernelspec_files():
+    """Les `kernel.json` du depot : `git ls-files`, sinon l'arbre extrait.
+
+    Le repli sert aux arbres sans `.git` (archive extraite) : la garde y lit
+    les memes fichiers au lieu de se sauter.
+    """
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "--", "*kernel.json"],
+            capture_output=True, text=True, encoding="utf-8", timeout=120,
+            check=True)
+    except (OSError, subprocess.SubprocessError):
+        found = []
+        for base, dirs, names in os.walk(REPO_ROOT):
+            dirs[:] = [d for d in dirs if d not in (".git", "node_modules", ".tmp")]
+            if "kernel.json" in names:
+                found.append(Path(base) / "kernel.json")
+        return sorted(found)
+    return [REPO_ROOT / name for name in done.stdout.split("\0") if name]
+
+
+def ephemeral_definitions(files):
+    """Les `kernel.json` de `files` dont `argv[0]` est ephemere : (fichier, raison)."""
+    tool = load_tool()
+    findings = []
+    for path in files:
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        reason = tool.literal_ephemeral_reason(tool._argv0(spec))
+        if reason:
+            findings.append((str(path), reason))
+    return findings
+
+
+def test_header_counts_scrutined_roots_and_offenders():
+    """L'en-tete nomme ce qu'il compte et porte le nombre a reprendre."""
+    import contextlib
+    import io
+
+    tool = load_tool()
+    with tempfile.TemporaryDirectory() as tmp:
+        clean = Path(tmp) / "clean"
+        red = Path(tmp) / "red"
+        make_kernelspec_dir(clean, {"dotnet": ["dotnet", "--interactive"]})
+        make_kernelspec_dir(red, {
+            "dotnet": ["dotnet", "--interactive"],
+            "coursia-canonical": [os.path.join(FAKE_TEMP, "x", "python.exe")],
+        })
+
+        def header(kernelspec_dir):
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                tool.main(["--kernelspec-dir", str(kernelspec_dir),
+                           "--temp-root", FAKE_TEMP])
+            return buffer.getvalue().splitlines()[0]
+
+        clean_header = header(clean)
+        red_header = header(red)
+        # Le nombre de racines scrutees depend de la machine : on lit la forme.
+        assert "scrutee(s), 0 a reprendre" in clean_header, clean_header
+        assert clean_header.startswith("1 kernelspec(s) mesure(s), "), clean_header
+        assert "scrutee(s), 1 a reprendre" in red_header, red_header
+        assert red_header.startswith("2 kernelspec(s) mesure(s), "), red_header
+
+
+def test_literal_reason_reads_both_path_families_without_the_machine():
+    """Le predicat des definitions SUIVIES ne depend ni de l'OS ni du profil.
+
+    Chaque chemin est la forme ECRITE d'un cas reel du fil #23997 ; aucun
+    n'existe sur le runner, et le verdict ne depend pas de `%TEMP%` local.
+    """
+    tool = load_tool()
+    flagged = {
+        # Cas fondateur : sous la racine temporaire ET sous un scratchpad --
+        # la racine passe avant, comme sur la machine qui l'a mesure.
+        r"C:\Users\u\AppData\Local\Temp\claude\d--Dev-CoursIA\e\e\scratchpad\cleanenv\Scripts\python.exe":
+            "TEMP_ROOT",
+        r"C:\Users\u\AppData\Local\Temp\py31312\venv\Scripts\python.exe": "TEMP_ROOT",
+        r"%TEMP%\py31312\venv\Scripts\python.exe": "TEMP_ROOT",
+        r"%LOCALAPPDATA%\Temp\claude\x\scratchpad\venv\Scripts\python.exe": "TEMP_ROOT",
+        # Scratchpad de session HORS racine temporaire : sa raison propre.
+        r"D:\sessions\claude\d--x\e\scratchpad\cleanenv\Scripts\python.exe":
+            "SCRATCHPAD_COMPONENT",
+        r"D:\dev\CoursIA\.tmp\27086\venv-banner\Scripts\python.exe": "REPO_TMP",
+        "/tmp/coursia/venv/bin/python": "TEMP_ROOT",
+        "/var/tmp/venv/bin/python": "TEMP_ROOT",
+        "/dev/shm/venv/bin/python3": "TEMP_ROOT",
+        "/home/u/repo/.tmp/venv/bin/python": "REPO_TMP",
+    }
+    for interpreter, reason in flagged.items():
+        assert tool.literal_ephemeral_reason(interpreter) == reason, interpreter
+
+    # CONTROLE DE FAUX POSITIF : ce qui n'est pas ephemere ne remonte pas.
+    for command in BARE_COMMANDS:
+        assert tool.literal_ephemeral_reason(command) is None, command
+    durable = (
+        os.path.join(DURABLE_ROOT, "python313", "python.exe"),
+        os.path.join(".", "venv", "python"),
+        "/home/u/miniconda3/envs/mcp-jupyter/bin/python",
+        "/opt/tmp-toolchain/bin/python",
+        r"C:\Users\u\.venvs\mpl310-py313\Scripts\python.exe",
+        os.path.join(DURABLE_ROOT, "scratchpad", "venvs", "python.exe"),
+        r"%USERPROFILE%\.venvs\py313\Scripts\python.exe",
+        "",
+    )
+    for interpreter in durable:
+        assert tool.literal_ephemeral_reason(interpreter) is None, interpreter
+
+
+def test_tracked_kernelspec_definitions_are_durable():
+    """GARDE : aucun `kernel.json` suivi ne designe un emplacement ephemere.
+
+    C'est la part de la classe #23997 qu'un runner peut mesurer : une
+    definition suivie engage chaque poste qui l'installe. Un perimetre vide
+    est un echec, pas un parc propre.
+    """
+    files = tracked_kernelspec_files()
+    assert files, "aucun kernel.json suivi trouve -- la decouverte est cassee"
+    assert ephemeral_definitions(files) == []
+
+
+def test_tracked_guard_flags_the_founding_case():
+    """CONTROLE NEGATIF de la garde : la definition du cas fondateur rougit."""
+    with tempfile.TemporaryDirectory() as tmp:
+        make_kernelspec_dir(tmp, {
+            "coursia-canonical": [
+                r"C:\Users\u\AppData\Local\Temp\claude\d--x\s\scratchpad\nbenv\Scripts\python.exe",
+                "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+            "pyphi-iit": ["python"],
+        })
+        files = [Path(tmp) / name / "kernel.json"
+                 for name in ("coursia-canonical", "pyphi-iit")]
+        findings = ephemeral_definitions(files)
+        assert [reason for _, reason in findings] == ["TEMP_ROOT"], findings
+        assert findings[0][0].endswith("coursia-canonical" + os.sep + "kernel.json"), findings
 
 
 def main():

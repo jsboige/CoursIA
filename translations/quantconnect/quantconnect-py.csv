@@ -45430,7 +45430,7 @@ l'exposition (elle ne revend jamais). Le MaxDD de -23.02 % est cohérent avec ce
 longue permanente : qui est toujours investi encaisse toutes les corrections. Et le win rate de
 53.46 %, mesuré sur les retours journaliers du portefeuille, est celui du marché lui-même plus
 qu'une habileté.",,,,,,,,b3f5eb755704da49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,qcpy33-md-verdict-tableau,markdown,fr,9ab728d6cd806ed4,"### Le verdict du tableau : un écart de 0.19 Sharpe à seed unique n'est pas un verdict
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,qcpy33-md-verdict-tableau,markdown,fr,f1bc7f28d3b4f74c,"### Le verdict du tableau : un écart de 0.19 Sharpe à seed unique n'est pas un verdict
 
 Le tableau donne PPO devant en Sharpe (0.651 vs 0.457), en MaxDD (-23.02 vs -24.55), en rendement (+31.0 vs +19.7) — et imprime « PPO est meilleur en Sharpe Ratio ». Trois lectures à faire de cette table avant d'accepter le verdict imprimé.
 
@@ -45450,9 +45450,9 @@ le MaxDD viennent de l'exposition installée au premier pas — pas de deux habi
 
 **Troisième lecture : que faudrait-il pour un vrai verdict ?** Le même protocole multi-seed que pour toute
 comparaison ML du dépôt : ré-entraîner chaque agent sur plusieurs seeds, pooler, tester. C'est le sujet de
-la série RL Post-Training (`MyIA.AI.Notebooks/RL/`) côté Python local — et la barre méthodologique à
+la série RL Post-Training (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`) côté Python local — et la barre méthodologique à
 garder en tête en lisant toute table de ce genre.
-",,,,,,,,9ab728d6cd806ed4,,,,,,,,,,,,,,,
+",,,,,,,,f1bc7f28d3b4f74c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb,30611202,markdown,fr,553e7c7d4a996f55,"### Interprétation des données téléchargées
 
 La sortie confirme la couverture du jeu de données : **15 tickers sur 15 valides**, sur la période du **2014-01-02 au 2024-12-31**, soit **2768 jours de bourse** (~11 ans de données quotidiennes S&P 500). Les secteurs sont variés : banques (BAC, JPM), consommation (KO, COST, PG, HD), santé (PFE, LLY, UNH, JNJ, MRK), énergie (CVX, XOM), paiements (V, MA).
@@ -59475,7 +59475,7 @@ print(f""  Strategie  | total {total_return:8.2%} | annualise {annualized_return
 print(f""  Benchmark  | total {bench_total:8.2%} | annualise {bench_annualized:8.2%} ""
       f""| vol {bench_vol:.2%} | Sharpe {bench_sharpe:6.3f}"")
 print(f""  Exces vs benchmark (fenetre, non annualise) : {total_return - bench_total:+.2%}"")",,,,,,,,d028ec93ae9885e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb,cab57c0a,markdown,fr,3a872126e779a02e,"### Interprétation : Backtest cross-sectionnel
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb,cab57c0a,markdown,fr,a66cfb9e5e774d2f,"### Interprétation : Backtest cross-sectionnel
 
 Résultats mesures sur CE run (fenêtre de test, top quintile equal-weight vs benchmark equal-weight de l'univers) :
 
@@ -59492,7 +59492,8 @@ Ce qui ne bouge pas d'un run a l'autre, en revanche, c'est le **profil** : la st
 1. Un Sharpe strategy inferieur a celui du benchmark ne suffit pas : l'écart de ce run (2.587 - 3.495 = -0.91) est du même ordre que l'amplitude observée des runs précédents (2.587 à 4.432, soit 1.85)
 2. Ce backtest est simplifie : ni coûts de transaction, ni slippage, ni contraintes de liquidite — ces frictions degraderaient encore la ligne stratégie
 3. La sélection est transversale (comparaison des actifs entre eux a chaque date), le tri porte sur la prediction risque-ajustee
-4. Pour un backtest realiste avec coûts reels : QuantConnect (voir la série QC)",,,,,,,,3a872126e779a02e,,,,,,,,,,,,,,,
+4. Pour un backtest realiste avec coûts reels : QuantConnect (voir la série QC)
+5. Le rendement total depend du materiel d'execution : **54.66 %** est mesure sur un RTX 3090 (l'environment d'execution est enregistre dans la sortie de la cellule de configuration du carnet), et la meme chaine de calcul sur un RTX 3070 donne **41.57 %** (mesure reportee dans l'issue #32236) — les comparaisons inter-runs n'ont de sens qu'a GPU constant",,,,,,,,a66cfb9e5e774d2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb,a729d81a,markdown,fr,7f50457ef8bfae67,"### Exercice 3 : Ajouter une métrique de Calmar Ratio au backtest
 
 Le **Calmar Ratio** = CAGR / |Max Drawdown|. Il mesure le rendement ajuste au risque de drawdown. Calculez-le pour les predictions du Transformer.
