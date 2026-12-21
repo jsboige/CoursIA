@@ -1,5 +1,5 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-header,markdown,fr,97ead5f09787902a,"# OpenAI TTS - Synthese Vocale par API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-header,markdown,fr,1ff5d114d0292e36,"# OpenAI TTS - Synthese Vocale par API
 
 **Module :** 01-Audio-Foundation  
 **Niveau :** Debutant  
@@ -24,8 +24,8 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
   La clé OpenAI directe est obligatoire pour les endpoints audio.
 - Connaissances de base en Python
 
-**Navigation :** [Index](../README.md) | [Suivant >>](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb)",,,,,,,,97ead5f09787902a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-params,code,fr,2a0f5d29114855b6,"# Parametres Papermill - JAMAIS modifier ce commentaire
+**Navigation :** [Index](../README.md) | [Suivant >>](Audio-01-2-STT-Par-API-Python.ipynb)",,,,,,,,1ff5d114d0292e36,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-params,code,fr,2a0f5d29114855b6,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -43,8 +43,8 @@ generate_audio = True              # Generer les fichiers audio
 save_audio_files = True            # Sauvegarder les fichiers generes
 compare_voices = True              # Comparer toutes les voix
 ",,,,,,,,2a0f5d29114855b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,p54icnvk4d,markdown,fr,ca739607ee6caaea,"Les paramètres Papermill etant définis, nous configurons l'environnement Python et importons les bibliothèques necessaires pour interagir avec l'API TTS d'OpenAI.",,,,,,,,ca739607ee6caaea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-setup,code,fr,003e02cf1e0399d1,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,p54icnvk4d,markdown,fr,ca739607ee6caaea,"Les paramètres Papermill etant définis, nous configurons l'environnement Python et importons les bibliothèques necessaires pour interagir avec l'API TTS d'OpenAI.",,,,,,,,ca739607ee6caaea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-setup,code,fr,003e02cf1e0399d1,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -87,8 +87,8 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Mode : {notebook_mode}, Modele : {model_name}, Voix : {voice}"")
 print(f""Sortie : {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 ",,,,,,,,003e02cf1e0399d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,d9224sp4afa,markdown,fr,66b35c5eb5c4eefc,"Une fois les paramètres de configuration définis, nous importons les bibliothèques necessaires et configurons le repertoire de travail pour les fichiers audio generes.",,,,,,,,66b35c5eb5c4eefc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-env,code,fr,160d0c7678b935ea,"# Chargement .env et initialisation client OpenAI
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,d9224sp4afa,markdown,fr,66b35c5eb5c4eefc,"Une fois les paramètres de configuration définis, nous importons les bibliothèques necessaires et configurons le repertoire de travail pour les fichiers audio generes.",,,,,,,,66b35c5eb5c4eefc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-env,code,fr,160d0c7678b935ea,"# Chargement .env et initialisation client OpenAI
 from openai import OpenAI
 import os
 from pathlib import Path
@@ -145,8 +145,8 @@ else:
     print(""ERREUR: OPENAI_DIRECT_API_KEY ou OPENAI_API_KEY non definie"")
     client = None
 ",,,,,,,,160d0c7678b935ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,sap09ywqjyb,markdown,fr,c705354c77167247,"L'environnement Python etant configure, nous chargeons le fichier `.env` et initialisons le client OpenAI avec la cle API. Ce client sera reutilise dans toutes les sections suivantes.",,,,,,,,c705354c77167247,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-section1-intro,markdown,fr,e0586bf089d13827,"## Section 1 : Première generation TTS
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,sap09ywqjyb,markdown,fr,c705354c77167247,"L'environnement Python etant configure, nous chargeons le fichier `.env` et initialisons le client OpenAI avec la cle API. Ce client sera reutilise dans toutes les sections suivantes.",,,,,,,,c705354c77167247,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-section1-intro,markdown,fr,e0586bf089d13827,"## Section 1 : Première generation TTS
 
 L'API OpenAI TTS permet de convertir du texte en parole naturelle. L'appel de base utilise `client.audio.speech.create()` avec trois paramètres obligatoires :
 
@@ -158,7 +158,7 @@ L'API OpenAI TTS permet de convertir du texte en parole naturelle. L'appel de ba
 
 La réponse contient directement les données audio binaires.
 ",,,,,,,,e0586bf089d13827,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-first-generation,code,fr,dbe8f8e8cbdab358,"# Premiere generation TTS
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-first-generation,code,fr,dbe8f8e8cbdab358,"# Premiere generation TTS
 print(""GENERATION TTS - PREMIER EXEMPLE"")
 print(""="" * 45)
 
@@ -204,7 +204,7 @@ if generate_audio:
 else:
     print(""\nGeneration desactivee (generate_audio=False)"")
 ",,,,,,,,dbe8f8e8cbdab358,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,39d121a1,markdown,fr,282c84c1943c1163,"### Exercice 1 : Generation TTS avec paramètres personnalises
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,39d121a1,markdown,fr,282c84c1943c1163,"### Exercice 1 : Generation TTS avec paramètres personnalises
 
 En vous basant sur l'exemple ci-dessus, genereez un fichier audio avec un texte, une voix et une vitesse différents.
 
@@ -221,7 +221,7 @@ En vous basant sur l'exemple ci-dessus, genereez un fichier audio avec un texte,
 - `# Indice` : les voix sont ""alloy"", ""echo"", ""fable"", ""onyx"", ""nova"", ""shimmer""
 - `# Indice` : le paramètre `speed` accepte des valeurs de 0.25 a 4.0
 - `# Indice` : utilisez `display_audio_bundle(audio_bytes)` pour l'ecoute",,,,,,,,282c84c1943c1163,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,93af24de,code,fr,ac2e3092a0a2e890,"# Exercice 1 : Generation TTS avec parametres personnalises
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,93af24de,code,fr,ac2e3092a0a2e890,"# Exercice 1 : Generation TTS avec parametres personnalises
 # TODO etudiant : Generer un audio avec votre propre texte et vos parametres
 
 # Etape 1 : Choisir votre texte (2-3 phrases)
@@ -242,7 +242,7 @@ ex1_audio = None  # TODO etudiant
 # Indice : ecrire les bytes dans OUTPUT_DIR / f""ex1_{ex1_voice}.mp3""
 
 print(""Exercice a completer"")",,,,,,,,ac2e3092a0a2e890,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,63044a1a,markdown,fr,d8a793cfd7fd6324,"### Interprétation : Première generation TTS
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,63044a1a,markdown,fr,d8a793cfd7fd6324,"### Interprétation : Première generation TTS
 
 | Métrique | Valeur obtenue | Analyse |
 |----------|----------------|---------|
@@ -273,7 +273,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
 1. La réponse est un flux binaire, pas du JSON
 2. `IPython.display.Audio` permet l'ecoute directe dans le notebook
 3. Le texte français est bien gere sans paramètre de langue explicite",,,,,,,,d8a793cfd7fd6324,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-section2-intro,markdown,fr,0bd75db411f4c7ca,"## Section 2 : Comparaison des 6 voix
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-section2-intro,markdown,fr,0bd75db411f4c7ca,"## Section 2 : Comparaison des 6 voix
 
 OpenAI propose 6 voix pre-entrainees, chacune avec un caractère distinct :
 
@@ -285,7 +285,7 @@ OpenAI propose 6 voix pre-entrainees, chacune avec un caractère distinct :
 | `onyx` | Grave, autoritaire | Presentations formelles |
 | `nova` | Feminine, chaleureuse | Assistants vocaux, e-learning |
 | `shimmer` | Douce, amicale | Applications grand public |",,,,,,,,0bd75db411f4c7ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,59ab61d2,markdown,fr,4ba268befbc5f50f,"### Introduction : Exploration des voix
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,59ab61d2,markdown,fr,4ba268befbc5f50f,"### Introduction : Exploration des voix
 
 Le choix de la voix est crucial pour l'expérience utilisateur. OpenAI propose 6 voix pre-entrainees avec des profils vocaux distincts.
 
@@ -295,7 +295,7 @@ Le choix de la voix est crucial pour l'expérience utilisateur. OpenAI propose 6
 3. Comprendre que le choix de voix n'affecte pas la latence ou la taille
 
 Nous allons generer le même texte avec chacune des 6 voix et comparer les résultats.",,,,,,,,4ba268befbc5f50f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-voice-comparison,code,fr,090099d2836b165b,"# Comparaison des 6 voix
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-voice-comparison,code,fr,090099d2836b165b,"# Comparaison des 6 voix
 print(""COMPARAISON DES VOIX"")
 print(""="" * 45)
 
@@ -346,7 +346,7 @@ if generate_audio and compare_voices:
 else:
     print(""Comparaison desactivee (generate_audio ou compare_voices = False)"")
 ",,,,,,,,090099d2836b165b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-section2-interpretation,markdown,fr,4ae0f0ea38ff3d17,"### Interprétation : Comparaison des voix
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-section2-interpretation,markdown,fr,4ae0f0ea38ff3d17,"### Interprétation : Comparaison des voix
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
@@ -355,7 +355,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
 | Qualité perceptuelle | Variable selon le contexte | Chaque voix excelle dans des situations différentes |
 
 > **Note technique** : Les voix sont optimisees pour l'anglais mais fonctionnent bien en français. Pour du contenu multilingue, tester chaque voix dans la langue cible.",,,,,,,,4ae0f0ea38ff3d17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,7607a4a8,markdown,fr,2678ae58cc3853a6,"### Transition : Vers la comparaison des modèles
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,7607a4a8,markdown,fr,2678ae58cc3853a6,"### Transition : Vers la comparaison des modèles
 
 Nous avons maintenant explore les **6 voix disponibles** et observe que :
 - Chaque voix a un caractère distinct (masculin/feminin, grave/aigu, formel/detendu)
@@ -363,7 +363,7 @@ Nous avons maintenant explore les **6 voix disponibles** et observe que :
 - Les tailles de fichiers sont quasi identiques
 
 **Prochaine étape** : Nous allons maintenant comparer les **deux modèles TTS** (tts-1 vs tts-1-hd) pour comprendre leurs différences en termes de latence, qualité et coût.",,,,,,,,2678ae58cc3853a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-section3-intro,markdown,fr,ee957ef8d14999ef,"## Section 3 : Modèles tts-1 vs tts-1-hd
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-section3-intro,markdown,fr,ee957ef8d14999ef,"## Section 3 : Modèles tts-1 vs tts-1-hd
 
 OpenAI propose deux modèles avec des compromis différents :
 
@@ -371,7 +371,7 @@ OpenAI propose deux modèles avec des compromis différents :
 |--------|---------|---------|------|-------------|
 | `tts-1` | *runtime machine-dep* : Faible (~1s) | Bonne | $0.015 / 1K chars | Temps réel, prototypage |
 | `tts-1-hd` | *runtime machine-dep* : Plus elevee (~2-3s) | Excellente | $0.030 / 1K chars | Production, narration |",,,,,,,,ee957ef8d14999ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,b6c64c88,markdown,fr,779e568a2e7f1414,"### Introduction : Comparaison des modèles
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,b6c64c88,markdown,fr,779e568a2e7f1414,"### Introduction : Comparaison des modèles
 
 Après avoir explore les différentes voix, nous allons maintenant comparer les **deux modèles TTS** d'OpenAI :
 
@@ -384,7 +384,7 @@ Après avoir explore les différentes voix, nous allons maintenant comparer les 
 - Dans quels cas chaque modèle est-il le plus approprie ?
 
 Nous allons generer le même texte avec les deux modèles et comparer les résultats.",,,,,,,,779e568a2e7f1414,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-model-comparison,code,fr,d7e195df3efc3ca1,"# Comparaison tts-1 vs tts-1-hd
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-model-comparison,code,fr,d7e195df3efc3ca1,"# Comparaison tts-1 vs tts-1-hd
 print(""COMPARAISON MODELES"")
 print(""="" * 45)
 
@@ -439,7 +439,7 @@ if generate_audio:
 else:
     print(""Generation desactivee"")
 ",,,,,,,,d7e195df3efc3ca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,729cbf69,markdown,fr,4689926001895eff,"### Exercice 2 : Optimisation du format pour une contrainte de bande passante
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,729cbf69,markdown,fr,4689926001895eff,"### Exercice 2 : Optimisation du format pour une contrainte de bande passante
 
 Vous devez preparer un fichier audio pour un système de messagerie vocale fonctionnant en faible debit (3G). L'objectif est de trouver le meilleur compromis taille/qualité en testant différents formats et vitesses.
 
@@ -455,7 +455,7 @@ Vous devez preparer un fichier audio pour un système de messagerie vocale fonct
 - `# Indice` : les formats sont ""mp3"", ""opus"", ""aac"", ""flac"", ""wav"" (cf Section 4)
 - `# Indice` : `len(response.content)` donne la taille en bytes
 - `# Indice` : le format ""opus"" est historiquement le plus efficace pour la voix",,,,,,,,4689926001895eff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,aa743ed0,code,fr,e6e2560ce88cdc2b,"# Exercice 2 : Optimisation du format pour une contrainte de bande passante
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,aa743ed0,code,fr,e6e2560ce88cdc2b,"# Exercice 2 : Optimisation du format pour une contrainte de bande passante
 # TODO etudiant : Trouver le meilleur compromis taille/qualite
 
 # Etape 1 : Texte de test
@@ -473,7 +473,7 @@ speed_results = {}  # TODO etudiant : {""vitesse"": taille_en_kb}
 
 # Etape 4 : Afficher le tableau recapitulatif
 print(""Exercice a completer"")",,,,,,,,e6e2560ce88cdc2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-section4-intro,markdown,fr,ef149ee2093a6803,"## Section 4 : Formats de sortie et vitesse
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-section4-intro,markdown,fr,ef149ee2093a6803,"## Section 4 : Formats de sortie et vitesse
 
 L'API supporte plusieurs formats audio et un contrôle de vitesse :
 
@@ -490,7 +490,7 @@ L'API supporte plusieurs formats audio et un contrôle de vitesse :
 ### Contrôle de vitesse
 
 Le paramètre `speed` accepte des valeurs de 0.25 (très lent) a 4.0 (très rapide).",,,,,,,,ef149ee2093a6803,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,bfc45bfd,markdown,fr,b0ab950f7d7e6873,"### Introduction : Formats et vitesse
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,bfc45bfd,markdown,fr,b0ab950f7d7e6873,"### Introduction : Formats et vitesse
 
 Cette section explore deux aspects techniques importants de l'API TTS :
 
@@ -502,7 +502,7 @@ Cette section explore deux aspects techniques importants de l'API TTS :
 - La vitesse permet d'adapter le contenu au contexte (apprentissage, accessibilite, rapidite)
 
 Nous allons tester tous les formats et plusieurs vitesses pour comparer leurs caractéristiques.",,,,,,,,b0ab950f7d7e6873,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-formats-speed,code,fr,217c0884c147ef9e,"# Test des formats de sortie et de la vitesse
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-formats-speed,code,fr,217c0884c147ef9e,"# Test des formats de sortie et de la vitesse
 print(""FORMATS DE SORTIE ET VITESSE"")
 print(""="" * 45)
 
@@ -559,7 +559,7 @@ if generate_audio:
 else:
     print(""Generation desactivee"")
 ",,,,,,,,217c0884c147ef9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,0f747751,markdown,fr,b1bb58e6a30d8c8d,"### Interprétation : formats de sortie et vitesse
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,0f747751,markdown,fr,b1bb58e6a30d8c8d,"### Interprétation : formats de sortie et vitesse
 
 **Compression** — le récapitulatif imprimé par la cellule ci-dessus mesure les cinq formats sur le même texte :
 
@@ -585,7 +585,7 @@ Opus offre la meilleure compression tout en gardant une qualité vocale excellen
 
 La taille suit la durée : de 1.0x à 2.0x le fichier est divisé par deux (67.1 → 33.8 KB), et à 0.5x il double (134.6 KB) — la relation est quasi linéaire sur toute la plage. Le modèle **re-synthétise** l'audio à la vitesse demandée au lieu d'étirer la forme d'onde : le pitch n'est donc pas modifié, contrairement à ce que produirait un ralentissement en post-traitement (l'effet « voix grave » d'un vinyle tournant trop lentement).
 ",,,,,,,,b1bb58e6a30d8c8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-section4-interpretation,markdown,fr,ea542d5d72adba18,"### Interpretation : Formats et vitesse
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-section4-interpretation,markdown,fr,ea542d5d72adba18,"### Interpretation : Formats et vitesse
 
 | Format | Taille relative | Recommandation |
 |--------|----------------|----------------|
@@ -599,7 +599,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
 1. Opus offre le meilleur ratio qualite/taille pour la voix
 2. WAV est necessaire pour du post-traitement audio
 3. La vitesse modifie la duree mais pas significativement la qualite",,,,,,,,ea542d5d72adba18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-interactive,code,fr,a73892fda038aae9,"# Mode interactif - Generation personnalisee
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-interactive,code,fr,a73892fda038aae9,"# Mode interactif - Generation personnalisee
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF - GENERATION PERSONNALISEE"")
     print(""="" * 50)
@@ -645,7 +645,7 @@ if notebook_mode == ""interactive"" and not skip_widgets:
 else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,a73892fda038aae9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-practices-intro,markdown,fr,e30ada82cd40e988,"## Bonnes pratiques et analyse des coûts
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-practices-intro,markdown,fr,e30ada82cd40e988,"## Bonnes pratiques et analyse des coûts
 
 ### Optimisation de l'utilisation
 
@@ -662,7 +662,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
 |--------|------------------------|-----|
 | `tts-1` | $15.00 | ~$0.75 |
 | `tts-1-hd` | $30.00 | ~$1.50 |",,,,,,,,e30ada82cd40e988,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,03acbbd0,markdown,fr,7ad321888e270c0e,"### Interprétation : Résultats session
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,03acbbd0,markdown,fr,7ad321888e270c0e,"### Interprétation : Résultats session
 
 Ce notebook a generé l'ensemble des fichiers audio de la session -- chaque voix declinee dans les formats et les vitesses testes, avec sauvegarde sur disque -- pour une taille totale de **553.9 KB** (comparaison des 6 voix) en **~10.7 secondes** de generation (*runtime machine-dep* : temps total live -- règle #9434, derive avec la charge API).
 
@@ -679,7 +679,7 @@ Ce notebook a generé l'ensemble des fichiers audio de la session -- chaque voix
 - Coût heure narration : ~$0.75
 
 > **Note technique** : Les coûts TTS d'OpenAI sont compétitifs pour des cas d'usage ponctuels. Pour des volumes importants (>100K chars/jour), considerer des solutions open-source comme Kokoro (module 01-5) ou des services alternatifs.",,,,,,,,7ad321888e270c0e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,cell-stats,code,fr,064059e11c329b30,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,cell-stats,code,fr,78f95b680fd49cef,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -701,14 +701,14 @@ if save_audio_files:
     print(f""Fichiers sauvegardes : {len(saved_files)} dans {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 
 print(f""\nPROCHAINES ETAPES"")
-print(f""1. Explorer la reconnaissance vocale (Audio-01-2-OpenAI-Whisper-STT-Python)"")
+print(f""1. Explorer la reconnaissance vocale (Audio-01-2-STT-Par-API-Python)"")
 print(f""2. Decouvrir les operations audio de base (Audio-01-3-Basic-Audio-Operations-Python)"")
-print(f""3. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
+print(f""3. Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)"")
 print(f""4. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
 
 print(f""\nNotebook TTS termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,064059e11c329b30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,ea066782,markdown,fr,1838808f983fb977,"### Exercice 3 : Narration multi-voix avec concatenation
+",,,,,,,,78f95b680fd49cef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,ea066782,markdown,fr,1838808f983fb977,"### Exercice 3 : Narration multi-voix avec concatenation
 
 L'objectif est de créer un court dialogue entre deux personnages en utilisant des voix différentes pour chacun, puis de sauvegarder le résultat.
 
@@ -724,7 +724,7 @@ L'objectif est de créer un court dialogue entre deux personnages en utilisant d
 - `# Indice` : utilisez `client.audio.speech.create()` avec les voix ""alloy"" et ""nova""
 - `# Indice` : la concatenation se fait simplement en additionnant les bytes ou en utilisant `bytes.join()` avec un separateur de silence
 - `# Indice` : pour le silence, genereze un court segment audio avec un texte vide ou une pause "".""",,,,,,,,1838808f983fb977,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,409cd1b5,code,fr,e5b73d9ad7fe48dc,"# Exercice 3 : Narration multi-voix avec concatenation
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,409cd1b5,code,fr,e5b73d9ad7fe48dc,"# Exercice 3 : Narration multi-voix avec concatenation
 # TODO etudiant : Creer un dialogue entre deux personnages
 
 # Etape 1 : Definir le dialogue (personnage -> texte)
@@ -742,7 +742,7 @@ result_audio = None  # TODO etudiant : concatener les segments audio generes
 # Indice : utilisez OUTPUT_DIR / ""dialogue_multi_voix.mp3""
 
 print(""Exercice a completer"")",,,,,,,,e5b73d9ad7fe48dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,10f3d70b,markdown,fr,251b37b7c686140e,"### Interprétation : Comparaison des modèles
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,10f3d70b,markdown,fr,251b37b7c686140e,"### Interprétation : Comparaison des modèles
 
 | Aspect | tts-1 | tts-1-hd | Différence |
 |--------|-------|----------|------------|
@@ -758,7 +758,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
 4. Pour un audiobook ou un podcast professionnel, tts-1-hd vaut le coût supplementaire
 
 > **Note technique** : Les deux modèles partagent le même ensemble de 6 voix. La différence de qualité est subtile mais perceptible sur du contenu long ou de la narration litteraire.",,,,,,,,251b37b7c686140e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,vzcpyr69nse,markdown,fr,e9f47f5ea0663091,"***
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,vzcpyr69nse,markdown,fr,e9f47f5ea0663091,"***
 
 ## CHALLENGE BONUS - Narration Multi-Voix
 
@@ -793,7 +793,7 @@ Ce notebook montre:
 
 **Soumission** : PR avec titre ""Challenge #8 - [Votre Nom]"", script et fichier audio combiné
 ",,,,,,,,e9f47f5ea0663091,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,0ff94c06,markdown,fr,ddbfec0576c0e92a,"## Synthese - OpenAI TTS
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,0ff94c06,markdown,fr,e24fac679f9c1f50,"## Synthese - OpenAI TTS
 
 ### Concepts fondamentaux
 
@@ -824,11 +824,11 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.i
 
 ### Prochaines étapes
 
-1. **Reconnaissance vocale** (Audio-01-2-OpenAI-Whisper-STT-Python) : Comprendre le chemin inverse
+1. **Reconnaissance vocale** (Audio-01-2-STT-Par-API-Python) : Comprendre le chemin inverse
 2. **Opérations audio** (01-3-Basic-Audio-Opérations) : Manipuler les fichiers audio
-3. **Whisper local** (Audio-01-4-Whisper-Local-Python) : Deporter le traitement
-4. **Kokoro TTS** (Audio-01-5-TTS-Local-ONNX-Python) : Alternative open-source",,,,,,,,ddbfec0576c0e92a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-header,markdown,fr,e59c55a3a7e9951f,"# OpenAI Whisper STT - Reconnaissance Vocale par API
+3. **Whisper local** (Audio-01-4-STT-Local-GPU-Python) : Deporter le traitement
+4. **Kokoro TTS** (Audio-01-5-TTS-Local-ONNX-Python) : Alternative open-source",,,,,,,,e24fac679f9c1f50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-header,markdown,fr,b79ead317060b695,"# OpenAI Whisper STT - Reconnaissance Vocale par API
 
 **Module :** 01-Audio-Foundation  
 **Niveau :** Debutant  
@@ -851,8 +851,8 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 - Cle API OpenAI configuree (`OPENAI_API_KEY` dans `.env`)
 - Notebook 01-1 (TTS) recommande mais pas obligatoire
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) | [Suivant >>](Audio-01-3-Basic-Audio-Operations-Python.ipynb)",,,,,,,,e59c55a3a7e9951f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-params,code,fr,525f4c29b0ad8e70,"# Parametres Papermill - JAMAIS modifier ce commentaire
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-1-TTS-Par-API-Intro-Python.ipynb) | [Suivant >>](Audio-01-3-Basic-Audio-Operations-Python.ipynb)",,,,,,,,b79ead317060b695,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-params,code,fr,525f4c29b0ad8e70,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -870,8 +870,8 @@ test_translation = True            # Tester l'endpoint de traduction
 compare_models = True              # Comparer whisper-1 et gpt-transcribe
 save_results = True                # Sauvegarder les resultats de transcription
 ",,,,,,,,525f4c29b0ad8e70,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,azuifendbh,markdown,fr,d8b3e74c5a85639f,"Les paramètres Papermill etant définis, nous configurons l'environnement Python et importons les bibliothèques necessaires pour la reconnaissance vocale et la gestion des fichiers audio.",,,,,,,,d8b3e74c5a85639f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-setup,code,fr,d8e7751ca881247f,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,azuifendbh,markdown,fr,d8b3e74c5a85639f,"Les paramètres Papermill etant définis, nous configurons l'environnement Python et importons les bibliothèques necessaires pour la reconnaissance vocale et la gestion des fichiers audio.",,,,,,,,d8b3e74c5a85639f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-setup,code,fr,d8e7751ca881247f,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -917,8 +917,8 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Mode : {notebook_mode}, Modele STT : {stt_model}"")
 print(f""Sortie : {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 ",,,,,,,,d8e7751ca881247f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,vk4kraimaus,markdown,fr,216f881dd48eddf7,"Les paramètres Papermill etant définis, nous importons les bibliothèques requises pour la reconnaissance vocale et la manipulation de fichiers audio.",,,,,,,,216f881dd48eddf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,40332d20,code,fr,b3335acc54dc1512,"# Chargement robuste de la configuration .env (Pattern A - Papermill-safe)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,vk4kraimaus,markdown,fr,216f881dd48eddf7,"Les paramètres Papermill etant définis, nous importons les bibliothèques requises pour la reconnaissance vocale et la manipulation de fichiers audio.",,,,,,,,216f881dd48eddf7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,40332d20,code,fr,b3335acc54dc1512,"# Chargement robuste de la configuration .env (Pattern A - Papermill-safe)
 from dotenv import load_dotenv
 import os
 from pathlib import Path
@@ -949,7 +949,7 @@ else:
     print(""OPENAI_API_KEY non disponible ou invalide (cle OpenRouter)"")
     openai_key = ""dummy_key_for_validation""
     client = None",,,,,,,,b3335acc54dc1512,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section1-intro,markdown,fr,9e74212c97121f00,"## Section 1 : Generation d'un echantillon de test
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section1-intro,markdown,fr,9e74212c97121f00,"## Section 1 : Generation d'un echantillon de test
 
 Avant de transcrire, nous avons besoin d'un fichier audio. Nous utilisons l'API TTS pour generer un echantillon contrôle, ce qui nous permettra de vérifier la precision de la transcription.
 
@@ -957,7 +957,7 @@ Cette approche ""round-trip"" (TTS puis STT) est utile pour :
 - Valider le pipeline audio de bout en bout
 - Mesurer la fidelite de la transcription
 - Avoir un texte de reference pour comparaison",,,,,,,,9e74212c97121f00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-generate-sample,code,fr,94ab4b52dbca3395,"# Generation d'echantillons audio de test
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-generate-sample,code,fr,94ab4b52dbca3395,"# Generation d'echantillons audio de test
 print(""GENERATION DES ECHANTILLONS DE TEST"")
 print(""="" * 45)
 
@@ -1020,7 +1020,7 @@ else:
             }
     print(f""{len(audio_samples)} echantillons existants trouves"")
 ",,,,,,,,94ab4b52dbca3395,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,30fca44d,markdown,fr,c68656352e549c6c,"### Interprétation : Generation d'echantillons audio
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,30fca44d,markdown,fr,c68656352e549c6c,"### Interprétation : Generation d'echantillons audio
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
@@ -1034,7 +1034,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 3. La taille du fichier MP3 depend de la durée et de la complexité du texte
 
 > **Note technique** : La voix ""nova"" du modèle tts-1 est optimisee pour les textes courts et la conversation. Pour des textes plus longs, considerer tts-1-hd pour une meilleure qualité audio.",,,,,,,,c68656352e549c6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section2-intro,markdown,fr,0bed7c1b87e42dbc,"## Section 2 : Transcription avec Whisper API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section2-intro,markdown,fr,0bed7c1b87e42dbc,"## Section 2 : Transcription avec Whisper API
 
 L'API Whisper accepte un fichier audio et retourne la transcription. Les paramètres principaux :
 
@@ -1046,7 +1046,7 @@ L'API Whisper accepte un fichier audio et retourne la transcription. Les paramè
 | `response_format` | Format de sortie | `json`, `text`, `srt`, `vtt`, `verbose_json` |
 | `timestamp_granularities` | Precision timestamps | `[""word""]`, `[""segment""]`, `[""word"", ""segment""]` |
 ",,,,,,,,0bed7c1b87e42dbc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,2f2757c2,markdown,fr,90019504dc70abd5,"### Synthese de la Section 1
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,2f2757c2,markdown,fr,90019504dc70abd5,"### Synthese de la Section 1
 
 Cette section a initialise notre environnement de test en generant des echantillons audio contrôles via l'API TTS.
 
@@ -1056,7 +1056,7 @@ Cette section a initialise notre environnement de test en generant des echantill
 - Textes de reference connus pour validation de la transcription
 
 **Transition** : Nous disposons maintenant de fichiers audio de qualité connue pour tester les capacites de transcription de Whisper. La section suivante explore l'API de transcription dans ses différents formats de sortie.",,,,,,,,90019504dc70abd5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-transcription,code,fr,8d1ee53032030a3e,"# Transcription de base
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-transcription,code,fr,8d1ee53032030a3e,"# Transcription de base
 print(""TRANSCRIPTION WHISPER"")
 print(""="" * 45)
 
@@ -1117,7 +1117,7 @@ if ""fr"" in audio_samples:
 else:
     print(""Aucun echantillon audio disponible"")
 ",,,,,,,,8d1ee53032030a3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,201ab070,markdown,fr,5a0cdd2cdfac8e27,"### Exemple guidé 1 : Transcription avec paramètres avancés
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,201ab070,markdown,fr,5a0cdd2cdfac8e27,"### Exemple guidé 1 : Transcription avec paramètres avancés
 
 *Contribution étudiante de @pierre-ingrachen (PR #18549), intégrée comme exemple guidé.*
 
@@ -1135,7 +1135,7 @@ La transcription de base ci-dessus laissait Whisper détecter la langue et renvo
 - `language=""fr""` s'ajoute dans `client.audio.transcriptions.create()` pour imposer la langue au lieu de la détecter
 - le format `""text""` renvoie une chaîne brute (`str`), et non un objet dont on lit l'attribut `.text`
 - la comparaison se fait après une normalisation minimale : `text1.strip().lower() == text2.strip().lower()`",,,,,,,,5a0cdd2cdfac8e27,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,904fa0d8,code,fr,0d1aa0f4980c538b,"# Exemple guide 1 : Transcription avec parametres avances
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,904fa0d8,code,fr,0d1aa0f4980c538b,"# Exemple guide 1 : Transcription avec parametres avances
 # Contribution etudiante de @pierre-ingrachen (PR #18549)
 print(""EXEMPLE GUIDE 1 : PARAMETRES AVANCES"")
 print(""="" * 45)
@@ -1168,7 +1168,7 @@ if ""fr"" in audio_samples:
     print(f'Les deux résultats sont identiques : {ex1_json.text.strip().lower() == ex1_text.strip().lower()}')
     print(f""JSON : {ex1_json.text}"")
     print(f""Text : {ex1_text}"")",,,,,,,,0d1aa0f4980c538b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section2-interpretation,markdown,fr,a9a2881324864670,"### Interprétation : Transcription Whisper
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section2-interpretation,markdown,fr,a9a2881324864670,"### Interprétation : Transcription Whisper
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
@@ -1180,7 +1180,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 1. Le format `verbose_json` fournit les metadonnees les plus completes
 2. Les timestamps au niveau mot necessitent `timestamp_granularities=[""word""]`
 3. La detection de langue est fiable pour les langues courantes",,,,,,,,a9a2881324864670,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section3-intro,markdown,fr,08d73fc01573d02c,"## Section 3 : Formats de sortie specialises
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section3-intro,markdown,fr,08d73fc01573d02c,"## Section 3 : Formats de sortie specialises
 
 Whisper supporte des formats standards pour le sous-titrage :
 
@@ -1189,7 +1189,7 @@ Whisper supporte des formats standards pour le sous-titrage :
 | `srt` | SubRip Subtitle | Lecteurs video, YouTube |
 | `vtt` | WebVTT | Navigateurs web, HTML5 video |
 | `text` | Texte brut | Traitement de texte, NLP |",,,,,,,,08d73fc01573d02c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,62062a0c,markdown,fr,a6d6cea7c5f2d86a,"### Synthese de la Section 2
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,62062a0c,markdown,fr,a6d6cea7c5f2d86a,"### Synthese de la Section 2
 
 Cette section a demontre les capacites fondamentales de transcription de Whisper.
 
@@ -1204,7 +1204,7 @@ Cette section a demontre les capacites fondamentales de transcription de Whisper
 - `verbose_json` : Metadonnees completes (timestamps, langue, durée)
 
 **Transition** : Après avoir maitrise la transcription de base, nous allons explorer les formats specialises pour le sous-titrage (SRT, VTT) qui sont essentiels pour les applications video.",,,,,,,,a6d6cea7c5f2d86a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-subtitle-formats,code,fr,c04ebf7ef1f18950,"# Formats de sous-titrage
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-subtitle-formats,code,fr,c04ebf7ef1f18950,"# Formats de sous-titrage
 print(""FORMATS DE SOUS-TITRAGE"")
 print(""="" * 45)
 
@@ -1237,7 +1237,7 @@ if ""fr"" in audio_samples:
 else:
     print(""Aucun echantillon audio disponible"")
 ",,,,,,,,c04ebf7ef1f18950,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,891ebc19,markdown,fr,c6a5bd362b70923d,"### Exemple guidé 2 : Génération manuelle de sous-titres SRT à partir de timestamps
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,891ebc19,markdown,fr,c6a5bd362b70923d,"### Exemple guidé 2 : Génération manuelle de sous-titres SRT à partir de timestamps
 
 *Contribution étudiante de @pierre-ingrachen (PR #18549), intégrée comme exemple guidé.*
 
@@ -1256,7 +1256,7 @@ L'API Whisper peut retourner des timestamps au niveau des mots. Cet exemple reco
 - `ex2_result.words` contient la liste des mots avec `.start`, `.end`, `.word`
 - le format SRT écrit les timestamps `HH:MM:SS,mmm --> HH:MM:SS,mmm`
 - `seconds_to_srt_time` passe tout en millisecondes entières puis enchaîne des `divmod` : c'est plus sûr que d'afficher un `timedelta`, dont la conversion en texte omet les millisecondes quand elles sont nulles et ne complète pas les heures sur deux chiffres",,,,,,,,c6a5bd362b70923d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,68c4403c,code,fr,b5113613004709f1,"# Exemple guide 2 : Generation manuelle de sous-titres SRT a partir de timestamps
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,68c4403c,code,fr,b5113613004709f1,"# Exemple guide 2 : Generation manuelle de sous-titres SRT a partir de timestamps
 # Contribution etudiante de @pierre-ingrachen (PR #18549)
 
 from datetime import timedelta
@@ -1306,7 +1306,7 @@ with open(result_file, 'w', encoding='utf-8') as f:
     f.write(srt_content)
 print(f""Sauvegarde : {result_file.name}"")
 print(srt_content[:300])",,,,,,,,b5113613004709f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,159d3706,markdown,fr,dfd9f8668266568e,"### Interprétation : Formats de sous-titrage
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,159d3706,markdown,fr,dfd9f8668266568e,"### Interprétation : Formats de sous-titrage
 
 | Format | Structure | Usage typique |
 |--------|-----------|---------------|
@@ -1321,7 +1321,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 4. La durée de chaque sous-titre est calculee par segmentation intelligente
 
 > **Note technique** : Whisper segmente le texte en phrases logiques (pauses naturelles), pas uniquement par durée. Cela produit des sous-titres plus lisibles que decouper arbitrairement tous les N caractères.",,,,,,,,dfd9f8668266568e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section4-intro,markdown,fr,6d6523794ad52b5e,"## Section 4 : Traduction et detection multilingue
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section4-intro,markdown,fr,6d6523794ad52b5e,"## Section 4 : Traduction et detection multilingue
 
 L'API Whisper offre un endpoint de traduction (`translations`) qui traduit l'audio en anglais, quelle que soit la langue source.
 
@@ -1329,7 +1329,7 @@ L'API Whisper offre un endpoint de traduction (`translations`) qui traduit l'aud
 |----------|--------|--------|
 | `transcriptions` | Audio (n'importe quelle langue) | Texte dans la langue source |
 | `translations` | Audio (n'importe quelle langue) | Texte en anglais |",,,,,,,,6d6523794ad52b5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,11633633,markdown,fr,73355f0f894609c4,"### Synthese de la Section 3
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,11633633,markdown,fr,73355f0f894609c4,"### Synthese de la Section 3
 
 Cette section a explore les formats de sortie specialises pour le sous-titrage.
 
@@ -1346,7 +1346,7 @@ Cette section a explore les formats de sortie specialises pour le sous-titrage.
 - Text : Traitement NLP, indexation, analyse de contenu
 
 **Transition** : Maintenant que nous maitrisons les formats de sortie, nous allons explorer les capacites de traduction et de detection multilingue de Whisper, qui permettent de traiter des audio dans n'importe quelle langue.",,,,,,,,73355f0f894609c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-translation,code,fr,9a48f6b85d365a52,"# Traduction et detection multilingue
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-translation,code,fr,9a48f6b85d365a52,"# Traduction et detection multilingue
 print(""TRADUCTION ET DETECTION MULTILINGUE"")
 print(""="" * 45)
 
@@ -1392,7 +1392,7 @@ if test_translation and ""fr"" in audio_samples:
 else:
     print(""Traduction desactivee ou echantillons manquants"")
 ",,,,,,,,9a48f6b85d365a52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section4-interpretation,markdown,fr,344b11bca9051d3d,"### Interprétation : Traduction et multilingue
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section4-interpretation,markdown,fr,344b11bca9051d3d,"### Interprétation : Traduction et multilingue
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
@@ -1401,7 +1401,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 | Code-switching | Gere partiellement | Le melange de langues peut reduire la precision |
 
 > **Note technique** : L'endpoint `translations` ne supporte que la traduction vers l'anglais. Pour d'autres langues cibles, combiner Whisper STT + un LLM de traduction.",,,,,,,,344b11bca9051d3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-section5-intro,markdown,fr,e2a66290756207b8,"## Section 5 : Comparaison Whisper-1 vs GPT-Transcribe
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-section5-intro,markdown,fr,e2a66290756207b8,"## Section 5 : Comparaison Whisper-1 vs GPT-Transcribe
 
 OpenAI propose deux familles de modèles de transcription :
 
@@ -1412,7 +1412,7 @@ OpenAI propose deux familles de modèles de transcription :
 
 `gpt-transcribe` est l'identifiant courant de la famille GPT : il remplace `gpt-4o-transcribe`, dont le comportement est identique sur les deux formats testés ici — `json` accepté, `verbose_json` refusé par une erreur 400 dans les deux cas (mesure du 27/11/2026 sur l'API du fournisseur).
 ",,,,,,,,e2a66290756207b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,5d4d5534,markdown,fr,ddb10b11f997c6d2,"### Synthese de la Section 4
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,5d4d5534,markdown,fr,ddb10b11f997c6d2,"### Synthese de la Section 4
 
 Cette section a explore les capacites de traduction et de detection multilingue de Whisper.
 
@@ -1432,7 +1432,7 @@ Cette section a explore les capacites de traduction et de detection multilingue 
 
 **Transition** : Après avoir explore les fonctionnalites de traduction, nous allons comparer les deux familles de modèles STT disponibles (whisper-1 vs gpt-transcribe) pour comprendre leurs différences de performance et de compatibilite.
 ",,,,,,,,ddb10b11f997c6d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-model-comparison,code,fr,4fe59a0a9bd553ce,"# Comparaison des modeles STT
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-model-comparison,code,fr,4fe59a0a9bd553ce,"# Comparaison des modeles STT
 print(""COMPARAISON MODELES STT"")
 print(""="" * 45)
 
@@ -1486,7 +1486,7 @@ if ""fr"" in audio_samples:
 else:
     print(""Aucun echantillon audio disponible"")
 ",,,,,,,,4fe59a0a9bd553ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,a851d984,markdown,fr,55e1b73de3a96bcc,"### Interprétation : Comparaison des modèles
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,a851d984,markdown,fr,55e1b73de3a96bcc,"### Interprétation : Comparaison des modèles
 
 *Correction de @pierre-ingrachen (PR #18569) : la cellule demandait le format `verbose_json`, que la famille GPT refuse (erreur 400, vérifiée sur `gpt-4o-transcribe` puis sur `gpt-transcribe`). Elle utilise désormais `json`, accepté par les deux modèles, et compte les mots au lieu d'afficher la langue et la durée, que seul `verbose_json` fournit.*
 
@@ -1505,8 +1505,8 @@ Résultat de **cette** exécution :
 
 > **Note technique** : l'exemple guidé 3 fait lire la même phrase, **avec** l'accent, par la même voix, et `whisper-1` y écrit correctement « mots prononcés ». L'écart observé ici tient donc au texte source, pas au modèle. Le tarif, en revanche, diffère : `gpt-transcribe` est à $0.0045/minute contre $0.006/minute pour `whisper-1` (grille du fournisseur relevée le 27/11/2026). Le choix se fait donc sur le besoin — formats et timestamps (`whisper-1`), ou compréhension contextuelle et coût à la minute (`gpt-transcribe`).
 ",,,,,,,,55e1b73de3a96bcc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,qpnrjon30ij,markdown,fr,01d5879481c5d90d,"La comparaison des modèles etant complete, le mode interactif permet d'experimenter librement la transcription sur vos propres fichiers audio en ajustant les paramètres en temps réel.",,,,,,,,01d5879481c5d90d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-interactive,code,fr,e76769c542e940d7,"# Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,qpnrjon30ij,markdown,fr,01d5879481c5d90d,"La comparaison des modèles etant complete, le mode interactif permet d'experimenter librement la transcription sur vos propres fichiers audio en ajustant les paramètres en temps réel.",,,,,,,,01d5879481c5d90d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-interactive,code,fr,e76769c542e940d7,"# Mode interactif
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF"")
     print(""="" * 50)
@@ -1562,7 +1562,7 @@ if notebook_mode == ""interactive"" and not skip_widgets:
 else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,e76769c542e940d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,980034e6,markdown,fr,2e7f5ec35f3ca0d5,"### Interprétation : Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,980034e6,markdown,fr,2e7f5ec35f3ca0d5,"### Interprétation : Mode interactif
 
 Le mode interactif permet d'explorer le pipeline TTS→STT en temps réel. Cette approche ""round-trip"" est pédagogique pour comprendre :
 
@@ -1578,7 +1578,7 @@ Le mode interactif permet d'explorer le pipeline TTS→STT en temps réel. Cette
 - Experimentation : tester différents accents ou langues
 
 > **Note technique** : En mode batch (Papermill, MCP), l'interface interactive est desactivee automatiquement via le paramètre `skip_widgets=True`. Cela evite les blocages lors de l'exécution automatisee.",,,,,,,,2e7f5ec35f3ca0d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-practices,markdown,fr,2e1f043d6e97fa0b,"## Bonnes pratiques et analyse des coûts
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-practices,markdown,fr,2e1f043d6e97fa0b,"## Bonnes pratiques et analyse des coûts
 
 ### Optimisation de la transcription
 
@@ -1598,7 +1598,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python
 
 La generation GPT actuelle est donc environ 25 % moins chere que `whisper-1` a la minute. Le choix ne se resume pas au prix : la famille GPT refuse `verbose_json`, indispensable au sous-titrage, et c'est `whisper-1` qui reste le seul modèle testé ici a fournir des timestamps.
 ",,,,,,,,2e1f043d6e97fa0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,fb5f063f,markdown,fr,537e67264672bb7e,"### Synthese de la Section 5
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,fb5f063f,markdown,fr,537e67264672bb7e,"### Synthese de la Section 5
 
 Cette section a compare les deux familles de modèles STT disponibles dans l'API OpenAI.
 
@@ -1619,7 +1619,7 @@ Cette section a compare les deux familles de modèles STT disponibles dans l'API
 
 **Transition** : Après avoir explore toutes les fonctionnalites de l'API Whisper, nous allons maintenant examiner les bonnes pratiques, les coûts et les prochaines étapes pour approfondir vos connaissances en reconnaissance vocale.
 ",,,,,,,,537e67264672bb7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,cell-stats,code,fr,97fe85c20e53c775,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-stats,code,fr,8b411de93684bba3,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -1637,13 +1637,13 @@ if save_results:
 
 print(f""\nPROCHAINES ETAPES"")
 print(f""1. Decouvrir les operations audio de base (Audio-01-3-Basic-Audio-Operations-Python)"")
-print(f""2. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
+print(f""2. Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)"")
 print(f""3. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
 print(f""4. Explorer la comparaison multi-modeles (Audio-03-1-Multi-Model-Audio-Comparison-Python)"")
 
 print(f""\nNotebook Whisper STT termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,97fe85c20e53c775,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,dd2e18ba,markdown,fr,21a3c414c37c587e,"### Exemple guidé 3 : Pipeline de traduction et comparaison multilingue
+",,,,,,,,8b411de93684bba3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,dd2e18ba,markdown,fr,21a3c414c37c587e,"### Exemple guidé 3 : Pipeline de traduction et comparaison multilingue
 
 *Contribution étudiante de @pierre-ingrachen (PR #18569), intégrée comme exemple guidé.*
 
@@ -1661,7 +1661,7 @@ La traduction ci-dessus partait de l'échantillon français déjà généré. Ce
 - le fichier audio est rouvert pour chaque appel (`with open(..., 'rb')`) : un flux déjà lu par le premier appel serait vide pour le second
 - l'endpoint `translations` n'a pas de paramètre de langue cible : il traduit toujours vers l'anglais
 - `time.time()` avant et après chaque appel mesure le temps réseau compris, pas seulement le calcul du modèle",,,,,,,,21a3c414c37c587e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,27491087,code,fr,840172f37f3445d8,"# Exemple guide 3 : Pipeline de traduction et comparaison multilingue
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,27491087,code,fr,840172f37f3445d8,"# Exemple guide 3 : Pipeline de traduction et comparaison multilingue
 # Contribution etudiante de @pierre-ingrachen (PR #18569)
 
 # Etape 1 : Generer un audio de test en francais (TTS)
@@ -1707,7 +1707,7 @@ print(f""Traduction : {translation_result.text}"")
 print(f""\nTemps transcription : {transcript_time:.2f}s | traduction : {translation_time:.2f}s"")
 print(f""Rapport traduction / transcription : {translation_time / transcript_time:.2f}x"")
 ",,,,,,,,840172f37f3445d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,k64i3295i4,markdown,fr,8d17c8c8aadd7ee1,"***
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,k64i3295i4,markdown,fr,8d17c8c8aadd7ee1,"***
 
 ## CHALLENGE BONUS - Sous-titrage Automatique
 
@@ -1742,7 +1742,7 @@ Ce notebook montre:
 
 **Soumission** : PR avec titre ""Challenge #9 - [Votre Nom]"", fichier SRT et extrait audio
 ",,,,,,,,8d17c8c8aadd7ee1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,a01bd307,markdown,fr,3c8db92e0c258b45,"***
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,a01bd307,markdown,fr,abd4aa01b3c6ebf0,"***
 
 ## Conclusion : Whisper STT - Synthese
 
@@ -1764,7 +1764,7 @@ Ce notebook a explore l'API OpenAI Whisper pour la reconnaissance vocale, de la 
 
 **Prochaines étapes** :
 - Explorer les opérations audio de base (Audio-01-3-Basic-Audio-Operations-Python)
-- Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)
+- Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)
 - Decouvrir le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)
 - Comparer les modèles STT/LLM multi-fournisseurs (Audio-03-1-Multi-Model-Audio-Comparison-Python)
 
@@ -1772,8 +1772,8 @@ Ce notebook a explore l'API OpenAI Whisper pour la reconnaissance vocale, de la 
 - Documentation OpenAI Audio API : https://platform.openai.com/docs/guides/speech-to-text
 - Modèle Whisper original (OpenAI) : https://github.com/openai/whisper
 - Grille tarifaire a jour : https://openai.com/pricing
-",,,,,,,,3c8db92e0c258b45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-header,markdown,fr,44a07cb827c57c37,"# Opérations de Base sur l'Audio
+",,,,,,,,abd4aa01b3c6ebf0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-header,markdown,fr,8038139704e4fa01,"# Opérations de Base sur l'Audio
 
 **Module :** 01-Audio-Foundation  
 **Niveau :** Debutant  
@@ -1797,7 +1797,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Py
 - Notions de base en Python et numpy
 - Cle API OpenAI recommandee (pour generer un echantillon) mais pas obligatoire
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) | [Suivant >>](Audio-01-4-Whisper-Local-Python.ipynb)",,,,,,,,44a07cb827c57c37,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-2-STT-Par-API-Python.ipynb) | [Suivant >>](Audio-01-4-STT-Local-GPU-Python.ipynb)",,,,,,,,8038139704e4fa01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-params,code,fr,86cdc5916b2fce3d,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -2635,7 +2635,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Py
 | Mel Spectrogram | Entree Whisper, classification | (128, T) |
 | MFCC | Classification traditionnelle | (13-20, T) |
 | Raw waveform | WaveNet, modèles end-to-end | (N,) |",,,,,,,,058640f2f0eb9bb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,c3c35708d79a054e,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,9f19ebaaeda82595,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -2656,13 +2656,13 @@ print(f""  4. Manipulations pydub (trim, concat, volume, conversion)"")
 print(f""  5. Extraction de caracteristiques (tempo, centroid, etc.)"")
 
 print(f""\nPROCHAINES ETAPES"")
-print(f""1. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
+print(f""1. Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)"")
 print(f""2. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
 print(f""3. Explorer le voice cloning (Audio-02-02-XTTS-Voice-Cloning-Python)"")
 print(f""4. Decouvrir la separation de sources (02-4-Demucs)"")
 
 print(f""\nNotebook Operations Audio termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,c3c35708d79a054e,,,,,,,,,,,,,,,
+",,,,,,,,9f19ebaaeda82595,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,1128bb37,markdown,fr,bd3f02bcb4c627b6,"### Exercice 3 : Pipeline de preprocessing audio pour le ML
 
 Vous devez créer une fonction qui prend un fichier audio brut et le prepare pour un modèle de classification audio en extrayant les features necessaires.
@@ -2777,7 +2777,7 @@ Créer un pipeline qui **analyse** un fichier audio et applique des **transforma
 
 **Soumission** : PR avec titre ""Challenge #3 - [Votre Nom]"", features extraites et transformations appliquées
 ",,,,,,,,9277326a899527cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-header,markdown,fr,8ae4ef26257b9cfd,"# Whisper Local - Transcription GPU avec faster-whisper
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-header,markdown,fr,8ae4ef26257b9cfd,"# Whisper Local - Transcription GPU avec faster-whisper
 
 **Module :** 01-Audio-Foundation  
 **Niveau :** Intermediaire  
@@ -2804,7 +2804,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 - Echantillons audio (generes dans les notebooks précédents ou fournis)
 
 **Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-3-Basic-Audio-Operations-Python.ipynb) | [Suivant >>](Audio-01-5-TTS-Local-ONNX-Python.ipynb)",,,,,,,,8ae4ef26257b9cfd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-params,code,fr,dac842acbbeb28c2,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-params,code,fr,dac842acbbeb28c2,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -2824,8 +2824,8 @@ batch_transcribe = True            # Tester la transcription batch
 monitor_vram = True                # Surveiller l'utilisation VRAM
 save_results = True                # Sauvegarder les resultats
 ",,,,,,,,dac842acbbeb28c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,h24ifvekap5,markdown,fr,2c0aa35593af746c,"Les paramètres Papermill etant définis, nous importons les bibliothèques necessaires, notamment faster-whisper pour la transcription GPU locale et les utilitaires de gestion des fichiers audio.",,,,,,,,2c0aa35593af746c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-setup,code,fr,a875a603da6ce596,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,h24ifvekap5,markdown,fr,2c0aa35593af746c,"Les paramètres Papermill etant définis, nous importons les bibliothèques necessaires, notamment faster-whisper pour la transcription GPU locale et les utilitaires de gestion des fichiers audio.",,,,,,,,2c0aa35593af746c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-setup,code,fr,a875a603da6ce596,"# Setup environnement et imports
 import os
 import sys
 import json
@@ -2884,8 +2884,8 @@ print(f""Date : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Modele : {model_size}, Device : {device}, Compute : {compute_type}"")
 print(f""Sortie : GenAI/{OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 ",,,,,,,,a875a603da6ce596,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,dizrkbxksbw,markdown,fr,05a4b560c2672952,"L'environnement Python etant configure, nous chargeons les variables d'environnement pour permettre l'acces a l'API OpenAI lors des comparaisons avec faster-whisper.",,,,,,,,05a4b560c2672952,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,c93eb8c0,code,fr,c008eb0ffe8df454,"# Chargement robuste de la configuration .env (Pattern A - Papermill-safe)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,dizrkbxksbw,markdown,fr,05a4b560c2672952,"L'environnement Python etant configure, nous chargeons les variables d'environnement pour permettre l'acces a l'API OpenAI lors des comparaisons avec faster-whisper.",,,,,,,,05a4b560c2672952,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,c93eb8c0,code,fr,c008eb0ffe8df454,"# Chargement robuste de la configuration .env (Pattern A - Papermill-safe)
 from dotenv import load_dotenv
 import os
 from pathlib import Path
@@ -2909,8 +2909,8 @@ if genai_path:
         print(f""WARNING: .env non trouve a {env_path.parent.name}/{env_path.name}"")
 else:
     print(""WARNING: Dossier GenAI non trouve, utilisation variables environnement"")",,,,,,,,c008eb0ffe8df454,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,c6233aca,markdown,fr,9c742c2933bd2555,"La configuration `.env` est chargee : les clés API et les chemins de repertoires sont disponibles. La cellule suivante prepare les echantillons audio de test en plusieurs langues (français, anglais) qui serviront a evaluer la precision de transcription du modèle Whisper.",,,,,,,,9c742c2933bd2555,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,55jargrzsx,code,fr,d481a6f309b686e9,"# Generation ou chargement des echantillons audio de test
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,c6233aca,markdown,fr,9c742c2933bd2555,"La configuration `.env` est chargee : les clés API et les chemins de repertoires sont disponibles. La cellule suivante prepare les echantillons audio de test en plusieurs langues (français, anglais) qui serviront a evaluer la precision de transcription du modèle Whisper.",,,,,,,,9c742c2933bd2555,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,55jargrzsx,code,fr,d481a6f309b686e9,"# Generation ou chargement des echantillons audio de test
 print(""PREPARATION DES ECHANTILLONS AUDIO"")
 print(""="" * 45)
 
@@ -2979,7 +2979,7 @@ if not test_files:
     print(f""    -> sample_synth.wav (signal 440 Hz)"")
 
 print(f""\nEchantillons disponibles: {list(test_files.keys())}"")",,,,,,,,d481a6f309b686e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,b42528a1,markdown,fr,1f852aa9915dbe74,"### Interprétation : Preparation des echantillons
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,b42528a1,markdown,fr,1f852aa9915dbe74,"### Interprétation : Preparation des echantillons
 
 | Scénario | Résultat | Solution |
 |----------|----------|----------|
@@ -2993,7 +2993,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 4. La detection de langue fonctionne mieux avec des phrases completes qu'avec des signaux synthetiques
 
 > **Note technique** : Dans un environnement de production, preferez des enregistrements reels ou des fichiers audio de reference pour evaluer la qualité de transcription. Les signaux synthetiques ne testent que la pipeline, pas la precision du modèle.",,,,,,,,1f852aa9915dbe74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-section1-intro,markdown,fr,18615df515c27280,"## Section 1 : Modèles Whisper et compromis
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-section1-intro,markdown,fr,18615df515c27280,"## Section 1 : Modèles Whisper et compromis
 
 faster-whisper utilise CTranslate2 pour une inference optimisee des modèles Whisper.
 
@@ -3015,7 +3015,7 @@ faster-whisper utilise CTranslate2 pour une inference optimisee des modèles Whi
 | `float16` | Haute | Standard | Standard |
 | `int8_float16` | Bonne | Reduite ~50% | Plus rapide |
 | `int8` | Acceptable | Minimale | Plus rapide |",,,,,,,,18615df515c27280,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-load-model,code,fr,488d8e230ae14bd1,"# Chargement du modele Whisper
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-load-model,code,fr,488d8e230ae14bd1,"# Chargement du modele Whisper
 print(""CHARGEMENT DU MODELE WHISPER"")
 print(""="" * 45)
 
@@ -3043,7 +3043,7 @@ if monitor_vram and gpu_available:
     print(f""VRAM apres chargement : {vram_after:.2f} GB"")
     print(f""VRAM utilisee par le modele : {vram_used:.2f} GB"")
 ",,,,,,,,488d8e230ae14bd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,40975e94,markdown,fr,d590941d3b3c5fea,"### Interprétation : Chargement du modèle
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,40975e94,markdown,fr,d590941d3b3c5fea,"### Interprétation : Chargement du modèle
 
 | Aspect | Valeur observee | Signification |
 |--------|----------------|---------------|
@@ -3057,12 +3057,12 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 4. La VRAM est allouee une seule fois au chargement - pas de re-allocation pendant la transcription
 
 > **Note technique** : faster-whisper utilise CTranslate2 qui optimise le modèle pour l'inference (quantization, fusion d'opérations). C'est ce qui le rend beaucoup plus rapide que l'implementation OpenAI d'origine.",,,,,,,,d590941d3b3c5fea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-section2-intro,markdown,fr,76fb24bbdb3a9586,"## Section 2 : Transcription detaillee
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-section2-intro,markdown,fr,76fb24bbdb3a9586,"## Section 2 : Transcription detaillee
 
 faster-whisper retourne deux objets :
 - `segments` : générateur de segments avec timestamps, texte et confiance
 - `info` : metadonnees (langue detectee, probabilité, durée)",,,,,,,,76fb24bbdb3a9586,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-transcription,code,fr,10bbffb18db2f4e2,"# Transcription detaillee
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-transcription,code,fr,10bbffb18db2f4e2,"# Transcription detaillee
 print(""TRANSCRIPTION DETAILLEE"")
 print(""="" * 45)
 
@@ -3141,7 +3141,7 @@ if test_files:
 else:
     print(""Aucun echantillon audio disponible"")
 ",,,,,,,,10bbffb18db2f4e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-section2-interpretation,markdown,fr,cc537b23e96cea2b,"### Interprétation : Transcription locale
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-section2-interpretation,markdown,fr,cc537b23e96cea2b,"### Interprétation : Transcription locale
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
@@ -3153,7 +3153,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 1. `word_timestamps=True` active l'alignement mot par mot
 2. `beam_size=5` ameliore la qualité au prix d'une latence accrue
 3. Le générateur `segments` est consomme une seule fois - le convertir en liste pour reutilisation",,,,,,,,cc537b23e96cea2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,9a306630,markdown,fr,1d05341b6e795fd0,"### Exercice 1 : Filtrage de segments par confiance
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,9a306630,markdown,fr,1d05341b6e795fd0,"### Exercice 1 : Filtrage de segments par confiance
 
 **Contexte** : Lors d'une transcription automatique, certains segments ont une faible confiance (`avg_logprob` très négatif), souvent dus a du bruit, des silences ou des artefacts audio. Vous souhaitez filtrer ces segments pour ne garder que les transcriptions fiables.
 
@@ -3170,7 +3170,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 - Un seuil typique est entre -0.3 (strict) et -1.0 (permissif)
 - Les segments courts (< 1 mot) ont souvent un score faible
 - Utilisez les segments `segments_list` generes dans la Section 2 comme données de test",,,,,,,,1d05341b6e795fd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,9f42c0e6,code,fr,b50752b095498e0f,"def filter_segments_by_confidence(segments_list, threshold=-0.5):
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,9f42c0e6,code,fr,b50752b095498e0f,"def filter_segments_by_confidence(segments_list, threshold=-0.5):
     """"""
     Filtre les segments de transcription par confiance.
     
@@ -3214,10 +3214,10 @@ if test_segments:
 else:
     print(""Exercice a completer - utilisez les segments de la Section 2"")
 ",,,,,,,,b50752b095498e0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-section3-intro,markdown,fr,c636f061eadad65f,"## Section 3 : Transcription batch
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-section3-intro,markdown,fr,c636f061eadad65f,"## Section 3 : Transcription batch
 
 Pour traiter plusieurs fichiers audio, on itere sur les fichiers tout en conservant le modèle en mémoire. Le coût marginal d'une transcription supplementaire est minime une fois le modèle charge.",,,,,,,,c636f061eadad65f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-batch,code,fr,63c2f9f36c44d269,"# Transcription batch
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-batch,code,fr,63c2f9f36c44d269,"# Transcription batch
 print(""TRANSCRIPTION BATCH"")
 print(""="" * 45)
 
@@ -3261,7 +3261,7 @@ if batch_transcribe and len(test_files) > 0:
 else:
     print(""Transcription batch desactivee ou pas d'echantillons"")
 ",,,,,,,,63c2f9f36c44d269,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,ada0679a,markdown,fr,1b82ea9cf12cf38d,"### Interprétation : Transcription batch
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,ada0679a,markdown,fr,1b82ea9cf12cf38d,"### Interprétation : Transcription batch
 
 | Aspect | Valeur observee | Signification |
 |--------|----------------|---------------|
@@ -3276,7 +3276,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 4. Sur GPU avec large-v3-turbo, on atteint typiquement *runtime machine-dep* : 3-5x le temps réel
 
 > **Note technique** : Pour des traitements batch intensifs, prefer `large-v3-turbo` a `large-v3` - qualité equivalente avec une vitesse 3x superieure.",,,,,,,,1b82ea9cf12cf38d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-section4-intro,markdown,fr,2d276baeb5db9e5d,"## Section 4 : Comparaison local vs API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-section4-intro,markdown,fr,2d276baeb5db9e5d,"## Section 4 : Comparaison local vs API
 
 Analyse comparative entre la transcription locale (faster-whisper) et l'API OpenAI Whisper.
 
@@ -3287,7 +3287,7 @@ Analyse comparative entre la transcription locale (faster-whisper) et l'API Open
 | Confidentialite | Données locales | Envoi a OpenAI |
 | Disponibilite | Pas de connexion requise | Internet requis |
 | Maintenance | Mises a jour manuelles | Geree par OpenAI |",,,,,,,,2d276baeb5db9e5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,b983dd2a,markdown,fr,2aa116aea84fbf71,"### Transition : Local vs API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,b983dd2a,markdown,fr,2aa116aea84fbf71,"### Transition : Local vs API
 
 Après avoir experimente la transcription locale et batch, nous allons maintenant comparer faster-whisper avec l'API OpenAI Whisper. Cette comparaison vous aidera a choisir la solution adaptee a votre cas d'usage : production locale (coût, confidentialite) ou API cloud (commodite, scalabilite).
 
@@ -3296,7 +3296,7 @@ Après avoir experimente la transcription locale et batch, nous allons maintenan
 - **Confidentialite** : Données sensibles → local obligatoire
 - **Infrastructure** : GPU disponible → local, sinon → API
 - **Maintenance** : Preferer ne pas gerer les mises a jour → API",,,,,,,,2aa116aea84fbf71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-comparison,code,fr,f5763ac250838635,"# Comparaison local vs API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-comparison,code,fr,f5763ac250838635,"# Comparaison local vs API
 print(""COMPARAISON LOCAL VS API"")
 print(""="" * 45)
 
@@ -3356,7 +3356,7 @@ if compare_with_api and len(test_files) > 0:
         print(""OPENAI_API_KEY non disponible pour la comparaison"")
 else:
     print(""Comparaison desactivee ou pas d'echantillons"")",,,,,,,,f5763ac250838635,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,747e9091,markdown,fr,627a637810821245,"### Exercice 2 : Estimateur de coûts STT pour un projet
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,747e9091,markdown,fr,627a637810821245,"### Exercice 2 : Estimateur de coûts STT pour un projet
 
 **Contexte** : Vous devez conseiller un client sur le choix entre transcription locale (faster-whisper) et API (OpenAI Whisper) pour son projet. Le client traite des volumes variables d'audio chaque mois et souhaite un estimateur de coûts.
 
@@ -3374,7 +3374,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 - Le ratio temps réel depend du modèle : tiny=32x, base=16x, small=6x, medium=2x, large-v3=1x, large-v3-turbo=3x
 - Sur CPU, diviser le ratio par ~5
 - Le seuil de rentabilite GPU (~$1000) se compare au coût cumule API sur la durée du projet",,,,,,,,627a637810821245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,8375257f,code,fr,3c582437ab496f7b,"def estimate_stt_costs(hours_per_month, gpu_available=True, gpu_vram_gb=10, model_size=""large-v3-turbo""):
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,8375257f,code,fr,3c582437ab496f7b,"def estimate_stt_costs(hours_per_month, gpu_available=True, gpu_vram_gb=10, model_size=""large-v3-turbo""):
     """"""
     Estime les couts et performances pour la transcription STT.
     
@@ -3416,7 +3416,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 result = estimate_stt_costs(hours_per_month=50, gpu_available=True, gpu_vram_gb=10)
 print(""Exercice a completer"")
 ",,,,,,,,3c582437ab496f7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,4e445ab1,markdown,fr,64014a2f2ff49dac,"### Exercice 3 : Conversion de format audio et impact sur la transcription
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,4e445ab1,markdown,fr,64014a2f2ff49dac,"### Exercice 3 : Conversion de format audio et impact sur la transcription
 
 **Objectif** : Créer une fonction qui convertit un fichier audio entre différents formats (WAV, MP3, FLAC) et analyse l'impact du format et du sample rate sur la qualité de transcription Whisper.
 
@@ -3432,7 +3432,7 @@ Les modèles Whisper sont sensibles a la qualité de l'audio en entree. Les comp
 - `# Étape 3` : Transcrire chaque version avec le même modèle
 - `# Étape 4` : Comparer les metriques (texte, confiance, temps)
 - `# Indice` : `sf.write()` accepte `format=""FLAC""` ou `format=""WAV""` comme paramètre",,,,,,,,64014a2f2ff49dac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,b79b1543,code,fr,45fa6bf7fab60945,"# Exercice 4 : Conversion de format audio et impact sur la transcription
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,b79b1543,code,fr,45fa6bf7fab60945,"# Exercice 4 : Conversion de format audio et impact sur la transcription
 # TODO etudiant : Analyser l'impact du format audio sur la qualite Whisper
 
 def compare_formats_for_transcription(audio_path, model_whisper, formats=None):
@@ -3463,7 +3463,7 @@ def compare_formats_for_transcription(audio_path, model_whisper, formats=None):
 # Test (decommenter quand le modele est charge)
 # comparison = compare_formats_for_transcription(test_files[""en""], model)
 print(""Exercice a completer"")",,,,,,,,45fa6bf7fab60945,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,4a37ae1b,markdown,fr,a1b360ef6d64cacb,"### Interprétation : Comparaison local vs API
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,4a37ae1b,markdown,fr,a1b360ef6d64cacb,"### Interprétation : Comparaison local vs API
 
 | Aspect | Local (faster-whisper) | API (OpenAI) | Gagnant |
 |--------|----------------------|---------------|---------|
@@ -3485,8 +3485,8 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 - **API** : Prototypage, volume faible, pas de GPU, commodite prioritaire
 
 > **Note technique** : L'API OpenAI Whisper utilise le même modèle large-v3 mais avec une infrastructure optimisee. La qualité de transcription est identique. La différence est purement operationnelle (latence, coût, confidentialite).",,,,,,,,a1b360ef6d64cacb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,3l7qufdjl0k,markdown,fr,04aed66bcaed60f7,"La transcription batch etant experimentee, nous comparons maintenant faster-whisper en mode local avec l'API OpenAI Whisper pour evaluer les compromis de performance, coût et confidentialite.",,,,,,,,04aed66bcaed60f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-interactive,code,fr,6eb9e91e7ff786e9,"# Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,3l7qufdjl0k,markdown,fr,04aed66bcaed60f7,"La transcription batch etant experimentee, nous comparons maintenant faster-whisper en mode local avec l'API OpenAI Whisper pour evaluer les compromis de performance, coût et confidentialite.",,,,,,,,04aed66bcaed60f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-interactive,code,fr,6eb9e91e7ff786e9,"# Mode interactif
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF"")
     print(""="" * 50)
@@ -3528,7 +3528,7 @@ if notebook_mode == ""interactive"" and not skip_widgets:
 else:
     print(""Mode batch - Interface interactive desactivee"")
 ",,,,,,,,6eb9e91e7ff786e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-practices,markdown,fr,cd9510956ea49e48,"## Bonnes pratiques et optimisation
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-practices,markdown,fr,cd9510956ea49e48,"## Bonnes pratiques et optimisation
 
 ### Choix du modèle
 
@@ -3547,7 +3547,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 | `beam_size=1` | Vitesse +50% | Perte de qualité minime |
 | Specifier la langue | Vitesse +20% | Evite la detection |
 | `condition_on_previous_text=False` | Evite les repetitions | Utile pour longs fichiers |",,,,,,,,cd9510956ea49e48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,cell-stats,code,fr,b803ee64e9dba3e9,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,cell-stats,code,fr,b803ee64e9dba3e9,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -3582,7 +3582,7 @@ print(f""4. Construire un pipeline STT->LLM->TTS (03-2)"")
 
 print(f""\nNotebook Whisper Local termine - {datetime.now().strftime('%H:%M:%S')}"")
 ",,,,,,,,b803ee64e9dba3e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,qpzg92nqpkg,markdown,fr,f997925e905cddcf,"***
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,qpzg92nqpkg,markdown,fr,f997925e905cddcf,"***
 
 ## Exemple guide - Pipeline de Transcription avec Segmentation Intelligente
 
@@ -3617,7 +3617,7 @@ Cette approche est utile pour :
 - Convertir les indices en temps : `start_sample / sr` donne le temps en secondes
 - La confiance moyenne peut être calculee depuis `seg.avg_logprob` pour chaque segment
 - Pour isoler un segment audio : `y[start:end]`",,,,,,,,f997925e905cddcf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,b227bfab,markdown,fr,3c18f64ec5f46632,"***
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,b227bfab,markdown,fr,3c18f64ec5f46632,"***
 
 ## Synthese du notebook
 
@@ -3645,7 +3645,7 @@ Dans ce notebook, vous avez appris a :
 Le notebook suivant (Audio-01-5-TTS-Local-ONNX-Python) vous montrera comment faire l'inverse : generer de l'audio depuis du texte avec un modèle TTS local.
 
 ***",,,,,,,,3c18f64ec5f46632,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,4ne6kymvsh,code,fr,529768d2878ccb31,"import librosa
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,4ne6kymvsh,code,fr,529768d2878ccb31,"import librosa
 import pandas as pd
 from faster_whisper import WhisperModel
 
@@ -3716,7 +3716,7 @@ if len(test_files) > 0:
     print(df[['segment', 'start_s', 'duration_s', 'language', 'text']])
 else:
     print(""EXERCICE IGNORE: Pas d'echantillons audio disponibles"")",,,,,,,,529768d2878ccb31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,d2d80005,markdown,fr,a2c79fdfa4614405,"### Interprétation : Exemple guide de segmentation
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,d2d80005,markdown,fr,a2c79fdfa4614405,"### Interprétation : Exemple guide de segmentation
 
 Le résultat de l'exercice montre que la segmentation par silence (`librosa.effects.split`) permet de diviser un fichier audio en segments coherents avant transcription. Chaque segment peut ensuite être transcrit indépendamment avec ses metadonnees.
 
@@ -3732,7 +3732,7 @@ Le résultat de l'exercice montre que la segmentation par silence (`librosa.effe
 3. Surcout : Transcription N segments plus lente que transcription unique
 
 > **Note technique** : Pour une production robuste, combinez la detection de silence avec une detection de changement de locuteur (speaker diarization) utilisant des modèles comme pyannote.audio.",,,,,,,,a2c79fdfa4614405,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,g0hzmkiyo4d,markdown,fr,cee5277cf94704ad,"## Critères de succès
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,g0hzmkiyo4d,markdown,fr,cee5277cf94704ad,"## Critères de succès
 
 - [ ] Detection correcte des segments (au moins 1 segment trouve)
 - [ ] Transcription de chaque segment avec metadonnees completes
@@ -3748,7 +3748,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipyn
 ***
 
 **Soumission** : PR avec titre ""Exercice #1 - [Votre Nom]"" sur le repo GenAI_Series",,,,,,,,cee5277cf94704ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,d43fbe6b,markdown,fr,32169f0d6e0f733e,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,d43fbe6b,markdown,fr,32169f0d6e0f733e,"## Conclusion
 
 Ce notebook a permis d explorer les aspects essentiels de 01 4 whisper local. Les points clés :
 
@@ -3757,7 +3757,7 @@ Ce notebook a permis d explorer les aspects essentiels de 01 4 whisper local. Le
 - Les résultats obtenus permettent de valider la comprehension
 
 **Pour aller plus loin** : approfondir les aspects avances du sujet et explorer les liens avec d autres domaines.",,,,,,,,32169f0d6e0f733e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb,cell-header,markdown,fr,fe47d977c5472100,"# Kokoro TTS Local - Synthèse vocale légère
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb,cell-header,markdown,fr,fce67827738ec593,"# Kokoro TTS Local - Synthèse vocale légère
 
 **Module :** 01-Audio-Foundation
 **Niveau :** Intermédiaire
@@ -3787,8 +3787,8 @@ Kokoro v1.0 couvre neuf langues : anglais américain et britannique, français, 
 - Dépendances installées par la cellule d'installation, aux versions figées
 - Aucune clé d'API pour le parcours principal
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-4-Whisper-Local-Python.ipynb)
-",,,,,,,,fe47d977c5472100,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-01-4-STT-Local-GPU-Python.ipynb)
+",,,,,,,,fce67827738ec593,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb,cell-params,code,fr,120f0e55d910c942,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -31077,16 +31077,16 @@ Le tableau compare les **performances au niveau personnage × modèle**, granula
 
 Sur ce run, le clip OpenAI le plus rapide et le plus lent de la bande (voir le tableau ci-dessus) rendent des durées d'audio **quasi égales** pour une latence **~2×** — la longueur du texte n'explique donc pas la dispersion cloud : c'est de la **variance de service** (établissement de session, charge des régions d'inférence). P4 doit calibrer son timeout sur le **pire cas observé de la bande** (sorties de la session, jamais une constante de prose) et non sur la moyenne, et traiter le meilleur cas comme un best-case jamais garanti — le cache côté serveur observé au run précédent sur des répliques d'une ligne n'a plus lieu sur des tirades de 30-40 s.
 ",,,,,,,,677f4d5eaab7f983,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb,52cfab49,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb,52cfab49,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,da741414,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,da741414,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,5c989750,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb,ecea079a,code,fr,3e4ebee39c2b49ed,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb,ecea079a,code,fr,3e4ebee39c2b49ed,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = True
 ",,,,,,,,3e4ebee39c2b49ed,,,,,,,,,,,,,,,
@@ -31747,13 +31747,13 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benc
 **Sur la reproductibilité** : les valeurs citées tout au long de ce notebook (2685-9615 ms, 360-529 KB) sont celles d'un run unique sur une machine donnée — ré-exécuter le notebook chez vous produira des chiffres différents dans les mêmes proportions relatives. C'est la **méthode** qui est réutilisable (comparaison appariée intra-run, health-check avant mesure, dégradation propre de Qwen3 à merci de son backend), pas le classement entre moteurs — celui-ci a basculé d'un run à l'autre. Le tableau des spécifications de la section 9 conserve les fourchettes architecturales, et `benchmark_results.json` conserve votre run.
 
 **La règle de decision que le routeur devra formaliser** : dans l'ordre -- (1) *disponibilite* : un service en erreur persistante -- 503 backend mort ou 401 acces gated -- n'est pas un candidat, quelle que soit sa qualité presume ; (2) *budget de latence* : pour un audiobook long, la latence par segment se cumule -- un service stable mais lent impose un pipeline asynchrone ou un pre-calcul par chapitre ; (3) *qualité* : a disponibilite et budget egaux, le **verdict melodique de la section 7bis** constitue l'etage objectif -- un DRONE est elimine d'office, quelle que soit sa latence -- puis la grille MOS a l'oreille departage les moteurs qui passent le plancher. La cascade ne repose donc plus uniquement sur un tableau de `None` : chaque etage a son instrument, objectif ou humain. L'exercice final demande d'encoder cette cascade en code, avec une politique de repli explicite (si le service prefere tombe, quel successeur, et avec quel seuil de degradation accepte). Le benchmark fournit les mesures ; la politique est a vous.",,,,,,,,e9de6da9e3a9ad98,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,eg1-lecture,markdown,fr,3622329141b795b8,"### Lecture du résultat — exemple guidé 1 (paramètres avancés)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg1-lecture,markdown,fr,3622329141b795b8,"### Lecture du résultat — exemple guidé 1 (paramètres avancés)
 
 - **`Les deux résultats sont identiques : True`** : imposer `language=""fr""` n'a rien changé sur cet échantillon, parce que la détection automatique trouvait déjà `french` (transcription de base ci-dessus). Le paramètre `language` sert quand la détection peut se tromper : audio très court, accent marqué, langues mélangées. L'exercice 1 le met à l'épreuve sur l'échantillon `multi`.
 - **`Type des reponses : json -> Transcription, text -> str`** : le format `text` ne renvoie pas d'objet, `ex1_text` est directement la chaîne. C'est pourquoi le code écrit `ex1_text.strip()` sans `.text`. Changer de format de réponse oblige à changer la façon de lire la réponse.
 - **Les deux temps de réponse** : `json : 1.49s | text : 0.84s` à cette exécution. Avec un seul appel par format, l'écart relève du réseau, pas du format : d'une exécution à l'autre, l'ordre des deux temps s'inverse. Pour comparer des latences, il faut répéter les appels et comparer des médianes.
 - **Le texte lui-même n'est pas celui de la source** : Whisper écrit `réseaux` et `mots-prononces`, alors que le texte synthétisé en section 1 porte `reseaux` et `mots prononces`. Les deux transcriptions sont identiques entre elles ; savoir si elles sont fidèles est une autre question, que l'exercice 1 mesure.",,,,,,,,3622329141b795b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex1-wer-md,markdown,fr,73f941efbb72479b,"### Exercice 1 : Mesurer la fidélité d'une transcription (taux d'erreur par mot)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex1-wer-md,markdown,fr,73f941efbb72479b,"### Exercice 1 : Mesurer la fidélité d'une transcription (taux d'erreur par mot)
 
 L'exemple guidé 1 a comparé deux transcriptions **entre elles** et les a trouvées identiques. Il ne dit pas si elles sont **fidèles** au texte prononcé. La mesure standard est le **taux d'erreur par mot** (WER, *Word Error Rate*) : le nombre minimal de substitutions, de suppressions et d'insertions de mots qui transforment la référence en transcription, divisé par le nombre de mots de la référence.
 
@@ -31769,7 +31769,7 @@ L'exemple guidé 1 a comparé deux transcriptions **entre elles** et les a trouv
 - `# Indice` : `unicodedata.normalize(""NFD"", texte)` sépare chaque lettre de son accent ; on retire ensuite les caractères de catégorie `""Mn""` (`unicodedata.category(c)`)
 - `# Indice` : `re.sub(r""[^\w\s]"", "" "", texte)` remplace ponctuation et tirets par des espaces
 - `# Indice` : table `d` de taille `(len(ref)+1) x (len(hyp)+1)`, avec `d[i][0] = i`, `d[0][j] = j` et `d[i][j] = min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (ref[i-1] != hyp[j-1]))`",,,,,,,,73f941efbb72479b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex1-wer-code,code,fr,44a810c849e4ac15,"# Exercice 1 : Taux d'erreur par mot (WER) et effet de la normalisation
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex1-wer-code,code,fr,44a810c849e4ac15,"# Exercice 1 : Taux d'erreur par mot (WER) et effet de la normalisation
 # TODO etudiant : mesurer la fidelite des transcriptions au texte source
 import re
 import unicodedata
@@ -31795,13 +31795,13 @@ wer_multi_auto = None  # TODO etudiant
 wer_multi_fr = None  # TODO etudiant
 
 print(""Exercice a completer"")",,,,,,,,44a810c849e4ac15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,eg2-lecture,markdown,fr,37ea9ce1a8f9b896,"### Lecture du résultat — exemple guidé 2 (sous-titres SRT)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg2-lecture,markdown,fr,37ea9ce1a8f9b896,"### Lecture du résultat — exemple guidé 2 (sous-titres SRT)
 
 - **`28 mots recus` → `5 blocs`** : 28 = 4 × 6 + 4, soit quatre blocs de six mots et un dernier de quatre. L'affichage s'arrête au milieu du bloc 5 parce que le code n'imprime que `srt_content[:300]` ; le fichier `ex2_custom.srt` est complet.
 - **Les blocs sont jointifs** : le bloc 1 finit à `00:00:02,640`, fin de « convertir », et le bloc 2 commence au même instant, début de « la ». Dans une parole continue, Whisper donne à chaque mot un début égal à la fin du mot précédent.
 - **Le bloc 2 enjambe la fin de la première phrase** : `la parole en texte Cette technologie` reste affiché de 2,64 s à 5,22 s. Or la liste des mots de la transcription de base montre un silence de près d'une demi-seconde entre « texte » (fin à 4,10 s) et « Cette » (début à 4,62 s), et c'est exactement là que Whisper clôt son premier segment (`[0.0s - 4.1s]`) et ouvre le deuxième (`[4.6s - 9.0s]`). Le découpage fixe de six mots ignore cette pause.
 - **La ponctuation a disparu** : `texte Cette` n'a plus de point. Les timestamps mot par mot ne portent pas la ponctuation, que seul le texte complet conserve. Le découpage ne peut donc s'appuyer que sur le temps. C'est l'objet de l'exemple guidé 2 bis : couper sur les pauses et borner la durée.",,,,,,,,37ea9ce1a8f9b896,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex2-pauses-md,markdown,fr,19def356d7588afb,"### Exemple guidé 2 bis : Sous-titres lisibles — couper sur les pauses, borner la durée
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex2-pauses-md,markdown,fr,19def356d7588afb,"### Exemple guidé 2 bis : Sous-titres lisibles — couper sur les pauses, borner la durée
 
 *Contribution d'un groupe d'étudiants EPF en apprentissage (PR #20693), intégrée comme exemple guidé.*
 
@@ -31820,7 +31820,7 @@ L'exemple guidé 2 regroupe les mots **six par six**, sans regarder le temps qui
 - un mot qui ferait déborder le bloc **ouvre** le suivant : la boucle ne produit jamais de bloc vide, et le dernier bloc est ajouté après la boucle
 - `vitesse` renvoie l'infini pour un bloc de durée nulle plutôt que de diviser par zéro
 - les trois `assert` finaux vérifient le cas de la liste vide, l'absence de texte vide et l'absence de toute violation dans les nouveaux blocs",,,,,,,,19def356d7588afb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex2-pauses-code,code,fr,5af331e22721b50e,"# Exemple guide 2 bis : Sous-titres lisibles -- decoupage sur les pauses, duree bornee
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex2-pauses-code,code,fr,5af331e22721b50e,"# Exemple guide 2 bis : Sous-titres lisibles -- decoupage sur les pauses, duree bornee
 # Contribution d'un groupe d'etudiants EPF en apprentissage (PR #20693)
 
 PAUSE_MIN = 0.25       # silence (s) qui impose une coupure
@@ -31916,13 +31916,13 @@ assert decouper([], PAUSE_MIN, DUREE_MAX, CARACTERES_MAX) == []
 assert all(t.strip() for _, _, t in blocs_pauses)
 assert all(x == 0 for x in compter_violations(groupes_pauses).values())
 print(""Verifications OK"")",,,,,,,,5af331e22721b50e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,eg3-lecture,markdown,fr,21d9006a0ceeab05,"### Lecture du résultat — exemple guidé 3 (pipeline de traduction)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg3-lecture,markdown,fr,21d9006a0ceeab05,"### Lecture du résultat — exemple guidé 3 (pipeline de traduction)
 
 - **`Langue detectee : french`** : en `verbose_json`, Whisper renvoie le **nom** de la langue, en anglais, et non son code. Le paramètre `language` attend au contraire un code ISO (`""fr""`, exemple guidé 1) : les deux valeurs ne se comparent pas directement.
 - **La transcription est exacte** : elle reproduit mot pour mot le texte de base, accent de « prononcés » compris. Sur l'échantillon de la section 1, lu par la même voix, la transcription plus haut rendait « mots-prononces » : le texte de cet échantillon écrit « prononces », sans accent.
 - **La traduction est littérale** : « Vocal recognition » calque « reconnaissance vocale », là où l'anglais dit *speech recognition*, et « identify pronounced words » traduit mot à mot. L'endpoint `translations` passe directement de l'audio à l'anglais, sans consigne possible sur le vocabulaire : c'est la limite qu'explore l'exercice 3.
 - **Les temps ne départagent rien** : 1.61 s pour la transcription et 1.46 s pour la traduction à cette exécution, soit un rapport de 0.90 ; d'autres exécutions donnent l'ordre inverse, avec un rapport allant jusqu'à 1.68. Un seul appel par opération, réseau compris, ne suffit pas à conclure. Il faudrait répéter chaque appel et comparer des médianes.",,,,,,,,21d9006a0ceeab05,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex3b-md,markdown,fr,1eb7f49ebf7ef911,"### Exercice 3 : Traduction directe ou en deux étapes — que perd-on en route ?
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex3b-md,markdown,fr,1eb7f49ebf7ef911,"### Exercice 3 : Traduction directe ou en deux étapes — que perd-on en route ?
 
 L'exemple guidé 3 traduit l'audio **directement** vers l'anglais avec l'endpoint `translations`. Une autre voie existe : transcrire d'abord en français, puis faire traduire le **texte** par un modèle de langage. Elle coûte un appel de plus, mais elle permet de choisir la langue cible et de donner des consignes au traducteur.
 
@@ -31939,7 +31939,7 @@ L'exemple guidé 3 traduit l'audio **directement** vers l'anglais avec l'endpoin
 - `# Indice` : avec un modèle de raisonnement (par exemple `gpt-5-mini`), prévoyez un `max_completion_tokens` large (2000 ou plus) : les tokens de raisonnement sont pris sur ce budget, et un budget trop bas laisse la réponse vide
 - `# Indice` : un montant peut revenir sous la forme `4,350` ou `4 350` ; retirez espaces et virgules des deux côtés avant de comparer
 - `# Indice` : la voie en deux étapes permet une langue cible que l'endpoint `translations` ne sait pas produire ; essayez l'espagnol",,,,,,,,1eb7f49ebf7ef911,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex3b-code,code,fr,8b33b8fd7bca42a4,"# Exercice 3 : Traduction directe ou en deux etapes -- que perd-on en route ?
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex3b-code,code,fr,8b33b8fd7bca42a4,"# Exercice 3 : Traduction directe ou en deux etapes -- que perd-on en route ?
 # TODO etudiant : comparer l'endpoint translations et le pipeline transcription + LLM
 
 ex3b_text = (""Le rendez-vous avec Madame Lefèvre est reporté au 12 mars. ""
@@ -32234,13 +32234,13 @@ for i, (speaker, texte) in enumerate(dialogue_3_voix):
     if i < len(dialogue_3_voix)-1:
         segments_3.append(np.zeros(round(sr*0.5), dtype=np.float32))
 horaires_3 = sauvegarder_dialogue('dialogue_3_voix', dialogue_3_voix, segments_3, sr_3)",,,,,,,,d92783e73ff8e120,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,eg2bis-lecture,markdown,fr,e1f6c7a20781fda0,"### Lecture du résultat — exemple guidé 2 bis (sous-titres sur les pauses)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg2bis-lecture,markdown,fr,e1f6c7a20781fda0,"### Lecture du résultat — exemple guidé 2 bis (sous-titres sur les pauses)
 
 - **Le découpage fixe viole deux des trois contraintes** : `{'pause interne': 1, 'duree': 0, 'longueur': 1}`. La pause interne tient au bloc 2 de l'exemple guidé 2 (`la parole en texte Cette technologie`, de 2,64 s à 5,22 s), qui enjambe le silence entre les deux phrases — un silence de 0,52 s à cette exécution, trop court pour faire dépasser `DUREE_MAX` au bloc. La longueur vient du bloc 1 : `La reconnaissance vocale permet de convertir` compte 44 caractères, pour 42 autorisés.
 - **Le découpage sur les pauses donne aussi 5 blocs, sans aucune violation** : le nombre de blocs ne change pas, ce sont les coupures qui se déplacent. Le premier bloc s'arrête avant « convertir », qui le porterait à 44 caractères. La coupure sur le silence tombe bien entre « texte » (fin à 4,10 s) et « Cette » (début à 4,62 s) : le troisième bloc de la liste commence à `4.62`.
 - **Deux blocs sur cinq dépassent 17 caractères par seconde, à 21,3 et 20,3 car/s** : `[4.62-6.50]`, le troisième bloc, et `[6.50-8.52]`, le quatrième. Coupés sur la **longueur**, ils restent affichés exactement le temps de leur diction, trop court pour une quarantaine de caractères. Respecter la longueur ne suffit donc pas : la vitesse de diction d'une voix synthétique change d'une exécution à l'autre, et un bloc coupé au bon nombre de caractères peut devenir trop rapide pour être lu.
 - **Les trois autres blocs n'apparaissent pas dans la liste** : ils restent sous la limite. Le deuxième, `convertir la parole en texte`, va de 2,04 s à 4,10 s d'après le fichier `ex2_pauses.srt` écrit juste avant : 28 caractères en 2,06 s, soit 13,6 car/s. Les trois `assert` confirment le cas de la liste vide, l'absence de texte vide et l'absence de violation. L'exercice 2 cherche à rendre du temps de lecture aux blocs trop rapides.",,,,,,,,e1f6c7a20781fda0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex2-allonger-md,markdown,fr,091526b8df20dc57,"### Exercice 2 : Laisser le temps de lire — allonger l'affichage dans la pause suivante
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex2-allonger-md,markdown,fr,091526b8df20dc57,"### Exercice 2 : Laisser le temps de lire — allonger l'affichage dans la pause suivante
 
 L'exemple guidé 2 bis coupe sur les pauses, mais chaque sous-titre reste affiché **exactement** le temps où ses mots sont prononcés. Un bloc dense dépasse alors `VITESSE_MAX`, et un bloc très court disparaît avant d'avoir été lu. La pratique du sous-titrage consiste à **prolonger l'affichage** au-delà du dernier mot, dans le silence qui suit, sans jamais empiéter sur le sous-titre suivant.
 
@@ -32256,7 +32256,7 @@ L'exemple guidé 2 bis coupe sur les pauses, mais chaque sous-titre reste affich
 - `# Indice` : le dernier bloc n'a pas de suivant ; seule `duree_max` borne son allongement
 - `# Indice` : la pause disponible après le bloc `i` vaut `blocs[i + 1][0] - blocs[i][1]` ; quand le découpage a coupé sur la durée ou la longueur, et non sur un silence, elle est nulle et aucun allongement n'est possible
 - `# Indice` : vérifier qu'aucun bloc allongé ne chevauche le suivant (`fin + ecart_min <= debut_suivant`), sauf là où les blocs d'origine se touchaient déjà",,,,,,,,091526b8df20dc57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb,ex2-allonger-code,code,fr,52f0f1f4ea224a2d,"# Exercice 2 : Laisser le temps de lire -- allonger l'affichage dans la pause suivante
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex2-allonger-code,code,fr,52f0f1f4ea224a2d,"# Exercice 2 : Laisser le temps de lire -- allonger l'affichage dans la pause suivante
 # TODO etudiant : prolonger les sous-titres trop rapides sans chevaucher le suivant
 
 DUREE_MIN = 1.0     # duree d'affichage minimale d'un sous-titre (s)
@@ -38676,7 +38676,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-L
 - **VRAM ~2,5 GiB en float16** : accessible a la plupart des GPU du dépôt ; en CPU, la generation reste possible mais des dizaines de fois plus lente.
 
 **Navigation :** [<< 02-9](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb)",,,,,,,,cacb0d716bdaa192,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-00,markdown,fr,2fbba0ac450c90a1,"# AudioGen - Generation de Bruitages par IA
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-00,markdown,fr,447e13ebf4c7a96f,"# AudioGen - Generation de Bruitages par IA
 
 **Module :** 02-Audio-Advanced
 **Niveau :** Intermediaire
@@ -38691,9 +38691,9 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Py
 | Sortie | WAV 16 kHz mono |
 | Materiel | GPU NVIDIA recommande (8 Go suffisent) ; repli CPU documente mais lent |
 
-Ce carnet est le volet **text-to-audio autoregressif** de la série : la [sous-série 02](README.md) couvrait la musique (MusicGen, MIDI, YuE2, ACE-Step), la [sous-série 06](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) couvre le text-to-audio par diffusion (AudioLDM-S). AudioGen occupe la troisieme case : un modèle autoregressif qui ecrit l'audio comme un langage.
+Ce carnet est le volet **text-to-audio autoregressif** de la série : la [sous-série 02](README.md) couvrait la musique (MusicGen, MIDI, YuE2, ACE-Step), la [sous-série 06](../06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) couvre le text-to-audio par diffusion (AudioLDM-S). AudioGen occupe la troisieme case : un modèle autoregressif qui ecrit l'audio comme un langage.
 
-**Navigation :** [<< 02-10](Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) | [Index](../README.md) | [Suivant >>](../03-Orchestration/README.md)",,,,,,,,2fbba0ac450c90a1,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-10](Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) | [Index](../README.md) | [Suivant >>](../03-Orchestration/README.md)",,,,,,,,447e13ebf4c7a96f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-01,code,fr,925ebcb7c1a90535,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -38714,9 +38714,9 @@ generate_audio = True              # Generer les fichiers audio
 save_results = True                # Sauvegarder les fichiers generes
 sweep_full = True                  # Balayage complet temperature/top_k (GPU conseille)
 ",,,,,,,,925ebcb7c1a90535,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-02,markdown,fr,b047b2d0c27f9794,"### Paramètres Papermill et configuration
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-02,markdown,fr,5c9c2c14d1173f86,"### Paramètres Papermill et configuration
 
-Cette cellule définit les paramètres modifiables par Papermill (`notebook_mode`, `model_size`, `duration_seconds`, `temperature`, `top_k`, `cfg_coef`). En exécution batch, la cellule `# Parameters` ci-dessous ecrase ces valeurs sans toucher au source : c'est le même contrat que les carnets [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) et [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb).",,,,,,,,b047b2d0c27f9794,,,,,,,,,,,,,,,
+Cette cellule définit les paramètres modifiables par Papermill (`notebook_mode`, `model_size`, `duration_seconds`, `temperature`, `top_k`, `cfg_coef`). En exécution batch, la cellule `# Parameters` ci-dessous ecrase ces valeurs sans toucher au source : c'est le même contrat que les carnets [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) et [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb).",,,,,,,,5c9c2c14d1173f86,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,02131018,code,fr,51817e5c7bd035f0,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = ""true""
@@ -38806,9 +38806,9 @@ print(f""Modele : {model_size}, Duree : {duration_seconds}s"")
 print(f""Temperature : {temperature}, top_k : {top_k}, cfg_coef : {cfg_coef}"")
 print(f""Sortie : GenAI/{OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 ",,,,,,,,b9ab63f80e423a71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-07,markdown,fr,3980a1047f0ae17d,"### Interprétation : configuration de l'environnement
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-07,markdown,fr,3c5c8a88495311fe,"### Interprétation : configuration de l'environnement
 
-L'environnement est configure. La ligne GPU indique le materiel qui portera les mesures de ce carnet (RTF, mémoire) : ces nombres sont des ordres de grandeur pour ce materiel, pas des constantes du modèle -- le [carnet AudioLDM](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) fait la même reserve pour ses propres latences.",,,,,,,,3980a1047f0ae17d,,,,,,,,,,,,,,,
+L'environnement est configure. La ligne GPU indique le materiel qui portera les mesures de ce carnet (RTF, mémoire) : ces nombres sont des ordres de grandeur pour ce materiel, pas des constantes du modèle -- le [carnet AudioLDM](../06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) fait la même reserve pour ses propres latences.",,,,,,,,3c5c8a88495311fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-08,markdown,fr,241e5b882dd2283c,AudioGen-medium est un modèle Meta soumis a une licence propre sur Hugging Face : la cellule suivante charge le fichier `.env` de la série GenAI pour recuperer le token HF (`HUGGINGFACE_TOKEN`) qui autorise le telechargement des poids.,,,,,,,,241e5b882dd2283c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-09,code,fr,0e51c3585e91f6af,"# Chargement robuste de la configuration .env
 from dotenv import load_dotenv
@@ -38840,9 +38840,9 @@ print(f""Token HF : {'present' if hf_token_present else 'absent (modeles publics
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-10,markdown,fr,3bae79222a419908,"## Dependances GPU Optionnelles
 
 Ce notebook utilise un modèle GPU optionnel. Pour l'activer : vérifier que `audiocraft` est installe dans l'environnement Python du kernel (`pip install audiocraft`), ainsi que `torch` avec le backend CUDA correspondant au pilote. Sur Windows, `audiocraft` exige une opération d'attention efficace dans `xformers` : la paire mesuree qui fournit ces noyaux est `torch==2.7.0` + `xformers==0.0.30` (les versions plus recentes de `xformers` deportent ces opérations vers `mslk`, sans wheel Windows fonctionnel a ce jour). Sans GPU, le carnet s'execute quand même (repli CPU documente) mais chaque generation se compte en minutes : les sorties commitees de ce carnet proviennent d'une exécution GPU.",,,,,,,,3bae79222a419908,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-11,markdown,fr,4dca7f82ca872780,"## Section 1 : Presentation d'AudioGen et chargement du modèle
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-11,markdown,fr,271afc7df063b0c5,"## Section 1 : Presentation d'AudioGen et chargement du modèle
 
-Le modèle publie `facebook/audiogen-medium` correspond a la lignee du papier (decodeur autoregressif sur tokens de codec, conditionnement T5). La cellule suivante le charge et mesure ce que ce chargement coute : temps, paramètres, mémoire. Les nombres qui nous interessent pour la suite sont le **RTF** (real-time factor : secondes de calcul par seconde d'audio produite) et le **pic mémoire** -- les deux grandeurs que le [06-1](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) mesure aussi sur AudioLDM, et qui serviront a la comparaison de la section 4.",,,,,,,,4dca7f82ca872780,,,,,,,,,,,,,,,
+Le modèle publie `facebook/audiogen-medium` correspond a la lignee du papier (decodeur autoregressif sur tokens de codec, conditionnement T5). La cellule suivante le charge et mesure ce que ce chargement coute : temps, paramètres, mémoire. Les nombres qui nous interessent pour la suite sont le **RTF** (real-time factor : secondes de calcul par seconde d'audio produite) et le **pic mémoire** -- les deux grandeurs que le [06-1](../06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) mesure aussi sur AudioLDM, et qui serviront a la comparaison de la section 4.",,,,,,,,271afc7df063b0c5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-12,code,fr,b723aa9de253a05e,"# Chargement du modele AudioGen
 print(""CHARGEMENT DU MODELE AUDIOGEN"")
 print(""="" * 45)
@@ -39216,7 +39216,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Py
 
 Une bonne description nomme les sources, leur position relative (fond/avant-plan) et la dynamique temporelle -- exactement les trois axes que l'augmentation par melange du papier entraine le modèle a separer.",,,,,,,,d18d94a130a90056,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-31,markdown,fr,fc58834810fb129f,"Toutes les générations sont terminees. La cellule suivante recapitule la session : fichiers produits, temps total, RTF et mémoire -- les nombres a citer pour reproduire le protocole.",,,,,,,,fc58834810fb129f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-32,code,fr,1b283db6cea90a30,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-32,code,fr,9a16fb0abc72cce0,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -39233,9 +39233,9 @@ else:
 
 print(""\nProchaines etapes :"")
 print(""- [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) : le meme moteur AR, domaine musique"")
-print(""- [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) : le paradigme diffusion, mesure au meme protocole"")
+print(""- [AudioLDM](../06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) : le paradigme diffusion, mesure au meme protocole"")
 print(""- [Demucs](Audio-02-04-Demucs-Source-Separation-Python.ipynb) : l'operation inverse -- separer les sources d'un melange"")
-",,,,,,,,1b283db6cea90a30,,,,,,,,,,,,,,,
+",,,,,,,,9a16fb0abc72cce0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,c-33,markdown,fr,15347751376ac0f5,"## Synthese de la session AudioGen
 
 ### Architecture technique
@@ -40775,7 +40775,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-M
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb,520f3ce3,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,04e5eb98,markdown,fr,9a7aa1806492d423,"# MCP audio : exposer la transcription, la synthèse et l'analyse comme outils d'agent
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,04e5eb98,markdown,fr,f58143055160961c,"# MCP audio : exposer la transcription, la synthèse et l'analyse comme outils d'agent
 
 **Module :** 03-Audio-Orchestration
 **Niveau :** Avancé
@@ -40792,12 +40792,12 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipyn
 
 ## Prérequis
 
-- Notebooks [01-4](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) (Whisper local) et [01-5](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (Kokoro) : ce carnet **réutilise** leurs moteurs, il n'en réimplémente aucun.
+- Notebooks [01-4](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) (Whisper local) et [01-5](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (Kokoro) : ce carnet **réutilise** leurs moteurs, il n'en réimplémente aucun.
 - Un moteur de chat compatible OpenAI avec appel d'outils : ici le vLLM local du cluster (`http://127.0.0.1:5002/v1`). La clé est lue dans `GenAI/.env` (variable `VLLM_API_KEY`).
 - `pip install mcp faster-whisper kokoro-onnx openai` — l'environnement de la série (`coursia-genai-audio`) les fournit.
 - Aucun GPU requis : les trois moteurs tournent sur CPU.
 
-**Navigation :** [<< 03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Index](../README.md) | [Index Audio](../README.md)",,,,,,,,9a7aa1806492d423,,,,,,,,,,,,,,,
+**Navigation :** [<< 03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) | [Index](../README.md) | [Index Audio](../README.md)",,,,,,,,f58143055160961c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,feddda59,code,fr,73e49bed36b45ba4,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -40820,13 +40820,13 @@ nb_taches = 7                        # nombre de consignes donnees a l'agent
 nb_repetitions = 2                   # repetitions par consigne
 temperature_agent = 0.2              # temperature de l'agent
 max_tours_agent = 4                  # nombre maximal de tours (appels d'outils) par consigne",,,,,,,,73e49bed36b45ba4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,99836988,markdown,fr,66fb15c3473abd81,"## 1. Environnement
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,99836988,markdown,fr,b54ecc9577a6cf66,"## 1. Environnement
 
 Le carnet travaille dans le dépôt `CoursIA` : il localise la racine `GenAI` en remontant l'arborescence, charge le `.env` de la série (clé du moteur de chat) et prépare un dossier de sorties **hors du dépôt suivi par git**.
 
-Les moteurs ne sont pas réinventés : `faster-whisper` et `kokoro-onnx` sont ceux des carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) ; le client MCP est le SDK officiel (`mcp`).
+Les moteurs ne sont pas réinventés : `faster-whisper` et `kokoro-onnx` sont ceux des carnets [01-4](../01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) ; le client MCP est le SDK officiel (`mcp`).
 
-Le dossier de sorties est créé **hors du dépôt suivi par git** et les chemins affichés sont relatifs à la racine `GenAI` : une sortie committée ne porte ainsi jamais le chemin du poste qui l'a produite, elle reste lisible sur n'importe quelle machine.",,,,,,,,66fb15c3473abd81,,,,,,,,,,,,,,,
+Le dossier de sorties est créé **hors du dépôt suivi par git** et les chemins affichés sont relatifs à la racine `GenAI` : une sortie committée ne porte ainsi jamais le chemin du poste qui l'a produite, elle reste lisible sur n'importe quelle machine.",,,,,,,,b54ecc9577a6cf66,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,dce21ac7,code,fr,2810aa730869df69,"# Setup environnement et imports
 import asyncio
 import json

@@ -3593,7 +3593,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob

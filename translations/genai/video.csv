@@ -17654,7 +17654,7 @@ scheduler = HybridVideoScheduler(config)
 for req in test_requests:
     result = scheduler.generate(req)
     print(f""Request: budget=${req['budget']}, deadline={req['deadline']}s -> Method: {result['method']}, Status: {result['status']}"")",,,,,,,,d25dae649585058a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-0,markdown,fr,4dbbff9412d2b054,"# Pipeline Video de Production
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-0,markdown,fr,a2f082d8e48eb8bb,"# Pipeline Video de Production
 
 **Module :** 04-Applications  
 **Niveau :** Applications  
@@ -17684,7 +17684,7 @@ MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeli
 Ce notebook est le **point culminant** de la serie Video et fait reference
 aux techniques des series Video et Audio.
 
-**Navigation** : [<< 04-3 Sora API](Video-04-3-Sora-API-Cloud-Video-Python.ipynb) | [Audio 01-1 >>](../../Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb)",,,,,,,,4dbbff9412d2b054,,,,,,,,,,,,,,,
+**Navigation** : [<< 04-3 Sora API](Video-04-3-Sora-API-Cloud-Video-Python.ipynb) | [Audio 01-1 >>](../../Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb)",,,,,,,,a2f082d8e48eb8bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-1,code,fr,ed6efdc8e64248e5,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -18759,7 +18759,7 @@ Ce que ces statistiques vérifient, et pourquoi elles sont la preuve de fin d'ex
 Trois compteurs se lisent ensemble : `Scenes`, `Frames finales` et la durée. `Scenes = 5` dit que le script a produit son contrat ; `Frames finales` doit valoir cinq scènes de `scene_duration x video_fps` frames plus les fondus de transition — soit, à 5 s et 15 fps, 375 frames de scènes et 4 x 7 frames de fondu. Un écart se lit comme une étape qui a perdu des données, pas comme un arrondi.
 
 La table ne chronomètre pas les étapes et ne mesure pas la VRAM : elle dit quels organes ont tourné (`activee` par étape, `utilisee` par dépendance) et combien ils ont produit. Le `GPU: True` de la vérification des dépendances atteste que la voie locale `diffusers` est **disponible**, pas que le pipeline l'utilise — la génération d'images passe ici par Pillow. Les optimisations (cache des images, TTS en parallèle, export en résolution réduite) supposent d'ajouter un chronomètre par étape, que cette table ne porte pas.",,,,,,,,de5bb5c323e944db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-17,code,fr,7f4ce548156b2a19,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-17,code,fr,e2fa886f0495d450,"# Statistiques de session
 print(""\n--- STATISTIQUES DE SESSION ---"")
 print(""="" * 40)
 
@@ -18801,9 +18801,9 @@ for dep, available in dependencies.items():
 print(f""\n--- FIN DE LA SERIE VIDEO ---"")
 print(f""Ce notebook conclut la serie Video (04-Applications)."")
 print(f""Pour combiner audio et video, consultez la serie Audio :"")
-print(f""  -> Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"")
+print(f""  -> Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"")
 
-print(f""\nNotebook 04-4 Production Video Pipeline termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,7f4ce548156b2a19,,,,,,,,,,,,,,,
+print(f""\nNotebook 04-4 Production Video Pipeline termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,e2fa886f0495d450,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,ewr7y1erz9h,markdown,fr,485dd9034cd12ee6,"***
 
 ## Exercice : Pipeline Production End-to-End
