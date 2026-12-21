@@ -30,7 +30,13 @@ Le parcours distingue cinq étapes :
 4. **Contre-témoin** : soumettre une variante volontairement fautive au même contrôle.
 5. **Statut** : distinguer les résultats mesurés, les sources citées et les questions d'interprétation ouvertes.
 
-Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsboige/CoursIA/issues/29888), présentée pour examen. Une suite vers des propriétés formellement démontrées est envisagée selon le cadrage de cette recette ; elle ne constitue pas un résultat déjà livré. Les sorties enregistrées sont consultables sans ré-exécution, et la comparaison des langages ne remplace pas le contrôle indépendant.
+Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsboige/CoursIA/issues/29888), présentée à la maîtrise d'ouvrage pour examen. Une suite vers des propriétés formellement démontrées est envisagée selon le cadrage de cette recette ; elle ne constitue pas un résultat déjà livré. Les sorties enregistrées sont consultables sans ré-exécution, et la comparaison des langages ne remplace pas le contrôle indépendant.
+
+### Statut et gouvernance
+
+- La spécification définitive dépend des réponses de la maîtrise d'ouvrage au cadrage de #29888 : le pilote est présenté pour examen, non comme une série achevée.
+- Un carnet livré est exécuté de bout en bout avec ses sorties réelles committées ; les totaux de la série relèvent du catalogue généré, pas de ce README.
+- Les verdicts restent relatifs aux hypothèses du modèle : la série enseigne leur formalisation et leur contrôle, sans fournir de conseil juridique.
 
 ## Parcours principal — Licence
 
