@@ -80,11 +80,11 @@ layout: image-overlay
 
 # Morra : que garantit une stratégie ?
 
-Chaque joueur montre un ou deux doigts ; E veut un total pair, O un total impair. Si l'adversaire connaît d'avance votre choix, il prend le total qui lui convient (a, b).
+Chaque joueur choisit « one » ou « two » doigts. E reçoit 2 si les deux montrent un doigt, 4 si les deux montrent deux doigts, et -3 si les choix diffèrent ; O reçoit le gain opposé.
 
-<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:290px; width:auto; max-width:100%; object-fit:contain;">
+<img src="./images/img_001.png" alt="Matrice des gains de Morra et gains espérés de E selon la probabilité p de choisir one ; l'intersection marque p = 7/12 et U(E) = -1/12" style="display:block; margin:8px auto; height:290px; width:auto; max-width:100%; object-fit:contain;">
 
-**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent. Contre `one`, $E$ attend $2p-3(1-p)$ ; contre `two`, $-3p+4(1-p)$ ; l'égalité donne $p = 7/12$ sur « one », et $U(E) = -1/12$ (e, f). [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
+**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent. Contre `one`, $E$ attend $2p-3(1-p)$ ; contre `two`, $-3p+4(1-p)$ ; l'égalité donne $p = 7/12$ sur « one », et $U(E) = -1/12$. [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
 
 ---
 layout: default
