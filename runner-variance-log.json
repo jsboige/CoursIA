@@ -1,224 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-20T09:43:27.836135Z",
-   "runners": {
-    "myia-po-2027-linux-docker-1": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
-       "duration_minutes": 4.05,
-       "pool_median_minutes": 1.3,
-       "ratio": 3.12,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-4": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 19 organes, 1 checkout",
-       "duration_minutes": 34.83,
-       "pool_median_minutes": 9.9,
-       "ratio": 3.52,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-2": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Math Render :: math-render",
-       "duration_minutes": 2.15,
-       "pool_median_minutes": 0.62,
-       "ratio": 3.49,
-       "conclusion": "success"
-      },
-      {
-       "job": "Twin Parity Check :: Twin parity audit (#8057)",
-       "duration_minutes": 20.3,
-       "pool_median_minutes": 4.8,
-       "ratio": 4.23,
-       "conclusion": "cancelled"
-      },
-      {
-       "job": "pyodide-census-freshness :: Pyodide census freshness (read-only, advisory)",
-       "duration_minutes": 12.0,
-       "pool_median_minutes": 1.61,
-       "ratio": 7.46,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-2": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 27.7,
-       "pool_median_minutes": 6.53,
-       "ratio": 4.24,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-ai-01-linux-waiter-1": {
-     "host": "myia-ai-01-linux-waiter",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 37.47,
-       "pool_median_minutes": 6.53,
-       "ratio": 5.73,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-ai-01-linux-waiter-5": {
-     "host": "myia-ai-01-linux-waiter",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 23.37,
-       "pool_median_minutes": 6.53,
-       "ratio": 3.58,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-5": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.13,
-       "pool_median_minutes": 0.61,
-       "ratio": 3.51,
-       "conclusion": "success"
-      },
-      {
-       "job": "Twin alignment advisory :: Twin alignment advisory (label, non-blocking)",
-       "duration_minutes": 2.85,
-       "pool_median_minutes": 0.65,
-       "ratio": 4.38,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "ts": "2026-12-20T16:18:12.808798Z",
-   "runners": {
-    "myia-po-2026-wsl-2": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "quarto-render-list-freshness :: _quarto.yml render list freshness (advisory)",
-       "duration_minutes": 4.88,
-       "pool_median_minutes": 1.54,
-       "ratio": 3.17,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "GitHub Actions 1001246413": {
-     "host": null,
-     "slow": [
-      {
-       "job": "CodeQL :: Analyze (python)",
-       "duration_minutes": 14.43,
-       "pool_median_minutes": 4.07,
-       "ratio": 3.55,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "GitHub Actions 1001246461": {
-     "host": null,
-     "slow": [
-      {
-       "job": "CodeQL :: Analyze (python)",
-       "duration_minutes": 14.32,
-       "pool_median_minutes": 4.07,
-       "ratio": 3.52,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-4": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 19 organes, 1 checkout",
-       "duration_minutes": 28.48,
-       "pool_median_minutes": 4.62,
-       "ratio": 6.17,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-po-2026-wsl-3": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
-       "duration_minutes": 5.77,
-       "pool_median_minutes": 1.57,
-       "ratio": 3.68,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-1": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
-       "duration_minutes": 15.33,
-       "pool_median_minutes": 2.21,
-       "ratio": 6.94,
-       "conclusion": "cancelled"
-      },
-      {
-       "job": "Naming canon advisory :: Naming canon advisory (#31801, non-blocking)",
-       "duration_minutes": 6.53,
-       "pool_median_minutes": 1.78,
-       "ratio": 3.66,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Twin Parity Check :: Twin parity audit (#8057)",
-       "duration_minutes": 6.68,
-       "pool_median_minutes": 2.22,
-       "ratio": 3.02,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-5": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Twin Parity Check :: Twin parity audit (#8057)",
-       "duration_minutes": 19.55,
-       "pool_median_minutes": 2.22,
-       "ratio": 8.82,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-20T20:51:37.614438Z",
    "runners": {
     "myia-po-2027-linux-docker-3": {
@@ -327,10 +109,60 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-21T20:49:35.220496Z",
+   "runners": {
+    "myia-ai-01-wsl-waiterb-3": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 33.1,
+       "pool_median_minutes": 5.38,
+       "ratio": 6.15,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-4": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 31.8,
+       "pool_median_minutes": 5.38,
+       "ratio": 5.91,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-8": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 20.27,
+       "pool_median_minutes": 5.38,
+       "ratio": 3.76,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-7": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Twin alignment advisory :: Twin alignment advisory (label, non-blocking)",
+       "duration_minutes": 2.23,
+       "pool_median_minutes": 0.73,
+       "ratio": 3.05,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
- "signaled": {
-  "myia-po-2027-linux-docker-1": 2,
-  "myia-po-2027-linux-docker-4": 2
- }
+ "signaled": {}
 }
