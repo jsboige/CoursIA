@@ -28,7 +28,7 @@ Il réalise le « coefficient q de Δ » du grain 5 de l'Epic Langlands
 **Ponts vers les notebooks** : τ et la lacunarité des puissances de η
 sont calculées dans `SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-delta.ipynb` ;
 le parcours formes modulaires → Hecke → Moonshine vit dans
-`SymbolicAI/Lean/Langlands/` (01 et 02). Ce module en est le versant
+`SciencesCalcul/Mathematiques/Langlands/` (01 et 02). Ce module en est le versant
 formel : mêmes nombres, preuve par le noyau.
 
 **Lecture** : Senia Sheydvasser, *A Gentle Introduction to Modular Forms, Part II*,
