@@ -43,7 +43,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml24-frontiere.png
 
-- **Source** : notebook `2.4-Arbres-Forets-Ensembles.ipynb` (cellule 13, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-04-Arbres-Forets-Ensembles-Python.ipynb` (cellule 13, output 0, `display_data` `image/png`)
 - **SHA** : `e2f86181761686d8` (taille 180 300 octets)
 - **Description visuelle** : Figure matplotlib **2 panneaux côte-à-côte** 1070×441 px (std 51.6/58.8/57.5 RGB, std le plus élevé du lot = signature des fonds pastel rouge/bleu). Axes communs x = mean radius (7.5→27.5), y = mean texture (10→40). ~570 points **bleus** (maligne) / **rouges** (bénigne) entremêlés du dataset `load_breast_cancer` réel, projection 2 features sur 30. **Gauche** : « Arbre seul (forte variance) » — frontière en marches d'escalier rectangles rigides ~5-6 paliers. **Droite** : « Foret aleatoire (variance reduite) » — frontière plus lisse mais peu différente visuellement (l'enseignement est dans l'alignement meilleur des rectangles de fond sur les classes). std G/B très élevés = signature des 2 fonds pastel rouge/bleu distincts.
 - **Alt-text (FR)** : Forêt aléatoire : la frontière de décision, escalier d'un arbre seul vs lissage par l'ensemble (réduction de variance géométrique, jeu de cancer du sein `mean radius` × `mean texture`).

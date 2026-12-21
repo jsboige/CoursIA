@@ -55,7 +55,7 @@ PAIR = "serie-a-01"
 
 
 def _git(repo: Path, *args: str) -> str:
-    proc = subprocess.run(["git", *args], cwd=repo, capture_output=True,
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=repo, capture_output=True,
                           text=True, encoding="utf-8", errors="replace")
     assert proc.returncode == 0, f"git {' '.join(args)} : {proc.stderr}"
     return proc.stdout

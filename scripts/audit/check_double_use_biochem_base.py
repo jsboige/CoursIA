@@ -131,7 +131,7 @@ def extension_retenue(chemin: str) -> bool:
 
 
 def _git(racine: Path, arguments: Sequence[str], delai: int = 900) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(["git", *arguments], cwd=str(racine), capture_output=True, timeout=delai)
+    return subprocess.run(["git", "-c", "core.quotePath=false", *arguments], cwd=str(racine), capture_output=True, timeout=delai)
 
 
 def resoudre_arbre(racine: Path, arbre: str) -> str:

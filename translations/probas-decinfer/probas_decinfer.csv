@@ -7888,7 +7888,7 @@ Après avoir implemente le code, verifiez :
 2. La cause avec le posterior le plus eleve correspond-elle aux symptomes observes ?
 3. L'action minimax regret et l'action max E[U] sont-elles identiques ?
 4. Si vous ajoutez le symptome ""surchauffe"", comment le diagnostic change-t-il ?",,,,,,,,3add9cda3476d2a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,915c4277,markdown,fr,78b5c4f7842a6bd6,"## 10. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,915c4277,markdown,fr,59d97415985407ae,"## 10. Resume
 
 | Concept | Application |
 |---------|-------------|
@@ -7905,7 +7905,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSha
 | Si vous voulez... | Consultez... |
 |-------------------|-------------|
 | Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
-| Reinforcement Learning | Série RL dans `MyIA.AI.Notebooks/RL/` |
+| Reinforcement Learning | Série RL dans `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` |
 
 ***
 
@@ -7925,7 +7925,7 @@ Dans [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb), nous verrons :
 
 - Shortliffe (1976) : MYCIN: Computer-Based Medical Consultations
 - Wald (1950) : Statistical Decision Functions
-- Savage (1951) : The Theory of Statistical Decision",,,,,,,,78b5c4f7842a6bd6,,,,,,,,,,,,,,,
+- Savage (1951) : The Theory of Statistical Decision",,,,,,,,59d97415985407ae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,30265789,markdown,fr,9e883d9542102cd2,"# DecInfer-07-Sequential : MDPs, Bandits et POMDPs
 **Serie** : Programmation Probabiliste avec Infer.NET (8/10)  
 **Duree estimee** : 60 minutes  
@@ -9893,7 +9893,7 @@ Le graphique ci-dessous montre comment les observations ""anormales"" successive
 1. Une observation ""Normal"" renforce P(Bon) (capteur fiable si système ok)
 2. Deux observations ""Anormal"" font basculer vers P(Degrade) majoritaire
 3. La decision optimale passe de ""Continuer"" a ""Maintenance"" quand l'incertitude sur l'etat est resolue",,,,,,,,c498fcd1020fb3ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d1ca64c0,markdown,fr,2683524fb3cfe15c,"## 11. Lien avec la Serie RL
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d1ca64c0,markdown,fr,99044093620986a6,"## 11. Lien avec la Serie RL
 
 ### Ce notebook : Concepts fondamentaux
 
@@ -9901,7 +9901,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d1
 - Méthodes tabulaires (Value Itération, Policy Itération)
 - Concepts théoriques (Gittins, POMDPs)
 
-### Serie RL (`MyIA.AI.Notebooks/RL/`) : Implementations avancees
+### Serie RL (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`) : Implementations avancees
 
 | Notebook | Contenu |
 |----------|--------|
@@ -9909,7 +9909,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d1
 | RL-2-DeepRL | DQN avec réseaux de neurones |
 | RL-3-PolicyGradient | REINFORCE, Actor-Critic |
 | RL-4-AdvancedMethods | PPO, A2C, SAC |
-| RL-5-Applications | Gym, Stable-Baselines3 |",,,,,,,,2683524fb3cfe15c,,,,,,,,,,,,,,,
+| RL-5-Applications | Gym, Stable-Baselines3 |",,,,,,,,99044093620986a6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,870855b1,markdown,fr,234d37e3388f2dd2,"***
 
 ## Exercice 3 : MDP et Itération de Valeur
@@ -9946,7 +9946,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,11
 // TODO: Afficher les résultats
 Console.WriteLine(""Exercice a completer"");
 ",,,,,,,,28d2f27203cb34f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,84b80204,markdown,fr,2ccbc3fd24d59c33,"## 12. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,84b80204,markdown,fr,3e99004fdaa5537b,"## 12. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -9965,7 +9965,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,84
 
 | Si vous voulez... | Consultez... |
 |-------------------|-------------|
-| Deep Reinforcement Learning | Serie `MyIA.AI.Notebooks/RL/` |
+| Deep Reinforcement Learning | Serie `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` |
 | Implementations PyTorch/TF | Stable-Baselines3 |
 | Théorie avancee | Sutton & Barto ""Reinforcement Learning"" |
 
@@ -9995,7 +9995,7 @@ Felicitations ! Vous avez termine les notebooks sur la Decision Theory.
 - Gittins (1979) : Bandit Processes and Dynamic Allocation Indices
 - Ng, Harada, Russell (1999) : Policy Invariance Under Reward Transformations
 - Kaelbling, Littman, Cassandra (1998) : Planning and Acting in Partially Observable Stochastic Domains
-- Sutton & Barto (2018) : Reinforcement Learning: An Introduction",,,,,,,,2ccbc3fd24d59c33,,,,,,,,,,,,,,,
+- Sutton & Barto (2018) : Reinforcement Learning: An Introduction",,,,,,,,3e99004fdaa5537b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,23bab8459723e973,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/11)
@@ -13473,3 +13473,19 @@ Le carnet a déroulé quatre applications concrètes. Le tableau ci-dessous les 
 
 Deux lectures se dégagent de cette vue d'ensemble. L'**efficacité** (`EVSI / EVPI`) classe les tests par qualité d'information, mais elle ne tranche pas seule. Pour la médecine à 3 états, le récapitulatif imprime un second test que ce tableau ne retient pas : l'IRM, plus informative (EVSI de 273 EUR, 77 % d'efficacité) mais **non rentable**, son coût de 500 EUR dépassant sa valeur. Le test rapide, à 44 %, offre au contraire le meilleur rapport coût-efficacité — c'est le **dépistage rapide** qui est optimal. Et un test peut être informatif sans aucune valeur : sur la maladie rare, même gratuit, l'EVSI reste à 0 parce que le signal ne change jamais la décision.
 ",,,,,,,,68de287775e19372,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,55561a55,markdown,fr,c053ba5607a332c9,"## Correspondance avec la série Python (`DecPyMC`)
+
+Ce carnet C# est **un carnet unique**, sous le seuil de ventilation de la règle #29160. La série Python, elle, a été **ventilée en trois carnets** pour rester lisible. L'asymétrie est **volontaire et documentée** : la doctrine #12933 exige la parité des identifiants, pas l'identité des découpages.
+
+Pour lire les deux côtés côte à côte, voici la correspondance :
+
+| Thème | Ce carnet C# | Carnet Python `DecPyMC/` |
+|-------|-------------|--------------------------|
+| MDPs & décisions séquentielles | §1–§7 | [DecPyMC-07-Sequential-Python](../DecPyMC/DecPyMC-07-Sequential-Python.ipynb) §§1–7 |
+| Bandits multi-bras & indice de Gittins | §8–§9 | [DecPyMC-07b-Bandits-Python](../DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) |
+| POMDPs & belief states | §10–§10bis | [DecPyMC-07c-POMDP-Python](../DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
+| Lien avec la série RL et résumé | §11–§12 | [DecPyMC-07-Sequential-Python](../DecPyMC/DecPyMC-07-Sequential-Python.ipynb) §§8–9 |
+
+Le Thompson Sampling est présenté parmi les méthodes de bandits côté Python dans `DecPyMC-07b` ; côté C#, le carnet dédié est [DecInfer-08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb). Le carnet C# présente également Thompson Sampling dans la comparaison et l'exercice de bandits.
+
+Le registre des jumeaux atteste une seule paire : `DecInfer-07-Sequential` et `DecPyMC-07-Sequential-Python` (`scripts/notebook_tools/twin_pairs.d/dt-7-sequential.yaml`). Les carnets Python `DecPyMC-07b-Bandits-Python` et `DecPyMC-07c-POMDP-Python` restent sans paire attestée dans ce registre tant qu'une ventilation du côté C# n'est pas décidée au niveau de la série.",,,,,,,,c053ba5607a332c9,,,,,,,,,,,,,,,

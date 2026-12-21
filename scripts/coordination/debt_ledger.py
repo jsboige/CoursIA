@@ -1584,7 +1584,7 @@ def _git(args: Sequence[str], *, cwd: Path) -> tuple[int, str, str]:
     """Run git in ``cwd``; ``(returncode, stdout, stderr)``, never raises."""
     try:
         proc = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             cwd=str(cwd),
             capture_output=True,
             text=True,
