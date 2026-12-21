@@ -524,47 +524,70 @@ REGISTRE: tuple[Entree, ...] = (
                             # : c'est le CODE de l'instrument qui sera pose
                             # sur `main`, pas le sha de sa branche.
                             #
-                            # Quinzieme rebasage (2026-12-20, PR #33210, lane
-                            # myia-ai-01:CoursIA-2) : l'instrument change de
-                            # code pour la HUITIEME fois, et pour la meme
-                            # raison que les precedents -- la reference porte
-                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
-                            # l'a produite, et sans rebasage la comparaison
-                            # tombe sur « reference transverse refusee » et le
-                            # verdict DISPARAIT.
+                            # Les DEUX quinziemes rebasages (2026-12-20) se
+                            # rejoignent ici : celui de #32907 (pose sur
+                            # `main`, invariant `core.quotePath=false` sur
+                            # l'appel `git` de l'instrument, #30957 elargi aux
+                            # helpers renommes) et celui de #33210 (sur la
+                            # branche, LECTURE FLUIDE du kernelspec par `git
+                            # grep`). Les deux appliquent le meme rituel a deux
+                            # instruments differents, et les deux concluent de
+                            # la meme maniere : la GRANDEUR ne change pas.
                             #
-                            # Ce que la PR ajoute a l'instrument : la LECTURE
-                            # du kernelspec par `git grep` se consomme FLUIDE
-                            # (ligne par ligne) au lieu de capturer la sortie
-                            # d'un bloc. La sortie brute fait 262 Mio (1 451
-                            # 235 lignes) sur `origin/main` (mesure du
-                            # 2026-12-20) et le pic du processus montait a
-                            # 2 373,40 Mio -- au-dela du cgroup de 4 Gio du
-                            # runner, qui tuait le job en SIGKILL (#33210).
-                            # Cela porte sur l'ACCES aux contenus, pas sur
-                            # leur lecture ni sur la classification.
+                            # #32907 : sur le meme arbre (la fusion de `main`
+                            # dans la branche, la meme commande, `--base
+                            # origin/main`), l'instrument d'AVANT (`main` a
+                            # 5f20d47d3293) et celui d'APRES rendent le MEME
+                            # inventaire -- 2 726 entrees, `ambigu` = 4,
+                            # `conforme` = 2 600, `exception` = 122,
+                            # `rename_proposed` = 0, denominateur 2 726 -- et
+                            # les 2 726 entrees sont identiques octet pour
+                            # octet (empreinte SHA-256 de la liste des entrees :
+                            # b11c7ddf2502543550cee79c886761ef68d4f5fa85bea58434090a0d011ceb99
+                            # dans les DEUX sorties) ; le SEUL bloc qui differe
+                            # est `instrument` (blob, commit, dirty), qui nomme
+                            # precisement l'instrument employe. Le reste du
+                            # JSON -- `baseline`, `denominator`, `ref`,
+                            # `entries` -- est identique cle par cle.
                             #
-                            # La GRANDEUR, elle, ne change pas -- et c'est
-                            # MESURE, pas suppose : sur le meme arbre
+                            # #33210 : meme mesure sur le meme arbre
                             # (`origin/main`, la meme commande, `--base
-                            # origin/main --json`), l'instrument d'AVANT et
-                            # celui d'APRES rendent le MEME inventaire --
-                            # 2 731 entrees -- et les 2 731 entrees sont
-                            # identiques octet pour octet (empreinte SHA-256
-                            # de la liste des entrees : fd8629a78349e639 dans
-                            # les DEUX sorties) ; le SEUL bloc qui differe est
-                            # `instrument` (chemin, blob, commit, identite),
-                            # qui nomme precisement l'instrument employe. Le
-                            # reste du JSON -- `baseline`, `denominator`,
-                            # `ref`, `by_classification`, `entries` -- est
-                            # identique cle par cle. La valeur de reference est
-                            # donc CONSERVEE (0.0, point du 2026-12-08) :
-                            # l'ecart 0 -> 4 vient de l'ARBRE (des carnets ont
-                            # ete ajoutes ou renommes sur `main` depuis le
-                            # 08/12), pas de l'instrument -- exactement le cas
-                            # documente au huitieme rebasage. Le PIC DE MEMOIRE,
-                            # lui, est mesure et change : 2 373,40 Mio ->
-                            # 43,49 Mio sur la meme commande.
+                            # origin/main --json`) -- 2 731 entrees, identiques
+                            # octet pour octet (empreinte SHA-256 de la liste
+                            # des entrees : fd8629a78349e639 dans les DEUX
+                            # sorties) -- et le PIC DE MEMOIRE, lui, est mesure
+                            # et change : 2 373,40 Mio -> 43,49 Mio sur la meme
+                            # commande (la sortie brute de `git grep` fait
+                            # 262 Mio, 1 451 235 lignes, sur `origin/main` --
+                            # mesure du 2026-12-20 ; c'est ce pic qui tuait
+                            # le job en SIGKILL, au-dela du cgroup de 4 Gio du
+                            # runner, #33210). Cela porte sur l'ACCES aux
+                            # contenus, pas sur leur lecture ni sur leur
+                            # classification.
+                            #
+                            # Aucun des deux ne produit de point de serie
+                            # distinct : la valeur de reference est donc
+                            # CONSERVEE (0.0, point du 2026-12-08) ; l'ecart
+                            # 0 -> 4 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas
+                            # documente au huitieme rebasage.
+                            #
+                            # SEIZIEME rebasage (2026-12-21, fusion de `main`
+                            # dans la branche de #33210) : la fusion reunit les
+                            # DEUX quinziemes rebasages -- l'instrument
+                            # fusionne lit le kernelspec FLUIDEMENT (#33210) ET
+                            # pose `core.quotePath=false` sur `_git` (#32957)
+                            # -- et son CODE change donc une fois de plus, pour
+                            # la meme raison que les precedents : la reference
+                            # porte l'IDENTITE et l'EMPREINTE de l'instrument
+                            # qui l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et le
+                            # verdict DISPARAIT. Le couple declare ci-dessous
+                            # est celui de l'instrument de la BRANCHE ; le
+                            # rebasage sur l'instrument FUSIONNE (identite et
+                            # empreinte) est le commit qui suit, qui nomme la
+                            # fusion elle-meme.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
                                         "@7a8cb72a1c1617667e6850c0fe6069367af661e6"),

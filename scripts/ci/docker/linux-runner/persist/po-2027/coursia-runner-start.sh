@@ -67,6 +67,8 @@ export COURSIA_RUNNER_TOOLCACHE_VOLUME="coursia-runner-toolcache"
 #     4 slots x 4 Go   = 16 384 Mo                -> COURSIA_RUNNER_BUDGET_GB=16
 #     4 slots x 2 vCPU = 8 vCPU sur 20 (40 %)     -> COURSIA_RUNNER_CPU_BUDGET=10
 #     slice : MemoryHigh=16G, MemoryMax=18G, MemorySwapMax=0 (mur kernel)
+#   MAJ 2026-10-25 13:45 : N=5 (5 x 4 Go = 20 480 Mo -> BUDGET_GB=20 ;
+#   5 x 2 vCPU = 10 sur 20 = plafond exact de la garde c1843 ; slice 20G/22G).
 # La VM WSL est plafonnee a 32 Go (.wslconfig) et l'hote a 63,6 Go : 18 Go de
 # CI laissent 13 Go dans la VM aux lanes interactives, et >= 45 Go a Windows.
 #
@@ -79,7 +81,7 @@ export COURSIA_RUNNER_TOOLCACHE_VOLUME="coursia-runner-toolcache"
 # Aucune jambe coursia-waiter n'est installee sur cette machine (dispatch
 # ai-01 du 2026-10-24) : la famine se traite par des slots d'execution, pas
 # par des places dans la file.
-export COURSIA_RUNNER_BUDGET_GB=16
+export COURSIA_RUNNER_BUDGET_GB=20
 export COURSIA_RUNNER_CPU_BUDGET=10
 export COURSIA_RUNNER_CPUS=2
 export COURSIA_RUNNER_MEMORY=4g
