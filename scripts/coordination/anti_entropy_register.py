@@ -583,16 +583,55 @@ REGISTRE: tuple[Entree, ...] = (
                             # porte l'IDENTITE et l'EMPREINTE de l'instrument
                             # qui l'a produite, et sans rebasage la comparaison
                             # tombe sur « reference transverse refusee » et le
-                            # verdict DISPARAIT. Le couple declare ci-dessous
-                            # est celui de l'instrument de la BRANCHE ; le
-                            # rebasage sur l'instrument FUSIONNE (identite et
-                            # empreinte) est le commit qui suit, qui nomme la
-                            # fusion elle-meme.
+                            # verdict DISPARAIT.
+                            #
+                            # Ce que la fusion ajoute a l'instrument : une
+                            # seule ligne (`git -c core.quotePath=false` dans
+                            # `_git`), qui porte sur la FORME des chemins
+                            # rendus, pas sur leur lecture ni sur leur
+                            # classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre aligne
+                            # (`origin/main` a 548f6dd2a693, la meme commande,
+                            # `--base origin/main --json`), l'instrument
+                            # d'AVANT (celui de la branche, lecture fluide) et
+                            # celui d'APRES (l'instrument fusionne) rendent le
+                            # MEME inventaire -- 2 737 entrees, `ambigu` = 4,
+                            # `conforme` = 2 611, `exception` = 122,
+                            # `rename_proposed` = 0, denominateur 2 737 -- et
+                            # les 2 737 entrees sont identiques octet pour
+                            # octet (empreinte SHA-256 de la liste des entrees,
+                            # JSON canonique `sort_keys=True` et
+                            # `ensure_ascii=False` :
+                            # 5b9b182a0e3fc464c6970d8675fe8f9671f8fa73c9f1dbb1629b640e8751e504
+                            # dans les DEUX sorties ; les DEUX rendus ont la
+                            # meme taille, 1 710 654 octets) ; le SEUL bloc
+                            # qui differe est `instrument.blob`
+                            # (d6e5e605763c6b6ab25535de75ef2c66d5aabb4b ->
+                            # 144ad59bb8f28ab96719e30e90c5309364b58895), qui
+                            # nomme precisement l'instrument employe. Le reste
+                            # du JSON -- `baseline`, `denominator`, `ref`,
+                            # `by_classification`, `entries` -- est identique
+                            # cle par cle. La valeur de reference est donc
+                            # CONSERVEE (0.0, point du 2026-12-08) : l'ecart
+                            # 0 -> 4 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas
+                            # documente au huitieme rebasage.
+                            #
+                            # L'identite declaree est celle de la FUSION
+                            # elle-meme : c'est le premier commit ou ce code
+                            # existe, et c'est donc la seule identite qui
+                            # designe exactement l'instrument mesure. Le sha
+                            # de branche meurt au squash -- l'EMPREINTE
+                            # (sha256 du CODE, commentaires et lignes vides
+                            # retires) est la voie qui tient apres la fusion.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@7a8cb72a1c1617667e6850c0fe6069367af661e6"),
-                            empreinte=("4ab7ee62d73f9796331c60a6035e4896"
-                                       "85ecb1151b37fe7387b3a1899d7197ab")),
+                                        "@9e9990384995ca35b2f40428bc29c839df9803d2"),
+                            empreinte=("d16471bf7f211f66d61eb8b88d529bffe"
+                                       "46a9e5d430b09564b3368e20d94a989")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
