@@ -12,6 +12,16 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 - Vous creusez un palier : ouvrez 02b pour un diagnostic ou l'instrumentation après 11 pour mesurer le temps de calcul ; après 13 et 16, le capstone confronte les filtres des deux carnets sur un cadre commun.
 - Vous cherchez la recherche en cours : essayez le problème inverse de percolation après les modèles hiérarchiques.
 
+### Trois vérifications à garder d’un modèle au suivant
+
+Dans le cas de la pièce, on peut encore calculer à la main ce que l’on devrait apprendre en observant un lancer de plus. Gardez cette possibilité de contrôle aussi longtemps que vous le pouvez.
+
+- **Avant les données**, simulez avec les lois proposées. Un modèle de mesures peut-il produire des valeurs physiquement impossibles ? Une distribution très large sur une échelle logarithmique peut déjà privilégier des ordres de grandeur surprenants.
+- **Pendant l’inférence**, comparez les chaînes. Dans un [mélange de gaussiennes](PyMC-02-Gaussian-Mixtures.ipynb), échanger les noms de deux composantes peut préserver la distribution observable. Avant de modifier le réglage de l’échantillonneur, cherchez dans [le diagnostic du modèle](PyMC-02b-Debugging-Python.ipynb) si vous tentez de distinguer deux explications équivalentes.
+- **Après l’inférence**, simulez de nouvelles observations. Dans un [modèle hiérarchique](PyMC-11-Modeles-Hierarchiques.ipynb), distinguez la prochaine mesure dans un groupe connu et la première mesure dans un nouveau groupe. La seconde exige aussi de représenter ce que vous ignorez encore du groupe.
+
+Une chaîne qui explore bien la distribution demandée peut ainsi révéler les défauts du modèle qui la définit.
+
 ## Parcours principal — licence et master
 
 ### Des observations au graphe — licence
@@ -86,6 +96,12 @@ Le [capstone des modèles bayésiens dynamiques](PyMC-16b-Modeles-Bayesiens-Dyna
 **Processus gaussien (15).** La carte de gauche montre la frontière entre le centre et la couronne ; celle de droite, l'incertitude sur la fonction latente. Le titre de l'illustration indique « probit » ; le modèle Python du carnet utilise un lien logistique. Il s'agit ici du modèle dense, pas de l'approximation spectrale.
 
 ![Probabilité prédite et écart-type de la fonction latente sur une couronne](assets/readme/pymc15-sparse-gp.png)
+
+### Retrouver la trajectoire sans regarder l’avenir
+
+Masquez toutes les observations postérieures à une date. Avant la mesure du jour, vous prédisez l’état. Avec la mesure du jour, vous le filtrez. Rétablissez les mesures ultérieures et estimez de nouveau ce même état passé. Vous venez de pratiquer le lissage.
+
+Le [modèle de Markov caché](PyMC-13-Sequences.ipynb) et le [filtre de Kalman](PyMC-16-Kalman-Filter.ipynb) réalisent cette progression avec des états discrets et continus. [Le carnet qui les réunit](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) reprend du code des deux voisins, en conserve les empreintes et examine aussi le passage au non-linéaire. Vérifiez la convention sur le premier état avant de superposer les courbes. La [contrepartie en C#](../Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) exploite le cas linéaire gaussien pour contrôler le moteur par une autre méthode.
 
 ## Installation et ressources — pratique
 
