@@ -265,9 +265,12 @@ def test_en_tete_publie_n_invite_qu_a_ce_que_la_recolte_lit():
         ({"last_export_at": "2026-12-15T18:00:00Z", "last_harvest_at": "2026-12-15T17:00:00Z"},
          "antérieure au dernier export"),
         ({"last_harvest_at": "2026-12-15T18:00:00Z", "last_publish_at": "2026-12-15T18:00:00Z"},
-         "depuis la dernière publication"),
+         "depuis le dernier écritage"),
         ({"last_harvest_at": "2026-12-15T18:00:00Z", "last_publish_at": "2026-12-15T19:00:00Z"},
-         "depuis la dernière publication"),
+         "depuis le dernier écritage"),
+        # Une insertion de section est un écritage du Doc : la garde s'y applique.
+        ({"last_harvest_at": "2026-12-15T18:00:00Z", "last_insert_section_at": "2026-12-15T19:00:00Z"},
+         "depuis le dernier écritage"),
         ({"last_harvest_at": "2026-12-15T18:00:00"}, "illisible"),
         ({"last_harvest_at": "hier"}, "illisible"),
         ({"last_harvest_at": ["2026-12-15T18:00:00Z"]}, "illisible"),
@@ -633,6 +636,363 @@ def test_status_ne_revele_aucune_valeur_de_configuration(cfg, env, capsys):
     rapport = json.loads(texte)
     assert rapport["account_configured"] and rapport["doc_id_configured"]
     assert rapport["publish_guard"]["allowed"] is False
+
+
+# --- insertion de section (fonctions pures) -------------------------------
+
+SECTION_MD = (
+    "## N — Section ajoutée\n\n"
+    "Intro de la section ajoutée.\n\n"
+    "*Dossier : ligne 1.*\n\n"
+    "**Ta réponse** :\n"
+)
+
+
+def _docx_body(path: Path, paragraphs: list[tuple[str | None, str]]) -> str:
+    """Le corps HTML du DOCX synthétique donné."""
+    return core.document_body_html(core.docx_document(make_docx(path, paragraphs).read_bytes()))
+
+
+def test_document_body_html_rend_les_titres_les_paragraphes_et_les_listes(tmp_path):
+    body = _docx_body(tmp_path / "d.docx", [
+        ("Heading1", "Titre"),
+        (None, "Paragraphe"),
+        ("ListParagraph", "Premier point"),
+        ("ListParagraph", "Second point"),
+        (None, "Après la liste"),
+    ])
+    assert "<h1>Titre</h1>" in body
+    assert "<p>Paragraphe</p>" in body
+    assert "<li>Premier point</li>" in body and "<li>Second point</li>" in body
+    assert body.index("<p>Paragraphe</p>") < body.index("<ul>")
+    assert body.index("</ul>") < body.index("<p>Après la liste</p>")
+
+
+def test_document_body_html_echappe_le_texte_et_conserve_les_runs(tmp_path):
+    body = _docx_body(tmp_path / "d.docx", [(None, "a < b & c")])
+    assert "<p>a &lt; b &amp; c</p>" in body
+
+
+def test_document_outline_ne_rend_que_les_titres(tmp_path):
+    body = _docx_body(tmp_path / "d.docx", [
+        ("Heading1", "Titre"),
+        (None, "Texte"),
+        ("Heading2", "Section"),
+        ("Heading3", "Fiche"),
+    ])
+    assert core.document_outline(body) == ["Titre", "Section", "Fiche"]
+
+
+def test_render_section_html_refuse_une_section_vide_ou_sans_titre():
+    with pytest.raises(core.OrganError):
+        core.render_section_html("   \n  ")
+    with pytest.raises(core.OrganError):
+        core.render_section_html("Du texte sans titre.\n")
+
+
+def test_render_section_html_tire_le_titre_du_markdown_et_le_rend_insérable():
+    html = core.render_section_html(SECTION_MD)
+    assert "<h2 id=\"section-inseree\">N — Section ajoutée</h2>" in html
+    assert "Intro de la section ajoutée." in html
+    assert html.rstrip().endswith("<hr/>")
+
+
+def test_render_section_html_accepte_un_titre_explicite():
+    html = core.render_section_html("Du corps sans titre.\n", title="Titre forcé")
+    assert "<h2 id=\"section-inseree\">Titre forcé</h2>" in html
+
+
+def test_insert_section_html_preserve_le_document_autour_du_bloc():
+    avant = "<html><body><p>Avant</p></body></html>"
+    section = core.render_section_html(SECTION_MD)
+    apres = core.insert_section_html(avant, section)
+    assert apres.startswith("<html><body><p>Avant</p>")
+    assert apres.endswith("</body></html>")
+    assert "<!-- section-inseree: debut -->" in apres
+    assert "<!-- section-inseree: fin -->" in apres
+    assert apres.index("Avant") < apres.index("section-inseree: debut")
+    assert apres.index("section-inseree: fin") < apres.index("</body>")
+
+
+def test_insert_section_html_refuse_une_section_vide():
+    with pytest.raises(core.OrganError):
+        core.insert_section_html("<html><body></body></html>", "   ")
+
+
+def test_split_inserted_sections_reconstitue_le_document_d_origine():
+    avant = "<html><body><p>Avant</p></body></html>"
+    section = core.render_section_html(SECTION_MD)
+    apres = core.insert_section_html(avant, section)
+    sans, blocs = core.split_inserted_sections(apres)
+    assert len(blocs) == 1 and "Section ajoutée" in blocs[0]
+    assert sans.replace("\n", "") == avant.replace("\n", "")
+
+
+def test_split_inserted_sections_ne_cible_qu_un_document_sans_bloc():
+    corps = "<html><body><p>Rien</p></body></html>"
+    sans, blocs = core.split_inserted_sections(corps)
+    assert blocs == [] and sans == corps
+
+
+def test_section_presence_compare_le_texte_et_non_les_balises():
+    avant = "<html><body><p>Avant</p></body></html>"
+    section = core.render_section_html(SECTION_MD)
+    apres = core.insert_section_html(avant, section)
+    assert core.section_presence(apres, section) is True
+    # Le DOCX ré-exporté ne porte pas les mêmes attributs : le texte suffit.
+    reexporte = (
+        "<html><body><h2>N — Section ajoutée</h2>"
+        "<p>Intro de la section ajoutée.</p>"
+        "<p><em>Dossier : ligne 1.</em></p>"
+        "<p><strong>Ta réponse</strong> :</p></body></html>"
+    )
+    assert core.section_presence(reexporte, section) is True
+    # Une insertion partielle (le titre sans le corps) n'est pas vérifiée.
+    partiel = "<html><body><h2>N — Section ajoutée</h2></body></html>"
+    assert core.section_presence(partiel, section) is False
+    assert core.section_presence(reexporte, "<h2>Autre</h2>") is False
+
+
+def test_check_insert_preserves_document_accepte_l_insertion_et_refuse_la_perte():
+    avant = ["Titre", "Section"]
+    section = core.render_section_html(SECTION_MD)
+    core.check_insert_preserves_document(avant, avant + ["N — Section ajoutée"], section)
+    with pytest.raises(core.OrganError):
+        core.check_insert_preserves_document(avant, ["Titre"], section)
+    with pytest.raises(core.OrganError):
+        core.check_insert_preserves_document(avant, avant + ["Autre"], section)
+
+
+# --- insertion de section (CLI, transport simulé) -------------------------
+
+
+def _section_file(tmp_path: Path) -> str:
+    path = tmp_path / "section.md"
+    path.write_text(SECTION_MD, encoding="utf-8")
+    return str(path)
+
+
+class DriveAvecDocx(FakeDrive):
+    """Transport simulé qui rejoue l'aller-retour : le Doc publié est ré-exporté.
+
+    Le premier export rend le Doc d'origine ; la publication enregistre le
+    contenu publié ; l'export qui suit rend un DOCX **reconstitué** depuis ce
+    contenu, comme le ferait Google Docs. C'est ce qui permet d'éprouver la
+    vérification d'après écriture pour de bon.
+    """
+
+    def __init__(self, source: Path, workdir: Path) -> None:
+        super().__init__(text="Successfully updated file: registre")
+        self.source = source
+        self.workdir = workdir
+        self.exports = 0
+        self.published = ""
+
+    def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+        self.calls.append((tool, arguments))
+        if tool == mod.TOOL_PUBLISH:
+            self.published = arguments["content"]
+            return self.result
+        if tool == mod.TOOL_EXPORT:
+            self.exports += 1
+            if self.exports == 1:
+                chemin = self.source
+            else:
+                chemin = self.workdir / "reexporte.docx"
+                _docx_depuis_html(chemin, self.published)
+            return mod.ToolResult(text=f"File downloaded successfully!\nSaved to: {chemin}")
+        return self.result
+
+
+def _docx_depuis_html(chemin: Path, body_html: str) -> Path:
+    """Reconstitue un DOCX depuis un corps HTML (titres et paragraphes)."""
+    paragraphs: list[tuple[str | None, str]] = []
+    for match in re.finditer(
+        r"<h([1-6])[^>]*>(.*?)</h\1>|<p[^>]*>(.*?)</p>|<li[^>]*>(.*?)</li>",
+        body_html, re.DOTALL,
+    ):
+        niveau, titre, paragraphe, item = match.groups()
+        if niveau:
+            paragraphs.append((f"Heading{niveau}", _texte_de(titre)))
+        elif paragraphe is not None:
+            paragraphs.append((None, _texte_de(paragraphe)))
+        elif item is not None:
+            paragraphs.append(("ListParagraph", _texte_de(item)))
+    return make_docx(chemin, paragraphs)
+
+
+def _texte_de(markup: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", markup)).strip()
+
+
+def test_insert_section_dry_run_lit_le_doc_ecrit_le_html_et_n_ecrit_pas(cfg, env, tmp_path, capsys):
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    html_out = tmp_path / "apercu.html"
+    argv = ["insert-section", "--section", _section_file(tmp_path),
+            "--dry-run", "--html-out", str(html_out), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == 0
+    rapport = json.loads(capsys.readouterr().out)
+    assert rapport["called"] is False and rapport["inserted"] is True
+    # Le Doc synthétique porte cinq titres (deux sections, trois fiches).
+    assert rapport["sections_before"] == 5 and rapport["sections_after"] == 6
+    # Le Doc a été exporté (lecture), jamais écrit.
+    assert [outil for outil, _ in fake.calls] == [mod.TOOL_EXPORT]
+    page = html_out.read_text(encoding="utf-8")
+    assert "N — Section ajoutée" in page
+    assert page.index("A — Section") < page.index("N — Section ajoutée")
+    assert not _state(cfg, env).exists()
+
+
+def test_insert_section_publie_le_doc_preserve_et_verifie_apres_ecriture(cfg, env, tmp_path, capsys):
+    _etat_recolte_fraiche(cfg, env)  # la garde autorise : l'insertion s'écrit
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path),
+            "--html-out", str(tmp_path / "apercu.html"), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == 0
+    rapport = json.loads(capsys.readouterr().out)
+    assert rapport["called"] is True and rapport["verified"] is True
+    assert rapport["guard"]["allowed"] is True
+    outils = [outil for outil, _ in fake.calls]
+    assert outils == [mod.TOOL_EXPORT, mod.TOOL_PUBLISH, mod.TOOL_EXPORT]
+    _, arguments = fake.calls[1]
+    assert arguments["file_id"] == DOC_ID and arguments["mode"] == "replace"
+    assert arguments["source_format"] == "html"
+    contenu = arguments["content"]
+    # Le contenu existant est préservé : chaque section d'origine est encore là.
+    for titre in ("A — Section", "Lane Q1 — Première question", "B — Section"):
+        assert titre in contenu
+    assert "N — Section ajoutée" in contenu
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    evenement = state["history"][-1]
+    # Deux événements : l'écriture, puis la vérification d'après écriture.
+    assert [e["action"] for e in state["history"]][-2:] == [
+        "insert_section", "insert_section_verified"
+    ]
+    assert evenement["action"] == "insert_section_verified" and evenement["verified"] is True
+    assert state["last_insert_section_sections_before"] == 5
+    assert state["last_insert_section_sections_after"] == 6
+    assert state["last_insert_section_verified_at"]
+
+
+def test_insert_section_refuse_tant_qu_une_recolte_ne_pas_suivre(cfg, env, tmp_path, capsys):
+    """La republication écrase le Doc : la garde « récolter avant écrire » s'y applique."""
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_REFUSED
+    assert fake.calls == []
+    assert "récolte" in capsys.readouterr().err
+    assert not _state(cfg, env).exists()
+
+
+def test_insert_section_force_passe_outre_la_garde_et_le_dit(cfg, env, tmp_path):
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--force", "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_OK
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert state["last_insert_section_forced"] is True
+
+
+def test_insert_section_refuse_un_doc_cible_avec_un_espace(cfg, env, tmp_path, capsys):
+    fake = FakeDrive()
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv + ["--doc-id", "doc avec espace"], call_tool=fake, environ=env) \
+        == mod.EXIT_ERROR
+    assert fake.calls == []
+    assert "espace" in capsys.readouterr().err
+
+
+def test_insert_section_refuse_une_section_illisible_ou_vide(cfg, env, tmp_path, capsys):
+    fake = FakeDrive()
+    argv = ["insert-section", "--section", str(tmp_path / "absent.md"), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    vide = tmp_path / "vide.md"
+    vide.write_text("   \n", encoding="utf-8")
+    assert mod.main(["insert-section", "--section", str(vide), "--config", cfg],
+                    call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+
+
+def test_insert_section_echoue_sans_ecrire_si_le_doc_ne_se_verifie_pas(cfg, env, tmp_path, capsys):
+    """Un export qui ne porte pas la section après écriture : rien n'est déclaré fait."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = answered_docx(tmp_path / "source.docx")
+    vide = tmp_path / "vide.docx"
+    make_docx(vide, [(None, "Sans rapport")])
+
+    class Compare(FakeDrive):
+        """Le premier export renvoie le Doc, le second un Doc sans la section."""
+
+        def __init__(self) -> None:
+            super().__init__(text="Successfully updated file: registre")
+            self.exports = 0
+
+        def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+            self.calls.append((tool, arguments))
+            if tool == mod.TOOL_EXPORT:
+                self.exports += 1
+                chemin = docx if self.exports == 1 else vide
+                return mod.ToolResult(text=f"File downloaded successfully!\nSaved to: {chemin}")
+            return self.result
+
+    fake = Compare()
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert "insertion non vérifiée" in capsys.readouterr().err
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert state["last_insert_section_at"]
+    assert state.get("last_insert_section_verified") is None
+
+
+def test_insert_section_inscrit_l_echec_du_transport(cfg, env, tmp_path):
+    """La publication refusée est inscrite : la tentative est tracée."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = answered_docx(tmp_path / "source.docx")
+
+    class Refus(DriveAvecDocx):
+        def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+            if tool == mod.TOOL_PUBLISH:
+                self.calls.append((tool, arguments))
+                return mod.ToolResult(text="refus", is_error=True)
+            return super().__call__(tool, arguments)
+
+    fake = Refus(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert state["last_insert_section_ok"] is False
+    assert state["history"][-1]["action"] == "insert_section"
+    assert state.get("last_insert_section_verified_at") is None
+
+
+def test_insert_section_refuse_l_export_si_le_transport_echoue(cfg, env, tmp_path):
+    """Un export en échec : rien n'est écrit dans le Doc, rien n'est inscrit."""
+    _etat_recolte_fraiche(cfg, env)
+    fake = FakeDrive(text="**ACTION REQUIRED: Google Authentication Needed**",
+                     is_error=True)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert [outil for outil, _ in fake.calls] == [mod.TOOL_EXPORT]
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    # L'export ayant échoué, aucun événement d'écriture n'est inscrit.
+    assert "history" not in state and "last_insert_section_at" not in state
+
+
+def test_insert_section_utilise_le_doc_id_de_la_configuration_sans_le_leaker(cfg, env, tmp_path, capsys):
+    _etat_recolte_fraiche(cfg, env)
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == 0
+    for _, arguments in fake.calls:
+        assert arguments["file_id"] == DOC_ID
+    # Aucun identifiant de Doc ni de compte dans la sortie lisible.
+    sortie = capsys.readouterr().out
+    assert DOC_ID not in sortie and _account() not in sortie
 
 
 # --- aucune valeur sensible en littéral ----------------------------------

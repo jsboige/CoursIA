@@ -27,6 +27,37 @@ def test_machine_account_connu():
     assert gh_identity.machine_account("myia-po-2025") == "myia-po-2025"
 
 
+def test_la_cartographie_nomme_tous_les_sieges_sans_compte_reel():
+    """La CARTOGRAPHIE porte l'identite de chaque siege, reel ou non (#33010).
+
+    Un siege dont le login n'existe pas encore sur GitHub a quand meme une
+    identite : c'est celle que la garde d'identite de PR doit reconnaitre.
+    """
+    for siege in gh_identity.SIEGES_SANS_COMPTE_REEL:
+        assert gh_identity.machine_account(siege) == siege
+    # ... et la table des comptes REELS ne les porte pas : c'est la question
+    # du jeton, pas celle de l'identite.
+    for siege in gh_identity.SIEGES_SANS_COMPTE_REEL:
+        assert siege not in gh_identity.HOST_ACCOUNTS
+
+
+def test_le_jeton_refuse_un_siege_sans_compte_reel(monkeypatch):
+    """Un siege sans compte REEL ne resout pas de jeton machine (#33010).
+
+    Le compte 404 ne peut pas fournir de jeton : le siege est un siege a App
+    (plan #17437), et l'echec le dit au lieu de laisser croire a un compte.
+    """
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.delenv("COURSIA_GH_ACCOUNT", raising=False)
+    monkeypatch.setattr(gh_identity, "machine_account",
+                        lambda *a, **k: "myia-po-2025")
+    with pytest.raises(gh_identity.GhIdentityError) as exc:
+        gh_identity.resolve_gh_token()
+    msg = str(exc.value)
+    assert "myia-po-2025" in msg
+    assert "App" in msg or "APP" in msg
+
+
 def test_machine_hostname_normalise(monkeypatch):
     monkeypatch.setenv("COMPUTERNAME", "MyIA-PO-2023")
     assert gh_identity.machine_hostname() == "myia-po-2023"

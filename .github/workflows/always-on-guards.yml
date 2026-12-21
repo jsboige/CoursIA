@@ -275,6 +275,10 @@ jobs:
       - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest)"
         run: pip install --quiet pyyaml Pillow pytest
 
+      # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
+      - name: "Vérifier les références à la liste d’exemption G-VAR-3"
+        run: python scripts/ci/check_variation_exemptions.py
+
       - name: "Vérifier les motifs des listings Quarto (#25680)"
         run: python scripts/ci/check_quarto_listings.py
 
