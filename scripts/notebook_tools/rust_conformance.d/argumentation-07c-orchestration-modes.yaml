@@ -1,0 +1,242 @@
+# Conformité différentielle de Argumentation-07c-Orchestration-Modes (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+- name: "Argumentation-07c-Orchestration-Modes"
+  family: "SymbolicAI/ArgumentAnalysis"
+  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb
+  measures:
+    - id: c2_seg1
+      description: "Sortie de la cellule 2, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*(?m:^run\\ under_budget\\ \\ \\ budget=\\ \\d+(?:[.,]\\d+)?s\\ cout=\\$0\\.5504\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*(?m:^run\\ under_budget\\ \\ \\ budget=\\ \\d+(?:[.,]\\d+)?s\\ cout=\\$0\\.5504\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c2_seg2
+      description: "Sortie de la cellule 2, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A(?:.*?)(?m:^run\\ under_budget\\ \\ \\ budget=\\ \\d+(?:[.,]\\d+)?s\\ cout=\\$0\\.5504\\r?$)(?:.*?)(?m:^run\\ calibrated\\ \\ \\ \\ \\ budget=\\ \\d+(?:[.,]\\d+)?s\\ cout=\\$0\\.9485\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A(?:.*?)(?m:^run\\ under_budget\\ \\ \\ budget=\\ \\d+(?:[.,]\\d+)?s\\ cout=\\$0\\.5504\\r?$)(?:.*?)(?m:^run\\ calibrated\\ \\ \\ \\ \\ budget=\\ \\d+(?:[.,]\\d+)?s\\ cout=\\$0\\.9485\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_seg1
+      description: "Sortie de la cellule 4, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\|\\ `pipeline_standard`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 6/15\\ \\|\\ oui\\ \\|\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\|\\ `pipeline_standard`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 6/15\\ \\|\\ oui\\ \\|\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_seg2
+      description: "Sortie de la cellule 4, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A(?:.*?)(?m:^\\|\\ `pipeline_standard`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 6/15\\ \\|\\ oui\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_light`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_full`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 7/17\\ \\|\\ oui\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversational`\\ \\|\\ mode\\ satisfait\\ d'un\\ travail\\ partiel\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 1/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversation_deterministic`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_bridge`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 2/4\\ \\|\\ oui\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_delegation`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 1/5\\ \\|\\ oui\\ \\|\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A(?:.*?)(?m:^\\|\\ `pipeline_standard`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 6/15\\ \\|\\ oui\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_light`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_full`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 7/17\\ \\|\\ oui\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversational`\\ \\|\\ mode\\ satisfait\\ d'un\\ travail\\ partiel\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 1/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversation_deterministic`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_bridge`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 2/4\\ \\|\\ oui\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_delegation`\\ \\|\\ tue\\ par\\ le\\ filet\\ du\\ harnais\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 1/5\\ \\|\\ oui\\ \\|\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_seg1
+      description: "Sortie de la cellule 6, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A(?:.*?)(?m:^pipeline_standard\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)\\s*(.*?)\\s*(?m:^conversational\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A(?:.*?)(?m:^pipeline_standard\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)\\s*(.*?)\\s*(?m:^conversational\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_seg2
+      description: "Sortie de la cellule 6, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A(?:.*?)(?m:^pipeline_standard\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)(?:.*?)(?m:^conversational\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A(?:.*?)(?m:^pipeline_standard\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)(?:.*?)(?m:^conversational\\ \\(duree\\ \\d+(?:[.,]\\d+)?\\ s\\)\\ :\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_seg1
+      description: "Sortie de la cellule 12, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\|\\ `pipeline_standard`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 15/15\\ \\|\\ non\\ \\|\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\|\\ `pipeline_standard`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 15/15\\ \\|\\ non\\ \\|\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_seg2
+      description: "Sortie de la cellule 12, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A(?:.*?)(?m:^\\|\\ `pipeline_standard`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 15/15\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_light`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_full`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 17/17\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversational`\\ \\|\\ mode\\ satisfait\\ d'un\\ travail\\ partiel\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 2/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversation_deterministic`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_bridge`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 4/4\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_delegation`\\ \\|\\ mode\\ satisfait\\ d'un\\ travail\\ partiel\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/5\\ \\|\\ non\\ \\|\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A(?:.*?)(?m:^\\|\\ `pipeline_standard`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 15/15\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_light`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `pipeline_full`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 17/17\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversational`\\ \\|\\ mode\\ satisfait\\ d'un\\ travail\\ partiel\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 2/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `conversation_deterministic`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/3\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_bridge`\\ \\|\\ phases\\ completes,\\ mode\\ satisfait\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 4/4\\ \\|\\ non\\ \\|\\r?$)(?:.*?)(?m:^\\|\\ `hierarchical_delegation`\\ \\|\\ mode\\ satisfait\\ d'un\\ travail\\ partiel\\ \\|\\ \\d+(?:[.,]\\d+)?\\ s\\ \\|\\ 3/5\\ \\|\\ non\\ \\|\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^pipeline_standard\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^pipeline_light\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ inchange\\ \\ \\ \\ \\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^pipeline_full\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^conversational\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ inchange\\ \\ \\ \\ \\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^conversation_deterministic\\ inchange\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^hierarchical_bridge\\ \\ \\ \\ \\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^hierarchical_delegation\\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^pipeline_standard\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^pipeline_light\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ inchange\\ \\ \\ \\ \\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^pipeline_full\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^conversational\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ inchange\\ \\ \\ \\ \\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^conversation_deterministic\\ inchange\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^hierarchical_bridge\\ \\ \\ \\ \\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^hierarchical_delegation\\ \\ \\ \\ FILET\\ BASCULE\\ \\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\ \\->\\ \\ \\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 14 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python (cellule entière : le budget dérivé 1081 s et les durées viennent des mesures embarquées, déterministes, comparées en égalité stricte ; revue Hermes P3-1 sur #32888)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 1 : « pipeline_standard            bascule=True 180.01 -> 461.36 s » contre « Verdicts sous-budget : {} » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 21 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 22 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
