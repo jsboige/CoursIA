@@ -58,7 +58,7 @@ La route `POST /nlp/viterbi` attend un objet JSON. L’exemple ci-dessous repren
 | `states` et `observations` | Deux listes non vides. Les états ont des noms distincts. L'ordre des observations est chronologique. |
 | `pi` | Un poids non négatif par état, dans l'ordre de `states`. Le module vérifie la somme à 10⁻⁶ près. |
 | `A` | Matrice carrée de poids non négatifs. La ligne désigne l'état de départ, la colonne celui d'arrivée. |
-| `B` | Un dictionnaire de poids non négatifs par état, indexé par symbole observé. |
+| `B` | Pour chaque état, `B[etat][symbole]` donne le poids d’émission du symbole observé. Il doit être non négatif. Dans un modèle normalisé, il représente la probabilité de ce symbole sachant l’état. |
 
 Le module laisse à l’appelant le contrôle de la somme des lignes de `A` et de `B`. Avant de prendre les logarithmes, il ramène tout poids inférieur à 10⁻⁹ à ce seuil, y compris les zéros et les émissions inconnues. Ce lissage peut donc redonner du poids à un chemin que le modèle excluait. Vérifiez aussi `n_states` et `n_observations` dans la réponse pour retrouver les dimensions de l'expérience.
 
@@ -79,9 +79,9 @@ Le contrat prévoit HTTP 200 avec un objet JSON. La sortie ci-dessous est celle 
 
 - `best_path` donne la suite d’états qui maximise le poids conjoint du chemin et des observations.
 - `best_path_log_prob` est le logarithme naturel de ce poids maximal.
-- `observation_log_prob` est le logarithme naturel de la somme des poids de tous les chemins. Pour un modèle probabiliste normalisé dont le lissage ne modifie aucun poids, c’est le logarithme de la vraisemblance des observations.
+- `observation_log_prob` est le logarithme naturel de la somme des poids de tous les chemins. Pour un modèle probabiliste normalisé dont le lissage ne modifie aucun poids, c’est le logarithme de la vraisemblance des observations, `log P(observations | modèle)`.
 
-Pour les erreurs de validation traitées, comme une clé manquante, des longueurs incompatibles ou un poids négatif, le calcul renvoie `status: invalid` et un champ `error`. Un symbole absent de `B[état]` reçoit le poids plancher `EPS = 1e-9`.
+Pour les erreurs de validation traitées, comme une clé manquante, des longueurs incompatibles ou un poids négatif, le calcul renvoie un objet de la forme `{"status": "invalid", "error": "motif du refus"}`. Un symbole absent de `B[état]` reçoit le poids plancher `EPS = 1e-9`.
 
 ## Fichiers
 
@@ -226,4 +226,4 @@ Ajoutez une activité inconnue au milieu de la séquence. Le plancher lui donne 
 - [La construction du modèle caché](../03-HMM-Viterbi.ipynb) détaille les récurrences reprises dans le module de service.
 - [Mode HTTP de Kernel Gateway](https://jupyter-kernel-gateway.readthedocs.io/en/latest/http-mode.html) pour le traitement des cellules annotées.
 
-La feuille fait partie du chantier [AIMA-Gateway #19571](https://github.com/jsboige/CoursIA/issues/19571). Ce premier volet consacré au raisonnement probabiliste dans le temps (AIMA, chapitre 14) ajoute un carnet de service indépendant du carnet de cours, sur le modèle des pilotes GameTheory, Probas/Infer et Z3-API.
+La feuille fait partie du chantier [AIMA-Gateway #19571](https://github.com/jsboige/CoursIA/issues/19571). Ce premier volet consacré au raisonnement probabiliste dans le temps (AIMA, chapitre 14) ajoute un carnet de service indépendant du carnet de cours, sur le modèle des pilotes [GameTheory](../../GameTheory/gateway/README.md), [Probas/Infer](../../Probas/Infer/gateway/README.md) et [Z3-API](../../SymbolicAI/SMT/Z3-API/gateway/README.md).
