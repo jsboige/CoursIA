@@ -14,6 +14,18 @@ L'étape 2 montre la propagation sur ce même graphe : une fois l'Australie-Occi
 
 La suite monte en puissance : contraintes globales, ordonnancement, optimisation combinatoire, fonctionnement interne d'un solveur moderne, puis trois variantes du modèle — contraintes souples, temporelles, distribuées — et un passage au solveur SMT Z3. Chaque étape existe en deux versions jumelles, l'une en Python, l'autre en C# sous .NET Interactive : même sujet, mêmes problèmes, et de chaque côté, dès que le sujet s'y prête, un solveur reconnu plutôt qu'une réimplémentation simplifiée. L'étape 4 offre en outre un troisième jumeau en Rust (kernel evcxr), qui exécute le même moteur CP-SAT par la crate `cp_sat`. La partie s'adresse à des lecteurs qui connaissent le backtracking de la Partie 1 et lisent l'un des deux langages.
 
+## Du dessin de la carte à la structure du calcul
+
+Revenez à la Tasmanie. Vous pouvez la colorier en dernier, en premier ou à part. Son absence de voisins signifie que toute solution du continent se prolonge de trois manières. Le produit des nombres de solutions est ici la traduction d’une propriété du graphe. Ce petit détail de la carte prépare une méthode de résolution pour des problèmes bien plus grands.
+
+Dans [les fondamentaux](CSP-01-Fundamentals-Python.ipynb), distinguez trois décisions qui interviennent à des moments différents de la recherche.
+
+1. **Avant de choisir une couleur**, séparez les composantes indépendantes. Si le graphe restant est un arbre, on peut faire remonter les compatibilités des feuilles vers la racine, puis choisir les valeurs dans l’autre sens. Quand quelques sommets suffisent à couper les cycles, fixer leurs valeurs ramène à cette situation.
+2. **Quand plusieurs régions sont candidates**, comptez les couleurs encore possibles, puis les voisins qui restent à contraindre. Une région presque bloquée et une région très connectée ne coïncident pas nécessairement. Consignez laquelle votre heuristique choisit.
+3. **Après un échec**, cherchez quelles décisions ont épuisé le domaine. Le retour dirigé par les conflits peut remonter directement à une décision en cause. Avoir colorié la Tasmanie juste avant l’échec ne lui donne aucune responsabilité dans un conflit continental.
+
+La [propagation](CSP-02-Consistency-Python.ipynb) porte cette attention aux valeurs encore possibles. Les [contraintes globales](CSP-03-Advanced-Python.ipynb) ajoutent une information que le dessin des seules paires laisse difficilement voir. Si deux tâches distinctes doivent occuper deux créneaux parmi les mêmes deux possibilités, aucun des deux créneaux ne reste disponible pour une troisième tâche. On peut le constater avant de savoir qui passera en premier.
+
 ## Comment lire ce README — découverte
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue parcours principal, approfondissements et prolongements de recherche.
@@ -141,6 +153,12 @@ Les exercices reprennent le modèle sous une contrainte de budget, avec des capt
 | 4, 6 et 8 | OR-Tools CP-SAT, liaison .NET | Même solveur qu'en Python, sur le terrain où il est le plus à l'aise : intervalles et ordonnancement. |
 | 9 | Aucune : ABT et AWC sont écrits dans le carnet | Même choix qu'en Python. |
 | 10 | Z3, liaison .NET | Même solveur qu'en Python. |
+
+### Passer de la faisabilité à un arbitrage
+
+Reprenez un [atelier](CSP-04-Scheduling-Python.ipynb) dont deux opérations requièrent la même machine. Le non-chevauchement s’impose. La date de fin peut être une échéance impérative, une grandeur à [minimiser](CSP-05-Optimization-Python.ipynb) ou une préférence dont le non-respect entraîne une [pénalité](CSP-07-Soft-Python.ipynb). Faites ces trois modèles sur les mêmes données. Si l’échéance est trop serrée, le premier peut devenir impossible alors que les autres fournissent encore un calendrier.
+
+Dans la suite, les [intervalles temporels](CSP-08-Temporal-Python.ipynb) précisent les relations entre opérations. La [résolution distribuée](CSP-09-Distributed-Python.ipynb) demande qui connaît ces relations et quels échanges suffisent pour se mettre d’accord. Revenez enfin à [l’optimisation avec Z3](CSP-10-Optimisation-Z3-Python.ipynb) et à l’[hybridation LLM + CSP](CSP-06-Hybridization-Python.ipynb). Avant de comparer des durées, vérifiez que les solutions autorisées, les priorités entre objectifs et le sens des statuts rendus sont les mêmes.
 
 ## Installation — pratique, tous niveaux
 
