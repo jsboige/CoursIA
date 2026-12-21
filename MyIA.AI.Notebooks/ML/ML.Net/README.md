@@ -25,6 +25,16 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 - **Vous creusez un palier** : ouvrez la section [Approfondissements](#approfondissements) de la marche qui vous intéresse — `04b`, `05b`, `07b`, `07c`, `09b`, `09c`.
 - **Vous cherchez un contrepoint Python** : la colonne des jumeaux signale le carnet scikit-learn ou statsmodels qui traite le même concept, et les carnets Python seuls vivent dans les approfondissements.
 
+### De la ligne de données à la prédiction dans une application C#
+
+Le fichier qui contient les exemples et celui qui contient le modèle ne suffisent pas à eux seuls pour reproduire une prédiction. Il faut encore savoir comment une ligne devient un vecteur et comment le programme interprète la sortie. C’est le fil conducteur des premiers carnets.
+
+1. Dans [l’introduction](ML-01-Introduction-Python.ipynb), repérez la propriété C# qui contient la réponse attendue. Tracez ensuite dans [la préparation des données](ML-02-Data-Features-Python.ipynb) le devenir d’une colonne catégorielle jusqu’au vecteur de caractéristiques.
+2. Séparez les opérations dont les paramètres sont appris, comme le vocabulaire d’un encodeur, de celles qu’on peut appliquer à une ligne isolée. Avec [AutoML](ML-03-Entrainement-AutoML-Python.ipynb), dites quelles données ont servi à sélectionner le candidat. Réservez une mesure indépendante pour [l’évaluation](ML-04-Evaluation-Python.ipynb).
+3. Dans [la comparaison de modèles](ML-04b-ModelComparison-Validity-Python.ipynb), demandez si les candidats ont affronté les mêmes exemples et disposé des mêmes informations. Pour l’[intégration ONNX](ML-06-ONNX-Python.ipynb), donnez enfin la même observation à deux programmes et comparez dimensions, ordre des variables et scores avant la décision finale.
+
+Ce trajet est aussi une méthode de débogage. Si l’application et le carnet divergent, recherchez la première transformation qui produit deux valeurs différentes pour la même entrée.
+
 ## Objectifs d'apprentissage
 
 À l'issue de cette série, vous serez capable de :
@@ -147,6 +157,12 @@ Les notebooks 8 et 9 couvrent l'apprentissage **non-supervisé**. Le notebook 8 
 ### Phase 3 : TP Capstone (~1h)
 
 Le TP final combine tout ce qui a été appris. Il commence par une régression simple avec ML.NET pour prédire des ventes d'assurance, puis introduit la régression bayésienne via Infer.NET pour quantifier l'incertitude des prédictions. Ce notebook est le seul de la série à utiliser Infer.NET (Microsoft's probabilistic programming language pour .NET) et fait le lien avec la série [Probas/Infer](../../Probas/Infer/README.md).
+
+### Recommander un article en prédisant son identifiant
+
+La [factorisation des interactions](ML-07-Recommendation-Python.ipynb) apprend à rapprocher des utilisateurs et des articles. Avec les [identifiants sémantiques](ML-07b-SemanticIDs-Recommandation-Python.ipynb), la question devient celle du code à attribuer à un article pour que des articles voisins partagent une partie de leur description. Un système génératif peut ensuite apprendre à prédire ce code.
+
+Comparez les démonstrations de Sona en [Python](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) et en [C#](ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb). Elles résument l’historique par une moyenne et utilisent deux têtes aléatoires. Inversez l’ordre des achats. La moyenne restera identique à l’arrondi près, même si les achats récents étaient les plus informatifs. Cette expérience délimite ce que la démonstration permet de comprendre de l’architecture et ce qu’il faudrait encore entraîner et mesurer pour évaluer un véritable recommandeur séquentiel.
 
 ## Exemples concrets
 
