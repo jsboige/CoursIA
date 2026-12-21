@@ -1,47 +1,91 @@
-# Framework Composite - FamaFrench + AllWeather
+# FamaFrench et AllWeather — où passent les 20 % réservés aux facteurs ?
 
-## Description
+[↑ Projets QuantConnect](../README.md) · [Rotation factorielle](../FamaFrench/README.md) · [Allocation diversifiée](../AllWeather/README.md) · [Carnet](quantbook.ipynb) · [Version anglaise](README.en.md)
 
-Stratégie composite combinant deux approches complémentaires via le QuantConnect Algorithm Framework :
+Un portefeuille de 100 000 réserve 20 000 à une rotation entre cinq fonds d’actions. Après plusieurs années de simulation, le journal compte 343 ordres. Aucun ne porte sur ces cinq fonds. Où est passé leur budget ?
 
-1. **FamaFrench (tranche 20 %)** : Rotation d'ETF factoriels (VLUE, MTUM, SIZE, QUAL, USMV)
-   - Momentum ajusté du risque : rendement sur 12 mois hors dernier mois (`lookback` = 252 séances, 21 séances écartées), divisé par la volatilité réalisée annualisée sur 63 séances (`vol_window`)
-   - Skip-month (exclure le dernier mois pour éviter le retournement court terme)
-   - Tous les facteurs à score positif, à poids égaux ; si aucun score n'est positif, USMV seul
-   - Seul le signe du score décide. Diviser par une volatilité positive ne change pas ce signe : la sélection est celle du momentum brut, et `vol_window` n'a aucun effet sur les ordres (mesuré : le point de grille `vol_window` 126 reproduit `intent` à l'identique)
-   - Signal émis le premier jour de bourse de chaque mois
+Il est resté disponible en espèces. Les quatre fonds de la seconde stratégie ont suffi à produire toute la courbe de performance. Pour comprendre pourquoi le ratio de Sharpe a si peu changé lorsqu’on a enfin investi les 20 000, il faut distinguer la décision d’achat, la part de capital qu’elle mobilise et la manière dont on mesure le risque.
 
-2. **AllWeather (tranche 80 %)** : Allocation statique multi-actifs (SPY 30 %, IEF 30 %, GLD 30 %, XLP 10 %)
-   - Portefeuille « All Weather » inspiré de Ray Dalio (simplifié, sans TLT)
-   - Signal émis le premier jour de bourse de chaque mois
+## Comment lire ce README — Découverte
 
-Le modèle de construction de portefeuille (`MultiStrategyPCM`) répartit le capital entre les deux tranches et rééquilibre tous les 31 jours. Le code ne contient ni seuil de dérive ni sélection des deux meilleurs facteurs.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Suivez [une répartition mensuelle](#objectif--suivre-le-capital-jusquaux-fonds), vérifiez [les données du carnet](#fichiers--du-carnet-à-la-simulation) et comparez [les résultats sur les mêmes séances](#mesures--lapport-des-facteurs). Les expériences de contrôle et les anciens chiffres se déplient en fin de page.
 
-## Principe de conception clé
+## Objectif — suivre le capital jusqu’aux fonds
 
-**PAS de chevauchement entre univers** : ETF factoriels (facteurs actions) vs actifs traditionnels (actions/obligations/or). Cela crée une vraie diversification :
-- FamaFrench : exposition aux facteurs actions (value, momentum, size, quality, low-vol)
-- AllWeather : allocation macro (actions, obligations, or, défensif)
+La poche AllWeather reçoit 80 % du capital. Elle consacre 30 % de cette somme à chacun des fonds SPY, IEF et GLD, puis 10 % à XLP. Les cibles dans le portefeuille entier valent donc 24 %, 24 %, 24 % et 8 %. Les 20 % restants dépendent du signal de la poche factorielle.
 
-**Important** : FamaFrench utilise le momentum ajusté du risque UNIQUEMENT (pas de filtre SMA200). AllWeather gère la défense via son allocation statique. C'est le mode `intent`, par défaut depuis #19621.
+Les cinq candidats sont VLUE (valorisation), MTUM (momentum), SIZE (taille), QUAL (qualité) et USMV (faible volatilité). Si seuls VLUE et QUAL ont un score positif, ils reçoivent chacun 10 % du portefeuille. Un troisième score positif réduirait les trois parts à environ 6,67 %. On retient **tous les scores positifs**, à parts égales. Les deux poches ont des symboles distincts mais partagent une exposition aux actions.
 
-**Défaut corrigé par #19621.** `alpha_models.py` contient aussi un filtre de régime sur la SMA200 de SPY, qui contredit ce principe. Avant #19621, ce filtre n'était jamais créé : SPY n'appartient pas à l'univers de la tranche FamaFrench, et la tranche n'émettait donc aucun signal. Elle restait en liquide pendant tout le backtest, et le composite valait 80 % d'AllWeather et 20 % de liquide. Ce comportement reste disponible sous `mode` = `base` pour reproduire les chiffres antérieurs ; `mode` = `sma` rend le filtre effectif.
+| Mode | Décision sur la poche factorielle |
+|---|---|
+| `base` | Le modèle attend une moyenne mobile de SPY sans l’avoir créée. Aucun signal factoriel ne parvient au constructeur de portefeuille. Celui-ci conserve les 20 % en liquidités. |
+| `intent`, par défaut | Le modèle sélectionne les scores positifs sans condition sur SPY. Si aucun n’est positif, il affecte la poche à USMV. |
+| `sma` | Le filtre est actif. SPY doit dépasser sa moyenne mobile simple sur 200 séances pour autoriser la sélection. Sinon, le modèle se replie sur USMV. |
 
-## Fichiers
+Une absence de données peut aussi expliquer l’absence de position. Si moins de deux scores sont disponibles une fois les conditions de régime satisfaites, le modèle demande de solder les positions factorielles (`FLAT`). Une exception pendant le calcul fait disparaître le score correspondant.
 
-- `main.py` : Configuration de l'algorithme avec CompositeAlpha et MultiStrategyPouchesPCM
-- `alpha_models.py` : Classes FamaFrenchAlpha et AllWeatherAlpha
-- `SharedPCM/pouches_pcm.py` (bibliothèque de projet QC) : `MultiStrategyPouchesPCM`, PCM par poches canonique importé par `main.py` (extraction #19821 brique 1)
-- `quantbook.ipynb` : Notebook de recherche avec analyse de backtest
+### Ce que change la volatilité
 
-## Non-régression du module partagé (#20188)
+Dans [`alpha_models.py`](alpha_models.py), le numérateur compare le cours au rang `-21` au cours le plus ancien de la fenêtre conservée. L’idée est de mesurer la tendance sur environ un an en écartant le dernier mois. Pour reproduire le calcul exact, repérer la tranche des `lookback + 5` derniers cours, soit jusqu’à 257 cours avec le réglage de 252 séances. Le dénominateur est la volatilité annualisée des rendements issus des 63 derniers cours.
 
-Depuis #21134, `main.py` importe `MultiStrategyPouchesPCM` de `SharedPCM/pouches_pcm.py` au lieu de la copie locale `portfolio_construction.py`. Deux backtests QC Cloud du 2026-10-26, aux paramètres par défaut et sur la fenêtre 2018-01-01 → 2025-01-01, vérifient que ce changement ne modifie aucun ordre :
+Diviser par un nombre strictement positif laisse le signe inchangé. Tant que les mêmes scores restent calculables, modifier la fenêtre de volatilité ne change donc ni la sélection ni les poids. Le passage à 126 séances a reproduit les ordres du mode `intent`. Un classement des facteurs selon la valeur du score aurait pu conduire à un autre résultat.
 
-- **A** : le code de `main` au commit `54f9b9eec1`, avec le module partagé ;
-- **B** : les mêmes `main.py` et `alpha_models.py`, avec l'ancienne copie `portfolio_construction.py` prise au commit qui précède la migration (`777f502a2a^`). Les deux arguments que l'ancienne copie ne connaît pas (`additive=True`, `algorithm=self`) sont retirés de l'appel. Les deux tranches n'ont aucun titre en commun : `additive=True` ne doit donc rien changer, et c'est ce que la mesure vérifie.
+## Fichiers — du carnet à la simulation
 
-A et B portent la même instrumentation, qui ne passe aucun ordre. Elle relève la valeur du portefeuille chaque jour à minuit, période de chauffe comprise (252 séances). En fin de backtest, elle calcule une empreinte SHA-256 par année des ordres (identifiant, date, titre, quantité, statut, prix) et des valeurs relevées.
+Ouvrir d’abord [`quantbook.ipynb`](quantbook.ipynb) et regarder les colonnes chargées avant de lire les graphiques. La sortie conservée affiche **4 024 jours pour SPY seul**. Les cinq scores factoriels valent `NaN`. Le tableau donne un Sharpe de −0,182 et une croissance annualisée de 2,4 % pour FF20/AW80, et `-inf` pour la poche factorielle seule. La comparaison avec et sans moyenne mobile donne un écart nul. La phrase imprimée en faveur du filtre est donc sans appui dans ce tableau.
+
+Pour étudier les neuf fonds, [`main.py`](main.py) assemble les deux modèles de signaux et importe [`MultiStrategyPouchesPCM`](../SharedPCM/pouches_pcm.py). Ce modèle de construction de portefeuille affecte les budgets aux signaux actifs. Les modèles examinent le changement de mois et émettent des signaux de 31 jours. Le constructeur reçoit séparément une cadence de 31 jours. Le programme prévoit 252 séances de préparation et une exécution immédiate des cibles.
+
+<a id="mesure-19621--no-beats" name="mesure-19621--no-beats"></a>
+
+## Mesures — l’apport des facteurs
+
+La [comparaison avec deux témoins](https://github.com/jsboige/CoursIA/issues/19621) porte sur les simulations Cloud du 7 octobre 2026 avec frais IBKR. La fenêtre demandée débute le 1er janvier 2015. Les 2 949 séances observées vont du 2 janvier 2015 au 25 septembre 2026. Le Sharpe ci-dessous est recalculé **à taux sans risque nul** sur les valeurs de clôture. Le rapport standard de QuantConnect déduit un taux sans risque. Le taux de croissance annuel composé est noté CAGR.
+
+| Version | Sharpe | CAGR | Pire baisse | Rotation par an | Ordres sur les ETF factoriels |
+|---------|--------|------|-------------|-----------------|-------------------------------|
+| `intent` (défaut) | 1,02 | 9,6 % | −17,6 % | 0,79 | 232 |
+| `base` (poche inactive) | 1,03 | 7,0 % | −13,2 % | 0,33 | 0 |
+| `sma` (filtre SMA200 effectif) | 1,01 | 9,4 % | −17,2 % | 1,09 | 243 |
+| AllWeather seul (`base`, 0 / 1) | 1,03 | 8,8 % | −16,2 % | 0,43 | 0 |
+| SPY détenu (`spy`) | 0,83 | 13,9 % | −33,7 % | 0,09 | — |
+| 60 % SPY / 40 % IEF (`sixty40`) | 0,87 | 8,8 % | −21,1 % | 0,28 | — |
+
+Par rapport à AllWeather seul, `intent` apporte 0,8 point de croissance annuelle et creuse la pire baisse de 1,4 point. Son écart de Sharpe vaut −0,01 [−0,14 à +0,14]. Avec `sma`, il vaut −0,02 [−0,15 à +0,12] pour une rotation plus élevée. Dans `base`, l’écart est de −0,002. Si l’on réduit simplement une position à 80 % et laisse le solde à rendement nul, rendement moyen et volatilité sont tous deux multipliés par 0,8. Leur quotient reste inchangé.
+
+### Une avance observée suffit-elle ?
+
+| Candidate | Écart avec SPY [IC 95 %] | Écart avec le 60/40 [IC 95 %] | p Holm |
+|-----------|--------------------------|-------------------------------|--------|
+| `intent` | +0,19 [−0,13 ; +0,48] | +0,15 [−0,10 ; +0,39] | 0,22 |
+| `base` | +0,20 [−0,25 ; +0,59] | +0,16 [−0,20 ; +0,49] | 0,37 |
+
+Le protocole compare des écarts de Sharpe par rééchantillonnage circulaire de blocs de 21 séances, avec 10 000 tirages et correction de Holm pour deux références. Tous les intervalles de confiance à 95 % contiennent zéro. Le verdict prévu pour `intent` et `base` est **`NO BEATS`**.
+
+Les écarts restent positifs à frais doublés, sur au moins deux des trois périodes 2015–2018, 2019–2022 et 2023–septembre 2026, ainsi qu’aux cinq réglages voisins (part factorielle de 10 % ou 40 %, horizon de 189 ou 315 séances, volatilité sur 126 séances). Ces contrôles ne lèvent pas l’incertitude statistique. La période étudiée a en outre servi à explorer les allocations entre 2010 et 2026. Elle ne constitue donc pas un test indépendant du choix 20/80.
+
+## Exécution et diagnostic
+
+Dans [l’environnement QuantConnect](../../GETTING-STARTED.md), joindre la bibliothèque [SharedPCM](../SharedPCM/README.md) au projet. [`config.json`](config.json) indique `30747169`. L’identifiant historique de déploiement est `28882145`. Vérifier la révision réellement chargée avant de rapprocher deux simulations. Le programme fixe le capital initial à 100 000.
+
+| Paramètre | Défaut | Description |
+|-----------|--------|-------------|
+| `mode` | `intent` | `intent`, `base`, `sma` pour le composite, `spy` et `sixty40` pour les témoins |
+| `ff_allocation` | 0.20 | Tranche FamaFrench (0.20 = 20 %) |
+| `aw_allocation` | 0.80 | Tranche AllWeather (0.80 = 80 %) |
+| `lookback` | 252 | Horizon du momentum, en séances |
+| `vol_window` | 63 | Fenêtre de la volatilité réalisée, en séances (effet du signe expliqué plus haut) |
+| `start`, `end` | 2018-01-01, 2025-01-01 | Dates du backtest (`AAAA-MM-JJ`) |
+| `fee_mult` | 1 | Multiplicateur des frais du courtier (2 = frais doublés) |
+
+Conserver les dates et les frais et faire varier seulement `mode`. Lire `Orders FamaFrench` puis les compteurs `Orders <ETF>`. Contrôler ensuite les valeurs de clôture, frais et rotations cumulés dans le graphique `shadow`. Pour remonter d’une cible au signal qui l’a créée, consulter les [exemples de modèles Alpha](../_docs/SESSION5_PATTERNS.md).
+
+## Références de calcul
+
+<details>
+<summary>Vérifier le passage au constructeur partagé sur 517 ordres</summary>
+
+Le [contrôle de migration](https://github.com/jsboige/CoursIA/issues/20188) du 26 octobre 2026 compare deux exécutions du 1er janvier 2018 au 1er janvier 2025 avec les paramètres par défaut. A utilise la révision `54f9b9eec1` avec `additive=True` et `algorithm=self`. B conserve les mêmes signaux et reprend `portfolio_construction.py` à `777f502a2a^` sans ces deux arguments. L’addition par symbole est sans incidence puisque les univers sont disjoints.
 
 | | A (module partagé) | B (ancienne copie) |
 |---|---|---|
@@ -52,48 +96,16 @@ A et B portent la même instrumentation, qui ne passe aucun ordre. Elle relève 
 | CAGR | 8,671 % | 8,671 % |
 | Pire baisse | 17,6 % | 17,6 % |
 
-Les empreintes annuelles sont égales : 8 sur 8 pour les ordres, 9 sur 9 pour les valeurs. Les 27 statistiques de QC sont égales, rotation comprise. La migration ne change donc pas le comportement du projet. Traces hors dépôt : `QC-traces/20188-nr/`.
+Le relevé quotidien à minuit inclut les 252 séances de préparation. Les empreintes annuelles coïncident pour les ordres (8 sur 8) et les valeurs (9 sur 9), ainsi que les 27 statistiques du rapport. Les traces `QC-traces/20188-nr/` sont conservées hors du dépôt.
 
-## Performance
+</details>
 
-### Mesure #19621 : `NO BEATS`
+<details>
+<summary>Contrôler la date des ordres des deux portefeuilles témoins</summary>
 
-Backtests QC Cloud du 2026-10-07, du 2015-01-02 au 2026-09-25 (2949 séances), frais du courtier Interactive Brokers. Le protocole et la règle de verdict ont été fixés avant tout calcul ([#19621](https://github.com/jsboige/CoursIA/issues/19621)). Le Sharpe est calculé à taux sans risque nul sur la valeur du portefeuille à chaque clôture, par une analyse hors dépôt ; il diffère donc du Sharpe affiché par QC, qui retranche un taux sans risque.
+Un avis de dividende peut arriver à minuit sans cours de marché. Si le programme le traite comme la première cotation du mois, l’ordre est exécuté dès l’ouverture du jour même. En attendant une barre de prix du portefeuille, la décision se prend à la clôture de la première séance pour l’ouverture suivante. Seuls les témoins empruntent cette voie.
 
-| Version | Sharpe | CAGR | Pire baisse | Rotation par an | Ordres sur les ETF factoriels |
-|---------|--------|------|-------------|-----------------|-------------------------------|
-| `intent` (défaut) | 1,02 | 9,6 % | −17,6 % | 0,79 | 232 |
-| `base` (code avant #19621) | 1,03 | 7,0 % | −13,2 % | 0,33 | 0 |
-| `sma` (filtre SMA200 effectif) | 1,01 | 9,4 % | −17,2 % | 1,09 | 243 |
-| AllWeather seul (`base`, 0 / 1) | 1,03 | 8,8 % | −16,2 % | 0,43 | 0 |
-| SPY détenu (`spy`) | 0,83 | 13,9 % | −33,7 % | 0,09 | — |
-| 60 % SPY / 40 % IEF (`sixty40`) | 0,87 | 8,8 % | −21,1 % | 0,28 | — |
-
-**Verdict.** Il est `NO BEATS` pour `base` comme pour `intent` : aucun écart de Sharpe avec les références n'est significatif. La différence est testée par bootstrap circulaire par blocs de 21 séances (10 000 tirages, correction de Holm sur les deux références).
-
-| Candidate | Écart avec SPY [IC 95 %] | Écart avec le 60/40 [IC 95 %] | p Holm |
-|-----------|--------------------------|-------------------------------|--------|
-| `intent` | +0,19 [−0,13 ; +0,48] | +0,15 [−0,10 ; +0,39] | 0,22 |
-| `base` | +0,20 [−0,25 ; +0,59] | +0,16 [−0,20 ; +0,49] | 0,37 |
-
-Les autres conditions du `BEATS` tiennent :
-- l'écart reste positif à frais doublés ;
-- il est positif sur au moins deux des trois sous-périodes (2015-2018, 2019-2022, 2023 → 2026-09) ;
-- il est positif sur les cinq points de la grille (part factorielle 10 % et 40 %, `lookback` 189 et 315, `vol_window` 126 ; ce dernier point est inerte, voir la description).
-
-Sur près de douze ans, l'avance du composite reste indiscernable du bruit.
-
-**Apport de la tranche factorielle.** L'écart de Sharpe `intent` − AllWeather seul vaut −0,01 [−0,14 ; +0,14], et `sma` − AllWeather seul −0,02 [−0,15 ; +0,12]. Active, la tranche relève le rendement annuel d'environ 0,8 point et la pire baisse de 1,4 point, sans changer le Sharpe. Sous `base`, l'écart est −0,002 : 20 % de liquide ne change pas un Sharpe calculé à taux sans risque nul.
-
-**Choix du défaut.** `intent` est la conception annoncée par le projet. `sma` ajoute de la rotation (1,09 contre 0,79 par an) pour un Sharpe qui n'est pas meilleur. `base` laisse un cinquième du capital en liquide. Ni `intent` ni `sma` ne bat les références : le changement de défaut rend le projet conforme à sa description, il ne crée pas d'avantage mesuré.
-
-**Limite.** La fenêtre de mesure est incluse dans celle du balayage d'allocation (2010-2026) : il n'y a pas de période hors échantillon. Ce défaut favorisait la candidate, ce qui renforce le `NO BEATS`.
-
-### Livre de référence : tranche de minuit (#20264)
-
-Mesure du 2026-10-11 sur les nœuds QC, fenêtre codée 2018-01-01 → 2025-01-01, avant et après le correctif de la tranche de minuit ([#20264](https://github.com/jsboige/CoursIA/issues/20264)). Le protocole a été pré-enregistré sur l'issue avant les runs (commentaire `c.6103552152`) ; la colonne « avant » est le code de `main` au commit `bb89b25ab5`, exécuté tel quel.
-
-Les livres `spy` et `sixty40` se rééquilibrent à la première barre journalière du mois. En résolution journalière, Lean livre un avis de dividende seul, dans une tranche datée de minuit, sans barre de cotation : cette tranche consommait le rééquilibrage du mois. L'ordre partait alors à minuit et s'exécutait à l'ouverture du jour même ; les autres mois, il partait à la clôture de la première séance et s'exécutait à l'ouverture de la suivante. Le correctif ne consomme le mois que sur une tranche portant une barre d'un titre du livre : tous les mois suivent désormais le second calendrier. Les modes Framework ne passent pas par ce test et ne changent pas.
+La [comparaison du 11 octobre 2026](https://github.com/jsboige/CoursIA/issues/20264#issuecomment-6103552152) part de `bb89b25ab5` sur la période du 1er janvier 2018 au 1er janvier 2025.
 
 | | `spy` avant | `spy` après | `sixty40` avant | `sixty40` après |
 |---|---|---|---|---|
@@ -105,13 +117,9 @@ Les livres `spy` et `sixty40` se rééquilibrent à la première barre journali�
 | Frais, part du capital initial | 0,002 % | 0,002 % | 0,145 % | 0,150 % |
 | Backtest | `031fde8b` | `7f2fdb33` | `d8cc6b49` | `b13cb64c` |
 
-En `spy`, le livre ne passe qu'un ordre, l'achat initial : un mois consommé à minuit sans écart à corriger ne laisse aucune trace dans le journal des ordres. Le zéro de cette colonne ne prouve donc pas l'absence du défaut.
+Un achat initial unique de SPY suffit pour que les mois suivants passent inaperçus dans le journal. Le témoin 60/40 révèle le changement de calendrier. L’écart maximal de Sharpe QC de 0,005 reste inférieur au seuil fixé de 0,05. Le tableau principal conserve les mesures antérieures à la correction.
 
-Le Sharpe affiché par QC bouge au plus de 0,005, sous le seuil de 0,05 fixé d'avance : les lignes `spy` et `sixty40` de la mesure ci-dessus, calculées avec le code d'avant, ne sont pas réécrites, et le verdict ne change pas.
-
-#### Complément hors échantillon (arbitrage #20264 → #20310)
-
-Mesure du 2026-10-11 sur la fenêtre OOS disjointe 2025-01-02 → 2026-07-13 (381 dates tradables), exigée par l'arbitrage de [#20264](https://github.com/jsboige/CoursIA/issues/20264) et pré-enregistrée avant les runs (commentaire `c.6109598714`). Mêmes projets cloud que la mesure ci-dessus, fenêtres passées par paramètres `start`/`end`, code inchangé. La fin demandée était le 2026-09-30 : les nœuds de calcul QC utilisés retiennent les 90 derniers jours et l'ont ramenée au 2026-07-13, sans erreur ; avant et après tournent sur les mêmes séances.
+La [seconde comparaison](https://github.com/jsboige/CoursIA/issues/20264#issuecomment-6109598714) porte sur 381 dates du 2 janvier 2025 au 13 juillet 2026. La fin demandée au 30 septembre a été ramenée au 13 juillet sur les deux exécutions, les 90 derniers jours étant indisponibles sur les machines utilisées.
 
 | | `spy` avant | `spy` après | `sixty40` avant | `sixty40` après |
 |---|---|---|---|---|
@@ -122,34 +130,25 @@ Mesure du 2026-10-11 sur la fenêtre OOS disjointe 2025-01-02 → 2026-07-13 (38
 | Pire baisse | −18,7 % | −18,7 % | −10,5 % | −10,5 % |
 | Backtest | `15cd4eda` | `7ebc1164` | `52d0675f` | `73bc60b2` |
 
-Verdict `NO DEGRADATION` : avant et après identiques en `spy` (buy-and-hold canonique de SPY) ; en `sixty40`, pire écart Sharpe −0,002 et un ordre de plus après — le mois ne se consomme plus sur la tranche de dividende. Marges respectées partout.
+L’écart de Sharpe du 60/40 atteint −0,002, avec un ordre supplémentaire. Le verdict `NO DEGRADATION` concerne la date des ordres sur cette fenêtre disjointe.
 
-### Chiffres antérieurs à #19621
+</details>
 
-Les tableaux ci-dessous datent d'avant la mesure ; ils sont conservés pour l'historique.
+<details>
+<summary>Retrouver les anciennes mesures et les essais d’allocation</summary>
 
-| Métrique | Valeur |
-|----------|--------|
-| Sharpe Ratio | 0.588 |
-| CAGR | 9.9 % |
-| Max Drawdown | 17.1 % |
-| Période | 2010-2026 |
-
-Fenêtre #1630 standardisée (2018-01-01 à 2025-01-01, 1761 dates tradables), backtestée sur QC Cloud avec les frais du courtier post-#2801.
-
-| Métrique | Headline README (sweep 2010-2026) | Catalogue (2015-2025) | Alignée (2018-2025) |
+| Métrique | Essais 2010–2026 | Catalogue (2015-2025) | Alignée (2018-2025) |
 |----------|-----------------------------------|-----------------------|---------------------|
 | Sharpe | 0.588 | 0.472 | 0.338 |
 | CAGR | 9.9 % | 7.226 % | 6.578 % |
 | MaxDD | 17.1 % | 13.1 % | 13.1 % |
 | PSR | — | 35.0 % | 22.9 % |
 
-Backtest aligné `e9ac7c66` (1761 dates tradables) / backtest catalogue `70415edc` (`FF20_AW80_2015_2025_extended`, 2766 dates) / chiffre « OOS » 2023-2026 (Sharpe 0.684, PSR 87.5 %) `b08c8956`, sur 835 dates seulement. Le `totalOrders=0` lu alors venait de l'extraction du wrapper MCP : le run `orig` de #19621 compte 343 ordres, tous sur la tranche AllWeather. Le projet avait été promu du Tier 4 (Untested) au Tier 2 (Historique).
+Les simulations `70415edc` (`FF20_AW80_2015_2025_extended`, 2 766 dates) et `e9ac7c66` (1 761 dates) couvrent des périodes différentes. Le rejeu `orig` sur la fenêtre alignée de 2018 à 2025 retrouve en mode `base` un Sharpe QC de 0,341, une croissance de 6,57 % et une pire baisse de 13,1 %. L’extraction qui annonçait zéro ordre avait omis les 343 ordres AllWeather. Seul le compte factoriel était nul.
 
-**Lecture corrigée par #19621.**
-- **Fenêtre alignée.** Le run `orig` (`base` sur 2018-01-01 → 2025-01-01) reproduit la ligne alignée : Sharpe QC 0,341, CAGR 6,57 %, pire baisse 13,1 %, avec 0 ordre sur les ETF factoriels. Ces chiffres mesuraient déjà la tranche inerte. L'explication donnée jusqu'ici (« le sleeve AllWeather tire le composite sous la rotation FamaFrench ») ne tient donc pas : il n'y avait pas de rotation FamaFrench, seulement 20 % de liquide.
-- **Statut du registre.** Le 87,5 % du registre est le PSR de ce petit échantillon, pas une mesure contre une référence.
-- **Balayage 2010-2026.** Sa pire baisse (17,1 %) et la hausse du CAGR avec la part factorielle ressemblent à une tranche active (`intent` −17,6 %, `sma` −17,2 %), pas à la tranche inerte (−13,2 %). Hypothèse non vérifiée : le balayage a été produit par une version antérieure du code.
+Le ratio de Sharpe probabiliste (PSR) de 87,5 % associé à `b08c8956` et au Sharpe de 0,684 porte sur 835 dates de 2023 à 2026. Il ne donne pas une probabilité de battre un témoin.
+
+Le balayage du 1er janvier 2010 au 10 mars 2026 a fourni les deux tableaux suivants. La version précise qui a produit ces chiffres reste à établir. La variation de la croissance avec le poids factoriel ne suffit pas à identifier le code utilisé.
 
 | Allocation | Sharpe | CAGR | Max DD |
 |------------|--------|------|--------|
@@ -164,32 +163,4 @@ Backtest aligné `e9ac7c66` (1761 dates tradables) / backtest catalogue `70415ed
 | AllWeather | 0.667 | 9.3 % | 16.4 % |
 | Composite (FF20/AW80) | 0.588 | 9.9 % | 17.1 % |
 
-## Paramètres
-
-| Paramètre | Défaut | Description |
-|-----------|--------|-------------|
-| `mode` | `intent` | `intent` : tranche FamaFrench sans filtre de régime · `base` : code avant #19621 (tranche inerte) · `sma` : filtre SMA200 de SPY effectif · `spy`, `sixty40` : références détenues, rééquilibrées le premier jour de bourse du mois |
-| `ff_allocation` | 0.20 | Tranche FamaFrench (0.20 = 20 %) |
-| `aw_allocation` | 0.80 | Tranche AllWeather (0.80 = 80 %) |
-| `lookback` | 252 | Horizon du momentum, en séances |
-| `vol_window` | 63 | Fenêtre de la volatilité réalisée, en séances (sans effet sur les ordres, voir la description) |
-| `start`, `end` | 2018-01-01, 2025-01-01 | Dates du backtest (`AAAA-MM-JJ`) |
-| `fee_mult` | 1 | Multiplicateur des frais du courtier (2 = frais doublés) |
-
-Le graphique `shadow` porte la valeur du portefeuille à chaque clôture, les frais cumulés et la rotation cumulée (contrat du rejeu en ombre, #18923). Les statistiques d'exécution `Orders <ETF>` comptent les ordres exécutés par ETF.
-
-## Période de backtest
-
-Par défaut 2018-01-01 à 2025-01-01. La mesure #19621 porte sur 2015-01-01 à 2026-09-25 ; le balayage d'allocation antérieur couvrait 2010-01-01 à 2026-03-10.
-
-## Déploiement
-
-- **Project ID** : 28882145
-- **Organization** : Jean-Sylvain Boige (Researcher PAID)
-- **Statut** : ✅ Déployé et backtesté
-
-## Références
-
-- **FamaFrench** : Rotation d'ETF factoriels avec momentum ajusté du risque
-- **AllWeather** : Allocation statique multi-actifs (sans TLT)
-- **SESSION5_PATTERNS.md** : Guide pédagogique AlphaModel Framework
+</details>
