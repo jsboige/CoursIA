@@ -25,6 +25,7 @@ import os
 import shutil
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
 import pytest
@@ -167,16 +168,71 @@ def test_un_lecteur_court_ne_donne_pas_de_faux_vert(racine_courte):
         organ._make_junction(lien, racine)
     except Exception as exc:  # pragma: no cover - Windows sans junction
         pytest.skip("junction indisponible : {}".format(exc))
+    erreurs_retrait = []
     try:
         _mesure_lecteur_court(lien, racine, lac)
     finally:
         # Retirer la jonction avant le rmtree de la fixture : sinon
         # `shutil.rmtree(..., ignore_errors=True)` masquerait un echec
         # et laisserait un orphelin `racine_courte/L` sur le lecteur.
-        try:
-            organ._remove_junction(lien)
-        except Exception:  # OrganError (rmdir non nul) : nettoyage best-effort
-            pass
+        # Un retrait rate est SIGNALE (avertissement + liste), jamais
+        # avale : l'assertion finale fait echouer le test si la jonction
+        # subsiste, au lieu de laisser croire au nettoyage.
+        _retire_lien(lien, erreurs_retrait)
+    assert erreurs_retrait == [], "retrait de la jonction rate : {}".format(
+        erreurs_retrait
+    )
+
+
+def _retire_lien(lien, erreurs):
+    """Retire la jonction, en rendant un echec **visible**.
+
+    `organ._remove_junction` leve `organ.OrganError` (sous-classe de
+    `RuntimeError`, pas d'`OSError`) quand `rmdir` rend un code non nul.
+    Le defaut masque serait de l'avaler en silence puis de laisser
+    `shutil.rmtree(..., ignore_errors=True)` croire au nettoyage : ici
+    l'echec est journalise dans `erreurs` et leve un `UserWarning`, et
+    l'appelant doit l'asserter vide. La fonction ne leve jamais : un
+    `finally` ne doit pas masquer l'erreur du corps du test.
+    """
+    try:
+        organ._remove_junction(lien)
+    except Exception as exc:  # OrganError : rmdir non nul
+        erreurs.append(exc)
+        warnings.warn(
+            "retrait de la jonction {} rate : {}".format(lien, exc),
+            UserWarning,
+            stacklevel=2,
+        )
+
+
+def test_un_retrait_de_jonction_rate_est_signale(monkeypatch, tmp_path):
+    """Chemin d'erreur : un `OrganError` injecte n'est ni avale ni leve.
+
+    Pas de changement de permissions : l'echec est injecte en remplaçant
+    `_remove_junction` par un faux qui leve, ce qui exerce exactement le
+    branchement qui avalait silencieusement l'erreur.
+    """
+
+    def _remove_en_echec(lien):
+        raise organ.OrganError("rmdir non nul (injection)")
+
+    monkeypatch.setattr(organ, "_remove_junction", _remove_en_echec)
+    erreurs = []
+    with pytest.warns(UserWarning, match="retrait de la jonction"):
+        _retire_lien(tmp_path / "L", erreurs)
+    assert len(erreurs) == 1
+    assert isinstance(erreurs[0], organ.OrganError)
+
+
+def test_un_retrait_de_jonction_reussi_ne_signale_rien(monkeypatch, tmp_path):
+    monkeypatch.setattr(organ, "_remove_junction", lambda lien: None)
+    erreurs = []
+    with warnings.catch_warnings(record=True) as attrapes:
+        warnings.simplefilter("always")
+        _retire_lien(tmp_path / "L", erreurs)
+    assert erreurs == []
+    assert attrapes == []
 
 
 def _mesure_lecteur_court(lien, racine, lac):
