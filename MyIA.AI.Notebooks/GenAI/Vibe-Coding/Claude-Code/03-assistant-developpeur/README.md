@@ -53,7 +53,11 @@ Le [gestionnaire de tâches fourni](demo-2-debug-refactor/ressources/projet-bugg
 
 ### Étapes du développement assisté
 
-Modifier → relire avec Git et éventuellement `/review` → ajuster → tester → enregistrer avec Git ou `/commit` → publier si le projet le prévoit.
+```
+Modifier → /review → Ajuster → /commit → Pousser
+```
+
+Dans le dépôt d’exercice, utilisez `/review` d’abord. Comparez les remarques de Claude Code avec `git diff` et `git diff --cached`. Après les ajustements, rejouez les tests et relisez l’index avant de lancer `/commit`. Vérifiez la révision avec `git show -1` et ne poussez que si le projet le prévoit. Si une commande manque dans votre session, demandez la même analyse en toutes lettres et effectuez les opérations Git dans le terminal.
 
 Pour travailler seulement la rédaction, demandez à l’assistant une proposition de titre, de périmètre et de description sans exécuter de commande.
 
@@ -75,7 +79,7 @@ Faites préciser à l’assistant quelle version il examine. Demandez-lui de cho
 
 ### Démo 2 — Déboguer le partage des étiquettes entre tâches
 
-Commencez par un exemple qui reproduit l’anomalie. Une fois la cause identifiée, corrigez-la et rejouez les tests avant de modifier la structure du code.
+Commencez par un exemple qui reproduit l’anomalie. Une fois la cause racine identifiée, corrigez-la et rejouez les tests pour détecter toute régression avant de modifier la structure du code.
 
 Dans `app.py`, créez deux tâches sans fournir de liste d’étiquettes. Ajoutez `urgent` à la première. La seconde porte maintenant la même étiquette. Comparez les listes avec `is`. Ce qui ressemblait à deux résultats identiques vient d’une seule liste, déjà créée au moment où le constructeur la reçoit comme valeur par défaut.
 
@@ -92,6 +96,8 @@ Faire naître une liste à chaque construction traite le cas par défaut. La sec
 ### Démo 3 — Analyser les risques de perte de données à la sauvegarde
 
 Dressez la carte des dépendances et localisez les responsabilités qui se recouvrent. Pour chaque anomalie de conception, indiquez une mesure, un risque et une amélioration à tester.
+
+Comparez les métriques de qualité, comme la complexité cyclomatique, aux indices de mauvaise conception (*code smells*) repérés en lisant le code. Une méthode courte peut-elle à elle seule mettre vos données en danger ?
 
 Suivez maintenant une tâche jusqu’au disque. `Task.to_dict` conserve des dates Python. `save_to_file` ouvre le fichier en écriture avant que `json.dump` ne rencontre la date qu’il ne sait pas encoder. Au moment où l’exception apparaît, le fichier peut déjà avoir perdu son contenu précédent.
 
@@ -111,7 +117,7 @@ Pour la partie assistée, ouvrez [Claude Code](../docs/INSTALLATION-CLAUDE-CODE.
 
 ## Conventions de commits
 
-Si le projet adopte Conventional Commits, indiquez cette contrainte à l’assistant. Le périmètre entre parenthèses, le corps et le pied de message sont facultatifs.
+Pour cet atelier, demandez à Claude Code de suivre Conventional Commits. Dans un autre dépôt, vérifiez la convention retenue par le projet et indiquez-la à l’assistant. Le périmètre entre parenthèses, le corps et le pied de message sont facultatifs.
 
 ```
 <type>(<scope>): <description>
@@ -144,7 +150,7 @@ Implement refresh token mechanism with:
 - Automatic rotation on use
 - Secure storage recommendations
 
-Refs #123
+Closes #123
 ```
 
 ```
@@ -153,8 +159,10 @@ fix(api): handle empty list in calculate_average
 The function now returns 0 for empty lists instead of
 raising ZeroDivisionError.
 
-Refs #456
+Fixes #456
 ```
+
+Sur GitHub, `Closes` et `Fixes` dans le message d’un commit demandent la fermeture de l’issue liée quand le commit rejoint la branche par défaut. Si le changement ne réalise qu’une partie du travail, écrivez par exemple `Part of #123`. Pour un simple renvoi, utilisez `See #456`. Ces deux dernières formulations laissent l’issue ouverte.
 
 ## Bonnes pratiques
 
@@ -162,7 +170,7 @@ Refs #456
 
 1. **Un commit = un changement logique**
 2. **Message descriptif** · Expliquez le "pourquoi".
-3. **Revue avant commit** · Relisez l’index avec `git diff --cached`.
+3. **Revue avant commit** · Utilisez `/review` d’abord. Relisez l’index avec `git diff --cached`.
 4. **Tests inclus** · Commitez code et tests ensemble.
 
 ### Pour le débogage
