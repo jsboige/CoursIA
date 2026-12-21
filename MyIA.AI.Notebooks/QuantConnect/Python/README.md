@@ -152,6 +152,12 @@ Si vous reprenez un ancien support, le suffixe `-Python` précise souvent simple
 - **D’une prévision à l’ordre.** Le [20](QC-Py-20-ML-Regression-Prediction-Python.ipynb) évalue des régressions. Les deux détours suivants traduisent la prévision en signal et mettent les modèles à l’épreuve sur des signaux connus. [21](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) travaille les poids, de Markowitz à la parité hiérarchique des risques. [21b](QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) montre comment les fournir au moteur. L’intégration du calcul ne suffit pas à valider la stratégie.
 - **Changer d’horizon.** Après DLinear en [22](QC-Py-22-Deep-Learning-LSTM-Python.ipynb), [22b](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) traite TimeMixer, sa comparaison et son intégration. Pour PatchTST et iTransformer, allez directement au [23b](QC-Py-23b-PatchTST-iTransformer-Python.ipynb).
 
+### Refaire l’expérience de prévision dans QuantBook
+
+Les [carnets de recherche associés au cours](research/README.md) prolongent les chapitres 19 et 22. En [classification](research/QC-Py-Research-01-Classification-Python.ipynb), retrouvez dans les historiques SPY et QQQ le dernier cours utilisé pour construire chaque indicateur et le premier cours employé pour juger la prévision. Avec le [réseau LSTM](research/QC-Py-Research-02-LSTM-Python.ipynb), refaites le contrôle sur des séquences entières. Où s’arrête la fenêtre qui a servi à ajuster la normalisation ? Avant de confier le modèle à une stratégie, gardez une entrée témoin pour vérifier que sa prédiction est identique après sauvegarde et rechargement.
+
+Pour travailler sans QuantBook, consultez les [recherches autonomes](../research/README.md). Elles indiquent leurs propres sources de données. Le statut d’un calcul local et celui d’un backtest cloud se lisent séparément.
+
 ### Du signal simulé au test sur les marchés
 
 La [régression de signaux](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) apprend à traduire une prévision numérique en décision. Le [banc de comparaison](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) permet un détour essentiel. On choisit soi-même si les données contiennent une relation exploitable. Sur une marche aléatoire, quel mécanisme ferait apparaître une victoire de temps en temps ? Lorsque l’on injecte un signal, à quelle intensité chaque modèle le retrouve-t-il ?
