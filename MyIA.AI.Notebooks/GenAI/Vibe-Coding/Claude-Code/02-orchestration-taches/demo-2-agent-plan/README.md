@@ -1,247 +1,70 @@
-# Demo 2 - Agent Plan
+# Mode Plan — Décider ce que le prochain test doit prouver
 
-## Objectif
+[← Explorer le projet](../demo-1-agent-explore/README.md) · [Orchestration des tâches](../README.md) · [Recherche documentaire →](../demo-3-recherche-web/README.md)
 
-Utiliser le mode Plan de Claude Code pour concevoir des implémentations structurées avant de coder.
+La fonction `validate_email` refuse `a@b` et accepte `a@b.`. Faut-il corriger le programme, étendre les tests ou commencer par demander quelles adresses l’application doit accepter ?
 
-## Durée estimée
+Un plan utile rend cette décision visible assez tôt pour que l’on puisse encore changer d’avis. Pendant cette séance d’environ 40 minutes, vous allez partir du comportement observé, choisir une règle, puis relire une proposition de travail comme si vous deviez la confier à quelqu’un d’autre.
 
-**40 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Qu'est-ce que le mode Plan ?
+- **Pour préparer une première modification**, suivez le [parcours](#parcours-principal--découverte) avec le projet Python.
+- **Pour relire un plan**, soumettez-le à [un changement de contrainte](#approfondissements--prévoir-une-panne-du-cache).
+- **Pour conduire la séance**, ouvrez [le mode Plan](#installation--séparer-la-proposition-de-la-réalisation), puis préparez [le livrable](#pour-aller-plus-loin--recherche).
 
-Le mode Plan est une approche de travail où Claude :
+## Parcours principal — Découverte
 
-1. **Analyse** le problème et le contexte existant
-2. **Propose** un plan d'implémentation détaillé
-3. **Attend** votre validation avant de modifier le code
-4. **Exécute** le plan étape par étape
+| Étape | Observation ou décision | Ce qu'on y apprend |
+|---|---|---|
+| Décrire l’existant | Dans [`src/utils.py`](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py), cherchez le test de présence d’un point dans le domaine. | Une condition peut être satisfaite même si la dernière partie du domaine est vide. |
+| Examiner les exemples | Dans [les tests](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/tests/test_utils.py), retrouvez le domaine sans point et le domaine absent. | Un exemple proche du problème peut laisser le cas précis sans réponse. |
+| Fixer le besoin | Pour cet exercice, décidez de refuser un domaine qui se termine par un point. | La règle choisie concerne le formulaire de l’application. Elle ne prétend pas résoudre toute la validation des adresses électroniques. |
+| Prévoir la vérification | Conservez une adresse déjà acceptée et ajoutez un cas terminé par un point. | Un test doit rendre le défaut visible avant la correction et garder un témoin après celle-ci. |
 
-### Avantages du mode Plan
+Dans une copie du [projet d’exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), formulez cette demande.
 
-| Sans Plan | Avec Plan |
-|-----------|-----------|
-| Modifications immédiates | Réflexion préalable |
-| Risque de mauvaise direction | Vision globale validée |
-| Corrections en cascade | Approche structurée |
-| Difficile à réviser | Facile à ajuster |
+> Prépare un plan sans modifier le projet. Le formulaire doit refuser un domaine terminé par un point. Appuie-toi sur @src/utils.py et @tests/test_utils.py. Donne les premiers tests, les résultats attendus avant et après correction, le changement minimal et le moyen de revenir à l’état initial. Signale les décisions encore ouvertes.
 
-### Quand utiliser Plan ?
+### Relire la réponse dans l’ordre où vous la vérifieriez
 
-- ✅ Nouvelles fonctionnalités complexes
-- ✅ Refactoring important
-- ✅ Changements d'architecture
-- ✅ Intégration de nouvelles dépendances
-- ❌ Petites corrections de bugs
-- ❌ Ajouts simples et isolés
+1. **État initial.** Les tests des utilitaires passent. Le programme principal échoue séparément à l’import de `models.user`. Demandez au plan de préserver cette distinction.
+2. **Cas témoin.** Le test proposé avec `a@b.` doit d’abord échouer si vous exigez un refus. Le cas `a@b.c` doit rester accepté.
+3. **Périmètre.** Demandez quelle exigence justifierait une dépendance supplémentaire ou une modification du programme principal. En l’absence de besoin, gardez le travail centré sur les utilitaires et leurs tests.
+4. **Retour arrière.** Repérez les changements propres à cette intervention et la commande de vérification à rejouer après leur retrait. Préservez les modifications antérieures de la copie.
 
-## Étapes
+La commande `python -m pytest -q tests/` fournit un critère observable. « Le code sera plus robuste » laisse encore au lecteur le soin de deviner ce qui devrait changer.
 
-### Étape 1 : Activer le mode Plan (5 min)
+## Approfondissements — Prévoir une panne du cache
 
-Il y a deux façons d'utiliser le mode Plan :
+La [troisième tâche de l’atelier](../taches-demo.md) change d’échelle. Imaginez maintenant une API Flask qui expose des fiches utilisateur. Ce scénario suppose une application web distincte du petit programme Python. Les mêmes lectures reviennent souvent. Vous envisagez un cache pour accélérer les requêtes GET.
 
-#### Option 1 : Via la ligne de commande
+> Compare un cache en mémoire, un fichier local et Redis pour des lectures fréquentes. Précise ce qui se passe quand une fiche change, quand la durée de conservation expire et quand le cache est indisponible. Pour chaque option, indique comment vérifier qu’une réponse reste correcte.
+
+Reprenez la proposition en imposant deux processus applicatifs. Qui voit la mise à jour d’une fiche ? Demandez un scénario où un processus écrit et où l’autre lit aussitôt. Un taux élevé de réponses servies depuis le cache peut coexister avec des données périmées. Ajoutez un contrôle de fraîcheur et un essai d’indisponibilité avant de choisir la solution.
+
+## Installation — Séparer la proposition de la réalisation
+
+Depuis une copie du projet, vérifiez que [la CLI est installée](../../docs/INSTALLATION-CLAUDE-CODE.md) et que votre configuration permet d’interroger un modèle. Consultez les options de votre version puis ouvrez une session en mode Plan.
 
 ```bash
+claude --help
 claude --permission-mode plan
 ```
 
-En mode plan, Claude ne peut que lire et explorer, pas modifier.
+Le mode de permissions encadre les actions possibles. Une phrase comme « propose un plan » décrit ce que vous souhaitez obtenir. Vérifiez le mode actif et les fichiers effectivement examinés. Le sous-agent Plan, que Claude Code peut consulter pour préparer une proposition, est encore un autre mécanisme.
 
-#### Option 2 : En demandant explicitement
+L’exercice peut se terminer avec le plan relu. Si vous passez à la réalisation, choisissez explicitement les permissions adaptées et demandez d’abord le seul test qui révèle le défaut. Lisez la différence et le résultat du test avant d’autoriser la suite.
 
-```
-Planifie comment implémenter [fonctionnalité] sans modifier le code pour l'instant.
-```
+## Pour aller plus loin — Recherche
 
-### Étape 2 : Décrire le besoin (10 min)
+Préparez `plan-authentification.md` pour une API de démonstration. Prévoyez l’inscription, la connexion, une route protégée et le renouvellement des jetons. Le cahier des charges suppose une base de données, un hachage des mots de passe avec bcrypt et une durée de validité configurable pour les jetons JWT.
 
-Pour un bon plan, fournissez :
-- Le contexte du projet
-- L'objectif de la fonctionnalité
-- Les contraintes techniques
-- Les critères de succès
+Dans le document, distinguez les composants existants de ceux à créer. Justifiez les dépendances, ordonnez les étapes et associez à chacune un essai, un risque et un moyen de revenir en arrière. Faites relire le cas d’un jeton expiré. Gardez les questions de la revue, les changements apportés et la version finale du plan. Quels choix auraient été difficiles à revoir si vous aviez commencé par écrire les routes ?
 
-#### Exemple de demande
+## Ressources — Tous niveaux
 
-```
-Contexte : J'ai une API Flask qui gère des utilisateurs.
-
-Objectif : Ajouter un système de cache Redis pour les requêtes GET fréquentes.
-
-Contraintes :
-- Doit fonctionner avec et sans Redis (fallback)
-- Cache invalidé quand les données changent
-- TTL configurable
-
-Planifie cette implémentation en détaillant :
-1. Les fichiers à créer/modifier
-2. Les dépendances à ajouter
-3. L'ordre des étapes
-4. Les tests nécessaires
-```
-
-### Étape 3 : Analyser le plan proposé (10 min)
-
-Claude va proposer un plan structuré. Analysez :
-
-- **Complétude** : Toutes les étapes sont-elles couvertes ?
-- **Ordre** : La séquence est-elle logique ?
-- **Risques** : Les cas limites sont-ils gérés ?
-- **Tests** : La stratégie de test est-elle adéquate ?
-
-#### Questions de validation
-
-```
-Quels sont les risques de cette approche ?
-```
-
-```
-Comment gères-tu le cas où Redis n'est pas disponible ?
-```
-
-```
-Y a-t-il des alternatives à considérer ?
-```
-
-### Étape 4 : Affiner le plan (10 min)
-
-Demandez des ajustements :
-
-```
-Ajoute au plan :
-- Une stratégie de monitoring du cache
-- Des métriques de hit/miss ratio
-```
-
-```
-Simplifie l'étape 3, je préfère commencer sans le fallback complexe.
-```
-
-### Étape 5 : Exécuter le plan (5 min)
-
-Une fois satisfait :
-
-```
-Le plan me convient. Exécute-le étape par étape.
-```
-
-Claude va alors :
-1. Implémenter chaque étape
-2. Vous montrer les changements
-3. Attendre votre validation avant de continuer
-
-## Exercice pratique
-
-### Mission
-
-Planifiez l'ajout d'une fonctionnalité d'authentification à un projet.
-
-### Contexte fourni
-
-Utilisez le projet exemple de l'atelier 01 ou créez un nouveau projet simple.
-
-### Demande
-
-```
-Je veux ajouter un système d'authentification JWT à mon API.
-
-Fonctionnalités requises :
-- Inscription (email/mot de passe)
-- Connexion (retourne un JWT)
-- Route protégée nécessitant un token valide
-- Refresh token
-
-Contraintes :
-- Stockage des utilisateurs en base de données
-- Hachage bcrypt pour les mots de passe
-- Tokens avec expiration configurable
-
-Planifie cette implémentation complète.
-```
-
-### Livrable
-
-Document `plan-authentification.md` contenant :
-- Le plan validé
-- Vos questions/ajustements
-- La version finale du plan
-
-## Exemples de plans bien structurés
-
-### Structure type d'un bon plan
-
-```markdown
-# Plan d'implémentation : [Fonctionnalité]
-
-## 1. Vue d'ensemble
-[Description de l'approche choisie]
-
-## 2. Dépendances à ajouter
-- package1 : [raison]
-- package2 : [raison]
-
-## 3. Fichiers à créer
-- `src/auth/jwt.py` : Gestion des tokens
-- `src/auth/middleware.py` : Middleware de vérification
-
-## 4. Fichiers à modifier
-- `src/routes/api.py` : Ajouter les routes auth
-- `src/models/user.py` : Ajouter champs password_hash
-
-## 5. Étapes d'implémentation
-### Étape 1 : Configuration (5 min)
-[Détails]
-
-### Étape 2 : Modèle User (10 min)
-[Détails]
-
-### Étape 3 : Service Auth (15 min)
-[Détails]
-
-## 6. Tests à créer
-- `tests/test_auth.py` : Tests unitaires auth
-- `tests/test_integration.py` : Tests d'intégration
-
-## 7. Documentation à mettre à jour
-- README.md : Section authentification
-- API.md : Nouveaux endpoints
-
-## 8. Risques et mitigations
-| Risque | Mitigation |
-|--------|------------|
-| [Risque 1] | [Solution] |
-```
-
-## Points clés à retenir
-
-1. **Plan avant d'agir** : Pour les tâches complexes, toujours planifier
-
-2. **Itérez sur le plan** : N'hésitez pas à demander des ajustements
-
-3. **Validez les risques** : Un bon plan identifie les problèmes potentiels
-
-4. **Gardez une trace** : Le plan devient documentation
-
-## Commandes utiles
-
-```bash
-# Démarrer en mode plan
-claude --permission-mode plan
-
-# Dans une session, demander un plan
-> Planifie [tâche] sans modifier le code
-
-# Valider et exécuter
-> Exécute le plan
-
-# Exécuter une seule étape
-> Exécute uniquement l'étape 1 du plan
-```
-
----
-
-**Prochaine étape** : [Demo 3 - Recherche Web](../demo-3-recherche-web/)
+- Le [guide de séance](docs/guide-agent.md) fournit une trame de revue et l’[aide-mémoire](../../docs/CHEAT-SHEET.md) rassemble les options courantes.
+- La [référence de la CLI](https://code.claude.com/docs/en/cli-reference) et la [documentation des sous-agents](https://code.claude.com/docs/en/sub-agents) distinguent mode de session et délégation.
+- La [recherche documentaire](../demo-3-recherche-web/README.md) aide à trancher une hypothèse que le dépôt seul ne permet pas de vérifier.
