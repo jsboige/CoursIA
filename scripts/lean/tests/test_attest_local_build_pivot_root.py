@@ -175,7 +175,7 @@ def test_un_lecteur_court_ne_donne_pas_de_faux_vert(racine_courte):
         # et laisserait un orphelin `racine_courte/L` sur le lecteur.
         try:
             organ._remove_junction(lien)
-        except OSError:
+        except Exception:  # OrganError (rmdir non nul) : nettoyage best-effort
             pass
 
 
