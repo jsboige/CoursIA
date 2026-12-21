@@ -1,59 +1,73 @@
-# TrendStocks-Alpha
+# TrendStocks-Alpha — que gagne-t-on à filtrer les mêmes quinze actions ?
 
-**Asset class:** US Equities (Large-cap diversified)
-**Cloud project ID:** 28885507
+[↑ Projets QuantConnect](../README.md) · [Le calcul direct de TrendStocksLite](../TrendStocksLite/README.md) · [Carnet de recherche](quantbook.ipynb)
 
-## Description
+Un portefeuille qui suit les tendances fait mieux que SPY. Avant d’attribuer l’avance à ses indicateurs, gardons les quinze mêmes actions et retirons les filtres. Sur la décennie 2015–2024, cette seconde stratégie obtient un ratio de Sharpe plus élevé en passant environ cinq fois moins d’ordres.
 
-Framework-based trend-following alpha strategy on 15 large-cap stocks across sectors.
-Uses `TrendStocksAlpha` with EMA(20/50) for signal and SMA(200) as trend confirmation.
-Weekly rebalance via `MultiStrategyPouchesPCM`.
+Ce changement de témoin pose deux questions distinctes. Comment une observation sur un cours devient-elle une décision d’achat ? Quelle part du résultat subsiste si l’on détient simplement les titres que le programme avait le droit de choisir ?
 
-The strategy enters long positions when short-term EMA is above long-term EMA AND the price is above the 200-day SMA, confirming the secular uptrend.
+## Comment lire ce README — Découverte
 
-## How to Run
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). [Suivez un signal](#objectif--suivre-une-action-pendant-une-semaine) jusqu’au poids demandé, puis [comparez les témoins](#résultats-sur-les-quinze-actions). Pour refaire le calcul, vérifiez [les titres et les dates du carnet](#le-carnet-et-la-date-du-signal).
 
-**Lean CLI:** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendStocks-Alpha"`
-```bash
-lean backtest --project .
-```
+## Objectif — suivre une action pendant une semaine
 
-**QC Cloud :** le projet cloud 28885507 porte le code du dépôt (`main.py`, `alpha_models.py`) et la bibliothèque `SharedPCM` attachée (déploiement du 2026-11-25, [#28076](https://github.com/jsboige/CoursIA/issues/28076)) ; l'attachement se fait par l'API (`POST /projects/update`, champ `libraries`) comme par le geste « Add Library » de l'interface. Avant ce déploiement, le projet 28885507 portait un autre code que celui du dépôt ([#22654](https://github.com/jsboige/CoursIA/issues/22654)) : les résultats de la section suivante, mesurés le 2026-10-26, ne décrivent pas cette version.
+Au premier appel d’une nouvelle semaine civile après la préparation des indicateurs, [`TrendStocksAlpha`](alpha_models.py) examine chaque titre disposant d’un prix positif et de ses trois indicateurs. Le cours doit dépasser sa moyenne mobile simple sur 200 séances. La moyenne mobile exponentielle rapide sur 20 séances doit aussi dépasser la lente sur 50 séances.
 
-## Métriques de backtest (2015-2024)
+Imaginons un cours de 120, une moyenne longue de 100 et deux moyennes exponentielles de 105 et 104. Les deux inégalités sont strictes. Le signal est `UP` pour sept jours. Si la moyenne rapide vaut exactement 104, le titre reçoit `FLAT` et sa cible devient nulle. Un titre dont les indicateurs manquent est laissé de côté. Le modèle ne réémet rien au deuxième appel de la même semaine.
 
-Backtests QC Cloud du 2026-10-26, du 2015-01-01 au 2024-12-31, avec le capital de départ et le modèle de courtage déclarés dans `main.py`. Le code mesuré est celui du dépôt (`main.py`, `alpha_models.py`, `SharedPCM/pouches_pcm.py`), sans modification. Deux contrôles partagent la fenêtre, le capital et les frais : les quinze mêmes actions détenues à poids égaux et rééquilibrées le premier jour de bourse de chaque mois, puis SPY seul. La règle de lecture a été fixée avant le lancement ([#22654](https://github.com/jsboige/CoursIA/issues/22654#issuecomment-6416680701)).
+[`main.py`](main.py) confie tout le capital à cette seule source, `TrendStocks`. Les signaux ne précisent aucun poids. Le [constructeur partagé](../SharedPCM/README.md) répartit donc le budget également entre les titres en hausse. Si deux titres sur quinze passent les filtres, chacun reçoit la moitié du portefeuille. L’algorithme prévoit une exécution immédiate, sans modèle supplémentaire de réduction du risque.
+
+## Résultats sur les quinze actions
+
+Les [simulations du 26 octobre 2026](https://github.com/jsboige/CoursIA/issues/22654#issuecomment-6416680701) portent sur la période du 1er janvier 2015 au 31 décembre 2024. Elles partagent un capital initial de 100 000 et le même modèle de courtage. Le panier témoin rétablit les poids égaux le premier jour de marché de chaque mois. Le rapport QuantConnect (QC) retranche un taux sans risque dans le calcul du Sharpe. Le CAGR mesure la croissance annuelle composée.
 
 | Métrique | Stratégie | Mêmes titres, détention passive | SPY |
 |----------|-----------|---------------------------------|-----|
 | Sharpe (QC) | 0,842 | 0,905 | 0,536 |
 | CAGR | 20,7 % | 21,9 % | 13,0 % |
 | Pire baisse | 33,7 % | 33,8 % | 33,7 % |
-| Ordres | 4883 | 985 | 2 |
+| Ordres | 4 883 | 985 | 2 |
 
-Backtests : `a275a2974bce9f0503ae969ec3adc611` (stratégie), `d937f2dcbb0d88f931e5ee19f16a327f` (détention passive), `c0967e1598a659a37a50aaff8006b02a` (SPY). Le Sharpe est celui qu'affiche QC, qui retranche un taux sans risque.
+Le filtre cède 1,2 point de croissance annuelle au panier passif et réduit la pire baisse de 0,1 point. L’écart de Sharpe entre le panier et SPY rappelle l’importance de la liste de départ. Les deux variantes sur actions partagent une sélection rétrospective de grandes capitalisations. Elles diffèrent aussi par la fréquence de rééquilibrage. Le tableau décrit ce qui s’est produit sur cette période. Il ne permet pas d’isoler statistiquement la contribution des seuls indicateurs.
 
-**Lecture** : le Sharpe de la stratégie (0,842) ne dépasse pas celui de la détention passive des mêmes titres (0,905), et la pire baisse est la même. Sur cette fenêtre, le résultat vient donc du choix des titres, et le double filtre de tendance (EMA puis SMA200) n'apporte rien de mesurable. La liste est faite de grandes capitalisations d'aujourd'hui : c'est un biais de survie que ce contrôle ne retire pas, puisque la stratégie et la détention utilisent la même liste.
+<details>
+<summary>Retrouver les simulations et distinguer les anciennes estimations</summary>
 
-**Historique des chiffres antérieurs** : une version précédente du README annonçait un
-Sharpe d'environ 0,61 sur 2020-2025 et l'attribuait à `quantbook.ipynb` (attribution
-inscrite le 2026-10-07, #19570). Le carnet ne calcule pas ce 0,61 : pour les
-paramètres EMA20/50 et rebalancement hebdomadaire, sa sortie enregistrée donne
-0,281 sur les données du 2015-01-02 au 2025-12-31. Le registre
-`docs/qc/qc-strategies-status.md` rapporte aussi un Sharpe de 0,512 relevé le
-2026-07-18 (tranche 8 de #1621), sur 2 516 séances. La revue de #22703 n'a pas pu
-identifier le projet associé à ce run ; il n'est donc attribué ni au code du dépôt
-ni au QuantBook. Ces deux valeurs restent ici comme éléments de l'historique des
-annonces, distincts des backtests QC nommés et datés dans la table ci-dessus.
+| Portefeuille | Identifiant de simulation |
+|---|---|
+| Suivi de tendance | `a275a2974bce9f0503ae969ec3adc611` |
+| Panier équipondéré | `d937f2dcbb0d88f931e5ee19f16a327f` |
+| SPY | `c0967e1598a659a37a50aaff8006b02a` |
 
-## Non-régression du module partagé (#20188)
+L’estimation de 0,61 annoncée pour 2020–2025 n’apparaît pas dans les sorties du carnet. Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) du 18 juillet 2026 mentionne aussi un Sharpe de 0,512 sur 2 516 séances. Le projet ayant produit cette mesure reste à identifier.
 
-Depuis #21140, `main.py` importe `MultiStrategyPouchesPCM` de `SharedPCM/pouches_pcm.py` au lieu de la copie locale `portfolio_construction.py`. Deux backtests QC Cloud du 2026-10-26, aux paramètres par défaut et sur la fenêtre 2015-01-01 → 2024-12-31, vérifient que ce changement ne modifie aucun ordre :
+</details>
 
-- **A** : le code de `main` au commit `54f9b9eec1`, avec le module partagé ;
-- **B** : les mêmes `main.py` et `alpha_models.py`, avec l'ancienne copie `portfolio_construction.py` prise au commit qui précède la migration (`fb3d05db0a^`). Le projet n'a qu'une poche. L'argument `additive=False`, que l'ancienne copie ne connaît pas, est retiré de l'appel : le mode non additif est le seul comportement de l'ancienne copie.
+## Le carnet et la date du signal
 
-A et B portent la même instrumentation, qui ne passe aucun ordre. Elle relève la valeur du portefeuille chaque jour à minuit, période de chauffe comprise (210 séances). En fin de backtest, elle calcule une empreinte SHA-256 par année des ordres (identifiant, date, titre, quantité, statut, prix) et des valeurs relevées.
+La sortie du [carnet QuantBook](quantbook.ipynb) recense 2 766 jours de marché du 2 janvier 2015 au 31 décembre 2025. Elle ne contient de cours exploitables que pour **AAPL et GOOGL**. Après 250 séances de préparation, le calcul hebdomadaire utilise un pas de cinq séances. Il rapporte un Sharpe de 0,281, un CAGR de 7,2 % et une pire baisse de 20,9 % pour les moyennes 20/50 et 200. Son indicateur appelé Sharpe est le CAGR diminué de trois points puis divisé par la volatilité annualisée.
+
+Le carnet donne aussi 0,478 pour les moyennes 15/45 et 0,324 pour la moyenne longue sur 250 séances dans deux explorations séparées. À paramètres de départ, la fréquence quotidienne donne 0,595 et la fréquence mensuelle 0,239. Pour interpréter ces écarts, examiner l’ordre des opérations dans `backtest_trend_stocks`.
+
+Supposons un titre stable à 100 pendant 250 séances, puis à 110 dès le lundi suivant et stable ensuite. Le lundi, la hausse suffit à faire passer les deux filtres. Le calcul choisit les titres à l’indice `i` puis leur attribue le rendement du même indice. Il crédite donc au portefeuille la hausse de 10 % qui vient de révéler le signal. Avec `signals.shift(1)`, le gain tombe à zéro dans cet exemple. Cette précaution est essentielle pour examiner la fréquence des décisions avant tout rapprochement avec les ordres du simulateur.
+
+## Exécution et fichiers
+
+Dans [l’environnement LEAN](../../GETTING-STARTED.md), rendre disponible [`SharedPCM/pouches_pcm.py`](../SharedPCM/pouches_pcm.py), puis lancer depuis la racine du dépôt la commande suivante.
+
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendStocks-Alpha"
+```
+
+Le programme utilise 210 séances de préparation, un intervalle de construction de sept jours et `additive=False`. Le paramètre `brokerage` vaut `ibkr` par défaut. La valeur `none` laisse le modèle de courtage par défaut de LEAN.
+
+[La configuration](config.json) désigne le projet Cloud `28885507`. En octobre 2026, son contenu différait encore du code mesuré. Le [déploiement documenté le 25 novembre](https://github.com/jsboige/CoursIA/issues/28076) y a installé les deux fichiers Python et rattaché la bibliothèque. Vérifier cet attachement avec **Add Library** ou le champ `libraries` de `POST /projects/update`.
+
+<details>
+<summary>Contrôler le passage au constructeur partagé sur 4 883 ordres</summary>
+
+La [comparaison du 26 octobre](https://github.com/jsboige/CoursIA/issues/20188) garde les signaux et la période 2015–2024. A utilise le module partagé de la révision `54f9b9eec1`. B reprend la copie de `portfolio_construction.py` issue de `fb3d05db0a^` et omet le paramètre `additive=False` que cette copie ne connaît pas. Les valeurs sont relevées chaque jour à minuit, préparation comprise.
 
 | | A (module partagé) | B (ancienne copie) |
 |---|---|---|
@@ -64,25 +78,10 @@ A et B portent la même instrumentation, qui ne passe aucun ordre. Elle relève 
 | CAGR | 20,701 % | 20,701 % |
 | Pire baisse | 33,7 % | 33,7 % |
 
-Les empreintes annuelles sont égales : 10 sur 10 pour les ordres, 11 sur 11 pour les valeurs. Les 27 statistiques de QC sont égales, rotation comprise. La migration ne change donc pas le comportement du projet. Traces hors dépôt : `QC-traces/20188-nr/`.
+Les empreintes annuelles concordent pour les dix années d’ordres et les onze années de valeurs. Les 27 statistiques QC sont identiques. Ce contrôle vérifie la conservation des décisions au changement de bibliothèque. Les traces `QC-traces/20188-nr/` sont conservées hors dépôt.
 
-Le tableau « Métriques de backtest (2015-2024) » ci-dessus compare la stratégie du dépôt
-aux mêmes titres détenus passivement et à SPY. La présente non-régression porte sur la
-même fenêtre 2015-2024, mais compare deux implémentations du module PCM (module partagé
-et ancienne copie), sous les mêmes paramètres. Elle vérifie la conservation du
-comportement lors de la migration ; elle ne mesure pas l'apport de la stratégie face
-aux contrôles. L'ancienne mention « 2020-2025 » ne décrit donc pas le tableau actuel.
-Le projet cloud 28885507 porte un code différent de celui du dépôt (vérifié le
-2026-10-26) ; sa re-mesure est suivie par #22654.
+</details>
 
-## Files
+## Références
 
-- `main.py` - Strategy entry point (framework alpha model)
-- `alpha_models.py` - TrendStocksAlpha implementation
-- `SharedPCM/pouches_pcm.py` (bibliothèque de projet QC) — `MultiStrategyPouchesPCM`, PCM par poches canonique importé par `main.py` (extraction #19821 brique 1, tranche dedup)
-- `quantbook.ipynb` - Research notebook
-
-## References
-
-- QC Framework: Alpha Model + Portfolio Construction pattern
-- Ref: Faber (2007), "A Quantitative Approach to Tactical Asset Allocation"
+Pour replacer le filtre de tendance dans une approche d’allocation tactique, lire *A Quantitative Approach to Tactical Asset Allocation* (2007). Pour examiner l’influence d’une liste choisie après coup, comparer [les deux univers de TrendWeather](../TrendWeatherPointInTime/README.md).
