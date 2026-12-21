@@ -15,6 +15,12 @@ La vidéo combine quatre difficultés simultanées que les autres modalités tra
 
 L'objectif fil rouge de cette série est de construire un pipeline capable de transformer un script texte en vidéo pédagogique animée. Chaque niveau apporte une brique : compréhension vidéo pour analyser les séquences (niveau 1), modèles génératifs pour créer du mouvement (niveau 2), orchestration pour assembler le pipeline (niveau 3), et workflows de production pour le déploiement (niveau 4).
 
+## Comment lire ce README — que se passe-t-il entre deux images ?
+
+Dans une démonstration filmée, une pièce passe d’une main à l’autre. Extrayez une image avant le mouvement et une après. Les deux positions sont visibles, mais le moment du passage peut avoir entièrement disparu. [Les opérations sur les séquences](01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb) apprennent à choisir une cadence d’échantillonnage et à retrouver la position temporelle de chaque image. Utilisez ensuite [la compréhension vidéo](01-Foundation/Video-01-3-Comprehension-Video-Locale-Python.ipynb) en demandant à quel instant le changement a lieu. Confrontez la réponse aux images intermédiaires.
+
+La génération pose le problème inverse. Donnez une description du mouvement et examinez la trajectoire produite. La pièce reste-t-elle visible ? Réapparaît-elle dans la bonne main après une occultation ? [La comparaison des modèles](03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) permet de garder la demande fixe sur deux moteurs. Le carnet sur [les modèles du monde](02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) décrit PAN 2 et étudie sur une simulation simplifiée comment le passé contraint la suite. Cette lecture prépare le choix d’un moteur, avec ses conditions de [licence et de déploiement](02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb).
+
 ## Prérequis
 
 ### API Keys
@@ -27,8 +33,8 @@ COMFYUI_AUTH_TOKEN=...
 
 ### GPU (pour notebooks locaux)
 
-- **Minimum** : 4 GB VRAM (Real-ESRGAN, RIFE)
-- **Recommandé** : 12+ GB VRAM (AnimateDiff, LTX-Video)
+- **Real-ESRGAN** : environ 4 Go de VRAM sur GPU ; le carnet prévoit aussi le CPU
+- **Recommandé** : 12 Go ou plus pour AnimateDiff ; LTX-Video bascule en déchargement vers le CPU sous 16 Go (pic relevé : 14,1 Go)
 - **Optimal** : 24 GB VRAM (HunyuanVideo, Wan, tous les notebooks)
 
 ### FFmpeg
@@ -50,7 +56,7 @@ sudo apt install ffmpeg
 
 ### 01-Foundation - Comprendre la vidéo avant de la générer
 
-On ne peut pas créer ce qu'on ne comprend pas. Ce niveau pose les bases techniques (codecs, ffmpeg, moviepy) et introduit la compréhension vidéo par IA : décomposer une séquence en scènes, répondre à des questions sur le contenu, analyser le mouvement. Vous découvrirez aussi le surcadrage d'images (ESRGAN) et l'interpolation de frames (RIFE) pour améliorer la qualité visuelle. À la fin de ce niveau, vous savez analyser une vidéo existante et en extraire des informations structurelles.
+On ne peut pas créer ce qu'on ne comprend pas. Ce niveau pose les bases techniques (codecs, ffmpeg, moviepy) et introduit la compréhension vidéo par IA : décomposer une séquence en scènes, répondre à des questions sur le contenu, analyser le mouvement. Vous découvrirez aussi la super-résolution par Real-ESRGAN et l’interpolation linéaire d’images, avec RIFE présenté en comparaison pour améliorer la qualité visuelle. À la fin de ce niveau, vous savez analyser une vidéo existante et en extraire des informations structurelles.
 
 <p align="center">
   <a href="01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb"><img src="assets/readme/video1-frames.png" width="540" alt="Extraction uniforme de 8 frames via decord : mosaique pédagogique 2×4 d'une balle blanche bondissante (Frame 0/17/34/51/68/85/102/119 sur fonds colorés alternés lime/orange/rouge/magenta/bleu/cyan/vert/lime, palette cyclique 640×480 @ 24fps)."></a><br>
@@ -73,7 +79,7 @@ On ne peut pas créer ce qu'on ne comprend pas. Ce niveau pose les bases techniq
 | [Video-01-1b-Video-Slideshow-Bonus-Python](01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb) | *Bonus* — slideshow : frames PIL centrées, assemblage imageio à `fps` choisi | Local | 0 |
 | [Video-01-2-Comprehension-Video-API-Python](01-Foundation/Video-01-2-Comprehension-Video-API-Python.ipynb) | GPT-5 vidéo, scènes, Q&A | OpenAI API | 0 |
 | [Video-01-3-Comprehension-Video-Locale-Python](01-Foundation/Video-01-3-Comprehension-Video-Locale-Python.ipynb) | Qwen2.5-VL 7B local, grounding | Local GPU | ~18 GB |
-| [Video-01-4-Video-Enhancement-Python](01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb) | Real-ESRGAN, RIFE interpolation | Local GPU | ~4 GB |
+| [Video-01-4-Video-Enhancement-Python](01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb) | Real-ESRGAN 2× dans le run, interpolation linéaire (RIFE présenté en comparaison) | Local GPU ou CPU | ~4 GB |
 | [Video-01-5-Generation-Text-to-Video-Intro-Python](01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) | AnimateDiff, text-to-video basique | Local GPU | ~12 GB |
 
 **01-1b — quand le lire, quand le sauter.** Le bonus est une accrétion optionnelle détachée de la conclusion de
@@ -139,6 +145,12 @@ Les trois derniers notebooks et le notebook de synchronisation audio-vidéo conc
 | [Video-04-5-Video-Cloud-API-Python](04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb) | Hailuo API, HD/2K + audio natif, key-gated | MiniMax API | 0 |
 | [Video-04-5b-Video-Cloud-API-v1-Python](04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb) | Hailuo API v1, video muette plan-couvert UE, sonde non-brûlante | MiniMax API | 0 |
 
+## Approfondissements — de la mesure sur mire au montage final
+
+Dans [l’amélioration vidéo](01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb), le relevé de Real-ESRGAN porte sur un agrandissement par deux et donne un PSNR de 26,38 dB sur la mire. La séquence interpolée conservée dans les sorties repose sur une interpolation linéaire. Pour attribuer un gain à un autre interpolateur ou à l’agrandissement appris, il faudrait mesurer la méthode de comparaison sur la même référence.
+
+Pour la [chaîne de production](04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb), préparez une courte leçon avec une narration et un mouvement qui doit coïncider avec un mot. Suivez les durées des scènes, des fondus, de la narration et des sous-titres jusqu’à l’assemblage par FFmpeg. Pour relier cet essai à celui de [l’orchestration](03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb), transférez explicitement un clip entre les deux. Le [carnet de synchronisation audio](../Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb) permet de situer l’écart. Un décalage constant depuis le premier mot et une dérive qui augmente le long de la leçon appellent deux corrections différentes.
+
 ## Recette : construire un pipeline texte vers vidéo pédagogique
 
 Le fil rouge de cette série est la création d'un pipeline de vidéo pédagogique générée par IA. Voici comment les niveaux s'articulent :
@@ -158,7 +170,7 @@ flowchart TD
     subgraph N1["1 · Comprendre — 01-Foundation"]
         A1["01-1 : bases ffmpeg / moviepy"]
         A2["01-2 / 01-3 : décomposition en scènes, Q&A"]
-        A3["01-4 : surcadrage ESRGAN + interpolation RIFE"]
+        A3["01-4 : super-résolution Real-ESRGAN et interpolation linéaire"]
     end
     subgraph N2["2 · Générer — 02-Advanced"]
         B1["02-1 HunyuanVideo : qualité cinématographique"]
@@ -196,7 +208,7 @@ flowchart TD
 | **moviepy / FFmpeg** | 01-1 | Local |
 | **OpenAI GPT-5** | 01-2 | `OPENAI_API_KEY` |
 | **Qwen2.5-VL** | 01-3 | GPU ~18 GB VRAM |
-| **Real-ESRGAN / RIFE** | 01-4 | GPU ~4 GB VRAM |
+| **Real-ESRGAN / interpolation linéaire** (RIFE en comparaison) | 01-4 | GPU ~4 Go de VRAM ou CPU |
 | **AnimateDiff** | 01-5 | GPU ~12 GB VRAM |
 | **HunyuanVideo** | 02-1 | GPU ~18 GB VRAM |
 | **LTX-Video** | 02-2 | GPU ~16 GB VRAM (pic mesuré : 14.1 GB) |
@@ -276,7 +288,7 @@ La cohérence entre les frames est le défi principal de la génération vidéo.
 - Utiliser des prompts simples et descriptifs plutôt que narratifs.
 - HunyuanVideo et Wan offrent une meilleure cohérence temporelle que LTX-Video.
 - Le pipeline ComfyUI (notebook [03-3](03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb)) permet de contrôler finement les paramètres de génération (CFG, steps, seed).
-- L'upscaling ESRGAN + interpolation RIFE (notebook [01-4](01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb)) améliore la qualité visuelle a posteriori.
+- La super-résolution Real-ESRGAN et l’interpolation linéaire (notebook [01-4](01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb)) illustrent deux traitements distincts ; le carnet présente aussi le principe de RIFE.
 
 ### ComfyUI Video retourne des erreurs de nœuds manquants
 
@@ -298,7 +310,7 @@ L'API GPT-5 vidéo (notebook [01-2](01-Foundation/Video-01-2-Comprehension-Video
 
 - Découper la vidéo en segments de 30-60 secondes avec moviepy (notebook [01-1](01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb)).
 - Compresser avant envoi : résolution 720p, bitrate réduit.
-- Utiliser le modèle local Qwen2.5-VL (notebook [01-3](01-Foundation/Video-01-3-Comprehension-Video-Locale-Python.ipynb)) pour les vidéos longues ou sensibles, sans limite de taille.
+- Utiliser le modèle local Qwen2.5-VL (notebook [01-3](01-Foundation/Video-01-3-Comprehension-Video-Locale-Python.ipynb)) pour les vidéos longues ou sensibles, en adaptant l’échantillonnage et la durée aux ressources disponibles.
 
 ## Licence
 
