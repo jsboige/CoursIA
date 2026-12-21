@@ -51,6 +51,8 @@ Le 09 permet aussi de quitter le langage des points. Dessinez une flèche $u\col
 
 Revenez maintenant à [SheafCondition](grothendieck_lean/Grothendieck/SheafCondition.lean). Dans `sheaf_iff_equalizer_arrows`, les deux flèches parallèles du diagramme indiquent les deux manières de restreindre les observations à un recoupement. L’égaliseur retient les familles pour lesquelles les deux résultats coïncident. Dire que les sections globales s’identifient à cet égaliseur, c’est demander exactement un recollement pour chaque famille compatible.
 
+**Retrouver le passage du livre au code.** Le 09 commence son étude des sites par la définition [00V2](https://stacks.math.columbia.edu/tag/00V2) du chapitre 7 du Stacks Project. Allez jusqu’à [00ZA](https://stacks.math.columbia.edu/tag/00ZA). Pour la topologie canonique, les préfaisceaux représentables sont des faisceaux. Cherchez `subcanonical_canonical` dans [Subcanonical.lean](grothendieck_lean/Grothendieck/Subcanonical.lean), puis revenez à la définition de « sous-canonique ». Quelle partie du résultat cette instance fournit-elle ? Dans la sortie conservée, le carnet retrouve sur disque les dix déclarations de sa table de correspondance. Il affiche la ligne à lire pour chacune. Retrouver un nom est une première vérification, qui laisse encore à comparer les hypothèses et à compiler la preuve.
+
 ### Quand les observations ne séparent plus les sections
 
 [10 — Tiges et faisceaux sur les espaces](GROTH-10-SheavesOnSpaces-Python.ipynb) ajoute un point $c$ dont le seul voisinage ouvert est l’espace entier. Un *germe* retient ce qui se passe au voisinage d’un point. La *tige* rassemble les germes en ce point. Le « préfaisceau fantôme » du carnet possède sur $\{a,b\}$ deux sections distinctes qui donnent les mêmes germes. Cette fois, le recollement existe et c’est l’unicité qui manque.
@@ -58,6 +60,8 @@ Revenez maintenant à [SheafCondition](grothendieck_lean/Grothendieck/SheafCondi
 Suivez [la séparation](grothendieck_lean/Grothendieck/StalkSeparated.lean), puis [le recollement des germes](grothendieck_lean/Grothendieck/StalkGluing.lean). Dans [StalkCharacterization](grothendieck_lean/Grothendieck/StalkCharacterization.lean), `isSheaf_iff_germSeparated_and_germGluing` réunit les deux propriétés. Il faut prendre garde aux familles de germes que l’on demande de recoller. Elles doivent pouvoir se représenter localement par des sections.
 
 Le [faisceau gratte-ciel](grothendieck_lean/Grothendieck/Skyscraper.lean) du 10 concentre ses valeurs en $a$. Pourquoi trouve-t-on aussi deux germes en $c$ ? Tout voisinage de $c$ contient $a$. En revanche, $b$ possède un voisinage qui évite $a$, et sa tige ne garde qu’une valeur. On vient de retrouver la clôture de $\{a\}$ en interrogeant les tiges.
+
+Le 10 remonte au chapitre 6, dont les repères vont de [006A](https://stacks.math.columbia.edu/tag/006A) à [0H7I](https://stacks.math.columbia.edu/tag/0H7I). Pour refaire le calcul, partez de la définition [009A](https://stacks.math.columbia.edu/tag/009A), puis comparez le lemme [009B](https://stacks.math.columbia.edu/tag/009B) à `stalkIsoOfMemClosure` et `stalkIsoOfNotMemClosure`. On peut ainsi expliquer les deux valeurs de la table avant d’ouvrir `stalk_dichotomy`. Repérez aussi l’hypothèse qui écarte un objet terminal. Si les deux tiges possibles étaient indiscernables, comment reconnaître la clôture ?
 
 ### Des coefficients à une loi de groupe
 
@@ -110,7 +114,7 @@ Les sorties enregistrées permettent de commencer par la lecture. Pour exécuter
 |---|---|
 | 05b, 07, 08, 09, 10 et 11 en Python | Python 3 et sa bibliothèque standard. Le 07 lit une source du projet, les 09 et 10 retrouvent les déclarations sur disque et le 11 appelle [l’analyseur des imports](../../../../scripts/lean/lemma_dependency_graph.py). |
 | 07b en Python | NumPy et Matplotlib pour les calculs et les figures. |
-| Variantes C# | Noyau `.net-csharp` de .NET Interactive. Le 03 demande en plus l’environnement Lean sous WSL. |
+| Variantes C# | Noyau `.net-csharp` de .NET Interactive. Les ateliers 03 et 07b utilisent .NET 9 et la bibliothèque standard sans paquet NuGet supplémentaire. Le 03 demande en plus les sources du projet et l’environnement Lean sous WSL. Le 07b dessine directement ses trois figures en SVG. |
 | 02 et 03 en Python | Python appelle Lean par sous-processus. Le 02 prévoit aussi une installation native. Le 03 utilise WSL et la distribution Ubuntu. |
 | 01, 04, 05, 06 et 07 en Lean | Noyau Lean, ici `lean4-wsl`. Construisez le projet correspondant avec Lake. Le 05 utilise directement Mathlib. |
 
@@ -138,6 +142,16 @@ Suivez ensuite deux tentatives. Dans [GodementResolution](grothendieck_lean/Grot
 ### Mesurer la structure de dépendance de nos propres lacs
 
 [11 — Métamathématique empirique](GROTH-11-Metamathematique-Empirique-Python.ipynb) suit une longue chaîne d’imports depuis l’index du projet jusqu’au foncteur de Godement. Parcourez-la en remontant, de [GodementFunctor](grothendieck_lean/Grothendieck/GodementFunctor.lean) vers la cohomologie. L’ordre dans lequel un auteur doit disposer les définitions se distingue alors de celui dans lequel un lecteur motivé par un résultat voudra les ouvrir.
+
+Dans la sortie enregistrée du 11, la plus longue chaîne du premier projet traverse neuf modules, donc huit arêtes. On peut vérifier cette différence d’une unité en suivant la chaîne imprimée par le carnet. Voici les mesures de cette exécution pour comparer les projets à méthode égale.
+
+| Projet analysé | Modules | Imports internes | Profondeur maximale |
+|---|---:|---:|---:|
+| [Géométrie de Grothendieck](grothendieck_lean/README.md) | 198 | 183 | 8 |
+| [Groupes formels](formal_groups_lean/README.md) | 13 | 16 | 2 |
+| [Dimension de Gelfand–Kirillov](gkdim_lean/README.md) | 7 | 4 | 1 |
+
+La ligne `feuilles` de la première sortie vaut 139. Elle recense les modules qui n’importent aucun autre module du projet. Ils peuvent pourtant faire appel à Mathlib. Essayez de retirer l’index qui rassemble les imports et de recalculer la profondeur. Ce simple changement d’organisation peut raccourcir une chaîne sans qu’aucune preuve mathématique ait changé.
 
 Une arête du graphe désigne l’import d’un module. Pour savoir si un théorème précis dépend d’un autre, il reste à examiner sa preuve. Comparez par exemple les hypothèses de `shortExact_godementCanonicalObj` au résultat d’annulation dans les tiges, défini dans le même module. Le premier part d’une suite exacte courte et suppose que l’application vers les familles de germes est un monomorphisme pour son terme de droite.
 
