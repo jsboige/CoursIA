@@ -17,11 +17,19 @@ Tous les scripts GPU partagent l'entraînement sécurisé thermiquement via `sha
 
 ## Comment lire ce README
 
-- **Vous voulez comprendre la démarche** : lisez [Ce que ce pipeline démontre](#ce-que-ce-pipeline-demonstre) — l'empirisme honnête appliqué au ML financier, et pourquoi la plupart des idées ne battent pas le buy-and-hold.
+- **Vous voulez comprendre la démarche** : lisez [Ce que ce pipeline démontre](#ce-que-ce-pipeline-démontre) — l'empirisme honnête appliqué au ML financier, et pourquoi la plupart des idées ne battent pas le buy-and-hold.
 - **Vous voulez relire un verdict** : la table [Les carnets de recherche](#les-carnets-de-recherche) récapitule chaque carnet, la question qu'il pose et le verdict mesuré.
 - **Vous voulez comprendre les fils méthodologiques** : [Approfondissements](#approfondissements) indexe les axes qui traversent les carnets (le triptyque des échecs vol, le contraste action vs forecast, le registre §C).
-- **Vous voulez re-entraîner un modèle** : [Démarrage rapide](#demarrage-rapide) et [Modèles](#modeles) documentent les scripts, leurs hyperparamètres et les commandes GPU recommandées.
+- **Vous voulez re-entraîner un modèle** : [Démarrage rapide](#démarrage-rapide) et [Modèles](#modèles) documentent les scripts, leurs hyperparamètres et les commandes GPU recommandées.
 - Les nombres d'inventaire (carnets par catégorie, maturité) vivent dans le [catalogue généré](../../../COURSE_CATALOG.generated.md) et le bloc `CATALOG-STATUS` en tête ; ce README ne les recopie pas.
+
+## À quelle date cette variable était-elle disponible ?
+
+Le [carnet de départ](QCPipeline-01-ML-Research-Template-Python.ipynb) organise les données et les fenêtres de validation. Repérez la règle du [momentum temporel](QCPipeline-04-L1-TSMOM-Python.ipynb) puis ce que le [LSTM de tendance](QCPipeline-06-L3-Trend-Python.ipynb) apprend à prédire à 60, 120 et 252 jours. Pour chaque essai, relevez le panier, les coûts, les fenêtres et la règle de décision. Une expérience à construire en classe consiste à soumettre ces deux stratégies au même protocole.
+
+Dans [l’expérience du Decision Transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb), une partie de l’entrée indique le rendement que l’agent cherche encore à atteindre, le *return-to-go*. Pour décrire une trajectoire d’entraînement achevée, on peut additionner ses récompenses futures. À la première date du test, le rendement qui sera effectivement réalisé est inconnu. Le lui fournir, même sous la forme d’un objectif, revient à lui donner une partie de la réponse.
+
+La première comparaison avantageait le modèle qui prédit les actions. Une fois ce renseignement retiré du test, ni le Decision Transformer ni PatchTST ne franchissent les critères retenus. Le [découpage par fenêtres sur XRP](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) complète l’enquête. Deux modèles peuvent donner le même Sharpe si, une fois leurs sorties transformées en ordres, ils détiennent les mêmes positions. Retrouvez le premier instant où les prévisions diffèrent et celui où les portefeuilles divergent réellement.
 
 ## Aperçu — la diversité méthodologique du pipeline en images
 
@@ -59,7 +67,7 @@ Enfin, le **TFT** ([m9](QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb)) apporte
 
 ## Les carnets de recherche
 
-Les carnets de ce répertoire sont des **recherches indépendantes (c)** — analyses utilisant des données locales (yfinance, sklearn, PyTorch), sans dépendance QuantConnect Cloud. Chacun pose une question précise, applique le protocole complet (walk-forward 5-fold, multi-seed, Diebold-Mariano, coûts de transaction) et publie un verdict net.
+Les carnets de ce répertoire sont des **recherches indépendantes (c)** — analyses utilisant des données locales (yfinance, sklearn, PyTorch), sans dépendance QuantConnect Cloud. Chaque recherche définit son témoin et sa règle de décision. Retrouvez selon la tâche la validation chronologique en cinq fenêtres, les répétitions sur plusieurs graines, le test de Diebold-Mariano et le traitement des coûts. Le gabarit d’exécution et la synthèse servent à préparer et à lire ces expériences.
 
 | Carnet | Question | Ce qu'on y apprend | Verdict mesuré |
 |--------|----------|--------------------|----------------|
@@ -76,9 +84,9 @@ Les carnets de ce répertoire sont des **recherches indépendantes (c)** — ana
 | [hmm_alpha_research](QCPipeline-09-HMM-Alpha-Research-Python.ipynb) | HMM gaussien pour alpha trading (Broad Ch6 Ex4) | Générer un signal directionnel par Markov cachés, de 2 à 4 états, validation walk-forward | 9 NO BEATS / 9 |
 | [hmm_alpha_dm_research](QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb) | HMM-alpha : validation rigoureuse (test de Diebold-Mariano) | Le stress 50 bps et le test DM face à l'heuristique du carnet d'origine | 2 BEATS, 7 INCONCLUSIVE / 9 |
 | [research_l1_tsmom](QCPipeline-04-L1-TSMOM-Python.ipynb) | L1 — TSMOM, baseline momentum temporelle | Le sweep des 4 lookbacks (21/63/126/252 j) et le stress coûts ×5 | 4/4 NO BEATS |
-| [research_l2_dual_momentum](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) | L2 — Cross-Sectional + Dual Momentum | Top-5 mensuel, filtre absolu (cash = SHY), sélection par outliers winsorisés | 0/6 NO BEATS |
+| [research_l2_dual_momentum](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) | L2 — Cross-Sectional + Dual Momentum | Top-5 mensuel, filtre absolu (cash = SHY), sélection par outliers winsorisés | 0/6 `BEATS` |
 | [research_l3_trend](QCPipeline-06-L3-Trend-Python.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | NO BEATS (0/75) |
-| [research_l4_decision_transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) | L4 — Decision Transformer (action-based) | Le protocole causal, l'imitation du teacher momentum | NO BEATS (0/25) |
+| [research_l4_decision_transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) | L4 — Decision Transformer (action-based) | Le protocole causal, l'imitation du teacher momentum | NO BEATS (0/25 selon la règle sigma du carnet, 24 testables statistiquement). Le registre causal ci-dessous porte sur un autre panel de 26 symboles. |
 | [xrp_dt_foldwise_research](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) | XRP Decision Transformer : validation fold-wise §C | Pourquoi des modèles différents rendent le même Sharpe ; fresh vs aged | NO-BEATS (4 buckets) |
 | [research_what_dl_can_predict](QCPipeline-03-What-DL-Can-Predict-Python.ipynb) | Ce que le DL peut réellement prédire en finance | Cibles candidates, preuve académique, faiblesses méthodologiques de la littérature | (carnet de synthèse) |
 
@@ -86,7 +94,7 @@ Classification complète par carnet : [docs/qc/qc-strategies-status.md](../../..
 
 ## Approfondissements
 
-Au-delà du verdict de chaque carnet, quelques fils méthodologiques traversent la série. Cette table les indexe ; chacun est développé dans les sections qui suivent ([Ladder de recherche](#ladder-de-recherche--verdicts), [Modèles](#modeles), [Ce que ce pipeline démontre](#ce-que-ce-pipeline-demonstre)).
+Au-delà du verdict de chaque carnet, quelques fils méthodologiques traversent la série. Cette table les indexe ; chacun est développé dans les sections qui suivent ([Ladder de recherche](#ladder-de-recherche--verdicts), [Modèles](#modèles), [Ce que ce pipeline démontre](#ce-que-ce-pipeline-démontre)).
 
 | Fil | Carnets | Ce qu'on y apprend |
 |-----|---------|--------------------|
@@ -541,6 +549,14 @@ Résultats dry-run (CPU, Python 3.13, torch 2.11.0+cpu) :
 | train_volatility_regime.py | PASS | Acc=0.663, Edge=-0.266 | ~5s |
 
 Note : dry-run utilise des données aléatoires synthétiques. FAILS baseline est attendu avec random walks. Les résultats données réelles sont dans `results/` et sur le dashboard cluster.
+
+### Lire les mesures à la bonne échelle
+
+- **Prévision.** Comparez l’erreur du modèle à celle de la référence sur les mêmes observations. Une moyenne favorable peut masquer des inversions selon les fenêtres.
+- **Décision.** Retrouvez le seuil ou la règle qui convertit la prévision en exposition. L’étude de [la volatilité réalisée](QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb) montre pourquoi dénombrer des victoires locales et franchir un critère statistique conjoint sont deux opérations différentes.
+- **Portefeuille.** Séparez la contribution du signal de celle de la taille des positions. Dans les ablations ci-dessous, le ciblage de volatilité rapproche le risque réalisé de la cible. Pour lui attribuer un gain de rendement ajusté du risque, il faudrait encore montrer un avantage face à la stratégie comparable sans cet ajustement.
+
+La mention `NO BEATS` se lit avec la cible, la référence et la règle de validation de l’expérience. Elle reste compatible avec une amélioration sur une fenêtre isolée ou avec l’utilité d’un module pour maîtriser le risque.
 
 ## Ladder de recherche — verdicts
 
