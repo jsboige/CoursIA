@@ -14,6 +14,14 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous creusez un palier** : la dernière colonne de la table renvoie aux carnets compagnons et aux suites. La section « Approfondissements » décrit les compagnons Lean, le banc qui confronte les deux moteurs et les exercices du carnet sur les règles de décision.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce que la formalisation Lean démontre et ce qu'elle laisse énoncé sans preuve, et où se prolongent les questions de causalité, d'apprentissage et de jeux.
 
+### Du prix d’une information à la valeur de l’attente
+
+Un assureur peut proposer un contrat, le refuser ou attendre le résultat d’un examen. Résolvez d’abord la décision sans examen. Puis, **pour chaque résultat possible**, recalculez les probabilités et choisissez de nouveau la meilleure action. C’est la moyenne de ces décisions révisées qu’il faut comparer au gain de la décision initiale. Si l’on attend d’avoir fait la moyenne pour choisir, on a effacé la possibilité d’adapter le choix au résultat.
+
+Les parcours [DecInfer](DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) et [DecPyMC](DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) se prêtent à une vérification croisée. Alignez les montants, les signes des pertes et les probabilités des observations avant de comparer les valeurs. [L’application à la souscription](Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb) demande ensuite ce qu’il reste du gain après facturation de l’examen. Une information peut être utile et trop chère.
+
+La suite dépend de ce que vous ferez du premier résultat. Dans les [bandits](DecPyMC/DecPyMC-07b-Bandits-Python.ipynb), essayer un autre bras fournit une donnée utilisable aux tours suivants. L’intérêt de cette exploration dépend du nombre de décisions encore à prendre. Dans un [processus partiellement observable](DecPyMC/DecPyMC-07c-POMDP-Python.ipynb), l’état lui-même peut évoluer pendant que vous cherchez à le connaître.
+
 ## Parcours principal — Licence avancée et Master
 
 Chaque ligne pose une question et donne le carnet qui y répond de chaque côté de la paire. Il suffit de suivre un seul des deux moteurs : les numéros se suivent dans chaque sous-série.
@@ -107,6 +115,12 @@ Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas compl
 ### `voi/` et `decision_theory_lean/` — Master et Recherche
 
 Ces deux dossiers ne contiennent pas de carnets. [`voi/`](voi/README.md) est le banc décrit plus haut : deux contrats JSON, un adaptateur C# qui appelle Infer.NET, un adaptateur Python qui appelle PyMC, un adaptateur vers Lean, un comparateur et ses tests. Le résultat de sa dernière comparaison est conservé dans `comparison.json`. [`decision_theory_lean/`](decision_theory_lean/README.md) est le projet Lean 4 que lisent les carnets compagnons. Il regroupe trois bibliothèques, `Utility`, `Coherence` et `Gittins` ; « Pour aller plus loin » dit ce que chacune démontre.
+
+### Ce qu’il faut transporter d’une étape à la suivante
+
+Dans l’exercice du tigre, donnez à deux groupes la même suite de bruits. Le premier annonce à chaque étape la porte la plus vraisemblable, le second conserve les probabilités des deux portes. Une observation contradictoire arrive. Seul le second groupe a gardé de quoi pondérer ce qu’il vient d’entendre sans reprendre tout l’historique.
+
+Dans l’exemple de maintenance, les cinq observations servent à estimer les probabilités d’état avec un modèle d’observation fixé. Elles ne servent pas à apprendre la matrice de transition. Distinguez l’exercice à une écoute de la recherche d’une politique à horizon infini. Pour revenir aux principes, [le problème du prédicteur](ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) fait varier la relation supposée entre ce que l’agent choisit et ce qui a été prédit. C’est cette relation qu’il faut expliciter avant de comparer les règles de décision.
 
 ## Installation — pratique, tous niveaux
 
