@@ -16,6 +16,12 @@ Ces ateliers s’adressent à qui sait lire une méthode C# et connaît le princ
 - **Expérimenter.** Comparez les fragments recueillis dans CopilotSDK à ceux qu’un client reçoit dans Aspire. Si vous travaillez hors ligne avec les dépendances déjà installées, le producteur de mots d’Aspire fonctionne seul.
 - **Approfondir.** Faites varier la durée de vie du code, du processus et du stockage avec CSharpRepl et Orleans. Pour étudier ce que devient une requête C# avant son arrivée en base, entrez directement par EF Core.
 
+### De l’appel C# au premier mot visible dans le navigateur
+
+Une application .NET peut appeler un modèle, exécuter des fonctions, conserver un état de conversation et envoyer la réponse par fragments. Le parcours suit les composants qui se partagent ces responsabilités. Commencez par [Scrutor](Scrutor/README.md) pour retrouver quelle classe reçoit la requête et pourquoi deux appels peuvent retrouver le même objet. Passez ensuite au [SDK Copilot](CopilotSDK/README.md) et horodatez le premier événement de texte, puis la fin du message.
+
+La route de santé peut déjà répondre alors que le modèle n’a encore produit aucun texte. Le SDK peut livrer des fragments que le serveur conserve avant de les renvoyer en bloc. [Le test HTTP](Aspire/04-Aspire-Streaming-Agent.ipynb) compare le JSON mis en tampon aux événements SSE d’un agent simulé. [L’expérience du client web](Aspire/10-Aspire-AppHost-Frontend.ipynb) lance Vite et vérifie les réponses aux requêtes GET. Raccorder le flux au navigateur constitue un prolongement. Si le texte apparaît d’un coup, cherchez la première frontière où deux fragments observés en amont deviennent une seule réponse.
+
 ## Parcours principal — De la découverte à l’expérimentation
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
@@ -54,6 +60,12 @@ Le carnet EF Core part de travaux de transcription fictifs dans une base SQLite 
 Lisez ensuite le SQL produit par `ToQueryString()`. Pourquoi le tri est-il descendant ? Vous avez changé de question en changeant de cellule. Cette fois, le programme cherche les travaux en échec. Il affiche la requête sans la lancer. Le compilateur C# vérifie les noms des propriétés du modèle. La traduction par le fournisseur de base de données et la lecture du résultat demandent chacune leur propre contrôle.
 
 Le chronométrage simplifie encore la question. Il ne garde que le seuil de durée. Chaque variante matérialise les résultats avec `ToList()`. L’une construit la requête dans la boucle, l’autre appelle un délégué préparé par `EF.CompileQuery`. Sur trois séries de 200 appels par variante, le rapport des temps médians vaut **2,93** en faveur du délégué. Le chronomètre inclut la récupération des résultats sur cette petite base locale. Quelle part du temps gagneriez-vous encore si chaque appel devait traverser le réseau ?
+
+### Quelle continuité attend-on après un changement ?
+
+Dans [la modification à chaud](CSharpRepl/CSharpRepl-Live-Patching.ipynb), le calcul passe de 30 à 24 dans un processus préparé, puis retrouve sa valeur initiale. Les compteurs, eux, survivent. Comparez cette expérience au cycle de vie d’un [grain Orleans](Orleans/01-Orleans-Grains-Agents.ipynb) et à son [hébergement avec Aspire](Orleans/02-Orleans-Aspire-CoHost.ipynb). Un changement de code, la désactivation d’un acteur et l’arrêt du processus ne préservent pas les mêmes objets.
+
+Pour vérifier une reprise, écrivez avant l’arrêt ce qui doit pouvoir être retrouvé après lui. Distinguez l’identité de l’interlocuteur, le contenu de la conversation et une action déjà exécutée. Une nouvelle instance du service peut être disponible sans que ces trois conditions soient réunies.
 
 ## Installation — Choisir un premier essai
 
