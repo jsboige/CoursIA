@@ -51,6 +51,18 @@ Pour dialoguer avec l’assistant, utilisez VS Code avec Roo Code configuré et 
 
 En atelier collectif, le [script PowerShell de préparation](../Scripts/prepare-workspaces.ps1) crée les copies sous `Roo-Code/workspaces/<identifiant>/`. Le paramètre `-UserName` désigne cet espace. **Sauvegardez vos travaux ailleurs avant toute nouvelle préparation avec le même identifiant.** Le script peut supprimer ou remplacer des dossiers existants. Les [exercices](taches-demo.md) peuvent aussi se faire dans un dossier neuf préparé à la main.
 
+### Retrouver les consignes et les copies
+
+Ouvrez d’abord le README de la démonstration choisie. Le dossier `ressources/` contient les entrées de l’exercice. Dans `docs/`, les guides pour [la conversation](demo-1-conversation/docs/guide-agent.md) et [l’analyse d’image](demo-2-vision/docs/guide-agent.md) précisent le rôle de l’assistant. Gardez les originaux à leur place pour pouvoir refaire l’essai.
+
+Pour préparer les copies sous Windows, ouvrez PowerShell à la racine de `Roo-Code/`. Remplacez `VotreNom` par un identifiant réservé à cet essai. Vérifiez que vous avez sauvegardé ce que vous voulez conserver si vous réutilisez un identifiant.
+
+```powershell
+./Scripts/prepare-workspaces.ps1 -UserName "VotreNom"
+```
+
+Ouvrez ensuite la copie de la démonstration dans `workspaces/VotreNom/01-decouverte/`. Suivez ses consignes et gardez-y vos essais. Avant de recommencer, copiez ailleurs les réponses et les fichiers à comparer d’une séance à l’autre.
+
 ## Pour aller plus loin — Recherche
 
 Le [corrigé d’analyse visuelle](../Corrections/01-decouverte/demo-2-vision/analyse_image.md) contient lui-même une hypothèse à examiner. Cherchez le triangle vide qui relie `Book Item` à `Book`. Quel symbole trouve-t-on entre `Patron` et `Account` ? Donnez le schéma à une autre personne sans lui montrer le corrigé. Si vos conclusions diffèrent, comparez les extrémités des traits et distinguez les annotations rouges des relations du modèle.
