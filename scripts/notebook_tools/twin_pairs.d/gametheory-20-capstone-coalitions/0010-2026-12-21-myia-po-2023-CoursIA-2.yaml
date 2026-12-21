@@ -1,0 +1,14 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: f087a3a28c525ff9a0c42615cd1d33ed1db67844
+csharp_sha: 9477fa790586a2d6b9751c5acff2df0927903370
+content_python_sha: 82662297c0d2a22bf9c0a1ae061edfa3abd5073a63a6b393f747298eda5d5bde
+content_csharp_sha: 82988da557384f40ec7be71b444753cac85a61365cdbaa01a1b01d564bef34dd
+reason: 'cote Python et cote C# edites, markdown seul -- les deux faces de la paire
+  portent desormais dans leur premiere cellule le bloc ''### Prerequis'' et la duree
+  de seance (55 min) ; 0 cellule de code touchee, execution_count et sorties inchanges
+  (exception C.2 markdown-only, pas de re-execution due). Le socle est ecrit des deux
+  cotes a partir des memes etapes du parcours (01 a 04, 05, 15), donc l''asymetrie
+  de parcours ne change pas, niveau de parite ''semantic'' preserve. Attestation refaite
+  apres le commit de contenu (cf #8957).'
+audit_kind: manual
