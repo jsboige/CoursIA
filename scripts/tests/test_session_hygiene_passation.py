@@ -144,11 +144,14 @@ def test_une_passation_rendue_ne_reste_pas_un_rouge_session_double(tmp_path, mon
     assert entree["pid"] == 54920, "un verdict degrade ne reprend pas le verrou"
 
 
-def test_un_vrai_doublon_sans_passation_reste_rouge(tmp_path, monkeypatch):
-    """Temoin de non-regression : deux sessions actives restent un ROUGE.
+def test_un_vrai_doublon_sans_passation_reste_amber(tmp_path, monkeypatch):
+    """Temoin de non-regression : deux sessions actives ne sont PAS confondues
+    avec une passation.
 
-    Aucune fiche de passation : rien n'est degrade. C'est le fail-closed qui
-    doit tenir quand la preuve manque.
+    Aucune fiche de passation : le constat porte le nom `session-double`.
+    Depuis #33188 il est AMBER (une information, pas un blocage) -- mais il
+    ne doit surtout pas porter le nom `session-passation`, qui reserve la
+    degradee a une passation PROUVEE.
     """
     base = _projets(tmp_path, monkeypatch)
     slug = session_hygiene.slug_projet(tmp_path)
@@ -160,11 +163,16 @@ def test_un_vrai_doublon_sans_passation_reste_rouge(tmp_path, monkeypatch):
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
-def test_un_vrai_doublon_reste_rouge_meme_avec_l_option_de_reprise(tmp_path, monkeypatch):
-    """L'option ecrite ne degrade JAMAIS un doublon reel : un ROUGE reste un ROUGE."""
+def test_un_vrai_doublon_est_amber_meme_avec_l_option_de_reprise(tmp_path, monkeypatch):
+    """L'option ecrite ne change rien a un doublon reel.
+
+    Depuis #33188 le doublon vivant est AMBER et PRIS (copie de sauvegarde
+    ecrite avant), que l'option soit posee ou non : l'option ne degrade
+    jamais, elle ne fait qu'autoriser la reprise des cas deja degrades.
+    """
     base = _projets(tmp_path, monkeypatch)
     slug = session_hygiene.slug_projet(tmp_path)
     _ecrire_transcript(base, slug, "sess-active", HEURE - 600.0)
@@ -175,9 +183,11 @@ def test_un_vrai_doublon_reste_rouge_meme_avec_l_option_de_reprise(tmp_path, mon
         etat_pid=_etat_par_pid({54920: (True, 1.0)}), reprendre=True)
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
     entree = json.loads((tmp_path / VERROU).read_text(encoding="utf-8"))[LANE]
-    assert entree["pid"] == 54920, "un vrai doublon n'est jamais repris"
+    assert entree["pid"] == 100, "la session courante prend le verrou (#33188)"
+    sauvegardes = list((tmp_path / ".tmp").glob("lane-session.json.bak-*"))
+    assert len(sauvegardes) == 1, "la copie de sauvegarde precede la reprise"
 
 
 # --- les trois faits exiges ---------------------------------------------------
@@ -197,7 +207,7 @@ def test_une_fiche_sans_l_id_de_session_ne_prouve_rien(tmp_path, monkeypatch):
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 def test_une_fiche_anterieure_a_la_prise_ne_prouve_rien(tmp_path, monkeypatch):
@@ -214,7 +224,7 @@ def test_une_fiche_anterieure_a_la_prise_ne_prouve_rien(tmp_path, monkeypatch):
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 def test_un_porteur_qui_a_ecrit_apres_la_fiche_ne_prouve_rien(tmp_path, monkeypatch):
@@ -235,7 +245,7 @@ def test_un_porteur_qui_a_ecrit_apres_la_fiche_ne_prouve_rien(tmp_path, monkeypa
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 def test_la_fiche_d_une_autre_lane_ne_prouve_rien(tmp_path, monkeypatch):
@@ -259,7 +269,7 @@ def test_la_fiche_d_une_autre_lane_ne_prouve_rien(tmp_path, monkeypatch):
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 def test_un_transcript_illisible_ne_prouve_rien(tmp_path, monkeypatch):
@@ -275,7 +285,7 @@ def test_un_transcript_illisible_ne_prouve_rien(tmp_path, monkeypatch):
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 # --- le geste explicite : reprendre le verrou --------------------------------

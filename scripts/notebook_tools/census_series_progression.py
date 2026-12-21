@@ -149,7 +149,7 @@ class SeriesReport:
 def _git(repo: Path, *args: str) -> str:
     """Une commande git en lecture ; retourne stdout, ou '' en echec."""
     try:
-        r = subprocess.run(["git", "-C", str(repo), *args],
+        r = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
                            capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
     except OSError:
