@@ -1,340 +1,110 @@
-# Demo 3 - Documentation
+# Documentation — Quel écart-type promet votre exemple ?
 
-## Objectif
+[← Tests automatisés](../demo-2-tests-automatises/README.md) · [Création de code](../README.md) · [Automatisation avancée →](../../05-automatisation-avancee/README.md)
 
-Apprendre à générer une documentation professionnelle et complète pour vos projets.
+Deux mesures, 1 et 3. Vous demandez leur écart-type à deux programmes. L’un affiche 1, l’autre 1,41. Avant d’ouvrir un rapport de bug, vous cherchez quelle convention chaque programme a retenue. La documentation du premier vous apprend que la clé `std_dev` contient… l’écart-type.
 
-## Durée estimée
+Voici une bonne raison de rouvrir une docstring pourtant claire, structurée et accompagnée d’un exemple qui réussit. Pendant **40 minutes**, vous allez apprendre à demander à Claude Code une documentation qui aide le lecteur à choisir, à reproduire un résultat et à interpréter un écart.
 
-**40 minutes**
+## Comment lire ce README — Découverte
 
-## Concepts
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-### Types de documentation
+- **Pour essayer l’exemple**, suivez [l’installation](#installation--les-fichiers-du-petit-projet) et le [parcours](#parcours-principal--découverte).
+- **Pour présenter votre propre projet**, partez de [la première commande](#approfondissements--du-premier-essai-au-guide) et faites-la exécuter par quelqu’un d’autre.
+- **Pour entretenir la documentation**, choisissez [ce qui doit être rejoué](#pour-aller-plus-loin--recherche) lorsque le code change.
 
-| Type | Audience | Contenu |
-|------|----------|---------|
-| README | Tous | Vue d'ensemble, installation, quickstart |
-| API Docs | Développeurs | Endpoints, paramètres, exemples |
-| Docstrings | Développeurs | Documentation inline du code |
-| Guides | Utilisateurs | Tutoriels, how-to |
-| Architecture | Équipe | Décisions techniques, diagrammes |
+## Parcours principal — Découverte
 
-### Formats courants
+| Étape | Question du lecteur | Ce qu'on y apprend |
+|---|---|---|
+| Docstrings · 10 min | Pourquoi ce nombre ? | Retrouver dans le calcul une convention qui mérite une phrase |
+| README · 15 min | Puis-je reproduire le résultat chez moi ? | Donner un point de départ précis et une sortie reconnaissable |
+| Référence d’API · 10 min | Quelles données puis-je envoyer et que vais-je recevoir ? | Rattacher chaque exemple à une opération existante |
+| Guide utilisateur · 5 min | Que faire si j’obtiens une autre valeur ? | Transformer une difficulté observée en aide au diagnostic |
 
-- **Markdown** : README, guides
-- **reStructuredText** : Sphinx
-- **OpenAPI/Swagger** : API REST
-- **Docstrings** : Google, NumPy, Sphinx style
+### Ce que démontre déjà la docstring
 
-## Étapes
+Ouvrez [`utils.py`](../../notebooks/examples/sample_project/utils.py). Dans la docstring de `calculate_statistics`, les rubriques `Args`, `Returns`, `Raises` et `Example` séparent les entrées, le résultat, les erreurs et l’essai. Voici les deux instructions que l’outil `doctest` peut y reconnaître.
 
-### Étape 1 : Générer des docstrings (10 min)
-
-#### Format Google Style
-
-```
-@src/ Ajoute des docstrings Google-style à toutes les fonctions et classes.
-
-Format attendu :
-```python
-def fonction(param1: str, param2: int = 0) -> dict:
-    """Description courte sur une ligne.
-
-    Description plus longue si nécessaire, expliquant
-    le comportement et le contexte.
-
-    Args:
-        param1: Description du premier paramètre.
-        param2: Description avec valeur par défaut. Defaults to 0.
-
-    Returns:
-        Description de ce qui est retourné.
-
-    Raises:
-        ValueError: Si param1 est vide.
-        TypeError: Si param2 n'est pas un entier.
-
-    Examples:
-        >>> fonction("test", 5)
-        {'result': 'test', 'count': 5}
-    """
+```pycon
+>>> stats = calculate_statistics([1, 2, 3, 4, 5])
+>>> stats["mean"]
+3.0
 ```
 
-Ne modifie pas la logique, uniquement ajouter documentation.
+En lançant `python -m doctest -v utils.py`, vous verrez deux vérifications réussies. La première instruction crée le dictionnaire sans rien afficher, la seconde en extrait la moyenne. La médiane, le minimum, le maximum, l’effectif et l’écart-type figurent aussi dans le dictionnaire. Modifiez mentalement la formule de l’écart-type. Laquelle de ces deux instructions pourrait déceler le changement ?
+
+### Choisir deux valeurs qui départagent les conventions
+
+Dans la fonction, la variance est la somme des carrés des écarts à la moyenne, divisée par le nombre de valeurs. Pour 1 et 3, la moyenne vaut 2 et les deux carrés valent 1. Diviser leur somme par 2 donne une variance de 1. Diviser par le nombre de valeurs diminué de un donnerait 2, puis environ 1,41 après extraction de la racine carrée.
+
+Essayez donc d’ajouter ceci à la docstring de votre copie, sous le premier exemple, avec la même indentation.
+
+```pycon
+>>> calculate_statistics([1, 3])["std_dev"]
+1.0
 ```
 
-### Étape 2 : Générer le README (15 min)
+Relancez `doctest`. Vous disposez maintenant d’une phrase et d’un exemple qui se contrôlent mutuellement. « La fonction calcule l’écart-type de population. Elle arrondit la moyenne et l’écart-type à deux décimales. » Une liste vide provoque une `ValueError`. Vérifiez ce dernier point dans les [tests du projet](../../notebooks/examples/sample_project/tests/test_utils.py).
 
-#### Template complet
+### Faire relire un autre cas limite
 
-```
-Génère un README.md professionnel avec cette structure :
+Demandez à Claude Code une intervention dont vous pourrez vérifier les limites dans la différence entre les fichiers.
 
-# [Nom du Projet]
+> Lis `utils.py` et `tests/test_utils.py`. Propose uniquement une nouvelle docstring pour `normalize_data`. Garde le style des fonctions voisines. Précise le résultat sur une liste vide et sur une série constante. Donne un exemple exécutable pour chaque cas. Indique séparément les lignes de code qui justifient tes choix.
 
-## Badges
-- Build status
-- Coverage
-- Version
-- License
+La formule habituelle soustrait le minimum et divise par l’étendue. Sur une série constante, cette dernière vaut zéro. Dans ce projet, toutes les valeurs prennent alors la position médiane de l’intervalle de sortie.
 
-## Description
-- Courte (1 phrase)
-- Longue (1 paragraphe)
-- Captures d'écran si applicable
-
-## Features
-- Liste des fonctionnalités principales
-- Avec émojis appropriés
-
-## Installation
-
-### Prérequis
-- Liste des dépendances système
-
-### Via pip
-```bash
-pip install mon-projet
+```pycon
+>>> normalize_data([7, 7, 7])
+[0.5, 0.5, 0.5]
+>>> normalize_data([])
+[]
 ```
 
-### Depuis les sources
-```bash
-git clone ...
-pip install -e .
-```
+Le choix de 0,5 est propre à ce module. Une documentation qui se contenterait de promettre des nombres entre 0 et 1 vous laisserait encore deviner la réponse.
 
-## Quick Start
-Exemple minimal fonctionnel en 5 lignes max.
+## Installation — Les fichiers du petit projet
 
-## Usage
-Exemples plus détaillés pour chaque fonctionnalité.
-
-## Configuration
-Variables d'environnement et fichiers de config.
-
-## API Reference
-Lien vers documentation détaillée ou résumé.
-
-## Contributing
-Guidelines pour contribuer.
-
-## License
-Type de licence.
-
-## Changelog
-Lien vers CHANGELOG.md
-
-Style : Professionnel, concis, avec émojis appropriés
-```
-
-#### Exemple de résultat
-
-```markdown
-# BookTracker
-
-![Build Status](https://img.shields.io/github/workflow/status/user/booktracker/ci)
-![Coverage](https://img.shields.io/codecov/c/github/user/booktracker)
-![PyPI](https://img.shields.io/pypi/v/booktracker)
-![License](https://img.shields.io/github/license/user/booktracker)
-
-Track your reading habits and discover insights about your book collection.
-
-BookTracker is a command-line application that helps you manage your personal library,
-track reading progress, and generate statistics about your reading habits.
-
-## Features
-
-- Add books with metadata (title, author, pages, genre)
-- Mark books as read with ratings and notes
-- Filter and search your collection
-- Generate reading statistics
-- Export to CSV for backup
-
-## Installation
+Travaillez sur une copie de [`sample_project`](../../notebooks/examples/sample_project/), dans le dossier contenant `utils.py` et `tests/`. Utilisez Python dans un environnement virtuel activé. La première commande emploie la bibliothèque standard. Installez ensuite pytest pour comparer les exemples à la suite de tests.
 
 ```bash
-pip install booktracker
+python -m doctest -v utils.py
+python -m pip install pytest
+python -m pytest -q tests/
 ```
 
-## Quick Start
+Sur la copie initiale, les 13 tests réussissent. Ce projet de statistiques est distinct de celui qui valide les adresses dans [l’atelier précédent](../demo-2-tests-automatises/README.md). Vous pouvez mener toute la vérification à la main ou utiliser [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) pour préparer les propositions.
+
+## Approfondissements — Du premier essai au guide
+
+### La première commande d’un README
+
+Pour la [tâche 6](../taches-demo.md), visez un démarrage en moins de cinq lignes. Après avoir indiqué le répertoire et les prérequis, proposez une action qui livre déjà un résultat utile.
 
 ```bash
-# Add a book
-booktracker add "1984" "George Orwell" 328 --genre "Dystopia"
-
-# Mark as read
-booktracker read 1 --rating 5 --notes "Masterpiece!"
-
-# View statistics
-booktracker stats
+python -c 'from utils import calculate_statistics as stats; print(stats([1, 3])["std_dev"])'
 ```
 
-[... suite du README ...]
-```
+Sous Bash, la sortie attendue est `1.0`. Demandez à un lecteur de refaire cet essai depuis une copie neuve. S’il cherche à installer un paquet alors que vous distribuez un fichier, reprenez l’introduction. Pour [BookTracker](../demo-1-generation-projet/README.md), précisez où se trouve le projet local et dans quel répertoire naît la bibliothèque. N’annoncez une distribution publique, une licence ou un badge de tests qu’après avoir retrouvé la publication, le fichier ou le contrôle correspondant.
 
-### Étape 3 : Documenter une API (10 min)
+### De la commande locale au contrat HTTP
 
-#### Documentation OpenAPI
+La tâche 7 suppose que vous disposiez d’une API. Si vous avez réalisé l’API de recettes de la tâche 2, choisissez une route dont vous avez testé la réponse. Relevez la méthode HTTP, le chemin, les paramètres de requête, le corps éventuel, le statut et le contenu retourné. Comparez une requête valide et une entrée refusée. Pour chaque exemple, le lecteur doit pouvoir reconnaître le résultat attendu.
 
-```
-@src/api/ Génère la documentation API au format OpenAPI 3.0.
+Reportez ces observations dans une description OpenAPI 3 et inspectez le rendu dans Swagger UI. Comparez ensuite le schéma aux réponses des tests. Le rendu peut être impeccable alors qu’un paramètre obligatoire manque à l’appel. Si votre projet se limite à une interface en ligne de commande, documentez plutôt ses arguments, ses options et ses codes de retour.
 
-Inclure pour chaque endpoint :
-- Summary et description
-- Paramètres (path, query, body)
-- Schémas de request/response
-- Codes de réponse possibles
-- Exemples de requêtes curl
-- Exemples de réponses
+### Partir d’un écart observé
 
-Format : YAML ou JSON selon préférence du projet
-```
+Pour le guide utilisateur, reprenez la question des deux écarts-types. Donnez le jeu de valeurs, le calcul et la convention à vérifier dans l’autre outil. L’explication tient en quelques lignes de FAQ. Réservez les instructions de contribution à `CONTRIBUTING.md` et les changements de comportement entre versions à `CHANGELOG.md`, si votre projet tient ces fichiers à jour.
 
-#### Documentation Markdown
+## Pour aller plus loin — Recherche
 
-```
-Génère une documentation API en Markdown incluant :
+Pour la tâche 8, gardez le style de docstring du projet, que les rubriques suivent la convention de ce module, le format NumPy ou les champs Sphinx. Des outils comme pydocstyle et markdownlint repèrent des écarts de présentation. Sphinx, MkDocs ou pdoc permettent de relire une documentation publiée. Quelle vérification ajouter à l’intégration continue pour qu’un changement de dénominateur déclenche aussi une alerte ? Essayez sur votre copie avant et après l’ajout de l’exemple à deux valeurs.
 
-## Endpoints
+## Ressources — Tous niveaux
 
-### GET /books
-Liste tous les livres.
-
-**Paramètres Query:**
-
-| Param | Type | Default | Description |
-|-------|------|---------|-------------|
-| page | int | 1 | Numéro de page |
-| limit | int | 20 | Résultats par page |
-| genre | string | null | Filtrer par genre |
-
-**Réponse:**
-```json
-{
-  "data": [...],
-  "pagination": {...}
-}
-```
-
-**Exemple:**
-```bash
-curl -X GET "http://api.example.com/books?genre=fiction&limit=10"
-```
-
-[Pour chaque endpoint du projet]
-```
-
-### Étape 4 : Créer un guide utilisateur (5 min)
-
-```
-Crée un guide utilisateur pour ce projet couvrant :
-
-1. Introduction
-   - Qu'est-ce que c'est
-   - À qui ça s'adresse
-   - Prérequis
-
-2. Premiers pas
-   - Installation
-   - Configuration initiale
-   - Premier exemple
-
-3. Fonctionnalités
-   - Tutoriel pour chaque fonctionnalité
-   - Avec captures d'écran/exemples
-
-4. Configuration avancée
-   - Toutes les options
-   - Personnalisation
-
-5. FAQ
-   - Questions fréquentes
-   - Problèmes courants
-
-6. Ressources
-   - Liens utiles
-   - Support
-```
-
-## Exercice pratique
-
-### Mission
-
-Documentez complètement un projet existant.
-
-### Checklist
-
-- [ ] Docstrings sur toutes les fonctions publiques
-- [ ] README complet avec badges
-- [ ] Documentation API (si applicable)
-- [ ] CONTRIBUTING.md
-- [ ] CHANGELOG.md
-- [ ] Guide utilisateur
-
-### Processus
-
-1. **Audit documentation**
-   ```
-   @src/ Liste les fonctions sans docstring.
-   ```
-
-2. **Ajout docstrings**
-   ```
-   Ajoute des docstrings Google-style aux fonctions identifiées.
-   ```
-
-3. **Génération README**
-   ```
-   Génère un README professionnel basé sur le code.
-   ```
-
-4. **Documentation supplémentaire**
-   ```
-   Génère CONTRIBUTING.md et CHANGELOG.md
-   ```
-
-### Livrable
-
-Documentation complète du projet.
-
-## Outils recommandés
-
-### Génération de documentation
-
-| Outil | Usage |
-|-------|-------|
-| Sphinx | Documentation Python complète |
-| MkDocs | Documentation Markdown simple |
-| pdoc | Auto-doc depuis docstrings |
-| Swagger UI | Documentation API interactive |
-
-### Vérification
-
-```bash
-# Vérifier les docstrings
-pip install pydocstyle
-pydocstyle src/
-
-# Vérifier le README
-pip install readme-renderer
-python -m readme_renderer README.md
-
-# Linter Markdown
-npm install -g markdownlint-cli
-markdownlint README.md
-```
-
-## Points clés à retenir
-
-1. **Documentation = Premier contact** : Soignez-la
-
-2. **Exemples concrets** : Montrez, ne décrivez pas seulement
-
-3. **Maintenez à jour** : Documentation obsolète est pire que pas de doc
-
-4. **Ciblez l'audience** : Adaptez le niveau de détail
-
----
-
-**Prochaine étape** : [Atelier 05 - Automatisation Avancée](../../05-automatisation-avancee/)
+- [Tâches 6 à 8](../taches-demo.md) pour retrouver les livrables et les critères de relecture.
+- [Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) pour examiner les outils accordés à un rédacteur qui peut lire les fichiers du projet.
+- [Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) pour compléter l’exercice de génération de docstrings et y intégrer vos propres vérifications.
