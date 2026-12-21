@@ -24,6 +24,7 @@ pass is complete, 2 when at least one pair could not be measured.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import json
 import sys
@@ -147,6 +148,25 @@ def _stable_measure(page, no: int, wait_ms: int, timeout_s: float = 20.0) -> dic
     return m
 
 
+def figure_gray(page, path: Path):
+    """Rasterize SVG with the existing Chromium session; keep PNG decoding unchanged."""
+    if path.suffix.lower() != ".svg":
+        return core.gray(path)
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    png = page.evaluate("""async (encoded) => {
+        const image = new Image();
+        image.src = 'data:image/svg+xml;base64,' + encoded;
+        await image.decode();
+        if (!image.naturalWidth || !image.naturalHeight) throw new Error('Empty SVG');
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        return canvas.toDataURL('image/png').split(',')[1];
+    }""", encoded)
+    return core.gray(base64.b64decode(png))
+
+
 def measure_deck(base_url: str, deck: Path, pairs: dict[int, int], out_dir: Path,
                  shots_dir: Path | None = None, wait_ms: int = 1500) -> dict:
     """Run the browser pass and the reference matching; returns the full report."""
@@ -194,7 +214,7 @@ def measure_deck(base_url: str, deck: Path, pairs: dict[int, int], out_dir: Path
                 if not path.is_file():
                     incomplete.append(f"slide {no}: image file missing ({src})")
                     continue
-                matches[src] = core.ref_match(core.gray(path), _render_name(pptx_no), renders)
+                matches[src] = core.ref_match(figure_gray(page, path), _render_name(pptx_no), renders)
             pair = core.analyze_pair(no, pptx_no, frame, m["imgs"], matches, set(),
                                      findings)
             pair["ink"] = {"ref": core.ink_profile(core.load_rgb(ref_dir / _render_name(pptx_no))),

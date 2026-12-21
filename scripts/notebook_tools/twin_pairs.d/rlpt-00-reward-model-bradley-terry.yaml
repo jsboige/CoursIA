@@ -1,10 +1,11 @@
 - name: RLPT-00 Reward Model Bradley Terry
-  family: RL/PostTraining
-  python: MyIA.AI.Notebooks/RL/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/PostTraining
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: 'PyTorch et TorchSharp-cpu 0.107.0 exécutent réellement embedding, autograd et Adam CPU ; la génération des paires et la perte Bradley–Terry sont le contenu pédagogique.'
   known_differences:
+  - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (cellule md 46 de chacun) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
   - 'NumPy et System.Random produisent des corpus différents ; les métriques de chaque run ne sont pas identiques.'
   - 'MathNet.Numerics calcule Spearman et le fit C# ; SciPy et NumPy assurent ces métriques côté Python. Les figures Matplotlib sont des SVG statiques C#.'

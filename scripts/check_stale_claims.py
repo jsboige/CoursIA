@@ -52,6 +52,15 @@ EXPONENT_RE = re.compile(r"\^\{?\d+")
 ISSUE_REF_RE = re.compile(r"#\s*\d+$")
 ORDINAL_RE = re.compile(r"^\d+[.)]")
 
+# #24289 famille 2 : un nombre colle a un identifiant par un separateur de
+# slug ("haiku-4.5", "claude/4.5") est un composant de nom de modele, pas
+# une mesure. Le tell est celui de l'organe markdown : un caractere de mot
+# suivi d'un separateur de slug AVANT le nombre. Le DOI et l'identifiant
+# arXiv sont des identifiants bibliographiques entiers, jamais des mesures.
+IDENTIFIER_TELL_RE = re.compile(r"[\w][-/_]$")
+DOI_ID_RE = re.compile(r"(?i)\b10\.\d{4,9}[-/][^\s`'\"<>)\]]+")
+ARXIV_ID_RE = re.compile(r"(?i)\barxiv\s*:\s*\d{4}\.\d{4,5}(?:v\d+)?")
+
 FENCE_RE = re.compile(r"```.*?```|`[^`]*`", re.DOTALL)
 LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)|https?://\S+")
 MATH_RE = re.compile(r"\$[^$]*\$")
@@ -145,10 +154,19 @@ def _claim_numbers(src_stripped: str) -> list[tuple[str, str, bool]]:
             (s.start() - 1, s.end() + 1)
             for s in list(DURATION_RE.finditer(norm)) + list(TUPLE_RE.finditer(norm))
         ]
+        identifier_spans: list[tuple[int, int]] = [
+            s.span()
+            for rx in (DOI_ID_RE, ARXIV_ID_RE)
+            for s in rx.finditer(norm)
+        ]
         for m in NUM_RE.finditer(norm):
             tok = m.group(0)
             s, e = m.span()
             if any(gs <= e and s <= ge for gs, ge in guard_spans):
+                continue
+            if IDENTIFIER_TELL_RE.search(norm[max(0, s - 2):s]):
+                continue
+            if any(a <= s and e <= b for a, b in identifier_spans):
                 continue
             if CHAINED_BAND_RE.search(norm) and s in (
                 b.start() for b in CHAINED_BAND_RE.finditer(norm)

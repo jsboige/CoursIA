@@ -6,10 +6,11 @@ et a git ; ce module ne parle a PERSONNE. Il recoit des faits deja mesures
 et rend le PLAN : la cible canonique, les motifs de relecture, la ligne de
 table, le verdict de relecture.
 
-Ce que ce module decide : la CIBLE canonique d'un nom (`canonical_target`)
-et sa conformite (`target_violation`), les MOTIFS de relecture
-(`build_patterns`), la LIGNE de table d'un carnet charge (`propose_table`),
-le VERDICT de relecture d'un fichier relu (`scan_text`).
+Ce que ce module decide : la CIBLE canonique d'un nom (`canonical_target`),
+la CIBLE construite d'un index nu/decimal (`prefix_target`, #31801) et sa
+conformite (`target_violation`), les MOTIFS de relecture (`build_patterns`),
+la LIGNE de table d'un carnet charge (`propose_table`), le VERDICT de
+relecture d'un fichier relu (`scan_text`).
 
 Ce qui reste dans l'organe : les effets (disque, `git ls-files`, registre,
 rendu, codes de sortie).
@@ -84,6 +85,9 @@ PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
 # Stems hors `STEM_RE` a index de tete (#27170) ou prefixe legacy chiffre (#31805) : formes courtes.
 INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
 LEGACY_PREFIX_RE = re.compile(r"^\d+[A-Za-z]+-\d+")
+# Stem « mot + index » (`Fiche10-Titre`, #31802) : forme nom de fichier seule,
+# sous `unique_name` -- voir `build_patterns`.
+WORD_INDEX_RE = re.compile(r"^[A-Za-z]+\d+[a-z]?[-_]")
 
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
@@ -184,6 +188,55 @@ def canonical_target(filename: str, kernel_suffix: str,
     title = title.strip("-_ ")
     body = f"{title}{part}" if title else part.lstrip("-")
     return f"{prefix}-{num_out}{accr}-{body}-{_cap(kernel_suffix)}.ipynb"
+
+
+    # Index NU ou decimal en tete de nom, SANS prefixe de serie (#31801 livrable 3) :
+    # `1-Titre`, `2.11-Titre`, `2.9b-Titre`. La lettre d'accretion est capturee
+    # separement et TRAVERSE (cf INDEX_RE du canon : la lettre designe une variante
+    # inseree entre deux items, jamais un niveau a supprimer). Separateur `-` ou `_`.
+PREFIX_INDEX_RE = re.compile(
+    r"^(?P<num>\d+(?:\.\d+)?)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+
+
+def prefix_target(filename: str, kernel_suffix: str, prefix: str,
+                  dossier: int | None = None) -> str | None:
+    """Cible `<P>-<NN><lettre>-<Titre>-<Noyau>` d'un index nu ou decimal.
+
+    Livrable 3 de #31801 (option distincte du filtre de serie c0337, qui lui est
+    conserve). Renomme la SERIE, jamais les items : le numero -- apres retrait du
+    majeur decimal egal au dossier mesure -- et la lettre d'accretion traversent
+    tels quels ; seul le zero-pad du numero final s'applique (mise en forme, pas
+    renumerotation, cf `canonical_target`).
+
+    Renvoie None si le stem n'est pas un index nu/decimal constructible : la ligne
+    garde alors son verdict du filtre (absente du rendu), jamais de cible inventee.
+
+    `dossier` : numero du dossier de serie, MESURE par l'organe (`02-ML-Cours` ->
+    2). Pour un index decimal `M.N`, si `M == dossier` le majeur se retire (comme
+    `PyDS`/`WS` dans le meme hub) ; sinon l'index est inter-dossiers et n'est pas
+    constructible ici (None).
+    """
+    stem = _strip_final_kernel(re.sub(r"\.ipynb$", "", filename, flags=re.I))
+    m = PREFIX_INDEX_RE.match(stem)
+    if not m:
+        return None
+    num = m.group("num")
+    if "." in num:
+        major, _, rest = num.partition(".")
+        if dossier is None or not rest or int(major) != int(dossier):
+            return None  # majeur != dossier (index inter-dossiers) : pas de cible sure
+        num = rest
+    title = m.group("title")
+    part = ""
+    pm = PART_RE.search(title)
+    if pm:
+        part = f"-Part{pm.group(1)}"
+        title = title[: pm.start()]
+    title = _strip_final_kernel(title).strip("-_ ")
+    if not title and not part:
+        return None
+    body = f"{title}{part}" if title else part.lstrip("-")
+    return f"{prefix}-{num.zfill(2)}{m.group('accr')}-{body}-{_cap(kernel_suffix)}.ipynb"
 
 
 def target_violation(new_name: str) -> str | None:
@@ -358,6 +411,13 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
                 (f.stem, new_stem),
                 (f.urlencoded, new_stem.replace(" ", "%20")),
             ]
+        elif f.unique_name and WORD_INDEX_RE.match(f.stem):
+            # « mot + index » (#31802) : le nom de fichier SEUL. Le stem nu y
+            # est l'homonyme frequent d'un DOSSIER (`Labs/<nom>/` qui
+            # accueille `<nom>.ipynb`) : un referent de dossier termine par
+            # le stem (`Path('../<nom>')`) le recoifferait en nom de fichier,
+            # chemin mort.
+            pairs.append((f.filename, new_stem + ".ipynb"))
         if old_tail:
             pairs.append((f.abbrev + old_tail,
                           _new_abbrev(f) + _tail_of(new_stem)))
@@ -425,11 +485,18 @@ class NotebookEntry:
     exclu: bool = False
 
 
-def propose_table(entries: list[NotebookEntry], prefix: str | None = None) -> str:
+def propose_table(entries: list[NotebookEntry], prefix: str | None = None,
+                  prefix_build: bool = False,
+                  dossier: int | None = None) -> str:
     """La table de proposition, rendue depuis des carnets DEJA CHARGES.
 
     L'organe mesure (disque, lecture, lecture JSON) ; ce module décide, le
     filtre de serie `prefix` (c0337) compris : `naming_canon.SERIES_NUM_RE`.
+
+    `prefix_build` (True) active la construction de cible pour les index nus et
+    decimaux sans prefixe de serie (#31801 livrable 3), avec `dossier` (numero du
+    dossier de serie, mesure par l'organe). Le filtre c0337 est conserve pour tout
+    le reste ; une cible non constructible reste filtreee, jamais inventee.
     """
     rows: list[Row] = []
     accr_info: dict[str, dict] = {}
@@ -458,7 +525,25 @@ def propose_table(entries: list[NotebookEntry], prefix: str | None = None) -> st
         stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
         if prefix is not None:
             sm = SERIES_NUM_RE.match(stem)
-            if not sm or sm.group("prefix") != prefix:
+            if sm is None and prefix_build:
+                # Index nu/decimal sans prefixe de serie : cible construite
+                # (#31801 livrable 3). Le filtre c0337 est conserve pour tout le
+                # reste ; un stem qui pretend piloter Lean sans preuve reste
+                # filtre (la construction effacerait l'information), et une cible
+                # non constructible reste filtree -- jamais de cible inventee.
+                if not (final == "python"
+                        and stem.lower().endswith(LEAN_CLAIM_TAILS)):
+                    built = prefix_target(name, final, prefix, dossier)
+                    if built is not None:
+                        viol = target_violation(built)
+                        if viol:
+                            rows.append(Row(rel, rel, ks, final, "A TRANCHER",
+                                            f"cible non canonique : {viol}"))
+                        else:
+                            new_rel = f"{parent}/{built}" if parent else built
+                            rows.append(Row(rel, new_rel, ks, final, "RENOMMAGE",
+                                            f"index nu/decimal : cible {prefix} construite"))
+            if sm is None or sm.group("prefix") != prefix:
                 continue  # hors du filtre de serie (c0337)
         accr_m = ACCR_RE.match(stem)
         if accr_m:

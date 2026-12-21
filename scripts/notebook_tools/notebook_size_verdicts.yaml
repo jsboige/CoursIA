@@ -8,9 +8,9 @@ verdicts:
     garde: "Compagnon de preuve Lean au périmètre borné."
   MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb:
     garde: "Introduction de la série HumorDetection."
-  MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb:
+  MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
-  MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb:
+  MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
   MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
@@ -20,7 +20,7 @@ verdicts:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
-  MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb:
+  MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
   MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."

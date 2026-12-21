@@ -146,6 +146,15 @@ RELATIONAL_OPERATORS = {"<", "<=", ">", ">=", "==", "!="}
 # is a word character glued to the number by a slug separator (-, /, _).
 _IDENTIFIER_TELL_RE = re.compile(r"[\w][-/_]$")
 
+# #24289 famille 2, suite : un identifiant bibliographique est un
+# identifiant comme un slug de modele -- "doi:10.1007/s10288-018-0380-8"
+# extrait "10.1007" (et "12.001" dans "2013.12.001") ; "arXiv:1512.06808"
+# extrait "1512.06808". Aucun de ces nombres n'est une mesure, et leur
+# forme normalisee ne peut figurer dans une sortie. Le motif est etroit :
+# un DOI ou un identifiant arXiv entier, pas un nombre qui les avoisine.
+_DOI_ID_RE = re.compile(r"(?i)\b10\.\d{4,9}[-/][^\s`'\"<>)\]]+")
+_ARXIV_ID_RE = re.compile(r"(?i)\barxiv\s*:\s*\d{4}\.\d{4,5}(?:v\d+)?")
+
 # #24289 famille E -- jetons COMPOSES : le tokeniseur NUMERIC_RE accepte
 # plusieurs groupes separes par un point ou une virgule (« 1,2,3 »,
 # « 3.1.0 », « 45,22.5 »). La normalisation produit alors « 1.2.3 » ou
@@ -285,19 +294,9 @@ def _lit_marker_pos(source: str) -> int:
     This avoids false positives like a Markdown link whose anchor happens to read
     '...see sources for...' mid-sentence.
     """
-    s_lower = source.lower()
-    best = -1
-    for marker in _LIT_MARKERS:
-        i = 0
-        while True:
-            j = s_lower.find(marker, i)
-            if j < 0:
-                break
-            at_line_start = (j == 0) or s_lower[j - 1] == "\n"
-            if at_line_start and (best < 0 or j < best):
-                best = j
-            i = j + 1
-    return best
+    titles = "|".join(re.escape(marker[3:]) for marker in _LIT_MARKERS)
+    heading = re.search(rf"^#{{1,6}}[ \t]+(?:{titles})", source, re.IGNORECASE | re.MULTILINE)
+    return heading.start() if heading else -1
 
 
 def _lit_skip(source: str) -> bool:
@@ -1503,7 +1502,13 @@ def _is_identifier_component(prose: str, match_pos: int, match_end: int) -> bool
     trailing-separator tell -- a measured regression, not a hypothetical.
     """
     before = prose[max(0, match_pos - 2):match_pos]
-    return bool(_IDENTIFIER_TELL_RE.search(before))
+    if _IDENTIFIER_TELL_RE.search(before):
+        return True
+    for rx in (_DOI_ID_RE, _ARXIV_ID_RE):
+        for m in rx.finditer(prose):
+            if m.start() <= match_pos and match_end <= m.end():
+                return True
+    return False
 
 
 def _is_composite_numeric_token(raw: str) -> bool:
@@ -1634,6 +1639,55 @@ def _ratio_supported_percent(raw: str, norm: str, int_values: frozenset[int]) ->
     return False
 
 
+def _complement_supported_percent(
+    raw: str,
+    norm: str,
+    prose: str,
+    earlier_outputs: list[tuple[int, str]],
+) -> bool:
+    """#24289 famille 3, variante complement : « 85,0 % » annonce, le
+    complement 15,0 % est imprime par les sorties et ecrit avec son % dans
+    la MEME cellule -- 85 = 100 - 15,0.
+
+    Mesure sur GT-20c (carnet sain, c.14) : la cellule de prose ecrit
+    « 15,0 % des paires raccourcissent ; 85 % ne raccourcissent pas » et
+    la sortie imprime « 15.0 % ». Le claim 85 est exact et sa derivation
+    est lisible ; le signaler serait un faux positif de la famille 3.
+
+    Bornes etroites : claim en POURCENTAGE strictement entre 0 et 100, le
+    complement doit être ecrit avec son signe % dans la cellule ET imprime
+    par une sortie anterieure. Une derive non ecrite en clair (pas de
+    complement porte par la prose) reste un finding.
+    """
+    if not raw.strip().endswith("%"):
+        return False
+    try:
+        pct = float(norm)
+    except ValueError:
+        return False
+    if not (0 < pct < 100):
+        return False
+    complement = round(100.0 - pct, 6)
+    variants: set[str] = {f"{complement:g}", repr(complement)}
+    if complement == int(complement):
+        variants.add(str(int(complement)))
+    forms: set[str] = set()
+    for variant in variants:
+        forms.add(variant)
+        forms.add(variant.replace(".", ","))
+    if not any(
+        re.search(r"(?<![\d.,])" + re.escape(form) + r"\s*%", prose)
+        for form in forms
+    ):
+        return False
+    for _, text in earlier_outputs:
+        for tok in _NUM_TOKEN_RE.findall(text):
+            parsed = _parse_decimal(_ungroup_number(tok))
+            if parsed is not None and abs(float(parsed) - complement) <= 1e-6:
+                return True
+    return False
+
+
 def check_notebook(path: Path, window: int = WINDOW) -> dict:
     """Scan a single notebook. Returns a structured dict compatible with
     JSON serialization (so the script can be consumed by CI gates)."""
@@ -1736,20 +1790,30 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             )
         )
 
-        # The literature heuristic suppresses only NOISY numeric extraction in
-        # cells that ARE bibliography blocks. A pedagogical cell that ends with
-        # a `## Sources` tail (#17830) still needs its prose scanned -- c.290-
-        # style false negatives hide there. We scan only the pre-bibliography
-        # region and skip the cell only when the marker opens it within the
-        # first 200 chars of stripped content.
-        scan_src = src
-        lit_pos = _lit_marker_pos(src)
-        if lit_pos >= 0:
-            head = src[:lit_pos].strip()
-            if len(head) < 200:
-                skipped_lit += 1
-                continue
-            scan_src = src[:lit_pos]
+        # Exclure la section bibliographique, pas la prose qui l'entoure :
+        # une affirmation courte avant les références ou une section sœur après
+        # celles-ci doit rester vérifiable (#17830).
+        # Retirer d'abord les blocs de code : leurs faux titres ne doivent pas
+        # masquer la prose qui les suit ni terminer une bibliographie.
+        remaining = _strip_fenced_blocks(src)
+        parts = []
+        found_literature = False
+        while (lit_pos := _lit_marker_pos(remaining)) >= 0:
+            found_literature = True
+            parts.append(remaining[:lit_pos])
+            level = len(re.match(r"#+", remaining[lit_pos:]).group())
+            following = re.search(
+                rf"^#{{1,{level}}}[ \t]+", remaining[lit_pos + level:], re.MULTILINE
+            )
+            if following is None:
+                remaining = ""
+                break
+            remaining = remaining[lit_pos + level + following.start():]
+        parts.append(remaining)
+        scan_src = "\n".join(parts)
+        if found_literature and not scan_src.strip():
+            skipped_lit += 1
+            continue
         # Drop heading lines + table-headers + code fences from the prose
         # we scan (structurals are not quantitative claims).
         prose = CLAIM_CHECK_RE.sub("", _strip_md_structure(scan_src))
@@ -1924,6 +1988,13 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             # whatever the context, so it is tested before the
             # derived-context category below.
             if norm in derived_shown:
+                continue
+            # #24289 famille 3, variante complement : « 85,0 % » dont le
+            # complement (15,0 %) est ecrit avec son % dans la cellule et
+            # imprime par une sortie -- 85 = 100 - 15,0.
+            if _complement_supported_percent(
+                raw, norm, prose, earlier_outputs
+            ):
                 continue
             # #24289 famille 3, variante ratio : « x % » dont les deux
             # entiers du ratio sont imprimés par les sorties. La spec
