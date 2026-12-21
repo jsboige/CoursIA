@@ -40,9 +40,17 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 
 **Double approche** : Cette série est le versant C#/.NET de la programmation probabiliste. Le versant Python (PyMC) couvre les mêmes modèles avec un moteur d'inférence différent. Voir [PyMC/](../PyMC/) pour la comparaison.
 
-> **Paires jumelles (Infer.NET ↔ PyMC)** — déclaration de maintenance (EPIC #24197, section C) : ces deux séries enseignent le *même plan* sur *deux moteurs* (message passing compilé vs échantillonnage MCMC) ; elles ne sont pas des doublons. Un changement pédagogique commun (un modèle ajouté ou retiré du plan, une notion renvoyée de l'une à l'autre) se porte **dans les deux** : si tu modifies l'une, vérifie l'autre. Exceptions connues au plan commun (carnet sans jumeau de l'autre côté) : Infer `01b-Premiers-Modeles` et `08b-TrueSkill-Formules-Fermees` ; PyMC `Observabilite-OTel`. Statut de parité au 2026-11-29 (#29041) : `01b` reste une extension unilatérale C# (aucun `PyMC-01b` prévu) ; `08b` n'a pas de jumeau PyMC non plus, mais forme une paire enregistrée avec son jumeau Python de la même série — voir [Autour de 08](#autour-de-08). Le détail des tranches B, C et D est dans [PARITY-INVENTORY.md](../PARITY-INVENTORY.md).
+> **Paires jumelles (Infer.NET ↔ PyMC)** — déclaration de maintenance (EPIC #24197, section C) : ces deux séries enseignent le *même plan* sur *deux moteurs* (message passing compilé vs échantillonnage MCMC) ; elles ne sont pas des doublons. Un changement pédagogique commun (un modèle ajouté ou retiré du plan, une notion renvoyée de l'une à l'autre) se porte **dans les deux** : si tu modifies l'une, vérifie l'autre. Exceptions connues au plan commun (carnet sans jumeau de l'autre côté) : Infer `01b-Premiers-Modeles` et `07b-TrueSkill-Formules-Fermees` ; PyMC `Observabilite-OTel`. Statut de parité au 2026-11-29 (#29041) : `01b` reste une extension unilatérale C# (aucun `PyMC-01b` prévu) ; `08b` n'a pas de jumeau PyMC non plus, mais forme une paire enregistrée avec son jumeau Python de la même série — voir [Autour de 07](#autour-de-07). Le détail des tranches B, C et D est dans [PARITY-INVENTORY.md](../PARITY-INVENTORY.md).
 
 **Applications réelles couvertes** : TrueSkill (Xbox Live, 100M+ joueurs), Item Response Theory (GMAT/GRE), LDA (Google News), systèmes de recommandation, diagnostic médical.
+
+### Suivre un message dans un graphe de facteurs
+
+Une victoire oppose deux joueurs. Si l’un est très bien connu et l’autre débute, la même observation devrait-elle déplacer autant leurs estimations de niveau ? Dans [TrueSkill](Infer-07-TrueSkill.ipynb), dessinez une variable de compétence par joueur, les performances du match et la comparaison qui produit le résultat. La victoire renseigne directement sur les performances et seulement indirectement sur les compétences. La largeur des distributions initiales compte dans ce second passage.
+
+Reprenez ensuite [les formules fermées](Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb). Retrouvez dans la mise à jour le terme qui rapporte la surprise du résultat à l’incertitude avant le match. En comparant ce calcul au moteur C#, vous apprenez à lire un programme Infer.NET dans les deux sens. La déclaration des variables et des relations spécifie les mondes possibles. L’observation d’une victoire modifie la distribution des mondes qui restent plausibles.
+
+Ce geste se retrouve dans les modèles de mélange, les réponses aux questions d’un test et les modèles hiérarchiques. À chaque fois, indiquez quelles observations partagent le même paramètre caché. Vous saurez alors expliquer pourquoi une réponse peut modifier ce que le modèle prévoit pour une autre question ou un autre individu.
 
 ## Objectifs d'apprentissage
 
@@ -855,6 +863,12 @@ Cas d'école du **pooling partiel** : quand les données sont **structurées en 
 **Applications** : estimations par établissement/classe, essais multi-centres, mesures répétées par sujet, modèles de recommandation (cf [Infer-14](Infer-14-Recommenders.ipynb)), régressions à coefficients variables par groupe.
 
 ---
+
+### Le filtre de Kalman comme contrôle indépendant du moteur
+
+Dans une [séquence discrète](Infer-13-Sequences.ipynb), chaque nouvelle observation redistribue la probabilité entre les états. Pour une [position continue](Infer-16-Kalman-Filter.ipynb), la dynamique linéaire et les erreurs gaussiennes permettent de résumer la mise à jour par une moyenne et une covariance. Cette propriété donne au cours un cas rare où deux calculs de nature différente doivent coïncider.
+
+Le [bilan sur les modèles dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) reprend la trajectoire observée et confronte la propagation des espérances (*Expectation Propagation*) à un filtre de Kalman écrit directement en C#. Les résultats s’accordent à la précision numérique dans ce cas conjugué. Le contrôle qui triple la dérive oblige à vérifier que l’on compare bien deux modèles identiques. Pour [détecter une rupture](Infer-17-Change-Point.ipynb), on change encore la question. À quelle date faut-il cesser d’expliquer toutes les observations par le même régime ?
 
 ## Filtrage et séquences continues (Notebooks 16-18)
 
