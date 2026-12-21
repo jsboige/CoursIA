@@ -106,8 +106,8 @@
       ],
       "notebooks": [
         "GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb",
-        "GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb",
-        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb"
+        "GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb",
+        "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb"
       ]
     }
   ],
@@ -166,10 +166,10 @@
       "description": "Detour oversight et scaling laws : wargames, statistiques, analytics, modeles Nim. Sortie du parcours ingenierie, transition vers recherche.",
       "branch": "securite",
       "notebooks": [
-        "GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb",
-        "GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics-Python.ipynb",
-        "GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb",
-        "GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb"
+        "GenAI/Security/Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb",
+        "GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb",
+        "GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb",
+        "GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb"
       ]
     }
   ]

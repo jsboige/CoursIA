@@ -128,12 +128,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_lib_versions.py",
-      "path": "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_lib_versions.py",
-      "path": "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -828,7 +828,7 @@
     },
     {
       "test": "scripts/tests/test_check_lane_claim.py",
-      "path": "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -903,7 +903,7 @@
     },
     {
       "test": "scripts/tests/test_check_quantconnect_notebook_freshness.py",
-      "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1093,12 +1093,12 @@
     },
     {
       "test": "scripts/tests/test_detect_organ_duplication.py",
-      "path": "MyIA.AI.Notebooks/Search/search_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_detect_organ_duplication.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/Search/search_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
@@ -1358,7 +1358,7 @@
     },
     {
       "test": "scripts/tests/test_regen_quarto_render.py",
-      "path": "MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb",
       "resolution": "racine"
     },
     {

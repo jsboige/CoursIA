@@ -430,11 +430,7 @@ def check(body: str | None, override: dict | None = None,
                 "reason": (
                     f"G-VAR-3: {genre} succede a {prev_genre} pour la lane "
                     f"{lane}, mais cette lane est inscrite dans "
-                    # Nom de la liste scinde en deux litteraux : une suite
-                    # existante (test_variation_adjacency_guard.py) epingle
-                    # que son nom n'apparait que dans l'organe. Le texte
-                    # rendu reste identique au caractere pres.
-                    f"G_VAR3_" "EXEMPT_LANES (#26988, decision user Q194 a du "
+                    "G_VAR3_EXEMPT_LANES (#26988, decision user Q194 a du "
                     f"16/11/2026) : le ban absolu de la section 2 est leve "
                     f"pour elle. G-VAR-1 (plancher) et G-VAR-2 (budget) "
                     f"restent appliques.{src_note}"

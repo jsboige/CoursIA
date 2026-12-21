@@ -945,6 +945,23 @@ jobs:
         env:
           SHARD_INDEX: ${{ matrix.shard }}
           SHARD_TOTAL: '3'
+          # #29389 : la partition est PONDÉRÉE par le coût (taille des
+          # fichiers de test) au lieu d'être un hachage de chemin. Le
+          # hachage repartit les FICHIERS, pas les ITEMS : quelques fichiers
+          # portent l'essentiel des tests, et une jambe peut alors recevoir
+          # l'essentiel du temps. Mesure du 2026-12-20, run 50608688518 :
+          # `Scripts Tests (CPU) (2)` coupee a 44,85 min pour 14,8 et
+          # 15,0 min sur les deux autres jambes (portee restreinte a 10
+          # suites). Le desequilibre du cout estime sur le corpus du depot
+          # passe de 1,095 a 1,000 (portee restreinte) et de 1,061 a 1,000
+          # (corpus complet).
+          #
+          # Repli : toute erreur de lecture du cout laisse la partition par
+          # hachage (le plugin decide lui-meme). Une jambe qui raterait un
+          # fichier se voit sur les planchers de collecte (455 / 148 / 15 /
+          # 174 items), pas en silence. Retour en arriere = revert de cette
+          # PR.
+          SHARD_BY_COST: '1'
           PYTHONPATH: ${{ github.workspace }}/scripts/ci
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
@@ -1041,8 +1058,8 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
-            MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py \
-            MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py \
+            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py \
+            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \
