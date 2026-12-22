@@ -21,7 +21,7 @@ Le programme est **gradué** : chaque notebook principal ne suppose que ce qui l
 
 - Vous découvrez la preuve automatique en géométrie : suivez le parcours principal dans l'ordre.
 - Vous voulez approfondir une méthode : ouvrez l'accrétion indiquée sous le numéro correspondant.
-- Vous creusez les pistes de recherche : consultez l'accrétion autour de 04, puis le pont formel du parcours principal ; les références sont dans « Pourquoi une série de plus ».
+- Vous creusez les pistes de recherche : consultez l'accrétion autour de 04, puis le pont formel du parcours principal ; l'accrétion autour de 05 ouvre la série vers la géométrie convexe, et les références sont dans « Pourquoi une série de plus ».
 
 Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -38,6 +38,10 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 ### Autour de 04
 
 [Geometry-04b-IMO-AG-30-Python.ipynb](Geometry-04b-IMO-AG-30-Python.ipynb) confronte DD + AR au benchmark IMO-AG-30 (Sinha et al. 2024), puis prouve en entier **IMO 2008 P1 — un des deux problèmes que seul Wu résout** (six points, cercle centré au circoncentre, 0,3 s). Il réduit le littéral `CYCLIC` du benchmark par la même chaîne, mesure la frontière du langage DD, rejette trois fois un énoncé faux et démontre le proposeur neuronal à échelle de jouet. Accrétion de 04, public Recherche, livrée.
+
+### Autour de 05
+
+[Geometry-05b-Largeur-Moyenne-Python.ipynb](Geometry-05b-Largeur-Moyenne-Python.ipynb) ouvre la série vers la **géométrie convexe** : dans le preprint *Euclidean geometry in the asymptotic spectrum of tensors*, le prix d'un bit partagé par des sites est la **largeur moyenne** de leur enveloppe convexe. Le carnet construit cette longueur par trois routes indépendantes — périmètre exact en radicaux, quadrature sur les directions, échantillonnage gaussien —, mesure leur accord, et montre que la somme directe ne se lit pas comme l'enveloppe de l'union. Il est le pendant géométrique du carnet jumeau [Complexity-03n](../../Informatique/Complexity/Complexity-03n-PrixEuclidiens-Tenseurs-Python.ipynb), qui en mesure le côté spectral, et les deux se renvoient l'un à l'autre. Accrétion de 05, public Licence.
 
 Les notebooks 01, 02 et 03 forment la **première volée** : ils se lisent dans l'ordre — le premier état public de la série est déjà une progression complète.
 
@@ -65,7 +69,8 @@ Six regards sur le même objet — on compare des *méthodes*, pas des exemples.
 - **04** : ~3 s de bout en bout (fermeture DD déterministe + une base de Gröbner à 5 inconnues) — reproductibilité HIGH, sorties committées.
 - **04b** : ~15 s de bout en bout (chaîne Wu 0,08 s, preuve six points 0,31 s, déterminant P1B 2,39 s, proposeur jouet numpy semé) — reproductibilité HIGH, sorties committées ; détail coût : bloc `metadata.cost` du notebook.
 - **05** : ~6 s de bout en bout (deux bases de Gröbner à 6 inconnues, plus la lecture du lac) — reproductibilité HIGH, sorties committées. **Aucun `lake build`** : le carnet lit le module Lean comme un **texte** (énoncés, tactiques, comptage des axiomes interdits), il ne le compile pas — c'est ce qui le rend exécutable sur CPU en quelques secondes, et c'est aussi la limite de ce qu'il établit.
-- **Publics** : Découverte (01) suppose la géométrie du lycée ; Licence (02–04) suppose 01 et une première familiarité avec l'algèbre linéaire ; Recherche (04b, 05) suppose la série ou une maturité en vérification formelle.
+- **05b** : ~10 s de bout en bout (enveloppe convexe et fonction de support en arithmétique rationnelle exacte, périmètre `sympy`, quadrature et échantillonnage gaussien semés, lecture d'un fichier Lean comme texte) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
+- **Publics** : Découverte (01) suppose la géométrie du lycée ; Licence (02–04, 05b) suppose 01 et une première familiarité avec l'algèbre linéaire ; Recherche (04b, 05) suppose la série ou une maturité en vérification formelle.
 
 ## Pourquoi une série de plus
 

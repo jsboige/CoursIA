@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 9f34013bd75093db4692f7ffa6bea0f5be732ce8
+csharp_sha: c4b7b66dfaa7cc251521b23453d0e515206d6163
+content_python_sha: 2214d75765f51593c97cef37b7de092930ce49f6497e0eb4ced8f2866daeeea1
+content_csharp_sha: 126ca049b84c372705f17878c651d330691874573514591ca1f74e551e0eead8
+reason: 'Prérequis natifs Linux/macOS/ARM64 (ML-03, ML-05, markdown seul) et RID courant
+  dans ML-06, ré-exécuté sous Linux : sorties identiques hors ligne de diagnostic'
+audit_kind: manual

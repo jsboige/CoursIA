@@ -39,10 +39,12 @@ name: pyodide-census-freshness
 on:
   pull_request:
     paths:
-      # Les entrees du census : c'est la PR qui les touche qui rend le census
-      # de `main` perime, donc c'est elle qui doit etre prevenuee.
-      - 'MyIA.AI.Notebooks/**/*.ipynb'
-      # Les artefacts du census et son outillage.
+      # Les carnets ne declenchent plus ce detecteur (#25510, tranche 61). Une PR de
+      # carnet n'a aucun geste a faire sur le census : son proprietaire est le bot
+      # (`derived-pages-cron.yml`, 23 4 * * *), qui regenere et verifie chaque nuit,
+      # fail-closed. Mesure : 12 jobs de 1,9 min par vague pour une annotation que
+      # personne ne doit traiter.
+      # Les artefacts du census et son outillage : la, l'auteur a un geste.
       - 'docs/reference/pyodide-eligibilite.md'
       - 'docs/reference/pyodide-refus.tsv'
       - 'docs/reference/pyodide-lock.json'

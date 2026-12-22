@@ -77,6 +77,13 @@ _CADENCE_RE = re.compile(r"\bcadence\s*:\s*(\d+)")
 _RETIRE_RE = re.compile(r"\bretire\b", re.IGNORECASE)
 _CITE_RE = re.compile(r"#(\d+)\b")
 _MOTIF_RE = re.compile(r"\bmotif\s*:\s*([^\n;]*)", re.IGNORECASE)
+#: Le champ qui fait d'un tampon un flux : ``flux: N%`` (T3-c, #29540). Source
+#: unique : le module `tapis_flux` lit ce meme champ, il ne le reimplemente pas.
+_FLUX_RE = re.compile(r"\bflux\s*:\s*(\d{1,3})\s*%", re.IGNORECASE)
+#: Le champ de retrait, en position de champ : ``-- retire`` ou ``; retire``.
+#: Le mot lu n'importe (un motif peut dire « on retire le lot ») : seule la
+#: position compte, comme pour les autres champs.
+_RETIRE_CHAMP_RE = re.compile(r"(?:;|--\s)\s*retire\s*(?:;|$)", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -121,6 +128,35 @@ def evenements(numero: int, commentaires: list[dict]) -> list[Tampon]:
     return sorted(evts, key=lambda e: (e.quand, e.reste))
 
 
+def est_marqueur_de_flux_seul(reste: str) -> bool:
+    """Ce marqueur ne porte-t-il qu'un flux (et aucun champ de tampon) ?
+
+    Un flux **ajoute** de la profondeur, il ne retient rien : un marqueur qui
+    ne porte que ``flux:`` n'est pas un tampon. Il ne decide donc de rien --
+    et, pose *apres* une retenue, il ne l'annule pas : le tampon decide
+    toujours (T3-c de #29540).
+
+    Un marqueur qui porte un flux **et** un champ de tampon (``prochain:``,
+    ``cadence:``, ``attend:``, ``retire``) reste un tampon : c'est le champ de
+    tampon qui decide.
+    """
+    if not _FLUX_RE.search(reste):
+        return False
+    return not (_PROCHAIN_RE.search(reste) or _CADENCE_RE.search(reste)
+                or _ATTEND_RE.search(reste) or _RETIRE_CHAMP_RE.search(reste))
+
+
+def part_flux(reste: str) -> int | None:
+    """La part d'un flux (le pourcentage du champ ``flux:``), ou ``None``.
+
+    Expose pour le module qui lit le **meme** champ -- le flux declare
+    (`tapis_flux.py`, T3-c de #29540) : une seule source pour la grammaire du
+    flux, jamais une copie.
+    """
+    m = _FLUX_RE.search(reste)
+    return int(m.group(1)) if m else None
+
+
 def decision(evts: list[Tampon], *, ouverts: set[int] | None = None
              ) -> tuple[dict | None, list[dict]]:
     """La decision du dernier marqueur, et le journal (ignore compris).
@@ -128,17 +164,33 @@ def decision(evts: list[Tampon], *, ouverts: set[int] | None = None
     ``ouverts`` est l'ensemble des numeros d'issue ouverts : une retenue
     ``attend: #N`` tient tant que ``N`` est ouvert, et se leve a sa fermeture.
     Sans cet ensemble, la retenue tient (fail-closed) et le journal le dit.
+
+    **Les marqueurs de flux seul sont ecartes avant le choix du dernier
+    marqueur** : ils ne decide de rien et n'annulent pas une retenue posee
+    avant eux (T3-c de #29540). Ils restent journalises -- jamais silencieux.
     """
     if not evts:
         return None, []
-    dernier = evts[-1]
+    retenus = [e for e in evts if not est_marqueur_de_flux_seul(e.reste)]
+    ecarte = [_journal(e.numero, e, "ignore",
+                       "marqueur de flux : il ne porte pas de champ de tampon "
+                       "-- il ne decide de rien et n'annule pas une retenue")
+              for e in evts if est_marqueur_de_flux_seul(e.reste)]
+    if not retenus:
+        return None, ecarte
+    dernier = retenus[-1]
+
+    def _j(verdict: str, motif: str) -> tuple[dict | None, list[dict]]:
+        """Une sortie sans decision : le journal des ecarte, puis celui-ci."""
+        return None, ecarte + [_journal(dernier.numero, dernier, verdict, motif)]
+
     if dernier.lane is None:
-        return None, [_journal(dernier.numero, dernier, "ignore",
-                               "lane illisible : un tampon sans lane ne peut pas etre autorise")]
+        return _j("ignore",
+                  "lane illisible : un tampon sans lane ne peut pas etre autorise")
     if dernier.lane not in LANES_AUTORISEES:
-        return None, [_journal(dernier.numero, dernier, "ignore",
-                               f"lane {dernier.lane} non autorisee : seuls les trois sieges "
-                               "de coordination posent un tampon")]
+        return _j("ignore",
+                  f"lane {dernier.lane} non autorisee : seuls les trois sieges "
+                  "de coordination posent un tampon")
 
     reste = dernier.reste
     prochain: str | None = None
@@ -152,9 +204,9 @@ def decision(evts: list[Tampon], *, ouverts: set[int] | None = None
         try:
             prochain = datetime(an, mois, jour, tzinfo=UTC).strftime("%Y-%m-%d")
         except ValueError:
-            return None, [_journal(dernier.numero, dernier, "ignore",
-                                   f"prochain illisible ({m_prochain.group(0)}) : "
-                                   "la date n'existe pas")]
+            return _j("ignore",
+                      f"prochain illisible ({m_prochain.group(0)}) : "
+                      "la date n'existe pas")
     if m_cadence:
         cadence = int(m_cadence.group(1)) or None  # `cadence: 0` efface
 
@@ -175,12 +227,11 @@ def decision(evts: list[Tampon], *, ouverts: set[int] | None = None
 
     if not (prochain or cadence):
         if attend:
-            return None, [_journal(dernier.numero, dernier, "lu", " ; ".join(notes))]
+            return _j("lu", " ; ".join(notes))
         if _RETIRE_RE.search(reste) and not m_prochain and not m_cadence:
-            return None, [_journal(dernier.numero, dernier, "retire",
-                                   "le dernier tampon retire la retenue")]
-        return None, [_journal(dernier.numero, dernier, "ignore",
-                               "aucun champ exploitable (prochain, cadence, attend, retire)")]
+            return _j("retire", "le dernier tampon retire la retenue")
+        return _j("ignore",
+                  "aucun champ exploitable (prochain, cadence, attend, retire)")
 
     d: dict = {"source": "tampon", "lane": dernier.lane, "quand": _iso(dernier.quand)}
     if prochain:
@@ -189,13 +240,23 @@ def decision(evts: list[Tampon], *, ouverts: set[int] | None = None
         d["cadence"] = cadence
     if _motif(reste):
         d["motif"] = _motif(reste)
-    return d, [_journal(dernier.numero, dernier, "lu",
-                        " ; ".join(notes) or "prochain/cadence applique")]
+    return d, ecarte + [_journal(dernier.numero, dernier, "lu",
+                                 " ; ".join(notes) or "prochain/cadence applique")]
 
 
 def _motif(reste: str) -> str | None:
     m = _MOTIF_RE.search(reste)
     return m.group(1).strip().rstrip(".") if m else None
+
+
+def motif(reste: str) -> str | None:
+    """Le motif d'un marqueur, lu par la regle unique.
+
+    Expose pour les modules qui lisent la **meme** grammaire de marqueur -- le
+    flux declare (`tapis_flux.py`, T3-c de #29540) : une seule source pour le
+    motif, jamais une copie.
+    """
+    return _motif(reste)
 
 
 def decisions(par_issue: dict[int, list[dict]], *,

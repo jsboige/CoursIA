@@ -12,15 +12,28 @@
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer le dossier des sorties (sinon Docker le
+cree au nom de root) et ouvrir les deux dossiers montes au groupe 1000 du conteneur,
+depuis ce dossier :
+
+```bash
+mkdir -p ../../shared/outputs
+sudo chgrp 1000 ../../shared/models ../../shared/outputs
+sudo chmod g+w ../../shared/models ../../shared/outputs
+```
+
+Le proprietaire ne change pas : `shared/models` contient des fichiers suivis par git, que
+votre compte doit pouvoir mettre a jour.
+
 ```bash
 # Construire et lancer
-docker-compose up -d --build
+docker compose up -d --build
 
 # Arreter
-docker-compose down
+docker compose down
 
 # Voir les logs
-docker-compose logs -f sdnext
+docker compose logs -f sdnext
 ```
 
 ## Configuration (.env)

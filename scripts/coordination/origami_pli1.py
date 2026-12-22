@@ -138,6 +138,35 @@ class Faits:
     def nombre_lignes(self) -> int:
         return len(self.prs)
 
+    def vers_json(self) -> dict:
+        """Les faits, serialisables : la chaine de preuves rejouable."""
+        return {
+            "numero": self.numero,
+            "famille": self.famille,
+            "titre": self.titre,
+            "etat": self.etat,
+            "cloture": self.cloture,
+            "cloture_par_pr": self.cloture_par_pr,
+            "prs": self.prs,
+            "marqueurs": self.marqueurs,
+            "defaut_appariement": self.defaut_appariement,
+        }
+
+    @classmethod
+    def depuis_json(cls, brut: dict) -> "Faits":
+        """Les faits relus d'une chaine de preuves."""
+        return cls(
+            numero=int(brut["numero"]),
+            famille=brut["famille"],
+            titre=brut.get("titre", ""),
+            etat=brut.get("etat", "inconnu"),
+            cloture=brut.get("cloture", "inconnu"),
+            cloture_par_pr=brut.get("cloture_par_pr"),
+            prs=list(brut.get("prs", [])),
+            marqueurs=list(brut.get("marqueurs", [])),
+            defaut_appariement=brut.get("defaut_appariement", ""),
+        )
+
 
 def famille_du_titre(titre: str) -> str | None:
     """La famille deduite du titre, par les cinq motifs du parent, dans l'ordre.
@@ -342,15 +371,109 @@ def dossiers(pilotes: bool = False) -> list[tuple[int, str]]:
     return liste
 
 
-def auditer(cibles: list[tuple[int, str]], collecter=collecter) -> dict:
+def charger_cache(path: Path) -> dict[int, dict]:
+    """La chaine de preuves relue d'un cache (les faits deja collectes).
+
+    Un cache fige sous une autre empreinte de capture decrit un **autre**
+    echantillon : il est refuse, jamais relu -- le rejeu ne melange pas
+    deux echantillons.
+    """
+    if not path.exists():
+        return {}
+    brut = json.loads(path.read_text(encoding="utf-8"))
+    empreinte = brut.get("empreinte_capture")
+    if empreinte != EMPREINTE_CAPTURE:
+        raise ValueError(
+            f"cache {path} : empreinte de capture {empreinte!r}, attendu "
+            f"{EMPREINTE_CAPTURE!r} -- l'echantillon n'est pas celui du pli 1"
+        )
+    return {int(numero): faits for numero, faits in (brut.get("faits") or {}).items()}
+
+
+def ecrire_cache(path: Path, faits: dict[int, "Faits"]) -> None:
+    """Ecrit la chaine de preuves : ce que l'audit a reellement observe."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    brut = {
+        "empreinte_capture": EMPREINTE_CAPTURE,
+        "faits": {str(numero): fait.vers_json() for numero, fait in faits.items()},
+    }
+    path.write_text(json.dumps(brut, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8")
+
+
+def limites(resultats: list[dict]) -> list[str]:
+    """Ce que la procedure **n'etablit pas**, ecrit.
+
+    Le protocole l'exige : les limites sont rendues avec les effectifs, pas
+    laissees implicites. Chaque limite est une phrase qui dit ce qui
+    manque -- pas une excuse.
+    """
+    listed = []
+    if any(r["classe"] == "fusion" for r in resultats):
+        listed.append(
+            "La classe `fusion` dit qu'une PR liee a ete fusionnee ; elle ne dit "
+            "pas que le dossier etait le bon objet de cette PR (verification de "
+            "fond, lecture humaine)."
+        )
+    if any(r["ecart_famille"]["ecart"] for r in resultats):
+        listed.append(
+            "Un ecart de famille est mesure entre la strate lexicale figee et le "
+            "motif du parent ; il ne dit pas laquelle des deux est la vraie famille."
+        )
+    if any(r["incertitude"] for r in resultats):
+        listed.append(
+            "Les dossiers avec incertitude portent leur raison : l'appariement "
+            "n'a pas pu etre etabli, ce qui n'est pas une absence de livraison."
+        )
+    negatifs_ouverts = sum(1 for r in resultats
+                           if r["classe"] in ("doublon", "abandon")
+                           and r.get("etat") == "open")
+    if negatifs_ouverts:
+        listed.append(
+            f"Les classes negatives (`doublon`, `abandon`) comptent {negatifs_ouverts} "
+            "dossier(s) encore ouvert(s) a la lecture : ce sont des temoins, pas "
+            "des livraisons manquees de dossiers clos ; le compte de classes ne "
+            "les separe pas."
+        )
+    listed.append(
+        "Les effectifs sont des comptes de dossiers, pas des taux de reussite : "
+        "aucun taux n'est extrapole a CoursIA."
+    )
+    return listed
+
+
+def auditer(cibles: list[tuple[int, str]], collecter=collecter,
+            cache: Path | None = None, depuis_cache: bool = False) -> dict:
     """L'audit des dossiers : classe, preuve, ecart de famille, effectifs.
 
     Les effectifs et les denominateurs sont rendus **par etape** : un
     dossier compte dans une classe ne disparait pas du compte des autres.
+
+    `cache` : le fichier de chaine de preuves. Les faits deja collectes y
+    sont relus (le rejeu ne touche pas le reseau) ; les autres y sont
+    ecrits. Le cache est **cumulatif** : un audit partiel (pilotes, une
+    seule famille) conserve les entrees des tours precedents -- un tour
+    ne retire jamais les preuves d'un autre. `depuis_cache=True` refuse
+    le reseau : un dossier absent du cache est une **erreur**, pas un
+    dossier vide, et le cache n'est jamais reecrit.
     """
+    faits_relus: dict[int, "Faits"] = {}
+    if cache:
+        faits_relus = {numero: Faits.depuis_json(brut)
+                       for numero, brut in charger_cache(cache).items()}
     resultats: list[dict] = []
+    collectes: dict[int, "Faits"] = {}
     for numero, famille in cibles:
-        faits = collecter(numero, famille)
+        if numero in faits_relus:
+            faits = faits_relus[numero]
+        elif depuis_cache:
+            raise KeyError(
+                f"dossier #{numero} absent du cache : le rejeu sans reseau "
+                f"ne peut pas l'etablir"
+            )
+        else:
+            faits = collecter(numero, famille)
+        collectes[numero] = faits
         verdict = classer(faits)
         ecart = ecart_famille(faits)
         resultats.append({
@@ -363,10 +486,15 @@ def auditer(cibles: list[tuple[int, str]], collecter=collecter) -> dict:
             "incertitude": verdict["incertitude"],
             "ecart_famille": ecart,
         })
+    if cache and not depuis_cache:
+        # Cumulatif : les faits du tour (collectes ou relus) ecrasent les
+        # anciens du meme numero ; ceux des autres tours restent.
+        ecrire_cache(cache, {**faits_relus, **collectes})
     return {
         "echantillon": {"empreinte_capture": EMPREINTE_CAPTURE,
                         "dossiers": len(resultats)},
         "effectifs": effectifs(resultats),
+        "limites": limites(resultats),
         "dossiers": resultats,
     }
 
@@ -404,12 +532,18 @@ def _cli(argv: list[str] | None = None) -> int:
                          help="une seule famille (repetable)")
     parseur.add_argument("--sortie", default=None,
                          help="fichier JSON du rapport (defaut : stdout)")
+    parseur.add_argument("--cache", default=None,
+                         help="fichier de chaine de preuves (ecrit et relu)")
+    parseur.add_argument("--depuis-cache", action="store_true",
+                         help="rejouer sans reseau : le cache doit tout porter")
     args = parseur.parse_args(argv)
 
     cibles = dossiers(pilotes=args.pilotes)
     if args.famille:
         cibles = [c for c in cibles if c[1] in args.famille]
-    rapport = auditer(cibles)
+    rapport = auditer(cibles,
+                      cache=Path(args.cache) if args.cache else None,
+                      depuis_cache=args.depuis_cache)
     texte = json.dumps(rapport, ensure_ascii=False, indent=2, sort_keys=True)
     if args.sortie:
         Path(args.sortie).write_text(texte + "\n", encoding="utf-8")
