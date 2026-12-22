@@ -27,11 +27,46 @@ import os
 import pathlib
 import subprocess
 import sys
+from typing import Any
 
 REPO_URL = "https://github.com/nllerpark/MORPH.git"
 PIN = "b9a4f44055598431c87953fa69edf35ad45aa1d2"
 TOOLCHAIN = "leanprover/lean4:v4.36.0"
 UPSTREAM_VERSION = "0.8.0"
+
+
+def _portable_path(path: pathlib.Path) -> str:
+    """Return a repository-relative path, or a non-identifying external label."""
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return f"<external:{path.name}>"
+
+
+def _portable_text(value: str) -> str:
+    """Remove machine-specific checkout roots from text emitted to notebooks."""
+    for path in sorted((WORK, ARTIFACTS), key=lambda item: len(str(item)), reverse=True):
+        replacement = _portable_path(path)
+        escaped_path = json.dumps(str(path))[1:-1]
+        value = value.replace(escaped_path + "\\\\", replacement + "/")
+        value = value.replace(escaped_path, replacement)
+        value = value.replace(str(path) + os.sep, replacement + "/")
+        value = value.replace(path.as_posix() + "/", replacement + "/")
+        value = value.replace(str(path), replacement)
+        value = value.replace(path.as_posix(), replacement)
+    return value
+
+
+def _portable_value(value: Any) -> Any:
+    """Sanitize path-bearing strings recursively while preserving report shape."""
+    if isinstance(value, str):
+        return _portable_text(value)
+    if isinstance(value, list):
+        return [_portable_value(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _portable_value(item) for key, item in value.items()}
+    return value
+
 
 # Racine de travail : le dossier `.tmp/` du depot, et NON le repertoire
 # courant du notebook (le carnet est appele depuis le dossier de sa serie,
@@ -300,8 +335,8 @@ def main(argv: list[str] | None = None) -> int:
             "observed_head": PIN,
             "toolchain": TOOLCHAIN,
             "upstream_version": UPSTREAM_VERSION,
-            "repo": str(repo),
-            "artifact_dir": str(ARTIFACTS),
+            "repo": _portable_path(repo),
+            "artifact_dir": _portable_path(ARTIFACTS),
         }
         if args.action == "prepare":
             cmd_prepare(repo, report)
@@ -312,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
 
         # Le stdout complet n'est pas publie : il est deja conserve dans les
         # fichiers d'artefacts, et le record le garde pour l'analyse en memoire.
-        printable = json.loads(json.dumps(report))
+        printable = _portable_value(json.loads(json.dumps(report)))
         for record in printable.values():
             if isinstance(record, dict):
                 record.pop("stdout_full", None)
@@ -323,10 +358,10 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(
                 {
                     "ok": False,
-                    "error": str(exc),
+                    "error": _portable_text(str(exc)),
                     "pin": PIN,
-                    "repo": str(WORK),
-                    "artifact_dir": str(ARTIFACTS),
+                    "repo": _portable_path(WORK),
+                    "artifact_dir": _portable_path(ARTIFACTS),
                 },
                 ensure_ascii=False,
                 indent=2,

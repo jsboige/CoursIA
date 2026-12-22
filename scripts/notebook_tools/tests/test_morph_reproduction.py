@@ -35,6 +35,8 @@ from morph_reproduction import (  # noqa: E402
     TOOLCHAIN,
     UPSTREAM_VERSION,
     WORK,
+    _portable_path,
+    _portable_value,
     execute,
     prepare,
 )
@@ -221,3 +223,35 @@ def test_execute_enregistre_le_code_de_retour(tmp_path, monkeypatch):
     monkeypatch.setattr("morph_reproduction.run", lambda *a, **k: proc)
     record = execute("roundtrip", ["morph", "roundtrip"], tmp_path)
     assert record["returncode"] == 1
+
+
+def test_rapport_utilise_des_chemins_relatifs_et_sanitise_les_sorties(tmp_path, monkeypatch):
+    root = tmp_path / "checkout"
+    work = root / ".tmp" / "morph-upstream"
+    artifacts = root / ".tmp" / "morph-artifacts"
+    monkeypatch.setattr("morph_reproduction.REPO_ROOT", root)
+    monkeypatch.setattr("morph_reproduction.WORK", work)
+    monkeypatch.setattr("morph_reproduction.ARTIFACTS", artifacts)
+
+    report = _portable_value(
+        {
+            "repo": _portable_path(work),
+            "artifact_dir": _portable_path(artifacts),
+            "stdout_tail": f"Wrote output to {artifacts / 'am_gm.lean'}",
+            "escaped_stdout": json.dumps({"file": str(artifacts / "am_gm.lean")}),
+        }
+    )
+
+    assert report["repo"] == ".tmp/morph-upstream"
+    assert report["artifact_dir"] == ".tmp/morph-artifacts"
+    assert report["stdout_tail"] == "Wrote output to .tmp/morph-artifacts/am_gm.lean"
+    assert json.loads(report["escaped_stdout"])["file"] == ".tmp/morph-artifacts/am_gm.lean"
+    assert str(root) not in json.dumps(report)
+    assert root.as_posix() not in json.dumps(report)
+
+
+def test_chemin_externe_est_remplace_par_un_label_non_identifiant(tmp_path, monkeypatch):
+    monkeypatch.setattr("morph_reproduction.REPO_ROOT", tmp_path / "checkout")
+    external = tmp_path / "private-machine-path" / "morph-upstream"
+
+    assert _portable_path(external) == "<external:morph-upstream>"
