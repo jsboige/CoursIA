@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import dataclasses
 import hashlib
 import importlib.util
 import json
@@ -388,6 +389,20 @@ class TestSujetJouet:
             pas[bras] = sum(v for k, v in res["pas"].items() if k in ("sommeil", "supplement"))
         assert pas["sommeil"] == pas["seq_calibre"] == pas["replay"] == petit.steps_sleep
         assert pas["seq"] == pas["reinitialisation"] == 0
+
+    @SANS_TORCH
+    def test_replay_passe_la_deuxieme_tache(self, toy, petit) -> None:
+        """Des la deuxieme tache, `replay` reapprend sur la reunion des exemples deja vus."""
+        pilote = _charger("pilote_replay", RESEARCH / "sleep_weights_pilot.py")
+        cfg = dataclasses.replace(petit, n_tasks=2)
+        enc = toy.preparer(toy.generer_taches(0, cfg))
+        reunion = toy.fusionner([enc[1].train, enc[2].train])
+        for champ in ("ids", "length", "letter"):
+            attendu = torch.cat([getattr(enc[1].train, champ), getattr(enc[2].train, champ)])
+            assert torch.equal(getattr(reunion, champ), attendu)
+        modele, etat = pilote.pre_entrainer(0, enc[0].train, cfg)
+        res = pilote.run_arm(modele, etat, enc, "replay", cfg, 0)
+        assert res["pas"]["supplement"] == 2 * cfg.steps_sleep
 
     @SANS_TORCH
     def test_rejeu_identique(self, toy, petit, donnees) -> None:

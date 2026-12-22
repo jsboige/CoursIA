@@ -289,7 +289,7 @@ def preparer(taches: list[Tache]) -> list[Encodees]:
 
 
 def fusionner(items: list[Items]) -> Items:
-    return Items(*(torch.cat([it[i] for it in items]) for i in range(3))) if len(items) > 1 else items[0]
+    return Items(*(torch.cat([getattr(it, c) for it in items]) for c in ("ids", "length", "letter")))
 
 
 # --- Modele a trois niveaux (section 3) ---------------------------------------------
