@@ -791,3 +791,126 @@ def test_cli_apply_requires_at_least_one_path(tmp_path):
     )
     assert r.returncode != 0
     assert "at least one argument" in r.stderr
+
+
+# ---------------------------------------------------------------------------
+# --stale-renames mode: RELATIVE papermill paths whose basename no longer
+# matches the notebook's own basename (notebook renamed after its last
+# papermill execution; issue #28165, 05-History reorganization). Opt-in:
+# the default mode must stay byte-identical on relative metadata.
+# ---------------------------------------------------------------------------
+
+def test_find_defects_stale_renames_flags_relative_basename_mismatch(tmp_path):
+    p = _write_nb(tmp_path / "05-1-GANs-Portraits-Moment-NFT.ipynb", pm={
+        "input_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    # Default mode: relative paths are clean.
+    assert find_papermill_defects(str(p)) == []
+    # Opt-in mode: the pre-rename basename is reported.
+    defects = find_papermill_defects(str(p), stale_renames=True)
+    assert [k for k, _ in defects] == ["output_path", "input_path"]
+    assert all(v == "05-0d-GANs-Portraits-Moment-NFT.ipynb" for _, v in defects)
+
+
+def test_find_defects_stale_renames_ignores_matching_basename(tmp_path):
+    p = _write_nb(tmp_path / "nb.ipynb", pm={
+        "input_path": "old/dir/nb.ipynb",
+        "output_path": "nb.ipynb",
+    })
+    # A relative path in a DIFFERENT directory but same basename is fine.
+    assert find_papermill_defects(str(p), stale_renames=True) == []
+
+
+def test_scrub_stale_renames_replaces_with_basename(tmp_path):
+    name = "05-3-CLIPasso-Semantic-Sketching.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "05-2-CLIPasso-Semantic-Sketching.ipynb",
+        "output_path": "05-2-exec.ipynb",
+        "duration": 1.5,
+    })
+    before = p.read_text(encoding="utf-8")
+
+    defects, fixed = scrub_notebook(str(p), apply=True, stale_renames=True)
+    assert len(fixed) == 2
+    after = p.read_text(encoding="utf-8")
+    pm = json.loads(after)["metadata"]["papermill"]
+    assert pm["input_path"] == name
+    assert pm["output_path"] == name
+    # duration preserved (no float coercion)
+    assert pm["duration"] == 1.5
+    # the ONLY change is the two substrings
+    assert before.replace(
+        "05-2-CLIPasso-Semantic-Sketching.ipynb", name,
+    ).replace("05-2-exec.ipynb", name) == after
+
+
+def test_scrub_stale_renames_default_mode_is_noop(tmp_path):
+    """Without the flag, a stale relative path is left byte-identical."""
+    name = "05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "05-1-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb",
+        "output_path": "05-1-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb",
+    })
+    before = p.read_text(encoding="utf-8")
+    defects, fixed = scrub_notebook(str(p), apply=True)
+    assert defects == []
+    assert fixed == []
+    assert p.read_text(encoding="utf-8") == before
+
+
+def test_scrub_stale_renames_combined_with_absolute(tmp_path):
+    """Absolute and stale-relative defects are fixed in the same pass."""
+    name = "nb.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "C:/Users/jsboi/Temp/old.ipynb",
+        "output_path": "renamed-elsewhere.ipynb",
+    })
+    defects, fixed = scrub_notebook(str(p), apply=True, stale_renames=True)
+    assert len(fixed) == 2
+    pm = _pm(p)
+    assert pm["input_path"] == name
+    assert pm["output_path"] == name
+
+
+def test_cli_scan_stale_renames_check_exit_code(tmp_path):
+    """--scan --stale-renames --check exits 1 when a stale path is found."""
+    # The CLI scan-all walks the repo's MyIA.AI.Notebooks root; instead we
+    # exercise the flag plumbing through --scan on a single file (same code
+    # path, no repo dependency). --check is not limited to --scan-all.
+    name = "05-1-GANs-Portraits-Moment-NFT.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    r = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p), "--stale-renames"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r.returncode == 0, r.stderr
+    assert "DEFECT" in r.stdout
+    # With --check the same defect must make the scan fail.
+    r_check = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p), "--stale-renames", "--check"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r_check.returncode == 1, r_check.stderr
+    assert "DEFECT" in r_check.stdout
+    # Without the flag the same file scans clean (default mode unchanged).
+    r2 = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r2.returncode == 0, r2.stderr
+    assert "DEFECT" not in r2.stdout
+
+
+def test_stale_renames_backslash_relative_path(tmp_path):
+    """A stale relative path with Windows separators is still detected."""
+    name = "05-1-GANs-Portraits-Moment-NFT.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "MyIA.AI.Notebooks\\GenAI\\Image\\05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-1-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    defects = find_papermill_defects(str(p), stale_renames=True)
+    assert defects == [("input_path", "MyIA.AI.Notebooks\\GenAI\\Image\\05-0d-GANs-Portraits-Moment-NFT.ipynb")]

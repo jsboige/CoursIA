@@ -390,9 +390,10 @@ def test_watch_areas_derivation_parent():
     # additionnel scripts/notebook_tools/ (arete #30906 :
     # test_check_new_notebook_ids.py charge le lecteur d'identifiant de
     # scripts/notebook_tools/ ; une PR qui le casse doit selectionner
-    # cette suite-la).
+    # cette suite-la) et scripts/coordination/ (#25510 : les tests du lot
+    # lisent les conducteurs de merge de ce dossier).
     assert mod.watch_areas("scripts/ci/tests") == (
-        "scripts/ci/", "scripts/notebook_tools/")
+        "scripts/ci/", "scripts/notebook_tools/", "scripts/coordination/")
     # La generique scripts/tests veille TOUT scripts/ + ses selecteurs
     # additionnels (registre #17850, prosody_lab relu via ancres __file__,
     # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,

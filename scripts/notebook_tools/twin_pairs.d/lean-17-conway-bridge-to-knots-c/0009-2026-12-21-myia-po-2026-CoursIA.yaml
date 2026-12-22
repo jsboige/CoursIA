@@ -1,0 +1,17 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: 916178ba0b06b6b1d56b92f549d3e6b6725f8848
+csharp_sha: d264c381fa377e2cbe6af16287acd5bf61d2ceed
+content_python_sha: 5dcbd22cbb046511345b8f8c95f097bdde32350c0f86cc396ee04d22787021f7
+content_csharp_sha: 6881c0c894209a8318719d8637db6ea2f82d587231b1d896ab57ab6c286465b1
+reason: 'Lecture firsthand des deux carnets apres ajout du pont SnapPy cote C# : Python
+  14 cellules (6 code), C# 15 cellules (7 code, execution_count 1 a 7, 0 erreur).
+  La cellule SnapPy du C# appelle par Python.NET (pythonnet 3.1.0, Config/PythonNetLoader.cs)
+  la meme bibliotheque que le jumeau Python (SnapPy 3.3.2) et retrouve sous assertions
+  executables les valeurs affichees par le Python : noeuds non alternes, volumes 11.21912,
+  homologie Z, ecart des volumes nul a 1e-9 pres. bridge_verdict passe de RECOVERABLE-LOCAL
+  a SOTA-OK ; known_differences mis a jour, asymetrie de couverture declaree pour
+  l''organe d''alignement ; bandeaux .NET retires par strip_probe_banner.py --variant
+  both. Variation asymetrique par construction : seul le cote C# a bouge, le Python
+  est inchange (blob 916178ba).'
+audit_kind: manual
