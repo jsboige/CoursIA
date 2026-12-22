@@ -2081,8 +2081,8 @@ def test_canonical_genres_do_not_regress_into_light():
     # formes canoniques composees ne doivent pas basculer en light par
     # effondrement de la regle compose.
     for genre in ("notebook-python", "notebook-dotnet", "notebook-lean",
-                  "research-code", "tooling", "lean", "genai", "qc",
-                  "training", "refactor", "slides"):
+                  "notebook-rust", "research-code", "tooling", "lean",
+                  "genai", "qc", "training", "refactor", "slides"):
         assert vlc.genre_counts_light(genre) is False, genre
         assert vlc.genre_resolves(genre) is True, genre
     for genre in ("docs", "readme", "guard", "ledger", "test"):

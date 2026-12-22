@@ -77,6 +77,31 @@ def test_un_module_importe_par_un_carnet_n_est_pas_signale(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_table_d_import_dynamique_ne_compte_que_la_colonne_chargee(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["import pont"])
+    _ecrire(racine, f"{serie}/pont.py", '''import importlib
+TABLE: list[tuple[str, str]] = [("leurre", "charge")]
+AUTRE = [("faux", "non_charge")]
+REBIND = [("alias", "variable_remplacee")]
+def installer():
+    for alias, cible in TABLE:
+        importlib.import_module(cible)
+    for alias, cible in AUTRE:
+        print(cible)
+    for alias, cible in REBIND:
+        cible = "charge"
+        importlib.import_module(cible)
+''')
+    for nom in ("leurre", "charge", "faux", "non_charge", "variable_remplacee"):
+        _ecrire(racine, f"{serie}/{nom}.py", "")
+    rapport = cpo.analyser(racine)
+    assert f"{serie}/charge.py" in rapport["exposes"]
+    for nom in ("leurre", "faux", "non_charge", "variable_remplacee"):
+        assert f"{serie}/{nom}.py" in rapport["orphelins_non_couverts"]
+
+
 def test_filtre_serie_conserve_les_racines_et_chemins_inter_series(tmp_path):
     """Le filtre porte sur le resultat, pas sur le graphe de visibilite."""
     racine = _arbre(tmp_path)
@@ -666,3 +691,17 @@ def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
         f"{projet}/main.py", f"{projet}/scripts/fairness_report.py"
     ]
     assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []
+
+
+def test_lanceur_prover_documente_est_une_entree(tmp_path):
+    racine = _arbre(tmp_path)
+    projet = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
+    _ecrire(racine, f"{projet}/run_prover_bg.py", "from prover import moteur")
+    _ecrire(racine, f"{projet}/prover/__init__.py", "")
+    _ecrire(racine, f"{projet}/prover/moteur.py", "pass")
+    _ecrire(racine, f"{projet}/autre.py", "pass")
+
+    rapport = cpo.analyser(racine, "SymbolicAI")
+    assert f"{projet}/run_prover_bg.py" in rapport["entrees_applicatives"]
+    assert f"{projet}/prover/moteur.py" in rapport["exposes"]
+    assert f"{projet}/autre.py" in rapport["orphelins_non_couverts"]

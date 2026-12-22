@@ -11,6 +11,10 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c1_text: lignes déclarées par la spec (#33490, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Module cooperative_games charge depuis », « Import reussi! » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « cooperative_games reimplemente en std dans ce carnet » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** : le jumeau Rust réimplémente cooperative_games en std, sans import de module ; **propres à Rust** : message vrai sur la réimplémentation std, sans équivalent côté source -- 1 mesure de séquence
 #   - c3: figure côté Python, 2 ligne(s) de son texte mesurée(s)
@@ -34,7 +38,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "\\AModule\\ cooperative_games\\ charge\\ depuis:\\ GameTheory/cooperative_games/[ \\t]*(?:\\r\\n|\\r|\\n)Import\\ reussi![ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
           transform: text
         rust:
@@ -47,7 +51,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m:^[ \\t]*(Total\\ des\\ voix\\ \\(1er\\ tour\\)\\ des\\ partis\\ du\\ NFP\\ :\\ 21\\.45%)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -62,7 +66,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m:^[ \\t]*(Total\\ des\\ sièges\\ des\\ partis\\ du\\ NFP\\ :\\ 177)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -77,7 +81,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -92,7 +96,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -107,7 +111,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -122,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -137,7 +141,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -152,7 +156,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -167,7 +171,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -182,7 +186,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -197,7 +201,7 @@
       reference: python
       sides:
         python:
-          cell: 36
+          cell: 37
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
