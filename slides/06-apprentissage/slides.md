@@ -1464,8 +1464,8 @@ layout: two-cols-header
   <text class="knn-axis-title" x="227" y="347" text-anchor="middle">Température</text>
   <text class="knn-axis-title" transform="translate(21 170) rotate(-90)" text-anchor="middle">Humidité</text>
   <defs>
-    <g id="knn-plus"><path d="M-7 0 H7 M0 -7 V7" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" fill="none" /></g>
-    <g id="knn-moins"><path d="M-6 0 H6" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" fill="none" /></g>
+    <g id="knn-plus"><path d="M-7 0 H7 M0 -7 V7" stroke="#F1F5F9" stroke-width="7" stroke-linecap="round" fill="none" /><path d="M-7 0 H7 M0 -7 V7" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" fill="none" /></g>
+    <g id="knn-moins"><path d="M-6 0 H6" stroke="#F1F5F9" stroke-width="7" stroke-linecap="round" fill="none" /><path d="M-6 0 H6" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" fill="none" /></g>
   </defs>
   <use href="#knn-plus" x="185.7" y="277.5" />
   <use href="#knn-plus" x="258.3" y="237.9" />
