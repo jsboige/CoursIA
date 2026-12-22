@@ -1189,21 +1189,21 @@ Whisper supporte des formats standards pour le sous-titrage :
 | `srt` | SubRip Subtitle | Lecteurs video, YouTube |
 | `vtt` | WebVTT | Navigateurs web, HTML5 video |
 | `text` | Texte brut | Traitement de texte, NLP |",,,,,,,,08d73fc01573d02c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,62062a0c,markdown,fr,a6d6cea7c5f2d86a,"### Synthese de la Section 2
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,62062a0c,markdown,fr,b0577842bb9800f8,"### Synthese de la Section 2
 
 Cette section a demontre les capacites fondamentales de transcription de Whisper.
 
 **Résultats obtenus** :
 - Transcription fidele (texte original reproduit avec precision)
 - Detection automatique de langue (french identifiee sans paramètre)
-- Timestamps a deux niveaux (segments de 2.0 a 4.4 s, mots individuels)
-- Metadonnees completes (durée 11.9s, 28 mots, 3 segments)
+- Timestamps a deux niveaux (segments de 2,8 a 4,0 s, mots individuels)
+- Metadonnees completes (durée 11.3s, 28 mots, 3 segments)
 
 **Formats de sortie explores** :
 - `json` : Texte simple, usage general
 - `verbose_json` : Metadonnees completes (timestamps, langue, durée)
 
-**Transition** : Après avoir maitrise la transcription de base, nous allons explorer les formats specialises pour le sous-titrage (SRT, VTT) qui sont essentiels pour les applications video.",,,,,,,,a6d6cea7c5f2d86a,,,,,,,,,,,,,,,
+**Transition** : Après avoir maitrise la transcription de base, nous allons explorer les formats specialises pour le sous-titrage (SRT, VTT) qui sont essentiels pour les applications video.",,,,,,,,b0577842bb9800f8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-subtitle-formats,code,fr,c04ebf7ef1f18950,"# Formats de sous-titrage
 print(""FORMATS DE SOUS-TITRAGE"")
 print(""="" * 45)
@@ -1486,7 +1486,7 @@ if ""fr"" in audio_samples:
 else:
     print(""Aucun echantillon audio disponible"")
 ",,,,,,,,4fe59a0a9bd553ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,a851d984,markdown,fr,55e1b73de3a96bcc,"### Interprétation : Comparaison des modèles
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,a851d984,markdown,fr,c729954d51d61247,"### Interprétation : Comparaison des modèles
 
 *Correction de @pierre-ingrachen (PR #18569) : la cellule demandait le format `verbose_json`, que la famille GPT refuse (erreur 400, vérifiée sur `gpt-4o-transcribe` puis sur `gpt-transcribe`). Elle utilise désormais `json`, accepté par les deux modèles, et compte les mots au lieu d'afficher la langue et la durée, que seul `verbose_json` fournit.*
 
@@ -1496,15 +1496,14 @@ Résultat de **cette** exécution :
 |--------|-----------|----------------|
 | Fin de la seconde phrase | `mots-prononces` | `mots prononcés` |
 | Nombre de mots | 27 | 28 |
-| Temps d'appel | 5.82 s | 7.83 s |
+| Temps d'appel | 2.45 s | 0.58 s |
 
 **Points clés** :
 1. **La différence stable entre les deux modèles est l'accent**, pas le découpage. `gpt-transcribe` écrit « prononcés », la forme correcte, là où `whisper-1` restitue « mots-prononces », sans accent : le texte source écrit « les mots prononces ». Le premier corrige vers le sens, le second transcrit ce qui a été dit — un avantage pour la lecture, un risque quand on attend une transcription fidèle.
-2. **Ni le nombre de mots ni le temps d'appel ne départagent les modèles.** Sur les exécutions successives de ce carnet, `whisper-1` a rendu deux fois « mots-prononces » (27 mots) et une fois « mots prononces » (28 mots) : la segmentation du dernier groupe varie. Les temps d'appel incluent le réseau et varient d'une passe à l'autre (9.37 s et 5.39 s à la première, 5.69 s et 7.12 s à la précédente, 5.82 s et 7.83 s à celle-ci). Une mesure unique ne classe pas les modèles ; le taux d'erreur par mot contre le texte de référence (exercice 1) est la mesure qui le peut.
+2. **Ni le nombre de mots ni le temps d'appel ne départagent les modèles.** Sur les exécutions successives de ce carnet, `whisper-1` a rendu deux fois « mots-prononces » (27 mots) et une fois « mots prononces » (28 mots) : la segmentation du dernier groupe varie. Les temps d'appel incluent le réseau et varient d'une passe à l'autre (9.37 s et 5.39 s à la première, 5.69 s et 7.12 s à la précédente, 2.45 s et 0.58 s à celle-ci). Une mesure unique ne classe pas les modèles ; le taux d'erreur par mot contre le texte de référence (exercice 1) est la mesure qui le peut.
 3. `gpt-transcribe` refuse `verbose_json` : pour les timestamps et les sous-titres, `whisper-1` reste nécessaire.
 
-> **Note technique** : l'exemple guidé 3 fait lire la même phrase, **avec** l'accent, par la même voix, et `whisper-1` y écrit correctement « mots prononcés ». L'écart observé ici tient donc au texte source, pas au modèle. Le tarif, en revanche, diffère : `gpt-transcribe` est à $0.0045/minute contre $0.006/minute pour `whisper-1` (grille du fournisseur relevée le 27/11/2026). Le choix se fait donc sur le besoin — formats et timestamps (`whisper-1`), ou compréhension contextuelle et coût à la minute (`gpt-transcribe`).
-",,,,,,,,55e1b73de3a96bcc,,,,,,,,,,,,,,,
+> **Note technique** : l'exemple guidé 3 fait lire la même phrase, **avec** l'accent, par la même voix, et `whisper-1` y écrit correctement « mots prononcés ». L'écart observé ici tient donc au texte source, pas au modèle. Le tarif, en revanche, diffère : `gpt-transcribe` est à $0.0045/minute contre $0.006/minute pour `whisper-1` (grille du fournisseur relevée le 27/11/2026). Le choix se fait donc sur le besoin — formats et timestamps (`whisper-1`), ou compréhension contextuelle et coût à la minute (`gpt-transcribe`).",,,,,,,,c729954d51d61247,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,qpnrjon30ij,markdown,fr,01d5879481c5d90d,"La comparaison des modèles etant complete, le mode interactif permet d'experimenter librement la transcription sur vos propres fichiers audio en ajustant les paramètres en temps réel.",,,,,,,,01d5879481c5d90d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-interactive,code,fr,e76769c542e940d7,"# Mode interactif
 if notebook_mode == ""interactive"" and not skip_widgets:
@@ -1990,19 +1989,19 @@ if audio_data is None:
     print(""Utilisation du signal synthetique de secours"")
 
 print(f""\nEchantillon pret : {len(audio_data):,} samples @ {sr} Hz"")",,,,,,,,bc19818825fc9ba9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,57e26785,markdown,fr,4733f3cadd27dbca,"### Interprétation : Generation de l'echantillon
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,57e26785,markdown,fr,761988174cab76f7,"### Interprétation : Generation de l'echantillon
 
-Trois stratégies sont disponibles en cascade (la première qui réussit gagne — ce run a chargé le fichier `sample_fr.wav` déjà présent dans `outputs/audio/samples/`, un cache local non versionné) :
+Trois stratégies sont disponibles en cascade (la première qui réussit gagne — ce run a **généré l'échantillon par TTS** via l'API OpenAI : le fichier `sample_fr.wav` était absent du cache local `outputs/audio/samples/`) :
 
 | Méthode | Statut | Avantage |
 |---------|--------|----------|
-| Fichier existant | Utilisé (ce run) | Pas d'appel API ; reproductible seulement si le fichier est versionné |
-| OpenAI TTS | Non utilisé (le fichier existait) | Voix naturelle, texte arbitraire |
+| Fichier existant | Non utilisé (fichier absent) | Pas d'appel API ; reproductible seulement si le fichier est versionné |
+| OpenAI TTS | Utilisé (ce run) | Voix naturelle, texte arbitraire |
 | Signal synthetique | Fallback | Aucune dépendance externe |
 
-L'echantillon charge contient 263,498 samples a 22050 Hz, soit environ 11.95 secondes de parole. Le cache n'est pas versionné : un clone frais le régénère par synthèse vocale, et une nouvelle génération donne une autre voix, donc d'autres valeurs dans toutes les cellules qui suivent.
+L'echantillon genere contient 266,254 samples a 22050 Hz, soit environ 12.08 secondes de parole. Le cache n'est pas versionné : un clone frais le régénère par synthèse vocale, et une nouvelle génération donne une autre voix, donc d'autres valeurs dans toutes les cellules qui suivent.
 
-> **Note technique** : Le sample rate de 22050 Hz est un bon compromis pour la voix (bande passante utile ~8 kHz). Pour de la musique ou du HD, utilisez 44100 Hz ou 48000 Hz.",,,,,,,,4733f3cadd27dbca,,,,,,,,,,,,,,,
+> **Note technique** : Le sample rate de 22050 Hz est un bon compromis pour la voix (bande passante utile ~8 kHz). Pour de la musique ou du HD, utilisez 44100 Hz ou 48000 Hz.",,,,,,,,761988174cab76f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-section1-intro,markdown,fr,3f7c6b419bc7e581,"## Section 1 : Forme d'onde (Waveform)
 
 La forme d'onde est la représentation la plus directe d'un signal audio : l'amplitude en fonction du temps.
@@ -2050,25 +2049,24 @@ if show_visualizations:
 else:
     print(""Visualisations desactivees"")
 ",,,,,,,,0d92f276fe55c0b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,c419831b,markdown,fr,b588d7f34fd5a1cd,"### Interprétation : Forme d'onde
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,c419831b,markdown,fr,b6336b6e49720d6c,"### Interprétation : Forme d'onde
 
 | Métrique | Valeur (output réel) | Signification |
 |----------|----------------------|---------------|
-| Durée | 11.95s | Longueur de l'échantillon chargé (cohérent avec 263,498 samples / 22050 Hz, soit 11.950s, arrondie à 11.95s au centième près) |
+| Durée | 12.08s | Longueur de l'échantillon généré (cohérent avec 266,254 samples / 22050 Hz, soit 12.081s, arrondie à 12.08s au centième près) |
 | Sample rate | 22050 Hz | Standard pour audio voix/parole (Nyquist = 11025 Hz, donc frequences jusqu'a ~11 kHz capturées — au-dessus, l'audio est replie) |
-| Amplitude max | 0.3855 | Pic du signal sur [-1, 1] — bien en-dessous de la saturation (0.99+ serait un écrêtage) |
-| Amplitude moyenne | 0.0339 | Moyenne des valeurs absolues \|x\| — ce n'est **pas** une énergie (l'énergie moyenne serait `mean(x²)`, dont la racine est le RMS). Proche de 0 typique d'un signal voix avec pauses |
+| Amplitude max | 0.3677 | Pic du signal sur [-1, 1] — bien en-dessous de la saturation (0.99+ serait un écrêtage) |
+| Amplitude moyenne | 0.0329 | Moyenne des valeurs absolues \|x\| — ce n'est **pas** une énergie (l'énergie moyenne serait `mean(x²)`, dont la racine est le RMS). Proche de 0 typique d'un signal voix avec pauses |
 | RMS | 0.0571 | Racine carrée de l'énergie moyenne (`sqrt(mean(x²))`) — proxy du niveau perçu, utilisé en compression audio. Parent du LUFS sans s'y réduire : la loudness LUFS (EBU R128) est une RMS **après filtrage K-weighted**, pas la RMS brute |
-| Facteur de crête | 16.6 dB | Rapport **pic / RMS** en dB — quantifie les transitoires par rapport au niveau moyen. Sinusoïde pure : 3.0103 dB (contrôle ci-dessus) ; voix non compressée : 10-20 dB. À ne pas confondre avec la **plage dynamique** (écart pic / bruit de fond), qui atteint 60+ dB sur un orchestre symphonique — cet ordre de grandeur concerne la plage dynamique, pas le facteur de crête |
+| Facteur de crête | 16.2 dB | Rapport **pic / RMS** en dB — quantifie les transitoires par rapport au niveau moyen. Sinusoïde pure : 3.0103 dB (contrôle ci-dessus) ; voix non compressée : 10-20 dB. À ne pas confondre avec la **plage dynamique** (écart pic / bruit de fond), qui atteint 60+ dB sur un orchestre symphonique — cet ordre de grandeur concerne la plage dynamique, pas le facteur de crête |
 
 **Points clés** :
 
 1. La forme d'onde visualisee est une **série temporelle d'amplitudes** : chaque point représente la pression acoustique a un instant `t` (echantillonnee a 22050 Hz). La periodicite visible reflete les harmoniques de la voix (F0 ≈ 100-200 Hz pour la voix humaine adulte).
 2. L'echelle d'amplitude est normalisee entre -1 et +1 : un signal `float32` de `librosa.load()` est toujours dans cette plage. Pour un `int16` (WAV natif), les valeurs seraient entre -32768 et +32767 — la conversion est faite a la lecture.
-3. La durée affichée (11.95s) decoule du nombre d'échantillons et du sample rate : 263498 / 22050 ≈ 11.950s, arrondi à 11.95s au centième. **C'est ce que la cellule de chargement a produit** (cf output précédent : ""Duree : 11.95s""), confirmant la cohérence inter-cellules sans perte d'échantillons au décodage.
-4. L'amplitude moyenne faible (0.0339) reflète la nature **creuse** d'un signal voix : il y a des pauses, des syllabes non-voisées (sifflantes, fricatives) qui tirent la moyenne vers 0. Le RMS (0.0571) est plus élevé que la moyenne absolue parce qu'il **carre** les amplitudes avant moyenne, penalisant les pics plus fortement.
-5. Le facteur de crête 16.6 dB signifie des pics environ 6,8× plus forts que le niveau RMS (0.3855 / 0.0571) : typique d'une voix avec transitoires d'attaque. Le contrôle sinusoïdal ci-dessus le distingue d'une plage dynamique : 3.0103 dB invariants au gain (0.25 ou 1.0) — une plage dynamique aurait varié avec le gain, un rapport pic/RMS non.
-",,,,,,,,b588d7f34fd5a1cd,,,,,,,,,,,,,,,
+3. La durée affichée (12.08s) decoule du nombre d'échantillons et du sample rate : 266254 / 22050 ≈ 12.081s, arrondi à 12.08s au centième. **C'est ce que la cellule de chargement a produit** (cf output précédent : ""Duree : 12.08s""), confirmant la cohérence inter-cellules sans perte d'échantillons au décodage.
+4. L'amplitude moyenne faible (0.0329) reflète la nature **creuse** d'un signal voix : il y a des pauses, des syllabes non-voisées (sifflantes, fricatives) qui tirent la moyenne vers 0. Le RMS (0.0571) est plus élevé que la moyenne absolue parce qu'il **carre** les amplitudes avant moyenne, penalisant les pics plus fortement.
+5. Le facteur de crête 16.2 dB signifie des pics environ 6,4× plus forts que le niveau RMS (0.3677 / 0.0571) : typique d'une voix avec transitoires d'attaque. Le contrôle sinusoïdal ci-dessus le distingue d'une plage dynamique : 3.0103 dB invariants au gain (0.25 ou 1.0) — une plage dynamique aurait varié avec le gain, un rapport pic/RMS non.",,,,,,,,b6336b6e49720d6c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-section2-intro,markdown,fr,eee306b2f7f98551,"## Section 2 : Spectrogrammes
 
 Un spectrogramme montre comment les frequences evoluent dans le temps. C'est l'outil fondamental de l'analyse audio.
@@ -2465,7 +2463,7 @@ if test_pydub_ops:
 else:
     print(""Operations pydub desactivees"")
 ",,,,,,,,6ae2dd010d8ec4dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,b6c1879d,markdown,fr,2c544ef985e5c277,"### Interprétation : Opérations pydub
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,b6c1879d,markdown,fr,0709dae0b36b1e2a,"### Interprétation : Opérations pydub
 
 Les opérations effectuees demontrent les capacites de traitement audio de haut niveau.
 
@@ -2475,14 +2473,14 @@ Les opérations effectuees demontrent les capacites de traitement audio de haut 
 | Volume +6/-6 dB | Variation dBFS preservee | Normalisation audio |
 | Fade in/out (500ms) | Transitions douces | Éviter les clics aux coupures |
 | Concatenation | Assemblage sans couture | Création de playlists, montage |
-| Conversion WAV->FLAC | Compression 2.3:1 (365.0 KB -> 160.1 KB, sortie committée) | Stockage efficace |
+| Conversion WAV->FLAC | Compression 2.3:1 (367.7 KB -> 159.7 KB, sortie committée) | Stockage efficace |
 
 **Points clés** :
 - Le dBFS mesure l'amplitude relative au maximum numérique (0 dBFS = saturation)
 - L'opération `audio + dB` de pydub est equivalente a `gain = 10^(dB/20)`
 - FLAC est lossless comme WAV, mais compresse mieux (ideal pour archivage)
 
-> **Note technique** : pydub manipule les données en mémoire. Pour des fichiers volumineux (>100 Mo), preferez un traitement par chunks avec ffmpeg directement.",,,,,,,,2c544ef985e5c277,,,,,,,,,,,,,,,
+> **Note technique** : pydub manipule les données en mémoire. Pour des fichiers volumineux (>100 Mo), preferez un traitement par chunks avec ffmpeg directement.",,,,,,,,0709dae0b36b1e2a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-section5-intro,markdown,fr,b9061ee61bb9f6f3,"## Section 5 : Extraction de caractéristiques audio
 
 librosa permet d'extraire des caractéristiques de haut niveau :
@@ -31812,12 +31810,12 @@ wer_multi_auto = None  # TODO etudiant
 wer_multi_fr = None  # TODO etudiant
 
 print(""Exercice a completer"")",,,,,,,,44a810c849e4ac15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg2-lecture,markdown,fr,37ea9ce1a8f9b896,"### Lecture du résultat — exemple guidé 2 (sous-titres SRT)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg2-lecture,markdown,fr,e125d0049d8e0f6f,"### Lecture du résultat — exemple guidé 2 (sous-titres SRT)
 
 - **`28 mots recus` → `5 blocs`** : 28 = 4 × 6 + 4, soit quatre blocs de six mots et un dernier de quatre. L'affichage s'arrête au milieu du bloc 5 parce que le code n'imprime que `srt_content[:300]` ; le fichier `ex2_custom.srt` est complet.
-- **Les blocs sont jointifs** : le bloc 1 finit à `00:00:02,640`, fin de « convertir », et le bloc 2 commence au même instant, début de « la ». Dans une parole continue, Whisper donne à chaque mot un début égal à la fin du mot précédent.
-- **Le bloc 2 enjambe la fin de la première phrase** : `la parole en texte Cette technologie` reste affiché de 2,64 s à 5,22 s. Or la liste des mots de la transcription de base montre un silence de près d'une demi-seconde entre « texte » (fin à 4,10 s) et « Cette » (début à 4,62 s), et c'est exactement là que Whisper clôt son premier segment (`[0.0s - 4.1s]`) et ouvre le deuxième (`[4.6s - 9.0s]`). Le découpage fixe de six mots ignore cette pause.
-- **La ponctuation a disparu** : `texte Cette` n'a plus de point. Les timestamps mot par mot ne portent pas la ponctuation, que seul le texte complet conserve. Le découpage ne peut donc s'appuyer que sur le temps. C'est l'objet de l'exemple guidé 2 bis : couper sur les pauses et borner la durée.",,,,,,,,37ea9ce1a8f9b896,,,,,,,,,,,,,,,
+- **Les blocs sont jointifs** : le bloc 1 finit à `00:00:02,140`, fin de « convertir », et le bloc 2 commence au même instant, début de « la ». Dans une parole continue, Whisper donne à chaque mot un début égal à la fin du mot précédent.
+- **Le bloc 2 enjambe la fin de la première phrase** : `la parole en texte Cette technologie` reste affiché de 2,14 s à 5,00 s. Or la liste des mots de la transcription de base montre un silence de 0,40 s entre « texte » (fin à 3,94 s) et « Cette » (début à 4,34 s), et c'est exactement là que Whisper clôt son premier segment (`[0.0s - 3.9s]`) et ouvre le deuxième (`[4.3s - 7.1s]`). Le découpage fixe de six mots ignore cette pause.
+- **La ponctuation a disparu** : `texte Cette` n'a plus de point. Les timestamps mot par mot ne portent pas la ponctuation, que seul le texte complet conserve. Le découpage ne peut donc s'appuyer que sur le temps. C'est l'objet de l'exemple guidé 2 bis : couper sur les pauses et borner la durée.",,,,,,,,e125d0049d8e0f6f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex2-pauses-md,markdown,fr,19def356d7588afb,"### Exemple guidé 2 bis : Sous-titres lisibles — couper sur les pauses, borner la durée
 
 *Contribution d'un groupe d'étudiants EPF en apprentissage (PR #20693), intégrée comme exemple guidé.*
@@ -32251,12 +32249,12 @@ for i, (speaker, texte) in enumerate(dialogue_3_voix):
     if i < len(dialogue_3_voix)-1:
         segments_3.append(np.zeros(round(sr*0.5), dtype=np.float32))
 horaires_3 = sauvegarder_dialogue('dialogue_3_voix', dialogue_3_voix, segments_3, sr_3)",,,,,,,,d92783e73ff8e120,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg2bis-lecture,markdown,fr,e1f6c7a20781fda0,"### Lecture du résultat — exemple guidé 2 bis (sous-titres sur les pauses)
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,eg2bis-lecture,markdown,fr,ec0f1b8a6f7d2dab,"### Lecture du résultat — exemple guidé 2 bis (sous-titres sur les pauses)
 
-- **Le découpage fixe viole deux des trois contraintes** : `{'pause interne': 1, 'duree': 0, 'longueur': 1}`. La pause interne tient au bloc 2 de l'exemple guidé 2 (`la parole en texte Cette technologie`, de 2,64 s à 5,22 s), qui enjambe le silence entre les deux phrases — un silence de 0,52 s à cette exécution, trop court pour faire dépasser `DUREE_MAX` au bloc. La longueur vient du bloc 1 : `La reconnaissance vocale permet de convertir` compte 44 caractères, pour 42 autorisés.
-- **Le découpage sur les pauses donne aussi 5 blocs, sans aucune violation** : le nombre de blocs ne change pas, ce sont les coupures qui se déplacent. Le premier bloc s'arrête avant « convertir », qui le porterait à 44 caractères. La coupure sur le silence tombe bien entre « texte » (fin à 4,10 s) et « Cette » (début à 4,62 s) : le troisième bloc de la liste commence à `4.62`.
-- **Deux blocs sur cinq dépassent 17 caractères par seconde, à 21,3 et 20,3 car/s** : `[4.62-6.50]`, le troisième bloc, et `[6.50-8.52]`, le quatrième. Coupés sur la **longueur**, ils restent affichés exactement le temps de leur diction, trop court pour une quarantaine de caractères. Respecter la longueur ne suffit donc pas : la vitesse de diction d'une voix synthétique change d'une exécution à l'autre, et un bloc coupé au bon nombre de caractères peut devenir trop rapide pour être lu.
-- **Les trois autres blocs n'apparaissent pas dans la liste** : ils restent sous la limite. Le deuxième, `convertir la parole en texte`, va de 2,04 s à 4,10 s d'après le fichier `ex2_pauses.srt` écrit juste avant : 28 caractères en 2,06 s, soit 13,6 car/s. Les trois `assert` confirment le cas de la liste vide, l'absence de texte vide et l'absence de violation. L'exercice 2 cherche à rendre du temps de lecture aux blocs trop rapides.",,,,,,,,e1f6c7a20781fda0,,,,,,,,,,,,,,,
+- **Le découpage fixe viole deux des trois contraintes** : `{'pause interne': 1, 'duree': 0, 'longueur': 1}`. La pause interne tient au bloc 2 de l'exemple guidé 2 (`la parole en texte Cette technologie`, de 2,14 s à 5,00 s), qui enjambe le silence entre les deux phrases — un silence de 0,40 s à cette exécution, trop court pour faire dépasser `DUREE_MAX` au bloc. La longueur vient du bloc 1 : `La reconnaissance vocale permet de convertir` compte 44 caractères, pour 42 autorisés.
+- **Le découpage sur les pauses donne aussi 5 blocs, sans aucune violation** : le nombre de blocs ne change pas, ce sont les coupures qui se déplacent. Le premier bloc s'arrête avant « convertir », qui le porterait à 44 caractères. La coupure sur le silence tombe bien entre « texte » (fin à 3,94 s) et « Cette » (début à 4,34 s) : le troisième bloc de la liste commence à `4.34`.
+- **Deux blocs sur cinq dépassent 17 caractères par seconde, à 19,8 et 21,7 car/s** : `[0.00-1.72]`, le premier bloc, et `[4.34-6.18]`, le troisième. Coupés sur la **longueur**, ils restent affichés exactement le temps de leur diction, trop court pour une quarantaine de caractères. Respecter la longueur ne suffit donc pas : la vitesse de diction d'une voix synthétique change d'une exécution à l'autre, et un bloc coupé au bon nombre de caractères peut devenir trop rapide pour être lu.
+- **Les trois autres blocs n'apparaissent pas dans la liste** : ils restent sous la limite. Le deuxième, `convertir la parole en texte`, va de 1,72 s à 3,94 s d'après le fichier `ex2_pauses.srt` écrit juste avant : 28 caractères en 2,22 s, soit 12,6 car/s. Les trois `assert` confirment le cas de la liste vide, l'absence de texte vide et l'absence de violation. L'exercice 2 cherche à rendre du temps de lecture aux blocs trop rapides.",,,,,,,,ec0f1b8a6f7d2dab,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,ex2-allonger-md,markdown,fr,091526b8df20dc57,"### Exercice 2 : Laisser le temps de lire — allonger l'affichage dans la pause suivante
 
 L'exemple guidé 2 bis coupe sur les pauses, mais chaque sous-titre reste affiché **exactement** le temps où ses mots sont prononcés. Un bloc dense dépasse alors `VITESSE_MAX`, et un bloc très court disparaît avant d'avoir été lu. La pratique du sous-titrage consiste à **prolonger l'affichage** au-delà du dernier mot, dans le silence qui suit, sans jamais empiéter sur le sous-titre suivant.
@@ -37513,13 +37511,13 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-07-TTS-Voice-Benc
 > Carnet issu de l'EPIC #1028.
 ",,,,,,,,05dbe2b7ec257270,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,production-note-20250-audio-6,markdown,fr,e9de978c97b5f814,"> *Repère de production —* Epic #1028, P2 : génération d’échantillons audio pour les personnages détectés en P1.",,,,,,,,e9de978c97b5f814,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,330c783b,markdown,fr,4644c8c8abec6490,"### Lecture : deux moitiés, deux centroïdes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,330c783b,markdown,fr,3421a691e6cbdd49,"### Lecture : deux moitiés, deux centroïdes
 
-Sur l'échantillon chargé à cette exécution (voix de synthèse lue dans le cache `sample_fr.wav`), le centroïde spectral moyen passe de **2326.0 Hz** (première moitié) à **1724.3 Hz** (seconde moitié), soit un écart d'environ 602 Hz. Le centre de gravité du spectre de la seconde moitié est plus bas : son énergie pèse davantage dans les basses fréquences. Les deux spectrogrammes, tracés avec la même référence et la même échelle de couleurs, permettent de le vérifier à l'œil.
+Sur l'échantillon **généré par TTS à cette exécution** (voix de synthèse OpenAI), le centroïde spectral moyen passe de **2256.0 Hz** (première moitié) à **1861.4 Hz** (seconde moitié), soit un écart d'environ 395 Hz. Le centre de gravité du spectre de la seconde moitié est plus bas : son énergie pèse davantage dans les basses fréquences. Les deux spectrogrammes, tracés avec la même référence et la même échelle de couleurs, permettent de le vérifier à l'œil.
 
 Deux précautions de lecture :
-- **Le chiffre dépend de l'échantillon.** Ce run a lu la voix de synthèse dans le cache local (voir la section sur l'échantillon) ; régénérer ce cache change la voix, et les deux centroïdes avec elle. Sur l'échantillon de la PR, l'écart était bien plus faible (1572 Hz contre 1303 Hz). Le centroïde décrit un enregistrement, pas « la voix » en général.
-- **Un centroïde est une moyenne.** Il dit que le spectre s'est déplacé, pas où : une baisse peut venir d'un renfort des graves comme d'une perte des aigus (moins de sifflantes, par exemple). L'exercice suivant pose précisément cette question.",,,,,,,,4644c8c8abec6490,,,,,,,,,,,,,,,
+- **Le chiffre dépend de l'échantillon.** Ce run a généré la voix de synthèse par TTS (voir la section sur l'échantillon) ; régénérer l'échantillon change la voix, et les deux centroïdes avec elle. Sur l'échantillon de la PR, l'écart était bien plus faible (1572 Hz contre 1303 Hz). Le centroïde décrit un enregistrement, pas « la voix » en général.
+- **Un centroïde est une moyenne.** Il dit que le spectre s'est déplacé, pas où : une baisse peut venir d'un renfort des graves comme d'une perte des aigus (moins de sifflantes, par exemple). L'exercice suivant pose précisément cette question.",,,,,,,,3421a691e6cbdd49,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,56b6f302,markdown,fr,0acfd6154f6a936e,"### Exercice 1 : Où, en fréquence, les segments diffèrent-ils ?
 
 L'exemple guidé résume chaque moitié par **un seul nombre**, son centroïde spectral moyen. Un écart de centroïde dit que le « centre de gravité » du spectre s'est déplacé, mais pas **où** : la différence peut venir d'une bande étroite (les sifflantes au-delà de 4 kHz, par exemple) ou d'une pente générale du spectre. Cet exercice remplace le nombre par un profil.
@@ -46512,15 +46510,15 @@ speech_only = None  # TODO etudiant : array 1D des echantillons des frames sonor
 # TODO etudiant
 
 print(""Exercice a completer"")",,,,,,,,58be8fdfc6c04c57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,217e3f7e,markdown,fr,9278fe4343f5fe1d,"### Lecture : un fichier, treize nombres
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,217e3f7e,markdown,fr,a3e0ebb84c1455db,"### Lecture : un fichier, treize nombres
 
-La cellule précédente affiche un vecteur de 13 valeurs : les moyennes temporelles des MFCC des 5 premières secondes de l'échantillon. `MFCC[0]` vaut -340.48 ; les douze autres vont de -7.33 à 81.58. Trois points de lecture :
+La cellule précédente affiche un vecteur de 13 valeurs : les moyennes temporelles des MFCC des 5 premières secondes de l'échantillon. `MFCC[0]` vaut -333.71 ; les douze autres vont de -7.42 à 81.14. Trois points de lecture :
 
-- **La taille du résultat ne dépend pas du fichier.** L'échantillon dure 11.95s : la fonction l'a tronqué, donc seul le début de l'enregistrement entre dans le calcul, et elle aurait complété par des zéros un fichier plus court. Deux enregistrements de durées différentes donnent ainsi deux vecteurs de 13 valeurs, que l'on peut aligner dans une même matrice de features.
+- **La taille du résultat ne dépend pas du fichier.** L'échantillon dure 12.08s : la fonction l'a tronqué, donc seul le début de l'enregistrement entre dans le calcul, et elle aurait complété par des zéros un fichier plus court. Deux enregistrements de durées différentes donnent ainsi deux vecteurs de 13 valeurs, que l'on peut aligner dans une même matrice de features.
 - **`MFCC[0]` n'est pas à la même échelle que les autres coefficients.** Il résume l'énergie globale du signal (voir l'interprétation de la section MFCC) et se compte en centaines, alors que les coefficients suivants, qui décrivent la forme de l'enveloppe spectrale, se comptent en dizaines. Sans standardisation, un modèle linéaire pondérera surtout la dimension la plus étendue.
 - **La moyenne temporelle efface la dynamique.** Un seul nombre résume chaque coefficient sur toute la fenêtre : les transitions entre phonèmes, visibles sur les Delta-MFCC de la section 3, disparaissent. C'est le prix d'un vecteur de taille fixe.
 
-Le `assert` de la cellule vérifie la forme attendue par un modèle : 13 valeurs, toutes finies.",,,,,,,,9278fe4343f5fe1d,,,,,,,,,,,,,,,
+Le `assert` de la cellule vérifie la forme attendue par un modèle : 13 valeurs, toutes finies.",,,,,,,,a3e0ebb84c1455db,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,70a49f8d,markdown,fr,02c2931176d2bc98,"### Exercice 3 : Des features insensibles au niveau d'enregistrement
 
 L'exemple guidé résume un fichier par **un vecteur de 13 valeurs**, sans se préoccuper du niveau de l'enregistrement : le même mot, prononcé plus loin du micro, donne un signal plus faible, donc un autre vecteur. Un classifieur entraîné sur ces vecteurs peut apprendre le réglage du micro au lieu du son. Cet exercice mesure cette dépendance au gain, puis la supprime.
