@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: f9a0f59555d80d9ddbed43522fe231871a093463
-csharp_sha: be98c9041a931e604d76afae38f6dae4ed9a56b2
-content_python_sha: a3cf4ac0ba0b7bda5934742da1837d4a915f82e92773496430829de06b36e8b7
-content_csharp_sha: cd62ea161a06b5c4822688f3f4715ad54530cc1c2c27523cb8717bd18df73baa
+python_sha: a3e1a0a7394333ed1c3383096dca99fad646d19e
+csharp_sha: 929625ea3c74127f80dca9f9e03746348f4a6fd7
+content_python_sha: 8b44efa1cbd2eb72c1b60f591a9623f553fd185f8417a6e5329152855df09216
+content_csharp_sha: 5cbd91216a7da75be8bc79da5b905d778650fd786574b0cca62ff4792807d419
 reason: Sur la meme loterie 60 et 40 pour cent, meme lecture de la prime de risque
   comme esperance abandonnee, sans la confondre avec une somme exigee pour jouer.
   Les corrections sur les crypto-actifs, la calibration, Arrow-Pratt et le posterieur
