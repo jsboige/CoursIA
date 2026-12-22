@@ -236,9 +236,9 @@ flowchart TD
     BT["Backtest in-sample<br/>(Sharpe brut)"] --> WF["Walk-forward<br/>5-fold"]
     WF --> OOS["Out-of-sample strict<br/>(fenetre alignee 2018-2025)"]
     OOS --> MS["Multi-seed<br/>0/1/7/42/99"]
-    MS --> PSR{"PSR > 50% ?"}
+    MS --> PSR{"PSR > 50% ?<br/>(vrai Sharpe > 1 probable)"}
     PSR -->|"oui"| FEES["Test frais reels<br/>5bps equity / 10bps crypto"]
-    PSR -->|"non"| ART["Artefact :<br/>edge illusoire"]
+    PSR -->|"non"| ART["Ecartee au tri<br/>(edge non juge)"]
     FEES --> VERD{"Sharpe net<br/>survit aux frais ?"}
     VERD -->|"oui"| KEEP["Strategie robuste"]
     VERD -->|"non"| DROP["Edge evapore"]
@@ -248,6 +248,8 @@ flowchart TD
     style ART fill:#ffebee,color:#721c24
     style DROP fill:#ffebee,color:#721c24
 ```
+
+L'étape du PSR est un **tri**, pas une preuve. QuantConnect y calcule la probabilité que le vrai Sharpe dépasse 1 : sous 50 %, ce niveau est moins probable que l'inverse, mais cela ne montre pas que la stratégie ne vaut rien. Savoir si elle bat son benchmark demande un test apparié sur plusieurs fenêtres ([lire le PSR](../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 
 Les meilleures performances vérifiées (fenêtre alignée 2018-2025) :
 
