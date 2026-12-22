@@ -22,8 +22,10 @@ Run with:
 """
 
 import json
+import queue
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -591,6 +593,94 @@ class TestEnvironmentWithoutActivation:
         monkeypatch.setattr(vl.platform, "system", lambda: "Linux")
         env = vl.check_environment()
         assert env.kernel_registered and env.lean4_jupyter_installed
+
+
+# =============================================================================
+# Code de retour des executions
+# =============================================================================
+
+class TestExecutionExitCode:
+    """Une execution en echec donne un code de retour non nul."""
+
+    @pytest.mark.parametrize("success, message, code", [
+        (True, "Executed 3 code cells: 3 OK, 0 errors", 0),
+        (False, "Executed 3 code cells: 2 OK, 1 errors", 1),
+        (False, "Failed to start lean4-wsl kernel: died", 1),
+    ])
+    def test_cell_by_cell_exit_code(self, monkeypatch, success, message, code):
+        monkeypatch.setattr(vl, "check_environment", vl.EnvironmentCheck)
+        monkeypatch.setattr(vl, "get_notebook_kernel", lambda path: "lean4-wsl")
+        monkeypatch.setattr(vl, "execute_notebook_cell_by_cell",
+                            lambda *a, **k: (success, message, []))
+        monkeypatch.setattr(vl.sys, "argv",
+                            ["v.py", "--cell-by-cell", "--notebook", "Lean-02"])
+        with pytest.raises(SystemExit) as exit_info:
+            vl.main()
+        assert exit_info.value.code == code
+
+    @staticmethod
+    def _run_one_cell(monkeypatch, tmp_path, iopub, reply_status):
+        """Execute une cellule contre un noyau factice."""
+        class _Client:
+            def start_channels(self):
+                pass
+
+            def stop_channels(self):
+                pass
+
+            def wait_for_ready(self, timeout):
+                pass
+
+            def execute(self, source):
+                return "id"
+
+            def get_iopub_msg(self, timeout):
+                return iopub()
+
+            def get_shell_msg(self, timeout):
+                return {"parent_header": {"msg_id": "id"},
+                        "content": {"status": reply_status, "ename": "Error"}}
+
+        class _Manager:
+            def __init__(self, kernel_name):
+                pass
+
+            def start_kernel(self, cwd):
+                pass
+
+            def client(self):
+                return _Client()
+
+            def shutdown_kernel(self, now):
+                pass
+
+        monkeypatch.setitem(sys.modules, "jupyter_client",
+                            types.SimpleNamespace(KernelManager=_Manager))
+        monkeypatch.setattr(vl, "get_notebook_kernel", lambda path: "lean4-wsl")
+        notebook = tmp_path / "Lean-02.ipynb"
+        notebook.write_text(json.dumps(
+            {"cells": [{"cell_type": "code", "source": ["#eval 1"]}]}), encoding="utf-8")
+        return vl.execute_notebook_cell_by_cell(notebook, timeout=1)
+
+    def test_silent_timeout_is_a_cell_failure(self, monkeypatch, tmp_path):
+        """`queue.Empty` n'a pas de message : la cellule echoue quand meme."""
+        def _silent():
+            raise queue.Empty
+
+        success, _message, results = self._run_one_cell(
+            monkeypatch, tmp_path, _silent, "ok")
+        assert success is False
+        assert "No answer within 1s" in results[0]["error"]
+
+    @pytest.mark.parametrize("reply_status, expected", [("ok", True), ("error", False)])
+    def test_error_status_of_the_reply_is_a_cell_failure(
+            self, monkeypatch, tmp_path, reply_status, expected):
+        def _idle():
+            return {"msg_type": "status", "content": {"execution_state": "idle"}}
+
+        success, _message, _results = self._run_one_cell(
+            monkeypatch, tmp_path, _idle, reply_status)
+        assert success is expected
 
 
 # =============================================================================

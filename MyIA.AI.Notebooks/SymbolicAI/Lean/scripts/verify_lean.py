@@ -646,9 +646,24 @@ def execute_notebook_cell_by_cell(notebook_path: Path, timeout: int = 60,
                         elif msg_type == 'status' and content.get('execution_state') == 'idle':
                             break
                     except Exception as e:
-                        if 'timeout' in str(e).lower():
-                            errors.append(f"Timeout after {timeout}s")
+                        # queue.Empty (delai depasse) a un message vide : toute
+                        # attente interrompue compte comme un echec de cellule
+                        errors.append(f"No answer within {timeout}s ({type(e).__name__})")
                         break
+
+                # Le noyau Lean signale un echec du REPL dans sa reponse, sans
+                # publier de message `error` : on lit aussi le statut de celle-ci
+                if not errors:
+                    try:
+                        reply = kc.get_shell_msg(timeout=timeout)
+                        while reply.get('parent_header', {}).get('msg_id') != msg_id:
+                            reply = kc.get_shell_msg(timeout=timeout)
+                        content = reply.get('content', {})
+                        if content.get('status') == 'error':
+                            errors.append(f"{content.get('ename', 'Error')}: "
+                                          f"{content.get('evalue', '')}")
+                    except Exception as e:
+                        errors.append(f"No reply within {timeout}s ({type(e).__name__})")
 
                 output_text = '\n'.join(outputs)[:500]  # Limit output
                 error_text = '\n'.join(errors) if errors else None
@@ -842,6 +857,8 @@ def main():
     # Execute notebooks if requested
     if args.execute or args.cell_by_cell:
         print("\n--- Execution ---")
+        # Le code de retour suit le booleen de chaque execution, pas le texte
+        failed_executions = []
 
         for notebook_name in notebooks_to_process:
             notebook_path = lean_dir / notebook_name
@@ -875,6 +892,9 @@ def main():
                 report.execution_results[notebook_name] = message
                 print(message)
 
+            if not success:
+                failed_executions.append(notebook_name)
+
     # Output results
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
@@ -887,8 +907,6 @@ def main():
 
     # Check execution results
     if args.execute or args.cell_by_cell:
-        failed_executions = [k for k, v in report.execution_results.items()
-                            if 'FAILED' in v or 'ERROR' in v or 'TIMEOUT' in v]
         if failed_executions:
             print(f"\nFailed executions: {failed_executions}")
             sys.exit(1)

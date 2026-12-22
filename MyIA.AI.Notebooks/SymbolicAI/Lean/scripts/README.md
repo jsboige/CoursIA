@@ -74,6 +74,8 @@ python scripts/verify_lean.py --execute --notebook Lean-02
 python scripts/verify_lean.py --cell-by-cell --notebook Lean-02
 ```
 
+Le code de retour vaut 1 si une exécution échoue. Une erreur Lean ordinaire (preuve fausse, nom inconnu) s'affiche comme une sortie et n'est pas comptée comme un échec : lisez les sorties.
+
 `Lean-7` désigne `Lean-07-...` seulement : pour `Lean-07b-...`, écrivez `Lean-7b`.
 
 L'exécution utilise le noyau que le notebook déclare. Si ce noyau Python n'existe pas sur la machine (`python3-wsl`, `python3-lean`), `python3` le remplace. Les copies exécutées vont dans le dossier temporaire du système : le dépôt n'est pas modifié par le script.
