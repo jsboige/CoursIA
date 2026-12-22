@@ -1212,3 +1212,6 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/got_data/
 # 29 Mo) -- jamais commites, le carnet les re-telecharge au besoin.
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/weights/
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/*.pt
+
+# elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
+**/home/*/.elan/

@@ -1,0 +1,17 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: a31566ef88b4cd3164a30973069caa4d4f6fc1e2
+csharp_sha: dd33a6b8e9ffb348b34b281bcde577b473778344
+content_python_sha: 3753ac34ac058ecf2f43ad263232ce38c8743a7d19033e07f2497e6652e95327
+content_csharp_sha: d5d387e474bf711eca0928f2d28a24143527e62167d2f12a5a8cbed444153491
+rust_sha: 5ef2b6acdb885d2e089223b320aef366b9568900
+content_rust_sha: ae1008132a0981eb0270180e5a45a2e7994b75638b571d5127dedcb9f81b421d
+reason: 'Edition unilaterale cote Python : trois figures matplotlib ajoutees aux premieres
+  occurrences des notions neuves (classe palier de #33473) -- Table 5.8 et plan des
+  gains (cellule 4), equivalence de Pearce et ecart a l''enveloppe des meilleures
+  reponses (cellule 7), cascade IDSDS sur G0 (cellule 10). Re-execution end-to-end
+  9 cellules de code, 0 erreur, sorties commitees. Cote C# et cote Rust : aucun changement
+  (BCL .NET pur 0 NuGet pour le C#, evcxr pour le Rust, ni l''un ni l''autre ne porte
+  matplotlib) -- asymetrie de support visuel declaree dans le motif d''audit, l''algorithme
+  et les etudes de cas restent identiques.'
+audit_kind: manual
