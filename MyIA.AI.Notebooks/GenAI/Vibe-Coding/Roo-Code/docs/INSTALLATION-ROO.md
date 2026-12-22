@@ -114,19 +114,24 @@ Les MCPs étendent les capacités de Roo. Voici la configuration recommandée :
 
 ## Étape 9 : Explorer l'environnement de démonstration
 
-Le répertoire `demo-roo-code`, qui a été fourni pour cette formation, contient tous les exercices.
+Le répertoire `Roo-Code`, qui a été fourni pour cette formation, contient tous les exercices.
 
 1.  **Préparer les exercices** :
-    Avant de commencer, vous devez préparer les espaces de travail des démos. Ouvrez un terminal dans VS Code (`Terminal` > `Nouveau terminal`) et exécutez le script suivant :
+    Avant de commencer, vous devez préparer les espaces de travail des démos. Ouvrez un terminal dans VS Code (`Terminal` > `Nouveau terminal`), placez-vous dans `Roo-Code/` et exécutez le script suivant :
 
     ```powershell
     # Pour les utilisateurs Windows
-    .\ateliers\demo-roo-code\prepare-workspaces.ps1
+    .\Scripts\prepare-workspaces.ps1 -UserName "VotreNom"
     ```
-    Ce script copiera les fichiers nécessaires dans chaque dossier d'exercice (`workspace`).
+
+    ```bash
+    # Pour les utilisateurs Linux / macOS
+    ./Scripts/prepare-workspaces.sh --user-name "VotreNom"
+    ```
+    Ce script copiera les fichiers des exercices dans `Roo-Code/workspaces/VotreNom/`.
 
 2.  **Lancer un exercice** :
-    -   Utilisez l'explorateur de fichiers de VS Code pour naviguer dans le répertoire `demo-roo-code`.
+    -   Utilisez l'explorateur de fichiers de VS Code pour naviguer dans le répertoire `workspaces/VotreNom`.
     -   Choisissez un thème (par exemple, `01-decouverte`) puis une démo (par exemple, `demo-1-conversation`).
     -   Chaque dossier de démo contient un fichier `README.md` avec les instructions spécifiques à suivre pour l'exercice.
 
