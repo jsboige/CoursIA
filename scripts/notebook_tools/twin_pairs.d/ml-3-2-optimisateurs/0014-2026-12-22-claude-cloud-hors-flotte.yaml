@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 531d953a16f89563c6fd928ec2369f5c35e97941
+csharp_sha: 4ff7c9e5f57042e69fd59ec4dedad3a935a724bb
+content_python_sha: 450a5a735df975c626669335ef990d6519887eae9722056bf0e642bea764c835
+content_csharp_sha: 92c501a345e37a8413004d85485aa55a6f35457aad2af658a7b42250ff3d9619
+reason: Chargeur Python partagé à la place d'une initialisation propre au carnet ;
+  mêmes algorithmes, mêmes données et mêmes exercices que le jumeau Python ; carnet
+  ré-exécuté sous .NET 10.0.14 et CPython 3.13.16, sorties concordantes.
+audit_kind: manual
