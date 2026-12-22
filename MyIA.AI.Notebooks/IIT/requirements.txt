@@ -23,8 +23,8 @@
 # fichier QU'EN CAS DE SUCCES, l'artefact reste byte-identique a la version
 # committe : qui compare ensuite les signatures lit un « aucune derive » VACUE.
 # Verifier la completude de l'env AVANT d'interpreter une comparaison de drift.
-# Dependance declaree MAIS non importee : networkx (mention prose README only,
-# aucun `import networkx` dans ict/ ni les notebooks) -> retiree d'ici.
+# networkx n'est pas requis par la serie : seul ICT-46b l'importe (section
+# optionnelle plus bas), aucun module de ict/ ne s'en sert.
 
 # Core (strates PyPhi)
 pyphi==1.2.0                 # IIT computation -- epingle l'env sur Py3.9 + NumPy<2
@@ -50,6 +50,15 @@ antropy<0.2                  # entropies non lineaires (Higuchi, Lempel-Ziv) --
                              # lziv_complexity(sequence, normalize=False) existent
                              # a signatures identiques depuis 0.1.9 (verifie wheel).
 
+# Topologie : le nerf simplicial de `ict/nerve_discriminant.py`, que chargent ICT-09,
+# ICT-09b, ICT-11, ICT-15j et ICT-15l. Mesure : 3.11.0 sous Python 3.9, 3.13.0 sous 3.13.
+gudhi>=3.6.0
+
+# Coeur du paquet `ict` (memes bornes que ICT-Series/pyproject.toml)
+pandas                       # ict.bridges.make_panel_did et une vingtaine de carnets
+cryptography>=3.4,<44        # ict/extracts_tiers.py (corpus chiffre de la partie 3
+                             # d'ICT-Argumentation) ; <44 = dernier train Python 3.9
+
 # Visualisation (massivement utilisee par les notebooks ICT : trajectoires, heatmaps, EWS)
 matplotlib
 
@@ -60,8 +69,12 @@ matplotlib
 # transformers
 
 # --- Optionnel (utilitaires ponctuels, 1-2 usages) -------------------------
-# pandas        # pip install -e .[extras]
-# sympy
+# sympy                              # pip install -e .[extras]
+# scikit-learn joblib                # ICT-35, ICT-36h
+# fooof                              # ICT-36f
+# networkx rdflib owlrl dowhy web3   # ICT-46b (sa mesure M6 lance aussi anvil, de Foundry)
+# jpype1                             # oracle TweetyProject (ict/tweety_bridge.py) :
+#                                    # JAR et JDK par SymbolicAI/Tweety/scripts/download_tweety_tools.py
 
 # --- Dev / tests -----------------------------------------------------------
 # pytest        # pip install -e .[dev] ; suite : python -m pytest ICT-Series/tests/
