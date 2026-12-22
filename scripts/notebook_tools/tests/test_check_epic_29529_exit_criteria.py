@@ -122,13 +122,22 @@ def test_critere_1_non_mesurable_meme_avec_readme(tmp_path: Path) -> None:
     assert critere["series"][0]["readme"] is True
 
 
-def test_main_exit_1_quand_un_critere_est_non_mesurable(tmp_path: Path) -> None:
+def test_main_detecte_la_casse_et_le_code_0_reste_inaccessible(tmp_path: Path) -> None:
     _make_tree(tmp_path)
+    rapport_sans_casse = organ.measure(tmp_path)
+    critere_3_sain = next(c for c in rapport_sans_casse["criteres"] if c["numero"] == 3)
+    assert critere_3_sain["statut"] == "SATISFAIT"
+    assert critere_3_sain["sans_plan_total"] == 0
+
     _make_notebook(tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite")
     rapport = organ.measure(tmp_path)
     critere_3 = next(c for c in rapport["criteres"] if c["numero"] == 3)
     assert critere_3["statut"] == "NON_SATISFAIT"
     assert critere_3["sans_plan_total"] == 1
+    assert any(
+        Path(item["repertoire"]).parts[-2:] == ("Mini", "Petite")
+        for item in critere_3["sans_plan"]
+    )
     assert all(
         c["statut"] != "SATISFAIT"
         for c in rapport["criteres"]
