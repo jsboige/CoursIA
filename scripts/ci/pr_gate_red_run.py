@@ -119,7 +119,18 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
             # du verdict (mesure du 2026-12-18 sur #32802, reprise en mode
             # run : meme question, meme silence).
             try:
-                steps = failing_steps(lectures.read_job_payload(int(job_id)))
+                payload = lectures.read_job_payload(int(job_id))
+                # Une charge utile lisible mais de structure inattendue n'est
+                # pas « aucun pas rouge » : la lecture n'a pas abouti. Seule
+                # une liste `steps[]` -- meme vide -- est une structure
+                # valide ; un `steps` absent ou d'un autre type se dit.
+                brut = payload.get("steps") if isinstance(payload, dict) else None
+                if not isinstance(brut, list):
+                    raise ValueError(
+                        "charge utile du job : `steps[]` absent ou de type "
+                        f"{type(brut).__name__}"
+                    )
+                steps = failing_steps(payload)
             except Exception as exc:  # lecture impossible : le pas reste inconnu
                 payload_error = f"{type(exc).__name__}: {exc}"
         else:

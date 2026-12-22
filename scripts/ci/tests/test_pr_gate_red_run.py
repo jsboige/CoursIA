@@ -582,3 +582,38 @@ def test_une_charge_utile_illisible_est_declaree(monkeypatch):
     }
     assert "charge_utile_illisible" in causes
     assert result["counts"]["inconnu"] >= 1
+
+
+def test_une_charge_utile_de_structure_inattendue_est_declaree(monkeypatch):
+    """Une charge utile lisible mais inattendue n'est pas « pas de pas rouge ».
+
+    Le journal est lisible, aucun test n'y est nomme, la jambe est rouge :
+    si la charge utile ne porte pas une liste `steps[]`, le mode run doit le
+    dire -- sinon la jambe rouge disparait du verdict en silence (revue du
+    22/12 sur #33688).
+    """
+    _mode_run_avec_charge_utile(monkeypatch, {})
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is True
+    assert result["red_jobs"][0]["steps"] == []
+    causes = {row.get("cause") for row in result["classification"]}
+    assert "charge_utile_illisible" in causes
+    assert result["counts"]["inconnu"] >= 1
+
+
+def test_un_steps_d_un_type_inattendu_est_declare(monkeypatch):
+    """Meme cas, `steps` present mais d'un type inattendu."""
+    _mode_run_avec_charge_utile(monkeypatch, {"steps": "pas une liste"})
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is True
+    causes = {row.get("cause") for row in result["classification"]}
+    assert "charge_utile_illisible" in causes
+
+
+def test_une_liste_de_pas_vide_est_valide(monkeypatch):
+    """Controle de non-regression : une liste `steps[]` vide est une
+    structure valide -- elle ne rend pas la charge utile illisible."""
+    _mode_run_avec_charge_utile(monkeypatch, {"steps": []})
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is False
+    assert result["red_jobs"][0]["steps"] == []
