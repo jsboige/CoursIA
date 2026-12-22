@@ -101,11 +101,11 @@
       sides:
         python:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Simulation\\ :\\ Equivalence\\ des\\ revenus\\ \\(1er\\ prix\\ vs\\ 2nd\\ prix\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Simulation\\ :\\ Equivalence\\ des\\ revenus\\ \\(1er\\ prix\\ vs\\ 2nd\\ prix\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Simulation\\ :\\ Equivalence\\ des\\ revenus\\ \\(1er\\ prix\\ vs\\ 2nd\\ prix\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Simulation\\ :\\ Equivalence\\ des\\ revenus\\ \\(1er\\ prix\\ vs\\ 2nd\\ prix\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -116,11 +116,11 @@
       sides:
         python:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Resultats\\ sur\\ 10000\\ encheres\\ avec\\ 3\\ encherisseurs:)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resultats\\ sur\\ 10000\\ encheres\\ avec\\ 3\\ encherisseurs:)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Resultats\\ sur\\ 10000\\ encheres\\ avec\\ 3\\ encherisseurs:)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resultats\\ sur\\ 10000\\ encheres\\ avec\\ 3\\ encherisseurs:)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -131,11 +131,11 @@
       sides:
         python:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Revenu\\ moyen\\ \\(1er\\ prix\\):\\ 49\\.92)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(1er\\ prix\\):\\ 49\\.92)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Revenu\\ moyen\\ \\(1er\\ prix\\):\\ 49\\.92)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(1er\\ prix\\):\\ 49\\.92)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -146,11 +146,11 @@
       sides:
         python:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Revenu\\ moyen\\ \\(2nd\\ prix\\):\\ 50\\.01)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(2nd\\ prix\\):\\ 50\\.01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Revenu\\ moyen\\ \\(2nd\\ prix\\):\\ 50\\.01)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(2nd\\ prix\\):\\ 50\\.01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -161,11 +161,11 @@
       sides:
         python:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Difference:\\ 0\\.09)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Difference:\\ 0\\.09)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Difference:\\ 0\\.09)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Difference:\\ 0\\.09)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -176,11 +176,11 @@
       sides:
         python:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Revenu\\ theorique:\\ 50\\.00)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ theorique:\\ 50\\.00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "(?m:^[ \\t]*(Revenu\\ theorique:\\ 50\\.00)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ theorique:\\ 50\\.00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
