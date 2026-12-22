@@ -23,6 +23,8 @@ echo ""
 # Check if running in WSL
 if [ ! -f /proc/sys/fs/binfmt_misc/WSLInterop ]; then
     echo "ERROR: This script must be run inside WSL"
+    echo "On Linux or macOS it is not needed: OpenSpiel installs with pip."
+    echo "In an activated venv:  pip install -r $(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/requirements.txt"
     exit 1
 fi
 

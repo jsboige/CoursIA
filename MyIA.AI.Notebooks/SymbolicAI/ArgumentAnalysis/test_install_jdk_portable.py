@@ -68,6 +68,22 @@ def test_jdk_urls_cover_three_platforms():
         assert jdk.JDK_BUILD in url
 
 
+@pytest.mark.parametrize(
+    "system, machine, suffix",
+    [
+        ("Linux", "x86_64", "-linux_x64.tar.gz"),
+        ("Linux", "aarch64", "-linux_aarch64.tar.gz"),
+        ("Darwin", "x86_64", "-macosx_x64.tar.gz"),
+        ("Darwin", "arm64", "-macosx_aarch64.tar.gz"),
+        ("Windows", "AMD64", "-win_x64.zip"),
+        ("Windows", "ARM64", "-win_x64.zip"),
+    ],
+)
+def test_jdk_url_follows_interpreter_architecture(monkeypatch, system, machine, suffix):
+    monkeypatch.setattr(jdk.platform, "machine", lambda: machine)
+    assert jdk.jdk_url(system).endswith(suffix)
+
+
 def test_jdk_portable_dir_is_sibling_of_module():
     assert isinstance(jdk.JDK_PORTABLE_DIR, Path)
     assert jdk.JDK_PORTABLE_DIR.name == "jdk-17-portable"
