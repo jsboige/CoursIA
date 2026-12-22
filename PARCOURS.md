@@ -106,7 +106,8 @@ python scripts/notebook_tools/learner_preflight.py --parcours <local|dotnet|gena
 ```
 
 Le script vérifie la présence (jamais la valeur) de Python, Jupyter, des
-noyaux attendus, de .NET SDK, de Lean 4 sous WSL, du GPU NVIDIA et de
+noyaux attendus, de .NET SDK, de Lean 4 (natif sous Linux et macOS, via WSL
+sous Windows), du GPU NVIDIA et de
 Docker selon le profil, et liste pour chaque manque la commande de
 remédiation. Sortie humaine par défaut, JSON via `--json`. Code retour
 `0` = prêt, `1` = au moins un manque, `2` = profil inconnu.
