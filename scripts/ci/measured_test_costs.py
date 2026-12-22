@@ -202,8 +202,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--write-from",
-        default="",
-        help="Rapport pytest --durations a convertir en table de couts",
+        nargs="+",
+        default=[],
+        help="Rapports pytest --durations a convertir en table de couts",
     )
     parser.add_argument(
         "--cost-table",
@@ -237,20 +238,33 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {valeur:8.2f} s  {rel}")
         return 0
 
-    rapport = Path(args.write_from)
-    try:
-        texte = rapport.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        print(f"rapport illisible : {rapport}", file=sys.stderr)
-        return 2
-    totaux = parse_durations(texte)
+    totaux: dict[str, float] = {}
+    lus: list[str] = []
+    for nom in args.write_from:
+        rapport = Path(nom)
+        try:
+            texte = rapport.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            print(f"rapport illisible : {rapport}", file=sys.stderr)
+            return 2
+        part = parse_durations(texte)
+        if not part:
+            print(
+                f"aucune duree lue dans {rapport} : le format `--durations` a-t-il change ?",
+                file=sys.stderr,
+            )
+            continue
+        lus.append(rapport.name)
+        for rel, valeur in part.items():
+            # Deux rapports peuvent couvrir le meme fichier : on garde la
+            # MESURE LA PLUS HAUTE (c'est la moins favorable, donc la plus
+            # sure), jamais la somme -- qui compterait deux fois le meme test.
+            if valeur > totaux.get(rel, 0.0):
+                totaux[rel] = valeur
     if not totaux:
-        print(
-            "aucune duree lue dans le rapport : le format `--durations` a-t-il change ?",
-            file=sys.stderr,
-        )
+        print("aucune duree lue dans les rapports", file=sys.stderr)
         return 1
-    source = args.source or f"rapport pytest --durations : {rapport.name}"
+    source = args.source or "rapport(s) pytest --durations : " + ", ".join(lus)
     chemin = write_table(repo_root, totaux, source, args.cost_table)
     print(
         f"table ecrite : {chemin} ({len(totaux)} fichier(s), {sum(totaux.values()):.1f} s)"

@@ -163,6 +163,44 @@ def test_weights_pour_un_fichier_non_mesure_emploie_le_modele_lineaire(tmp_path)
     assert abs(poids[hors] - 6.0) < 1e-6
 
 
+def test_la_cli_fusionne_plusieurs_rapports_sans_compter_deux_fois(tmp_path):
+    """Deux rapports qui couvrent le meme fichier : on garde le MAX.
+
+    Sommer les deux compterait le meme test deux fois -- un fichier de test
+    lent paraitrait encore plus lent qu'il ne l'est.
+    """
+    rapport_a = tmp_path / "a.txt"
+    rapport_a.write_text(
+        "1.00s call scripts/tests/test_x.py::test_1\n"
+        "2.00s call scripts/tests/test_y.py::test_2\n",
+        encoding="utf-8",
+    )
+    rapport_b = tmp_path / "b.txt"
+    rapport_b.write_text(
+        "3.00s call scripts/tests/test_x.py::test_1\n"
+        "4.00s call scripts/tests/test_z.py::test_3\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport_a),
+            str(rapport_b),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    table = mod.load_table(tmp_path, "table.json")
+    assert table == {
+        "scripts/tests/test_x.py": 3.0,
+        "scripts/tests/test_y.py": 2.0,
+        "scripts/tests/test_z.py": 4.0,
+    }
+
+
 def test_weights_ne_depend_pas_de_l_ordre_des_fichiers(tmp_path):
     (tmp_path / "a.py").write_bytes(b"x" * 100)
     mod.write_table(tmp_path, {"a.py": 3.0}, source="rapport X", relpath="table.json")
