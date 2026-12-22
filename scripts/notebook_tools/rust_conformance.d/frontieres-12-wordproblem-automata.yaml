@@ -7,12 +7,13 @@
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c1: bannière d'environnement (versions) côté Python, non mesurée
-#   - c15: sortie riche côté Python (figure/HTML), non mesurée
+#   - c15: figure côté Python, 2 ligne(s) de son texte mesurée(s)
 - name: "Frontieres-12-WordProblem-Automata"
   family: "Search/Part5-Frontieres"
   python: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb
@@ -227,4 +228,38 @@
         csharp:
           cell: 13
           pattern: "(?m:^\\[PASS\\]\\ balle\\ BFS\\(50\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^[ \\t]*(sphères\\ F₂\\ générées\\ \\(r\\ :\\ nombre\\)\\ :\\ \\{0:\\ '1',\\ 1:\\ '4',\\ 2:\\ '12',\\ 3:\\ '36',\\ 4:\\ '108',\\ 5:\\ '324',\\ 6:\\ '972',\\ 7:\\ '2,916',\\ 8:\\ '8,748',\\ 9:\\ '26,244'\\})[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^[ \\t]*(sphères\\ F₂\\ générées\\ \\(r\\ :\\ nombre\\)\\ :\\ \\{0:\\ '1',\\ 1:\\ '4',\\ 2:\\ '12',\\ 3:\\ '36',\\ 4:\\ '108',\\ 5:\\ '324',\\ 6:\\ '972',\\ 7:\\ '2,916',\\ 8:\\ '8,748',\\ 9:\\ '26,244'\\})[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^[ \\t]*(sphères\\ F₂\\ générées\\ \\(r\\ :\\ nombre\\)\\ :\\ \\{0:\\ '1',\\ 1:\\ '4',\\ 2:\\ '12',\\ 3:\\ '36',\\ 4:\\ '108',\\ 5:\\ '324',\\ 6:\\ '972',\\ 7:\\ '2,916',\\ 8:\\ '8,748',\\ 9:\\ '26,244'\\})[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^[ \\t]*(\\[PASS\\]\\ sphères\\ F₂\\ générées\\ =\\ 4·3\\^\\(r−1\\)\\ pour\\ r\\ =\\ 1\\.\\.9)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^[ \\t]*(\\[PASS\\]\\ sphères\\ F₂\\ générées\\ =\\ 4·3\\^\\(r−1\\)\\ pour\\ r\\ =\\ 1\\.\\.9)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^[ \\t]*(\\[PASS\\]\\ sphères\\ F₂\\ générées\\ =\\ 4·3\\^\\(r−1\\)\\ pour\\ r\\ =\\ 1\\.\\.9)[ \\t]*\\r?$)"
           transform: text
