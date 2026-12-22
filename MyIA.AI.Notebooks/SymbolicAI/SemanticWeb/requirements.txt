@@ -18,6 +18,7 @@ pyvis>=0.3.0
 
 # Data processing
 pandas>=2.0
+scikit-learn>=1.2             # reference TF-IDF (SW-12c)
 
 # LLM integration (SW-13 only, optional)
 openai>=1.0.0

@@ -97,7 +97,6 @@ extras = [
     "fooof>=1.1",            # ICT-36f (parametrisation de spectres)
     "rdflib>=7.0",           # ICT-46b (graphe RDF)
     "owlrl>=0.4.0",          # ICT-46b (inference OWL RL)
-    "gudhi>=3.8",            # ICT-15j et ICT-15l (homologie du nerf simplicial)
 ]
 # Suite de tests : `python -m pytest tests/` depuis ICT-Series/.
 dev = [

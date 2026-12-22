@@ -13,6 +13,8 @@
 # === Phase 0: Utilities ===
 matplotlib>=3.5            # Visualizations (timelines, graphs)
 tabulate>=0.9              # Pretty tables
+numpy>=1.24                # Calcul numerique (SC-08b)
+pandas>=2.0                # Tableaux (SC-02b, SC-20)
 
 # === Phase 1: Blockchain Core (SC-2 to SC-10, SC-18, SC-24 to SC-26) ===
 web3>=7.0                  # Ethereum interaction (deploy, call, events)

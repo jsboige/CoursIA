@@ -30,12 +30,14 @@ dowhy>=0.12
 # Symbolic computation (for Shapley value calculations)
 sympy>=1.12
 
-# Optional: Multi-agent RL (for notebooks 12-15)
-# stable-baselines3>=2.0.0
-# gymnasium>=0.28.0
+# Multi-agent RL (GameTheory-17g)
+pettingzoo>=1.24.0
+gymnasium>=0.29
+# Optional: stable-baselines3>=2.0.0
 
-# Optional: Deep learning for Deep CFR
-# torch>=2.0.0
+# Reseaux de neurones et classifieurs (GameTheory-09d, 13f et 18c)
+torch>=2.0.0
+scikit-learn>=1.2
 
 # SAT/SMT Solvers (SocialChoice/04, GameTheory-1 setup check)
 python-sat>=0.1.8             # PySAT — SAT solving (Glucose3, Minisat22, Cadical103)

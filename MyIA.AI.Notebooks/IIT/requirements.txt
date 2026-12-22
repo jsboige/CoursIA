@@ -56,7 +56,6 @@ joblib>=1.3.0                # ICT-36h (calculs en parallele)
 fooof>=1.1                   # ICT-36f (parametrisation de spectres)
 rdflib>=7.0                  # ICT-46b (graphe RDF)
 owlrl>=0.4.0                 # ICT-46b (inference OWL RL)
-gudhi>=3.8                   # ICT-15j et ICT-15l (homologie du nerf simplicial)
 
 # Visualisation (massivement utilisee par les notebooks ICT : trajectoires, heatmaps, EWS)
 matplotlib
