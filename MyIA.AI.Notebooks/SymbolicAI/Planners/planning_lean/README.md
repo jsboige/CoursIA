@@ -6,9 +6,9 @@ la relaxation sans-delete** en planification STRIPS : le coût du plan relaxé o
 
 > **h⁺ ≤ h\***
 
-Ce résultat justifie *formellement* l'usage des heuristiques de relaxation (h_max, h_add,
-FF) comme **minorants admissibles** du coût réel — la base de la planification classique
-moderne. Voir l'issue
+Ce résultat établit *formellement* que h⁺ est un **minorant admissible** du coût réel, et
+avec lui h_max, qui minore h⁺. Les heuristiques h_add et FF, tirées de la même relaxation,
+peuvent au contraire surestimer. Voir l'issue
 [#4053](https://github.com/jsboige/CoursIA/issues/4053) (roadmap Lean
 [#4038](https://github.com/jsboige/CoursIA/issues/4038), Tier 2).
 
