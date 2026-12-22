@@ -16,9 +16,8 @@ Ce fichier porte deux temoins :
   l'organe d'AVANT le fix, le second cas etait accepte (exit 0, enveloppe
   ecrase dans le spool) : ce test echouait donc.
 
-La LECTURE reste tolérante, et c'est deliberé : une enveloppe deja publiee
-demeure lisible et le contrat de la gate ne bouge pas (temoin en fin de
-fichier).
+Une enveloppe tardive deja publiee demeure LISIBLE, mais la gate ne lui rend
+plus `OK_TO_RUN` : `HOLD`, avec l'ecart nomme (temoins en fin de fichier).
 
 Aucun test de ce fichier ne parle au reseau.
 """
@@ -462,13 +461,151 @@ def test_le_refus_ne_depend_pas_de_la_lane(tmp_path, capsys):
     assert _spool_count(state_dir) == 0
 
 
-def test_la_lecture_reste_tolerante_et_la_gate_ne_bouge_pas():
-    """Choix deliberé : le refus est au BUILD. Une enveloppe deja publiee
-    reste lisible, et la gate rend le meme verdict qu'avant le fix."""
-    verdict, _reason = dl.evaluate_gpu_pending(
-        [_record(observed_at=PUBLISHED_LATE, started_at=STARTED_Z)],
-        ENTITY,
-        NOW,
-        LANE,
+# --- la gate sur une enveloppe deja publiee ------------------------------------
+
+
+def _verdict(*records, lane: str = LANE, now: datetime = NOW):
+    return dl.evaluate_gpu_pending(list(records), ENTITY, now, lane)
+
+
+def _published(*, observed_at: str, state: str = "held", started_at: str | None = STARTED_Z):
+    """Une observation publiee, dans la forme que la branche dediee rend."""
+    fields = {"state": state, "holder": LANE, "expected_end": EXPECTED_END_Z}
+    if started_at is not None:
+        fields["started_at"] = started_at
+    return dl.parse_observation(
+        {
+            "schema": dl.OBSERVATION_SCHEMA,
+            "ledger": dl.GPU_RESERVATION,
+            "actor": LANE,
+            "observed_at": observed_at,
+            "confidence": "high",
+            "evidence": "sonde locale",
+            "entity": dict(ENTITY),
+            "fields": fields,
+        },
+        dl.GPU_RESERVATION,
     )
-    assert verdict == "OK_TO_RUN"
+
+
+def _check_pending_local(tmp_path, capsys, *observations) -> dict:
+    """Le verdict de la commande, lu sur un snapshot produit par `reduce`."""
+    messages = [{"content": dl.envelope_line(item)} for item in observations]
+    snapshot = dl.reduce_ledger(
+        ledger=dl.GPU_RESERVATION,
+        export={"window": {"kind": "full"}, "messages": messages},
+        now=NOW,
+    ).snapshot
+    assert not snapshot["rejections"], snapshot["rejections"]
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    capsys.readouterr()
+    dl.main(
+        [
+            "check_pending", "--ledger", dl.GPU_RESERVATION,
+            "--entity", "myia-ai-01#gpu2", "--source", "local",
+            "--state-dir", str(tmp_path / "vierge"), "--snapshot", str(path),
+            "--my-lane", LANE, "--now", "2026-12-16T22:00:00Z", "--json",
+        ]
+    )
+    return json.loads(capsys.readouterr().out)
+
+
+def test_la_gate_refuse_une_annonce_tardive_deja_publiee():
+    """L'enveloppe de l'incident : lisible, mais elle n'autorise rien."""
+    verdict, reason = _verdict(_record(observed_at=PUBLISHED_LATE, started_at=STARTED_Z))
+    assert verdict == "HOLD"
+    assert "PRE_RUN_HOLD" in reason
+    assert "45876 s" in reason
+
+
+def test_la_gate_admet_le_renouvellement_d_une_annonce_pre_run():
+    first = _record(observed_at=STARTED, started_at=STARTED_Z, observation_id="obs-1")
+    renewal = _record(
+        observed_at=PUBLISHED_LATE, started_at=STARTED_Z, observation_id="obs-2"
+    )
+    assert _verdict(first, renewal)[0] == "OK_TO_RUN"
+
+
+def test_republier_une_annonce_tardive_ne_la_blanchit_pas():
+    first = _record(
+        observed_at=STARTED + timedelta(hours=6), started_at=STARTED_Z, observation_id="obs-1"
+    )
+    copy = _record(
+        observed_at=PUBLISHED_LATE, started_at=STARTED_Z, observation_id="obs-2"
+    )
+    assert _verdict(first, copy)[0] == "HOLD"
+
+
+def test_l_annonce_pre_run_d_une_autre_fenetre_n_ouvre_pas_l_exemption():
+    other_window = _record(
+        observed_at=STARTED - timedelta(hours=3),
+        started_at="2026-12-16T05:32:24Z",
+        observation_id="obs-1",
+    )
+    other_holder = _record(
+        observed_at=STARTED,
+        started_at=STARTED_Z,
+        holder="myia-ai-01:CoursIA",
+        observation_id="obs-2",
+    )
+    late = _record(
+        observed_at=PUBLISHED_LATE, started_at=STARTED_Z, observation_id="obs-3"
+    )
+    assert _verdict(other_window, other_holder, late)[0] == "HOLD"
+
+
+def test_la_gate_ne_bouge_pas_sur_les_formes_legitimes():
+    at_start = _record(observed_at=STARTED, started_at=STARTED_Z)
+    in_tolerance = _record(
+        observed_at=STARTED + timedelta(seconds=60), started_at=STARTED_Z
+    )
+    ahead = _record(observed_at=STARTED - timedelta(hours=2), started_at=STARTED_Z)
+    undated = _record(observed_at=PUBLISHED_LATE, started_at=None)
+    for record in (at_start, in_tolerance, ahead, undated):
+        assert _verdict(record)[0] == "OK_TO_RUN"
+    for state, expected in (("released", "RELEASED"), ("stale", "STALE")):
+        late = _record(observed_at=PUBLISHED_LATE, started_at=STARTED_Z, state=state)
+        assert _verdict(late)[0] == expected
+
+
+def test_les_autres_verdicts_priment_sur_l_annonce_tardive():
+    """La regle ne remplace que `OK_TO_RUN` : fenetre depassee et device tenu
+    par une autre lane gardent leur verdict et leur motif."""
+    late = _record(observed_at=PUBLISHED_LATE, started_at=STARTED_Z)
+    assert _verdict(late, now=NOW + timedelta(days=2))[0] == "STALE"
+    verdict, reason = _verdict(late, lane="myia-ai-01:CoursIA")
+    assert verdict == "HOLD"
+    assert "PRE_RUN_HOLD" not in reason
+
+
+def test_la_commande_refuse_l_annonce_tardive_lue_d_un_snapshot(tmp_path, capsys):
+    late = _published(observed_at="2026-12-16T21:17:00Z")
+    payload = _check_pending_local(tmp_path, capsys, late)
+    assert payload["verdict"] == "HOLD"
+    assert "PRE_RUN_HOLD" in payload["reason"]
+
+
+def test_la_commande_admet_le_renouvellement_lu_d_un_snapshot(tmp_path, capsys):
+    """Le snapshot fusionne les champs sous la date la plus recente : la gate
+    doit retrouver la premiere annonce dans l'historique, sinon tout
+    renouvellement passerait pour une annonce tardive."""
+    payload = _check_pending_local(
+        tmp_path,
+        capsys,
+        _published(observed_at=STARTED_Z),
+        _published(observed_at="2026-12-16T21:17:00Z"),
+    )
+    assert payload["verdict"] == "OK_TO_RUN"
+
+
+def test_une_mise_a_jour_sans_debut_ne_vieillit_pas_la_reservation(tmp_path, capsys):
+    """Une observation ulterieure qui ne redate pas la fenetre ne fait pas de
+    l'annonce d'origine une annonce tardive."""
+    payload = _check_pending_local(
+        tmp_path,
+        capsys,
+        _published(observed_at=STARTED_Z),
+        _published(observed_at="2026-12-16T21:17:00Z", started_at=None),
+    )
+    assert payload["verdict"] == "OK_TO_RUN"
