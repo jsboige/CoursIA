@@ -120,7 +120,7 @@ fonction KB-AGENT(percept) retourne une action
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_002.png" alt="Architecture d'un agent base sur les connaissances : KB, moteur d'inference, module d'action" />
+<img src="./images/img_002.png" alt="Architecture d'un agent base sur les connaissances : KB, moteur d'inférence, module d'action — dessin du cours (PPTX source), d'après Russell et Norvig, AIMA, chapitre 7" />
 
 <div class="nb-extract">
 <div class="nb-extract-code">
@@ -214,7 +214,7 @@ class: fig
 - **W** = Wumpus
 
 <template #visual>
-<img src="./images/img_004.png" alt="Grille du Wumpus annotee avec les symboles P?, W!, A, O, L, B, V, OK" />
+<img src="./images/img_004.png" alt="Grille du Wumpus annotée avec les symboles P?, W!, A, O, L, B, V, OK — redessin du cours d'après Russell et Norvig, AIMA, figure 7.2 (monde du Wumpus)" />
 </template>
 
 </TeachingStep>
@@ -249,7 +249,7 @@ class: fig
 - IMPLIQUE (implication), EQUIVAUT (equivalence)
 
 <template #visual>
-<img src="./images/img_007.png" alt="Relation sémantique enonces et monde réel" />
+<img src="./images/img_007.png" alt="Relation sémantique entre les énoncés et le monde réel — schéma du cours (PPTX source), d'après le chapitre 7 de Russell et Norvig, AIMA" />
 </template>
 
 </TeachingStep>
@@ -349,7 +349,7 @@ class: fig
 4. Rien d'autre n'est une FBF
 
 <template #visual>
-<img src="./images/img_008.png" alt="Grammaire BNF de la logique propositionnelle" />
+<img src="./images/img_008.png" alt="Grammaire BNF de la logique propositionnelle — Russell et Norvig, AIMA 4e édition, figure 7.7 (p. 431)" />
 </template>
 
 </TeachingStep>
@@ -458,7 +458,7 @@ class: fig
 </div>
 
 <template #visual>
-<img src="./images/img_011.png" alt="Equivalences logiques" />
+<img src="./images/img_011.png" alt="Équivalences logiques — Russell et Norvig, AIMA 4e édition, figure 7.11 (p. 438)" />
 </template>
 
 </TeachingStep>
@@ -506,7 +506,7 @@ class: fig
 **Résultat** : si la clause vide est derivee, alors KB |= alpha (preuve par refutation).
 
 <template #visual>
-<img src="./images/img_015.png" alt="Pseudocode PL-RESOLUTION : clauses de KB et de NON alpha, resolution par paires jusqu'a la clause vide ou point fixe" />
+<img src="./images/img_015.png" alt="Pseudocode PL-RESOLUTION : clauses de KB et de NON alpha, résolution par paires jusqu'à la clause vide ou point fixe — Russell et Norvig, AIMA 3e édition, figure 7.12 (p. 273) : le nom PL-RESOLUTION est celui de l'édition 3 (PL-RESOLVE en édition 4)" />
 </template>
 
 </TeachingStep>
@@ -539,8 +539,8 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_014.png" alt="Equivalences logiques et chainage" />
-<img src="./images/img_013.png" alt="Clauses Forward Chaining" />
+<img src="./images/img_014.png" alt="Algorithme de chaînage avant PL-FC-ENTAILS — Russell et Norvig, AIMA 4e édition, figure 7.15 (p. 455)" />
+<img src="./images/img_013.png" alt="Clauses de Horn de la base de connaissances — Russell et Norvig, AIMA 4e édition, figure 7.16(a) (p. 455)" />
 </div>
 </template>
 
@@ -592,7 +592,7 @@ class: fig
 - Mais **couteuse** : exponentielle en fonction du nombre de symboles
 
 <template #visual>
-<img src="./images/img_010.png" alt="Procedure d'inference par verification de modèle" />
+<img src="./images/img_010.png" alt="Procédure d'inférence par vérification de modèle — Russell et Norvig, AIMA 4e édition, figure 7.10 (p. 437)" />
 </template>
 
 </TeachingStep>
@@ -620,7 +620,7 @@ class: fig
 - **Heuristique des clauses unitaires** : assignation de ces clauses en premier
 
 <template #visual>
-<img src="./images/img_016.png" alt="Algorithme DPLL" />
+<img src="./images/img_016.png" alt="Algorithme DPLL — Russell et Norvig, AIMA 4e édition, figure 7.17 (p. 460)" />
 </template>
 
 </TeachingStep>
@@ -671,7 +671,7 @@ class: fig
 - NP-complet souvent au seuil
 
 <template #visual>
-<img src="./images/img_017.png" alt="Exploration locale pour SAT" />
+<img src="./images/img_017.png" alt="Exploration locale pour SAT (WalkSAT) — Russell et Norvig, AIMA 4e édition, figure 7.18 (p. 462)" />
 </template>
 
 </TeachingStep>
@@ -778,7 +778,7 @@ class: fig
 - = estimation des etats
 
 <template #visual>
-<img src="./images/img_018.png" alt="Agent hybride logique propositionnelle" />
+<img src="./images/img_018.png" alt="Agent hybride logique propositionnelle (programme HYBRID-WUMPUS-AGENT) — Russell et Norvig, AIMA 3e édition, figure 7.20 (p. 287)" />
 </template>
 
 </TeachingStep>
@@ -907,7 +907,7 @@ class: fig
   - Il existe: ∃x P(x)
 
 <template #visual>
-<img src="./images/img_019.png" alt="Grammaire BNF FOL" />
+<img src="./images/img_019.png" alt="Grammaire BNF FOL — Russell et Norvig, AIMA 4e édition, figure 8.3 (p. 502)" />
 </template>
 
 </TeachingStep>
@@ -938,7 +938,7 @@ class: fig
 - Une interpretation qui satisfait une formule
 
 <template #visual>
-<img src="./images/img_012.png" alt="Règles de satisfaction FOL : Tautologie, Contradiction, Satisfaisable avec exemples" />
+<img src="./images/img_012.png" alt="Base de clauses Horn dessinée en graphe ET-OU (graphe d'inférence) — Russell et Norvig, AIMA 4e édition, figure 7.16(b) (p. 455)" />
 </template>
 
 </TeachingStep>
@@ -1069,8 +1069,8 @@ class: fig
 
 <template #visual>
 <div class="fig-row">
-<img src="./images/img_020.png" alt="Carte heuristique de la taxonomie des arguments fallacieux" />
-<img src="./images/img_021.jpg" alt="Cartes argumentation" />
+<img src="./images/img_020.png" alt="Carte heuristique de la taxonomie des arguments fallacieux — projet Argumentum de l'auteur (argumentum.games)" />
+<img src="./images/img_021.jpg" alt="Cartes argumentation du jeu de cartes — photo du projet Argumentum de l'auteur (argumentum.games)" />
 </div>
 </template>
 
@@ -1315,7 +1315,7 @@ class: fig
 - Lispy: `(forall ?x (implies (and (furry ?x) (meows ?x) (has ?x claws)) (cat ?x)))`
 
 <template #visual>
-<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West)" />
+<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West) : arbre de preuve par chaînage arrière — Russell et Norvig, AIMA 4e édition, figure 9.7 (p. 568)" />
 </template>
 
 </TeachingStep>
@@ -1422,7 +1422,7 @@ class: fig
 - Fait connu: Humain(Socrate) -> Succes!
 
 <template #visual>
-<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West)" />
+<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West) : arbre de preuve par chaînage arrière — Russell et Norvig, AIMA 4e édition, figure 9.7 (p. 568)" />
 </template>
 
 </TeachingStep>
@@ -1617,7 +1617,7 @@ class: fig
 - Debat, jeux de dialogue : "statement, challenge, defense"
 
 <template #visual>
-<img src="./images/img_023.png" alt="Argument mining structure" />
+<img src="./images/img_023.png" alt="Structure d'argumentation (exemple « Should we invade Syria? ») — rendu OVA (ova.arg.tech), outil de visualisation d'argumentation" />
 </template>
 
 </TeachingStep>
@@ -1777,7 +1777,7 @@ class: fig
 - Ingenierie de données -> modeliser le bon niveau
 
 <template #visual>
-<img src="./images/img_024.png" alt="Sequence etats Wumpus S0-S3" />
+<img src="./images/img_024.png" alt="Séquence états Wumpus S0-S3 : situations résultantes des actions dans le monde du Wumpus — Russell et Norvig, AIMA 3e édition, figure 10.12 (p. 407)" />
 </template>
 
 </TeachingStep>
@@ -1958,7 +1958,7 @@ Action(Fly(p, from, to),
 ```
 
 <template #visual>
-<img src="./images/img_026.png" alt="Plan solution : Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK), Load(C2,P2,JFK), Fly(P2,JFK,SFO), Unload(C2,P2,SFO)" />
+<img src="./images/img_026.png" alt="Plan solution : Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK), Load(C2,P2,JFK), Fly(P2,JFK,SFO), Unload(C2,P2,SFO) — Russell et Norvig, AIMA 4e édition, figure 11.1 (p. 660) : domaine du transport de cargo aérien (Load, Unload, Fly)" />
 </template>
 
 </TeachingStep>
@@ -1999,7 +1999,7 @@ class: fig
 - Utilisation de theoremes pour prouver les bonnes sequences
 
 <template #visual>
-<img src="./images/img_032.png" alt="Situation Calculus Have Cake / Eat Cake : axiomes d'action unique pour raisonner sur les consequences d'une action dans le monde du Wumpus" />
+<img src="./images/img_032.png" alt="Situation Calculus Have Cake / Eat Cake : axiomes d'action unique pour raisonner sur les conséquences d'une action — Russell et Norvig, AIMA 3e édition, figure 10.7 (p. 399)" />
 </template>
 
 </TeachingStep>
@@ -2091,8 +2091,8 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_031.png" alt="Graphe de planification : niveau actions (proposition level 0) et niveau fluents (proposition level 1)" />
-<img src="./images/img_028.png" alt="Liens de maintien entre actions precondition et effets" />
+<img src="./images/img_031.png" alt="Graphe de planification : niveau actions (proposition level 0) et niveau fluents (proposition level 1) — Russell et Norvig, AIMA 3e édition, figure 10.8 (p. 399) : problème « have cake and eat cake too »" />
+<img src="./images/img_028.png" alt="Schéma d'action STRIPS Action(Slide) : précondition et effet (schéma Slide du taquin) — Russell et Norvig, AIMA 3e édition, section 10.2 (p. 396)" />
 </div>
 </template>
 
@@ -2178,7 +2178,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - (∃s) At(Home, s) ET Have(Milk, s)<br>ET Have(Bananas, s) ET Have(Drill, s)
 
 <template #visual>
-<img src="./images/img_024.png" alt="Sequence d'etats du Wumpus S0 a S3 (Forward, Turn Right)" />
+<img src="./images/img_024.png" alt="Séquence d'états du Wumpus S0 à S3 (Forward, Turn Right) — Russell et Norvig, AIMA 3e édition, figure 10.12 (p. 407)" />
 </template>
 
 </TeachingStep>
@@ -2212,7 +2212,7 @@ class: fig
 - At(Home, Result'(p, S0)) ET Have(Milk, Result'(p, S0))<br>ET Have(Bananas, Result'(p, S0)) ET Have(Drill, Result'(p, S0))
 
 <template #visual>
-<img src="./images/img_033.png" alt="Result(Result(S0,Forward),Turn(Right)) - composition de situations" />
+<img src="./images/img_033.png" alt="Result(Result(S0,Forward),Turn(Right)) : composition de situations — Russell et Norvig, AIMA 3e édition, figure 10.12 (p. 407)" />
 </template>
 
 </TeachingStep>
@@ -2310,8 +2310,8 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_035.png" alt="SIPE-2 decomposition hiérarchique" />
-<img src="./images/img_036.png" alt="Build House HTN" />
+<img src="./images/img_035.png" alt="SIPE-2 : diagramme d'architecture du planificateur SIPE-2 (logo AI Center), repris du PPTX source du cours" />
+<img src="./images/img_036.png" alt="Schéma de décomposition hiérarchique « Build House » (exemple canonique de la littérature HTN), repris du PPTX source du cours" />
 </div>
 </template>
 
@@ -2346,8 +2346,8 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_029.png" alt="Graphe de planification 3D : visualisation d'un plan dans l'espace des etats avec couches d'actions connectees" />
-<img src="./images/img_037.png" alt="Tableau International Planning Competition 1998-2008 : systèmes vainqueurs (GAMER, LAMA, SATPLAN, FAST, LPG, FF, IPP, TLPLAN)" />
+<img src="./images/img_029.png" alt="Graphe de planification 3D : visualisation d'un plan dans l'espace des états avec couches d'actions connectées — rendu 3D filaire produit pour le cours (PPTX source) ; l'outil producteur n'est pas dans le dépôt" />
+<img src="./images/img_037.png" alt="Tableau International Planning Competition 1998-2008 : systèmes vainqueurs (GAMER, LAMA, SATPLAN, FAST, LPG, FF, IPP, HSP) — Russell et Norvig, AIMA 3e édition, figure 10.11 (p. 406)" />
 </div>
 </template>
 
@@ -2451,7 +2451,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 </div>
 
 <template #visual>
-<img src="./images/img_038.png" alt="Hiérarchie d'ontologie : classes, sous-classes, instances et relations sémantiques" />
+<img src="./images/img_038.png" alt="Hiérarchie d'ontologie : classes, sous-classes, instances et relations sémantiques — Russell et Norvig, AIMA 3e édition, figure 12.1 (p. 457) : ontologie supérieure du monde" />
 </template>
 
 </TeachingStep>
@@ -2493,11 +2493,11 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 
 <template #visual>
 <div class="fig-grid">
-<img src="./images/img_039.png" alt="Pile du Web sémantique : URI, XML, RDF, RDFS, OWL, SPARQL, Inference" />
-<img src="./images/img_040.png" alt="RDF Triple : sujet, predicat, objet avec exemple (Tim knows Jane)" />
-<img src="./images/img_043.png" alt="LOD cloud : nuage des données liees interconnectees" />
-<img src="./images/img_042.jpg" alt="dotNetRDF" />
-<img src="./images/img_041.png" alt="BrightstarDB, base de donnees RDF native pour la plateforme .NET" />
+<img src="./images/img_039.png" alt="Pile du Web sémantique : URI, XML, RDF, RDFS, OWL, SPARQL, Inference — schéma de la pile du Web sémantique du W3C (w3.org)" />
+<img src="./images/img_040.png" alt="RDF Triple : sujet, prédicat, objet avec exemple (Tim knows Jane) — schéma de réification d'un triplet RDF du W3C (RDF 1.0, w3.org)" />
+<img src="./images/img_043.png" alt="LOD cloud : nuage des données liées interconnectées — nuage LOD (lod-cloud.net, CC BY-SA), lien présent dans le PPTX source" />
+<img src="./images/img_042.jpg" alt="dotNetRDF — bandeau du projet dotNetRDF (dotnetrdf.org), lien présent dans le PPTX source" />
+<img src="./images/img_041.png" alt="BrightstarDB, base de données RDF native pour la plateforme .NET — logo du projet BrightstarDB (brightstardb.com), lien présent dans le PPTX source" />
 </div>
 </template>
 
@@ -2533,7 +2533,7 @@ class: fig
 - Circonscription, logique par defaut
 
 <template #visual>
-<img src="./images/img_044.png" alt="Systèmes de raisonnement diagrammes" />
+<img src="./images/img_044.png" alt="Réseau sémantique : Mammals, Persons, Mary, John et les relations HasMother, Legs — Russell et Norvig, AIMA 4e édition, figure 10.4 (p. 631)" />
 </template>
 
 </TeachingStep>
@@ -2690,7 +2690,10 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Clauses scriptees (ex: EtherCoin Hack)
 
 <template #visual>
-<img src="./images/img_045.png" alt="Smart Contracts diagramme" />
+<figure class="m-0">
+<img src="./images/smart_contract_cycle_ours.png" style="max-height:366px;width:auto;height:auto;display:block;margin:0 auto" alt="Cycle de vie d'un smart contract : code source, compilation, déploiement sur la chaîne, exécution des clauses" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Schema produit par <code>gen_smart_contract_cycle.py</code> (figure du depot).</figcaption>
+</figure>
 </template>
 
 </TeachingStep>

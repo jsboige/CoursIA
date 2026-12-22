@@ -54,7 +54,7 @@ baseline. Mesure du 27 novembre 2026 (`git ls-tree -r` de la baseline contre l'a
 `slide_20_img_*` (deck 07), 14 retirés sans descendant (02 : 1, 08 : 3, S3 : 10).
 
 Dans l'arbre courant, `01-introduction` en manque 2, `02-resolution-problemes` en manque 1,
-`03-logique` en manque 6, `04-probabilites` en manque 46, `08-ia-generative` en manque 3,
+`03-logique` en manque 7, `04-probabilites` en manque 46, `08-ia-generative` en manque 3,
 `S3-acculturation` en manque 12 : rangs annoncés par l'inventaire qu'aucun fichier `img_NNN` ne
 porte. `rang_manquant` mesure un retrait dans l'arbre (ou un rang jamais extrait), pas une
 erreur de l'organe.
@@ -103,7 +103,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 |---|---|---|---|---|---|---|---|---|
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
 | 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
-| 03-logique | 40 | 36 | 0 | 4 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
+| 03-logique | 40 | 0 | 33 | 7 | PPTX-media 37, nomme 3 | partiel (38/45) | 1 | 67 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 47 | 47 | 0 | 0 | PPTX-media 47 | certifié | 7 | 36 |
 | 06-apprentissage | 98 | 94 | 3 | 1 | PPTX-media 97, nomme 1 | certifié | 43 | 171 |
@@ -115,7 +115,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**579 images référencées** : 553 d'origine non établie, 12 d'origine déclarée sans licence
+**579 images référencées** : 517 d'origine non établie, 45 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
@@ -136,10 +136,6 @@ origine **et** une licence claire.
 ### 02-resolution-problemes — 48 image(s)
 
 `img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_009.png`, `img_010.png`, `img_013.png`, `img_014.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_032.png`, `img_033.gif`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_040.png`, `img_042.png`, `img_043.png`, `img_043_local_search.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_ga_8queens_solution.png`
-
-### 03-logique — 36 image(s)
-
-`img_002.png`, `img_004.png`, `img_007.png`, `img_008.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.jpg`, `img_022.png`, `img_023.png`, `img_024.png`, `img_026.png`, `img_028.png`, `img_029.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.jpg`, `img_043.png`, `img_044.png`, `img_045.png`
 
 ### 04-probabilites — 64 image(s)
 
@@ -179,6 +175,42 @@ La source est nommée dans le deck ; la licence de la figure ne l'est pas. C'est
 figures d'AIMA, de Russell & Norvig, de Wikipedia : remplacer la figure par une sortie de
 carnet est souvent la seule voie, et la déclaration doit le dire.
 
+### 03-logique — 33 image(s)
+
+- `images/img_002.png` (diapo Slidev 6) — schema du cours (PPTX source) : echange enonces en entree / conclusions en sortie entre l'utilisateur et l'agent a base de connaissances, d'apres Russell et Norvig, AIMA, chapitre 7
+- `images/img_004.png` (diapo Slidev 9) — grille du monde du Wumpus redessinee par l'auteur d'apres Russell et Norvig, AIMA, figure 7.2 (monde du Wumpus), reprise du PPTX
+- `images/img_007.png` (diapo Slidev 10) — schema du cours (PPTX source) : relation semantique entre un enonce et le monde reel, d'apres le chapitre 7 de Russell et Norvig, AIMA
+- `images/img_008.png` (diapo Slidev 15) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : grammaire BNF de la logique propositionnelle, figure 7.7, reprise du PPTX translate en francais
+- `images/img_010.png` (diapo Slidev 23) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : table de verite de l'algorithme TT-Entails, figure 7.10, reprise du PPTX translate en francais
+- `images/img_011.png` (diapo Slidev 18) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : equivalences logiques, figure 7.11, reprise du PPTX translate en francais
+- `images/img_012.png` (diapo Slidev 37) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : base de clauses Horn dessinee en graphe ET-OU, figure 7.16(b), reprise du PPTX translate en francais
+- `images/img_013.png` (diapo Slidev 21) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : base de clauses Horn, figure 7.16(a), reprise du PPTX translate en francais
+- `images/img_014.png` (diapo Slidev 21) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : algorithme de chainage avant PL-FC-ENTAILS, figure 7.15, reprise du PPTX translate en francais
+- `images/img_015.png` (diapo Slidev 20) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : algorithme de resolution PL-RESOLUTION, figure 7.12, reprise du PPTX translate en francais
+- `images/img_016.png` (diapo Slidev 24) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : algorithme DPLL-Satisfiable, figure 7.17, reprise du PPTX translate en francais
+- `images/img_017.png` (diapo Slidev 26) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : algorithme de recherche locale WalkSAT, figure 7.18, reprise du PPTX translate en francais
+- `images/img_018.png` (diapo Slidev 30) — figure de l ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : programme d'agent hybride pour le monde du Wumpus, figure 7.20, reprise du PPTX translate en francais
+- `images/img_019.png` (diapo Slidev 36) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : grammaire BNF de la logique du premier ordre, figure 8.3, reprise du PPTX
+- `images/img_022.png` (diapo Slidev 55,59) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : arbre de preuve par chainage arriere, figure 9.7, reprise du PPTX
+- `images/img_023.png` (diapo Slidev 67) — rendu de l'outil de visualisation d'argumentation OVA (ova.arg.tech) : hierarchie Support/Conflict de l'exemple « Should we invade Syria? »
+- `images/img_024.png` (diapo Slidev 74,89) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : situations resultantes des actions dans le monde du Wumpus, figure 10.12, reprise du PPTX
+- `images/img_026.png` (diapo Slidev 82) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : domaine du transport de cargo aerien (Load, Unload, Fly), figure 11.1, reprise du PPTX
+- `images/img_028.png` (diapo Slidev 86) — schema d'action STRIPS Action(Slide) (precondition et effet) reproduit de Russell et Norvig, AIMA, 3e edition, section 10.2 (p. 396)
+- `images/img_029.png` (diapo Slidev 93) — visualisation 3D filaire d'un graphe de planification produite pour le cours (rendu type matplotlib 3D), reprise du PPTX
+- `images/img_031.png` (diapo Slidev 86) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : graphe de planification du probleme « have cake and eat cake too », figure 10.8, reprise du PPTX
+- `images/img_032.png` (diapo Slidev 83) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : probleme « have cake and eat cake too », figure 10.7, reprise du PPTX
+- `images/img_033.png` (diapo Slidev 90) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : composition des situations dans le monde du Wumpus, figure 10.12, reprise du PPTX
+- `images/img_035.png` (diapo Slidev 92) — diagramme d'architecture du planificateur SIPE-2 (logo AI Center), repris du PPTX source du cours
+- `images/img_036.png` (diapo Slidev 92) — schema de decomposition hierarchique HTN « Build House » (exemple canonique de la litterature HTN), repris du PPTX source du cours
+- `images/img_037.png` (diapo Slidev 93) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : systemes vainqueurs de l'International Planning Competition, figure 10.11, reprise du PPTX
+- `images/img_038.png` (diapo Slidev 97) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : ontologie superieure du monde, figure 12.1, reprise du PPTX
+- `images/img_039.png` (diapo Slidev 98) — schema de la pile du Web semantique publie par le W3C (w3.org) : URI, XML, RDF, ontologie, regles, logique, preuve, confiance
+- `images/img_040.png` (diapo Slidev 98) — schema de reification d'un triplet RDF publie par le W3C (RDF 1.0, w3.org) : sujet, predicat, objet et noeuds de reification
+- `images/img_041.png` (diapo Slidev 98) — logo du projet BrightstarDB (brightstardb.com)
+- `images/img_042.jpg` (diapo Slidev 98) — bandeau du projet dotNetRDF (dotnetrdf.org)
+- `images/img_043.png` (diapo Slidev 98) — nuage des donnees liees (LOD cloud) publie sur lod-cloud.net, licence CC BY-SA
+- `images/img_044.png` (diapo Slidev 99) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : reseau semantique, figure 10.4, reprise du PPTX
+
 ### 06-apprentissage — 3 image(s)
 
 - `images/img_007.png` (diapo Slidev 14, PPTX 14) — alt : « Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA) »
@@ -211,11 +243,14 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 - `images/img_bfs_arbre.png` — figure generee par slides/02-resolution-problemes/images/gen_img_bfs_arbre.py (BFS du carnet Search-02) ; remplaçable : nc
 - `images/img_minimax_arbre.png` — figure generee par slides/02-resolution-problemes/images/gen_img_minimax_arbre.py (arbre Minimax, valeurs d'exemple) ; remplaçable : nc
 
-### 03-logique — 4 image(s)
+### 03-logique — 7 image(s)
 
 - `images/argumentum_qrcode.png` — QR code encodant https://www.argumentum.games/fallacies_fr.html ; remplaçable : nc
+- `images/img_020.png` — carte de la taxonomie des sophismes produite par le projet Argumentum de l'auteur (argumentum.games) ; remplaçable : nc
+- `images/img_021.jpg` — photographie du jeu de cartes Argumentum (argumentum.games), prise par l'auteur ; remplaçable : nc
 - `images/img_027.png` — sortie de la cellule index 11 de MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb (execution_count 4) ; remplaçable : non
 - `images/img_034.png` — sortie de la cellule index 31 de MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb (execution_count 12) ; remplaçable : non
+- `images/smart_contract_cycle_ours.png` — figure generee par slides/03-logique/images/gen_smart_contract_cycle.py : cycle de vie d'un smart contract (code source, compilation, deploiement, execution) ; remplaçable : non
 - `images/wumpus_world_ours.png` — figure generee par slides/03-logique/images/gen_wumpus_world.py : monde decrit (puits en 3-1, 3-3 et 4-4 ; wumpus en 1-3 ; or en 2-3 ; depart en 1-1), percepts derives de l'adjacence, grille tracee par matplotlib ; remplaçable : non
 
 ### 06-apprentissage — 1 image(s)
