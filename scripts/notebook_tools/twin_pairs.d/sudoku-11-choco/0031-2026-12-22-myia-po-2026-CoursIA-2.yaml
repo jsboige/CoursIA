@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-po-2026:CoursIA-2
+python_sha: 635560dc0adbefb1d20ce0c66d6e1bebbae9cff9
+csharp_sha: ff9337c1d2f1afefb633036222e4a26ecb312f98
+content_python_sha: e5842090484260db164a68285f026b86c3336a29a025ba9f2abca257fbde6972
+content_csharp_sha: 93f0c59f1faea15948cd79c810a2e66394ad091802a7fb81999816e84df94b0c
+rust_sha: 8e36ced6d54afd37b653b29c121ab44ba93fe4e1
+content_rust_sha: b38623acb5ac672d57ae88708a47d785d5d567ed0cede9b16d6b553fdc56babe
+reason: Re-execution Papermill changed the Rust-side content fingerprint after the
+  first Rust attestation. Manual review of the Python, C# and Rust puzzle/model/result
+  cells confirms the same 45-clue puzzle, 81 variables, 27 row/column/block all_different
+  constraints, and identical 81-digit solution; the Rust notebook's independent bounds,
+  uniqueness, and clue checks all pass. check_rust_conformance.py reports 1 conforming
+  entry and 0 divergences. Runtime durations are not compared.
+audit_kind: manual
