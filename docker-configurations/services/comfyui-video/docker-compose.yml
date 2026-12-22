@@ -2,8 +2,9 @@
 # Base sur comfyui-qwen avec nodes video supplementaires
 #
 # GPU: RTX 3090 (carte nvidia-smi GPU 1 ; seule carte visible de CUDA)
-# comfyui-qwen vise l'autre carte (GPU 0, RTX 3080 Ti) : l'exclusivite entre les
-# deux services est levee (decision #28423 §5), ils peuvent tourner ensemble.
+# comfyui-qwen vise la meme carte depuis l'arbitrage du 2026-12-21 (#28423,
+# choix (a)) : l'exclusivite entre les deux services est retablie, ils ne
+# peuvent pas tourner ensemble (6-8 Go + 18-20 Go sur 24 576 Mio).
 # Port: 8189 (pour ne pas confliter avec comfyui-qwen:8188)
 #
 # Nodes video supplementaires (voir install_video_nodes.sh):

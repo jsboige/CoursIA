@@ -8,7 +8,7 @@ La machine dispose de deux GPUs avec des contraintes mémoire:
 
 | GPU Index (nvidia-smi) | Modèle | VRAM | Usage Recommandé |
 |-------------------------|--------|------|------------------|
-| 0 | RTX 3080 Ti Laptop | 16 GB | Forge SD XL Turbo, ComfyUI Qwen, TTS API |
+| 0 | RTX 3080 Ti Laptop | 16 GB | TTS API, serveur d'embeddings vLLM |
 | 1 | RTX 3090 | 24 GB | ComfyUI Video, Whisper, Demucs, TTS lourds |
 
 **Convention d'index (#28423)** : les composes du banc fixent `CUDA_DEVICE_ORDER=PCI_BUS_ID`, donc l'index CUDA est celui de `nvidia-smi` (0 = RTX 3080 Ti, 1 = RTX 3090). Sans cette variable, l'ordre par défaut de CUDA est l'inverse : un masque `0` désigne alors la 3090. Toute déclaration GPU porte la variable avec son masque converti.
@@ -17,11 +17,11 @@ La machine dispose de deux GPUs avec des contraintes mémoire:
 
 | Service | Port | GPU | VRAM | Description |
 |---------|------|-----|------|-------------|
-| comfyui-qwen | 8188 | RTX 3080 Ti | 20GB+ | Édition d'images Qwen-Image-Edit |
+| comfyui-qwen | 8188 | RTX 3090 | 20GB+ | Édition d'images Qwen-Image-Edit |
 | forge-turbo | 17861 | RTX 3090 | 8GB+ | Génération SDXL Turbo |
 | vllm-zimage | 8001 | RTX 3080 Ti | 15GB+ | Text-to-image Lumina/Z-Image |
 
-Les cartes sont celles de la décision #28423 §2. `vllm-zimage` fait exception : son compose ne porte aucun `CUDA_VISIBLE_DEVICES` (`NVIDIA_VISIBLE_DEVICES=all` + `PCI_BUS_ID`), il prend donc l'index CUDA `0`, la RTX 3080 Ti, jusqu'à sa PR de conversion.
+Les cartes sont celles de la décision #28423 §2, revues par l'arbitrage du 2026-12-21 (choix (a)) : `comfyui-qwen` reste sur la RTX 3090, la 3080 Ti revient à `tts-api` et au serveur d'embeddings. `vllm-zimage` fait exception : son compose ne porte aucun `CUDA_VISIBLE_DEVICES` (`NVIDIA_VISIBLE_DEVICES=all` + `PCI_BUS_ID`), il prend donc l'index CUDA `0`, la RTX 3080 Ti, jusqu'à sa PR de conversion.
 | whisper-webui | 36540 | RTX 3090 | 10GB+ | Transcription Whisper (Gradio) |
 | comfyui-video | 8189 | RTX 3090 | 20GB+ | Génération video (AnimateDiff) |
 
@@ -33,8 +33,10 @@ Gestion via CLI: `python scripts/genai-stack/genai.py gpu profile <action>`
 
 **Démarrer**: comfyui-qwen, forge-turbo
 **Arrêter**: comfyui-video
-**GPU 0 (RTX 3080 Ti)**: comfyui-qwen (6-8 Go au repos)
-**GPU 1 (RTX 3090)**: forge-turbo (6-10 Go)
+**GPU 0 (RTX 3080 Ti)**: tts-api (charge à la demande) + serveur d'embeddings vLLM
+**GPU 1 (RTX 3090)**: comfyui-qwen (6-8 Go au repos), forge-turbo (6-10 Go)
+
+`comfyui-qwen` et `comfyui-video` sont **exclusifs** sur la 3090 : 6-8 Go et 18-20 Go ne tiennent pas ensemble dans 24 576 Mio.
 
 ```bash
 python scripts/genai-stack/genai.py gpu profile apply image_default

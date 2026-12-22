@@ -317,14 +317,19 @@ NOTEBOOK_SEARCH_DIRS = {
 
 # Convention d'index (#28423) : gpu_0 = RTX 3080 Ti (16 Go), gpu_1 = RTX 3090
 # (24 Go), c'est-a-dire l'ordre de nvidia-smi sous CUDA_DEVICE_ORDER=PCI_BUS_ID.
-# Les cartes nommees ci-dessous suivent la decision d'allocation #28423 §2.
+# Les cartes nommees ci-dessous suivent la decision d'allocation #28423 §2,
+# revue par l'arbitrage du 2026-12-21 (choix (a)) : comfyui-qwen reste sur la
+# 3090, la 3080 Ti revient a tts-api et au serveur d'embeddings.
+# comfyui-qwen et comfyui-video sont exclusifs sur la 3090 (6-8 Go + 18-20 Go
+# ne tiennent pas dans 24 576 Mio) : c'est vrai de tous les profils qui les
+# mentionnent, ou qu'ils soient sur deux cartes ou sur la meme.
 GPU_PROFILES: Dict[str, Dict[str, Any]] = {
     "image_default": {
         "description": "Profil par defaut - services Image",
         "services_up": ["comfyui-qwen", "forge-turbo"],
         "services_down": ["comfyui-video"],
-        "gpu_0_usage": "comfyui-qwen (6-8 Go au repos) sur RTX 3080 Ti",
-        "gpu_1_usage": "forge-turbo (6-10 Go) sur RTX 3090",
+        "gpu_0_usage": "tts-api (charge a la demande) + serveur d'embeddings vLLM sur RTX 3080 Ti",
+        "gpu_1_usage": "comfyui-qwen (6-8 Go au repos) + forge-turbo (6-10 Go) sur RTX 3090",
     },
     "audio_api": {
         "description": "Notebooks Audio API-only (pas de GPU local requis)",
