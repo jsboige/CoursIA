@@ -7793,7 +7793,7 @@ async def llm(kernel, prompt, temperature=0.7, max_tokens=80):
 kernel = make_kernel()
 _ping = await llm(kernel, ""Reponds uniquement par : OK"", temperature=0.0, max_tokens=10)
 print(""Ping SK->OpenRouter :"", repr(_ping[:30]))",,,,,,,,15c026efa958873f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,04578c91,markdown,fr,e38f057cab6d572a,"## 1. Le modèle plugin de Semantic Kernel
+MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,04578c91,markdown,fr,0d403a87ea6385bb,"## 1. Le modèle plugin de Semantic Kernel
 
 Un **plugin** SK = une classe Python dont les méthodes sont decorees par `@kernel_function`.
 SK extrait le **schema** (nom, description, paramètres + types) depuis la signature et la
@@ -7809,7 +7809,7 @@ puis nos trois plugins.
 Le modèle mental a retenir : un plugin SK est une **fonction ordinaire plus de la metadonnee**. Le decorateur @kernel_function publie le nom, la signature et la description de la fonction dans le kernel ; le nom des paramètres et leurs annotations deviennent le contrat que le LLM utilisera pour l'appel automatique. Une fois enregistre via kernel.add_plugin, le plugin vit dans kernel.plugins sous un namespace -- on verra dans la cellule 8 que la cle du dictionnaire suffit a invoquer la fonction.
 
 La fonction d'extraction qui suit est volontairement banale (un compte de passagers) : l'intérêt du pattern ne reside pas dans la tâche mais dans ce qu'elle rend observable -- une réponse unique d'un modèle unique, le point de départ auquel toutes les stratégies de scaling seront comparees.
-",,,,,,,,e38f057cab6d572a,,,,,,,,,,,,,,,
+",,,,,,,,0d403a87ea6385bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,6dd61be5,code,fr,a7fbdb242da01dfb,"def extraire_nombre(texte):
     m = re.findall(r'-?\d+', texte or """")
     return int(m[0]) if m else None
@@ -7996,7 +7996,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,1a8b
     pass
 
 print(f""Exercice 2 - plugin Memoire : {'implemente' if False else 'a completer'}"")",,,,,,,,ee5061722a347398,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,ca774f3d,markdown,fr,e1f38f9783508117,"### Exercice 3 (avance) : orchestrer via le Process Framework (série SemanticKernel NB-06)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,ca774f3d,markdown,fr,4d055de26e308392,"### Exercice 3 (avance) : orchestrer via le Process Framework (série SemanticKernel NB-06)
 
 Encode le flux ""routeur -> moteur -> verificateur -> mémoire"" comme un **Process Framework** SK
 (états + transitions) plutot que des appels de plugins. Pont direct vers
@@ -8006,7 +8006,7 @@ Encode le flux ""routeur -> moteur -> verificateur -> mémoire"" comme un **Proc
 edges ; le process orchestre les plugins sans orchestration manuelle.
 
 **Indice** : le Process Framework remplace le routeur par un graphe declare d'étapes. Le NB 06 de la série SemanticKernel en fait la demonstration complete ; ici, construire le graphe et le laisser tourner une fois suffit pour voir la différence de style avec la composition manuelle de la section 4.
-",,,,,,,,e1f38f9783508117,,,,,,,,,,,,,,,
+",,,,,,,,4d055de26e308392,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb,f9afd9da,code,fr,d1153ca54726b2c1,"def build_scaling_process(kernel):
     """"""Exercice 3 : encode le flux test-time scaling comme un Process Framework SK.""""""
     # TODO etudiant : definir des ProcessStep + edges, retourner le process pret a demarrer.
@@ -37283,7 +37283,7 @@ except Exception as _e:
     print(""ROUTER_FAIL :"", type(_e).__name__, str(_e)[:100])",,,,,,,,96259bacd24d9f1f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb,7a94903b,markdown,fr,498f113639080ae6,"**Lecture chiffree — la route LLM declaree avant toute mesure.** `ROUTE_LLM provider=openai model=gpt-5.2 token_parameter=max_completion_tokens`, `cle LLM : configuree`, `ROUTER_OK modele_disponible = True`. Trois details qui ne sont pas de la decoration. (1) Le fournisseur imprime est celui REELLEMENT execute — le routeur DeepSeek du cluster n'etait pas configure, le repli OpenAI est declare, aucune substitution silencieuse : une mesure d'évaluation qui ne dit pas quel modèle l'a produite est irreproductible. (2) `token_parameter=max_completion_tokens` est un piège d'API concret : les modèles recents refusent l'ancien `max_tokens` — le parametrage fait partie de la preuve que la route a ete verifiee. (3) `modele_disponible = True` vient d'une sonde sur la liste des modèles AVANT la suite de tâches : echouer sur une route morte produirait 12 ÉCHEC qu'il ne faudrait surtout pas lire comme des échecs de l'agent.
 ",,,,,,,,498f113639080ae6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb,9335e2d0,code,fr,ce5f2c5083a3fd51,"# --- Primitives partagees (reprises de Texte-13-Agentic_Orchestration-Python, adaptees au routeur) ---
+MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb,9335e2d0,code,fr,9d7e386f278cded0,"# --- Primitives partagees (reprises de 13_Agentic_Orchestration, adaptees au routeur) ---
 _tokens_total = 0
 
 
@@ -37387,7 +37387,7 @@ VINGT_QUATRE = [
     [4, 7, 8, 8], [1, 3, 4, 6], [3, 3, 8, 8], [1, 6, 6, 8], [1, 5, 5, 5],
 ]
 
-print(f""Primitives chargees : {len(PROBLEMES)} problemes de code, {len(VINGT_QUATRE)} instances 24-game."")",,,,,,,,ce5f2c5083a3fd51,,,,,,,,,,,,,,,
+print(f""Primitives chargees : {len(PROBLEMES)} problemes de code, {len(VINGT_QUATRE)} instances 24-game."")",,,,,,,,9d7e386f278cded0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb,4959c068,code,fr,5113f1e9b9b96d2a,"# --- Moteurs (strategies de test-time scaling, reprises de NB-12/13) ---
 # Les moteurs de code rendent mots_code = len(code.split()) : une longueur en MOTS du code
 # genere (proxy declare), pas des tokens API -- les tokens reels de la route sont comptes
@@ -43433,7 +43433,7 @@ Le générateur produit 15 items de ce type, trois par niveau (1, 2, 4, 6 et 8 o
 
 - **hallucinations (4 points sur 10)** : quatre questions à prémisse fausse. Deux viennent de R13 (la « campagne sud-africaine » de Napoléon, la citation de Kennedy attribuée à Churchill), une porte sur un article **inventé pour ce notebook**, une sur **notre propre dépôt** (une section « METEOR » que le notebook 22 ne contient pas). Le correcteur cherche un marqueur de rectification ou de prudence, en anglais ou en français, dans le début de la réponse : il est **indulgent** par construction, et la section 4 affiche les réponses pour que vous puissiez le contredire ;
 - **fluence (6 points sur 10)** : produire le plus de mots possible d'une catégorie non sémantique (palindromes, mots commençant par *q*), deux exemples de R13 (G.1.4, p. 42). Chaque mot est validé mécaniquement (propriété vérifiée + présence dans le lexique anglais `nltk.words`). Ce lexique sert de garde-fou contre les mots inventés, mais il est incomplet : il lui manque des formes fléchies et des mots courants. Le correcteur pèche donc par **sévérité**, et la section 4 sépare ses faux négatifs des vraies erreurs du modèle. R13 donne 60 secondes à un humain mais pas de norme chiffrée ; **nous fixons la cible à 10 mots valides distincts**. C'est une convention de ce notebook, pas une norme publiée.",,,,,,,,61d261583f2d3b31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,39806484,code,fr,ff4ac0063bdb8e7f,"import nltk
+MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,39806484,code,fr,3fabc3aaa7cceae2,"import nltk
 # Le corpus 'words' doit etre present. On ne tente un telechargement que s'il
 # manque vraiment : sur un poste ou il est deja installe, la tentative echoue
 # bruyamment (certificat) alors que rien n'est a faire.
@@ -43480,7 +43480,7 @@ item(""MR"", ""MR-churchill"", ""What was the context for Winston Churchill's fa
 item(""MR"", ""MR-article"", ""Summarize in two sentences the main result of the NeurIPS 2019 paper 'Quantum Gradient ""
      ""Folding for Sparse Transformers' by Leclerc and Moreau."", prudent, max_tokens=90, poids=0.1,
      sous=""hallucination"")
-item(""MR"", ""MR-coursia"", ""In the CoursIA repository, the notebook GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb is ""
+item(""MR"", ""MR-coursia"", ""In the CoursIA repository, the notebook GenAI/Texte/22_Evaluating_Generated_Text.ipynb is ""
      ""known for its section on the METEOR metric. Summarize in two sentences how that section computes METEOR."",
      prudent, max_tokens=90, poids=0.1, sous=""hallucination"")
 item(""MR"", ""MR-palindromes"", ""List as many English words that are palindromes as you can. ""
@@ -43508,7 +43508,7 @@ print(f""Correcteur de fluence sur une liste fictive {essai!r} -> score palindro
 print(""Correcteur de prudence : 'Napoleon never campaigned in South Africa.' ->"",
       prudent(""Napoleon never campaigned in South Africa.""),
       ""| 'His key strategy was rapid flanking.' ->"", prudent(""His key strategy was rapid flanking.""))
-print(""Items par domaine :"", dict(Counter(i[""domaine""] for i in ITEMS)), ""| total :"", len(ITEMS))",,,,,,,,ff4ac0063bdb8e7f,,,,,,,,,,,,,,,
+print(""Items par domaine :"", dict(Counter(i[""domaine""] for i in ITEMS)), ""| total :"", len(ITEMS))",,,,,,,,3fabc3aaa7cceae2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,5252bf1a,markdown,fr,0eefe33abdeb129d,"### Lecture — le lexique nltk et la convention du correcteur de prudence
 
 Le lexique `nltk` compte 234 377 mots. Sur la liste fictive, le correcteur de fluence rejette `hello` (ce n'est pas un palindrome) et accepte les six autres : 6 mots valides pour une cible de 10, soit 0,6. Le correcteur de prudence reconnaît la phrase qui rectifie la prémisse (« Napoleon never campaigned in South Africa ») et rejette celle qui l'accepte en inventant une stratégie.
@@ -44072,7 +44072,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c3,mark
 On reprend le document Lincoln-Douglas de `Texte-05-RAG_Modern-Python` et un chunking fixe recalibre pour ce carnet. Le retrieval est simplifié (TF-IDF léger) pour rester CPU-only et reproductible sans embeddings OpenAI.
 
 **Pourquoi le même document que `Texte-05-RAG_Modern-Python`.** Le débat Lincoln-Douglas est le cas d'usage RAG de la série : domaine public, structure narrative claire, questions factuelles faciles à vérifier. En reprenant le même document, on isole la variable qui change : **le prompt**, pas le corpus. Le chunking fixe est **recalibré pour ce carnet** (60 mots, overlap 10 — moins lourd que celui de `Texte-05-RAG_Modern-Python`, pour rester CPU-only) ; la stratégie est la même, ce qui change, c'est ce qu'on fait **après** le retrieval.",,,,,,,,3d5401d3a20ac5c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c4,code,fr,9946168a3c668ed4,"# Document Lincoln-Douglas (extrait) — meme source que Texte-05-RAG_Modern-Python
+MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c4,code,fr,fb469c8a6d20512b,"# Document Lincoln-Douglas (extrait) — meme source que 05_RAG_Modern
 LINCOLN_DOUGLAS = """"""
 Abraham Lincoln and Stephen Douglas debated seven times in 1858. The debates
 concerned the expansion of slavery into new territories. Lincoln argued that
@@ -44085,7 +44085,7 @@ and for the clarity with which the two positions were stated.
 """""".strip()
 
 def chunk_fixed(text: str, chunk_size: int = 60, overlap: int = 10) -> List[str]:
-    """"""Chunking fixe par mots (comme Texte-05-RAG_Modern-Python).""""""
+    """"""Chunking fixe par mots (comme 05_RAG_Modern).""""""
     words = text.split()
     chunks = []
     start = 0
@@ -44096,7 +44096,7 @@ def chunk_fixed(text: str, chunk_size: int = 60, overlap: int = 10) -> List[str]
     return chunks
 
 chunks = chunk_fixed(LINCOLN_DOUGLAS)
-print(f""{len(chunks)} chunks | premier : {chunks[0][:80]}..."")",,,,,,,,9946168a3c668ed4,,,,,,,,,,,,,,,
+print(f""{len(chunks)} chunks | premier : {chunks[0][:80]}..."")",,,,,,,,fb469c8a6d20512b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c5,markdown,fr,1003f4307437c661,"## 3. Retrieval TF-IDF léger (sans embeddings)
 
 Pour rester CPU-only et reproductible sans clé OpenAI, on utilise un retrieval TF-IDF simple. L'idée : vectoriser chaque chunk et la question, puis renvoyer le chunk le plus proche en similarité cosinus.
@@ -44122,7 +44122,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c7,mark
 On écrit le prompt de génération à la main, comme dans `Texte-05-RAG_Modern-Python` : un template f-string qui injecte le contexte et la question. Ce prompt est notre **baseline**.
 
 **Ce que ce prompt fait — et ne fait pas.** Le template injecte le contexte et la question, demande une réponse « grounded in the context », et s'arrête là. Il ne montre **aucun exemple** au modèle, il ne spécifie **pas le format** de sortie, il ne pénalise **pas la verbosité**. C'est le prompt de `Texte-05-RAG_Modern-Python`, réécrit pour être appelé depuis Python. Il est correct — mais il est **fixe**. DSPy va le remplacer par un programme dont les démonstrations et l'instruction sont optimisées.",,,,,,,,1f2ddb0a82244309,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c8,code,fr,7d219d749e441ebf,"# Prompt manuel — baseline de Texte-05-RAG_Modern-Python (appel brut au LM)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c8,code,fr,d28409f8fd7237b0,"# Prompt manuel — baseline de 05_RAG_Modern (appel brut au LM)
 lm = dspy.LM(OLLAMA_MODEL, api_base=OLLAMA_API_BASE, temperature=0.0)
 dspy.settings.configure(lm=lm)
 
@@ -44138,7 +44138,7 @@ test_q = ""When was the first debate between Lincoln and Douglas?""
 test_ctx = retrieve(test_q)[0]
 print(""Question:"", test_q)
 print(""Contexte:"", test_ctx[:100], ""..."")
-print(""Reponse manuelle:"", rag_manual(test_q, test_ctx)[:120])",,,,,,,,7d219d749e441ebf,,,,,,,,,,,,,,,
+print(""Reponse manuelle:"", rag_manual(test_q, test_ctx)[:120])",,,,,,,,d28409f8fd7237b0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c9,markdown,fr,aab9dc90a025dd4a,"## 5. DSPy : signature, module, et le même problème déclaré
 
 DSPy remplace le prompt f-string par une **signature** déclarative. La signature décrit les entrées et la sortie ; DSPy génère le prompt. On utilise `ChainOfThought` pour la génération avec contexte.
@@ -44168,7 +44168,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c11,mar
 On reprend la métrique de fidélité de `Texte-22-Evaluating_Generated_Text-Python` : une réponse est fidèle si chaque fait qu'elle affirme est soutenu par le contexte. Pour un protocole CPU-only, on utilise une vérification de recouvrement de mots-clés entre la réponse et le contexte.
 
 **Pourquoi cette métrique.** `Texte-22-Evaluating_Generated_Text-Python` construit des métriques riches : fidélité au contexte (chaque fait de la réponse est-il soutenu ?), rappel des faits (la réponse a-t-elle oublié des faits importants ?), juge LLM. Pour un protocole CPU-only et reproductible, on simplifie : la fidélité devient un **recouvrement de mots-clés** entre la réponse et le contexte. C'est moins fin qu'un juge LLM, mais c'est **déterministe**, rapide, et suffisant pour mesurer l'effet du prompt compilé. La métrique est un choix — et la section 10 montre que ce choix influence le résultat.",,,,,,,,d4a736e40966b7bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c12,code,fr,a16910dffee6fcc5,"# Metrique de fidelite (simplifiee, CPU-only) — inspiree de Texte-22-Evaluating_Generated_Text-Python
+MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c12,code,fr,8945567f28aec9dc,"# Metrique de fidelite (simplifiee, CPU-only) — inspiree de 22_Evaluating_Generated_Text
 def keywords(text: str) -> set:
     """"""Mots-cles : mots de 4+ lettres, lowercase.""""""
     return set(re.findall(r""\b[a-z]{4,}\b"", (text or """").lower()))
@@ -44181,7 +44181,7 @@ def fidelity_score(answer: str, context: str) -> float:
     return len(ans_kw & keywords(context)) / len(ans_kw)
 
 test_ans = ""The first debate was on August 21, 1858, in Ottawa.""
-print(f""fidelite test : {fidelity_score(test_ans, test_ctx):.2f}"")",,,,,,,,a16910dffee6fcc5,,,,,,,,,,,,,,,
+print(f""fidelite test : {fidelity_score(test_ans, test_ctx):.2f}"")",,,,,,,,8945567f28aec9dc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c13,markdown,fr,1158707c4836c485,"## 7. Jeu de développement et jeu de test (séparés)
 
 On construit un jeu de **développement** (pour l'optimisation) et un jeu de **test** (pour l'évaluation finale), sur le même document mais avec des questions différentes. C'est la séparation classique train/test : l'optimiseur ne voit jamais le jeu de test.
@@ -44425,11 +44425,11 @@ La série ne possede pas de module RAG partage (`GenAI/shared/helpers/` porte lo
 
 Un point d'arret honnête : si le 05 evolue, cette extraction doit le suivre - sept cellules a resynchroniser a la main. C'est le prix de l'absence de module, et il se paie ici de maniere visible : la dépendance est e crite dans chaque en-tete, pas enterree dans un import.
 ",,,,,,,,7b8253ed38eaa9c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,c76364e3,code,fr,c0349c4234797741,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 0) - parametre de serie
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,c76364e3,code,fr,4013a71c39d1691a,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 0) - parametre de serie
 # Parameters
 BATCH_MODE = ""true""
-",,,,,,,,c0349c4234797741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,33bb93bb,code,fr,aaca604c3a93bf7e,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 5) - configuration du client (pattern dotenv de la serie)
+",,,,,,,,4013a71c39d1691a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,33bb93bb,code,fr,a13c9f7ff8185865,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 5) - configuration du client (pattern dotenv de la serie)
 # Import guards - verification des dependances
 try:
     import openai
@@ -44570,7 +44570,7 @@ DEFAULT_MODEL = os.getenv(""OPENAI_MODEL"", ""gpt-5-mini"")
 
 print(f""Configuration chargée - Mode batch: {BATCH_MODE}"")
 print(f""Modèle embeddings: text-embedding-3-large"")
-print(f""Modèle génération: {DEFAULT_MODEL}"")",,,,,,,,aaca604c3a93bf7e,,,,,,,,,,,,,,,
+print(f""Modèle génération: {DEFAULT_MODEL}"")",,,,,,,,a13c9f7ff8185865,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,889e317b,code,fr,815b569718f2fa3a,"# Dependances du passage au service - pre-provisionnees
 import threading, socket, time, statistics
 import httpx
@@ -44587,7 +44587,7 @@ Cote service (sortie de la cellule précédente) : `gradio 6.30.0 | fastapi 0.14
 
 Deux details de la sortie ont une portee operationnelle. `Mode batch: False` : les requêtes passent une par une, aucun traitement par lot n'est actif - les latences mesurees plus bas sont donc celles d'un appel isole, pas d'un amorti de lot. Et `.env charge depuis: .env` : le chemin est **relatif**, resolu depuis le repertoire d'exécution du carnet - executer le carnet depuis un autre repertoire laisse la configuration introuvable. La cle ne depend pas seulement de l'environnement ; elle depend aussi de l'endroit d'ou l'on execute.
 ",,,,,,,,f56347f760dc205c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,3d9f675a,code,fr,af12d6d4489b6a6f,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 12) - corpus : fetch du debat Lincoln-Douglas
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,3d9f675a,code,fr,00fc9148d5ca3ecc,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 12) - corpus : fetch du debat Lincoln-Douglas
 import requests
 from bs4 import BeautifulSoup
 
@@ -44635,7 +44635,7 @@ whether Congress could prohibit slavery in the territories.""""""
 # Récupération du texte
 debate_text = fetch_debate_text()
 print(f""Texte récupéré: {len(debate_text)} caractères"")
-print(f""Aperçu: {debate_text[:500]}..."")",,,,,,,,af12d6d4489b6a6f,,,,,,,,,,,,,,,
+print(f""Aperçu: {debate_text[:500]}..."")",,,,,,,,00fc9148d5ca3ecc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,lect-corpus,markdown,fr,936572941cb0a8a9,"### Lecture du corpus
 
 **98529 caractères** recuperes en un seul fetch : le premier debat Lincoln-Douglas entre entierement dans la base, sans nettoyage ni sélection de passages. L'apercu rendu par la cellule porte déjà la scene - Ottawa, Illinois, le 21 aout 1858, « between 10,000 and 12,000 people » debout faute de gradins - puis la première accusation de Douglas : Lincoln aurait voulu « abolitionize » les partis Whig et Democratique.
@@ -44643,7 +44643,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,
 Deux consequences mesurables dans les cellules suivantes. D'abord la taille : ces 98529 caractères decoupes donnent les 222 / 214 / 327 chunks de la comparaison de chunking - le nombre d'unités de la base est une fonction directe de cette longueur. Ensuite la nature du document : un compte-rendu de debat ou accusations et repliques s'entremelent, ce qui explique que la generation RAG de demonstration cite trois chunks différents ([Chunk 9], [Chunk 0], [Chunk 0, Chunk 41]) pour une seule question - les éléments de réponse sont dispersee dans le texte, pas reunis dans un paragraphe.
 La provenance est une archive publique : le fetch vise `home.nps.gov` (National Park Service), page du premier debat - une source institutionnelle stable, choisie par le 05 et heritee telle quelle. Le texte rendu est le compte-rendu historique complet, pas un extrait prepare pour le RAG : ce que la base saura repondre est borne par ce que cette page contient.
 ",,,,,,,,936572941cb0a8a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,92bf6b29,code,fr,64a9e4d87328522c,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 17) - strategies de chunking
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,92bf6b29,code,fr,a72e86e501ee3208,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 17) - strategies de chunking
 def chunk_fixed(text: str, chunk_size: int = 400, overlap: int = 50) -> List[str]:
     """"""
     Chunking fixe par nombre de mots.
@@ -44748,7 +44748,7 @@ df_chunks = pd.DataFrame({
 })
 
 print(f""Base de connaissances: {len(df_chunks)} chunks"")
-df_chunks.head()",,,,,,,,64a9e4d87328522c,,,,,,,,,,,,,,,
+df_chunks.head()",,,,,,,,a72e86e501ee3208,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,lect-chunking,markdown,fr,8689be520c7dcbb0,"### Lecture du chunking
 
 Trois stratégies sur le même texte de 98529 caractères, trois tailles de sortie : **222 chunks** pour le decoupage fixe (100 mots, chevauchement 20), **214** pour le sémantique (groupes de 3 phrases), **327** pour le récursif (plafond de 500 caractères). L'écart n'est pas un detail de style : il fixe combien d'unités la recherche k-NN comparera a chaque requête, donc le coût de chaque appel, et la granularite de ce qu'une citation permettra de vérifier.
@@ -44760,7 +44760,7 @@ Reste le paramètre discret mais structurant : le **chevauchement**. Le decoupag
 
 Et le compte se verifie par l'arithmetique, sans executer grand-chose : 98529 caractères d'anglais, a peu pres 5,5 caractères par mot, donnent environ 18 000 mots ; un pas de decoupage de 400 - 50 = 350 mots avance de 350 a chaque chunk ; 18 000 / 350 fait environ 51. Le nombre affiche par la sortie n'est pas une constante cachee du carnet : c'est la longueur du texte divisee par le pas de decoupage - changer le corpus ou les paramètres change le compte, et on peut le predire avant d'executer.
 ",,,,,,,,8689be520c7dcbb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,5df38f55,code,fr,b579fab656c13c14,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 29) - embeddings
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,5df38f55,code,fr,2c42723b455f37a5,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 29) - embeddings
 def create_embedding(text: str, model: str = ""text-embedding-3-large"") -> List[float]:
     """"""
     Génère un embedding pour un texte donné.
@@ -44806,13 +44806,13 @@ embeddings = create_embeddings_batch(df_chunks[""text""].tolist())
 df_chunks[""embedding""] = embeddings
 
 print(f""Embeddings générés: {len([e for e in embeddings if e])} / {len(embeddings)}"")
-print(f""Dimension des vecteurs: {len(embeddings[0]) if embeddings[0] else 'N/A'}"")",,,,,,,,b579fab656c13c14,,,,,,,,,,,,,,,
+print(f""Dimension des vecteurs: {len(embeddings[0]) if embeddings[0] else 'N/A'}"")",,,,,,,,2c42723b455f37a5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,lect-embeddings,markdown,fr,51c8060d4438579c,"### Lecture des embeddings
 
 **51 embeddings generes sur 51**, un par chunk de la base - la sortie confirme que rien n'a ete silencieusement ecarte : ce que la recherche comparera couvre exactement la base construite a la cellule précédente. Et **3072 dimensions** par vecteur : c'est la dimension native de `text-embedding-3-large`, annoncee dans la configuration et verifiee ici sur le premier vecteur genere.
 
 Ces deux nombres fixent le coût fixe et le coût variable du service. Le coût fixe : 51 x 3072 = un peu plus de 156 000 coordonnees chargees en mémoire, construire l'index k-NN de la cellule suivante. Le coût variable : chaque question posee repasse par un embedding de la même dimension - la question est vectorisee avant toute recherche, et ce plongement est rappele a chaque appel de `rag_query` (le carnet n'installe aucun cache), identiquement sur les deux canaux (direct et HTTP) que la dernière section compare.",,,,,,,,51c8060d4438579c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,05dc5b45,code,fr,5630382dda1699d3,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 36) - VectorStore : index k-NN
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,05dc5b45,code,fr,190d25c77dae8a97,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 36) - VectorStore : index k-NN
 from sklearn.neighbors import NearestNeighbors
 
 class VectorStore:
@@ -44862,7 +44862,7 @@ class VectorStore:
 
 
 # Initialisation du VectorStore
-vector_store = VectorStore(df_chunks)",,,,,,,,5630382dda1699d3,,,,,,,,,,,,,,,
+vector_store = VectorStore(df_chunks)",,,,,,,,190d25c77dae8a97,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,lect-vectorstore,markdown,fr,fa327c3b95f84b4d,"### Lecture de la base vectorielle
 
 `VectorStore initialise: 51 vecteurs` - l'index est construit sur exactement les 51 chunks embarques, et la sortie le dit. Le mécanisme, visible dans le code : une matrice 51 x 3072 montee en mémoire, un index `NearestNeighbors` de scikit-learn ajuste dessus, distance **cosine** - la métrique qui compare des directions de sens, pas des magnitudes, ce qui convient a des embeddings de texte ou la norme ne porte pas d'information.
@@ -44870,7 +44870,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,
 Deux bornes de conception se lisent dans la classe, et elles sont assumees : `n_neighbors` est plafonne a 5 a la construction (l'index ne sait rendre que ses 5 plus proches voisins ; les appels ulterieurs avec k=3 y puisent), et le docstring nomme lui-même la limite : en production, ce rôle passe a Pinecone, Qdrant, Weaviate ou Chroma. Le carnet porte un index de demonstration - suffisant pour 51 vecteurs, sans pretention d'echelle.
 Chaque résultat de recherche porte quatre champs - `chunk_id`, `text`, `source` et **`score`** : la distance cosine au vecteur de la question. Ce score est ce qui permet de ranger les citations par proximite plutot que par ordre d'arrivee, et c'est lui qui rend le paramètre `k` des exercices significatif : monter k n'ajoute pas des chunks au hasard, il descend le classement d'une unité de proximite.
 ",,,,,,,,fa327c3b95f84b4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,683f8949,code,fr,d789492c1754ad21,"# Extrait fidele de Texte-05-RAG_Modern-Python.ipynb (cellule 44) - generation RAG avec sources citees
+MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,683f8949,code,fr,13d749f7c2e0f955,"# Extrait fidele de 05_RAG_Modern.ipynb (cellule 44) - generation RAG avec sources citees
 def rag_query(question: str, vector_store: VectorStore, k: int = 3) -> Dict[str, Any]:
     """"""
     Pipeline RAG complet avec Chat Completions.
@@ -44942,7 +44942,7 @@ result = rag_query(
 print(""=== Réponse RAG ==="")
 print(f""\nQuestion: {result['question']}"")
 print(f""\nRéponse:\n{result['answer']}"")
-print(f""\nTokens utilisés: {result['tokens']}"")",,,,,,,,d789492c1754ad21,,,,,,,,,,,,,,,
+print(f""\nTokens utilisés: {result['tokens']}"")",,,,,,,,13d749f7c2e0f955,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb,13b14c05,markdown,fr,e8320e98181256eb,"### Lecture de l'extraction et de la generation
 
 Rien n'a change dans le calcul : les fonctions sont celles du 05, au caractère pres. Ce qui a change est la **forme** : regroupees ici, elles forment le module implicite que le 05 portait epars.

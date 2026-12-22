@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_from": "9f33d21b3b91bfab5830ccc83a671362129aa7fd",
+  "generated_from": "902aa0418236e38a126b5ad493a335b21a549cb3",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 24390,
+    "tracked_files": 24376,
     "notebooks": 2739,
     "dependency_files": 59,
     "curriculum_dependency_files": 51,

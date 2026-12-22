@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2349. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2378. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -198,27 +198,27 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 21 | 14 % |
 | Compression | 142 / 142 | 23 / 33 | 69 % |
-| GameTheory | 194 / 194 | 57 / 292 | 19 % |
+| GameTheory | 194 / 194 | 57 / 295 | 19 % |
 | IIT | 62 / 62 | 10 / 172 | 5 % |
-| Planners | 111 / 111 | 26 / 33 | 78 % |
+| Planners | 111 / 111 | 26 / 34 | 76 % |
 | Probas | 135 / 135 | 34 / 121 | 28 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 44 | 6 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 51 | 5 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 13 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
-| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 101 | 23 % |
-| SciencesCalcul (`sciencescalcul-physique-echelles`) | 48 / 48 | 9 / 9 | complète |
+| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 104 | 23 % |
+| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 9 | complète |
 | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 24 / 24 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 8 | complète |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
 | Search | 121 / 121 | 26 / 241 | 10 % |
 | SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 51 | 15 % |
-| SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
+| SymbolicAI (`tweety`) | 26 / 26 | 5 / 39 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
 
 
-Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
+Notes de mesure : `sciencescalcul-physique` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire ; `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
 
 <!-- COVERAGE-INVENTAIRE-DISQUE:END -->
 
