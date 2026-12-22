@@ -13,11 +13,11 @@ description: Reference for MCP Jupyter tools (kernel management, cell execution,
 | Batch execution (Python) | `scripts/notebook_tools/notebook_tools.py execute` | Papermill CLI, simpler |
 | Structure analysis | `scripts/notebook_tools/notebook_helpers.py list --verbose` | Local, instant |
 | Find enrichment gaps | `NotebookHelper.find_cells_needing_enrichment()` | Python API |
-| Cell-by-cell .NET execution | **MCP** `execute_on_kernel` | Only option (Papermill blocked) |
+| .NET execution | **Papermill** `.net-csharp` (preferred) ; **MCP** `execute_on_kernel` cell-by-cell for `#!import` | Papermill works for .NET (SW-3, 50/50) ; `#!import` cells need MCP |
 | Interactive debugging | **MCP** `manage_kernel` + `execute_on_kernel` | Live kernel state |
 | Notebook read/write via API | **MCP** `read_cells`, `add_cell` | Remote/programmatic |
 
-**Rule**: Prefer local scripts for Python notebooks. Use MCP for .NET kernels and interactive sessions. See `notebook-helpers` skill for full script reference.
+**Rule**: Prefer local scripts for Python notebooks. Use Papermill `.net-csharp` for .NET notebooks and MCP cell-by-cell only for `#!import` cells and interactive sessions. See `notebook-helpers` skill for full script reference.
 
 ## Available MCP Tools
 
@@ -63,9 +63,9 @@ execute_on_kernel(kernel_id="...", mode="notebook_cell", path="notebook.ipynb", 
 manage_kernel(action="stop", kernel_id="...")
 ```
 
-### .NET notebooks - Cell-by-cell ONLY
+### .NET notebooks - Papermill preferred, MCP cell-by-cell for `#!import`
 
-**IMPORTANT**: Papermill does NOT work with .NET notebooks. Always use cell-by-cell.
+**Papermill** with kernel `.net-csharp` is preferred (verified SW-3, 50/50 cells, cf [notebook-conventions.md](../../rules/notebook-conventions.md)). Use MCP cell-by-cell only for notebooks with `#!import` cells (Papermill does not process them).
 
 ```python
 manage_kernel(action="start", kernel_name=".net-csharp")
@@ -88,7 +88,7 @@ manage_kernel(action="stop", kernel_id="...")
 | Problem | Workaround |
 |---------|------------|
 | Papermill + `#!import` | Use cell-by-cell execution |
-| Papermill + .NET kernels | Kernel hangs at startup; use cell-by-cell |
+| Papermill + .NET kernel cold start | May hang 30-60s at startup; retry once, then fall back to cell-by-cell |
 | .NET cold start timeout | Normal (30-60s); retry once |
 | Async progress values incorrect | Known bug; ignore progress numbers |
 | Kernel unresponsive after failed Papermill | Stop and restart kernel |

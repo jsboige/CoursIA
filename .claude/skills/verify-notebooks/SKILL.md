@@ -24,7 +24,7 @@ Verify and test Jupyter notebooks in the CoursIA repository.
 4. **Execute tests**:
    - **Python (preferred)**: `python scripts/notebook_tools/notebook_tools.py execute {target} --timeout 300`
    - **Python (alternative)**: `python scripts/notebook_tools/notebook_helpers.py execute {path} --verbose` (cell-by-cell with output)
-   - **.NET**: MCP cell-by-cell only (see `mcp-jupyter` skill) - Papermill does NOT work
+   - **.NET**: Papermill `.net-csharp` preferred ; MCP cell-by-cell for `#!import` cells (see `mcp-jupyter` skill)
 5. **Analyze errors** - `python scripts/notebook_tools/notebook_helpers.py list {path} --verbose` to inspect failed cells
 6. **If --fix**: Use notebook-cell-iterator agent (model: sonnet) for targeted cell corrections (max 3 attempts)
 7. **Generate summary report**

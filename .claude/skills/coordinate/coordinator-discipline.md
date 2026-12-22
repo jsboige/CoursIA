@@ -56,7 +56,7 @@ La production des lanes et la digestion (CI, reviews, merges) sont **deux pipeli
 
 Le compte `myia-ai-01` **a** le droit `MergePullRequest` sur `jsboige/CoursIA` (verifie firsthand 2026-08-08 : 6 merges consecutifs sans aucun `gh auth switch`). Le `404` sur la protection de branche (#9991) dit que `jsboige` est requis pour **lire/modifier cette protection**, PAS pour merger.
 
-Quand 1+ PR(s) CLEAN MERGEABLE + APPROVED s'accumulent : merger directement sous `myia-ai-01` (`gh pr merge <N> --squash`), puis post dashboard ack. **Pas** de "pending user merge". Reserver `gh auth switch -u jsboige` aux operations qui l'exigent : protection de branche, PRs etudiantes. **JAMAIS `--delete-branch`** au merge (incident #10093). **Exception** : PR notebook -> regle H.4 (`git checkout` + Papermill local + verify `execution_count`) AVANT merge.
+Quand 1+ PR(s) CLEAN MERGEABLE + APPROVED s'accumulent : merger directement sous `myia-ai-01` (`gh pr merge <N> --squash`), puis post dashboard ack. **Pas** de "pending user merge". Reserver `gh auth switch -u jsboige` aux operations qui l'exigent : protection de branche. Le merge des PRs etudiantes n'en fait plus partie (exception retiree, Q16) : il passe par le jeton epinge par commande (cf [student-pr-reviews.md](../pr-review/student-pr-reviews.md)). **JAMAIS `--delete-branch`** au merge (incident #10093). **Exception** : PR notebook -> regle H.4 (`git checkout` + Papermill local + verify `execution_count`) AVANT merge.
 
 Workflow batch merge + note historique : [§2.1](../../../docs/reference/secrets-and-coord-detail.md#21-merge-actif-directement-sous-myia-ai-01).
 
@@ -110,7 +110,7 @@ Mandat 2026-06-26 + 4 mecanismes : [§2.5](../../../docs/reference/secrets-and-c
 | Routable a l'adjoint | JAMAIS (reste au coordinateur) |
 |---|---|
 | Verification pre-fermeture de l'urne `delivered`, et **la fermeture** (`gh issue close`) sur un dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE` — le sien ou celui du secretariat — apres une lecture G.9 | La fermeture **sans** dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE`, et celle des EPICs fermes sur PR |
-| Preflight de PR (body/comments/reviews/threads/diff/checks) | Le merge (`gh auth switch` + merge reste ai-01) |
+| Preflight de PR (body/comments/reviews/threads/diff/checks) | Le merge (jeton épinglé par commande + merge reste ai-01) |
 | Recalcul firsthand d'un verdict ou d'une metrique contestee | Toute decision de perimetre/design-gate |
 
 Les autres reserves — reviews `APPROVED`/`CHANGES_REQUESTED`, `[OVERRIDE]`/HOLD G-VAR/batch-close, PRs d'eleves, arbitrages inter-lanes, decisions de politique de flotte — sont celles de [coordinate-adjoint](../coordinate-adjoint/SKILL.md), dont la liste « Restent reserves a ai-01 » fait foi. Cette regle enonce la meme decision de fermeture ; elle ne la reecrit pas.

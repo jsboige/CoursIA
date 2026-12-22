@@ -46,7 +46,7 @@ Signaler factuellement un manque (sans question) : "Le notebook 03 n'est pas fin
 
 - Template PR peut rester vide / non coche.
 - Checks CI rouges OK (`notebook-execution-required`, `catalog-drift` visent les contributeurs internes).
-- Merge ai-01 : `gh auth switch -u jsboige` + `gh pr merge <N> --admin --squash` (admin override bypasse required checks rouges).
+- Merge ai-01 : jeton epinge par commande — `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash` (admin override bypasse required checks rouges ; jamais `gh auth switch`).
 - Corriger soi-meme les petits defauts (typo, output manquant) plutot que renvoyer l'etudiant.
 - CHANGES_REQUESTED reserve : code qui ne tourne pas du tout, TP hors-sujet, fichier essentiel manquant.
 
@@ -108,5 +108,5 @@ Lignes 9-13 d'origine, verbatim :
 Ligne 19 d'origine, verbatim (renvois de forme, conservés ici) :
 
 ```text
-Template vide + CI rouges = OK. Merge admin via `gh auth switch -u jsboige`. Format public + bypass + workflow : cf [detail](../../docs/reference/student-pr-reviews-detail.md).
+Template vide + CI rouges = OK. Merge admin : `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash`. Format public + bypass + workflow : cf [detail](../../docs/reference/student-pr-reviews-detail.md).
 ```

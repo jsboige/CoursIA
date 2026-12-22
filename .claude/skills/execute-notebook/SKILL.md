@@ -38,7 +38,7 @@ python scripts/notebook_tools/notebook_helpers.py execute {path} --cell 5 --time
 - `manage_kernel(action="start", kernel_name="python3")` + `execute_on_kernel`
 
 ### .NET (kernel: .net-csharp)
-- **MCP cell-by-cell ONLY** - Papermill and local scripts do NOT work with .NET kernels
+- **Papermill `.net-csharp` preferred** (verified SW-3, 50/50 cells) ; **MCP cell-by-cell** for notebooks with `#!import` cells
 - CRITICAL: Set working directory first with `SetCurrentDirectory()`
 - See `mcp-jupyter` skill for detailed .NET patterns
 
