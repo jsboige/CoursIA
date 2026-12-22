@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: d5b06483076af008616f8050e9420f03f7eb2d1d
+csharp_sha: 69a7fc0a4140e6ba36f1d85c140ed78ac10a6c56
+content_python_sha: 3d20b77a60f5e12c9b837019db50375cfa8adcdd4e5bc27bc1cde79f57935bc3
+content_csharp_sha: 154136fa0d16dd299714c9bcd3c72ee23f340d68e560dfdcbab8516d53c1a69c
+reason: Meme curriculum avec premier depart (0,6) mesure depuis le vrai depart sur
+  une copie de la table, meme conclusion qu il y ralentit l apprentissage alors que
+  les deux faconnages l accelerent, et le KL n est presente comme shaping potentiel
+  d aucun cote. Les seuils different (576 en Python, 537 en C#) par les tirages.
+audit_kind: manual
