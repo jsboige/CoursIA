@@ -48,17 +48,17 @@
           pattern: "standard / modernisation : supermodulaire=True  \\| differences croissantes=True  \\| violations=\\((\\d+), (\\d+)\\)"
           transform: text
     - id: cournot_violations
-      description: "Premiere composante du compteur de violations de Cournot"
+      description: "Seconde composante du compteur de violations de Cournot (differences croissantes)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 5
-          pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\((\\d+), (\\d+)\\)"
+          pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\(\\d+, (\\d+)\\)"
           transform: int
         rust:
           cell: 5
-          pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\((\\d+), (\\d+)\\)"
+          pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\(\\d+, (\\d+)\\)"
           transform: int
     - id: adoption_br
       description: "Correspondance de meilleure reponse de l'adoption (compléments)"
@@ -251,10 +251,10 @@
           absent: >-
             La figure du diagramme de Hasse cote Python est dessinee avec
             Matplotlib sans nombre d'aretes imprime ; le comptage est une
-            grandeur propre a la sortie Rust (assert 6). Cote declare ABSENT.
+            grandeur propre a la sortie Rust (5 aretes). Cote declare ABSENT.
         rust:
           cell: 20
-          pattern: "Aretés du diagramme de Hasse \\((\\d+) arêtes\\) :"
+          pattern: "Arêtes du diagramme de Hasse \\((\\d+) arêtes\\) :"
           transform: int
     - id: exercise1_stub
       description: "Stub de l'exercice 1 conserve (a completer, sans solution)"
