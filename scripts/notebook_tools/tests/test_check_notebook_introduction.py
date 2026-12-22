@@ -379,7 +379,7 @@ def test_main_uses_merge_base_when_base_advances_after_divergence(
         )
         return result.stdout.strip()
 
-    git("init")
+    git("init", "-b", "main")
     git("config", "user.name", "Notebook guard test")
     git("config", "user.email", "notebook-guard-test@example.invalid")
     notebook = tmp_path / "Carnet.ipynb"
