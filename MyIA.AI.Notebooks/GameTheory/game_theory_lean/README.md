@@ -322,7 +322,7 @@ pour éviter de retélécharger `~3 GB` à chaque incrément.
 - [`lean_game_defs/README.md`](../lean_game_defs/README.md) — la couche
   introductive (pas un Lake, juste des définitions à copier-coller)
 - [`scripts/README.md`](../scripts/README.md) — configuration du kernel
-  Lean 4 WSL
+  Lean 4 `lean4-wsl`
 - [`.claude/rules/lean-merge-discipline.md`](../../../.claude/rules/lean-merge-discipline.md) —
   règle **HARD** : `lake build SUCCESS` local avant merge + BG iter
   systématique post-PR/msg po-2026
