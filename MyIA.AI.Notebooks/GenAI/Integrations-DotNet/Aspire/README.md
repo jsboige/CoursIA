@@ -93,7 +93,7 @@ Prévoyez le SDK .NET 10, un noyau C# .NET Interactive et la restauration des pa
 ### Avant de lancer les AppHosts
 
 - **Chemins.** Dans le 01, faites pointer `NbDir` vers `MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire`. Pour les deux expériences Whisper, vérifiez que `repoRoot` atteint bien la racine contenant `docker-configurations`. Depuis le dossier de chaque AppHost, il faut remonter de cinq niveaux. Les chemins relatifs présents dans les fichiers en remontent quatre.
-- **Plateforme.** Les premiers lanceurs utilisent des commandes Windows. Le 10 cherche `pnpm.cmd` dans le dossier npm de l'utilisateur et le 11 construit un chemin vers `dotnet.exe`. Adaptez ces chemins sur un autre système. Si Aspire ne détecte pas un SDK installé pour votre seul compte, vérifiez sa présence dans le `PATH` du terminal.
+- **Plateforme.** Les lanceurs des carnets 01, 02 et 11 appellent `aspire.cmd`, et le 11 construit aussi un chemin vers `dotnet.exe` : ce sont des commandes Windows, à adapter sur un autre système. Le 10 choisit la bonne forme d'`aspire` et de `pnpm`. Sous Linux et macOS, `pnpm` doit être dans le `PATH`. Si Aspire ne détecte pas un SDK installé pour votre seul compte, vérifiez sa présence dans le `PATH` du terminal.
 - **Whisper.** Les configurations du 01 et du 02 sélectionnent respectivement les périphériques CUDA 0 et 1. Vérifiez le choix sur votre machine et la disponibilité de l'image `whisper-api-whisper-api:latest`. L'authentification est désactivée pour ce service de démonstration. Gardez-le sur une machine isolée et ne l'exposez pas au réseau public.
 
 Une fois ces points vérifiés, voici le cycle de vie du premier AppHost depuis la racine du dépôt.

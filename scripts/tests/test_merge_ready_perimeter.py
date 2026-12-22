@@ -127,13 +127,18 @@ def test_une_tete_inconnue_bloque_le_merge():
     assert "tete-inconnue" in detail
 
 
-def test_le_nom_du_check_est_celui_du_workflow_heberge():
-    """Le nom doit rester celui que publie le workflow (surface officielle)."""
+def test_le_nom_du_check_est_celui_du_garde_publie():
+    """Le nom doit rester celui du job d'origine ET du garde de la voie rapide,
+    qui le publie depuis #25510."""
+    registry = (
+        REPO_ROOT / "scripts" / "ci" / "fast_lane_registry.d" / "pilot.yaml"
+    ).read_text(encoding="utf-8")
+    assert f'name: "{PERIM}"' in registry
     workflow = (
         REPO_ROOT / ".github" / "workflows" / "perimeter-review-guard.yml"
     ).read_text(encoding="utf-8")
     assert PERIM in workflow
-    assert "ubuntu-latest" in workflow, "le garde reste sur l'heberge"
+    assert "ubuntu-latest" in workflow, "la re-mesure manuelle reste hebergee"
 
 
 @pytest.mark.parametrize("blocking,detail", [
