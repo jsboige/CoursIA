@@ -1,8 +1,8 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: e7ef1abdd2230ab3d0dc43bba9fa06ab17d10dbb
+python_sha: 75418f022c41227bfada653e17d08417f3240fda
 csharp_sha: 2d6e750ea3902121b614d6f770a3007e572e7cf2
-content_python_sha: d4583d5c3b8777371fa9a059a3a67aa955db55249d320385cabf864ecfdb95c8
+content_python_sha: fcf29cb1c4e8cf777da4b6a13c21a0b9256501a021f6badf41d559d5faea8055
 content_csharp_sha: ef4104810351c7b79e78cced9d186d95ba7184c6b46daa445e541a7e90cfa7a8
 reason: Memes corrections des deux cotes, << s p o >> vise a remplacer les quatre
   triplets auxiliaires par un seul rdf-reifies par fait et non zero. Les autres retouches
