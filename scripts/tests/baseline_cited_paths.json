@@ -26,11 +26,6 @@
       "target": ".github/codeql/codeql-config.yml"
     },
     {
-      "source": ".claude/rules/model-delegation.md",
-      "surface": "md-prose",
-      "target": ".claude/agent-memory-local/delegation-quality.md"
-    },
-    {
       "source": ".claude/rules/results-artifact-policy.md",
       "surface": "md-prose",
       "target": "scripts/results/m16_har_asymmetric_debiased_7asset.json"
@@ -151,14 +146,19 @@
       "target": "docs/genai-phase2-templates.md"
     },
     {
+      "source": "MyIA.AI.Notebooks/GenAI/Security/Oversight/oversight_backdoor_apps_cachegen.py",
+      "surface": "code-comment",
+      "target": ".secrets/vllm_api_key_medium.txt"
+    },
+    {
       "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
       "surface": "notebook",
       "target": "../config/Settings.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/AgentSafetyAnalyzer/AgentSafetyAnalyzer.cs",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/Roslyn-Code-Guardrails.ipynb"
+      "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
+      "surface": "notebook",
+      "target": "tools/multiroute/src/Program.cs"
     },
     {
       "source": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/COMPARAISON-CLAUDE-ROO.md",
@@ -211,9 +211,14 @@
       "target": "scripts/coursia_s6b/validate_fables_tier.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
       "surface": "notebook",
-      "target": "../../../scripts/results/ict24_gate24_rerun.json"
+      "target": "scripts/check_trl_ppo_surface.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/rl04_bandits.py",
+      "surface": "code-comment",
+      "target": "scripts/notebook_tools/check_rl04_socle_parity.py"
     },
     {
       "source": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb",
@@ -226,9 +231,44 @@
       "target": "../../../GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb"
     },
     {
+      "source": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production/OA-16-Data-Science-Agent-Python.ipynb",
+      "surface": "notebook",
+      "target": ".secrets/gcp/bq-lab16.json"
+    },
+    {
       "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "surface": "notebook",
       "target": "../decision_theory_lean/Discount.lean"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/results/m16_har_asymmetric_btc_debiased.json"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb",
+      "surface": "notebook",
+      "target": "../scripts/dm_test.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/results/c875_hmm_alpha_dm.json"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/results/c875_hmm_alpha_dm.json"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/results/m4_dlinear_vol_full.json"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/results/m15_lstm_rv_h32/results.json"
     },
     {
       "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.en.md",
@@ -306,31 +346,6 @@
       "target": "scripts/results/m4_dlinear_vol_test.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/results/c875_hmm_alpha_dm.json"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/results/c875_hmm_alpha_dm.json"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/results/m15_lstm_rv_h32/results.json"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/results/m16_har_asymmetric_btc_debiased.json"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/results/m4_dlinear_vol_full.json"
-    },
-    {
       "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/c875_hmm_alpha_dm_validation.py",
       "surface": "code-comment",
       "target": "scripts/results/c875_hmm_alpha_dm.json"
@@ -371,16 +386,6 @@
       "target": "tests/x.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/train_volatility_regime.py",
-      "surface": "code-comment",
-      "target": "docs/research/dl_predictability_finance_2026.md"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb",
-      "surface": "notebook",
-      "target": "../scripts/dm_test.py"
-    },
-    {
       "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/dm_test.py"
@@ -389,16 +394,6 @@
       "source": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Chronos-Foundation/finetune/chronos_training.py",
       "surface": "code-comment",
       "target": "scripts/training/train.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/check_trl_ppo_surface.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/rl04_bandits.py",
-      "surface": "code-comment",
-      "target": "scripts/notebook_tools/check_rl04_socle_parity.py"
     },
     {
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/COURSE-BUSY-BEAVER.md",
@@ -549,6 +544,11 @@
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
       "surface": "code-comment",
       "target": "scripts/gen_lean_m22_part2.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
+      "surface": "notebook",
+      "target": "docs/averaged-colmez.md"
     },
     {
       "source": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-CSharp.ipynb",
@@ -831,6 +831,11 @@
       "target": "scripts/lake-cache-get.sh"
     },
     {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb",
+      "surface": "notebook",
+      "target": ".lake/_snippet_21308.lean"
+    },
+    {
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/lean/extract_decls.py"
@@ -889,11 +894,6 @@
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v4.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
-      "surface": "notebook",
-      "target": "docs/averaged-colmez.md"
     },
     {
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/existing_proofs.lean",
@@ -961,19 +961,24 @@
       "target": "docs/notes.md"
     },
     {
-      "source": "docker-configurations/shared/models/README.md",
+      "source": "docker-configurations/services/tts-fishaudio/README.md",
       "surface": "md-prose",
-      "target": "../../docs/genai-services.md"
+      "target": "tools/api_server.py"
     },
     {
-      "source": "docker-configurations/shared/models/README.md",
+      "source": "docker-configurations/services/tts-fishaudio/README.md",
       "surface": "md-prose",
-      "target": "../comfyui-qwen/README.md"
+      "target": "tools/llama.py"
     },
     {
-      "source": "docker-configurations/shared/models/README.md",
+      "source": "docker-configurations/services/tts-fishaudio/README.md",
       "surface": "md-prose",
-      "target": "../scripts/genai-auth/README.md"
+      "target": "tools/llama/quantize.py"
+    },
+    {
+      "source": "docker-configurations/services/tts-fishaudio/quantize_int4.py",
+      "surface": "code-comment",
+      "target": "tools/llama/quantize.py"
     },
     {
       "source": "docs/cadrage/data-policy.md",
@@ -1031,9 +1036,14 @@
       "target": "docs/genai/decision-models-local-measure.md"
     },
     {
-      "source": "docs/genai/genai-services.md",
+      "source": "docs/genai/model-mapping-openai.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/Config/settings.json"
+      "target": "tools/verification/vetting/multi_connector_vetting_test_fixed.py"
+    },
+    {
+      "source": "docs/genai/model-mapping-openai.md",
+      "surface": "md-prose",
+      "target": "tools/verification/vetting/run_vetting_tests.py"
     },
     {
       "source": "docs/genai/securite-double-usage-inventaire.md",
@@ -1049,6 +1059,16 @@
       "source": "docs/genai/securite-double-usage-questions-nuisibles.md",
       "surface": "md-prose",
       "target": "scripts/measure_sigma_jailbreak_bridge.py"
+    },
+    {
+      "source": "docs/genai/tts-fishaudio-int4.md",
+      "surface": "md-prose",
+      "target": "tools/api_server.py"
+    },
+    {
+      "source": "docs/genai/tts-fishaudio-int4.md",
+      "surface": "md-prose",
+      "target": "tools/llama/quantize.py"
     },
     {
       "source": "docs/harness/global-rules-detail.md",
@@ -1074,6 +1094,11 @@
       "source": "docs/lean/approval-core-bgp2026-design.md",
       "surface": "md-prose",
       "target": ".github/workflows/lean-peters.yml"
+    },
+    {
+      "source": "docs/lean/junctions-scan-po-2024.md",
+      "surface": "md-prose",
+      "target": ".mathlib-cache/leanprover_lean4_v4.32.1-520045ab/share-state.json"
     },
     {
       "source": "docs/lean/prover_iteration_history.md",
@@ -1104,6 +1129,11 @@
       "source": "docs/ledgers/12204-ict-chantier-1-a4.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15d-CechObstruction.ipynb"
+    },
+    {
+      "source": "docs/ledgers/14549-tensorsharp-multimodal.md",
+      "surface": "md-prose",
+      "target": "scratchpad/c445_wan_video_phase1.md"
     },
     {
       "source": "docs/ledgers/14549-tensorsharp-multimodal.md",
@@ -1141,6 +1171,16 @@
       "target": "docs/genai/README.md"
     },
     {
+      "source": "docs/qc/19863-fine-fundamental-vidage-diagnostic.md",
+      "surface": "md-prose",
+      "target": "scratchpad/c19863_baseline_equity.json"
+    },
+    {
+      "source": "docs/qc/19863-fine-fundamental-vidage-diagnostic.md",
+      "surface": "md-prose",
+      "target": "scratchpad/c19863_strategy_equity.json"
+    },
+    {
       "source": "docs/qc/qc-strategy-improver-memory.md",
       "surface": "md-prose",
       "target": ".claude/agent-memory/qc-strategy-improver/allweather-lessons.md"
@@ -1169,6 +1209,11 @@
       "source": "docs/reference/bot-review-harness.md",
       "surface": "md-prose",
       "target": "docs/harness/reference/roosync-tools-guide.md"
+    },
+    {
+      "source": "docs/reference/branch-cleanup-manifest.README.md",
+      "surface": "md-prose",
+      "target": "scratchpad/collect_branches_tranche1.py"
     },
     {
       "source": "docs/reference/branch-cleanup-manifest.README.md",
@@ -1223,6 +1268,11 @@
     {
       "source": "docs/reference/scripts-reference.md",
       "surface": "md-prose",
+      "target": ".lake/prebuilt-stamp.json"
+    },
+    {
+      "source": "docs/reference/scripts-reference.md",
+      "surface": "md-prose",
       "target": "slides/check_slidev_structure.py"
     },
     {
@@ -1239,11 +1289,6 @@
       "source": "docs/reference/slides-image-provenance.md",
       "surface": "md-prose",
       "target": "slides/_tools/pptx_to_marp.py"
-    },
-    {
-      "source": "docs/reference/subagent-launch-detail.md",
-      "surface": "md-prose",
-      "target": ".claude/agent-memory-local/delegation-quality.md"
     },
     {
       "source": "docs/reference/subagent-launch-detail.md",
@@ -1431,6 +1476,16 @@
       "target": "docs/dnn-localization/457-document-tier-translation-workflow.md"
     },
     {
+      "source": "docs/translation/argumentum-fork-mapping.md",
+      "surface": "md-prose",
+      "target": "tools/dnn_i18n/translate_game_rules.py"
+    },
+    {
+      "source": "docs/translation/argumentum-fork-mapping.md",
+      "surface": "md-prose",
+      "target": "tools/dnn_i18n/translate_game_rules.py"
+    },
+    {
       "source": "scripts/_archive/c8257-lean18-enrichment/README.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/Search/Part1-Foundations/Lean-18-Search-AStar-Optimality.ipynb"
@@ -1608,11 +1663,6 @@
     {
       "source": "scripts/check_lane_claim.py",
       "surface": "code-comment",
-      "target": "scripts/notebook_tools/check_code_in_markdown.py"
-    },
-    {
-      "source": "scripts/check_lane_claim.py",
-      "surface": "code-comment",
       "target": "scripts/nowhere/typo.py"
     },
     {
@@ -1621,24 +1671,9 @@
       "target": ".github/workflows/lean-knot.yml"
     },
     {
-      "source": "scripts/check_unaddressed_nits.py",
-      "surface": "code-comment",
-      "target": "scripts/ci/nit_signal_markers.py"
-    },
-    {
-      "source": "scripts/ci/check_dns_rate.py",
-      "surface": "code-comment",
-      "target": "./scripts/ci/check_dns_rate.py"
-    },
-    {
       "source": "scripts/ci/check_extraction_orphans.py",
       "surface": "code-comment",
       "target": "docs/guide-agent.md"
-    },
-    {
-      "source": "scripts/ci/check_results_artifact_weight.py",
-      "surface": "code-comment",
-      "target": "scripts/results/m16_har_asymmetric_debiased_7asset.json"
     },
     {
       "source": "scripts/ci/check_toplevel_series.py",
@@ -1686,11 +1721,6 @@
       "target": "scripts/diagnostic/check-degraded-escalations.py"
     },
     {
-      "source": "scripts/datasets/dezip_forex.py",
-      "surface": "code-comment",
-      "target": "scripts/datasets/dezip_forepy.py"
-    },
-    {
       "source": "scripts/genai-stack/_archive/core/cleanup_comfyui_auth.py",
       "surface": "code-comment",
       "target": "scripts/genai-auth/cleanup-comfyui-auth.py"
@@ -1736,11 +1766,6 @@
       "target": "scripts/genai-auth/utils/validate_genai_stack.py"
     },
     {
-      "source": "scripts/grain_tag.py",
-      "surface": "code-comment",
-      "target": "../../.claude/rules/variation-protocol.md"
-    },
-    {
       "source": "scripts/lean/check_axiom_gate_coverage.py",
       "surface": "code-comment",
       "target": ".github/workflows/x.yml"
@@ -1756,9 +1781,14 @@
       "target": ".github/workflows/lean-conway.yml"
     },
     {
-      "source": "scripts/lean/po2026_recover_build.py",
+      "source": "scripts/lean/lean_prebuilt.py",
       "surface": "code-comment",
-      "target": "docs/lean/po2026-local-build-troubleshooting.md"
+      "target": ".lake/prebuilt-stamp.json"
+    },
+    {
+      "source": "scripts/lean/mathlib_decl_index.py",
+      "surface": "code-comment",
+      "target": ".lake/lake-manifest.json"
     },
     {
       "source": "scripts/mcp-maintenance/README_MCP_MAINTENANCE.md",
@@ -1774,16 +1804,6 @@
       "source": "scripts/mcp-maintenance/config/ETAPE-3-CHANGEMENTS-APPLIQUES-RESOLUTION-MCP-NUGET.md",
       "surface": "md-prose",
       "target": "../roo-extensions/mcps/internal/servers/jupyter-papermill-mcp-server/papermill_mcp/main_fastmcp.py"
-    },
-    {
-      "source": "scripts/mcp-maintenance/scripts/execute_notebook_with_complex_topic.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/05-SemanticKernel-NotebookMaker-batch.ipynb"
-    },
-    {
-      "source": "scripts/ml/generate_iris_onnx.py",
-      "surface": "code-comment",
-      "target": "scripts/ml/regen_iris_onnx.py"
     },
     {
       "source": "scripts/notebook_tools/README.md",
@@ -1814,11 +1834,6 @@
       "source": "scripts/notebook_tools/check_link_label_agreement.py",
       "surface": "code-comment",
       "target": "../../IIT/ICT-Series/ICT-15j-NerveDiscriminant-Python.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/check_notebook_navlinks.py",
-      "surface": "code-comment",
-      "target": "scripts/lean/regression-scan.py"
     },
     {
       "source": "scripts/notebook_tools/check_slot_reservation.py",
@@ -1856,11 +1871,6 @@
       "target": "../mauvais/chemin.cs"
     },
     {
-      "source": "scripts/notebook_tools/detect_fabricated_verbatim.py",
-      "surface": "code-comment",
-      "target": "tests/notebook_tools/test_detect_fabricated_verbatim.py"
-    },
-    {
       "source": "scripts/notebook_tools/detect_markdown_rendering.py",
       "surface": "code-comment",
       "target": "scripts/notebook_tools/json_source_render.py"
@@ -1891,24 +1901,9 @@
       "target": "../../prefix/OldName.ipynb"
     },
     {
-      "source": "scripts/qc-mcp-lite/server.py",
-      "surface": "code-comment",
-      "target": "docs/quantconnect.md"
-    },
-    {
       "source": "scripts/secrets/render_envs.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb"
-    },
-    {
-      "source": "scripts/secrets/render_settings_json.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/Config/settings.json"
-    },
-    {
-      "source": "scripts/secrets/render_settings_json.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/Config/settings.json"
     },
     {
       "source": "scripts/smartcontracts/_archive/README.md",
@@ -1934,41 +1929,6 @@
       "source": "scripts/smartcontracts/_archive/convert_print_to_deploy.py",
       "surface": "code-comment",
       "target": "scripts/tests/test_convert_print_to_deploy.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
-    },
-    {
-      "source": "scripts/smartcontracts/validate_sc_notebooks.py",
-      "surface": "code-comment",
-      "target": "scripts/validate_sc_notebooks.py"
     },
     {
       "source": "scripts/sudoku/_archive/README.md",
@@ -2031,39 +1991,14 @@
       "target": "scripts/sudoku_iterative_eval.py"
     },
     {
-      "source": "scripts/sudoku/finetune.py",
-      "surface": "code-comment",
-      "target": "scripts/sudoku_finetune.py"
-    },
-    {
-      "source": "scripts/sudoku/finetune.py",
-      "surface": "code-comment",
-      "target": "scripts/sudoku_finetune.py"
-    },
-    {
-      "source": "scripts/sudoku/train_classical.py",
-      "surface": "code-comment",
-      "target": "scripts/sudoku_train.py"
-    },
-    {
-      "source": "scripts/sudoku/train_classical.py",
-      "surface": "code-comment",
-      "target": "scripts/sudoku_train.py"
-    },
-    {
-      "source": "scripts/sudoku/train_classical.py",
-      "surface": "code-comment",
-      "target": "scripts/sudoku_train.py"
-    },
-    {
-      "source": "scripts/sudoku/train_lightweight.py",
-      "surface": "code-comment",
-      "target": "scripts/sudoku_train_lightweight.py"
-    },
-    {
       "source": "scripts/testpaths_inventory.py",
       "surface": "code-comment",
       "target": "scripts/tests/test_adk_runtime_contracts.py"
+    },
+    {
+      "source": "scripts/translation/multilingual_drift_audit.py",
+      "surface": "code-comment",
+      "target": "tools/multilingual-drift-audit.py"
     },
     {
       "source": "scripts/translation/render_notebook.py",
@@ -2074,6 +2009,11 @@
       "source": "scripts/translation/render_notebook.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-...-Python_en.ipynb"
+    },
+    {
+      "source": "scripts/translation/translate_csv.py",
+      "surface": "code-comment",
+      "target": "tools/dnn_i18n/translate_game_rules.py"
     },
     {
       "source": "slides/01-introduction/analysis/IMAGE_VALIDATION_REPORT.md",
@@ -2091,11 +2031,16 @@
       "target": "slides/_tools/pptx_to_marp.py"
     },
     {
+      "source": "translations/README.md",
+      "surface": "md-prose",
+      "target": "tools/dnn_i18n/translate_game_rules.py"
+    },
+    {
       "source": "translations/partner-course-quant-trading/README.md",
       "surface": "md-prose",
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 26404,
-  "fichiers": 10453
+  "occurrences": 27061,
+  "fichiers": 10713
 }
