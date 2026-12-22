@@ -1,0 +1,165 @@
+//! Premières règles d'inférence Sudoku, sans recherche.
+//!
+//! Ce module couvre les singles uniquement : il ne fournit pas encore les
+//! autres règles, le rejeu de trace ni l'oracle de solution unique.
+
+const ALL: u16 = 0x03fe;
+
+/// Une modification de valeur ou de candidat, indexée à partir de zéro.
+pub type Effect = (usize, usize, u8);
+
+/// Résultat d'une seule application de règle.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Step {
+    pub index: usize,
+    pub rule: &'static str,
+    pub premises: String,
+    pub placements: Vec<Effect>,
+    pub eliminations: Vec<Effect>,
+    pub grid_after: String,
+}
+
+/// État d'inférence : une grille et les masques de candidats associés.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct State {
+    pub grid: [[u8; 9]; 9],
+    pub candidates: [[u16; 9]; 9],
+}
+
+impl State {
+    /// Lit 81 chiffres ou points, en ignorant espaces et sauts de ligne.
+    pub fn parse(puzzle: &str) -> Result<Self, &'static str> {
+        let chars: Vec<char> = puzzle.chars().filter(|c| *c != ' ' && *c != '\n').collect();
+        if chars.len() != 81 {
+            return Err("81 caracteres attendus");
+        }
+        let mut grid = [[0; 9]; 9];
+        for (i, ch) in chars.into_iter().enumerate() {
+            grid[i / 9][i % 9] = match ch {
+                '.' | '0' => 0,
+                '1'..='9' => ch as u8 - b'0',
+                _ => return Err("caractere de grille invalide"),
+            };
+        }
+        let mut candidates = [[0; 9]; 9];
+        for r in 0..9 {
+            for c in 0..9 {
+                if grid[r][c] == 0 {
+                    let mut mask = ALL;
+                    for pr in 0..9 {
+                        for pc in 0..9 {
+                            if peers(r, c, pr, pc) {
+                                mask &= !(1 << grid[pr][pc]);
+                            }
+                        }
+                    }
+                    candidates[r][c] = mask;
+                }
+            }
+        }
+        Ok(Self { grid, candidates })
+    }
+
+    /// Première case à candidat unique dans l'ordre ligne-colonne.
+    pub fn naked_single(&mut self) -> Option<Step> {
+        for r in 0..9 {
+            for c in 0..9 {
+                let mask = self.candidates[r][c];
+                if self.grid[r][c] == 0 && mask.count_ones() == 1 && mask & ALL == mask {
+                    let v = mask.trailing_zeros() as u8;
+                    return Some(self.place(
+                        r,
+                        c,
+                        v,
+                        "naked_single",
+                        format!("case ({r},{c}) n'a qu'un candidat : {v}"),
+                    ));
+                }
+            }
+        }
+        None
+    }
+
+    /// Première valeur unique dans une ligne, colonne, puis un bloc.
+    pub fn hidden_single(&mut self) -> Option<Step> {
+        for unit in 0..27 {
+            for v in 1..=9 {
+                let mut spot = None;
+                let mut count = 0;
+                for i in 0..9 {
+                    let (r, c) = unit_cell(unit, i);
+                    if self.grid[r][c] == 0 && self.candidates[r][c] & (1 << v) != 0 {
+                        count += 1;
+                        spot = Some((r, c));
+                    }
+                }
+                if count == 1 {
+                    if let Some((r, c)) = spot {
+                        return Some(self.place(
+                            r,
+                            c,
+                            v,
+                            "hidden_single",
+                            format!("valeur {v} n'apparait qu'en ({r},{c}) dans son unite"),
+                        ));
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    fn place(
+        &mut self,
+        r: usize,
+        c: usize,
+        value: u8,
+        rule: &'static str,
+        premises: String,
+    ) -> Step {
+        self.grid[r][c] = value;
+        self.candidates[r][c] = 0;
+        let mut eliminations = Vec::new();
+        for pr in 0..9 {
+            for pc in 0..9 {
+                let bit = 1 << value;
+                if peers(r, c, pr, pc)
+                    && self.grid[pr][pc] == 0
+                    && self.candidates[pr][pc] & bit != 0
+                {
+                    self.candidates[pr][pc] &= !bit;
+                    eliminations.push((pr, pc, value));
+                }
+            }
+        }
+        let grid_after = self
+            .grid
+            .iter()
+            .flatten()
+            .map(|v| char::from(b'0' + *v))
+            .collect();
+        Step {
+            index: 0,
+            rule,
+            premises,
+            placements: vec![(r, c, value)],
+            eliminations,
+            grid_after,
+        }
+    }
+}
+
+fn peers(r: usize, c: usize, pr: usize, pc: usize) -> bool {
+    (r != pr || c != pc) && (r == pr || c == pc || (r / 3 == pr / 3 && c / 3 == pc / 3))
+}
+
+fn unit_cell(unit: usize, i: usize) -> (usize, usize) {
+    match unit {
+        0..=8 => (unit, i),
+        9..=17 => (i, unit - 9),
+        _ => {
+            let block = unit - 18;
+            (3 * (block / 3) + i / 3, 3 * (block % 3) + i % 3)
+        }
+    }
+}
