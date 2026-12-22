@@ -32,10 +32,10 @@ Comment ca marche
 
 Modes (convention check_notebook_navlinks.py)
 ---------------------------------------------
-    python check_quantconnect_notebook_freshness.py              # scan complet tracked-only
-    python check_quantconnect_notebook_freshness.py --json       # sortie machine
-    python check_quantconnect_notebook_freshness.py --quiet      # sortie minimale (CI)
-    python check_quantconnect_notebook_freshness.py NB.ipynb     # un seul notebook
+    python scripts/quantconnect/check_quantconnect_notebook_freshness.py              # scan complet tracked-only
+    python scripts/quantconnect/check_quantconnect_notebook_freshness.py --json       # sortie machine
+    python scripts/quantconnect/check_quantconnect_notebook_freshness.py --quiet      # sortie minimale (CI)
+    python scripts/quantconnect/check_quantconnect_notebook_freshness.py NB.ipynb     # un seul notebook
 
 Exit codes
 ----------

@@ -2,7 +2,7 @@
 """Validate QuantConnect project directory structure and README consistency.
 
 Usage:
-    python scripts/validate_qc_projects.py [--projects DIR] [--readme FILE] [--fix]
+    python scripts/quantconnect/validate_qc_projects.py [--projects DIR] [--readme FILE] [--fix]
 
 Checks:
     1. Every project dir has main.py or Main.cs
@@ -174,7 +174,7 @@ def main():
     )
     args = parser.parse_args()
 
-    root = Path(__file__).parent.parent
+    root = Path(__file__).resolve().parent.parent.parent
     projects_dir = root / args.projects
     readme_path = root / args.readme
 
