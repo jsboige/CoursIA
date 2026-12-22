@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-19
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -142,6 +142,24 @@ _« le scan L576 ci-dessus » : la section « Orphan-branch scan (L576 ★★) �
 #### L123 — refus ≠ échec, observabilité, attribution lane
 
 **Refus ≠ échec + observabilité** : un REFUS est une **décision** de l'organe : exit 0, le rapport porte le décompte par classe (`refusals:` en texte, `refusal_reasons` en JSON) ; rc≠0 = panne gh/git ou échec d'application, uniquement. La tâche planifiée relaie `--warn-threshold 20` : au-delà, une ligne `[WARN][prune-task]` vit dans le journal (`%LOCALAPPDATA%\CoursIA\prune_task\logs\`). Attribution lane : un spawn peut poser `.lane-owner` (une ligne : `machine:workspace`) à la racine du worktree — l'organe l'affiche (`lane=...`) et l'agrège (`lane_refusals`) ; le fichier est toléré au nettoyage et n'influence AUCUNE décision (mesure : [détail §5](#5-worktree-cleanup-14195--problème-mesures-datées-et-contrôle-positif)). La création attribuée s'effectue avec `python scripts/coordination/lane_worktree.py add <path> <ref> --lane <machine:workspace> [-b <branch>]` : l'outil refuse avant création une lane malformée, un chemin déjà existant ou une référence qui contient déjà `.lane-owner`, puis pose le marqueur après la création du worktree.
+
+### 5.2 — Quand la garde disque **interdit** le worktree : extraire le commit sans worktree
+
+La garde de disque (D: sous le seuil de 20 % libre) peut interdire la création d'un worktree — et il ne reste alors aucun support pour relire un delta distant, rejouer un lac Lean ou vérifier une levée. Voie **réversible, sans worktree, sans toucher l'arbre de travail** : extraire du commit les seuls chemins utiles dans `.tmp/`, et travailler là.
+
+```bash
+mkdir -p .tmp/xxx_a
+git archive <commit> <chemins…> | tar -x -C .tmp/xxx_a     # ex. un lac, un module, un test
+cd .tmp/xxx_a && python -m pytest <tests> -q
+```
+
+Deux mesures à connaître avant de conclure (19/12/2026, D: à 13,7 % libre, relecture du delta `5095427a..c432c15b` de la PR #32344) :
+
+- **un test qui lit un fichier du dépôt doit avoir ce fichier dans l'extraction** — premier essai : 1 échec sur 47 (`FileNotFoundError: docs/reference/scripts-reference.md`), c'était un **artefact d'extraction**, pas un défaut du commit ; seconde extraction de ce chemin → **47 passed** ;
+- **la preuve d'une levée B.0 est le rejeu des tests neufs contre l'ancien code** : le même fichier de tests (extrait de la tête corrigée) lancé contre les modules de `5095427a` → **11 failed, 36 passed**, exactement les 11 tests qui portent les réserves. Un « 47 passed » seul ne prouve rien.
+
+`git checkout -- <fichier>` ne remplace pas cette voie : il restaure depuis l'**index** et efface tout le non-commité.
+
 ## 6. Le scope avale le mot-clé — la mesure sur 500 commits (#23348)
 
 Détail déporté de la puce « Safe reference syntax » de la règle. Le mandat `type(scope): subject` a une place invite pour le numéro d'issue — `type(scope,#N): subject` — et cette forme ne ferme rien : `(` et le scope s'assoient entre le mot-clé de fermeture et le numéro.

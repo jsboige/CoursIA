@@ -43,7 +43,7 @@ pip install -e ".[iit]"                          # cœur + strates Φ ; ou .[iit
 
 Extras : `[iit]` (pyphi/numpy<2/antropy, **Python < 3.10 uniquement**), `[llm]` (torch/transformers, GPU), `[extras]` (sympy), `[dev]` (pytest). Le cœur couvre déjà numpy/scipy/matplotlib/**pandas**/cryptography.
 
-Une fois installé (voie 1 ou 2), `from ict import …` résout depuis n'importe quel `cwd` — c'est le **contrat d'import des consommateurs hors série**. En l'absence d'installation, le repli historique reste valable pour les carnets de la série elle-même : lancer les notebooks **depuis `ICT-Series/`** (cwd) pour que les imports résolvent.
+Une fois installé (voie 1 ou 2), `from ict import …` résout depuis n'importe quel `cwd` — c'est le **contrat d'import des consommateurs hors série**. En l'absence d'installation, les carnets de la série se lancent depuis `ICT-Series/` ; les carnets ICT-08a à ICT-08d et ICT-15b à ICT-15l retrouvent aussi le package depuis leur propre dossier.
 
 ### Le package `ict/` — modules et tests
 
@@ -100,6 +100,20 @@ Chaque marche ci-dessous descend vers le carnet de tête de sa sous-série ; en 
 [`lentilles/`](lentilles/README.md) n'est pas une sous-série : une sous-série redescend **une marche** de l'escalier autour d'un carnet de tête, alors que ce dossier traverse les strates et regroupe les carnets par **l'instrument qui lit le substrat** — dictionnaire SAE, substrat LLM et persona, F-Lens et S-Lens, inoculation, axe douleur. Trente et un carnets (les jumeaux C# suivent leur carnet Python) y sont rangés en cinq escaliers, chacun décrit dans le README du dossier ; les numéros et les noms ne changent pas, seules les arêtes du dossier changent. Le capstone `ICT-16-Capstone-Lentilles-Accord` mesurera l'accord entre deux lentilles et sera le point d'entrée du dossier, depuis la racine de la série.
 
 Le package `ict/` reste à la racine de la série, et les deux voies d'exécution (installation éditable du package, ou lancement depuis `ICT-Series/`) sont celles décrites plus bas.
+
+## Comment lire ce README
+
+Pour découvrir la démarche, commencez par le [substrat témoin ICT-01](ICT-01-UniverselFragile-Python.ipynb), puis suivez les strates dans l'ordre : le tri auto-organisé fournit un banc explicite avant les paysages dynamiques, les trajectoires intégrées et les modèles représentationnels. Chaque strate ci-dessous relie ses carnets à la question qu'ils étudient ; les dossiers de sous-série et de lentilles proposent des chemins plus ciblés.
+
+La série juxtapose des preuves, des propriétés citées et des mesures expérimentales : ne les confondez pas. Par exemple, ICT-01 distingue l'égalité formelle établie en Lean, l'universalité citée et les collisions effectivement mesurées. Consultez la [matrice des dissociations](../../../docs/ict/dissociations-matrix.md) pour les limites propres aux questions qu'elle couvre.
+
+### Premiers pas : du témoin au tri
+
+| Étape | Ce qu'on y apprend |
+|---|---|
+| [ICT-01 — Universel, fragile](ICT-01-UniverselFragile-Python.ipynb) | Distinguer une égalité formelle, une propriété citée et des collisions mesurées sur le Jeu de la Vie. |
+| [ICT-02 — Trajectoires de Φ](ICT-02-PhiTrajectories-Python.ipynb) | Comparer les paysages de Φ de deux réseaux, suivre un attracteur et examiner sa réponse à une perturbation. |
+| [ICT-03 — Tri comme morphogenèse](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | Relier des règles locales aux trajectoires de tri, puis éprouver la robustesse, l'auto-réparation et les impasses du modèle. |
 
 ## Notebooks
 
@@ -255,7 +269,7 @@ Le retour à la théorie fondatrice (cf. [ICT-0-Annexe](ICT-0-Annexe-IntegratedC
 | [ICT-18-ArrowOfTimeReversibilization-Python](ICT-18-ArrowOfTimeReversibilization-Python.ipynb) | Flèche du temps & réversibilisation — production d'entropie, detailed balance, « que perd-on à réversibiliser ? » (ancré ICT-3, Levin/Fridman) *(GPU-free)* | [#5279](https://github.com/jsboige/CoursIA/issues/5279) |
 | [ICT-18b-ReversibilityBudget-Python](ICT-18b-ReversibilityBudget-Python.ipynb) · [jumeau C#](ICT-18b-ReversibilityBudget-CSharp.ipynb) | **Budget de réversibilité — la jambe « fin »** — la triade moyen / fin / enjeu enfin mesurée : $B_\text{state}$ (Monte-Carlo, primaire) + $B_\text{work}$ (distance à $P_\text{rev}$, témoin) ; 3 prédictions pré-enregistrées sur S2/S4/S3 (P1 PASS, P2 DISSOCIATION honnête, P3 PASS) *(GPU-free)* | [#7287](https://github.com/jsboige/CoursIA/issues/7287) |
 | [ICT-18c-FlecheCompression-MDL-Python](ICT-18c-FlecheCompression-MDL-Python.ipynb) | **La flèche du temps relue en compression** : MDL total, profil du résidu et excès sur un jumeau réversibilisé (`ict.time_arrow`) ; H1/H1′/H2 réfutées, H3 confirmée ⇒ *partiellement réfutée*. Un code adaptatif à alphabet fixe est **exactement invariant par renversement** : l'asymétrie observée venait du point de partage du code, pas de la flèche | [#30657](https://github.com/jsboige/CoursIA/issues/30657) |
-| [ICT-19-EnjeuBattery-Python](ICT-19-EnjeuBattery-Python.ipynb) | **Batterie de l'ENJEU** — auto-maintien vs pur dissipateur, retour-au-bassin après `do(·)` sur Gray-Scott S4 (cadrage B, spec [#5483](https://github.com/jsboige/CoursIA/issues/5483)) ; raffinée par [ICT-19b-EnjeuBattery-Raffinement-Python](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (#5728 : mesure S4 en espace de champ, résout le faux nul) | [#5489](https://github.com/jsboige/CoursIA/issues/5489) |
+| [ICT-19-EnjeuBattery-Python](ICT-19-EnjeuBattery-Python.ipynb) | **Batterie de l'ENJEU** — auto-maintien vs pur dissipateur, retour-au-bassin après `do(·)` sur Gray-Scott S4 (cadrage B, spec [#5483](https://github.com/jsboige/CoursIA/issues/5483)) ; raffinée par [ICT-19b-EnjeuBattery-Raffinement-Python](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (#5728 : mesure S4 en espace de champ, résout le faux nul), avec [son jumeau C#](ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb) — portage autonome .NET Interactive / BCL, mesures `repair_gain` et `time_to_recover` sur Gray–Scott, `I_stake` sur S1/S3 et pas personnalisés ; sorties aléatoires propres au PRNG .NET, invariants vérifiés sans prétendre à l'égalité des trajectoires (#30836) | [#5489](https://github.com/jsboige/CoursIA/issues/5489) |
 | [ICT-20-FeatureCatastrophes-Python](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | Calibration — changepoints, EWS et hystérésis en feature-space | [#5103](https://github.com/jsboige/CoursIA/issues/5103) |
 | [ICT-Annexe-ProxyContextuality-Python](ICT-Annexe-ProxyContextuality-Python.ipynb) · [version C#](ICT-Annexe-ProxyContextuality-CSharp.ipynb) | **Annexe — la contextualité du zoo de proxys est un CSP** *(annexe spéculative, non numérotée)* : le zoo de proxys mesure une même trajectoire par plusieurs instruments (écart spectral, sensibilité moyenne/maximale) sous plusieurs granularités — l'annexe instruit le transfert vers CSP sans le proclamer, et son résultat est **négatif**, ce qui fait précisément son intérêt | [#7290](https://github.com/jsboige/CoursIA/issues/7290) |
 
@@ -392,6 +406,14 @@ Ces cinq expériences font de la **coopération un opérateur** plutôt qu'un é
 | [ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) · [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb) | Greffe 5 — attribution | **Attribution causale de l'intervention sur l'espace atteignable** *(tranche 3/3, consomme `ict.causal_attribution` tranche 1/3 [#13916](https://github.com/jsboige/CoursIA/issues/13916))* : la greffe 2 montre que `+raft` élargit réellement (1/3 → 3/3 buts) quand `+discard` décore — mais sans poser la question causale ; les estimateurs d'attribution sur un panel expérimental construit par imitation du domaine Greffe 2 répondent : l'opérateur est-il la **cause** de l'élargissement, ou un artefact de mesure ? | [#13903](https://github.com/jsboige/CoursIA/issues/13903) |
 
 > La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 réalise littéralement la théorie fondatrice (identité MDL #5099, convergence $\Phi/F/K$ #5090, LLM comme substrat #5102).
+
+## Approfondissements
+
+Les chemins suivants complètent l'escalier des strates sans lui substituer un ordre unique :
+
+- Les [cinq expériences de coopération et de symbolisation](#dimension-d2--coopération-signalisation-et-invention-de-symboles-cinq-expériences-ae) explorent un axe transverse, distinct de la strate 7.
+- Le [dossier des lentilles](lentilles/README.md) regroupe les carnets par instrument de lecture du substrat.
+- La [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) situe les hypothèses, contrôles et limites par question ; la [généalogie de la représentation interne](../../../docs/ict/genealogy-representation-interne.md) propose un fil diachronique complémentaire.
 
 ## Socle théorique transverse — distillation Thom 1991
 

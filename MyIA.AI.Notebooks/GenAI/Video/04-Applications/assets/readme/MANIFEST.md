@@ -49,8 +49,8 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 ## vid4-creative2.png
 
 - **Source** : notebook `Video-04-2-Creative-Video-Workflows-Python.ipynb` (cellule 18, output 2) — collage 4 styles visuels sur même séquence vidéo
-- **Description visuelle** : Douze vignettes en grille 3 colonnes × 2 lignes (3 timestamps × 4 styles) sous le titre gras « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange ». Chaque colonne correspond à un timestamp t=0.0/3.0/6.0s ; chaque ligne montre 2 vignettes de styles différents (Original/Aquarelle sur la première moitié verticale, Dessin/Teal & Orange en bas). Le carré cyan + cercle orange réapparaissent dans toutes les vignettes, mais changent **radicalement de palette selon la colonne** : bleu/violet à t=0s, vert olive/rouge brique à t=3s (effet aquarelle), retour bleu/violet décalé à t=6s. Variance colorimétrique élevée (RGB 80×80 std ≈ 80/92/91 — la figure la plus *multi-palette* des 6).
-- **Contenu réel vérifié** : PNG 1200×313, sous-titre « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange », 3 colonnes × 2 lignes :
+- **Description visuelle** : Douze vignettes en grille 2 lignes × 3 colonnes (3 timestamps × 4 styles) sous le titre gras « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange ». Chaque colonne correspond à un timestamp t=0.0/3.0/6.0s ; chaque ligne montre 2 vignettes de styles différents (Original/Aquarelle sur la première moitié verticale, Dessin/Teal & Orange en bas). Le carré cyan + cercle orange réapparaissent dans toutes les vignettes, mais changent **radicalement de palette selon la colonne** : bleu/violet à t=0s, vert olive/rouge brique à t=3s (effet aquarelle), retour bleu/violet décalé à t=6s. Variance colorimétrique élevée (RGB 80×80 std ≈ 80/92/91 — la figure la plus *multi-palette* des 6).
+- **Contenu réel vérifié** : PNG 1200×313, sous-titre « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange », 2 lignes × 3 colonnes :
   - **t=0.0s** : 4 vignettes carrées sur fond bleu/violet en haut, 4 vignettes sur fond blanc/bleu en bas (style Teal & Orange).
   - **t=3.0s** : variante avec fond vert/olive/rouge brique (style Aquarelle en bas à droite, dessin simplifié au centre).
   - **t=6.0s** : retour au rendu proche de t=0.0s avec décalages de palette.
@@ -60,7 +60,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-sora.png — RETIRÉE
 
-- **Statut** : **RETIRÉE le 2026-11-07 (#24395)**. Aucune sortie committée du notebook `Video-04-3-Sora-API-Cloud-Video-Python.ipynb` à main ne correspond à cette figure ; sans provenance committée, une figure README ne se maintient pas (doctrine #24395). La description complète (audit c.485 + migration c.763 : grille 2×4 « Generation Text -> Video (Sora API) », filigrane « Sora API - Simulation ») reste dans l'historique git de ce MANIFEST. Le notebook 04-3 conserve sa disclose « simulation disciplinée » dans le README de série.
+- **Statut** : **RETIRÉE le 2026-11-07 (#24395)**. Aucune sortie committée du notebook `Video-04-3-Generation-Video-Cloud-API-Python.ipynb` à main ne correspond à cette figure ; sans provenance committée, une figure README ne se maintient pas (doctrine #24395). La description complète (audit c.485 + migration c.763 : grille 2×4 « Generation Text -> Video (Sora API) », filigrane « Sora API - Simulation ») reste dans l'historique git de ce MANIFEST. Le notebook 04-3 conserve sa disclose « simulation disciplinée » dans le README de série.
 
 ## vid4-sora2.png — RETIRÉE
 

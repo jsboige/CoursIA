@@ -1,0 +1,777 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Mathématiques"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/01",
+      "decimal_path": "1.2.5",
+      "depth": 2,
+      "label_fr": "Résidu fractionnaire : théorème 3.2 et calcul d'une intégrale réelle — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/02",
+      "decimal_path": "1.2.6",
+      "depth": 2,
+      "label_fr": "La série de Ramanujan pour 1/π — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/02-CSharp",
+      "decimal_path": "1.2.7",
+      "depth": 2,
+      "label_fr": "La série de Ramanujan pour 1/π — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "2b2d99df-0020-5562-aedb-19082c979563",
+      "path": "sciencescalcul/residu-fractionnaire",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Résidu fractionnaire",
+      "label_en": "Fractional residue",
+      "definition_fr": "Thème du carnet : calculer une intégrale réelle exactement là où le théorème des résidus classique ne s'applique pas, au moyen d'un résidu attaché à un point de branche, singularité qui n'est pas un pôle, calculé par une dérivée d'ordre fractionnaire. Le carnet le construit et mesure où la méthode cesse d'être valide.",
+      "definition_en": "Theme of the notebook: computing a real integral exactly where the classical residue theorem does not apply, by means of a residue attached to a branch point, a singularity that is not a pole, computed by a fractional-order derivative. The notebook builds this notion and measures where the method stops being valid.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "32c2d6b4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "cce3fd5b"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "63a87256-2a63-50e5-b148-6b39de7aa608",
+      "path": "sciencescalcul/residu-fractionnaire/theoreme-des-residus-classique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Théorème des résidus classique",
+      "label_en": "Classical residue theorem",
+      "definition_fr": "Pour un contour fermé γ et une fonction holomorphe sur et à l'intérieur de γ sauf en un nombre fini de pôles, l'intégrale vaut 2πi fois la somme des résidus, avec Res(f ; z0) = 1/(n−1)! d^(n−1)/dz^(n−1)[(z−z0)^n f(z)] en z0. La valeur ne dépend pas de la forme du contour si les singularités restent à l'intérieur.",
+      "definition_en": "For a closed contour γ and a function holomorphic on and inside γ except at finitely many poles, the integral equals 2πi times the sum of the residues, with Res(f ; z0) = 1/(n−1)! d^(n−1)/dz^(n−1)[(z−z0)^n f(z)] at z0. The value does not depend on the contour's shape as long as the singularities stay inside.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "98ece5d1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "a935f916"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9e37e532-49f0-5a9c-b6e6-4e556fbf74d0",
+      "path": "sciencescalcul/residu-fractionnaire/derivee-riemann-liouville",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Dérivée de Riemann–Liouville",
+      "label_en": "Riemann–Liouville derivative",
+      "definition_fr": "Pour ν ≥ 0 et une borne inférieure c, D^ν_c f(z) = d^n/dz^n [1/Γ(n−ν) ∫_c^z (z−t)^(n−ν−1) f(t) dt], avec n = ⌊ν⌋ + 1. L'ordre ν n'est pas forcément entier ; pour ν = 1 la formule redonne la dérivée ordinaire, et en ordre non entier la borne c compte.",
+      "definition_en": "For ν ≥ 0 and a lower bound c, D^ν_c f(z) = d^n/dz^n [1/Γ(n−ν) ∫_c^z (z−t)^(n−ν−1) f(t) dt], with n = ⌊ν⌋ + 1. The order ν need not be an integer; for ν = 1 the formula gives back the ordinary derivative, and at non-integer order the bound c matters.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "b7d86ed0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "77734537"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "10266fdd"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fbc4fc41-28f1-5e43-b571-4245dd76f8ee",
+      "path": "sciencescalcul/residu-fractionnaire/controle-independant-transformee-de-laplace",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Contrôle indépendant par la transformée de Laplace",
+      "label_en": "Independent check by the Laplace transform",
+      "definition_fr": "Pour g(z) = e^z z, de transformée de Laplace G(s) = 1/(s−1)², la dérivée de Riemann–Liouville se transforme en s^ν G(s) − Σ s^(n−1−k) g^(k)(0). Le carnet inverse cette transformée numériquement et la compare à la quadrature : les deux chemins ne partagent que g.",
+      "definition_en": "For g(z) = e^z z, with Laplace transform G(s) = 1/(s−1)², the Riemann–Liouville derivative transforms into s^ν G(s) − Σ s^(n−1−k) g^(k)(0). The notebook inverts this transform numerically and compares it with the quadrature: the two routes share only g.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "6abdd8f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "2468595a"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563",
+        "9e37e532-49f0-5a9c-b6e6-4e556fbf74d0"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "3d800a35-517d-5728-becd-0c4a049d670c",
+      "path": "sciencescalcul/residu-fractionnaire/pseudo-residu",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Pseudo-résidu",
+      "label_en": "Pseudo-residue",
+      "definition_fr": "PsRes(f ; z0) = (1/Γ(N)) lim D^(N−1)_c0[(z−z0)^N f(z)] quand z tend vers z0, N étant le plus petit réel positif tel que (z−z0)^N f(z) soit holomorphe en z0. La formule est presque celle du résidu — la factorielle devient une gamma — et, sur un pôle d'ordre entier, elle redonne le résidu classique.",
+      "definition_en": "PsRes(f ; z0) = (1/Γ(N)) lim D^(N−1)_c0[(z−z0)^N f(z)] as z tends to z0, N being the smallest positive real such that (z−z0)^N f(z) is holomorphic at z0. The formula is almost the residue's — the factorial becomes a gamma — and, at a pole of integer order, it gives back the classical residue.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "cce3fd5b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "13b02e74"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "d720d72e"
+        }
+      ],
+      "prerequisites": [
+        "63a87256-2a63-50e5-b148-6b39de7aa608",
+        "9e37e532-49f0-5a9c-b6e6-4e556fbf74d0",
+        "2b2d99df-0020-5562-aedb-19082c979563"
+      ],
+      "matches": []
+    },
+    {
+      "id": "42d4fc9a-0161-54b7-b9e6-c31b7f6e8515",
+      "path": "sciencescalcul/residu-fractionnaire/theoreme-3-2",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Théorème 3.2 de Zaytsev et Fernandez",
+      "label_en": "Theorem 3.2 of Zaytsev and Fernandez",
+      "definition_fr": "Le carnet cite, sans l'établir, le théorème 3.2 : pour f holomorphe sur et à l'intérieur d'un contour fermé γ sauf en un nombre fini de pôles et de points de branche aux coupures rectilignes, ∮γ f(z) dz = 2πi Σ Res(f ; z0) + 2πi Σ PsRes(f ; z0). Il est affirmé par ses auteurs ; le carnet vérifie la chaîne de calcul.",
+      "definition_en": "The notebook cites, without establishing it, Theorem 3.2: for f holomorphic on and inside a closed contour γ except at finitely many poles and branch points with rectilinear cuts, ∮γ f(z) dz = 2πi Σ Res(f ; z0) + 2πi Σ PsRes(f ; z0). It is asserted by its authors; the notebook checks the computation chain.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "cce3fd5b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "f844f7cc"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563",
+        "63a87256-2a63-50e5-b148-6b39de7aa608",
+        "3d800a35-517d-5728-becd-0c4a049d670c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "54c5f31f-a2b5-5fb5-8ee1-058d88a46a55",
+      "path": "sciencescalcul/residu-fractionnaire/dependance-au-contour-et-convergence",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Dépendance au contour et convergence vers la borne −∞",
+      "label_en": "Contour dependence and convergence toward the −∞ bound",
+      "definition_fr": "En fractionnaire, la constante d'intégration compte : c0, borne de la dérivée, est le premier point du contour touché par la coupure ; déplacer la coupe change la valeur. Quand R → ∞, c0 = ia − √(R² − a²) tend vers −∞ ; le carnet calcule avec c0 fini, puis mesure la convergence et son ordre par régression log-log.",
+      "definition_en": "In the fractional case the integration constant matters: c0, the bound of the derivative, is the first contour point touched by the cut; moving the cut changes the value. As R → ∞, c0 = ia − √(R² − a²) tends to −∞; the notebook computes with finite c0 and measures the convergence and its order by log-log regression.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "cce3fd5b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "ee3a5ab4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "fa639218"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563",
+        "3d800a35-517d-5728-becd-0c4a049d670c",
+        "42d4fc9a-0161-54b7-b9e6-c31b7f6e8515"
+      ],
+      "matches": [
+        {
+          "concept": "6f0b9d13-8a45-4c92-b7e1-0d5a3f8c2b94",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "19b6f464-b2fc-50d4-94a8-9ffe67db042e",
+      "path": "sciencescalcul/residu-fractionnaire/integrale-exemple-1-forme-fermee",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Intégrale de l'exemple 1 et sa forme fermée",
+      "label_en": "Example 1 integral and its closed form",
+      "definition_fr": "Pour a > 0 et m > 1/2, I(a, m) = ∫ dx/(x²+a²)^m sur R vaut 2π Γ(2m−1) / ((2a)^(2m−1) Γ(m)²), forme que la duplication de Legendre rend équivalente à √π Γ(m−1/2) / (Γ(m) a^(2m−1)). Le carnet la compare à la quadrature ; le cas m = 1 redonne π/a.",
+      "definition_en": "For a > 0 and m > 1/2, I(a, m) = ∫ dx/(x²+a²)^m over R equals 2π Γ(2m−1) / ((2a)^(2m−1) Γ(m)²), a form that Legendre's duplication makes equivalent to √π Γ(m−1/2) / (Γ(m) a^(2m−1)). The notebook compares it with the quadrature; the case m = 1 gives back π/a.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "ee3a5ab4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "e2e2a5e5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "0d432a20"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f439d44f-0a7f-513a-9fd4-bf3ba9c2c318",
+      "path": "sciencescalcul/residu-fractionnaire/chaine-analytique-lemme-4-1",
+      "decimal_path": "1.8",
+      "depth": 1,
+      "label_fr": "Chaîne analytique : du lemme 4.1 à la forme fermée",
+      "label_en": "Analytic chain: from Lemma 4.1 to the closed form",
+      "definition_fr": "Le lemme 4.1 de l'article donne D^ν_{−∞}(z−z0)^(−m) = e^(iπν) (z−z0)^(−(m+ν)) Γ(m+ν)/Γ(m) pour Im(z−z0) > 0. Appliqué à la fonction réduite (z+ia)^(−m) en z = ia — donc avec z0 = −ia —, il donne le pseudo-résidu sans aucune intégrale, puis le théorème 3.2 donne la forme fermée, sans récurrence de Wallis.",
+      "definition_en": "Lemma 4.1 of the article gives D^ν_{−∞}(z−z0)^(−m) = e^(iπν) (z−z0)^(−(m+ν)) Γ(m+ν)/Γ(m) for Im(z−z0) > 0. Applied to the reduced function (z+ia)^(−m) at z = ia — hence with z0 = −ia —, it yields the pseudo-residue without any integral, and Theorem 3.2 then yields the closed form, without Wallis's recursion.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "72c7bf97"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "fdc04e51"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563",
+        "9e37e532-49f0-5a9c-b6e6-4e556fbf74d0",
+        "42d4fc9a-0161-54b7-b9e6-c31b7f6e8515",
+        "19b6f464-b2fc-50d4-94a8-9ffe67db042e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "aec438fc-4095-5a92-995c-dd874b7b6995",
+      "path": "sciencescalcul/residu-fractionnaire/contre-temoins",
+      "decimal_path": "1.9",
+      "depth": 1,
+      "label_fr": "Contre-témoins : deux endroits où le contrôle doit échouer",
+      "label_en": "Counter-witnesses: two places where the check must fail",
+      "definition_fr": "Un contrôle qui ne sait pas échouer ne prouve rien : le carnet en construit deux. À m = 1/2, la forme fermée rencontre le pôle de la gamma et l'intégrale diverge logarithmiquement (tronquée, elle vaut 2 asinh(M/a)) ; le cas classique donne la même valeur pour tout rayon, le cas fractionnaire une valeur par c0.",
+      "definition_en": "A check that cannot fail proves nothing: the notebook builds two. At m = 1/2 the closed form meets the gamma pole and the integral diverges logarithmically (the truncated integral equals 2 asinh(M/a)); and the classical case gives the same value for every radius of the contour, the fractional case one value per c0.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "58e32a48"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "d37e1eea"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "f9141c4e"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563",
+        "63a87256-2a63-50e5-b148-6b39de7aa608",
+        "42d4fc9a-0161-54b7-b9e6-c31b7f6e8515",
+        "19b6f464-b2fc-50d4-94a8-9ffe67db042e"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "c3807361-b836-5d5a-a4e3-2e981ce1e497",
+      "path": "sciencescalcul/residu-fractionnaire/statut-d-un-resultat",
+      "decimal_path": "1.10",
+      "depth": 1,
+      "label_fr": "Statut d'un résultat : mesuré, cité, ouvert",
+      "label_en": "Status of a result: measured, cited, open",
+      "definition_fr": "Le carnet classe ce qu'il manipule en trois catégories : mesuré — tout ce qui sort d'une cellule de code ; cité — l'énoncé du théorème, les lemmes de l'article, ses exemples et la vidéo ; ouvert — ce que ni l'article ni le carnet ne tranche. Il vérifie la chaîne de calcul sans prétendre valider le théorème.",
+      "definition_en": "The notebook sorts what it handles in three classes: measured — everything coming out of a code cell; cited — the theorem's statement, the article's lemmas, its examples and the video; open — what neither the article nor the notebook settles. It checks the computation chain without claiming to validate the theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "f844f7cc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+          "cell_id": "63dc5245"
+        }
+      ],
+      "prerequisites": [
+        "2b2d99df-0020-5562-aedb-19082c979563"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "La série de Ramanujan pour 1/π",
+      "label_en": "Ramanujan's series for 1/π",
+      "definition_fr": "Le carnet calcule en précision arbitraire la formule publiée par Ramanujan en 1914 : 1/π = (2√2/9801) Σ (4n)! (26390n + 1103) / ((n!)^4 396^(4n)), dont il mesure le gain — huit décimales par terme. Il montre ensuite où le 9801 est fabriqué, puis sépare ce qu'il établit, ce qu'il cite et ce qu'il laisse ouvert.",
+      "definition_en": "The notebook computes, in arbitrary precision, the formula Ramanujan published in 1914: 1/π = (2√2/9801) Σ (4n)! (26390n + 1103) / ((n!)^4 396^(4n)), whose gain — eight decimals per term — it measures. It then shows where the 9801 is made, and separates what it establishes, what it cites and what it leaves open.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "1fbcac6a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "3dc67b5a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "1668acfc-e5aa-58e5-960b-f1ba2201607f",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/gain-huit-chiffres-par-terme",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Somme partielle : huit chiffres par terme",
+      "label_en": "Partial sum: eight digits per term",
+      "definition_fr": "Le gain est de huit chiffres par terme, mesuré et non supposé : pour mille décimales, 125 termes environ suffisent. Chaque terme est plus petit que le précédent d'un facteur voisin de 10^−8, donc le reste est majoré par le premier terme négligé multiplié par 1/(1 − 10^−8) : la série converge de façon géométrique.",
+      "definition_en": "The gain is eight digits per term, measured and not assumed: about a hundred and twenty-five terms suffice for a thousand decimals. Each term is smaller than the previous one by a factor near 10^−8, so the remainder is bounded by the first neglected term times 1/(1 − 10^−8): the series converges geometrically.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "b39729e6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "90fcb8a5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2fd8aef7-b221-57b4-9bd9-45fe9665d442",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/precision-de-travail",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Précision de travail supérieure aux chiffres mesurés",
+      "label_en": "Working precision above the digits measured",
+      "definition_fr": "La précision de travail doit être supérieure au nombre de chiffres que l'on veut mesurer, sinon on mesure l'arrondi de l'outil et non la série. Les factorielles devenant énormes, on travaille en précision arbitraire, fixée avant tout calcul : 60 chiffres, que le jumeau C# représente avec 70, dont 10 de garde.",
+      "definition_en": "The working precision must exceed the number of digits one wants to measure, otherwise one measures the tool's rounding and not the series. As the factorials grow enormous, one works in arbitrary precision, fixing it before any calculation: 60 digits, which the C# twin represents with 70, 10 of them guard digits.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "61a78087"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "98c5e8a8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58"
+      ],
+      "matches": []
+    },
+    {
+      "id": "418642d5-3f4c-5ab3-afd0-63c9231a72eb",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/contre-temoin-float64",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Contre-témoin float64 : seize chiffres au mieux",
+      "label_en": "float64 counter-witness: sixteen digits at best",
+      "definition_fr": "En double précision, plus aucun chiffre ne s'ajoute dès le troisième terme : l'erreur vaut exactement zéro, soit « même nombre flottant », pas « valeur exacte ». Ce n'est pas un défaut de la formule mais de la représentation : la précision du résultat est le minimum de celles de la formule et de l'arithmétique.",
+      "definition_en": "Redone in double precision, the same computation adds no digit from the third term on: the error is exactly zero, meaning 'same floating-point number', not 'exact value'. This is not a flaw of the formula but the representation's limit: the result's precision is the minimum of the formula's and of the arithmetic's.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "7868860a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "42344ab1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "1668acfc-e5aa-58e5-960b-f1ba2201607f",
+        "2fd8aef7-b221-57b4-9bd9-45fe9665d442"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "a808d412-4bba-5d5b-b201-013589cb26e0",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/module-elliptique-k58-et-x58",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Module elliptique k58 et x58 = 1/9801",
+      "label_en": "Elliptic modulus k58 and x58 = 1/9801",
+      "definition_fr": "k58 est l'unique k de (0, 1) tel que K(k')/K(k) = √58, où K est l'intégrale elliptique complète de première espèce et k' = √(1 − k²) le module complémentaire. Définition citée, résultat mesuré : le carnet résout k58 numériquement, puis trouve x58 = 4kk'²/(1 + k²)² égal à 1/9801 à environ 53 chiffres significatifs.",
+      "definition_en": "k58 is the unique k in (0, 1) such that K(k')/K(k) = √58, where K is the complete elliptic integral of the first kind and k' = √(1 − k²) the complementary modulus. Definition cited, result measured: the notebook solves k58 numerically, then finds x58 = 4kk'²/(1 + k²)² equal to 1/9801 to about 53 significant digits.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "0de99e9f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "7b7e4a51"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-019"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4361ac50-ea74-5486-b2e9-af76abd5d221",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/dichotomie-logarithmique-et-plancher-de-l-ecart",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Dichotomie sur le logarithme de k et plancher de l'écart",
+      "label_en": "Dichotomy on the logarithm of k and error floor",
+      "definition_fr": "k ↦ K(k')/K(k) décroît de +∞ à 0 sur ]0, 1[ ; k58 étant très petit, une dichotomie sur le logarithme de k le résout en quelques dizaines d'itérations. Le plancher de l'écart sur x58 vient de la précision de la décision : l'arrondi de 1 − k², argument de K' proche de 1, est amplifié par la pente dK'/dm ≈ 1/(2(1 − m)).",
+      "definition_en": "k ↦ K(k')/K(k) decreases from +∞ to 0 on ]0, 1[; k58 being very small, a dichotomy on the logarithm of k solves it in a few dozen iterations. The floor of the gap on x58 comes from the precision of that decision: the rounding of the argument 1 − k² of K', close to 1, is amplified by the slope dK'/dm ≈ 1/(2(1 − m)).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "745d2e72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "1a9f7d5a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-021"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "a808d412-4bba-5d5b-b201-013589cb26e0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5db27588-e77c-571d-a63a-b0a82c7f1ce3",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/invariant-g-ramanujan",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Invariant g de Ramanujan : g^12 + g^−12 = 2 × 9801",
+      "label_en": "Ramanujan's invariant g: g^12 + g^−12 = 2 × 9801",
+      "definition_fr": "L'invariant g58 est défini par g^12 = k'^2/(2k) et vérifie g58^12 + g58^−12 = 19602 = 2 × 9801 — l'identité porte sur la somme de cette puissance et de son inverse, pas sur elle seule. Un premier calcul posait g^12 = 19602 ; l'écart mesuré, de 5 × 10^−5, l'a démenti.",
+      "definition_en": "The invariant g58 is defined by g^12 = k'^2/(2k) and satisfies g58^12 + g58^−12 = 19602 = 2 × 9801 — the identity bears on the sum of this power and its inverse, not on the power alone. A first computation posited g^12 = 19602; the measured gap of 5 × 10^−5 refuted it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "349bfcb8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "2871d89d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-023"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "a808d412-4bba-5d5b-b201-013589cb26e0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "44124c47-a708-5073-8382-c9f46a11b991",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/identites-arithmetiques-et-lemme-2-15",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Identités arithmétiques et lemme 2.15",
+      "label_en": "Arithmetic identities and Lemma 2.15",
+      "definition_fr": "Trois égalités exactes : 9801² − 29 · 1820² = 1, solution de l'équation de Pell x² − 29y² = 1 ; 396^4 = 2^6 (u^6 + u^−6)², où u = (5 + √29)/2 est l'unité fondamentale de Q(√29) ; 26390 = 29 × 70 × 13. Le carnet mesure aussi le lemme 2.15, (1/4)_n (1/2)_n (3/4)_n = (4n)!/(256^n n!), exact pour n = 1 à 7.",
+      "definition_en": "Three exact identities: 9801² − 29 · 1820² = 1, a solution of Pell's equation x² − 29y² = 1; 396^4 = 2^6 (u^6 + u^−6)², where u = (5 + √29)/2 is the fundamental unit of Q(√29); 26390 = 29 × 70 × 13. The notebook also measures Lemma 2.15, (1/4)_n (1/2)_n (3/4)_n = (4n)!/(256^n n!), exact for n = 1 to 7.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "90953fa5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "a20a9399"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-035"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58"
+      ],
+      "matches": []
+    },
+    {
+      "id": "59c70ae5-42eb-51ec-b875-95f002bfd094",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/piege-de-convention-parametre-ou-module",
+      "decimal_path": "2.8",
+      "depth": 1,
+      "label_fr": "Piège de convention : paramètre ou module",
+      "label_en": "Convention trap: parameter or modulus",
+      "definition_fr": "Dans mpmath, ellipk(m) prend le paramètre m = k², pas le module k : écrire ellipk(k) calcule autre chose, et l'identité échoue sans message d'erreur. Sur la relation de Legendre K(k)E(k') + E(k)K(k') − K(k)K(k') = π/2, l'écart doit être de l'ordre de la précision de travail, pas de l'ordre de l'unité.",
+      "definition_en": "In mpmath, ellipk(m) takes the parameter m = k², not the modulus k: writing ellipk(k) computes something else, and the identity fails silently. On Legendre's relation K(k)E(k') + E(k)K(k') − K(k)K(k') = π/2, the gap should be at the scale of the working precision; with the wrong convention it is of order one.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "0de99e9f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "3dbe4521"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-034"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "a808d412-4bba-5d5b-b201-013589cb26e0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "820faadb-b46d-5fea-b72d-1693f8161bc8",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/serie-de-leibniz-erreur-en-un-sur-n",
+      "decimal_path": "2.9",
+      "depth": 1,
+      "label_fr": "Série de Leibniz : erreur en 1/N",
+      "label_en": "Leibniz series: error in 1/N",
+      "definition_fr": "La série de Leibniz π/4 = 1 − 1/3 + 1/5 − 1/7 + … converge lentement : l'erreur après N termes décroît comme 1/N — multipliée par N, elle reste voisine de 1 —, donc il faut environ 10^16 termes pour seize décimales. Ramanujan en demande deux : sa vitesse est mesurée, sans dépendre d'aucune preuve de la formule.",
+      "definition_en": "The Leibniz series π/4 = 1 − 1/3 + 1/5 − 1/7 + … converges, but slowly: the error after N terms decreases as 1/N — multiplied by N it stays close to 1 — so about 10^16 terms are needed for sixteen decimals. Ramanujan's series needs two: its speed is measured, without depending on any proof of the formula.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "79c92dbe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "230f81f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-040"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "1668acfc-e5aa-58e5-960b-f1ba2201607f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "db0f0c57-c053-5462-9679-d91e32da0613",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/statuts-etabli-cite-ouvert",
+      "decimal_path": "2.10",
+      "depth": 1,
+      "label_fr": "Statuts établi, cité et ouvert",
+      "label_en": "Established, cited and open statuses",
+      "definition_fr": "Le carnet sépare ce qu'il établit (mesuré) — gain de huit chiffres par terme, x58 = 1/9801, identité de l'invariant g —, ce qu'il cite sans l'établir — énoncé de la formule, valeurs singulières k_N, architecture de la preuve — et ce qu'il laisse ouvert (généralisation de Ramanujan–Sato à d'autres valeurs de N).",
+      "definition_en": "The notebook separates what it establishes (measured) — gain of eight digits per term, x58 = 1/9801, the invariant g identity — what it only cites — the statement of the formula, the singular values k_N, the proof's architecture — and what it leaves open, such as the Ramanujan–Sato generalisation to other N.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "6e50d21d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb",
+          "cell_id": "1fbcac6a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-041"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "d03505d5-b2f9-55f8-9a2b-4fcffb94406c",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/moyenne-arithmetico-geometrique-integrales-elliptiques",
+      "decimal_path": "2.11",
+      "depth": 1,
+      "label_fr": "Intégrales elliptiques complètes par la moyenne arithmético-géométrique",
+      "label_en": "Complete elliptic integrals by the arithmetic-geometric mean",
+      "definition_fr": "Le jumeau C# calcule lui-même les intégrales elliptiques complètes : K(m) = π/(2 AGM(1, √(1 − m))) — m est le paramètre, pas le module — et E(m) = K(m)[1 − m/2 − Σ 2^(j−1) c_j²], où c_j = (a_(j−1) − b_(j−1))/2 est le demi-écart des suites de l'AGM, la moyenne arithmético-géométrique.",
+      "definition_en": "The C# twin computes the complete elliptic integrals itself: K(m) = π/(2 AGM(1, √(1 − m))) — m is the parameter, not the modulus — and E(m) = K(m)[1 − m/2 − Σ 2^(j−1) c_j²], where c_j = (a_(j−1) − b_(j−1))/2 is the half-difference of the sequences of the AGM, the arithmetic-geometric mean.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-016"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-014"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "a808d412-4bba-5d5b-b201-013589cb26e0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "13bc2281-fe8c-569e-9263-a111c3f4834d",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/arithmetique-multiprecision-binaire-et-formule-de-machin",
+      "decimal_path": "2.12",
+      "depth": 1,
+      "label_fr": "Arithmétique multiprécision binaire et formule de Machin",
+      "label_en": "Binary multiprecision arithmetic and Machin's formula",
+      "definition_fr": "Le jumeau C# bâtit son arithmétique sur des BigInteger : π vient de la formule de Machin π = 16 arctan(1/5) − 4 arctan(1/239), les termes gardent 20 décimales de garde supplémentaires, et l'échelle binaire — 203 bits de mantisse pour 60 chiffres — arrondit chaque opération au plus proche, pair en cas d'égalité.",
+      "definition_en": "The C# twin builds its arithmetic on BigInteger values: π comes from Machin's formula π = 16 arctan(1/5) − 4 arctan(1/239), the terms keep 20 extra guard decimals, and the binary scale — a 203-bit mantissa for 60 digits — rounds each operation to nearest, ties to even.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58",
+        "2fd8aef7-b221-57b4-9bd9-45fe9665d442"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8c8ddecb-1c75-5833-ba2f-2344c9b2def9",
+      "path": "sciencescalcul/serie-ramanujan-un-sur-pi/controle-parite-csharp-python",
+      "decimal_path": "2.13",
+      "depth": 1,
+      "label_fr": "Contrôle de parité C#–Python",
+      "label_en": "C#–Python parity check",
+      "definition_fr": "Les cellules de calcul C# contrôlent leurs mesures contre les valeurs Python citées et lèvent une exception si l'affichage diffère : une exécution sans exception atteste un écart C#–Python nul, section par section, à la précision d'affichage contrôlée. Cet écart de parité n'est pas le résidu mathématique mesuré.",
+      "definition_en": "The C# computation cells check their measurements against the cited Python reference values and throw if the display differs: a run without exception attests a zero C#–Python gap, section by section, at the controlled display precision. This parity gap is not the mathematical residual measured in the cell.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-041"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "b0b9c7ec-531d-5caa-af0b-942146c24b58"
+      ],
+      "matches": []
+    }
+  ]
+}
