@@ -406,15 +406,34 @@ def test_un_stub_rust_avec_fn_utilitaire_est_un_stub():
 
 
 def test_un_return_de_niveau_superieur_rust_apres_fn_n_est_pas_un_stub():
-    """Un `return` derive au niveau de la cellule, apres la fermeture de la
-    `fn` utilitaire, compte toujours comme un corps qui calcule (#33259,
-    temoin negatif : la pile d'accolades de la `fn` est depilee)."""
+    """Un `return tup_hist(...)` derive au niveau de la cellule, apres la
+    fermeture de la `fn` utilitaire, compte toujours comme un corps qui
+    calcule (#33259, temoin negatif : la pile d'accolades est depilee)."""
     assert ecd.is_stub_code(
-        "fn tup_hist(h: &str) -> String {" + chr(10)
+        "// TODO etudiant : commentaire residuel" + chr(10)
+        + "fn tup_hist(h: &str) -> String {" + chr(10)
         + "    return \"()\".to_string();" + chr(10)
         + "}" + chr(10)
         + "let histo = tup_hist(\"aabb\");" + chr(10)
-        + "return histo;") is False
+        + "return tup_hist(\"aabb\");") is False
+
+
+def test_un_return_dans_fn_externe_apres_fn_interieur_est_un_stub():
+    """Un `return` dans une `fn` externe, apres la fermeture d'une `fn`
+    interieure, appartient toujours a la `fn` externe (#33259) : c'est la
+    boucle `while ... fn_depths.pop()` qui depile l'entree de la `fn`
+    interieure et garde celle de l'externe ; sans elle, le `return` serait
+    credite au corps de la cellule."""
+    assert ecd.is_stub_code(
+        "// TODO etudiant : completer la fonction" + chr(10)
+        + "fn externe() {" + chr(10)
+        + "    fn interieure() {" + chr(10)
+        + "        return 1;" + chr(10)
+        + "    }" + chr(10)
+        + "    let v = interieure();" + chr(10)
+        + "    let w = v + 1;" + chr(10)
+        + "    return interieure();" + chr(10)
+        + "}") is True
 
 
 def test_un_placeholder_none_est_un_stub():

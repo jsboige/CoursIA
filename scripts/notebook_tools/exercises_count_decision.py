@@ -831,7 +831,8 @@ _NON_LOGIC_LINE_RE = re.compile(
 
 
 _FN_HEADER_RE = re.compile(
-    r"^(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:async\s+)?fn\s+\w+\s*\("
+    r"^(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:async\s+)?fn\s+\w+"
+    r"(?:<[^<>{}\n]*>)?\s*\("
 )
 _STRING_OR_COMMENT_RE = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|//.*$')
 
@@ -847,7 +848,8 @@ def _return_inside_fn_item(code_lines: list[str], pos: int) -> bool:
     brace depth. Lines are already stripped by ``_effective_code_lines``, so
     depth is tracked by net braces, string literals and ``//`` tails
     excluded. A ``fn`` header without ``{`` on its line (multi-line
-    signature) is not pushed -- the depth check then stays conservative.
+    signature) is not pushed -- the depth check then falls back to the
+    previous behaviour (the return is credited).
     """
     depth = 0
     fn_depths: list[int] = []
