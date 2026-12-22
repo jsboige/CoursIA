@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 14b51284b10d1ff7c8486620986dd2f93069d3c7
-csharp_sha: cd7bb6a2bdf2a8caea6ad58e97aa48e997d82e1b
-content_python_sha: 9db5942eb2b87358b88e10fd2ca8fefc739a2bbc35ba10259750871f10895f8a
-content_csharp_sha: bc68e09a14f9248e5b213f7447cec37a4bdd81a6c5179421055983a13bcde03c
+python_sha: 37cb14a28adb5c09c516bb2a249a0c32b9843054
+csharp_sha: b6973e948b25a687b146c07cc644a779e7f8f682
+content_python_sha: c6381f8c3a16563115f3131470351ea75863906c4f1259dc4d5c4e3bba4a5c6d
+content_csharp_sha: 762de3ec1b76b757517b288d65e19ea2ccaa00e244e242e1a06be7f620cf4256
 reason: Exercice 2 reecrit de la meme facon dans les trois langages ; le rappel du
   modele de Metajeux-04 est accorde.
 audit_kind: manual

@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
 python_sha: 5175c04d2bc66f69f668a9ab8635fcc4205f3064
-csharp_sha: 27cb6a0e593b5b09a87eedcca7d19d68dae8abf5
+csharp_sha: 62187d7d37d93fe95d9e3bde43209e0bc0ad0dd5
 content_python_sha: 9ec8013f8ece88c8279a3d87c11d7559d95a8ebc386edb4d8328b8b675de21a8
-content_csharp_sha: 5f392b146cb9319a89bce2db2013d251d8cccccc6bdf3f2e43d251dff5361c6d
+content_csharp_sha: 8497bda13d7927fd5ff3e496b437a28c34a81dd0b3dc2f61d118ae2ae636882f
 rust_sha: bf2eb7424d3c99acea22364b09f3b38c116a1bf8
 content_rust_sha: 91e55aaeaf80988e5d6eb97e0f97597dd2e188c90cc4965eae4387d6008959c9
 reason: Les trois langages affichent le gain de chaque joueur a devier (0,9545) et
