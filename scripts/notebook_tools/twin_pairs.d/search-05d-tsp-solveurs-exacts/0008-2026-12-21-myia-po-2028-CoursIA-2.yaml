@@ -1,0 +1,9 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: 6eea63b5a1554cea6e5cf29e8d0f9a30992b1b48
+csharp_sha: 54b86a2ee1e7b1709a356beffcb4d6510c210d2e
+content_python_sha: bfaf97c13fb43b9ff16436a403718d528b7b4ccf4e873c2aeead42c813b329c6
+content_csharp_sha: a80b19885c6a54a83fffb2764fd49b2cab81ab2dbb0afc58c7b0a80104562100
+reason: 'Rebaselining correctif 05d : audit 0007 avait enregistré le blob de la base
+  (main) ; re-mesure DRIFT des deux côtés, blob actuel py 6eea63b5/cs 54b86a2e'
+audit_kind: manual

@@ -22,7 +22,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-educational.png
 
-- **Source** : notebook `Video-04-1-Educational-Video-Generation-Python.ipynb` (cellule 11, output 2) — génération automatique de slides pédagogiques à partir d'un script textuel
+- **Source** : notebook `Video-04-1-Educational-Video-Generation-Python.ipynb` (cellule 11, output 1) — génération automatique de slides pédagogiques à partir d'un script textuel
 - **Description visuelle** : Quatre rectangles bleu nuit côte-à-côte sous le titre noir gras « Apercu des premiers slides ». Slide 1 met en valeur son titre « Introduction au Machine Learning » dans un bandeau bleu plus clair (le seul slide avec emphase visuelle). Slides 2/3/4 portent respectivement 4/3/4 puces textuelles alignées à gauche sur fond uniforme. Palette dominante bleu nuit (RGB 80×80 mean ≈ 117/124/150, variance modérée), texte blanc. Densité d'information textuelle croissante gauche→droite (slide 1 = quasi-vierge avec titre/sous-titre uniquement, slide 4 = 4 étapes pipeline remplies).
 - **Contenu réel vérifié** : PNG 1200×252, panorama horizontal de **4 slides successifs** sous le titre « Apercu des premiers slides » :
   - **Slide 1** : fond bleu nuit, titre « Introduction au Machine Learning », sous-titre « Concepts fondamentaux et applications ».
@@ -30,7 +30,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
   - **Slide 3** : fond bleu nuit, titre « Types d'apprentissage », 3 bullet points sur Supervisé / Non supervisé / Par renforcement.
   - **Slide 4** : fond bleu nuit, titre « Pipeline typique ML », 4 étapes (Collecte et préparation, Sélection et entraînement, Évaluation, Déploiement et monitoring).
 - **Alt-text (FR)** : Panorama des 4 premiers slides d'un deck pédagogique « Introduction au Machine Learning » — Slide 1 (titre/sous-titre), Slide 2 (définition + 4 bullets), Slide 3 (3 types d'apprentissage supervisé/non-supervisé/renforcement), Slide 4 (pipeline typique ML en 4 étapes).
-- **Poids** : 47 Ko (PNG max-dim 1200 px depuis source 1589×335, RGBA → RGB)
+- **Poids** : 50 Ko (PNG max-dim 1200 px depuis source 1590×335, RGBA → RGB)
 - **Note** : alt-text antérieur « aperçu des frames vidéo » = sur-vendeur ; ce sont des slides de présentation, illustrant le **contenu pédagogique** produit par la chaîne script → slides → vidéo.
 
 ## vid4-creative.png
@@ -49,8 +49,8 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 ## vid4-creative2.png
 
 - **Source** : notebook `Video-04-2-Creative-Video-Workflows-Python.ipynb` (cellule 18, output 2) — collage 4 styles visuels sur même séquence vidéo
-- **Description visuelle** : Douze vignettes en grille 3 colonnes × 2 lignes (3 timestamps × 4 styles) sous le titre gras « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange ». Chaque colonne correspond à un timestamp t=0.0/3.0/6.0s ; chaque ligne montre 2 vignettes de styles différents (Original/Aquarelle sur la première moitié verticale, Dessin/Teal & Orange en bas). Le carré cyan + cercle orange réapparaissent dans toutes les vignettes, mais changent **radicalement de palette selon la colonne** : bleu/violet à t=0s, vert olive/rouge brique à t=3s (effet aquarelle), retour bleu/violet décalé à t=6s. Variance colorimétrique élevée (RGB 80×80 std ≈ 80/92/91 — la figure la plus *multi-palette* des 6).
-- **Contenu réel vérifié** : PNG 1200×313, sous-titre « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange », 3 colonnes × 2 lignes :
+- **Description visuelle** : Douze vignettes en grille 2 lignes × 3 colonnes (3 timestamps × 4 styles) sous le titre gras « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange ». Chaque colonne correspond à un timestamp t=0.0/3.0/6.0s ; chaque ligne montre 2 vignettes de styles différents (Original/Aquarelle sur la première moitié verticale, Dessin/Teal & Orange en bas). Le carré cyan + cercle orange réapparaissent dans toutes les vignettes, mais changent **radicalement de palette selon la colonne** : bleu/violet à t=0s, vert olive/rouge brique à t=3s (effet aquarelle), retour bleu/violet décalé à t=6s. Variance colorimétrique élevée (RGB 80×80 std ≈ 80/92/91 — la figure la plus *multi-palette* des 6).
+- **Contenu réel vérifié** : PNG 1200×313, sous-titre « Collage video 2x2 : Original / Aquarelle / Dessin / Teal & Orange », 2 lignes × 3 colonnes :
   - **t=0.0s** : 4 vignettes carrées sur fond bleu/violet en haut, 4 vignettes sur fond blanc/bleu en bas (style Teal & Orange).
   - **t=3.0s** : variante avec fond vert/olive/rouge brique (style Aquarelle en bas à droite, dessin simplifié au centre).
   - **t=6.0s** : retour au rendu proche de t=0.0s avec décalages de palette.
@@ -72,7 +72,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ---
 
-**Total** : 3 figures, 138 Ko (après retraits #24395 : educational 47 Ko, creative 55 Ko, creative2 37 Ko). **Politique** (#5654) : ≤200 Ko/fichier, downscale ≤1200 px max. Toutes PNG ; pas de fallback WebP nécessaire (compresseur PNG downscalé → fichiers 37-55 Ko, sous les 200 Ko sans effort).
+**Total** : 3 figures, 141 Ko (après retraits #24395 : educational 50 Ko, creative 55 Ko, creative2 37 Ko). **Politique** (#5654) : ≤200 Ko/fichier, downscale ≤1200 px max. Toutes PNG ; pas de fallback WebP nécessaire (compresseur PNG downscalé → fichiers 37-55 Ko, sous les 200 Ko sans effort).
 
 **⚠️ Limitations de ce MANIFEST** :
 - Aucune figure restante ne montre de limitation manifeste du pipeline (toutes ont produit du contenu visible et illustratif).

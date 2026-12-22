@@ -311,7 +311,7 @@ def local_verdicts(base: Path) -> dict[str, list[str]]:
             base,
             now=NOW_LOCAL,
             extra=("--my-lane", "myia-po-2025:CoursIA-2", "--json"),
-            state=_etat(base, "held", state="held"),
+            state=_etat(base, "held", state="held", started_at="2026-10-09T10:05:00Z"),
         ),
         "local_released_json": _argv(
             base,
@@ -359,7 +359,7 @@ def spool_non_poste(base: Path) -> dict[str, list[str]]:
 @_scenario
 def git_etat(base: Path) -> dict[str, list[str]]:
     _remote, work = _git_sandbox(base)
-    _seed_ledger_branch(work, "myia-po-2023", [_gpu_observation()])
+    _seed_ledger_branch(work, "myia-po-2023", [_gpu_observation(started_at="2026-09-17T19:00:00Z")])
     return {
         "git_held_texte": _argv(
             base,
