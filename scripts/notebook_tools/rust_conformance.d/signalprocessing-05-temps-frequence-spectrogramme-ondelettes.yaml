@@ -1,0 +1,1226 @@
+# Conformite DIFFERENTIELLE du triplet SignalProcessing-05 (Python + C# + Rust).
+#
+# Le carnet Rust est le portage evcxr du carnet Python (noyau standard seul :
+# nombres complexes ecrits a la main, TFD radix-2 + Bluestein, fenetre de
+# Hann, ondelette de Haar, aucune crate, aucun `:dep`). Le C# est le portage
+# BCL du meme canon.
+#
+# Correspondance des cellules : les trois cotes ont les MÊMES 32 cellules,
+# dans le meme ordre, code et markdown confondus (les indices ci-dessous
+# sont des positions absolues dans la liste des cellules, comme l'exige le
+# schema). La premiere cellule de code de chaque cote porte l'enonce de
+# l'exercice 1, la cellule 6 la lecture du signal local, la cellule 9 la
+# transformee de Fourier a court terme, les cellules 14 et 16 la resolution
+# temps/frequence, la cellule 19 le produit des deux, la cellule 21 la
+# transformee en ondelettes continue.
+#
+# Ecarts de REALISATION declares, mesures sur les sorties commitees :
+#
+#   1. Les trois cotes ecrivent la meme prose SANS accents : les motifs
+#      ci-dessous sont donc identiques sur les trois cotes.
+#   2. Les figures sont des SVG ecrits a la main cote Rust (spectrogramme,
+#      scalogramme) contre Matplotlib cote Python et une heatmap SVG
+#      rasterisee cote C# : la geometrie n'est pas une grandeur comparee,
+#      les grandeurs pivots le sont.
+#   3. L'ecart maximal entre les deux spectres (4.1e-12) est un bruit
+#      d'arrondi qui depend de l'ordre d'accumulation : les trois cotes
+#      impriment la meme valeur (mesuree), la comparaison est donc stricte.
+#   4. Les quatre cellules d'exercice sont des stubs : Python ecrit `None`,
+#      C# ecrit `null`, Rust ecrit `None` et imprime en plus une ligne de
+#      contexte (grille du clic, duree du ton, crete du chirp). Les
+#      grandeurs comparees sur ces cellules sont donc la CONSIGNE, pas la
+#      valeur du stub.
+
+- name: "SignalProcessing-05 Le temps et la frequence a la fois"
+  family: "SciencesCalcul/SignalProcessing"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Rust.ipynb
+  measures:
+    - id: ecart_spectres
+      description: "Ecart maximal entre la FFT et la DFT directe (bruit d'arrondi)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Ecart maximal entre les deux spectres : ([\\d.]+e-?\\d+)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "Ecart maximal entre les deux spectres : ([\\d.]+e-?\\d+)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Ecart maximal entre les deux spectres : ([\\d.]+e-?\\d+)"
+          transform: text
+
+    - id: spectres_identiques
+      description: "Les deux spectres (FFT et DFT directe) sont identiques"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Les deux spectres sont identiques\\s*: (True|False)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "Les deux spectres sont identiques\\s*: (True|False)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Les deux spectres sont identiques\\s*: (True|False)"
+          transform: text
+
+    - id: pics_globaux
+      description: "Les deux pics du spectre global du signal a deux notes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Les deux pics du spectre global\\s*: ([\\d]+ Hz et [\\d]+ Hz)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "Les deux pics du spectre global\\s*: ([\\d]+ Hz et [\\d]+ Hz)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Les deux pics du spectre global\\s*: ([\\d]+ Hz et [\\d]+ Hz)"
+          transform: text
+
+    - id: pic_local_030
+      description: "Frequence du pic local a t = 0,30 s (note grave)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "A 0,30 s : pic local a\\s+([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 6
+          pattern: "A 0,30 s : pic local a\\s+([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "A 0,30 s : pic local a\\s+([\\d.]+) Hz"
+          transform: float
+
+    - id: module_max_030
+      description: "Module du pic local a t = 0,30 s"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "A 0,30 s : pic local a\\s+[\\d.]+ Hz\\s+module max\\s+([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 6
+          pattern: "A 0,30 s : pic local a\\s+[\\d.]+ Hz\\s+module max\\s+([\\d.]+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "A 0,30 s : pic local a\\s+[\\d.]+ Hz\\s+module max\\s+([\\d.]+)"
+          transform: float
+
+    - id: pic_local_130
+      description: "Frequence du pic local a t = 1,30 s (note aigue)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "A 1,30 s : pic local a\\s+([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 6
+          pattern: "A 1,30 s : pic local a\\s+([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "A 1,30 s : pic local a\\s+([\\d.]+) Hz"
+          transform: float
+
+    - id: module_max_130
+      description: "Module du pic local a t = 1,30 s"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "A 1,30 s : pic local a\\s+[\\d.]+ Hz\\s+module max\\s+([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 6
+          pattern: "A 1,30 s : pic local a\\s+[\\d.]+ Hz\\s+module max\\s+([\\d.]+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "A 1,30 s : pic local a\\s+[\\d.]+ Hz\\s+module max\\s+([\\d.]+)"
+          transform: float
+
+    - id: pas_des_raies
+      description: "Pas des raies de la fenetre (resolution en frequence)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Pas des raies de la fenetre : ([\\d.]+) ?Hz"
+          transform: float
+        csharp:
+          cell: 6
+          pattern: "Pas des raies de la fenetre : ([\\d.]+) ?Hz"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "Pas des raies de la fenetre : ([\\d.]+) ?Hz"
+          transform: float
+
+    - id: nb_trames
+      description: "Nombre de trames de la transformee de Fourier a court terme"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Trames : (\\d+)"
+          transform: int
+        csharp:
+          cell: 9
+          pattern: "Trames : (\\d+)"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "Trames : (\\d+)"
+          transform: int
+
+    - id: duree_fenetre_ms
+      description: "Duree de la fenetre glissante"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "fenetre (\\d+) ms"
+          transform: int
+        csharp:
+          cell: 9
+          pattern: "fenetre (\\d+) ms"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "fenetre (\\d+) ms"
+          transform: int
+
+    - id: pas_trame_ms
+      description: "Pas entre deux trames"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "fenetre \\d+ ms, pas (\\d+) ms"
+          transform: int
+        csharp:
+          cell: 9
+          pattern: "fenetre \\d+ ms, pas (\\d+) ms"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "fenetre \\d+ ms, pas (\\d+) ms"
+          transform: int
+
+    - id: freqs_par_trame
+      description: "Nombre de frequences conservees par trame"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(\\d+) frequences par trame"
+          transform: int
+        csharp:
+          cell: 9
+          pattern: "(\\d+) frequences par trame"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "(\\d+) frequences par trame"
+          transform: int
+
+    - id: trames_examinees
+      description: "Indices des trames examinees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Trames examinees\\s*: (\\[[^\\]]*\\])"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Trames examinees\\s*: (\\[[^\\]]*\\])"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Trames examinees\\s*: (\\[[^\\]]*\\])"
+          transform: text
+
+    - id: instants_s
+      description: "Instants (en secondes) des trames examinees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Instants \\(s\\)\\s*: (\\[[^\\]]*\\])"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Instants \\(s\\)\\s*: (\\[[^\\]]*\\])"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Instants \\(s\\)\\s*: (\\[[^\\]]*\\])"
+          transform: text
+
+    - id: frequences_dominantes
+      description: "Frequences dominantes des trames examinees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Frequence dominante \\(Hz\\): (\\[[^\\]]*\\])"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Frequence dominante \\(Hz\\): (\\[[^\\]]*\\])"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Frequence dominante \\(Hz\\): (\\[[^\\]]*\\])"
+          transform: text
+
+    - id: pas_raies_64
+      description: "Pas des raies pour une fenetre de 64 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+64[ \\t]+64 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+64[ \\t]+64 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+64[ \\t]+64 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+
+    - id: creux_64
+      description: "Creux entre 100 et 120 Hz pour une fenetre de 64 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+64[ \\t]+64 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+64[ \\t]+64 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+64[ \\t]+64 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+
+    - id: pas_raies_128
+      description: "Pas des raies pour une fenetre de 128 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+128[ \\t]+128 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+128[ \\t]+128 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+128[ \\t]+128 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+
+    - id: creux_128
+      description: "Creux entre 100 et 120 Hz pour une fenetre de 128 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+128[ \\t]+128 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+128[ \\t]+128 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+128[ \\t]+128 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+
+    - id: pas_raies_256
+      description: "Pas des raies pour une fenetre de 256 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+256[ \\t]+256 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+256[ \\t]+256 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+256[ \\t]+256 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+
+    - id: creux_256
+      description: "Creux entre 100 et 120 Hz pour une fenetre de 256 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+256[ \\t]+256 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+256[ \\t]+256 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+256[ \\t]+256 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+
+    - id: pas_raies_512
+      description: "Pas des raies pour une fenetre de 512 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+512[ \\t]+512 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+512[ \\t]+512 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+512[ \\t]+512 ms[ \\t]+([\\d.]+) Hz"
+          transform: float
+
+    - id: creux_512
+      description: "Creux entre 100 et 120 Hz pour une fenetre de 512 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\n[ \\t]+512[ \\t]+512 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 14
+          pattern: "\\n[ \\t]+512[ \\t]+512 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "\\n[ \\t]+512[ \\t]+512 ms[ \\t]+[\\d.]+ Hz[ \\t]+([+-]?[\\d.]+)"
+          transform: float
+
+    - id: largeur_trames_64
+      description: "Largeur a mi-hauteur de l'evenement, fenetre 64 ms (en trames)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+(\\d+) trames"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+(\\d+) trames"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+(\\d+) trames"
+          transform: int
+
+    - id: largeur_ms_64
+      description: "Largeur a mi-hauteur de l'evenement, fenetre 64 ms (en ms)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+
+    - id: instant_max_64
+      description: "Instant du maximum de l'evenement, fenetre 64 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+64[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+
+    - id: largeur_trames_256
+      description: "Largeur a mi-hauteur de l'evenement, fenetre 256 ms (en trames)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+(\\d+) trames"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+(\\d+) trames"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+(\\d+) trames"
+          transform: int
+
+    - id: largeur_ms_256
+      description: "Largeur a mi-hauteur de l'evenement, fenetre 256 ms (en ms)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+
+    - id: instant_max_256
+      description: "Instant du maximum de l'evenement, fenetre 256 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+256[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+
+    - id: largeur_trames_512
+      description: "Largeur a mi-hauteur de l'evenement, fenetre 512 ms (en trames)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+(\\d+) trames"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+(\\d+) trames"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+(\\d+) trames"
+          transform: int
+
+    - id: largeur_ms_512
+      description: "Largeur a mi-hauteur de l'evenement, fenetre 512 ms (en ms)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+\\d+ trames =[ \\t]+(\\d+) ms"
+          transform: int
+
+    - id: instant_max_512
+      description: "Instant du maximum de l'evenement, fenetre 512 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+        csharp:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+        rust:
+          cell: 16
+          pattern: "\\n[ \\t]+512[ \\t]+\\d+ trames =[ \\t]+\\d+ ms[ \\t]+([\\d.]+) s"
+          transform: float
+
+    - id: lobe_256
+      description: "Largeur du lobe principal pour une fenetre de 256 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "n_fenetre= 256 \\( 256 ms, lobe ~([\\d.]+) Hz\\)"
+          transform: float
+        csharp:
+          cell: 19
+          pattern: "n_fenetre= 256 \\( 256 ms, lobe ~([\\d.]+) Hz\\)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "n_fenetre= 256 \\( 256 ms, lobe ~([\\d.]+) Hz\\)"
+          transform: float
+
+    - id: creux_produit_256
+      description: "Creux du produit resolution temps x frequence, fenetre 256 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "n_fenetre= 256 \\( 256 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 19
+          pattern: "n_fenetre= 256 \\( 256 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "n_fenetre= 256 \\( 256 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+
+    - id: creux_produit_512
+      description: "Creux du produit resolution temps x frequence, fenetre 512 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "n_fenetre= 512 \\( 512 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 19
+          pattern: "n_fenetre= 512 \\( 512 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "n_fenetre= 512 \\( 512 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+
+    - id: creux_produit_1024
+      description: "Creux du produit resolution temps x frequence, fenetre 1024 ms"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "n_fenetre=1024 \\( ?1024 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+        csharp:
+          cell: 19
+          pattern: "n_fenetre=1024 \\( ?1024 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "n_fenetre=1024 \\( ?1024 ms, lobe ~ ?[\\d.]+ Hz\\) : creux = ([+-]?[\\d.]+)"
+          transform: float
+
+    - id: bande_8
+      description: "Bande a -6 dB de l'ondelette d'echelle 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+8[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+8[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+8[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+
+    - id: largeur_8
+      description: "Largeur relative de la bande a -6 dB de l'echelle 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+8[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+8[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+8[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+
+    - id: bande_16
+      description: "Bande a -6 dB de l'ondelette d'echelle 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+16[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+16[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+16[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+
+    - id: largeur_16
+      description: "Largeur relative de la bande a -6 dB de l'echelle 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+16[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+16[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+16[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+
+    - id: bande_32
+      description: "Bande a -6 dB de l'ondelette d'echelle 32"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+32[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+32[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+32[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+
+    - id: largeur_32
+      description: "Largeur relative de la bande a -6 dB de l'echelle 32"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+32[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+32[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+32[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+
+    - id: bande_64
+      description: "Bande a -6 dB de l'ondelette d'echelle 64"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+64[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+64[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+64[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+
+    - id: largeur_64
+      description: "Largeur relative de la bande a -6 dB de l'echelle 64"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+64[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+64[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+64[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+
+    - id: bande_128
+      description: "Bande a -6 dB de l'ondelette d'echelle 128"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+128[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+128[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+128[ \\t]+(\\[[^\\]]*\\]) Hz"
+          transform: text
+
+    - id: largeur_128
+      description: "Largeur relative de la bande a -6 dB de l'echelle 128"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+128[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+128[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+128[ \\t]+\\[[^\\]]*\\] Hz[ \\t]+([\\d.]+) %"
+          transform: float
+
+    - id: echelle_pic_25
+      description: "Echelle du pic de la transformee en ondelettes pour 25 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+25\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+25\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+25\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+
+    - id: produit_25
+      description: "Produit a * f0 / fs pour le ton de 25 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+25\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+25\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+25\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+
+    - id: echelle_pic_50
+      description: "Echelle du pic de la transformee en ondelettes pour 50 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+50\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+50\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+50\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+
+    - id: produit_50
+      description: "Produit a * f0 / fs pour le ton de 50 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+50\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+50\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+50\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+
+    - id: echelle_pic_60
+      description: "Echelle du pic de la transformee en ondelettes pour 60 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+60\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+60\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+60\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+
+    - id: produit_60
+      description: "Produit a * f0 / fs pour le ton de 60 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+60\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+60\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+60\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+
+    - id: echelle_pic_100
+      description: "Echelle du pic de la transformee en ondelettes pour 100 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+100\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+100\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+100\\.0 Hz[ \\t]+(\\d+)"
+          transform: int
+
+    - id: produit_100
+      description: "Produit a * f0 / fs pour le ton de 100 Hz"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n[ \\t]+100\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "\\n[ \\t]+100\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "\\n[ \\t]+100\\.0 Hz[ \\t]+\\d+[ \\t]+([\\d.]+)"
+          transform: float
+
+    - id: echelle_note_grave
+      description: "Echelle dominante de la note grave (0,30 s)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "note grave \\(0,30 s\\)[ ]*: echelle dominante (\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "note grave \\(0,30 s\\)[ ]*: echelle dominante (\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "note grave \\(0,30 s\\)[ ]*: echelle dominante (\\d+)"
+          transform: int
+
+    - id: echelle_note_aigue
+      description: "Echelle dominante de la note aigue (1,30 s)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "note aigue \\(1,30 s\\)[ ]*: echelle dominante (\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "note aigue \\(1,30 s\\)[ ]*: echelle dominante (\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "note aigue \\(1,30 s\\)[ ]*: echelle dominante (\\d+)"
+          transform: int
+
+    - id: rapport_echelles
+      description: "Rapport des deux echelles dominantes (note grave / note aigue)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Rapport des deux echelles : ([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "Rapport des deux echelles : ([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "Rapport des deux echelles : ([\\d.]+)"
+          transform: float
+
+    - id: pic_echelle_milieu
+      description: "Echelle du pic au milieu de la note grave"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Milieu de la note grave : pic a = (\\d+)"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "Milieu de la note grave : pic a = (\\d+)"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "Milieu de la note grave : pic a = (\\d+)"
+          transform: int
+
+    - id: pic_valeur_milieu
+      description: "Valeur du pic au milieu de la note grave"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Milieu de la note grave : pic a = \\d+, valeur ([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "Milieu de la note grave : pic a = \\d+, valeur ([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "Milieu de la note grave : pic a = \\d+, valeur ([\\d.]+)"
+          transform: float
+
+    - id: max_grandes_echelles
+      description: "Maximum des grandes echelles (a >= 100)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max ([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max ([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max ([\\d.]+)"
+          transform: float
+
+    - id: instant_max_grandes_echelles
+      description: "Instant du maximum des grandes echelles"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = ([\\d.]+) s"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = ([\\d.]+) s"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = ([\\d.]+) s"
+          transform: float
+
+    - id: ratio_pic_grandes_echelles
+      description: "Part du pic du milieu de note tenue par les grandes echelles (en %)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = [\\d.]+ s, soit (\\d+) %"
+          transform: int
+        csharp:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = [\\d.]+ s, soit (\\d+) %"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = [\\d.]+ s, soit (\\d+) %"
+          transform: int
+
+    - id: consigne_exercice_clic
+      description: "Consigne de l'exercice 1 (instant du clic) conservee en stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Exercice a completer : t_clic"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "Exercice a completer : t_clic"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "Exercice a completer : t_clic"
+          transform: text
+
+    - id: consigne_exercice_produit
+      description: "Consigne de l'exercice 2 (taille de fenetre minimale) conservee en stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "Exercice a completer : N_min"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "Exercice a completer : N_min"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "Exercice a completer : N_min"
+          transform: text
+
+    - id: consigne_exercice_echelle
+      description: "Consigne de l'exercice 3 (echelle du pic a 150 Hz) conservee en stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "Exercice a completer : a_pic_150"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "Exercice a completer : a_pic_150"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "Exercice a completer : a_pic_150"
+          transform: text
+
+    - id: consigne_exercice_chirp
+      description: "Consigne de l'exercice 4 (pente du chirp) conservee en stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "Exercice a completer : pente"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "Exercice a completer : pente"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "Exercice a completer : pente"
+          transform: text
