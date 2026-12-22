@@ -159,7 +159,7 @@ Chaque entry = 1 audit de famille/source, avec :
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
 | Owner-lane | **SymbolicAI owner-floue** (Argumentum c.371-372 doctrine, owner-floue sur substance SymbolicAI) |
 | Date audit | 2026-07-09 (c.390) |
 | Auditeur | `myia-po-2025:CoursIA-2` |
@@ -879,7 +879,7 @@ Total .ipynb: 36
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/RL/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
 | Owner-lane | **po-2025 strict** (RL = lane Python du turf po-2025 ; reward-shaping bug #3360 closed 2026-07-02) |
 | Date audit | 2026-07-10 (c.403) |
 | Auditeur | `myia-po-2025:CoursIA` |
@@ -2839,7 +2839,7 @@ La discrimination est attestée par le **témoin négatif interne** : exploitabi
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb` (1 .ipynb — invocation de l'organe natif `AtaraxosAI/doudizhu` à budget réduit, satellite Recherche tier 13g, suite de 13f) |
+| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb` (1 .ipynb — invocation de l'organe natif `AtaraxosAI/doudizhu` à budget réduit, satellite Recherche tier 13g, suite de 13f) |
 | Kernel | `python3` |
 | Owner-lane | **po-2027** (`myia-po-2027:CoursIA`) |
 | Date | 2026-10-12 (numérotation allouée à la livraison ; l'entrée #031 vit sur #20435, mergée) |

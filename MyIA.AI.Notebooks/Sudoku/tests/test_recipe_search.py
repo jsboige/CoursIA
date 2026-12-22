@@ -204,6 +204,17 @@ def test_canonical_key_confuses_symmetric_relation_arguments(predicate: str) -> 
     assert rs.canonical_key(related("x", "y")) == rs.canonical_key(related("y", "x"))
 
 
+def test_atom_candidates_emit_symmetric_relations_once() -> None:
+    """L'enumerateur ne genere qu'une orientation de SEES et NOSEES."""
+    pattern = (rk.Binder("X", ("x",)), rk.Binder("X", ("y",)))
+
+    candidates = rs._atom_candidates(pattern, rs.GRAMMAR)
+    relations = [atom for atom in candidates if atom.pred in {"SEES", "NOSEES"}]
+
+    assert relations == [rk.Atom("NOSEES", ("x", "y")),
+                         rk.Atom("SEES", ("x", "y"))]
+
+
 def test_canonical_key_confuses_aligned_unit_arguments() -> None:
     """L'alignement reste le meme quand ses deux unites sont echangees."""
     def aligned(first: str, second: str) -> rk.Recipe:

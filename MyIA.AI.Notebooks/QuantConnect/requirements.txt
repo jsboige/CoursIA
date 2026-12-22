@@ -65,7 +65,7 @@ langchain-openai>=0.0.5
 # Alternative Data & APIs
 # ===============================
 newsapi-python>=0.2.7  # NewsAPI for sentiment analysis (free tier)
-yfinance>=0.2.36  # Yahoo Finance data (fallback)
+yfinance>=1.8.0  # Yahoo Finance data (fallback) — 1.8.0 retire sort_index(inplace=...) (PDEP-8)
 requests>=2.31.0
 
 # ===============================

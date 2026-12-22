@@ -343,6 +343,166 @@ def test_base_illisible_est_un_incident_nomme_pas_un_carnet_neuf(tmp_path):
     assert clv.notebook_at(repo, "HEAD", "sain.ipynb") is not None
 
 
+# --------------------------------------------------------------------------
+# Renommage : la base d'un carnet renomme se lit a son ANCIEN chemin
+# --------------------------------------------------------------------------
+PIN_HERITE = '#r "nuget:pythonnet,3.0.5"'  # derive historique : sous la canonique
+PIN_ALIGNE = '#r "nuget:pythonnet,3.1.0"'
+BANNIERE_TORCH = "device: cuda | torch 2.13.0+cu126 | ultralytics 8.4.173\n"
+
+
+def _rename_repo(path: Path):
+    """Depot git neuf dans `path/r` ; retourne `(racine, fonction git)`."""
+    repo = path / "r"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "core.autocrlf=false", *args],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+        )
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.invalid")
+    git("config", "user.name", "t")
+    return repo, git
+
+
+def _write_cells(path: Path, cells: list[str], outputs: dict[int, str] | None = None) -> None:
+    """Ecrit un carnet ; `outputs` pose un flux stdout sur une cellule."""
+    payload = _notebook(cells)
+    for index, text in (outputs or {}).items():
+        payload["cells"][index]["outputs"] = [
+            {"output_type": "stream", "name": "stdout", "text": [text]}
+        ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _rename_manifest(path: Path) -> Path:
+    """Manifeste sans organe de serie : lisible depuis un depot quelconque."""
+    manifest = path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "libraries": [
+                    {
+                        "id": "pythonnet",
+                        "ecosystem": "nuget",
+                        "canonical": "3.1.0",
+                        "canonical_source": "manifest",
+                    },
+                    {
+                        "id": "torch",
+                        "ecosystem": "pip",
+                        "canonical": "2.14.0",
+                        "canonical_source": "manifest",
+                        "observe_outputs": True,
+                    },
+                ],
+                "allowlist": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def _guard(repo: Path, manifest: Path, capsys) -> tuple[int, dict]:
+    rc = clv.main(
+        ["--changed", "HEAD~1...HEAD", "--json", "--manifest", str(manifest),
+         "--repo-root", str(repo)]
+    )
+    return rc, json.loads(capsys.readouterr().out)
+
+
+def test_un_carnet_renomme_est_compare_a_sa_base_et_non_a_un_carnet_neuf(
+    tmp_path, capsys
+):
+    """Un renommage pur n'introduit rien : l'epinglage herite reste historique.
+
+    Avant correctif, la base etait lue au chemin de la tete -- donc absente
+    pour un carnet renomme : il passait pour neuf et son epinglage herite
+    rougissait sur la PR de renommage.
+    """
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "serie" / "ancien.ipynb", [PIN_HERITE])
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "serie/ancien.ipynb", "serie/neuf.ipynb")
+    git("commit", "-q", "-m", "renommage pur")
+
+    rc, report = _guard(repo, _rename_manifest(tmp_path), capsys)
+    assert rc == 0 and report["findings"] == []
+    assert report["checked"] == 1
+
+
+def test_la_version_chargee_heritee_d_un_carnet_renomme_n_est_pas_imputee_au_renommage(
+    tmp_path, capsys
+):
+    """Cas mesure (PR #33130) : un carnet renomme sans re-execution garde en
+    sortie la version chargee de la base, sous la canonique de sa serie. La
+    derive est historique ; le renommage ne l'a pas introduite."""
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "serie" / "ancien.ipynb", ["print('device')"], {0: BANNIERE_TORCH})
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "serie/ancien.ipynb", "serie/neuf.ipynb")
+    git("commit", "-q", "-m", "renommage pur")
+
+    rc, report = _guard(repo, _rename_manifest(tmp_path), capsys)
+    assert rc == 0 and report["findings"] == []
+
+
+def test_un_renommage_ne_masque_pas_un_recul_introduit_par_la_pr(tmp_path, capsys):
+    """Suivre le renommage n'eteint que la derive heritee : un epinglage que la
+    PR abaisse sur un carnet renomme, et un carnet reellement ajoute, rougissent.
+
+    Les trois carnets portent des contenus distincts : la detection de
+    renommage de git n'a alors qu'un appariement possible."""
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "serie" / "ancien.ipynb", [PIN_ALIGNE])
+    _write_cells(repo / "serie" / "tenu.ipynb", [PIN_HERITE, "print('tenu')"])
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "serie/ancien.ipynb", "serie/neuf.ipynb")
+    _write_cells(repo / "serie" / "neuf.ipynb", [PIN_HERITE])
+    git("mv", "serie/tenu.ipynb", "serie/deplace.ipynb")
+    _write_cells(repo / "serie" / "ajoute.ipynb", [PIN_HERITE, "print('ajoute')"])
+    git("add", ".")
+    git("commit", "-q", "-m", "renommages, un recul et un ajout")
+
+    rc, report = _guard(repo, _rename_manifest(tmp_path), capsys)
+    assert rc == 1
+    assert sorted(
+        (item["kind"], item["notebook"], item["version"]) for item in report["findings"]
+    ) == [
+        ("downgrade", "serie/ajoute.ipynb", "3.0.5"),
+        ("downgrade", "serie/neuf.ipynb", "3.0.5"),
+    ]
+
+
+def test_la_table_des_renommages_nomme_les_chemins_bruts_et_se_tait_si_l_intervalle_est_illisible(
+    tmp_path,
+):
+    repo, git = _rename_repo(tmp_path)
+    _write_cells(repo / "série" / "é-ancien.ipynb", [PIN_ALIGNE])
+    git("add", ".")
+    git("commit", "-q", "-m", "base")
+    git("mv", "série/é-ancien.ipynb", "série/é-neuf.ipynb")
+    git("commit", "-q", "-m", "renommage")
+
+    # Chemins bruts (jamais la forme quotee de git), separes par `/`.
+    assert clv.renamed_notebooks(repo, "HEAD~1...HEAD") == {
+        "série/é-neuf.ipynb": "série/é-ancien.ipynb",
+    }
+    # Intervalle que git ne sait pas lire : table vide, jamais une exception.
+    assert clv.renamed_notebooks(repo, "inconnu...HEAD") == {}
+
+
 def test_delta_compare_les_multiplicites_pas_les_ensembles():
     """Point 5 -- un carnet a DEUX versions ne fait pas rougir une PR muette.
 
@@ -431,35 +591,84 @@ def test_allowlist_suppresses_the_finding_for_the_named_notebook(tmp_path):
 # --------------------------------------------------------------------------
 # Recensement
 # --------------------------------------------------------------------------
-def test_census_returns_rc_zero_and_reports_the_dispersion():
+def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path):
     """Le recensement range chaque version epinglee sous son classement.
 
-    Deux constats sur le corpus livre : IKVM est converge (une seule version,
-    la canonique) depuis #27787 ; CsvHelper porte encore un ecart declare
-    « a converger », avec son motif -- c'est lui qui garde la mesure de la
-    dispersion capable d'echouer.
+    Deux invariants distincts, donc deux assertions distinctes.
+
+    Sur le **corps livre** : le manifeste ne declare aucune divergence que le
+    corpus ne porte reellement. C'est l'invariant que la convergence de
+    CsvHelper (#32287) a casse : l'entree « 27.1.1 » du manifeste est
+    devenue une divergence fantome, et les deux controles qui la lisaient
+    sont tombes rouges sur `main`.
+
+    Sur une **fixture** : une divergence declaree « a converger » est bien
+    classee `to_converge`, avec son motif ecrit, et la canonique reste
+    `canonique`. Le controle ne depend plus de l'etat du corpus livre : il
+    declare lui-meme l'ecart qu'il veut mesurer. C'etait deja la maniere du
+    controle voisin (fantome declare), qui declare son ecart depuis
+    #27787 ; le present controle emprunteait au contraire une divergence
+    reelle du corpus, et sa relecture dependait donc de la convergence en
+    cours d'une bibliotheque.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
     report = clv.run_census(REPO_ROOT, manifest)
     assert report["mode"] == "census"
     assert not report["errors"]
-    by_library = {lib["library"]: lib for lib in report["libraries"]}
-    ikvm = by_library["IKVM"]
-    assert ikvm["multiple_versions"] is False
-    assert [(row["version"], row["decision"]) for row in ikvm["versions"]] == [
-        ("8.15.0", "canonique")
-    ]
-    csvhelper = by_library["CsvHelper"]
-    assert csvhelper["multiple_versions"] is True, (
-        "CsvHelper a converge : ce controle est a reposer sur une bibliotheque "
-        "encore divergente"
+    # Le manifeste livre ne declare que des divergences reellement presentes.
+    assert report["phantom_divergences"] == []
+    # Le recensement couvre toutes les bibliotheques declarees.
+    recensees = {lib["library"] for lib in report["libraries"]}
+    assert set(manifest.libraries) <= recensees
+
+    # Fixture : deux carnets, l'un sur la version divergente, l'autre sur la
+    # canonique -- c'est la dispersion que le classement doit rendre lisible.
+    repo = tmp_path / "r"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+    git("init")
+    git("config", "user.email", "t@example.invalid")
+    git("config", "user.name", "t")
+    (repo / "a.ipynb").write_text(
+        json.dumps(_notebook(['#r "nuget:FixtureLib, 1.0.0"'])), encoding="utf-8"
     )
-    versions = {row["version"]: row for row in csvhelper["versions"]}
-    assert "27.1.1" in versions and "33.0.1" in versions
-    assert versions["27.1.1"]["decision"] == "to_converge"
+    (repo / "b.ipynb").write_text(
+        json.dumps(_notebook(['#r "nuget:FixtureLib, 2.0.0"'])), encoding="utf-8"
+    )
+    git("add", ".")
+    git("commit", "-m", "x")
+
+    fixture = _manifest_with(
+        tmp_path,
+        [
+            {
+                "id": "FixtureLib",
+                "ecosystem": "nuget",
+                "canonical": "2.0.0",
+                "canonical_source": "manifest",
+                "divergences": [
+                    {
+                        "version": "1.0.0",
+                        "decision": "to_converge",
+                        "reason": "ecart declare par la fixture",
+                    }
+                ],
+            }
+        ],
+    )
+    fixture_report = clv.run_census(repo, fixture)
+    fixture_by_library = {lib["library"]: lib for lib in fixture_report["libraries"]}
+    divergee = fixture_by_library["FixtureLib"]
+    assert divergee["multiple_versions"] is True
+    versions = {row["version"]: row for row in divergee["versions"]}
+    assert "1.0.0" in versions and "2.0.0" in versions
+    assert versions["1.0.0"]["decision"] == "to_converge"
     # le classement porte un motif ecrit
-    assert versions["27.1.1"]["reason"].strip()
-    assert versions["33.0.1"]["decision"] == "canonique"
+    assert versions["1.0.0"]["reason"].strip()
+    assert versions["2.0.0"]["decision"] == "canonique"
 
 
 def _liste_a_converger(manifest, bibliotheque):
@@ -475,18 +684,35 @@ def test_le_recensement_ne_classe_pas_un_ecart_justifie_comme_a_converger(
 ):
     """Un ecart justifie ne doit pas apparaitre dans la liste « a converger ».
 
-    Le manifeste livre n'a plus d'ecart justifie (IKVM 8.14.0 a converge,
-    #27787) : le controle declare donc lui-meme l'ecart justifie, en partant de
-    la seule divergence que le manifeste porte encore, et garde son controle
-    oppose sur la declaration livree.
+    Le manifeste livre ne porte plus aucune divergence (CsvHelper 27.1.1 a
+    converge avec GradeBook, #32287) : le controle declare donc lui-meme
+    l'ecart qu'il mesure, dans un manifeste de fixture, et garde son
+    controle oppose sur cette declaration.
     """
-    manifest = clv.load_manifest(MANIFEST_PATH)
+    manifest = _manifest_with(
+        tmp_path,
+        [
+            {
+                "id": "CsvHelper",
+                "ecosystem": "nuget",
+                "canonical": "33.0.1",
+                "canonical_source": "manifest",
+                "divergences": [
+                    {
+                        "version": "27.1.1",
+                        "decision": "to_converge",
+                        "reason": "ecart declare par la fixture",
+                    }
+                ],
+            }
+        ],
+    )
     declaration = manifest.libraries["CsvHelper"].divergences["27.1.1"]
     assert declaration["decision"] == "to_converge"
     carnet = _write_notebook(tmp_path, "Classe.ipynb", ['#r "nuget: CsvHelper, 27.1.1"'])
     monkeypatch.setattr(clv, "tracked_notebooks", lambda root: [carnet])
 
-    # Declaration livree : l'ecart est a converger, il est liste.
+    # Declaration du fixture : l'ecart est a converger, il est liste.
     assert _liste_a_converger(manifest, "CsvHelper") == [
         f"- **27.1.1** : {carnet.as_posix()}"
     ]
@@ -1747,18 +1973,22 @@ def _notebook_with_outputs(outputs: list[str]) -> dict:
 def test_series_prefix_covers_a_sub_series_but_not_a_sibling():
     """La frontiere d'un prefixe de serie est un SEGMENT, pas une chaine."""
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb"
+        "ML/ApprentissageParRenforcement", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb"
     )
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb"
+        "ML/ApprentissageParRenforcement",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb",
     )
-    assert not clv._series_covers("RL", "MyIA.AI.Notebooks/RLance/RL-01.ipynb")
+    # La frontiere est un segment : un dossier qui prolonge le nom n'est pas couvert.
+    assert not clv._series_covers(
+        "ML/ApprentissageParRenforcement", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcementX/RL-01.ipynb"
+    )
 
 
 def test_series_path_normalises_the_notebooks_root_prefix():
     """Ecrit avec ou sans la racine des series, c'est la meme serie."""
-    assert clv.series_path("MyIA.AI.Notebooks/RL/RL-01.ipynb") == "RL/RL-01.ipynb"
-    assert clv.series_path("RL/RL-01.ipynb") == "RL/RL-01.ipynb"
+    assert clv.series_path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01.ipynb") == "ML/ApprentissageParRenforcement/RL-01.ipynb"
+    assert clv.series_path("ML/ApprentissageParRenforcement/RL-01.ipynb") == "ML/ApprentissageParRenforcement/RL-01.ipynb"
 
 
 def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
@@ -1771,22 +2001,22 @@ def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
                 "observe_outputs": True,
                 "canonical": "1.0.0",
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": "2.13.0"},
-                    {"series": "RL/PostTraining", "canonical": "2.14.0"},
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0"},
+                    {"series": "ML/ApprentissageParRenforcement/PostTraining", "canonical": "2.14.0"},
                 ],
             }
         ],
     )
     resolver = clv.CanonicalResolver(manifest, tmp_path)
     assert (
-        resolver.for_notebook("torch", "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb")
+        resolver.for_notebook("torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN.ipynb")
         == "2.13.0"
     )
     # Le prefixe le plus long gagne : PostTraining decrit une sous-serie plus
-    # fine que RL.
+    # fine que ML/ApprentissageParRenforcement.
     assert (
         resolver.for_notebook(
-            "torch", "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02.ipynb"
+            "torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02.ipynb"
         )
         == "2.14.0"
     )
@@ -1841,7 +2071,7 @@ def test_artifact_source_accepte_un_plancher(tmp_path):
                 "observe_outputs": True,
                 "canonical_by_series": [
                     {
-                        "series": "RL",
+                        "series": "ML/ApprentissageParRenforcement",
                         "canonical_source": "artifact",
                         "organ_path": "requirements.txt",
                     }
@@ -1851,7 +2081,7 @@ def test_artifact_source_accepte_un_plancher(tmp_path):
     )
     resolver = clv.CanonicalResolver(manifest, tmp_path)
     assert (
-        resolver.for_notebook("numpy", "MyIA.AI.Notebooks/RL/RL-06.ipynb")
+        resolver.for_notebook("numpy", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06.ipynb")
         == "1.24"
     )
 
@@ -1866,7 +2096,7 @@ def test_artifact_source_absent_est_une_erreur_nommee(tmp_path):
                 "observe_outputs": True,
                 "canonical_by_series": [
                     {
-                        "series": "RL",
+                        "series": "ML/ApprentissageParRenforcement",
                         "canonical_source": "artifact",
                         "organ_path": "requirements.txt",
                     }
@@ -1948,7 +2178,7 @@ def _rl_resolver(tmp_path: Path, canonical: str = "2.13.0"):
                 "ecosystem": "observed",
                 "observe_outputs": True,
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": canonical}
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": canonical}
                 ],
             }
         ],
@@ -1961,7 +2191,7 @@ def test_le_constat_signale_un_recul_de_charge(tmp_path):
     manifest, resolver = _rl_resolver(tmp_path)
     payload = _notebook_with_outputs(["torch 2.9.0+cu126\n"])
     findings = clv.observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         payload,
         manifest,
         resolver,
@@ -1977,7 +2207,7 @@ def test_une_version_superieure_au_plancher_n_est_pas_un_defaut(tmp_path):
     manifest, resolver = _rl_resolver(tmp_path)
     payload = _notebook_with_outputs(["torch 2.14.0+cu126\n"])
     findings = clv.observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         payload,
         manifest,
         resolver,
@@ -1992,7 +2222,7 @@ def test_le_delta_ne_signale_pas_une_derive_historique(tmp_path):
     head = _notebook_with_outputs(["torch 2.6.0+cu124\n", "print(2)\n"])
     assert (
         clv.delta_observed_findings(
-            "MyIA.AI.Notebooks/RL/RLPT-02-GRPO-Minimal-Python.ipynb",
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RLPT-02-GRPO-Minimal-Python.ipynb",
             base,
             head,
             manifest,
@@ -2008,7 +2238,7 @@ def test_le_delta_signale_un_recul_introduit_par_la_pr(tmp_path):
     base = _notebook_with_outputs(["torch 2.14.0+cu126\n"])
     head = _notebook_with_outputs(["torch 2.9.0+cu126\n"])
     findings = clv.delta_observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         base,
         head,
         manifest,
@@ -2028,12 +2258,12 @@ def test_le_recensement_liste_les_carnets_en_dessous_de_la_canonique(
                 "ecosystem": "observed",
                 "observe_outputs": True,
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": "2.13.0"}
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0"}
                 ],
             }
         ],
     )
-    folder = tmp_path / "MyIA.AI.Notebooks" / "RL"
+    folder = tmp_path / "MyIA.AI.Notebooks" / "ML" / "ApprentissageParRenforcement"
     folder.mkdir(parents=True)
     notebook = folder / "RLPT-02-GRPO-Minimal-Python.ipynb"
     notebook.write_text(
@@ -2046,7 +2276,7 @@ def test_le_recensement_liste_les_carnets_en_dessous_de_la_canonique(
     assert len(below) == 1
     assert below[0]["version"] == "2.6.0"
     assert below[0]["canonical"] == "2.13.0"
-    assert below[0]["series"] == "RL"
+    assert below[0]["series"] == "ML/ApprentissageParRenforcement"
     rendered = clv.render_census(report)
     assert "Carnets en dessous de la canonique de leur serie" in rendered
 
@@ -2331,7 +2561,7 @@ def test_un_siege_declare_avec_une_autre_graphie_couvre_le_meme_kernel(tmp_path)
 def test_le_siege_sans_langage_couvre_la_serie_entiere_mais_jamais_une_autre(tmp_path):
     manifest, resolver = _seat(tmp_path)
     assert clv.seats_for_notebook(manifest, PYTHON_NB, _python(["numpy 2.3.5"])) == manifest.seats
-    other = "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb"
+    other = "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN.ipynb"
     assert clv.seats_for_notebook(manifest, other, _csharp([BANNER])) == []
     assert clv.seat_findings(other, _csharp([BANNER]), manifest, resolver) == []
     assert clv.seat_advisories(other, _csharp([]), manifest) == []

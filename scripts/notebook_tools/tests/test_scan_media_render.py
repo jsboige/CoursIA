@@ -59,7 +59,7 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb",
@@ -74,10 +74,10 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-06-eval_comparative-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/SemanticKernel/10-SemanticKernel-NotebookMaker.ipynb",
-    "MyIA.AI.Notebooks/GenAI/SemanticKernel/10a-SemanticKernel-NotebookMaker-batch.ipynb",
-    "MyIA.AI.Notebooks/GenAI/SemanticKernel/10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb",
-    "MyIA.AI.Notebooks/GenAI/SemanticKernel/Créateur de mail personnalisé.ipynb",
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb",
 ]
 
 

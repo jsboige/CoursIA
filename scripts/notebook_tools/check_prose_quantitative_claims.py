@@ -248,6 +248,22 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "1154 s), pas un etat de CoursIA qui derive a chaque ajout."
         ),
     ),
+    # Cryptography-05 (#32504, PR #32556) : la citation de l'audit de l'issue
+    # nº 2 du depot externe kzoacn/math porte le compte de modules que le
+    # critere 5 demande. Mesure d'un depot externe fige (revision 90fe9f2b),
+    # non recomptee par le carnet -- meme classe que HopfProblem ci-dessus.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/Cryptography-05-Logarithme-Discret-Courbes-Elliptiques-CSharp.ipynb",
+        motif=re.compile(r"Kernel declaration audit passed for 522 modules"),
+        raison=(
+            "Citation verbatim de l'audit rapporte par l'auteur de l'issue nº 2 du "
+            "depot externe kzoacn/math (reconstruction independante, revision "
+            "90fe9f2b) : le chiffre est celui que le tiers publie sur ce depot "
+            "externe, le carnet ne le recompte pas et il ne derive pas avec "
+            "CoursIA ; le critere 5 de #32504 demande ce nombre. Motif etroit "
+            "(la ligne d'audit quotee) : toute reecriture re-signale l'occurrence."
+        ),
+    ),
     # Mesures de la page DarkSnail (EPIC #21310, PR #23302) : toutes decrivent
     # le depot externe sneed-and-feed/projectdarksnail tel que fige a la tete
     # 043c9d26 du 2026-10-29 (blobs cites dans la page de mesure). Ces nombres
@@ -348,7 +364,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # du renommage T4 (#25008) -- leur valeur ne derive pas avec le depot.
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
-        motif=re.compile(r"QC-Py-24-Autoencoders-Anomaly \(11 cells added"),
+        motif=re.compile(
+            r"QC-Py-24-Autoencoders-Anomaly(?:-Python)? \(11 cells added"
+        ),
         raison=(
             "Journal de session du 2026-02-15 : decompte figure des cellules "
             "ajoutees ce jour-la a QC-Py-24. Provenance historique declaree "
@@ -371,6 +389,20 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "Journal de session du 2026-02-15 : decompte figure des cellules "
             "ajoutees ce jour-la a QC-Py-23. Provenance historique, meme "
             "classe que l'entree QC-Py-24 ci-dessus."
+        ),
+    ),
+    # Audit date du 2026-08-13 (#10678) : l'en-tete de section compte les
+    # constats releves dans ce carnet ce jour-la. La ligne reapparait en ajout
+    # par le seul renommage canonique de la serie QC Python (#31813), qui
+    # reecrit le chemin du carnet ; le nombre ne derive pas avec le depot.
+    ArtifactExemption(
+        path="docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+        motif=re.compile(
+            r"QC-Py-08-Multi-Asset-Strategies(?:-Python)?\.ipynb` \(1 cellules\)"
+        ),
+        raison=(
+            "Audit date du 2026-08-13 : nombre de constats releves dans ce "
+            "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
         ),
     ),
     ArtifactExemption(
@@ -559,20 +591,14 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
-    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — le total
-    # du manifeste au snapshot du jour du geste et la taille du .tsv.gz sont
-    # des faits FIGES de la curation (le fichier est joint, et se recompte a
-    # la commande de la section « Verification du v7 »), pas des etats qui
-    # deriveraient a chaque ajout. Les supprimer reecrirait la preuve.
-    ArtifactExemption(
-        path="docs/reference/branch-cleanup-manifest.README.md",
-        motif=re.compile(r"16 512\*\* lignes"),
-        raison=(
-            "« 16 512 lignes » = total du manifeste a la date de la v7 "
-            "(tranche 5, 2026-11-30) : fait fige de la curation, jamais un "
-            "etat du depot resynchronise a chaque version."
-        ),
-    ),
+    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — la taille
+    # du .tsv.gz au snapshot du jour du geste est un fait FIGE de la curation
+    # (le fichier est joint, et se recompte a la commande de la section
+    # « Verification du v7 »), pas un etat qui deriverait a chaque ajout.
+    # L'entree « 16 512** lignes » (total du manifeste v7) a ete RETIREE le
+    # 14/12 : perimee — le formatage du manifeste a change (le total n'apparait
+    # plus qu'en « **16 512 lignes** ») et la soeur vivante ci-dessous couvre
+    # toujours le meme compteur ; l'organe --all la signalait [ALLOWLIST-PERIMEE].
     ArtifactExemption(
         path="docs/reference/branch-cleanup-manifest.README.md",
         motif=re.compile(r"16 512 lignes"),
@@ -1511,54 +1537,6 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "decrit aucun etat du depot -- la mesure reelle est faite par "
             "check_twin_alignment.py sur chaque declaration concrete."
         ),
-    ),
-    # Inventaires externes de l'issue #18220, figés au 2026-12-07. Chaque
-    # motif est borné à des formulations du rapport visé : ces nombres sont les
-    # mesures du relevé épinglé, pas des compteurs vivants du dépôt CoursIA.
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-100-days-ai-engineer.md",
-        motif=re.compile(r"git ls-files.*132 fichiers suivis|102 fichiers|100 fichiers|93 fichiers|14 fichiers|13 fichiers|8 fichiers|7 fichiers|227 lignes|385 lignes|318 lignes|86 lignes|Week 14-15"),
-        raison="Mesures du dépôt externe dans le relevé #18220 figé au 2026-12-07 : comptes de fichiers et de lignes à la révision examinée, conservés comme preuve historique.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-        motif=re.compile(r"L404: # Fan out, one Haiku worker per 10 files|recense les titres ATX des 107 fichiers|10 fichiers non-Markdown suivis|`git ls-files` : 117 fichiers suivis|588 lignes\)|680 lignes\)|1002 lignes\)|sous ~200 lignes"),
-        raison="Mesures du dépôt externe dans le relevé #18220 figé au 2026-12-07 : nombres du commit externe cité, conservés comme preuve historique.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-couverture-independante.md",
-        motif=re.compile(r"lecture de l’index complet.*14 fichiers|contrôle ciblé des 14 fichiers"),
-        raison="Mesure bornée du contrôle indépendant au 2026-12-07 : fichiers examinés dans la série nommée, preuve de méthode du relevé figé.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-generative-ai.md",
-        motif=re.compile(r"43 fichiers suivis|618 lignes|5 notebooks|3 cellules sans exécution|316 lignes|406 lignes|184 lignes|7 lignes de la table|18 fichiers image|8 fichiers \(7 PDF"),
-        raison="Mesures du dépôt externe Generative-AI- épinglé dans le relevé #18220 du 2026-12-07, conservées comme preuve historique de cette révision.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-        motif=re.compile(r"64 carnets|2 cellules|1 cellule|206 cellules|4 notebooks|31 cellules|30 cellules|33 cellules|29 cellules|32 cellules|35 fichiers|3 lignes|0 cellule|2 fichiers|14 modules"),
-        raison="Mesures d'inventaire du dépôt externe ML & AI Engineering Cookbook, épinglées au relevé #18220 du 2026-12-07 comme preuves de cette passe.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-robot-learning-from-scratch.md",
-        motif=re.compile(r"7 lignes\)|16 fichiers|170 fichiers|les 170 fichiers"),
-        raison="Mesures du dépôt externe Robot Learning from Scratch dans le relevé #18220 figé au 2026-12-07, conservées comme preuve historique.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-        motif=re.compile(r"plan annonce 4 parties / 17 notebooks|Volume mesuré : \*\*486 cellules markdown.*`RandomState`\\)|309 cellules\\)|27 cellules contiennent un appel".replace(r"\\)", r"\)")),
-        raison="Mesures des notebooks du dépôt externe Self-Improving Agent, révision citée dans le rapport #18220 figé au 2026-12-07.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-start-ai-engineering.md",
-        motif=re.compile(r"883 lignes|887 lignes"),
-        raison="Comptage des lignes du README externe à la révision examinée, consigné comme mesure historique du relevé #18220 au 2026-12-07.",
-    ),
-    ArtifactExemption(
-        path="docs/transients/2026-12-07-18220-zero-to-ai.md",
-        motif=re.compile(r"2 478 notebooks|4 523 blobs|1 277 fichiers|4 523 fichiers|97 notebooks|998 notebooks|996 sont identiques|484 notebooks|608 des 1 478 notebooks|1 480 notebooks|0 notebook|15 lignes|1 notebook"),
-        raison="Mesures de l'arbre externe zero-to-ai à la révision épinglée, conservées comme preuve du relevé #18220 du 2026-12-07 et non comme état courant de CoursIA.",
     ),
     # Tranche T4 de l'EPIC #26793 (re-point des 48 jetons de chemin cites) :
     # six compteurs PRE-EXISTANTS que le re-point mecanique re-touche, donc

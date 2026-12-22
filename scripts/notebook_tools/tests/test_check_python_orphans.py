@@ -77,6 +77,24 @@ def test_un_module_importe_par_un_carnet_n_est_pas_signale(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_filtre_serie_conserve_les_racines_et_chemins_inter_series(tmp_path):
+    """Le filtre porte sur le resultat, pas sur le graphe de visibilite."""
+    racine = _arbre(tmp_path)
+    cible = "MyIA.AI.Notebooks/Cible"
+    autre = "MyIA.AI.Notebooks/Autre"
+    _ecrire(racine, f"{cible}/visible.py", "")
+    _ecrire(racine, f"{cible}/absent.py", "")
+    _ecrire(racine, f"{autre}/relais.py", "import visible")
+    _carnet(racine, f"{autre}/Carnet.ipynb", ["import relais"])
+    global_ = cpo.analyser(racine)
+    filtre = cpo.analyser(racine, series="Cible")
+    assert f"{cible}/visible.py" in global_["exposes"]
+    assert filtre["exposes"] == [f"{cible}/visible.py"]
+    assert filtre["orphelins_non_couverts"] == [f"{cible}/absent.py"]
+    assert filtre["modules_univers"] == 2
+    assert filtre["modules_exposes"] == 1
+
+
 def test_magic_matplotlib_ne_masque_pas_imports(tmp_path):
     """Deux imports reels restent visibles apres une magic d'affichage."""
     racine = _arbre(tmp_path)
@@ -215,6 +233,26 @@ def test_un_module_atteint_par_l_outillage_est_du_support(tmp_path):
     rapport = cpo.analyser(racine)
     assert rapport["modules_support_exclus"] == 1
     assert rapport["orphelins_total"] == 0
+
+
+def test_import_qualifie_execute_les_paquets_parents(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["from app.sous.service import demo"])
+    for chemin, source in {
+        "app/__init__.py": "import dependance",
+        "app/sous/__init__.py": "",
+        "app/sous/service.py": "def demo(): return 1",
+        "dependance.py": "",
+        "autre/__init__.py": "",
+    }.items():
+        _ecrire(racine, f"{serie}/{chemin}", source)
+    rapport = cpo.analyser(racine)
+    assert set(rapport["exposes"]) == {
+        f"{serie}/app/__init__.py", f"{serie}/app/sous/__init__.py",
+        f"{serie}/app/sous/service.py", f"{serie}/dependance.py",
+    }
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/autre/__init__.py"]
 
 
 def test_une_serie_a_deux_niveux_est_resolue(tmp_path):
@@ -605,3 +643,26 @@ def test_un_generateur_sous_data_est_du_support(tmp_path):
                + rapport["orphelins_fond"])
     # Le generateur reste dans l'univers -- il est seulement classe support.
     assert rapport["modules_support_exclus"] >= 1
+
+
+
+def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
+    racine = _arbre(tmp_path)
+    projet = "MyIA.AI.Notebooks/cross-series/matching-cv"
+    autre = "MyIA.AI.Notebooks/cross-series/autre"
+    _ecrire(racine, f"{projet}/main.py", "import moteur")
+    _ecrire(racine, f"{projet}/moteur.py", "import noyau")
+    _ecrire(racine, f"{projet}/noyau.py", "pass")
+    _ecrire(racine, f"{projet}/scripts/fairness_report.py", "import mesure")
+    _ecrire(racine, f"{projet}/mesure.py", "pass")
+    _ecrire(racine, f"{autre}/main.py", "pass")
+
+    rapport = cpo.analyser(racine, "cross-series")
+    assert rapport["exposes"] == [
+        f"{projet}/{nom}.py" for nom in ("main", "mesure", "moteur", "noyau")
+    ]
+    assert rapport["orphelins_non_couverts"] == [f"{autre}/main.py"]
+    assert rapport["entrees_applicatives"] == [
+        f"{projet}/main.py", f"{projet}/scripts/fairness_report.py"
+    ]
+    assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []

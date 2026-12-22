@@ -6,7 +6,7 @@ Cette série suit la fabrication d'un audiobook à partir d'un texte littéraire
 
 ## Comment lire ce README — Découverte
 
-Le [carnet orchestrateur](Audio-04-06-Audiobook-Pipeline-Python.ipynb) donne la vue d'ensemble. Les carnets suivants approfondissent une étape précise ; ils peuvent se lire indépendamment, mais leur ordre suit la progression du pipeline. Le [capstone FishAudio](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) montre une architecture d'implémentation plus détaillée.
+Le [carnet orchestrateur](Audio-04-06-Audiobook-Pipeline-Python.ipynb) donne la vue d'ensemble. Les carnets suivants approfondissent une étape précise ; ils peuvent se lire indépendamment, mais leur ordre suit la progression du pipeline. Le [capstone FishAudio](Audio-04-13-Audiobook-Agentique-Python.ipynb) montre une architecture d'implémentation plus détaillée.
 
 ## Parcours principal — Découverte
 
@@ -17,7 +17,7 @@ Le [carnet orchestrateur](Audio-04-06-Audiobook-Pipeline-Python.ipynb) donne la 
 | [04-10 — Annotation prosodique](Audio-04-10-Annotation-Prosodique-Python.ipynb) | Annoter les répliques pour guider l'expression et le rythme de la voix générée. | Prépare un script expressif avant la synthèse. |
 | [04-11 — Génération TTS](Audio-04-11-Generation-TTS-Python.ipynb) | Générer des segments parlés et comparer les choix de synthèse employés par le pipeline. | Produit les segments audio. |
 | [04-12 — Compilation audio](Audio-04-12-Compilation-Audio-Python.ipynb) | Assembler les segments, gérer les transitions et préparer le fichier final. | Termine la chaîne de production. |
-| [04-13 — Audiobook FishAudio S2-Pro](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) | Suivre une chaîne intégrée fondée sur FishAudio, ses annotations prosodiques et la vérification du résultat. | Capstone : relie les étapes dans une architecture plus complète. |
+| [04-13 — Audiobook FishAudio S2-Pro](Audio-04-13-Audiobook-Agentique-Python.ipynb) | Suivre une chaîne intégrée fondée sur FishAudio, ses annotations prosodiques et la vérification du résultat. | Capstone : relie les étapes dans une architecture plus complète. |
 
 ## Approfondissements — Pratique
 
@@ -27,7 +27,7 @@ Commencez par [04-6](Audio-04-06-Audiobook-Pipeline-Python.ipynb) pour comprendr
 
 ### Annoter, synthétiser, compiler
 
-[04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) prépare les indications d'expression ; [04-11](Audio-04-11-Generation-TTS-Python.ipynb) les met en voix ; [04-12](Audio-04-12-Compilation-Audio-Python.ipynb) assemble le résultat. Le [capstone 04-13](Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) permet ensuite de voir comment ces responsabilités s'articulent dans une chaîne intégrée.
+[04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) prépare les indications d'expression ; [04-11](Audio-04-11-Generation-TTS-Python.ipynb) les met en voix ; [04-12](Audio-04-12-Compilation-Audio-Python.ipynb) assemble le résultat. Le [capstone 04-13](Audio-04-13-Audiobook-Agentique-Python.ipynb) permet ensuite de voir comment ces responsabilités s'articulent dans une chaîne intégrée.
 
 Les carnets utilisent des services et bibliothèques différents selon l'étape. Consultez chaque notebook pour ses dépendances, sa configuration et les conditions d'accès aux modèles ou API. Les sorties générées dépendent de ces services et de leur configuration ; elles ne garantissent pas un rendu identique sur une autre machine.
 

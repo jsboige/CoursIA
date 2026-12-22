@@ -233,6 +233,15 @@ try:
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import pr_gate_verdict
+try:
+    # #32688 : la DETECTION du marqueur de saut de CI est un module voisin,
+    # scripts/ci/pr_gate_skip_token.py -- des fonctions pures (chaine en,
+    # reponse out). Le canary de la regle 8 s'en sert pour NOMMER la cause
+    # quand le message du commit de tete la porte (sujet OU corps).
+    import pr_gate_skip_token
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_skip_token
 import time
 import traceback
 from pathlib import Path
@@ -281,6 +290,23 @@ DEFAULT_SELF_NAME = "PR gate"
 # checkout et ne peut donc pas importer ce module). Ils restent POSES ici,
 # dans l'organe : le module de decision ne les redefinit pas.
 ADVISORY_MARKER = "advisory"
+
+# Les checks dont le verdict vit dans la **REVIEW**, pas dans le check-run.
+#
+# Mesure du 2026-12-15 (4 PRs nb_coder : #32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre -- annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid." ;
+# runner vide, aucun step. Un job qui n'a pas demarre n'est pas un verdict :
+# il rend le gate rouge sur un motif qui n'a aucun rapport avec le code de la
+# PR, et la PR ne peut pas etre corrigee (ni `gh run rerun` -- "This workflow
+# run cannot be retried" -- ni une nouvelle demande de revue).
+#
+# Le verdict de Copilot est porte par la **review** elle-meme, que B.0 lit
+# deja par ailleurs : le check-run n'en est que l'ombre. On le range donc dans
+# le seau consultatif (regle 6), au meme titre que les autres advisory : il
+# est imprime dans le log du gate et ne bloque rien.
+REVIEW_ONLY_CHECKS = frozenset({"copilot-pull-request-reviewer"})
 
 # The FORMS of the verdicts the gate renders. The stale sweep's selector
 # (`.github/workflows/pr-gate-stale-sweep.yml`) keeps ONLY those forms --
@@ -584,8 +610,31 @@ def platform_delivered(checks: Sequence[dict], always_on_jobs: frozenset[str]) -
     return False
 
 
+def _head_commit_message(repo: str, sha: str) -> str:
+    """Message complet du commit de tete (sujet + corps), ou ``""`` si illisible.
+
+    #32688 : une SEULE lecture, faite uniquement quand le canary de la regle 8
+    tire -- le chemin nominal ne paie rien. Un echec de lecture ne change pas
+    le verdict : il rend ``""`` et le texte du canary reste celui d'aujourd'hui
+    (une cause non etablie ne se deduit pas d'un silence).
+    """
+    try:
+        payload = _gh_api(f"repos/{repo}/commits/{sha}")
+    except (GateError, OSError, ValueError, TypeError, KeyError):
+        return ""
+    if not isinstance(payload, dict):
+        return ""
+    commit = payload.get("commit")
+    if not isinstance(commit, dict):
+        return ""
+    message = commit.get("message")
+    return message if isinstance(message, str) else ""
+
+
 def _canary_verdict(
-    checks: Sequence[dict], always_on_jobs: frozenset[str]
+    checks: Sequence[dict],
+    always_on_jobs: frozenset[str],
+    head_message: str | None = None,
 ) -> tuple[int, str] | None:
     """Rule 8: refuse to PASS when the platform did not deliver.
 
@@ -594,6 +643,13 @@ def _canary_verdict(
     `wait_and_decide`, so it inherits the `settle_polls` grace period -- a
     freshly-opened PR has that many consecutive quiet polls worth of runway for
     Actions to create its check-runs before the canary draws a conclusion.
+
+    `head_message` (#32688) is the FULL commit message of the head, when the
+    caller managed to read it. When it carries a CI-skip marker -- in the
+    subject OR in the body -- the verdict NAMES that cause: without it, a
+    platform-side red reads like a defect of the PR itself. The addition is a
+    complement: the exit code and the PASS/FAIL semantics are untouched, and
+    with no message read the text is exactly the one of before.
     """
     if not always_on_jobs:
         return None
@@ -601,12 +657,14 @@ def _canary_verdict(
         return None
     sample = ", ".join(sorted(always_on_jobs)[:3])
     tail = " ..." if len(always_on_jobs) > 3 else ""
-    return 1, (
+    verdict = (
         VERDICT_FORMS["fail"]
         + "platform did not deliver: no always-on check observed "
         f"(expected one of: {sample}{tail}). A settled set with none of the "
         "always-on workflows means CI was never created for this PR (#9858)."
     )
+    verdict += pr_gate_skip_token.verdict_note(head_message or "")
+    return 1, verdict
 
 
 class GateError(RuntimeError):
@@ -666,7 +724,14 @@ def _is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
     when the job name alone does not match, the workflow-name roster. A second
     copy of this rule would eventually disagree with the first, and the
     disagreement would show up as an advisory check holding the gate open.
+
+    S'y ajoute `REVIEW_ONLY_CHECKS` : un check dont le verdict vit dans la
+    review (et non dans le check-run) n'est pas un code rouge a corriger --
+    il est range dans le meme seau consultatif, donc il ne bloque ni ne
+    tient le gate ouvert.
     """
+    if (name or "").strip().lower() in REVIEW_ONLY_CHECKS:
+        return True
     workflow_label = "advisory" if name in advisory_jobs else ""
     return bool(is_advisory(name, workflow_label) or workflow_label)
 
@@ -804,6 +869,7 @@ def verdict(
     settled: bool,
     *,
     declared_timeouts: "Mapping[str, int] | None" = None,
+    note: str = "",
 ) -> tuple[int, str]:
     """Final decision. Returns (exit_code, human message).
 
@@ -848,9 +914,14 @@ def verdict(
     # selecteur du balayage relit dans sa source. Le recit des regles
     # (regle 1, #13510, #11751, #14976, #15693, #15905) est dans le
     # module.
+
+    #30481 (C3) : `note` est la note de MESURE, calculee par
+    `pr_gate_verdict.skipped_only_note` : un agregat compose uniquement
+    de jobs SAUTES ne dit rien du code, et le PASS le dit au lieu de
+    se lire comme une mesure. La note ne touche qu'a la branche PASS.
     """
     outcome = pr_gate_verdict.verdict(
-        pending, bad, settled, declared_timeouts=declared_timeouts
+        pending, bad, settled, declared_timeouts=declared_timeouts, note=note
     )
     return outcome.code, VERDICT_FORMS[outcome.kind] + outcome.detail
 
@@ -1635,6 +1706,80 @@ def _fetch_workflow_runs(repo: str, sha: str) -> list[dict]:
     return runs
 
 
+def _repo_id(payload: Mapping, key: str = "repository") -> "int | None":
+    """L'id du depot porte par un bloc de payload (`repository`, `head_repository`).
+
+    `None` quand le bloc est absent ou ne porte pas d'id : l'absence se
+    dit par une absence, jamais par un 0.
+    """
+    block = payload.get(key)
+    if isinstance(block, Mapping):
+        value = block.get("id")
+        if isinstance(value, int):
+            return value
+    return None
+
+
+def _skipped_workflow_counts(
+    repo: str, sha: str
+) -> "tuple[int | None, int | None, str]":
+    """Combien de workflows ont ete SAUTES (UNE lecture).
+
+    #30481 (C1) : le court-circuit de fork doit nommer ce que la porte
+    n'a pas execute. La lecture est UNIQUE -- pas de boucle, pas de
+    `wait_and_decide` : le chemin de fork ne MESURE pas, il COMPTE.
+
+    La surface est `actions/runs?head_sha=` (le niveau WORKFLOW), pas les
+    check-runs (le niveau JOB) : la question portee par l'issue #30481
+    porte sur les workflows, et le niveau job compterait des jobs de
+    garde.
+
+    L'ATTRIBUTION. `actions/runs` ne porte ni le numero de PR (mesure :
+    `pull_requests` vide sur la tete de fork #30460) ni la branche
+    d'origine (le fork et l'amont partagent le nom de branche). Il porte
+    en revanche `head_repository.id` : un run d'un fork a un depot
+    d'origine DIFFERENT du depot qui l'execute. C'est cette difference
+    qui attribue un run a la PR de fork, meme apres que le meme commit a
+    ete pousse sur l'amont et rejoue (mesure sur #30460 : 14 runs du
+    fork `myia-po-2023/CoursIA` a 18:42, 14 runs de l'amont
+    `jsboige/CoursIA` a 19:15, sur la MEME tete de commit).
+
+    Sans cette attribution (bloc absent), le compte porte sur LA TETE --
+    et le message le dit ("on this head"), pour ne pas faire passer un
+    compte melange pour le compte du fork.
+
+    Une lecture impossible ne rend PAS la porte rouge : la politique
+    #10072 (une PR de fork reste mergeable) passe AVANT la mesure, et le
+    message dit alors que le compte est illisible. On ne fabrique
+    jamais un nombre (#10072 : admission, pas mesure).
+    """
+    try:
+        runs = _fetch_workflow_runs(repo, sha)
+    except Exception:  # noqa: BLE001 -- politique #10072 avant la mesure
+        return None, None, ""
+    concluded = [
+        run for run in runs
+        if str(run.get("conclusion") or "").strip().lower()
+    ]
+    if not concluded:
+        return None, None, ""
+    fork_runs = [
+        run for run in concluded
+        if _repo_id(run, "head_repository") is not None
+        and _repo_id(run) is not None
+        and _repo_id(run, "head_repository") != _repo_id(run)
+    ]
+    if fork_runs:
+        pool, scope = fork_runs, "of this fork"
+    else:
+        pool, scope = concluded, "on this head"
+    skipped = sum(
+        1 for run in pool
+        if str(run.get("conclusion") or "").strip().lower() == "skipped"
+    )
+    return skipped, len(pool), scope
+
+
 # `/actions/runs/<run_id>/job/<job_id>` -- the trailing `/job/<id>` is optional
 # because the same URL is served without it for a whole-run check.
 _DETAILS_RUN_RE = re.compile(r"/actions/runs/(?P<run_id>\d+)(?:/job/\d+)?")
@@ -1830,6 +1975,7 @@ def wait_and_decide(
     detail: "dict | None" = None,
     fetch_job=None,
     all_queued_polls: int = 0,
+    fetch_message=None,
 ) -> tuple[int, str]:
     """Poll until the check set is stable, then decide.
 
@@ -1881,6 +2027,13 @@ def wait_and_decide(
     (`fetch`), l'horloge (`sleep`, `now`, `epoch_now`) et le journal
     (`print`). Le contrat de la porte -- arguments, codes de sortie,
     verdicts -- est inchange.
+
+    `fetch_message` (#32688) is an OPTIONAL callable `(repo, sha) -> str`
+    returning the FULL commit message of the head. It is called ONLY when the
+    rule-8 delivery canary fires, so the nominal path pays nothing; when it
+    carries a CI-skip marker, the verdict names that cause instead of blaming
+    the PR. `None` (default) keeps the historical behaviour byte for byte --
+    which is what the unit tests exercise.
     """
     deadline = now() + timeout_min * 60.0
     quiet_streak = 0
@@ -1889,6 +2042,27 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
+
+    def _canary(check_set: Sequence[dict]) -> tuple[int, str] | None:
+        """Canary de la regle 8, complete par la cause quand elle est LISIBLE.
+
+        #32688 : le message du commit de tete est lu **seulement** quand le
+        canary tire (le chemin nominal ne paie aucune lecture). Une lecture
+        impossible rend un message vide : le texte du verdict reste alors
+        celui d'aujourd'hui -- une cause non etablie ne se deduit pas d'un
+        silence.
+        """
+        verdict = _canary_verdict(check_set, always_on_jobs or frozenset())
+        if verdict is None or fetch_message is None:
+            return verdict
+        try:
+            message = fetch_message(repo, sha) or ""
+        except (GateError, OSError, ValueError, TypeError, KeyError):
+            message = ""
+        return _canary_verdict(
+            check_set, always_on_jobs or frozenset(), message
+        )
+
     # Cumulative no-reset installation-quota fallback sleep (s). Capped at
     # QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold a runner through the
     # full escalating backoff. A generic hiccup CARRIES it (it does not
@@ -2012,14 +2186,23 @@ def wait_and_decide(
             # delivered the always-on bouquet (#9858 partial-delivery hole).
             # `checks` is the raw observation (names, pre-bucket) so advisory
             # always-on jobs still count as delivered.
-            canary = _canary_verdict(checks, always_on_jobs or frozenset())
+            canary = _canary(checks)
             if canary is not None:
                 _report_advisory(advisory)
                 print(f"[pr-gate] {canary[1]}", flush=True)
                 return canary
             _report_advisory(advisory)
             print(pr_gate_wait.settled_message(len(ok)), flush=True)
-            return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
+            return verdict(
+                pending,
+                bad,
+                settled=True,
+                declared_timeouts=timeouts,
+                # #30481 (C3): un agregat compose uniquement de jobs SAUTES
+                # ne dit rien du code -- le PASS le dit au lieu de se lire
+                # comme une mesure.
+                note=pr_gate_verdict.skipped_only_note(checks, ok),
+            )
 
         # -- ETAPE 4 : le deadline est atteint -----------------------
         if now() >= deadline:
@@ -2047,9 +2230,7 @@ def wait_and_decide(
             if not final_pending and not final_bad:
                 # Still consult the delivery canary (rule 8) so an empty
                 # bouquet is not silently flipped to PASS by the timeout itself.
-                canary = _canary_verdict(
-                    final_checks, always_on_jobs or frozenset()
-                )
+                canary = _canary(final_checks)
             decision = pr_gate_wait.decide_deadline(
                 final_pending, final_bad, final_ok, canary
             )
@@ -2063,6 +2244,10 @@ def wait_and_decide(
                 return verdict(
                     final_pending, final_bad, settled=True,
                     declared_timeouts=timeouts,
+                    # #30481 (C3): meme note que le chemin de settle.
+                    note=pr_gate_verdict.skipped_only_note(
+                        final_checks, final_ok
+                    ),
                 )
             if decision.kind == "red":
                 # A red we just observed: fail with a message that names the
@@ -2262,7 +2447,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         # Rule #10072 keeps student PRs mergeable without applying internal CI
         # conventions. The success conclusion is an admission signal, not a
         # measurement: say so on both surfaces instead of rendering a bare PASS.
-        outcome = pr_gate_main.fork_outcome()
+        # #30481 (C1): the message also COUNTS what the gate did not run.
+        skipped, total, scope = _skipped_workflow_counts(args.repo, args.sha)
+        outcome = pr_gate_main.fork_outcome(skipped, total, scope)
         message = VERDICT_FORMS[outcome.kind] + outcome.detail
         print(pr_gate_main.verdict_line(message), flush=True)
         # #15693: even the fork short-circuit publishes -- a student PR's
@@ -2314,6 +2501,9 @@ def main(argv: Iterable[str] | None = None) -> int:
             declared_timeouts,
             detail=detail,
             all_queued_polls=args.all_queued_polls,
+            # #32688 : le message du commit de tete n'est lu que si le
+            # canary de la regle 8 tire (le chemin nominal ne paie rien).
+            fetch_message=_head_commit_message,
         )
     except QuotaInconclusive as exc:
         # A quota bucket is exhausted -- WHICH one is on the exception

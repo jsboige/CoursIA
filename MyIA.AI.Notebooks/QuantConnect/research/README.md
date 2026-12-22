@@ -5,94 +5,99 @@ breakdown:
 maturity: 
 -->
 
-# Notebooks de recherche standalone
+# Recherche quantitative — que reste-t-il du signal après le test ?
 
-Recherche indépendante utilisant des données locales (yfinance, pandas, sklearn). La majorité des notebooks s'exécutent en local sans QuantConnect Cloud ; les notebooks des familles M11/M12 (`QCResearch-19-BTC-ML-Python`, `QCResearch-20-M11ef-Ensemble-Python`, `QCResearch-15-M12-HAR-RV-J-Python`, `QCResearch-16-M12-HAR-RV-J-Minute-Python`) chargent leurs données crypto via `QuantBook` QC Cloud (type (b), signalés dans le tableau ci-dessous).
+[↑ QuantConnect](../README.md) · [← Cours Python](../Python/README.md) · [→ Entraînement des modèles](../ML-Training-Pipeline/README.md)
 
-## Comment lire ce README
+Sur une séance de marché fictive, vous avez introduit vous-même une oscillation de trente minutes. Allez-vous la retrouver dans le bruit ? Dans le [premier carnet](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb), à l'amplitude 0,25, cette fréquence arrive en tête onze fois sur vingt. Vous savez pourtant qu'elle est présente à chaque essai. Retirez-la et rejouez les mêmes tirages de bruit. Elle n'arrive plus jamais en tête. Le [script de simulation](intraday_volume_periodicity.py) permet de refaire ce contrôle sans ouvrir le carnet.
 
-- **Vous voulez une carte du dossier** : la colonne « Ce qu'on y apprend » de la table ci-dessous
-  dit, pour chaque carnet, la question qu'il tranche et le verdict qu'il publie.
-- **Vous débutez** : `QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb` est la seule illustration entièrement
-  synthétique — elle ne demande ni compte QuantConnect ni données téléchargées.
-- **Vous cherchez un résultat publiable** : commencez par les carnets qui portent un verdict
-  explicite (`NO BEATS`, `INCONCLUSIVE`) — la colonne le nomme, et la section [Ce que vous avez
-  appris](#ce-que-vous-avez-appris) dit ce que chaque famille en tire.
-- **Vous voulez la famille volatilité haute fréquence** : les carnets M12 forment une paire —
-  l'estimation, puis le test qui la valide.
-- **Vous devez choisir votre environnement** : la colonne « Type » sépare les carnets locaux des
-  carnets QuantBook ; la [Conclusion](#conclusion--prochaines-étapes) donne la commande
-  d'installation locale.
-- Les nombres d'inventaire vivent dans le bloc `CATALOG-STATUS` et le catalogue généré ; ce README
-  ne les recopie pas.
+Sur les cours historiques, vous perdez ce privilège. Même quand une régularité apparaît, il reste à établir qu'on aurait pu la reconnaître à temps, puis qu'elle aurait justifié les transactions nécessaires. C'est le trajet du laboratoire, des effets de calendrier aux décisions d'un agent qui apprend à répartir un portefeuille.
 
-## Parcours principal
+## Comment lire ce README — Découverte
 
-| Notebook | Ce qu'on y apprend | Type | Source de données |
-|----------|-------|------|-------------------|
-| `QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb` | Periodicite intraday du volume (illustration pedagogique CPU-only) | (c) Standalone | simulation synthetique (numpy) |
-| `QCResearch-19-BTC-ML-Python.ipynb` | Caractéristiques de prédiction ML BTC | (b) QuantBook QC Cloud | QC Cloud crypto (BTCUSDT Binance) |
-| `QCResearch-09-Composite-FF-AW-Python.ipynb` | Composite FamaFrench + AllWeather | (c) Standalone | yfinance |
-| `QCResearch-10-Composite-Mom-Regime-Python.ipynb` | Composite Momentum + Régime | (c) Standalone | yfinance |
-| `QCResearch-02-Day-Of-Week-Python.ipynb` | Effet jour de la semaine (DOW, calendrier) — verdict NO BEATS net de coûts | (c) Standalone | yfinance (SPY/QQQ/EFA) |
-| `QCResearch-05-Fifty-Two-Week-High-Python.ipynb` | Effet plus-haut 52 sem (George–Hwang 2004) : cross-section 20 grandes caps, verdict NO BEATS net de coûts | (c) Standalone | yfinance |
-| `QCResearch-06-Idio-Vol-Anomaly-Python.ipynb` | Anomalie de volatilité idiosyncratique (IVOL) : backtest long-short, verdict INCONCLUSIVE | (c) Standalone | panier local CSV (SPY + 14 ETF) |
-| `QCResearch-13-IV-Rank-Strike-Clusters-Python.ipynb` | Facteurs IV-Rank et strike-availability (article QC #18766, verdicts NO-BEATS) | (c) Standalone | yfinance (VIX/SPY) + resultats QC Cloud mesures |
-| `QCResearch-20-M11ef-Ensemble-Python.ipynb` | Méthodes d'ensemble | (b) QuantBook QC Cloud | QC Cloud crypto (Bitstamp/Coinbase) |
-| `QCResearch-15-M12-HAR-RV-J-Python.ipynb` | Modèle de volatilité HAR-RV-J (horaire) | (b) QuantBook QC Cloud | QC Cloud crypto (Hour) |
-| `QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb` | M12-HF : variante minute (QuantBook QC Cloud) | (b) QuantBook QC Cloud | QC Cloud crypto (Minute, non exécuté) |
-| `QCResearch-17-M12-HF-BTC-Local-Python.ipynb` | M12-HF : verdict BTC minute vs hourly (local) | (c) Standalone | BTC tick Bitstamp |
-| `QCResearch-18-M12-HF-DM-Test-Python.ipynb` | M12-HF : test de significativité Diebold-Mariano | (c) Standalone | BTC tick Bitstamp |
-| `QCResearch-03-Month-Of-Year-Python.ipynb` | Saisonnalité mensuelle (effet de mois / « January effect », calendrier) — verdict NO BEATS net de coûts | (c) Standalone | yfinance (SPY/QQQ/EFA) |
-| `QCResearch-07-Quality-Lowvol-Python.ipynb` | Facteur Quality + Low Vol | (c) Standalone | yfinance |
-| `QCResearch-11-Regime-Pairs-Python.ipynb` | Pairs trading a changement de regime (Vasicek 2-regime + filtre de Hamilton, article QC #21678) : confrontation OOS au z-score classique, verdict INCONCLUSIVE net de 10 bps | (c) Standalone | yfinance (49 grandes caps S&P 500) |
-| `QCResearch-08-Risk-Parity-Python.ipynb` | Allocation risk parity | (c) Standalone | yfinance |
-| `QCResearch-04-Turn-Of-Month-Python.ipynb` | Effet de calendrier turn of the month (brut, net de coûts, walk-forward + DM, verdict NO BEATS) | (c) Standalone | yfinance (SPY/QQQ/EFA) |
-| `QCResearch-26-RL-GRPO-Python.ipynb` | Agent de trading RL GRPO | (c) Standalone | yfinance |
-| `QCResearch-21-RL-Intro-Python.ipynb` | Introduction au RL | (c) Standalone | yfinance |
-| `QCResearch-24-RL-Multi-Asset-Python.ipynb` | Allocation multi-actifs RL | (c) Standalone | yfinance |
-| `QCResearch-22-RL-PPO-Python.ipynb` | Agent de trading PPO | (c) Standalone | yfinance |
-| `QCResearch-23-RL-Reward-Shaping-Python.ipynb` | Reward shaping RL | (c) Standalone | yfinance |
-| `QCResearch-25-RL-Tactical-Overlay-Python.ipynb` | Overlay tactique RL | (c) Standalone | yfinance |
-| `QCResearch-12-VRP-Putwrite-Python.ipynb` | Stratégie VRP put-write | (c) Standalone | yfinance |
+Suivez [votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour un premier essai sans données de marché, ouvrez **01**. Pour apprendre à lire un résultat incertain, rapprochez **02**, **06** et **14**. Si vous travaillez sur la volatilité, lisez **15 à 18** ensemble. Pour étudier l'apprentissage par renforcement, commencez par la dernière table de diagnostic de **21**, puis remontez jusqu'au choix des actions.
 
-Sur l'ensemble de la série, la **majorité est de type (c) standalone research** (exécution locale avec `pip install yfinance pandas matplotlib scikit-learn` ; la famille M12-HF utilise des données tick BTC Bitstamp possédées agrégées en minute localement) ; le reste est de type (b), research lié au quantbook QC Cloud (`QCResearch-19-BTC-ML-Python`, `QCResearch-20-M11ef-Ensemble-Python`, `QCResearch-15-M12-HAR-RV-J-Python` exécutés, et la variante `_minute` qui instancie `QuantBook` sans outputs committés — à exécuter sur QC Cloud). Le décompte par type se lit dans le tableau ci-dessus ; les totaux relèvent de la régénération du catalogue.
+### Objectifs d'apprentissage
 
-## Approfondissements
+1. **Construire** une variable à partir de l'information disponible à la date de décision.
+2. **Comparer** une règle à un témoin sur des périodes ultérieures, avec les mêmes frais.
+3. **Expliquer** ce qui, dans un résultat, dépend de l'échantillon, de la mesure choisie ou de la manière de décider.
 
-| Fil | Carnets | Ce qu'on y apprend |
-|---|---|---|
-| Effets de calendrier | `QCResearch-02-Day-Of-Week-Python`, `QCResearch-03-Month-Of-Year-Python`, `QCResearch-04-Turn-Of-Month-Python` | trois anomalies calendaires testées de la même façon — brut, net de coûts, walk-forward et test de significativité — et trois verdicts négatifs, ce qui est le résultat |
-| Facteurs et allocation | `QCResearch-05-Fifty-Two-Week-High-Python`, `QCResearch-06-Idio-Vol-Anomaly-Python`, `QCResearch-07-Quality-Lowvol-Python`, `QCResearch-08-Risk-Parity-Python`, `QCResearch-09-Composite-FF-AW-Python`, `QCResearch-10-Composite-Mom-Regime-Python`, `QCResearch-11-Regime-Pairs-Python`, `QCResearch-12-VRP-Putwrite-Python` | un facteur se teste en cross-section et net de frais ; un composite assemble des briques mesurées séparément au lieu d'empiler des signaux non validés |
-| Volatilité et haute fréquence | `QCResearch-15-M12-HAR-RV-J-Python`, `QCResearch-16-M12-HAR-RV-J-Minute-Python`, `QCResearch-17-M12-HF-BTC-Local-Python`, `QCResearch-18-M12-HF-DM-Test-Python` | la chaîne complète : estimer la variance réalisée, la décomposer, puis établir par un test de significativité que le gain vient de l'estimation et non du décor |
-| Reinforcement learning | `QCResearch-21-RL-Intro-Python`, `QCResearch-22-RL-PPO-Python`, `QCResearch-26-RL-GRPO-Python`, `QCResearch-23-RL-Reward-Shaping-Python`, `QCResearch-24-RL-Multi-Asset-Python`, `QCResearch-25-RL-Tactical-Overlay-Python` | le RL se prototype localement ; la spécification de la récompense décide de la politique convergée, et un verdict négatif se publie comme un autre |
-| Lecture méthodologique | section [Ce que vous avez appris](#ce-que-vous-avez-appris) | pourquoi un edge mesuré mais non significatif reste `INCONCLUSIVE`, et pourquoi une moyenne d'experts corrélés dilue au lieu de diversifier |
+## Parcours principal — Licence
 
-Pour prolonger hors du dossier : le parcours de cours [QC-Py](../Python/README.md), le pipeline
-d'entraînement [ML-Training-Pipeline](../ML-Training-Pipeline/README.md), les stratégies portées en
-`main.py` dans [`projects/`](../projects/), et les companions pédagogiques de
-[`Python/research/`](../Python/research/README.md).
+Les carnets sont en Python. La dernière colonne indique la provenance des données ou le calcul à examiner de près. Le [guide d'exécution](#données-et-environnement) précise ce qu'il faut réunir pour reproduire une expérience.
 
----
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
+| 02 | [Le jour de la semaine](QCResearch-02-Day-Of-Week-Python.ipynb) | Choisir le jour sur le passé et comparer la règle à la détention continue après frais. | Initiation | [Le coût des allers-retours](#le-prix-dune-régularité) |
+| 03 | [Le mois de l'année](QCResearch-03-Month-Of-Year-Python.ipynb) | Déplacer la fenêtre d'apprentissage et voir le meilleur mois changer. | Initiation | Données téléchargées |
+| 04 | [Le changement de mois](QCResearch-04-Turn-Of-Month-Python.ipynb) | Délimiter les séances de fin et de début de mois, puis chiffrer le coût des entrées et sorties. | Licence | Données téléchargées |
+| 05 | [Le sommet des 52 dernières semaines](QCResearch-05-Fifty-Two-Week-High-Python.ipynb) | Classer des titres selon leur distance au sommet. Un échec de téléchargement réduit déjà l'univers étudié. | Licence | Comparaison entre titres |
+| 06 | [La volatilité propre à chaque actif](QCResearch-06-Idio-Vol-Anomaly-Python.ipynb) | Retirer la composante de marché et comparer les groupes extrêmes à des portefeuilles tirés au hasard. | Licence | [Test par permutation](#le-prix-dune-régularité) |
+| 07 | [Qualité et faible volatilité](QCResearch-07-Quality-Lowvol-Python.ipynb) | Demander si le classement mensuel justifie de s'écarter d'une répartition à parts égales. | Licence | Panier local |
+| 08 | [Répartir le risque](QCResearch-08-Risk-Parity-Python.ipynb) | Pondérer selon l'inverse de la volatilité et identifier ce qui manque pour égaliser les contributions au risque. | Licence | Rôle des corrélations |
+| 09 | [Combiner facteurs et allocation](QCResearch-09-Composite-FF-AW-Python.ipynb) | Varier les poids du mélange et repérer les essais qui reproduisent exactement le même résultat. | Licence | CSV ou téléchargement |
+| 10 | [Tendance et régime de marché](QCResearch-10-Composite-Mom-Regime-Python.ipynb) | Déterminer ce qu'un filtre de régime apporte à une règle fondée sur les rendements passés. | Licence | CSV ou téléchargement |
+| 11 | [Quand une paire change de régime](QCResearch-11-Regime-Pairs-Python.ipynb) | Comparer un modèle à deux régimes à un écart standardisé sur les cinq paires retenues. | Master | Résultat incertain après frais |
+| 12 | [La prime de volatilité](QCResearch-12-VRP-Putwrite-Python.ipynb) | Passer d'un écart de volatilité à une simulation où l’on vend une protection contre la baisse. | Licence | Primes modélisées |
+| 13 | [Rang de volatilité et prix d'exercice](QCResearch-13-IV-Rank-Strike-Clusters-Python.ipynb) | Distinguer le calcul local fondé sur le VIX des résultats rapportés sur des chaînes d'options. | Master | Extension avec QuantBook |
+| 14 | [Le retournement à court terme](QCResearch-14-ST-Reversal-Python.ipynb) | Vérifier si les perdants récents rebondissent assez pour couvrir la rotation du portefeuille. | Licence | Cinq fenêtres successives |
+| 15 | [Volatilité réalisée et sauts](QCResearch-15-M12-HAR-RV-J-Python.ipynb) | Ajouter des sauts au modèle autorégressif HAR et comparer ses prévisions à plusieurs horizons. | Master | QuantBook, données horaires |
+| 16 | [Passer à la minute](QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb) | Lire le protocole de collecte à plus haute fréquence. Les cellules de calcul sont sans sortie. | Master | QuantBook, données minute |
+| 17 | [Deux résolutions sur le bitcoin](QCResearch-17-M12-HF-BTC-Local-Python.ipynb) | Vérifier si l'écart entre les deux fréquences persiste quand on retire les sauts du modèle. | Master | [Historiques locaux](#la-cible-de-la-prévision) |
+| 18 | [Comparer les erreurs de prévision](QCResearch-18-M12-HF-DM-Test-Python.ipynb) | Apparier les jours et rééchantillonner par blocs pour tenir compte de la dépendance temporelle. | Master | [Choix de la cible](#la-cible-de-la-prévision) |
+| 19 | [Prévoir la direction du bitcoin](QCResearch-19-BTC-ML-Python.ipynb) | Confronter la proportion de prévisions justes d'une forêt aléatoire au rendement de la règle qui les utilise. | Licence | QuantBook |
+| 20 | [Combiner des prévisions](QCResearch-20-M11ef-Ensemble-Python.ipynb) | Voir pourquoi trois succès sur quatre actifs laissent une grande incertitude sur la fréquence des succès. | Master | QuantBook, test des signes |
+| 21 | [Une table de décisions](QCResearch-21-RL-Intro-Python.ipynb) | Repérer l'action que choisit le Q-learning devant une situation inconnue. | Licence | [Les états inconnus](#quand-la-table-est-vide) |
+| 22 | [Apprendre une politique avec PPO](QCResearch-22-RL-PPO-Python.ipynb) | Remplacer la table par un réseau en NumPy et comparer plusieurs initialisations. | Licence | Panier local |
+| 23 | [Que faut-il récompenser ?](QCResearch-23-RL-Reward-Shaping-Python.ipynb) | Changer l'objectif à données fixes et observer ce qui reste du meilleur essai après répétition. | Master | Téléchargement et PyTorch |
+| 24 | [Répartir entre plusieurs actifs](QCResearch-24-RL-Multi-Asset-Python.ipynb) | Produire des poids dont la somme vaut un et contrôler les dates vues pendant l'apprentissage. | Master | [Frontière du test](#quand-la-table-est-vide) |
+| 25 | [Corriger une allocation existante](QCResearch-25-RL-Tactical-Overlay-Python.ipynb) | Mesurer ce que rapporte une correction tactique après avoir payé les rééquilibrages. | Master | Panier local et PyTorch |
+| 26 | [Comparer des actions par groupe](QCResearch-26-RL-GRPO-Python.ipynb) | Calculer un avantage relatif avec GRPO et confronter la politique à l'équipondération. | Master | Panier local et PyTorch |
+| 27 | [Les états de corrélation](QCResearch-27-Correlation-States-Python.ipynb) | Regrouper les matrices qui se ressemblent puis tester séparément la prévision du risque et son usage dans une allocation. | Master | [Du diagnostic à la décision](#du-diagnostic-à-la-décision) |
 
-## Conclusion / Prochaines étapes
+## Approfondissements — Licence avancée
 
-### Ce que vous avez appris
+### Le prix d'une régularité
 
-Ces notebooks sont le **laboratoire de recherche** de la série QuantConnect. La **majorité (16/20) sont standalone** et s'exécutent en local avec `yfinance` (données gratuites) + `pandas` / `scikit-learn` (la famille M12-HF utilise des données tick BTC possédées) ; les notebooks des familles M11/M12 (btc_ml, m11ef_ensemble, m12_har_rv_j, m12_har_rv_j_minute) chargent leurs données crypto via `QuantBook` QC Cloud (type (b)). Ils illustrent deux familles de recherche :
+Dans **02**, le mardi arrive en tête sur chacune des cinq périodes d'apprentissage. Le choix du jour est remarquablement stable. Pourtant, sur les périodes qui suivent, le ratio de Sharpe net vaut −1,023 pour la règle et 0,863 pour la détention continue. Ce ratio rapporte l'excédent de rendement à sa variabilité. Pour mesurer la part des frais, le carnet fixe ensuite une autre règle, acheter le lundi, sur tout l'historique. Son ratio passe de 0,379 à −0,850 quand le coût passe de zéro à dix points de base, soit 0,10 %.
 
-- **Recherche factorielle & allocation** (HAR-RV-J vol, FamaFrench + AllWeather composite, Momentum + Regime, Quality/LowVol, Risk Parity, VRP put-write, anomalie de volatilité idiosyncratique (IVOL)) — on apprend que les modèles de volatilité et d'allocation robuste sont reproductibles en local sur données publiques, et que les composites (M12, M11ef) sont les briques des stratégies *Robuste* du catalogue. **Verdict honnête M12-HF** (`QCResearch-17-M12-HF-BTC-Local-Python.ipynb` + `QCResearch-18-M12-HF-DM-Test-Python.ipynb`) : l'estimation de la realized variance en minute **bat** celle en hourly (delta médian +0.548, MSE minute ~moitié hourly), statistiquement validée par un test de Diebold-Mariano (HAC, p≈0.000) et un block-bootstrap dont l'IC95 est entièrement négatif. La cause du gain est cependant la **fréquence d'échantillonnage** (qualité de l'estimateur RV, Andersen-Bollerslev-Diebold 2003), **pas** la composante de jump — HAR-Classic sans jump montre le même gain. Leçon méthodologique : la résolution hourly (24 bars/jour) est trop bruitée pour le vol-targeting Kelly ; la minute (1440 bars/jour) l'est beaucoup moins. Le carnet `QCResearch-06-Idio-Vol-Anomaly-Python.ipynb` montre le cas symétrique d'un edge **mesuré mais non significatif** : Sharpe long-short net +0.18 sur 132 mois, mais t de Newey-West p=0.45 et test de randomisation p=0.16 (100 permutations) — le verdict INCONCLUSIVE est conservé tel quel plutôt que présenté comme un gain.
-- **Recherche Reinforcement Learning** (intro, PPO, GRPO, reward shaping, multi-asset, tactical overlay) — on apprend que le RL trading se prototypé localement avant tout déploiement QC Cloud, et que le *reward shaping* est le levier le plus sensible (un reward mal spécifié fige la policy). **Leçon d'intégrité #3360** : diviser la reward portfolio-level par le nombre d'actifs (`reward / N_ASSETS`) détruit le signal du critic per-asset → la policy gèle près de l'uniforme → l'argmax collapse vers Buy (fingerprint buy-and-hold, Sharpe 0.657 identique au collapse PPO). Corrigé : la reward portfolio complète alimente chaque transition per-asset (cohérence #3359/#3360). Verdict ré-évalué honnête après fix : NO BEATS (A2C Sharpe 0.000, SAC −0.063 sur univers non-FAANG) — pour la bonne raison.
+Dans **06**, le portefeuille qui achète un groupe et vend l'autre affiche bien un ratio net positif de 0,183. Reste à savoir si le classement des titres y est pour quelque chose. Le test de randomisation donne une valeur p de 0,158 sur cent permutations. Le résultat reste `INCONCLUSIVE`. Dans **14**, aucune des cinq fenêtres de test ne place la règle devant son témoin après frais. La mention `NO BEATS` se lit toujours avec le témoin et les critères du carnet.
 
-Le fil rouge : **l'indépendance de la plateforme**. Ces notebooks prouvent que l'idéation et la validation ML peuvent se faire hors QC Cloud pour la majorité des sujets (16/20 standalone) ; QC Cloud devient nécessaire dès que la recherche porte sur des données crypto natives (les notebooks M11/M12 qui instancient `QuantBook`), et reste la porte d'entrée du backtest haute-fidélité sur données natives.
+### La cible de la prévision
 
-### Prochaines étapes
+Le modèle de **15** résume les fluctuations passées sur plusieurs durées. Faut-il en extraire les mouvements brusques ? Sur les données horaires de QuantBook, la variante avec sauts devance le modèle simple dans sept comparaisons sur vingt et une. Pour la version minute, **16** signale un incident de transfert. On peut en étudier le code. Pour lire une comparaison effectivement calculée, passez au bitcoin de **17**.
 
-1. **Installer l'environnement local** : `pip install yfinance pandas matplotlib scikit-learn` puis ouvrir un notebook dans `jupyter`.
-2. **Commencer par l'intro RL** : `QCResearch-21-RL-Intro-Python.ipynb` avant les avancés (PPO, GRPO, reward shaping).
-3. **Reproduire un keeper** : `QCResearch-15-M12-HAR-RV-J-Python.ipynb` (modèle de volatilité HAR-RV-J, un des 4 KEEPERS du curriculum ML-V2).
-4. **Tester le reward shaping** : `QCResearch-23-RL-Reward-Shaping-Python.ipynb` — modifier la fonction de reward et observer l'impact sur la policy convergée.
-5. **Combiner en composite** : `QCResearch-10-Composite-Mom-Regime-Python.ipynb` montre comment assembler Momentum + Regime en une stratégie multi-signal.
-6. **Déployer le meilleur sur QC Cloud** : une fois une idée validée en local, la porter en `main.py` dans `../projects/` pour un backtest réaliste avec coûts de transaction.
+En passant de l'heure à la minute, l'écart médian de Sharpe vaut +0,5477 avec les sauts et +0,5496 sans eux. La proximité des deux écarts invite à regarder comment on mesure la variance. Les historiques commencent à des dates différentes. **18** retient les jours communs et demande aux deux modèles de prévoir la même cible, la variance réalisée calculée à la minute. À l'horizon d'un jour, les erreurs quadratiques moyennes valent respectivement 0,409 et 0,867 pour les prévisions minute et horaire. Le test sur les écarts de perte et le rééchantillonnage par blocs concordent. Cette cible peut favoriser le modèle qui utilise la même fréquence. Si l'on compte plutôt les victoires sur cinq fenêtres successives, cinq succès sur cinq ne donnent encore qu'une valeur p de 0,0625 au test bilatéral des signes. Que donnerait la comparaison avec une troisième fréquence de référence ?
 
-> **Rappel honnête** : les données `yfinance` (gratuites) ont des limitations (ajustements, splits, profondeur historique) par rapport aux données QC natives. Un edge confirmé en local doit être **re-validé** sur QC Cloud avant toute conclusion de robustesse.
+### Quand la table est vide
+
+Dans **21**, sur les 846 journées de test, 745 conduisent à un état que l'agent n'a jamais rencontré. Il prend chaque fois une position vendeuse. Avant d'interpréter cette apparente conviction, regardez dans quel ordre les actions figurent dans la table et laquelle l'emporte lorsque tous les scores sont nuls.
+
+**Exercice.** Remplacez cette décision par une position neutre pour les seuls états inconnus. Gardez les dates, les frais et les autres actions fixes. Quelle part du changement de résultat peut-on attribuer à cette seule convention ?
+
+En **23**, la récompense fondée sur le ratio de Sharpe devance le témoin pour une seule des quatre initialisations. En **24**, vérifiez aussi les observations utilisées. La première démonstration entraîne la politique sur tout `returns_arr`, période de test comprise. Pour une comparaison hors échantillon, lisez la boucle qui entraîne chaque politique sur `train_data`. Le ratio moyen y atteint 1,741 contre 1,743 à parts égales.
+
+## Du diagnostic à la décision
+
+Dans **27**, les corrélations entre secteurs changent autour de certaines crises. Le [module de calcul](correlation_states.py) permet de retrouver ces périodes dans des groupes de matrices construits sur l'échantillon entier. Une alerte en temps réel demanderait de former les groupes avec le seul passé. Pour utiliser les groupes, il faut encore améliorer la prévision de la covariance, puis transformer cette prévision en poids de portefeuille. Ici, le test sur les erreurs de prévision reste indécis (p = 0,416). Après frais, le ratio de Sharpe de l'allocation hiérarchique conditionnée par l'état atteint 0,8094, contre 0,8187 à parts égales.
+
+Pour prolonger l'enquête, reprenez les mélanges de **09** et **10**. Plusieurs initialisations produisent des résultats identiques et la colonne `Edge` affiche `nan`. Quelle information gagnerait-on en déplaçant la date de départ ? La [validité des simulations historiques](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) donne un autre moyen d'étudier l'effet de la sélection du meilleur résultat.
+
+## Données et environnement
+
+Les résultats cités proviennent des sorties enregistrées. Les prix disponibles, les corrections de cours et la composition des paniers peuvent changer. Pour comparer deux essais, conservez la même copie des données et notez les dates de séparation entre apprentissage et test.
+
+| Point de départ | À prévoir |
+|---|---|
+| 01, puis les études sur cours téléchargés | Python avec NumPy pour la simulation. Les études de marché mobilisent selon le cas `pandas`, `yfinance`, `matplotlib`, `scipy` et `scikit-learn`. |
+| 06, 07, 21, 22 et 24 à 26 | Fichier local `../datasets/panier/panier_close_all.csv` à fournir. Adaptez le chemin absolu dans 07. Les carnets 09 et 10 prévoient un téléchargement de secours. |
+| 15, 16, 19 et 20 | Environnement de recherche QuantConnect avec `QuantBook` et accès aux historiques demandés. |
+| 17 et 18 | Historiques locaux de transactions et de cours horaires du bitcoin, avec les modules du [pipeline d'entraînement](../ML-Training-Pipeline/README.md). |
+| 21 à 26 | NumPy pour 21 et 22. Les suivants utilisent PyTorch, avec CUDA dans les sorties enregistrées. Le 23 télécharge ses propres cours. |
+| 27 | Noyau `coursia-ml-training`, cours téléchargés par `yfinance` et modules de recherche et de détection des régimes du dépôt. |
+
+## Conclusion et prolongements
+
+Avant de transporter une idée dans une autre période, écrivez la phrase qui pourrait la réfuter. Précisez les données dont vous disposeriez ce jour-là, la décision de référence et le coût du changement. Les [travaux de recherche du cours Python](../Python/research/README.md) permettent de poursuivre sur un exemple guidé. Dans les [projets de stratégies](../projects/), cherchez ensuite où cette décision devient un ordre et à quel prix il aurait pu être exécuté.

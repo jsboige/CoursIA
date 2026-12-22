@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-20
+
 <!--
   FICHIER MANUEL — parcours narratif pilote (EPIC #13844 Phase 2, issue #15807).
   Écrit à la main à partir de docs/transients/2026-09-02-curriculum-inventory.md : contrairement aux
@@ -131,7 +133,7 @@ sont nommés en **Angles morts** en fin de page.
     [`decision_theory_lean/`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/)) ; les deux
     entrées par lesquelles on aborde la série sont
     [`DecPyMC-01-Utility-Foundations-Python`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) et
-    [`DecPyMC-07-Sequential`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb). Sa durée se lit dans le
+    [`DecPyMC-07-Sequential-Python`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb). Sa durée se lit dans le
     README de la série, ce parcours ne la re-chiffre pas. *Suppose : Phase 7 (modèles
     graphiques / posteriors) — un posterior est l'entrée d'une décision, pas sa fin.*
 
@@ -148,10 +150,10 @@ sont nommés en **Angles morts** en fin de page.
 
 ### Phase 10 — Apprentissage par renforcement (AIMA ch. 22) — RL, ~2 h 15
 
-20. **[`RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb`](../../MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb)** (45 min) — MDP, Q-learning, Gymnasium. *Suppose :
+20. **[`RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb`](../../MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb)** (45 min) — MDP, Q-learning, Gymnasium. *Suppose :
     Phase 3 (arbres de décision séquentiels).*
-21. **[`RL-03-Experience-Replay-HER-Python.ipynb`](../../MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-Python.ipynb)** (45 min) — replay, HER, stabilité.
-22. **[`RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb`](../../MyIA.AI.Notebooks/RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb)** (45 min) — policy gradients modernes
+21. **[`RL-03-Experience-Replay-HER-Python.ipynb`](../../MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb)** (45 min) — replay, HER, stabilité.
+22. **[`RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb`](../../MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb)** (45 min) — policy gradients modernes
     (GRPO) — la jonction explicite avec les LLM de la Phase 11.
 
 ### Phase 11 — Langage et LLM (AIMA ch. 23-24, actualisés) — GenAI/Texte, ~2 h 30

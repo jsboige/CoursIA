@@ -10,7 +10,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml21-overfitting.png
 
-- **Source** : notebook `2.1-Workflow-ML.ipynb` (cellule 11, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-01-Workflow-ML-Python.ipynb` (cellule 11, output 0, `display_data` `image/png`)
 - **SHA** : `40f2e98a9d17a56f` (taille 33 087 octets)
 - **Description visuelle** : Figure matplotlib single panel 630×470 px (std 39.8/38.0/41.6 RGB) « Surapprentissage visible : train vs test selon la complexité ». Axes x = profondeur arbre (1→25), y = accuracy (0.70→1.00). 2 courbes marqueurs ronds : bleue « accuracy train » (saturée à 1.0 dès profondeur 8, mémorisation) + orange « accuracy test » (pic 0.825 à profondeur 4 puis descente 0.77 = surapprentissage). Ligne pointillée verticale grise « max test (profondeur=4) » marque le compromis biais-variance optimal. Légende coin bas-droit.
 - **Alt-text (FR)** : Surapprentissage rendu visible : la courbe de score (train vs test) diverge quand la profondeur de l'arbre croît.
@@ -21,7 +21,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml22-learning-rate.png
 
-- **Source** : notebook `2.2-Descente-de-gradient.ipynb` (cellule 13, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-02-Descente-de-gradient-Python.ipynb` (cellule 13, output 0, `display_data` `image/png`)
 - **SHA** : `de5b8cbc136b2e58` (taille 31 297 octets)
 - **Description visuelle** : Figure matplotlib single panel 700×470 px (std 34.7/32.0/35.2 RGB) « Effet du learning rate sur la convergence ». Axe x = iteration (0→100), axe y = MSE en **échelle log** (10⁶ à 10⁷¹, soit 60 ordres de grandeur). 3 courbes : bleue « trop petit (0.001) » quasi-plate à 10⁶, orange « bon (0.05) » qui se stabilise en <20 itérations, verte « trop grand (1.5) » qui explose linéairement en log de 10⁶ à ~10⁶² sur 100 itérations. Légende coin haut-gauche.
 - **Alt-text (FR)** : Effet du learning rate : trois régimes (trop lent, bon, divergent) sur la même fonction de coût.
@@ -32,7 +32,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml23-sigmoid.png
 
-- **Source** : notebook `2.3-Regression-lineaire-logistique.ipynb` (cellule 13, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-03-Regression-lineaire-logistique-Python.ipynb` (cellule 13, output 0, `display_data` `image/png`)
 - **SHA** : `2c8b33f802054e90` (taille 26 530 octets)
 - **Description visuelle** : Figure matplotlib single panel 691×393 px (std 34.5/31.7/30.5 RGB) « La fonction sigmoid ». Axes x = score z=w.x+b (-6→6), y = sigmoid(z)=probabilite (0.0→1.0). **Une seule courbe bleue lisse** passant par (0, 0.5), forme sigmoïde classique. 2 annotations verticales : dashed gris « seuil 0.5 » (asymptote horizontale y=0.5) + dotted gris « z = 0 » (axe de symétrie). Légende coin haut-gauche listant les 2 annotations. **Aucune droite OLS superposée** (audit c.488 a corrigé l'alt-text v1 qui sur-vendait la comparaison).
 - **Alt-text (FR)** : Fonction sigmoïde : le score linéaire est écrasé en probabilité dans [0, 1] par la fonction de lien logistique (MLE).
@@ -43,7 +43,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml24-frontiere.png
 
-- **Source** : notebook `2.4-Arbres-Forets-Ensembles.ipynb` (cellule 13, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-04-Arbres-Forets-Ensembles-Python.ipynb` (cellule 13, output 0, `display_data` `image/png`)
 - **SHA** : `e2f86181761686d8` (taille 180 300 octets)
 - **Description visuelle** : Figure matplotlib **2 panneaux côte-à-côte** 1070×441 px (std 51.6/58.8/57.5 RGB, std le plus élevé du lot = signature des fonds pastel rouge/bleu). Axes communs x = mean radius (7.5→27.5), y = mean texture (10→40). ~570 points **bleus** (maligne) / **rouges** (bénigne) entremêlés du dataset `load_breast_cancer` réel, projection 2 features sur 30. **Gauche** : « Arbre seul (forte variance) » — frontière en marches d'escalier rectangles rigides ~5-6 paliers. **Droite** : « Foret aleatoire (variance reduite) » — frontière plus lisse mais peu différente visuellement (l'enseignement est dans l'alignement meilleur des rectangles de fond sur les classes). std G/B très élevés = signature des 2 fonds pastel rouge/bleu distincts.
 - **Alt-text (FR)** : Forêt aléatoire : la frontière de décision, escalier d'un arbre seul vs lissage par l'ensemble (réduction de variance géométrique, jeu de cancer du sein `mean radius` × `mean texture`).

@@ -77,7 +77,7 @@ NOTEBOOK_MAP: dict[str, str] = {
         "01-Python-pour-la-Data-Science/PyDS-05-Exploration-Nettoyage-Donnees-Reelles-Python.ipynb",
     "01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb":
         "01-Python-pour-la-Data-Science/PyDS-06-Statistiques-Descriptives-Python.ipynb",
-    "02-ML-Cours/2.1-Workflow-ML.ipynb": "02-ML-Cours/MLPy-01-Workflow-ML-Python.ipynb",
+    "02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb": "02-ML-Cours/MLPy-01-Workflow-ML-Python.ipynb",
     "02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb": "02-ML-Cours/MLPy-10-Optimisation-Hyperparametres-Python.ipynb",
     "02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb": "02-ML-Cours/MLPy-11-Regularisation-Sparse-LASSO-Python.ipynb",
     "02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb": "02-ML-Cours/MLPy-11b-Proximal-Operators-From-Scratch-Python.ipynb",
@@ -87,12 +87,12 @@ NOTEBOOK_MAP: dict[str, str] = {
     "02-ML-Cours/2.13-Analyse-Erreurs.ipynb": "02-ML-Cours/MLPy-13-Analyse-Erreurs-Python.ipynb",
     "02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb": "02-ML-Cours/MLPy-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
     "02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb": "02-ML-Cours/MLPy-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb",
-    "02-ML-Cours/2.2-Descente-de-gradient.ipynb": "02-ML-Cours/MLPy-02-Descente-de-gradient-Python.ipynb",
-    "02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb": "02-ML-Cours/MLPy-03-Regression-lineaire-logistique-Python.ipynb",
-    "02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb": "02-ML-Cours/MLPy-03b-Naive-Bayes-Generatif-Python.ipynb",
-    "02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb": "02-ML-Cours/MLPy-03c-Regression-Grande-Dimension-Python.ipynb",
-    "02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb": "02-ML-Cours/MLPy-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
-    "02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb": "02-ML-Cours/MLPy-04-Arbres-Forets-Ensembles-Python.ipynb",
+    "02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb": "02-ML-Cours/MLPy-02-Descente-de-gradient-Python.ipynb",
+    "02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb": "02-ML-Cours/MLPy-03-Regression-lineaire-logistique-Python.ipynb",
+    "02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb": "02-ML-Cours/MLPy-03b-Naive-Bayes-Generatif-Python.ipynb",
+    "02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb": "02-ML-Cours/MLPy-03c-Regression-Grande-Dimension-Python.ipynb",
+    "02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb": "02-ML-Cours/MLPy-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
+    "02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb": "02-ML-Cours/MLPy-04-Arbres-Forets-Ensembles-Python.ipynb",
     "02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb": "02-ML-Cours/MLPy-05-Biais-Variance-CV-ROC-Python.ipynb",
     "02-ML-Cours/2.5b-Calibration-Probabilites.ipynb": "02-ML-Cours/MLPy-05b-Calibration-Probabilites-Python.ipynb",
     "02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb": "02-ML-Cours/MLPy-05c-Equite-Sous-Groupes-Python.ipynb",
@@ -109,7 +109,7 @@ NOTEBOOK_MAP: dict[str, str] = {
     "02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb": "02-ML-Cours/MLPy-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
     "02-ML-Cours/2.9e-MIPS-Extraction-Programme.ipynb": "02-ML-Cours/MLPy-09e-MIPS-Extraction-Programme-Python.ipynb",
     # T2-a -- les 8 carnets de 02-ML-Cours que le dry-run refusait (fail-closed mesure c.2294).
-    "02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb": "02-ML-Cours/MLPy-04b-AdaBoost-From-Scratch-Python.ipynb",
+    "02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb": "02-ML-Cours/MLPy-04b-AdaBoost-From-Scratch-Python.ipynb",
     "02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb": "02-ML-Cours/MLPy-05d-Derive-Distribution-Deploiement-Python.ipynb",
     "02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb": "02-ML-Cours/MLPy-09c-Grokking-Diagrammes-Phases-Python.ipynb",
     "02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb": "02-ML-Cours/MLPy-09f-Grokking-Theorie-Effective-Lean.ipynb",
@@ -152,30 +152,30 @@ NOTEBOOK_MAP: dict[str, str] = {
     "03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb": "03-Apprentissage-Profond/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb",
     "03-Deep-Learning/3.13b-Deux-Cartes-Reelles-DDP-FSDP-nccl.ipynb": "03-Apprentissage-Profond/DL-13b-Deux-Cartes-Reelles-DDP-FSDP-nccl-Python.ipynb",
     "03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb": "03-Apprentissage-Profond/DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb",
-    "04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb": "04-Vision/Vision-01-Conv-NumPy-Torch-Allclose-Python.ipynb",
-    "04-Vision/4.2-ConvNet-Profonde-Residuelles.ipynb": "04-Vision/Vision-02-ConvNet-Profonde-Residuelles-Python.ipynb",
+    "04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb": "04-Vision/Vision-01-Conv-NumPy-Torch-Allclose-Python.ipynb",
+    "04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb": "04-Vision/Vision-02-ConvNet-Profonde-Residuelles-Python.ipynb",
     "04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb": "04-Vision/Vision-02b-Lean-GradientFlow-Vanishing-Lean.ipynb",
-    "04-Vision/4.3-TransferLearning-ResNet.ipynb": "04-Vision/Vision-03-TransferLearning-ResNet-Python.ipynb",
+    "04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb": "04-Vision/Vision-03-TransferLearning-ResNet-Python.ipynb",
     # T2-a -- les 10 carnets de 04-Vision que le dry-run refusait (fail-closed mesure
     # c.2294). Les blocs Detection 4.2c..4.2k ont ete renumerotes 4.4/4.5/4.6 par
     # #19468 (renum 04-Vision, preuve git log --diff-filter=R) : les sept entrees
     # 4.2c..4.2i de la table pointaient des fichiers disparus et sont retirees ici.
     "04-Vision/4.4-Detection-Anchor-From-Scratch.ipynb": "04-Vision/Vision-04-Detection-Anchor-From-Scratch-Python.ipynb",
-    "04-Vision/4.4b-Detection-AnchorFree-From-Scratch.ipynb": "04-Vision/Vision-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
-    "04-Vision/4.4c-Detection-FocalLoss-From-Scratch.ipynb": "04-Vision/Vision-04c-Detection-FocalLoss-From-Scratch-Python.ipynb",
+    "04-Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb": "04-Vision/Vision-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
+    "04-Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb": "04-Vision/Vision-04c-Detection-FocalLoss-From-Scratch-Python.ipynb",
     "04-Vision/4.5-Detection-SOTA-Torchvision.ipynb": "04-Vision/Vision-05-Detection-SOTA-Torchvision-Python.ipynb",
     "04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb": "04-Vision/Vision-05b-Detection-SOTA-Ultralytics-Python.ipynb",
-    "04-Vision/4.5c-YOLOv5-Bench-Ultralytics.ipynb": "04-Vision/Vision-05c-YOLOv5-Bench-Ultralytics-Python.ipynb",
+    "04-Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb": "04-Vision/Vision-05c-YOLOv5-Bench-Ultralytics-Python.ipynb",
     "04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb": "04-Vision/Vision-05d-Detection-SOTA-LibreYOLO-Python.ipynb",
-    "04-Vision/4.6-Detection-Ultralytics-Difficult-Scenes.ipynb": "04-Vision/Vision-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
+    "04-Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb": "04-Vision/Vision-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
     "04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb": "04-Vision/Vision-06b-Detection-Adversarial-Camouflage-Python.ipynb",
     "04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb": "04-Vision/Vision-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-00c-Scattering-from-scratch.ipynb": "05-Scattering-par-Ondelettes/WS-00c-Scattering-from-scratch-Python.ipynb",
-    "05-Wavelet-Scattering/WS-01-Denoising-SOTA.ipynb": "05-Scattering-par-Ondelettes/WS-01-Denoising-SOTA-Python.ipynb",
-    "05-Wavelet-Scattering/WS-02-Scattering-SOTA.ipynb": "05-Scattering-par-Ondelettes/WS-02-Scattering-SOTA-Python.ipynb",
-    "05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet.ipynb": "05-Scattering-par-Ondelettes/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-00c-Scattering-from-scratch-Python.ipynb": "05-Scattering-par-Ondelettes/WS-00c-Scattering-from-scratch-Python.ipynb",
+    "05-Wavelet-Scattering/WS-01-Denoising-SOTA-Python.ipynb": "05-Scattering-par-Ondelettes/WS-01-Denoising-SOTA-Python.ipynb",
+    "05-Wavelet-Scattering/WS-02-Scattering-SOTA-Python.ipynb": "05-Scattering-par-Ondelettes/WS-02-Scattering-SOTA-Python.ipynb",
+    "05-Wavelet-Scattering/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb": "05-Scattering-par-Ondelettes/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb",
 }
 
 # Histogramme des noyaux du hub, etendu par T2-a a deux noyaux mesures sur main
@@ -385,7 +385,7 @@ def build_replacements(plan: list[tuple[str, str]], only: str | None = None) -> 
         reps.append((HUB_OLD, HUB_NEW))
         reps.append(("DataScienceWithAgents/", "ML.Python/"))
     # formes NOM NU : lien frere-a-frere dans un notebook
-    # ("[WS-00a](WS-00a-Ondelettes-1D-from-scratch.ipynb)"), script de repro et
+    # ("[WS-00a](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb)"), script de repro et
     # prose qui nomment un carnet par son seul nom de fichier. Mesure du
     # 2026-10-30 sur la seule tranche 04b : 34 occurrences dans les 11 fichiers
     # touches, invisibles a toutes les regles ci-dessus -- celles-ci portent

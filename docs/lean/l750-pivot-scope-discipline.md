@@ -1,5 +1,7 @@
 # L750 ★★ — Pivot Lean specialist, discipline de scope, remédiation OOM
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Détail durable de [`.claude/rules/lean-merge-discipline.md`](../../.claude/rules/lean-merge-discipline.md) §L750 (harness-hygiene tier 2).
 
 **Source** : c.750, PR **#7895** MERGED `feat(lean,#2159)`. Pivot verbatim ai-01 (`msg-20260722T050055-i12hh3`) qui avait greenlité `Folk.lean` Tactic-1 — refuté firsthand (STRETCH polytope dur, Fudenberg-Maskin) → pivot vers Grothendieck `pullback_union` DEEP, **même lake**, rebase propre entre grains.

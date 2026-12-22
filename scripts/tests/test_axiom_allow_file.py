@@ -139,7 +139,12 @@ def test_conway_file_has_no_wildcard_entry():
 
 def _check_anchor(listed: str, emitted: str) -> dict:
     """Exécute le vrai filtrage du gate sur une sortie Lean contrôlée."""
+    # T2 (#29828) : en mode stdin, la sonde imprime son marqueur de debut
+    # entre l'import et le premier `#print axioms` ; `check_axioms` ne lit
+    # que le texte qui suit ce marqueur. La sortie simulee doit donc le
+    # porter, sinon le gate rend `axiom_probe_marker_absent` (fail-closed).
     stdout = (
+        f"{lean_server.AXIOM_PROBE_BEGIN}\n"
         "'Conway.Life.p4_base_exhaustive' depends on axioms: "
         f"[{emitted}]"
     )
@@ -164,6 +169,32 @@ def _check_anchor(listed: str, emitted: str) -> dict:
             fail_on_sorry=True,
             declarations=["Conway.Life.p4_base_exhaustive"],
         )
+
+
+def test_a_stdin_run_without_the_probe_marker_fails_closed():
+    """T2 (#29828) : sans marqueur, la sonde n'a pas tourne telle qu'ecrite.
+
+    La sortie pourrait etre un avertissement d'import ou un olean perime :
+    rien de tout cela n'est un verdict. Le gate refuse au lieu de lire du
+    bruit -- et le refuse au lieu de rendre une liste d'axiomes vide qu'un
+    appelant prendrait pour une preuve sans axiome.
+    """
+    verifier = lean_server.LeanVerifier(str(REPO))
+    with patch.object(
+        lean_server,
+        "_organ_run",
+        return_value=(0, "warning: declaration uses 'sorry'\n", ""),
+    ):
+        result = verifier.check_axioms(
+            "Conway.Life.p4_base_exhaustive",
+            whitelist=[CONWAY_ANCHOR],
+            fail_on_sorry=True,
+            declarations=["Conway.Life.p4_base_exhaustive"],
+        )
+    assert result["success"] is False
+    assert result["error"] == "axiom_probe_marker_absent"
+    assert result["read_window"] == ""
+    assert result["forbidden"] == []
 
 
 @pytest.mark.parametrize(

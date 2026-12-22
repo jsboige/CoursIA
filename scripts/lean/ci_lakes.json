@@ -361,15 +361,15 @@
     },
     {
       "lake": "hecke",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean",
       "display-name": "hecke_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lean-toolchain"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lean-toolchain"
       ],
       "axiom-include-i18n-siblings": "true"
     },
@@ -455,32 +455,32 @@
     },
     {
       "lake": "riemann200",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean",
       "display-name": "riemann200_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean/lake-manifest.json"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/lake-manifest.json"
       ],
       "axiom-include-i18n-siblings": "false"
     },
     {
       "lake": "galois",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean",
       "display-name": "galois_lean",
       "lake-cache": "true",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/lean_utils.py"
       ],
@@ -705,7 +705,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
-      "axiom-declarations": "DifferentialGeometry.Topology.poincare_conjecture",
+      "axiom-declarations": "DifferentialGeometry.Topology.poincare_conjecture,DifferentialGeometry.Topology.PiecewiseLinear.exists_isManifold_three,DifferentialGeometry.PDE.RicciFlow.HamiltonPositiveRicci.exists_hamilton_finite_time_flow_on_closed_open,DifferentialGeometry.PDE.RicciFlow.Surgery.Topology.exists_poincare_controlled_extinction,DifferentialGeometry.PDE.RicciFlow.Surgery.Topology.smoothPoincareConjecture_holds",
       "paths": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/**.lean",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean",

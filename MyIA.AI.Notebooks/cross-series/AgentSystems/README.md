@@ -1,108 +1,103 @@
-# AgentSystems — systèmes d'agents composables
+# Systèmes d'agents — que faut-il décider une seconde fois ?
 
-[↑ Projets cross-séries](../README.md) · [Tous les notebooks](../../README.md)
+[↑ Projets transversaux](../README.md) · [Tous les carnets](../../README.md) · [Évaluer avant de livrer →](../Evaluation-Livraison/README.md)
 
-Un agent, ici, n'est ni un LLM ni un classifieur : c'est un **squelette** que l'on assemble
-avec des pièces interchangeables derrière des interfaces. La boucle
-*percevoir → représenter → inférer → décider → vérifier → exécuter → observer* tourne avec un
-cerveau déterministe ou avec un autre, sans que ses garde-fous changent. La perception
-elle-même devient ensuite un choix, puisqu'une observation ne vaut son prix que si elle peut
-changer la décision. Chaque carnet isole une capacité de cette boucle.
+Le premier fichier de ventes a demandé du travail. Il a fallu reconnaître un tableau, décider de le séparer en colonnes, puis choisir comment traiter chacune d'elles. Un autre fichier arrive. Ses chiffres ont changé, sa forme vous est familière. Faut-il reprendre toute l'analyse ?
 
-## Objectifs d'apprentissage
+En réutilisant ses décisions, un agent peut traiter le second fichier sans consulter une seule fois le mécanisme qui les a produites. Il peut aussi reproduire, avec une grande efficacité, un choix devenu coûteux. Toute la difficulté est de savoir **ce qui doit rester vrai pour qu'une décision soit réutilisable**.
 
-À l'issue de la série, vous serez capable de :
-
-1. **Lire** la boucle perception → action comme un squelette réutilisable, et non comme un
-   script.
-2. **Traiter l'inférence comme un point de composition** : le même agent tourne avec un
-   cerveau déterministe ou avec un second branché au même endroit ; seul le coût d'inférence
-   change.
-3. **Composer avec des garde-fous** : la vérification de complétude rejette un plan incomplet
-   avant exécution, et la safety bound arrête une découverte divergente.
-4. **Mesurer l'amortissement** d'une politique découverte une fois, puis rejouée sans nouvelle
-   inférence.
-5. **Calculer la valeur d'information** d'un capteur — la baisse du risque bayésien qu'il rend
-   possible, moyennée sur ses lectures — et n'acheter que les observations de valeur nette
-   positive.
+Cette série s'adresse aux lecteurs qui connaissent les classes et les interfaces dans un langage de programmation. Elle part d'une règle déterministe. Vous apprendrez à isoler la partie qui décide, à contrôler le plan obtenu et à mesurer ce que change le remplacement d'un composant. Les probabilités conditionnelles sont utiles pour étudier le prix d'une observation au deuxième palier.
 
 ## Comment lire ce README — Découverte
 
-Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture)
-permet de choisir sa profondeur de lecture.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) en fonction de la question qui vous intéresse.
 
-- **Vous découvrez** : suivez les numéros dans l'ordre. Le 01 pose la boucle, son point de
-  composition et ses garde-fous ; le 02 reprend cette boucle et y ajoute le choix de ce qu'on
-  observe.
-- **Vous préférez C# ou Rust** : chaque carnet a un jumeau dans chaque langue, sur le même
-  plan ; la section « Jumeaux C# et Rust » dit ce qu'ils reprennent et ce qu'ils approchent.
-- **Vous creusez** : les exercices de fin de carnet, puis la section « Approfondissements »,
-  mènent à la composition d'un second système sur les mêmes primitives.
+- **Construire un premier agent.** Commencez par 01 et 02 dans la langue de votre choix. Ces expériences se jouent sans service de modèles.
+- **Comparer des stratégies.** Après 01, passez à 03 pour remplacer le décideur tout en gardant les mêmes fichiers et les mêmes opérations.
+- **Étudier les erreurs d'un modèle.** Le 04 fait l'expérience inverse. Le modèle reste le même, les programmes qui organisent ses appels changent. Les traces enregistrées permettent de mener l'enquête sans lancer le service.
 
-## Parcours principal — Découverte
+## Parcours principal — De la découverte à l'expérimentation
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
-| --- | --- | --- | --- | --- |
-| 01 | [Perception → Action](AgentSystems-01-Perception-Vers-Action-Python.ipynb) · [jumeau C#](AgentSystems-01-Perception-Vers-Action-CSharp.ipynb) · [portage Rust](AgentSystems-01-Perception-Vers-Action-Rust.ipynb) | La perception ramenée à une représentation commune, l'inférence isolée derrière une interface, un invariant de couverture qui rejette tout plan incomplet avant exécution, une safety bound qui arrête une découverte divergente, puis le rejeu d'une politique découverte sans nouvelle consultation du cerveau. | Découverte ; Python 3.10 ou plus et la programmation orientée objet (classes, polymorphisme). Durée annoncée par le carnet : environ 1 h 30. | Les exercices du carnet : étendre la perception, écrire une opération inversible, brancher un autre point de composition. |
-| 02 | [Perception active et valeur d'information](AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb) · [jumeau C#](AgentSystems-02-Perception-Active-Valeur-Information-CSharp.ipynb) · [portage Rust](AgentSystems-02-Perception-Active-Valeur-Information-Rust.ipynb) | La valeur d'information d'un capteur calculée comme baisse du risque bayésien, le critère `EVOI > coût`, et la boucle qui s'arrête dès qu'aucune observation n'a de valeur nette positive — la politique *observer ce qui compte* opposée à *lire tous les capteurs*. | Découverte ; après le carnet 01. | Les exercices du carnet et la bibliographie qu'il cite. |
+|---|---|---|---|---|
+| 01 | De la perception à l'action · [Python](AgentSystems-01-Perception-Vers-Action-Python.ipynb) · [C#](AgentSystems-01-Perception-Vers-Action-CSharp.ipynb) · [Rust](AgentSystems-01-Perception-Vers-Action-Rust.ipynb) | Décomposer une entrée, vérifier qu'aucun fragment n'est oublié et réutiliser les décisions déjà prises. | Découverte | [Le plan incomplet](#autour-de-01--le-plan-incomplet) |
+| 02 | La valeur d'une observation · [Python](AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb) · [C#](AgentSystems-02-Perception-Active-Valeur-Information-CSharp.ipynb) · [Rust](AgentSystems-02-Perception-Active-Valeur-Information-Rust.ipynb) | Calculer ce qu'une information peut faire gagner avant de payer pour l'obtenir. | Licence | [Le prix d'un renseignement](#autour-de-02--le-prix-dun-renseignement) |
+| 03 | [Trois décideurs sur le même corpus](AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb) | Comparer la place occupée, les appels au modèle et la reconstruction des fichiers. | Licence avancée | [Une mauvaise généralisation](#autour-de-03--une-mauvaise-généralisation) |
+| 04 | [Un modèle et trois façons de guider ses appels](AgentSystems-04-Un-Modele-Trois-Harnais-Python.ipynb) | Lire la trace d'un appel d'outil, diagnostiquer une erreur et évaluer le coût d'une tentative de réparation. | Recherche | [Les limites d'une reprise](#autour-de-04--les-limites-dune-reprise) |
 
-## Jumeaux C# et Rust
+## Approfondissements — Licence et recherche
 
-Chaque carnet existe en Python, en C# et en Rust. Les jumeaux suivent le même plan et portent
-les mêmes exercices ; le portage Rust du carnet 01 ajoute une section « Ce qui change en
-Rust ». Les portages Rust n'utilisent que la bibliothèque standard du langage.
+### Autour de 01 — Le plan incomplet
 
-Leurs sorties sont comparées à la référence Python par le registre de conformité
-différentielle (`scripts/notebook_tools/rust_conformance.d/`). Le portage Rust du carnet 01 y
-déclare deux approximations : un flux `zlib` valide mais qui ne compresse pas, et un `lzma`
-recopié, qui garantit l'inversibilité sans reproduire le codage. Le carnet teste cette
-inversibilité, pas le taux de compression.
+Un agent perçoit un segment, lui attribue une forme et consulte son catalogue. Quand il rencontre une forme inconnue, il pose la question à un composant nommé `Cerveau`. Celui-ci peut proposer de traiter directement le segment ou de le découper. Chaque morceau produit réclame à son tour une décision. Le plan conserve la recette qui permettra de reconstruire l'entrée.
 
-## Approfondissements — Composition et décision
+La découverte sur le premier corpus demande 13 inférences. Au passage suivant, la forme `csv` suffit pour retrouver la découpe en colonnes. Le compteur d'inférences reste à zéro. Vous pouvez maintenant éprouver ce gain de deux façons.
 
-La série n'a pas encore de carnets d'approfondissement repérés par une lettre. Les
-prolongements passent par les exercices de fin de carnet et par le pas suivant que le carnet
-01 annonce.
+1. Retirez le traitement final d'un fragment. La vérification de couverture désigne le morceau oublié et refuse le plan avant son exécution.
+2. Faites proposer au décideur une nouvelle découpe à chaque appel. Le budget interrompt l'expérience après huit inférences, avec un fragment encore en attente.
 
-- **Composer exige des garde-fous** : le carnet 01 montre un plan incomplet rejeté par la
-  vérification de complétude, puis une découverte divergente arrêtée par la safety bound.
-- **La connaissance s'amortit** : une politique découverte une fois se rejoue à coût nul
-  d'inférence ; le carnet 01 reprend pour cela les primitives de
-  [`Compression-07b`](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb),
-  en copie pédagogique déclarée.
-- **La perception comme choix** : le carnet 02 oppose capteur par capteur la politique qui
-  achète tout à celle qui n'achète que ce qui vaut son prix, et s'arrête sur l'absence de
-  gain.
-- **Le pas suivant** : extraire les primitives du carnet 01 dans un module importable, puis
-  composer avec elles un second système — l'objet de l'[EPIC #26930](https://github.com/jsboige/CoursIA/issues/26930).
+Ces contrôles répondent à deux questions distinctes. Le travail est-il complet ? La recherche d'une solution finira-t-elle par s'arrêter ? Pour savoir si la recette choisie est **bonne**, il faut encore convenir d'une mesure.
 
-## Progression
+### Autour de 02 — Le prix d'un renseignement
 
-Le carnet 02 suppose la boucle posée par le carnet 01. Dans une autre langue, lire les deux
-carnets dans cette langue : chaque version porte l'intégralité du contenu.
+Une équipe hésite à lancer une campagne. Une campagne défavorable lui ferait perdre 100. Renoncer à une bonne campagne lui coûterait 30. Si `q` est la probabilité d'une campagne défavorable, les pertes attendues sont `100 × q` pour le lancement et `30 × (1 − q)` pour le renoncement. Au départ, `q = 0,40`. Les pertes valent 40 et 18. Le choix le moins coûteux consiste à renoncer.
 
-## Liens avec les séries existantes
+Pour savoir si un test de marché mérite son prix, imaginez chaque réponse possible du test. Recalculez la meilleure décision dans chaque cas, puis faites la moyenne des pertes correspondantes en tenant compte des probabilités des réponses. La réduction attendue de la perte vaut 10,40. Le test coûte 10. Sa valeur nette est donc de 0,40.
 
-La [page des projets cross-séries](../README.md) rattache ce projet aux séries Search,
-SymbolicAI, GenAI, ML et Compression : la boucle y mobilise la perception, le raisonnement
-symbolique, la recherche et le rejeu d'une politique amortie.
+Le carnet déroule ensuite le scénario où chaque observation prend sa valeur la plus probable. Le test est favorable. L'agent décide de lancer la campagne après avoir dépensé 10. La politique qui achète aussi l'analyse concurrentielle arrive à la même décision pour 20. Le gain de 10 décrit **ce scénario**. La valeur de 0,40 répond à la question que l'on pouvait poser **avant de connaître le résultat**.
 
-> **Position du projet.** C'est une **méthode transversale**, pas une application de
-> domaine : elle ne résout pas un problème métier, elle montre comment **combiner** des
-> concepts déjà vus dans plusieurs séries pour construire un système d'agents. C'est ce qui
-> le distingue des [case studies](../../CaseStudies/) (domaine-ancrées) et des projets
-> [`matching-cv`](../matching-cv/) / [`socle-metadata-driven`](../socle-metadata-driven/)
-> de ce répertoire.
+Pour l'exercice du seuil, revenez aux deux pertes. Le lancement est préférable en dessous de `30/130`. La consigne de l'exercice Rust inverse les actions de part et d'autre du seuil. Vérifiez aussi l'analyse concurrentielle avant et après le test favorable. Sa valeur d'information est nulle dans les deux cas.
 
-## Installation
+### Autour de 03 — Une mauvaise généralisation
 
-- **Python** : version 3.10 ou plus, bibliothèque standard seule ; noyau `python3`.
-- **C#** : jumeaux à ouvrir sous .NET Interactive ; noyau `.net-csharp`.
-- **Rust** : noyau `rust`.
+Le banc d'essai fournit les mêmes données synthétiques à une règle déterministe, à une stratégie hybride et à un modèle de langue. Chacun choisit les opérations à appliquer et construit son propre catalogue. Le banc additionne le volume des données produites, de la recette et du dictionnaire éventuel. Il vérifie ensuite chaque fichier reconstruit.
 
-## Pour aller plus loin
+| Décideur | Volume obtenu | Appels au modèle comptés | Décisions rejouées |
+|---|---:|---:|---:|
+| Règles déterministes | 66 006 octets | 0 | 57,1 % |
+| Stratégie hybride | 85 449 octets | 6 | 47,4 % |
+| Modèle de langue | 65 199 octets | 8 | 50,0 % |
 
-- [`Compression-07b`](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb) :
-  le carnet d'où le carnet 01 reprend ses primitives.
-- [EPIC #26930](https://github.com/jsboige/CoursIA/issues/26930) : systèmes agentiques
-  composables, perception → action et aller-retour avec les séries pédagogiques.
+Les trois passages restituent les fichiers à l'identique. Pour expliquer le volume plus élevé de la stratégie hybride, suivez la première décision qu'elle réutilise à mauvais escient. Elle a appris à conserver tel quel un segment binaire aléatoire avec l'opération `store`. Sa clé de catalogue range ensuite un fichier mixte sous la même étiquette. L'agent économise une consultation et perd l'occasion de compresser des données qui s'y prêtaient.
+
+Le modèle de langue économise 807 octets par rapport aux règles. Pour décider si ces octets valent huit appels, il faudrait chiffrer le calcul lui-même. Le compteur suit les consultations de haut niveau pendant le banc. La sonde de démarrage et les éventuels échanges internes du connecteur restent hors de ce total.
+
+### Autour de 04 — Les limites d'une reprise
+
+Le décor change. Une boutique simulée possède des commandes que l'on peut consulter avec des outils. Le programme qui organise le dialogue, choisit les appels autorisés et réagit à leurs résultats s'appelle ici le *harnais*. Le banc soumet les mêmes tâches au même modèle, d'abord seul, puis avec différentes façons d'organiser son travail.
+
+| Condition | Tâches réussies sur huit | Jetons comptés |
+|---|---:|---:|
+| Modèle seul | 0 | 1 267 |
+| Accès minimal aux outils | 3 | 8 073 |
+| Boucle avec budget et reprises | 6 | 13 960 |
+| Plan, exécution, inspection et réécriture | 5 | 7 175 |
+
+La colonne des jetons reprend les compteurs d'usage fournis par le serveur. Dans la première condition, le modèle est privé à la fois des outils et des consignes qui en encadrent l'emploi. On ne peut donc pas isoler le seul effet de l'accès aux outils par comparaison avec cette ligne.
+
+Dans cet essai, la boucle avec reprises réussit une tâche de plus que la planification, pour presque deux fois autant de jetons. Lisez maintenant une trace où l'agent doit agréger des commandes. Avant de vérifier l'addition, vérifiez **quelles commandes ont été retenues**. Une calculatrice irréprochable pourrait encore donner le mauvais total.
+
+Une autre épreuve fait renvoyer à un outil une valeur plausible mais fausse. Les trois programmes qui ont accès à cet outil l'acceptent. Une erreur explicite peut déclencher une nouvelle tentative. Pour détecter une réponse fausse qui a toutes les apparences d'un succès, quelle seconde source d'information faudrait-il consulter ?
+
+## Installation — Pratique
+
+- **01 et 02.** Choisissez Python 3.10 ou plus avec `python3`, C# avec .NET Interactive et `.net-csharp`, ou Rust avec le noyau `rust`. Les versions Python et Rust utilisent la bibliothèque standard de leur langage.
+- **03.** Prévoyez Python, `semantic-kernel` et `openai`. Le carnet attend le modèle `swift-1.5-27b` sur le service vLLM déclaré par `VLLM_BASE_URL` dans la [configuration GenAI](../../GenAI/.env.example), avec les droits d'accès nécessaires. La sonde initiale vérifie le service. Conservez les données synthétiques pour l'essai, car des extraits de segments sont transmis au modèle.
+- **04.** Ajoutez `httpx` et `matplotlib`. La capture utilise `qwen2.5:7b` sur Ollama à l'adresse `http://localhost:11434/v1`. Les variables `OLLAMA_BASE` et `OLLAMA_MODEL` permettent de changer la destination et le modèle. Le client emploie une clé factice adaptée au service local. Une API authentifiée demanderait aussi de modifier la configuration du client.
+
+### Comparer les versions du premier carnet
+
+Commencez par vérifier qu'on récupère les octets d'origine. En C#, Brotli prend la place de LZMA pour le traitement binaire. En Rust, le flux zlib stocke les données sans compression et l'opération nommée `lzma` les recopie. Ces variantes peuvent toutes réussir l'aller-retour. Pour comparer des taux de compression, il faudrait d'abord rendre les traitements équivalents.
+
+## Pour aller plus loin — Recherche
+
+Essayez d'enrichir la clé du catalogue avec une caractéristique qui distingue le fichier mixte du binaire aléatoire. Avant de relancer le banc, écrivez ce qui vous ferait adopter cette clé. Combien d'octets doit-elle économiser ? Combien de consultations supplémentaires êtes-vous prêt à payer ? Reprenez la même démarche pour comparer les harnais sur plusieurs tirages. Le [protocole d'évaluation](../Evaluation-Livraison/README.md) montre comment arrêter les critères avant de lire les résultats.
+
+Vous pouvez aussi extraire les primitives de 01 dans un module et les réutiliser sur une autre tâche. La difficulté consiste à décider quelles vérifications restent valables lorsque l'on remplace les segments de fichiers par des objets d'un autre domaine.
+
+## Ressources
+
+- [La sélection des opérations dans Compression-07b](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)
+- [Les comparaisons entre sorties Python et Rust](../../../scripts/notebook_tools/rust_conformance.d/)
+- [Les projets transversaux](../README.md), dont [l'appariement de profils](../matching-cv/) et [la description d'un système par ses métadonnées](../socle-metadata-driven/)
+- [Les études de cas par domaine](../../CaseStudies/)

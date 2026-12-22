@@ -1,6 +1,6 @@
 """Shared probe: files arriving in the git index as renames.
 
-Extracted from ``scripts/check_subprocess_encoding.py`` (PR #24067, issue
+Extracted from ``scripts/ci/check_subprocess_encoding.py`` (PR #24067, issue
 #24039) so the four other path-keyed defect hooks can share it instead of
 copying it (#24068): ``check_encoding_corruption``, ``check_null_exec``,
 ``check_cell_source_parses`` and ``check_knots_extracts`` all read staged
@@ -130,7 +130,7 @@ def git_out(*args: str) -> str | None:
     """
     try:
         proc = subprocess.run(
-            ["git", *args], capture_output=True,
+            ["git", "-c", "core.quotePath=false", *args], capture_output=True,
             encoding="utf-8", errors="replace", check=False,
             timeout=GIT_TIMEOUT,
         )

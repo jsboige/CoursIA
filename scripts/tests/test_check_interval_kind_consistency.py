@@ -243,7 +243,7 @@ REAL = Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks" / "Probas"
 
 @pytest.mark.parametrize("rel", [
     "DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
-    "DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",
+    "DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb",
 ])
 def test_baseline_hdi_reelle_est_coherente(rel: str):
     nb = REAL / rel
@@ -392,11 +392,10 @@ def test_resume_hdi_non_prouve_affiche_la_remede_de_la_regle(tmp_path: Path,
     assert "cellule 0" in out
     assert "Demander \"eti\" a `az.summary`" in out and "az.hdi" in out
 
-
 # --- verrou : la dette d'Actuariat-03 est payee ------------------------------
 
 ACTUARIAT_03 = (REAL / "DecisionTheory" / "Actuariat"
-                / "Actuariat-03-Actuarial-Credibility.ipynb")
+                / "Actuariat-03-Actuarial-Credibility-Python.ipynb")
 
 
 def test_actuariat_03_ne_porte_plus_de_resume_hdi_sans_preuve():

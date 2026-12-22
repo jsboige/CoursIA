@@ -133,7 +133,7 @@ inférence GPU déterministe) — seul har_rv a changé.
 significativement (p=0,23) — INCONCLUSIVE, pas NO BEATS ; (ii) ETH h=22 :
 BEATS au bord du seuil (p=0,0445, à peine < 0,05) — fragile, à ne pas
 sur-vendre. Le verdict global « TimesFM 2.5 zero-shot bat Log-HAR sur RV
-crypto quotidienne aux horizons 1-22 j » tient sur 4 cellules solides
+crypto quotidienne aux horizons 1-22 j » tient sur les cellules solides
 (p ≤ 0,0015), pas sur les deux bordelines.
 
 La littérature citée en tête (TSFM non uniformément supérieur, Log-HAR très
@@ -143,7 +143,7 @@ horizon BTC, l'avantage TSFM est net aux horizons courts/moyens.
 ### har_rv ≈ persistence : c'était un bug d'alignement, corrigé (#14791)
 
 Le run initial (#14778) rapportait har_rv **numériquement identique à
-persistence** (écart relatif 5e-14 à 7e-12 sur les 24 cellules) et la
+persistence** (écart relatif 5e-14 à 7e-12 sur toutes les cellules) et la
 section précédente de ce document l'attribuait à « l'artefact connu du HAR
 en niveaux sur séries persistantes ». Cette explication était fausse :
 l'issue #14791 (mesurée par ai-01 en revue de #14778) a établi qu'un accord
@@ -164,7 +164,7 @@ Correctif #14791 : régresseurs **décalés d'un pas** (miroir de
 `assert_baselines_distinct` — chaque paire de baselines déclarées
 distinctes doit différer d'au moins `1e-6` en relatif sur au moins un point
 OOS, sinon le run échoue (un contrôle qui **peut** rougir). Re-run complet
-(24 cellules, checkpoint SHA `1d952420fba8` inchangé, 43 720 séries servies,
+(toutes les cellules, checkpoint SHA `1d952420fba8` inchangé, 43 720 séries servies,
 persistence/ewma/log_har bit-identiques) : `baseline_weakest_rel_sep` entre
 **0,11 et 0,18** sur toutes les cellules — cinq ordres de grandeur au-dessus
 du seuil. har_rv est désormais une vraie 4e baseline, et le HAR en niveaux
@@ -338,7 +338,7 @@ Les poids **TimesFM 3.0** (`google/timesfm-3.0-pytorch`) sont sous **TimesFM
 Non-Commercial License v1.0** (Google LLC) ; la copie archivée de la licence
 est `G:\Mon Drive\MyIA\IA\Bibliographie IA\Légal\2026 - Google - TimesFM
 Non-Commercial License v1.0.txt`. Ce qui est publié ici et dans le carnet
-`QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb` (Partie 6) sont
+`QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb` (Partie 6) sont
 des **résultats d'évaluation produits à fin d'enseignement, sans usage
 commercial** : ni les poids, ni les sorties brutes du modèle, ni le point de
 contrôle, ni les séries complètes ne quittent l'environnement privé du pilote.

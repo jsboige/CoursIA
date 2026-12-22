@@ -33,7 +33,7 @@ import sys
 import pytest
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent.parent
-COORD = RACINE / "scripts" / "coordination"
+COORD = RACINE / "scripts" / "coordination" / "memory_consolidation"
 
 if str(COORD) not in sys.path:
     sys.path.insert(0, str(COORD))

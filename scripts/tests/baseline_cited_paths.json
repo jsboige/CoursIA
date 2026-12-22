@@ -1,16 +1,6 @@
 {
   "jetons_non_resolus": [
     {
-      "source": ".claude/agents/notebook-iterative-builder.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/ML/new_topic.ipynb"
-    },
-    {
-      "source": ".claude/agents/notebook-validator.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/ML/notebook.ipynb"
-    },
-    {
       "source": ".claude/agents/series-improver.md",
       "surface": "md-prose",
       "target": ".claude/progress/series-progress.json"
@@ -36,16 +26,6 @@
       "target": ".github/codeql/codeql-config.yml"
     },
     {
-      "source": ".claude/rules/coordinator-discipline.md",
-      "surface": "md-prose",
-      "target": ".claude/local/arbitrations-user.md"
-    },
-    {
-      "source": ".claude/rules/coordinator-discipline.md",
-      "surface": "md-prose",
-      "target": "docs/secrets-and-coord-detail.md"
-    },
-    {
       "source": ".claude/rules/model-delegation.md",
       "surface": "md-prose",
       "target": ".claude/agent-memory-local/delegation-quality.md"
@@ -54,11 +34,6 @@
       "source": ".claude/rules/results-artifact-policy.md",
       "surface": "md-prose",
       "target": "scripts/results/m16_har_asymmetric_debiased_7asset.json"
-    },
-    {
-      "source": ".claude/skills/coordinate/coordinator-discipline.md",
-      "surface": "md-prose",
-      "target": ".claude/local/arbitrations-user.md"
     },
     {
       "source": ".claude/skills/coordinate/coordinator-discipline.md",
@@ -77,6 +52,11 @@
     },
     {
       "source": "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/ict25a_scaleup_grpo.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb",
       "surface": "notebook",
       "target": "scripts/ict25a_scaleup_grpo.py"
     },
@@ -171,7 +151,7 @@
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/fort-boyard-csharp.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
       "surface": "notebook",
       "target": "../config/Settings.json"
     },
@@ -234,6 +214,11 @@
       "source": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb",
       "surface": "notebook",
       "target": "../../../scripts/results/ict24_gate24_rerun.json"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/install_clingo.py"
     },
     {
       "source": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/_archive/3.9a-Compression-Quantization-INT8.ipynb",
@@ -321,27 +306,27 @@
       "target": "scripts/results/m4_dlinear_vol_test.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_dm_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/c875_hmm_alpha_dm.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_dm_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/c875_hmm_alpha_dm.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/m15_lstm_rv_h32/results.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m3_har_asymmetric_semivariance.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/m16_har_asymmetric_btc_debiased.json"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m4_dlinear_vol_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/results/m4_dlinear_vol_full.json"
     },
@@ -391,12 +376,12 @@
       "target": "docs/research/dl_predictability_finance_2026.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/xrp_dt_foldwise_research.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb",
       "surface": "notebook",
       "target": "../scripts/dm_test.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/dm_test.py"
     },
@@ -406,12 +391,12 @@
       "target": "scripts/training/train.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/RL/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/check_trl_ppo_surface.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/RL/rl04_bandits.py",
+      "source": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/rl04_bandits.py",
       "surface": "code-comment",
       "target": "scripts/notebook_tools/check_rl04_socle_parity.py"
     },
@@ -516,41 +501,6 @@
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
-      "surface": "notebook",
-      "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
-    },
-    {
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
       "surface": "notebook",
       "target": "docs/notes.md"
@@ -559,6 +509,46 @@
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
       "surface": "notebook",
       "target": "docs/notes.md"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/build_m23.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/build_m23.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "surface": "code-comment",
+      "target": "scripts/build_m22.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "surface": "code-comment",
+      "target": "scripts/build_m23.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "surface": "code-comment",
+      "target": "scripts/build_m23.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "surface": "code-comment",
+      "target": "scripts/build_m23.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "surface": "code-comment",
+      "target": "scripts/gen_l34.py"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
+      "surface": "code-comment",
+      "target": "scripts/gen_lean_m22_part2.py"
     },
     {
       "source": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-CSharp.ipynb",
@@ -619,16 +609,6 @@
       "source": "MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MONKEYS.md"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb",
-      "surface": "notebook",
-      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb",
-      "surface": "notebook",
-      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
     },
     {
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb",
@@ -736,6 +716,16 @@
       "target": "docs/coursia_contrib/restitution_evidential_roles.ipynb"
     },
     {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
+    },
+    {
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_fallacy_workflow_plugin.py",
       "surface": "code-comment",
       "target": "docs/reports/issue_84_git_archaeology.md"
@@ -801,46 +791,6 @@
       "target": "scripts/pisot_monolith.sh"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/build_m23.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb",
-      "surface": "notebook",
-      "target": "scripts/build_m23.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-      "surface": "code-comment",
-      "target": "scripts/build_m22.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-      "surface": "code-comment",
-      "target": "scripts/build_m23.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-      "surface": "code-comment",
-      "target": "scripts/build_m23.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-      "surface": "code-comment",
-      "target": "scripts/build_m23.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-      "surface": "code-comment",
-      "target": "scripts/gen_l34.py"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-      "surface": "code-comment",
-      "target": "scripts/gen_lean_m22_part2.py"
-    },
-    {
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck.lean",
       "surface": "code-comment",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
@@ -901,6 +851,16 @@
       "target": "scripts/novelty_probe.py"
     },
     {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/check.sh"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+      "surface": "notebook",
+      "target": "scripts/check.sh"
+    },
+    {
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v2.py"
@@ -931,7 +891,7 @@
       "target": "scripts/tmp_backward_probe_v4.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb",
       "surface": "notebook",
       "target": "docs/averaged-colmez.md"
     },
@@ -991,6 +951,16 @@
       "target": "../../ext_tools/marco.py"
     },
     {
+      "source": "MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/notes.md"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/notes.md"
+    },
+    {
       "source": "docker-configurations/shared/models/README.md",
       "surface": "md-prose",
       "target": "../../docs/genai-services.md"
@@ -1023,12 +993,62 @@
     {
       "source": "docs/genai/decision-models.md",
       "surface": "md-prose",
+      "target": "docs/BENCHMARKS.md"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
+      "target": "docs/QUICKSTART.md"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
+      "target": "docs/REASONING.md"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
+      "target": "docs/RUNTIME-PROFILES.md"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
+      "target": "docs/assistants/provenance.json"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
+      "target": "docs/benchmarks.json"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
+      "target": "docs/benchmarks.json"
+    },
+    {
+      "source": "docs/genai/decision-models.md",
+      "surface": "md-prose",
       "target": "docs/genai/decision-models-local-measure.md"
     },
     {
       "source": "docs/genai/genai-services.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/Config/settings.json"
+    },
+    {
+      "source": "docs/genai/securite-double-usage-inventaire.md",
+      "surface": "md-prose",
+      "target": "docs/cadrage/frontier-labs-position.md"
+    },
+    {
+      "source": "docs/genai/securite-double-usage-questions-nuisibles.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/PostTraining/PT_15_controle_interpretabilite.ipynb"
+    },
+    {
+      "source": "docs/genai/securite-double-usage-questions-nuisibles.md",
+      "surface": "md-prose",
+      "target": "scripts/measure_sigma_jailbreak_bridge.py"
     },
     {
       "source": "docs/harness/global-rules-detail.md",
@@ -1166,11 +1186,6 @@
       "target": "docs/projets/matrice_interdependances.md"
     },
     {
-      "source": "docs/reference/github-access-policy.md",
-      "surface": "md-prose",
-      "target": ".claude/settings.local.json"
-    },
-    {
       "source": "docs/reference/lane-claim-detail.md",
       "surface": "md-prose",
       "target": "scripts/notebook_tools/check_code_in_markdown.py"
@@ -1201,31 +1216,6 @@
       "target": "MyIA.AI.Notebooks/Probas/PORT_PYTHON_PLAN.md"
     },
     {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/intraday_volume_periodicity.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_idio_vol_anomaly.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_quality_lowvol.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_intro.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_ppo.ipynb"
-    },
-    {
       "source": "docs/reference/regles-validation-detail.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/path/to/X.ipynb"
@@ -1239,11 +1229,6 @@
       "source": "docs/reference/scripts-reference.md",
       "surface": "md-prose",
       "target": "slides/post_bake_slides.py"
-    },
-    {
-      "source": "docs/reference/secrets-and-coord-detail.md",
-      "surface": "md-prose",
-      "target": ".claude/local/arbitrations-user.md"
     },
     {
       "source": "docs/reference/slide-analyzer-sk-agent.md",
@@ -1269,6 +1254,11 @@
       "source": "docs/reference/submodule-maintenance-detail.md",
       "surface": "md-prose",
       "target": ".github/workflows/dotnet-ci.yml"
+    },
+    {
+      "source": "docs/reference/tapis-rapide.md",
+      "surface": "md-prose",
+      "target": "scripts/diagnostic/check-degraded-escalations.py"
     },
     {
       "source": "docs/reference/user-blocker-signaling-detail.md",
@@ -1319,6 +1309,21 @@
       "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb"
+    },
+    {
+      "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb"
+    },
+    {
+      "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb"
+    },
+    {
+      "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/GenAI/SemanticKernel/06-SemanticKernel-ProcessFramework.ipynb"
     },
     {
       "source": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
@@ -1419,166 +1424,6 @@
       "source": "docs/transients/2026-09-02-curriculum-inventory.md",
       "surface": "md-prose",
       "target": "docs/curriculum/trading-narratif.md"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/format-ts.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/format.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/guard-large-writes.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/inject-ticket-context.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/pre-commit.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/scan-bash.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/session-start.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/copilot-instructions.md"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ai-review.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ai-review.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ai-review.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ci.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ci.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/gemini.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": "scripts/example.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": "scripts/mcp-pg-prod.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-robot-learning-from-scratch.md",
-      "surface": "md-prose",
-      "target": "scripts/sync_reference.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-      "surface": "md-prose",
-      "target": ".claude/CLAUDE.en.md"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/deploy.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-      "surface": "md-prose",
-      "target": "scripts/download_papers.py"
     },
     {
       "source": "docs/translation/argumentum-fork-mapping.md",
@@ -1761,11 +1606,6 @@
       "target": "scripts/a/b.py"
     },
     {
-      "source": "scripts/check_docs_links.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/IIT/ICT-Series/ict/foo.py"
-    },
-    {
       "source": "scripts/check_lane_claim.py",
       "surface": "code-comment",
       "target": "scripts/notebook_tools/check_code_in_markdown.py"
@@ -1784,11 +1624,6 @@
       "source": "scripts/check_unaddressed_nits.py",
       "surface": "code-comment",
       "target": "scripts/ci/nit_signal_markers.py"
-    },
-    {
-      "source": "scripts/check_workflow_label_paths.py",
-      "surface": "code-comment",
-      "target": ".github/workflows/foo.yml"
     },
     {
       "source": "scripts/ci/check_dns_rate.py",
@@ -1816,11 +1651,6 @@
       "target": "MyIA.AI.Notebooks/x.ipynb"
     },
     {
-      "source": "scripts/ci/detect_python_nu_jobs.py",
-      "surface": "code-comment",
-      "target": ".github/workflows/foo.yml"
-    },
-    {
       "source": "scripts/ci/docker/linux-runner/persist/README.md",
       "surface": "md-prose",
       "target": "scripts/monitoring/test-link-billed.ps1"
@@ -1836,24 +1666,9 @@
       "target": "MyIA.AI.Notebooks/x.ipynb"
     },
     {
-      "source": "scripts/ci/gh_seat_config.py",
-      "surface": "code-comment",
-      "target": ".claude/settings.local.json"
-    },
-    {
-      "source": "scripts/ci/gh_seat_config.py",
-      "surface": "code-comment",
-      "target": ".claude/settings.local.json"
-    },
-    {
       "source": "scripts/ci/guard_test_root.py",
       "surface": "code-comment",
       "target": "scripts/lean/test_check_grothendieck_readme.py"
-    },
-    {
-      "source": "scripts/ci/prune_merged_worktrees.py",
-      "surface": "code-comment",
-      "target": "scripts/results/foo.json"
     },
     {
       "source": "scripts/coordination/claim_scope.py",
@@ -1862,6 +1677,11 @@
     },
     {
       "source": "scripts/coordination/claims_sans_avancee.py",
+      "surface": "code-comment",
+      "target": "scripts/diagnostic/check-degraded-escalations.py"
+    },
+    {
+      "source": "scripts/coordination/tapis_files.py",
       "surface": "code-comment",
       "target": "scripts/diagnostic/check-degraded-escalations.py"
     },
@@ -1981,16 +1801,6 @@
       "target": "MyIA.AI.Notebooks/GameTheory/SocialChoice/x.ipynb"
     },
     {
-      "source": "scripts/notebook_tools/audit_workflow_path_filters.py",
-      "surface": "code-comment",
-      "target": "scripts/audit_workflow_paths_filters.py"
-    },
-    {
-      "source": "scripts/notebook_tools/audit_workflow_path_filters.py",
-      "surface": "code-comment",
-      "target": "scripts/audit_workflow_paths_filters.py"
-    },
-    {
       "source": "scripts/notebook_tools/check_equivalence.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/Series/file.ipynb"
@@ -2014,11 +1824,6 @@
       "source": "scripts/notebook_tools/check_slot_reservation.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/Audio/04-2-Transcription.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/check_source_output_ratchet.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/Foo.ipynb"
     },
     {
       "source": "scripts/notebook_tools/check_variant_navigation.py",
@@ -2061,19 +1866,9 @@
       "target": "scripts/notebook_tools/json_source_render.py"
     },
     {
-      "source": "scripts/notebook_tools/extract_readme_figures.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/RL/x.ipynb"
-    },
-    {
       "source": "scripts/notebook_tools/inventory_names_classify.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/x.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/notebook_tools.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/RL/x.ipynb"
     },
     {
       "source": "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",
@@ -2091,14 +1886,9 @@
       "target": "docs/reference/dotnet-restore-rfc-17361.md"
     },
     {
-      "source": "scripts/notebook_tools/rename_notebooks.py",
+      "source": "scripts/notebook_tools/rename_notebooks_plan.py",
       "surface": "code-comment",
       "target": "../../prefix/OldName.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/rename_notebooks.py",
-      "surface": "code-comment",
-      "target": "../prefix/Old.ipynb"
     },
     {
       "source": "scripts/qc-mcp-lite/server.py",
@@ -2306,6 +2096,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 25022,
-  "fichiers": 10108
+  "occurrences": 26404,
+  "fichiers": 10453
 }
