@@ -693,6 +693,8 @@ cp MyIA.AI.Notebooks/GenAI/.env.example MyIA.AI.Notebooks/GenAI/.env
 | **Rust** | `rust` | Sudoku, Search, GameTheory, Physique, SymbolicAI | `cargo install --locked evcxr_jupyter --version 0.22.0` puis `evcxr_jupyter --install` ; quelques carnets lient en plus une bibliothèque native (Z3, OR-Tools), voir [la référence des noyaux](docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) |
 | **Lean 4** | `lean4`, `lean4-wsl` | Lean, GameTheory (notebooks Lean) | `MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh` (Linux/macOS natif ou WSL) ; `setup_lean4_kernel.ps1` pour l'enregistrement Windows |
 
+Un carnet Python peut demander un noyau que vous n'avez pas (`NoSuchKernel: No such kernel named coursia-ml-training`) : votre noyau `python3` convient presque toujours, et [la référence des noyaux](docs/reference/kernels-runtime.md#le-carnet-demande-un-noyau-que-vous-navez-pas-nosuchkernel) donne l'option à passer.
+
 Pour la **liste exhaustive et à jour** (versions épinglées, historique, dépendances conda), consulter [`docs/reference/kernels-runtime.md`](docs/reference/kernels-runtime.md), qui prime sur tout inventaire figé. Pour vérifier l'état local à tout moment : `jupyter kernelspec list`.
 
 Limitations connues : les notebooks C# avec `#!import` nécessitent une exécution cellule par cellule (incompatible Papermill). Lean 4 requiert WSL sous Windows. Le détail des versions compatibles (dotnet-interactive, Lean/elan) et leur historique figure dans [docs/reference/kernels-runtime.md](docs/reference/kernels-runtime.md).

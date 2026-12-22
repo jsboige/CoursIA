@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -9,6 +9,24 @@ Document de référence détaillant l'inventaire kernels obligatoire sur toute m
 ## Setup macOS / Linux (poste contributeur)
 
 Ce document est centré cluster Windows. Pour le setup d'un poste contributeur **macOS / Linux** (équivalents `brew`/`apt` des commandes `winget`/`choco`, `elan` Lean sans WSL, backend MPS sur Apple Silicon), cf [setup-linux-macos.md](setup-linux-macos.md). Les kernels .NET Interactive, Python et Lean 4 sont cross-OS ; les notebooks s'exécutent à l'identique modulo le backend GPU.
+
+## Le carnet demande un noyau que vous n'avez pas (`NoSuchKernel`)
+
+Chaque carnet garde le nom du noyau qui l'a exécuté en dernier. La plupart des carnets Python portent `python3`, présent sur tout poste. Certains portent un nom propre à une machine du projet, comme `coursia-ml-training`, `coursia-argumentanalysis`, `python3-lean` ou `ict-py313`. Ce nom ne décrit pas un logiciel à installer : c'est un Python ordinaire, avec les paquets de la série.
+
+- **Dans JupyterLab ou VS Code** : choisir votre propre noyau Python (`python3`) quand l'interface signale que le noyau manque.
+- **En ligne de commande** : sans option, `papermill` et `jupyter nbconvert` s'arrêtent sur `NoSuchKernel: No such kernel named …`. Il faut nommer le noyau à utiliser :
+
+```bash
+papermill -k python3 carnet.ipynb sortie.ipynb
+jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 carnet.ipynb --output sortie.ipynb
+```
+
+Le `requirements.txt` de la série doit être installé dans ce Python ; sinon, l'erreur suivante est un `ModuleNotFoundError`.
+
+Trois familles font exception, parce que leur nom désigne un environnement particulier : `pyphi` et `pyphi-iit` (Python 3.9, voir le [README d'IIT](../../MyIA.AI.Notebooks/IIT/README.md)), les noyaux Lean (`lean4-wsl` et ses variantes) et les noyaux qui demandent un GPU (`gsplat310`, `py310-gpu`, `ml313-cuda`, et ceux de GenAI/Audio).
+
+Ces deux commandes ne changent pas le nom inscrit dans le carnet : le fichier de sortie garde celui d'origine. JupyterLab et VS Code, eux, le remplacent à l'enregistrement. Avant de proposer un carnet, vérifier que ce nom n'a pas bougé ; le garde `check_kernel_drift.py` refuse le changement.
 
 ## Pins d'acquisition des toolchains (plis 1.1 et 1.2 de #27543)
 
