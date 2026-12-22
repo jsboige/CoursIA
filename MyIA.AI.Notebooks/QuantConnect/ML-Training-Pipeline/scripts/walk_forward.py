@@ -11,6 +11,7 @@ References:
 
 from __future__ import annotations
 
+import warnings
 from typing import Iterator
 
 import numpy as np
@@ -28,7 +29,8 @@ class WalkForwardSplitter(BaseCrossValidator):
     Parameters
     ----------
     n_splits : int
-        Number of walk-forward splits to generate.
+        Number of walk-forward splits to generate. If the data is too short
+        for all of them, fewer are yielded and a warning says how many.
     train_size : int or None
         Fixed training window size. If None, uses expanding window
         (all data up to test start).
@@ -97,8 +99,7 @@ class WalkForwardSplitter(BaseCrossValidator):
         else:
             # Le gap se retranche ici : sinon la derniere fenetre depasse la fin des
             # donnees et se perd (#33563).
-            last_train_end = n_samples - self.gap - test_size
-            step = max(1, last_train_end // max(1, self.n_splits))
+            step = max(1, (n_samples - self.gap - test_size) // self.n_splits)
 
         splits_yielded = 0
         for i in range(self.n_splits):
@@ -108,7 +109,7 @@ class WalkForwardSplitter(BaseCrossValidator):
                 train_start = i * step
             else:
                 # Expanding window
-                train_end = min((i + 1) * step, last_train_end)
+                train_end = (i + 1) * step
                 train_start = 0
 
             test_start = train_end + self.gap
@@ -132,6 +133,14 @@ class WalkForwardSplitter(BaseCrossValidator):
 
             splits_yielded += 1
             yield train_indices, test_indices
+
+        if splits_yielded < self.n_splits:
+            warnings.warn(
+                f"WalkForwardSplitter : {splits_yielded} fenetre(s) de test rendue(s) "
+                f"sur {self.n_splits} demandees (n_samples={n_samples}, "
+                f"train_size={self.train_size}, gap={self.gap}, test_size={test_size}).",
+                stacklevel=2,
+            )
 
     def get_n_splits(self, X=None, y=None, groups=None) -> int:
         return self.n_splits

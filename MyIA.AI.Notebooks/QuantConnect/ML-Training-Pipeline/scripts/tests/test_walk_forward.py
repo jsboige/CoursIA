@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -96,9 +98,32 @@ class TestWalkForwardSplitter:
         """If data is too small, fewer splits are yielded gracefully."""
         X = np.arange(10)
         wf = WalkForwardSplitter(n_splits=100, train_size=3, gap=1, test_size=2)
-        splits = list(wf.split(X))
+        with pytest.warns(UserWarning, match="sur 100 demandees"):
+            splits = list(wf.split(X))
         assert len(splits) < 100
         assert len(splits) > 0
+
+    def test_expanding_window_never_repeats_a_split(self):
+        """Echantillon trop court : moins de fenetres, jamais deux fois la meme."""
+        wf = WalkForwardSplitter(n_splits=5, gap=5)
+        with pytest.warns(UserWarning, match="4 fenetre"):
+            splits = list(wf.split(np.arange(10)))
+        train_ends = [int(train[-1]) for train, _ in splits]
+        assert train_ends == [0, 1, 2, 3]
+        assert splits[-1][1].tolist() == [9]
+
+    def test_no_split_at_all_warns(self):
+        """Fenetre fixe plus longue que les donnees : zero fenetre, mais pas en silence."""
+        wf = WalkForwardSplitter(n_splits=5, train_size=756, gap=5, test_size=252)
+        with pytest.warns(UserWarning, match="0 fenetre"):
+            assert list(wf.split(np.arange(1000))) == []
+
+    @pytest.mark.parametrize("train_size,gap", [(None, 0), (None, 21), (500, 0), (500, 21)])
+    def test_all_splits_yielded_without_warning(self, train_size, gap):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            splits = list(WalkForwardSplitter(5, train_size=train_size, gap=gap).split(np.arange(2500)))
+        assert len(splits) == 5
 
     @pytest.mark.parametrize("n_samples", [2500, 2503, 4000])
     @pytest.mark.parametrize("n_splits,gap", [(3, 5), (5, 0), (5, 1), (5, 5), (5, 21)])
