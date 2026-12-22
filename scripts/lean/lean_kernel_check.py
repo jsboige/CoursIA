@@ -27,6 +27,7 @@ Usage as a CLI:
 import argparse
 import json
 import os
+import platform
 import sys
 from pathlib import Path
 
@@ -96,10 +97,21 @@ def candidate_kernel_json_paths(kernel_name="lean4-wsl"):
     Covers both the WSL-side install (~/.local/share/jupyter) and the
     Windows-side registration (%APPDATA%/jupyter, or /mnt/c/Users/<u>/
     AppData/Roaming when running inside WSL -- issue #21614).
+
+    As in ``jupyter_core.paths.jupyter_data_dir``, JUPYTER_DATA_DIR comes
+    first on every platform, then ~/Library/Jupyter on macOS or
+    $XDG_DATA_HOME/jupyter on Linux, ahead of ~/.local/share/jupyter.
     """
-    candidates = [
-        Path.home() / ".local" / "share" / "jupyter" / "kernels" / kernel_name / "kernel.json",
-    ]
+    data_dirs = []
+    if os.environ.get("JUPYTER_DATA_DIR"):
+        data_dirs.append(Path(os.environ["JUPYTER_DATA_DIR"]))
+    system = platform.system()
+    if system == "Darwin":
+        data_dirs.append(Path.home() / "Library" / "Jupyter")
+    elif system != "Windows" and os.environ.get("XDG_DATA_HOME"):
+        data_dirs.append(Path(os.environ["XDG_DATA_HOME"]) / "jupyter")
+    data_dirs.append(Path.home() / ".local" / "share" / "jupyter")
+    candidates = [d / "kernels" / kernel_name / "kernel.json" for d in data_dirs]
     candidates.extend(windows_kernel_json_candidates(kernel_name))
     return candidates
 

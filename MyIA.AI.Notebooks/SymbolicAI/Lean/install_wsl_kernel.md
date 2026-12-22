@@ -1,5 +1,7 @@
 # Installation du Kernel Lean4 via WSL
 
+Cette page concerne Windows. Sous Linux et macOS, WSL n'est pas nécessaire : suivre la section « Lean 4 » de [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
+
 ## Problème
 Le module `lean4_jupyter` utilise `signal.SIGPIPE` qui n'existe pas sur Windows.
 

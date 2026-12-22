@@ -11,6 +11,10 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8: figure côté Python, 11 ligne(s) de son texte mesurée(s)
 #   - c11: figure côté Python, 4 ligne(s) de son texte mesurée(s)
@@ -26,7 +30,7 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 3
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -41,7 +45,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -56,7 +60,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -71,7 +75,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(dispersé\\ \\ \\ x0\\ =\\ 0\\.10\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -86,7 +90,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(dispersé\\ \\ \\ x0\\ =\\ 0\\.20\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -101,7 +105,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(dispersé\\ \\ \\ x0\\ =\\ 0\\.30\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -116,7 +120,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(dispersé\\ \\ \\ x0\\ =\\ 0\\.50\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -131,7 +135,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ \\ 2×2\\ \\ proportion\\ =\\ 0\\.0100\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -146,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ \\ 3×3\\ \\ proportion\\ =\\ 0\\.0225\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.4500)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -161,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ \\ 4×4\\ \\ proportion\\ =\\ 0\\.0400\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.5500)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -176,7 +180,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ \\ 5×5\\ \\ proportion\\ =\\ 0\\.0625\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.6500)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -191,7 +195,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ \\ 6×6\\ \\ proportion\\ =\\ 0\\.0900\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.7500)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -206,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ \\ 8×8\\ \\ proportion\\ =\\ 0\\.1600\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.9500)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -221,7 +225,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?m:^[ \\t]*(bloc\\ 10×10\\ \\ proportion\\ =\\ 0\\.2500\\ \\ \\->\\ \\ part\\ finale\\ :\\ 1\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -236,7 +240,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.00\\ \\ \\->\\ \\ part\\ finale\\ :\\ 0\\.6500)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -251,7 +255,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.01\\ \\ \\->\\ \\ part\\ finale\\ :\\ 1\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -266,7 +270,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.02\\ \\ \\->\\ \\ part\\ finale\\ :\\ 1\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -281,7 +285,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.05\\ \\ \\->\\ \\ part\\ finale\\ :\\ 1\\.0000)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -296,7 +300,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -311,7 +315,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -326,7 +330,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -341,7 +345,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

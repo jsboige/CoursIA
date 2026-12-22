@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: 19d239097a7ba84cdda4c597426541cbe08bbdee
+csharp_sha: 057dc49f6e5f755dbbfd152f3ea22e915aa69394
+content_python_sha: a6e6228377353e4c170f494c130a36311ad5a153b2879bc0598057f0cb079100
+content_csharp_sha: eed2a1be4c4025c82248540dc1f8fe838a8ed892ac0690bcb7086838e6d07a5e
+reason: 'Jumeau C# : le scellement exact du desaccord bitwise / LQR (6535) devient
+  une marge (100 pas, 0.20 point, marges sur l''etat moyen), justifiee dans le carnet
+  par quatre rejeux a etat initial decale de 1e-12 et 1e-9. Carnet C# re-execute par
+  Papermill (14/14 cellules de code, 0 erreur) sous Linux CPU : 6534 pas, PPO inchange
+  (346.82 et 344.69). Jumeau Python non modifie. Difference connue ajoutee au registre.'
+audit_kind: manual

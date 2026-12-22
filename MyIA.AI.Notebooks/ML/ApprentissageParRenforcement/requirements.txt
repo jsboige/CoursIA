@@ -15,9 +15,11 @@ trl>=1.10                      # RewardTrainer, DPOTrainer, GRPOTrainer (surface
 transformers>=5.12
 datasets>=5.0
 tokenizers>=0.21
+peft>=0.13.0                   # Adaptateurs LoRA (RLPT-02 a 04)
 
 # Data / Visualization
 pandas>=2.0                    # Tableaux de resultats Q-Learning — notebook 4
 moviepy>=1.0                   # Video recording of agent behavior
 matplotlib>=3.7
 numpy>=1.24
+scipy>=1.10                    # Tests statistiques et algebre lineaire (RL-01b, RL-01c, RL-15, sous-serie PostTraining)
