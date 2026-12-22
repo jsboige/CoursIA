@@ -4,10 +4,11 @@ Comparaison structurée des slides PPTX vs Slidev
 Utilise OCR pour extraire et comparer le texte
 """
 
+from pathlib import Path
+
 try:
     import pytesseract
     from PIL import Image
-    from pathlib import Path
     OCR_AVAILABLE = True
 except ImportError:
     OCR_AVAILABLE = False
@@ -40,7 +41,7 @@ def compare_text_content(pptx_text, slidev_text):
     }
 
 def main():
-    base_path = Path('D:/dev/CoursIA/slides/S4-trading-algorithmique')
+    base_path = Path(__file__).resolve().parents[1]
     pptx_dir = base_path / 'pptx-reference'
     slidev_dir = base_path / 'slidev-export'
 
