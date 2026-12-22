@@ -343,6 +343,44 @@ def test_self_patch_of_patch_experiment_is_the_exact_identity(task, arch, layer)
     assert stats["sham_identity"] == 1.0
 
 
+@pytest.mark.parametrize("task, identical", [("copy_offset", 0.0),
+                                             ("variable_binding", 1.0)])
+def test_identical_exchange_is_reported_as_not_tested(task, identical):
+    """Quand hote et donneur ne different pas au pivot, rien n'est teste."""
+    poc = _poc()
+    import torch
+
+    torch.manual_seed(0)
+    model = poc.MicroTransformer(
+        vocab_size=poc.task_config(task).vocab_size, d_model=16, n_heads=2,
+        n_layers=2, arch="rope",
+    ).eval()
+    stats = poc.patch_experiment(model, task, 0, 32, 0, "cpu")
+    assert stats["pivot_identical"] == identical
+    verdict = slens.location_causal_verdict(
+        stats["follow_donor"], stats["sham"], stats["random_target"], stats,
+        sham_identity=stats["sham_identity"],
+        pivot_identical=stats["pivot_identical"])
+    assert (verdict["verdict"] == "not_tested") is (identical == 1.0)
+
+
+def test_evidence_from_runs_notes_an_untested_secondary(monkeypatch):
+    fake = _seq_metrics([0.9] * 4)
+
+    def by_task(run, **_):
+        row = fake(run)
+        if row["task"] == "variable_binding":
+            row["causal"] = {"verdict": "not_tested"}
+        return row
+
+    monkeypatch.setattr(slens, "run_metrics", by_task)
+    ev, _ = slens.evidence_from_runs(
+        [_run("copy_offset")] * 2 + [_run("variable_binding")] * 2)
+    assert ev.second_task_causal == "not_tested"
+    assert any("non testee" in n for n in ev.notes)
+    assert slens.promotion_verdict(ev) == "SPECIALIZED_ONLY"
+
+
 def test_causal_verdict_is_reachable_through_patch_experiment():
     """Un modele qui porte la REFERENCE au pivot doit obtenir ``causal``.
 

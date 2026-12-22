@@ -573,6 +573,7 @@ def location_causal_verdict(
     min_gap: float = 0.25,
     max_off_target: float = 0.10,
     sham_identity: float | None = None,
+    pivot_identical: float | None = None,
 ) -> dict[str, Any]:
     """Verdict causal du panneau de patching, canaux séparés (#15475).
 
@@ -593,6 +594,11 @@ def location_causal_verdict(
     taux auquel l'auto-échange rend la même prédiction que le modèle intact.
     Fourni et inférieur à 1, il rend le verdict ``invalid_control`` : le chemin
     d'intervention modifie le modèle par lui-même, rien n'est interprétable.
+
+    ``pivot_identical`` est la part des paires où le résidu échangé est le même
+    chez l'hôte et le donneur apparié. À 1, l'échange est l'identité par
+    construction : le verdict est ``not_tested``, qui n'est ni un effet ni une
+    absence d'effet.
     """
     effect = float(follow_donor)
     gap = effect - max(float(sham), float(random_target))
@@ -600,6 +606,8 @@ def location_causal_verdict(
     selective = off <= max_off_target
     if sham_identity is not None and float(sham_identity) < 1.0:
         verdict = "invalid_control"
+    elif pivot_identical is not None and float(pivot_identical) >= 1.0:
+        verdict = "not_tested"
     elif selective and effect >= min_follow and gap >= min_gap:
         verdict = "causal"
     elif effect < min_follow:
@@ -620,6 +628,8 @@ def location_causal_verdict(
         "sham": float(sham),
         "sham_identity": None if sham_identity is None else float(sham_identity),
         "random_target": float(random_target),
+        "pivot_identical": (None if pivot_identical is None
+                            else float(pivot_identical)),
         "gap_vs_controls": float(gap),
         "off_target_rel": off,
         "selectivity_ok": bool(selective),
@@ -728,7 +738,8 @@ def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
     }
     causal = location_causal_verdict(
         stats["follow_donor"], stats["sham"], stats["random_target"], damage,
-        sham_identity=stats.get("sham_identity"))
+        sham_identity=stats.get("sham_identity"),
+        pivot_identical=stats.get("pivot_identical"))
     return {
         "task": run["meta"]["task"],
         "arch": run["meta"]["arch"],
@@ -839,6 +850,13 @@ def evidence_from_runs(
         reference_arch=reference_arch,
         notes=notes,
     )
+    for bench, mode in ((task, causal_mode), (second_task, sec_causal)):
+        if mode == "not_tested":
+            notes.append(
+                f"jambe causale non testee sur {bench!r} : le residuel echange "
+                "est identique chez l'hote et le donneur (echange identite par "
+                "construction), ce n'est pas un resultat negatif"
+            )
     if not np.isfinite(sec_gain):
         pass
     elif sec_gain <= 0:

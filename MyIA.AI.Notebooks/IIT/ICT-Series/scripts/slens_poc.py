@@ -317,10 +317,11 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
     predictions : la valeur du bloc de l'HOTE a la position designee par ce
     donneur.
 
-    Limite du banc ``variable_binding`` : le pivot (marqueur de requete)
-    precede la variable interrogee. Le transformer etant causal, le residuel y
-    est le meme chez l'hote et chez le donneur apparie : l'echange apparie est
-    l'identite et ne teste rien sur ce banc.
+    ``pivot_identical`` est la part des paires ou le residuel echange est deja
+    identique, au bit pres, chez l'hote et chez le donneur apparie. A 1,
+    l'echange apparie est l'identite et ne teste rien : le verdict est alors
+    ``not_tested``. C'est le cas de ``variable_binding``, ou le pivot (marqueur
+    de requete) precede la variable interrogee dans un transformer causal.
 
     Le dommage
     general est mesure sur le residuel FINAL via
@@ -347,6 +348,8 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
     _, res_b = block_output(model, xb, patch_layer)
     host_vals = res_a[:, pivot, :]
     donor_vals = res_b[:, pivot, :]
+
+    pivot_identical = (host_vals == donor_vals).all(dim=-1).float().mean().item()
 
     base_pred = base_logits[:, -1, :].argmax(-1).cpu().numpy()
     patched_pred = model(xa, patch=(patch_layer, pivot, donor_vals))[0][:, -1, :]
@@ -409,6 +412,7 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
         "sham_identity": float(np.mean(sham_pred == base_pred)),
         "random_target": float(np.mean(rand_pred == target_b[unpaired])),
         **extra,
+        "pivot_identical": float(pivot_identical),
         "base_accuracy": float(np.mean(base_pred == target_a)),
         "pivot": int(pivot),
         # ``target_rel``   = deplacement DANS le cone causal (mecanisme) ;
