@@ -12,8 +12,8 @@ Plan de #30417 (section 5), points 4 et 5 :
 - point 5 : **limites declarees** (corpus de 186 grilles, noyau borne, pas de
   LLM mutateur, ce que le budget ``k`` ne dit pas) et etat de la confrontation
   au moteur ILP de SL-06. Cette confrontation n'est pas tentee : ses moteurs
-  exigent des paquets et des executeurs absents du bac a sable, hors
-  bibliotheque standard et sans reseau ni PyPI (voir ``ILP_CONFRONTATION``).
+  exigent des paquets et des executeurs hors bibliotheque standard (voir
+  ``ILP_CONFRONTATION``).
 
 Ce que ce module ne refait pas
 ------------------------------
@@ -183,25 +183,26 @@ LIMITS: dict[str, str] = {
     ),
     "ilp": (
         "Confrontation au moteur ILP de SL-06 NON FAITE : ses moteurs exigent "
-        "janus_swi (SWI-Prolog), clingo, popper, lernd et tensorflow, absents du "
-        "bac a sable et hors bibliotheque standard, sans reseau ni PyPI. Aucun "
-        "resultat n'est publie sur cette confrontation."
+        "janus_swi (SWI-Prolog), clingo, popper, lernd et tensorflow, qui ne "
+        "sont pas des dependances de cette serie et ne font partie d'aucune "
+        "bibliotheque standard. Aucun resultat n'est publie sur cette "
+        "confrontation."
     ),
 }
 
 #: Etat declare de la confrontation a la voie symbolique concurrente (SL-06).
 ILP_CONFRONTATION: dict[str, object] = {
     "status": "not_run",
-    "engine": "SymbolicAI/SymbolicLearning/SL-06-ModernILP-Python.ipynb",
+    "engine": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-Python.ipynb",
     "required": ["janus_swi (SWI-Prolog)", "clingo", "popper", "lernd + tensorflow"],
     "evidence": (
         "imports lus dans les cellules de code de SL-06 (janus_swi, clingo, "
-        "popper, lernd, tensorflow) ; which swipl vide ; pkgutil sans pyswip, "
-        "clingo, ortools ni z3 dans ce bac a sable"
+        "popper, lernd, tensorflow) ; aucun de ces cinq paquets n'est declare "
+        "dans Sudoku/requirements.txt"
     ),
     "reason": (
-        "pas d'executeur Prolog, pas de paquet ILP installe, pas de reseau ni "
-        "de PyPI pour en installer ; la confrontation n'est pas tentee"
+        "pas d'executeur Prolog ni de paquet ILP dans les dependances de la "
+        "serie ; la confrontation n'est pas tentee"
     ),
     "consequence": (
         "courbes, desaccord mesure et limites declarees sont livres ; la "

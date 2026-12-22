@@ -73,8 +73,11 @@ name: Sudoku-DLX-Tests
 # sur les onze cibles : 400 (387 + 13).
 #
 # Douzieme cible : `test_recipe_compare.py` entre avec #30417 (courbes
-# resolues contre k, `scripts/recipe_compare.py`, 20 tests). Plancher
-# mesure sur les douze cibles : 420 (400 + 20).
+# resolues contre k, `scripts/recipe_compare.py`, 22 tests). Plancher
+# mesure sur les douze cibles : 433 a la tete fusionnee (revue ai-01 du
+# 22/12 : la suite comptait 21 tests et non 20 ; un 22e scelle le chemin du
+# moteur ILP ; la fusion de main apporte des tests, le plancher se releve de
+# la mesure).
 
 on:
   push:
@@ -192,10 +195,15 @@ jobs:
       # Mesure locale du 2026-12-16 (pytest 9.1.1, Windows) sur les ONZE cibles :
       # 400 tests collectes (387 + 13).
       #
-      # #30417 : `test_recipe_compare.py` ajoute 20 tests (courbes resolues
-      # contre k, `scripts/recipe_compare.py`). Mesure locale du 2026-12-18
-      # (pytest 9.2.0, Linux) : 20 tests collectes sur la cible seule, 421 sur
-      # les DOUZE cibles ; plancher 420 = plancher de main (400) + 20.
+      # #30417 : `test_recipe_compare.py` ajoute 22 tests (courbes resolues
+      # contre k, `scripts/recipe_compare.py`). La revue ai-01 du 22/12
+      # relit le compte a 21 (le workflow en declarait 20) ; un 22e test
+      # scelle le chemin du moteur ILP cite. Mesure locale du 2026-12-22
+      # (pytest, Windows) sur la tete fusionnee avec main : 22 tests
+      # collectes sur la cible seule, 433 sur les DOUZE cibles ; plancher
+      # 433. Le plancher de main (400) n'est plus l'origine arithmetique :
+      # la fusion de main a porte le socle au-dela, et le plancher garde la
+      # mesure, pas la somme.
       #
       # Le plancher est releve de la MESURE, pas d'une arithmetique : collecte
       # locale du 2026-12-15 (pytest 9.1.1, Windows) sur les DIX cibles,
@@ -215,7 +223,7 @@ jobs:
       # STATIQUES : la ligne `OK : N tests collectes` du floor-guard confirme
       # le compte CI a chaque run. Si des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
-      SUDOKU_DLX_TEST_FLOOR: 420
+      SUDOKU_DLX_TEST_FLOOR: 433
 
     steps:
       - uses: actions/checkout@v4
@@ -274,8 +282,9 @@ jobs:
       # (361 -> 387 sur les dix cibles ; cf. env pour le detail des hausses
       # de main depuis la mesure du 2026-12-07).
       # #32086 : test_recipe_trace_bridge.py ajoute 13 tests (387 -> 400).
-      # #30417 : test_recipe_compare.py ajoute 20 tests (400 -> 420).
-      - name: Collection floor-guard (420)
+      # #30417 : test_recipe_compare.py ajoute 22 tests ; fusion de main du
+      # 2026-12-22 : plancher releve a la mesure, 433.
+      - name: Collection floor-guard (433)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_compare.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)

@@ -142,6 +142,19 @@ def test_ilp_confrontation_is_declared_not_run() -> None:
     assert "NON FAITE" in rc.LIMITS["ilp"]
 
 
+def test_ilp_confrontation_engine_path_exists() -> None:
+    """Le chemin du moteur ILP cite est un chemin vivant du depot.
+
+    Revue ai-01 du 2026-12-22 : le chemin etait mort depuis le deplacement de
+    ``SymbolicAI/SymbolicLearning`` vers ``ML/ApprentissageSymbolique``, sans
+    qu'aucun test ne le remarque. Le chemin cite doit designer un carnet
+    suivi, sinon l'etat declare pointe vers rien.
+    """
+    engine = rc.ILP_CONFRONTATION["engine"]
+    assert isinstance(engine, str) and engine.endswith(".ipynb")
+    assert (SUDOKU.parents[1] / engine).is_file(), engine
+
+
 # --------------------------------------------------------------------------- #
 # 2. Resolution et couverture : parite avec les organes
 # --------------------------------------------------------------------------- #
