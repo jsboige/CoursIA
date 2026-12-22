@@ -69,7 +69,7 @@ Six regards sur le même objet — on compare des *méthodes*, pas des exemples.
 - **04** : ~3 s de bout en bout (fermeture DD déterministe + une base de Gröbner à 5 inconnues) — reproductibilité HIGH, sorties committées.
 - **04b** : ~15 s de bout en bout (chaîne Wu 0,08 s, preuve six points 0,31 s, déterminant P1B 2,39 s, proposeur jouet numpy semé) — reproductibilité HIGH, sorties committées ; détail coût : bloc `metadata.cost` du notebook.
 - **05** : ~6 s de bout en bout (deux bases de Gröbner à 6 inconnues, plus la lecture du lac) — reproductibilité HIGH, sorties committées. **Aucun `lake build`** : le carnet lit le module Lean comme un **texte** (énoncés, tactiques, comptage des axiomes interdits), il ne le compile pas — c'est ce qui le rend exécutable sur CPU en quelques secondes, et c'est aussi la limite de ce qu'il établit.
-- **05b** : ~8 s de bout en bout (enveloppe convexe et fonction de support en arithmétique rationnelle exacte, périmètre `sympy`, quadrature et échantillonnage gaussien semés, lecture d'un fichier Lean comme texte) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
+- **05b** : ~10 s de bout en bout (enveloppe convexe et fonction de support en arithmétique rationnelle exacte, périmètre `sympy`, quadrature et échantillonnage gaussien semés, lecture d'un fichier Lean comme texte) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
 - **Publics** : Découverte (01) suppose la géométrie du lycée ; Licence (02–04, 05b) suppose 01 et une première familiarité avec l'algèbre linéaire ; Recherche (04b, 05) suppose la série ou une maturité en vérification formelle.
 
 ## Pourquoi une série de plus
