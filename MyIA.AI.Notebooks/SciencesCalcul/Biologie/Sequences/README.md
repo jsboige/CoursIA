@@ -43,7 +43,7 @@ Le carnet ne répète pas deux fois le même contrôle, et il dit ce que chacun 
 
 **Elle ne se réduit pas à un paramètre.** La meilleure distance au sens des moindres carrés vaut `0,584`, avec une erreur résiduelle de `1,52` pour un écart-type de `2,19` sur les `400` entrées de BLOSUM62 : le modèle à deux valeurs explique une partie de la structure et pas la structure. La figure du carnet montre les blocs de la matrice réelle à côté des deux teintes du modèle.
 
-**Ce qui gouverne la récupération n'est pas l'ajustement.** Sur les données simulées à distance $0{,}3$, la matrice ajustée à cette distance récupère `0,940` des sites homologues ; une matrice ajustée à `0,5` en récupère `0,966`, et la matrice identité `0,966`. À pénalités de brèche fixes, le prix d'une substitution contre celui d'une ouverture décroît avec la distance — `2,83` à `0,05`, `1,82` à la distance des données, `0,75` à `0,8` — et c'est ce rapport qui décide. Le carnet écrit ce résultat tel qu'il le mesure, contre l'attente naïve.
+**Ce qui gouverne la récupération n'est pas l'ajustement.** Sur les données simulées à distance $0{,}3$, la matrice ajustée à cette distance récupère `0,940` des sites homologues ; aux mêmes brèches, une matrice ajustée à `0,5` en récupère `0,966`, une matrice ajustée à `0,8` en récupère `0,974`, et la matrice identité `0,959`. Parmi les matrices du modèle, le prix d'une substitution contre celui d'une ouverture décroît avec la distance — `2,83` à `0,05`, `1,82` à la distance des données, `0,75` à `0,8` — et la récupération monte quand ce rapport descend. La matrice identité (rapport `0,33`) ne prolonge pas cette montée. Le carnet écrit ce résultat tel qu'il le mesure, contre l'attente naïve.
 
 ### Autour de 01 : la vérité, quand on la connaît
 

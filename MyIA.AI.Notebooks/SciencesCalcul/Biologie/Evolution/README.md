@@ -70,7 +70,7 @@ La lecture est directe : LZ78 compte des phrases nouvelles, qui se multiplient s
 
 Un objet régulier peut être plus « ordonné » et plus complexe à construire qu'un objet tiré au hasard, et l'inverse aussi. Le carnet prend trois familles de même longueur — aléatoire semée, périodique, unarienne — et mesure.
 
-À douze caractères : aléatoire `8`, périodique `4`, unarienne `4`. À seize : `8`, `4`, `4`. À vingt : aléatoire `10`, périodique `5`, unarienne `5`. L'indice croît avec la longueur pour la famille aléatoire et pas pour les deux autres, ce qui est attendu — mais les valeurs ne se déduisent pas les unes des autres, et le carnet le dit.
+Pour la chaîne montrée à chaque longueur : à douze caractères, aléatoire `8`, périodique `4`, unarienne `4` ; à seize, `8`, `4`, `4` ; à vingt, `10`, `5`, `5`. Les trois chaînes aléatoires sont les préfixes d'un même tirage. Des tirages indépendants donnent la dispersion : de `5` à `8` sur quarante chaînes de douze caractères (moyenne `6,95`), `8` ou `9` sur dix chaînes de seize (moyenne `8,60`). Tous dépassent le `4` de la chaîne périodique.
 
 Le prix se lit dans la colonne des états : `9 812` pour l'aléatoire de douze caractères, `6 309` pour celui de seize — moins, parce que la chaîne tirée est plus facile —, et `840 744` pour celui de vingt. Un algorithme exact ne passe pas à l'échelle par la seule force.
 
