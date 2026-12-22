@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 4781cb892697f7e8202fe048d73ea79c0c633d33
+csharp_sha: 16ee8ab4a3ea4ddb59aed33dd821f2f258081192
+content_python_sha: 9a5aa7d9548961fe10ff7cc0af88e038e6b6e6428ee431647e80014340ae986d
+content_csharp_sha: 76e1529d0031846aa9f93873f119adf99afbb9fcbaec753cf30b184307714d70
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-04d-Secretaire-Matroidal-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04d-Secretaire-Matroidal-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,27) ; comparée exactement au
+  blob attesté 286242475b60 / contenu 367997ec729b (attestation scripts/notebook_tools/twin_pairs.d/complexity-04d-secretaire-matroidal/0014-2026-12-09-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
