@@ -184,9 +184,9 @@ def is_small_by_cells(row: dict[str, Any], small_cells: int) -> bool:
 # tel qu'il est distribue et le depot tel qu'il est archive.
 #
 # Ce que la mesure compte : les octets de BLOBS AJOUTES entre deux refs.
-# `git rev-list --objects since..head` liste exactement les objets que la
+# `git rev-list --objects since..head` approche les objets que la
 # fenetre apporte (ceux qui ne sont pas atteignables depuis `since`), et
-# `git cat-file --batch-check` en donne la taille. Un meme chemin peut
+# `git cat-file --batch-check` en donne la taille decompressee. Un meme chemin peut
 # apparaitre plusieurs fois : chaque version ajoute ses octets a
 # l'historique, et c'est precisement ce qu'on veut nommer -- la
 # re-execution d'un carnet a sorties lourdes se voit ici.
@@ -304,8 +304,8 @@ def growth(since: str, head: str, repository: str = ".", top: int = 20,
            depth: int = 2) -> dict[str, Any]:
     """Les octets de blobs AJOUTES a l'historique entre `since` et `head`.
 
-    Mesure, pas estimation : chaque objet de la fenetre est lu dans le
-    magasin d'objets, et chaque chemin recoit la somme des octets de ses
+    Mesure des tailles decompressees : chaque objet de la fenetre est lu dans
+    le magasin d'objets, et chaque chemin recoit la somme des octets de ses
     versions successives.
 
     `depth` regle le regroupement par racine : 2 donne
@@ -366,9 +366,11 @@ def growth(since: str, head: str, repository: str = ".", top: int = 20,
             for path, size in sorted(per_root.items(), key=lambda kv: (-kv[1], kv[0]))
         ],
         "measure": (
-            "Octets de blobs AJOUTES entre les deux refs : `git rev-list --objects "
-            "since..head` puis `git cat-file --batch-check`. La taille HEBERGEE "
-            "(`size` de l'API GitHub) ne se mesure pas dans le depot."
+            "Tailles DECOMPRESSEES des blobs AJOUTES entre les deux refs : "
+            "`git rev-list --objects since..head` puis `git cat-file --batch-check`. "
+            "La taille HEBERGEE (`size` de l'API GitHub) est relevee par le "
+            "workflow, dans growth-hosted-size.json, le resume et l'artefact ; "
+            "le code Python n'ouvre aucun acces reseau."
         ),
     }
 
@@ -385,15 +387,20 @@ def growth_line(report: dict[str, Any]) -> str:
     )
 
 
-def growth_text(report: dict[str, Any]) -> str:
-    """Le releve texte du mode croissance : la ligne courte, puis le compte des chemins.
+def growth_text(report: dict[str, Any], top: int = 10) -> str:
+    """La ligne courte, le compte des chemins, puis les N plus gros chemins.
 
-    C'est la sortie de `--growth-since` sans `--json` ni `--dashboard-line`,
-    et celle que `--growth-from-json` rejoue depuis un rapport deja mesure :
-    une seule forme d'ecriture, pour que le texte derive du JSON sans que
-    le format soit recopie ailleurs.
+    Chaque chemin porte sa somme de tailles decompressees en Mio et son
+    nombre de versions dans la fenetre. `--growth-from-json` rejoue la meme
+    forme depuis le rapport mesure, sans relancer la mesure.
     """
-    return f"{growth_line(report)}\nChemins distincts : {report['path_count']}"
+    lines = [growth_line(report), f"Chemins distincts : {report['path_count']}"]
+    for entry in report["top_paths"][:top]:
+        lines.append(
+            f"- {entry['path']} : {entry['bytes'] / (1024 * 1024):.2f} Mio "
+            f"({entry['objects']} version{'s' if entry['objects'] != 1 else ''})"
+        )
+    return "\n".join(lines)
 
 
 _OID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")

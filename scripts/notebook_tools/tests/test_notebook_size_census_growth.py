@@ -525,8 +525,8 @@ def test_le_cli_derive_le_releve_texte_du_json_sans_remesurer(tmp_path: Path) ->
     from_json = run("--growth-from-json", str(report_path)).stdout
 
     assert from_json == direct
-    assert from_json.count("\n") == 2
     assert "Chemins distincts : 1" in from_json
+    assert "- a.txt : 0.00 Mio (1 version)" in from_json
     assert growth_text(json.loads(report_path.read_text(encoding="utf-8"))) == from_json.rstrip("\n")
 
 

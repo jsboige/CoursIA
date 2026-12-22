@@ -16,8 +16,6 @@ SPEC.loader.exec_module(MODULE)
 census = MODULE.census
 dashboard_line = MODULE.dashboard_line
 read_notebooks = MODULE.read_notebooks
-parse_rev_list_objects = MODULE._parse_rev_list_objects
-missing_oids = MODULE._missing_oids
 
 
 def _write_notebook(path: Path, cells: list[dict[str, object]]) -> None:
@@ -276,5 +274,3 @@ def test_invalid_notebook_json_fails_closed(tmp_path: Path, monkeypatch) -> None
         assert "Invalid notebook JSON" in str(exc)
     else:
         raise AssertionError("Malformed notebook must fail the census")
-
-

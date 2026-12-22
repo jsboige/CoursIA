@@ -205,7 +205,7 @@ Pour éviter l'aller-retour téléchargement/dépôt à chaque review :
 
 À la première synchronisation, VS Code demande de vous identifier : suivez l'invite *Sign in with GitHub* (un clic).
 
-### Clone léger — ne garder que la série de votre cours
+## Clone léger — facultatif, en ligne de commande (Git installé)
 
 Le dépôt est volumineux : l'arbre complet de `main` pèse **1 779 Mio, soit 1,74 Gio** (mesure du 21/12 : somme des tailles de blobs de `main` au commit `53998a9` ; 1 Mio = 1 048 576 octets) et l'historique hébergé plus de **5 Go** (champ `size` de l'API GitHub : 5 507 657 Ko le 21/12). Pour un TP qui ne porte que sur une série, tout télécharger est long et lourd. Git sait ne matérialiser qu'une partie du dépôt ; deux options s'additionnent.
 
@@ -235,9 +235,9 @@ Le dépôt est volumineux : l'arbre complet de `main` pèse **1 779 Mio, soit 1,
    | fichiers directement dans `MyIA.AI.Notebooks/` | 0,13 Mio |
    | **Total** | **71,41 Mio** |
 
-L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait — avec `--no-checkout`, c'est l'étape 2 qui écrit les fichiers sur le disque. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série (la colonne de gauche de la page d'accueil du dépôt affiche les séries disponibles).
+L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait — avec `--no-checkout`, c'est l'étape 2 qui écrit les fichiers sur le disque. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série : ouvrez le dossier `MyIA.AI.Notebooks/` du dépôt, chaque sous-dossier est une série.
 
-Deux conséquences à connaître : un clone superficiel ne se complète pas tout seul — pour retrouver l'historique, il faut recloner sans `--depth` ; et la commande `git sparse-checkout set` remplace la sélection précédente, donc on peut passer d'une série à l'autre sans tout re-télécharger.
+Deux conséquences à connaître : un clone superficiel ne se complète pas tout seul — pour retrouver l'historique : `git fetch --unshallow` ; et la commande `git sparse-checkout set` remplace la sélection précédente, donc on peut passer d'une série à l'autre sans tout re-télécharger.
 
 ## Pièges classiques
 
