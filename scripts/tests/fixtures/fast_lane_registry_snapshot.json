@@ -3851,6 +3851,7 @@
    ],
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/notebook_tools/check_pr_exercises.py",
     "scripts/notebook_tools/count_exercises.py",
     "scripts/notebook_tools/check_credited_examples.py",
@@ -3895,6 +3896,7 @@
    ],
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/notebook_tools/check_pr_palier.py",
     "scripts/notebook_tools/tests/test_check_pr_palier.py",
     "scripts/notebook_tools/count_exercises.py",
