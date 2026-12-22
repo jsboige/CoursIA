@@ -593,33 +593,12 @@ jobs:
           exit 1
 
       - name: "T-K : ascendance de la tete + la base, sans les 1 606 branches"
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Le clone de checkout est superficiel (profondeur 1). On elargit
-          # l'historique a CE QUE la jambe lit :
-          #   - la tete : son ascendance complete (historique des carnets
-          #     jumeaux, merge-base du fast-lane) ;
-          #   - la base : `origin/main` (candidat de `_resolve_base_commit`).
-          #
-          # `--unshallow` porte sur les refs donnees : il fait disparaitre le
-          # bord du clone pour elles, sans toucher aux autres. Sur un work
-          # dir reutilise, les objets sont deja la : la negociation
-          # serveur ne renvoie rien et le cout est celui du reseau, pas
-          # celui du volume.
-          #
-          # La tete est tiree par son SHA et non par sa ref : c'est le
-          # precedence de checkout lui-meme (`getRefSpecForAllHistory` fait
-          # `+${commit}:refs/remotes/pull/<N>/merge` -- l'API accepte un
-          # SHA comme source), et la ref `refs/pull/<N>/merge` peut ne pas
-          # exister (PR en conflit).
-          deepen="--unshallow"
-          if [ ! -f .git/shallow ]; then
-            deepen=""
-          fi
-          git fetch --filter=blob:none --no-tags ${deepen} origin \
-            "+${GITHUB_SHA}:refs/remotes/origin/tete" \
-            "+refs/heads/main:refs/remotes/origin/main"
+        # Le clone de checkout est superficiel (profondeur 1). On elargit
+        # l'historique a ce que la jambe lit : l'ascendance de la tete
+        # (historique des carnets jumeaux, merge-base du fast-lane) et
+        # `origin/main` (candidat de `_resolve_base_commit`). Motifs et
+        # reprises sur panne de reseau : en tete du script.
+        run: bash scripts/ci/ascendance.sh
 
       - name: "T-K : controle -- l'historique de la base est lu"
         shell: bash
@@ -1540,7 +1519,7 @@ jobs:
   attribution:
     name: Lot -- recherche du coupable
     needs: [scripts-tests, qc-mcp-lite-tests, adk-contracts]
-    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && failure() && startsWith(github.ref, 'refs/heads/lot/')
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && failure() && startsWith(github.ref, 'refs/heads/lot/')
     runs-on: ["self-hosted", "coursia-ephemeral", "coursia-linux"]
     timeout-minutes: 60
     env:
@@ -1556,12 +1535,7 @@ jobs:
           fetch-depth: 1
           filter: blob:none
       - name: Ascendance du lot et de main
-        run: |
-          deepen="--unshallow"
-          if [ ! -f .git/shallow ]; then deepen=""; fi
-          git fetch --filter=blob:none --no-tags ${deepen} origin \
-            "+${GITHUB_SHA}:refs/remotes/origin/tete" \
-            "+refs/heads/main:refs/remotes/origin/main"
+        run: bash scripts/ci/ascendance.sh
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

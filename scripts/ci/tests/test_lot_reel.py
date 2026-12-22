@@ -228,6 +228,39 @@ def test_une_relance_garde_le_lot_en_cours(poste) -> None:
     assert lot_reel.lire_etat()["en_cours"]["branche"] == "lot/x"
 
 
+def test_une_relance_repart_avec_un_delai_entier(poste) -> None:
+    """Sans quoi un lot relance tard est abandonne avant d'avoir eu une place."""
+    vieux = {**_lot(1), "depart": time.time() - lot_reel.ABANDON_S + 60}
+    forge = Forge(run=_run("failure"), rapport={"verdict": "non-attribue", "coupables": {}})
+    poste(forge, _etat(en_cours=vieux, dernier_depart=time.time()))
+    lot_reel.tour()
+    assert time.time() - lot_reel.lire_etat()["en_cours"]["depart"] < 60
+
+
+def test_les_poussees_du_lot_sautent_le_balayage_lfs(tmp_path, monkeypatch) -> None:
+    """Un vrai `git push` : le crochet du depot voit la variable, au depart comme au retrait."""
+    distant, depot = tmp_path / "distant.git", tmp_path / "depot"
+    lot_reel.lot_arbre.git(tmp_path, "init", "-q", "--bare", str(distant))
+    lot_reel.lot_arbre.git(tmp_path, "init", "-q", "-b", "main", str(depot))
+    lot_reel.lot_arbre.git(depot, "commit", "-q", "--allow-empty", "-m", "depart")
+    lot_reel.lot_arbre.git(depot, "remote", "add", "origin", str(distant))
+    crochet = depot / ".git" / "hooks" / "pre-push"
+    crochet.write_text('#!/bin/sh\n[ "$GIT_LFS_SKIP_PUSH" = "1" ]\n', encoding="utf-8", newline="\n")
+    crochet.chmod(0o755)
+    monkeypatch.delenv("GIT_LFS_SKIP_PUSH", raising=False)
+    monkeypatch.setattr(lot_reel, "RACINE", depot)
+
+    def branches() -> str:
+        return lot_reel.lot_arbre.git(distant, "branch", "--list", "lot/*")[1].strip()
+
+    lot_reel.pousser("HEAD:refs/heads/lot/x")
+    assert branches() == "lot/x"
+    lot_reel.supprimer_branche("lot/x")
+    assert branches() == ""
+    with pytest.raises(RuntimeError):  # temoin : sans la variable, ce crochet refuse
+        lot_reel.lot_arbre.git(depot, "push", "--quiet", "origin", "HEAD:refs/heads/lot/y")
+
+
 def test_un_lot_muet_est_abandonne_au_bout_du_delai(poste) -> None:
     vieux = {**_lot(1), "depart": time.time() - lot_reel.ABANDON_S - 1}
     forge = Forge(run={**_run(""), "status": "in_progress"})

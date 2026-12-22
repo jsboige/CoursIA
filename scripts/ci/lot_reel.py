@@ -61,8 +61,11 @@ ARTEFACT = "lot-attribution"
 TAILLE_MAX = 25
 #: Ecart minimal entre deux departs : laisse le temps au lot de se remplir.
 INTERVALLE_S = 90 * 60
-#: Un lot sans resultat au bout de ce delai est abandonne ; ses PRs repartent.
-ABANDON_S = 4 * 3600
+#: Un lot sans resultat au bout de ce delai est abandonne ; ses PRs repartent. Le
+#: delai couvre l'attente d'une place autant que les tests : le 22/12, jour de
+#: tempete, la derniere jambe a attendu 2 h 15 avant de partir, pour 44 min au plus
+#: de tests. Un abandon jette le travail fait et remet les memes PRs en file.
+ABANDON_S = 6 * 3600
 
 ETAT = (
     Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "state")))
@@ -310,6 +313,8 @@ def conclure(forge: Forge, etat: dict, run: dict) -> str:
     suite = decider(lot, run, rapport)
     if suite["relancer"]:
         forge.gh("run", "rerun", str(run["id"]), "--repo", DEPOT, "--failed")
+        # La relance reprend la file a zero : son delai d'abandon aussi.
+        lot["depart"] = time.time()
         return f"lot {lot['branche']} : rouge sans coupable nomme, relance"
     tetes = {p["pr"]: p["tete"] for p in lot["prs"]}
     url = run["html_url"]
@@ -327,9 +332,19 @@ def conclure(forge: Forge, etat: dict, run: dict) -> str:
             f"{len(suite['scinder'])} moitie(s) a rejouer -- {url}")
 
 
+def pousser(*args: str, ok: tuple[int, ...] = (0,)) -> None:
+    """Pousse sans le balayage de git-lfs.
+
+    Un lot est fait de tetes deja sur GitHub : aucun objet LFS a envoyer. Le crochet
+    `pre-push` relit pourtant tout ce qui separe la branche du serveur -- 18 min
+    mesurees le 22/12, plus que `LOT_TIMEOUT_S`, contre 13 a 21 s sans lui.
+    """
+    lot_arbre.git(RACINE, "push", "--quiet", "origin", *args, ok=ok,
+                  env={"GIT_LFS_SKIP_PUSH": "1"})
+
+
 def supprimer_branche(branche: str) -> None:
-    lot_arbre.git(RACINE, "push", "--quiet", "origin", "--delete", f"refs/heads/{branche}",
-                  ok=(0, 1))
+    pousser("--delete", f"refs/heads/{branche}", ok=(0, 1))
 
 
 def partir(forge: Forge, etat: dict, prs: list[dict], a_blanc: bool) -> str:
@@ -348,7 +363,7 @@ def partir(forge: Forge, etat: dict, prs: list[dict], a_blanc: bool) -> str:
     if a_blanc:
         return f"a blanc : {len(numeros)} PR(s) {numeros}{dehors}"
     branche = f"lot/{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
-    lot_arbre.git(RACINE, "push", "--quiet", "origin", f"{lot['bout']}:refs/heads/{branche}")
+    pousser(f"{lot['bout']}:refs/heads/{branche}")
     # L'etat est ecrit AVANT le lancement : un lancement refuse laisse une trace,
     # et la branche est retiree au delai d'abandon.
     etat["en_cours"] = {"branche": branche, "prs": lot["prs"], "depart": time.time()}

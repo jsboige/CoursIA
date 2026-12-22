@@ -71,12 +71,13 @@ class Illisible(RuntimeError):
 # --- git -----------------------------------------------------------------------
 
 
-def git(depot: Path, *args: str, ok: tuple[int, ...] = (0,)) -> tuple[int, str]:
+def git(depot: Path, *args: str, ok: tuple[int, ...] = (0,),
+        env: dict[str, str] | None = None) -> tuple[int, str]:
     """Lance git et rend (code, sortie). Tout code hors de `ok` leve."""
     res = subprocess.run(
         ["git", "-C", str(depot), *args],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
-        env={**os.environ, **IDENTITE},
+        env={**os.environ, **IDENTITE, **(env or {})},
     )
     if res.returncode not in ok:
         raise RuntimeError(
