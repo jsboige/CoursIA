@@ -111,7 +111,7 @@ evcxr_jupyter --install
 | `highs` | `sudo apt install cmake libclang-dev` ; la première compilation prend environ 4 minutes |
 | `cp_sat` | OR-Tools C++ 9.15 et deux variables, voir ci-dessous |
 | `plotters` sans `default-features = false` | `sudo apt install pkg-config libfontconfig1-dev` |
-| `j4rs` (Tweety en Rust) | `sudo apt install openjdk-21-jdk`, puis `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` : `java` dans le `PATH` ne suffit pas. Les archives de Tweety se posent depuis le dossier du carnet par `python ../Tweety/scripts/download_tweety_tools.py --jars` |
+| `j4rs` (Tweety en Rust) | `sudo apt install openjdk-21-jdk`, puis `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` : `java` dans le `PATH` ne suffit pas. Les archives de Tweety se posent par `python MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/download_tweety_tools.py --jars`, depuis la racine du dépôt |
 
 Sans la bibliothèque Z3, evcxr n'affiche que `linking with cc failed`, sans la nommer. Le paquet `libz3-dev` d'Ubuntu 24.04 fournit Z3 4.8.12, plus ancien que le minimum annoncé par la crate (4.13.3) : les carnets s'exécutent, mais certains rendent une autre solution que celle qui est publiée. L'archive de Z3 5.3.3, la version de la plupart des sorties publiées, évite cet écart. Lancer Jupyter ou l'outil d'exécution depuis le terminal où ces variables sont posées :
 
