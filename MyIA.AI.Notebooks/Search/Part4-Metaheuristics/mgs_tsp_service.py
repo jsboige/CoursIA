@@ -2,7 +2,7 @@
 
 Frontend FastAPI du contrat `POST /search/tsp` (pli 0 v2, #27218). Le meme coeur
 `mgs_tsp_core.run` sert aussi la cellule d'endpoint Kernel Gateway du carnet
-MGS-07-TSP — les deux frontends partagent la validation et l'optimisation, seuls
+MGS-07-TSP-CSharp — les deux frontends partagent la validation et l'optimisation, seuls
 les codes HTTP vivent ici.
 """
 

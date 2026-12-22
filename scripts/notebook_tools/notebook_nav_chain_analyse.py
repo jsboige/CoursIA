@@ -86,7 +86,7 @@ __all__ = [
 # déclarés : 13 portaient une référence entrante, dont la rangée de nav
 # canonique écrite avec des FLECHES plutôt que des chevrons --
 #
-#     [← MGS-7b LandscapeMultidim](MGS-07b-LandscapeMultidim.ipynb) · [MGS-8 LandscapeExplorer →](MGS-08-LandscapeExplorer.ipynb)
+#     [← MGS-7b LandscapeMultidim](MGS-07b-LandscapeMultidim-CSharp.ipynb) · [MGS-8 LandscapeExplorer →](MGS-08-LandscapeExplorer-CSharp.ipynb)
 #
 # ni « précédent »/« suivant » ni marqueur `Navigation` dans la cellule : la
 # rangée était donc invisible au détecteur. Les flèches sont ajoutées ici.
@@ -102,10 +102,10 @@ NAV_KEYWORDS = (
 )
 
 # Sous-ensemble employé pour scanner la LIGNE ENTIÈRE (et non le seul texte du
-# lien). Mesure du 2026-09-21 : `MGS-10-CenterBias` écrit sa rangée de nav
+# lien). Mesure du 2026-09-21 : `MGS-10-CenterBias-CSharp` écrit sa rangée de nav
 # ainsi
 #
-#     **Série MetaGeneticSharp** | Précédent : [MGS-9 - Relief Everest](MGS-09-EverestRelief.ipynb) | [↑ Série MGS](README.md)
+#     **Série MetaGeneticSharp** | Précédent : [MGS-9 - Relief Everest](MGS-09-EverestRelief-CSharp.ipynb) | [↑ Série MGS](README.md)
 #
 # -- le mot « Précédent » est sur la ligne, HORS du texte du lien, et le texte
 # du lien est le titre du voisin. Scanner le seul `text+target` manquait

@@ -571,7 +571,7 @@
       "target": "../Sudoku/README.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation.ipynb",
+      "source": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation-CSharp.ipynb",
       "surface": "notebook",
       "target": "tests/MetaGeneticSharp.Domain.Tests/Compound/CovarianceMatrixAdaptationEvolutionStrategyTests.cs"
     },

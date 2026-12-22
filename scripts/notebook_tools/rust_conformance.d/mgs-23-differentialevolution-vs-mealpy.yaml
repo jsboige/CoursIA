@@ -1,4 +1,4 @@
-# Conformité différentielle de MGS-23-DifferentialEvolution-vs-Mealpy (portage Rust nb_coder).
+# Conformité différentielle de MGS-23-DifferentialEvolution-vs-Mealpy-CSharp (portage Rust nb_coder).
 #
 # Écrite À LA MAIN le 2026-12-09 (lane myia-po-2028:claudish), en remplacement du brouillon
 # généré à la livraison (commit e411e3efd8) : celui-ci comparait des CELLULES ENTIÈRES en
@@ -26,9 +26,9 @@
 #      50, 75 et 100 (écarts 16,0 / 13,0 / 14,5) ; le port les déclare non comparables ;
 #   2. ordre du coût par évaluation (c12_rapport_cout) : inverse de la source sur ce siège.
 # Ce fichier n'est jamais réécrit par l'outil une fois présent.
-- name: "MGS-23-DifferentialEvolution-vs-Mealpy"
+- name: "MGS-23-DifferentialEvolution-vs-Mealpy-CSharp"
   family: "Search/Part4-Metaheuristics/MGS-vs-mealpy"
-  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb
   measures:
     - id: c2_text

@@ -1,4 +1,4 @@
-"""Tests du travers complet d'un contrat de capacite (#30992, pilote MGS-07-TSP)."""
+"""Tests du travers complet d'un contrat de capacite (#30992, pilote MGS-07-TSP-CSharp)."""
 
 import sys
 from pathlib import Path
@@ -15,7 +15,7 @@ from capability_contract_crossing import (  # noqa: E402
 
 def test_crossing_holds_for_mgs_pilot() -> None:
     # Le travers complet (decouverte -> invocation succes+echec -> verification)
-    # tient pour le pilote MGS-07-TSP : le script sort 0.
+    # tient pour le pilote MGS-07-TSP-CSharp : le script sort 0.
     assert run_crossing(MGS_NOTEBOOK) == 0
 
 

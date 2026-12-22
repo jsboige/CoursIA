@@ -18679,7 +18679,7 @@ Non : l'intervalle est conservé, mais les deux déplacements sont nuls.
 Les références bibliographiques et la description des projets sont reprises du notebook Python versionné ; elles ne résultent pas d'une nouvelle lecture des sources primaires pour ce compagnon.
 
 [Kuhn (1955)](https://doi.org/10.1002/nav.3800020109), Munkres (1957), Tymoczko, *A Geometry of Music* (2011) ; [App-22 — sélection d'algorithmes](App-22-AlgorithmSelection-Python.ipynb) ; [CSP-3](../Part2-CSP/CSP-03-Advanced-Python.ipynb).",,,,,,,,5c0dbaf8e5ca1daf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,5e9ffde3,markdown,fr,7a6b025f095f6ea2,"# App-22 (C#) — Sélection empirique d'algorithmes : trois jeux, 13 familles conceptuelles, 14 étiquettes mesurées
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,5e9ffde3,markdown,fr,5ecc1fce2a3c704d,"# App-22 (C#) — Sélection empirique d'algorithmes : trois jeux, 13 familles conceptuelles, 14 étiquettes mesurées
 
 **Navigation** : [<< App-21 VoiceLeading](App-21-VoiceLeading-Python.ipynb) | [Index](README.md) | [App-23 PRESENT >>](App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb)
 
@@ -18693,19 +18693,19 @@ Ce carnet distille et replace dans un **cadre plus large** le *Benchmark cross-p
 
 Son geste intellectuel : faire **courir ensemble** — sur un protocole commun et avec des métriques uniformes — des paradigmes de résolution hétérogènes (recherche exacte, CSP/CP-SAT, SAT/SMT, métaheuristique, recherche adversariale, théorie de l'information) sur trois jeux : **Sudoku**, **Puissance 4** et **Wordle**. Le défi n'est pas d'aligner trois solveurs sur un même problème, mais de comparer ce qui, par construction, **ne se compare pas directement** : un nœud de Dancing Links, une décision CP-SAT, une évaluation de solution génétique et une partie de MCTS ne sont pas la même unité de travail.
 
-Le cadre que ce carnet ajoute : le **problème de sélection d'algorithmes** de **Rice (1976)** et le théorème **No Free Lunch** de **Wolpert & Macready (1997)**, au croisement de trois arcs déjà enseignés dans CoursIA : comparer honnêtement des solveurs ([Sudoku-18/18b](../../Sudoku/Sudoku-18-Comparison-Python.ipynb)), caractériser puis sélectionner ([MGS-15](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) → [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb)), et décider sous plusieurs attributs ([DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb)). Ici, ils deviennent un **cas d'application vivant** : trois terrains, des familles qui ne partagent ni leur représentation, ni leur unité de coût, ni leur définition du succès. La carte complète est donc **instance → représentation → algorithme → configuration/budget → métrique → décision**.
+Le cadre que ce carnet ajoute : le **problème de sélection d'algorithmes** de **Rice (1976)** et le théorème **No Free Lunch** de **Wolpert & Macready (1997)**, au croisement de trois arcs déjà enseignés dans CoursIA : comparer honnêtement des solveurs ([Sudoku-18/18b](../../Sudoku/Sudoku-18-Comparison-Python.ipynb)), caractériser puis sélectionner ([MGS-15](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis-CSharp.ipynb) → [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection-CSharp.ipynb)), et décider sous plusieurs attributs ([DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb)). Ici, ils deviennent un **cas d'application vivant** : trois terrains, des familles qui ne partagent ni leur représentation, ni leur unité de coût, ni leur définition du succès. La carte complète est donc **instance → représentation → algorithme → configuration/budget → métrique → décision**.
 
 > **Attribution et licence.** Les trois CSV historiques (`{sudoku,connect_four,wordle}_results.csv`) viennent de Théodore Deguest et sont copiés depuis `results/` de sa PR #42, sous **licence MIT** (copyright 2026, « The 2026-Epita-Intelligence-Symbolique contributors »). Le quatrième CSV (`wordle_repeated_results.csv`) est une **dérivation CoursIA** obtenue en rejouant son code inchangé selon le protocole documenté dans `SOURCE.md`. Toute l'analyse de ce notebook est nouvelle. Aucun solveur étudiant n'est recopié : ils restent dans le dépôt source, référencé et testé.
 
 ## Prérequis
 
-- [MGS-16 AlgorithmSelection](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb) (problème de sélection de Rice, No Free Lunch), [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) (comparaison statistique honnête), notions de C#.
+- [MGS-16 AlgorithmSelection](../Part4-Metaheuristics/MGS-16-AlgorithmSelection-CSharp.ipynb) (problème de sélection de Rice, No Free Lunch), [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) (comparaison statistique honnête), notions de C#.
 
 ## Pourquoi un jumeau C# ?
 
 Le carnet Python s'appuie sur `pandas`, `numpy` et `matplotlib`. Ce jumeau **refait toute l'analyse en BCL pure** — aucune dépendance externe : lecture CSV écrite à la main, agrégations par groupe, dominance de Pareto, normalisation min-max, bootstrap déterministe et figure **SVG inline** générée par le code. Le but pédagogique est double : montrer que la sélection d'algorithmes ne doit rien à une bibliothèque particulière, et rendre chaque étape de calcul **lisible dans le code** plutôt que déléguée à un `groupby` opaque.
 
-Les **données sont identiques** (les quatre mêmes CSV, lus depuis `data/app22-cross-paradigm/`) : les deux carnets doivent aboutir aux mêmes vainqueurs, aux mêmes fronts et aux mêmes classements. Les écarts de bibliothèque sont documentés dans le registre de parité des jumeaux.",,,,,,,,7a6b025f095f6ea2,,,,,,,,,,,,,,,
+Les **données sont identiques** (les quatre mêmes CSV, lus depuis `data/app22-cross-paradigm/`) : les deux carnets doivent aboutir aux mêmes vainqueurs, aux mêmes fronts et aux mêmes classements. Les écarts de bibliothèque sont documentés dans le registre de parité des jumeaux.",,,,,,,,5ecc1fce2a3c704d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,5e90b092,markdown,fr,555ee38510eee0da,"## Comment lire ce carnet
 
 Ce carnet fait deux choses à la fois : il **ré-analyse** un benchmark étudiant et il en **tire une méthode de sélection d'algorithmes**. Les deux se lisent dans cet ordre.
@@ -18727,7 +18727,7 @@ Ce carnet fait deux choses à la fois : il **ré-analyse** un benchmark étudian
 - **Annexe D — Mesurer, choisir, certifier**.
 - **Annexe E — Limites honnêtes**.
 - **Annexe F — Sources**.",,,,,,,,555ee38510eee0da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,ff18a416,markdown,fr,dea9b62ed4112ae8,"## 1. Transmission : ce qui vient de l'étudiant, ce qui vient de CoursIA
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,ff18a416,markdown,fr,e4b2e83642ae61ef,"## 1. Transmission : ce qui vient de l'étudiant, ce qui vient de CoursIA
 
 | Brique | Origine | Ce qui est fourni ici |
 |---|---|---|
@@ -18736,7 +18736,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ip
 | **Données historiques** (`results/*.csv`) | Théodore Deguest | Trois CSV copiés dans `data/app22-cross-paradigm/` sous licence MIT |
 | **Données répétées Wordle** | Code et instances de Théodore ; protocole/collecte **CoursIA** | 45 observations dérivées, provenance séparée dans `SOURCE.md` |
 | **Analyse** (profils, Pareto, sélection sous préférences, limites) | **CoursIA** | Nouvelle, ce carnet — et réimplémentée en BCL côté C# |
-| **Cadre** (Rice 1976, No Free Lunch) | CoursIA | Rappel de [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb), appliqué ici |
+| **Cadre** (Rice 1976, No Free Lunch) | CoursIA | Rappel de [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection-CSharp.ipynb), appliqué ici |
 
 **Traçabilité de l'hommage.** La citation exacte à retenir : *« Benchmark cross-paradigme de solveurs de jeux »*, Théodore Deguest, sujet L4, cours Intelligence Symbolique EPITA SCIA, PR #42. Le dépôt source est sous licence MIT collective : la ré-analyse et la redistribution des **données** sont permises, à condition de conserver le copyright et la mention de licence (voir `data/app22-cross-paradigm/`) — la **ré-écriture d'analyse** en est une ré-utilisation légitime.
 
@@ -18744,7 +18744,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ip
 
 CoursIA possède déjà un benchmark multi-solveurs sur un terrain : [Sudoku-18](../../Sudoku/Sudoku-18-Comparison-Python.ipynb) compare plusieurs philosophies derrière une grille commune, et [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) montre pourquoi moyenne, variance, intervalle bootstrap et tests appariés doivent rester ensemble. **L'apport de Théodore n'est donc pas « comparer des solveurs Sudoku »**. Il généralise ce geste à **trois terrains** et fait apparaître une difficulté nouvelle : les familles changent aussi la **représentation** et le sens des métriques.
 
-Cette extension rejoint [MGS-21-Représentation-vs-Algorithme](../Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb) : choisir DLX, CP-SAT, SMT, MCTS ou entropie, ce n'est pas seulement changer d'algorithme, c'est changer l'objet sur lequel on raisonne.",,,,,,,,dea9b62ed4112ae8,,,,,,,,,,,,,,,
+Cette extension rejoint [MGS-21-Représentation-vs-Algorithme](../Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb) : choisir DLX, CP-SAT, SMT, MCTS ou entropie, ce n'est pas seulement changer d'algorithme, c'est changer l'objet sur lequel on raisonne.",,,,,,,,e4b2e83642ae61ef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,45000cfb,markdown,fr,9f64ce1dd74bce66,"## 2. Le contrat expérimental étudiant
 
 Avant de raisonner, **charger les données et vérifier leur contrat**.
@@ -19615,22 +19615,22 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 10. **Écart de bibliothèques assumé (jumeau C#).** Les intervalles bootstrap ne sont pas identiques au carnet Python au chiffre près : le C# utilise son propre générateur déterministe (SplitMix64, graine 2026) là où Python appelle `numpy.default_rng(2026)`. Les **conclusions** (fronts, vainqueurs, points de bascule, directions d'intervalle) sont identiques ; les bornes numériques des IC diffèrent au troisième chiffre. C'est documenté plutôt que masqué.
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.",,,,,,,,edbf4857358ea81e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,eedb669b,markdown,fr,3cc70949ff099b17,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,eedb669b,markdown,fr,3902afae9ce0d699,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
   - **Rice, J. R. (1976)** — *« The Algorithm Selection Problem »*, Advances in Computers 15, pp. 65-118.
   - **Wolpert, D. H. & Macready, W. G. (1997)** — *« No Free Lunch Theorems for Optimization »*, IEEE Trans. on Evolutionary Computation 1(1), pp. 67-82.
 - **Arc sélection et représentation** :
-  - [MGS-15-LandscapeAnalysis](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) → [MGS-16-AlgorithmSelection](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb) → [MGS-21-Representation-vs-Algorithme](../Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb).
-  - [App-10-Portfolio-Python](App-10-Portfolio-Python.ipynb), [App-18-HyperparameterTuning-Python](App-18-HyperparameterTuning-Python.ipynb) et [MGS-17-ParameterControl](../Part4-Metaheuristics/MGS-17-ParameterControl.ipynb).
+  - [MGS-15-LandscapeAnalysis-CSharp](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis-CSharp.ipynb) → [MGS-16-AlgorithmSelection-CSharp](../Part4-Metaheuristics/MGS-16-AlgorithmSelection-CSharp.ipynb) → [MGS-21-Representation-vs-Algorithme-CSharp](../Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb).
+  - [App-10-Portfolio-Python](App-10-Portfolio-Python.ipynb), [App-18-HyperparameterTuning-Python](App-18-HyperparameterTuning-Python.ipynb) et [MGS-17-ParameterControl-CSharp](../Part4-Metaheuristics/MGS-17-ParameterControl-CSharp.ipynb).
 - **Arc expérimental et décision** :
   - [Sudoku-18-Comparison-Python](../../Sudoku/Sudoku-18-Comparison-Python.ipynb) / [Sudoku-18b-Statistical-Comparison-Python](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb).
   - [DecInfer-03-Multi-Attribute](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb) / [DecInfer-05-Value-Information](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb).
 - **Terrains applicatifs** :
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
-  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-Lean-ExpectedUtility](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb).",,,,,,,,3cc70949ff099b17,,,,,,,,,,,,,,,
+  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-Lean-ExpectedUtility](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb).",,,,,,,,3902afae9ce0d699,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-CSharp.ipynb,cell-000,markdown,fr,80679f9c442afbf4,"# App-24-CSharp — Sparse index tracking
 ## Une recherche, deux lectures : du modèle vérifiable à l'épreuve QuantConnect
 

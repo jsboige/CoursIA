@@ -91,7 +91,7 @@
     "class": "KEEP"
   },
   {
-    "path": "MyIA.AI.Notebooks\\Search\\Part4-Metaheuristics\\MGS-10-CenterBias.ipynb",
+    "path": "MyIA.AI.Notebooks\\Search\\Part4-Metaheuristics\\MGS-10-CenterBias-CSharp.ipynb",
     "cell_index": 8,
     "line_no": 64,
     "text": "// Grille verticale (5 lignes) + labels axe x",

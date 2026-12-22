@@ -2,7 +2,7 @@
 
 Le driver `mgs_tsp_gateway_driver.py` est le troisieme frontend du coeur
 `mgs_tsp_core.run`, avec le service FastAPI `mgs_tsp_service.py` et la cellule
-d'endpoint Kernel Gateway du carnet MGS-07-TSP. Ces tests verifient le contrat
+d'endpoint Kernel Gateway du carnet MGS-07-TSP-CSharp. Ces tests verifient le contrat
 CLI : aide et version lisibles sans entree, lecture sur stdin ou dans un fichier,
 une seule ligne JSON sur stdout, codes de sortie distincts (0 ok / 2 invalide /
 3 echec) qui refletent les codes HTTP du service, et parite des documents sur un

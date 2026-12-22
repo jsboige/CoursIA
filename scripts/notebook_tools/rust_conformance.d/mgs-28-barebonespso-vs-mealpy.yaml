@@ -1,4 +1,4 @@
-# Conformité différentielle de MGS-28-BareBonesPSO-vs-Mealpy (portage Rust nb_coder).
+# Conformité différentielle de MGS-28-BareBonesPSO-vs-Mealpy-CSharp (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -24,9 +24,9 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c6: sortie riche côté Python (figure/HTML), non mesurée
-- name: "MGS-28-BareBonesPSO-vs-Mealpy"
+- name: "MGS-28-BareBonesPSO-vs-Mealpy-CSharp"
   family: "Search/Part4-Metaheuristics/MGS-vs-mealpy"
-  python: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy.ipynb
+  python: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb
   measures:
     - id: c2_text

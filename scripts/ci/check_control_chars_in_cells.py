@@ -10,7 +10,7 @@ illisible, regex affichee fausse.
 
 Temoins fondateurs (les deux du body de #18048, en test dans
 scripts/tests/test_check_control_chars_in_cells.py) :
-  - tete f19ca6ff91 de la PR #17919 (MGS-01-Introduction, cellule 10
+  - tete f19ca6ff91 de la PR #17919 (MGS-01-Introduction-CSharp, cellule 10
     markdown) : 3x U+0007 dans ``$\\sigma <BEL>pprox 12$`` (intention :
     ``\\approx``) ;
   - main, auditer-la-conformite-visuelle.ipynb cellule 18 (markdown) :
