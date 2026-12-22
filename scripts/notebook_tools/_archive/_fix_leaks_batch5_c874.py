@@ -36,7 +36,7 @@ WORKTREE = Path("D:/Dev/CoursIA-2-c874-8053-de-leak")
 AFFECTED = [
     # 1. 2.6-Clustering-KMeans-PCA: cell#14 is a DUPLICATE solution to cell#15 (real stub)
     (
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
         14,
         "delete",
         None,
