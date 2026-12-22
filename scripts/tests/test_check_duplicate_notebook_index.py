@@ -58,6 +58,19 @@ def _run_guard(repo: Path, base: str) -> subprocess.CompletedProcess:
         errors="replace")
 
 
+class TestSelfTest(unittest.TestCase):
+    """Le jeu autonome de cas doit aussi tourner dans la suite CI."""
+
+    def test_self_test_cases_are_wired_into_the_test_suite(self):
+        result = subprocess.run(
+            [sys.executable, str(_SCRIPT), "--self-test"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(result.returncode, 0,
+                         "l'autotest du garde doit rester vert\nstdout:\n%s\nstderr:\n%s"
+                         % (result.stdout, result.stderr))
+        self.assertIn("SUCCES : 37 cas, 0 echec(s)", result.stdout)
+
+
 class TestRenameAwareness(unittest.TestCase):
     """Acceptance #15489 : un rename ne doit plus etre un trou dans le garde."""
 
