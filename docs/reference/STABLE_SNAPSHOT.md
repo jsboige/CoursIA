@@ -2,6 +2,8 @@
 
 > REFERENCE — vivante — dernière révision 2026-12-22
 
+Révision de **forme** : la seule ligne du tableau des renommages a été actualisée (`research_archive.ipynb` → `QCPartner-01-Research-Archive-Python.ipynb`, provenance conservée). Les **données de l'instantané** — dates, SHA, comptes de cellules — restent celles du relevé du 2026-07-17 (`d8ea11a`) : aucune ré-exécution n'a été faite sur ces carnets.
+
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
 **Tool**: `python scripts/notebook_tools/forensic_scan.py --with-git --json-out`
