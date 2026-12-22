@@ -55334,7 +55334,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00c-Scattering-from-scratch-Python.ipy
 - [WS-00b — Ondelettes 2D](WS-00b-Ondelettes-2D-from-scratch-Python.ipynb) : bandes orientées et duel de compression — ce que la base sait faire quand on veut *reconstruire*
 - **Bruna & Mallat (2013)**, *Invariant Scattering Convolution Networks* — la source primaire ; Mallat, *Group Invariant Scattering* (2012), pour la théorie de la stabilité lipschitzienne
 - **Bloc B de la feuille de route** : kymatio en mode production (backend torch, échelle GPU) — le pendant SOTA de ce notebook",,,,,,,,dbccf8d808ddd3e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,b8ef6d83,markdown,fr,f303c063663bb204,"# WS-01 — Débruitage d'images : du seuillage *from scratch* aux estimateurs SOTA
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,b8ef6d83,markdown,fr,f303c063663bb204,"# WS-01 — Débruitage d'images : du seuillage *from scratch* aux estimateurs SOTA
 [← Retour à la sous-série](README.md) · Précédent : [WS-00c — Scattering from scratch](WS-00c-Scattering-from-scratch-Python.ipynb)
 
 Bloc B.5 de la série ([#16055](https://github.com/jsboige/CoursIA/issues/16055)). Suite directe de
@@ -55360,7 +55360,7 @@ que l'on affronte sur le même banc.
    Donoho-Johnstone) sur les coefficients que `pywt` fournit, en seuil **doux** — l'opérateur que la formule
    estime — la frontière exacte entre *ce que la lib sait faire* et *ce qui relève de l'estimation*.
 ",,,,,,,,f303c063663bb204,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,eb23938b,code,fr,a4b1a0ca6f85e358,"import numpy as np
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,eb23938b,code,fr,a4b1a0ca6f85e358,"import numpy as np
 import pywt
 import matplotlib.pyplot as plt
 from skimage.data import camera, moon, coins, text
@@ -55382,7 +55382,7 @@ print(""numpy"", np.__version__, ""| pywt"", pywt.__version__,
       ""| matplotlib"", plt.matplotlib.__version__)
 import skimage
 print(""scikit-image"", skimage.__version__, ""-- bloc B : les libs CALCULENT desormais"")",,,,,,,,a4b1a0ca6f85e358,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,d4363c42,markdown,fr,71ad23a139322a98,"## 1. Le banc d'essai
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,d4363c42,markdown,fr,71ad23a139322a98,"## 1. Le banc d'essai
 
 Quatre images canoniques de `skimage.data` (aucun chemin local : le banc est reproductible partout), recadrées
 en multiples de $2^4$ pour que la pyramide à 4 niveaux soit exacte. Bruit blanc gaussien additif à trois régimes
@@ -55392,7 +55392,7 @@ donc sur 4 images × 3 sigmas × 3 graines.
 Deux métriques : le **PSNR** (définition maison de WS-00b, pour la continuité de la série) et le **SSIM**
 (`skimage.metrics`, l'indice structural de référence — montré sur les vignettes du duel visuel).
 ",,,,,,,,71ad23a139322a98,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,d9f7045e,code,fr,4b0def83249bf1d1,"def psnr(ref, test, peak=255.0):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,d9f7045e,code,fr,4b0def83249bf1d1,"def psnr(ref, test, peak=255.0):
     """"""PSNR en dB (peak = 255 : images 8 bits) -- definition WS-00b.""""""
     mse = np.mean((ref - test) ** 2)
     return 10 * np.log10(peak ** 2 / mse) if mse > 0 else float(""inf"")
@@ -55413,7 +55413,7 @@ for ax, (k, v) in zip(axes, IMAGES.items()):
 fig.suptitle(""Le banc : quatre images canoniques, recadrees en multiples de 16"", y=1.02)
 plt.tight_layout()
 plt.show()",,,,,,,,4b0def83249bf1d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,3e653d71,markdown,fr,0b168c9ecca91723,"## 2. La baseline *from scratch* — le moteur de WS-00b, rapatrié
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,3e653d71,markdown,fr,0b168c9ecca91723,"## 2. La baseline *from scratch* — le moteur de WS-00b, rapatrié
 
 Le moteur 2D est celui de WS-00b (les mêmes fonctions, la même convention PyWavelets pour le miroir quadratique) :
 analyse séparable le long des lignes puis des colonnes, synthèse écrite comme **adjoint exact**. Rien de nouveau
@@ -55424,7 +55424,7 @@ Le seuillage est l'héritage direct de WS-00a : $\hat\sigma$ par MAD sur la band
 seuil **universel** $\lambda = \hat\sigma\sqrt{2\ln N}$ **global** à toutes les bandes de détail,
 l'approximation toujours gardée. Dur et doux.
 ",,,,,,,,0b168c9ecca91723,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,81753f82,code,fr,7fc492a0dbbacf17,"def qmf(lo):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,81753f82,code,fr,7fc492a0dbbacf17,"def qmf(lo):
     """"""Passe-haut d'analyse, convention PyWavelets : g_j = (-1)^(j+1) * h_{n-1-j}.""""""
     return ((-1.0) ** (np.arange(len(lo)) + 1)) * lo[::-1]
 
@@ -55499,7 +55499,7 @@ r_app, (r_H, r_V, r_D) = pywt.dwt2(img0, ONDELETTE_LIB, mode=""periodization"")
 print(f""parite vs pywt.dwt2 : app {np.max(np.abs(app - r_app)):.2e} | ""
       f""cH {np.max(np.abs(cH - r_H)):.2e} | cV {np.max(np.abs(cV - r_V)):.2e} | ""
       f""cD {np.max(np.abs(cD - r_D)):.2e}"")",,,,,,,,7fc492a0dbbacf17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,ee5f5a75,code,fr,8a6392432f94916f,"def sigma_hat_mad(img):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,ee5f5a75,code,fr,8a6392432f94916f,"def sigma_hat_mad(img):
     """"""sigma du bruit par MAD sur la bande diagonale la plus fine (heritage WS-00a).""""""
     coeffs = wavedec2(img, DB4, NIVEAUX)
     hh = coeffs[-1][2]
@@ -55525,7 +55525,7 @@ def denoise_scratch(img, soft):
     kept = sum(int(np.count_nonzero(b)) for det in shrinked[1:] for b in det)
     total = sum(b.size for det in coeffs[1:] for b in det)
     return np.clip(waverec2(shrinked, DB4), 0, 255), kept, total",,,,,,,,8a6392432f94916f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,ea116c93,markdown,fr,080e0d0cec2dd0f9,"## 3. Les estimateurs SOTA — trois façons de choisir le seuil
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,ea116c93,markdown,fr,080e0d0cec2dd0f9,"## 3. Les estimateurs SOTA — trois façons de choisir le seuil
 
 La transformée est réglée une fois pour toutes : db4, 4 niveaux, et la périodisation côté moteur from scratch
 comme côté `pywt` (parité `allclose` en §2). Reste la seule vraie question du débruitage par ondelettes :
@@ -55557,7 +55557,7 @@ reproduit le risque du seuil doux à moins de 1 % près, et s'écarte de plus de
 **Équité** : les trois estimateurs reçoivent le même $\hat\sigma$ (MAD, cellule §2) via `sigma=`,
 `rescale_sigma=False`, et seuillent tous en doux.
 ",,,,,,,,080e0d0cec2dd0f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,e2982a09,code,fr,e48f2df6e4802466,"def sure_lambda(band, sigma):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,e2982a09,code,fr,e48f2df6e4802466,"def sure_lambda(band, sigma):
     """"""Seuil SURE par minimisation du risque de Stein, en O(n log n) par tri.
 
     SURE(t) = n + somme_i min(|d_i|, t)^2 - 2 * #{ |d_i| <= t }   (unites : d/sigma)
@@ -55663,9 +55663,9 @@ def denoise_sure(img, sigma):
     rec = pywt.waverec2(out, ONDELETTE_LIB, mode=""periodization"")
     return np.clip(rec[: img.shape[0], : img.shape[1]], 0, 255), kept, total
 ",,,,,,,,e48f2df6e4802466,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,aea2598c,markdown,fr,161491c63e441cb3,"Un premier tour sur `camera` à $\sigma = 20$, graine 0 — pour vérifier chaque brique avant le banc complet
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,aea2598c,markdown,fr,161491c63e441cb3,"Un premier tour sur `camera` à $\sigma = 20$, graine 0 — pour vérifier chaque brique avant le banc complet
 et regarder ce que chaque estimateur fait du budget de coefficients.",,,,,,,,161491c63e441cb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,91ec484f,code,fr,6875f78205b46adf,"img = IMAGES[""camera""]
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,91ec484f,code,fr,6875f78205b46adf,"img = IMAGES[""camera""]
 noisy = img + 20.0 * np.random.default_rng(0).standard_normal(img.shape)
 sig = sigma_hat_mad(noisy)
 
@@ -55683,14 +55683,14 @@ print(f""{'scratch doux (lambda univ.)':28s} {psnr(img, doux):10.2f}"")
 print(f""{'VisuShrink (skimage, doux)':28s} {psnr(img, visu):10.2f}"")
 print(f""{'SureShrink (main, doux)':28s} {psnr(img, sure):10.2f} {f'{100*ks/ts:.1f}%':>13s}"")
 print(f""{'BayesShrink (skimage, doux)':28s} {psnr(img, bayes):10.2f}"")",,,,,,,,6875f78205b46adf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,0d357815,markdown,fr,ca62e90a65bc72f3,"## 4. Le benchmark complet
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,0d357815,markdown,fr,ca62e90a65bc72f3,"## 4. Le benchmark complet
 
 4 images × 3 sigmas × 3 graines × 5 débruiteurs (+ la référence bruitée). Chaque cellule du tableau est la
 moyenne ± écart-type du PSNR sur les trois graines. La transformée est identique partout ; seuls le seuil et
 sa portée changent d'une ligne à l'autre — à l'extension près, mesurée en §3, qui ne pèse que quelques
 dixièmes de dB.
 ",,,,,,,,ca62e90a65bc72f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,b68850ca,code,fr,3e53c9a469832c9d,"SIGMAS = [10.0, 20.0, 30.0]
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,b68850ca,code,fr,3e53c9a469832c9d,"SIGMAS = [10.0, 20.0, 30.0]
 GRAINES = [0, 1, 7]
 
 def un_tour(img, sigma, graine):
@@ -55732,7 +55732,7 @@ for nom in IMAGES:
             ecarts.append(vals.std())
         print(""  PSNR  | "" + ""  "".join(f""{v:11.2f}"" for v in moyennes))
         print(""  +-    | "" + ""  "".join(f""{v:11.2f}"" for v in ecarts))",,,,,,,,3e53c9a469832c9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,7aa3f2cc,code,fr,a157c8a041007e56,"# --- agregat : moyenne sur les 4 images, par sigma et methode ---
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,7aa3f2cc,code,fr,a157c8a041007e56,"# --- agregat : moyenne sur les 4 images, par sigma et methode ---
 print(f""{'sigma':>6s} | "" + ""  "".join(f""{m:>13s}"" for m in METHODES) + "" |  Bayes - scratch-dur"")
 GAIN_BAYES = {}
 for sg in SIGMAS:
@@ -55748,7 +55748,7 @@ print(""VERDICT (moyenne tous sigmas confondus) :"")
 for m in METHODES:
     vals = [np.mean(RESULTATS[(n, sg, m)]) for n in IMAGES for sg in SIGMAS]
     print(f""  {m:28s} {np.mean(vals):6.2f} dB"")",,,,,,,,a157c8a041007e56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,19589c83,code,fr,184a6f4b52a8bd0b,"# --- figure : PSNR moyen par methode, a chaque regime de bruit ---
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,19589c83,code,fr,184a6f4b52a8bd0b,"# --- figure : PSNR moyen par methode, a chaque regime de bruit ---
 fig, ax = plt.subplots(figsize=(9, 4.8))
 larg, dec = 0.13, np.arange(len(SIGMAS))
 for i, m in enumerate(METHODES):
@@ -55762,11 +55762,11 @@ ax.grid(True, axis=""y"", alpha=0.3)
 ax.legend(ncol=3, fontsize=9)
 plt.tight_layout()
 plt.show()",,,,,,,,184a6f4b52a8bd0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,602b2cd4,markdown,fr,bc0c5f576cd81bfb,"### Duel visuel — `camera`, $\sigma = 20$, graine 0
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,602b2cd4,markdown,fr,bc0c5f576cd81bfb,"### Duel visuel — `camera`, $\sigma = 20$, graine 0
 
 Les PSNR disent *combien* ; les vignettes disent *quoi* : le seuil universel global lisse les textures fines
 (les pavés du fond perdent leur trame), BayesShrink les conserve là où la bande porte du signal.",,,,,,,,bc0c5f576cd81bfb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,5630bc0a,code,fr,42a92838b702e9fc,"def ssim_db(ref, test):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,5630bc0a,code,fr,42a92838b702e9fc,"def ssim_db(ref, test):
     return 100.0 * structural_similarity(ref, test, data_range=255.0)
 
 img = IMAGES[""camera""]
@@ -55786,7 +55786,7 @@ for ax, (titre, v) in zip(axes, [
     ax.axis(""off"")
 plt.tight_layout()
 plt.show()",,,,,,,,42a92838b702e9fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,3548e116,markdown,fr,e70731cd5c836822,"## 5. Ce que le SOTA achète — et ce qu'il n'achète pas
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,3548e116,markdown,fr,e70731cd5c836822,"## 5. Ce que le SOTA achète — et ce qu'il n'achète pas
 
 1. **Le gain vient de l'estimation, pas de la transformée.** Les six lignes du banc partagent la même db4,
    la même pyramide, le même $\hat\sigma$ — et s'étalent pourtant sur plusieurs dB. Entre la baseline
@@ -55811,7 +55811,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,3548e11
    brute, et l'égalité de la formule au risque **réel** du seuil appliqué — sont la mesure que la série exige
    de tout code écrit à la main.
 ",,,,,,,,e70731cd5c836822,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,d76bca4c,markdown,fr,f1702d3319bc1c12,"### Exercice 1 — BayesShrink à la main
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,d76bca4c,markdown,fr,f1702d3319bc1c12,"### Exercice 1 — BayesShrink à la main
 
 scikit-image le cache derrière un appel ; réécrivez-le. Sur les sous-bandes `pywt.wavedec2`, le seuil de
 Chang-Yu-Vetterli d'une bande est $\lambda_B = \hat\sigma^2 / \sqrt{\max(\mathrm{var}(b) - \hat\sigma^2,\; \epsilon)}$.
@@ -55819,7 +55819,7 @@ Chang-Yu-Vetterli d'une bande est $\lambda_B = \hat\sigma^2 / \sqrt{\max(\mathrm
 **Indice** : la variance empirique de la bande se prend sur ses coefficients tels quels (le bruit et le signal
 y sont mélangés — c'est justement le point). Comparez votre PSNR à `denoise_bayes` : la parité attendue est de
 l'ordre du centième de dB.",,,,,,,,f1702d3319bc1c12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,c79cd396,code,fr,98361f194f152c94,"def bayes_lambda_main(band, sigma2, eps=1e-12):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,c79cd396,code,fr,98361f194f152c94,"def bayes_lambda_main(band, sigma2, eps=1e-12):
     """"""Seuil BayesShrink d'une sous-bande, a la main (Chang-Yu-Vetterli 2000).
 
     # Etape 1 : variance empirique des coefficients de la bande
@@ -55835,7 +55835,7 @@ def denoise_bayes_main(img, sigma):
     # TODO etudiant (meme squelette que denoise_sure : wavedec2 -> seuil par bande -> waverec2)
     print(""Exercice a completer"")
     return None",,,,,,,,98361f194f152c94,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,37b2712e,markdown,fr,5c592f9cc592fe2b,"### Exercice 2 — L'ondelette change-t-elle le verdict ?
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,37b2712e,markdown,fr,5c592f9cc592fe2b,"### Exercice 2 — L'ondelette change-t-elle le verdict ?
 
 Le banc est réglé sur db4. Refaites le tour `camera` / $\sigma=20$ avec `sym8` (l'ordre 8 de la famille sym
 donne un filtre de **16 taps**, plus symétrique) des deux côtés à la fois (moteur from scratch via les constantes
@@ -55845,7 +55845,7 @@ publiées *et* lib via `wavelet=""sym8""`).
 doc pywt) ; la structure de `dwt_axis` ne change pas — elle est déjà écrite pour un filtre de longueur
 quelconque (le décalage utilisé est `len(lo)//2`). Le verdict d'adaptativité (BayesShrink vs universel) survit-il
 au changement de base ?",,,,,,,,5c592f9cc592fe2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,484396cc,code,fr,e8d50f9e17115f54,"def un_tour_sym8(img, sigma, graine=0):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,484396cc,code,fr,e8d50f9e17115f54,"def un_tour_sym8(img, sigma, graine=0):
     """"""Meme banc que un_tour, mais ondelette sym8 des deux cotes (lib + from scratch).
 
     # Etape 1 : constantes publiees de sym8 pour le moteur from scratch
@@ -55855,7 +55855,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,484396c
     # TODO etudiant
     print(""Exercice a completer"")
     return None",,,,,,,,e8d50f9e17115f54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,0560ca43,markdown,fr,84db659880e6be0c,"### Exercice 3 — Un meilleur $\hat\sigma$ sur les images à contours dominants
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,0560ca43,markdown,fr,84db659880e6be0c,"### Exercice 3 — Un meilleur $\hat\sigma$ sur les images à contours dominants
 
 Le MAD de la §2 lit la bande diagonale la plus fine — hypothèse : elle est quasi pure bruit. Sur `text`
 (contours fins partout), l'hypothèse est discutable : le signal fuit dans la bande, $\hat\sigma$ est biaisé
@@ -55864,7 +55864,7 @@ vers le haut, tous les seuils suivent. Mesurez-le.
 **Indice** : comparez trois estimateurs — MAD sur HH (le nôtre), MAD médian des trois bandes fines
 (cH, cV, cD du niveau 1), et MAD sur la bande **la moins énergétique** du niveau 1. Tracez $\hat\sigma$
 estimé contre $\sigma$ vrai pour `text` et `camera` : lequel des deux images trahit le biais ?",,,,,,,,84db659880e6be0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,b70a2ca0,code,fr,581411ae893c1456,"def sigma_hat_alternatif(img, strategie=""trois-bandes""):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,b70a2ca0,code,fr,581411ae893c1456,"def sigma_hat_alternatif(img, strategie=""trois-bandes""):
     """"""Estimation de sigma alternative au MAD-HH de la section 2.
 
     # Etape 1 : decomposer et isoler les trois bandes du niveau 1
@@ -55874,7 +55874,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,b70a2ca
     # TODO etudiant
     print(""Exercice a completer"")
     return None",,,,,,,,581411ae893c1456,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,a980c3f1,markdown,fr,50c4d50531015d88,"## Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,a980c3f1,markdown,fr,50c4d50531015d88,"## Conclusion
 
 | Politique de seuil | Portée | Ce que le banc en dit |
 |---|---|---|
@@ -58008,7 +58008,7 @@ if pertes_finales is None or meilleur_lr is None:
 else:
     print(""Exercice 3 : balayage correct ="", verifier_balayage(pertes_finales, meilleur_lr))
 ",,,,,,,,c46c9871fd3c3fe8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,e1c0de01,markdown,fr,b86b74a201180638,"### Le même mot, deux conventions : l'extension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,e1c0de01,markdown,fr,b86b74a201180638,"### Le même mot, deux conventions : l'extension
 
 Le banc compare deux moteurs, et les deux n'utilisent pas la même extension du signal :
 notre moteur from scratch impose la **périodisation** (convention WS-00a/WS-00b, celle de `pywt` en
@@ -58021,7 +58021,7 @@ bandes de détail, donc du seuil. La cellule ci-dessous mesure l'ampleur de l'é
 **la même** règle de seuil (universel, dur) appliquée aux **deux** extensions.
 
 ",,,,,,,,b86b74a201180638,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,e1c0de02,code,fr,26647c22e7219d1e,"# --- controle : l'extension n'est pas la meme des deux cotes (from scratch vs lib) ---
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,e1c0de02,code,fr,26647c22e7219d1e,"# --- controle : l'extension n'est pas la meme des deux cotes (from scratch vs lib) ---
 def univ_pywt(im, mode, lam):
     """"""Seuil universel (regle de la baseline) sur les coefficients pywt, extension au choix.""""""
     co = pywt.wavedec2(im, ONDELETTE_LIB, mode=mode, level=NIVEAUX)
@@ -93977,16 +93977,16 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00c-Scattering-from-scratch-Python.ipy
 4. Un décalage de 2 px change presque tous les pixels, donc presque tout le descripteur — la sonde ne reconnaît plus rien. Le scattering, invariant par construction à la fenêtre près, ne voit qu'une migration d'énergie entre cellules voisines : 0,825 → 0,760 (§6).
 
 </details>",,,,,,,,20845195708357f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,g52-ml19-lecture-parite,markdown,fr,1b516d577ea5926f,"**Lecture du contrôle.** L'erreur de reconstruction (3,98e-13) et les écarts à `pywt.dwt2` (au plus 2,27e-13 sur l'approximation) restent au niveau de l'arrondi flottant : le moteur *from scratch* calcule bien la même transformée que PyWavelets, ce qui isole le seuil comme seule variable du banc.",,,,,,,,1b516d577ea5926f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,g52-ml19-lecture-agregat,markdown,fr,05f945260765eb8b,"**Lecture du banc.** Sur la moyenne des quatre images, les deux estimateurs par sous-bande dominent à chaque sigma (par exemple 33,35 dB pour SureShrink et 33,18 dB pour BayesShrink à $\sigma=10$, contre 30,19 dB pour le seuil universel dur). Le gain de BayesShrink sur la baseline *from scratch* se resserre quand le bruit croît : +2,99, +2,30 puis +2,16 dB.",,,,,,,,05f945260765eb8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,40d88999,markdown,fr,1d7a82db2eaf5406,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,g52-ml19-lecture-parite,markdown,fr,1b516d577ea5926f,"**Lecture du contrôle.** L'erreur de reconstruction (3,98e-13) et les écarts à `pywt.dwt2` (au plus 2,27e-13 sur l'approximation) restent au niveau de l'arrondi flottant : le moteur *from scratch* calcule bien la même transformée que PyWavelets, ce qui isole le seuil comme seule variable du banc.",,,,,,,,1b516d577ea5926f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,g52-ml19-lecture-agregat,markdown,fr,05f945260765eb8b,"**Lecture du banc.** Sur la moyenne des quatre images, les deux estimateurs par sous-bande dominent à chaque sigma (par exemple 33,35 dB pour SureShrink et 33,18 dB pour BayesShrink à $\sigma=10$, contre 30,19 dB pour le seuil universel dur). Le gain de BayesShrink sur la baseline *from scratch* se resserre quand le bruit croît : +2,99, +2,30 puis +2,16 dB.",,,,,,,,05f945260765eb8b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,40d88999,markdown,fr,1d7a82db2eaf5406,"## À retenir
 
 1. À transformée identique (db4, 4 niveaux, validée contre PyWavelets et adjoint exact — parité à 4·10⁻¹³), **tout l'écart de débruitage vient de l'estimation du seuil** : le seul écart de moteur du banc est l'extension (périodisation contre symmetric : 26,21 contre 26,47 dB, soit 0,25 dB — une fraction des 2-3 dB en jeu).
 2. Le verdict moyen du banc : bruité 22,95 dB, baseline from scratch dur 28,13, **SureShrink à la main 30,73, BayesShrink 30,62** — les deux estimateurs par sous-bande occupent le haut, tous les seuils globaux le bas (§4).
 3. SureShrink, écrit ici parce que scikit-image ne le fournit pas, est **validé deux fois** : la formule vectorisée retrouve la force brute (2,035 contre 2,035), et E[SURE] colle au risque réel du seuil doux à **0,5 %** près quand elle rate celui du seuil dur de 67,5 % — la formule est écrite pour l'opérateur doux, on seuille donc en doux (§3).
 4. L'adaptativité est le levier : BayesShrink gagne **+2,99 / +2,30 / +2,16 dB** sur la baseline à σ = 10/20/30, en resserrant le seuil exactement là où la variance empirique atteste du signal (§4).
 5. Sur un tour (camera, σ=20, graine 0) : scratch dur 26,21 dB (0,7 % des coefficients gardés), SureShrink 28,45 (13,1 %), BayesShrink 28,34 — et σ̂ MAD = 20,83 pour un vrai 20,00 (§3).",,,,,,,,1d7a82db2eaf5406,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,6fbb4d08,markdown,fr,d22258c532694dee,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,6fbb4d08,markdown,fr,d22258c532694dee,"## Vérifiez votre compréhension
 
 1. Pourquoi peut-on dire que ce banc mesure des estimateurs et non des moteurs ?
 2. Le SURE de Donoho-Johnstone est écrit pour un opérateur précis. Lequel, et comment la cellule de validation le prouve-t-elle ?
@@ -94001,7 +94001,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,6fbb4d0
 4. Le MAD lit la bande diagonale la plus fine en supposant qu'elle est quasi pure bruit ; sur `text`, les contours fins **fuitent dans la bande**, σ̂ est biaisé vers le haut, et tous les seuils suivent.
 
 </details>",,,,,,,,d22258c532694dee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-01-Denoising-SOTA-Python.ipynb,2c62f285,markdown,fr,43714c5d0475d515,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb,2c62f285,markdown,fr,43714c5d0475d515,"## Pour aller plus loin
 
 - **Carnet suivant** : [WS-02 — Scattering SOTA](WS-02-Scattering-SOTA-Python.ipynb) — kymatio contre le moteur from scratch, mêmes données, même classifieur.
 - **Références** : la Conclusion de ce carnet porte les références complètes — Donoho & Johnstone (Biometrika, 1994), Chang, Yu & Vetterli (IEEE TIP, 2000), documentations `pywt` et `skimage.restoration`.
