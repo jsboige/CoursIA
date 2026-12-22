@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 97719a64c682030236d15bfc407f358ffd3122f2
-csharp_sha: b4fa818856f6da07b8cfaf0eaf0e4d900deea762
-content_python_sha: 9c3c8e55bffae7cf596fdc22e8482a0957d0069aa31a02f0cd9d90bb0bb515b4
-content_csharp_sha: 1dd45c35ae0dfa5cb71c3833e7280f53ceac749e6cd9a0c85b3fb7105c64f7d5
+python_sha: 599da1f998c66be9e8635b4ff363975e22094780
+csharp_sha: a39358299c692d68b63468f8247cd9babf52eb75
+content_python_sha: c6c548886f0fc52bb6c5cef594f04134453bc25d36b59d33af3f64e338e1faaa
+content_csharp_sha: c05e6bfbc594bf28da88158b5696c23d9dbebf85142732d642ceaad9b1b40343
 reason: Des deux cotes chaque coup est mis a jour quand la main revient au joueur,
   sur le maximum des seules cases libres, puis le dernier coup recoit la recompense
   finale, et l observation place les pions de l observateur dans le premier canal.

@@ -1,8 +1,8 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: d254318037fcca49f391b44071124081cddf1056
+python_sha: e86b7e124608e64e5e1e06e8e0a94bccde022c11
 csharp_sha: 67a1a85b466c60cb463113fd7bc7761159b0aa17
-content_python_sha: 3328cf6509760eb3291366c49ba902454050e486e3b2e2fc187e68bc938c8771
+content_python_sha: 52f0701bd2d86c1d277f903a3c719a165818d9bfe2b9209244196ce37033662c
 content_csharp_sha: 355d517c3f92516cab0842ed019a3a86eae9a8b0f8eefc077490f938230aa2f5
 reason: Seul le Python change, le C# enoncait deja la perte quantile sur la cible
   moins la prediction (exercice 1) et la CVaR avec une fraction de la masse de l atome
