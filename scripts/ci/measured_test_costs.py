@@ -39,6 +39,29 @@ mesure du corpus, le nombre de fichiers qu'il a couverts, et la MESURE dont
 vient ce total. Sans ancre, la table n'est pas un tableau de mesures, c'est
 une estimation deguisee.
 
+**Les fichiers ambiants.** Un test dont la duree depend de l'ETAT de la
+machine qui l'a joue -- appel a l'API GitHub, lecture de `origin/main`,
+parcours des worktrees -- ne donne pas la meme duree sur un runner CI neuf.
+Sa mesure locale n'est donc pas transportable : le fichier est ecarte de la
+table ET de l'ancre, et il est inscrit dans `excluded_files` pour etre relu a
+la main.
+
+Un fichier ecarte n'est pas pour autant un fichier gratuit : il porte un
+**cout realiste** (`ambient_files`), le cout MOYEN mesure d'un fichier du
+corpus (ancre / nombre de fichiers). Ce cout est **hors du budget residuel** :
+les fichiers ambiants ne consomment pas la part des fichiers non mesures,
+sinon ils se repartiraient entre eux un budget qui ne les couvre pas. Le
+contrat de l'ancre devient donc : la somme des poids de la population
+**transportable** reproduit exactement l'ancre ; les fichiers ambiants y
+ajoutent leur cout realiste, et leur duree locale -- non transportable --
+n'entre dans aucun des deux.
+
+La detection vise un **APPEL**, pas un mot : un fichier dont les DONNEES
+mentionnent `api.github.com` n'est pas un fichier qui interroge l'API. Le
+motif lit l'arbre syntaxique du test et ne retient que les appels dont les
+arguments nomment un etat vivant (`origin/...`), la CLI GitHub (`gh`), une
+commande git qui touche le reseau, ou une URL de l'API GitHub.
+
 **D'ou vient l'ancre.** Deux voies, et la table dit laquelle elle a prise :
 
 - le **rapport lui-meme** : un rapport `--durations=0` qui couvre TOUT le
@@ -70,6 +93,7 @@ Lecture seule par defaut : ce module n'ecrit que sur demande explicite
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -86,20 +110,39 @@ SEUIL_TABLE = 1.0
 #: Marqueurs d'un test dont la duree depend de l'ETAT AMBIANT de la machine
 #: qui l'a joue : appel reel a l'API GitHub, lecture du journal local, parcours
 #: des worktrees locaux. Une telle mesure ne se transporte pas sur un runner
-#: CI neuf : elle est exclue de la table ET de l'ancre. Detection heuristique
-#: (le source du test est lu) : la liste des exclus est inscrite dans la table,
-#: pour etre relue a la main.
-AMBIENT = re.compile(
-    r"""(?ix)
-    ( \bgh \s (pr|issue|api|run)\b            # la CLI GitHub sur donnees vives
-    | api\.github\.com                        # l'API REST GitHub
-    | merge_ready | prune_merged_worktrees    # outils lisant l'etat des PR
-    | pick_idle_grain | pick_lane_record      # lecteurs de journal local
-    | lane_claim                              # claims d'issue/PR vivants
-    | slot_reservation | adjoint_prevalidation
-    | anti_entropy_register )                 # tableau local / journal
-    """
-)
+#: CI neuf : elle est exclue de la table ET de l'ancre. Detection par
+#: l'ARBRE SYNTAXIQUE (le motif vise un APPEL, pas un mot) : la liste des
+#: exclus est inscrite dans la table, pour etre relue a la main.
+
+#: Une reference a un etat VIVANT du clone : `origin/main`, `origin/<branche>`.
+#: Le fichier lit un etat que le runner ne garantit pas (la reference peut y
+#: etre absente, ou perime), et sa duree en depend.
+REF_CLOONE = re.compile(r"\borigin/[\w./-]+")
+
+#: Les appels qui lancent une commande : c'est la que se trouve le `gh` ou le
+#: `git` d'un test qui interroge l'etat vivant.
+APPELS_SOUS_PROCESSUS = frozenset({
+    "subprocess.run", "subprocess.check_output", "subprocess.check_call",
+    "subprocess.call", "subprocess.Popen", "os.system", "os.popen",
+})
+
+#: Les sous-commandes git qui touchent le reseau ou l'etat local du clone.
+GIT_ETAT = frozenset({
+    "fetch", "pull", "clone", "ls-remote", "remote", "worktree", "stash",
+})
+
+#: Les appels HTTP : une URL de l'API GitHub y est une donnee VIVE.
+APPELS_HTTP = ("requests.", "httpx.", "urllib.", "urlopen", "session.", "http.")
+
+#: Les callees qui ne-font-que-porter une DONNEE : y ecrire une reference de
+#: clone ne dit rien de l'etat lu (un fichier de test peut inscrire
+#: `origin/main` dans une fixture sans jamais interroger le clone).
+APPELS_DONNEES = frozenset({
+    "write_text", "write_bytes", "read_text", "read_bytes", "open",
+    "join", "format", "dumps", "loads", "split", "strip", "replace",
+    "startswith", "endswith", "assertEqual", "assertIn", "assertNotIn",
+    "assertTrue", "assertFalse", "assertRegex", "assert_",
+})
 
 #: Une ligne du rapport pytest `--durations` : duree, phase, nodeid.
 DUREE_LIGNE = re.compile(
@@ -128,7 +171,7 @@ def parse_durations(texte: str) -> dict[str, float]:
 
 
 def load_measure(repo_root: Path, relpath: str = COST_TABLE_RELPATH) -> dict:
-    """La table COMPLETE : durees tabulees, ancre et provenance.
+    """La table COMPLETE : durees tabulees, couts ambiants, ancre et provenance.
 
     Retourne un dict vide si la table est absente ou illisible. La charge utile
     n'est un objet JSON que si elle porte une cle `files` : une liste (ou un
@@ -144,15 +187,23 @@ def load_measure(repo_root: Path, relpath: str = COST_TABLE_RELPATH) -> dict:
     fichiers = donnees.get("files")
     if not isinstance(fichiers, dict):
         return {}
-    table: dict[str, float] = {}
-    for rel, valeur in fichiers.items():
+    mesure = dict(donnees)
+    mesure["files"] = _durees(fichiers)
+    mesure["ambient_files"] = _durees(donnees.get("ambient_files"))
+    return mesure
+
+
+def _durees(source: object) -> dict[str, float]:
+    """Les durees d'un objet JSON : les valeurs non numeriques sont ignorees."""
+    if not isinstance(source, dict):
+        return {}
+    durees: dict[str, float] = {}
+    for rel, valeur in source.items():
         try:
-            table[str(rel)] = float(valeur)
+            durees[str(rel)] = float(valeur)
         except (TypeError, ValueError):
             continue
-    mesure = dict(donnees)
-    mesure["files"] = table
-    return mesure
+    return durees
 
 
 def load_table(repo_root: Path, relpath: str = COST_TABLE_RELPATH) -> dict[str, float]:
@@ -175,6 +226,7 @@ def write_table(
     corpus_files: int | None = None,
     corpus_total_source: str | None = None,
     excluded_files: list[str] | None = None,
+    ambient_costs: dict[str, float] | None = None,
 ) -> Path:
     """Ecrit la table de couts avec sa provenance et son ancre.
 
@@ -187,6 +239,10 @@ def write_table(
     une ancre sans provenance n'est pas une mesure.
     `excluded_files` nomme les fichiers ecartees pour dependance a l'etat
     ambiant : la liste est dans la table, pour etre relue a la main.
+    `ambient_costs` porte le cout REALISTE de chacun de ces fichiers : il
+    est inscrit dans la table (`ambient_files`) pour que le poids d'un
+    fichier ecarte soit une donnee lisible, et non une part du budget
+    residuel des autres.
     """
     chemin = repo_root / relpath
     chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -204,6 +260,10 @@ def write_table(
         charge["corpus_total_source"] = corpus_total_source
     if excluded_files:
         charge["excluded_files"] = sorted(excluded_files)
+    if ambient_costs:
+        charge["ambient_files"] = {
+            rel: round(float(valeur), 3) for rel, valeur in sorted(ambient_costs.items())
+        }
     texte = json.dumps(charge, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     with chemin.open("w", encoding="utf-8", newline="\n") as sortie:
         sortie.write(texte)
@@ -276,20 +336,85 @@ def _taille(repo_root: Path, rel: str) -> int:
         return 0
 
 
+def _nom_appel(func: ast.AST) -> str:
+    """Le nom pointu de l'appel : `subprocess.run`, `requests.get`, `cas.findings`."""
+    try:
+        return ast.unparse(func)
+    except (AttributeError, ValueError):  # pragma: no cover - defensive
+        return ""
+
+
+def _litteraux(noeud: ast.AST) -> list[str]:
+    """Les chaines litterales d'un sous-arbre (les arguments d'un appel)."""
+    return [
+        n.value
+        for n in ast.walk(noeud)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    ]
+
+
+def _appel_ambiant(noeud: ast.Call) -> bool:
+    """Cet APPEL interroge-t-il un etat vivant de la machine ?
+
+    Quatre motifs, tous portes par un appel :
+
+    1. la commande lancee est la CLI GitHub (`gh`) : donnees vives ;
+    2. la commande lancee est un `git` qui touche le reseau ou l'etat local
+       (`fetch`, `pull`, `clone`, `ls-remote`, `remote`, `worktree`, `stash`),
+       ou qui lit une reference du clone (`origin/...`) ;
+    3. l'appel est HTTP et son URL est celle de l'API GitHub ;
+    4. un argument nomme une reference du clone (`origin/main`) ET le callee
+       n'est pas un simple porteur de donnees : le fichier interroge alors un
+       etat que le runner ne garantit pas.
+
+    Un MOTIF qui n'est qu'une DONNEE n'eclaire rien : un fichier de test dont
+    les fixtures contiennent `api.github.com` n'interroge pas l'API.
+    """
+    arguments = list(noeud.args) + [kw.value for kw in noeud.keywords]
+    litteraux = [s for argument in arguments for s in _litteraux(argument)]
+    nom = _nom_appel(noeud.func)
+    if nom in APPELS_SOUS_PROCESSUS:
+        commande = [s for argument in arguments[:1] for s in _litteraux(argument)]
+        if "gh" in commande:
+            return True
+        if "git" in commande and (
+            any(s in GIT_ETAT for s in commande)
+            or any(REF_CLOONE.search(s) for s in commande)
+        ):
+            return True
+    if nom.startswith(APPELS_HTTP) and any("api.github.com" in s for s in litteraux):
+        return True
+    if nom.rsplit(".", 1)[-1] not in APPELS_DONNEES:
+        if any(REF_CLOONE.search(s) for s in litteraux):
+            return True
+    return False
+
+
 def est_ambiant(repo_root: Path, rel: str) -> bool:
     """La duree mesuree de ce fichier depend-elle de l'etat de la machine ?
 
-    Detection heuristique : le source du test est lu et cherche. Un test qui
-    appelle l'API GitHub, lit le journal local ou parcours les worktrees de
-    la machine ne donne pas la meme duree sur un runner CI neuf -- sa mesure
-    ne doit donc ni entrer dans la table, ni dans l'ancre du corpus.
+    Detection par l'ARBRE SYNTAXIQUE : le source du test est lu et PARSE, et
+    seuls les APPELS qui interrogent un etat vivant sont retenus. Un test qui
+    appelle l'API GitHub, lit `origin/main` ou lance un `git fetch` ne donne
+    pas la meme duree sur un runner CI neuf -- sa mesure ne doit donc ni
+    entrer dans la table, ni dans l'ancre du corpus.
+
+    Un fichier illisible ou illisible comme Python n'est jamais ambient : on
+    ne retire pas un fichier de la mesure sur une faute de lecture.
     """
     chemin = repo_root / rel
     try:
-        texte = chemin.read_text(encoding="utf-8", errors="replace")
+        source = chemin.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return False
-    return AMBIENT.search(texte) is not None
+    try:
+        arbre = ast.parse(source)
+    except SyntaxError:
+        return False
+    for noeud in ast.walk(arbre):
+        if isinstance(noeud, ast.Call) and _appel_ambiant(noeud):
+            return True
+    return False
 
 
 def weights(
@@ -305,6 +430,15 @@ def weights(
     tabulees -- repartie au prorata de la taille. La somme des poids
     reproduit alors exactement le total mesure du corpus.
 
+    Les fichiers **ambiants** (ceux dont la duree locale ne se transporte
+    pas) portent leur **cout realiste** inscrit dans la table
+    (`ambient_files`), et ils ne consomment PAS le budget residuel : sans
+    cela, un fichier ecarte se verrait attribuer une part -- infime -- du
+    budget des autres, et `scripts/tests/test_pr_gate.py` passerait de
+    415 s a 1,6 s (revue du 22/12 sur #33593). Le contrat de l'ancre porte
+    donc sur la population **transportable** ; les fichiers ambiants y
+    ajoutent leur cout, hors du budget residuel.
+
     Avec table **sans ancre** : le repli historique par modele lineaire
     ajuste sur les fichiers tabules. Ce repli est BIAISE (il extrapole le
     cout fixe des fichiers lents a tous les fichiers) : il ne vaut qu'un
@@ -314,14 +448,20 @@ def weights(
     table = mesure.get("files", {})
     if not table:
         return {rel: float(_taille(repo_root, rel)) for rel in files}
+    ambiants = mesure.get("ambient_files", {}) or {}
     poids: dict[str, float] = {}
     budget = _budget_residuel(mesure, table)
     if budget is not None:
-        autres = [rel for rel in files if rel not in table]
+        autres = [
+            rel for rel in files
+            if rel not in table and rel not in ambiants
+        ]
         octets = sum(_taille(repo_root, rel) for rel in autres)
         for rel in files:
             if rel in table:
                 poids[rel] = table[rel]
+            elif rel in ambiants:
+                poids[rel] = float(ambiants[rel])
             elif octets > 0:
                 poids[rel] = budget * _taille(repo_root, rel) / octets
             else:
@@ -331,6 +471,8 @@ def weights(
     for rel in files:
         if rel in table:
             poids[rel] = table[rel]
+        elif rel in ambiants:
+            poids[rel] = float(ambiants[rel])
         else:
             poids[rel] = intercept + pente * _taille(repo_root, rel)
     return poids
@@ -520,21 +662,29 @@ def main(argv: list[str] | None = None) -> int:
         ancre = float(args.corpus_total_seconds)
         source_ancre = args.corpus_total_source
     tabules = {rel: valeur for rel, valeur in totaux.items() if valeur >= SEUIL_TABLE}
+    effectif = args.corpus_files if args.corpus_files else len(totaux)
+    # Le cout REALISTE d'un fichier ecarte : le cout MOYEN mesure d'un
+    # fichier du corpus (ancre / effectif). C'est une mesure, pas un modele,
+    # et elle est HORS du budget residuel : les fichiers ambiants ne se
+    # repartissent pas le budget des autres.
+    cout_ambiant = (ancre / effectif) if effectif else 0.0
     chemin = write_table(
         repo_root,
         tabules,
         source,
         args.cost_table,
         corpus_total_seconds=ancre,
-        corpus_files=args.corpus_files if args.corpus_files else len(totaux),
+        corpus_files=effectif,
         corpus_total_source=source_ancre,
         excluded_files=exclus,
+        ambient_costs={rel: cout_ambiant for rel in exclus} if exclus else None,
     )
     print(
         f"table ecrite : {chemin} ({len(tabules)} fichier(s) tabules, "
         f"{sum(tabules.values()):.1f} s -- ancre {ancre:.1f} s sur "
-        f"{args.corpus_files if args.corpus_files else len(totaux)} fichier(s)"
-        + (f", {len(exclus)} ecarte(s) pour dependance ambiante" if exclus else "")
+        f"{effectif} fichier(s)"
+        + (f", {len(exclus)} ecarte(s) pour dependance ambiante "
+           f"(cout retenu {cout_ambiant:.2f} s par fichier)" if exclus else "")
         + ")"
     )
     print(f"  provenance de l'ancre : {source_ancre}")

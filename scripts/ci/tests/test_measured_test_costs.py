@@ -307,13 +307,148 @@ def test_une_ancre_non_numerique_est_ignoree(tmp_path):
 
 
 def test_est_ambiant_detecte_un_test_qui_appelle_l_api_github(tmp_path):
+    """Un APPEL HTTP sur l'API GitHub : le fichier est ambiant."""
     (tmp_path / "ambiant.py").write_text(
-        "def test_x():\n    assert 'api.github.com' in URL\n", encoding="utf-8"
+        "import requests\n"
+        "def test_x():\n"
+        "    assert requests.get('https://api.github.com/repos/x/y').status_code == 200\n",
+        encoding="utf-8",
     )
     (tmp_path / "pur.py").write_text("def test_y():\n    assert 1 == 1\n", encoding="utf-8")
     assert mod.est_ambiant(tmp_path, "ambiant.py") is True
     assert mod.est_ambiant(tmp_path, "pur.py") is False
     assert mod.est_ambiant(tmp_path, "absent.py") is False
+
+
+def test_est_ambiant_ignore_une_donnee_qui_porte_le_mot(tmp_path):
+    """Une DONNEE qui contient `api.github.com` n'est pas un appel a l'API.
+
+    C'est le faux positif que la revue a releve sur le test de la PR
+    elle-meme : le motif cherchait un MOT dans le source, il voyait donc un
+    test dont les fixtures mentionnaient l'API sans jamais l'interroger.
+    """
+    (tmp_path / "donnee.py").write_text(
+        "URL = 'https://api.github.com/repos/x/y'\n"
+        "def test_x():\n"
+        "    assert URL.startswith('https://')\n",
+        encoding="utf-8",
+    )
+    assert mod.est_ambiant(tmp_path, "donnee.py") is False
+
+
+def test_est_ambiant_voit_un_test_qui_lit_origin_main(tmp_path):
+    """Un test qui lit `origin/main` lit un etat que le runner ne garantit pas.
+
+    C'est le faux negatif que la revue a releve : le motif ne voyait ni les
+    appels de commande git, ni les references du clone.
+    """
+    (tmp_path / "lit.py").write_text(
+        "def test_x():\n    problemes = cas.findings('origin/main')\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "commande.py").write_text(
+        "import subprocess\n"
+        "def test_y():\n"
+        "    subprocess.run(['git', 'show', 'origin/main:README.md'], check=True)\n",
+        encoding="utf-8",
+    )
+    assert mod.est_ambiant(tmp_path, "lit.py") is True
+    assert mod.est_ambiant(tmp_path, "commande.py") is True
+
+
+def test_est_ambiant_voit_la_cli_github_et_les_commandes_git(tmp_path):
+    """`gh` sur donnees vives, `git fetch` sur le reseau : ambiant."""
+    (tmp_path / "gh.py").write_text(
+        "import subprocess\n"
+        "def test_x():\n"
+        "    subprocess.run(['gh', 'api', 'repos/x/y'], check=True)\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "git.py").write_text(
+        "import subprocess\n"
+        "def test_y():\n"
+        "    subprocess.run(['git', 'fetch', 'origin', 'main'], check=True)\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "pur.py").write_text(
+        "import subprocess\n"
+        "def test_z():\n"
+        "    subprocess.run(['python', '-c', 'print(1)'], check=True)\n",
+        encoding="utf-8",
+    )
+    assert mod.est_ambiant(tmp_path, "gh.py") is True
+    assert mod.est_ambiant(tmp_path, "git.py") is True
+    assert mod.est_ambiant(tmp_path, "pur.py") is False
+
+
+def test_un_fichier_ambiant_recoit_un_cout_realiste_hors_du_budget_residuel(tmp_path):
+    """Le cout d'un fichier ecarte est donne, et ne mange pas le budget des autres.
+
+    Avant la correction, un fichier ecarte se partagent le budget residuel :
+    `scripts/tests/test_pr_gate.py` (415 s mesurees) y prenait 1,6 s, et les
+    229 fichiers ecartees recevaient 67,8 s ensemble au lieu de leur cout
+    reeliste (revue du 22/12 sur #33593).
+    """
+    (tmp_path / "mesure.py").write_bytes(b"x" * 100)
+    (tmp_path / "ambiant.py").write_bytes(b"x" * 100)
+    (tmp_path / "a.py").write_bytes(b"x" * 300)
+    mod.write_table(
+        tmp_path,
+        {"mesure.py": 60.0},
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=100.0,
+        corpus_files=3,
+        excluded_files=["ambiant.py"],
+        ambient_costs={"ambiant.py": 20.0},
+    )
+    poids = mod.weights(["mesure.py", "ambiant.py", "a.py"], tmp_path, "table.json")
+    assert poids["mesure.py"] == 60.0
+    # Le cout realiste de l'ambiant : 20 s, et pas une part du residuel.
+    assert poids["ambiant.py"] == 20.0
+    # Le residuel (40 s) ne se partage qu'entre les fichiers non mesures et
+    # non ambiants : ici le seul est `a.py`, qui le recoit en entier.
+    assert poids["a.py"] == 40.0
+    # La population TRANSPORTABLE reproduit exactement l'ancre ; le cout de
+    # l'ambiant s'y ajoute, hors du budget residuel.
+    assert abs(60.0 + 40.0 - 100.0) < 1e-6
+    assert abs(sum(poids.values()) - 120.0) < 1e-6
+
+
+def test_la_cli_inscrit_le_cout_realiste_des_fichiers_ambiants(tmp_path):
+    """La CLI inscrit le cout moyen mesure du corpus pour chaque fichier ecarte.
+
+    Le cout retenu est `ancre / effectif` : le cout MOYEN MESURE d'un fichier
+    du corpus. C'est une mesure, pas un modele, et elle est lisible dans la
+    table (section `ambient_files`).
+    """
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "5.00s call scripts/tests/test_ambiant.py::test_x\n"
+        "3.00s call scripts/tests/test_pur.py::test_y\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_ambiant.py").write_text(
+        "import subprocess\n"
+        "def test_x():\n"
+        "    subprocess.run(['gh', 'api', 'repos/x/y'], check=True)\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+            "--exclude-ambiant",
+        ]
+    )
+    assert code == 0
+    donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
+    assert donnees["ambient_files"] == {"scripts/tests/test_ambiant.py": 3.0}
 
 
 def test_la_cli_inscrit_l_ancre_et_le_seuil_de_table(tmp_path):
@@ -348,7 +483,10 @@ def test_la_cli_ecarte_les_fichiers_ambiants_de_l_ancre(tmp_path):
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts/tests").mkdir(parents=True)
     (tmp_path / "scripts/tests/test_ambiant.py").write_text(
-        "def test_x():\n    assert 'api.github.com' in URL\n", encoding="utf-8"
+        "import requests\n"
+        "def test_x():\n"
+        "    requests.get('https://api.github.com/repos/x/y')\n",
+        encoding="utf-8",
     )
     rapport = tmp_path / "rapport.txt"
     rapport.write_text(
