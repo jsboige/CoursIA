@@ -49,6 +49,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import json
 import re
 import subprocess
@@ -62,17 +63,61 @@ FOUR_SUBSERIES = {
     "Biologie": "Biologie",
     "InformationCalcul": "Informatique",
 }
-EXCLUDED_DIR_NAMES = {"_archive", "CaseStudies"}
+EXCLUDED_DIR_NAMES = {"_archive", "CaseStudies", "ext_tools", "libs", "scripts"}
 EXCLUDED_PREFIXES = ("QuantConnect",)
 PLAN_MARKER_PATTERN = re.compile(r"\b(?:plan|reprise)\b", re.IGNORECASE)
+
+
+def _tracked_notebook_paths(root: Path) -> set[Path] | None:
+    """Retourne les carnets suivis, ou None hors d'un worktree Git utilisable."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--", "MyIA.AI.Notebooks"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return {
+        (root / path).resolve()
+        for path in result.stdout.split("\0")
+        if path.endswith(NOTEBOOK_SUFFIXES)
+    }
 
 
 def _is_notebook(path: Path) -> bool:
     return path.is_file() and path.suffix in NOTEBOOK_SUFFIXES
 
 
-def _notebooks_in(directory: Path) -> list[Path]:
-    return sorted(p for p in directory.iterdir() if _is_notebook(p)) if directory.is_dir() else []
+def _notebooks_in(
+    directory: Path, tracked_notebooks: set[Path] | None = None
+) -> list[Path]:
+    if not directory.is_dir():
+        return []
+    return sorted(
+        path
+        for path in directory.iterdir()
+        if _is_notebook(path)
+        and (tracked_notebooks is None or path.resolve() in tracked_notebooks)
+    )
+
+
+def _all_notebooks_in(
+    directory: Path, tracked_notebooks: set[Path] | None = None
+) -> list[Path]:
+    if not directory.is_dir():
+        return []
+    return sorted(
+        path
+        for path in directory.rglob("*.ipynb")
+        if _is_notebook(path)
+        and (tracked_notebooks is None or path.resolve() in tracked_notebooks)
+    )
 
 
 def _current_commit(root: Path) -> str:
@@ -90,7 +135,9 @@ def _current_commit(root: Path) -> str:
         return "inconnu"
 
 
-def _measure_criterion_1(root: Path) -> dict:
+def _measure_criterion_1(
+    root: Path, tracked_notebooks: set[Path] | None = None
+) -> dict:
     symbolic = root / "MyIA.AI.Notebooks" / "SymbolicAI"
     if not symbolic.is_dir():
         return {
@@ -102,12 +149,20 @@ def _measure_criterion_1(root: Path) -> dict:
         }
     series = []
     for entry in sorted(symbolic.iterdir(), key=lambda p: p.name.lower()):
-        if not entry.is_dir() or entry.name.startswith((".", "_")):
+        if (
+            not entry.is_dir()
+            or entry.name.startswith((".", "_"))
+            or entry.name in EXCLUDED_DIR_NAMES
+            or entry.name.startswith(EXCLUDED_PREFIXES)
+        ):
+            continue
+        notebooks = _all_notebooks_in(entry, tracked_notebooks)
+        if not notebooks:
             continue
         series.append(
             {
                 "serie": entry.name,
-                "carnets": len(_notebooks_in(entry)),
+                "carnets": len(notebooks),
                 "readme": (entry / "README.md").is_file(),
             }
         )
@@ -125,7 +180,9 @@ def _measure_criterion_1(root: Path) -> dict:
     }
 
 
-def _measure_criterion_2(root: Path) -> dict:
+def _measure_criterion_2(
+    root: Path, tracked_notebooks: set[Path] | None = None
+) -> dict:
     hub = root / "MyIA.AI.Notebooks" / "SciencesCalcul"
     if not hub.is_dir():
         return {
@@ -142,7 +199,7 @@ def _measure_criterion_2(root: Path) -> dict:
         if directory is not None:
             found[wanted] = sum(
                 1
-                for notebook in directory.rglob("*.ipynb")
+                for notebook in _all_notebooks_in(directory, tracked_notebooks)
                 if not {"_archive", ".ipynb_checkpoints"}.intersection(
                     notebook.relative_to(directory).parts[:-1]
                 )
@@ -176,8 +233,10 @@ def _has_plan_marker(directory: Path) -> bool:
     return False
 
 
-def _iter_leaf_notebook_dirs(base: Path):
-    """Repertoires feuilles portant des carnets, hors exclusions du body."""
+def _iter_dirs_with_direct_notebooks(
+    base: Path, tracked_notebooks: set[Path] | None = None
+) -> Iterator[Path]:
+    """Parcours les repertoires portant des carnets, proxy et non classification de famille."""
     if not base.is_dir():
         return
     for entry in sorted(base.iterdir(), key=lambda p: p.name.lower()):
@@ -185,16 +244,18 @@ def _iter_leaf_notebook_dirs(base: Path):
             continue
         if entry.name in EXCLUDED_DIR_NAMES or entry.name.startswith(EXCLUDED_PREFIXES):
             continue
-        if _notebooks_in(entry):
+        if _notebooks_in(entry, tracked_notebooks):
             yield entry
-        yield from _iter_leaf_notebook_dirs(entry)
+        yield from _iter_dirs_with_direct_notebooks(entry, tracked_notebooks)
 
 
-def _measure_criterion_3(root: Path) -> dict:
+def _measure_criterion_3(
+    root: Path, tracked_notebooks: set[Path] | None = None
+) -> dict:
     base = root / "MyIA.AI.Notebooks"
     petites = []
-    for directory in _iter_leaf_notebook_dirs(base):
-        count = len(_notebooks_in(directory))
+    for directory in _iter_dirs_with_direct_notebooks(base, tracked_notebooks):
+        count = len(_notebooks_in(directory, tracked_notebooks))
         if 1 <= count <= 2 and not _has_plan_marker(directory):
             petites.append(
                 {"repertoire": str(directory.relative_to(root)), "carnets": count}
@@ -204,8 +265,9 @@ def _measure_criterion_3(root: Path) -> dict:
         "critere": "Aucune famille de un ou deux carnets n'est sans plan ni date de reprise.",
         "statut": "NON_SATISFAIT" if petites else "SATISFAIT",
         "mesure": (
-            f"{len(petites)} repertoire(s) de 1-2 carnets sans marqueur de plan "
-            "(PLAN*.md ou README mentionnant plan/reprise)"
+            f"{len(petites)} repertoire(s) de 1-2 carnets directs sans marqueur de plan "
+            "(proxy par repertoire, carnets suivis uniquement si Git est disponible ; "
+            "pas classification de famille ; PLAN*.md ou README mentionnant plan/reprise)"
         ),
         "sans_plan": petites[:25],
         "sans_plan_total": len(petites),
@@ -225,13 +287,15 @@ def _measure_criterion_4() -> dict:
 
 
 def measure(root: Path) -> dict:
+    root = root.resolve()
+    tracked_notebooks = _tracked_notebook_paths(root)
     return {
         "epic": 29529,
         "commit": _current_commit(root),
         "criteres": [
-            _measure_criterion_1(root),
-            _measure_criterion_2(root),
-            _measure_criterion_3(root),
+            _measure_criterion_1(root, tracked_notebooks),
+            _measure_criterion_2(root, tracked_notebooks),
+            _measure_criterion_3(root, tracked_notebooks),
             _measure_criterion_4(),
         ],
     }

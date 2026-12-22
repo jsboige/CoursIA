@@ -116,10 +116,36 @@ def test_critere_4_non_mesurable_par_presence_de_fichier(tmp_path: Path) -> None
 
 
 def test_critere_1_non_mesurable_meme_avec_readme(tmp_path: Path) -> None:
-    _make_tree(tmp_path)
+    base = _make_tree(tmp_path)
+    symbolic = base / "SymbolicAI"
+    for name in ("ext_tools", "libs", "scripts"):
+        _make_notebook(symbolic / name)
+    empty = symbolic / "empty"
+    empty.mkdir()
+    (empty / "README.md").write_text("# Empty\n", encoding="utf-8")
+
     critere = organ._measure_criterion_1(tmp_path)
     assert critere["statut"] == "NON_MESURABLE"
-    assert critere["series"][0]["readme"] is True
+    assert [serie["serie"] for serie in critere["series"]] == ["Lean"]
+
+
+def test_measure_ignores_untracked_notebooks(tmp_path: Path) -> None:
+    base = _make_tree(tmp_path)
+    petite = base / "Mini" / "Petite"
+    tracked = _make_notebook(petite)
+    subprocess.run(["git", "init", str(tmp_path)], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "add", "MyIA.AI.Notebooks"],
+        check=True,
+        capture_output=True,
+    )
+    _make_notebook(petite, "Untracked.ipynb")
+
+    rapport = organ.measure(tmp_path)
+    criterion_3 = next(c for c in rapport["criteres"] if c["numero"] == 3)
+    assert criterion_3["sans_plan_total"] == 1
+    assert criterion_3["sans_plan"][0]["carnets"] == 1
+    assert tracked.resolve() in organ._tracked_notebook_paths(tmp_path.resolve())
 
 
 def test_main_detecte_la_casse_et_le_code_0_reste_inaccessible(tmp_path: Path) -> None:
