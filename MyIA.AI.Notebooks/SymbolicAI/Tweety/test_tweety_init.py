@@ -162,7 +162,7 @@ class TestDetectTools:
         # Linux : le provisionneur extrait spass35pclinux*.tgz dans ext_tools/spass/
         # -> le binaire 3.5 vit au premier niveau (spass/SPASS), PAS dans SPASS-3.0/.
         monkeypatch.chdir(tmp_path)
-        # Ignorer le SPASS provisionne a cote du module sur un poste installe.
+        # Ignorer le SPASS installé à côté du module sur un poste déjà équipé.
         monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         exe = tmp_path / "ext_tools" / "spass" / ("SPASS" + (".exe" if sys.platform == "win32" else ""))
         exe.parent.mkdir(parents=True, exist_ok=True)
@@ -176,7 +176,7 @@ class TestDetectTools:
         # Windows : installation manuelle dans le dossier versionne spass/SPASS-3.0/.
         # La branch Windows 3.0 reste probee (non supprimee par l'ajout Linux).
         monkeypatch.chdir(tmp_path)
-        # Ignorer le SPASS provisionne a cote du module sur un poste installe.
+        # Ignorer le SPASS installé à côté du module sur un poste déjà équipé.
         monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         exe = (tmp_path / "ext_tools" / "spass" / "SPASS-3.0"
                / ("SPASS" + (".exe" if sys.platform == "win32" else "")))
