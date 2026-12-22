@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: a99183e5ed50dd5aeb15a83cd8cdc85045b24dbc
+csharp_sha: 7edceb6c9eace286f0f505c0992813239e80ddbf
+content_python_sha: dd66fc1d54ee9eb64da98582cc9b7ffeb2456b184dd403303580764deef71ebd
+content_csharp_sha: e0e804cf291ef845537a68755cbc99944bcca9f793e9ecee49782befe9706cf4
+reason: Debit du routage sur le papillon corrige des deux cotes (1,5 bit/symbole par
+  partage du temps), meme ligne affichee, meme lecture, deux carnets re-executes
+audit_kind: manual
