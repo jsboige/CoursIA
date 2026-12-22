@@ -32,7 +32,7 @@ Une question reçoit alors une réponse exacte : les deux premières pièces mon
 
 La frontière du connaissable passe **entre deux questions sur les mêmes pièces**. Pour la déplacer, nul besoin de lever tout le couvercle. Un seul bit, la parité du tirage, séparerait les deux jeux extrêmes.
 
-Il y a là une manière d’aborder un objet avant de lui prêter des coordonnées : demander à quoi il répond. Le [lemme de Yoneda](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/YonedaCalcule.lean) donne à cette intuition une forme précise. Un objet est déterminé à isomorphisme près par son foncteur représentable, avec toute la famille des flèches et la manière dont elles se composent. Pour l’expérimentateur, c’est une inspiration, non une application du lemme. Nous choisissons quelques sondes. Deux mondes qui leur répondent de façon identique nous apprennent, par ce qui les sépare encore, quelle sonde nous manque.
+Il y a là une manière d’aborder un objet avant de lui prêter des coordonnées : demander à quoi il répond. Le [lemme de Yoneda](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/YonedaCalcule.lean) donne à cette intuition une forme précise. Un objet est déterminé à isomorphisme près par son foncteur représentable, avec toute la famille des flèches et la manière dont elles se composent. Pour l’expérimentateur, c’est une inspiration, non une application du lemme. Nous choisissons quelques sondes. Deux mondes qui leur répondent de façon identique nous apprennent, par ce qui les sépare encore, quelle sonde nous manque.
 
 ## Du local au global
 
