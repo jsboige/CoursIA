@@ -214,7 +214,7 @@ class: fig
 - **W** = Wumpus
 
 <template #visual>
-<img src="./images/img_004.png" alt="Grille du Wumpus annotée avec les symboles P?, W!, A, O, L, B, V, OK — redessin du cours d'après Russell et Norvig, AIMA, figure 7.2 (monde du Wumpus)" />
+<img src="./images/img_004.png" alt="Grille du Wumpus annotée avec les symboles A (agent), B (brise), L (or), O (odeur), P? (puits), V (visité), W! (wumpus) et OK (case sûre) — legendes d'AIMA traduites (G = or, S = odeur) — Russell et Norvig, AIMA 3e édition, figure 7.4(b) : état des connaissances de l'agent après le cinquième déplacement, p. 239" />
 </template>
 
 </TeachingStep>
@@ -1617,7 +1617,7 @@ class: fig
 - Debat, jeux de dialogue : "statement, challenge, defense"
 
 <template #visual>
-<img src="./images/img_023.png" alt="Structure d'argumentation (exemple « Should we invade Syria? ») — rendu OVA (ova.arg.tech), outil de visualisation d'argumentation" />
+<img src="./images/img_023.png" alt="Structure d'argumentation (exemple « Should we invade Syria? ») : six énoncés reliés par des liens Support et Conflict — Bex, Lawrence, Snaith et Reed, « Implementing the Argument Web », Communications of the ACM 56(10), octobre 2013, figure 1, p. 68" />
 </template>
 
 </TeachingStep>
@@ -1958,7 +1958,7 @@ Action(Fly(p, from, to),
 ```
 
 <template #visual>
-<img src="./images/img_026.png" alt="Plan solution : Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK), Load(C2,P2,JFK), Fly(P2,JFK,SFO), Unload(C2,P2,SFO) — Russell et Norvig, AIMA 4e édition, figure 11.1 : domaine du transport de cargo aérien (Load, Unload, Fly)" />
+<img src="./images/img_026.png" alt="Plan solution du transport de cargo aérien : Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK), Load(C2,P2,JFK), Fly(P2,JFK,SFO), Unload(C2,P2,SFO) — Russell et Norvig, AIMA 4e édition, section 11.1.1 ; la figure 11.1 de l'ouvrage est la description PDDL du domaine (Load, Unload, Fly)" />
 </template>
 
 </TeachingStep>
@@ -2346,7 +2346,7 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_029.png" alt="Graphe de planification 3D : visualisation d'un plan dans l'espace des états avec couches d'actions connectées — rendu 3D filaire produit pour le cours (PPTX source) ; l'outil producteur n'est pas dans le dépôt" />
+<img src="./images/img_029.png" alt="Forme articulée en fil de fer, dressée sur un plan au sol — origine non établie : le PPTX source ne porte ni source ni lien, et l'outil producteur n'est pas dans le dépôt" />
 <img src="./images/img_037.png" alt="Tableau International Planning Competition 1998-2008 : systèmes vainqueurs (GAMER, LAMA, SATPLAN, FAST, LPG, FF, IPP, HSP) — Russell et Norvig, AIMA 3e édition, figure 10.11 (p. 387)" />
 </div>
 </template>
@@ -2494,7 +2494,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 <template #visual>
 <div class="fig-grid">
 <img src="./images/img_039.png" alt="Pile du Web sémantique : URI/IRI, Unicode, Namespaces, XML, XML Schema, XML Query, RDF Model &amp; Syntax, Ontology, Rules/Query, Logic, Proof, Trust, avec les colonnes Signature et Encryption — schéma du W3C (w3.org)" />
-<img src="./images/img_040.png" alt="Schéma d'interprétation d'un triplet RDF (s p o) : les trois flèches d'interprétation I, la ressource IR (s^I, o^I), la propriété IP (p^I) et l'extension IEXT — sémantique RDF du W3C (RDF 1.0, w3.org), reprise du PPTX source" />
+<img src="./images/img_040.png" alt="Schéma d'interprétation d'un triplet RDF (s p o) : les trois flèches d'interprétation I, la ressource IR (s^I, o^I), la propriété IP (p^I) et l'extension IEXT — Hitzler, Krötzsch et Rudolph, Foundations of Semantic Web Technologies, figure 3.4 : critère de validité d'un triplet par rapport à une interprétation, p. 78" />
 <img src="./images/img_043.png" alt="LOD cloud : nuage des données liées interconnectées — nuage LOD (lod-cloud.net, CC BY-SA), lien présent dans le PPTX source" />
 <img src="./images/img_042.jpg" alt="dotNetRDF — bandeau du projet dotNetRDF (dotnetrdf.org), lien présent dans le PPTX source" />
 <img src="./images/img_041.png" alt="BrightstarDB, base de données RDF native pour la plateforme .NET — logo du projet BrightstarDB (brightstardb.com), lien présent dans le PPTX source" />
