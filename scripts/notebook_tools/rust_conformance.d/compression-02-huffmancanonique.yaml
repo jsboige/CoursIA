@@ -12,7 +12,9 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8: sortie riche côté Python (figure/HTML), non mesurée
-#   - c23_text: côté Rust déclaré absent -- durees en presence seule (spec #33484, Tolerances, cellule 23) : durées : présence seule (2 valeurs) — seuls les nombres décimaux sont masqués, les entiers restent comparés (131072 octets, 5 répétitions)
+#   - c23: la mention du langage (« Python pur » / « Rust std ») et la valeur des deux débits, propres
+#     à chaque carnet. Le reste de la cellule est mesuré : octets, répétitions, présence des débits
+#     (spec #33484, Tolerances, cellule 23). Mesures écrites à la main à la relecture de la PR.
 - name: "Compression-02-HuffmanCanonique"
   family: "SciencesCalcul/Informatique/Compression"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb
@@ -109,17 +111,64 @@
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c23_text
-      description: "Sortie de la cellule 23, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+    - id: c23_octets
+      description: "Taille du corpus chronométré (cellule 23), même entier des deux côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 23
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Méthodologie : (\\d+) octets"
           transform: text
         rust:
-          absent: "durees en presence seule (spec #33484, Tolerances, cellule 23) : durées : présence seule (2 valeurs) — seuls les nombres décimaux sont masqués, les entiers restent comparés (131072 octets, 5 répétitions)"
+          cell: 23
+          pattern: "Méthodologie : (\\d+) octets"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_repetitions
+      description: "Nombre de répétitions du chronométrage (cellule 23), même entier des deux côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: ", (\\d+) répétitions, médiane"
+          transform: text
+        rust:
+          cell: 23
+          pattern: ", (\\d+) répétitions, médiane"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_encodage
+      description: "Présence d'un débit d'encodage chiffré en Mo/s (cellule 23) ; la valeur dépend de la machine et n'est pas comparée"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Encodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(Encodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_decodage
+      description: "Présence d'un débit de décodage chiffré en Mo/s (cellule 23) ; la valeur dépend de la machine et n'est pas comparée"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Décodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(Décodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
         csharp:
           absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c27_text
