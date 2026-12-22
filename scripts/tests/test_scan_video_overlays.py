@@ -12,7 +12,10 @@ Contrat vérifié ici (celui écrit dans le corps de l'issue) :
 Les tests qui ont besoin de ffmpeg sont SAUTÉS si ffmpeg est absent : le
 dépôt n'installe pas ffmpeg, la machine de l'agent si.
 """
+import contextlib
 import importlib.util
+import io
+import json
 import shutil
 import subprocess
 import tempfile
@@ -235,6 +238,144 @@ class TestSyntheticVideo(unittest.TestCase):
         manifest = svo.run(self.video, out, threshold=0.30, selected=[1])
         self.assertEqual(len(manifest["selected"]), 1)
         self.assertTrue(Path(manifest["selected"][0]).exists())
+
+
+def _manifest(out: Path, entries: list[dict]) -> Path:
+    """Manifeste de la forme qu'écrit ``run``, sans ffmpeg."""
+    frames = out / "frames"
+    frames.mkdir(parents=True, exist_ok=True)
+    for entry in entries:
+        path = frames / f"f{entry['index']:04d}_after.jpg"
+        path.write_bytes(b"\xff\xd8\xff\xe0" + bytes([entry["index"]]))
+        entry.setdefault("after_path", str(path))
+        entry.setdefault("time", svo.fmt_time(entry["t"]))
+        entry.setdefault("score", 1.0)
+    manifest = {
+        "video": "synthetique.mp4", "video_bytes": 1, "mode": "scene",
+        "threshold": 0.30, "analysis_width": 320,
+        "window": {"from": None, "to": None},
+        "cuts_detected": len(entries), "entries": entries,
+        "sheets": ["sheet_01.jpg"], "selected": [],
+    }
+    svo.write_manifest(manifest, out)
+    return out
+
+
+class TestTocAndReuse(unittest.TestCase):
+    """Les deux modes de lecture du manifeste déjà écrit : ``--toc`` et le
+    réemploi par ``--select``. Aucun n'appelle ffmpeg."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="svo-toc-"))
+        self.out = _manifest(self.tmp / "out", [
+            {"index": 1, "t": 2.0, "score": 1.0},
+            {"index": 2, "t": 12.5, "score": 0.42},
+            {"index": 3, "t": 30.0, "score": 0.55, "duplicate_of_previous": True},
+            {"index": 4, "t": 75.25, "score": 0.87},
+        ])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _main(self, argv):
+        buf, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+            rc = svo.main(argv)
+        return rc, buf.getvalue().splitlines(), err.getvalue()
+
+    def test_toc_lists_one_short_line_per_frame(self):
+        rc, lines, _ = self._main(["--out", str(self.out), "--toc"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(lines[0], "#0001 00:00:02 s=1.00")
+        self.assertEqual(lines[1], "#0002 00:00:12 s=0.42")
+        self.assertEqual(lines[2], "#0004 00:01:15 s=0.87")
+        self.assertIn("frames=3 doublons_masques=1 planches=1", lines[-1])
+
+    def test_toc_window_keeps_only_the_cuts_inside(self):
+        rc, lines, _ = self._main([
+            "--out", str(self.out), "--toc", "--from", "00:00:10", "--to", "00:00:40",
+        ])
+        self.assertEqual(rc, 0)
+        self.assertEqual(lines[0], "#0002 00:00:12 s=0.42")
+        self.assertIn("frames=1 doublons_masques=1", lines[-1])
+
+    def test_toc_without_manifest_is_an_error(self):
+        rc, _, err = self._main(["--out", str(self.tmp / "vide"), "--toc"])
+        self.assertEqual(rc, 2)
+        self.assertIn("aucun manifeste", err)
+
+    def test_toc_and_select_are_not_combined(self):
+        rc, _, err = self._main(["--out", str(self.out), "--toc", "--select", "1"])
+        self.assertEqual(rc, 2)
+        self.assertIn("--toc", err)
+
+    def test_select_reuses_the_manifest_without_ffmpeg(self):
+        original_run, original_ffmpeg = svo._run, svo._ffmpeg
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError("ffmpeg ne doit pas etre appele sur un reemploi")
+
+        svo._run = forbidden
+        svo._ffmpeg = forbidden
+        try:
+            rc, lines, _ = self._main(["--out", str(self.out), "--select", "1,4"])
+        finally:
+            svo._run, svo._ffmpeg = original_run, original_ffmpeg
+        self.assertEqual(rc, 0)
+        self.assertTrue(lines[0].startswith("manifeste_reemploi frames=4 retenues=2"))
+        for idx in (1, 4):
+            self.assertTrue((self.out / "selected" / f"selected_{idx:04d}.jpg").exists())
+        manifest = json.loads((self.out / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["selected"]), 2)
+
+    def test_select_reuse_refuses_scan_options(self):
+        rc, _, err = self._main([
+            "--out", str(self.out), "--select", "1", "--from", "00:00:05",
+        ])
+        self.assertEqual(rc, 2)
+        self.assertIn("--rescan", err)
+
+    def test_select_reuse_names_unknown_indices(self):
+        rc, _, err = self._main(["--out", str(self.out), "--select", "1,9"])
+        self.assertEqual(rc, 2)
+        self.assertIn("9", err)
+        self.assertTrue((self.out / "selected" / "selected_0001.jpg").exists())
+
+    def test_rescan_without_video_is_an_error(self):
+        rc, _, err = self._main(["--out", str(self.out), "--select", "1", "--rescan"])
+        self.assertEqual(rc, 2)
+
+    def test_full_pass_requires_the_video(self):
+        rc, _, err = self._main(["--out", str(self.tmp / "neuf")])
+        self.assertEqual(rc, 2)
+        self.assertIn("--video", err)
+
+    @unittest.skipUnless(HAS_FFMPEG and HAS_PIL, "ffmpeg ou Pillow absent")
+    def test_select_after_a_full_pass_does_not_rescan(self):
+        video = self.tmp / "trois_plans.mp4"
+        make_video(video, [
+            "color=c=white:s=320x180:r=25",
+            "color=c=black:s=320x180:r=25",
+            "color=c=white:s=320x180:r=25",
+        ])
+        out = self.tmp / "out-reel"
+        manifest = svo.run(video, out, threshold=0.30)
+        self.assertEqual(manifest["cuts_detected"], 2)
+        calls = {"n": 0}
+        original_run = svo._run
+
+        def counting(cmd, timeout: int = 3600):
+            calls["n"] += 1
+            return original_run(cmd, timeout=timeout)
+
+        svo._run = counting
+        try:
+            rc = svo.main(["--out", str(out), "--select", "2"])
+        finally:
+            svo._run = original_run
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls["n"], 0)
+        self.assertTrue((out / "selected" / "selected_0002.jpg").exists())
 
 
 if __name__ == "__main__":

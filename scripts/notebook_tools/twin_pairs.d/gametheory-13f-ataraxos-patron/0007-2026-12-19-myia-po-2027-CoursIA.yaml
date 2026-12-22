@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-po-2027:CoursIA
+python_sha: f844bfca6c6fe4490de7ea02c426095ea0968ab5
+csharp_sha: bcf200ffcb6014cb3dfa90414540cdc1f22b8632
+content_python_sha: 02f208dddf49458d96779fc7207ac186a0ae2ada0d7fd76c1347e9765bddaa5d
+content_csharp_sha: c54cef5e8f7f6347594d97e4cffe4c6ec705bd7a607223a5bbeedd7b78e2323a
+rust_sha: 694815b8c2232d4c60e4e36c1c4d3b5b857d5913
+content_rust_sha: d06c8515d04159c33556f44b89991dbca8de4b2cf172a98d583cf1f18c5e7073
+reason: 'Portage Rust du jumeau Python (station 3b, #32919) : troisieme cote de la
+  paire, carnet evcxr 24 cellules dont 9 de code aux memes index, execute sous rust-wsl
+  (0 erreur, compteurs 2..10, 22,40 s, id nb-71b0c62e94). Registre rust_conformance.d
+  87 mesures (temoins rejoues), cellules 14/18/20 identiques au Python, ecarts mesures
+  documentes dans la fiche.'
+audit_kind: manual

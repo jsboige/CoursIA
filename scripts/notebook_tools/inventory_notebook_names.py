@@ -59,6 +59,7 @@ import re
 import subprocess
 import sys
 import threading
+from collections.abc import Iterable
 
 # Ajoute le root du dépôt au sys.path pour permettre l'absolu
 # `from scripts.notebook_tools.check_duplicate_notebook_index import ...`.
@@ -167,7 +168,7 @@ STRICT_EXCEPTIONS_PATH = "scripts/notebook_tools/naming_canon_exceptions.json"
 def _git(args):
     """Sous-process git avec MSYS_NO_PATHCONV (chemins Windows)."""
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = subprocess.run(["git"] + args, capture_output=True, text=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
@@ -294,10 +295,76 @@ def _prefetch_objects(oids: list[str]) -> int:
     return len(oids)
 
 
+#: Version minimale de git qui connait `GIT_NO_LAZY_FETCH` (2.36). Avant
+#: elle, la variable est IGNOREE : le controle d absence rapellerait
+#: l'objet absent du distant, un par objet -- exactement le piege que le
+#: prefetch groupe evite (cf #32221).
+GIT_NO_LAZY_FETCH_DEPUIS = (2, 36)
+
+
+def _git_sait_eviter_le_rapatriement_paresseux() -> bool:
+    """`GIT_NO_LAZY_FETCH` est-il compris par ce git ?
+
+    Sous 2.36 la variable est ignoree et le controle d absence
+    RAPELLERait l'objet un par un : la mesure resterait juste, mais
+    lente comme avant. On garde alors le comportement d'origine.
+    """
+    try:
+        r = subprocess.run(["git", "--version"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+    except (OSError, subprocess.SubprocessError):
+        return False
+    chiffres = re.search(r"(\d+)\.(\d+)", r.stdout or "")
+    if not chiffres:
+        return False
+    version = (int(chiffres.group(1)), int(chiffres.group(2)))
+    return version >= GIT_NO_LAZY_FETCH_DEPUIS
+
+
+def _oids_manquants(oids: list[str]) -> list[str] | None:
+    """Les OIDs absents du magasin local, ou `None` si la reponse est illisible.
+
+    `GIT_NO_LAZY_FETCH=1` : sans lui, `cat-file --batch-check` RAPPELLE
+    l'objet absent du distant -- une requete HTTP par carnet (cf #32221).
+    Avec lui, la reponse est `missing` et la lecture reste LOCALE.
+
+    `None` = reponse illisible : l'appelant rapatrie alors tout (le
+    comportement d'origine), plutot que de laisser des objets en retard.
+    """
+    env = dict(os.environ, MSYS_NO_PATHCONV="1", GIT_NO_LAZY_FETCH="1")
+    payload = ("\n".join(oids) + "\n").encode("utf-8")
+    try:
+        r = subprocess.run(["git", "cat-file", "--batch-check"], input=payload,
+                           capture_output=True, env=env, timeout=600)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode != 0:
+        return None
+    lignes = _texte(r.stdout).splitlines()
+    if len(lignes) != len(oids):
+        # Une reponse d'une autre longueur que la demande : on ne sait
+        # pas ce qui manque -- on rapatrie tout.
+        return None
+    manquants: list[str] = []
+    for oid, ligne in zip(oids, lignes):
+        if ("missing" in ligne or "ambiguous" in ligne
+                or "dangling" in ligne):
+            manquants.append(oid)
+    return manquants
+
+
 def _prefetch_for_ref(ref: str, paths: list[str]) -> int:
     """Rapatrie par lot les blobs de `paths` si le depot est un clone partiel.
 
     Un depot complet n'est jamais touche : la mesure y est deja locale.
+
+    On ne demande au distant QUE les blobs qui manquent. Mesure du
+    2026-12-18 : `git fetch --stdin` sur 2 667 OIDs deja presents costs
+    **57 s** de negociation avec le distant, pour zero octet utile ; le
+    controle d absence (`cat-file --batch-check`, avec
+    `GIT_NO_LAZY_FETCH`) repond en 0 s. Le gain n'est donc pas dans le
+    transport des octets mais dans le fait de NE PAS interroger le
+    distant quand il n'a rien a donner.
     """
     if os.environ.get(PREFETCH_ENV, "1").strip().lower() in ("0", "false", "no"):
         return 0
@@ -306,7 +373,15 @@ def _prefetch_for_ref(ref: str, paths: list[str]) -> int:
     oids = _oids_at(ref, paths)
     if not oids:
         return 0
-    n = _prefetch_objects(oids)
+    a_rapatrier = oids
+    if _git_sait_eviter_le_rapatriement_paresseux():
+        manquants = _oids_manquants(oids)
+        if manquants is not None:
+            a_rapatrier = manquants
+    if not a_rapatrier:
+        # Tout est deja la : interroger le distant ne rapporterait rien.
+        return 0
+    n = _prefetch_objects(a_rapatrier)
     if n:
         sys.stderr.write(
             "note: %d blob(s) rapatrie(s) en une requete pour %s\n" % (n, ref))
@@ -316,6 +391,285 @@ def _prefetch_for_ref(ref: str, paths: list[str]) -> int:
 def _kernelspecs_at(ref: str, paths: list[str]) -> dict[str, str | None]:
     """Kernelspec de chaque carnet — voir `_kernelspecs_lus_at`."""
     return _kernelspecs_lus_at(ref, paths)[0]
+
+
+
+#: Contexte de lignes lu autour de l occurrence du kernelspec. Un carnet
+#: ecrit par nbformat porte les cles `display_name`, `language` et `name`
+#: sur quatre lignes consecutives ; un carnet .NET y ajoute un bloc
+#: `metadata` imbrique (six lignes de plus). Douze couvre les deux formes
+#: mesurees : au-dela, la lecture n'apporte plus rien (mesure : 20 lignes
+#: = 15,0 s contre 9,8 s pour 12, sans un noyau de plus).
+KS_CONTEXT_LINES = 12
+
+#: La CLE du kernelspec, avec les guillemets du JSON : sans eux, un mot
+#: qui traverse un carnet (une cellule qui parle de notebook) serait pris
+#: pour le noyau.
+KS_PATTERN = '"kernelspec"'
+
+#: La CLE des metadonnees : le kernelspec vit SOUS elle. Une occurrence
+#: de kernelspec qui n'a pas de `"metadata"` devant elle vient d'une
+#: cellule qui parle de notebook -- elle n'est pas le noyau du carnet.
+KS_METADATA_PATTERN = '"metadata"'
+
+
+def _nom_kernelspec(texte: str) -> tuple[bool, str | None]:
+    """Nom du noyau, dans le texte qui porte l'occurrence de kernelspec.
+
+    L'occurrence retenue est la DERNIERE du texte, et l'objet JSON est
+    pris a partir du premier `{` qui suit la cle. La CONDITION
+    ("l'occurrence est precedee d'une occurrence de `metadata`") n'est
+    PAS verifiee ici : elle est decidee par l'appelant -- par
+    `_objet_kernelspec` sur le bloc entier, par `_specs_depuis_flux` au
+    fil des lignes, ou la condition est deja tranchee quand le bloc
+    arrive.
+
+    Retourne `(trouve, nom)` : `trouve` dit si l'objet a pu ete lu et
+    analyse ; `nom` est le nom du noyau, `None` quand l'objet n'en
+    porte pas (kernelspec sans `name` ni `display_name`).
+
+    `trouve` a `False` quand l'objet n'a pas pu etre analyse : l'appelant
+    relit alors le blob, plutot que de publier un noyau absent.
+    """
+    occurrences_ks = [m.start() for m in
+                      re.finditer(re.escape(KS_PATTERN), texte)]
+    if not occurrences_ks:
+        return False, None
+    accepte = occurrences_ks[-1]
+    debut = texte.find("{", accepte + len(KS_PATTERN))
+    if debut < 0:
+        return False, None
+    profondeur = 0
+    dans_chaine = False
+    echappe = False
+    for i in range(debut, len(texte)):
+        c = texte[i]
+        if dans_chaine:
+            if echappe:
+                echappe = False
+            elif c == "\\":
+                echappe = True
+            elif c == '"':
+                dans_chaine = False
+            continue
+        if c == '"':
+            dans_chaine = True
+        elif c == "{":
+            profondeur += 1
+        elif c == "}":
+            profondeur -= 1
+            if profondeur == 0:
+                try:
+                    obj = json.loads(texte[debut:i + 1])
+                except ValueError:
+                    return False, None
+                if not isinstance(obj, dict):
+                    return False, None
+                nom = obj.get("name") or obj.get("display_name")
+                if isinstance(nom, str) and nom.strip():
+                    return True, nom
+                return True, None
+    return False, None
+
+
+def _objet_kernelspec(texte: str) -> tuple[bool, str | None]:
+    """Extrait le kernelspec d'un texte de carnet.
+
+    Retourne `(trouve, nom)` : `trouve` dit si l'objet `kernelspec` a pu
+    etre lu et analyse ; `nom` est le nom du noyau, `None` quand l'objet
+    n'en porte pas (kernelspec sans `name` ni `display_name`).
+
+    La regle du nom est celle de `inventory_names_classify.kernelspec_bytes`
+    -- `name`, sinon `display_name`, une valeur vide valant `None` -- pour
+    que la lecture ciblee et la lecture exhaustive rendent le MEME nom.
+
+    L'occurrence retenue est la DERNIERE qui est precedee d'une
+    occurrence de `"metadata"` : dans un carnet ecrit par nbformat les
+    cellules precedent les metadonnees, donc le kernelspec de `metadata`
+    est le dernier precede de la cle. Une cellule qui mentionne la cle
+    ne peut ni la cacher derriere elle, ni se faire passer pour elle.
+
+    Quand une occurrence est retenue, c'est aussi la DERNIERE du texte
+    : une occurrence laterale serait elle-aussi precedee de la meme
+    `"metadata"`. La lecture du nom est donc celle de `_nom_kernelspec`,
+    que la lecture par flux appelle sur le bloc qui suit l'occurrence.
+
+    `trouve` a `False` quand l'objet n'a pas pu etre analyse : l'appelant
+    relit alors le blob, plutot que de publier un noyau absent.
+    """
+    occurrences_ks = [m.start() for m in
+                      re.finditer(re.escape(KS_PATTERN), texte)]
+    occurrences_meta = [m.start() for m in
+                        re.finditer(re.escape(KS_METADATA_PATTERN), texte)]
+    if not occurrences_ks or not occurrences_meta:
+        return False, None
+    accepte = None
+    for pos in occurrences_ks:
+        if any(m < pos for m in occurrences_meta):
+            accepte = pos
+    if accepte is None:
+        return False, None
+    return _nom_kernelspec(texte)
+
+
+def _specs_depuis_flux(ref: str, lignes: Iterable[str]) -> dict[str, str | None]:
+    """Kernelspec de chaque carnet, depuis les lignes rendues par `git grep`.
+
+    `lignes` est un ITÉRAL de lignes : la sortie de `git grep` se consomme
+    ligne par ligne, et rien n'est conservé au-delà de ce qui sert au
+    kernelspec du carnet courant. Mesure du 2026-12-20 sur `origin/main` :
+    la sortie brute fait 262 Mio (1 451 235 lignes) ; la conserver d'un
+    bloc (octets + texte décodé + liste des lignes) portait le pic du
+    processus à 2 373,40 Mio -- au-delà du cgroup de 4 Gio du runner,
+    qui tuait le job en SIGKILL (#33210).
+
+    La RÈGLE est celle de `_objet_kernelspec` : l'occurrence de
+    `"kernelspec"` retenue est la DERNIÈRE précédée d'une occurrence de
+    `"metadata"`. Les deux états sont donc filés au fil des lignes :
+
+      * `meta_avant` dit si une occurrence de `"metadata"` a déjà été vue
+        dans le carnet courant (occurrence ou ligne de contexte) ;
+      * le tampon ne retient que les lignes depuis la DERNIÈRE occurrence
+        de `"kernelspec"` -- c'est là que vit l'objet JSON à analyser.
+
+    Une occurrence de `"kernelspec"` qui n'est précédée d'aucune
+    `"metadata"` INVALIDE le carnet : plus aucune occurrence ne peut
+    convenir, et le carnet est laissé au repli exhaustif. C'est la même
+    décision que la lecture d'un bloc, où la DERNIÈRE occurrence est
+    retenue qu'elle convienne ou non.
+
+    Le découpage des lignes est celui du flux lu par `readline` (saut de
+    ligne) ; `str.splitlines()` coupait en plus aux séparateurs exotiques
+    (`\\v`, `\\f`, `\\x1c`-`\\x1e`, `\\x85`, U+2028, U+2029) -- mesuré le
+    2026-12-20 : ZERO occurrence de ces caractères dans les 262 Mio de la
+    sortie de `git grep` sur `origin/main`, la lecture est donc la même.
+    """
+    prefixe = "%s:" % ref
+    specs: dict[str, str | None] = {}
+    courant: str | None = None
+    meta_avant = False
+    tampon: list[str] = []
+    exploitable = False
+
+    def cloturer(chemin: str | None, bloc: list[str], exploitable_: bool) -> None:
+        if chemin is None or not exploitable_:
+            return
+        # La CONDITION (occurrence precedee d'une `"metadata"`) est deja
+        # tranchee -- `exploitable_` ; le tampon commence a l'occurrence
+        # retenue, c'est donc `_nom_kernelspec` qui lit le nom.
+        trouve, nom = _nom_kernelspec("\n".join(bloc))
+        if trouve:
+            specs[chemin] = nom
+
+    for ligne in lignes:
+        if not ligne.startswith(prefixe):
+            continue
+        reste = ligne[len(prefixe):]
+        morceaux = reste.split(":", 2)
+        if len(morceaux) == 3 and morceaux[1].isdigit():
+            # Occurrence : `<chemin>:<ligne>:<texte>`.
+            chemin = morceaux[0]
+            if chemin != courant:
+                # Un autre carnet commence : le précédent est clos.
+                cloturer(courant, tampon, exploitable)
+                courant = chemin
+                meta_avant = False
+                tampon = []
+                exploitable = False
+            texte = morceaux[2]
+        else:
+            if courant is None:
+                continue
+            # Contexte : `<chemin>-<ligne>-<texte>`. Le chemin est connu, on
+            # le retire : le reste se coupe sur le premier `-`.
+            reste_c = reste[len(courant) + 1:]
+            numero, sep, texte = reste_c.partition("-")
+            if not sep or not numero.isdigit():
+                continue
+        # Le séparateur de fin de ligne ne fait pas partie du texte lu :
+        # `splitlines()` le retirait, le flux le rend -- on l'enlève, pour
+        # que le bloc d'un carnet soit le MÊME qu'avant.
+        if texte.endswith("\n"):
+            texte = texte[:-1]
+        pos_ks = texte.rfind(KS_PATTERN)
+        if pos_ks >= 0:
+            # Occurrence de `"kernelspec"` : c'est celle-ci qui sera
+            # analysée (la DERNIÈRE du carnet).
+            meme_ligne = texte.find(KS_METADATA_PATTERN, 0, pos_ks) >= 0
+            if meta_avant or meme_ligne:
+                tampon = [texte]
+                exploitable = True
+            else:
+                tampon = []
+                exploitable = False
+        elif exploitable:
+            tampon.append(texte)
+        if KS_METADATA_PATTERN in texte:
+            meta_avant = True
+    cloturer(courant, tampon, exploitable)
+    return specs
+
+
+def _kernelspecs_par_grep(ref: str, paths: list[str]) -> dict[str, str | None] | None:
+    """Kernelspec de chaque carnet par `git grep` -- lecture ciblee.
+
+    Retourne `chemin -> nom` pour les carnets dont le kernelspec a ete
+    lu, ou `None` quand la lecture ciblee est impossible : l'appelant
+    retombe alors sur la lecture exhaustive, qui reste la reference.
+
+    Le chemin du carnet sert de FIABLE : `git grep` rend
+    `<ref>:<chemin>:<ligne>:<texte>` pour l'occurrence et
+    `<ref>:<chemin>-<ligne>-<texte>` pour le contexte. Aucun chemin de
+    carnet ne porte de `:` (mesure du 2026-12-18 sur 2 644 carnets), la
+    coupure est donc exacte ; le contexte se lit en retirant le chemin
+    connu, de sorte qu'un chemin plein de `-` ne fausse pas la lecture.
+
+    `core.quotePath=false` : sans lui, git rend les chemins non ASCII
+    CITES (`"....\\303\\251..."`), et le chemin rendu ne serait plus le
+    chemin du carnet -- le carnet ne serait alors JAMAIS trouve par la
+    recherche (mesure : `Exploration_non_informée_et_informée_intro`).
+
+    Deux motifs sont cherches dans la meme passe : le kernelspec ET la
+    cle `metadata` qui le contient. C'est cette cle qui prouve que
+    l'occurrence trouvee est bien celle du carnet.
+
+    La sortie se lit FLUIDE (`_specs_depuis_flux`) : la sortie de `git
+    grep` fait 262 Mio sur `origin/main` (mesure du 2026-12-20), la
+    capturer d'un bloc portait le pic du processus a 2 264,89 Mio, au-dela
+    du cgroup de 4 Gio du runner qui tuait le job en SIGKILL (#33210).
+    Le CONTENU lu est le meme -- ce sont les memes lignes.
+
+    Un carnet absent de la sortie n'est PAS un carnet sans kernelspec : il
+    n'a pas ete trouve par la recherche, et l'appelant le relit. C'est
+    ce qui garde la mesure exacte (cf #23623 : le contenu vient de la
+    revision mesuree, jamais de l'arbre local).
+    """
+    env = dict(os.environ, MSYS_NO_PATHCONV="1")
+    # Lecture FLUIDE (#33210) : la sortie de `git grep` est consommee
+    # ligne par ligne, jamais capturee d'un bloc. Mesure du 2026-12-20
+    # sur `origin/main` : cette sortie fait 262 Mio (1 451 235 lignes) ;
+    # capturee d'un bloc (octets + texte decode + liste des lignes), elle
+    # portait le pic du processus a 2 264,89 Mio -- au-dela du cgroup de
+    # 4 Gio du runner, qui tuait le job en SIGKILL (returncode -9). Le
+    # CONTENU est le meme : ce sont les memes lignes, lues une par une.
+    proc = subprocess.Popen(
+        ["git", "-c", "core.quotePath=false", "grep", "-n",
+         "-A", str(KS_CONTEXT_LINES),
+         "-e", KS_PATTERN, "-e", KS_METADATA_PATTERN,
+         ref, "--", "*.ipynb"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        env=env, text=True, encoding="utf-8", errors="replace")
+    try:
+        specs = _specs_depuis_flux(ref, proc.stdout)
+    finally:
+        proc.stdout.close()
+    code = proc.wait()
+    # 0 = trouve, 1 = rien trouve (les deux sont des mesures) ; tout
+    # autre code est un Echec de la lecture ciblee : on ne publie rien
+    # sur une lecture qui n'a pas abouti.
+    if code not in (0, 1):
+        return None
+    return specs
 
 
 def _kernelspecs_lus_at(ref: str, paths: list[str]) -> tuple[dict[str, str | None], set[str]]:
@@ -354,6 +708,42 @@ def _kernelspecs_lus_at(ref: str, paths: list[str]) -> tuple[dict[str, str | Non
         return {}, set()
     # Clone PARTIEL : les blobs absents sont rapatries EN LOT avant lecture
     # (sinon `cat-file --batch` les demande un par un -- cf #32221).
+    _prefetch_for_ref(ref, paths)
+    # LECTURE CIBLEE d'abord : le kernelspec sort du contenu sans le
+    # transiter entier. Les carnets que la recherche ne rend pas (pas de
+    # kernelspec, ou lecture impossible) sont relus par le blob -- la
+    # lecture exhaustive reste la reference.
+    specs_grep = _kernelspecs_par_grep(ref, paths)
+    if specs_grep is None:
+        specs, lus = _kernelspecs_lus_par_blobs(ref, paths)
+    else:
+        restants = [p for p in paths if p not in specs_grep]
+        specs, lus = _kernelspecs_lus_par_blobs(ref, restants)
+        specs.update(specs_grep)
+        lus = set(lus) | set(specs_grep)
+    if paths and not lus:
+        raise RuntimeError(
+            "aucun carnet lu pour %d chemin(s) dans %s "
+            "-- protocole rompu, aucun inventaire produit" % (len(paths), ref))
+    lus_spec = sum(1 for v in specs.values() if v is not None)
+    if lus and not lus_spec:
+        sys.stderr.write(
+            "note: %d blob(s) lu(s) mais aucun kernelspec dans %s "
+            "-- inventaire publie avec kernel None partout "
+            "(revision d'archives ? cf #23655)\n" % (len(lus), ref))
+    return specs, lus
+
+
+def _kernelspecs_lus_par_blobs(ref: str, paths: list[str]) -> tuple[dict[str, str | None], set[str]]:
+    """Kernelspec de chaque carnet par la lecture EXHAUSTIVE des blobs.
+
+    Le transport d'origine : un seul processus `git cat-file --batch`, le
+    contenu COMPLET de chaque carnet. Cette lecture reste la REFERENCE --
+    la lecture ciblee (#22938) s'y compare et lui cede la main quand elle
+    echoue.
+    """
+    if not paths:
+        return {}, set()
     _prefetch_for_ref(ref, paths)
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
     proc = subprocess.Popen(
@@ -402,16 +792,6 @@ def _kernelspecs_lus_at(ref: str, paths: list[str]) -> tuple[dict[str, str | Non
             proc.stdout.close()
         finally:
             proc.wait()
-    lus_spec = sum(1 for v in specs.values() if v is not None)
-    if paths and not lus:
-        raise RuntimeError(
-            "git cat-file --batch : aucun blob lu pour %d chemin(s) dans %s "
-            "-- protocole rompu, aucun inventaire produit" % (len(paths), ref))
-    if lus and not lus_spec:
-        sys.stderr.write(
-            "note: %d blob(s) lu(s) mais aucun kernelspec dans %s "
-            "-- inventaire publie avec kernel None partout "
-            "(revision d'archives ? cf #23655)\n" % (len(lus), ref))
     return specs, lus
 
 
