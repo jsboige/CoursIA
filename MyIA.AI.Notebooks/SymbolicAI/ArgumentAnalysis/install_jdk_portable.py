@@ -12,6 +12,7 @@ import zipfile
 import urllib.request
 import logging
 import sys
+import sysconfig
 
 # Configuration JDK
 JDK_VERSION = "17.0.11"
@@ -28,11 +29,16 @@ JDK_URLS = {
 def jdk_url(system: str) -> str:
     """Rend l'archive du système, à l'architecture de l'interpréteur courant.
 
-    JPype charge la JVM dans le processus Python : un JDK x64 est inutilisable
-    depuis un Python arm64 (Mac Apple Silicon, Linux ARM).
+    JPype charge la JVM dans le processus Python : le JDK doit avoir la même
+    architecture que Python. Celle de la machine peut différer (Python x64
+    émulé sur Windows ARM, ou sous Rosetta), d'où `sysconfig.get_platform()`.
     """
+    arch = sysconfig.get_platform().rsplit("-", 1)[-1].lower()
+    if arch == "universal2":
+        # macOS : un binaire double ; la tranche active est celle que voit le processus.
+        arch = platform.machine().lower()
     url = JDK_URLS[system]
-    if system != "Windows" and platform.machine().lower() in ("arm64", "aarch64"):
+    if arch in ("arm64", "aarch64"):
         url = url.replace("_x64", "_aarch64")
     return url
 

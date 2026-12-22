@@ -62,7 +62,17 @@ requests==2.34.2               # HTTP calls
 pandas==3.0.6                  # TaxonomySophismDetector and its tests
 matplotlib==3.10.9             # figures de 02b, 11 et Onto-01 a Onto-03
 networkx==3.7                  # graphes de Obs-04 et du groupe I2
-rdflib==7.6.0                  # graphes RDF de Obs-01, Obs-04 et Onto-03
+rdflib==7.6.0                  # graphes RDF de Obs-01, Obs-04, Onto-01 et Onto-03
+scikit-learn==1.9.1            # modeles de Obs-04
+ipywidgets==8.1.9              # interfaces de 08c et du groupe I2
+jupyter-ui-poll>=1.0           # attente des clics dans 08c
+# 08f et 12 chargent aussi le modele francais de spaCy, a telecharger ensuite :
+#     python -m spacy download fr_core_news_sm
+spacy>=3.8                     # analyse du francais dans 08f et 12
+
+# Non installes ici (volumineux) : le carnet 11 demande torch et torchvision.
+# Version CPU :
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
 # Outillage de l'env dedie (kernel + witnesses de la serie).
 # Mêmes pins que le lock de l'image d'apprentissage.
