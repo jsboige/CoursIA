@@ -4,8 +4,8 @@
 # manifeste consolide du pli 1.1 (#27544). L'image installe CE fichier :
 # versions exactes et empreintes, aucune resolution a l'execution.
 #
-# manifeste-dependances.json sha256 : d8e6d1b183e49756584f44949fce937b4ece7ddc058aebc35915258a887681b0
-# requirements-learning.txt   sha256 : eeb4f6c6dd6f29caa4388134ef232f2cf1170c6f8583d76a985cc99dcd94c0e8
+# manifeste-dependances.json sha256 : 000eaeeef9a70d1e89178a7d6dde1ab29bfb117532d16cec2c1e967f78384466
+# requirements-learning.txt   sha256 : 71d632b209b15a3c5d690b47c20d4b2dd863d1b5e9b1e753f40dc851802b7bc4
 #
 # Ces empreintes sont mesurees sur la forme **versionnee** (LF) des sources.
 # Sur un poste Windows, un checkout `core.autocrlf=true` rend le fichier
@@ -14,7 +14,7 @@
 # `.gitattributes` (`text eol=lf` sur le manifeste et les deux fichiers de
 # l'image) ecarte l'ecart : le working tree porte les memes octets que le
 # blob, sur Linux comme sur Windows. Le digest du manifeste ci-dessus est
-# donc celui du blob versionne (mesure du 2026-12-21).
+# donc celui du blob versionne (mesure du 2026-12-22).
 #
 # Commande de regeneration (dans docker-configurations/notebook-runner/) :
 #   python ../../scripts/notebook_tools/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
@@ -56,16 +56,24 @@
 #   - **34 epinglages ajoutes**, **38 retires**, **110 versions changees**
 #     sur les 438 paquets communs. Une grande part de ces 110 est une
 #     derive d'AMONT : le verrou precedent datait du 2026-11-30, l'amont a
-#     publie depuis. La levee de la borne en explique sept (`numpy`,
-#     `pandas`, `scipy`, `cvxpy`, `contourpy` -- et `geopandas`/`rasterio`
-#     qui entrent dans le verrou ; mesure isolee, §6.2 de
-#     `docs/reference/verrou-learning-contraintes.md`).
+#     publie depuis. La levee de la borne en explique cinq (`numpy`,
+#     `pandas`, `scipy`, `cvxpy`, `contourpy`) ; `geopandas` et `rasterio`,
+#     qu'elle fait aussi bouger, sont deja comptes dans les 34 ajouts
+#     (mesure isolee, §6.2 de `docs/reference/verrou-learning-contraintes.md`).
 #   - `numpy` passe de 1.26.4 a 2.4.6 : la borne `numpy<2.0` du manifeste
 #     consolide ne vient que de la serie IIT, dont les deux motifs (`pyemd`,
 #     `pyphi`) sont ecartees de l'image par conception. La politique
 #     declaree (`learning_image_policy.json`, section `bounds`) porte donc
 #     `numpy>=1.24,<2.5` pour l'image seule, avec motif et source ; la
 #     serie IIT garde `numpy<2` pour son env dedie `ict-py39`.
+#   - `cryptography` reste en 51.0.1 : la politique porte `cryptography>=3.4`
+#     pour l'image. Le manifeste declare `<44` depuis le 2026-12-22, pour le
+#     seul environnement Python 3.9 de la serie IIT ; heritee, cette borne
+#     ramenerait le paquet a 43.0.3, qui porte trois failles de gravite
+#     haute (mesure du 2026-12-22, §6.4 de la meme doc). La regeneration du
+#     2026-12-22 lit 110 exigences (`cryptography` et `tokenizers` en plus)
+#     et ne deplace aucun des 472 epinglages : les deux paquets etaient deja
+#     dans l'arbre.
 #   - `semantic-kernel` est **ecarte** de l'image (troisieme ecart declare
 #     dans la politique, avec motif et source) : la chaine
 #     `semantic-kernel -> openapi-core -> werkzeug` rendait la correction
@@ -1343,6 +1351,7 @@ cryptography==51.0.1 \
     --hash=sha256:f9c18c710877eb0207015c39cc5bb13d923072e3410fa21c0f8dbccd78ca4ef7 \
     --hash=sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd
     # via
+    #   -r .tmp/req-uv.txt
     #   authlib
     #   google-auth
     #   joserfc
@@ -8508,6 +8517,7 @@ tokenizers==0.23.3 \
     --hash=sha256:ec82e80e65a862275b97c3d90b7a523df8d9519ee48aeb4e9625b2cc909274e0 \
     --hash=sha256:efa3d7318406b4d115dce61ad5061953f1f44b128e79c020ce4615d763e23b6e
     # via
+    #   -r .tmp/req-uv.txt
     #   chromadb
     #   litellm
 toolz==1.2.0 \
