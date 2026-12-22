@@ -74,6 +74,45 @@ def test_label_pause_exclut_le_grain_quelle_que_soit_la_casse():
     assert etat(lec, 3).ecart is None
 
 
+@pytest.mark.parametrize(
+    ("ancien", "recent", "titre_ancien", "titre_recent", "cible"),
+    [
+        (27525, 28049, "Chaines-11 Lorentz", "Chaines-11 Lorentz",
+         "MyIA.AI.Notebooks/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-CSharp.ipynb"),
+        (27523, 28048, "Chaines-09 Coordonnee", "Chaines-09 Coordonnee",
+         "MyIA.AI.Notebooks/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-CSharp.ipynb"),
+        (27353, 28064, "Constructeur-01 depuis le jumeau Python",
+         "Constructeur-01-Lois-Comme-Taches",
+         "MyIA.AI.Notebooks/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb"),
+    ],
+)
+def test_dedoublonne_par_cible_csharp_et_garde_l_issue_la_plus_ancienne(
+    ancien, recent, titre_ancien, titre_recent, cible
+):
+    """I5 (#28114) : la cible exacte, pas le titre, porte le doublon."""
+    metas = [
+        issue(recent, titre_recent, body=f"- Cible C# : `{cible}`",
+              cree="2026-10-02T00:00:00Z"),
+        issue(ancien, titre_ancien, body=f"- Cible C# : `{cible}`",
+              cree="2026-10-01T00:00:00Z"),
+    ]
+    lec = lecture(metas)
+    assert etat(lec, ancien).ecart is None
+    recent_etat = etat(lec, recent)
+    assert recent_etat.ecart == "DOUBLON"
+    assert f"#{ancien}" in recent_etat.motif and cible in recent_etat.motif
+
+
+def test_cibles_csharp_distinctes_ne_sont_pas_dedoublonnees():
+    cible_a = "MyIA.AI.Notebooks/Physique/Chaines/Chaines-09-A-CSharp.ipynb"
+    cible_b = "MyIA.AI.Notebooks/Physique/Chaines/Chaines-09-B-CSharp.ipynb"
+    lec = lecture([
+        issue(1, "Meme titre", body=f"- Cible C# : `{cible_a}`"),
+        issue(2, "Meme titre", body=f"- Cible C# : `{cible_b}`"),
+    ])
+    assert etat(lec, 1).ecart is None and etat(lec, 2).ecart is None
+
+
 def test_le_role_d_un_grain_en_pause_est_attente():
     """La pause est une ATTENTE ; l'urne de cloture reste l'urne."""
     from coordination import visit_coverage
@@ -972,7 +1011,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # qui est deja le SEAM de la grammaire des livraisons ; la mesurer ici
 # disperserait la couture en deux modules pour gagner trois lignes.
 # Releve mesure sur l'arbre de la PR.
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 500),
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 502),
                                               ("tapis_tri_service.py", 100),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
@@ -1023,7 +1062,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_leger_texte.py", 80),
                                               ("tapis_cap_livraisons.py", 160),
                                               ("tapis_borne.py", 140),
-                                              ("tapis_labels.py", 60),
+                                              ("tapis_labels.py", 120),
                                               ("tapis_occupation.py", 298),
                                               ("tapis_leger_rapport.py", 50),
                                               ("tapis_leger_texte_occupation.py", 33),

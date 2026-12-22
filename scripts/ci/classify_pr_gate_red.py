@@ -50,9 +50,12 @@ Chaque test en echec de la PR est classe :
 ``candidat_introduit_par_la_pr``
     le test echoue ici et n'apparait pas dans les echecs de la base. Ce n'est
     **pas** encore une preuve : la base a pu ne pas exercer ce fichier. Avec
-    ``--replay``, le rejeu sur la base tranche.
+    ``--replay``, le même identifiant doit réussir sur la base, de la
+    préparation au nettoyage du test.
 ``inconnu``
-    ni la base n'a rendu de verdict, ni le rejeu n'a pu trancher.
+    la comparaison ne permet pas de conclure. Un fichier manquant, une
+    collecte interrompue ou un test ignoré lors du rejeu laissent le
+    verdict ouvert, même si le fichier ne signale aucun échec.
 ``infra_pas_contenu``
     le rouge **n'est pas** un echec de contenu : le gate nomme un check mort
     sans verdict (mur de temps declare, annulation, runner perdu). Mesure du
@@ -155,6 +158,17 @@ try:
     import pr_gate_red_classify as _pur
 except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
     from scripts.ci import pr_gate_red_classify as _pur  # type: ignore[no-redef]
+
+# --------------------------------------------------------------------------
+# Les DECISIONS : jambes rouges, rejeu sur la base (module pur)
+# --------------------------------------------------------------------------
+# #26364 (cible T7) : les decisions sortent dans un module pur ; l'organe
+# garde les EFFETS (appels `gh`, rejeu local, rapport, code de sortie). Le
+# module n'importe JAMAIS l'organe : la dependance va dans un seul sens.
+try:
+    import pr_gate_red_decide as _decide
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_decide as _decide  # type: ignore[no-redef]
 
 #: Les noms publics du module pur, reexportes tels quels : les tests et les
 #: appelants existants ne changent pas d'adresse.
@@ -499,29 +513,12 @@ def analyse(
         check_runs = list(exc.runs)
         population = str(exc)
     legs = fold_latest(check_runs)
-    reds = {
-        name: leg
-        for name, leg in legs.items()
-        if (leg.get("conclusion") or "").lower() in RED
-    }
-    # Les jambes **annulees** ne sont pas rouges (leur conclusion n'est pas
-    # dans `RED`), mais `gh pr checks` les rend `fail` : quand la PR n'a
-    # aucun rouge de contenu, le silence de l'organe laisse croire que tout
-    # va bien. Elles sont donc lues, et nommees -- mais seulement si la PR
-    # n'a **aucun** rouge : sinon la classification n'est pas vide et les
-    # annulations n'ajouteraient que du bruit (mesure du 2026-12-18 sur
-    # #32562 : run 50274126535, etape `Aggregate check verdicts`).
-    annules = {
-        name: leg
-        for name, leg in legs.items()
-        if (leg.get("conclusion") or "").lower() == "cancelled"
-    }
-
-    pr_tests, pr_jobs, pr_checks = _jobs.collect_red_legs(
-        reds, read_job_log, read_job_payload
-    )
-    annulees = (
-        _jobs.collect_cancelled_logs(annules, read_job_log) if not pr_jobs else []
+    # Les decisions sur les jambes rouges ou annulees vivent dans le module
+    # pur `pr_gate_red_decide.py`. Celui-ci delegue la lecture des journaux et
+    # des charges utiles a `pr_gate_red_jobs.py` ; l'organe garde les effets
+    # (lectures GitHub, rejeu, rapport, code de sortie) (#26364, T7).
+    pr_tests, pr_checks, pr_jobs, annulees = _decide.collect_red_legs(
+        legs, read_job_log, read_job_payload
     )
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
@@ -646,23 +643,7 @@ def analyse(
             and row.get("kind") == "test"
         }
         replay = replay_on_base(base_ref, sorted(candidates))
-        for row in classification:
-            if row["verdict"] == "herite_de_la_base":
-                continue
-            if row.get("kind") != "test":
-                # Un check n'a pas de fichier de test a rejouer : le rejeu ne
-                # peut rien dire de lui (il est tranche par la lecture du gate).
-                continue
-            base_failures = replay.get(row["test"].split("::", 1)[0], [])
-            if row["test"] in base_failures:
-                row["verdict"] = "herite_de_la_base"
-                row["raison"] = "le rejeu sur la base reproduit le meme echec"
-                row["remede"] = REMEDES["herite_de_la_base"]
-            elif row["verdict"] == "candidat_introduit_par_la_pr":
-                row["raison"] = (
-                    "le rejeu sur la base ne reproduit pas l'echec : le test "
-                    "echoue seulement avec la PR"
-                )
+        _decide.apply_replay(classification, replay)
 
     return {
         "pr": pr,

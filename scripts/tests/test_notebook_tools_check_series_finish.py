@@ -145,7 +145,7 @@ class TestCheckNotebookBlocks:
         assert result["missing"] == []
 
     def test_variante_a_renommer(self, tmp_path):
-        """Un titre voisin (variante) doit etre signale dans `renommer`, pas dans `missing`."""
+        """Une variante reste manquante au canon et figure dans `renommer`."""
         nb = tmp_path / "ML-8-Python.ipynb"
         _make_notebook(nb, [
             "## Points cles à retenir",       # variante a_retenir (accepte accent)
@@ -158,6 +158,23 @@ class TestCheckNotebookBlocks:
         assert result["variante"]["a_retenir"] is True
         assert result["missing"] == ["a_retenir"]  # la finition exige canonique
         assert result["renommer"] == ["a_retenir"]  # il y a un voisin reconnu
+
+    @pytest.mark.parametrize("titre", ["## Ce qu'il faut retenir", "### Ce qu’il faut retenir"])
+    def test_variante_ce_qu_il_faut_retenir(self, tmp_path, titre):
+        """Les apostrophes droite et typographique désignent une variante."""
+        nb = tmp_path / "variante.ipynb"
+        _make_notebook(nb, [titre, "## Verifiez votre comprehension", "## Pour aller plus loin"])
+        result = mod.check_notebook_blocks(str(nb))
+        assert result["variante"]["a_retenir"] is True
+        assert result["missing"] == ["a_retenir"]
+        assert result["renommer"] == ["a_retenir"]
+
+    @pytest.mark.parametrize("titre", ["# Ce qu'il faut retenir", "## Ce qu'il faut retenir ici"])
+    def test_variante_ce_qu_il_titre_strict(self, tmp_path, titre):
+        """Un H1 ou un titre prolongé ne doit pas être reconnu."""
+        nb = tmp_path / "hors-perimetre.ipynb"
+        _make_notebook(nb, [titre])
+        assert mod.check_notebook_blocks(str(nb))["variante"]["a_retenir"] is False
 
     def test_variante_summary(self, tmp_path):
         """Titres anglais voisins reconnus comme variantes (3 blocs)."""
