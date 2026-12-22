@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA
+python_sha: 536bf24f2f07d7df1bd9ea7008c9b1c64cbf6f80
+csharp_sha: ac075a5928f259b682df1b69ca22366277ac70fc
+content_python_sha: 22b56c9b48cda624566eeaa90166f3d7ad66e5ce48e160af5fee7b6c067ecd26
+content_csharp_sha: fa485bc1e157e9d174b9f75c2a6270102bf2e78475d4b0732827ce7fd252a5c0
+reason: 'Renommage des carnets RAG au canon (#31804) : seules des cellules markdown
+  bougent des deux cotes de la paire (liens de navigation et listes ''A retenir''
+  repointes vers les noms canoniques RAG-NN). Comparaison cellule par cellule des
+  blobs base a30e5d69da5 et HEAD : 0 cellule de code, 0 sortie, 0 execution_count
+  touchees des deux cotes. Parite pedagogique inchangee.'
+audit_kind: manual

@@ -24,7 +24,7 @@ Ce répertoire contient les anciennes versions des notebooks Python qui se trouv
 ## Vérification de la migration
 
 - **Part1-Foundations/** : séries Search-1 à Search-11 et leurs accrétions, couverture des algorithmes non informés et informés (BFS, DFS, UCS, IDDFS, A*, IDA*) et des benchmarks de métaheuristiques.
-- **Part2-CSP/** : 9 notebooks (CSP-1 à CSP-9), couverture CSPs du fondamental aux techniques avancées (AC-3, forward checking, MAC, recherche locale).
+- **Part2-CSP/** : notebooks (CSP-1 à CSP-9), couverture CSPs du fondamental aux techniques avancées (AC-3, forward checking, MAC, recherche locale).
 - **Recherche linéaire dans la racine** : `find MyIA.AI.Notebooks/Search/ -maxdepth 1 -name "*.ipynb" -not -path "*/archive/*"` ne renvoie plus que les sous-répertoires `Part1-Foundations/`, `Part2-CSP/`, `Part4-Metaheuristics/`, `search_lean/`, `archive/` (C204-PR #5187) et (C205-PR #5193) ont déjà migré les autres familles.
 
 ## Référence historique
