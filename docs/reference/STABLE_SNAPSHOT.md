@@ -65,7 +65,7 @@
 
 | Notebook | Series | n_err/n_code | Last commit |
 |----------|--------|--------------|-------------|
-| `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | QuantConnect | 13/33 | 2026-07-16 |
+| `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` (ex-`research_archive.ipynb`, renommé le 2026-12-21) | QuantConnect | 13/33 | 2026-07-16 |
 | `MyIA.AI.Notebooks/SymbolicAI/_archive/Tweety.ipynb` | SymbolicAI | 1/34 | 2026-06-22 |
 
 ---

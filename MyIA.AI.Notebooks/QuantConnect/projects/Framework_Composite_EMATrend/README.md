@@ -213,4 +213,4 @@ concentré Mag7. Voir Key-finding #36 dans `docs/qc/qc-comparative-backtests.md`
 - `alpha_models.py` — EMACrossAlpha + TrendStocksAlpha
 - `SharedPCM/pouches_pcm.py` (bibliothèque de projet QC) — `MultiStrategyPouchesPCM`, PCM par poches canonique importé par `main.py` (extraction #19821 brique 1)
 - `quantbook.ipynb` — QuantBook de recherche du composite (sweep d'allocation cellule 12 : EMA70/Trend30 élu, Sharpe 0.497)
-- `quantbook_composite_research.ipynb` — QuantBook pré-composite (corrélation des signaux EMA-Cross × TrendStocks)
+- `QCProjet-01-Quantbook-Composite-Research-Python.ipynb` — QuantBook pré-composite (corrélation des signaux EMA-Cross × TrendStocks) (ex-`quantbook_composite_research.ipynb`, renommé le 2026-12-21)
