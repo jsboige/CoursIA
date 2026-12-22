@@ -433,7 +433,7 @@ CI_ORGANS = [
 # (le cas fondateur de l'issue) plus un accentue par MOTIF rencontre dans les
 # sites -- une commande scopee (`*.py`, `*_quarto.yml`, `*README.md`) doit
 # trouver SON accentue.
-ACCENTED_CANONICAL = "Créateur de mail personnalisé.ipynb"
+ACCENTED_CANONICAL = ACCENTED
 
 
 def _noms_accentues():
@@ -459,10 +459,10 @@ def _git_literal_sites(path):
     (`cmd = ["git", ...]` puis `subprocess.run(cmd)`) : la forme assignee
     etait invisible a une collecte limitee aux arguments d'appel.
 
-    Un element dynamique (Name, Starred) vaut `None` : il sera ignore dans la
-    commande rejouee. Les sites dont la sous-commande n'est pas connue (les
-    helpers `git(*args)`) ne sont pas jouables ici -- ils restent couverts par
-    l'invariant AST.
+    Tout element non litteral (Name, Starred, f-string, expression) vaut
+    `None` : il sera ignore dans la commande rejouee. Les sites dont la
+    sous-commande n'est pas connue (les helpers `git(*args)`) ne sont pas
+    jouables ici -- ils restent couverts par l'invariant AST.
     """
     tree = ast.parse(path.read_text(encoding="utf-8"))
     sites = []
@@ -485,7 +485,11 @@ def _git_literal_sites(path):
 def _site_command(values, repo, base):
     """La commande du site, rejouable dans le depot de temoin.
 
-    `None` = site non jouable (sous-commande inconnue).
+    `None` = site non jouable (sous-commande inconnue). Pour `diff`, seuls
+    `--name-only`, `--name-status` et `--diff-filter=AM` sont conserves --
+    les autres filtres (`--diff-filter=U`, `--find-renames`) sont retires,
+    le depot de temoin n'ayant ni conflit ni renommage -- et la plage de
+    revisions du site est rejouee en `<base> HEAD`.
     """
     head = ["git"]
     rest = []
@@ -532,9 +536,9 @@ def _site_command(values, repo, base):
             args.append("--name-only")
         args.append("HEAD")
     elif sub == "show":
-        # `git show` SANS `--name-only` rend un patch : l'en-tete de diff cite
-        # le chemin meme avec `core.quotePath=false` (quoting du patch, pas de
-        # la sortie de chemin). Seule la forme `--name-only` emet un chemin.
+        # Les `show` de la tranche lisent un contenu `<rev>:<chemin>` et
+        # n'emettent aucun chemin ; seule la forme `--name-only` est de la
+        # classe.
         if "--name-only" not in rest:
             return None
         args.append("--name-only")
@@ -604,8 +608,6 @@ def test_le_site_lit_le_chemin_accentue_reel(repo_accente, site):
     rel, values, line = site
     repo, base = repo_accente
     command = _site_command(values, repo, base)
-    if command is None:
-        pytest.skip("site non jouable (sous-commande inconnue)")
     output = _render(repo, command)
     lus = [name for name in _noms_accentues() if name in output]
     assert lus, (
@@ -615,21 +617,29 @@ def test_le_site_lit_le_chemin_accentue_reel(repo_accente, site):
         f"{rel}:{line} : chemin accentue CITE dans la sortie : {output!r}")
 
 
-def test_le_controle_negatif_rend_la_forme_citee(repo_accente):
+@pytest.mark.parametrize(
+    "site",
+    _sites_de_la_tranche(),
+    ids=_id_du_site,
+)
+def test_le_controle_negatif_rend_la_forme_citee(repo_accente, site):
     """Sans le drapeau, la meme commande rend la forme citee.
 
-    C'est ce qui rend le temoin ci-dessus probant : si le drapeau cessait
+    Le controle est joue PAR SITE, sur la commande reconstruite par
+    `_site_command` puis debarrassee du drapeau par `_sans_le_drapeau` :
+    c'est ce qui rend le temoin ci-dessus probant -- si le drapeau cessait
     d'etre porte par un site, le test echouerait sur la forme citee.
     """
+    rel, values, line = site
     repo, base = repo_accente
-    command = ["git", "-c", "core.quotePath=false", "diff", "--name-only",
-               base, "HEAD"]
+    command = _site_command(values, repo, base)
+    assert command is not None  # les sites non jouables sont deja ecartes
     sans = _sans_le_drapeau(command)
     output = _render(repo, sans)
-    assert ACCENTED_CANONICAL not in output
     assert "\\303" in output, (
-        f"le depot de temoin ne cite plus les chemins : {output!r} "
-        "-- le controle negatif ne prouverait plus rien")
+        f"{rel}:{line} : sans le drapeau, la sortie ne cite plus les "
+        f"chemins accentues : {output!r} -- le controle negatif de ce site "
+        "ne prouverait plus rien")
 
 
 def test_chaque_organe_de_la_tranche_a_un_site_jouable():
