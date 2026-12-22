@@ -31,10 +31,6 @@ scikit-learn>=1.2            # StandardScaler (HMM), LatentDirichletAllocation (
 # === Percolation application (networkx) ===
 networkx>=3.0              # Graph utilities
 
-# === Marches aleatoires et observabilite ===
-mpmath>=1.3                  # Constante de Watson (Applications/Marches, 01 et 02)
-opentelemetry-sdk>=1.20.0    # Traces et mesures (PyMC-Observabilite-OTel)
-
 # === DoWhy (DoWhy-1-Estimand-et-Intervention) ===
 dowhy>=0.12                  # Identification causale (estimand backdoor/frontdoor + refuters)
 
@@ -44,3 +40,7 @@ causal-learn>=0.1.4          # PC, GES, DirectLiNGAM -- importe par Causalite/do
 # === Carnets Causalite-06 et Causalite-10 ===
 statsmodels>=0.14            # Regressions des quasi-experiences (Causalite-06)
 requests>=2.31               # Appels HTTP (Causalite-10)
+
+# === Marches aleatoires et observabilite ===
+mpmath>=1.3                  # Constante de Watson (Applications/Marches, 01 et 02)
+opentelemetry-sdk>=1.20.0    # Traces et mesures (PyMC-Observabilite-OTel)
