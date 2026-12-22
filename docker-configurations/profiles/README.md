@@ -23,7 +23,7 @@ La machine dispose de deux GPUs avec des contraintes mémoire:
 | whisper-webui | 36540 | RTX 3090 | 10GB+ | Transcription Whisper (Gradio) |
 | comfyui-video | 8189 | RTX 3090 | 20GB+ | Génération video (AnimateDiff) |
 
-Les cartes sont celles de la décision #28423 §2, revues par l'arbitrage du 2026-12-21 (choix (a)) : `comfyui-qwen` reste sur la RTX 3090, la 3080 Ti accueille `forge-turbo`, `tts-api` et le serveur d'embeddings. `vllm-zimage` cible aussi la RTX 3090 : son compose fixe `CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-1}`, `device_ids: ['1']` et le label `rtx-3090`. Le profil `image_default` ne démarre pas `vllm-zimage`; son lancement avec `comfyui-qwen` doit tenir compte de leurs besoins VRAM cumulés (15 Go+ et 6-8 Go au repos). `forge-turbo` vise la 3080 Ti : son compose épingle `CUDA_VISIBLE_DEVICES=0`, `device_ids: ['0']` et `CUDA_DEVICE_ORDER=PCI_BUS_ID`.
+Les cartes sont celles de la décision #28423 §2, revues par l'arbitrage du 2026-12-21 (choix (a)) : `comfyui-qwen` reste sur la RTX 3090, la 3080 Ti accueille `forge-turbo`, `tts-api` et le serveur d'embeddings. `vllm-zimage` cible aussi la RTX 3090 : son compose fixe `CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-1}`, `device_ids: ['1']` et le label `rtx-3090`. Le profil `image_default` ne démarre pas `vllm-zimage`; son lancement avec `comfyui-qwen` doit tenir compte de leurs besoins VRAM cumulés (15 Go+ et un pic mesuré de 20 755 Mio pour `comfyui-qwen`). `forge-turbo` vise la 3080 Ti : son compose épingle `CUDA_VISIBLE_DEVICES=0`, `device_ids: ['0']` et `CUDA_DEVICE_ORDER=PCI_BUS_ID`.
 
 ## Profils GPU
 
@@ -192,7 +192,7 @@ python scripts/genai-stack/genai.py validate --notebooks --series video
 2. **Utiliser les profils GPU** pour gerer les services automatiquement
 3. **Executer par batch** pour les notebooks Audio/Video
 4. **Monitorer avec nvidia-smi** pendant l'utilisation intensive
-5. **Whisper-WebUI coexiste** avec ComfyUI Qwen : deux cartes distinctes (GPU 1 et GPU 0)
+5. **Whisper-WebUI et ComfyUI Qwen visent la meme carte** (GPU 1, la RTX 3090) : ils ne tournent pas en meme temps (10 Go+ et un pic de 20 755 Mio pour 24 576 Mio disponibles)
 
 ---
 

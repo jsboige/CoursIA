@@ -172,10 +172,15 @@ def test_entrypoint_stops_when_the_card_is_outside_the_mask() -> None:
 
 def test_compose_reads_the_mask_from_the_env_file() -> None:
     """Le litteral `CUDA_VISIBLE_DEVICES=0,1` ignorait le `.env`, ou la carte
-    visee est posee."""
+    visee est posee.
+
+    Le defaut du compose suit la convention d'index de #28423 : `GPU 1` est la
+    RTX 3090, sur laquelle `comfyui-video` est epingle (#28423, arbitrage du
+    2026-12-21, choix (a)).
+    """
     assert (
         _compose_entry("CUDA_VISIBLE_DEVICES")
-        == "${CUDA_VISIBLE_DEVICES:-${GPU_DEVICE_ID:-0}}"
+        == "${CUDA_VISIBLE_DEVICES:-${GPU_DEVICE_ID:-1}}"
     )
 
 
