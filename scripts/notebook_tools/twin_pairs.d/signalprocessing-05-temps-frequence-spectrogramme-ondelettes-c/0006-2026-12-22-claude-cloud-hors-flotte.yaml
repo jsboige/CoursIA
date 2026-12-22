@@ -1,9 +1,0 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
-python_sha: 656d20d5808e88c7688852b37522ce4ad05a0400
-csharp_sha: 13dd00fda18c2bfe88524e1d6320f1dba939a91b
-content_python_sha: 336d7f1306e8bdba2001f5d07e90d0efc53aa235a07a7eece4f1d1a8d5f43eb2
-content_csharp_sha: 94baf36d227ca35b521ed6dbb147ae96c85a3dde67c55f59e7b1c1634151ad33
-reason: 'Memes corrections des deux cotes : le critere ecarte une fenetre sur trois,
-  et une octave aigue est plus large qu''une grave ; Markdown seul'
-audit_kind: manual
