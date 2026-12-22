@@ -4,6 +4,8 @@ python_sha: 3baf48d0561f68361f6c0c5b779b6d8314ceb191
 csharp_sha: 31eced5fd3f395e946cc7a69439fa7223319ae19
 content_python_sha: 8f2baa9760de35ca7ce19efec5942866f41192ee334732d32606eb49cde860a0
 content_csharp_sha: a6f9d6ee817b97e73182ec40c2e59155e747ba4ee8ecb3b4b0915c53d6b8cd1f
+rust_sha: c13ed2f98db8cbf0162a57c41b6417ee4a412338
+content_rust_sha: c5b9f81fd234d7ed9108b02fe5d9076c1d17a45d7369bd1155a636df73b29ff3
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
   de [Compression-04-ANS-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb
   (libellé « Version Rust, version Rust », cellules 0,37) ; comparée exactement au
