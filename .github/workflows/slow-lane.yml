@@ -300,6 +300,18 @@ jobs:
       # #29919 : l'enregistrement du cache pip disparait avec la restauration
       # (cle primaire non rendue -> enregistrement sur une cle vide).
 
+      - name: Borner les threads au quota CPU du conteneur
+        # Meme borne que `ict-tests.yml` et `ml-tests.yml` : sous le quota CFS du
+        # conteneur, BLAS et OpenMP ouvrent un thread par coeur de l'hote et le
+        # noyau les etrangle.
+        run: |
+          q=$(awk '$1 != "max" && $2 > 0 { n = int(($1 + $2 - 1) / $2); print (n < 1 ? 1 : n) }' /sys/fs/cgroup/cpu.max 2>/dev/null || true)
+          [ -n "$q" ] || q=$(nproc)
+          for v in OMP_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS NUMEXPR_NUM_THREADS; do
+            echo "$v=$q" >> "$GITHUB_ENV"
+          done
+          echo "threads bornes a $q (cpu.max: $(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo absent), nproc: $(nproc))"
+
       - name: Run ict-tests suite
         id: pytest
         working-directory: MyIA.AI.Notebooks/IIT/ICT-Series
