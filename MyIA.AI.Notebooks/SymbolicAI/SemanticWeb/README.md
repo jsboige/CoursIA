@@ -200,7 +200,7 @@ La **provenance des assertions** reste une limite écrite des certificats du SW-
 
 ### Pour le jumeau Rust du SW-14
 
-- Le noyau Jupyter `rust` (evcxr) : `cargo install evcxr_jupyter`, puis `evcxr_jupyter --install`
+- Le noyau Jupyter `rust` (evcxr), dont l'installation est décrite dans [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr)
 - Une chaîne Cargo (les crates se compilent à la première exécution de la cellule de dépendances)
 - `reasonable` se déclare avec `features = ["rdf-12"]`, sans quoi son noyau avorte au premier appel
 

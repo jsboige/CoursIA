@@ -76,6 +76,22 @@ Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebo
 
 > **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
 
+## Rust (carnets `-Rust`)
+
+Le kernel evcxr s'installe à l'identique sous Linux, macOS et Windows, une fois `rustup` en place :
+
+```bash
+sudo apt install build-essential          # Debian/Ubuntu ; macOS : xcode-select --install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+rustup component add rust-src
+cargo install --locked evcxr_jupyter --version 0.22.0
+evcxr_jupyter --install
+jupyter kernelspec list | grep rust       # Vérification
+```
+
+Les carnets qui emploient Z3, OR-Tools ou HiGHS lient en plus une bibliothèque native : la recette sans droits d'administrateur est dans [kernels-runtime.md](kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs).
+
 ## Packages système courants
 
 Les READMEs de séries donnent parfois l'installation Windows-only (`winget`/`choco`). Équivalents :

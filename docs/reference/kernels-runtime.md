@@ -203,7 +203,7 @@ Verifications post-reparation sur po-2024 : version `1.0.617701+fb2fd802...` con
 
 ## Rust (notebooks Rust via evcxr)
 
-Notebooks de la série `Sudoku/` (pilote `Sudoku-02-DancingLinks-Rust`, jumeau des jumeaux `Python` et `CSharp`). Le moteur est **evcxr** — un kernel Jupyter qui compile et exécute du Rust en place, sans passer par un pont Python.
+Tous les carnets dont le nom finit par `-Rust` : jumeaux d'un carnet Python ou C#, présents dans la plupart des séries (premier du genre : `Sudoku-02-DancingLinks-Rust`). Le moteur est **evcxr** — un kernel Jupyter qui compile et exécute du Rust en place, sans passer par un pont Python.
 
 | Prerequis | Version | Verification |
 |-----------|---------|-------------|
@@ -214,6 +214,16 @@ Notebooks de la série `Sudoku/` (pilote `Sudoku-02-DancingLinks-Rust`, jumeau d
 | **Windows uniquement** : `dlltool` (binutils MinGW) | **LLVM-MinGW** portable (`mstorsjo/llvm-mingw`) | `dlltool --version` (en PATH) |
 
 ### Installation
+
+Sous Linux et macOS, il faut d'abord un compilateur C et `rustup` :
+
+```bash
+sudo apt install build-essential          # Debian/Ubuntu ; macOS : xcode-select --install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"                 # ou relancer le shell
+```
+
+Sous Windows, l'installeur se télécharge sur <https://rustup.rs> ; lire avant de continuer le paragraphe sur `dlltool` ci-dessous. Ensuite, sur tous les systèmes :
 
 ```bash
 rustup component add rust-src
@@ -253,6 +263,40 @@ evcxr_jupyter --install
 ```
 
 Version mesurée sur ce siège : `20261104` (archive `llvm-mingw-20261104-ucrt-x86_64.zip`). Le cache registry de cargo **persiste** entre les passes : si un fetch de crate échoue en cours de route, relancer la même commande ne re-télécharge que ce qui manque. Le chemin alternatif (VS Build Tools / MSVC toolchain) exige une fenêtre UAC — **évité** : on n'y recourt que si LLVM-MinGW échoue, et on annonce alors la fenêtre sur le dashboard avant.
+
+### Bibliothèques natives : Z3, OR-Tools, HiGHS
+
+La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléchargent et se compilent à la première cellule. Trois crates s'appuient sur une bibliothèque écrite en C++, et leur première cellule échoue si elle manque. Recettes mesurées le 2026-12-22 sous Ubuntu 24.04 ; une fois `build-essential` installé, celles de Z3 et d'OR-Tools ne demandent pas de droits d'administrateur :
+
+| Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
+|---|---|---|---|
+| `z3` sans option | `Z3-08`, `09`, `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
+| `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
+| `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
+| `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
+
+**Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
+
+```bash
+pip install z3-solver
+export Z3_LIBRARY_PATH_OVERRIDE="$(python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent / "lib")')"
+export LD_LIBRARY_PATH="$Z3_LIBRARY_PATH_OVERRIDE:$LD_LIBRARY_PATH"   # macOS : DYLD_LIBRARY_PATH (non mesuré)
+jupyter lab
+```
+
+**OR-Tools (`cp_sat`).** L'archive officielle se décompacte où l'on veut ; choisir celle de sa distribution sur la [page de la version 9.15](https://github.com/google/or-tools/releases/tag/v9.15) :
+
+```bash
+mkdir -p ~/ortools
+curl -L https://github.com/google/or-tools/releases/download/v9.15/or-tools_amd64_ubuntu-24.04_cpp_v9.15.6755.tar.gz | tar xz -C ~/ortools --strip-components=1
+export ORTOOLS_PREFIX="$HOME/ortools"
+export LD_LIBRARY_PATH="$ORTOOLS_PREFIX/lib:$LD_LIBRARY_PATH"
+jupyter lab
+```
+
+Avec cette archive, `Sudoku-10` et `CSP-04` s'exécutent sans autre réglage. La variable `RUSTFLAGS='-Clink-arg=-lprotobuf'`, relevée avec l'archive `ubuntu-22.04`, ne sert que si l'édition de liens réclame `protobuf`.
+
+OR-Tools ne publie pas de binaires C++ pour Windows : passer par WSL. Le choix de l'option de la crate `z3` selon la chaîne de compilation, côté auteur d'un carnet, est décrit dans [rust-porting-spec.md, § 3 ter](rust-porting-spec.md#3-ter-la-crate-z3--la-feature-se-choisit-selon-le-toolchain).
 
 ### Exécution
 
