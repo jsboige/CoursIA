@@ -351,22 +351,24 @@ print(""B dit la verite :"", bool(m[B]))
 print(""C dit la verite :"", bool(m[C]))
 veridique = ""A"" if bool(m[A]) else (""B"" if bool(m[B]) else ""C"")
 print(""\nSynthese :"", veridique, ""dit la verite."")",,,,,,,,a9784c232f1ca877,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-bool-interp,markdown,fr,e625e3bae60e0f32,"### Interpretation : raisonnement propositionnel
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-bool-interp,markdown,fr,e55575648502a0b3,"### Interpretation : raisonnement propositionnel
 
-**Sortie obtenue** : le solveur identifie qui dit la verite de maniere coherente avec les trois affirmations.
+**Sortie obtenue** : le solveur identifie qui dit la vérité de manière cohérente avec les trois affirmations.
 
-| Connecteur Z3 | Equivalent logique | Execute ci-dessous |
-|---------------|--------------------|--------------------|
-| `And(p, q)` | $p \land q$ | oui |
-| `Or(p, q)` | $p \lor q$ | oui |
-| `Not(p)` | $\lnot p$ | oui |
-| `Implies(p, q)` | $p \Rightarrow q$ | oui |
-| `Xor(p, q)` | $p \oplus q$ | oui |
-| `p == q` | $p \Leftrightarrow q$ | oui |
+| Connecteur Z3 | Equivalent logique |
+|---------------|--------------------|
+| `And(p, q)` | $p \land q$ |
+| `Or(p, q)` | $p \lor q$ |
+| `Not(p)` | $\lnot p$ |
+| `Implies(p, q)` | $p \Rightarrow q$ |
+| `Xor(p, q)` | $p \oplus q$ |
+| `p == q` | $p \Leftrightarrow q$ |
+
+Chaque connecteur de ce tableau est execute dans la cellule de code qui suit.
 
 **Points cles** :
-1. L'opérateur Python `==` est surchargé pour exprimer l'**équivalence logique** entre deux formules Z3 : `p == q` est vrai quand les deux propositions ont la même valeur de verité, c'est l'équivalent Z3 de $p \Leftrightarrow q$.
-2. Z3 résout instantanément des systèmes propositionnels qui nécessiteraient une énumération exhaustive manuelle.",,,,,,,,e625e3bae60e0f32,,,,,,,,,,,,,,,
+1. L'opérateur Python `==` est surchargé pour exprimer l'**équivalence logique** entre deux formules Z3 : `p == q` est vrai quand les deux propositions ont la même valeur de vérité, c'est l'équivalent Z3 de $p \Leftrightarrow q$.
+2. Z3 résout instantanément des systèmes propositionnels qui nécessiteraient une énumération exhaustive manuelle.",,,,,,,,e55575648502a0b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-real-intro,markdown,fr,f64a4a755b93e527,"## 3. Nombres reels : `Real` et l'arithmetic rationnelle
 
 Le type `Real` modelise des nombres rationnels. Z3 travaille en **arithmetic exacte** (pas de virgule flottante) : les fractions sont manipulees symboliquement. Ideal pour des problemes de partage ou de dosage précis.",,,,,,,,f64a4a755b93e527,,,,,,,,,,,,,,,
@@ -12655,15 +12657,16 @@ convertit en entiers Python. La fonction renvoie `None` dans le cas `unsat` : le
 `if resultat == sat: ... return None` rend la fonction **totale**, quel que soit le
 resultat du solveur.
 ",,,,,,,,16d6c4cac8016d78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,da138060,markdown,fr,42f893899c97a509,"## Exercice 1 - Le triplet pythagoricien de plus grande hypoténuse
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,da138060,markdown,fr,f643ab4be93237c9,"## Exercice 1 - Le triplet pythagoricien de plus grande hypoténuse
 
-L'exemple guide 1 montre qu'un triplet pythagoricien n'est **pas unique** : les contraintes
+L'exemple guidé 1 montre qu'un triplet pythagoricien n'est **pas unique** : les contraintes
 `a*a + b*b == c*c`, `a < b < c` et `c <= 20` laissent plusieurs solutions, et Z3 n'en
 retourne qu'une. Pour en choisir **une**, il faut donner un critere de tri.
 
-La **variante** de l'exemple 1 (juste au-dessus) montre la marche a suivre : memes
-contraintes, un `Optimize` et un objectif `maximize(c)`, avec la borne `c <= 10`. A vous
-de rejouer cette marche a suivi avec la borne de l'enonce, `c <= 20`.
+La **variante** de l'exemple 1 (juste au-dessus) montre la marche à suivre : mêmes
+contraintes, un `Optimize` et un objectif — là, `minimize(c)`, pour la plus petite
+hypoténuse. À vous de rejouer cette marche à suivre avec l'**autre** objectif,
+`maximize(c)`, et la borne de l'énoncé, `c <= 20`.
 
 ### Enonce
 
@@ -12675,8 +12678,7 @@ l'hypotenuse `c` est la **plus grande** possible.
 - Utilisez `Optimize` (section 4 du notebook) avec `maximize(c)`.
 - Appelez `opt.check()` **avant** `opt.model()` : l'optimal n'est disponible qu'apres le
   `check()`.
-- Le modele doit encore verifier les trois contraintes de depart.
-",,,,,,,,42f893899c97a509,,,,,,,,,,,,,,,
+- Le modele doit encore verifier les trois contraintes de depart.",,,,,,,,f643ab4be93237c9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,5a659517,code,fr,8d9cf3cfb15e47c8,"# EXERCICE 1 : Trouver le triplet pythagoricien de plus grande hypoténuse.
 # TODO etudiant :
 # Etape 1 : declarer a, b, c (Int) et les contraintes
@@ -27182,11 +27184,11 @@ C'est la troisieme issue annoncee par le tableau de la section 1 ; la lecture de
 - si `unsat` : le solveur a prouve l'absence de solution — dans ce probleme, une telle preuve est cohérente avec l'argument modular ci-dessus.
 
 > Les **quantificateurs** sont une autre cause frequente de `unknown` (fragment non decidable en general) ; ils sont etudies au carnet [Z3-05](Z3-05-Quantifiers-Proofs-Python.ipynb).",,,,,,,,f63633932dfd07f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-exemples-intro,markdown,fr,386ebf430b2fc583,"## Exemples et exercices
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-exemples-intro,markdown,fr,26c84bd6919947ea,"## Exemples et exercices
 
 Après les quatre sections du tronc, voici **trois exemples guidés** (crédités) et **trois exercices**, en alternance : chaque exemple montre un patron d'usage résolu, chaque exercice vous demande de l'appliquer. La numérotation est continue (1 à 3) et les exercices reprennent les patrons du tronc (satisfaction, ordonnancement, optimisation).
 
-L'exemple 1 est **décliné en variante** : les mêmes contraintes, mais posées avec `Optimize` et un objectif `maximize(c)` — c'est exactement la marche à suivre que l'exercice 1 vous demande de rejouer avec la borne `c <= 20`.",,,,,,,,386ebf430b2fc583,,,,,,,,,,,,,,,
+L'exemple 1 est **décliné en variante** : les mêmes contraintes, mais posées avec `Optimize` et un objectif `minimize(c)` (la plus petite hypoténuse possible) — la marche à suivre est donc celle de l'exercice 1, mais dans l'autre sens : l'exercice 1 demande, lui, de **maximiser** `c`.",,,,,,,,26c84bd6919947ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,nb01-references,markdown,fr,a01122da14ef6958,"## References
 
 - **de Moura & Bjorner (2008)**, *Z3: An Efficient SMT Solver*, TACAS 2008. — présentation du solveur Z3.
@@ -28246,30 +28248,32 @@ Le dernier point est celui qui est facile à rater : `p == q` ne compare pas deu
 Python, il exprime $p \Leftrightarrow q$. On l'écrit `p == q` (et non `p = q`) parce que
 `==` est l'opérateur Python que Z3 surcharge pour les formules.
 ",,,,,,,,d166a356b48082d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,becb41b9,markdown,fr,13caa01190930ab6,"### Variante de l'exemple 1 : le plus grand triplet (`Optimize`)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,becb41b9,markdown,fr,e156ef4c5e038834,"### Variante de l'exemple 1 : le plus petit triplet (`Optimize`)
 
 L'exemple guidé 1 utilise `Solver()` : il cherche **une** solution et s'arrête à la première. Pour
-obtenir le triplet dont l'hypoténuse est **la plus grande**, il faut ajouter un **objectif** — c'est
-l'API `Optimize` de la section 4, avec `maximize(c)`.
+obtenir un triplet **optimal** plutôt qu'un triplet quelconque, il faut ajouter un **objectif** — c'est
+l'API `Optimize` de la section 4 : `maximize(c)` pour la plus grande hypoténuse, `minimize(c)` pour la
+plus petite.
 
-Les **mêmes contraintes** servent d'appui ; seule la borne change (`c <= 10` ici, `c <= 20` dans
-l'exercice 1). À vous de rejouer la même marche à suivi avec la bonne borne.
-",,,,,,,,13caa01190930ab6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,18f2dc56,code,fr,11944530fcfc907e,"from z3 import *
+Les **mêmes contraintes** servent d'appui et la borne reste celle de l'énoncé (`c <= 20`) ; seule la
+**direction** de l'optimisation change : cette variante **minimise** `c`. Le triplet qu'elle rend n'est
+donc pas celui du `Solver` de l'exemple 1, et il ne répond pas à la question de l'exercice 1 — à vous
+de rejouer la marche à suivre avec `maximize(c)`.",,,,,,,,e156ef4c5e038834,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb,18f2dc56,code,fr,e35c7fd1f498bf10,"from z3 import *
 
 # Memes contraintes que l'exemple guide 1, mais avec un OBJECTIF : ici on veut
-# la plus grande hypotenuse possible sous la borne c <= 10.
+# la plus petite hypotenuse possible sous la borne c <= 20 (l'exercice 1, lui,
+# demande la plus grande).
 a, b, c = Ints(""a b c"")
 opt = Optimize()
 opt.add(a > 0, b > 0, c > 0)
 opt.add(a < b)
 opt.add(b < c)
-opt.add(c <= 10)
+opt.add(c <= 20)
 opt.add(a * a + b * b == c * c)
 
-h = opt.maximize(c)
+h = opt.minimize(c)
 print(""statut :"", opt.check())
 m = opt.model()
 print(""modele :"", m)
-print(""hypotenuse maximale :"", m[c])
-",,,,,,,,11944530fcfc907e,,,,,,,,,,,,,,,
+print(""hypotenuse minimale :"", m[c])",,,,,,,,e35c7fd1f498bf10,,,,,,,,,,,,,,,
