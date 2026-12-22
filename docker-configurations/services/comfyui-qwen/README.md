@@ -241,7 +241,7 @@ docker-compose logs
 1. **Vérifier le mapping GPU**:
 ```bash
 docker exec comfyui-qwen nvidia-smi
-# Attendu sous la convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=0
+# Attendu sous la convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=1
 docker exec comfyui-qwen printenv | grep -E 'CUDA_DEVICE_ORDER|CUDA_VISIBLE_DEVICES'
 ```
 

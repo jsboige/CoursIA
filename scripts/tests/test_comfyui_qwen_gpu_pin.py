@@ -42,6 +42,10 @@ COMPOSES = [
 ]
 README = SERVICE_DIR / "README.md"
 ENV_EXAMPLE = SERVICE_DIR / ".env.example"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SERVICES_DIR = REPO_ROOT / "docker-configurations" / "services"
+PROFILES_README = REPO_ROOT / "docker-configurations" / "profiles" / "README.md"
+GENAI_STACK_CONFIG = REPO_ROOT / "scripts" / "genai-stack" / "config.py"
 # Carte visee : GPU1 = RTX 3090 (index nvidia-smi, donc index PCI).
 TARGET_INDEX = "1"
 KNOB = "${GPU_PCI_INDEX:-" + TARGET_INDEX + "}"
@@ -77,6 +81,54 @@ def _assignments(text: str) -> dict[str, str]:
             key, value = line.split("=", 1)
             values[key] = value
     return values
+
+
+def _compose_gpu_index(text: str) -> int:
+    """L'index nvidia-smi que le compose epingle pour son service.
+
+    Les composes du banc passent tous par une seule variable d'index
+    (`GPU_PCI_INDEX`, `GPU_DEVICE_ID`) ou par un masque ecrit en dur ;
+    l'ordre de recherche suit la priorite des variables.
+    """
+    for pattern in (
+        r"GPU_PCI_INDEX:-(\d)",
+        r"GPU_DEVICE_ID:-(\d)",
+        r"CUDA_VISIBLE_DEVICES:-(\d)",
+        r"CUDA_VISIBLE_DEVICES=(\d)\s*$",
+        r"device_ids:\s*\['(\d)'\]",
+    ):
+        found = re.search(pattern, text, re.MULTILINE)
+        if found:
+            return int(found.group(1))
+    raise AssertionError("carte cible introuvable dans le compose")
+
+
+def _genai_config() -> dict:
+    """Le module de configuration du CLI genai (charge depuis son chemin)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "genai_stack_config", GENAI_STACK_CONFIG
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.SERVICES
+
+
+# Les services dont la carte cible est epinglee par leur compose.
+COMPOSED_SERVICES = (
+    "comfyui-qwen",
+    "comfyui-video",
+    "forge-turbo",
+    "vllm-zimage",
+    "whisper-webui",
+    "whisper-api",
+    "tts-api",
+    "musicgen-api",
+    "demucs-api",
+    "funasr-api",
+)
 
 
 @pytest.mark.parametrize("compose", COMPOSES, ids=lambda path: path.name)
@@ -159,3 +211,45 @@ def test_env_example_declares_the_convention() -> None:
     text = _read(ENV_EXAMPLE)
     assert "PCI_BUS_ID" in text
     assert "RTX 3090" in text
+
+
+@pytest.mark.parametrize("service", COMPOSED_SERVICES)
+def test_config_gpu_id_matches_the_compose_target(service: str) -> None:
+    """`config.py` annonce la carte que le compose epingle reellement.
+
+    Sans cette coherence, le CLI arrete ou laisse tourner un service sur une
+    carte qui n'est pas la sienne (incident releve sur #28423).
+    """
+    compose = SERVICES_DIR / service / "docker-compose.yml"
+    target = _compose_gpu_index(_read(compose))
+    declared = _genai_config()[service]["gpu_id"]
+    assert declared == target, f"{service} : config.py dit {declared}, le compose vise {target}"
+
+
+def _table_rows(text: str, prefix: str) -> list[str]:
+    return [line for line in text.splitlines() if line.startswith(prefix)]
+
+
+def test_profiles_readme_qwen_row_names_the_3090() -> None:
+    """Le tableau des services range Qwen sur la 3090, pas sur la 3080 Ti."""
+    rows = _table_rows(_read(PROFILES_README), "| comfyui-qwen |")
+    assert len(rows) == 1, rows
+    assert "RTX 3090" in rows[0], rows[0]
+    assert "RTX 3080 Ti" not in rows[0], rows[0]
+
+
+def test_profiles_readme_qwen_vram_row_names_the_3090() -> None:
+    """L'estimation de VRAM de Qwen-Image-Edit vise la 3090."""
+    rows = _table_rows(_read(PROFILES_README), "| Qwen-Image-Edit")
+    assert len(rows) == 1, rows
+    assert "RTX 3090" in rows[0], rows[0]
+
+
+def test_profiles_readme_forge_row_names_its_compose_target() -> None:
+    """Forge est annonce sur la carte que son compose epingle."""
+    compose = _read(SERVICES_DIR / "forge-turbo" / "docker-compose.yml")
+    target = _compose_gpu_index(compose)
+    rows = _table_rows(_read(PROFILES_README), "| forge-turbo |")
+    assert len(rows) == 1, rows
+    card = "RTX 3080 Ti" if target == 0 else "RTX 3090"
+    assert card in rows[0], rows[0]

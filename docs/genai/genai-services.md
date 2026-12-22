@@ -321,10 +321,12 @@ BATCH_MODE=false
 
 | GPU | Model | VRAM | Services |
 |-----|-------|------|----------|
-| GPU0 | RTX 3080Ti | 16 GB | tts-api, serveur d'embeddings vLLM du workspace `vllm` (hors dépôt) |
-| GPU1 | RTX 3090 | 24 GB | comfyui-qwen, comfyui-video (exclusifs entre eux), whisper-webui, whisper-api, demucs-api, vllm-zimage, sd-forge-main, forge-turbo, tts-fishaudio, tts-kokoro, tts-qwen, tts-tada, tts-zonos3, musicgen-api, qwen-asr-api |
+| GPU0 | RTX 3080Ti | 16 GB | tts-api, forge-turbo, serveur d'embeddings vLLM du workspace `vllm` (hors dépôt) |
+| GPU1 | RTX 3090 | 24 GB | comfyui-qwen, comfyui-video (exclusifs entre eux), whisper-webui, whisper-api, demucs-api, vllm-zimage, sd-forge-main, tts-fishaudio, tts-kokoro, tts-qwen, tts-tada, tts-zonos3, musicgen-api, qwen-asr-api |
 
 Le tableau est la **cible** d'allocation, et cette cible est **arrêtee** : l'arbitrage du 2026-12-21 sur #28423 (choix (a)) confirme `comfyui-qwen` sur la 3090 (GPU1) et retire la 3080 Ti de son lot. Le compose et le `.env.example` du service portent désormais `GPU_PCI_INDEX=1` : une re-création automatique ne peut plus viser la 3080 Ti.
+
+**`forge-turbo` vise la RTX 3080 Ti (GPU 0).** Son compose épingle `CUDA_VISIBLE_DEVICES=0`, `device_ids: ['0']` et `CUDA_DEVICE_ORDER=PCI_BUS_ID` (index `nvidia-smi`) : la carte visée est bien la 3080 Ti. Il y cohabite avec `tts-api` (2 Go) et le serveur d'embeddings, mais pas dans n'importe quel ordre : au relevé du 2026-12-21, il ne restait que **4 683 Mio libres** sur 16 384 avec `tts-api` et le serveur d'embeddings, contre les **6-10 Go** de Forge — il faut arrêter le serveur d'embeddings pour démarrer Forge. `comfyui-qwen` (3090) et `forge-turbo` (3080 Ti) peuvent donc tourner ensemble : ils sont sur deux cartes.
 
 **Pourquoi la 3080 Ti ne peut pas porter `comfyui-qwen`** (relevé du 2026-12-21, banc `myia-po-2023`) : la carte compte 11 491 Mio occupés sur 16 384, par `tts-api` et le serveur d'embeddings — il ne reste que **4 683 Mio libres**, contre les 6-8 Go que le profil `image_default` lui attribue. La re-création du service sur cette carte aurait échoué, ou évincé un service partagé sans décision. Ni l'arrêt d'un service partagé, ni le déplacement d'un autre service n'ont été retenus : le service reste sur la 3090, où il fonctionne.
 
