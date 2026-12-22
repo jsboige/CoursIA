@@ -124,7 +124,7 @@ donc relevee dans les sorties, et non dans les lignes d'epinglage :
     {
       "series": "ML/DataScienceWithAgents/04-Vision",
       "canonical_source": "artifact",
-      "organ_path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/requirements.txt"
+      "organ_path": "MyIA.AI.Notebooks/ML/Vision/requirements.txt"
     }
   ]
 }

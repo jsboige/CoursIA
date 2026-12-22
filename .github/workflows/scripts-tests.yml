@@ -121,7 +121,7 @@ on:
       - 'MyIA.AI.Notebooks/ML/PythonDonnees/tests/**'
       # #32352 : temoins des lectures ancrees des sorties d'amont de la serie
       # 04-Vision (module partage dswa_amont.py).
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests/**'
+      - 'MyIA.AI.Notebooks/ML/Vision/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GameTheory/gateway/**'
@@ -1079,7 +1079,7 @@ jobs:
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
             MyIA.AI.Notebooks/ML/PythonDonnees/tests \
-            MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests \
+            MyIA.AI.Notebooks/ML/Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \

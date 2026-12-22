@@ -1,18 +1,18 @@
 # 04-Vision — Vision par ordinateur : du neurone convolutif au transfer learning
 
-[← DataScienceWithAgents (série parente)](../README.md) | [03-Deep-Learning (prérequis)](../03-Deep-Learning/README.md) | [07-Orchestration-d-Agents (autre série)](../07-Orchestration-d-Agents/README.md)
+[← DataScienceWithAgents (série parente)](../DataScienceWithAgents/README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [07-Orchestration-d-Agents (autre série)](../DataScienceWithAgents/07-Orchestration-d-Agents/README.md)
 
 **Kernel** : Python 3 (`coursia-ml-training` compatible ; le jumeau C# du 4.1 tourne sous `.net-csharp`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
 
 ## Pourquoi cette série — découverte
 
-[`03-Deep-Learning`](../03-Deep-Learning/README.md) a ouvert la rétropropagation sur des **vecteurs** tabulaires : MLP, gradient vérifié, parité NumPy ↔ torch. Le passage à l'image demande une primitive nouvelle — le neurone **convolutif** — qui partage ses poids spatialement, et la question se pose immédiatement : quand on empile 20 couches convolutives, pourquoi le gradient s'effondre-t-il ? Et comment ResNet résout-il ce problème avec une addition résiduelle ?
+[`03-Deep-Learning`](../DataScienceWithAgents/03-Deep-Learning/README.md) a ouvert la rétropropagation sur des **vecteurs** tabulaires : MLP, gradient vérifié, parité NumPy ↔ torch. Le passage à l'image demande une primitive nouvelle — le neurone **convolutif** — qui partage ses poids spatialement, et la question se pose immédiatement : quand on empile 20 couches convolutives, pourquoi le gradient s'effondre-t-il ? Et comment ResNet résout-il ce problème avec une addition résiduelle ?
 
 Cette série suit la **même discipline que 03** : *from scratch PUIS framework, parité epsilon machine*. Chaque mécanisme est d'abord implémenté en NumPy pur (sans autograd), vérifié (gradient numérique par différence finie, parité pas-à-pas avec l'équivalent PyTorch), puis relié à l'API PyTorch que consomment les autres séries.
 
 ## Comment lire ce README — découverte
 
-Le principe [« Choisir sa vitesse de lecture »](../../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses de lecture, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
+Le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses de lecture, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
 
 - **Vous découvrez** : lisez les numéros nus du parcours principal, dans l'ordre, sans ouvrir une seule lettre. Ils forment à eux seuls le fil de la série, du neurone convolutif écrit à la main au détecteur évalué sur terrain hostile.
 - **Vous creusez un palier** : la section « Approfondissements » présente, palier par palier, ce que le carnet du palier montre, puis ce que chaque carnet lettré y ajoute et les prérequis qu'il suppose en plus.
@@ -54,7 +54,7 @@ La primitive en main, la profondeur pose sa question : pourquoi le gradient s'ef
 **4.2** — [4.2 — ConvNet profonde : pourquoi les résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb)
 
 - *Périmètre* : 20 conv2d empilées nues (effondrement du gradient), skip naïf (gradient réparé mais passe avant qui dérive), bloc pré-norme (les deux réparés), même protocole transposé à 20 blocs d'attention, puis accuracy CIFAR-10 sur 3 graines.
-- *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [3.4](../03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)**.
+- *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [3.4](../DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)**.
 - *Mesures dans le carnet* : rapport de gradients `g_0/g_19` : `plain` 2,16e-08 contre `prenorm` 1,01 ; effondrement exponentiel en la profondeur (D = 4 → 28 : 1,47e-01 → 2,02e-12) ; `res_naif` répare le gradient mais `\|h\|` dérive d'un facteur 88 et la perte initiale monte à 17,4 au lieu de `ln 5` ; attention nue : rapport **plat** (0,92) alors que `\|h\|` est divisé par 2,1e+07 ; CIFAR-10 (5 classes, 3 graines) : `prenorm` 62,0 % ± 2,8 contre `plain` 34,0 % ± 10,0, soit +28,0 points pour un bruit de ±10,4 (rapport 2,7).
 
 Les carnets suivants approfondissent ce palier.
@@ -63,7 +63,7 @@ Les carnets suivants approfondissent ce palier.
   - *Périmètre* : Companion kernel `lean4-wsl` du lake `learning_theory_lean` : la paire plafond/plancher `c ^ n` (pile plain) vs `(1-c) ^ n` (pile résiduelle) `#check`ée depuis le lake, anti-triangulaire au pire cas `t = ±2/5`, ancres numériques `norm_num`, balayage en profondeur rejoué en `Float`, 3 exercices.
   - *Concept-phare* : **La mesure du 4.2 devient un théorème** : `abs_deriv_plainStack_le` majore, `abs_deriv_residualStack_ge` minore — le raccourci identité garantit un plancher géométrique là où la pile nue a un plafond qui s'effondre.
   - *Mesures dans le carnet* : table `boundTable 0.4 [5,10,15,20]` : `c^n` 0,010240 → 0,000000 contre `(1-c)^n` 0,077760 → 0,000037 ; à n = 24 le plancher résiduel tient encore à 5e-06 ; exécution kernel lean4-wsl, 0 erreur (See #13106).
-  - *Prérequis en plus* : le 4.2, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) pour l'autre moitié du lake.
+  - *Prérequis en plus* : le 4.2, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) pour l'autre moitié du lake.
 
 ### Autour de 4.3
 
@@ -167,8 +167,8 @@ Les carnets suivants approfondissent ce palier.
 
 ## Prérequis — découverte
 
-- [`03-Deep-Learning`](../03-Deep-Learning/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) qui partage le mécanisme résiduel.
-- NumPy niveau [`01-Python-For-Data-Science/1.2`](../../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
+- [`03-Deep-Learning`](../DataScienceWithAgents/03-Deep-Learning/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) qui partage le mécanisme résiduel.
+- NumPy niveau [`01-Python-For-Data-Science/1.2`](../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
 - PyTorch CPU (installé via `pip install torch torchvision`).
 
 ## Installation — pratique, tous niveaux
@@ -188,7 +188,7 @@ Les carnets 4.2 et 4.3 s'exécutent sur CPU comme sur GPU (entraînements borné
 
 ### Formalisations Lean
 
-Les lakes ne sont jamais une étape du parcours : la table du parcours principal n'en nomme aucun. Le seul carnet Lean de la série, le 4.2b, est présenté sous « Autour de 4.2 ». Il importe le module `GradientFlow` du lake `learning_theory_lean` : ce lake est décrit dans son [README](../../learning_theory_lean/README.md), et l'inventaire transverse des formalisations Lean de la série ML est tenu dans [LEAN_INVENTORY.md](../../LEAN_INVENTORY.md), sans être recopié ici.
+Les lakes ne sont jamais une étape du parcours : la table du parcours principal n'en nomme aucun. Le seul carnet Lean de la série, le 4.2b, est présenté sous « Autour de 4.2 ». Il importe le module `GradientFlow` du lake `learning_theory_lean` : ce lake est décrit dans son [README](../learning_theory_lean/README.md), et l'inventaire transverse des formalisations Lean de la série ML est tenu dans [LEAN_INVENTORY.md](../LEAN_INVENTORY.md), sans être recopié ici.
 
 ### Feuille de route
 

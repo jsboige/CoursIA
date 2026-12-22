@@ -100,7 +100,7 @@
         {
           "series": "ML/DataScienceWithAgents/04-Vision",
           "canonical_source": "artifact",
-          "organ_path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/requirements.txt",
+          "organ_path": "MyIA.AI.Notebooks/ML/Vision/requirements.txt",
           "note": "Version lue dans le `requirements.txt` de la serie (`torch==2.14.0`) -- le seul epinglage dur de torch du depot. Le manifeste POINTE vers l'artefact, il ne recopie pas la valeur."
         }
       ],

@@ -264,7 +264,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # dswa_amont.py), stdlib + pytest, zero reseau. Cable des trois cotes
         # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
         # scripts-tests.yml, ce dict), sinon le cliquet T4 refuse le dossier.
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests",
+        "MyIA.AI.Notebooks/ML/Vision/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
         # bloc pytest litteral de ce workflow, ce dict) ; dowhy installe par

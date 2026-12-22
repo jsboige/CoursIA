@@ -104,10 +104,10 @@ Les précisions de classification citées par la sous-série dépendent de régl
 
 ### Liens avec les autres parcours
 
-- [4.1 — Le neurone convolutif from scratch](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
-- [4.3 — Transfer learning](../04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
+- [4.1 — Le neurone convolutif from scratch](../../Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
+- [4.3 — Transfer learning](../../Vision/CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
 - [2.3 — Régression linéaire et régression logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
-- Les séries [03-Deep-Learning](../03-Deep-Learning/README.md) et [04-Vision](../04-Vision/README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
+- Les séries [03-Deep-Learning](../03-Deep-Learning/README.md) et [04-Vision](../../Vision/README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
 
 ## Ressources — tous niveaux
 
