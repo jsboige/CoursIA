@@ -5,8 +5,8 @@ Le pli 1 (#32605) demande, pour chaque dossier de l'echantillon fige :
 
 - une **preuve datee et localisee** (le commit de `main` qui couvre le
   dossier, avec les chemins qu'il a livres) ;
-- un **resultat observable** pour le destinataire, mesure a la fusion puis a
-  J+7 / J+30 / J+90 sur le **dernier etat de `main` disponible a la date**,
+- un **resultat observable** pour le destinataire, mesure a J+7 / J+30 /
+  J+90 sur le **dernier etat de `main` disponible a la date**,
   **sans regarder le futur** ;
 - une distinction explicite entre une dette **induite** (une reprise qui
   couvre le meme dossier) et une dette **sans lien attribuable** ;
@@ -34,11 +34,18 @@ reouverture.
 from __future__ import annotations
 
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from coordination.tapis_citations_merges import des_commits_merges
+# Rend `coordination` importable aussi lors d'un lancement direct du script
+# (`python scripts/coordination/origami_suivi.py`) : seul le dossier du
+# script serait alors dans sys.path, et `coordination.*` ne resoudrait pas
+# (meme geste que belt_queues.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from coordination.tapis_citations_merges import des_commits_merges  # noqa: E402
 
 #: Les fenetres de suivi, en jours.
 FENETRES: tuple[int, ...] = (7, 30, 90)
@@ -46,8 +53,14 @@ FENETRES: tuple[int, ...] = (7, 30, 90)
 #: L'etat d'une fenetre, quand elle n'est pas encore echue.
 NON_ECHU = "non echu"
 
-#: L'etat d'un dossier pour lequel il n'y a rien a suivre.
+#: L'etat d'un temoin ouvert, pour lequel il n'y a rien a suivre.
 SANS_OBJET = "sans objet"
+
+#: L'etat d'un dossier dont la mesure n'a pas ete etablie : la livraison
+#: est apparee mais ses chemins n'ont pas pu etre lus, ou le dossier est
+#: clos sans commit apparie. Un defaut d'appariement ne vaut jamais absence
+#: de livraison (#32606) : ces dossiers ne sont ni stables ni sans objet.
+INCONNU = "inconnu"
 
 #: La fenetre de lecture du log, en jours (couvre J+90 sur toute l'annee).
 JOURS_HISTORIQUE = 700
@@ -143,10 +156,16 @@ def commits_cites(depot: Path, numeros: list[int],
 
 
 def chemins_des(depot: Path, shas: list[str]) -> dict[str, tuple[str, ...]]:
-    """Les chemins touches par les commits donnes (un `git show` unique)."""
+    """Les chemins touches par les commits donnes (un `git show` unique).
+
+    `core.quotepath=off` : sans lui, un chemin accentue est rendu cite et
+    echappe en octal (`"\\303\\251..."`), et ne correspond plus au chemin
+    que `git log -- <chemins>` lit -- la reprise serait manquee.
+    """
     if not shas:
         return {}
-    texte = _git(depot, ["show", "--name-only", "--format=%x1e%H", *shas])
+    texte = _git(depot, ["-c", "core.quotepath=off", "show", "--name-only",
+                         "--format=%x1e%H", *shas])
     out: dict[str, tuple[str, ...]] = {}
     for record in texte.split("\x1e"):
         lignes = [l.strip() for l in record.strip("\n").split("\n") if l.strip()]
@@ -167,7 +186,7 @@ def commits_touchant(depot: Path, chemins: list[str], depuis: datetime,
     """
     if not chemins:
         return []
-    argv = ["log", ref, f"--since={depuis.isoformat()}"]
+    argv = ["-c", "core.quotepath=off", "log", ref, f"--since={depuis.isoformat()}"]
     if jusqu is not None:
         argv.append(f"--until={jusqu.isoformat()}")
     argv += ["--format=%x1e%H%x1f%ct%x1f%s%x1f%b", "--name-only", "--", *chemins]
@@ -253,10 +272,13 @@ def etat_de_la_fenetre(numero: int, livraison: Commit, jours: int,
                         couvertures: dict[str, set[int]] | None = None) -> dict:
     """L'etat des chemins livres a J+`jours` de la livraison.
 
-    La fenetre est **fermee** : `(date de livraison, date de livraison +
-    jours]`. Seuls les commits deja dans `main` comptent ; si la borne
-    n'est pas encore atteinte, la fenetre est **non echue** -- elle ne se
-    mesure pas, elle ne se presume pas.
+    La fenetre est **semi-ouverte** : `(date de livraison, date de
+    livraison + jours]` -- la livraison est exclue, la borne est incluse.
+    Seuls les commits deja dans `main` comptent ; si la borne n'est pas
+    encore atteinte, la fenetre est **non echue** -- elle ne se mesure pas,
+    elle ne se presume pas. Une livraison apparee dont les chemins n'ont
+    pas pu etre lus est **inconnue** : sans chemin, la fenetre ne sort
+    jamais « stable », elle n'a rien mesure.
 
     Les reprises se repartissent en **induites** (elles couvrent le meme
     dossier : c'est une reprise du grain) et **sans lien attribuable**
@@ -267,9 +289,12 @@ def etat_de_la_fenetre(numero: int, livraison: Commit, jours: int,
         return {"jours": jours, "etat": NON_ECHU, "borne": borne.isoformat(),
                 "reprises": 0, "induites": 0, "sans_lien": 0}
     chemins = set(livraison.chemins)
+    if not chemins:
+        return {"jours": jours, "etat": INCONNU, "borne": borne.isoformat(),
+                "reprises": 0, "induites": 0, "sans_lien": 0}
     reprises = [c for c in commits
                 if livraison.date < c.date <= borne
-                and chemins and chemins.intersection(c.chemins)]
+                and chemins.intersection(c.chemins)]
     couverture = couvertures or {}
     induites = [c for c in reprises if numero in couverture.get(c.sha, ())]
     return {"jours": jours, "etat": "stable" if not reprises else "reprise",
@@ -288,7 +313,8 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
     Trois lectures bornees : les commits qui citent les dossiers (filtres),
     les chemins des commits de livraison (un `git show`), et les commits qui
     ont touche ces chemins depuis la livraison (un log filtre par chemin
-    par dossier).
+    par dossier). Un dossier clos sans commit apparie est « inconnu »,
+    jamais « sans objet » : ce dernier etat est reserve aux temoins.
     """
     maintenant = maintenant or datetime.now(UTC)
     temoins = temoins or set()
@@ -310,9 +336,13 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
         suivi = Suivi(numero=numero, temoignage=numero in temoins)
         livraison, nature = livraisons[numero]
         if livraison is None:
+            # « sans objet » est reserve aux temoins ouverts : un dossier
+            # clos sans commit apparie est **inconnu** -- un defaut
+            # d'appariement ne vaut jamais absence de livraison (#32606).
+            etat = SANS_OBJET if suivi.temoignage else INCONNU
             for jours_fenetre in fenetres:
                 suivi.fenetres[jours_fenetre] = {"jours": jours_fenetre,
-                                                "etat": SANS_OBJET, "reprises": 0,
+                                                "etat": etat, "reprises": 0,
                                                 "induites": 0, "sans_lien": 0}
             suivis.append(suivi)
             continue
@@ -337,25 +367,31 @@ def effectifs(suivis: list[Suivi], jours: int) -> dict:
     """Les effectifs d'une fenetre, **temoins a part**.
 
     Les temoins ouverts ne sont pas des livraisons : ils ne sont jamais
-    comptes comme des reprises ni comme des echecs.
+    comptes comme des reprises ni comme des echecs. `dossiers_clos`
+    compte tous les dossiers non temoins, livres ou non ; `par_etat`
+    dit combien sont « inconnu » (sans livraison mesuree ou sans chemins
+    lus), et `livraisons_mesurees` combien portent un commit apparie.
     """
-    livres = [s for s in suivis if not s.temoignage]
+    clos = [s for s in suivis if not s.temoignage]
     temoins = [s for s in suivis if s.temoignage]
+    livres = [s for s in clos if s.livraison is not None]
     par_etat: dict[str, int] = {}
-    for s in livres:
+    for s in clos:
         etat = s.fenetres.get(jours, {}).get("etat", SANS_OBJET)
         par_etat[etat] = par_etat.get(etat, 0) + 1
     return {
         "jours": jours,
-        "dossiers_livres": len(livres),
+        "dossiers_clos": len(clos),
+        "livraisons_mesurees": len(livres),
         "temoins_exclus": len(temoins),
         "par_etat": par_etat,
+        "chemins_livres": sum(len(s.livraison.chemins) for s in livres),
         "reprises_induites": sum(s.fenetres.get(jours, {}).get("induites", 0)
-                                  for s in livres),
+                                  for s in clos),
         "reprises_sans_lien": sum(s.fenetres.get(jours, {}).get("sans_lien", 0)
-                                  for s in livres),
+                                  for s in clos),
         "livraisons_par_type": {
-            type_: sum(1 for s in livres if s.type_livraison == type_)
+            type_: sum(1 for s in clos if s.type_livraison == type_)
             for type_ in ("fermeture", "lien")},
     }
 
@@ -367,11 +403,18 @@ def limites(suivis: list[Suivi]) -> list[str]:
         "livres ont-ils ete modifies apres la livraison) ; elle n'etablit "
         "pas que la livraison a servi le destinataire : l'effet reste une "
         "lecture humaine.",
+        "Le critere « mesurer a la fusion » de #32606 n'est **pas couvert** : "
+        "ce module mesure a J+7 / J+30 / J+90 ; il n'ajoute pas d'etat J+0 "
+        "decrivant la livraison au moment de sa fusion.",
         "Une reprise qui ne couvre pas le dossier reste **sans lien "
         "attribuable** : elle peut etre une dette preexistante sur les "
         "memes chemins, la mesure ne l'attribue pas.",
         "Les fenetres non echues ne sont pas mesurees : elles sont notees "
         "« non echu » et ne comptent ni comme stables ni comme reprises.",
+        "Les dossiers « inconnu » sont ceux dont la mesure n'a pas ete "
+        "etablie : sans commit apparie, ou livraison dont les chemins "
+        "n'ont pas pu etre lus ; ils ne comptent ni comme stables ni "
+        "comme reprises.",
         "Les temoins ouverts sont exclus des comptes de reprise : ils ne "
         "sont pas des livraisons.",
         "Une livraison qui touche beaucoup de chemins (un catalogue, un "

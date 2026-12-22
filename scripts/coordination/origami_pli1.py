@@ -372,10 +372,21 @@ def dossiers(pilotes: bool = False) -> list[tuple[int, str]]:
 
 
 def charger_cache(path: Path) -> dict[int, dict]:
-    """La chaine de preuves relue d'un cache (les faits deja collectes)."""
+    """La chaine de preuves relue d'un cache (les faits deja collectes).
+
+    Un cache fige sous une autre empreinte de capture decrit un **autre**
+    echantillon : il est refuse, jamais relu -- le rejeu ne melange pas
+    deux echantillons.
+    """
     if not path.exists():
         return {}
     brut = json.loads(path.read_text(encoding="utf-8"))
+    empreinte = brut.get("empreinte_capture")
+    if empreinte != EMPREINTE_CAPTURE:
+        raise ValueError(
+            f"cache {path} : empreinte de capture {empreinte!r}, attendu "
+            f"{EMPREINTE_CAPTURE!r} -- l'echantillon n'est pas celui du pli 1"
+        )
     return {int(numero): faits for numero, faits in (brut.get("faits") or {}).items()}
 
 
@@ -411,8 +422,18 @@ def limites(resultats: list[dict]) -> list[str]:
         )
     if any(r["incertitude"] for r in resultats):
         listed.append(
-            "Les dossiers en `inconnu` portent leur raison : l'appariement n'a pas "
-            "pu etre etabli, ce qui n'est pas une absence de livraison."
+            "Les dossiers avec incertitude portent leur raison : l'appariement "
+            "n'a pas pu etre etabli, ce qui n'est pas une absence de livraison."
+        )
+    negatifs_ouverts = sum(1 for r in resultats
+                           if r["classe"] in ("doublon", "abandon")
+                           and r.get("etat") == "open")
+    if negatifs_ouverts:
+        listed.append(
+            f"Les classes negatives (`doublon`, `abandon`) comptent {negatifs_ouverts} "
+            "dossier(s) encore ouvert(s) a la lecture : ce sont des temoins, pas "
+            "des livraisons manquees de dossiers clos ; le compte de classes ne "
+            "les separe pas."
         )
     listed.append(
         "Les effectifs sont des comptes de dossiers, pas des taux de reussite : "
@@ -429,25 +450,30 @@ def auditer(cibles: list[tuple[int, str]], collecter=collecter,
     dossier compte dans une classe ne disparait pas du compte des autres.
 
     `cache` : le fichier de chaine de preuves. Les faits deja collectes y
-    sont relus (le rejou ne touche pas le reseau) ; les autres y sont
-    ecrits. `depuis_cache=True` refuse le reseau : un dossier absent du
-    cache est une **erreur**, pas un dossier vide.
+    sont relus (le rejeu ne touche pas le reseau) ; les autres y sont
+    ecrits. Le cache est **cumulatif** : un audit partiel (pilotes, une
+    seule famille) conserve les entrees des tours precedents -- un tour
+    ne retire jamais les preuves d'un autre. `depuis_cache=True` refuse
+    le reseau : un dossier absent du cache est une **erreur**, pas un
+    dossier vide, et le cache n'est jamais reecrit.
     """
-    faits_cache = charger_cache(cache) if cache else {}
+    faits_relus: dict[int, "Faits"] = {}
+    if cache:
+        faits_relus = {numero: Faits.depuis_json(brut)
+                       for numero, brut in charger_cache(cache).items()}
     resultats: list[dict] = []
     collectes: dict[int, "Faits"] = {}
     for numero, famille in cibles:
-        if numero in faits_cache:
-            faits = Faits.depuis_json(faits_cache[numero])
+        if numero in faits_relus:
+            faits = faits_relus[numero]
         elif depuis_cache:
             raise KeyError(
-                f"dossier #{numero} absent du cache : le rejou sans reseau "
+                f"dossier #{numero} absent du cache : le rejeu sans reseau "
                 f"ne peut pas l'etablir"
             )
         else:
             faits = collecter(numero, famille)
-            collectes[numero] = faits
-        collectes.setdefault(numero, faits)
+        collectes[numero] = faits
         verdict = classer(faits)
         ecart = ecart_famille(faits)
         resultats.append({
@@ -460,8 +486,10 @@ def auditer(cibles: list[tuple[int, str]], collecter=collecter,
             "incertitude": verdict["incertitude"],
             "ecart_famille": ecart,
         })
-    if cache and collectes:
-        ecrire_cache(cache, collectes)
+    if cache and not depuis_cache:
+        # Cumulatif : les faits du tour (collectes ou relus) ecrasent les
+        # anciens du meme numero ; ceux des autres tours restent.
+        ecrire_cache(cache, {**faits_relus, **collectes})
     return {
         "echantillon": {"empreinte_capture": EMPREINTE_CAPTURE,
                         "dossiers": len(resultats)},
