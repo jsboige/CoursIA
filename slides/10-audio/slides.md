@@ -648,17 +648,17 @@ Un tag est une promesse ; la mesure la confronte au signal. C'est la même exige
 
 ---
 
-# 04-13 — FishAudio S2-Pro : 29 tags prosodiques
+# 04-13 — Audiobook agentique : 8 phases et 29 balises
 
-- Variante de référence de la chaîne audiobook, adossée à FishAudio S2-Pro et à ses **29 tags** documentés
-- Les tags couvrent l Registrar d'intonation (joie, colère, soupir) jusqu'aux effects de jeu
-- Le carnet mesure la **stabilité du texte** : les tags changent la prosodie, jamais les mots
+- Un pipeline audiobook **agentique** en 8 phases (P0 recherche narrative → P7 validation WER), chacune dans son module : recherche, clonage vocal, segmentation, contexte dramatique, annotation, TTS, contrôle
+- Les **29 balises** de prosodie officielles de FishAudio S2-Pro (respiration, sons vocaux, rythme, style vocal, émotion) s'écrivent entre crochets ; max 3 par segment
+- La phase P7 **mesure** : Whisper large-v3-turbo retranscrit le TTS, le WER est comparé mot à mot au texte de référence, seuil de conformité 15 %
 
-## Ce que le contrôle de cohérence apporte
+## Ce que la validation WER apporte
 
-Une dérive de texte (mot perdu, mot inventé) est un défaut de fabrication, pas un défaut de style. Le carnet le vérifie automatiquement, avec un seuil de tolérance explicite — la mesure avant l'oreille.
+Le retour mesuré est net : sur l'échantillon commité, **3 segments, WER moyen 36,90 %, 0 % de conformité** au seuil de 15 %. La cause est identifiée dans le carnet — une direction de jeu libre est vocalisée mot à mot au lieu d'être interprétée. Un tag hors liste n'est pas une nuance de style, c'est du texte parasite dans la piste.
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb` — local GPU
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb` — local GPU
 
 ---
 
@@ -700,7 +700,7 @@ Une métrique objective ne remplace pas le MOS : elle répond à une autre quest
 
 Un embedding audio sert de **descripteur** : pour classer, pour comparer, pour chercher dans un fonds. Il ne dit pas ce que la musique est — il dit à quoi elle ressemble.
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb` — ~1 Go
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb` — ~1 Go
 
 ---
 
@@ -710,7 +710,7 @@ Un embedding audio sert de **descripteur** : pour classer, pour comparer, pour c
 - Le carnet analyse le rendu de façon systématique : tempo, gamme, structure — puis compare à la partition de référence
 - Un pont entre le monde audio et le monde symbolique, dans la lignée de 02-06 (MIDI généré) et 04-18 (transcription note à note)
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb`
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb`
 
 ---
 
@@ -734,7 +734,7 @@ Un modèle appris n'est pas supérieur par défaut : il est supérieur **sur une
 - L logarithme est plus court, le rate de transcription est mesuré : le carnet compare le résultat à la partition de référence, note à note
 - Complète la famille symbolique : 02-06 génère, 04-16 reconstruit, 04-18 transcrit
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb`
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb`
 
 ---
 
@@ -833,7 +833,7 @@ flowchart LR
 
 Un modèle pré-entraîné n'est pas « mieux » qu'une réécriture : il est **plus cher à charger** et **plus rapide à utiliser**. Le tableau de 06-3 rend ce compromis lisible, ce qui est la seule façon utile de choisir.
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb` — local GPU
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb` — local GPU
 
 ---
 
