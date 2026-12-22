@@ -1,9 +1,0 @@
-date: '2026-12-20'
-by: myia-po-2023:CoursIA
-python_sha: 847f6a85a243b2158899ad44753c554e349c5d07
-csharp_sha: 57181d3ab0de9581771fd0261d775e857b4a7894
-content_python_sha: 01e97ee791c4c65eb3c7cafa651a9adadb9fda9a31cd2988c91a36ba288e6450
-content_csharp_sha: 3d49bb948ab663b6722448b2eca2c771eaf73c7a024244952808bf8d07179fdf
-reason: 'Diff origin/main...HEAD relu sur les deux carnets : seul le lien ICT-Synthese
-  devient ICT-10 et une fin de fichier change ; aucun code ni sortie ne change.'
-audit_kind: manual

@@ -79297,20 +79297,20 @@ cadre *Causal Emergence 2.0* de Jansma & Hoel). C'est le seul instrument de tout
 branché **sans modification** sur des substrats radicalement différents.
 ",,,,,,,,167675e115c1b214,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,statut-epistemique,markdown,fr,b6c48a4ed782fdd7,"> **Statut épistémique** — **reproduit dans le modèle** (Gate 4) : Φ/F/K ordonnent les substrats différemment — Φ-F covarient (τ de Kendall = +1.00), K diverge ; l'invariant est dans la méthode, pas dans le nombre. **Reproduit dans le modèle** (Gate 5) : la réversibilisation (σ, distance à P_rev) discrimine orthogonalement aux jambes Φ/F/K — l'asymétrie temporelle est la jambe manquante du triplet. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).",,,,,,,,b6c48a4ed782fdd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,08eebbfc,markdown,fr,6f0a5dd674f1486f,"## 1. Le fil de la série — tableau récapitulatif
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,08eebbfc,markdown,fr,f8d5c1ca7cca3d79,"## 1. Le fil de la série — tableau récapitulatif
 
 Le cœur de ce capstone : une ligne par notebook des **strates 1-3** (le banc d'origine), la
 **question centrale**, le **verdict réellement committé** (pas l'intuition de départ), et les
 **chiffres des gates** qui le soutiennent — puis, pour les **strates 4-5** que ce capstone
 consomme réellement (gates 4-6), les lignes des notebooks amont. On y lit deux constantes de la
 série — (a) une capacité n'est créditée qu'au **contraste** d'un contrôle dégénéré, et (b) le
-verdict est, de plus en plus, **régime-dépendant** (ICT-10 → ICT-13).
+verdict est, de plus en plus, **régime-dépendant** (ICT-06 → ICT-09).
 
 | ICT-N | Question centrale | Verdict réel committé | Chiffres-clés des gates |
 |-------|-------------------|-----------------------|--------------------------|
 | **[ICT-0](ICT-0-Framing.md)** | De l'état (IIT) à la trajectoire : quel cadre ? | Cadre méthodologique : *mesurer ce que le modèle fait vraiment, pas ce qu'on espérait* ; deux strates ; contrôle dégénéré obligatoire | doc de cadrage (2 articles fondateurs : Levin ; Jansma & Hoel) |
 | **[ICT-02](ICT-02-PhiTrajectories-Python.ipynb)** | $\Phi$ a-t-il un paysage, une trajectoire, une robustesse ? | OUI aux trois : $\Phi$ **pulse** le long de l'attracteur et se **répare** (vrai PyPhi) | AND/OR pic $\Phi$=2.31 vs 0.19 (amplitude 2.12) ; XOR plat 1.875 ; attracteur cycle longueur 3 |
-| **[ICT-03](ICT-03-SelfSortingMorphogenesis-Python.ipynb)** | Le tri est-il une morphogenèse à compétences ? | Robustesse + délai de gratification + auto-réparation OUI ; agrégation « kin » **NON** (impasses) → renvoi ICT-4 | tri homogène 315 pas / 68 swaps ; chimère sortedness 0.784, 4 impasses résiduelles |
+| **[ICT-03](ICT-03-SelfSortingMorphogenesis-Python.ipynb)** | Le tri est-il une morphogenèse à compétences ? | Robustesse + délai de gratification + auto-réparation OUI ; agrégation « kin » **NON** (impasses) → renvoi ICT-03c | tri homogène 315 pas / 68 swaps ; chimère sortedness 0.784, 4 impasses résiduelles |
 | **[ICT-03b](ICT-03b-RobustnessDelayedGratification-Python.ipynb)** | Ces compétences se quantifient-elles ? | OUI : dégradation gracieuse, réparation **24/24**, délai ~90 épisodes | @50 % lésion passif 0.59–0.62 vs obstacle 0.53 ; délai bubble 91.4 / insertion 89.8 |
 | **[ICT-03c](ICT-03c-ChimericArraysKinAggregation-Python.ipynb)** | Quel enrichissement minimal fait émerger l'agrégation « kin » ? | Réparation bidirectionnelle guérit l'impasse mais **n'agrège pas** ; l'agrégation émerge **seulement** dans les degrés de liberté laissés par le tri | copies=1 (liberté nulle) → agrégation kin ≈ 0 ; décolle dès copies ≥ 2 ; 40/40 → 0/40 non triés |
 | **[ICT-04](ICT-04-CausalEmergence-Python.ipynb)** | L'émergence causale ($\Phi_\text{macro} > \Phi_\text{micro}$) est-elle réelle et systématique ? | **Discriminante**, pas systématique : absente sur des systèmes déjà micro-intégrés | Hoel 0.114 → 0.597 (**+0.483**) ; XOR **−1.375** ; basic\_network **−1.792** |
@@ -79320,8 +79320,8 @@ verdict est, de plus en plus, **régime-dépendant** (ICT-10 → ICT-13).
 | **[ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb)** | Quand un système répare-t-il *sa propre* forme (agence) ? | Agence = **gain de réparation > 0** (réaction-diffusion vs diffusion pure) ; mesure naïve = signal fantôme | gain=1.22 ; cosinus spectral RD 0.631 **<** diffusion 0.735 (fantôme) ; sweep 9/9 positif (moy 1.26) |
 | **[ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)** | La grammaire des catastrophes est-elle mesurable ? $\hat p$ anticipe-t-il ? | OUI en régime non dégénéré ($a<0$) ; hors régime = **fantôme**. $\hat p$ : avantage **régime-dépendant** | comptage [1,3], 2 transitions ; lacet aire signée +1.633 ; $\hat p$ horizon-4 0.055 vs persistance 0.101 ; $a$=+0.5 → 0 saut |
 | **[ICT-07](ICT-07-CausalAgencyProfiles-Python.ipynb)** | À quelle échelle l'agence est-elle la plus lisible ? | **Résultat négatif robuste** : pas de granularité privilégiée | 2 mesures se contredisent ; effectiveness↔repair\_gain $r$=+0.50 mais ↔basin\_return $r$=−0.14 ; effectiveness sans sommet (0.71/0.50/0.79/0.63) |
-| **[ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)** | Dans quels environnements le modèle interne $\hat p$ paie-t-il son coût ? | **Régime-dépendant** : $\hat p$ paie **où la source échappe au réactif ET reste prévisible** | balistique rapide capture $\hat p$ 0.072 vs réactif 0.018 ; anticipation $\hat p$ 2.44 vs persistance 14.95 (balist.) mais **perd** en bruité (0.62 vs 0.23) |
-| **[ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)** | Une stratégie est-elle une forme stable ? | Stable **seulement dans un paysage donné** ; TFT gagne sans bruit mais s'effondre ; correction honnête : **grim** chute le moins | sans bruit TFT/grim 2.635, AllD 2.313 ; $\delta^*$=0.5 (num. 0.55) ; chute sous bruit TFT +0.399 vs grim +0.287 ; invasion TFT/grim 0.02, pavlov/allc jamais (1.0) |
+| **[ICT-08a](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)** | Dans quels environnements le modèle interne $\hat p$ paie-t-il son coût ? | **Régime-dépendant** : $\hat p$ paie **où la source échappe au réactif ET reste prévisible** | balistique rapide capture $\hat p$ 0.072 vs réactif 0.018 ; anticipation $\hat p$ 2.44 vs persistance 14.95 (balist.) mais **perd** en bruité (0.62 vs 0.23) |
+| **[ICT-09](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)** | Une stratégie est-elle une forme stable ? | Stable **seulement dans un paysage donné** ; TFT gagne sans bruit mais s'effondre ; correction honnête : **grim** chute le moins | sans bruit TFT/grim 2.635, AllD 2.313 ; $\delta^*$=0.5 (num. 0.55) ; chute sous bruit TFT +0.399 vs grim +0.287 ; invasion TFT/grim 0.02, pavlov/allc jamais (1.0) |
 
 ### Strates 4-5 — les jambes que ce capstone consomme (gates 4-6)
 
@@ -79337,10 +79337,10 @@ Le banc de ce notebook étend l'appareil aux strates 4-5 ; ces lignes en sont le
 | **[ICT-22](lentilles/ICT-22-LLMSubstrat-Python.ipynb)** | Le transformer s'intègre-t-il au banc cross-substrat ? | **OUI (reproduit dans le modèle)** — intégration **négative** : le LLM est le plus faible sur $\Phi$/F/K | double contrôle passif/actif ; banc 4-substrats du gate 13 repris au gate 4 |
 
 **Ce que le tableau donne à voir.** La série ne consacre presque **rien** sans réserve : à chaque
-ligne, un « OUI » s'accompagne d'un « mais » chiffré, et le dernier tiers (ICT-10 → 13) répète
+ligne, un « OUI » s'accompagne d'un « mais » chiffré, et le dernier tiers (ICT-06 → 09) répète
 le même mot — *régime-dépendant*. La question du capstone est de savoir si cette répétition
 cache un **scalaire commun** transférable, ou si elle **est** le résultat.
-",,,,,,,,6f0a5dd674f1486f,,,,,,,,,,,,,,,
+",,,,,,,,f8d5c1ca7cca3d79,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,79b7556a,markdown,fr,f69a1de20a8ebd02,"## 2. Le fil unificateur : un seul appareil, cinq substrats
 
 Chaque substrat produit une **trajectoire** d'états. On la discrétise **grossièrement** (un choix
@@ -79469,12 +79469,12 @@ bascules occasionnelles. L'état est le **décile** de la biomasse.
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,cde2cec9,code,fr,969a99683f1da620,"s2 = traj_S2(SEED0)
 print(f""S2 (bistable)     longueur={len(s2):5d}  etats distincts={len(set(s2)):3d}  ""
       f""(deciles occupes)"")",,,,,,,,969a99683f1da620,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,7a32caab,markdown,fr,dcf7a98ef1a378b4,"### S3 — le réplicateur stratégique (strate 3)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,7a32caab,markdown,fr,cfafba1465cbf901,"### S3 — le réplicateur stratégique (strate 3)
 
-Le dilemme du prisonnier itéré sous dynamique de réplicateur ([ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)) :
+Le dilemme du prisonnier itéré sous dynamique de réplicateur ([ICT-09](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)) :
 plusieurs trajectoires depuis des populations initiales aléatoires, résumées par la **stratégie
 dominante** (argmax des fréquences) à chaque pas.
-",,,,,,,,dcf7a98ef1a378b4,,,,,,,,,,,,,,,
+",,,,,,,,cfafba1465cbf901,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,22d84be9,code,fr,05d8fdf21508abdf,"s3 = traj_S3(SEED0)
 print(f""S3 (replicateur)  longueur={len(s3):5d}  etats distincts={len(set(s3)):3d}  ""
       f""(strategies dominantes)"")",,,,,,,,05d8fdf21508abdf,,,,,,,,,,,,,,,
@@ -79588,15 +79588,15 @@ mène par le gain mais reste au milieu en EI. La concordance parfaite était don
 au contrôle *sans complaisance* — la seule quantité que toute la série accepte de créditer — **ne
 transfère pas**. L'hypothèse du scalaire unique est falsifiée dès une seule graine.
 ",,,,,,,,fce951dca87f9247,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,ac8b8d10,markdown,fr,2fa100815eb53963,"## 7. Gate 3 — la créditation est-elle robuste au régime ? (multi-graines)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,ac8b8d10,markdown,fr,5e458a38ca2050ae,"## 7. Gate 3 — la créditation est-elle robuste au régime ? (multi-graines)
 
 **Critère falsifiable.** On répète toute la chaîne sur `SEEDS` graines (chaque graine = un
 *régime* d'aléa de génération). Pour chacune : l'ensemble **crédité** et la concordance de rangs
 $\tau$. Si un scalaire transférait vraiment, `consistent` serait **stablement vrai** et l'ensemble
 crédité **stable**. S'ils **varient** d'une graine à l'autre, alors non seulement aucun scalaire ne
 transfère, mais la **créditation elle-même est régime-dépendante** — l'écho, un cran plus haut, du
-fil ICT-10 → ICT-13.
-",,,,,,,,2fa100815eb53963,,,,,,,,,,,,,,,
+fil ICT-06 → ICT-09.
+",,,,,,,,5e458a38ca2050ae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,17a52472,code,fr,af86468866f4d83e,"rows = []
 for seed in SEEDS:
     ss = {""S1_tri"": traj_S1(seed), ""S2_bistable"": traj_S2(seed), ""S3_replicateur"": traj_S3(seed)}
@@ -79628,7 +79628,7 @@ ax.set_xticks(range(len(SEEDS))); ax.set_xticklabels([str(s) for s in SEEDS])
 ax.set_xlabel(""graine (regime)""); ax.set_ylabel(""tau de Kendall""); ax.set_ylim(-1.15, 1.15)
 ax.set_title(""Gate 3 - le transfert est-il stable d'un regime a l'autre ?""); ax.legend()
 plt.tight_layout(); plt.show()",,,,,,,,af86468866f4d83e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,d88bb2e9,markdown,fr,5de7cd1e8186c9d2,"### Lecture du gate 3
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,d88bb2e9,markdown,fr,ad064a6bfea106ca,"### Lecture du gate 3
 
 **Non seulement rien ne transfère, mais la créditation elle-même est régime-dépendante.** Sur cinq
 graines (cinq régimes d'aléa), `consistent` n'est vrai que **1 fois sur 5** — et cette unique
@@ -79638,11 +79638,11 @@ trois ensembles distincts : {S1, S3} (graine 0), {S2, S3} (graines 1, 7, 99), {S
 (graine 42) — et $\tau$ oscille dans {−0.33, +0.33, +1.0}. Concrètement : **S2 (bistable) est crédité
 4 fois sur 5 (4/5)**, S3 (réplicateur) presque partout (4/5), **S1 (tri) une seule fois (1/5)**. La question
 « quels substrats émergent ? » n'a donc pas de réponse absolue — elle dépend du régime. C'est
-*exactement* le motif que la série a rencontré **à l'intérieur** de chaque substrat — ICT-10 ($\hat p$
-utile en régime $a<0$ seulement), ICT-11 (aucune granularité privilégiée), ICT-12 ($\hat p$ ne paie
-que dans certains environnements), ICT-13 (stratégie stable dans un paysage donné seulement) —
+*exactement* le motif que la série a rencontré **à l'intérieur** de chaque substrat — ICT-06 ($\hat p$
+utile en régime $a<0$ seulement), ICT-07 (aucune granularité privilégiée), ICT-08a ($\hat p$ ne paie
+que dans certains environnements), ICT-09 (stratégie stable dans un paysage donné seulement) —
 reproduit ici **un cran plus haut**, entre substrats.
-",,,,,,,,5de7cd1e8186c9d2,,,,,,,,,,,,,,,
+",,,,,,,,ad064a6bfea106ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,925993cd,markdown,fr,15d6950cc85d79de,"## 8. Gate 4 — la convergence Φ/F/K survit-elle à un quatrième substrat ? (capstone strate 5)
 
 Les gates 1 à 3 ne créditaient l'émergence que sur **un** scalaire, l'information effective (EI → EC gain, leg Φ). Le capstone de la strate 4 (ICT-15) avait ajouté deux jambes — la surprise transitionnelle **F** et la compressibilité **K** — et posé la question de leur convergence. Ici, nous la rejouons en intégrant un **quatrième substrat** : les activations d'un LLM (Qwen3.5-9B, couche 16, projetées par une SAE). L'appareil `emergence_gain` retourne les trois jambes en un appel, sous le **même contrôle dégénéré** (permutation temporelle) — condition pour que le τ de Kendall soit interprétable.
