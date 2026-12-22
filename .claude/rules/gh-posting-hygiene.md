@@ -4,7 +4,7 @@ S'applique à **toute lane qui poste un corps depuis un fichier** (commentaire d
 
 ## Règle HARD 1 — jamais `-f body=@fichier`
 
-Le préfixe `@` n'est expansé **que par les champs typés `-F`**. Avec `-f` (chaîne brute), GitHub reçoit le texte littéral `@/tmp/f.md` — **échec 100 % silencieux** : 0 erreur, le commentaire atterrit avec un corps inutile de ~30-50 caractères.
+Le préfixe `@` n'est expansé **que par les champs typés `-F`** ; avec `-f` (chaîne brute), GitHub reçoit le texte littéral `@/tmp/f.md` — **échec 100 % silencieux** : 0 erreur, le commentaire atterrit avec un corps inutile.
 
 | Intention | Correct | Piégé |
 |---|---|---|
@@ -21,9 +21,9 @@ Voir aussi le piège jumeau : **backticks dans un `-f body` / `--body` inline** 
 Après tout POST d'un corps de fichier, **relire le corps publié** et vérifier **deux prédicats** — un métrique, un structurel :
 
 1. **Longueur** : un corps < 100 caractères après un POST de fichier = le piège `-f body=@` a tiré.
-2. **Structure** (#17326) : le corps publié ne doit **pas parser en objet JSON portant une clé `body`** — c'est le payload JSON complet passé comme corps, le vrai corps échappé à l'intérieur d'une valeur de chaîne. Le corps publié est alors **long** (la garde de longueur est structurellement aveugle) et se présente comme un bloc JSON plausible.
+2. **Structure** (#17326) : le corps publié ne doit **pas parser en objet JSON portant une clé `body`** — un tel corps est **long**, la garde de longueur est structurellement aveugle.
 
-Commandes de contrôle (longueur, prédicat structurel) : [détail](../../docs/reference/gh-posting-hygiene-detail.md#slim-29600-garde-tranche4b) ; les deux prédicats sont aussi portés par `scripts/ci/check_gh_comment_traps.py` (section suivante).
+Commandes de contrôle des deux prédicats : [détail](../../docs/reference/gh-posting-hygiene-detail.md#slim-29600-garde-tranche4b).
 
 ## Règle 3 — remédiation PATCH
 
@@ -40,15 +40,9 @@ python scripts/ci/check_gh_comment_traps.py            # fenêtre 48 h + PRs ouv
 python scripts/ci/check_gh_comment_traps.py --json     # verdict machine + ids + commandes de fix
 ```
 
-L'organe couvre **les deux membres** de la famille — littéral `@<path>` et payload-JSON-comme-corps, commentaires et bodies de PRs. Verdicts : `TRAPPED` (exit 1, liste + commande PATCH) · `CLEAN` · `UNKNOWN` (réseau — jamais un rouge forge, #14849). Le critère d'escalade NanoClaw (« 3ᵉ occurrence ») se mesure avec cet organe. Périmètre exact et recoupements : [détail](../../docs/reference/gh-posting-hygiene-detail.md#slim-29600-garde-tranche4b).
-
-## Incidents de référence
-
-Quatre occurrences, 3 sièges, 2 OS — récit : [docs/reference/gh-posting-hygiene-detail.md](../../docs/reference/gh-posting-hygiene-detail.md).
+Verdicts : `TRAPPED` (exit 1, liste + commande PATCH) · `CLEAN` · `UNKNOWN` (réseau — jamais un rouge forge, #14849). Le critère d'escalade NanoClaw (« 3ᵉ occurrence ») se mesure avec cet organe. Incidents de référence, périmètre exact de l'organe et récits : [gh-posting-hygiene-detail.md](../../docs/reference/gh-posting-hygiene-detail.md).
 
 ## Voir aussi
 
 - [secrets-hygiene.md](secrets-hygiene.md) — jamais de valeur de secret dans les corps, même Piégés
 - [lane-claim-protocol.md](lane-claim-protocol.md) — les commentaires `[CLAIMED]`/`[DELIVERED]` empruntent les mêmes formes sûres
-- #16866 — issue fondatrice (mesure, sièges, parade)
-- #17326 — second membre de la famille (payload JSON comme corps, angle mort structurel de la garde de longueur)

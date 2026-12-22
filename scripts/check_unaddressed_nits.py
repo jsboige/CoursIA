@@ -168,9 +168,11 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/)
 # codes de sortie) et l'appel.
 try:
     import nit_analyse
+    import nit_rewind
 except ImportError:  # meme shim que nit_markers (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_analyse
+    import nit_rewind
 
 # #26364, tranche T7 (quatrieme passage) -- la COUCHE DE CLASSIFICATION des
 # nits (la NATURE d'un commentaire, le SCOPE d'une levee coordinatrice) est
@@ -955,7 +957,7 @@ CONCERN_MARKERS = CONCERN_MARKERS + (_CONCERN_LABEL,)
 
 # #27881 — la famille FORMELLE des marqueurs de reserve (la famille de
 # PROSE et le predicat de signalement vivent dans
-# `scripts/ci/nit_signal_markers.py`, extrait pour ne pas grossir
+# `scripts/ci/nit_markers.py`, extrait pour ne pas grossir
 # l'organe). La liste formelle est DERIVEE du registre vivant : elle ne
 # se recopie pas.
 FORMAL_CONCERN_MARKERS = nit_markers.formal_concern_markers(CONCERN_MARKERS)
@@ -982,6 +984,14 @@ LIFT_MARKERS = (
     # l'aval (« corrige X et je leve » → la levee est conditionnelle, pas
     # acquise), comme deja pour « et je merge ».
     "je lève", "je leve",
+    # Passe compose a la 1re personne : « Je confirme que j'ai levé ma
+    # réserve » (auteur de la reserve, PR #32649, 2026-12-20) restait
+    # AUCUNE-LEVEE — seul le present « je lève » etait connu. Les deux
+    # apostrophes (droite et typographique) et la majuscule de tete de phrase
+    # sont enumerees : `_unaccent` normalise les accents, pas la casse ni
+    # l'apostrophe. La negation « je n'ai pas levé » ne contient pas la
+    # sous-chaine « j'ai levé » et reste donc hors du marqueur.
+    "j'ai levé", "J'ai levé", "j’ai levé", "J’ai levé",
     # #11542 : forme francaise SANS pronom en tete de phrase, avec un
     # verdict NON backquote — « Leve la CHANGES_REQUESTED de <auteur> ».
     # Le strip des verdicts cites (ci-dessus) couvre deja la variante
@@ -1056,6 +1066,41 @@ LIFT_MARKERS = (
     "ne concerne plus aucun point", "ne concerne plus aucune reserve",
 )
 
+# #26364 — la famille CLOSE-THE-LOOP (#12944) est un geste de FERMETURE
+# d'une RESERVE : « Mon concern (registre de 18 entrees...) est traite et
+# ferme », « mon nit est clos ». Les marqueurs plats de cette famille
+# (« est ferme », « est clos », « est resolu », « traite et ferme ») matchent
+# en revanche TOUT SUJET — « L'issue #19915 est fermee », « la porte est
+# fermee » : la fermeture d'une AUTRE chose n'est pas la levee d'une
+# reserve. L'issue fondatrice proposait elle-meme l'ancrage sur le sujet
+# (`\b(concern|nit|reserve).+(est|ont).+(traite|clos|ferme|resolu)`) ; la
+# liste plate en a perdu l'ancrage.
+# Instance mesuree : PR #31841 et PR #31821 (revue `clusterManager-Myia`,
+# state COMMENTED, quatre points a lever chacune) — la fermeture d'une
+# issue / d'une porte eteint la reserve, le merge-gate ressortait VERT
+# sur deux PRs porteuses de reserves non levees.
+# Mesure du corpus (100 PRs ouvertes, 62 reviews) : les SEULES levees de
+# cette famille y sont ces deux faux verts — la garde ne touche donc aucune
+# des 60 autres reviews. Les levees de la famille « levee » (verbale) ne
+# sont pas concernees : « la reserve est levee » nomme la reserve par son
+# propre vocabulaire.
+_CLOSE_THE_LOOP_MARKERS = (
+    "est clos", "sont clos", "sont closes",
+    "est ferme", "sont fermes", "sont fermees",
+    "est resolu", "sont resolus", "sont resolues",
+    "traite et ferme", "traitee et fermee",
+    "traite et clos", "traitee et close",
+)
+# Le SUJET que la fermeture porte : l'objet que le reviewer ferme. Formes
+# non accentuees (la comparaison se fait sur le texte unaccentue) ; le
+# pluriel est couvert par le `s?`, la frontiere `\b` ecarte « reservee »
+# (« le runner est reserve »).
+_CLOSE_THE_LOOP_SUBJECT_RE = re.compile(
+    r"\b(?:concern|nit|reserve|point)s?\b", re.IGNORECASE)
+# Un LABEL de verdict precede le sujet n'est pas un sujet : « VERDICT:
+# CONCERNS » nomme le verdict emis, pas l'objet de la fermeture.
+_VERDICT_LABEL_BEFORE_RE = re.compile(r"verdict\s*[:\-]\s*$", re.IGNORECASE)
+
 # Un LIFT en construction CONDITIONNELLE (« corrige X et je merge », « je merge
 # quand… ») n'est pas une levee : c'est l'enonce de la condition bloquante
 # (#11201). Le marqueur « je merge » couvre en effet deux sens opposes —
@@ -1089,6 +1134,7 @@ EXPLICIT_LIFT_MARKERS = (
     "Je lève", "Je leve", "je lève", "je leve",
     "Levée de", "Levee de", "levée de", "levee de",
     "Lève la", "Leve la", "lève la", "leve la",
+    "j'ai levé", "J'ai levé", "j’ai levé", "J’ai levé",
 )
 
 # #11246 — use vs mention : CONDITIONAL_LIFT lisait les exemples CITES du motif
@@ -2969,6 +3015,61 @@ _WORD_BOUNDED_LIFT_RE = {
 }
 
 
+def _closes_another_subject(scanned: str, i: int) -> bool:
+    """La fermeture porte-t-elle un sujet qui n'est PAS une reserve ?
+
+    #26364 — le close-the-loop (#12944) ferme UNE RESERVE ; les verbes de
+    fermeture, eux, matchent tout sujet (« la porte est fermee », «
+    L'issue #19915 est fermee »). On lit donc la PHRASE qui porte la
+    fermeture (frontiere `.`, `!`, `?`, `\\n`) : si elle ne nomme aucune
+    reserve, la fermeture porte autre chose et n'eteint rien. La phrase
+    entiere est lue parce que le sujet peut etre eloigne (« Mon concern
+    (registre de 18 entrees...) est traite et ferme ») ; le residu assume
+    est la phrase qui nommerait une reserve ET un autre objet ferme.
+    Les LABELS de verdict (« VERDICT: CONCERNS », « Concern: ») ne sont
+    pas des sujets : ils nomment le verdict, pas l'objet de la fermeture.
+    """
+    start = max(scanned.rfind(c, 0, i) for c in ".!?\n") + 1
+    phrase = scanned[start:i]
+    for match in _CLOSE_THE_LOOP_SUBJECT_RE.finditer(phrase):
+        avant = phrase[max(0, match.start() - 16):match.start()]
+        if _VERDICT_LABEL_BEFORE_RE.search(avant):
+            continue
+        if phrase[match.end():match.end() + 1] == ":":
+            continue
+        return False
+    return True
+
+
+# Revue soeur de #33258 — « j'ai levé » (passe compose, 1re personne) vaut
+# levee en proposition principale (« Je confirme que j'ai levé ma réserve »),
+# jamais en subordonnee conditionnelle ou temporelle (« Si j'ai levé ma
+# réserve, ... », « Au cas où ... », « Depuis que ... » : fail-closed) ni cite
+# comme exemple entre guillemets ASCII ou typographiques anglais. « que » seul
+# (complétive) n'exclut rien : c'est la forme de la levee fondatrice.
+_PASSE_COMPOSE_LIFTS = frozenset({"j'ai leve", "j\u2019ai leve"})
+_PASSE_COMPOSE_SUBORDINATE_RE = re.compile(
+    r"\b(?:si|quand|lorsque|des\s+que|avant\s+que|apres\s+que|depuis\s+que"
+    r"|une\s+fois\s+que|pour\s+que|sans\s+que|a\s+moins\s+que|au\s+cas\s+o[u\u00f9]"
+    r"|jusqu['\u2019]a\s+ce\s+que)\s*$",
+    re.IGNORECASE,
+)
+_PASSE_COMPOSE_OPEN_QUOTES = ('"', "'", "\u201c", "\u2018")
+
+
+def _passe_compose_not_asserted(scanned: str, i: int) -> bool:
+    """Vrai si le hit « j'ai levé » en `i` est subordonne ou cite."""
+    if _PASSE_COMPOSE_SUBORDINATE_RE.search(scanned[max(0, i - 30):i]):
+        return True
+    cuts = [scanned.rfind(c, 0, i) for c in ".!?\n"]
+    sentence = scanned[max(cuts) + 1:i]
+    before = sentence.rstrip()
+    if before and before[-1] in _PASSE_COMPOSE_OPEN_QUOTES:
+        return True
+    return sentence.count('"') % 2 == 1 or (
+        sentence.count("\u201c") > sentence.count("\u201d"))
+
+
 def _live_lift_positions(normalised: str) -> list[int]:
     """Positions des occurrences de LIFT_MARKERS NON narrées ET NON niées.
 
@@ -3059,6 +3160,14 @@ def _live_lift_positions(normalised: str) -> list[int]:
                            or scanned[i - 1].isalpha())) \
                     or (i_end < len(scanned) and scanned[i_end] == "_"):
                 continue
+            # Garde (3ter) — le passe compose « j'ai levé » ne leve qu'en
+            # proposition principale assertee (revue de la lane soeur sur
+            # #33258) : subordonne (« si j'ai levé », « avant que j'ai
+            # levé ») ou cite entre guillemets ASCII (« "J'ai levé ma
+            # réserve" » donne en exemple), il ne leve rien.
+            if m.lower() in _PASSE_COMPOSE_LIFTS and _passe_compose_not_asserted(
+                    scanned, i):
+                continue
             window_before = scanned[max(0, i - 30):i]
             window_after = scanned[i_end:i_end + 15]
             # #15483 — fenetre etendue pour la garde de PENDING dissipation :
@@ -3109,11 +3218,15 @@ def _live_lift_positions(normalised: str) -> list[int]:
             # `_dissipation_is_pending` doit primer.
             if dissip_is_pending:
                 continue
-            if not _lift_is_narrated(window_before) \
-                    and not _arrow_precedes(scanned, i) \
-                    and not _lift_is_negated(window_before, window_after) \
-                    and not intensified_marker \
-                    and not any(z0 <= i < z1 for z0, z1 in negation_zones):
+            # #26364 — une fermeture qui ne nomme pas de reserve ferme autre
+            # chose : elle n'eteint pas la reserve.
+            if (not _lift_is_narrated(window_before)
+                    and not _arrow_precedes(scanned, i)
+                    and not _lift_is_negated(window_before, window_after)
+                    and not intensified_marker
+                    and not any(z0 <= i < z1 for z0, z1 in negation_zones)
+                    and not (m in _CLOSE_THE_LOOP_MARKERS
+                             and _closes_another_subject(scanned, i))):
                 out.append(i)
     # #15483 — post-filtrage MIXTE. Si le body contient AU MOINS UN hit
     # dissipation en construction PENDING (infinitif/futur), TOUS les
@@ -4436,196 +4549,38 @@ def collect_followup_lifts(pr_data: dict, cutoff: datetime,
     return out
 
 
-# #13639 -- une levee dont la PREUVE citee n'est plus dans la PR. Sur #13557,
-# la levee citait le commit 2d6e4c3642 (« corrige dans ce commit ») ; un
-# force-push ulterieur avait rembobine ce commit, et le gate restait vert :
-# la phrase etait honnete au moment ou elle fut ecrite, mais ce qu'elle
-# nommait n'existait plus au merge. Le principe B.0 (« ce qui leve une
-# remarque est une phrase ») suppose que la phrase dise VRAI au merge ; une
-# levee qui cite une preuve absente ne dit plus vrai.
-#
-# Refus ETROIT deliberement : (a) le corps de levee cite un SHA, (b) ce SHA
-# n'appartient pas aux commits de la PR (match par prefixe), (c) il RESOUD
-# cote serveur, (d) son message se RAPPORTE a cette PR (`#N`, N = numero de
-# la PR ou issue citee dans le titre/corps). (c)+(d) distinguent le
-# rembobinage (#13557) de la citation de CONTEXTE (« comme fixe en abc1234
-# sur l'autre PR ») : la seconde reste une levee valide, juste signalee.
-# En cas de doute : avertir (A RELIRE), jamais bloquer.
-_SHA_CITED = re.compile(r"\b[0-9a-f]{7,40}\b")
-
-# #16876 : un token hex immediatement qualifie par `host` (trailer Hermes
-# « [Hermes ..., host c92df397a786] ») est un identifiant de SIEGE, pas une
-# empreinte Git. Le garde l'exclut SANS toucher aux SHAs reels cites par une
-# phrase de levee (protection #13639 intacte : seul le qualifie par `host`
-# saute).
-_HOST_QUALIFIED = re.compile(r"\bhost\s*:?\s*$")
-
-# #19132 : un token hex immediatement qualifie comme id de CELLULE
-# (« cellule 6f32f63e », « cell_id: 6f32f63e », « la cellule `6f32f63e` »)
-# est un id `nbformat` >= 4.5 (8 hex, au moins une lettre et un chiffre),
-# pas une empreinte Git -- meme mecanique que _HOST_QUALIFIED : seul le
-# token qualifie saute, un SHA cite librement reste lu (#13639 intacte).
-# L'encage est tolere parce qu'un id de cellule s'ecrit le plus souvent
-# entre backticks ; c'est la forme la plus precise pour designer une
-# cellule, et l'organe ne doit pas apprendre a l'auteur a l'eviter.
-# `id` SEUL est deliberement absent de l'alternation (review ai-01 du
-# 2026-10-05, mesuree avec cet organe) : « corrige au commit id 1a2b3c4d »,
-# « commit-id: 1a2b3c4d », « pushed as id 0abc1234ef » sont des citations de
-# COMMIT courantes. Les laisser sauter rouvrirait exactement le trou de #13639
-# -- une levee qui cite un SHA inexistant doit tomber. Le qualifiant doit
-# nommer la CELLULE, pas un identifiant quelconque : `cellule`, `cell`,
-# `cell_id` suffisent au cas vise.
-_CELL_QUALIFIED = re.compile(r"\b(?:cellule|cell_id|cell)\b\s*:?\s*[`'«]?\s*$")
-
-
-def _cited_shas(body: str) -> set[str]:
-    """SHAs cites dans un corps : 7-40 hex, avec AU MOINS une lettre ET AU
-    MOINS un chiffre.
-
-    Un token 100% numerique de 7+ chiffres (une date 20260830, un run-id)
-    est hex-compatible mais n'est quasi jamais un SHA -- l'exiger lettree
-    evite de partir resoudre une date cote serveur pour rien.
-
-    #16103 defaut 1 : un token 100% LETTRES de a-f est la meme classe de
-    bruit en francais -- « effacee », « effacees », « deface » satisfont
-    le motif hexa et se font lire comme des empreintes (levee d'ai-01 du
-    2026-09-14T02:45:56Z sur #16022 rendue « cite effacee ... absent des
-    commits »). Une empreinte Git de 7+ caracteres sans AUCUN chiffre est
-    improbable ((6/16)^7 ~ 1e-3 au format court) ;
-    l'exiger chiffre supprime la classe entiere.
-
-    #16876 : le token suit immediatement le mot `host` (qualifiant de
-    siege) -> exclu. Sur #16685, le trailer « host c92df397a786 » etait
-    pris pour la preuve citee par la levee alors que la review etait
-    attachee au commit_id exact 31ac6b89 -- l'organe gardait la reserve
-    ouverte sur un SHA de machine inexistant.
-
-    #19132 : le token suit immediatement un qualifiant de CELLULE
-    (`cellule`, `cell`, `cell_id`, `id`, deux-points et encage
-    optionnels) -> exclu. Sur #18893, la levee la plus precise possible
-    (« traitee dans la cellule 6f32f63e ») etait refusee : l'id nbformat
-    satisfait le motif hexa et, absent des commits, faisait tomber toute
-    la levee -- l'auteur a du repasser en prose (« la cellule d'ouverture
-    du Dojo »). Un organe ne doit pas rendre la prose moins precise.
-    """
-    out: set[str] = set()
-    low = (body or "").lower()
-    for m in _SHA_CITED.finditer(low):
-        tok = m.group(0)
-        if (any(ch in "abcdef" for ch in tok)
-                and any(ch.isdigit() for ch in tok)
-                and not _HOST_QUALIFIED.search(low[:m.start()])
-                and not _CELL_QUALIFIED.search(low[:m.start()])):
-            out.add(tok)
-    return out
-
-
-# #16764 classe 1 -- un SHA cite dans une levee a deux usages syntaxiques :
-# DATER la reserve (identifier LAQUELLE on leve : « la reserve posee sur
-# <sha> », « (review 05:48Z, head <sha>) ») ou PROUVR qu'elle est traitee
-# (nommer le commit qui l'adresse : « traitee en <sha> »). Le refus #13639
-# ne doit viser que la preuve : un SHA de datation designe l'ETAT ou la
-# reserve vivait, son rembobinage est attendu et ne desnue rien. Instance
-# fondatrice : override d'ai-01 du 2026-09-18T20:46:45Z sur #16657
-# (r.5252462567) « Je leve la reserve ... (review 05:48:49Z, head
-# `c3095774`) » refuse, reposte 53 s plus tard sans aucun SHA
-# (r.5252468566) -- la levee finale MOINS precise que la refusee. Un gate
-# qui force a deformer la prose pour passer entraîne a ecrire pour
-# l'organe. Gouverneurs bornes (set ferme, fenetre courte), jamais la
-# prose libre (#14682).
-_SHA_GOVERNOR_WINDOW = 60
-_SHA_DATING_HEAD = re.compile(
-    r"\bhead\b[ \t]*(?:anterieur|precedent|courant|actuel)?[ \t]*[`'«]?\s*$")
-_SHA_DATING_POSED = re.compile(
-    r"\b(?:posee?|posees|emise?|emises)\s+(?:sur|dans|au)\b[ \t]*[`'«]?\s*$")
-_SHA_DATING_RESERVE = re.compile(
-    r"\b(?:reserve|nit|constat|concern|review|verdict)\b[^.\n]{0,40}?"
-    r"\b(?:sur|dans|de)\b[ \t]*[`'«]?\s*$")
-# Anti-collision : « traitee sur le head anterieur <sha> » gouverne le head
-# par un VERBE D'ADRESSE -- c'est une preuve vieillie, pas une datation.
-# Le verbe + preposition dans la meme fenetre retire l'exemption.
-_SHA_DATING_COLLIDES = re.compile(
-    r"\b(?:traite|traites|traitee|traitees|corrige|corriges|corrigee|"
-    r"corrigees|adresse|adresses|adressee|adressees|livre|livres|livree|"
-    r"livrees|repondu|repondue|reponse|fixe|fixes|fixee|fixees)\w*\s+"
-    r"(?:en|par|dans|avec|sur)\b[^.\n]{0,25}$")
+# Les appelants historiques et la résolution GitHub utilisent ces noms (#26364).
+_SHA_CITED = nit_rewind._SHA_CITED
+_HOST_QUALIFIED = nit_rewind._HOST_QUALIFIED
+_CELL_QUALIFIED = nit_rewind._CELL_QUALIFIED
+_SHA_GOVERNOR_WINDOW = nit_rewind._SHA_GOVERNOR_WINDOW
+_SHA_DATING_HEAD = nit_rewind._SHA_DATING_HEAD
+_SHA_DATING_POSED = nit_rewind._SHA_DATING_POSED
+_SHA_DATING_RESERVE = nit_rewind._SHA_DATING_RESERVE
+_SHA_DATING_COLLIDES = nit_rewind._SHA_DATING_COLLIDES
+_LIFT_SHA_PROXIMITY = nit_rewind._LIFT_SHA_PROXIMITY
+_cited_shas = nit_rewind._cited_shas
+_message_refs_pr = nit_rewind._message_refs_pr
 
 
 def _sha_dates_reserve(lift_body: str, sha: str) -> bool:
-    """Le SHA est-il gouverne par la DATATION (nomme la reserve) ?
-
-    Regarde la fenetre de caracteres AVANT chaque occurrence du SHA (corps
-    unaccente, minuscule) : le gouverneur d'un SHA est ce qui le precede
-    immediatement. Datation = apposition de head (« (review ..., head
-    <sha>) », « sur le head anterieur <sha> »), pose de la reserve
-    (« posee sur <sha> »), ou mot de reserve suivi de sur/dans/de
-    (« la reserve sur <sha> », « le nit de <sha> »).
-    """
-    norm = _unaccent(lift_body or "").lower()
-    start = 0
-    while (i := norm.find(sha, start)) != -1:
-        window = norm[max(0, i - _SHA_GOVERNOR_WINDOW):i]
-        if not _SHA_DATING_COLLIDES.search(window):
-            if (_SHA_DATING_HEAD.search(window)
-                    or _SHA_DATING_POSED.search(window)
-                    or _SHA_DATING_RESERVE.search(window)):
-                return True
-        start = i + len(sha)
-    return False
-
-
-# Proximite maximale (caracteres) entre un SHA cite et un marqueur de levee
-# VIVANT pour que le SHA compte comme la PREUVE avancee par la phrase.
-_LIFT_SHA_PROXIMITY = 150
+    return nit_rewind._sha_dates_reserve(lift_body, sha, _unaccent)
 
 
 def _sha_in_lift_claim(lift_body: str, sha: str) -> bool:
-    """Le SHA est-il cite DANS la clause de levee (proximal du marqueur) ?
-
-    Mesure au deploiement meme de #13639 (PR #13631) : la levee d'ai-01
-    citait `e408b2fce` a ~2000 chars du marqueur, dans un paragraphe
-    forensique qui disait explicitement « c'est main qui a avance » --
-    une reference de CONTEXTE, pas une preuve. Refuser cette levee (ou
-    meme l'avertir) etait un faux positif : la phrase etait valide et sa
-    preuve etait inline (la clé Grain citee dans le commentaire meme).
-    Seul un SHA PROXIMAL du marqueur vivant est ce que la phrase avance ;
-    un SHA distant est une citation annexe et ne doit etre ni refuse ni
-    signale. Marqueurs et SHA sont cherches dans le MEME espace de
-    coordonnees (le corps unaccente), insensible a toute variation de
-    longueur du _unaccent.
-    """
-    norm = _unaccent(lift_body or "")
-    markers = _live_lift_positions(norm)
-    if not markers:
-        return False
-    low = norm.lower()
-    start = 0
-    while (i := low.find(sha, start)) != -1:
-        if min(abs(i - p) for p in markers) <= _LIFT_SHA_PROXIMITY:
-            return True
-        start = i + 1
-    return False
+    return nit_rewind._sha_in_lift_claim(lift_body, sha, _unaccent, _live_lift_positions)
 
 
-def _message_refs_pr(message: str, pr_refs: set[str]) -> bool:
-    """Le message de commit reference-t-il exactement un PR/issue de la liste ?
-
-    Substring check trop generique : `#13639` matchait un message contenant
-    `#136390` (ticket adjacent cite par hasard), declenchant un refus au lieu
-    d'un simple avertissement (NanoClaw c.702 sur #13641). Le bon test est
-    l'extraction/tokenisation exacte des references `#\\d+` : la PR/issue
-    doit apparaitre comme un MOT COMPLET du message, pas comme prefixe d'un
-    identifiant plus long.
-
-    Retourne True si au moins une ref de `pr_refs` apparait comme token
-    isole (apres `#`, jusqu'au prochain non-alphanumerique) dans `message`.
-    """
-    if not message or not pr_refs:
-        return False
-    # Tokeniser toutes les references `#\\d+` du message, garder UNIQUEMENT
-    # la portion numerique (le `#` est implicite).
-    cited = {m.group(1) for m in re.finditer(r"#(\d+)", message)}
-    return bool(cited & pr_refs)
+def _contexte_rembobinage() -> nit_rewind.Contexte:
+    """Lire les règles de la garde au moment où la PR est analysée."""
+    return nit_rewind.Contexte(
+        cited_shas=_cited_shas,
+        in_lift_claim=_sha_in_lift_claim,
+        dates_reserve=_sha_dates_reserve,
+        message_refs_pr=_message_refs_pr,
+        rebase_blob_state=_rebase_blob_state,
+        preserved=_BLOB_PRESERVED,
+    )
 
 
 def _resolve_absent_sha_state(data: dict, cap: int = 5) -> dict[str, dict]:
@@ -5707,114 +5662,9 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
     # sont appliquees par reserve dans les `any(...)` ci-dessous.
     followup_lifts = collect_followup_lifts(pr_data, cutoff, issue_info)
 
-    # #13639 -- passer les levees au crible du SHA rembobine (voir
-    # _SHA_CITED ci-dessus pour le pourquoi et l'etroitesse). #15556 : le
-    # refus se rattache desormais a l'identite de CONTENU -- un push muet
-    # (wake-commit, amend de message, rebase sans fichier de la PR touche)
-    # ne desnue plus la levee ; cf _attach_absent_sha_context. Inerte sans
-    # OIDs connus : le pre-filtre d'audit (sans `commits`) et les fixtures
-    # sans `oid` sautent ce passage -- comportement inchange. Limite assumee
-    # : ce pre-filtre d'audit ne verra donc jamais cette classe de defaut
-    # (il rend son verdict sans commits) ; c'est le gate, en direct sur la
-    # PR avant merge, qui est le client visé par #13639.
-    commit_oids = [(c.get("oid") or "").lower()
-                   for c in (pr_data.get("commits") or []) if c.get("oid")]
-    voided_lifts: list[dict] = []
-    absent_sha_warnings: list[dict] = []
-    rewind_artifacts: list[dict] = []
-    if commit_oids:
-        pr_refs: set[str] = set()
-        if pr_data.get("number") is not None:
-            pr_refs.add(str(pr_data["number"]))
-        for m in re.finditer(r"#(\d+)", (pr_data.get("title") or "")
-                             + "\n" + (pr_data.get("body") or "")):
-            pr_refs.add(m.group(1))
-        pr_refs.discard("")
-        resolved = pr_data.get("_absent_sha_messages") or {}
-        rewound_trees = pr_data.get("_absent_sha_trees") or {}
-        rewound_files_map = pr_data.get("_absent_sha_files") or {}
-        head_tree = pr_data.get("_head_tree")
-        head_blobs = pr_data.get("_head_blobs") or {}
-        sha_symbols_map = pr_data.get("_absent_sha_symbols") or {}
-        kept_lifts = []
-        for (t, lifter, lift_body) in explicit_lifts:
-            refused = None
-            refused_known_change = False
-            refused_blob_state = None
-            refused_symbols = None
-            warned = None
-            artifact = None
-            for sha in sorted(_cited_shas(lift_body)):
-                if any(oid.startswith(sha) for oid in commit_oids):
-                    continue  # present dans la PR : preuve valide
-                if not _sha_in_lift_claim(lift_body, sha):
-                    continue  # citation de contexte : ni refus, ni signalement
-                if _sha_dates_reserve(lift_body, sha):
-                    # #16764 : SHA de DATATION -- il nomme la reserve
-                    # (l'etat ou elle vivait), pas la preuve ; son
-                    # rembobinage est attendu et ne desnue rien.
-                    continue
-                message = resolved.get(sha)
-                if message and _message_refs_pr(message, pr_refs):
-                    # rembobine ET rattache. #15556 : avant de desnuer la
-                    # levee, verifier que le push a reellement change le
-                    # livrable -- wake-commit et amend de message poussent
-                    # un arbre IDENTIQUE. Sans donnees d'arbre (audit
-                    # retro, resolution serveur impossible) : refus, le
-                    # comportement anterieur n'est jamais assoupli.
-                    tree = rewound_trees.get(sha)
-                    if tree and head_tree and tree == head_tree:
-                        if artifact is None:
-                            artifact = (sha, "same_tree")
-                        continue
-                    # #15973 -- un rebase sur une base avancee change l'arbre
-                    # par construction : avant de refuser, verifier l'identite
-                    # par chemin (blobs du commit rembobine, deja captures par
-                    # l'appel commits/{sha}, contre la carte chemin->blob de
-                    # la tete). Fail-closed : sans donnees ou sans identite,
-                    # le refus #15556 reste la reponse.
-                    sha_files = rewound_files_map.get(sha) or []
-                    blob_state = _rebase_blob_state(sha_files, head_blobs)
-                    if blob_state == _BLOB_PRESERVED:
-                        if artifact is None:
-                            artifact = (sha, "rebase_preserved")
-                        continue
-                    # #20066 (piste 2 complete) -- l'identite byte-par-byte
-                    # a echoue parce que la PR a continue de travailler ;
-                    # avant de refuser, regarder si le FOND de la levee a
-                    # survécu : tous les symboles introduits par le commit
-                    # rembobine existent encore a la tete ? Survie complete
-                    # = artefact non bloquant (le travail cite est present) ;
-                    # symbole absent = refus, NOMME ; donnee manquante =
-                    # refus `differs` courant (fail-closed inchange).
-                    sha_symbols = sha_symbols_map.get(sha) or {}
-                    if sha_symbols.get("verdict") == "all_survive":
-                        if artifact is None:
-                            artifact = (sha, "symbols_survive")
-                        continue
-                    refused = sha
-                    refused_blob_state = blob_state
-                    refused_symbols = sha_symbols or None
-                    if tree and head_tree:
-                        refused_known_change = True
-                    break
-                warned = sha  # non resoluble ou sans rapport : avertir
-            if refused:
-                voided_lifts.append(
-                    {"author": lifter, "at": t.isoformat(), "sha": refused,
-                     "tree_differs": refused_known_change,
-                     "blob_state": refused_blob_state,
-                     "symbols": refused_symbols})
-            else:
-                kept_lifts.append((t, lifter, lift_body))
-                if artifact:
-                    rewind_artifacts.append(
-                        {"author": lifter, "at": t.isoformat(),
-                         "sha": artifact[0], "reason": artifact[1]})
-                elif warned:
-                    absent_sha_warnings.append(
-                        {"author": lifter, "at": t.isoformat(), "sha": warned})
-        explicit_lifts = kept_lifts
+    # Le filtre lit les faits déjà résolus, sans nouvel appel à GitHub.
+    explicit_lifts, voided_lifts, absent_sha_warnings, rewind_artifacts = (
+        nit_rewind.filtrer_levees(pr_data, explicit_lifts, _contexte_rembobinage()))
 
     # #26364 (T7, troisieme passage) -- la DECISION d'analyse sort dans le
     # module NEUF et PUR `scripts/ci/nit_analyse.py`. L'organe construit le

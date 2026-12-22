@@ -60,6 +60,18 @@
     {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-*",
       "note": "« cite, non mesurable ici » (README.md:342, row R10) : reference citee (ict/hoffman_interface_toy.py, ict/mixed_state.py) plutot que jalon livre numerote."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/*/gateway/*",
+      "note": "Carnets de SERVICE Kernel Gateway (Epic #19571) : le nom est IMPOSÉ par le contrat REST du endpoint porté (ex. GameTheory/gateway : openspiel-cfr-service.ipynb ↔ POST /gametheory/cfr, README.md:13 et :45). Les README des dossiers gateway déclarent que le carnet pédagogique n'est pas modifié (GameTheory/gateway/README.md:8-9 : « ce dossier ajoute un carnet de service à côté ») — renommer casserait le lien carnet/service. Couvre openspiel-cfr-service (GameTheory), hmm-viterbi-service (NLP), mdp-policy-iteration-service et mdp-value-iteration-service (RL) ; les dossiers gateway de Probas/Infer et SymbolicAI/SMT/Z3-API ne portent pas de carnet (glob sans effet là)."
+    },
+    {
+      "path_glob": "scripts/notebook_tools/verify_runtime_smoke.ipynb",
+      "note": "Nom IMPOSÉ par l'outillage : scripts/notebook_tools/verify_kernel_env_runtime.py:55 fixe DEFAULT_SMOKE sur ce carnet et l'exécute comme sonde d'environnement (docs/reference/python-kernel-census.md:185 : « sonde — atteste l'environnement vérifié »). Hors périmètre de publication (scripts/ci/regen_quarto_render.py:196, NOTEBOOKS_HORS_PERIMETRE) : ce n'est pas un carnet de cours, son nom n'est pas une clé de série."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/GradeBook.ipynb",
+      "note": "Fichier racine HORS SÉRIE : le compteur n'itère que les répertoires (docs/reference/notebook-counters.md:93), donc aucun numéro de série ne lui est attribuable. Carnet de données personnelles d'étudiants (cellule 1 : « les sorties restent vides, volontairement »), compagnon de l'app GradeBook .NET (dotnet/GradeBookApp/gradebook.py:1214) et « non-curé par design » (docs/archive/reference/notebook-counts-reconciliation.md:84)."
     }
   ]
 }

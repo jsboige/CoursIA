@@ -28,6 +28,7 @@ from .prover_gates import (
     _deadline_keeps_latched_proof,
     _final_verify_is_false_negative,
     _guard_baseline_sorry_count,
+    _proof_verdict_from_organ,
     _stmt_mutation_guard,
     decide_def_body_sorry,
     decide_honest_sorry,
@@ -60,7 +61,11 @@ from .agents import (
 )
 from .p6_routing import _validate_provider_override
 from .workflow import ProofWorkflowBuilder, ProofMessage
-from .instructions import AUTONOMOUS_PROVER_INSTRUCTIONS, augment_instructions
+from .instructions import (
+    AUTONOMOUS_PROVER_INSTRUCTIONS,
+    augment_instructions,
+    autonomous_prover_instructions,
+)
 from .config import create_client, HONEST_SORRIES
 from . import attempt_history
 from .knowledge import ProofKnowledgeBase
@@ -1087,7 +1092,19 @@ class MultiAgentSorryProver:
             else:
                 final_msg = initial_msg
 
-            proof_found = getattr(final_msg, 'proof_found', False)
+            # T3 (#29828): le champ proof_found du flot d'agents n'entre pas
+            # dans le verdict -- il n'est qu'une revendication. La decision
+            # vient du verrou de l'organe, reconfronte au fichier livre.
+            _agent_flow_claim = bool(getattr(final_msg, 'proof_found', False))
+            proof_found, _proof_refusal = _proof_verdict_from_organ(
+                _agent_flow_claim, tactic_tools)
+            if _proof_refusal:
+                self.trace.log(
+                    "guard-t3", "verdict",
+                    f"{_proof_refusal}: the agent flow claimed a proof but "
+                    f"no organ-verified proof survives on the delivered "
+                    f"file -- the run stays no_progress",
+                )
             provider_outage = getattr(final_msg, 'provider_outage', False)
             provider_failures = getattr(final_msg, 'provider_failures', 0)
         except _asyncio.TimeoutError:
@@ -1826,7 +1843,7 @@ class AutonomousProver:
         agent = Agent(
             client=client,
             instructions=augment_instructions(
-                AUTONOMOUS_PROVER_INSTRUCTIONS, goal=goal_state or ""
+                autonomous_prover_instructions(), goal=goal_state or ""
             ),
             tools=agent_tools,
             name="AutonomousProver",

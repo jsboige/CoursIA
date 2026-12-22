@@ -121,8 +121,8 @@ Sortie type (--format text)
   Voir issue #10230 (refutation firsthand de la mesure 82 % de #9772).
   ---
   Echantillon D2+ (10 premiers) :
-    MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Python.ipynb
-    MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_dm_research.ipynb
+    MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Python.ipynb
+    MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb
     ...
 
 Voir aussi

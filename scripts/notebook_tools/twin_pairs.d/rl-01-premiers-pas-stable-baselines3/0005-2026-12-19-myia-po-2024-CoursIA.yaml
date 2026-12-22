@@ -1,0 +1,16 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: 46c05772f468cec3f99b0fe6e87acb8a81ea3d61
+csharp_sha: 7485d3b3379dfd8a017e4da71daffc72dea252af
+content_python_sha: 463dcf6b37b5d5fa27d21177f1741e91b3b2e8231a5cf52344f3a5cbf819ecae
+content_csharp_sha: 9d6886396c5914ae283bdac87fdc3dab2c5c664bffcfc2daff1ece294e26c388
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Le jumeau Python est déplacé
+  et ne change que par un lien de prose (cellule md 53), il n''est pas ré-exécuté.
+  Le jumeau C# est déplacé ; sa cellule d''amorçage 3 porte `#load ../../Config/PythonNetLoader.cs`
+  (un niveau plus profond) et il est ré-exécuté en entier le 2026-12-18 (0 erreur)
+  : les sorties des cellules 3, 20, 28 et 42 sont rafraîchies (runtime .NET 10.0.16
+  au lieu de 10.0.15, durées mesurées, évaluation du monoligne 322.44 au lieu de 395.97,
+  rapport du pont 1.0 au lieu de 0.9) ; aucune cellule markdown ne reprend les anciennes
+  valeurs. Les écarts de la paire listés ci-dessous sont inchangés.'
+audit_kind: manual

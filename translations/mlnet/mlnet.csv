@@ -12178,14 +12178,14 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,12f5
 Le tuple `(51, 58, 30)` se lit de gauche à droite, du plus grossier au plus fin : le premier identifiant désigne la région du codebook où tombe la piste, les suivants précisent sa position **dans** cette région, en quantifiant à chaque niveau ce qui reste du vecteur (`resid`). Deux pistes qui partagent le premier identifiant sont donc voisines à gros grain, même si elles diffèrent par la suite.
 
 Deux réserves. Le codebook est ici gaussien et aléatoire, non entraîné : les régions qu'il découpe n'ont pas de sens. Et la cellule est une version fixe, sans apprentissage, de la RQ de ML-07b, où chaque niveau du codebook est appris par KMeans : elle n'y ajoute aucun calcul. Son intérêt est de rappeler la notation avant le pipeline jouet de la section 6, où le codebook est construit à la main pour que les identifiants soient lisibles.",,,,,,,,1a0df72c099f2bb1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,973dc048,markdown,fr,fa439eb84b161258,"## 3. Le pipeline de service, lu comme un RAG : retrieval puis rerank
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,973dc048,markdown,fr,6d756c4cbaedcf5c,"## 3. Le pipeline de service, lu comme un RAG : retrieval puis rerank
 
-Lu par-dessus, le chemin de service de Sona est exactement la forme **retrieve → rerank** que [RAG-02](../../GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb) développe pour la génération augmentée par retrieval :
+Lu par-dessus, le chemin de service de Sona est exactement la forme **retrieve → rerank** que [RAG-02](../../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) développe pour la génération augmentée par retrieval :
 
 1. **Retrieval** — le décodeur émet un **faisceau de tuples de Semantic IDs** ; l'**index catalogue** mappe chaque tuple vers une ou plusieurs pistes. C'est une **récupération de candidats** (le faisceau joue le rôle de la query, l'index celui de la base).
 2. **Rerank** — le **Ranking Module** **score et ré-ordonne** ces candidats en s'appuyant sur les états de l'encodeur. C'est un **reranking** de la liste brute.
 
-La différence d'avec un RAG classique : la « query » n'est pas un prompt texte mais l'**histoire de l'utilisateur**, et le « générateur » n'écrit pas une réponse mais **décode des identifiants d'items**. Le squelette *récupérer large puis raffiner* est le même — d'où la résonance directe avec le reranking de RAG-02 (HyDE, cross-encoders).",,,,,,,,fa439eb84b161258,,,,,,,,,,,,,,,
+La différence d'avec un RAG classique : la « query » n'est pas un prompt texte mais l'**histoire de l'utilisateur**, et le « générateur » n'écrit pas une réponse mais **décode des identifiants d'items**. Le squelette *récupérer large puis raffiner* est le même — d'où la résonance directe avec le reranking de RAG-02 (HyDE, cross-encoders).",,,,,,,,6d756c4cbaedcf5c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,fe6f7df2,code,fr,73c76f618f93299d,"# Le meme ""retrieve puis rerank"", en miniature, sur des candidats.
 import numpy as np
 rng = np.random.default_rng(2)
@@ -12376,16 +12376,16 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,7f4c
 print(""Exercice 3 a completer"")
 # recommande_repli([0, 1, 2, 11])   # attendu : [9, 10]
 # recommande_repli([3, 4])          # attendu : [5]",,,,,,,,108f44ba8ffca071,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,b74dc0cf,markdown,fr,0d27883a355d356d,"## Références
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,b74dc0cf,markdown,fr,9837546df3401686,"## Références
 
 - **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015). Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf`.
 - [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb) — recommandation par factorisation matricielle.
 - [ML-07b-SemanticIDs-Recommandation-Python](ML-07b-SemanticIDs-Recommandation-Python.ipynb) — identifiants sémantiques par quantification résiduelle (cœur de Sona).
 - [Infer-14-Recommenders](../../Probas/Infer/Infer-14-Recommenders.ipynb) — recommandation probabiliste (Infer.NET).
-- [02-Retrieval-Avance](../../GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb) — retrieval avancé : HyDE, reranking, évaluation.
+- [RAG-02-Retrieval-Avance-Python](../../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) — retrieval avancé : HyDE, reranking, évaluation.
 - [ML-08-Clustering](ML-08-Clustering-Python.ipynb) — suite de la série.
 
-Part of #19341 · See #19341",,,,,,,,0d27883a355d356d,,,,,,,,,,,,,,,
+Part of #19341 · See #19341",,,,,,,,9837546df3401686,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,a58b3652,markdown,fr,b528bfb001f4d2f7,"## Vérifiez votre compréhension
 
 1. La table de la méthode du coude donne l'AverageDistance (inertie) pour K=2 à 6 : 0,0961 ; 0,0209 ; 0,0190 ; 0,0133 ; 0,0115. Où se situe le « coude » et pourquoi ce point guide-t-il le choix de K ?
