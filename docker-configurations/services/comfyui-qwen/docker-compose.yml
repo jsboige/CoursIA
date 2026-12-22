@@ -117,7 +117,7 @@ services:
     labels:
       - "com.myia.service=comfyui-qwen"
       - "com.myia.gpu=rtx-3080ti"
-      - "com.myia.model=qwen-image-edit-2509"
+      - "com.myia.model=qwen-image-edit-2511"
       - "com.myia.phase=production-secure"
 
   # Sidecar: Idle Monitor - Unload models after inactivity

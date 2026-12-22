@@ -175,7 +175,7 @@ from rename_notebooks_plan import (  # noqa: E402
 # reference a tenir a jour.
 HISTORY_DIR_MARKERS = ("docs/archive", "docs/ledgers", "scripts/results",
                        "docs/reference/rename-ledger.d", "docs/transients",
-                       "_archive", ".lake", ".git")
+                       "_archive", ".lake", ".git", "scripts/tests")
 # Fixtures a nom volontairement NON reecrit : liste DECLAREE (chemins relatifs
 # au depot), remplie par chaque tranche pour ses propres series.
 FIXTURES_DECLARED: tuple[str, ...] = (
@@ -362,8 +362,7 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
     ctx = plan_couche.build_scan_context(forms_list)
     for line in ls.stdout.splitlines():
         rel = line.strip()
-        if (not rel or _is_history(rel) or rel in FIXTURES_DECLARED
-                or rel.startswith("scripts/tests/")):
+        if not rel or _is_history(rel) or rel in FIXTURES_DECLARED:
             continue
         # Le REGISTRE des renommages EST l'historique du geste : le reecrire
         # reviendrait a effacer la memoire du renommage (une ligne de ledger
