@@ -154,7 +154,7 @@ Si vous reprenez un ancien support, le suffixe `-Python` précise souvent simple
 
 ### Refaire l’expérience de prévision dans QuantBook
 
-Les [carnets de recherche associés au cours](research/README.md) prolongent les chapitres 19 et 22. En [classification](research/QC-Py-Research-01-Classification-Python.ipynb), retrouvez dans les historiques SPY et QQQ le dernier cours utilisé pour construire chaque indicateur et le premier cours employé pour juger la prévision. Avec le [réseau LSTM](research/QC-Py-Research-02-LSTM-Python.ipynb), refaites le contrôle sur des séquences entières. Où s’arrête la fenêtre qui a servi à ajuster la normalisation ? Avant de confier le modèle à une stratégie, gardez une entrée témoin pour vérifier que sa prédiction est identique après sauvegarde et rechargement.
+Les [carnets de recherche associés au cours](research/README.md) prolongent les chapitres 19 et 22. En [classification](research/QC-Py-Research-01-Classification-Python.ipynb), retrouvez dans l’historique SPY le dernier cours utilisé pour construire chaque indicateur et le premier cours employé pour juger la prévision. Avec le [réseau LSTM](research/QC-Py-Research-02-LSTM-Python.ipynb), refaites le contrôle sur des séquences entières. Où s’arrête la fenêtre qui a servi à ajuster la normalisation ? Avant de confier le modèle à une stratégie, gardez une entrée témoin pour vérifier que sa prédiction est identique après sauvegarde et rechargement.
 
 Pour travailler sans QuantBook, consultez les [recherches autonomes](../research/README.md). Elles indiquent leurs propres sources de données. Le statut d’un calcul local et celui d’un backtest cloud se lisent séparément.
 
