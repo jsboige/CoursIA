@@ -104,7 +104,9 @@ class Suivi:
 def _git(depot: Path, argv: list[str]) -> str:
     """Un `git` dans le depot ; l'echec **leve** (fail-closed)."""
     try:
-        proces = subprocess.run(["git", "-C", str(depot), *argv], check=True,
+        proces = subprocess.run(["git", "-C", str(depot),
+                                 "-c", "core.quotePath=false", *argv],
+                                check=True,
                                 capture_output=True, text=True, encoding="utf-8",
                                 errors="replace")
     except (subprocess.CalledProcessError, OSError) as exc:
