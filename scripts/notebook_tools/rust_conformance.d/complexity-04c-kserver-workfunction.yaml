@@ -30,9 +30,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Le carnet Rust annonce ses propres outils std, et non les imports Python."
         csharp:
           absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « Runtime .NET 10.0.15; culture  » contre « Imports OK : itertools, random, collections, matplotlib » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c4_text
