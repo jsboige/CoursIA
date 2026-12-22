@@ -4,6 +4,8 @@ python_sha: 4245c02dbbbf5f8b031a20d8bfa1cc496a4c203f
 csharp_sha: 1736bdb9d33c5cdec234c64d4ff869d1edf7ef96
 content_python_sha: 8512f64804523d4c0c3b4c2c810529b84ab3605df6dfaeb55b3291c11415a998
 content_csharp_sha: 9f537c6c548adcd09d3281f44c4f506bc87ba93729ac349406614b1a452c0111
+rust_sha: a21c15ee30c2106ea07056d9687dc7216d245062
+content_rust_sha: ee5b9d2dcb425825111fa7ffbee0b96b91268b24d6e833716e047ecfcb034809
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [GameTheory-14c-Jeux-Spatiaux-Cooperation-Rust.ipynb]
   dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb
   (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 9906530e5f0d
