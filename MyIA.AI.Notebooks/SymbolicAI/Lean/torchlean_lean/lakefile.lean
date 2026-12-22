@@ -9,6 +9,12 @@ package «torchlean_serie» where
 
 -- Dépendance réelle TorchLean (issue #21053) : paquet public lean-dojo/TorchLean,
 -- épinglé au commit mesuré b64a6fec (toolchain v4.35.0, dernier push 2026-10-15).
+-- Dépendance Mathlib : INDIRECTE, transitive (déclaré, #33461, mesure du
+-- 2026-12-21). Ce manifeste ne nomme pas Mathlib, mais le paquet amont
+-- `torchlean` épinglé déclare `require mathlib` @ `v4.35.0` (mathlib4)
+-- dans son `lakefile.lean`. L'absence de mention ici n'est donc pas un
+-- choix de non-dépendance : c'est une dépendance transitive portée par
+-- l'amont.
 -- Le build par défaut n'exige ni LibTorch ni CUDA (shim « unavailable backend ») ;
 -- il exige un compilateur C (cc) pour csrc/cpu/torchlean_tensor.c.
 require torchlean from git
