@@ -686,7 +686,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-10-Synthese-CrossSubstrat-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb
   confidence: research
   reviewed_code_sha: 4e7ec8a6a2239772be4441840efca20dc4bd212dfeb39051419d8c853d5fb884
   review_date: "2026-09-21"
