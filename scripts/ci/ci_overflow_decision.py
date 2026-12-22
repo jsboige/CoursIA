@@ -96,6 +96,17 @@ class HostedSample:
     # True = la lecture a ete TRONQUEE (budget de lecture atteint) : les
     # comptes de file sont des bornes INFERIEURES.
     truncated: bool = False
+    # True = la lecture a ECHOUE (listing ou appel en echec) MAIS des jobs
+    # ont ete lus : les compteurs lus restent des BORNES INFERIEURES. Une
+    # affirmation POSITIVE (« au moins N jobs affames ») reste etablie, une
+    # NEGATIVE (« l'offre hebergee n'attend pas ») ne l'est pas.
+    #
+    # C'est ce qui permet a l'ABSORPTION -- dont les premises sont TOUTES
+    # positives -- de se rendre pendant une inondation, au lieu d'un
+    # `UNREADABLE` muet : le 18/12 22:58Z, le controleur a rendu
+    # `UNREADABLE` pendant que la file debordait, et la variable est restee a
+    # `false` de 21:29Z a 00:32Z.
+    partial: bool = False
     # Jobs heberges EN COURS (lus). Avec `queued`, ils occupent la capacite
     # de l'offre : la marge hebergee est le plafond moins ces deux termes.
     in_progress: int = 0
@@ -238,9 +249,24 @@ def evaluate(
             "hosted_margin": margin,
         }
 
-    if not hosted.complete or not local.complete:
+    # L'offre hebergee peut etre lue PARTIELLEMENT : la lecture a echoue
+    # (listing ou appel), mais des jobs ont ete lus. Les compteurs lus sont
+    # alors des BORNES INFERIEURES : une affirmation POSITIVE (« au moins N
+    # jobs affames ») reste etablie, une NEGATIVE (« l'offre hebergee
+    # n'attend pas ») ne l'est pas.
+    #
+    # C'est la distinction qui manquait le 18/12 : pendant l'inondation, le
+    # controleur rendait `UNREADABLE` -- donc il ne basculait JAMAIS vers
+    # `true`, alors que c'est exactement le moment ou le parc local doit
+    # absorber le debordement. L'ABSORPTION a des premises toutes
+    # POSITIVES (au moins N jobs affames de plus de X min, des slots libres
+    # mesures par l'API runners) : elle peut se rendre sur une lecture
+    # partielle. La LIBERATION, elle, exige une affirmation NEGATIVE : elle
+    # reste bloquee (fail-CLOSED).
+    hosted_measured = hosted.complete or hosted.partial
+    if not hosted_measured or not local.complete:
         parts = []
-        if not hosted.complete:
+        if not hosted_measured:
             parts.append(f"offre hebergee non mesuree ({hosted.reason})")
         if not local.complete:
             parts.append(f"parc local non mesure ({local.reason})")
@@ -378,6 +404,14 @@ def evaluate(
     #    manque : un operateur doit pouvoir lire pourquoi la liberation n'a
     #    pas eu lieu.
     release_blockers: list[str] = []
+    if hosted.partial:
+        # La lecture hebergee a ECHOUE : « l'offre hebergee n'attend pas » est
+        # une affirmation NEGATIVE, elle n'est PAS etablie par une lecture
+        # partielle. La liberation reste donc bloquee -- fail-CLOSED.
+        release_blockers.append(
+            f"lecture hebergee PARTIELLE ({hosted.reason}) : « l'offre "
+            f"hebergee n'attend pas » n'est pas etablie"
+        )
     if hosted.truncated:
         release_blockers.append(
             f"lecture hebergee TRONQUEE ({hosted.reason}) : « l'offre "
@@ -544,6 +578,13 @@ def evaluate(
         )
     # Un operateur doit pouvoir lire l'etat des deux cotes du calcul de
     # liberation, meme quand la liberation n'a meme pas ete tentee.
+    if hosted.partial:
+        notes.append(
+            f"lecture hebergee PARTIELLE ({hosted.reason}) : les compteurs "
+            f"lus ({hosted.old} job(s) de plus de {saturation_minutes:.0f} min) "
+            f"sont des BORNES INFERIEURES -- la saturation est etablie si ce "
+            f"compte atteint le seuil {saturation_jobs}"
+        )
     notes.append(
         f"marge hebergee {margin} (plafond {hosted_cap} - "
         f"{hosted.queued} job(s) heberge(s) en file - {hosted.in_progress} "

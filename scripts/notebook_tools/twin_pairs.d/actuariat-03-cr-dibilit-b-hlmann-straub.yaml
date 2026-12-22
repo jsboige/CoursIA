@@ -1,0 +1,13 @@
+- name: "Actuariat-03 Crédibilité Bühlmann-Straub"
+  family: Probas/DecisionTheory/Actuariat
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux cotes executent le vrai modele PyMC et pm.sample pour le partial pooling hierarchique (modele principal centre, exemple guide 3 non centre + controle centre). Le C# prepare les donnees, calcule les estimateurs de Buhlmann-Straub et la MSE theorique en natif, analyse les sorties et construit les figures SVG."
+  known_differences:
+    - "Les generateurs NumPy et System.Random/MathNet different : les sinistres du C# ne sont pas ceux du jumeau Python. Les chiffres de chaque cote se rapportent a son propre tirage ; les conclusions structurelles (shrinkage, seuils, comparaison des quatre methodes) sont inchangees."
+    - "Le C# calcule les estimateurs fermes (m, EPV, VHM, a, K, Z, P) et la MSE theorique en natif, la formule etant identique au jumeau Python (Buhlmann & Gisler 2006 chap. 3, Herzog 1999 chap. 4)."
+    - "Le controle de l'exemple guide 3 mesure les divergences de la version centree au seul target_accept=0.95 (reglage de la resolution), pas au reglage par defaut comme le jumeau Python : le budget d'echantillonnage du controle C# est de 1000 x 4 chaines pour la version centree."
+    - "La prediction post-prediction de l'exemple guide 3 utilise le generateur MathNet cote C# ; la moyenne et le HDI rapportes sont ceux de ce generateur."
+    - "Les figures sont des SVG produits par le noyau .net-csharp (outillage PlotActu du jumeau C# d'Actuariat-02), pas matplotlib ; l'abscisse du panneau Z(w) est log10(exposition)."

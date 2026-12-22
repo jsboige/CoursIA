@@ -67,7 +67,7 @@ name: Sudoku-DLX-Tests
 #
 # Onzieme cible : `test_recipe_trace_bridge.py` entre avec #32086
 # (`scripts/recipe_trace_bridge.py`, pont recettes candidates -> controle de
-# derivation natif, 10 tests). Sa declaration dans `WORKFLOW_COVERAGE` avait
+# derivation natif, 13 tests). Sa declaration dans `WORKFLOW_COVERAGE` avait
 # ete differee parce que ce fichier etait tenu par la PR ouverte #32206 ;
 # celle-ci a fusionne le 2026-12-16, l'ecart se referme ici. Plancher mesure
 # sur les onze cibles : 400 (387 + 13).
@@ -187,7 +187,7 @@ jobs:
       # #30417 tranche 3 : `test_recipe_evolution.py` ajoute 26 tests
       # (evolution MGS des recettes, `scripts/recipe_evolution.py`).
       #
-      # #32086 : `test_recipe_trace_bridge.py` ajoute 10 tests (pont recettes
+      # #32086 : `test_recipe_trace_bridge.py` ajoute 13 tests (pont recettes
       # candidates -> controle de derivation natif, `scripts/recipe_trace_bridge.py`).
       # Mesure locale du 2026-12-16 (pytest 9.1.1, Windows) sur les ONZE cibles :
       # 400 tests collectes (387 + 13).

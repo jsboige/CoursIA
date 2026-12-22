@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: claude-cloud:hors-flotte
+python_sha: 6b1c637cb7e70d6049bc065789ee25784bdee692
+csharp_sha: 28320fd3c98bd6cf5bc17c5f1198c537838ea49a
+content_python_sha: 5a98b20048ae7cdc383ee988e60d4236f4c4aca49b0714783a229086faebb193
+content_csharp_sha: 80337c54f0cf75353f647f523c446c34fc77f4c61a05d1e4dbe7dbd9fe1aadfb
+reason: 'Seul le côté C# bouge : la bibliothèque native de Z3 passe par le chargeur
+  partagé Z3NativeLoader.cs, comme les autres carnets de la série ; carnet ré-exécuté
+  sous Linux, sorties identiques au message d''installation NuGet près. Encodages,
+  grille et exercices inchangés des deux côtés.'
+audit_kind: manual

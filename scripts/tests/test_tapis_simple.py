@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import random
 import sys
 from datetime import date, timedelta
@@ -424,6 +425,111 @@ def test_le_tirage_sans_parents_ne_lit_pas_la_table(monkeypatch, tmp_path, capsy
     _tirage_cli(monkeypatch, tmp_path, interdit)
     assert ts.main(["tirer", "--sans-parents", "--n", "2"]) == 0
     assert "non demandee (--sans-parents)" in capsys.readouterr().out
+
+
+# --- les files d'actions par role (D.5, #29540 T4-b) ----------------------------
+
+def _claims_lus(claims_sans, avec=()):
+    return {"mode": "claims", "seuil_heures": 0.0, "claims": list(claims_sans),
+            "claims_avec_avancee": list(avec)}
+
+
+def test_le_tirage_rend_les_files_actions_classees(monkeypatch, tmp_path, capsys):
+    _tirage_cli(monkeypatch, tmp_path, lambda: {})
+    monkeypatch.setattr(ts, "lire_claims_gh",
+                        lambda numeros: _claims_lus([{"issue": 11, "lane": "a:b",
+                                                      "age_heures": 30.0,
+                                                      "chaine_depuis": "2026-11-01T00:00:00Z"}]))
+    assert ts.main(["tirer", "--n", "2", "--json"]) == 0
+    r = json.loads(capsys.readouterr().out)
+    fa = r["files_actions"]
+    assert fa["claims_lus"] is True and fa["claims_lecture"] == "lue"
+    assert fa["compte"]["relance"] == 1 and fa["roles"]["relance"][0]["numero"] == 11
+
+
+def test_les_claims_illisibles_se_disent_et_les_files_restent_rendues(
+        monkeypatch, tmp_path, capsys):
+    def panne(numeros):
+        raise ts.claims_sans_avancee.LectureIncomplete("GraphQL errors")
+
+    _tirage_cli(monkeypatch, tmp_path, lambda: {})
+    monkeypatch.setattr(ts.claims_sans_avancee, "lire_issues_gh", panne)
+    assert ts.main(["tirer", "--n", "2", "--json"]) == 0
+    sortie = capsys.readouterr()
+    assert "avertissement : claims illisibles" in sortie.err
+    r = json.loads(sortie.out)
+    fa = r["files_actions"]
+    assert fa["claims_lus"] is False and fa["claims_lecture"].startswith("ILLISIBLE")
+    # Illisible n'est pas « sans claim » : la classification rendue reste celle
+    # de la tete (worker), jamais un faux « aucune attente ».
+    assert fa["compte"]["worker"] == 1 and fa["sans_claims"] == 1
+    assert ts.main(["tirer", "--n", "2"]) == 0
+    assert "ILLISIBLE" in capsys.readouterr().out
+
+
+def test_sans_files_ne_lit_pas_les_claims(monkeypatch, tmp_path, capsys):
+    def interdit(numeros):
+        raise AssertionError("lire_claims_gh appele alors que --sans-files le refuse")
+
+    _tirage_cli(monkeypatch, tmp_path, lambda: {})
+    monkeypatch.setattr(ts, "lire_claims_gh", interdit)
+    assert ts.main(["tirer", "--sans-files", "--n", "2", "--json"]) == 0
+    r = json.loads(capsys.readouterr().out)
+    assert "files_actions" not in r
+
+
+def test_lire_claims_gh_lit_en_groupe_en_deux_passes(monkeypatch):
+    appels_issues, appels_refs, seuils = [], [], []
+
+    def faux_issues(numeros, *a, **k):
+        appels_issues.append(list(numeros))
+        return {11: {"number": 11, "title": "t", "state": "OPEN",
+                     "createdAt": "2026-11-01T00:00:00Z", "comments": []}}
+
+    def faux_refs(numeros, *a, **k):
+        appels_refs.append(list(numeros))
+        return ([{"number": 12, "title": "Fix(x,#11)", "body": "",
+                  "createdAt": "2026-11-20T00:00:00Z", "mergedAt": None}], [])
+
+    def faux_analyser(issues, prs, maintenant, seuil_heures, *a, **k):
+        seuils.append(seuil_heures)
+        if prs:
+            return _claims_lus([{"issue": 11, "lane": "a:b", "age_heures": 3.0}])
+        return _claims_lus([{"issue": 11, "lane": "a:b", "age_heures": 3.0}],
+                           avec=[{"issue": 12, "lane": "c:d", "age_heures": 1.0}])
+
+    monkeypatch.setattr(ts.claims_sans_avancee, "lire_issues_gh", faux_issues)
+    monkeypatch.setattr(ts.claims_sans_avancee, "lire_references_pr", faux_refs)
+    monkeypatch.setattr(ts.claims_sans_avancee, "analyser_claims", faux_analyser)
+    resultat = ts.lire_claims_gh([11, 11, 7])
+    assert appels_issues == [[7, 11]]  # une seule lecture, groupee, dedupliquee
+    assert appels_refs == [[11]]  # la 2e passe ne lit que les candidats au claim
+    assert seuils == [0.0, 0.0]  # seuil 0 : tous les claims actifs (entree T4-a)
+    assert resultat["claims"] == [{"issue": 11, "lane": "a:b", "age_heures": 3.0}]
+
+
+def test_lire_claims_gh_rend_none_sur_erreur_et_tete_vide(monkeypatch, capsys):
+    appels = []
+
+    def faux_issues(numeros, *a, **k):
+        appels.append(numeros)
+        raise RuntimeError("gh a echoue (rc=1)")
+
+    monkeypatch.setattr(ts.claims_sans_avancee, "lire_issues_gh", faux_issues)
+    assert ts.lire_claims_gh([11]) is None
+    assert "avertissement : claims illisibles" in capsys.readouterr().err
+    assert ts.lire_claims_gh([]) is None  # tete vide : aucun appel reseau
+    assert len(appels) == 1
+
+
+def test_le_texte_rend_les_files_actions_avant_les_grains(tmp_path):
+    issues = [issue(1, "2026-07-01T00:00:00Z")]
+    r = ts.tirer(1, issues, tmp_path, faux_lecteur([]), maintenant=MAINTENANT)
+    r["files_actions"] = ts.tapis_files.classer(r, None)
+    r["files_actions"]["claims_lecture"] = "ILLISIBLE -- files rendues sans relance"
+    t = ts.texte(r)
+    assert "Files d'actions" in t and "ILLISIBLE" in t
+    assert t.index("Files d'actions") < t.index("Grains (files des workers)")
 
 
 # --- l'historique ---------------------------------------------------------------

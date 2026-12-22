@@ -21,6 +21,14 @@ Sortie : des lignes `cle=valeur` sur stdout, la derniere etant `retente=0|1`.
 L'appelant n'a rien d'autre a parser. Exit 0 des qu'une decision est prise (le
 verdict est publie par l'appelant) ; 2 sur un appel malforme.
 
+Le contrat est **une cle par ligne** : `retente=0|1` et `reset_at=<instant ISO>`
+sont deux lignes a part entiere. La premiere ligne (`quota=...`) est le resume
+pour l'humain et ne porte aucune cle extractible -- `reset_at=` y figurait
+aussi jusqu'au 2026-12-20, ce qui rendait l'extraction `sed -n
+'s/^reset_at=//p'` du workflow toujours vide. `reset_at=` sort vide quand
+aucun reset n'est connu (quota libre, quota illisible, reset inconnu) : c'est
+la seule reponse honnete, l'appelant decide alors quoi en faire.
+
 Deux horloges, jamais melangees (lecon #26869 de `pr_gate`) : `reset` est un
 instant EPOCH (secondes depuis 1970, en-tete `x-ratelimit-reset`), il se compare
 a `time.time()`, lui aussi EPOCH. Aucune horloge monotone n'entre ici.
@@ -67,6 +75,11 @@ class Decision:
     retente: bool
     attendre: float
     ligne: str
+    # Instant du reset annonce, en ISO UTC, ou vide si aucun reset n'est connu.
+    # Champ separe de `ligne` parce que le contrat de sortie est « une cle par
+    # ligne » : `ligne` est le resume pour l'humain, `reset_at=` est la cle que
+    # l'appelant extrait (`sed -n 's/^reset_at=//p'`).
+    reset_at: str = ""
 
 
 def decision(
@@ -110,6 +123,7 @@ def decision(
             retente=True,
             attendre=0.0,
             ligne=f"quota=EPUISE restant=0 reset_at={instant} deja_passe=1",
+            reset_at=instant,
         )
 
     if delai > cap_seconds:
@@ -120,6 +134,7 @@ def decision(
                 f"quota=EPUISE restant=0 reset_at={instant} "
                 f"reset_dans={delai:.0f}s cap={cap_seconds:.0f}s"
             ),
+            reset_at=instant,
         )
 
     attendre = delai + marge_seconds
@@ -130,6 +145,7 @@ def decision(
             f"quota=EPUISE restant=0 reset_at={instant} "
             f"reset_dans={delai:.0f}s attends={attendre:.0f}s"
         ),
+        reset_at=instant,
     )
 
 
@@ -239,6 +255,14 @@ def main(
         marge_seconds=args.margin_seconds,
     )
     print(verdict.ligne, flush=True)
+    # Contrat de sortie : « une cle par ligne ». `quota=` est le resume pour
+    # l'humain ; `reset_at=` est la CLE que l'appelant extrait. Les deux
+    # portaient `reset_at=` jusqu'ici, mais sur la meme ligne de resume : un
+    # `sed -n 's/^reset_at=//p'` ne trouvait donc jamais rien, et le verdict
+    # rouge annoncait « reset non annonce » alors que l'heure etait connue
+    # (mesure du 2026-12-20 : `wait_quota_reset.py --from-json` sur une charge
+    # a reset fixe ne rend aucune ligne commencant par `reset_at=`).
+    print(f"reset_at={verdict.reset_at}", flush=True)
     if verdict.attendre > 0 and not args.dry_run:
         dormir(verdict.attendre)
     print(f"retente={1 if verdict.retente else 0}", flush=True)
