@@ -20,10 +20,13 @@ l'allowlist (une entree sans motif ecrit est refusee).
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -591,7 +594,31 @@ def test_allowlist_suppresses_the_finding_for_the_named_notebook(tmp_path):
 # --------------------------------------------------------------------------
 # Recensement
 # --------------------------------------------------------------------------
-def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path):
+@pytest.fixture(scope="module")
+def recensement_livre():
+    """Recensement unique du corpus livre, partage par ses lecteurs.
+
+    Le CLI est execute une fois avec ses arguments d'origine. La fonction
+    relle reste celle de l'organe ; l'enrobage transparent capture seulement
+    son rapport pour eviter quatre nouveaux parcours du corpus.
+    """
+    original = clv.run_census
+    capturé = {}
+
+    def capturer(repo_root, manifest):
+        rapport = original(repo_root, manifest)
+        capturé["rapport"] = rapport
+        return rapport
+
+    sortie = io.StringIO()
+    with mock.patch.object(clv, "run_census", capturer), \
+            contextlib.redirect_stdout(sortie), \
+            contextlib.redirect_stderr(io.StringIO()):
+        rc = clv.main(["--census", "--repo-root", str(REPO_ROOT)])
+    return rc, capturé["rapport"]
+
+
+def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path, recensement_livre):
     """Le recensement range chaque version epinglee sous son classement.
 
     Deux invariants distincts, donc deux assertions distinctes.
@@ -612,7 +639,7 @@ def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path):
     cours d'une bibliotheque.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
-    report = clv.run_census(REPO_ROOT, manifest)
+    _rc, report = recensement_livre
     assert report["mode"] == "census"
     assert not report["errors"]
     # Le manifeste livre ne declare que des divergences reellement presentes.
@@ -721,8 +748,8 @@ def test_le_recensement_ne_classe_pas_un_ecart_justifie_comme_a_converger(
     assert _liste_a_converger(manifest, "CsvHelper") == []
 
 
-def test_census_cli_exits_zero():
-    assert clv.main(["--census", "--repo-root", str(REPO_ROOT)]) == 0
+def test_census_cli_exits_zero(recensement_livre):
+    assert recensement_livre[0] == 0
 
 
 def test_le_recensement_nomme_un_carnet_illisible(tmp_path, monkeypatch):
@@ -743,7 +770,9 @@ def test_le_recensement_nomme_un_carnet_illisible(tmp_path, monkeypatch):
     assert "Carnets illisibles" in rendered
 
 
-def test_divergence_declaree_pour_une_version_absente_est_signalee(tmp_path):
+def test_divergence_declaree_pour_une_version_absente_est_signalee(
+    tmp_path, recensement_livre
+):
     """Point 9 -- un fantome declare se lit comme un ecart reel.
 
     Cas fondeur : le manifeste livrait « dotNetRDF 3.2.0 » au classement,
@@ -785,7 +814,7 @@ def test_divergence_declaree_pour_une_version_absente_est_signalee(tmp_path):
     assert "Divergences declarees mais absentes" in clv.render_census(report)
 
     # Et le carnet livre ne porte plus de fantome.
-    shipped = clv.run_census(REPO_ROOT, clv.load_manifest(MANIFEST_PATH))
+    _rc, shipped = recensement_livre
     assert shipped["phantom_divergences"] == []
 
 
@@ -1269,7 +1298,7 @@ def test_un_epinglage_pip_est_releve_et_compare_a_la_canonique():
     assert findings == [], "le pin pip est a la version canonique"
 
 
-def test_le_pin_pip_du_corpus_est_vraiment_relu():
+def test_le_pin_pip_du_corpus_est_vraiment_relu(recensement_livre):
     """Etat honnete du corpus pip apres #23104.
 
     Avant #23104 l'organe ne lisait que les cellules code : il rendait un
@@ -1280,7 +1309,7 @@ def test_le_pin_pip_du_corpus_est_vraiment_relu():
     declarations flottantes.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
-    report = clv.run_census(REPO_ROOT, manifest)
+    _rc, report = recensement_livre
     pip_libs = [
         lib for lib in report["libraries"] if lib["ecosystem"] == "pip"
     ]
@@ -1519,11 +1548,10 @@ def test_la_sortie_json_annonce_le_mode_etat_en_mode_chemins_explicites(
     assert payload["checked"] == 1
 
 
-def test_le_recensement_compte_les_epinglages_flottants():
+def test_le_recensement_compte_les_epinglages_flottants(recensement_livre):
     """Point 8 : le recensement expose les pins flottants (ils ne sont pas
     « aucune version pour cette bibliotheque »)."""
-    manifest = clv.load_manifest(MANIFEST_PATH)
-    report = clv.run_census(REPO_ROOT, manifest)
+    _rc, report = recensement_livre
     by_library = {lib["library"]: lib for lib in report["libraries"]}
     assert by_library["Google.OrTools"]["floating_notebooks"], (
         "le corpus contient des epinglages OrTools sans version"
@@ -1973,18 +2001,22 @@ def _notebook_with_outputs(outputs: list[str]) -> dict:
 def test_series_prefix_covers_a_sub_series_but_not_a_sibling():
     """La frontiere d'un prefixe de serie est un SEGMENT, pas une chaine."""
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb"
+        "ML/ApprentissageParRenforcement", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb"
     )
     assert clv._series_covers(
-        "RL", "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb"
+        "ML/ApprentissageParRenforcement",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb",
     )
-    assert not clv._series_covers("RL", "MyIA.AI.Notebooks/RLance/RL-01.ipynb")
+    # La frontiere est un segment : un dossier qui prolonge le nom n'est pas couvert.
+    assert not clv._series_covers(
+        "ML/ApprentissageParRenforcement", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcementX/RL-01.ipynb"
+    )
 
 
 def test_series_path_normalises_the_notebooks_root_prefix():
     """Ecrit avec ou sans la racine des series, c'est la meme serie."""
-    assert clv.series_path("MyIA.AI.Notebooks/RL/RL-01.ipynb") == "RL/RL-01.ipynb"
-    assert clv.series_path("RL/RL-01.ipynb") == "RL/RL-01.ipynb"
+    assert clv.series_path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01.ipynb") == "ML/ApprentissageParRenforcement/RL-01.ipynb"
+    assert clv.series_path("ML/ApprentissageParRenforcement/RL-01.ipynb") == "ML/ApprentissageParRenforcement/RL-01.ipynb"
 
 
 def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
@@ -1997,22 +2029,22 @@ def test_la_canonique_par_serie_prime_sur_la_canonique_unique(tmp_path):
                 "observe_outputs": True,
                 "canonical": "1.0.0",
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": "2.13.0"},
-                    {"series": "RL/PostTraining", "canonical": "2.14.0"},
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0"},
+                    {"series": "ML/ApprentissageParRenforcement/PostTraining", "canonical": "2.14.0"},
                 ],
             }
         ],
     )
     resolver = clv.CanonicalResolver(manifest, tmp_path)
     assert (
-        resolver.for_notebook("torch", "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb")
+        resolver.for_notebook("torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN.ipynb")
         == "2.13.0"
     )
     # Le prefixe le plus long gagne : PostTraining decrit une sous-serie plus
-    # fine que RL.
+    # fine que ML/ApprentissageParRenforcement.
     assert (
         resolver.for_notebook(
-            "torch", "MyIA.AI.Notebooks/RL/PostTraining/RLPT-02.ipynb"
+            "torch", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02.ipynb"
         )
         == "2.14.0"
     )
@@ -2067,7 +2099,7 @@ def test_artifact_source_accepte_un_plancher(tmp_path):
                 "observe_outputs": True,
                 "canonical_by_series": [
                     {
-                        "series": "RL",
+                        "series": "ML/ApprentissageParRenforcement",
                         "canonical_source": "artifact",
                         "organ_path": "requirements.txt",
                     }
@@ -2077,7 +2109,7 @@ def test_artifact_source_accepte_un_plancher(tmp_path):
     )
     resolver = clv.CanonicalResolver(manifest, tmp_path)
     assert (
-        resolver.for_notebook("numpy", "MyIA.AI.Notebooks/RL/RL-06.ipynb")
+        resolver.for_notebook("numpy", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06.ipynb")
         == "1.24"
     )
 
@@ -2092,7 +2124,7 @@ def test_artifact_source_absent_est_une_erreur_nommee(tmp_path):
                 "observe_outputs": True,
                 "canonical_by_series": [
                     {
-                        "series": "RL",
+                        "series": "ML/ApprentissageParRenforcement",
                         "canonical_source": "artifact",
                         "organ_path": "requirements.txt",
                     }
@@ -2174,7 +2206,7 @@ def _rl_resolver(tmp_path: Path, canonical: str = "2.13.0"):
                 "ecosystem": "observed",
                 "observe_outputs": True,
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": canonical}
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": canonical}
                 ],
             }
         ],
@@ -2187,7 +2219,7 @@ def test_le_constat_signale_un_recul_de_charge(tmp_path):
     manifest, resolver = _rl_resolver(tmp_path)
     payload = _notebook_with_outputs(["torch 2.9.0+cu126\n"])
     findings = clv.observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         payload,
         manifest,
         resolver,
@@ -2203,7 +2235,7 @@ def test_une_version_superieure_au_plancher_n_est_pas_un_defaut(tmp_path):
     manifest, resolver = _rl_resolver(tmp_path)
     payload = _notebook_with_outputs(["torch 2.14.0+cu126\n"])
     findings = clv.observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         payload,
         manifest,
         resolver,
@@ -2218,7 +2250,7 @@ def test_le_delta_ne_signale_pas_une_derive_historique(tmp_path):
     head = _notebook_with_outputs(["torch 2.6.0+cu124\n", "print(2)\n"])
     assert (
         clv.delta_observed_findings(
-            "MyIA.AI.Notebooks/RL/RLPT-02-GRPO-Minimal-Python.ipynb",
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RLPT-02-GRPO-Minimal-Python.ipynb",
             base,
             head,
             manifest,
@@ -2234,7 +2266,7 @@ def test_le_delta_signale_un_recul_introduit_par_la_pr(tmp_path):
     base = _notebook_with_outputs(["torch 2.14.0+cu126\n"])
     head = _notebook_with_outputs(["torch 2.9.0+cu126\n"])
     findings = clv.delta_observed_findings(
-        "MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb",
         base,
         head,
         manifest,
@@ -2254,12 +2286,12 @@ def test_le_recensement_liste_les_carnets_en_dessous_de_la_canonique(
                 "ecosystem": "observed",
                 "observe_outputs": True,
                 "canonical_by_series": [
-                    {"series": "RL", "canonical": "2.13.0"}
+                    {"series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0"}
                 ],
             }
         ],
     )
-    folder = tmp_path / "MyIA.AI.Notebooks" / "RL"
+    folder = tmp_path / "MyIA.AI.Notebooks" / "ML" / "ApprentissageParRenforcement"
     folder.mkdir(parents=True)
     notebook = folder / "RLPT-02-GRPO-Minimal-Python.ipynb"
     notebook.write_text(
@@ -2272,7 +2304,7 @@ def test_le_recensement_liste_les_carnets_en_dessous_de_la_canonique(
     assert len(below) == 1
     assert below[0]["version"] == "2.6.0"
     assert below[0]["canonical"] == "2.13.0"
-    assert below[0]["series"] == "RL"
+    assert below[0]["series"] == "ML/ApprentissageParRenforcement"
     rendered = clv.render_census(report)
     assert "Carnets en dessous de la canonique de leur serie" in rendered
 
@@ -2557,7 +2589,7 @@ def test_un_siege_declare_avec_une_autre_graphie_couvre_le_meme_kernel(tmp_path)
 def test_le_siege_sans_langage_couvre_la_serie_entiere_mais_jamais_une_autre(tmp_path):
     manifest, resolver = _seat(tmp_path)
     assert clv.seats_for_notebook(manifest, PYTHON_NB, _python(["numpy 2.3.5"])) == manifest.seats
-    other = "MyIA.AI.Notebooks/RL/RL-06-DQN.ipynb"
+    other = "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN.ipynb"
     assert clv.seats_for_notebook(manifest, other, _csharp([BANNER])) == []
     assert clv.seat_findings(other, _csharp([BANNER]), manifest, resolver) == []
     assert clv.seat_advisories(other, _csharp([]), manifest) == []

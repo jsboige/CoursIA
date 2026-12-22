@@ -38,7 +38,7 @@ TICKERS = [
     "ADBE", "CRM"
 ]
 
-# Fenetre figee (meme fenetre que le carnet research_robustness.ipynb, #22273).
+# Fenetre figee (meme fenetre que le carnet QCProjet-01-Research-Robustness-Python.ipynb, #22273).
 # yfinance exclut la date de fin : END charge jusqu'a la seance du 2025-12-31.
 # Les donnees sont chargees des WARMUP_START pour que la SMA(200), l'EMA(150), la
 # pente 90 j, le gap 90 j et l'ATR soient prets au premier jour de la fenetre, comme

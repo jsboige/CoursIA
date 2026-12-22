@@ -12,9 +12,9 @@ equilibres les racines reelles du cubique ``x^3 + a x + b = 0``. C'est le
 **modele canonique** de Thom, pas un potentiel-jouet : dans la region
 ``4 a^3 + 27 b^2 < 0`` (donc ``a < 0``) le cubique a **trois** racines reelles
 — deux minima stables separes par un col instable, soit **deux actants** au sens
-de Thom (deux formes co-existantes, chacune un bassin). Ailleurs il n'en a
-**qu'une**. La courbe de bifurcation ``4 a^3 + 27 b^2 = 0`` (parabole
-semi-cubique, le *bord du pli*) est le lieu ou un minimum et le col **fusionnent
+de Thom (deux formes co-existantes, chacune un bassin). Hors de cette region,
+il y en a une, sauf sur le pli où deux racines distinctes coalescent. La courbe
+``4 a^3 + 27 b^2 = 0`` (parabole semi-cubique, le *bord du pli*) est le lieu ou un minimum et le col **fusionnent
 et disparaissent** : un **pli** (*fold*), la transition qualitative generique.
 
 Deux fils, tresses dans ICT-10 :
@@ -87,10 +87,21 @@ def cusp_curvature(x, a: float):
 def cusp_equilibria(a: float, b: float) -> List[Tuple[float, bool]]:
     """Equilibres ``(x*, stable)`` : racines reelles de ``x^3 + a x + b = 0``.
 
-    Stable ssi ``V''(x*) = 3 x*^2 + a > 0`` (minimum du potentiel). Trie par
-    ``x`` croissant.
+    Le booléen désigne uniquement la stabilité linéaire stricte :
+    ``V''(x*) = 3 x*^2 + a > 0``. Une racine dégénérée est donc marquée
+    ``False``, y compris au cusp où la stabilité non linéaire diffère.
+    Les racines multiples ne sont comptées qu'une fois ; le cas dégénéré est
+    détecté par un discriminant flottant exactement nul, sans tolérance qui
+    fusionnerait les racines distinctes voisines. Tri par ``x`` croissant.
     """
-    roots = np.roots([1.0, 0.0, float(a), float(b)])
+    a, b = float(a), float(b)
+    if cusp_discriminant(a, b) == 0.0:
+        if a == 0.0 and b == 0.0:
+            return [(0.0, False)]
+        if a < 0.0:
+            double = float(np.cbrt(b / 2.0))
+            return sorted([(-2.0 * double, True), (double, False)])
+    roots = np.roots([1.0, 0.0, a, b])
     real = sorted(float(r.real) for r in roots if abs(r.imag) < 1e-9)
     return [(x, bool(cusp_curvature(x, a) > 0.0)) for x in real]
 
@@ -110,7 +121,7 @@ def in_bistable_region(a: float, b: float) -> bool:
 
 
 def count_equilibria(a: float, b: float) -> int:
-    """Nombre d'equilibres reels (1 hors region bistable, 3 dedans)."""
+    """Nombre de racines réelles distinctes : 1, 2 au pli ou 3."""
     return len(cusp_equilibria(a, b))
 
 

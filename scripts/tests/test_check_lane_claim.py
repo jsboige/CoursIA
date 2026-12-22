@@ -533,7 +533,7 @@ def test_delivered_marker_sentence_period_is_not_a_phantom_lane(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2023:CoursIA — 2026-09-12T09:0xZ — paths: "
-            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "2026-09-12T09:13:07Z",
         ),
         comment(
@@ -4060,7 +4060,7 @@ F2_PROSE_AFTER_CLAUSE = (
     "MyIA.AI.Notebooks/GameTheory/**, MyIA.AI.Notebooks/GenAI/**, "
     "MyIA.AI.Notebooks/SymbolicAI/**, MyIA.AI.Notebooks/Probas/**, "
     "MyIA.AI.Notebooks/Search/**, MyIA.AI.Notebooks/ML/**, "
-    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/RL/**, "
+    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/**, "
     "MyIA.AI.Notebooks/Sudoku/** — Phase 2 : repositionnement des 39 interps "
     "survivants (baseline #10864) sur 29 notebooks, markdown-only, partition "
     "par famille (G.4). Scope notebooks disjoint du gate couvert par "
@@ -4219,7 +4219,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     body = (
         "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
         "paths: MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb, "
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb\n"
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb\n"
         "[RELEASED] lane myia-ai-01:CoursIA — annule mes marqueurs du "
         "05:53:20Z et du 07:06:23Z\n"
         "[CLAIMED] lane myia-ai-01:CoursIA -- "
@@ -4234,7 +4234,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     ]
     assert events[0].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert events[2].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -4257,7 +4257,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     assert set(active) == {"myia-po-2024:CoursIA-2", "myia-ai-01:CoursIA"}
     assert active["myia-po-2024:CoursIA-2"].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert active["myia-ai-01:CoursIA"].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -6301,7 +6301,7 @@ def test_lint_12327_no_supersede_marker_when_only_rele(capsys):
 _RAG = "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique"
 _RAG_CLAIM = [
     f"{_RAG}/README.md",
-    f"{_RAG}/02-Retrieval-Avance.ipynb",
+    f"{_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
 ]
 _RAG_TRACKED = _RAG_CLAIM + [f"{_RAG}/01-Introduction.ipynb"]
 
@@ -6379,7 +6379,7 @@ def test_run_check_joker_caller_blocks_scoped_claim(capsys):
     p = payload(
         comment(
             f"[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
-            f"{_RAG}/README.md, {_RAG}/02-Retrieval-Avance.ipynb",
+            f"{_RAG}/README.md, {_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
             "2026-08-23T19:04:33Z",
         ),
     )

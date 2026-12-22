@@ -3246,7 +3246,7 @@ J'ai créé avec succès la solution pour l'atelier "03-assistant-pro/demo-2-pre
 - Notes pour le présentateur incluses
 - Informations de contact complètes
 
-La présentation constitue un exemple de référence pour la création de présentations professionnelles avec Roo, démontrant toutes les fonctionnalités mises en avant dans l'énoncé de la démo.
+La présentation de 164 lignes constitue un exemple de référence pour la création de présentations professionnelles avec Roo, démontrant toutes les fonctionnalités mises en avant dans l'énoncé de la démo.
 </result>
 </attempt_completion>
 

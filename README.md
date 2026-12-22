@@ -64,9 +64,8 @@ MyIA.AI.Notebooks/
   SymbolicAI/      -> Raisonnement formel (Lean 4, Tweety, Semantic Web, Smart Contracts, Planners, SMT, Argument Analysis, Symbolic Learning) -- la plus vaste série du dépôt
   Probas/          -> Programmation probabiliste (Infer.NET, PyMC, Pyro) + théorie de la décision
   GameTheory/      -> Théorie des jeux, équilibres de Nash, mechanism design (sous-séries Dynamics, Coalitions, Metajeux, SocialChoice)
-  ML/              -> Machine Learning (ML.NET, agents ADK)
+  ML/              -> Machine Learning (ML.NET, agents ADK, apprentissage par renforcement : du bandit au post-training des LLMs, DQN, PPO, SAC, GRPO, DPO)
   NLP/             -> Traitement automatique des langues -- du mot aux modèles du langage (spaCy, CRF, word2vec)
-  RL/              -> Reinforcement Learning (du bandit au post-training des LLMs : DQN, PPO, SAC, GRPO, DPO)
   IIT/             -> Information intégrée (Tononi, PyPhi) + banc ICT : trajectoires causales, du tri au LLM
   Physique/        -> Des modèles aux calculs vérifiables (Burgers, théories de jauge, intégrales de Feynman, information quantique)
   CaseStudies/     -> Études de cas interdisciplinaires
@@ -403,7 +402,7 @@ Python | [README détaillé](MyIA.AI.Notebooks/QuantConnect/README.md) | [Strate
 
 ### RL -- Apprentissage par renforcement
 
-Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là où l'apprentissage supervisé prédit à partir d'exemples étiquetés et l'apprentissage non supervisé dégage des structures, le renforcement **agit** : un agent choisit une action, observe la récompense ou la pénalité que lui renvoie son environnement, et corrige sa stratégie à l'essai et à l'erreur. C'est le paradigme derrière AlphaGo, la marche des robots et les moteurs de recommandation. Le fil conducteur de la série est un pari pédagogique assumé -- *agir d'abord, comprendre ensuite* : on entraîne un agent fonctionnel en quelques lignes avec un framework industriel, puis on réimplémente les mêmes algorithmes à la main pour voir ce qui tourne sous le capot.
+Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là où l'apprentissage supervisé prédit à partir d'exemples étiquetés et l'apprentissage non supervisé dégage des structures, le renforcement **agit** : un agent choisit une action, observe la récompense ou la pénalité que lui renvoie son environnement, et corrige sa stratégie à l'essai et à l'erreur. C'est le paradigme derrière AlphaGo, la marche des robots et les moteurs de recommandation. Le fil conducteur de la série est un pari pédagogique assumé -- *agir d'abord, comprendre ensuite* : on entraîne un agent fonctionnel en quelques lignes avec un framework industriel, puis on réimplémente les mêmes algorithmes à la main pour voir ce qui tourne sous le capot. Cette série est rangée sous [ML](MyIA.AI.Notebooks/ML/README.md) et vit dans `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`.
 
 **Le framework d'abord -- un agent qui marche en quelques lignes** -- Le point d'entrée est **Stable Baselines3** : on entraîne un agent PPO à équilibrer un bâton (CartPole) et on visualise sa progression avant d'avoir écrit la moindre équation. La prise en main s'enrichit ensuite des outils de production -- wrappers pour reconfigurer un environnement, callbacks pour monitorer et sauvegarder, multiprocessing pour accélérer -- puis franchit un saut qualitatif avec les tâches à objectif (goal-conditioned RL) et l'astuce HER, qui réinterprète les échecs comme des succès : on passe d'équilibrer un bâton à garer une voiture. L'intuition concrète précède la théorie, jamais l'inverse.
 
@@ -417,9 +416,9 @@ Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là 
 
 Ce dernier pas ouvre la porte des séries voisines. Le multi-agent prolonge directement **GameTheory** -- équilibre de Nash appris au lieu d'être démontré -- tandis que les MDP généralisent les processus décisionnels bayésiens de **Probas**, dont la théorie de l'utilité fournit le socle. Le renforcement partage avec **ML** ses outils (PyTorch, gradients) et avec **Search** sa parenté entre value iteration et exploration d'un espace d'états ; il s'incarne enfin sur données réelles en **QuantConnect**, où acheter et vendre deviennent des actions et le profit une récompense. L'arc post-training rejoint frontalement **GenAI/PostTraining**, qui aborde le même sujet par l'ingénierie des modèles plutôt que par l'algorithmique du renforcement -- les deux séries se lisent en vis-à-vis. Le contraste feed-forward contre récurrent qui structure ses architectures rejoint enfin la question soulevée par **IIT**.
 
-**[gateway](MyIA.AI.Notebooks/RL/gateway/README.md) -- l'itération de valeur et de politique servies en REST** -- Deux carnets de service, un même contrat de MDP et un même gridworld de démonstration : l'un expose les backups de Bellman (`POST /rl/mdp-value-iteration`), l'autre l'évaluation de politique suivie d'une amélioration gloutonne (`POST /rl/mdp-policy-iteration`). Sur le même MDP les deux rendent la même politique, et le carnet d'itération de politique compare les deux compteurs en rappelant qu'ils ne mesurent pas le même travail ; une entrée hors contrat -- distribution non normalisée, facteur d'escompte hors bornes -- reçoit `invalid` sans exception.
+**[gateway](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/README.md) -- l'itération de valeur et de politique servies en REST** -- Deux carnets de service, un même contrat de MDP et un même gridworld de démonstration : l'un expose les backups de Bellman (`POST /rl/mdp-value-iteration`), l'autre l'évaluation de politique suivie d'une amélioration gloutonne (`POST /rl/mdp-policy-iteration`). Sur le même MDP les deux rendent la même politique, et le carnet d'itération de politique compare les deux compteurs en rappelant qu'ils ne mesurent pas le même travail ; une entrée hors contrat -- distribution non normalisée, facteur d'escompte hors bornes -- reçoit `invalid` sans exception.
 
-Python | [README détaillé](MyIA.AI.Notebooks/RL/README.md)
+Python | [README détaillé](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md)
 
 ### IIT -- Théorie de l'Information Intégrée
 
@@ -515,8 +514,8 @@ CoursIA/
       Dynamics/ Coalitions/ Metajeux/ SocialChoice/
     ML/                        Machine Learning (C#, Python)
       ApprentissageSymbolique/ Apprentissage à partir de connaissances (Python, C#, Lean 4)
+      ApprentissageParRenforcement/ Apprentissage par renforcement (Python, C#)
     NLP/                       Traitement automatique des langues (Python, C#)
-    RL/                        Reinforcement Learning (Python)
     GenAI/                     IA générative (Python, C#)
       00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ FineTuning/ PostTraining/
       Plateformes-Conversationnelles/ Vibe-Coding/ RAG-et-Memoire-Semantique/ CaseStudies/ tutorials/
@@ -637,7 +636,8 @@ s'installent directement via leur `requirements.txt`.
 | NLP | -- (kernel Python de base) | `spacy` + modèle `fr_core_news_sm`, `nltk`, `hmmlearn`, `sklearn-crfsuite`, `scikit-learn` (table du README de la série) |
 | Physique | -- (kernel Python de base) | `numpy scipy sympy matplotlib mpmath` (recette venv dans le README de la série) |
 | Symmetry | -- (kernel Python de base) | `numpy`, `matplotlib` |
-| Search / RL / CaseStudies | `requirements.txt` | -- |
+| Search / CaseStudies | `requirements.txt` | -- |
+| RL (sous ML) | `ML/ApprentissageParRenforcement/requirements.txt` | -- |
 | cross-series | `requirements.txt` | `cross-series/matching-cv/scripts/install_deps.sh` |
 
 Pour les séries qui exposent un `requirements.txt`, l'installation directe reste possible :
@@ -774,10 +774,10 @@ Les dépendances principales par série (vérifiées contre les `requirements.tx
 | PyMC + ArviZ | Probas | `pymc>=5.0`, `arviz>=0.14` (PyMC/ series + HMM Trading Alpha) |
 | scikit-learn, hmmlearn, yfinance | Probas (PyMC-HMM-Trading-Alpha), QuantConnect | `scikit-learn>=1.2`, `hmmlearn>=0.3`, `yfinance>=0.2` |
 | Probabilistic programming (JAX, NumPyro) | Sudoku (Sudoku-15) | `jax>=0.4`, `numpyro>=0.12` |
-| RL (Stable-Baselines3, Gymnasium, PettingZoo) | RL | `stable-baselines3[extra]>=2.0`, `gymnasium>=0.29`, `pettingzoo[classic]>=1.24`, `highway-env>=1.8` |
-| QuantConnect LEAN | QuantConnect | `quantconnect-lean>=2.5.14000` + MCP `qc-mcp` |
+| RL (Stable-Baselines3, Gymnasium, PettingZoo) | ML/ApprentissageParRenforcement | `stable-baselines3[extra]>=2.0`, `gymnasium>=0.29`, `pettingzoo[classic]>=1.24`, `highway-env>=1.8` |
+| QuantConnect LEAN | QuantConnect | `quantconnect-stubs>=14.0` + MCP `qc-mcp` ; CLI `lean` et Docker pour une exécution locale |
 | ComfyUI + Stack GenAI (Qwen Image Edit, SD Forge, Video) | GenAI/Image, GenAI/Video | Stack Docker dans `docker-configurations/services/` (Qwen ~29 Go VRAM, ComfyUI Video ~12 Go, SD Forge ~10 Go) |
-| Audio GenAI (Whisper, TTS multi-engine, MusicGen, Demucs) | GenAI/Audio | `TTS>=0.22`, `faster-whisper>=0.10`, `librosa>=0.10`, `transformers>=4.35`, `diffusers>=0.24` ; services `whisper-api` + `tts-api` (Kokoro, FishAudio, autres) |
+| Audio GenAI (Whisper, TTS multi-engine, MusicGen, Demucs) | GenAI/Audio | `faster-whisper>=0.10`, `librosa>=0.10`, `transformers>=4.35`, `diffusers>=0.24` ; services `whisper-api` + `tts-api` (Kokoro, FishAudio, autres) |
 | PyPhi | IIT | `pyphi==1.2.0` (épinglé Python ≤3.9 + NumPy<2) dans `requirements.txt` IIT |
 
 ---
