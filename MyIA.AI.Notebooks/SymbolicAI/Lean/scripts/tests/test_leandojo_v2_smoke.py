@@ -126,7 +126,10 @@ def test_license_metadata_is_mit():
     rendent license=MIT, coherent avec le README. Si une future version
     change de licence, ce test le revele avant toute adoption.
     """
-    meta = importlib.metadata.metadata("lean-dojo-v2")
+    try:
+        meta = importlib.metadata.metadata("lean-dojo-v2")
+    except importlib.metadata.PackageNotFoundError:
+        pytest.skip("env dedie absent (paquet lean-dojo-v2 non installe)")
     license_field = meta.get("License", "") or ""
     classifiers = " ".join(c for c in (meta.get_all("Classifier") or []) if "License" in c)
     combined = f"{license_field} {classifiers}"

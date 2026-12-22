@@ -273,8 +273,6 @@ def load_published_lens_file(lens_path: str, model: str):
     """
     import hashlib
 
-    import jlens
-
     path = Path(lens_path)
     if not path.is_file():
         raise FileNotFoundError(f"lentille introuvable : {path}")
@@ -283,6 +281,10 @@ def load_published_lens_file(lens_path: str, model: str):
             f"Le fichier de lentille {path.name!r} n'encode pas le modele demande "
             f"{model!r} — refus d'attribution croisee."
         )
+    # Importé après les refus : ils ne dépendent que du nom du fichier et
+    # doivent répondre même sur une machine où jlens n'est pas installé.
+    import jlens
+
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     lens = jlens.JacobianLens.load(str(path))
     print(f"[lens] PUBLIE (local) {path.name} "
