@@ -105,6 +105,57 @@ def harvest_answers(document_xml: bytes) -> list[dict[str, str]]:
     return answers
 
 
+def doc_evidence(document_xml: bytes) -> dict[str, int]:
+    """Preuve de récolte : ce que le Doc courant dit de ses fiches et réponses.
+
+    Quatre comptes, tous mesurés sur le texte du Doc :
+
+    - `fiches` : les titres de niveau 3 (les fiches du registre) ;
+    - `reponses` : les lignes « Ta réponse » porteuses de texte ;
+    - `fiches_sans_reponse` : les fiches dont aucune ligne de réponse ne
+      porte de texte (des questions encore ouvertes) ;
+    - `reponses_non_recoltees` : les lignes de réponse qui ne suivent
+      aucune fiche -- la récolte les perd, elle rattache chaque réponse au
+      dernier titre de niveau 3 rencontré.
+
+    La preuve sert à distinguer un registre vide *légitimement* (le
+    mainteneur a répondu à tout) d'un registre vide *par erreur de lecture*.
+    """
+    fiches = 0
+    reponses = 0
+    fiches_repondues = 0
+    non_recoltees = 0
+    titre_courant: str | None = None
+    fiche_repondue = False
+
+    for style, text in docx_paragraphs(document_xml):
+        if style.lower().startswith("heading3"):
+            if titre_courant is not None and fiche_repondue:
+                fiches_repondues += 1
+            titre_courant = text.strip()
+            fiche_repondue = False
+            fiches += 1
+            continue
+        match = ANSWER_LINE_RE.match(text)
+        if not match:
+            continue
+        if not match.group(1).replace("\u00a0", " ").strip():
+            continue  # ligne de réponse vide : la fiche attend encore
+        reponses += 1
+        if titre_courant is None:
+            non_recoltees += 1
+        else:
+            fiche_repondue = True
+    if titre_courant is not None and fiche_repondue:
+        fiches_repondues += 1
+    return {
+        "fiches": fiches,
+        "reponses": reponses,
+        "fiches_sans_reponse": fiches - fiches_repondues,
+        "reponses_non_recoltees": non_recoltees,
+    }
+
+
 def diff_harvests(
     previous: Iterable[Mapping[str, str]], current: Iterable[Mapping[str, str]]
 ) -> dict[str, Any]:
@@ -211,7 +262,10 @@ def render_sheet_html(sheet_markdown: str, stamp: str = "") -> tuple[str, dict[s
     parts = ["<html><head><meta charset='utf-8'></head><body>"]
     parts.append('<h1 id="haut">CoursIA — Questions au mainteneur (registre vivant)</h1>')
     parts.append(_md(SHEET_HEADER_MARKDOWN))
-    parts.append(f"<p><em>{html.escape(stamp)} — {total} questions ouvertes.</em></p>")
+    parts.append(
+        f"<p><em>{html.escape(stamp)} — {total} question"
+        f"{'s' if total > 1 else ''} ouverte{'s' if total > 1 else ''}.</em></p>"
+    )
     parts.append('<h2 id="sommaire">Sommaire</h2><ul>')
     for index, section in enumerate(sections, 1):
         count = len(section.questions)
@@ -456,17 +510,59 @@ def document_outline(body_html: str) -> list[str]:
             for m in re.finditer(r"<h[1-3][^>]*>(.*?)</h[1-3]>", body_html, re.DOTALL)]
 
 
-def check_sheet_publishable(counts: Mapping[str, int]) -> None:
-    """Refuse une feuille à 0 section ou 0 question ; ne rend rien sinon.
+def check_sheet_publishable(
+    counts: Mapping[str, int], *, evidence: Mapping[str, int] | None = None
+) -> None:
+    """Refuse une feuille qui viderait le registre ; ne rend rien sinon.
 
     `publish` remplace le Doc entier : une feuille mal lue (mauvais encodage,
-    titres `## ` non reconnus) y laisserait un registre vide. Le refus précède
-    tout appel à l'outil Drive, `--dry-run` et `--force` compris.
+    titres `## ` non reconnus) y laisserait un registre vide. Deux verdicts,
+    distincts :
+
+    - **registre vide par erreur de lecture** : la feuille n'a aucune section,
+      ou la récolte du Doc courant n'apporte aucune preuve. Le refus est net,
+      `--dry-run` et `--force` compris : rien ne justifie d'écrire le Doc.
+    - **registre vide légitimement** : la feuille a des sections et plus
+      aucune fiche -- le mainteneur a répondu à tout, et les fiches retirées
+      du registre ne portaient plus de question ouverte. La publication est
+      alors permise, à condition que la récolte du Doc courant n'ait rien
+      laissé derrière elle : ni fiche sans réponse (une question ouverte qui
+      disparaîtrait du registre), ni réponse non récoltée (une réponse que la
+      récolte perdrait).
+
+    `evidence` est la preuve portée par l'état local après la récolte du Doc
+    courant (`doc_evidence`) ; `None` signifie « aucune preuve » : le refus
+    s'applique. La fraîcheur de cette récolte (postérieure au dernier export
+    et au dernier écritage du Doc) est vérifiée par ailleurs, par la garde
+    « récolter avant publier ».
     """
     sections, questions = int(counts["sections"]), int(counts["questions"])
-    if sections == 0 or questions == 0:
+    if sections == 0:
         raise OrganError(
-            f"feuille non publiable ({sections} section(s), {questions} question(s)) : "
+            "feuille non publiable (0 section(s), 0 question(s)) : "
             "publier remplacerait le Doc par un registre vide -- vérifier la feuille "
             "et ses titres `## ` / `### `"
+        )
+    if questions > 0:
+        return
+    if evidence is None:
+        raise OrganError(
+            f"feuille non publiable ({sections} section(s), 0 question(s)) : "
+            "registre vide sans preuve -- la récolte du Doc courant n'atteste pas "
+            "que les fiches retirées portaient toutes une réponse ; exporter puis "
+            "récolter avant de publier"
+        )
+    orphelines = int(evidence.get("reponses_non_recoltees", 0))
+    if orphelines:
+        raise OrganError(
+            f"feuille non publiable ({sections} section(s), 0 question(s)) : "
+            f"registre vide alors que la récolte du Doc courant perd {orphelines} "
+            "réponse(s) -- une réponse du mainteneur serait effacée"
+        )
+    sans_reponse = int(evidence.get("fiches_sans_reponse", 0))
+    if sans_reponse:
+        raise OrganError(
+            f"feuille non publiable ({sections} section(s), 0 question(s)) : "
+            f"registre vide alors que le Doc courant porte {sans_reponse} "
+            "fiche(s) sans réponse -- des questions encore ouvertes seraient effacées"
         )
