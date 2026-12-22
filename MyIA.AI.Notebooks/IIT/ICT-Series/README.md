@@ -43,7 +43,7 @@ pip install -e ".[iit]"                          # cœur + strates Φ ; ou .[iit
 
 Extras : `[iit]` (pyphi/numpy<2/antropy, **Python < 3.10 uniquement**), `[llm]` (torch/transformers, GPU), `[extras]` (sympy), `[dev]` (pytest). Le cœur couvre déjà numpy/scipy/matplotlib/**pandas**/cryptography.
 
-Une fois installé (voie 1 ou 2), `from ict import …` résout depuis n'importe quel `cwd` — c'est le **contrat d'import des consommateurs hors série**. En l'absence d'installation, le repli historique reste valable pour les carnets de la série elle-même : lancer les notebooks **depuis `ICT-Series/`** (cwd) pour que les imports résolvent.
+Une fois installé (voie 1 ou 2), `from ict import …` résout depuis n'importe quel `cwd` — c'est le **contrat d'import des consommateurs hors série**. En l'absence d'installation, les carnets de la série se lancent depuis `ICT-Series/` ; les carnets ICT-08a à ICT-08d et ICT-15b à ICT-15l retrouvent aussi le package depuis leur propre dossier.
 
 ### Le package `ict/` — modules et tests
 
