@@ -34,7 +34,7 @@ Trois portes d'entrée :
 
 - **la conjecture** — 01 (le produit eulérien de zêta), 12 (les zéros simples et la ligne critique) et 16 (ce que Lean en énonce) pour l'hypothèse **ouverte** ; 17 prend son homonyme **démontré**, celui des corps finis ;
 - **la géométrie** — 05 puis 06, autosuffisants en Python, pour qui veut la sphère et les surfaces ;
-- **la lecture d'annonce** — 14, puis ses approfondissements 12b et 12c, sur ce qu'on peut calculer d'une annonce non vérifiée.
+- **la lecture d'annonce** — 14, puis ses approfondissements 12b (parties A à C) et 12c (polynômes de Jensen), sur ce qu'on peut calculer d'une annonce non vérifiée.
 
 Les carnets 03 et 04 restent les plus exigeants : ils portent la thèse d'habilitation et ses théorèmes de réarrangement, dont Mathlib ne sait rien. Chaque carnet a ses exercices et ses hypothèses pré-enregistrées ; le verdict d'une hypothèse — y compris REFUTÉ — reste dans la sortie, il ne se réécrit pas après coup.
 
