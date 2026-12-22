@@ -448,8 +448,8 @@ Systematic evaluation of trading signal generation approaches, 7 hard discipline
 
 | Rung | Model | Approach | Verdict | Key metric | Doc |
 |------|-------|----------|---------|------------|-----|
-| L1 | TSMOM | Time-series momentum | NO BEATS | net Sharpe -0.15 to 0.38 vs 1.13 for buy-and-hold; costs weigh (252d: 0.55 gross, 0.38 net) | `docs/L1_tsmom.md` |
-| L2 | CS+DM | Carry + dual momentum | NO BEATS | best CS 252d delta -0.32 | `docs/L2_dual_momentum.md` |
+| L1 | TSMOM | Time-series momentum | NO BEATS | net Sharpe -0.15 to 0.38 vs 1.13 for buy-and-hold; costs weigh (252d: 0.55 gross, 0.38 net) | `docs/L1_tsmom.en.md` |
+| L2 | CS+DM | Cross-sectional + dual momentum | NO BEATS | best CS 252d delta -0.32 | `docs/L2_dual_momentum.en.md` |
 | L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, median AUC 0.509, 300 combos | `results/l3_trend_long_horizon/` |
 | L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, median AUC 0.496, 104 combos, causal protocol (#21187, #21584); the former 24/26 (AUC 0.558) came from a test return-to-go drawn from realized future returns | `docs/L4_decision_transformer.md` |
 | L5 | Vol-targeted composite | Trend filter + 10% vol-targeting on S7 composite | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |

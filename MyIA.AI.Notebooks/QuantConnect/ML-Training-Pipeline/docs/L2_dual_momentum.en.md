@@ -15,7 +15,9 @@ runs are not measured under the same conditions (see below).
 - Cash proxy: SHY (short-term Treasury)
 - Vol-unscaled (equal weight within selected assets)
 - US trading days only (`calendar="trading"`)
-- Walk-forward expanding 5-fold, gap=21d, 4 seeds (0/1/7/42)
+- VIX, an index that cannot be bought, is left out
+- Nothing is trained: every date after the 252-day signal warm-up is judged, in 5 contiguous
+  windows (January 2016 to 30 April 2026, 2595 days). 4 seeds (0/1/7/42)
 - Transaction costs: 5bps equity, 10bps crypto
 
 ## Results
@@ -26,19 +28,19 @@ seeds 0/1/7/42). Data: anti-bias panier without VIX (25 symbols), built from 201
 
 | Strategy | Lookback | Gross Sharpe | Net Sharpe | B&H Sharpe | Delta | Trades | Verdict |
 |----------|----------|-------------|-----------|-----------|-------|--------|---------|
-| Cross-sectional | 63d | 0.887 | 0.855 | 1.163 | -0.308 | 239 | NO BEATS |
-| Cross-sectional | 126d | 0.892 | 0.862 | 1.163 | -0.302 | 193 | NO BEATS |
-| Cross-sectional | 252d | 1.134 | 1.109 | 1.163 | -0.055 | 131 | NO BEATS |
-| Dual momentum | 63d | 0.878 | 0.844 | 1.163 | -0.319 | 243 | NO BEATS |
-| Dual momentum | 126d | 0.874 | 0.843 | 1.163 | -0.321 | 195 | NO BEATS |
-| Dual momentum | 252d | 1.130 | 1.104 | 1.163 | -0.060 | 133 | NO BEATS |
+| Cross-sectional | 63d | 0.807 | 0.771 | 1.142 | -0.370 | 543 | NO BEATS |
+| Cross-sectional | 126d | 0.769 | 0.738 | 1.142 | -0.404 | 405 | NO BEATS |
+| Cross-sectional | 252d | 0.848 | 0.818 | 1.142 | -0.323 | 275 | NO BEATS |
+| Dual momentum | 63d | 0.784 | 0.746 | 1.142 | -0.396 | 542 | NO BEATS |
+| Dual momentum | 126d | 0.765 | 0.732 | 1.142 | -0.409 | 400 | NO BEATS |
+| Dual momentum | 252d | 0.835 | 0.802 | 1.142 | -0.339 | 285 | NO BEATS |
 
 ## Comparison vs L1 TSMOM
 
 | Metric | L1 TSMOM (best, 252d) | L2 CS (best, 252d) |
 |--------|-----------------------|--------------------|
-| Net Sharpe | 0.80 | 1.11 |
-| B&H Sharpe of the same run | 1.09 | 1.16 |
+| Net Sharpe | 0.38 | 0.82 |
+| B&H Sharpe of the same run | 1.13 | 1.14 |
 | Positions | long/short, volatility-scaled | long only, top-5 equal weight |
 | Rebalancing | daily | monthly |
 | Cost convention | notional actually moved | one unit cost on the whole portfolio per rebalance |
@@ -50,12 +52,13 @@ notional.
 
 ## Key Findings
 
-1. **The absolute filter changes almost nothing** here: dual momentum is within 0.02 Sharpe
-   of cross-sectional at each lookback.
+1. **The absolute filter changes almost nothing** here: at each lookback, dual momentum stays
+   0.006 to 0.025 Sharpe below cross-sectional.
 
-2. **The 252d lookback does best** (1.11 vs 0.86 at 63d and 126d).
+2. **The lookbacks cannot be told apart**: 0.77 at 63d, 0.74 at 126d, 0.82 at 252d. The 4 seeds
+   give the same run, so no dispersion says whether these few hundredths mean anything.
 
-3. **Buy-and-hold is not beaten** (1.16), although the 252d variants come within 0.06.
+3. **Buy-and-hold is not beaten** (1.14): every variant stays at least 0.32 below.
 
 4. **The effect of the rebalancing frequency is not measured here**. It would require
    changing the frequency alone, all else being equal.
