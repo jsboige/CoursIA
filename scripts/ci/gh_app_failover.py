@@ -14,6 +14,14 @@ bascule vers le jeton de l'App d'installation de la lane
 du login partage ``jsboige``), reessaie l'appel une fois, et imprime un
 message sur stderr.
 
+Le seau d'une lecture est choisi par l'APPELANT, jamais par le transport
+(#17437) : un sweep B.0 est une LECTURE DE MASSE, son seau est celui de l'App
+de la lane (`gh_identity.read_env`), pas le seau partage de `jsboige`. Cette
+usine est une FABRIQUE resolue a chaque tentative, donc la bascule de quota
+du funnel reste visible au rejeu. Sans App exploitable, la couche de lecture
+se replie sur l'identite de base et l'ANNONCE (jamais en silence) : le quota
+se degrade, le verdict ne bouge pas.
+
 Proprietes :
 
 - **jamais ``gh auth switch``** : le jeton est epingle dans
