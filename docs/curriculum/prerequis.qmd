@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2349. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2372. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -202,13 +202,13 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | IIT | 62 / 62 | 10 / 172 | 5 % |
 | Planners | 111 / 111 | 26 / 33 | 78 % |
 | Probas | 135 / 135 | 34 / 121 | 28 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 44 | 6 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 51 | 5 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 13 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
 | SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 101 | 23 % |
-| SciencesCalcul (`sciencescalcul-physique-echelles`) | 48 / 48 | 9 / 9 | complète |
+| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 9 | complète |
 | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 24 / 24 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 8 | complète |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
