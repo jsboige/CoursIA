@@ -62,7 +62,7 @@ _PHASE = threading.local()
 #: Etat GLOBAL de la boucle : « la boucle tourne-t-elle, et dans quel
 #: thread ? ». Il est consultable par TOUT thread -- c'est lui qui permet
 #: de detecter un appel emis par un thread du pool PENDANT la boucle.
-_LOOP = {"active": False, "thread_id": None, "depth": 0}
+_LOOP = {"active": False, "thread_id": None, "depth": 0, "entries": 0}
 _LOOP_LOCK = threading.Lock()
 
 # Cadre de la BOUCLE de tirage du picker : un appel `gh` dont la pile le
@@ -178,7 +178,14 @@ def install_loop_marker(picker) -> None:
     on l'enveloppe pour y poser le marqueur. Deux effets :
 
     - le thread qui entre dans la boucle est identifiable (`_PHASE`) ;
-    - l'etat global (`_LOOP`) dit a tout thread que la boucle TOURNE.
+    - l'etat global (`_LOOP`) dit a tout thread que la boucle TOURNE ;
+    - chaque ENTREE dans la boucle est COMPTEE (`_LOOP["entries"]`).
+
+    Le compteur d'entrees est ce qui distingue « la boucle a tourne » de
+    « la boucle n'a pas ete atteinte » : sans lui, un run qui s'arrete en
+    amont (fail-CLOSED) produit le meme verdict qu'un tirage effectif qui
+    n'a emis aucun appel `gh` -- le critere 1 serait alors certifie sans
+    avoir ete mesure.
 
     Un appel `gh` emis par un autre thread tant que la boucle tourne est
     alors classable `indetermine` : sa pile ne porte pas le cadre de la
@@ -192,6 +199,7 @@ def install_loop_marker(picker) -> None:
         _PHASE.loop_thread = threading.get_ident()
         with _LOOP_LOCK:
             _LOOP["depth"] += 1
+            _LOOP["entries"] += 1
             _LOOP["active"] = True
             _LOOP["thread_id"] = _PHASE.loop_thread
         try:
@@ -316,7 +324,20 @@ def apply_legacy(picker) -> list[str]:
     return neutralised
 
 
-def summarise(records: list[dict]) -> dict:
+def summarise(records: list[dict], loop_entries: int = 0,
+              grains_servis: int | None = None) -> dict:
+    """Synthese des appels `gh` et etat du critere 1 de #24823.
+
+    `loop_entries` = nombre d'ENTREES dans la boucle de tirage (compteur
+    pose par `install_loop_marker`). `grains_servis` = nombre de grains
+    effectivement servis par le picker (lu dans sa sortie JSON).
+
+    Le critere 1 (« 0 appel gh dans la boucle ») n'est declare TENU que si
+    la boucle a ete ATTEINTE et qu'aucun appel n'est attribuable a la
+    boucle ET qu'aucun appel n'est indetermine (fail-CLOSED : R2 de la
+    revue du 11/12). Une boucle jamais atteinte ne certifie rien :
+    l'etat est alors `non_measure`.
+    """
     by_phase: dict[str, int] = {}
     by_subphase: dict[str, int] = {}
     by_shape: dict[str, int] = {}
@@ -335,6 +356,16 @@ def summarise(records: list[dict]) -> dict:
         by_issue[issue] = by_issue.get(issue, 0) + 1
     loop_calls = [r for r in records if r["phase"] == "boucle_tirage"]
     indeterminate_calls = [r for r in records if r["phase"] == "indetermine"]
+    if loop_calls or indeterminate_calls:
+        etat = "non_tenu"
+    elif loop_entries <= 0:
+        # La boucle n'a pas ete atteinte : le critere n'a pas ete MESURE.
+        etat = "non_measure"
+    elif grains_servis is not None and grains_servis <= 0:
+        # La boucle a tourne mais n'a rien emis : distinct du non mesure.
+        etat = "tenu_sans_grain"
+    else:
+        etat = "tenu"
     return {
         "total_gh_calls": len(records),
         "by_phase": dict(sorted(by_phase.items())),
@@ -345,10 +376,13 @@ def summarise(records: list[dict]) -> dict:
         "by_issue": dict(sorted(by_issue.items())),
         "loop_calls": loop_calls,
         "indeterminate_calls": indeterminate_calls,
+        "loop_entries": loop_entries,
+        "grains_servis": grains_servis,
+        "criterion_1_state": etat,
         # Le critere 1 (« 0 appel gh dans la boucle ») n'est declare TENU
-        # que si aucun appel n'est attribuable a la boucle ET qu'aucun
-        # appel n'est indetermine (fail-CLOSED : R2 de la revue du 11/12).
-        "criterion_1_held": not loop_calls and not indeterminate_calls,
+        # que si la boucle a ete atteinte ET qu'aucun appel n'est attribuable
+        # a la boucle ET qu'aucun appel n'est indetermine (fail-CLOSED).
+        "criterion_1_held": etat in ("tenu", "tenu_sans_grain"),
     }
 
 
@@ -369,6 +403,49 @@ def apply_index_file(picker, path: str) -> dict:
     corpus = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     picker.merged_prs_index = lambda *a, **k: corpus
     return {"index_file": path, "corpus_size": len(corpus)}
+
+
+def read_picker_output(path: str | None) -> dict:
+    """Lit la sortie JSON du picker (fichier `--picker-stdout`).
+
+    Rend `{"picks": int|None, "erreur": str|None, "lisible": bool}`.
+
+    Une sortie illisible n'est pas un zero : elle porte `lisible: False`
+    et `picks: None`. Le verdict du critere 1 ne s'appuie pas sur un
+    compte invente : le nombre de grains servis reste inconnu, l'etat
+    du critere ne peut donc pas etre `tenu_sans_grain`.
+    """
+    if not path:
+        return {"picks": None, "erreur": None, "lisible": False,
+                "raison": "aucun fichier de sortie picker"}
+    p = pathlib.Path(path)
+    if not p.exists():
+        return {"picks": None, "erreur": None, "lisible": False,
+                "raison": "fichier de sortie picker absent"}
+    texte = p.read_text(encoding="utf-8", errors="replace")
+    dec = json.JSONDecoder()
+    charge = None
+    for i, ch in enumerate(texte):
+        if ch != "{":
+            continue
+        try:
+            obj, _ = dec.raw_decode(texte[i:])
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            charge = obj
+            break
+    if charge is None:
+        return {"picks": None, "erreur": None, "lisible": False,
+                "raison": "sortie picker sans objet JSON"}
+    picks = charge.get("picks")
+    erreur = charge.get("error")
+    return {
+        "picks": len(picks) if isinstance(picks, list) else None,
+        "erreur": (erreur.get("message") if isinstance(erreur, dict)
+                   else (erreur if isinstance(erreur, str) else None)),
+        "lisible": True,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -454,7 +531,11 @@ def main(argv: list[str] | None = None) -> int:
         rc = int(exc.code or 0)
     duration = time.monotonic() - started
 
-    report = summarise(records)
+    sortie_picker = read_picker_output(args.picker_stdout)
+    entrees_boucle = int(loop_state().get("entries", 0))
+    report = summarise(records,
+                       loop_entries=entrees_boucle,
+                       grains_servis=sortie_picker.get("picks"))
     report.update({
         "lane": args.lane,
         "grains": args.grains,
@@ -463,6 +544,7 @@ def main(argv: list[str] | None = None) -> int:
         "injection": injection,
         "picker_argv": picker_argv,
         "picker_rc": rc,
+        "picker_output": sortie_picker,
         "duration_s": round(duration, 1),
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     })
@@ -476,7 +558,10 @@ def main(argv: list[str] | None = None) -> int:
           f"(rc picker {rc}, legacy={args.legacy})")
     print(f"[measure_picker_gh_calls] critere 1 tenu : "
           f"{report['criterion_1_held']} "
-          f"(boucle {len(report['loop_calls'])}, "
+          f"(etat {report['criterion_1_state']}, "
+          f"entrees boucle {entrees_boucle}, "
+          f"grains servis {report['grains_servis']}, "
+          f"boucle {len(report['loop_calls'])}, "
           f"indetermines {len(report['indeterminate_calls'])})")
     return 0
 

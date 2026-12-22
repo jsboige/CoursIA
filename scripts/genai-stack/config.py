@@ -497,6 +497,7 @@ MODEL_CONFIGS = {
         "vram_required_mb": 13100,
         "steps": 4,
         "cfg": 1.0,
+        "workflow": "workflow_qwen_edit_2511.json",
     },
     "qwen_fp8": {
         "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
