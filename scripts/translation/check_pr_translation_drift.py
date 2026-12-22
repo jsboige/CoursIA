@@ -48,6 +48,7 @@ import argparse
 import csv
 import io
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -61,7 +62,6 @@ import check_translation_sync as t2  # noqa: E402
 from check_output_failure_text import (  # noqa: E402
     changed_notebooks,
     git,
-    read_notebook_at,
     resolve_base,
 )
 from check_perimeter import TARGET_LANGS  # noqa: E402
@@ -92,23 +92,97 @@ def cell_hash_map(nb: dict | None) -> dict[str, str]:
     return out
 
 
-def changed_source_cells(base: str, nb_rel: str, head: str | None,
-                         cwd: Path) -> set[str]:
-    """cell_ids whose source hash differs between base and head of one notebook.
+def _cat_file_batch(specs: list[str], repo_root: Path) -> dict[str, bytes | None]:
+    """Read several blobs with ONE ``git cat-file --batch``.
+
+    ``spec`` is ``"<ref>:<path>"``; the value is the blob content, or None when
+    the object does not exist at that ref (the same answer ``git show`` gives,
+    without paying one process per object). Measured (2026-12-22): one
+    ``git show`` of a translation CSV costs ~5 s, while one batch of ~20
+    objects costs a single process.
+    """
+    if not specs:
+        return {}
+    try:
+        proc = subprocess.run(
+            ["git", "-c", "core.quotePath=false", "cat-file", "--batch"],
+            cwd=repo_root,
+            input=("\n".join(specs) + "\n").encode("utf-8"),
+            capture_output=True, check=False)
+    except OSError:
+        return {}
+    if proc.returncode != 0:
+        return {}
+    data = proc.stdout
+    pos = 0
+    out: dict[str, bytes | None] = {}
+    for spec in specs:
+        nl = data.find(b"\n", pos)
+        if nl < 0:
+            break
+        header = data[pos:nl].decode("utf-8", "replace")
+        pos = nl + 1
+        if header.endswith(" missing"):
+            out[spec] = None
+            continue
+        parts = header.split()
+        if len(parts) < 3:
+            out[spec] = None
+            continue
+        try:
+            size = int(parts[2])
+        except ValueError:
+            out[spec] = None
+            continue
+        out[spec] = data[pos:pos + size]
+        pos += size + 1  # the batch protocol appends a newline after the blob
+    return out
+
+
+def _load_notebook(raw: bytes | None) -> dict | None:
+    """Parsed notebook, or None (same contract as ``read_notebook_at``)."""
+    if raw is None:
+        return None
+    try:
+        return json.loads(raw.decode("utf-8", "replace"))
+    except ValueError:
+        return None
+
+
+def changed_source_cells_batch(base: str, nb_rels: list[str], head: str,
+                               repo_root: Path) -> tuple[dict[str, set[str]],
+                                                        dict[str, bytes | None]]:
+    """cell_ids whose source hash differs between base and head, for a batch.
 
     A cell NEW in head (no base counterpart) counts as changed: if a CSV row
     somehow references that id, the drift is still this diff's doing. A notebook
     unreadable at head returns an empty set -- a deleted/unreadable source is
     ORPHAN territory (#15326), not the hot subset this gate protects.
+
+    Returns the per-notebook changed cell ids (a notebook with no changed cell
+    is absent) and the HEAD blobs, reused by the replay snapshot. One git
+    process reads them all -- the per-notebook variant cost one process per
+    notebook and per ref.
     """
-    head_nb = read_notebook_at(head, nb_rel, cwd=cwd)
-    if head_nb is None:
-        return set()
-    base_map = cell_hash_map(read_notebook_at(base, nb_rel, cwd=cwd))
-    return {
-        cid for cid, h in cell_hash_map(head_nb).items()
-        if base_map.get(cid) != h
-    }
+    specs: list[str] = []
+    for nb_rel in nb_rels:
+        specs.append(f"{base}:{nb_rel}")
+        specs.append(f"{head}:{nb_rel}")
+    blobs = _cat_file_batch(specs, repo_root)
+    nb_changed: dict[str, set[str]] = {}
+    head_blobs: dict[str, bytes | None] = {}
+    for nb_rel in nb_rels:
+        head_raw = blobs.get(f"{head}:{nb_rel}")
+        head_blobs[nb_rel] = head_raw
+        head_nb = _load_notebook(head_raw)
+        if head_nb is None:
+            continue
+        base_map = cell_hash_map(_load_notebook(blobs.get(f"{base}:{nb_rel}")))
+        cells = {cid for cid, h in cell_hash_map(head_nb).items()
+                 if base_map.get(cid) != h}
+        if cells:
+            nb_changed[nb_rel] = cells
+    return nb_changed, head_blobs
 
 
 def deposited_by_cell(csv_path: Path) -> dict[str, list[str]]:
@@ -174,6 +248,50 @@ def csvs_covering_worktree(translations_dir: Path,
     return covering
 
 
+def csv_candidates_at(head_ref: str, nb_rels: set[str],
+                      repo_root: Path) -> tuple[bool, set[str]]:
+    """Select, with ONE git grep, the CSVs that may reference the notebooks.
+
+    Sound superset: a row whose ``notebook`` field equals a changed notebook
+    path implies that path appears LITERALLY in the CSV raw text (the field
+    value is a substring of the file, quoted or not), so every CSV that can
+    match is listed by the grep -- no false negative is possible. The boolean
+    is False when the grep FAILED (not when it matched nothing): the caller
+    then falls back to the exhaustive scan, so a broken grep degrades the
+    duration, never the verdict.
+
+    Measured (2026-12-22, this repo): one ``git show`` of a translation CSV
+    costs ~5 s (37 CSVs => ~180 s per replay), while ONE ``git grep`` over
+    the whole ``translations/`` tree costs ~4.8 s.
+    """
+    if not nb_rels:
+        return True, set()
+    patterns = sorted(nb_rels)
+    found: set[str] = set()
+    for chunk in (patterns[i:i + 40] for i in range(0, len(patterns), 40)):
+        args = ["git", "-c", "core.quotePath=false", "grep", "-l", "-F"]
+        for pat in chunk:
+            args += ["-e", pat]
+        args += [head_ref, "--", "translations/"]
+        try:
+            out = subprocess.run(args, cwd=repo_root, capture_output=True,
+                                 encoding="utf-8", errors="replace", check=False)
+        except OSError:
+            return False, set()
+        if out.returncode == 1:
+            continue  # no match in this batch: not an error
+        if out.returncode != 0:
+            return False, set()
+        prefix = f"{head_ref}:"
+        for line in out.stdout.splitlines():
+            path = line.strip()
+            if path.startswith(prefix):
+                path = path[len(prefix):]
+            if path:
+                found.add(path)
+    return True, found
+
+
 def run(base_ref: str, head_ref: str | None = None,
         repo_root: Path | None = None) -> dict:
     """Live (or replayed) evaluation: delta first, then the reused predicate."""
@@ -188,11 +306,8 @@ def run(base_ref: str, head_ref: str | None = None,
         out = git("merge-base", base_ref, head_ref, cwd=repo_root)
         base = out.strip() if out and out.strip() else base_ref
     changed_nbs = changed_notebooks(base, head=head, cwd=repo_root)
-    nb_changed: dict[str, set[str]] = {}
-    for nb_rel in changed_nbs:
-        cells = changed_source_cells(base, nb_rel, head, repo_root)
-        if cells:
-            nb_changed[nb_rel] = cells
+    nb_changed, head_blobs = changed_source_cells_batch(
+        base, changed_nbs, head, repo_root)
 
     result: dict = {
         "base_ref": base_ref, "merge_base": base, "head": head,
@@ -218,11 +333,23 @@ def run(base_ref: str, head_ref: str | None = None,
     with tempfile.TemporaryDirectory(prefix="pr-translation-drift-") as tmp:
         tmp_root = Path(tmp)
         covering: dict[Path, set[str]] = {}
-        for csv_path in sorted((repo_root / "translations").rglob("*.csv")):
-            rel = csv_path.relative_to(repo_root).as_posix()
-            raw = git("show", f"{head_ref}:{rel}", cwd=repo_root)
-            if raw is None:
+        csv_rels = [p.relative_to(repo_root).as_posix()
+                    for p in sorted((repo_root / "translations").rglob("*.csv"))]
+        # Pre-filter: ONE git grep selects the CSVs that can reference the
+        # changed notebooks (sound superset -- see csv_candidates_at). The
+        # scope stays the CURRENT corpus: a CSV deleted since head_ref is not
+        # part of it, exactly as before.
+        grep_ok, candidates = csv_candidates_at(head_ref, set(nb_changed),
+                                                repo_root)
+        scope = [rel for rel in csv_rels if rel in candidates] if grep_ok \
+            else csv_rels
+        csv_blobs = _cat_file_batch([f"{head_ref}:{rel}" for rel in scope],
+                                    repo_root)
+        for rel in scope:
+            blob = csv_blobs.get(f"{head_ref}:{rel}")
+            if blob is None:
                 continue  # CSV did not exist at that sha
+            raw = blob.decode("utf-8", "replace")
             hits = set()
             # StringIO, not splitlines(): quoted fields carry embedded
             # newlines (translations are multi-line) and csv must see them.
@@ -237,9 +364,10 @@ def run(base_ref: str, head_ref: str | None = None,
                 f.write(raw)
             covering[snap_csv] = hits
         for nb_rel in nb_changed:
-            raw = git("show", f"{head_ref}:{nb_rel}", cwd=repo_root)
-            if raw is None:
+            blob = head_blobs.get(nb_rel)
+            if blob is None:
                 continue
+            raw = blob.decode("utf-8", "replace")
             snap_nb = tmp_root / nb_rel
             snap_nb.parent.mkdir(parents=True, exist_ok=True)
             with snap_nb.open("w", encoding="utf-8", newline="") as f:

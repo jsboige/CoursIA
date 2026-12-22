@@ -270,26 +270,6 @@ class TestCheckJupyterKernel:
         assert v.check_jupyter_kernel("lean4-wsl") is True
 
 
-class TestCheckLean4Jupyter:
-    """Sous Linux et macOS, lean4_jupyter se verifie dans l'interpreteur du noyau."""
-
-    def test_uses_the_kernel_interpreter(self, monkeypatch, capsys):
-        seen = []
-
-        class _R:
-            returncode = 0
-
-        def _run(args, **_kwargs):
-            seen.append(args[0])
-            return _R()
-
-        monkeypatch.setattr("platform.system", lambda: "Linux")
-        monkeypatch.setattr(v, "list_kernel_specs",
-                            lambda: {"lean4-wsl": {"argv": ["/venv/bin/python3"]}})
-        monkeypatch.setattr(v.subprocess, "run", _run)
-        assert v.check_lean4_jupyter() is True
-        assert seen == ["/venv/bin/python3"]
-
 
 # --------------------------------------------------------------------------- #
 #  _load_inspect_kernel_wrapper                                                #
@@ -482,6 +462,122 @@ class TestCheckLeanRunner:
 
         assert v.check_lean_runner() is False
         assert "Erreur import" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- #
+#  native_system + validation native Linux / macOS                             #
+# --------------------------------------------------------------------------- #
+
+def _simulate(monkeypatch, system, proc_version="Linux version 6.8", docker=False):
+    """Simule platform.system(), /proc/version et /.dockerenv."""
+    monkeypatch.setattr("platform.system", lambda: system)
+    real_exists, real_read_text = Path.exists, Path.read_text
+
+    def _exists(self, *a, **k):
+        if self.as_posix() == "/.dockerenv":
+            return docker
+        return real_exists(self, *a, **k)
+
+    def _read_text(self, *a, **k):
+        if self.as_posix() == "/proc/version":
+            return proc_version
+        return real_read_text(self, *a, **k)
+
+    monkeypatch.setattr(Path, "exists", _exists)
+    monkeypatch.setattr(Path, "read_text", _read_text)
+
+
+_WSL = "Linux version 5.15.0-microsoft-standard-WSL2"
+
+
+class TestNativeSystem:
+    """native_system : None sous Windows et WSL, sinon le nom du systeme."""
+
+    @pytest.mark.parametrize("system, proc_version, docker, expected", [
+        ("Windows", "", False, None),
+        ("Linux", _WSL, False, None),
+        ("Linux", "Linux version 6.8", False, "Linux"),
+        ("Linux", _WSL, True, "Linux"),  # conteneur Docker sous noyau WSL
+        ("Darwin", "", False, "macOS"),
+    ])
+    def test_detection(self, monkeypatch, system, proc_version, docker, expected):
+        _simulate(monkeypatch, system, proc_version, docker)
+        assert v.native_system() == expected
+
+
+def _record_checks(monkeypatch):
+    """Neutralise les controles et note les noyaux Jupyter demandes."""
+    kernels = []
+    for name in ("check_command", "check_native_command", "check_python_package",
+                 "check_kernel_wrapper", "check_social_choice_lean",
+                 "check_lean_runner"):
+        monkeypatch.setattr(v, name, lambda *a, **k: False, raising=False)
+    monkeypatch.setattr(v, "check_jupyter_kernel",
+                        lambda name: kernels.append(name) or False)
+    return kernels
+
+
+class TestValidationParPlateforme:
+    """validate_windows : inchange sous Windows/WSL, validation native ailleurs."""
+
+    @pytest.mark.parametrize("system, proc_version", [("Windows", ""), ("Linux", _WSL)])
+    def test_windows_et_wsl_inchanges(self, monkeypatch, capsys, system, proc_version):
+        _simulate(monkeypatch, system, proc_version)
+        kernels = _record_checks(monkeypatch)
+        assert v.validate_windows() is False
+        out = capsys.readouterr().out
+        assert kernels == ["lean4", "lean4-wsl"]
+        assert "setup_lean4_kernel.ps1" in out
+        assert "setup_lean4_native.sh" not in out
+
+    @pytest.mark.parametrize("system", ["Linux", "Darwin"])
+    def test_natif_sans_noyau_lean4_ni_powershell(self, monkeypatch, capsys, system):
+        _simulate(monkeypatch, system)
+        kernels = _record_checks(monkeypatch)
+        assert v.validate_windows() is False
+        out = capsys.readouterr().out
+        assert kernels == ["lean4-wsl"]
+        assert "bash scripts/setup_lean4_native.sh" in out
+        assert "PowerShell" not in out
+
+    def test_natif_honore_les_variables(self, monkeypatch, tmp_path, capsys):
+        _simulate(monkeypatch, "Linux")
+        elan_home, venv, wrapper = tmp_path / "elan", tmp_path / "venv", tmp_path / "w.py"
+        for exe in (elan_home / "bin" / "elan", elan_home / "bin" / "lean",
+                    elan_home / "bin" / "repl", venv / "bin" / "python3"):
+            exe.parent.mkdir(parents=True, exist_ok=True)
+            exe.write_text("")
+            exe.chmod(0o755)
+        wrapper.write_text("")
+        monkeypatch.setenv("ELAN_HOME", str(elan_home))
+        monkeypatch.setenv("LEAN4_VENV", str(venv))
+        monkeypatch.setenv("LEAN4_WRAPPER_PATH", str(wrapper))
+        monkeypatch.setattr(v.shutil, "which", lambda cmd: None)  # rien sur le PATH
+        monkeypatch.setattr(v, "check_jupyter_kernel", lambda name: True)
+        monkeypatch.setattr(v, "check_kernel_wrapper", lambda name: True)
+        packages = []
+        monkeypatch.setattr(v, "check_python_package",
+                            lambda name, *a: packages.append(name) or True)
+        monkeypatch.setattr(v, "check_lean_runner", lambda: True)
+        calls = []
+
+        def _fake_run(cmd, **k):
+            calls.append(cmd[0])
+            return types.SimpleNamespace(returncode=0, stdout="v1\n")
+
+        monkeypatch.setattr(v.subprocess, "run", _fake_run)
+        assert v.validate_windows() is True, capsys.readouterr().out
+        assert str(elan_home / "bin" / "repl") in calls
+        assert str(venv / "bin" / "python3") in calls
+        assert packages == ["nashpy", "numpy", "sympy"]
+
+    def test_commande_en_echec(self, monkeypatch, tmp_path, capsys):
+        monkeypatch.setattr(v.shutil, "which", lambda cmd: "/x/lean")
+        monkeypatch.setattr(
+            v.subprocess, "run",
+            lambda *a, **k: types.SimpleNamespace(returncode=1, stdout=""))
+        assert v.check_native_command("lean", "Lean 4", tmp_path) is False
+        assert "echoue" in capsys.readouterr().out
 
 
 # --------------------------------------------------------------------------- #
