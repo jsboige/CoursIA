@@ -1214,4 +1214,4 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/weights/
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/*.pt
 
 # elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
-**/home/jesse/.elan/
+**/home/*/.elan/
