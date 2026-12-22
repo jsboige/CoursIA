@@ -22,7 +22,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-educational.png
 
-- **Source** : notebook `Video-04-1-Educational-Video-Generation-Python.ipynb` (cellule 11, output 2) — génération automatique de slides pédagogiques à partir d'un script textuel
+- **Source** : notebook `Video-04-1-Educational-Video-Generation-Python.ipynb` (cellule 11, output 1) — génération automatique de slides pédagogiques à partir d'un script textuel
 - **Description visuelle** : Quatre rectangles bleu nuit côte-à-côte sous le titre noir gras « Apercu des premiers slides ». Slide 1 met en valeur son titre « Introduction au Machine Learning » dans un bandeau bleu plus clair (le seul slide avec emphase visuelle). Slides 2/3/4 portent respectivement 4/3/4 puces textuelles alignées à gauche sur fond uniforme. Palette dominante bleu nuit (RGB 80×80 mean ≈ 117/124/150, variance modérée), texte blanc. Densité d'information textuelle croissante gauche→droite (slide 1 = quasi-vierge avec titre/sous-titre uniquement, slide 4 = 4 étapes pipeline remplies).
 - **Contenu réel vérifié** : PNG 1200×252, panorama horizontal de **4 slides successifs** sous le titre « Apercu des premiers slides » :
   - **Slide 1** : fond bleu nuit, titre « Introduction au Machine Learning », sous-titre « Concepts fondamentaux et applications ».
@@ -30,7 +30,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
   - **Slide 3** : fond bleu nuit, titre « Types d'apprentissage », 3 bullet points sur Supervisé / Non supervisé / Par renforcement.
   - **Slide 4** : fond bleu nuit, titre « Pipeline typique ML », 4 étapes (Collecte et préparation, Sélection et entraînement, Évaluation, Déploiement et monitoring).
 - **Alt-text (FR)** : Panorama des 4 premiers slides d'un deck pédagogique « Introduction au Machine Learning » — Slide 1 (titre/sous-titre), Slide 2 (définition + 4 bullets), Slide 3 (3 types d'apprentissage supervisé/non-supervisé/renforcement), Slide 4 (pipeline typique ML en 4 étapes).
-- **Poids** : 47 Ko (PNG max-dim 1200 px depuis source 1589×335, RGBA → RGB)
+- **Poids** : 50 Ko (PNG max-dim 1200 px depuis source 1590×335, RGBA → RGB)
 - **Note** : alt-text antérieur « aperçu des frames vidéo » = sur-vendeur ; ce sont des slides de présentation, illustrant le **contenu pédagogique** produit par la chaîne script → slides → vidéo.
 
 ## vid4-creative.png
@@ -72,7 +72,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ---
 
-**Total** : 3 figures, 138 Ko (après retraits #24395 : educational 47 Ko, creative 55 Ko, creative2 37 Ko). **Politique** (#5654) : ≤200 Ko/fichier, downscale ≤1200 px max. Toutes PNG ; pas de fallback WebP nécessaire (compresseur PNG downscalé → fichiers 37-55 Ko, sous les 200 Ko sans effort).
+**Total** : 3 figures, 141 Ko (après retraits #24395 : educational 50 Ko, creative 55 Ko, creative2 37 Ko). **Politique** (#5654) : ≤200 Ko/fichier, downscale ≤1200 px max. Toutes PNG ; pas de fallback WebP nécessaire (compresseur PNG downscalé → fichiers 37-55 Ko, sous les 200 Ko sans effort).
 
 **⚠️ Limitations de ce MANIFEST** :
 - Aucune figure restante ne montre de limitation manifeste du pipeline (toutes ont produit du contenu visible et illustratif).

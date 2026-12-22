@@ -44,7 +44,8 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 
 - **Premier jalon : F2 — PINN**, livré en Python via [PhysiqueML-06 — PINN direct](PhysiqueML-06-PINN-Forward-Python.ipynb), [PhysiqueML-07 — PINN inverse](PhysiqueML-07-PINN-Inverse-Python.ipynb) et [PhysiqueML-13 — DeepXDE](PhysiqueML-13-DeepXDE-Python.ipynb) : [issue #32269](https://github.com/jsboige/CoursIA/issues/32269). [Numérique-01](../Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) et [Numérique-01b](../Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) sont des références classiques pour les schémas numériques ; leurs exemples de Burgers sont inviscides et ne constituent pas des comparateurs d’erreur pour Burgers visqueuse. [Fourier Features](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) éclaire le biais spectral des cas 06, 07 et 13.
 - **F0 — porte d'entrée mathématique :** [issue #32268](https://github.com/jsboige/CoursIA/issues/32268) ; [carnet 00 — Révision mathématique](PhysiqueML-00-Revue-Mathematique-Python.ipynb).
-- **F1 et F3–F10 :** les filles restent suivies dans le cadre parent [#31341](https://github.com/jsboige/CoursIA/issues/31341). Leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
+- **F1 — identification parcimonieuse :** [PhysiqueML-03 — SINDy](PhysiqueML-03-SINDy-Python.ipynb) utilise Lotka–Volterra comme cas de référence indépendant des exemples amont de Lorenz et du pendule. Le carnet sépare ajustement, sélection du seuil et test, puis compare le champ et les trajectoires avec et sans interaction.
+- **F3–F10 :** les filles restent suivies dans le cadre parent [#31341](https://github.com/jsboige/CoursIA/issues/31341). Leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
 
 ## Jumeaux C# et niveau de parité
 

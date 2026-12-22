@@ -260,13 +260,28 @@ def test_le_drapeau_advisory_est_sonde_avant_emploi(
 def test_le_detecteur_declenche_sur_les_entrees_et_les_pages(
         texte: str, yaml: object) -> None:
     """La dérive est consécutive à ce que la PR a changé : la PR qui l'a
-    provoquée doit être prévenue — donc le détecteur doit y tourner."""
+    provoquée doit être prévenue — donc le détecteur doit y tourner.
+
+    Sur les PR, les deux jobs tournent dans la voie rapide depuis la tranche 61
+    de #25510 : ce sont les `paths` de leurs deux gardes qui font foi, et les
+    noms doivent rester ceux des jobs."""
     doc = _doc(texte, yaml)
-    triggers = doc.get("on", doc.get(True))
-    paths = triggers["pull_request"]["paths"]
-    assert CHEMIN_LAKE in paths, "l'arbre Lean est l'entrée des pages"
-    for chemin in CHEMINS_PAGES + CHEMINS_GENERATEURS:
-        assert chemin in paths, "le détecteur doit surveiller %s" % chemin
+    assert "pull_request" not in doc.get("on", doc.get(True)), (
+        "un job resté sur `pull_request` publierait deux check-runs du même nom")
+    tranche = RACINE / "scripts" / "ci" / "fast_lane_registry.d" / "tranche61.yaml"
+    gardes = {
+        garde["name"]: garde
+        for garde in yaml.safe_load(  # type: ignore[attr-defined]
+            tranche.read_text(encoding="utf-8"))["guards"]
+        if garde["source"] == WORKFLOW.name
+    }
+    assert set(gardes) == {job["name"] for job in doc["jobs"].values()}
+    for nom, garde in gardes.items():
+        assert garde["blocking"] is ("advisory" not in nom)
+        assert CHEMIN_LAKE in garde["paths"], "l'arbre Lean est l'entrée des pages"
+        for chemin in CHEMINS_PAGES + CHEMINS_GENERATEURS:
+            assert chemin in garde["paths"], (
+                "le détecteur doit surveiller %s" % chemin)
 
 
 def test_le_detecteur_ne_peut_plus_exiger_une_regeneration(
