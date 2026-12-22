@@ -33,7 +33,10 @@ faux chiffres du body) :
   * **les claims sont lus dans les COMMENTAIRES** : un claim est un
     commentaire d'issue, jamais un corps d'issue. La reduction passe par la
     grammaire canonique (`claim_grammar`), la meme que
-    `claims_sans_avancee.py`.
+    `claims_sans_avancee.py` ;
+  * **une issue fermee ne porte plus de claim** : l'etat des issues se lit a la
+    source (`gh_snapshot.fetch_open_issues`), et une issue fermee est ecartee
+    du compte comme de la ligne horaire.
 
 Usage :
 
@@ -274,7 +277,7 @@ Runner = Callable[[Sequence[str], Sequence[str]], tuple[int, str, str]]
 #: La requete de recherche : une page, avec le curseur de fin de page.
 REQUETE_PR = (
     "query($q:String!,$after:String){ search(query:$q, type:ISSUE, first:100, after:$after)"
-    "{ pageInfo{ hasNextPage endCursor } nodes{ ... on PullRequest"
+    "{ issueCount pageInfo{ hasNextPage endCursor } nodes{ ... on PullRequest"
     "{ number createdAt mergedAt body url } } } }"
 )
 
@@ -329,7 +332,9 @@ def chercher_prs(
     sort de la fenetre lue -- le cycle suivant la prendra.
 
     Une lecture INCOMPLETE (plafond de pages atteint, curseur absent) leve :
-    l'appelant sort en 1, il ne forge aucun verdict.
+    l'appelant sort en 1, il ne forge aucun verdict. La recherche GitHub
+    plafonne a 1 000 resultats pagines : le total attendu (`issueCount`) est
+    compare au nombre de noeuds lus, et une troncature muette leve aussi.
     """
     cutoff = (maintenant - timedelta(hours=span_heures)).strftime("%Y-%m-%dT%H:%M:%SZ")
     borne = maintenant.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -337,9 +342,17 @@ def chercher_prs(
     noeuds: list[dict] = []
     vus: set[int] = set()
     after: str | None = None
+    issue_count: int | None = None
+    lus = 0
     for _ in range(pages_max):
         connexion = _gh_json(requete, after=after, runner=runner)
-        for noeud in connexion.get("nodes") or []:
+        bruts = connexion.get("nodes") or []
+        lus += len(bruts)
+        if issue_count is None:
+            candidat = connexion.get("issueCount")
+            if isinstance(candidat, int):
+                issue_count = candidat
+        for noeud in bruts:
             numero = noeud.get("number")
             if numero in vus:
                 continue
@@ -347,6 +360,11 @@ def chercher_prs(
             noeuds.append(noeud)
         page = connexion.get("pageInfo") or {}
         if not page.get("hasNextPage"):
+            if issue_count is not None and lus < issue_count:
+                raise RuntimeError(
+                    f"lecture des PRs tronquee : {lus} PRs lues pour {issue_count} "
+                    "attendues (la recherche GitHub plafonne a 1 000 resultats)"
+                )
             return noeuds
         after = page.get("endCursor")
         if not after:
@@ -376,18 +394,38 @@ def lire_commentaires(
         raise RuntimeError(f"lecture des commentaires impossible : {exc}") from exc
 
 
+def lire_issues_ouvertes(repo: str) -> dict[int, dict]:
+    """Les issues ENCORE ouvertes du depot ; la lecture qui echoue leve.
+
+    Une issue fermee ne porte plus de claim actif : la lane n'y tient rien.
+    L'etat de l'issue se lit a la source (`gh_snapshot.fetch_open_issues`,
+    une seule lecture paginee), et une lecture impossible est une mesure
+    impossible -- l'organe leve plutot que de forger un nombre.
+    """
+    try:
+        return gh_snapshot.fetch_open_issues(repo)
+    except Exception as exc:  # noqa: BLE001 -- toute panne de lecture est une lecture impossible
+        raise RuntimeError(f"lecture des issues ouvertes impossible : {exc}") from exc
+
+
 def claims_de_la_lane(
     lane: str,
     commentaires_par_issue: dict[int, list[dict]],
     maintenant: datetime,
     *,
     peremption_heures: float = PEREMPTION_HEURES,
+    issues_ouvertes: set[int] | None = None,
 ) -> tuple[list[tuple[str, str]], int]:
     """Les claims de la lane, reduits par la grammaire canonique.
 
     Un claim est un **commentaire** d'issue : le corps d'une issue ne porte
     jamais de claim. La reduction passe par `claim_grammar` (le reducteur
     `compute_active_claims`), la meme grammaire que `claims_sans_avancee.py`.
+
+    `issues_ouvertes` porte les numeros d'issues encore ouvertes ; une issue
+    fermee est ecartee entierement (ni evenement, ni compte) : la lane n'y
+    tient plus de claim, meme si son commentaire de claim est recent.
+    `None` = pas de filtre.
 
     Rend ``(evenements, claims_ouverts)`` :
       * `evenements` : un couple ``("claims", heure UTC)`` par claim OUVERT par
@@ -398,6 +436,10 @@ def claims_de_la_lane(
     evenements: list[tuple[str, str]] = []
     ouverts = 0
     for numero, commentaires in (commentaires_par_issue or {}).items():
+        if issues_ouvertes is not None and numero not in issues_ouvertes:
+            # Issue fermee : la lane n'y tient plus de claim. Elle est
+            # ecartee entierement -- ni evenement, ni compte.
+            continue
         payload = {"number": numero, "comments": commentaires}
         evs = claim_grammar._sort_events(payload)
         if not evs:
@@ -427,6 +469,7 @@ def lire_evenements(
     span_heures: float = HEURES_SURVEILLEES + HEURES_REFERENCE + 1,
     peremption_heures: float = PEREMPTION_HEURES,
     fetch_comments=None,
+    fetch_issues=None,
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]], int]:
     """Les evenements de la lane, lus a la source.
 
@@ -436,7 +479,8 @@ def lire_evenements(
     ouverts.
 
     Une lecture impossible (API muette, pagination incomplete, issue absente
-    de la reponse) leve : l'appelant sort en 1.
+    de la reponse) leve : l'appelant sort en 1. L'etat des issues se lit
+    aussi a la source : seules les issues ENCORE ouvertes portent un claim.
     """
     maintenant = maintenant or datetime.now(timezone.utc)
     prs: list[tuple[str, str]] = []
@@ -453,8 +497,11 @@ def lire_evenements(
             prs.append(("fusionnees", heure))
     lecteur = fetch_comments or lire_commentaires
     commentaires = lecteur(repo, maintenant, peremption_heures=peremption_heures)
+    lecteur_issues = fetch_issues or lire_issues_ouvertes
+    issues_ouvertes = set(lecteur_issues(repo))
     claims, claims_ouverts = claims_de_la_lane(
-        lane, commentaires, maintenant, peremption_heures=peremption_heures
+        lane, commentaires, maintenant, peremption_heures=peremption_heures,
+        issues_ouvertes=issues_ouvertes,
     )
     return prs, claims, claims_ouverts
 

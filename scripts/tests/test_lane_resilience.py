@@ -254,10 +254,12 @@ def _runner_pages(pages: list[dict]):
 def test_la_lecture_suit_le_curseur_jusqu_a_la_derniere_page():
     pages = [
         {
+            "issueCount": 2,
             "nodes": [_pr(1, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #1\n")],
             "pageInfo": {"hasNextPage": True, "endCursor": "CURSEUR1"},
         },
         {
+            "issueCount": 2,
             "nodes": [_pr(2, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #2\n")],
             "pageInfo": {"hasNextPage": False, "endCursor": None},
         },
@@ -267,6 +269,20 @@ def test_la_lecture_suit_le_curseur_jusqu_a_la_derniere_page():
     assert [noeud["number"] for noeud in noeuds] == [1, 2]
     assert len(appels) == 2
     assert "after=CURSEUR1" in appels[1]
+
+
+def test_une_recherche_tronquee_leve():
+    """La recherche GitHub plafonne a 1 000 resultats : une troncature muette leve."""
+    pages = [
+        {
+            "issueCount": 1200,
+            "nodes": [_pr(1, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #1\n")],
+            "pageInfo": {"hasNextPage": False, "endCursor": None},
+        },
+    ]
+    runner, _ = _runner_pages(pages)
+    with pytest.raises(RuntimeError):
+        lane_resilience.chercher_prs(26, MAINTENANT, runner=runner)
 
 
 def test_la_recherche_est_bornee_par_les_dates_et_triee():
@@ -366,6 +382,30 @@ def test_le_claim_est_lu_dans_le_commentaire_et_pas_dans_le_corps_de_l_issue():
     assert ouverts == 0
 
 
+def test_une_issue_fermee_est_exclue():
+    """Une issue fermee ne porte plus de claim : elle est ecartee entierement."""
+    commentaires = {
+        15: [_commentaire(f"[CLAIMED] lane {LANE} — un grain\n")],
+    }
+    evenements, ouverts = lane_resilience.claims_de_la_lane(
+        LANE, commentaires, MAINTENANT, issues_ouvertes={16},
+    )
+    assert ouverts == 0
+    assert evenements == []
+
+
+def test_une_issue_ouverte_est_comptee():
+    """Meme commentaire, issue encore ouverte : le claim compte."""
+    commentaires = {
+        15: [_commentaire(f"[CLAIMED] lane {LANE} — un grain\n")],
+    }
+    evenements, ouverts = lane_resilience.claims_de_la_lane(
+        LANE, commentaires, MAINTENANT, issues_ouvertes={15},
+    )
+    assert ouverts == 1
+    assert ("claims", "2026-12-22T10") in evenements
+
+
 # --- La lecture complete ------------------------------------------------------
 
 
@@ -397,6 +437,7 @@ def test_lire_evenements_attribue_les_evenements_a_la_lane():
         maintenant=MAINTENANT,
         runner=runner,
         fetch_comments=lambda repo, now, peremption_heures=0.0: commentaires,
+        fetch_issues=lambda repo: {10: {}, 11: {}, 12: {}},
     )
     assert ("ouvertes", "2026-12-22T11") in prs_lues
     assert ("fusionnees", "2026-12-22T11") in prs_lues
@@ -404,6 +445,29 @@ def test_lire_evenements_attribue_les_evenements_a_la_lane():
     assert len(prs_lues) == 3
     assert ("claims", "2026-12-22T10") in claims
     assert claims_ouverts == 1
+
+
+def test_lire_evenements_ecarte_un_claim_sur_une_issue_fermee():
+    """Le filtre des issues ouvertes est branche sur la lecture complete."""
+    pages = [
+        {
+            "nodes": [],
+            "pageInfo": {"hasNextPage": False, "endCursor": None},
+        }
+    ]
+    runner, _ = _runner_pages(pages)
+    commentaires = {
+        10: [_commentaire(f"[CLAIMED] lane {LANE} — un grain\n")],
+    }
+    _prs_lues, claims, claims_ouverts = lane_resilience.lire_evenements(
+        LANE,
+        maintenant=MAINTENANT,
+        runner=runner,
+        fetch_comments=lambda repo, now, peremption_heures=0.0: commentaires,
+        fetch_issues=lambda repo: {11: {}},
+    )
+    assert claims == []
+    assert claims_ouverts == 0
 
 
 def test_lire_evenements_leve_si_la_lecture_des_prs_est_incomplete():
@@ -416,6 +480,7 @@ def test_lire_evenements_leve_si_la_lecture_des_prs_est_incomplete():
             runner=runner,
             pages_max=2,
             fetch_comments=lambda repo, now, peremption_heures=0.0: {},
+            fetch_issues=lambda repo: {},
         )
 
 
