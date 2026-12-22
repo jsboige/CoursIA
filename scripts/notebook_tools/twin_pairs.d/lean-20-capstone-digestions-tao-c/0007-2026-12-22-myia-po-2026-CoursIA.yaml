@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-po-2026:CoursIA
+python_sha: 5ed63174ce8518134ed13d0b531eb4ff1e546763
+csharp_sha: 66a6b6152687570281f2d93c7d7341b48522d31c
+content_python_sha: 22118e33b168da4df3099e0649d45bebed8f18d44b0c3674470fa256fee3173c
+content_csharp_sha: 9880f2cfe7bc6d6f916778e572d386635cecf67d8bc8e2f5c5c6326eba69450d
+reason: 'PR A #31803, revue #32019 : relecture firsthand des 18 cellules de chaque
+  jumeau ; les deux cotes gardent 5 cellules executees avec sorties et 0 erreur, les
+  memes primitives entropiques et 3 stubs d''exercice. Les nombres PFR concordent
+  aux precisions publiees ; le C# controle aussi sa sortie d''inventaire (268 controles,
+  38 carnets, 0 ecart). Les datations markdown des cellules Python 7 et 9 portent
+  la mesure du 13/12/2026 ; les dates propres a chaque execution sont conservees,
+  aucun code ni sortie modifie. Attestation regeneree a HEAD apres les normalisations
+  du hook de commit.'
+audit_kind: manual
