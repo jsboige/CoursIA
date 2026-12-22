@@ -89,7 +89,7 @@ Le body initial de #14755 (rédigé 2026-09-05) annonçait 657 occurrences ; l'�
 
 Modèles à conserver **délibérément** même après substitution automatique, parce qu'ils enseignent une époque :
 
-- `gpt-3.5-turbo` dans `MyIA.AI.Notebooks/GenAI/Texte/02-*` (chapitres sur l'évolution historique des LLM)
+- `gpt-3.5-turbo` dans `MyIA.AI.Notebooks/GenAI/Texte/Texte-02-*` (chapitres sur l'évolution historique des LLM)
 - `gpt-4-turbo` dans les notebooks de comparaison `gpt-4-turbo` vs `gpt-4o` (étude de la transition 2024)
 - `dall-e-3` (DALL-E retiré, remplacé par `gpt-image-1`) — citations historiques uniquement
 
