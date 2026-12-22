@@ -87,13 +87,21 @@ def test_scellements_versionnes() -> None:
     assert len({v for v in scellements.values()}) == 3
 
 
-@pytest.mark.parametrize("nom", ["sleep_weights_toy.py", "sleep_weights_pilot.py", "sleep_weights_report.py"])
+SCRIPTS = [
+    "sleep_weights_toy.py",
+    "sleep_weights_pilot.py",
+    "sleep_weights_report.py",
+    "sleep_weights_probe.py",
+]
+
+
+@pytest.mark.parametrize("nom", SCRIPTS)
 def test_plafond_de_taille(nom: str) -> None:
     """Le cliquet du depot plafonne un script neuf a 800 lignes, comptees par `splitlines`."""
     assert len(_source(nom).splitlines()) < PLAFOND_LIGNES
 
 
-@pytest.mark.parametrize("nom", ["sleep_weights_toy.py", "sleep_weights_pilot.py", "sleep_weights_report.py"])
+@pytest.mark.parametrize("nom", SCRIPTS)
 def test_pas_de_codeql_inerte_ni_d_emoji(nom: str) -> None:
     """Le depot interdit les commentaires `# codeql[...]` (inertes ici) et les emoji dans le code."""
     texte = _source(nom)
@@ -441,3 +449,63 @@ def test_meta_omet_la_config_sans_retenue(toy) -> None:
     assert all("steps_pre" not in cle for cle in entete)
     avec = pilote._meta(pilote.Config(), modele)
     assert avec["config"]["steps_pre"] == 0 and "config_absente" not in avec
+
+
+@pytest.fixture(scope="module")
+def sonde(toy):
+    if not (RESEARCH / "sleep_weights_probe.py").is_file():
+        pytest.skip("sleep_weights_probe.py absent de ce checkout")
+    import sleep_weights_probe
+
+    return sleep_weights_probe
+
+
+@SANS_TORCH
+class TestSondes:
+    """La sonde ne joue que la graine pilote, et sa courbe vaut la grille qu'elle remplace."""
+
+    def test_refuse_une_graine_d_etude(self, sonde, tmp_path) -> None:
+        with pytest.raises(SystemExit) as sortie:
+            sonde.main(["pre", "--steps", "1", "--seed", "0", "--out", str(tmp_path / "x.json")])
+        assert sortie.value.code == 2
+        assert not (tmp_path / "x.json").exists()
+
+    def test_extension_garde_validation_et_test(self, sonde, toy) -> None:
+        t0 = toy.generer_taches(1000)[0]
+        etendu = sonde.etendre_apprentissage(t0, 1000, 16)
+        assert etendu.ids.shape[0] == 2 * len(t0.train)
+        scelle = toy.encoder(t0.train, t0.correspondance)
+        assert torch.equal(etendu.ids[: len(t0.train)], scelle.ids)
+        # Aucun enonce d'apprentissage, ajoute ou non, ne se retrouve en validation ni en test.
+        cles = {tuple(ligne) for ligne in etendu.ids.tolist()}
+        assert len(cles) == etendu.ids.shape[0]
+        for decoupe in (t0.val, t0.test_id):
+            assert not cles & {tuple(x) for x in toy.encoder(decoupe, t0.correspondance).ids.tolist()}
+
+    def test_extension_refuse_moins_que_le_scelle(self, sonde, toy) -> None:
+        with pytest.raises(ValueError):
+            sonde.etendre_apprentissage(toy.generer_taches(1000)[0], 1000, 4)
+
+    def test_un_point_de_courbe_vaut_un_entrainement_de_meme_longueur(self, sonde, toy) -> None:
+        cfg = toy.Config()
+        t0 = toy.generer_taches(1000, cfg)[0]
+        items = toy.encoder(t0.train, t0.correspondance)
+
+        def base():
+            torch.manual_seed(7)
+            modele = toy.ModeleTroisNiveaux(cfg)
+            toy.fixer_trainable(modele, modele.params_base())
+            return modele
+
+        direct = base()
+        toy.entrainer(direct, items, 4, cfg.lr_pre, 16, ())
+        suivi, releves = base(), {}
+
+        def releve(pas, _perte) -> None:
+            toy.evaluer(suivi, items, ())
+            releves[pas] = [p.detach().clone() for p in suivi.params_base()]
+
+        sonde.courbe(suivi, items, 6, 2, cfg.lr_pre, 16, releve)
+        assert sorted(releves) == [2, 4, 6]
+        for attendu, obtenu in zip(direct.params_base(), releves[4]):
+            assert torch.equal(attendu, obtenu)
