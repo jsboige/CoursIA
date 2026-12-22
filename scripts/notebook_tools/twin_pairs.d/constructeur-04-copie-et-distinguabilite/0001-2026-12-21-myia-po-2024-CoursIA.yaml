@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA
+python_sha: 1ea9080dd8b5bd40295adc68051f2e11b5b79343
+csharp_sha: 8a814c87199a63bdf5be076c4bdd796adb9a8db1
+content_python_sha: d1989abff27cac3b8dfdc5d40d910507591b348e4725097ce5ede931aa147b82
+content_csharp_sha: 845ed9d4b05176ec43d02a7fde9109c70b4220d724e2780de59cb9576c032ccf
+reason: Trois sections relues dans les deux editions ; copie classique, test de Gram
+  sur cinq angles et contre-temoin (fidelites, ecart au produit, taux de distinction)
+  identiques a laffichage apres execution des trois noyaux ; conformite Rust 8 mesures
+  sur 8.
+audit_kind: manual
