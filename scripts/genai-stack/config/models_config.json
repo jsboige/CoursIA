@@ -1,6 +1,21 @@
 {
   "qwen_models": {
     "diffusion": {
+      "name": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "repo": "unsloth/Qwen-Image-Edit-2511-GGUF",
+      "revision": "0d33d9692b4b26212297240d87b0d4719aa4fd06",
+      "filename": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "size_gb": 12.34,
+      "container_dir": "/workspace/ComfyUI/models/diffusion_models/"
+    },
+    "lora": {
+      "name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "repo": "lightx2v/Qwen-Image-Edit-2511-Lightning",
+      "filename": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "size_gb": 0.79,
+      "container_dir": "/workspace/ComfyUI/models/loras/"
+    },
+    "diffusion_t2i_2509": {
       "name": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
       "repo": "Comfy-Org/Qwen-Image-Edit_ComfyUI",
       "filename": "split_files/diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors",

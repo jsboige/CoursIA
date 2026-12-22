@@ -128,7 +128,7 @@ Sur le notebook du dépôt, `update --dry-run` n'annonce aucune cellule à réé
 
 ### setup_wsl_python.sh
 
-Sous Windows, crée dans WSL l'environnement Python `~/.python3-wsl-venv` des notebooks qui déclarent le noyau `python3-wsl`.
+Sous Windows, crée dans WSL l'environnement Python `~/.python3-wsl-venv` des notebooks qui déclarent le noyau `python3-wsl`. Sous Linux et macOS, Lean-01 installe ces paquets par `pip`.
 
 ```bash
 bash scripts/setup_wsl_python.sh
@@ -138,7 +138,7 @@ bash scripts/setup_wsl_python.sh
 
 ### lean4-kernel-wrapper.py
 
-Wrapper qui lance le noyau Lean 4 dans le bon projet Lake. Jupyter l'utilise à travers le noyau `lean4-wsl`, dont le nom est le même sur toutes les plateformes.
+Wrapper qui lance le noyau Lean 4 dans le bon projet Lake (via WSL sous Windows, natif sous Linux et macOS). Jupyter l'utilise à travers le noyau `lean4-wsl`, dont le nom est le même sur toutes les plateformes.
 
 ## Utilisation typique
 

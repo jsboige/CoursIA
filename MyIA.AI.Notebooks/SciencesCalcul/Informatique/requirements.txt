@@ -1,0 +1,33 @@
+# Informatique - dependances des carnets Python
+# Installation : pip install -r requirements.txt
+
+# Socle
+numpy>=1.24
+matplotlib>=3.7
+scipy>=1.10                  # Complexity-03j, 06d, 08
+pandas>=2.0                  # Complexity-05b, Compression-05 et 05b
+
+# Complexity
+pulp>=2.8.0,<4.0             # programmation lineaire (07d)
+stim>=1.15                   # optionnel : simulateur de circuits (06b)
+
+# Compression et theorie de l'information
+zstandard>=0.25              # optionnel : codec zstd (Compression-04b, InformationTheory-01b)
+brotli>=1.1                  # optionnel : codec (Compression-04b)
+lz4>=4.3                     # optionnel : codec (Compression-04b)
+lxml>=5.0                    # Compression-08 et 09
+pillow>=10.0                 # images (Compression-07b)
+httpx>=0.27                  # sonde HTTP (Compression-07b)
+openai>=1.0                  # endpoint compatible OpenAI (Compression-07b, 09)
+semantic-kernel>=1.39        # agents (Compression-07b, 09)
+# (avec uv, ajouter --prerelease=allow : semantic-kernel depend d'une version beta d'azure-ai-agents)
+
+# PyTorch, a installer a part pour Compression-05 et Complexity-02d (le CPU suffit).
+# En commentaire : le declarer ici retirerait toute la serie de l'image Docker CPU.
+#   pip install "torch>=2.8"
+
+# Complexity-02d charge un modele d'un depot a cloner (voir le carnet) et demande en plus :
+#   pip install torch-geometric>=2.8
+
+# Noyau Jupyter
+ipykernel>=6.0
