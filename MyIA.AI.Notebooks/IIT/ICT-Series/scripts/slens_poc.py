@@ -271,6 +271,17 @@ def evaluate(model: MicroTransformer, task: str, seed: int, n: int, device):
 # --------------------------------------------------------------------------- #
 
 @torch.no_grad()
+def query_units(model: MicroTransformer, tokens: np.ndarray, device) -> dict:
+    """Unites sondees a la position de requete : tetes, couches et ``post_stack``.
+
+    C'est la liste unique du carnet et de la matrice.
+    """
+    x = torch.as_tensor(tokens, dtype=torch.long, device=device)
+    _, caps_head, caps_layer = model(x, capture=True)
+    return {name: acts[:, -1, :] for name, acts in {**caps_head, **caps_layer}.items()}
+
+
+@torch.no_grad()
 def block_output(model: MicroTransformer, tokens: torch.Tensor,
                  layer: int) -> tuple[torch.Tensor, torch.Tensor]:
     """Logits et residuel en SORTIE du bloc ``layer``, en une seule passe.
@@ -529,6 +540,10 @@ def main() -> None:
         n_layers=args.n_layers, arch=args.arch,
     ).to(args.device)
 
+    # ---- temoin non entraine : memes poids initiaux, memes donnees de sonde --
+    init_batch, _, _, _ = evaluate(model, args.task, args.seed, n_eval, args.device)
+    init_units = query_units(model, init_batch["tokens"], args.device)
+
     t0 = time.time()
     losses = train_model(model, args.task, args.seed, steps, 128, 3e-3, args.device)
 
@@ -541,13 +556,9 @@ def main() -> None:
     batch, pred, acc, by_pos = evaluate(model, args.task, args.seed, n_eval, args.device)
 
     # ---- capture par couche/tete a la position de requete ------------------
-    x = torch.as_tensor(batch["tokens"], dtype=torch.long, device=args.device)
-    _, caps_head, caps_layer = model(x, capture=True)
-    last = x.shape[1] - 1
-    acts_head = {f"{k}_q": v[:, last, :] for k, v in caps_head.items()}
-    acts_layer = {f"{k}_q": v[:, last, :] for k, v in caps_layer.items()}
-    acts_layer[f"L{args.n_layers - 1}_finalq"] = caps_layer[
-        f"L{args.n_layers - 1}"][:, last, :]
+    assert np.array_equal(batch["tokens"], init_batch["tokens"]), "donnees de sonde"
+    acts = {f"{k}_q": v for k, v in query_units(model, batch["tokens"], args.device).items()}
+    acts.update({f"init_{k}_q": v for k, v in init_units.items()})
 
     patch_stats = patch_experiment(
         model, args.task, args.seed, n_patch, args.patch_layer, args.device
@@ -577,8 +588,7 @@ def main() -> None:
         "patch_stats": np.array(json.dumps(_jsonable(patch_stats),
                                            ensure_ascii=False)),
     }
-    arrays.update(acts_head)
-    arrays.update(acts_layer)
+    arrays.update(acts)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out, **arrays)

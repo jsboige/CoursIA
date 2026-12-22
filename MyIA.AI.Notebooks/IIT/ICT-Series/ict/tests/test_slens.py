@@ -465,6 +465,18 @@ def test_promotion_requires_both_tasks_and_causal_leg():
     ) == "INCONCLUSIVE"
 
 
+def test_promotion_counts_the_gap_to_the_untrained_model():
+    # au-dessus du shuffle mais pas du modele non entraine : rien d'appris
+    assert slens.promotion_verdict(
+        _evidence(position_exact_untrained=0.8)
+    ) == "INCONCLUSIVE"
+    assert slens.promotion_verdict(
+        _evidence(position_exact_untrained=0.3, second_task_untrained=0.65)
+    ) == "SPECIALIZED_ONLY"
+    assert slens.localisation_floor(0.3) == 0.3
+    assert slens.localisation_floor(0.3, 0.9) == 0.9
+
+
 # --------------------------------------------------------------------------- #
 # 8. Manifeste POC
 # --------------------------------------------------------------------------- #
@@ -545,6 +557,23 @@ def test_run_metrics_selects_informative_unit_and_reads_causal(tmp_path):
     assert (m["task"], m["arch"], m["seed"]) == ("copy_offset", "rope", 3)
 
 
+def test_run_metrics_probes_post_stack_and_the_untrained_control(tmp_path):
+    """Le residuel final est sonde, et le temoin non entraine sur les memes unites."""
+    run = _synthetic_run(tmp_path, task="copy_offset", arch="rope", seed=3)
+    arrays = run["arrays"]
+    assert np.isnan(slens.run_metrics(run)["position_exact_untrained"])
+    informative = arrays["L0H0_q"]
+    arrays["L0H0_q"] = arrays["L0_q"]
+    arrays["post_stack_q"] = informative
+    for name in ("L0H0", "L0", "post_stack"):
+        arrays[f"init_{name}_q"] = arrays[f"{name}_q"]
+    m = slens.run_metrics(run)
+    assert m["best_unit"] == "post_stack"
+    assert m["position_exact_untrained"] == m["position_exact"]
+    _, rows = slens.evidence_from_runs([run])
+    assert rows[0]["best_unit_untrained"] == "post_stack"
+
+
 def _seq_metrics(position_exacts, shuffle_floor=0.10, causal="causal"):
     """Remplace ``run_metrics`` par une suite de localisations imposees.
 
@@ -592,6 +621,21 @@ def test_evidence_from_runs_requires_every_seed_above_its_floor(monkeypatch):
     ev2, _ = slens.evidence_from_runs([_run("copy_offset")] * 4)
     assert ev2.seeds_stable is False
     assert slens.promotion_verdict(ev2) == "INCONCLUSIVE"
+
+
+def test_evidence_from_runs_is_inconclusive_at_the_untrained_level(monkeypatch):
+    fake = _seq_metrics([0.9] * 4)
+
+    def at_init(run, **_):
+        return {**fake(run), "position_exact_untrained": 0.95}
+
+    monkeypatch.setattr(slens, "run_metrics", at_init)
+    ev, _ = slens.evidence_from_runs(
+        [_run("copy_offset")] * 2 + [_run("variable_binding")] * 2)
+    assert ev.seeds_stable is False
+    assert ev.position_exact_untrained == 0.95
+    assert slens.promotion_verdict(ev) == "INCONCLUSIVE"
+    assert any("non entraine" in n for n in ev.notes)
 
 
 def test_evidence_from_runs_without_secondary_stays_specialized(monkeypatch):
