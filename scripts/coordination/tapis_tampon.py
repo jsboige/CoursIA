@@ -198,6 +198,16 @@ def _motif(reste: str) -> str | None:
     return m.group(1).strip().rstrip(".") if m else None
 
 
+def motif(reste: str) -> str | None:
+    """Le motif d'un marqueur, lu par la regle unique.
+
+    Expose pour les modules qui lisent la **meme** grammaire de marqueur -- le
+    flux declare (`tapis_flux.py`, T3-c de #29540) : une seule source pour le
+    motif, jamais une copie.
+    """
+    return _motif(reste)
+
+
 def decisions(par_issue: dict[int, list[dict]], *,
               ouverts: set[int] | None = None) -> tuple[dict[int, dict], list[dict]]:
     """Les decisions par issue, et le journal de tous les tampons lus."""
