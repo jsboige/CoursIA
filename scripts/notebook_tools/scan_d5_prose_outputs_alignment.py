@@ -34,7 +34,7 @@ Cf. issue #9790 pour le scope exact et le cas fondateur.
 
 #26364 (tranche T7) : la COUCHE D'ANALYSE (extraction des nombres de la
 prose, filtres de faux positifs, detection d'enumeration, emission des
-findings) sort dans scripts/notebook_tools/d5_prose_alignment_analyse.py :
+findings) sort dans scripts/notebook_tools/analyse/d5_prose_alignment_analyse.py :
 l'organe garde ce qui parle au monde -- la lecture du carnet sur disque, le
 balayage du corpus, le rendu du rapport, le code de sortie du CLI -- et passe
 le carnet deja lu et deja parse au module pur, qui DECIDE. Le contrat
@@ -51,20 +51,20 @@ from pathlib import Path
 from typing import Iterable
 
 # #26364 (tranche T7) : la COUCHE D'ANALYSE de l'alignement prose <->
-# outputs sort dans le module pur `d5_prose_alignment_analyse.py` (meme
-# dossier) : l'organe garde ce qui parle au monde (la lecture du carnet,
+# outputs sort dans le module pur `analyse/d5_prose_alignment_analyse.py`
+# (paquet analyse/) : l'organe garde ce qui parle au monde (la lecture du carnet,
 # le balayage du corpus, le rendu, le code de sortie) et lui passe le
 # carnet deja lu et deja parse. Le module ne parle a PERSONNE.
 try:
-    import d5_prose_alignment_analyse as analyse
+    import analyse.d5_prose_alignment_analyse as analyse
 except ImportError:  # meme shim que les autres organes a module voisin
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import d5_prose_alignment_analyse as analyse
+    import analyse.d5_prose_alignment_analyse as analyse
 
 # Les symboles deplaces sont RELUS ici (une seule definition, dans le
 # module) -- ils sont reexportes parce que d'autres scripts et les tests
 # les importent depuis cet organe.
-from d5_prose_alignment_analyse import (  # noqa: F401
+from analyse.d5_prose_alignment_analyse import (  # noqa: F401
     ABSOLUTE_TOLERANCE,
     EXCLUDE_PATTERNS,
     FR_DECIMAL_RE,
@@ -125,7 +125,7 @@ def analyze_notebook(path: str | os.PathLike) -> NotebookAlignment:
     """Analyse l'alignement prose <-> outputs pour un notebook.
 
     L'organe MESURE : il lit le carnet sur disque et le passe au module
-    d'analyse, qui DECIDE (cf. d5_prose_alignment_analyse.py).
+    d'analyse, qui DECIDE (cf. analyse/d5_prose_alignment_analyse.py).
     """
     p = Path(path)
     try:

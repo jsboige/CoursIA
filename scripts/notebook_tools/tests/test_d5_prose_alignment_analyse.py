@@ -25,7 +25,7 @@ _ROOT = os.path.dirname(_HERE)
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-import d5_prose_alignment_analyse as da  # noqa: E402
+import analyse.d5_prose_alignment_analyse as da  # noqa: E402
 
 MODULE_PATH = Path(da.__file__)
 ORGAN_PATH = Path(_ROOT) / "scan_d5_prose_outputs_alignment.py"
@@ -163,7 +163,7 @@ def test_l_organe_appelle_le_module_d_analyse():
     alors des findings differents de ceux du module.
     """
     source = ORGAN_PATH.read_text(encoding="utf-8")
-    assert "import d5_prose_alignment_analyse as analyse" in source
+    assert "import analyse.d5_prose_alignment_analyse as analyse" in source
     assert "analyse.analyze_notebook_dict(" in source
 
 
