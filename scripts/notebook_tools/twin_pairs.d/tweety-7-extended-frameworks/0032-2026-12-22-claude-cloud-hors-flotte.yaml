@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e022ed028afe8d12c5cb5fc115b5b2a53edb670d
+csharp_sha: fb3df38af4ca4bf77050533a3920832b5017b293
+content_python_sha: 88752fbb9a337c0deb171e60b2fed23cc29f1d634ae18492e0657915b11defda
+content_csharp_sha: 36f92b532eebafb3964f4d6c8e9747062850a411c90ceaa03815ec725d0f22e0
+reason: Trois participes mal accentués corrigés dans les messages affichés, carnet
+  Python réexécuté ; carnet C# inchangé, aucun changement de contenu calculé.
+audit_kind: manual
