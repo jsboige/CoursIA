@@ -13,8 +13,8 @@ guards:
   # desynchroniser WORKFLOW_COVERAGE, donc il declenche la garde.
   -
     name: "testpaths vs CI coverage"
-    argv: ["python", "scripts/check_testpaths_coverage.py", "--verbose", "--inventory", "--baseline", "scripts/tests/baseline_testpaths_inventory.json"]
+    argv: ["python", "scripts/ci/run_testpaths_and_scripts_root_guards.py"]
     source: "testpaths-coverage-guard.yml"
-    paths: ["pytest.ini", "scripts/check_testpaths_coverage.py", "scripts/tests/baseline_testpaths_inventory.json", "**/tests/**", "**/test_*.py", ".github/workflows/scripts-tests.yml", ".github/workflows/ml-tests.yml", ".github/workflows/secret-scan.yml", ".github/workflows/secret-scan-controls.yml", ".github/workflows/ict-tests.yml", ".github/workflows/sudoku-tests.yml", ".github/workflows/testpaths-coverage-guard.yml"]
+    paths: ["pytest.ini", "scripts/check_testpaths_coverage.py", "scripts/tests/baseline_testpaths_inventory.json", "**/tests/**", "**/test_*.py", ".github/workflows/scripts-tests.yml", ".github/workflows/ml-tests.yml", ".github/workflows/secret-scan.yml", ".github/workflows/secret-scan-controls.yml", ".github/workflows/ict-tests.yml", ".github/workflows/sudoku-tests.yml", ".github/workflows/testpaths-coverage-guard.yml", "scripts/*.py", "scripts/ci/scripts_root_ceiling.py", "scripts/ci/run_testpaths_and_scripts_root_guards.py", "scripts/tests/test_scripts_root_ceiling.py", "scripts/tests/test_fast_lane.py", "scripts/ci/fast_lane_registry.d/tranche5.yaml"]
     blocking: true
     absorbed: true
