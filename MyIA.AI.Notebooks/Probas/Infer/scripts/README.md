@@ -4,8 +4,8 @@ Ce répertoire contient les scripts de configuration et de test pour la série d
 
 ## Prérequis
 
-- .NET SDK 6.0 ou supérieur
-- Python 3.8 ou supérieur
+- .NET SDK 9.0 (les carnets) **et** SDK 10 (l'outil .NET Interactive 1.0.712001)
+- Python 3.10 ou supérieur, dans un environnement virtuel activé
 - pip (gestionnaire de paquets Python)
 
 ## Installation rapide

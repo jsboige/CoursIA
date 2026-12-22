@@ -17,7 +17,7 @@ name: Always-on guards
 #   variation-tag-guard.yml    -> 6 jobs pull_request (le chemin commentaire
 #                                 [G-VAR-3 OVERRIDE] y reste LIVE, il n'a
 #                                 jamais fait partie des 117 runs)
-#   perimeter-review-guard.yml -> 1 job (porte aussi sur pull_request_review)
+#   perimeter-review-guard.yml -> 1 job (porte par always-on-guards-edited.yml)
 #   fast-lane-shadow.yml       -> 1 job (moteur des 21 gardes diff-dependants)
 #   variation-light-genre.yml  -> 1 job advisory
 #   lane-claim-guard.yml       -> 2 jobs (1 bloquant + 1 advisory)
@@ -60,23 +60,23 @@ on:
     # always-on-guards-body.yml, et ne doivent plus revenir ici sur AUCUN
     # evenement : un rouge de body leve par une edition seule (sans push) doit
     # laisser le verdict de contenu intact (coordinateur, review #22333).
-    types: [ opened, synchronize, reopened ]
+    # `ready_for_review` (#25510) : une PR brouillon ouverte sur une autre branche, recalee
+    # sur `main` (un `edited`, que ce workflow n'ecoute pas) puis marquee prete, n'emet ni
+    # `opened` ni `synchronize` vers `main` -- sans ce type, aucune des gardes de contenu ne
+    # tournerait sur sa tete, et rien ne serait rouge.
+    types: [ opened, synchronize, reopened, ready_for_review ]
     # PAS de `paths:` ici -- cf en-tete + regle 2 d'#10045 + #13232.
   # PAS de `pull_request_review` ici : c'est un declencheur fork-reachable
   # (FORK_REACHABLE_TRIGGERS, #14201 tranche 2), interdit sur un runner
   # auto-heberge -- et le check_self_hosted_runner_policy.py evalue les
   # declencheurs au niveau WORKFLOW, pas par job : le garder ici, meme gate
   # `if:` sur un seul job, rendrait TOUT le fichier inadmissible au pool.
-  # Le perimeter review guard reprend donc SA surface d'origine sur cet
-  # evenement : perimeter-review-guard.yml, ravive sur `pull_request_review`
-  # (ubuntu-latest). Aucune double execution -- les deux fichiers se
-  # partagent les evenements, ils ne les dupliquent pas :
-  #   pull_request        -> always-on-guards (hors perimeter) + perimeter-review-guard :: perimeter
-  #   pull_request_review -> perimeter-review-guard uniquement
-  # Depuis #24231, `perimeter` n'est plus porte par cet umbrella : le check
-  # `perimeter review guard (#11268)` est publie par perimeter-review-guard.yml
-  # seul, qui ré-évalue les éditions du body. Une copie ici ferait survivre
-  # son ancien verdict dans l'umbrella.
+  # Plus aucun workflow du depot n'ecoute une revue (#25510) : le garde du
+  # perimetre ne fait que signaler une assertion de revue.
+  # Ce garde n'est pas porte ici (#24231) : le check `perimeter review guard
+  # (#11268)` est publie par always-on-guards-edited.yml, qui re-evalue les
+  # editions du corps (`fast_lane.py --body-lane`). Une copie ici ferait
+  # survivre son ancien verdict dans l'umbrella ; le moteur l'exclut.
   workflow_dispatch:
 
 permissions:
@@ -85,18 +85,15 @@ permissions:
   issues: write
   checks: write         # fast-lane : un check-run nomme par garde absorbe
 
-# #11649 : pull_request et pull_request_review tirent sur la MEME paire
-# (PR, head SHA) -- un groupe partage avec cancel-in-progress laisserait un
-# run review ANNULER un run push encore en file. event_name dans la cle :
-# les pushes supplantent les pushes, les reviews supplantent les reviews,
-# les deux triggers ne s'annulent jamais entre eux.
+# #11649 : `event_name` est dans la cle pour que deux declencheurs qui tirent
+# sur la meme paire (PR, tete) ne s'annulent jamais entre eux.
 concurrency:
   group: always-on-guards-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   always-on-guards:
-    name: "Always-on guards -- 19 organes, 1 checkout"
+    name: "Always-on guards -- 20 organes, 1 checkout"
     # Routage #14283 : premier consommateur GitHub-hosted du depot une fois
     # secret-scan bascule -- 2650 runs same-repo en 5 jours (2026-08-28 ->
     # 2026-09-02), timeout 25 min, aucun filtre `paths:`. Le pool Linux
@@ -187,6 +184,9 @@ jobs:
       # #17713 -- tete de PR (nom de branche), consomme par variation_tag_required
       # pour exempter les sessions cloud du mainteneur (`claude/*` + `Hors flotte`).
       HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      # Seuil du veto de creation de carnets, lu par « Provenance des carnets neufs »
+      # (tranche 61). Variable absente -> chaine vide -> veto inactif, comme avant.
+      NOTEBOOK_CREATION_VETO_MIN_OPEN_ISSUES: ${{ vars.NOTEBOOK_CREATION_VETO_MIN_OPEN_ISSUES }}
 
     steps:
       # ------------------------------------------------------------------
@@ -267,13 +267,54 @@ jobs:
         with:
           python-version: '3.12'
 
+      # #32037 -- advisory d'introduction absorbe pour partager le checkout
+      # et le slot de runner avec les autres organes always-on.
+      - name: "Notebook introduction advisory"
+        id: notebook_introduction
+        if: github.event_name == 'pull_request'
+        # L'organe rend 2 sur une ERREUR DE MESURE (carnet de tete au JSON
+        # invalide, marqueurs de conflit, base illisible). Sans
+        # `continue-on-error`, Bash -e fait echouer le step et TOUS les steps
+        # suivants sont sautes -- body-live, advisories et les 13 organes
+        # bloquants, dont aucun n'a `if: always()`. L'agregat ignore `skipped`
+        # et affichait alors « Tous les organes always-on sont verts » dans un
+        # job rouge : le job rougit sur l'erreur de mesure, et les autres
+        # organes tournent encore. Le verdict est lu par l'agregat via
+        # `steps.notebook_introduction.outcome`.
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python scripts/notebook_tools/check_notebook_introduction.py \
+            --base "$BASE_SHA" --head "$HEAD_SHA" --json > /tmp/notebook_introduction.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("/tmp/notebook_introduction.json").read_text(encoding="utf-8"))
+          if report["scanned"] == 0:
+              raise SystemExit(0)
+          print("## Notebook introduction advisory")
+          print(f"Scanned: {report['scanned']} changed notebook(s).")
+          if report["findings"]:
+              print()
+              print("Findings (advisory; they do not fail this check):")
+              print(json.dumps(report["findings"], ensure_ascii=False, separators=(",", ":")))
+          else:
+              print()
+              print("No missing opening purpose statements found.")
+          PY
+
       # Dependances des detecteurs du fast-lane (pyyaml pour le scan de
       # closure markdown-rendering, Pillow pour scan_md_hierarchy) --
       # #11850 : sans install, un ImportError etait reporte a tort comme
       # un _quarto.yml invalide. pytest pour le garde dwell-narrative-pin
-      # (#22279) : son argv est un pytest de scripts/tests/.
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest)"
-        run: pip install --quiet pyyaml Pillow pytest
+      # (#22279) : son argv est un pytest de scripts/tests/. nbformat pour
+      # validate-notebooks (tranche 61) : sans lui, `run_absorbed_gate.py
+      # notebook-structure` ne peut pas lire un carnet et rend rouge.
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat)"
+        run: pip install --quiet pyyaml Pillow pytest nbformat
 
       # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
       - name: "Vérifier les références à la liste d’exemption G-VAR-3"
@@ -1332,12 +1373,11 @@ jobs:
       # outcome comme bloquant (#32933), mais le rouge qu'il rend dit
       # « annulé », pas « mesure incomplète » : seul le plafond interne
       # produit le rc 124 nommé qui dit POURQUOI la mesure n'a pas eu lieu.
-      # La branche coûteuse est le `git grep` de `_referents` sur les six
-      # globs de surface : c'est la passe `-F` (noms entiers, TOUTES les
-      # surfaces) qui est la plus longue, pas l'ERE sur les seuls carnets.
-      # Mesure locale (clone COMPLET, pas un runner hébergé, sur l'arbre
-      # fusionné) : 11,6 s pour 5 noms ; ~0,3 à 0,45 s par nom au-delà
-      # (100 noms : 52,7 s ; 300 noms : 105,6 s).
+      # La branche coûteuse est la présélection de `_referents` : une lecture
+      # de toutes les surfaces, puis une passe ERE sur les carnets. Son coût
+      # suit la taille du corpus, plus le nombre de noms retirés (#31742).
+      # Mesure locale (clone COMPLET, pas un runner hébergé) : 26 s au total
+      # pour les 5 855 noms de #32023.
       # 540 s (9 min) reste sous le plafond du step (20 min) : le filet de
       # sécurité ne déclenche jamais avant le plafond interne, donc le rouge
       # nommé est toujours celui du step.
@@ -1348,9 +1388,8 @@ jobs:
       # queue = 34 min 17 s sur le run 50477254195) ; sous 25 min, le mur
       # tranchait avant le plafond interne et le dépassement devenait un
       # `cancelled` muet.
-      # Au-delà de ~1 500 noms -- un déplacement de masse comme #31742
-      # (~7 745 fichiers) -- le job finit en ROUGE NOMMÉ qui dit « mesure
-      # incomplète », jamais en vert muet.
+      # Un dépassement finit en ROUGE NOMMÉ qui dit « mesure incomplète »,
+      # jamais en vert muet.
       - name: "Chemins cités (diff de PR)"
         id: cited_paths
         if: github.event_name == 'pull_request'
@@ -1707,7 +1746,10 @@ jobs:
       # AGREGAT : la couleur du job. Un organe bloquant echoue -> rouge.
       # Les organes advisory ne figurent pas ici (ils sortent toujours 0 ;
       # si l'un crashe, le step lui-meme rougit le job -- meme posture que
-      # les jobs d'origine).
+      # les jobs d'origine) -- SAUF l'advisory d'introduction, dont l'erreur
+      # de MESURE (rc 2) doit rougir le job sans masquer les autres organes :
+      # il est lu par son outcome, et son `continue-on-error` garantit que
+      # les steps suivants tournent.
       # -----------------------------------------------------------------
       - name: "Agregat des verdicts bloquants"
         if: always()
@@ -1742,6 +1784,12 @@ jobs:
           check execution_signature "${{ steps.execution_signature.outcome }}"
           check requirements_contract "${{ steps.requirements_contract.outcome }}"
           check axiom_gate_coverage "${{ steps.axiom_gate_coverage.outcome }}"
+          # #32037 -- l'advisory d'introduction rend 2 sur une erreur de
+          # MESURE (pas sur un constat) : `continue-on-error` laisse le step
+          # rouge sans eteindre les organes suivants, et l'agregat doit lire
+          # son outcome, sinon un job rouge affiche « Tous les organes
+          # always-on sont verts ».
+          check notebook_introduction "${{ steps.notebook_introduction.outcome }}"
           if [ -n "$FAILED" ]; then
             echo "::error::Organes bloquants en echec :$FAILED (le detail est dans les steps correspondants ci-dessus)."
             exit 1

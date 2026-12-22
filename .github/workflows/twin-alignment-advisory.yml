@@ -33,11 +33,13 @@ on:
       # L'organe lui-meme et son workflow (auto-couverture).
       - 'scripts/notebook_tools/check_twin_alignment.py'
       - '.github/workflows/twin-alignment-advisory.yml'
-      # Les deux registres de familles.
-      - 'scripts/notebook_tools/twin_pairs.d/**'
+      # Le registre Rust. Les carnets et `twin_pairs.d/**` ne declenchent plus cet avis
+      # (#25510, tranche 61) : il est non bloquant, et le census nocturne ci-dessus
+      # mesure TOUT le registre. Consequence assumee : sur une PR de carnet, les deux
+      # labels ne sont ni poses ni retires avant la fusion ; la divergence se lit au
+      # census du matin. La FRAICHEUR d'une paire (check_twin_parity.py) reste, elle,
+      # mesuree et bloquante sur chaque PR.
       - 'scripts/notebook_tools/rust_conformance.d/**'
-      # Un carnet jumeau change : son alignement peut changer.
-      - 'MyIA.AI.Notebooks/**'
   workflow_dispatch: {}
 
 permissions:

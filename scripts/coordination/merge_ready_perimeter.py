@@ -29,6 +29,11 @@ mesure n'est pas une mesure favorable.
 
 Le module ne touche ni au `runs-on` du workflow, ni a l'organe
 `check_pr_perimeter.py` (ni sa grammaire, ni ses verdicts).
+
+Depuis le 22/12 (#25510), une revue ne relance plus ce garde : le check-run est
+publie par la voie rapide dans `always-on-guards-edited.yml`, une fois mesure,
+et n'attend donc plus en file sous son nom. Ce module reste le recours d'une
+tete qui porterait encore un run en file sous ce nom.
 """
 
 from __future__ import annotations
@@ -41,7 +46,7 @@ from typing import Protocol
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 ORGAN = "scripts/check_pr_perimeter.py"
 
-#: Nom du check-run publie par le workflow heberge
+#: Nom du check-run publie par la voie rapide, celui du job d'origine
 #: (`.github/workflows/perimeter-review-guard.yml`).
 PERIMETER_CHECK_NAME = "perimeter review guard (#11268)"
 
