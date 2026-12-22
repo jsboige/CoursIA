@@ -224,3 +224,20 @@
           transform: text
         csharp:
           absent: "La cellule C# 23 diffère du texte Python (ligne 2 : « Resultat ex3 (a completer) : aucune valeur » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_delt_199_2000_pas
+      description: "Pres de delt = 2, la convergence demande beaucoup de pas"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "delt = 1\\.99 \\(L = 0\\.99\\), 2000 pas : (\\w+)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "delt = 1\\.99 \\(L = 0\\.99\\), 2000 pas : (\\w+)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "delt = 1\\.99 \\(L = 0\\.99\\), 2000 pas : (\\w+)"
+          transform: text

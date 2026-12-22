@@ -630,3 +630,42 @@
           cell: 45
           pattern: "Exercice a completer : verdict de l'engagement D observable sur la Poule"
           transform: text
+    - id: verificateur_table_faussee
+      description: "Table d'adjacence faussee : le constructeur rend un chemin, le verificateur le refuse"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "le constructeur rend un chemin de (\\d+) pas\\s+INVALIDE : pas non elementaire"
+          transform: int
+        rust:
+          cell: 19
+          pattern: "le constructeur rend un chemin de (\\d+) pas\\s+INVALIDE : pas non elementaire"
+          transform: int
+    - id: univers_diametre_mesure
+      description: "Diametre de l'univers complet, mesure sur les 75 tables"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Diametre de l'univers complet : (\\d+)"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "Diametre de l'univers complet : (\\d+)"
+          transform: int
+    - id: chambre_mur_chambre
+      description: "Detour par un mur vers une chambre voisine : valide mais non minimal"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "Chambre -> mur -> chambre\\s+: VALIDE mais NON MINIMAL : (\\d+) pas, distance reelle (\\d+)"
+          transform: digits
+        rust:
+          cell: 27
+          pattern: "Chambre -> mur -> chambre\\s+: VALIDE mais NON MINIMAL : (\\d+) pas, distance reelle (\\d+)"
+          transform: digits

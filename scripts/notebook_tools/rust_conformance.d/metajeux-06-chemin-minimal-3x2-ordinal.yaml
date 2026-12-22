@@ -309,3 +309,16 @@
           cell: 29
           pattern: "Exercice 3 : a completer \\(chemin minimal vers une table portant un ex aequo triple\\)"
           transform: text
+    - id: geodesiques_treillis
+      description: "Geodesiques antipodales dans le treillis"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "dans le treillis \\(10 pas\\) : (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "dans le treillis \\(10 pas\\) : (\\d+)"
+          transform: int
