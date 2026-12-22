@@ -53748,7 +53748,7 @@ La lignée détection s'arrête ici pour l'instant côté attaque : la défense 
 - Thys, Van Ranst, Goedemé — *Fooling automated surveillance cameras: adversarial patches to attack person detection* (CVPR Workshops 2019) — la méthode du patch paramétrable.
 - Harvey, Adam — *CV Dazzle: camouflage from computer vision* (2010-2013) — le dazzle porté, maquillage et coiffure, dont ce notebook est l'écho génératif.
 ",,,,,,,,12482475e71df455,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,7c98dd73,markdown,fr,3d6741dbde690db8,"# WS-00a — Ondelettes 1D *from scratch* : analyse multi-résolution, débruitage, et le duel avec Fourier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,7c98dd73,markdown,fr,3d6741dbde690db8,"# WS-00a — Ondelettes 1D *from scratch* : analyse multi-résolution, débruitage, et le duel avec Fourier
 [← Retour à la sous-série](README.md)
 
 **Série `05-Wavelet-Scattering`** — bloc A.1 de l'issue #16055. Ce notebook réimplémente la transformée en ondelettes 1D **à la main** (Haar par paires, puis moteur général par filtrage + sous-échantillonnage), l'utilise pour **débruitager par seuillage dur**, et confronte le résultat à un **passe-bas Fourier** sur trois signaux de référence du domaine (Doppler, HeaviSine, Stationnaire — banc canonique Donoho–Johnstone).
@@ -53766,7 +53766,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 **Pédagogie sans image** : ce notebook ne génère aucune figure ; toutes les lectures sont ancrées sur des **nombres mesurés** (erreurs de reconstruction, SNR, énergie par échelle). C'est un choix documenté de la tranche — la dimension visuelle des ondelettes (écriture des coefficients, damiers 2D) arrive avec le bloc A.2 (ondelettes 2D et compression d'image).
 
 *See #16055 (bloc A.1).*",,,,,,,,3d6741dbde690db8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,6a00cf76,markdown,fr,cb8f9de1f9bd2f18,"## 0. Le problème : une base parcimonieuse adaptée au signal
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,6a00cf76,markdown,fr,cb8f9de1f9bd2f18,"## 0. Le problème : une base parcimonieuse adaptée au signal
 
 Débruitager, c'est **projeter** le signal observé $y = x + \varepsilon$ sur une base où le signal $x$ est **parcimonieux** (peu de coefficients grands) et le bruit **uniformément étal** (tous les coefficients petits), puis couper les petits. Toute la question est : *quelle base* ?
 
@@ -53781,17 +53781,17 @@ Ce que nous allons mesurer, honnêtement, sur trois terrains :
 - **HeaviSine** (sinusoïdes + deux sauts) : terrain mixte — le cas réaliste.
 
 Et une asymétrie de protocole à garder en tête tout du long : le seuillage ondelette utilise un **seuil universel** $\lambda = \hat\sigma\sqrt{2\ln N}$ calculé **sans aucune connaissance du signal** (l'estimateur $\hat\sigma$ au MAD ne voit que le bruit), tandis que chaque variante Fourier reçoit une **fréquence de coupure choisie en connaissant le signal** (oracle). L'ondelette joue à armes inégées — contre elle.",,,,,,,,cb8f9de1f9bd2f18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,1d1947c1,code,fr,a821122bc636539f,"import numpy as np
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,1d1947c1,code,fr,a821122bc636539f,"import numpy as np
 import pywt  # UNIQUEMENT pour la validation croisee (allclose) -- jamais pour calculer
 
 N = 2048          # puissance de 2 imposee par le mode periodization multi-niveaux
 SIGMA = 0.35      # ecart-type du bruit additif gaussien
 
 print(""numpy"", np.__version__, ""| pywt"", pywt.__version__, ""| N ="", N)",,,,,,,,a821122bc636539f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,952e5a14,markdown,fr,0e2db7c1d4c27282,"**Imports justifiés (règle F).** `numpy` est le seul moteur de calcul : convolution, FFT, médiane. `pywt` (PyWavelets 1.8.0) n'est **jamais utilisé pour transformer** : il sert de juge de paix — une seconde implémentation, indépendante, contre laquelle notre moteur doit s'accorder coefficient par coefficient. Si les deux s'accordent à $2\cdot10^{-14}$ près, la nôtre est juste ; si elles divergent, l'une des deux a un défaut de convention (nous en verrons deux, mesurés, dans ce notebook).
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,952e5a14,markdown,fr,0e2db7c1d4c27282,"**Imports justifiés (règle F).** `numpy` est le seul moteur de calcul : convolution, FFT, médiane. `pywt` (PyWavelets 1.8.0) n'est **jamais utilisé pour transformer** : il sert de juge de paix — une seconde implémentation, indépendante, contre laquelle notre moteur doit s'accorder coefficient par coefficient. Si les deux s'accordent à $2\cdot10^{-14}$ près, la nôtre est juste ; si elles divergent, l'une des deux a un défaut de convention (nous en verrons deux, mesurés, dans ce notebook).
 
 Le bruit est gaussien blanc d'écart-type $\sigma = 0{,}35$ : avec des signaux normalisés à puissance 1, cela place le SNR bruité autour de **9 dB** — assez de bruit pour que le débruitage soit un problème, pas assez pour que la tâche soit désespérée.",,,,,,,,0e2db7c1d4c27282,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,2b1f9408,code,fr,bb57af3146860df6,"def stationnaire(n):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,2b1f9408,code,fr,bb57af3146860df6,"def stationnaire(n):
     """"""Deux tons stationnaires (8 et 21 cycles sur la fenetre).""""""
     tt = np.arange(n) / n
     return np.sin(2 * np.pi * 8 * tt) + 0.6 * np.sin(2 * np.pi * 21 * tt)
@@ -53823,8 +53823,8 @@ d_cos = float(
 )
 print(f""provenance HeaviSine vs pywt.data : maxdiff = {h_err:.2e}  (bit-exact)"")
 print(f""provenance Doppler    vs pywt.data : similarite cosinus = {d_cos:.4f}"")",,,,,,,,bb57af3146860df6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,813abab8,markdown,fr,823077984fb6b1c7,"**Lecture — provenance des signaux de test.** HeaviSine est **bit-exact** (`maxdiff = 0.0`) contre la référence `pywt.data.demo_signal` : notre formule *from scratch* reproduit exactement le signal canonique de Donoho–Johnstone. Le Doppler, lui, n'est que *la même famille* (similarité cosinus $\approx 0{,}97$) : la convention de grille de PyWavelets diffère légèrement de la formule Wavelab historique que nous implémentons. C'est une leçon de rigueur plutôt qu'un échec : chaque fois qu'on compare deux implémentations, il faut distinguer **erreur** (les coefficients diffèrent alors que la convention est la même) et **convention** (chacun est cohérent, mais les choix de phase/grille diffèrent). Nous allons recontrer exactement cette distinction deux fois dans la suite — une fois sur la convention de phase du §2 (l'offset $\lfloor n/2 \rfloor$ dans l'indice d'analyse), une fois sur le signe du filtre passe-haut.",,,,,,,,823077984fb6b1c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,ab4b7301,markdown,fr,1f88220a7b4f3c5f,"## 1. Haar à la main : la moyenne et la différence
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,813abab8,markdown,fr,823077984fb6b1c7,"**Lecture — provenance des signaux de test.** HeaviSine est **bit-exact** (`maxdiff = 0.0`) contre la référence `pywt.data.demo_signal` : notre formule *from scratch* reproduit exactement le signal canonique de Donoho–Johnstone. Le Doppler, lui, n'est que *la même famille* (similarité cosinus $\approx 0{,}97$) : la convention de grille de PyWavelets diffère légèrement de la formule Wavelab historique que nous implémentons. C'est une leçon de rigueur plutôt qu'un échec : chaque fois qu'on compare deux implémentations, il faut distinguer **erreur** (les coefficients diffèrent alors que la convention est la même) et **convention** (chacun est cohérent, mais les choix de phase/grille diffèrent). Nous allons recontrer exactement cette distinction deux fois dans la suite — une fois sur la convention de phase du §2 (l'offset $\lfloor n/2 \rfloor$ dans l'indice d'analyse), une fois sur le signe du filtre passe-haut.",,,,,,,,823077984fb6b1c7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,ab4b7301,markdown,fr,1f88220a7b4f3c5f,"## 1. Haar à la main : la moyenne et la différence
 
 Avant le moteur général, la plus petite ondelette du monde. Haar regarde le signal **par paires adjacentes** $(x_{2k}, x_{2k+1})$ et calcule :
 
@@ -53835,7 +53835,7 @@ $$a_k = \frac{x_{2k} + x_{2k+1}}{\sqrt{2}} \qquad d_k = \frac{x_{2k} - x_{2k+1}}
 - le facteur $1/\sqrt{2}$ n'est pas décoratif : il rend la transformation **orthonormale**, donc préservant l'énergie — c'est lui qui autorisera le seuillage au §4.
 
 Inverser est immédiat : $x_{2k} = (a_k + d_k)/\sqrt{2}$, $x_{2k+1} = (a_k - d_k)/\sqrt{2}$. Notez la symétrie du geste : la même paire de formules, les signes échangés.",,,,,,,,1f88220a7b4f3c5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,f4d9ba15,code,fr,463b886631aec20f,"def dwt_haar(x):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,f4d9ba15,code,fr,463b886631aec20f,"def dwt_haar(x):
     """"""DWT de Haar par paires : le geste fondateur, sans boucle sur les taps.""""""
     a = (x[0::2] + x[1::2]) / np.sqrt(2.0)
     d = (x[0::2] - x[1::2]) / np.sqrt(2.0)
@@ -53862,13 +53862,13 @@ ad, dd = dwt_haar(demo)
 print(""\npetite demo x ="", demo)
 print(""  a (moyennes x racine2) ="", np.round(ad, 4))
 print(""  d (differences x racine2) ="", np.round(dd, 4))",,,,,,,,463b886631aec20f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,6bbc1527,markdown,fr,fc8b573033004743,"**Lecture — Haar en trois mesures.**
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,6bbc1527,markdown,fr,fc8b573033004743,"**Lecture — Haar en trois mesures.**
 1. **Reconstruction exacte** à $7\cdot10^{-16}$ près : la transformation est bijective, aucune information n'est perdue — le seuillage sera donc le **seul** endroit où nous détruisons quelque chose, et ce sera un choix, pas un accident.
 2. **Parseval au niveau machine** : $\|a\|^2 + \|d\|^2 = \|x\|^2$ à $1{,}1\cdot10^{-16}$ relatif près. L'énergie se **répartit** entre approximation et détail, elle ne se crée ni ne disparaît. Sur ce signal, l'essentiel part dans $a$ (les deux tons sont lisses à l'échelle de la paire) ; un échelon, lui, produirait deux coefficients $d$ énormes et localisés.
 3. **La petite démo** montre le geste : là où la paire est constante (3,3), le détail est nul ; là où elle saute (3,1), le détail vaut $2/\sqrt2 \approx 1{,}41$. *L'ondelette détecte le changement* — c'est toute son économie.
 
 Ce que Haar ne sait pas faire : être **régulière**. Une constante par morceaux projette des résidus sur plusieurs niveaux ; pour représenter un signal lisse avec très peu de coefficients, il faut des ondelettes à moments d'annulation — c'est le rôle des Daubechies du §2.",,,,,,,,fc8b573033004743,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,558607de,markdown,fr,ad76f7bcb14bfe46,"## 2. Le moteur général : filtrage + sous-échantillonnage
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,558607de,markdown,fr,ad76f7bcb14bfe46,"## 2. Le moteur général : filtrage + sous-échantillonnage
 
 Haar est un cas particulier d'une construction générale. Une ondelette orthonormale est définie par **un seul filtre** passe-bas $h$ (le *scaling filter*, $n$ coefficients, $\sum_j h_j = \sqrt2$, $\sum_j h_j^2 = 1$) ; le filtre passe-haut d'analyse s'en déduit par **miroir alterné** :
 
@@ -53883,7 +53883,7 @@ et la synthèse est l'**adjoint exact** — la même expression d'indice, mais e
 $$x_i = \sum_k a_k\, h_j + d_k\, g_j \quad \text{sur chaque indice } i = (2k + \lfloor n/2 \rfloor - j) \bmod N$$
 
 Ce choix d'implémentation (gather/scatter symétriques) garantit la reconstruction par construction : la matrice de synthèse est littéralement la transposée de la matrice d'analyse. Nous écrivons les deux en boucles transparentes — c'est le prix pédagogique du *from scratch* : chaque indice est visible, aucune astuce de convolution cachée.",,,,,,,,ad76f7bcb14bfe46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,5f20643e,code,fr,1fb3cfee44fdc9ac,"def qmf(lo):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,5f20643e,code,fr,1fb3cfee44fdc9ac,"def qmf(lo):
     """"""Filtre passe-haut d'analyse, convention PyWavelets : g_j = (-1)^(j+1) * h_{n-1-j}.""""""
     return ((-1.0) ** (np.arange(len(lo)) + 1)) * lo[::-1]
 
@@ -53916,10 +53916,10 @@ def idwt_1d(a, d, lo):
 # les trois ondelettes de ce notebook
 HAAR = np.array([1.0, 1.0]) / np.sqrt(2.0)
 print(""HAAR      :"", HAAR, "" somme ="", HAAR.sum(), "" somme^2 ="", np.sum(HAAR**2))",,,,,,,,1fb3cfee44fdc9ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,02a42990,markdown,fr,b32cab8eacad98b6,"**Pourquoi ce découpage gather/scatter ?** L'erreur d'implémentation classique de la DWT maison n'est pas dans les formules mais dans leur **appariement** : une analyse en phase « corrélation » $(x_{2k+j})$ couplée à une synthèse en phase « convolution » $(x_{2k-j})$ reconstruit... autre chose (notre première version mesurait une erreur de reconstruction de $3{,}5$ sur un signal d'amplitude $1{,}7$ — soit une transformation qui ne reconstruit pas du tout). Écrire la synthèse comme *l'adjoint littéral* de l'analyse — même expression d'indice, lecture remplacée par accumulation — ferme cette classe d'erreur **par construction** : la matrice de synthèse est la transposée de celle d'analyse, et pour un banc orthonormal, $A^\top A = I$.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,02a42990,markdown,fr,b32cab8eacad98b6,"**Pourquoi ce découpage gather/scatter ?** L'erreur d'implémentation classique de la DWT maison n'est pas dans les formules mais dans leur **appariement** : une analyse en phase « corrélation » $(x_{2k+j})$ couplée à une synthèse en phase « convolution » $(x_{2k-j})$ reconstruit... autre chose (notre première version mesurait une erreur de reconstruction de $3{,}5$ sur un signal d'amplitude $1{,}7$ — soit une transformation qui ne reconstruit pas du tout). Écrire la synthèse comme *l'adjoint littéral* de l'analyse — même expression d'indice, lecture remplacée par accumulation — ferme cette classe d'erreur **par construction** : la matrice de synthèse est la transposée de celle d'analyse, et pour un banc orthonormal, $A^\top A = I$.
 
 L'offset $\lfloor n/2 \rfloor$ dans l'indice, discret et peu visible dans la littérature, est la convention de **phase** de PyWavelets en mode périodisation — nous l'avons déterminée empiriquement (sonde impulsion par impulsion) et elle est validée ci-dessous par l'écart maximal. Pour Haar ($n=2$), cet offset est invisible : les deux termes de la somme commutent. C'est précisément pourquoi Haar « marchait toujours » dans nos prototypes et pourquoi les filtres longs ont exposé le problème.",,,,,,,,b32cab8eacad98b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,81aef924,code,fr,84e9dd1d7de421fc,"SQ2, SQ3 = np.sqrt(2.0), np.sqrt(3.0)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,81aef924,code,fr,84e9dd1d7de421fc,"SQ2, SQ3 = np.sqrt(2.0), np.sqrt(3.0)
 
 # Daubechies a 2 moments d'annulation : formes closes exactes (le ""D4"" des manuels)
 D4 = np.array([1 - SQ3, 3 - SQ3, 3 + SQ3, 1 + SQ3]) / (4 * SQ2)
@@ -53957,17 +53957,17 @@ for name, lo, wname in [(""haar"", HAAR, ""db1""), (""D4 (db2)"", D4, ""db2""), 
     ref = pywt.wavedec(x, wname, level=L, mode=""periodization"")
     cv = max(np.max(np.abs(m - r)) for m, r in zip(mine, ref))
     print(f""{name:12s} {len(lo):4d} {L:7d} {np.max(np.abs(rec - x)):10.2e} {cv:11.2e}"")",,,,,,,,84e9dd1d7de421fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,18997142,markdown,fr,138ba86b176f6187,"**Lecture — deux implémentations indépendantes s'accordent.** Pour les trois ondelettes : reconstruction à l'erreur machine ($\le 6\cdot10^{-15}$) et **accord coefficient par coefficient avec PyWavelets à $2\cdot10^{-14}$ près** — y compris l'approximation et tous les niveaux de détail. Le moteur *from scratch* et la bibliothèque industrielle calculent *la même* transformée.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,18997142,markdown,fr,138ba86b176f6187,"**Lecture — deux implémentations indépendantes s'accordent.** Pour les trois ondelettes : reconstruction à l'erreur machine ($\le 6\cdot10^{-15}$) et **accord coefficient par coefficient avec PyWavelets à $2\cdot10^{-14}$ près** — y compris l'approximation et tous les niveaux de détail. Le moteur *from scratch* et la bibliothèque industrielle calculent *la même* transformée.
 
 Deux précisions honnêtes sur ce que cette validation prouve et ne prouve pas. Elle prouve que notre implémentation est **conforme à la convention de référence** (périodisation, phase, signe du passe-haut). Elle ne prouve pas la **théorie** (l'existence des ondelettes de Daubechies, les moments d'annulation) — cela relève des mathématiques, pas du test. Et elle n'aurait **rien détecté** si nous avions choisi l'autre convention de signe : $(−1)^j$ au lieu de $(−1)^{j+1}$ reconstruit aussi parfaitement, mais détail et détail de référence sont alors **opposés** — c'est en comparant `dec_hi` directement qu'on a épinglé le signe. Le triplet (test de reconstruction / test d'accord / inspection des filtres) est le garde-fou complet ; chaque test seul laisse passer une classe d'erreur différente.
 
 Sur les deux familles de coefficients : **D4** (4 taps) s'écrit en **formes closes avec $\sqrt3$** — aucun chiffre magique, la calculatrice de l'étudiant la retrouve ; **db4** (8 taps) n'a pas de forme close utilisable : ce sont des constantes numériques publiées, transcrites ici en 16 chiffres.",,,,,,,,138ba86b176f6187,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,6c237cc7,markdown,fr,3044c3c3ba3765df,"## 3. Multi-résolution : l'énergie par échelle comme empreinte
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,6c237cc7,markdown,fr,3044c3c3ba3765df,"## 3. Multi-résolution : l'énergie par échelle comme empreinte
 
 La décomposition complète récursive divise l'approximation encore et encore : après $L$ niveaux, le signal est la superposition de $L$ détails $d_1, \dots, d_L$ (des bandes de fréquences de plus en plus basses, chacune **localisée en temps**) et d'une approximation résiduelle $a_L$. Grâce à l'orthonormalité, l'énergie totale est la **somme exacte** des énergies par échelle — et le **profil** de cette répartition est une empreinte du signal : où vit son contenu, à quelle échelle ?
 
 Mesurons cette empreinte sur nos trois signaux de référence, avec db4 à profondeur maximale.",,,,,,,,3044c3c3ba3765df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,9db8ea15,code,fr,b729425a2913ddca,"L = pywt.dwt_max_level(N, len(DB4))
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,9db8ea15,code,fr,b729425a2913ddca,"L = pywt.dwt_max_level(N, len(DB4))
 print(f""profondeur maximale db4 pour N={N} : L = {L} niveaux\n"")
 print(f""{'echelle':8s} {'Stationnaire':>14s} {'Doppler':>10s} {'HeaviSine':>11s}"")
 profils = {}
@@ -53986,21 +53986,21 @@ for name in [""Stationnaire"", ""Doppler"", ""HeaviSine""]:
     p = profils[name]
     top3 = sorted(p[1:], reverse=True)[:3]
     print(f""{name:13s}: top-3 details = {sum(top3):5.1f}%  (a{L} seul = {p[0]:.1f}%)"")",,,,,,,,b729425a2913ddca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,17fbd74c,markdown,fr,68ceda0d814851e7,"**Lecture — trois empreintes, trois structures temporelles.** (les pourcentages exacts sont ceux de la sortie ci-dessus)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,17fbd74c,markdown,fr,68ceda0d814851e7,"**Lecture — trois empreintes, trois structures temporelles.** (les pourcentages exacts sont ceux de la sortie ci-dessus)
 
 - **Stationnaire** : l'énergie se concentre sur **2–3 échelles de détail contiguës** (les longueurs d'onde des deux tons), et l'approximation finale est quasi nulle. C'est un signal *purement passante* : rien ne survit à l'échelle la plus grossière.
 - **Doppler** : l'énergie est **étalée sur de nombreuses échelles** — c'est la signature d'un chirp : chaque segment temporel porte une fréquence différente, donc une échelle différente. Aucune bande fréquentielle étroite ne peut le capturer, ni Fourier ni une seule échelle.
 - **HeaviSine** : presque tout dans l'approximation (les deux sinus sont très basse fréquence), quelques pour cents dans les détails — l'essentiel de ces détails étant concentré sur les **deux sauts**, répartis sur toutes les échelles (un échelon a un spectre en $1/f$).
 
 Cette lecture prépare le débruitage : le seuillage coupe les petits coefficients **à toutes les échelles** ; il préservera ce qui est concentré (les tons, les sauts) et combattra le bruit qui, lui, s'étale uniformément. Et le cas Doppler explique pourquoi Fourier va souffrir : son information est **partagée** entre les échelles, donc entre les bandes — couper une bande, c'est l'amputer.",,,,,,,,68ceda0d814851e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,a5e3ac5f,markdown,fr,2655a6c40a84d0c5,"## 4. Débruitage par seuillage : le protocole, et son asymétrie
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,a5e3ac5f,markdown,fr,2655a6c40a84d0c5,"## 4. Débruitage par seuillage : le protocole, et son asymétrie
 
 **Estimateur ondelette (sans oracle).** On décompose $y$, on estime le bruit par le **MAD du détail le plus fin** ($\hat\sigma = \mathrm{MAD}(d_1)/0{,}6745$ — robuste car un signal parcimonieux y dépose peu d'énergie), et on coupe tous les détails sous le **seuil universel** $\lambda = \hat\sigma\sqrt{2 \ln N}$. L'intuition : $N$ coefficients de bruit gaussien ont un maximum espéré $\approx \sigma\sqrt{2\ln N}$, donc ce seuil *devrait* tuer presque tout le bruit en épargnant les coefficients porteurs de signal. Le seuil dur garde les coefficients intacts ; le seuil doux les rétracte de $\lambda$ (biais, mais pas de seuil de décision brutal).
 
 **Estimateur Fourier (avec oracle).** On applique un passe-bas idéal à une coupure $f_c$. Nous en mesurons **trois variantes**, toutes avec connaissance du signal propre : *étroit* (une coupure **fixe** $f_c = 0{,}05$ : elle passe **au-dessus** des tons des deux bancs tonaux — 8 et 21 cycles sur 2048 pour Stationnaire, 2 cycles pour HeaviSine — donc elle ne sacrifie aucun de ces tons ; c'est le chirp Doppler, dont le spectre monte plus haut, qui perd son large bande), *garde-tout* (la plus petite $f_c$ dont la bande retient **au moins** 99,9 % de l'énergie propre — la sortie ci-dessous imprime le pourcentage exact retenu), et *libre* (la $f_c$ qui maximise le SNR global — la plus généreuse possible envers Fourier). Chaque variante incarne un **choix de ce qu'on accepte de détruire** ; l'ondelette, elle, ne choisit pas : un seul seuil, aucune coupure, aucune connaissance du signal.
 
 Le SNR local (fenêtre autour du transitoire), le pic du burst reconstruit et l'amputation d'énergie propre complètent le SNR global — car nous allons voir qu'un SNR global peut **récompenser une distorsion**.",,,,,,,,2655a6c40a84d0c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,7cdc6a2b,code,fr,cd2c09451005053e,"def shrink(coeffs, threshold, soft=False):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,7cdc6a2b,code,fr,cd2c09451005053e,"def shrink(coeffs, threshold, soft=False):
     """"""Seuillage des coefficients de detail (l'approximation est toujours gardee).""""""
     out = [coeffs[0]]
     for c in coeffs[1:]:
@@ -54084,7 +54084,7 @@ for k, r in R.items():
           f"" | doux {r['doux']:6.2f} | F garde-tout {r['garde_tout']:6.2f} @fc={r['fc_keep']:.4f} ({r['energie_keep']:.2f}% energie)""
           f"" | F etroit {r['etroit']:6.2f} | F libre {r['libre']:6.2f} @fc={r['fc_free']:.4f}""
           f"" (amput {r['amputation']:.2f}%) | lam={r['lam']:.3f}, gardes {r['gardes']}/{r['total_det']}"")",,,,,,,,cd2c09451005053e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,0ddefbe0,markdown,fr,871d273df7acaf83,"**Lecture — Doppler : le terrain non stationnaire, victoire nette de l'ondelette (sans oracle).** Le seuillage dur atteint **17,83 dB** (+8,86 dB sur le bruité), contre **13,36 dB** pour le meilleur Fourier — le cutoff *libre*, choisi en connaissant le signal — soit **+4,47 dB d'avance sans oracle**. Toutes les variantes Fourier s'effondrent ensemble (11,95 à 13,36 dB) parce que le problème est structurel : le §3 a montré que l'énergie du chirp est étalée sur toutes les échelles (top-3 détails = 32,9 % seulement). Un passe-bas doit donc choisir ce qu'il ampute : le cutoff libre sacrifie **1,70 % de l'énergie propre** — le début du chirp, précisément la partie haute fréquence — et le cutoff étroit (11,95 dB) ampute plus fort encore tout en gardant du bruit dans sa bande.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,0ddefbe0,markdown,fr,871d273df7acaf83,"**Lecture — Doppler : le terrain non stationnaire, victoire nette de l'ondelette (sans oracle).** Le seuillage dur atteint **17,83 dB** (+8,86 dB sur le bruité), contre **13,36 dB** pour le meilleur Fourier — le cutoff *libre*, choisi en connaissant le signal — soit **+4,47 dB d'avance sans oracle**. Toutes les variantes Fourier s'effondrent ensemble (11,95 à 13,36 dB) parce que le problème est structurel : le §3 a montré que l'énergie du chirp est étalée sur toutes les échelles (top-3 détails = 32,9 % seulement). Un passe-bas doit donc choisir ce qu'il ampute : le cutoff libre sacrifie **1,70 % de l'énergie propre** — le début du chirp, précisément la partie haute fréquence — et le cutoff étroit (11,95 dB) ampute plus fort encore tout en gardant du bruit dans sa bande.
 
 Côté ondelette, la parcimonie est extrême : **51 coefficients de détail sur 2040** (2,5 %) survivent au seuil $\lambda = 1{,}369$. Un chirp dont l'information occupe tout le spectre se représente par 51 nombres, parce que chaque portion temporelle du signal trouve *son* échelle — c'est exactement le troc temps-fréquence du §0.
 
@@ -54100,7 +54100,7 @@ Verdict honnête : quasi-égalité sur un terrain qui favorise Fourier, avec un 
 
 Le contrepoint est le **pic du burst** (valeur propre : 1,362). Toutes les méthodes le surestiment — le maximum d'un signal bruité est biaisé vers le haut — mais pas autant : dur **1,485** (écart +0,12), étroit 1,496 (+0,13), garde-tout 1,564 (+0,20). L'ondelette dure est la plus proche du vrai pic, le garde-tout la plus déformée. Surtout, le **doux écrase** le transitoire : pic 0,996, soit **−27 %** — les coefficients du burst, tout juste au-dessus du seuil, sont rétractés de $\lambda$. Et le SNR local de l'ondelette dure (autour du burst) tombe à 11,44 dB : le transitoire reste le point dur des deux familles.
 ",,,,,,,,871d273df7acaf83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,4550d94a,code,fr,dc508f44e2a04467,"# tableau recapitulatif des trois bancs
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,4550d94a,code,fr,dc508f44e2a04467,"# tableau recapitulatif des trois bancs
 print(f""{'banc':14s} {'bruite':>7s} {'db4 dur':>8s} {'db4 doux':>9s} {'F/tout':>7s} {'F/etroit':>8s} {'F/libre':>8s} {'amput%':>7s}"")
 for k, r in R.items():
     print(f""{k:14s} {r['bruite']:7.2f} {r['dur']:8.2f} {r['doux']:9.2f} {r['garde_tout']:7.2f}""
@@ -54111,13 +54111,13 @@ print(f""burst (Stationnaire) : pic propre {r['pic_clean']:.3f} | dur {r['pic_du
       f"" | doux {r['pic_doux']:.3f} | Fourier etroit {r['pic_narrow']:.3f} | garde-tout {r['pic_ft']:.3f}"")
 print(f""gains vs bruite (dB) : "" + "" | "".join(
     f""{k}: dur {r0['dur']-r0['bruite']:+.2f}"" for k, r0 in R.items()))",,,,,,,,dc508f44e2a04467,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,d3e76ab7,markdown,fr,d91a741635495f4a,"**Lecture — dur contre doux : le biais, mesuré.** L'écart est systématique et fort : **−5,55 dB** (Doppler), **−3,36 dB** (HeaviSine), **−4,64 dB** (Stationnaire). Deux mécanismes, l'un global, l'autre local :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,d3e76ab7,markdown,fr,d91a741635495f4a,"**Lecture — dur contre doux : le biais, mesuré.** L'écart est systématique et fort : **−5,55 dB** (Doppler), **−3,36 dB** (HeaviSine), **−4,64 dB** (Stationnaire). Deux mécanismes, l'un global, l'autre local :
 
 - **Biais global** : le seuillage doux rétracte *chaque* coefficient gardé de $\lambda$. L'estimateur est systématiquement trop petit — plus lisse, mais atténué. Avec un seuil universel conservateur (0,4 à 2,8 % des détails gardés seulement), les quelques survivants portent du signal, et c'est le signal qui est rétracté.
 - **Catastrophe locale** : sur le burst, le doux rend un pic de 0,996 contre 1,362 au propre (−27 %). Les coefficients d'un transitoire court sont à peine au-dessus du seuil ; les rétracter de $\lambda$ les écrase. Le dur, lui, garde les amplitudes intactes — au prix de quelques coefficients de bruit survivants, visibles comme de légers résidus ponctuels sur les zones lisses.
 
 C'est l'arbitrage biais/variance en action : doux = biais, dur = variance résiduelle. Les raffinements de la littérature (SureShrink, BayesShrink) attaquent précisément ce point en adaptant $\lambda$ par échelle — l'exercice 2 en construit la version pédagogique.",,,,,,,,d91a741635495f4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,e89628e2,markdown,fr,b695e3a0ae21f2b4,"### Le verdict des trois terrains
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,e89628e2,markdown,fr,b695e3a0ae21f2b4,"### Le verdict des trois terrains
 
 | banc | db4 dur (sans oracle) | meilleur Fourier (avec oracle) | amputation propre | verdict |
 |------|----------------------|-------------------------------|-------------------|---------|
@@ -54128,7 +54128,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 **Aucune base n'est universellement parcimonieuse** — c'est la leçon centrale, mesurée trois fois. La base ondelette gagne là où le signal est étalé en fréquence mais localisé en temps (chirp) ; la base Fourier gagne là où le signal est stationnaire et à bande étroite ; le cas mixte rend le match serré. Choisir une base, c'est écrire une **hypothèse sur la structure du signal** dans la méthode elle-même.
 
 Et l'asymétrie de protocole rend le score encore plus net qu'il n'y paraît : chaque Fourier cité a reçu sa coupure *en connaissant le signal propre* (l'amputation mesure ce que cette clairvoyance détruit : 0,19 à 1,70 %), tandis que l'ondelette n'a vu que le signal bruité — $\lambda$ vient du MAD de $d_1$, aucune autre information. Le seuil universel est d'ailleurs conservateur : 0,4 à 2,8 % des coefficients de détail gardés. On peut faire mieux (exercice 2) ; on ne peut pas faire plus honnête.",,,,,,,,b695e3a0ae21f2b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,fd33b7f6,markdown,fr,7525d30182a6dbde,"## 5. Exercice 1 — l'entropie de Shannon par échelle
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,fd33b7f6,markdown,fr,7525d30182a6dbde,"## 5. Exercice 1 — l'entropie de Shannon par échelle
 
 **Contexte.** Le §3 a mesuré l'*énergie* par échelle. L'énergie est dominée par les grands coefficients ; l'**information** se mesure mieux en entropie de Shannon : $H_\ell = -\sum_k p_{k}^{(\ell)} \log_2 p_k^{(\ell)}$ où $p_k^{(\ell)} = c_k^2 / \sum_{\ell'} \|c^{(\ell')}\|^2$ est la part d'énergie du coefficient $k$ de l'échelle $\ell$. Une échelle qui porte peu d'énergie mais *beaucoup de coefficients non nuls* a une entropie élevée : c'est du contenu distribué — typiquement le bruit. C'est aussi le fondement de la **compression** (codage entropique des coefficients) que le bloc A.2 exploitera en 2D.
 
@@ -54138,7 +54138,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 - `# Etape 1` : normaliser par l'énergie totale des coefficients (toutes échelles) ;
 - `# Etape 2` : attention au logarithme de zéro — ne sommer que sur les coefficients non nuls ;
 - `# Etape 3` : comparer au profil d'énergie du §3 — l'ordre des échelles est-il le même ?",,,,,,,,7525d30182a6dbde,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,ab8e1712,code,fr,f4c424612cc36595,"def entropie_par_echelle(coeffs):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,ab8e1712,code,fr,f4c424612cc36595,"def entropie_par_echelle(coeffs):
     """"""Entropie de Shannon (bits) de la distribution d'energie de CHAQUE echelle.
 
     coeffs : [a_L, d_L, ..., d_1] (sortie de wavedec_scratch)
@@ -54157,7 +54157,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 # H_stationnaire = entropie_par_echelle(wavedec_scratch(signals['Stationnaire'], DB4, L))
 # print(H_stationnaire)
 print(""Exercice a completer"")",,,,,,,,f4c424612cc36595,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,206c9e1e,markdown,fr,febbedb462e6e93d,"## 6. Exercice 2 — un seuil par échelle
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,206c9e1e,markdown,fr,febbedb462e6e93d,"## 6. Exercice 2 — un seuil par échelle
 
 **Contexte.** Le seuil universel $\lambda = \hat\sigma\sqrt{2\ln N}$ utilise le **même** seuil pour toutes les échelles, avec un $\hat\sigma$ estimé sur le seul détail le plus fin. C'est conservateur : au §4, il ne gardait que 0,4 à 2,8 % des coefficients de détail. Un raffinement standard (par exemple dans les estimateurs par échelle de la littérature) estime $\hat\sigma_\ell$ **séparément à chaque échelle** $\ell$ (le bruit blanc reste blanc à toutes les échelles, mais l'estimation locale gagne en robustesse quand le signal dépose beaucoup d'énergie à certaines échelles) et applique $\lambda_\ell = \hat\sigma_\ell \sqrt{2 \ln N_\ell}$ où $N_\ell$ est le **nombre de coefficients de l'échelle**.
 
@@ -54167,7 +54167,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 - `# Etape 1` : la longueur de l'échelle $\ell$ est `len(coeffs[i])` — le facteur $\sqrt{2\ln N_\ell}$ diminue aux échelles grossières ;
 - `# Etape 2` : estimer $\hat\sigma_\ell$ par MAD sur **cette** échelle ;
 - `# Etape 3` : réutiliser `snr` et le protocole du §4 (même bruit : `default_rng(101)`).",,,,,,,,febbedb462e6e93d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,4f3a4e6a,code,fr,76c58548d54c36c2,"def shrink_par_echelle(coeffs, soft=False):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,4f3a4e6a,code,fr,76c58548d54c36c2,"def shrink_par_echelle(coeffs, soft=False):
     """"""Seuillage avec UN seuil par echelle, estime sur l'echelle elle-meme.
 
     coeffs : [a_L, d_L, ..., d_1] ; l'approximation (coeffs[0]) est toujours gardee.
@@ -54192,7 +54192,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 # print(""SNR seuil global  :"", snr(signals[""Doppler""], R[""Doppler""][""xh""]))
 # print(""SNR seuil/echelle :"", snr(signals[""Doppler""], xh))
 print(""Exercice a completer"")",,,,,,,,76c58548d54c36c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,612c039d,markdown,fr,bc48ef24c8922cd4,"## 7. Exercice 3 — localiser un transitoire sans Fourier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,612c039d,markdown,fr,bc48ef24c8922cd4,"## 7. Exercice 3 — localiser un transitoire sans Fourier
 
 **Contexte.** Au §4, le burst du banc Stationnaire était *connu* (position 1000). En pratique on ne le connaît pas : on veut **détecter** où il est. Les détails fins $d_1, d_2$ d'une DWT répondent fort et **localement** aux discontinuités — c'est la contrepartie temps-fréquence que Fourier n'offre pas (une détection par transformée de Fourier nécessite une fenêtre glissante, c'est-à-dire... une décomposition temps-fréquence).
 
@@ -54202,7 +54202,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 - `# Etape 1` : avec le moteur **db4** du §2, un coefficient $d_1[k]$ agrège **huit** taps — et non deux comme pour Haar en §1 : il prélève les échantillons d'indices $2k-3 \dots 2k+4$, donc la position temporelle du coefficient $k$ reste environ $2k$ ;
 - `# Etape 2` : sommer $|d_1|^2$ dans une fenêtre glissante (par exemple `np.convolve` sur les carrés) pour lisser le bruit ;
 - `# Etape 3` : `np.argmax` de l'énergie glissante, convertir l'indice coefficient → indice échantillon, comparer à 1000.",,,,,,,,bc48ef24c8922cd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,16d691bf,code,fr,597146d5db0f3dd1,"def localise_burst(y):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,16d691bf,code,fr,597146d5db0f3dd1,"def localise_burst(y):
     """"""Position estimee du transitoire d'un signal bruite, par energie locale des details fins.
 
     y : signal observe (longueur N) ; retour : indice echantillon estime.
@@ -54222,7 +54222,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 # pos = localise_burst(y)
 # print(""position estimee :"", pos, ""| erreur :"", abs(pos - 1000))
 print(""Exercice a completer"")",,,,,,,,597146d5db0f3dd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,9e8341e7,markdown,fr,10213fd9285b9a8c,"## 8. Récapitulatif et suite de la série
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,9e8341e7,markdown,fr,10213fd9285b9a8c,"## 8. Récapitulatif et suite de la série
 
 **Ce que ce notebook a établi, par la mesure.**
 1. La DWT orthonormale se réimplémente en une trentaine de lignes lisibles (gather/scatter adjoints), reconstruit à l'erreur machine, et s'accorde **coefficient par coefficient** avec la bibliothèque de référence — à condition d'épingler **deux conventions** (la convention de phase — l'offset $\lfloor n/2 \rfloor$ dans l'indice —, le signe du miroir alterné) que le test de reconstruction seul ne détecte pas.
@@ -93899,14 +93899,14 @@ MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,78
 - **Le stress subi, pour situer le stress conçu** : [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) — occlusions et multi-échelle non adversariales : le degré zéro de la difficulté, avant l'optimisation hostile.
 - **Les exercices prolongent l'attribution** : balayage du seuil de confiance sur les quatre conditions (exercice 1), corrélation par image entre patch collé et vêtement stylé (exercice 2), fidélité du transfert contre coût de détection (exercice 3) — chacun resserre un lien que la mesure agrégée laisse ouvert.
 - **Le médium de l'édition** : le re-render passe par le service distant d'édition d'images (qwen-image-edit, VRAM distante 24,2 / 25,8 Go) — c'est lui que la condition D isole, au même prix que le style : environ 40 s par édition dans les deux conditions (huit éditions en 320 s pour C, 317 s pour D) ; l'image 10, plus lourde, monte à 45 s en style et 83 s en re-render.",,,,,,,,f3325139d61fed5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,8353025f,markdown,fr,eba978230f39d84c,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,8353025f,markdown,fr,eba978230f39d84c,"## À retenir
 
 1. La DWT orthonormale tient en **deux conventions à épingler** — la phase (miroir décalé de ⌊n/2⌋ dans l'indice d'analyse) et le signe du miroir alterné (−1)^(j+1) : à filtres donnés, le moteur from scratch s'accorde avec PyWavelets **coefficient par coefficient à 2·10⁻¹⁴ près** (§2), alors même que le test de reconstruction seul ne détectait aucune des deux erreurs de convention.
 2. L'orthonormalité n'est pas décorative : ‖a‖² + ‖d‖² = ‖x‖² à **1,1·10⁻¹⁶ relatif** près (§1) — c'est Parseval qui rend le seuillage licite, puisque couper des coefficients revient à retirer exactement leur énergie.
 3. Le profil d'énergie par échelle est une **empreinte** : Stationnaire concentre **98,3 %** de son énergie dans ses trois échelles de détail dominantes (approximation a8 : 0,0 %), HeaviSine en laisse **97,1 %** dans l'approximation, Doppler l'étale (top-3 détails : 32,9 % seulement) — trois structures temporelles, trois empreintes (§3).
 4. Le duel de débruitage ne couronne **aucune base universellement parcimonieuse** : sur Doppler, le seuillage dur **sans oracle** atteint **17,83 dB** contre **13,36 dB** au meilleur Fourier **avec oracle** (+4,47 dB, en gardant 51 coefficients sur 2 040) ; sur Stationnaire, le passe-bas libre rend 21,19 dB contre 16,37 au dur (§4).
 5. Dur contre doux, l'arbitrage biais/variance **mesuré** : −3,4 à −5,6 dB pour le doux sur le banc, et sur le burst un pic restitué de **0,996** contre **1,362** au propre (−27 %) — le doux rétracte de λ chaque coefficient gardé, et les coefficients d'un transitoire sont à peine au-dessus du seuil (§4).",,,,,,,,eba978230f39d84c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,b8e58395,markdown,fr,b65987c1bf2336d4,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,b8e58395,markdown,fr,b65987c1bf2336d4,"## Vérifiez votre compréhension
 
 1. Une synthèse écrite comme l'adjoint de l'analyse, mais avec l'autre convention de phase ⌊n/2⌋ ou l'autre signe (−1)^j, reconstruit parfaitement le signal tout en calculant « autre chose ». Pourquoi le test de reconstruction seul ne peut-il pas détecter cette erreur ?
 2. Sur le banc Doppler, combien de coefficients de détail survivent au seuil, et que nous apprend ce chiffre sur la parcimonie d'un chirp en ondelettes ?
@@ -93921,7 +93921,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.
 4. Parce que le doux **rétracte chaque coefficient gardé de λ** : les coefficients du transitoire sont à peine au-dessus du seuil, et la rétraction les écrase (pic 0,996, soit −27 %). Le dur les garde intacts — 1,485, une légère surestimation — au prix de résidus de bruit.
 
 </details>",,,,,,,,b65987c1bf2336d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb,984a5407,markdown,fr,593da3f85188e955,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb,984a5407,markdown,fr,593da3f85188e955,"## Pour aller plus loin
 
 - **Carnet suivant** : [WS-00b — Ondelettes 2D](WS-00b-Ondelettes-2D-from-scratch-Python.ipynb) — la transformée séparable, les bandes orientées et le duel de compression contre la DCT.
 - **Le pend SOTA** : [WS-01 — Denoising SOTA](WS-01-Denoising-SOTA-Python.ipynb) — BayesShrink et SureShrink achètent sur ce même banc les +2 à +3 dB que le seuil universel laisse sur la table.
