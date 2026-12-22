@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: aa7fe36c2307fc596b36bdf764e7bb9680131aa4
-csharp_sha: b38e942dddecaa9185275206b29f6ca8e9941a78
-content_python_sha: b581c3b1b4703c9575686c9a76460a9b47076b65cf637de724a896a237e3c81e
-content_csharp_sha: a62d5c356b9a0271144acff4f57ed634d3af56a40beeb91087e1a0db3cee4129
+python_sha: eee3eece115cdd67ec9ae43411fde94c49d1c6a1
+csharp_sha: cc1d7dc4209f14f3b9742b61bfb5bd61719a6061
+content_python_sha: 269cf0850e7dcc93f68db79b57ac1efa8f184132e8225c5cc60dd0e23003051c
+content_csharp_sha: 97c3c29f03ee694ff051d64bc2b6661f9da3858de371ad6ce684b4e779d5ff3c
 reason: Des deux cotes REINFORCE recoit le bonus d entropie et l ecretage comme A2C,
   et l ecart est attribue au critic (baseline et amorcage) sur cinq graines seulement.
   Medianes et IQR different selon la bibliotheque et les tirages, et seul le Python

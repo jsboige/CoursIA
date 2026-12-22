@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 852691d919f0ad704d4a12f44685d634bea44541
-csharp_sha: 8e5f98ce06905d0da261aaad09c40449bd1b4a1d
-content_python_sha: ae2c9eba7aea34b3d620dc8a45e06526d2fdcd6fcbcdb2c9fd43f659df2808b1
-content_csharp_sha: 8d02d96b31778d6bc962543ffff59d2b4c093987aaca5552d87c105dc69cd634
+python_sha: 1a678f2758252e1eb59bd57e00ea6c2fe6ed4210
+csharp_sha: e4d22f185df4df500c3d79352aa589942060d7d0
+content_python_sha: 29e4c79bb5ad71e08d5ad49c8d65041fe449eda3592c5d70f15af18be08d495f
+content_csharp_sha: eeb494acdbeec58e36798de267c88b1778b6e5f368568a98c104236631b6c0a6
 reason: Des deux cotes les agents ont leur propre graine (+1000), l essaim et MCL
   font jeu egal par la meme revision, l exercice MCL demande un petit pas, et le collectif
   finit derriere UCB et Greedy sur les terrains changeants. Regrets et ecarts en sigma
