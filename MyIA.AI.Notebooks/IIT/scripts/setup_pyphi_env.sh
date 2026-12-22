@@ -88,9 +88,7 @@ else
     exit 1
 fi
 
-# The list comes from the env itself: a base conda has no global `jupyter`.
-KERNELS="$("$CONDA_EXE" run -n "$ENV_NAME" python -m jupyter_client.kernelspecapp list 2>/dev/null || true)"
-if grep -qE '^[[:space:]]*pyphi[[:space:]]' <<<"$KERNELS"; then
+if jupyter kernelspec list 2>/dev/null | grep -q "pyphi"; then
     echo "  Kernel 'pyphi': registered"
 else
     echo "  Kernel 'pyphi': NOT FOUND" >&2

@@ -98,8 +98,7 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "  Error: $pyphiVer"
 }
 
-# The list comes from the env itself: a base conda has no global `jupyter`.
-$kernelList = & $condaExe run -n $EnvName python -m jupyter_client.kernelspecapp list 2>$null
+$kernelList = jupyter kernelspec list 2>$null
 if ($kernelList -match "pyphi") {
     Write-Host "  Kernel 'pyphi': registered" -ForegroundColor Green
 } else {
