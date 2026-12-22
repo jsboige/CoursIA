@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-14
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -73,6 +73,13 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook.ipynb> --cwd <
 ```
 
 Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake (n'importe quel lake convenant alors comme racine) et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
+
+Les carnets `Lean-07`, `Lean-07b`, `Lean-08`, `Lean-10-LeanDojo`, `SL-04` et `SL-06` (versions Python) déclarent le noyau `python3-wsl`, qui porte ce nom aussi hors de Windows. Sous Linux et macOS, le script ci-dessous prépare le venv `~/.python3-wsl-venv` et enregistre ce noyau sans toucher au noyau `python3` ; il n'installe ni SWI-Prolog, ni les moteurs ILP, ni les clés API que certains de ces carnets demandent.
+
+```bash
+bash MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh
+jupyter kernelspec list        # doit afficher python3-wsl
+```
 
 > **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
 

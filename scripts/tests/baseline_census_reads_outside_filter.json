@@ -1207,6 +1207,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_lean_python_setup_shell.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_main_freshness_organes.py",
       "path": "docs/reference/tapis-rapide.md",
       "resolution": "racine"
