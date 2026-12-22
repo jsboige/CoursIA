@@ -3407,6 +3407,19 @@ def test_file_saturation_requires_at_least_one_required_check():
     ])
     assert pig.file_saturation_cause(s, 30.0, 24.0) is None
 
+
+def test_33415_infer_genre_notebook_rust_borne_au_mot() -> None:
+    r"""#33415 (Q46, reserve ai-01) : la regle `notebook-rust` borne `rust` au mot
+    entier et passe avant la regle generique `notebook`.
+
+    Sans la borne, « trust region » (methode d'optimisation) contient `rust`
+    et un carnet Python etait infere `notebook-rust`.
+    """
+    assert pig.infer_genre("notebook Rust", []) == "notebook-rust"
+    assert pig.infer_genre("CSP-10-Optimisation-Z3-Rust.ipynb : notebook jumeau", []) == "notebook-rust"
+    assert pig.infer_genre("notebook trust region", []) == "notebook-python"
+
+
 # ---------------------------------------------------------------------------
 def test_13972_authoritative_genre_returns_docs_when_body_says_docs() -> None:
     """#13972 : body qui dit Grain: MED/docs -> auteur a declare META.

@@ -1,6 +1,8 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-22
+
+Révision de **forme** : la seule ligne du tableau des renommages a été actualisée (`research_archive.ipynb` → `QCPartner-01-Research-Archive-Python.ipynb`, provenance conservée). Les **données de l'instantané** — dates, SHA, comptes de cellules — restent celles du relevé du 2026-07-17 (`d8ea11a`) : aucune ré-exécution n'a été faite sur ces carnets.
 
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
@@ -65,7 +67,7 @@
 
 | Notebook | Series | n_err/n_code | Last commit |
 |----------|--------|--------------|-------------|
-| `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb` | QuantConnect | 13/33 | 2026-07-16 |
+| `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` (ex-`research_archive.ipynb`, renommé le 2026-12-21) | QuantConnect | 13/33 | 2026-07-16 |
 | `MyIA.AI.Notebooks/SymbolicAI/_archive/Tweety.ipynb` | SymbolicAI | 1/34 | 2026-06-22 |
 
 ---

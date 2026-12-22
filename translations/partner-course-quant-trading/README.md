@@ -10,8 +10,8 @@
 
 Les deux notebooks seedés au seed 2026-07-16 étaient :
 
-- `examples/Sector-Momentum/deep_research_optimization.ipynb` (cells 13 : 7 md + 6 code) — Sharpe optimization analysis (Sector-Momentum strategy, walk-forward, leverage grid, régime detection)
-- `examples/Sector-Momentum/research_robustness.ipynb` (cells 12 : 6 md + 6 code) — Robustness checks 2015-2025 sur régimes bull/COVID/bear/recovery/AI-Bull
+- `examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb` (cells 13 : 7 md + 6 code) — Sharpe optimization analysis (Sector-Momentum strategy, walk-forward, leverage grid, régime detection)
+- `examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb` (cells 12 : 6 md + 6 code) — Robustness checks 2015-2025 sur régimes bull/COVID/bear/recovery/AI-Bull
 
 **Schéma** : 21 colonnes ratifiées (#4957 §1). `src_lang=fr`, `src_hash` (sha256-16 sur texte normalisé) + `text_fr` remplies ; colonnes cibles (`text_en/es/ar/fa/zh/ru/pt`) vides en attendant le moteur T3 Argumentum (#1650 Phase 1 connecteur gated #1271).
 
@@ -24,7 +24,7 @@ Les cinq autres notebooks research de la série n'étaient **pas couverts** par 
 | Notebook | Version | Cells | Manque |
 |----------|---------|-------|--------|
 | `examples/Crypto-MultiCanal/research.ipynb` | v4.2 | 51 | 51 cell_id |
-| `examples/Crypto-MultiCanal/research_archive.ipynb` | v4.2 | 68 | 68 cell_id |
+| `examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | v4.2 | 68 | 68 cell_id |
 | `kit-transitoire/01-ML-RandomForest/research.ipynb` | v4.4 | 18 | 18 cell_id |
 | `kit-transitoire/02-ML-XGBoost/research.ipynb` | v4.4 | 18 | 18 cell_id |
 | `kit-transitoire/03-Framework-Composite/research.ipynb` | v4.4 | 18 | 18 cell_id |
