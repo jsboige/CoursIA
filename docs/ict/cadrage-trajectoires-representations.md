@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # ICT — Cadrage « trajectoires de représentations » : le pivot états → représentations (N2)
 
