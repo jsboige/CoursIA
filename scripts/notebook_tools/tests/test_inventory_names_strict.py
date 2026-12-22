@@ -152,16 +152,6 @@ def test_le_mode_strict_accepte_le_suffixe_de_langue_apres_le_noyau():
         strict.GAP_SUFFIX], "`_ml` n'est pas une langue"
 
 
-def test_les_langues_du_mode_strict_suivent_le_perimetre_de_traduction():
-    """La liste recopiee reste egale a la source `check_perimeter.ALL_LANGS`."""
-    chemin = os.path.join(REPO_ROOT, "scripts", "translation")
-    if chemin not in sys.path:
-        sys.path.insert(0, chemin)
-    from check_perimeter import ALL_LANGS
-
-    assert list(_load_strict_module().TRANSLATION_LANGS) == ALL_LANGS
-
-
 def _repo_strict(carnets, registre=None):
     """Depot jetable : carnets minimaux + registre d'exemptions optionnel."""
     repo = tempfile.mkdtemp(prefix="inv-strict-")

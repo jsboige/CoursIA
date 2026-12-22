@@ -83,10 +83,9 @@ WIDTH_WIDE = 3
 WIDE_THRESHOLD = 100
 
 # Langues qu'un suffixe `_<langue>` peut declarer APRES le noyau : le pivot et
-# les cibles de traduction. Recopie de `check_perimeter.ALL_LANGS`
-# (scripts/translation) pour que cette couche reste sans dependance ; un test
-# tient les deux listes egales.
-TRANSLATION_LANGS = ("fr", "en", "es", "ar", "fa", "zh", "ru", "pt")
+# les cibles de traduction. Source unique : `check_perimeter.ALL_LANGS`
+# (#10109) — la recopie est refusee par `test_no_universe_literal_in_scripts`.
+from scripts.translation.check_perimeter import ALL_LANGS as TRANSLATION_LANGS
 
 # Cle du regroupement par PREFIXE de serie pour les carnets qui n'en portent
 # pas : ils ne sont pas dans une serie, ils ne sont pas non plus absents du
