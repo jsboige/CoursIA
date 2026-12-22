@@ -297,6 +297,23 @@ class _FauxPopen:
         return self.returncode
 
 
+def test_l_organe_part_en_priorite_normale(tmp_path, monkeypatch):
+    # Le planificateur lance la tache sous la priorite normale et l'enfant
+    # en herite : sans drapeau, l'organe passe apres les runners du siege.
+    _redirect_cablage(monkeypatch, tmp_path)
+    monkeypatch.setattr(imod, "sync_repo", lambda repo: (True, "origin/main"))
+    seen = {}
+
+    def fake_popen(cmd, **kw):
+        seen.update(kw)
+        return _FauxPopen(cmd)
+
+    monkeypatch.setattr(imod.subprocess, "Popen", fake_popen)
+    assert imod.cmd_run(tmp_path) == 0
+    attendu = 0x20 if sys.platform == "win32" else 0
+    assert seen["creationflags"] == attendu
+
+
 def test_l_enfant_est_lance_sans_buffer(tmp_path, monkeypatch):
     # La sortie standard d'un process Python redirigee vers un FICHIER est
     # bufferisee par blocs : sans `-u`, rien n'atteint le journal avant la
