@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e02fc4ef40d3904a25eca1556805acbdc822005b
+csharp_sha: cada19d2c362ccc58c9636fe0777bcf22c724d7a
+content_python_sha: cb54d229692250d44b240c45bec6bd558863caea0288116262258c8cde31303e
+content_csharp_sha: 461aa1ac58fa4da60ee2bbefb1c083eeb05d4b58a91c68e7880e62361006b9fd
+reason: 'Relus des deux côtés, texte seul. PyMC-04 : le collideur est WetGrass, la
+  moralisation part du sous-graphe ancestral. Infer-04 : l''exercice du collider tient
+  compte de la cause commune Cloudy, comme les cellules 38 et 41 le montrent. Code
+  et sorties inchangés.'
+audit_kind: manual
