@@ -84,8 +84,8 @@ channel_params = {
 | `main.py` | Algorithme complet : helpers, ZigZag, canaux, entrées/sorties, OCO |
 | `fix_ipynb_quotes.py` | Utilitaire de nettoyage pour le notebook research |
 | `research.ipynb` | Notebook de recherche et visualisation (cloud QC) |
-| `QCPartner-01-Research-Archive-Python.ipynb` | Version archivée du notebook research (ex-`research_archive.ipynb`, renommé le 2026-12-21) |
-| `QCPartner-01-Research-Archive-Python_en.ipynb` | Jumeau anglais du carnet archivé (ex-`research_archive_en.ipynb`, renommé le 2026-12-21) |
+| `QCPartner-01-Research-Archive-Python.ipynb` | Version archivée du notebook research |
+| `QCPartner-01-Research-Archive-Python_en.ipynb` | Jumeau anglais du carnet archivé |
 
 ### État d'archive des carnets `QCPartner-01-Research-Archive-Python`
 

@@ -1,7 +1,7 @@
 # Research Findings: BTC-MACD-ADX Robustness Analysis
 
 **Date**: 2026-02-17
-**Notebook**: `QCProjet-01-Research-Robustness-Python.ipynb` (ex-`research_robustness.ipynb`, renommé le 2026-12-21)
+**Notebook**: `QCProjet-01-Research-Robustness-Python.ipynb`
 **Period Analyzed**: 2019-01-01 → 2026-02-17 (2417 days, 6.6 years)
 **Strategy**: CSharp-BTC-MACD-ADX with Adaptive ADX Percentile Thresholds
 

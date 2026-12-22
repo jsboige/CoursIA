@@ -235,7 +235,7 @@ Les paramètres de `Main.cs` (SMA 200, pente sur 90 séances, gap 15 %, risque 1
 - `research_robustness_simple.py`: Script Python standalone (yfinance), indicateurs des classes C#, fenêtre figée 2015-2025
 - `research_results.txt`: Output complet du backtest
 - `RESEARCH_SUMMARY.md`: Ce document
-- `QCProjet-01-Research-Robustness-Python.ipynb`: Notebook Jupyter exécuté (yfinance, données 2015-01-02 → 2025-12-31, série du proxy 2015-01-08 → 2025-12-18) (ex-`research_robustness.ipynb`, renommé le 2026-12-21)
+- `QCProjet-01-Research-Robustness-Python.ipynb`: Notebook Jupyter exécuté (yfinance, données 2015-01-02 → 2025-12-31, série du proxy 2015-01-08 → 2025-12-18)
 
 ---
 

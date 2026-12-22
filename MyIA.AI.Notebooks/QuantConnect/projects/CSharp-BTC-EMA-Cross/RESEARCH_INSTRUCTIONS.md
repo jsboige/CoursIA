@@ -9,7 +9,7 @@
 
 ## Notebook Details
 
-**Local Path**: `c:\dev\CoursIA\MyIA.AI.Notebooks\QuantConnect\projects\CSharp-BTC-EMA-Cross\QCProjet-01-Research-Robustness-Python.ipynb` (ex-`research_robustness.ipynb`, renommé le 2026-12-21)
+**Local Path**: `c:\dev\CoursIA\MyIA.AI.Notebooks\QuantConnect\projects\CSharp-BTC-EMA-Cross\QCProjet-01-Research-Robustness-Python.ipynb`
 
 **Purpose**: Validate the robustness of the BTC-EMA-Cross strategy (Project 21193838) across extended market regimes (2019-2025).
 
@@ -139,7 +139,7 @@ This change will:
 
 ## Files Generated
 
-- `QCProjet-01-Research-Robustness-Python.ipynb` - Main research notebook (renamed from `research_robustness.ipynb` on 2026-12-21)
+- `QCProjet-01-Research-Robustness-Python.ipynb` - Main research notebook
 - `research_robustness_recommendations.json` - Automated recommendations
 - `RESEARCH_INSTRUCTIONS.md` - This file
 
