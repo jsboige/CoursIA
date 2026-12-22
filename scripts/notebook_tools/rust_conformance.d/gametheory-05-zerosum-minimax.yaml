@@ -11,6 +11,10 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c1: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
 #   - c1_text: lignes déclarées par la spec (#33655, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Imports OK : numpy, scipy.optimize » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absente côté Rust : la bibliothèque standard de Rust n'a ni numpy ni scipy ; propre à Rust : ligne d'environnement de ce carnet, sans version de paquet -- 1 mesure de séquence
@@ -39,7 +43,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "\\AImports\\ OK\\ :\\ numpy,\\ scipy\\.optimize[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
           transform: text
         rust:
@@ -52,7 +56,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -67,7 +71,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -82,7 +86,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -97,7 +101,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -110,7 +114,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -123,7 +127,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -136,7 +140,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -151,7 +155,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -164,7 +168,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 32
           pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Blotto\\(4\\ soldats,\\ 3\\ champs\\))[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Nombre\\ de\\ stratégies:\\ 15[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Valeur\\ du\\ jeu:\\ \\-0\\.0000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Strategies\\ jouees\\ avec\\ probabilite\\ >\\ 0\\.01:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\(0,\\ 2,\\ 2\\):\\ 0\\.333[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\(2,\\ 0,\\ 2\\):\\ 0\\.333[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\(2,\\ 2,\\ 0\\):\\ 0\\.333[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
           transform: text
         rust:
@@ -177,7 +181,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 32
           pattern: "(?m)^[ \\t]*Valeur\\ du\\ jeu:\\ (-?\\d+(?:[.,]\\d+)?(?:[eE][-+]?\\d+)?)[ \\t]*\\r?$"
           transform: float
         rust:
@@ -190,7 +194,7 @@
       reference: python
       sides:
         python:
-          cell: 39
+          cell: 40
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -205,7 +209,7 @@
       reference: python
       sides:
         python:
-          cell: 41
+          cell: 42
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -220,7 +224,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 44
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

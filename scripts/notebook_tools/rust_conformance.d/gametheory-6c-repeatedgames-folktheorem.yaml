@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 31
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -139,7 +139,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -152,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "(La region faisable & IR[^\\n]*\\nsoutenables comme SPNE[^\\n]*)"
           transform: "text"
         rust:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(Condition d'interpretabilite[^\\n]*)"
           transform: "text"
         rust:
@@ -191,7 +191,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(Grille R_autre[^\\n]*)"
           transform: "text"
         rust:
@@ -204,7 +204,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(couvre 0 : True)"
           transform: "text"
         rust:
@@ -217,7 +217,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(separees toutes les deux depuis la seule courbe de cooperation)"
           transform: "text"
         rust:

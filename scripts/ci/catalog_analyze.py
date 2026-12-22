@@ -39,6 +39,13 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence
 
+try:
+    from notebook_ids import ID_RE, id_from_notebook
+except ModuleNotFoundError as exc:
+    if exc.name != "notebook_ids":
+        raise
+    from scripts.notebook_tools.notebook_ids import ID_RE, id_from_notebook
+
 #: Mots-cles qui signalent une dependance a une API distante.
 API_KEYWORDS = frozenset({"openai", "anthropic", "api_key", "API_KEY", "bearer", "endpoint", "SemanticKernel"})
 #: Mots-cles qui signalent une dependance a un GPU.
@@ -700,8 +707,10 @@ def build_entry(facts: NotebookFacts) -> dict:
         production_signed=production_signed,
     )
 
+    ident = id_from_notebook(notebook)
     return {
         "path": facts.rel_path,
+        "id": ident if ident is not None and ID_RE.fullmatch(ident) else None,
         "title": title or facts.stem,
         "serie": serie,
         "sous_serie": paths["sous_serie"],
