@@ -7,37 +7,30 @@ PR **fusionnee** retire l'issue de la rotation, meme quand le claim d'origine
 portait un perimetre plus large ou global.
 
 **Ce que le claim d'origine ne dit plus.** Le claim porte l'*intention* d'une
-lane au moment ou elle prend le grain ; la livraison prouvee porte le
-*resultat*. Tant que la doctrine n'existait pas, le premier resserrait le
-second : une issue livree en une tranche declaree restait dans la rotation
-parce que le claim portait plus large -- la **fuite de rotation** mesuree sur
-quatre issues livrees et fusionnees que le picker servait encore (#32078,
-#32068, #32153, #32103).
+lane ; la livraison prouvee porte le *resultat*. Tant que la doctrine
+n'existait pas, le premier resserrait le second : la **fuite de rotation**
+mesuree sur quatre issues livrees et fusionnees que le picker servait encore
+(#32078, #32068, #32153, #32103).
 
-**Ce que la doctrine ne touche pas** (les garde-fous du 19/11 restent) :
+**La regle, en une phrase** : une livraison prouvee retire l'issue -- sa PR
+est fusionnee, son diff couvre le perimetre declare, et elle livre ce que
+**sa propre lane** avait reclame (un claim **global** ne restreint rien :
+#32153). Garde-fous du 19/11 intacts : le **glob** · le **diff partiel** · la
+**PR fermee sans fusion** · la **PR ouverte** (#32138 : PR #33297 ouverte, il
+sort par la voie unique) · le **reste nomme**, ligne du marqueur **ou corps**.
 
-- le **glob** : un perimetre en glob ne certifie pas la completude ;
-- le **diff partiel** : une entree declaree absente du diff ;
-- la **PR fermee sans fusion** : le travail n'est jamais arrive sur `main` ;
-- la **PR ouverte** : la livraison est en cours, elle n'atteste qu'une
-  tranche ;
-- le **reste nomme par le marqueur** (#32138) : la livraison reste une tranche.
+**Le garde-fou du claim vivant** (`_bloque`) : bloque la doctrine pour une
+lane qui n'a jamais livre, ou dont le claim vivant posterieur a sa derniere
+livraison n'est pas couvert par le diff de celle-ci (#24461, #32103).
 
-**La regle de la doctrine, en une phrase** : une livraison prouvee retire
-l'issue, et elle est prouvee quand sa PR est fusionnee, que son diff couvre
-integralement le perimetre qu'elle declare, et qu'elle livre ce que **sa
-propre lane** avait reclame. Un claim **global** (sans clause `paths:`) ne
-restreint rien : c'est le cas mesure de #32153.
-
-**Le garde-fou du claim vivant.** Une lane qui tient un claim et n'a jamais
-livre quoi que ce soit dans le fil bloque la doctrine : le travail qu'elle
-annonce n'est pas arrive sur `main`, et l'issue reste un grain a servir
-(#24461, temoin `test_un_claim_cache_par_la_fenetre_ne_prouve_pas_la_livraison`).
+**La livraison la plus recente decide** (revue #33316) : la premiere
+livraison tranche -- un reste nomme, une PR non fusionnee (de la lane **ou
+d'une autre**), un diff partiel, un claim propre plus large. Une PR ancienne
+fusionnee ne retire pas une issue dont l'etat le plus recent n'est pas clos.
 
 Le module ne fait qu'un seul travail : dire si une livraison **prouvee**
-retire l'issue, et dire pourquoi. Il ne relit ni le fil, ni le diff, ni les
-clauses : la clause `paths:`, la PR designee et le matcher de chemins sont
-ceux de `scripts/check_lane_claim.py`, l'organe qui fait autorite.
+retire l'issue, et dire pourquoi. La clause `paths:`, la PR designee et le
+matcher de chemins restent ceux de `scripts/check_lane_claim.py`.
 
 Usage :
     python scripts/coordination/tapis_doctrine_livraison.py --fil comments.json \
@@ -65,13 +58,11 @@ def fusionnee(p) -> bool:
 
 
 def _reste(marqueur: str) -> str | None:
-    """Le reste nomme par le marqueur de livraison lui-meme, ou None (#32138).
+    """Le reste nomme par le texte donne (ligne ou corps), ou None.
 
-    Le detecteur est celui de la **famille**, appele et non reecrit : quand
-    `tapis_livree.reste_annonce` existe (PR #33297), c'est lui -- garde-fou
-    de negation compris ; sinon le detecteur de la famille
-    `requalify_merged_exclusions.preuve_reste`, plus severe (il ne dit rien
-    des phrases niees).
+    Detecteur de la famille, appele et non reecrit : `tapis_livree.
+    reste_annonce` (PR #33297) s'il existe, sinon
+    `requalify_merged_exclusions.preuve_reste`.
     """
     detecteur = getattr(tapis_livree, "reste_annonce", None)
     if detecteur is not None:
@@ -79,42 +70,32 @@ def _reste(marqueur: str) -> str | None:
     return requalify_merged_exclusions.preuve_reste(marqueur)
 
 
-#: La reference de PR, sous la forme canonique `PR #N`.
-_PR_REF_RE = re.compile(r"(?im)\bPR\s*#(\d+)\b")
+#: La reference de PR **en tete de ligne** du corps : forme `**PR #N**`.
+_PR_TETE_RE = re.compile(r"(?im)^[ \t]*(?:[#>+\-][ \t]*)*(?:\*\*|__)\s*PR\s*#(\d+)\s*(?:\*\*|__)")
 
 
 def _pr_designee(ev, ligne: str) -> int | None:
-    """La PR designee par la livraison : la ligne du marqueur, puis le corps.
+    """La PR designee : la ligne du marqueur (`PR #N`), puis le corps.
 
-    La forme canonique est `[DELIVERED] lane X -- PR #N` : la reference est
-    sur la LIGNE DU MARQUEUR, et c'est la que les lecteurs du depot la
-    cherchent (`scripts/check_lane_claim.py::_collect_delivered_pr_refs` ne lit
-    que les lignes portant le marqueur).
-
-    Un fil ecrit sous l'autre forme -- la reference citee **en prose**, dans
-    le corps qui suit le marqueur -- n'est pas invisible pour autant : le
-    corps porte alors UN SEUL numero de PR, et la livraison est verifiable.
-    Mesure : #33193, servie par le tapis le 21/12 12:16Z alors que sa
-    livraison etait fusionnee (PR #33194, 01:45:35Z) -- le ref etait en
-    prose, la doctrine ne voyait donc aucune livraison.
-
-    Fail-CLOSED : deux numeros distincts dans le corps sont AMBIGUS -- la
-    livraison n'est pas verifiable (on ne devine pas laquelle des deux est
-    la bonne).
+    Le corps n'est lu que sur sa reference **en tete de ligne** (`**PR
+    #N**`) -- mesure : #33193, servie par le tapis le 21/12 12:16Z alors que
+    sa livraison etait fusionnee (PR #33194, 01:45:35Z). Fail-CLOSED : deux
+    references en tete de ligne sont ambigues ; une PR citee **en contexte**,
+    au milieu d'une phrase, ne designe rien.
     """
     pr = pr_designee(ligne)
     if pr:
         return pr
-    refs = {int(m) for m in _PR_REF_RE.findall(getattr(ev, "corps", "") or "")}
+    refs = {int(m) for m in _PR_TETE_RE.findall(getattr(ev, "corps", "") or "")}
     return next(iter(refs)) if len(refs) == 1 else None
 
 
 def _livraisons(comments: list[dict]) -> list[tuple[int, object, list[str]]]:
-    """Les livraisons du fil, UNE PAR PR : (numero, evenement, perimetre).
+    """Les livraisons, UNE PAR PR, de la PLUS RECENTE a la plus ancienne.
 
     Les clauses `paths:` d'une meme PR livree plusieurs fois font l'UNION de
-    leurs perimetres -- une preuve, une sonde. Une livraison desarmee par une
-    retractation posterieure (`[NOT-DELIVERED]`) n'est pas lue.
+    leurs perimetres. Une livraison desarmee par une retractation posterieure
+    (`[NOT-DELIVERED]`) n'est pas lue.
     """
     borne = revocation(comments)
     uniques: dict[int, tuple] = {}
@@ -131,7 +112,7 @@ def _livraisons(comments: list[dict]) -> list[tuple[int, object, list[str]]]:
             uniques[pr] = (pr, e, chemins)
         else:
             uniques[pr] = (pr, e, list(per))
-    return list(uniques.values())
+    return sorted(uniques.values(), key=lambda t: t[1].quand, reverse=True)
 
 
 def _claim_en_vigueur(evts, lane: str | None, quand):
@@ -143,11 +124,25 @@ def _claim_en_vigueur(evts, lane: str | None, quand):
     return courant
 
 
-def _bloque(evts) -> str | None:
-    """La lane qui tient un claim vivant sans avoir livre quoi que ce soit."""
-    livrees = {e.lane for e in evts if e.marque == "DELIVERED" and e.lane}
-    for lane in claims_ouverts(evts):
-        if lane not in livrees:
+def _bloque(evts, preuve) -> str | None:
+    """La lane dont le claim vivant n'est pas arrive sur `main`.
+
+    Soit elle n'a **jamais livre** (#24461) ; soit son claim vivant est
+    POSTERIEUR a sa derniere livraison et le diff de celle-ci ne couvre pas
+    ce qu'il reclame (couvert sur les temoins #32068 et #32103 : la lane
+    dont l'amend elargit apres la livraison ne bloque pas).
+    """
+    for lane, claim in claims_ouverts(evts).items():
+        livres = [e for e in evts if e.marque == "DELIVERED" and e.lane == lane]
+        if not livres:
+            return lane
+        dernier = livres[-1]
+        pr = _pr_designee(dernier, f"[{dernier.marque}] {dernier.reste}")
+        p = comme_preuve(preuve(pr))
+        reclame = perimetre(f"[{claim.marque}] {claim.reste}")
+        couvre = reclame and fusionnee(p) and all(
+            couvert_par(a, list(p.fichiers)) for a in reclame)
+        if claim.quand > dernier.quand and not couvre:
             return lane
     return None
 
@@ -155,33 +150,46 @@ def _bloque(evts) -> str | None:
 def retrait(comments: list[dict], preuve) -> str | None:
     """Le motif du retrait de la rotation, ou None (la doctrine ne parle pas).
 
-    `preuve` est l'appelable qui rend la preuve d'une PR (`Preuve` : les
-    fichiers modifies, l'etat, la fusion) ou None si la lecture echoue.
+    `preuve` est l'appelable qui rend la preuve d'une PR (`Preuve`) ou None
+    si la lecture echoue. **La livraison la plus recente decide** : la
+    PREMIERE tranche -- reste nomme (ligne ou corps), PR non fusionnee, diff
+    partiel, claim propre plus large : `None`. **Borne de sondes** : les
+    `LIVRAISONS_MAX` livraisons les plus recentes sont lues ; quand la borne
+    coupe la lecture, le motif le dit.
     """
+    # Import en local : `tapis_repartie` importe ce module (cycle sinon).
+    from coordination.tapis_repartie import LIVRAISONS_MAX
+
     evts = evenements(comments)
     if not evts or preuve is None:
         return None
-    if _bloque(evts):
+    if _bloque(evts, preuve):
         return None
-    for pr, ev, chemins in _livraisons(comments):
+    livraisons = _livraisons(comments)
+    for pr, ev, chemins in livraisons[:LIVRAISONS_MAX]:
         ligne = f"[{ev.marque}] {ev.reste}"
-        if _reste(ligne):
-            continue
+        if _reste(ligne) or _reste(getattr(ev, "corps", "") or ""):
+            return None
         p = comme_preuve(preuve(pr))
         if not p.etat_known or not fusionnee(p):
-            continue
+            return None
         couverts, partiels, manquants = couverture(list(p.fichiers), chemins)
         if manquants or partiels:
-            continue
+            return None
         claim = _claim_en_vigueur(evts, ev.lane, ev.quand)
         if claim is not None:
             reclame = perimetre(f"[{claim.marque}] {claim.reste}")
             if reclame and not all(couvert_par(a, chemins) for a in reclame):
-                continue
-        return (f"livraison prouvee : PR #{pr} est fusionnee et son diff couvre "
-                f"le perimetre declare ({len(couverts)} chemin(s)) -- l'issue "
-                "sort de la rotation ; le perimetre du claim d'origine ne la "
-                "resserre pas")
+                return None
+        motif = (f"livraison prouvee : PR #{pr} est fusionnee et son diff couvre "
+                 f"le perimetre declare ({len(couverts)} chemin(s)) -- l'issue "
+                 "sort de la rotation ; le perimetre du claim d'origine ne la "
+                 "resserre pas")
+        non_lues = len(livraisons) - LIVRAISONS_MAX
+        if non_lues > 0:
+            motif += (f" ; {non_lues} livraison(s) plus ancienne(s) non lue(s) "
+                      f"(borne {LIVRAISONS_MAX})")
+        return motif
     return None
 
 

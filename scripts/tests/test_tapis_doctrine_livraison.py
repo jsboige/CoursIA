@@ -12,11 +12,12 @@ perdu, et il rejoue a la main ce que l'organe doit dire.
 
 Ce que ces tests verrouillent :
 
-1. les **cinq temoins mesures** (#32078, #32068, #32153, #32138, #32103)
-   sortent de la rotation, et la **VOIE UNIQUE** seule ne les faisait pas sortir
-   (le temoin « echoue avant ») ;
+1. les **six temoins mesures** (#32078, #32068, #32153, #32138, #32103,
+   #33193) sortent de la rotation, et la **VOIE UNIQUE** seule n'en faisait
+   sortir que **cinq** (le temoin « echoue avant ») ;
 2. les **garde-fous du 19/11** restent : le glob, le diff partiel, la PR fermee
-   sans fusion, la PR ouverte, le reste nomme par le marqueur, la retractation ;
+   sans fusion, la PR ouverte, le reste nomme (ligne ou corps), la
+   retractation, et **la livraison la plus recente decide** (revue #33316) ;
 3. une **lane qui tient un claim sans avoir livre** garde l'issue dans la
    rotation : le travail qu'elle annonce n'est pas arrive sur `main` ;
 4. la doctrine ne parle que d'un ecart **LIVREE** : un autre ecart n'est pas
@@ -69,7 +70,7 @@ def _c(quand: str, corps: str) -> dict:
     return {"created_at": quand, "author": "jsboige", "body": corps}
 
 
-#: #32078 -- le claim de la lane porte 5 entrees (dont 2 globs) ; la livraison
+#: #32078 -- le claim de la lane porte 4 entrees (dont 3 globs) ; la livraison
 #: designee est celle d'astra, dont la PR ne touche qu'un fichier.
 T32078 = [
     _c("2026-12-14T10:30:48Z",
@@ -142,8 +143,10 @@ T32138 = [
        "scripts/tests/test_tapis_diff.py"),
 ]
 
-#: #32103 -- le claim est epic-wide, la livraison declare deux chemins, et
-#: l'amend suivant elargit encore le claim (ANALYSE-15 n'est pas livre).
+#: #32103 -- le claim est epic-wide, la livraison declare deux chemins (la PR
+#: #32471 en touche trois : ANALYSE-15 aussi), et l'amend suivant elargit le
+#: claim (le claim vivant posterieur n'empeche pas le retrait : son diff
+#: couvre les trois entrees).
 T32103 = [
     _c("2026-12-14T12:52:27Z",
        "[CLAIMED] lane myia-po-2024:CoursIA -- grain servi par le tirage "
@@ -242,7 +245,20 @@ def _etat(ecart="LIVREE") -> SimpleNamespace:
     return SimpleNamespace(numero=7, ecart=ecart, motif="", notes=[])
 
 
-# --- 1 : les cinq temoins sortent de la rotation -----------------------------
+# --- 1 : les six temoins sortent de la rotation -------------------------------
+
+
+#: La PR que le motif doit nommer : pour chaque temoin, la LIVRAISON LA PLUS
+#: RECENTE (revue #33316) -- #32068 porte deux livraisons fusionnees, c'est
+#: #33117 (astra, 20/12) qui decide, pas #32070 (po-2024, 14/12).
+PR_DU_MOTIF = {
+    "#32078": 33082,
+    "#32068": 33117,
+    "#32153": 31772,
+    "#32138": 33297,
+    "#32103": 32471,
+    "#33193": 33194,
+}
 
 
 @pytest.mark.parametrize("nom", sorted(TEMOINS))
@@ -250,7 +266,9 @@ def test_le_temoin_sort_de_la_rotation(nom):
     """TEMOIN : la doctrine retire l'issue livree et fusionnee.
 
     Le fil est le **fil reel** de l'issue (marqueurs verbatim), la preuve est
-    la PR lue sur GitHub. La decision se prend sur le fil complet.
+    la PR lue sur GitHub. La decision se prend sur le fil complet. Le motif
+    nomme la PR de la livraison **la plus recente** -- pas celle d'une
+    livraison ancienne qui serait prouvee aussi.
 
     #32138 est le temoin de CONTROLE : il etait deja couvert par la voie
     unique, son motif reste donc celui de la voie unique -- la doctrine ne
@@ -259,6 +277,9 @@ def test_le_temoin_sort_de_la_rotation(nom):
     e = _etat()
     assert tr.sur_fil_complet(e, TEMOINS[nom], "LIVREE", Sondes()) == "LIVREE", e.notes
     assert e.ecart == "LIVREE"
+    assert f"PR #{PR_DU_MOTIF[nom]}" in e.motif, e.motif
+    if nom == "#32068":
+        assert "PR #32070" not in e.motif, e.motif
     if nom != "#32138":
         assert "livraison prouvee" in e.motif, e.motif
     assert not any("reste dans la rotation" in n for n in e.notes), e.notes
@@ -268,9 +289,9 @@ def test_le_temoin_sort_de_la_rotation(nom):
 def test_le_temoin_echoue_sans_la_doctrine(nom):
     """Le CONTRASTE : la voie unique seule ne sortait pas ces issues.
 
-    C'est la preuve que la doctrine fait le travail -- sans elle, quatre des
-    cinq temoins restaient dans la rotation (le cinquieme, #32138, y etait
-    deja par la voie unique : c'est le temoin de controle).
+    C'est la preuve que la doctrine fait le travail -- sans elle, **cinq des
+    six** temoins restaient dans la rotation (le sixieme, #32138, y etait deja
+    par la voie unique : c'est le temoin de controle).
     """
     e = _etat()
     rendu = tapis_diff.decider(e, TEMOINS[nom], "LIVREE", Sondes())
@@ -356,15 +377,26 @@ def test_un_claim_plus_large_que_la_livraison_de_la_meme_lane_ne_prove_pas():
 # --- 2 bis : la reference de PR, lue la ou elle est --------------------------
 
 
-def test_une_reference_ambiguë_ne_prouve_pas():
-    """Deux numeros de PR dans le corps : la livraison n'est pas lisible.
+def test_deux_references_en_tete_de_ligne_sont_ambigues():
+    """Deux PR en tete de ligne du corps : la livraison n'est pas lisible.
 
     Fail-CLOSED : on ne devine pas laquelle des deux est la bonne.
     """
     fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}\n\n"
-                  "**PR #33082** — et, pour le contexte, la PR #33117.")
+                  "**PR #33082** — la premiere.\n\n**PR #33117** — la seconde.")
     assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True),
                           33117: ([TEST_QUOTIENT], "MERGED", True)}) is None
+
+
+def test_une_pr_citee_en_contexte_ne_designe_rien():
+    """Une PR citee en prose, au milieu d'une phrase du corps, ne designe rien.
+
+    Seule la reference **en tete de ligne** (`**PR #N**`) est lue : une PR
+    mentionnee « pour le contexte » n'est pas la livraison designee.
+    """
+    fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}\n\n"
+                  "Suite du travail, dans l'esprit de la PR #33082.")
+    assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is None
 
 
 def test_la_ligne_du_marqueur_prime():
@@ -376,6 +408,136 @@ def test_la_ligne_du_marqueur_prime():
     fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: "
                   f"{TEST_QUOTIENT}\n\nSuite de la PR #33117.")
     assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is not None
+
+
+# --- 2 ter : la livraison la plus recente decide (revue #33316) ---------------
+
+
+def _deux_livraisons(corps_recent: str, etat_recent: str, fusionne: bool):
+    """Deux livraisons, deux PR distinctes : l'ancienne est fusionnee, la
+    recente est celle qui doit decider (`corps_recent` / `etat_recent`)."""
+    return ([_c("2026-12-01T00:00:00Z",
+                f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}"),
+             _c("2026-12-02T00:00:00Z",
+                f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: {TEST_QUOTIENT}"),
+             _c("2026-12-03T00:00:00Z", corps_recent),
+             _c("2026-12-04T00:00:00Z", "[INFO] candidate-delivered")],
+            {33082: ([TEST_QUOTIENT], "MERGED", True),
+             33117: ([TEST_QUOTIENT], etat_recent, fusionne)})
+
+
+def test_la_pr_recente_ouverte_empeche_le_retrait_de_l_ancienne_fusionnee():
+    """PR1 fusionnee, PR2 posterieure ouverte : l'issue reste un grain.
+
+    Avant la correction, la boucle s'arretait a PR1 et retirait l'issue.
+    """
+    fil, par_pr = _deux_livraisons(
+        f"[DELIVERED] lane astra:CoursIA -- PR #33117 -- paths: {TEST_QUOTIENT}",
+        "OPEN", False)
+    assert _retrait(fil, par_pr) is None
+
+
+def test_le_reste_nomme_par_la_livraison_recente_empeche_le_retrait():
+    """PR1 fusionnee, PR2 posterieure nommant un reste : pas de retrait."""
+    fil, par_pr = _deux_livraisons(
+        f"[DELIVERED] lane astra:CoursIA -- PR #33117 -- paths: {TEST_QUOTIENT} "
+        "-- la qualification de l'organe reste a faire",
+        "MERGED", True)
+    assert _retrait(fil, par_pr) is None
+
+
+def test_la_livraison_recente_fusionnee_decide_et_nomme_sa_pr():
+    """PR1 et PR2 fusionnees : c'est PR2, la plus recente, que le motif nomme."""
+    fil, par_pr = _deux_livraisons(
+        f"[DELIVERED] lane astra:CoursIA -- PR #33117 -- paths: {TEST_QUOTIENT}",
+        "MERGED", True)
+    motif = _retrait(fil, par_pr)
+    assert motif is not None
+    assert "PR #33117" in motif and "PR #33082" not in motif, motif
+
+
+def test_un_reste_ecrit_dans_le_corps_ne_prove_pas():
+    """Le reste est cherche dans le CORPS du commentaire, pas que sur la ligne."""
+    fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: "
+                  f"{TEST_QUOTIENT}\n\nLa tranche suivante reste a faire sur "
+                  "scripts/coordination/tapis_diff.py.")
+    assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is None
+
+
+def test_un_reste_sans_mot_de_contexte_n_empeche_pas_le_retrait():
+    """Le mot « reste » sans mot de contexte n'est pas un reste annonce.
+
+    Le detecteur de la famille exige la conjonction d'un marqueur de reste
+    et d'un mot de contexte : « le reste est livre » n'annonce rien.
+    """
+    fil = _un_fil(f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: "
+                  f"{TEST_QUOTIENT}\n\nLe reste est livre.")
+    assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is not None
+
+
+@pytest.mark.parametrize("etat_b", ["CLOSED", "OPEN"])
+def test_une_livraison_non_fusionnee_d_une_autre_lane_suspend_le_retrait(etat_b):
+    """Deux lanes : A (astra) fusionnee, B (po2024) posterieure CLOSED puis OPEN.
+
+    La livraison non fusionnee d'une autre lane **suspend** le retrait : la
+    plus recente decide, quelle que soit la lane qui la porte -- l'etat le
+    plus recent du fil n'est pas clos.
+    """
+    fil = [
+        _c("2026-12-01T00:00:00Z", f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-02T00:00:00Z",
+           f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-03T00:00:00Z", f"[CLAIMED] lane po2024:CoursIA -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-04T00:00:00Z",
+           f"[DELIVERED] lane po2024:CoursIA -- PR #33117 -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-05T00:00:00Z", "[INFO] candidate-delivered"),
+    ]
+    # A (33082) fusionnee ; B (33117) CLOSED sans fusion, puis OPEN : pas de retrait.
+    par_pr = {33082: ([TEST_QUOTIENT], "MERGED", True),
+              33117: ([TEST_QUOTIENT], etat_b, False)}
+    assert _retrait(fil, par_pr) is None
+
+
+def test_le_claim_vivant_posterieur_non_couvert_bloque_la_doctrine():
+    """Claim vivant posterieur a la livraison, non couvert par son diff : bloque.
+
+    La lane a livre une tranche, puis a elargi son claim : le travail annonce
+    par l'amend n'est pas arrive sur `main`. (Couvert sur #32103, dont l'amend
+    EST couvert par le diff : la lane ne bloque pas.)
+    """
+    fil = [
+        _c("2026-12-01T00:00:00Z", f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-02T00:00:00Z",
+           f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-03T00:00:00Z",
+           f"[CLAIMED-AMEND] lane astra:CoursIA -- paths: {TEST_QUOTIENT}, {FREE_COORD}"),
+        _c("2026-12-04T00:00:00Z", "[INFO] candidate-delivered"),
+    ]
+    assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is None
+
+
+def test_la_borne_des_livraisons_lues_est_dite_dans_le_motif():
+    """Au-dela de `LIVRAISONS_MAX`, les plus anciennes ne sont pas lues.
+
+    La recente est prouvee : le retrait est rendu, et le motif dit que la
+    borne a coupe la lecture (les plus anciennes ne sont pas sondees).
+    """
+    from coordination.tapis_repartie import LIVRAISONS_MAX
+
+    fil = [_c("2026-12-01T00:00:00Z",
+              f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}")]
+    for i in range(LIVRAISONS_MAX + 2):
+        fil.append(_c(f"2026-12-02T{i:02d}:00:00Z",
+                      f"[DELIVERED] lane astra:CoursIA -- PR #{33000 + i} -- "
+                      f"paths: {TEST_QUOTIENT}"))
+    fil.append(_c("2026-12-03T00:00:00Z", "[INFO] candidate-delivered"))
+    par_pr = {33000 + i: ([TEST_QUOTIENT], "MERGED", True)
+              for i in range(LIVRAISONS_MAX + 2)}
+    sondes = Sondes(par_pr)
+    motif = tdl.retrait(fil, sondes)
+    assert motif is not None
+    assert f"borne {LIVRAISONS_MAX}" in motif, motif
+    assert len(sondes.lues) == 1  # la recente prouvee seule ; la borne coupe le reste
 
 
 # --- 3 : la doctrine ne parle que d'un ecart LIVREE ---------------------------

@@ -755,7 +755,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_compte.py` | le **compte historique** des visites — extrait de `tapis_equilibre.py` pour tenir son plafond (19/11) |
 | `scripts/coordination/tapis_etat_issue.py` | le dataclass `Etat` de l'issue servie — extrait de `tapis_rapide.py` (19/11) |
 | `scripts/coordination/plafond_epic.py` | le **plafond hebdomadaire des EPICs** (#22500 point 3) : la visite qui arme le plafond, et le motif rendu — module **partagé** avec le contrôle de claim, une seule règle pour les deux organes (#30488) |
-| `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvee** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnee**, et qui livre ce que sa propre lane avait reclame, retire l'issue de la rotation (#33309) — le module lui-meme ne decide rien : il rend le verdict, le tapis l'applique |
+| `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvée** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnée**, et qui livre ce que sa propre lane avait réclamé, retire l'issue de la rotation (#33309) — le module lui-même ne décide rien : il rend le verdict, le tapis l'applique |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 
