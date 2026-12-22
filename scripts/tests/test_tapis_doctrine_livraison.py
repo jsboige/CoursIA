@@ -14,7 +14,7 @@ Ce que ces tests verrouillent :
 
 1. les **six temoins mesures** (#32078, #32068, #32153, #32138, #32103,
    #33193) sortent de la rotation, et la **VOIE UNIQUE** seule n'en faisait
-   sortir que **cinq** (le temoin « echoue avant ») ;
+   sortir qu'**un** (#32138, le temoin de controle) ;
 2. les **garde-fous du 19/11** restent : le glob, le diff partiel, la PR fermee
    sans fusion, la PR ouverte, le reste nomme (ligne ou corps), la
    retractation, et **la livraison la plus recente decide** (revue #33316) ;
@@ -516,11 +516,12 @@ def test_le_claim_vivant_posterieur_non_couvert_bloque_la_doctrine():
     assert _retrait(fil, {33082: ([TEST_QUOTIENT], "MERGED", True)}) is None
 
 
-def test_la_borne_des_livraisons_lues_est_dite_dans_le_motif():
-    """Au-dela de `LIVRAISONS_MAX`, les plus anciennes ne sont pas lues.
+def test_les_livraisons_plus_anciennes_non_lues_sont_dites_dans_le_motif():
+    """La plus recente decide : les plus anciennes ne sont pas lues.
 
-    La recente est prouvee : le retrait est rendu, et le motif dit que la
-    borne a coupe la lecture (les plus anciennes ne sont pas sondees).
+    La recente est prouvee : le retrait est rendu, et le motif dit combien
+    de livraisons plus anciennes n'ont pas ete lues (une seule livraison est
+    lue -- la borne `LIVRAISONS_MAX` n'a plus lieu d'etre citee).
     """
     from coordination.tapis_repartie import LIVRAISONS_MAX
 
@@ -536,8 +537,41 @@ def test_la_borne_des_livraisons_lues_est_dite_dans_le_motif():
     sondes = Sondes(par_pr)
     motif = tdl.retrait(fil, sondes)
     assert motif is not None
-    assert f"borne {LIVRAISONS_MAX}" in motif, motif
-    assert len(sondes.lues) == 1  # la recente prouvee seule ; la borne coupe le reste
+    assert f"{LIVRAISONS_MAX + 1} livraison(s) plus ancienne(s) non lue(s)" in motif, motif
+    assert len(sondes.lues) == 1  # la recente prouvee seule
+
+
+def test_une_livraison_sans_clause_paths_avec_un_reste_ne_retire_rien():
+    """La livraison la plus recente, non verifiable, decide quand meme.
+
+    Une livraison sans clause `paths:` qui nomme un reste (« il reste la
+    tranche 3 a faire ») n'est pas verifiable : une livraison plus ancienne
+    ne doit pas retirer l'issue (fail-CLOSED, revue du 22/12 sur #33316).
+    """
+    fil = [
+        _c("2026-12-01T00:00:00Z", f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-02T00:00:00Z",
+           f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-03T00:00:00Z",
+           "[DELIVERED] lane astra:CoursIA -- PR #33117 -- tranche 2 livree, "
+           "il reste la tranche 3 a faire"),
+        _c("2026-12-04T00:00:00Z", "[INFO] candidate-delivered"),
+    ]
+    assert tdl.retrait(fil, Sondes({33082: ([TEST_QUOTIENT], "MERGED", True)})) is None
+
+
+def test_une_livraison_a_deux_references_ne_retire_rien():
+    """Deux references de PR en tete de ligne sont ambigues : rien n'est lu."""
+    corps = ("**PR #33117** et **PR #33082** : les deux livraisonSort\n")
+    fil = [
+        _c("2026-12-01T00:00:00Z", f"[CLAIMED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-02T00:00:00Z",
+           f"[DELIVERED] lane astra:CoursIA -- PR #33082 -- paths: {TEST_QUOTIENT}"),
+        _c("2026-12-03T00:00:00Z",
+           f"[DELIVERED] lane astra:CoursIA -- paths: {TEST_QUOTIENT}\n{corps}"),
+        _c("2026-12-04T00:00:00Z", "[INFO] candidate-delivered"),
+    ]
+    assert tdl.retrait(fil, Sondes({33082: ([TEST_QUOTIENT], "MERGED", True)})) is None
 
 
 # --- 3 : la doctrine ne parle que d'un ecart LIVREE ---------------------------
