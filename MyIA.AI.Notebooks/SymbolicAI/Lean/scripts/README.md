@@ -10,7 +10,7 @@ scripts/
 ├── verify_lean.py           # Verification complete des notebooks
 ├── notebook_utils.py        # Utilitaires notebooks (list, format, info)
 ├── demo_manager.py          # Gestion des DEMOs Lean-9
-├── lean4-kernel-wrapper.py  # Wrapper kernel Lean4 WSL
+├── lean4-kernel-wrapper.py  # Wrapper du kernel lean4-wsl
 ├── setup_wsl_python.sh      # Setup Python WSL
 ├── tests/                   # Tests unitaires
 │   ├── test_leandojo_basic.py
@@ -105,7 +105,7 @@ python scripts/demo_manager.py reorder 2 3
 
 ### setup_wsl_python.sh
 
-Configure l'environnement Python dans WSL pour les notebooks 7-9.
+Sous Windows, configure l'environnement Python dans WSL pour les notebooks 7-9. Sous Linux et macOS, Lean-01 installe ces paquets par `pip`.
 
 ```bash
 bash scripts/setup_wsl_python.sh
@@ -115,7 +115,7 @@ bash scripts/setup_wsl_python.sh
 
 ### lean4-kernel-wrapper.py
 
-Wrapper pour le kernel Lean4 via WSL. Utilisé automatiquement par Jupyter.
+Wrapper du kernel `lean4-wsl` (via WSL sous Windows, natif sous Linux et macOS). Utilisé automatiquement par Jupyter.
 
 ## Utilisation Typique
 
@@ -127,10 +127,10 @@ Wrapper pour le kernel Lean4 via WSL. Utilisé automatiquement par Jupyter.
 # 2. Valider l'installation Windows
 python scripts/validate_lean_setup.py
 
-# 3. Si notebooks 7-9 necessaires, configurer WSL
+# 3. Sous Windows, si notebooks 7-9 necessaires, configurer WSL
 bash scripts/setup_wsl_python.sh
 
-# 4. Valider l'installation WSL
+# 4. Sous Windows, valider l'installation WSL
 python scripts/validate_lean_setup.py --wsl
 ```
 
@@ -190,9 +190,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/
 ├── Lean-04-Quantifiers-Lean.ipynb        # Quantificateurs
 ├── Lean-05-Tactics-Lean.ipynb            # Tactiques
 ├── Lean-06-Mathlib-Essentials-Lean.ipynb # Mathlib4
-├── Lean-07-LLM-Integration-Lean-Python.ipynb    # Python WSL requis
-├── Lean-08-Agentic-Proving-Python.ipynb    # Python WSL requis
-├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Python WSL requis
+├── Lean-07-LLM-Integration-Lean-Python.ipynb    # Windows : Python WSL requis
+├── Lean-08-Agentic-Proving-Python.ipynb    # Windows : Python WSL requis
+├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Windows : Python WSL requis
 ├── lean_runner.py                  # Backend Python pour Lean
 ├── .env                            # Configuration API
 └── scripts/                        # CE RÉPERTOIRE

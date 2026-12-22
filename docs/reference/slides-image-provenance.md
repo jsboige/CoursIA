@@ -61,21 +61,21 @@ erreur de l'organe.
 
 Témoin à réponse connue, rejoué par `pytest tests/test_image_provenance.py -k temoin` : un mot
 de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **68 fois
-sur 129 essais**, contre **11** pour une diapositive tirée au hasard (graine 7, 4 decks
+sur 128 essais**, contre **9** pour une diapositive tirée au hasard (graine 7, 4 decks
 certifiés). Sans cet écart, deux erreurs de cumul pourraient se compenser sans qu'on le voie.
 L'écart agrégé ne dit pas qu'il tient deck par deck :
 
 | Deck certifié | Essais | Touches | Hasard tiré | Hasard attendu | P(≥ ces touches) au hasard | Témoin |
 |---|---|---|---|---|---|---|
 | `05-theorie-des-jeux` | 47 | 19 | 3 | 3.0 | 3.2e-13 | soutient |
-| `06-apprentissage` | 46 | 25 | 4 | 4.2 | 2.8e-17 | soutient |
+| `06-apprentissage` | 45 | 25 | 2 | 4.1 | 6.5e-18 | soutient |
 | `S1-argumentation` | 8 | 1 | 0 | 0.3 | 0.247 | non concluant |
 | `S2-ia-exploratoire-symbolique` | 28 | 23 | 4 | 7.9 | 3.3e-14 | soutient |
 
-« Hasard tiré » est la part de chaque deck dans les 11 du tirage au sort ; « hasard attendu »
-est l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au
-moins autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité
-reste au plus de 1 %.
+« Hasard tiré » est la part de chaque deck dans les 9 du tirage au sort ; « hasard attendu » est
+l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au moins
+autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité reste au
+plus de 1 %.
 
 Sur `S1-argumentation` (1 touche sur 8 essais), le témoin est **non concluant** : la
 certification « PPTX » de ce deck repose sur le compte des rangs, pas sur le témoin.
@@ -106,7 +106,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 47 | 47 | 0 | 0 | PPTX-media 47 | certifié | 7 | 36 |
-| 06-apprentissage | 98 | 94 | 3 | 1 | PPTX-media 97, nomme 1 | certifié | 43 | 171 |
+| 06-apprentissage | 92 | 89 | 2 | 1 | PPTX-media 91, nomme 1 | certifié | 49 | 177 |
 | 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 |
 | 08-ia-generative | 33 | 33 | 0 | 0 | PPTX-media 33 | partiel (33/36) | 0 | 20 |
 | 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 |
@@ -115,12 +115,12 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**579 images référencées** : 517 d'origine non établie, 45 d'origine déclarée sans licence
+**573 images référencées** : 512 d'origine non établie, 44 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**67 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
-(`06-apprentissage` en porte 43) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
+**73 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+(`06-apprentissage` en porte 49) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
 
@@ -145,9 +145,9 @@ origine **et** une licence claire.
 
 `img_001.png`, `img_004.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.png`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`
 
-### 06-apprentissage — 94 image(s)
+### 06-apprentissage — 89 image(s)
 
-`img_004.png`, `img_005.png`, `img_006.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_014.png`, `img_015.png`, `img_018.png`, `img_019.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_033.png`, `img_034.png`, `img_035.jpg`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.png`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_060.png`, `img_061.png`, `img_070.png`, `img_071.png`, `img_072.png`, `img_073.png`, `img_074.png`, `img_080.png`, `img_081.png`, `img_083.png`, `img_084.png`, `img_085.png`, `img_086.png`, `img_087.png`, `img_088.png`, `img_089.png`, `img_090.png`, `img_091.png`, `img_092.png`, `img_093.png`, `img_097.png`, `img_098.png`, `img_099.png`, `img_100.png`, `img_101.png`, `img_102.png`, `img_103.png`, `img_104.png`, `img_105.png`, `img_106.png`, `img_114.png`, `img_115.png`, `img_116.png`, `img_117.png`, `img_124.png`, `img_125.png`, `img_126.png`, `img_127.png`, `img_128.png`, `img_129.png`, `img_130.png`, `img_131.png`, `img_132.png`, `img_133.png`, `img_134.png`, `img_135.png`, `img_136.png`, `img_137.gif`, `img_138.png`, `img_139.png`, `img_140.png`
+`img_004.png`, `img_005.png`, `img_006.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_014.png`, `img_015.png`, `img_018.png`, `img_019.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_033.png`, `img_034.png`, `img_035.jpg`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.png`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_060.png`, `img_061.png`, `img_070.png`, `img_071.png`, `img_072.png`, `img_073.png`, `img_074.png`, `img_080.png`, `img_081.png`, `img_083.png`, `img_084.png`, `img_085.png`, `img_086.png`, `img_088.png`, `img_089.png`, `img_090.png`, `img_091.png`, `img_092.png`, `img_093.png`, `img_098.png`, `img_099.png`, `img_100.png`, `img_101.png`, `img_105.png`, `img_106.png`, `img_114.png`, `img_115.png`, `img_116.png`, `img_117.png`, `img_124.png`, `img_125.png`, `img_126.png`, `img_127.png`, `img_128.png`, `img_129.png`, `img_130.png`, `img_131.png`, `img_132.png`, `img_133.png`, `img_134.png`, `img_135.png`, `img_136.png`, `img_137.gif`, `img_138.png`, `img_139.png`, `img_140.png`
 
 ### 07-elargissements — 2 image(s)
 
@@ -211,11 +211,10 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 - `images/img_043.png` (diapo Slidev 98) — nuage des donnees liees (LOD cloud) publie sur lod-cloud.net, licence CC BY-SA
 - `images/img_044.png` (diapo Slidev 99) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : reseau semantique, figure 10.4, reprise du PPTX
 
-### 06-apprentissage — 3 image(s)
+### 06-apprentissage — 2 image(s)
 
 - `images/img_007.png` (diapo Slidev 14, PPTX 14) — alt : « Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA) »
 - `images/img_020.png` (diapo Slidev 34, PPTX 33) — alt : « Pseudocode ADABOOST (AIMA) »
-- `images/img_031.png` (diapo Slidev 41, PPTX 40) — alt : « Pseudocode BACK-PROP-LEARNING (AIMA) »
 
 ### 07-elargissements — 6 image(s)
 

@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "engagement \\(règle\\)\\s+taux moyen = ([\\d.]+)"
           transform: "float"
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "4\\.0\\s*\\|\\s*([\\d.]+)\\s*\\|"
           transform: "float"
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?s)(Signature de chaque mécanisme :.*?C'est la PENTE qui les sépare\\.)"
           transform: "text"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(MLE profilée : alpha=0\\.500, beta=2\\.119, IC=\\[0\\.500, 0\\.500\\])"
           transform: "text"
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "IRLS \\+ bootstrap graines \\(beta déclaré=2\\.0\\) : alpha=([\\d.]+)"
           transform: "float"
         rust:
@@ -139,7 +139,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "(0\\.5 dans l'IC \\(ok\\))"
           transform: "text"
         rust:
@@ -152,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "(marque de la règle \\(taux > 0\\.9 sur la cellule discriminateur\\) : PRÉSENTE \\(ok\\))"
           transform: "text"
         rust:
@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "pente au plancher \\+/-0\\.005 : (PASS)"
           transform: "text"
         rust:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "(0 inclus \\(PASS\\))"
           transform: "text"
         rust:
@@ -191,7 +191,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "marque de règle à R_autre=0 : (PASS)"
           transform: "text"
         rust:
@@ -204,7 +204,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "alpha estimé DEPUIS la pente = ([\\d.]+)"
           transform: "float"
         rust:
@@ -217,7 +217,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "(compatible sympathie,\\n  incompatible engagement pur)"
           transform: "text"
         rust:
@@ -230,7 +230,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(compatible engagement, incompatible sympathie dans la plage testée\\.)"
           transform: "text"
         rust:
@@ -243,7 +243,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "R_autre=0 -> ([\\d.]+)"
           transform: "float"
         rust:
@@ -256,7 +256,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "(encore IDENTIFIÉE \\(positive, IC exclut 0\\))"
           transform: "text"
         rust:
@@ -269,7 +269,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "(NON IDENTIFIÉE à ce niveau de bruit)"
           transform: "text"
         rust:
@@ -282,7 +282,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 32
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:

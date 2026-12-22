@@ -1,4 +1,11 @@
-# ML-Ensemble — Que vaut la moyenne de trois prévisions ?
+# ML-Ensemble — Combiner Ridge, forêt aléatoire et gradient boosting sur trente actions
+
+Ce projet LEAN fait la moyenne de trois modèles — une régression Ridge et deux classifieurs, forêt aléatoire et gradient boosting — pour classer chaque lundi trente grandes capitalisations américaines et en détenir au plus douze. Sur 29 titres et la période 2020–2025, le [carnet de recherche](quantbook.ipynb) obtient un Sharpe de 0,928 contre 0,975 pour SPY conservé, et conclut `NO BEATS`.
+
+**Classe d'actifs :** Actions US (30 grandes capitalisations)
+**ID projet Cloud :** `35167240` d'après le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md)
+
+## Que vaut la moyenne de trois prévisions ?
 
 La régression prévoit une perte de 1 %. La forêt et le gradient boosting donnent chacun 48 % de chances à une hausse. Les trois modèles penchent donc vers une baisse. Pourtant, en faisant la moyenne de −0,01, 0,48 et 0,48, on obtient 0,317. Le titre franchit largement le seuil d’achat de 0,005. Comment expliquer ce paradoxe ?
 
@@ -30,6 +37,8 @@ Sur les trente titres demandés, SQ ne renvoie aucun cours. Les vingt-neuf autre
 
 L’unanimité donne le meilleur Sharpe des trois variantes. Elle réduit aussi l’exposition. Pour isoler le choix des titres, le carnet tire au hasard le même nombre de positions chaque jour dans le même univers. L’unanimité ne dépasse que sept des vingt tirages, la règle initiale neuf. Le verdict **`NO BEATS`** résume cette comparaison. Vingt tirages sur une liste fixe ne suffisent pas à établir une équivalence générale.
 
+**Verdict de recherche** (carnet) : **NO BEATS** — sur 29 titres et 2020-2025, l'ensemble obtient un Sharpe de 0,928 (taux sans risque nul) contre 0,975 pour SPY buy-and-hold. Il ne choisit pas mieux qu'un tirage au hasard des titres dans le même univers (médiane de 20 tirages : 0,950), et un portefeuille équipondéré des 29 titres fait aussi bien (0,943).
+
 <details>
 <summary>Vérifier la date des données dans LEAN</summary>
 
@@ -41,9 +50,30 @@ Le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) identifie le pro
 
 </details>
 
+## Description — Trois modèles, une moyenne
+
+Stratégie ML d'ensemble combinant la régression Ridge, le Random Forest et le Gradient Boosting sur un univers de 30 actions. Rebalancement hebdomadaire avec ré-entraînement hebdomadaire (chaque lundi), trente minutes après l'ouverture. Douze variables servent d'entrées : RSI, ratio EMA20/EMA50, rendements décalés (1/5/20 j), volatilité glissante (5/20 j), rapport du volume à sa moyenne, momentum (5/20 j) et distance aux moyennes mobiles EMA20 et EMA50. La régression prévoit le rendement du lendemain, les deux classifieurs la probabilité qu'il soit positif. La présentation du programme mentionne LightGBM ; le code instancie `GradientBoostingClassifier`.
+
+## Paramètres de l'algorithme LEAN
+
+| Paramètre | Valeur |
+|----------|--------|
+| Modèles | Ensemble Ridge (`alpha=1.0`) + Random Forest (50 arbres, profondeur 5) + Gradient Boosting (50 arbres, profondeur 3) |
+| Univers | 30 grandes capitalisations, données journalières |
+| Historique d'apprentissage | 90 séances (`lookback`) |
+| Rebalancement | Hebdomadaire, chaque lundi |
+| Réentraînement | Chaque lundi, malgré le commentaire « bi-weekly » du code |
+| Filtre et positions | Confiance supérieure à 0,6, score supérieur à 0,005 ; au plus 12 positions de 8 % |
+| Période et capital | Du 1er janvier 2018 au 1er janvier 2025, 100 000 dollars sur marge |
+
 ## Fichiers
 
 Dans [quantbook.ipynb](quantbook.ipynb), partez des scores individuels, puis suivez `walk_forward_predictions` jusqu’aux tirages témoins. La [figure de sensibilité](ml_ensemble_analysis.png) montre ce qui change quand on fait varier le seuil de confiance ou le nombre maximal de titres. Retrouvez les ordres dans `Rebalance` de [main.py](main.py).
+
+- `main.py` — Stratégie (`MLEnsembleAlgorithm`)
+- `quantbook.ipynb` — QuantBook de recherche : analyse de la stratégie d'ensemble ML
+- `ml_ensemble_analysis.png` — figure de sensibilité produite par le carnet
+- `README.en.md` — version anglaise de cette fiche
 
 ## Exécution
 
@@ -54,5 +84,7 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble"
 ```
 
 La simulation s’étend du 1er janvier 2018 au 1er janvier 2025 avec 100 000 dollars de capital initial sur marge. Pour retrouver le tableau, ouvrez le carnet dans QuantBook et conservez les mêmes dates pour les variantes et leurs témoins.
+
+**QC Cloud :** le projet `35167240` cité plus haut ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
 
 [Retrouver les projets](../README.md) · [Étudier la prévision d’un rendement](../ML-Regression/README.md) · [Filtrer une décision déjà prise](../Corrective-AI/README.md)

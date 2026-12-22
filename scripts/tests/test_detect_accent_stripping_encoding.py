@@ -9,12 +9,35 @@ en utf-8 (avec hasattr pour compatibilite Python < 3.7). Ce test verifie que le
 script tient sur un notebook stub contenant `↔`.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import nbformat
+import pytest
+
+
+def _env_cp1252() -> dict[str, str]:
+    """Environnement courant, avec un stdout cp1252 (condition Windows par defaut).
+
+    On part de `os.environ` : un environnement reduit prive l'interpreteur de
+    variables dont il a besoin pour demarrer (`LD_LIBRARY_PATH` sur les runners).
+    """
+    return {**os.environ, "PYTHONIOENCODING": "cp1252"}
+
+
+def _assert_script_execute(result: subprocess.CompletedProcess) -> None:
+    """Le script a rendu un verdict (0 ou 1) et imprime la fleche.
+
+    Sans ce controle, un interpreteur qui ne demarre pas (127) ferait passer le
+    test : sa sortie ne contient pas non plus `UnicodeEncodeError`.
+    """
+    assert result.returncode in (0, 1) and "↔" in result.stdout, (
+        f"le script n'a pas imprime la ligne signalee (code {result.returncode}) :\n"
+        f"stdout={result.stdout!r}\nstderr={result.stderr!r}"
+    )
 
 
 def _make_notebook_with_double_arrow(path: Path) -> None:
@@ -24,7 +47,9 @@ def _make_notebook_with_double_arrow(path: Path) -> None:
         source="Test pedagogique FR avec fleche double : from-scratch ↔ nashpy",
     )
     code_cell = nbformat.v4.new_code_cell(
-        source="# variable normalisee → utilisation\nresultat = None",
+        # La fleche est sur la ligne signalee (`resultat`) : c'est la seule que
+        # le script recopie dans sa sortie.
+        source="resultat = None  # from-scratch ↔ nashpy",
     )
     nb.cells = [md_cell, code_cell]
     nbformat.write(nb, str(path))
@@ -35,24 +60,18 @@ def test_stdout_reconfigure_handles_double_arrow(tmp_path):
     nb_path = tmp_path / "test_arrow.ipynb"
     _make_notebook_with_double_arrow(nb_path)
 
-    # On force un encoding cp1252 pour simuler la condition Windows par defaut.
-    env = {
-        "PYTHONIOENCODING": "cp1252",
-        "PATH": "/usr/bin:/bin",
-    }
     result = subprocess.run(
         [sys.executable, "scripts/notebook_tools/detect_accent_stripping.py", str(nb_path), "--check"],
         capture_output=True,
         encoding="utf-8",
         errors="replace",
-        env=env,
+        env=_env_cp1252(),
         cwd=str(Path(__file__).resolve().parents[2]),
         timeout=60,
     )
 
-    # La sortie peut contenir "hits" (le notebook stub contient "resultat" qui matche
-    # le pattern), ou non. Le test ne verifie pas le verdict -- il verifie l'absence
-    # d'UnicodeEncodeError, qui etait le bug.
+    _assert_script_execute(result)
+    # Le bug corrige etait un UnicodeEncodeError a l'impression de la fleche.
     combined = (result.stdout or "") + (result.stderr or "")
     assert "UnicodeEncodeError" not in combined, (
         f"detect_accent_stripping a leve UnicodeEncodeError avec PYTHONIOENCODING=cp1252 :\n"
@@ -69,17 +88,17 @@ def test_stdout_reconfigure_handles_json_mode(tmp_path):
     nb_path = tmp_path / "test_arrow_json.ipynb"
     _make_notebook_with_double_arrow(nb_path)
 
-    env = {"PYTHONIOENCODING": "cp1252"}
     result = subprocess.run(
         [sys.executable, "scripts/notebook_tools/detect_accent_stripping.py", str(nb_path), "--json"],
         capture_output=True,
         encoding="utf-8",
         errors="replace",
-        env=env,
+        env=_env_cp1252(),
         cwd=str(Path(__file__).resolve().parents[2]),
         timeout=60,
     )
 
+    _assert_script_execute(result)
     combined = (result.stdout or "") + (result.stderr or "")
     assert "UnicodeEncodeError" not in combined, (
         f"detect_accent_stripping --json a leve UnicodeEncodeError :\n"

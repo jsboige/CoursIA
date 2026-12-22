@@ -24,7 +24,7 @@ name: Always-on guards -- body
 # tout sur l'evenement, laisse le verdict de contenu intact.
 #
 # Repartition :
-#   always-on-guards.yml       `opened, synchronize, reopened` -- contenu
+#   always-on-guards.yml       `opened, synchronize, reopened, ready_for_review` -- contenu
 #                              seul, AUCUN organe de body ;
 #   always-on-guards-body.yml  CE fichier : `opened, synchronize, edited,
 #                              reopened` -- organes de body seuls, job nomme

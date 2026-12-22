@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -139,7 +139,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -152,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 44
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 46
+          cell: 47
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -191,7 +191,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "Notebook Python (compagnon pour les jeux cooperatifs \\(Lean\\))"
           transform: "text"
         rust:
@@ -204,7 +204,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "(Note : Le pouvoir reel[^\\n]+)"
           transform: "text"
         rust:
@@ -217,7 +217,7 @@
       reference: python
       sides:
         python:
-          cell: 48
+          cell: 49
           pattern: "(Lecture : a gauche,[\\s\\S]*?les deux coincident par symetrie\\.)"
           transform: "text"
         rust:
@@ -230,7 +230,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 36
           pattern: "Jeu de gants \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
           transform: "text"
         rust:
@@ -243,7 +243,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 39
           pattern: "Jeu de gants\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
           transform: "text"
         rust:
@@ -256,7 +256,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Jeu de gants : epsilon\\* = ([^\\n]+)"
           transform: "text"
         rust:
@@ -269,7 +269,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Jeu de gants : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
           transform: "text"
         rust:
@@ -282,7 +282,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 36
           pattern: "Jeu de majorite \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
           transform: "text"
         rust:
@@ -295,7 +295,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 39
           pattern: "Jeu de majorite\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
           transform: "text"
         rust:
@@ -308,7 +308,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Jeu de majorite : epsilon\\* = ([^\\n]+)"
           transform: "text"
         rust:
@@ -321,7 +321,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Jeu de majorite : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
           transform: "text"
         rust:
@@ -334,7 +334,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 36
           pattern: "Jeu convexe \\|S\\|\\^2/9 \\(statut LP : [^\\n]+\\)\\n(  epsilon\\* = [^\\n]+\\n  point least-core x\\* = [^\\n]+)"
           transform: "text"
         rust:
@@ -347,7 +347,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 39
           pattern: "Jeu convexe \\|S\\|\\^2/9\\n(  v\\(N\\) = [^\\n]+\\n  somme_S w\\(S\\)\\*v\\(S\\) = [^\\n]+)"
           transform: "text"
         rust:
@@ -360,7 +360,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Jeu convexe \\|S\\|\\^2/9 : epsilon\\* = ([^\\n]+)"
           transform: "text"
         rust:
@@ -373,7 +373,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Jeu convexe \\|S\\|\\^2/9 : epsilon\\* = [^\\n]+[\\s\\S]*?-> meme verdict que la cellule precedente : ([^\\n]+)"
           transform: "text"
         rust:
