@@ -18,6 +18,7 @@ L'objectif principal est de fournir un outil robuste, testable et performant pou
 -   Pour comprendre le fonctionnement interne, consultez l'[**architecture technique**](docs/ARCHITECTURE.md).
 -   Pour lancer l'application, suivez le [**guide de démarrage**](docs/GETTING_STARTED.md).
 -   Pour mesurer ce que le matcher retient **par sous-groupe** (séniorité, localisation), lisez l'[**audit d'équité**](docs/FAIRNESS.md) et lancez son rapport exécutable : `python scripts/fairness_report.py`.
+-   Pour travailler l'audit pas à pas, avec intervalles de confiance et trois exercices, ouvrez le carnet [Matching-CV-01-Équité-Sous-Groupes-Python](Matching-CV-01-Equite-Sous-Groupes-Python.ipynb) ; le parcours métier qui l'encadre est [Matching RH équitable](../../../docs/curriculum/matching-rh.md).
 
 ## Lancement Rapide
 

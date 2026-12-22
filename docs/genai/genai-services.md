@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # GenAI Services - ComfyUI Image Generation
 
@@ -6,13 +6,13 @@
 
 | Service | Hôte | Modèle | VRAM | Description |
 |---------|------|--------|------|-------------|
-| **Qwen Image Edit** | po-2023 | qwen_image_edit_2509 | ~29GB | Edition d'images avec prompts multimodaux |
+| **Qwen Image Edit** | po-2023 | `qwen-image-edit-2511-Q4_K_M.gguf` + LoRA 4 étapes (édition) ; `qwen_image_edit_2509_fp8_e4m3fn` (génération texte→image des carnets) | 22,1 Gio de fichiers pour l'édition | Édition d'images par consigne, avec masque et images de référence facultatifs — voir [Architecture d'édition 2511](#architecture-dédition-qwen-image-edit-2511) |
 | **Z-Image/Lumina** | po-2023 | Lumina-Next-SFT | ~10GB | Generation text-to-image haute qualite |
 | **MiniMax H3 (Hailuo 3.0)** | non déployé (licence UE) | MiniMax-H3 (open-weights) | ~24+ GB | **VIDEO omni-modale + audio stereo natif (UE exclue par licence)** — voir [Architecture MiniMax H3](#architecture-minimax-h3-hailuo-30--video-avec-audio-natif) |
 
 ## Architecture Qwen (Phase 29)
 
-Workflow ComfyUI pour Qwen Image Edit 2509 :
+Workflow ComfyUI **texte→image** des carnets, sur les poids Qwen Image Edit 2509 (aucune image source : il part d'un latent vide). Pour modifier une image existante, utiliser l'[architecture d'édition 2511](#architecture-dédition-qwen-image-edit-2511).
 
 ```
 VAELoader (qwen_image_vae.safetensors, 16 channels)
@@ -41,6 +41,35 @@ VAEDecode
 - `scheduler=beta` obligatoire
 - `cfg=1.0` (pas de CFG classique, utilise CFGNorm)
 - `ModelSamplingAuraFlow` avec shift=3.0
+
+## Architecture d'édition Qwen-Image-Edit-2511
+
+Le graphe part d'une image source. Il est versionné dans [`workflow_qwen_edit_2511.json`](../../scripts/genai-stack/workflows/workflow_qwen_edit_2511.json) et construit, avec ses options, par `ComfyUIClient.edit_image` ([`comfyui_client.py`](../../MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py)) ; un test vérifie que les deux graphes sont identiques.
+
+```mermaid
+flowchart LR
+    U["UnetLoaderGGUF<br/>2511 Q4_K_M"] --> LO["LoraLoaderModelOnly<br/>Lightning 4 étapes"] --> A["ModelSamplingAuraFlow<br/>shift 3.1"] --> N["CFGNorm 1.0"] --> K["KSampler<br/>euler, simple, 4 étapes, cfg 1"]
+    I["LoadImage"] --> S["ImageScaleToTotalPixels<br/>1 Mpx, multiples de 16"]
+    S --> E["TextEncodeQwenImageEditPlus<br/>consigne + 1 à 3 images"] --> R["FluxKontextMultiReferenceLatentMethod<br/>index_timestep_zero"] --> K
+    S --> V["VAEEncode"] --> M["SetLatentNoiseMask<br/>(facultatif)"] --> K
+    K --> D["VAEDecode"] --> O["SaveImage"]
+```
+
+| Paramètre | Édition 2511 | Génération 2509 (Phase 29) |
+|---|---|---|
+| Latent de départ | `VAEEncode` de l'image source | `EmptySD3LatentImage` |
+| Chargeur | `UnetLoaderGGUF` | `UNETLoader` |
+| `CLIPLoader` | `type=qwen_image` | `type=sd3` |
+| Encodage de la consigne | `TextEncodeQwenImageEditPlus` (jusqu'à trois images) | `TextEncodeQwenImageEdit` |
+| `ModelSamplingAuraFlow` | `shift=3.1` | `shift=3.0` |
+| Scheduler | `simple` | `beta` |
+| Étapes et cfg | 4 étapes, cfg 1 avec la LoRA Lightning ; 40 étapes, cfg 3 à 4 sans elle | cfg 1 |
+
+- **Masque** : `SetLatentNoiseMask` limite le débruitage à la zone blanche du masque. Hors de cette zone, seul l'aller-retour par le VAE modifie les pixels ; pour une identité stricte, recoller l'image source hors du masque après décodage.
+- **Mise à l'échelle** : l'encodeur ramène ses images de référence à environ 1 Mpx. Mettre la source à la même échelle avant `VAEEncode` évite un décalage de cadrage entre les deux copies.
+- **Appel depuis Python** : `client.edit_image("photo.png", "Paint the door blue.", mask="porte.png", references=["nuance.png"], seed=7)`.
+- **Provenance** : poids `unsloth/Qwen-Image-Edit-2511-GGUF`, révision `0d33d9692b4b26212297240d87b0d4719aa4fd06`. La révision est épinglée car l'éditeur a depuis remplacé le fichier sous le même nom. Le modèle d'origine, la quantification, la LoRA et l'encodeur sont publiés sous licence Apache 2.0.
+- **Installation** : `python scripts/genai-stack/genai.py models download-qwen-edit-2511 [--docker]`.
 
 ## Architecture Z-Image/Lumina
 
@@ -343,9 +372,9 @@ Trois écarts au tableau et aux composes commités :
 
 **Les configs de `whisper-webui` ne sont plus un support d'écriture (#31488, 2026-12-17).** L'amont (`jhj0517/Whisper-WebUI`, branche `master`) lit et écrit le *même* fichier : `modules/utils/paths.py` code en dur `CONFIGS_DIR = WEBUI_DIR/configs` et `DEFAULT_PARAMETERS_CONFIG_PATH = CONFIGS_DIR/default_parameters.yaml`, et `modules/whisper/base_transcription_pipeline.py` (`cache_parameters`) le relit au démarrage pour pré-remplir l'interface puis le réécrit à la fin d'une exécution (`save_yaml` sur le même chemin). Monté en bind sur `/Whisper-WebUI/configs`, ce fichier était donc le réceptacle de l'écriture : le fichier suivi par git se recouvrait de l'état de la dernière exécution (`max_new_tokens: null` → `max_new_tokens: 3`), c'est-à-dire une limite de trois jetons neufs par tronc de trente secondes appliquée à tous les utilisateurs suivants. Le diff local du point 3 ci-dessus en est la trace.
 
-La correction sépare les deux rôles que le même fichier portait. Le dossier `docker-configurations/services/whisper-webui/configs` devient une **référence en lecture seule**, montée en `/Whisper-WebUI/reference` ; le chemin que l'amont écrit (`/Whisper-WebUI/configs`) devient un **volume nommé** (`whisper-webui-configs`), amorcé depuis la référence par `entrypoint.sh` au démarrage. L'amorçage se fait une fois : un marqueur `.reference-amorce` porté par le volume distingue « jamais amorcé » de « volume vide », Docker pré-alimentant un volume neuf avec le contenu de l'image (les défauts de l'amont). Ensuite l'état de l'utilisateur survit aux redémarrages, comme le veut l'amont ; pour reprendre la référence après une mise à jour, on retire le volume (`docker compose down -v`). La re-création du service, qui corrigerait le masque du point 3, n'est plus bloquée par la *mécanique* : le fichier suivi n'est plus modifiable par le service. Le diff local déjà présent dans le clone du poste po-2023 reste à nettoyer par la lane qui porte ce clone.
+La correction sépare les deux rôles que le même fichier portait. Le dossier `docker-configurations/services/whisper-webui/configs` devient une **référence en lecture seule**, montée en `/Whisper-WebUI/reference` ; le chemin que l'amont écrit (`/Whisper-WebUI/configs`) devient un **volume nommé** (`whisper-webui-configs`), amorcé depuis la référence par `entrypoint.sh` au démarrage. L'amorçage se fait une fois : un marqueur `.reference-amorce` porté par le volume distingue « jamais amorcé » de « volume vide », Docker pré-alimentant un volume neuf avec le contenu de l'image (les défauts de l'amont). Ensuite l'état de l'utilisateur survit aux redémarrages, comme le veut l'amont, à une exception près : `max_new_tokens` reprend à chaque démarrage la valeur de la référence (`RESET_KEYS` dans `entrypoint.sh`), pour qu'une limite laissée par une exécution ne devienne pas le défaut des suivants. Pour reprendre toute la référence après une mise à jour, on retire le volume (`docker compose down -v`). La re-création du service, qui corrigerait le masque du point 3, n'est plus bloquée par la *mécanique* : le fichier suivi n'est plus modifiable par le service. Le diff local déjà présent dans le clone du poste po-2023 reste à nettoyer par la lane qui porte ce clone.
 
-Témoin : `scripts/tests/test_whisper_webui_configs_readonly.py` rejoue le routage des montages dans un bac à sable et y applique l'écriture de l'amont. Sur l'arbre d'avant la correction, l'écriture atteint le fichier du dépôt (7 tests en échec, dont « l'écriture de l'amont a atteint le fichier du dépôt ») ; sur l'arbre d'après, elle atterrit dans le volume et le fichier du dépôt reste intact (9 tests passés).
+Témoin : `scripts/tests/test_whisper_webui_configs_readonly.py` rejoue le routage des montages dans un bac à sable et y applique l'écriture de l'amont. Sur l'arbre d'avant la correction, l'écriture atteint le fichier du dépôt (7 tests en échec, dont « l'écriture de l'amont a atteint le fichier du dépôt ») ; sur l'arbre d'après, elle atterrit dans le volume et le fichier du dépôt reste intact (9 tests passés). Le même fichier exécute aussi `entrypoint.sh` sur des dossiers temporaires pour vérifier cette remise à la valeur versionnée.
 
 **Le témoin doit mesurer l'organe qui choisit la carte, pas seulement le masque.** Sur `comfyui-video`, `torch` rendait bien `RTX 3090` alors que le serveur venait de démarrer sur la 3080 Ti : `ComfyUI/main.py` recopie la valeur de `--cuda-device` dans `CUDA_VISIBLE_DEVICES`, en **remplaçant** le masque du conteneur, avant tout import de `torch`. L'argument attendu est donc l'identifiant `nvidia-smi` — pas une position dans le masque visible. La ligne qui tranche est celle du serveur (`Total VRAM` : `16384 MB` = 3080 Ti, `24576 MB` = 3090). L'entrypoint du service passe désormais cet identifiant tel quel et refuse de démarrer si le masque ne contient pas la carte visée ; le 28/11, avant ce correctif, le banc portait la surcharge `COMFYUI_EXTRA_ARGS="--cuda-device 1"` dans son `.env` local (argparse retient la dernière occurrence).
 
@@ -366,7 +395,7 @@ Le placement du 2026-11-24 reste tel quel. Pendant une réparation de l'embedder
 
 | Service | Hôte | Model | Quantization | Idle VRAM |
 |---------|------|-------|-------------|-----------|
-| comfyui-qwen | po-2023 | Qwen Image Edit 2509 | fp16 (fp8 checkpoint) | ~6-8 GB |
+| comfyui-qwen | po-2023 | Qwen-Image-Edit-2511 (édition) ; Qwen Image Edit 2509 (génération) | Q4_K_M GGUF (2511) ; fp8 (2509) | ~6-8 GB (relevé avec 2509) |
 | whisper-api | po-2023 | faster-whisper-large-v3-turbo | int8_float16 | ~4-6 GB |
 | demucs-api | po-2023 | htdemucs_ft | fp16 | ~4 GB |
 | vllm-zimage | po-2023 | Z-Image-Turbo | bfloat16 (fp8 opt via `VLLM_QUANTIZATION=fp8`) | ~5-10 GB |
