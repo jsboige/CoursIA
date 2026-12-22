@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e6fe22a794c37d10757ef618b973375227b92612
+csharp_sha: 7c37c6a46566e4a199465d9985b5d269c6f9937e
+content_python_sha: 94344bccd3021cf1ea2c162c6815608af52d8faef2389e1d84007b3f208bbcd7
+content_csharp_sha: 462ad44b32be064d99a62b04909dea1edde7e20f2383ac96503e39a6ef932675
+reason: 'statsmodels 0.15 : initialisation de Holt et du lissage simple nommée des
+  deux côtés, numpy.random importé par son nom côté C# ; les valeurs affichées ne
+  changent pas'
+audit_kind: manual

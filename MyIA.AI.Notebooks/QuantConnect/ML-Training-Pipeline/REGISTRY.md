@@ -1174,6 +1174,29 @@ overlays or vol conditioning on risk-based allocation. Vol-targeting achieves it
 risk target at ~zero Sharpe cost — keep as a *risk* overlay on production candidates
 (S3 HMM + S4 v2 Ridge KEEPERS), not as an alpha source.
 
+## Fenêtre de test perdue avec un `gap` : verdicts concernés (2026-12-22, #33563)
+
+Jusqu'au 22/12/2026, `WalkForwardSplitter` sans `train_size` rendait une fenêtre de test de moins que
+demandé dès que le `gap` dépassait l'arrondi du pas (toujours quand `gap >= n_splits`). La fenêtre perdue
+était la plus récente. Le découpeur est corrigé et prévient désormais quand il manque des fenêtres ; les
+verdicts ci-dessous datent d'avant et n'ont pas été rejoués. `gap=0` et `train_size` fixé donnaient déjà
+toutes les fenêtres : L4, Track B et les runs `train=500` ne sont pas concernés.
+
+| Verdict publié | Script | Réglage | Matériel | À rejouer |
+|---|---|---|---|---|
+| Panier POST-FIX, 18 BEATS / 32 FAILS | `train_classification.py`, lancé par `run_panier_baselines.py` | `n_splits=5, gap=5` | CPU | **Oui, en premier** : seul verdict de cette table qui annonce des BEATS, avec des écarts de 0,2 à 4 points |
+| M9 TFT, 0/6 BEATS | `train_tft.py` | `n_splits=5` par défaut, `gap=10` ; `docs/M9_TFT_VOL.md` et QCPipeline-13 comptent bien 4 fenêtres | GPU | Non en priorité : le verdict est déjà négatif |
+| L1 TSMOM, L1b TSMOM-CF, L2 dual momentum, NO BEATS | `L1_tsmom.py`, `L1b_tsmom_cf.py`, `L2_dual_momentum.py` | `n_splits=5, gap=21` | CPU | Non au titre de ce défaut : rien n'est appris, un découpage qui couvre toutes les dates leur convient mieux |
+| POST-FIX Verdict, lignes LSTM et Transformer, FAILS | script et `gap` non écrits dans le registre (`train_lstm.py` et `train_transformer.py` passent `gap=5` par défaut) | non écrit | GPU | Non en priorité : retrouver d'abord la commande ; le verdict est déjà négatif |
+
+Le lien entre le panier et `run_panier_baselines.py` vient de la docstring du script, pas du registre.
+D'autres scripts appellent le découpeur de la même façon sans qu'un verdict de ce registre leur soit
+rattaché : `run_stage1_feature_eng.py`, `run_stage2_patchtst_itransformer.py`, `run_volatility_dm_verdict.py`,
+`train_baselines_crypto_panier.py`, `train_dqn_rl.py`, `train_ensemble.py`, `train_gnn.py`,
+`train_recursive_multistep.py`, `train_volatility_garch_dl.py`, `train_volatility_regime.py` et
+`wf_framework/backtest.py`. Leurs prochains runs auront une fenêtre de plus que les anciens : ne pas
+comparer les deux sans le dire. Après un rejeu, remplacer le verdict et noter le nombre de fenêtres jugées.
+
 ## Anti-Bias Audit (2026-05-04)
 
 **WARNING: All checkpoints trained on SPY single-asset.** This creates bias toward US equity momentum.
