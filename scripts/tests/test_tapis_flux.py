@@ -2,6 +2,7 @@
 validation, dernier marqueur gagnant, et mesure de la part sur les fusions."""
 from __future__ import annotations
 
+import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 
 import tapis_flux as tf
+import tapis_simple
 import tapis_tampon as tt
 
 MAINTENANT = datetime(2026, 12, 22, 8, 0, tzinfo=UTC)
@@ -55,6 +57,36 @@ def test_le_tampon_ignore_un_marqueur_de_flux():
     d, journal = tt.decision(tt.evenements(29540, [commentaire(flux())]), ouverts={})
     assert d is None
     assert journal[0]["verdict"] == "ignore"
+
+
+def retenue(quand: str = "2026-12-21T18:00:00Z") -> str:
+    return "[TAMPON] lane myia-ai-01:CoursIA -- prochain: 2027-01-01 ; motif: densite du pool"
+
+
+def test_un_flux_pose_apres_une_retenue_ne_l_annule_pas():
+    # Un flux ne retient pas, et n'annule pas non plus : la retenue ecrite
+    # avant lui reste la decision du tampon.
+    fil = [commentaire(retenue(), "2026-12-21T10:00:00Z"),
+           commentaire(flux(), "2026-12-21T18:00:00Z")]
+    d, journal = tt.decision(tt.evenements(29540, fil), ouverts={})
+    assert d is not None and d["prochain"] == "2027-01-01"
+    assert [j["verdict"] for j in journal] == ["ignore", "lu"]
+
+
+def test_un_flux_pose_avant_une_retenue_ne_la_censure_pas():
+    fil = [commentaire(flux(), "2026-12-21T10:00:00Z"),
+           commentaire(retenue(), "2026-12-21T18:00:00Z")]
+    d, journal = tt.decision(tt.evenements(29540, fil), ouverts={})
+    assert d is not None and d["prochain"] == "2027-01-01"
+    assert [j["verdict"] for j in journal] == ["ignore", "lu"]
+
+
+def test_un_flux_qui_porte_un_champ_de_tampon_reste_un_tampon():
+    # Le flux n'ecarte que les marqueurs qui ne portent QUE un flux.
+    corps = "[TAMPON] lane myia-ai-01:CoursIA -- flux: 15 % ; motif: x ; prochain: 2027-01-01"
+    d, journal = tt.decision(tt.evenements(29540, [commentaire(corps)]), ouverts={})
+    assert d is not None and d["prochain"] == "2027-01-01"
+    assert [j["verdict"] for j in journal] == ["lu"]
 
 
 def test_le_dernier_marqueur_gagne():
@@ -164,3 +196,83 @@ def test_decisions_par_issue():
     d, journal = tf.decisions(par_issue, MAINTENANT)
     assert set(d) == {29540} and d[29540]["part"] == 15
     assert len(journal) == 1 and journal[0]["verdict"] == "lu"
+
+
+def test_une_echeance_accentuee_est_lue():
+    # Le marqueur est ecrit a la main : l'orthographe accentuee se lit aussi.
+    corps = ("[TAMPON] lane myia-ai-01:CoursIA -- flux: 15 % ; motif: densite ; "
+             "échéance: 2027-01-31")
+    d, _ = tf.decision(tf.evenements(29540, [commentaire(corps)]), MAINTENANT)
+    assert d is not None and d["echeance"] == "2027-01-31"
+
+
+def test_le_flux_expire_a_la_fin_de_son_dernier_jour():
+    d, _ = tf.decision(tf.evenements(29540, [commentaire(flux(echeance="2027-01-31"))]),
+                        datetime(2027, 1, 31, 23, 59, tzinfo=UTC))
+    assert d is not None and d["expire"] is False
+    d2, _ = tf.decision(tf.evenements(29540, [commentaire(flux(echeance="2027-01-31"))]),
+                         datetime(2027, 2, 1, 0, 0, tzinfo=UTC))
+    assert d2 is not None and d2["expire"] is True
+
+
+def test_une_mesure_sans_denominateur_est_impossible():
+    # 0 fusion sur 0 : la part n'est pas definie. Ce n'est pas « dans la part ».
+    declaration = {"part_pct": 0.15, "expire": False}
+    v = tf.verdict(declaration, {"part": 0.0, "fusions_du_flux": 0, "hors_bonus": 0})
+    assert v["etat"] == "impossible"
+
+
+def test_une_famille_inconnue_ne_conclut_pas():
+    declaration = {"part_pct": 0.15, "expire": False}
+    v = tf.verdict(declaration, {"part": 0.0, "fusions_du_flux": 0, "hors_bonus": 3},
+                   famille_complete=False)
+    assert v["etat"] == "famille_inconnue"
+
+
+# --- la mesure par la ligne de commande -------------------------------------------
+
+def _historique(monkeypatch, entrees: list[list], parents: dict | None) -> None:
+    """Branche l'historique et la table des parents (la table est None = illisible)."""
+    monkeypatch.setattr(tapis_simple, "store_dir", lambda: Path("."))
+    monkeypatch.setattr(tapis_simple, "lire_historique",
+                        lambda dossier: {"recentes": {i: e for i, e in enumerate(entrees)}})
+    monkeypatch.setattr(tapis_simple, "lister_parents", lambda *a, **k: parents)
+    monkeypatch.setattr(tf, "commentaires_gh", lambda n: [commentaire(flux())])
+
+
+def test_main_mesure_avec_la_famille_du_parent(monkeypatch, capsys):
+    # La famille vient de la table fille -> parent : sans elle, la mesure ne
+    # voit que l'issue declaree et conclut a tort « dans la part ».
+    maintenant = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _historique(monkeypatch, [[maintenant, [11], "myia-po-2023:CoursIA-2"]], {11: 10})
+    rc = tf.main(["--issue", "10", "--json"])
+    sortie = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    f = sortie["flux"][0]
+    assert f["cibles"] == [10, 11]
+    assert f["mesure"]["fusions_du_flux"] == 1
+    assert f["verdict"]["etat"] == "au_dessus"
+
+
+def test_main_dit_que_la_table_des_parents_est_illisible(monkeypatch, capsys):
+    maintenant = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _historique(monkeypatch, [[maintenant, [11], "myia-po-2023:CoursIA-2"]], None)
+    rc = tf.main(["--issue", "10", "--json"])
+    sortie = json.loads(capsys.readouterr().out)
+    assert rc == 2
+    assert sortie["famille_complete"] is False
+    assert sortie["flux"][0]["verdict"]["etat"] == "famille_inconnue"
+
+
+def test_main_signale_un_fil_illisible(monkeypatch, capsys):
+    _historique(monkeypatch, [], {11: 10})
+
+    def _panne(numero: int) -> list[dict]:
+        raise RuntimeError("reseau indisponible")
+
+    monkeypatch.setattr(tf, "commentaires_gh", _panne)
+    rc = tf.main(["--issue", "10"])
+    sortie = capsys.readouterr().out
+    assert rc == 2
+    assert "fil illisible : #10" in sortie
+    assert "aucun flux declare" not in sortie

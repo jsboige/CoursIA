@@ -3,7 +3,7 @@
 
 Un flux est un **tampon de type `flux: N%`** pose par un siege de coordination,
 avec un motif et une echeance, pour la densite ou un marathon : la ou le
-tapis refuse normally une **file profonde** (des grains hors du tirage), le
+tapis refuse normalement une **file profonde** (des grains hors du tirage), le
 flux l'autorise, et **la part qu'il occupe est mesuree sur les fusions**.
 
 Deux choses dans cette tranche, et une qui n'y est pas :
@@ -23,12 +23,14 @@ copie : `tapis_tampon.evenements()` lit les marqueurs `[TAMPON]`, et le flux
 en est un cas particulier (un tampon qui porte un champ `flux:`). La liste
 blanche des sieges qui posent un tampon est celle de `tapis_tampon` aussi.
 
-Un marqueur de flux **ne retient pas** l'issue : le tampon qui retient reste
-un tampon, avec `prochain:` / `cadence:` / `attend:` / `retire`. Un flux sans
-`prochain:` ni `cadence:` est donc ignore par `tapis_tampon.decision()`, et le
-tapis continue de tirer cette issue comme si le flux n'existait pas -- c'est
-exactement le comportement voulu : le flux **ajoute** de la profondeur, il ne
-retient rien.
+Un marqueur de flux **ne retient pas** l'issue : un flux qui porte un champ
+`flux:` et **aucun** champ de tampon (`prochain:` / `cadence:` / `attend:` /
+`retire`) n'est pas un tampon. `tapis_tampon.decision()` l'**ecarte** : il ne
+decide de rien, et pose *apres* une retenue il ne l'annule pas -- le tampon
+decide toujours. Un flux qui porte *aussi* un champ de tampon reste un
+tampon. Le tapis continue donc de tirer cette issue comme si le flux
+n'existait pas -- c'est exactement le comportement voulu : le flux **ajoute**
+de la profondeur, il ne retient rien.
 
 Usage :
     # une issue : la declaration lue dans son fil, et la part mesuree
@@ -38,8 +40,9 @@ Usage :
     # la part seule, sur une fenetre de 48 h
     python scripts/coordination/tapis_flux.py --issue 29540 --fenetre 48
 
-Sortie : 0 = mesure produite ; 2 = erreur d'invocation (aucun flux declare,
-fil illisible, ou mesure impossible).
+Sortie : 0 = mesure produite et concluante ; 2 = erreur d'invocation (aucun
+flux declare, fil illisible) ou mesure impossible (denominateur nul, famille
+inconnue).
 """
 from __future__ import annotations
 
@@ -59,12 +62,11 @@ except ImportError:  # pragma: no cover - chemin de paquet
 
 DEPOT = "jsboige/CoursIA"
 
-#: Le champ qui fait d'un tampon un flux : ``flux: 15%``.
-_FLUX_RE = re.compile(r"\bflux\s*:\s*(\d{1,3})\s*%", re.IGNORECASE)
 #: L'echeance du flux : ``echeance: 2027-01-31``. Le tampon du plan ecrit
 #: ``prochain:`` pour la retenue ; un flux a la sienne, sinon la levee est
-#: jamais mesuree.
-_ECHEANCE_RE = re.compile(r"\becheance\s*:\s*(\d{4})-(\d{2})-(\d{2})", re.IGNORECASE)
+#: jamais mesuree. L'orthographe accentuee est acceptee aussi : le marqueur
+#: est ecrit a la main, par un humain.
+_ECHEANCE_RE = re.compile(r"\b[eé]ch[eé]ance\s*:\s*(\d{4})-(\d{2})-(\d{2})", re.IGNORECASE)
 #: La part maximale : au-dela, le marqueur est illisible (une faute de frappe).
 _PART_MAX = 100
 
@@ -93,12 +95,11 @@ def evenements(numero: int, commentaires: list[dict]) -> list:
     ordre, meme decoration ; seule la selection change.
     """
     return [e for e in tapis_tampon.evenements(numero, commentaires)
-            if _FLUX_RE.search(e.reste)]
+            if tapis_tampon.part_flux(e.reste) is not None]
 
 
 def _part(reste: str) -> int | None:
-    m = _FLUX_RE.search(reste)
-    return int(m.group(1)) if m else None
+    return tapis_tampon.part_flux(reste)
 
 
 def _echeance(reste: str) -> tuple[str | None, str | None]:
@@ -153,7 +154,9 @@ def decision(evts: list, maintenant: datetime) -> tuple[dict | None, list[dict]]
     d: dict = {"source": "flux", "lane": dernier.lane, "quand": _iso(dernier.quand),
                "part": part, "part_pct": round(part / 100, 4), "motif": motif,
                "echeance": echeance}
-    d["expire"] = _dt(echeance + "T00:00:00Z") < maintenant
+    # Le flux est valable *jusqu'au* jour d'echeance inclus : il expire a la
+    # fin de ce jour, pas a son commencement.
+    d["expire"] = (_dt(echeance + "T00:00:00Z") + timedelta(days=1)) <= maintenant
     return d, [_journal(dernier.numero, dernier, "lu",
                         f"flux declare a {part} % jusqu'au {echeance}"
                         + (" (echeance passee)" if d["expire"] else ""))]
@@ -224,24 +227,38 @@ def famille(parents: dict[int, int | None], numero: int) -> set[int]:
     return cibles
 
 
-def verdict(declaration: dict, mesure: dict) -> dict:
+def verdict(declaration: dict, mesure: dict, *, famille_complete: bool = True) -> dict:
     """Le verdict : la part mesuree tient-elle sous la part declaree ?
 
     Une part mesuree **au-dessus** de la part declaree n'est pas un echec de
     mesure : c'est le signal que le flux occupe plus que sa part -- il faut
     alors reduire la profondeur ou lever la declaration.
+
+    Deux etats de non-conclusion, qu'on ne confond jamais avec « dans la
+    part » :
+
+    - ``impossible`` : le denominateur est nul (0 fusion sur 0) -- la part
+      n'est pas definie, la mesure n'a pas produit de nombre ;
+    - ``famille_inconnue`` : la table des parents est illisible, la famille du
+      flux n'est pas connue -- la part mesuree est un **minimum**, on ne peut
+      pas conclure qu'elle tient sous la part declaree.
     """
     declaree = declaration.get("part_pct") or 0.0
     mesuree = mesure.get("part") or 0.0
     if declaration.get("expire"):
         etat = "expire"
+    elif not mesure.get("hors_bonus"):
+        etat = "impossible"
     elif mesuree > declaree:
         etat = "au_dessus"
+    elif not famille_complete:
+        etat = "famille_inconnue"
     else:
         etat = "dans_la_part"
     return {"etat": etat, "part_declaree": declaree, "part_mesuree": mesuree,
             "fusions_du_flux": mesure.get("fusions_du_flux", 0),
-            "hors_bonus": mesure.get("hors_bonus", 0)}
+            "hors_bonus": mesure.get("hors_bonus", 0),
+            "famille_complete": famille_complete}
 
 
 # --- la lecture du fil ----------------------------------------------------------
@@ -278,15 +295,30 @@ def main(argv: list[str] | None = None) -> int:
 
     maintenant = datetime.now(UTC)
     try:
-        from tapis_simple import lire_historique, store_dir  # noqa: PLC0415 - cycle evite
+        # noqa: PLC0415 - cycle evite (tapis_simple importe ce module)
+        from tapis_simple import lister_parents, lire_historique, store_dir
 
         dossier = store_dir()
         etat = lire_historique(dossier)
-        parents = dict(etat.get("parents") or {})
         recentes = etat.get("recentes") or {}
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"historique illisible : {exc}", file=sys.stderr)
         return 2
+
+    # La famille d'un flux (les filles de l'issue declaree) vient de la table
+    # fille -> parent des issues ouvertes -- `lire_historique` ne la rend pas.
+    # Table illisible : la famille n'est pas connue, la part mesuree sera un
+    # minimum, et le verdict le dira (famille_inconnue) au lieu de conclure.
+    try:
+        table = lister_parents()
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
+        table = None
+        print(f"table des parents illisible : {exc}", file=sys.stderr)
+    parents = dict(table) if table is not None else {}
+    famille_complete = table is not None
+    if not famille_complete:
+        print("table des parents illisible : la famille du flux n'est pas connue, "
+              "la part mesuree sera un minimum", file=sys.stderr)
 
     par_issue: dict[int, list[dict]] = {}
     pannes: list[dict] = []
@@ -299,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
     declarations, journal = decisions(par_issue, maintenant)
 
     sortie = {"mesure_a": _iso(maintenant), "fenetre": args.fenetre,
+              "famille_complete": famille_complete,
               "flux": [], "journal": journal, "pannes": pannes}
     for numero in args.issue:
         declaration = declarations.get(numero)
@@ -306,15 +339,18 @@ def main(argv: list[str] | None = None) -> int:
             continue
         cibles = famille(parents, numero)
         mesure = mesurer_part(recentes, maintenant, args.fenetre, cibles)
-        v = verdict(declaration, mesure)
+        v = verdict(declaration, mesure, famille_complete=famille_complete)
         sortie["flux"].append({"issue": numero, "declaration": declaration,
                                "cibles": sorted(cibles), "mesure": mesure, "verdict": v})
 
     if args.json:
         print(json.dumps(sortie, ensure_ascii=False, indent=1))
     else:
+        for panne in pannes:
+            print(f"fil illisible : #{panne['numero']} ({panne['cause']})")
         if not sortie["flux"]:
-            print("aucun flux declare sur ces issues")
+            if not pannes:
+                print("aucun flux declare sur ces issues")
         for f in sortie["flux"]:
             d, v = f["declaration"], f["verdict"]
             print(f"#{f['issue']} : flux de {d['part']} % jusqu'au {d['echeance']} "
@@ -322,7 +358,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    mesure sur {args.fenetre} h : {v['fusions_du_flux']} fusions sur "
                   f"{v['hors_bonus']} hors bonus = {v['part_mesuree']:.1%} "
                   f"(declare {v['part_declaree']:.0%}) -> {v['etat']}")
-    return 0 if sortie["flux"] else 2
+            if v["etat"] == "famille_inconnue":
+                print("    famille inconnue : la part mesuree est un minimum, "
+                      "on ne peut pas conclure")
+            if v["etat"] == "impossible":
+                print("    mesure impossible : aucune fusion hors bonus sur la fenetre")
+    if not sortie["flux"] or pannes:
+        return 2
+    if any(f["verdict"]["etat"] in ("impossible", "famille_inconnue")
+           for f in sortie["flux"]):
+        return 2
+    return 0
 
 
 if __name__ == "__main__":  # pragma: no cover
