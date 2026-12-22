@@ -65,6 +65,8 @@ def has_purpose_statement(markdown: str) -> bool:
             candidate = following.strip()
             if not candidate:
                 continue
+            if candidate.startswith("#"):
+                break
             if candidate.startswith(("-", "*", "+")):
                 candidate = candidate[1:].strip()
             if len(re.findall(r"\w+", candidate, flags=re.UNICODE)) >= 3:

@@ -33,6 +33,9 @@ def test_objective_sentence_before_first_code_passes() -> None:
 
 def test_objectifs_heading_requires_an_actual_statement() -> None:
     assert not checker.has_purpose_statement("## Objectifs d'apprentissage")
+    assert not checker.has_purpose_statement(
+        "## Objectifs d’apprentissage\n\n## Exercices pratiques de programmation"
+    )
     assert checker.has_purpose_statement(
         "## Objectifs d'apprentissage\n\n- Comprendre les graphes et leurs contraintes."
     )
