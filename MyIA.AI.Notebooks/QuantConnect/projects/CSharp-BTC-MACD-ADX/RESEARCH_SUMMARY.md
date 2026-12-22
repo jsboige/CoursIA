@@ -344,7 +344,7 @@ Le notebook génère:
 
 ---
 
-**Notebook créé**: `research_robustness.ipynb`
+**Notebook créé**: `QCProjet-01-Research-Robustness-Python.ipynb`
 
 **Execution**: En cours...
 
