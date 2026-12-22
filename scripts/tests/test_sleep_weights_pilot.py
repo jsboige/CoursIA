@@ -15,6 +15,7 @@ Aucun test n'ecrit dans le depot : les `runs` synthetiques vivent en memoire.
 
 from __future__ import annotations
 
+import argparse
 import ast
 import hashlib
 import importlib.util
@@ -485,6 +486,12 @@ class TestSondes:
     def test_extension_refuse_moins_que_le_scelle(self, sonde, toy) -> None:
         with pytest.raises(ValueError):
             sonde.etendre_apprentissage(toy.generer_taches(1000)[0], 1000, 4)
+
+    def test_sans_option_le_sujet_est_celui_du_protocole(self, sonde, toy) -> None:
+        scelle = toy.Config()
+        assert sonde.sujet(argparse.Namespace(d_model=64, layers=2)) == scelle
+        elargi = sonde.sujet(argparse.Namespace(d_model=128, layers=4))
+        assert (elargi.d_model, elargi.n_layers, elargi.d_ff) == (128, 4, 256)
 
     def test_un_point_de_courbe_vaut_un_entrainement_de_meme_longueur(self, sonde, toy) -> None:
         cfg = toy.Config()

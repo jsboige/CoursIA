@@ -19,6 +19,10 @@ Deux sondes :
   * `wake` : a partir d'une base enregistree, la sequence de veilles du bras
     `seq` (adaptateurs rapides seuls), meme releve.
 
+`--d-model` et `--layers` sondent la capacite du sujet (FFN de deux fois la
+largeur, comme le sujet scelle) ; sans eux, le sujet est celui du protocole.
+Une base se relit avec les memes valeurs que celles qui l'ont produite.
+
 Une courbe vaut toute une grille : le tirage des lots ne depend que de la
 graine, et une evaluation ne consomme aucun alea. Le point releve au pas `P`
 est donc celui qu'un entrainement de `P` pas aurait rendu.
@@ -65,6 +69,11 @@ import torch  # noqa: E402
 
 GRAINE_PILOTE = 1000
 PAR_COUPLE_SCELLE = 8
+
+
+def sujet(args: argparse.Namespace) -> Config:
+    """Configuration scellee, sauf la largeur et le nombre de couches quand la sonde les change."""
+    return Config(d_model=args.d_model, n_layers=args.layers, d_ff=2 * args.d_model)
 
 
 def etendre_apprentissage(t0: Tache, graine: int, par_couple: int) -> Items:
@@ -119,7 +128,7 @@ def _entete(args: argparse.Namespace) -> dict:
 
 
 def sonder_pre(args: argparse.Namespace) -> dict:
-    cfg = Config()
+    cfg = sujet(args)
     t0 = generer_taches(GRAINE_PILOTE, cfg)[0]
     train = etendre_apprentissage(t0, GRAINE_PILOTE, args.per_pair)
     val, test = encoder(t0.val, t0.correspondance), encoder(t0.test_id, t0.correspondance)
@@ -127,7 +136,10 @@ def sonder_pre(args: argparse.Namespace) -> dict:
     torch.manual_seed(graine_de(f"base/{GRAINE_PILOTE}"))
     modele = ModeleTroisNiveaux(cfg)
     fixer_trainable(modele, modele.params_base())
-    rapport = _entete(args) | {"enonces_apprentissage": int(train.ids.shape[0])}
+    rapport = _entete(args) | {
+        "enonces_apprentissage": int(train.ids.shape[0]),
+        "parametres_base": sum(p.numel() for p in modele.params_base()),
+    }
     debut = time.perf_counter()
 
     def releve(pas: int, perte_moyenne: float) -> None:
@@ -150,7 +162,7 @@ def sonder_pre(args: argparse.Namespace) -> dict:
 
 
 def sonder_veille(args: argparse.Namespace) -> dict:
-    cfg = Config()
+    cfg = sujet(args)
     encodees = preparer(generer_taches(GRAINE_PILOTE, cfg))
     modele = ModeleTroisNiveaux(cfg)
     torch.manual_seed(graine_de(f"{GRAINE_PILOTE}/commun"))
@@ -186,6 +198,8 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--batch", type=int, default=lot)
         s.add_argument("--every", type=int, default=every)
         s.add_argument("--lr", type=float, default=3e-3)
+        s.add_argument("--d-model", type=int, default=Config().d_model)
+        s.add_argument("--layers", type=int, default=Config().n_layers)
         s.add_argument("--threads", type=int, default=4)
         s.add_argument("--seed", type=int, default=GRAINE_PILOTE)
         s.add_argument("--out", type=pathlib.Path, required=True)
