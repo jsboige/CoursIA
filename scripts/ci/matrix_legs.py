@@ -89,7 +89,7 @@ def resolve_declared_limit(name: str | None, limits: Mapping[str, int]) -> int |
 
 # --- jambes jugees par un lot (#25510) --------------------------------------------------
 
-#: Statut de commit pose par `lot_reel.py` sur chaque tete testee dans un lot.
+#: Statut de commit pose sur chaque tete testee dans un lot (organe du lot, #33539).
 CONTEXTE_DU_LOT = "Lot (tests mutualises)"
 #: Jobs de `scripts-tests.yml` qu'un lot joue a la place de la PR, sans leur suffixe.
 JOBS_DU_LOT = frozenset({"Scripts Tests (CPU)", "qc-mcp-lite suite", "ADK runtime contracts"})
