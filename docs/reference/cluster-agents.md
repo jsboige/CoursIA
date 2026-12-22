@@ -10,7 +10,7 @@ Ce document décrit ce qui change peu. **Il ne porte pas l'état vivant** : qui 
 
 | Question | Source |
 |---|---|
-| Qui occupe quel GPU, jusqu'à quand | ledger `gpu-reservation` de `scripts/coordination/debt_ledger.py` (dashboard `CoursIA-gpu-reservation-ledger`, ligne `<machine>#gpu<n>`) |
+| Qui occupe quel GPU, jusqu'à quand | ledger `gpu-reservation` de `scripts/coordination/ledger/debt_ledger.py` (dashboard `CoursIA-gpu-reservation-ledger`, ligne `<machine>#gpu<n>`) |
 | Quelles lanes sont actives | `roosync_dashboard(action:"list")`, puis la lecture des clés concernées |
 | Quelles machines sont en ligne | `roosync_inventory(type:"machines")` |
 | Quelles lanes peuvent émettre un dossier de prévalidation | `QUALIFYING_LANES` dans `scripts/check_adjoint_prevalidation.py` |

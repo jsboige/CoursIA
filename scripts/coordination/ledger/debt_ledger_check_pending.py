@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """La couche de DECISION de la commande `check_pending`, en fonctions PURES.
 
-`scripts/coordination/debt_ledger.py` garde ce qui parle au monde -- le
+`scripts/coordination/ledger/debt_ledger.py` garde ce qui parle au monde -- le
 disque, le depot git, l'horloge, le journal. Ce module garde ce que la
 commande DECIDE :
 
@@ -38,7 +38,7 @@ d'entree, et le seul a parler au disque, au depot git, a l'horloge et au
 journal.
 
 Les VERDICTS sont construits par le module voisin
-`scripts/coordination/debt_ledger_gate.py` : une seule definition, deux
+`scripts/coordination/ledger/debt_ledger_gate.py` : une seule definition, deux
 consommateurs (l'organe et ce module). Ce module est donc charge comme ses
 freres, depuis `scripts/coordination/` -- le repertoire est deja sur la
 `sys.path`, pose par l'organe et par les tests.

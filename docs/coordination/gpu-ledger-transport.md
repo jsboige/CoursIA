@@ -6,7 +6,7 @@ Ce document décrit une capacité technique : le transport des observations du l
 
 ## Publication sur une branche dédiée
 
-La sous-commande `publish --git` de `scripts/coordination/debt_ledger.py` publie les observations du spool local sur la branche `ops/gpu-ledger`, nom porté par `GIT_LEDGER_BRANCH`. L'écriture effective demande `--emit` ; sans cette option, la commande est un dry-run.
+La sous-commande `publish --git` de `scripts/coordination/ledger/debt_ledger.py` publie les observations du spool local sur la branche `ops/gpu-ledger`, nom porté par `GIT_LEDGER_BRANCH`. L'écriture effective demande `--emit` ; sans cette option, la commande est un dry-run.
 
 Le transport est en ajout seul : chaque machine publie dans `gpu-reservation/<machine>.jsonl`, avec une ligne par observation. Les lignes existantes sont conservées et les nouvelles enveloppes sont ajoutées ; les observations déjà présentes sont dédupliquées par `observation_id`. Une machine ne peut publier que dans son propre fichier, et le commit est refusé avant poussée s'il touche un autre chemin.
 

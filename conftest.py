@@ -14,7 +14,7 @@ supprime a la fin de la session.
 
 **Pourquoi pas dans le depot** (`<rootdir>/.tmp/pytest`) : le ledger de
 dette REFUSE un repertoire d'etat a l'interieur d'un arbre git
-(`REPO_PATH_REFUSED`, `scripts/coordination/debt_ledger.py` -- « ledger
+(`REPO_PATH_REFUSED`, `scripts/coordination/ledger/debt_ledger.py` -- « ledger
 state is not repo content »). Les tests du ledger utilisent `tmp_path`
 comme repertoire d'etat : un scratch ancre dans le depot fait echouer 32 de
 ces tests. Mesure sur cette machine, `pytest scripts/tests/test_debt_ledger.py` :

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """La couche de LECTURE du registre de dette, en fonctions PURES.
 
-`scripts/coordination/debt_ledger.py` garde ce qui parle au monde -- le
+`scripts/coordination/ledger/debt_ledger.py` garde ce qui parle au monde -- le
 disque, le depot git, l'horloge, le journal. Ce module garde ce qui se
 LIT : la FORME d'une enveloppe, la VALIDATION d'une observation, et la
 LECTURE d'un export de journal.

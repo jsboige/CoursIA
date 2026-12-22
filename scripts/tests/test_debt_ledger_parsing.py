@@ -26,19 +26,19 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 import debt_ledger_parsing as parsing  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-MODULE_PATH = HERE.parent / "coordination" / "debt_ledger_parsing.py"
-ORGAN_PATH = HERE.parent / "coordination" / "debt_ledger.py"
+MODULE_PATH = HERE.parent / "coordination" / "ledger" / "debt_ledger_parsing.py"
+ORGAN_PATH = HERE.parent / "coordination" / "ledger" / "debt_ledger.py"
 PLAFOND_PATH = (
     HERE.parent
     / "ci"
     / "script_size_ceilings.d"
-    / "scripts+coordination+debt_ledger_parsing.py.json"
+    / "scripts+coordination+ledger+debt_ledger_parsing.py.json"
 )
 
 
@@ -747,7 +747,7 @@ def test_le_module_est_a_la_hauteur_de_son_plafond():
     plafond = json.loads(PLAFOND_PATH.read_text(encoding="utf-8"))
     mesure = len(MODULE_PATH.read_text(encoding="utf-8").splitlines())
     assert plafond["lines"] == mesure
-    assert plafond["path"] == "scripts/coordination/debt_ledger_parsing.py"
+    assert plafond["path"] == "scripts/coordination/ledger/debt_ledger_parsing.py"
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """La couche de DECISION de la REDUCTION du registre, en fonctions PURES.
 
-`scripts/coordination/debt_ledger.py` garde ce qui parle au monde -- le
+`scripts/coordination/ledger/debt_ledger.py` garde ce qui parle au monde -- le
 disque, l'horloge, le journal. Ce module garde ce qui se DECIDE : le refus
 d'un registre inconnu, la fusion de la configuration, le contrat du
 checkpoint (fail-CLOSED), l'ordre des lignes, la detection du rejeu, la

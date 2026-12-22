@@ -80,7 +80,7 @@ def test_call_site_passes_the_utf8_env():
     - **A** la phase claims ne lance plus AUCUN enfant -- ni
       `subprocess.run`, ni `_run_bounded` ;
     - **B** tout enfant PYTHON encore lance par le module (le gate GPU
-      lit `scripts/coordination/debt_ledger.py`) porte l'env UTF-8. Un
+      lit `scripts/coordination/ledger/debt_ledger.py`) porte l'env UTF-8. Un
       `gh` n'en a pas besoin : c'est le PARENT qui decode, et
       `encoding="utf-8"` suffit.
 

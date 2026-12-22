@@ -25,14 +25,14 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 import debt_ledger_reduce as reduce  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-MODULE_PATH = HERE.parent / "coordination" / "debt_ledger_reduce.py"
-ORGAN_PATH = HERE.parent / "coordination" / "debt_ledger.py"
+MODULE_PATH = HERE.parent / "coordination" / "ledger" / "debt_ledger_reduce.py"
+ORGAN_PATH = HERE.parent / "coordination" / "ledger" / "debt_ledger.py"
 
 
 # --- les entrees REELLES -----------------------------------------------------

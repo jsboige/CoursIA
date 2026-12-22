@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for ``scripts/coordination/debt_ledger.py`` -- the shared debt ledger.
+"""Tests for ``scripts/coordination/ledger/debt_ledger.py`` -- the shared debt ledger.
 
 The ledger is an append-only journal carried by a DEDICATED RooSync workspace
 dashboard; the reducer is the only place where the journal is folded into state,
@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 

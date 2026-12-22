@@ -568,7 +568,7 @@ def test_defaut_de_production_48_go():
 
 # --- Garde GPU (#22456) : gate + reservation ledger --------------------------
 #
-# Hermeticite : l'appel a l'organe scripts/coordination/debt_ledger.py est
+# Hermeticite : l'appel a l'organe scripts/coordination/ledger/debt_ledger.py est
 # remplace par un faux injecte par monkeypatch -- aucun sous-processus de
 # l'organe, aucun reseau, aucun depot du parc touche, aucun git invoque.
 # Seul l'enfant trivial (python -c local) tourne reellement.
