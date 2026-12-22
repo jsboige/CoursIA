@@ -17,7 +17,7 @@ Ce module ne remplace pas L1 : il l'entoure d'une ABLATION a quatre configuratio
 qui isole la contribution de chaque correctif -- un TSMOM-CF complet qui battrait
 la baseline ne dirait pas LEQUEL des trois leviers porte l'effet.
 
-    A  sign      + close-to-close + 1/N     (= L1, controle de reproduction)
+    A  sign      + close-to-close + 1/N     (les trois choix de L1)
     B  t-stat    + close-to-close + 1/N     (levier 1 seul)
     C  t-stat    + Yang-Zhang     + 1/N     (leviers 1+2)
     D  t-stat    + Yang-Zhang     + CF      (TSMOM-CF complet)
@@ -39,26 +39,22 @@ pas l'un l'autre :
     (cf #10938/#10956 : `loss_fn="linear"` est un controle de biais, jamais la
     jambe de precision d'un verdict).
 
-CE QUE LES GRAINES PERTURBENT -- et pourquoi ce n'est pas ce que fait L1
------------------------------------------------------------------------
-`L1_tsmom.py:124` construit `rng = np.random.default_rng(seed)` et ne s'en sert
-jamais ; sa boucle buy-and-hold (l. 233) n'en construit meme pas. Le splitter
-walk-forward etant deterministe, les quatre graines de L1 rendent des nombres
-IDENTIQUES : l'ecart-type inter-graines y vaut 0, donc `t_stat = delta/0 -> 0`,
-donc la clause `t_stat >= 2.0` de son gate rend le verdict BEATS structurellement
-inatteignable. Son gate multi-graines ne mesure rien.
+CALENDRIER
+----------
+Le panier melange des actions (5 jours par semaine) et des cryptos (7 jours).
+Tout se calcule sur les jours de bourse (ceux ou SPY a un cours), via
+`align_trading_calendar` : 252 lignes valent douze mois, et le mouvement d'un
+week-end entre dans le rendement du jour de bourse suivant.
 
-Ici la graine tire une VUE du probleme, et la meme vue sert au modele et a sa
-baseline (comparaison appariee) :
+CE QUE LES GRAINES PERTURBENT
+-----------------------------
+Le splitter walk-forward est deterministe : sans tirage, toutes les graines
+rendraient les memes nombres et le sigma du gate vaudrait 0. La graine tire donc
+une VUE du probleme, et la meme vue (memes actifs, memes dates) sert au modele
+et a sa baseline (comparaison appariee) :
 
   * un sous-panier de PANEL_FRACTION des symboles, sans remise ;
-  * un decalage d'origine de 0 a MAX_ORIGIN_OFFSET jours ouvres.
-
-Ce sont deux perturbations de robustesse usuelles, et elles produisent une
-dispersion REELLE : le sigma du gate redevient une mesure. Le defaut de L1 est
-signale a part -- ce module ne le corrige pas chez lui (hors scope, cf principe 3
-du CLAUDE.md : signaler le mauvais code decouvert, le traiter en sujet separe).
-Les deux defauts de L1 sont mesures et suivis dans l'issue #14470.
+  * un decalage d'origine de 0 a MAX_ORIGIN_OFFSET jours de bourse.
 
 Usage :
     python L1b_tsmom_cf.py
@@ -79,7 +75,13 @@ CHECKPOINTS_DIR = SCRIPTS_DIR.parent / "checkpoints" / "l1b_tsmom_cf"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from panier_loader import PANIER_GROUPS, get_panier_symbols, load_panier  # noqa: E402
+from panier_loader import (  # noqa: E402
+    CALENDAR_REFERENCE,
+    PANIER_GROUPS,
+    align_trading_calendar,
+    get_panier_symbols,
+    load_panier,
+)
 from walk_forward import WalkForwardSplitter  # noqa: E402
 from transaction_costs import TransactionCostModel  # noqa: E402
 from baselines import sharpe_from_returns  # noqa: E402
@@ -88,7 +90,7 @@ from dm_test import diebold_mariano_test  # noqa: E402
 ALL_SYMBOLS = get_panier_symbols()
 CRYPTO_SYMBOLS = set(PANIER_GROUPS.get("crypto", []))
 
-# Cost models -- identiques a L1_tsmom.py, pour que la comparaison A-vs-L1 tienne.
+# Cost models -- memes parametres que L1_tsmom.py.
 EQUITY_COST = TransactionCostModel(
     commission_bps=1.0, bid_ask_spread_bps=2.0,
     market_impact_coeff=0.05, daily_volume=5_000_000, slippage_bps=2.0,
@@ -240,8 +242,32 @@ def correlation_factor(signals: pd.DataFrame, returns: pd.DataFrame,
 # Pre-calcul -- une seule passe par symbole, reutilisee par les 4 configs
 # --------------------------------------------------------------------------
 
+def align_ohlc(panier: dict) -> dict:
+    """Barres OHLC de chaque actif sur les jours de bourse (ceux de SPY).
+
+    Chaque champ passe par `align_trading_calendar` ; rien n'est rempli avant la
+    premiere cotation d'un actif. Pour une crypto, le mouvement du week-end entre
+    dans le rendement du jour de bourse suivant (saut overnight de Yang-Zhang).
+    """
+    fields = ("Open", "High", "Low", "Close")
+    aligned = {
+        f: align_trading_calendar(
+            pd.DataFrame({sym: df[f] for sym, df in panier.items()}).sort_index())
+        for f in fields
+    }
+    return {sym: pd.DataFrame({f: aligned[f][sym] for f in fields})
+                 .dropna(subset=["Close"])
+            for sym in panier}
+
+
 def precompute(panier: dict) -> dict:
-    """Signaux et volatilites des deux variantes, alignes sur un index commun."""
+    """Signaux, volatilites et rendements sur les jours de bourse.
+
+    Signaux et volatilites se calculent APRES alignement, pour que 252 lignes
+    valent douze mois et que sqrt(252) annualise juste pour tous les actifs,
+    cryptos comprises.
+    """
+    panier = align_ohlc(panier)
     symbols = [s for s in ALL_SYMBOLS if s in panier]
     frames = {"close": {}, "sign": {}, "tstat": {}, "yz": {}, "c2c": {}}
     for sym in symbols:
@@ -288,21 +314,14 @@ def build_positions(pre: dict, config: dict, symbols: list,
     La position est `signal * (vol_cible / vol_estimee)`, clippee sur [-1, +1]
     comme dans l'article, puis multipliee par CF si l'allocation le demande.
 
-    REBALANCEMENT -- ce parametre decide le verdict, il n'est pas cosmetique.
-    Le TSMOM de Moskowitz (2012) comme celui de Baltas & Kosowski (2017) sont
-    des strategies a rebalancement MENSUEL. Une position gardee telle quelle
-    entre deux dates de rebalancement ne coute rien ; recalculee chaque jour,
-    elle derive avec la volatilite estimee et se refacture chaque jour.
-    Mesure sur notre panier (26 symboles, 5 graines, 2015-2026) : le notionnel
-    deplace par jour passe de 3,5-4,6 en journalier a 0,10-0,13 en mensuel, un
-    facteur 31 a 37. C'est assez pour retourner le SIGNE du Sharpe net : les memes
-    quatre configurations rendent -0,43 a -0,56 en journalier et +0,35 a +0,45
-    en mensuel. Le verdict contre la baseline reste NO BEATS dans les deux cas,
-    mais pour deux raisons opposees -- en journalier les couts mangeaient un
-    brut positif, en mensuel la strategie est simplement en dessous du
-    buy-and-hold (Sharpe 1,06 sur un panier a dominante actions).
-    Tester l'article a une frequence qu'il n'emploie pas ne serait pas un test
-    de l'article. Le journalier reste disponible en sensibilite (--rebalance).
+    REBALANCEMENT -- ce parametre pese sur le Sharpe net, il n'est pas
+    cosmetique. Le TSMOM de Moskowitz (2012) comme celui de Baltas & Kosowski
+    (2017) sont des strategies a rebalancement MENSUEL. Une position gardee telle
+    quelle entre deux dates de rebalancement ne coute rien ; recalculee chaque
+    jour, elle derive avec la volatilite estimee et se refacture chaque jour
+    (mesures dans `docs/L1b_tsmom_cf.md`). Tester l'article a une frequence qu'il
+    n'emploie pas ne serait pas un test de l'article. Le journalier reste
+    disponible en sensibilite (--rebalance).
     """
     sig_df = pre[config["signal"]][symbols]
     vol_df = pre[config["vol"]][symbols]
@@ -346,24 +365,14 @@ def _walk_forward_returns(pos, ret, cost_rate: float,
                           n_splits: int, gap: int) -> dict:
     """Rendements OOS bruts / nets, turnover et ordres, concatenes sur les folds.
 
-    COUT PROPORTIONNEL AU TURNBOVER -- et pourquoi ce n'est pas ce que fait L1.
+    COUT PROPORTIONNEL AU TURNOVER : le cout d'un rebalancement suit la TAILLE
+    du deplacement, `|delta position| * cout_unitaire`, comme dans `L1_tsmom.py`.
 
-    `L1_tsmom.py:158-173` compte un ordre des que la position bouge
-    (`pos_changes > 0`) puis facture un aller-retour sur 100 % du notionnel :
-    `trades_per_day * 2 * cost_per_trade / n_assets`. Or la position est
-    `signal * vol_cible / vol_estimee` : la volatilite estimee derive tous les
-    jours, donc la position bouge tous les jours, donc CHAQUE actif est facture
-    tous les jours comme s'il etait entierement liquide et rachete. Mesure sur
-    notre panier (config A, graine 0) : 13,5 "ordres" par jour pour 21 actifs,
-    Sharpe brut +0,573 -> net -5,59. Le -5,59 ne mesure pas la strategie, il
-    mesure la facturation.
-
-    Le cout reel d'un rebalancement est proportionnel a la TAILLE du deplacement :
-    `|delta position| * cout_unitaire`. C'est la convention retenue ici.
-
-    La convention de L1 est conservee en colonne `net_l1_convention`, non pour
-    l'utiliser mais pour que l'ecart reste chiffre : c'est la preuve du defaut,
-    et elle appartient au dossier plutot qu'a une affirmation.
+    La convention d'un aller-retour sur 100 % du notionnel par ligne touchee est
+    conservee en colonne `net_l1_convention`, a titre de diagnostic : la position
+    `signal * vol_cible / vol_estimee` bouge tous les jours, donc cette
+    convention refacture chaque ligne chaque jour et mesure la facturation plus
+    que la strategie.
     """
     n_assets = pos.shape[1]
     gross_all, net_all, net_l1_all, turnover_all, trades_all = [], [], [], [], []
@@ -431,13 +440,17 @@ def run_config(pre: dict, config: dict, seeds: list, n_splits: int = 5,
 
 def run_buyhold_baseline(pre: dict, seeds: list,
                          n_splits: int = 5, gap: int = 21) -> dict:
-    """Buy-and-hold equal-weight, sur EXACTEMENT les vues tirees par les graines."""
+    """Buy-and-hold equal-weight, sur EXACTEMENT les vues tirees par les graines.
+
+    Une vue, c'est un sous-panier ET des dates : la baseline prend les dates que
+    `build_positions` rend au modele (apres la chauffe des signaux, puis apres le
+    decalage d'origine), sinon les folds des deux jambes ne couvrent pas les memes
+    periodes. Ces dates sont communes aux quatre configurations.
+    """
     seed_results = []
     for seed in seeds:
         symbols, offset = seed_view(pre, seed)
-        fwd = pre["fwd"][symbols].dropna(how="all")
-        if offset:
-            fwd = fwd.iloc[offset:]
+        _, fwd = build_positions(pre, CONFIGS["A_sign_c2c_eqw"], symbols, offset)
         ret_arr = fwd.to_numpy(dtype=float)
 
         fold = []
@@ -463,10 +476,9 @@ def run_buyhold_baseline(pre: dict, seeds: list,
 def compute_verdict(cfg_results: dict, bh_results: dict) -> dict:
     """Gate Sharpe de la regle C -- meme forme que `L1_tsmom.compute_verdict`.
 
-    A la difference de L1, `std_net_sharpe` y est une VRAIE dispersion : les
-    graines tirent des vues distinctes (cf le docstring du module). Un
-    `edge_sigma` nul signalerait donc un probleme, la ou chez L1 c'etait l'etat
-    nominal.
+    `std_net_sharpe` mesure une dispersion reelle : les graines tirent des vues
+    distinctes (cf le docstring du module). Un `edge_sigma` nul signalerait donc
+    un probleme.
     """
     model = [s["net_sharpe"] for s in cfg_results["seeds"]]
     base = [s["sharpe"] for s in bh_results["seeds"]]
@@ -504,6 +516,8 @@ def vol_estimator_dm(panier: dict) -> dict:
     """
     per_symbol, wins_yz, wins_c2c, inconclusive = [], 0, 0, 0
     bias_yz_all, bias_c2c_all = [], []
+    # memes barres que la strategie : les estimateurs testes sont ceux qu'elle emploie
+    panier = align_ohlc(panier)
 
     for sym in [s for s in ALL_SYMBOLS if s in panier]:
         df = panier[sym]
@@ -607,6 +621,8 @@ def main() -> int:
     if usable:
         idx = next(iter(usable.values())).index
         print(f"  periode : {idx[0].date()} -> {idx[-1].date()}")
+        n_days = len(align_ohlc(usable)[CALENDAR_REFERENCE])
+        print(f"  calendrier : {n_days} jours de bourse ({CALENDAR_REFERENCE})")
 
     if args.dry_run:
         print("--dry-run : sortie avant backtest.")
@@ -661,7 +677,7 @@ def main() -> int:
               f"{verdict['std_net_sharpe']:7.4f} {verdict['delta_sharpe']:+8.4f} "
               f"{verdict['edge_sigma']:+7.2f}s {turn:9.3f} {net_l1:+9.4f}  "
               f"{verdict['verdict']}")
-    print("  net(L1) = le meme resultat sous la facturation de L1_tsmom.py "
+    print("  net(L1) = le meme resultat sous l'ancienne convention de cout "
           "(un aller-retour plein notionnel par ligne touchee, chaque jour).")
 
     payload = {
