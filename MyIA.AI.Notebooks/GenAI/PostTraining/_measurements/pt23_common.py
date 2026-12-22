@@ -9,7 +9,10 @@ instruments (`pt18_*.py`, non reecrits) :
 Le controle zero-shot n'est pas un troisieme axe : chaque execution mesure deja
 l'etat `before_T1` du modele de base, sur le meme jeu d'evaluation.
 """
-RUNS_ROOT = "D:/dev/pt23_runs"
+from pt_runs_dirs import pt23_runs_dir
+
+# Surcharge : variable d'environnement PT23_RUNS_DIR (voir pt_runs_dirs.py).
+RUNS_ROOT = pt23_runs_dir()
 
 MODELS = {
     # cle       (depot, revision epinglee)
