@@ -54,7 +54,7 @@ notebooks:
     title: "2.3 - Regression lineaire & logistique (OLS vs MLE)"
     kernel: python3
     rationale: "OLS vs MLE rendu visible ; make_regression + make_classification synthetiques."
-  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb
+  - path: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb
     series: ML
     title: "2.4 - Arbres, forets, ensembles (variance reduction visible)"
     kernel: python3

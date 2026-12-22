@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests pour scripts/check_quantconnect_notebook_freshness.py.
+"""Tests pour scripts/quantconnect/check_quantconnect_notebook_freshness.py.
 
 Le guard distingue 3 cas (OK / GITIGNORED / MISSING). Ces tests fabriquent un
 mini-notebook dans un sous-dossier repo-like et assertent la classification
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "quantconnect"))
 import check_quantconnect_notebook_freshness as g  # noqa: E402
 
 
@@ -200,7 +200,7 @@ class TestRealM15Case(unittest.TestCase):
 
     def test_m15_status(self):
         # On utilise le repo reel (cwd = worktree) sans mock.
-        nb_path = pathlib.Path("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb").resolve()
+        nb_path = pathlib.Path("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb").resolve()
         if not nb_path.exists():
             self.skipTest(f"Pas de worktree ML-Training-Pipeline ici ({nb_path})")
         repo_root = g.find_repo_root(pathlib.Path("."))
