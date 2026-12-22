@@ -361,11 +361,14 @@ MARQUEUR_AVEC_RESTE = (
     "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
     "correction Python partielle ; formulation C# reste signalee dans le fil.")
 
-#: La negation : la livraison est complete, et le marqueur le dit.
+#: La negation : la livraison est complete, et le marqueur le dit. La phrase
+#: niee porte un mot de CONTEXTE (« sur cette tranche ») : sans lui, la
+#: conjonction de la famille ne lirait rien et le controle negatif serait
+#: inerte -- le test passerait meme si NEGATION etait neutralisee (revue).
 MARQUEUR_NEGATION = (
     "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
     "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
-    "livraison complete de la tranche ; il ne reste rien a faire.")
+    "livraison complete de la tranche ; il ne reste rien a faire sur cette tranche.")
 
 #: La formule de fin de tranche : « pas de tranche suivante » nie le reste.
 MARQUEUR_TRANCHES_FERMES = (
@@ -394,14 +397,62 @@ def test_un_marqueur_qui_nomme_un_reste_ne_livrait_pas_l_issue():
 def test_une_livraison_complete_qui_nie_le_reste_livrait_l_issue():
     """NEGATIF (#32138) : le garde-fou de negation.
 
-    « il ne reste rien a faire » ne degrade pas une livraison complete : le
-    mot « reste » y est, mais il est nie.
+    « il ne reste rien a faire sur cette tranche » ne degrade pas une
+    livraison complete : le mot « reste » y est, mais il est nie. Le mot de
+    CONTEXTE est porte par la phrase niee : le detecteur de la famille la
+    lit donc, et c'est la negation -- et non un vide de detection -- qui
+    decide.
     """
     comments = _issue(MARQUEUR_NEGATION, autres=[ATTRIBUTION_EGALE])["comments"]
     e, rendu = _decider(comments)
     assert rendu == "LIVREE", e.notes
     assert e.ecart == "LIVREE"
     assert "couvre" in e.motif
+
+
+def test_le_controle_negatif_de_negation_rend_rouge_quand_la_negation_est_morte(
+        monkeypatch):
+    """Le controle negatif teste REELLEMENT le garde-fou (#32138).
+
+    Avec une negation qui ne matche jamais, la meme livraison complete qui
+    nie le reste doit redevenir une **tranche** : la note nomme la phrase
+    niee. Sans ce témoin, un controle negatif qui ne porterait pas le mot de
+    CONTEXTE ne testerait rien -- c'est l'inertie mesuree par la revue.
+    """
+    from coordination import tapis_livree as tv
+
+    class NegationMorte:
+        @staticmethod
+        def search(texte):
+            return None
+
+    monkeypatch.setattr(tv, "NEGATION", NegationMorte())
+    comments = _issue(MARQUEUR_NEGATION, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+    assert e.ecart is None
+    note = " ".join(e.notes)
+    assert "il ne reste rien a faire sur cette tranche" in note, note
+    assert "l'issue reste dans la rotation" in note, note
+
+
+def test_une_phrase_mixte_ne_laisse_pas_la_negation_voisine_nier_le_reste():
+    """La negation s'arrete a la proposition qui porte le reste (#32138).
+
+    Le reste est nomme dans une proposition, nie dans la suivante : les deux
+    propositions portent REQUI, et la negation de l'une ne neutralise pas
+    l'autre. Le reste de la premiere proposition reste la preuve.
+    """
+    from coordination import tapis_livree as tv
+
+    mixte = ("[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+             "scripts/coordination/tapis_diff.py -- la formulation C# reste "
+             "signalee dans le fil, mais il ne reste rien a faire sur cette tranche.")
+    attendu = ("[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+               "scripts/coordination/tapis_diff.py -- la formulation C# reste "
+               "signalee dans le fil, mais il ne reste rien a faire sur cette tranche.")
+    assert tv.reste_annonce(mixte) == attendu
+    assert tv.reste_annonce(MARQUEUR_NEGATION) is None
 
 
 def test_une_livraison_qui_dit_pas_de_tranche_suivante_livrait_l_issue():
@@ -443,4 +494,26 @@ def test_un_marqueur_qui_nomme_un_reste_laisse_l_issue_dans_la_rotation(monkeypa
     assert [e.numero for e in servis] == [7], "l'issue reste dans la rotation"
     assert 7 not in ecartees
     assert any("reste" in n for n in servis[0].notes), servis[0].notes
+    assert any("formulation C# reste signalee dans le fil" in n
+               for n in servis[0].notes), servis[0].notes
+
+
+def test_main_affiche_le_reste_annonce_a_cote_du_verdict(capsys):
+    """La CLI lit le meme reste que `decider` : tranche, et phrase dite."""
+    argv = ["--marqueur", MARQUEUR_AVEC_RESTE,
+            "--diff", ",".join(COMPLET),
+            "--attribution", ",".join(PERIMETRE_ATTRIBUE), "--etat", "OPEN"]
+    assert td.main(argv) == 1
+    sortie = capsys.readouterr().out
+    assert "tranche" in sortie
+    assert "formulation C# reste signalee dans le fil" in sortie
+
+
+def test_main_laisse_une_negation_livrer(capsys):
+    """A l'inverse, la negation ne rend pas la CLI plus severe que `decider`."""
+    argv = ["--marqueur", MARQUEUR_NEGATION,
+            "--diff", ",".join(COMPLET),
+            "--attribution", ",".join(PERIMETRE_ATTRIBUE), "--etat", "OPEN"]
+    assert td.main(argv) == 0
+    assert "couvre" in capsys.readouterr().out
 

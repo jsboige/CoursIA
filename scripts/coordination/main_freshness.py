@@ -145,7 +145,10 @@ ORGANES = (
     # pese plus sur le grain servi.
     # Le predicat du plafond hebdomadaire des EPICs (#30488) y entre avec sa
     # premiere livraison : il decide l'ecart `PLAFOND`, donc le grain servi.
+    # Le detecteur de la famille du reste (#32138) y entre avec son premier
+    # appelant du chemin de tirage : `tapis_livree.reste_annonce`.
     "scripts/coordination/plafond_epic.py",
+    "scripts/coordination/requalify_merged_exclusions.py",
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",

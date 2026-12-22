@@ -12,7 +12,7 @@ Ce module est la couture entre les deux : il lit la grammar unique et rend
 ce que le tapis en fait -- un ecart, ou rien. Il ne reimplemente aucune
 forme : la grammaire les nomme, et ce module ne fait que les choisir.
 
-Trois lectures, et le sens de chacune est dit :
+Quatre lectures, et le sens de chacune est dit :
 
 - `motif` : l'ecart LIVREE du fil, ou None ;
 - `atteste_sans_pr` : le fil atteste-t-il une livraison **sans designer de
@@ -191,7 +191,8 @@ def note_preuve_pendante(comments: list[dict]) -> str | None:
 
 #: La NEGATION qui neutralise un reste annonce (#32138) : « il ne reste
 #: rien », « aucun reste », « plus rien a faire », « pas de tranche
-#: suivante ». Une phrase de negation ne degrade pas une livraison complete.
+#: suivante ». Elle ne lit que la PROPOSITION qui porte le mot du reste :
+#: une negation voisine d'un autre constat ne le nie pas.
 NEGATION = re.compile(
     r"(aucun(?:e)?\s+(?:reste|travail|tranche|t[âa]che|point|mesure)\b"
     r"|\bpas\s+de\s+(?:reste|travail|tranche|t[âa]che)\b"
@@ -202,15 +203,44 @@ NEGATION = re.compile(
     re.IGNORECASE)
 
 
+def _propositions(phrase: str) -> list[str]:
+    """Les propositions d'une phrase, decoupees aussi sur « , » et « -- ».
+
+    La famille decoupe deja le texte en phrases (points, retours a la ligne,
+    points-virgules) ; la negation, elle, se lit au niveau de la **proposition** :
+    une negation posee dans un membre de phrase ne nie pas le reste nomme dans
+    un autre membre.
+    """
+    parties = re.split(r"\s*(?:,|--)\s*", phrase or "")
+    return [p.strip() for p in parties if p and p.strip()]
+
+
+def _reste_non_nie(phrase: str) -> bool:
+    """La phrase porte-t-elle une occurrence de REQUI **hors negation** ?
+
+    Seules les propositions qui portent un mot de REQUI sont examinees : une
+    negation voisine (membre sans REQUI, ou membre dont le reste est nie) ne
+    doit pas masquer le reste reel d'un autre membre. Si aucune proposition
+    ne porte REQUI -- cas qui ne sort pas du detecteur de la famille -- la
+    phrase entiere reste l'oracle, fail-CLOSED.
+    """
+    porteurs = [p for p in _propositions(phrase)
+                if requalify_merged_exclusions.REQUI.search(p)]
+    if not porteurs:
+        porteurs = [phrase]
+    return any(not NEGATION.search(p) for p in porteurs)
+
+
 def reste_annonce(marqueur: str) -> str | None:
     """La phrase du marqueur de livraison qui annonce un reste, ou None (#32138).
 
     Le detecteur est celui de la **famille**, appele et non reecrit :
     `coordination.requalify_merged_exclusions.preuves_reste_fenetre` -- la
     conjonction `REQUI` (le mot du reste) + `CONTEXTE` (le reste **de
-    quoi**). Seul le **garde-fou de negation** est local : une phrase de
-    negation (« aucun reste », « il ne reste rien », « plus rien a faire »,
-    « pas de tranche suivante ») ne degrade pas une livraison complete.
+    quoi**). Seul le **garde-fou de negation** est local : une proposition
+    de negation (« aucun reste », « il ne reste rien », « plus rien a
+    faire », « pas de tranche suivante ») ne degrade pas une livraison
+    complete, et elle ne masque jamais un reste annonce par un membre voisin.
 
     Le texte lu est le **marqueur de livraison lui-meme** -- la declaration
     de la lane, ecrite au moment de la livraison. Les garde-fous de la
@@ -220,6 +250,6 @@ def reste_annonce(marqueur: str) -> str | None:
     """
     for phrase, _fenetre in requalify_merged_exclusions.preuves_reste_fenetre(
             marqueur or ""):
-        if not NEGATION.search(phrase):
+        if _reste_non_nie(phrase):
             return phrase
     return None
