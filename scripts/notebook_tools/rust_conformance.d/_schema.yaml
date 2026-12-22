@@ -20,8 +20,8 @@
 # coincident tant que la structure des cotes est partagee. Depuis les vignettes
 # (#27750), le jumeau Python porte en tete une cellule de vignette : ses index
 # bruts sont decales d'une unite par rapport a la numerotation narrative, et la
-# correspondance Rust <-> Python n'est plus un simple decalage -- elle est
-# ecrite cellule par cellule dans chaque grandeur.
+# correspondance Rust <-> Python n'est plus l'identité des index (décalage d'une unité,
+# ou découpage propre) ; elle est écrite cellule par cellule dans chaque grandeur.
 #
 # Champs d'une entree :
 #

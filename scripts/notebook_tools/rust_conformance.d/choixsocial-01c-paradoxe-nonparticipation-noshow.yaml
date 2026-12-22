@@ -12,8 +12,8 @@
 # ci-dessous, et non reprise d'un index.
 #
 # Le jumeau C# existe mais n'a PAS la meme structure (18 cellules, 8 cellules code) : la cellule de
-# configuration C# occupe l'index 2, ses cellules de contenu sont decalees d'une unite par rapport au
-# Python et de deux par rapport au Rust. La correspondance C# est donc ecrite CELLULE PAR CELLULE dans
+# configuration C# occupe l'index 2, ses cellules de contenu sont décalées d'une unité par rapport au
+# Rust et coïncident désormais avec les index bruts du Python (vignette). La correspondance C# est donc écrite CELLULE PAR CELLULE dans
 # chaque grandeur ci-dessous, et non reprise d'un index.
 #
 # Six grandeurs sont comparees sur les TROIS cotes ; quatre le sont sur les deux cotes Python et Rust

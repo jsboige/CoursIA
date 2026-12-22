@@ -16,8 +16,9 @@
 # Rust (59 cellules) est inchange.
 #
 # Cellules non mesurées (motif relevé à la génération) :
-#   - c41: sortie riche côté Python (figure/HTML), non mesurée (index decale de +1
-#    par l'insertion de la vignette en tete du cote Python, #33150)
+#   - c40 (index brut 41 côté Python) : sortie riche côté Python (figure/HTML),
+#     non mesurée (index decale de +1 par l'insertion de la vignette en tete du
+#     cote Python, #33150)
 - name: "GameTheory-11-BayesianGames"
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb

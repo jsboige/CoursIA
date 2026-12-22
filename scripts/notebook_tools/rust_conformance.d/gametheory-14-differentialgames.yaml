@@ -1,3 +1,30 @@
+# Conformité différentielle de GameTheory-14-DifferentialGames (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties exécutées
+# des deux carnets (le carnet Rust est commité avec ses sorties dans la même PR) :
+# correspondance par index de cellule (le portage garde la structure de cellules du
+# jumeau Python, 54 cellules dont 19 de code depuis l'insertion de la vignette en
+# tête — PR #33150, recalage 22c26871b7a40), tolérance 0 sur les 88 mesures.
+#
+# Classes des 88 mesures (chiffrées sur ce fichier par la lane) :
+#   - 65 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
+#     \s+, groupe capturant unique) ;
+#   - 11 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE
+#     côté Rust (générateurs StdRng distincts en 21/23/28, figures SVG plotters au
+#     lieu de PNG matplotlib en 07/17, optimiseur gradient projeté au lieu de SLSQP
+#     en 32) ; une ligne Rust égale à la référence signale une sortie recopiée ;
+#   - 12 lignes propres au Rust en reference: rust : c07_r01 et c17_r02 (figure SVG
+#     plotters), c17_r01 (ligne de simulation 5 jeux x0), c21_r01..r02, c23_r01..r04
+#     et c28_r01..r02 (valeurs propres au tirage StdRng), c32_r01 (ligne de
+#     l'optimiseur gradient projeté).
+# Côté C# : non déclaré dans cette entrée (le jumeau C# a une structure de cellules
+# différente — 31 cellules, 12 de code — et n'est pas comparé ligne à ligne ici ;
+# la paire Python/C# reste attestée par twin_pairs.d/gametheory-14-differentialgames.yaml).
+#
+# Cellule non comparée : c38 (index brut 39 côté Python depuis la vignette, #33150 ;
+# aucun flux texte des deux côtés — figure seule, SVG plotters côté Rust contre PNG
+# matplotlib côté Python).
+# Page de spécification : issue #33074 (station 3b), qui porte le registre complet.
 - name: GameTheory-14 DifferentialGames
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb
