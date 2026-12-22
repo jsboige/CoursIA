@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 3572d63cd6036568164a64c7629c5b72f935677a
+csharp_sha: 92ecac2a30d6923c22d91e78f1794bfd2ae7e660
+content_python_sha: 6766ac7e16739b6dc9bbe70460e65148f3740c3eb8955c7b43193dbcadccd06a
+content_csharp_sha: 190c6e7f9a6f30784196f6bd9d16d55ee80918bd83626ec8730eb891d6dfb866
+reason: 'Prose du carnet C# seul : précision des probabilités citées alignée sur la
+  sortie, tournures d''historique retirées. Code et sorties inchangés ; le jumeau
+  Python enseigne la même lecture.'
+audit_kind: manual

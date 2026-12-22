@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: ad218461fe2c8e2d19fb9d4277bdc75b11ab9e8c
+csharp_sha: 5d41d87bdae8ee4f0faecf0eb56e9a70195a34c1
+content_python_sha: 8e34419db8dcab0beb7767a9e4d37475bda5a7e5a0c1dd2d24126ca43db9e8c9
+content_csharp_sha: 42d5707052da3c5cfdfbb7ec6848e19aa8676f20394cc8c444361ed90e1bbe94
+reason: 'Prose du carnet Python seul : temps d''inférence, priors et estimation relus
+  sur ses sorties, remarque sur le signe de la cohérence rendue intemporelle. Code
+  et sorties inchangés ; la formule de cohérence reste la même des deux côtés.'
+audit_kind: manual
