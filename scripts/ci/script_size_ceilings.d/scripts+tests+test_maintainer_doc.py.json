@@ -1,5 +1,5 @@
 {
   "path": "scripts/tests/test_maintainer_doc.py",
-  "lines": 1027,
-  "note": "Releve du 20/12 dans cette PR (#32324) : les temoins de la commande `insert-section` (fusion dans le corps exporte, republication, re-export de verification, trois gardes sur le squelette des titres et la presence de chaque bloc) ajoutent 362 lignes au fichier de temoins ; 667 -> 1027 lignes mesurees (convention splitlines) sur l'arbre de la branche. La logique pure testee vit dans `maintainer_doc_core.py`."
+  "lines": 1172,
+  "note": "Releve du 21/12 dans cette PR : les temoins de la publication d'un registre legitimement vide (publication autorisee sur preuve de recolte ; refus sur reponse non recoltee, sur fiche sans reponse, sur absence de preuve) et de la preuve de recolte ajoute 126 lignes ; puis le temoin qui epingle le refus d'une feuille sans section (la preuve de recolte n'autorise pas une feuille dont les titres `## ` n'ont pas ete lus) ajoute 19 lignes ; 1027 -> 1172 lignes mesurees (convention splitlines) sur l'arbre de la branche."
 }

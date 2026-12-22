@@ -76,3 +76,31 @@ def test_resolve_declared_limit_is_fail_closed():
     # Aucun plafond devine : un nom inconnu ne recoit rien.
     assert resolve_declared_limit("ADK runtime contracts (18)", {"Scripts Tests (CPU)": 44}) is None
     assert resolve_declared_limit(None, {"Scripts Tests (CPU)": 44}) is None
+
+
+# --- jambes jugees par un lot (#25510) --------------------------------------------------
+
+_JAMAIS_CONCLU = {"cancelled", "timed_out"}
+_LOT_VERT = {"name": mod.CONTEXTE_DU_LOT, "conclusion": "success"}
+_ANNULEE = {"name": "Scripts Tests (CPU) (2)", "conclusion": "cancelled"}
+
+
+def _filtrer(*checks: dict) -> list[dict]:
+    return mod.sans_jambes_jugees_par_le_lot(list(checks), _JAMAIS_CONCLU, lambda _: None)
+
+
+def test_un_lot_vert_remplace_la_jambe_annulee():
+    autre = {"name": "PR gate", "conclusion": "failure"}
+    assert _filtrer(_LOT_VERT, _ANNULEE, autre) == [_LOT_VERT, autre]
+
+
+def test_sans_lot_vert_la_jambe_annulee_reste():
+    for lot in ([], [{**_LOT_VERT, "conclusion": "failure"}], [{**_LOT_VERT, "conclusion": None}]):
+        assert _filtrer(*lot, _ANNULEE) == [*lot, _ANNULEE]
+
+
+def test_le_lot_ne_blanchit_ni_un_rouge_ni_une_attente_ni_un_autre_job():
+    gardes = [{"name": "Scripts Tests (CPU) (1)", "conclusion": "failure"},
+              {"name": "qc-mcp-lite suite (113)", "conclusion": None},
+              {"name": "Always-on guards", "conclusion": "cancelled"}]
+    assert _filtrer(_LOT_VERT, *gardes) == [_LOT_VERT, *gardes]
