@@ -81,28 +81,28 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
-def tool_path(name: str) -> str | None:
-    """Retourne le chemin d'un executable, elan etant ajoute au PATH sous Windows."""
-    found = shutil.which(name)
-    if found:
-        return found
-    if os.name == "nt":
-        elan = Path.home() / ".elan" / "bin" / f"{name}.exe"
-        if elan.exists():
-            return str(elan)
-    return None
+def add_elan_to_path() -> None:
+    """Ajoute le dossier d'elan au PATH de ce processus et de ses enfants.
+
+    elan peut etre installe sans etre dans le PATH du shell courant ; `lake`
+    est alors introuvable, ici comme dans les commandes lancees ensuite.
+    """
+    elan_home = os.environ.get("ELAN_HOME") or Path.home() / ".elan"
+    elan_bin = Path(elan_home) / "bin"
+    if elan_bin.is_dir():
+        os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + str(elan_bin)
 
 
 def require_tools() -> None:
     """Verifie que la toolchain necessaire est presente, et donne la recette si absente."""
-    missing = [name for name in ("git", "node", "npm") if not tool_path(name)]
+    missing = [name for name in ("git", "node", "npm") if not shutil.which(name)]
     if missing:
         fail(
             "executable(s) absent(s) : "
             + ", ".join(missing)
             + " — installer Node.js (>= 22) et Git, puis relancer"
         )
-    if not tool_path("lake"):
+    if not shutil.which("lake"):
         fail(
             "elan/lake absent : installer Lean 4 via elan "
             "(https://leanprover-community.github.io/get_started.html), "
@@ -311,6 +311,7 @@ def main(argv: list[str]) -> int:
         log("verification : OK")
         return 0
 
+    add_elan_to_path()
     require_tools()
     root = args.root.expanduser()
     server_dir = root / SERVER_DIRNAME

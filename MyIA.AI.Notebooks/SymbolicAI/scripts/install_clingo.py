@@ -10,7 +10,7 @@ dans clingo. GringoGrounder de TweetyProject ne fonctionnera donc pas
 directement, mais ClingoSolver fonctionne parfaitement.
 
 Usage:
-    python install_clingo.py [--target-dir ext_tools/clingo] [--force]
+    python install_clingo.py [--target-dir DOSSIER] [--force]
 """
 
 import sys
@@ -20,6 +20,10 @@ import urllib.request
 import zipfile
 import shutil
 import platform
+
+
+# SymbolicAI/ext_tools/clingo, quel que soit le dossier de lancement : c'est là que les carnets cherchent
+DEFAULT_TARGET_DIR = pathlib.Path(__file__).resolve().parents[1] / "ext_tools" / "clingo"
 
 
 def download_file(url, dest_path, desc=""):
@@ -46,7 +50,7 @@ def install_clingo_windows(target_dir, force=False):
     Installe Clingo pour Windows
 
     Télécharge depuis GitHub releases de Potassco/clingo
-    Version: 5.7.1 (dernière version stable avec binaires Windows)
+    Version: 5.4.0, comme download_tweety_tools.py : les versions suivantes n'ont plus de binaires sur GitHub
     """
     target_path = pathlib.Path(target_dir)
     clingo_exe = target_path / "clingo.exe"
@@ -59,9 +63,9 @@ def install_clingo_windows(target_dir, force=False):
     # Créer le répertoire cible
     target_path.mkdir(parents=True, exist_ok=True)
 
-    # URL de téléchargement Clingo 5.7.1 Windows 64-bit
+    # URL de téléchargement Clingo 5.4.0 Windows 64-bit
     # Note: Clingo 5.6+ fusionne gringo en interne
-    clingo_version = "5.7.1"
+    clingo_version = "5.4.0"
     clingo_url = f"https://github.com/potassco/clingo/releases/download/v{clingo_version}/clingo-{clingo_version}-win64.zip"
 
     # Télécharger l'archive
@@ -134,6 +138,7 @@ def install_clingo_unix(target_dir, force=False):
     print("  macOS:         brew install clingo")
     print("")
     print("Une fois installé, clingo devrait être disponible dans le PATH système.")
+    print("Avec pip, seul le module Python est installé : il se lance par python -m clingo.")
 
     return None
 
@@ -142,8 +147,8 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(description="Installation automatique de Clingo pour ASP")
-    parser.add_argument("--target-dir", default="ext_tools/clingo",
-                        help="Répertoire d'installation (défaut: ext_tools/clingo)")
+    parser.add_argument("--target-dir", default=str(DEFAULT_TARGET_DIR),
+                        help="Répertoire d'installation, Windows seulement (défaut: SymbolicAI/ext_tools/clingo)")
     parser.add_argument("--force", action="store_true",
                         help="Forcer la réinstallation même si déjà présent")
 

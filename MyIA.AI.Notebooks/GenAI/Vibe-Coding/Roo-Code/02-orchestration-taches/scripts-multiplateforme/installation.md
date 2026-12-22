@@ -63,6 +63,8 @@ bash --version
 
 #### Installation de Bash plus récent (optionnel)
 
+Les scripts de ce dossier fonctionnent avec le Bash 3.2 livré par macOS : cette étape ne sert qu'à vos propres scripts. Un script qui commence par `#!/bin/bash` utilise toujours la version de macOS ; pour la version de Homebrew, écrivez `#!/usr/bin/env bash`.
+
 Pour installer une version plus récente de Bash via Homebrew :
 
 1. Installez Homebrew si ce n'est pas déjà fait :
@@ -77,12 +79,12 @@ Pour installer une version plus récente de Bash via Homebrew :
 
 3. Ajoutez le nouveau shell à la liste des shells autorisés :
    ```bash
-   sudo echo /usr/local/bin/bash >> /etc/shells
+   echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
    ```
 
 4. Changez votre shell par défaut (optionnel) :
    ```bash
-   chsh -s /usr/local/bin/bash
+   chsh -s "$(brew --prefix)/bin/bash"
    ```
 
 ### Outils requis

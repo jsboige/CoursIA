@@ -129,7 +129,7 @@ python scripts/genai-stack/genai.py notebooks --series audio
 
 | Modele | VRAM Min | GPU Cible |
 |--------|----------|-----------|
-| Qwen-Image-Edit-2509-FP8 | 12 GB | RTX 3080 Ti |
+| Qwen-Image-Edit-2509-FP8 (génération) | 12 GB | RTX 3080 Ti |
 | Z-Image Turbo (Lumina-Next) | 6 GB | RTX 3080 Ti |
 | SDXL Turbo | 6 GB | RTX 3080 Ti |
 
