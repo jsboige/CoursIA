@@ -22,12 +22,12 @@ name: Frozen aggregates witness
 # pour elles, il n'y a donc pas de `pending` a vie (regle 2 d'#10045).
 
 on:
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'scripts/notebook_tools/live_read_registry.json'
-      - 'scripts/tests/baseline_nb_nav_coverage.json'
-      - 'scripts/notebook_tools/pedagogy_density_baseline.json'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 permissions:

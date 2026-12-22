@@ -337,3 +337,32 @@ def test_forge_compile_and_deploy_no_constructor_args(monkeypatch):
     assert receipt.contractAddress == "0xDEPLOYED"
     # No *constructor_args -> empty arg list.
     assert w3.recorder[0]["args"] == []
+
+
+# --------------------------------------------------------------------------
+# Missing Foundry libraries
+# --------------------------------------------------------------------------
+
+
+def test_missing_library_stops_before_forge_build(fake_foundry, monkeypatch):
+    calls = []
+    _capture_run(monkeypatch, _FakeProc(), calls)
+    source = 'import "@openzeppelin/contracts/token/ERC20/ERC20.sol";\ncontract T {}'
+
+    with pytest.raises(RuntimeError, match=r"openzeppelin-contracts.*bash scripts/setup\.sh"):
+        fh.forge_compile(source, "T")
+
+    assert calls == []
+
+
+def test_installed_library_reaches_forge_build(fake_foundry, monkeypatch):
+    lib = fake_foundry.root / "lib" / "openzeppelin-contracts" / "contracts"
+    lib.mkdir(parents=True)
+    calls = []
+    monkeypatch.setattr(fh.shutil, "which", lambda name: "/usr/bin/forge")
+    _capture_run(monkeypatch, _FakeProc(), calls)
+    _lay_artifact(fake_foundry, "T")
+
+    fh.forge_compile('import "@openzeppelin/contracts/access/Ownable.sol";\ncontract T {}', "T")
+
+    assert len(calls) == 1

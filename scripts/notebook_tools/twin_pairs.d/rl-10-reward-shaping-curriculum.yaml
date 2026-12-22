@@ -5,7 +5,7 @@
   rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux carnets implémentent le Q-learning tabulaire sans moteur externe ; la BCL permet de conserver les transitions, les quatre bras et les budgets, avec des SVG statiques."
+  bridge_verdict_reason: "Les carnets Python et C# implémentent le Q-learning tabulaire sans moteur externe ; la BCL permet de conserver les transitions, les quatre bras et les budgets, avec des SVG statiques. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
     - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 20 ; le jumeau C# ne porte pas ce lien) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
     - "System.Random et NumPy produisent des trajectoires différentes ; le test empirique est rapporté séparément de l'oracle de Bellman."

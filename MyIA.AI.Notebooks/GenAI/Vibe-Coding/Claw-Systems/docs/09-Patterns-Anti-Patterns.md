@@ -92,9 +92,9 @@ sans accord humain.
 
 ### P10 — Réponses Telegram courtes (NanoClaw)
 
-**Pratique :** viser **quelques lignes** par message Telegram. Le chat n'est pas une console.
+**Pratique :** viser **≤ 3 lignes** par message Telegram. Le chat n'est pas une console.
 
-**Pourquoi :** un pavé dans Telegram est illisible et noie le signal. La
+**Pourquoi :** un pavé de 30 lignes dans Telegram est illisible et noie le signal. La
 concision est ici un trait de produit, pas une limite technique.
 
 ### P11 — Surveillance capability-first

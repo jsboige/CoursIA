@@ -53,15 +53,15 @@ RESULTS_DIR = BENCH_DIR / "results"
 sys.path.insert(0, str(SUDOKU_DIR))
 import dlx_certificates as organ  # noqa: E402  (import apres ajustement de sys.path)
 
-#: Matrice de reference de Knuth (6 lignes, 4 colonnes) : les trois
-#: coverings exacts sont {lignes 0, 3, 4}, {lignes 1, 2} et {lignes 2, 4, 5}.
+#: Meme matrice de reference que ``dlxRef`` dans Search-08 (6 x 4).
+#: Ses couvertures exactes sont {0, 3, 4}, {1, 2} et {2, 4, 5}.
 KNUTH_MATRIX = [
-    "1 0 0 1",
+    "1 0 0 0",
     "0 1 1 0",
-    "0 1 0 1",
-    "1 0 1 0",
-    "1 1 0 0",
+    "1 0 0 1",
     "0 0 1 1",
+    "0 1 0 0",
+    "0 0 1 0",
 ]
 
 #: Grilles 4x4 retenues : une unique, une a plusieurs solutions, une
@@ -292,7 +292,9 @@ def build_harness() -> List[str]:
         "dotnet", "build", str(BENCH_DIR / "DlxBenchmark.csproj"),
         "-c", "Release", "-o", str(BUILD_DIR), "--nologo", "-v", "quiet",
     ]
-    completed = subprocess.run(command, capture_output=True, text=True)
+    completed = subprocess.run(
+        command, capture_output=True, text=True, encoding="utf-8", errors="replace"
+    )
     if completed.returncode != 0:
         raise RuntimeError(
             "echec de la compilation du banc:\n" + completed.stdout + completed.stderr
@@ -329,6 +331,8 @@ def run_harness(
         input=harness_protocol(instances, repeats, warmup, limit),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     if completed.returncode != 0:
         raise RuntimeError("le banc a echoue:\n" + completed.stdout + completed.stderr)
