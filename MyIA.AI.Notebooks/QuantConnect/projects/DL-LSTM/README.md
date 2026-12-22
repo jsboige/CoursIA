@@ -1,4 +1,11 @@
-# DL-LSTM — Le dernier prix est un adversaire difficile
+# DL-LSTM — Prévoir la clôture de SPY avec un LSTM bidirectionnel
+
+Ce projet QuantConnect entraîne dans un carnet QuantBook un LSTM PyTorch bidirectionnel (deux couches de 50 unités) qui prévoit la clôture suivante de SPY à partir des vingt dernières. L'algorithme LEAN recharge un modèle depuis l'Object Store, achète quand la hausse prévue dépasse 1 % et liquide sous −1 %. Sur les 554 dates de test du carnet, le LSTM se trompe en moyenne de 9,94 dollars, contre 3,63 pour la simple recopie de la dernière clôture ; le verdict du carnet est INCONCLUSIVE.
+
+**Classe d'actifs :** actions US via ETF (SPY)
+**Cloud project ID :** aucun (exécution locale ; `cloud-id` vide dans `config.json`)
+
+## Le dernier prix est un adversaire difficile
 
 Pour prévoir la prochaine clôture de SPY, commencez par recopier celle d’aujourd’hui. Cette règle de persistance ne demande aucun entraînement. Sur les dates de test du [carnet](quantbook.ipynb), elle se trompe en moyenne de 3,63 dollars. Le réseau LSTM se trompe de 9,94 dollars. Sa simulation de portefeuille affiche pourtant un Sharpe de 1,691. Comment ces résultats peuvent-ils coexister ?
 
@@ -7,6 +14,10 @@ Pour prévoir la prochaine clôture de SPY, commencez par recopier celle d’auj
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 Regardez [la courbe des prix](lstm_results.png) en gardant la persistance sous les yeux. Retrouvez ensuite [les erreurs sur les mêmes dates](#objectif--prévoir-la-clôture-suivante) et [les jours où la prévision déclenche un ordre](#mesures--quand-une-erreur-change-la-position). Pour lancer LEAN, vérifiez d’abord [la clé du modèle](#exécution).
+
+## Description
+
+Stratégie LSTM de deep learning sous **PyTorch**. Prédit le **prix normalisé** de SPY à J+1 à partir d'une séquence de 20 prix normalisés (min-max scaling ajusté sur le train uniquement) ; la prédiction est dénormalisée en prix, puis convertie en rendement prédit pour la décision d'achat/liquidation.
 
 ## Objectif — Prévoir la clôture suivante
 
@@ -46,13 +57,32 @@ La prévision est évaluée tous les jours. Le portefeuille, lui, ne supporte le
 
 </details>
 
-## Fichiers
+## Paramètres de l'algorithme LEAN
 
-[quantbook.ipynb](quantbook.ipynb) contient l’apprentissage PyTorch, l’évaluation et la sauvegarde du modèle de recherche. [main.py](main.py) charge un modèle existant et traite les barres journalières. La [configuration](config.json) laisse l’identifiant Cloud vide. [L’archive](ARCHIVE.md) décrit un état antérieur aux sorties actuelles du carnet.
+| Paramètre | Valeur |
+|--------|-------|
+| Modèle | LSTM bidirectionnel (PyTorch), deux couches de 50 unités, puis `fc1` et `fc2` |
+| Rééquilibrage | Quotidien (une décision à chaque barre journalière) |
+| Seuils | achat au-dessus de +1 % de hausse prévue, liquidation sous −1 % |
+| Clé Object Store lue | `lstm_spy_model` |
+| Période et capital | 2025-01-01 → 2026-01-01, 100 000 dollars |
 
 Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) cite un Sharpe de 0,525, un rendement annualisé de 11,29 % et un recul de 32,5 % sur 2 766 jours. Il ne permet pas de rattacher cette mesure au modèle du test de 554 dates ni à l’année 2025 seule.
 
+## Fichiers
+
+- `main.py` — stratégie (algorithme LEAN, modèle LSTM PyTorch embarqué, SPY en barres journalières)
+- `quantbook.ipynb` — notebook de recherche QuantBook : entraînement du LSTM PyTorch sur les prix normalisés SPY, découpage chronologique apprentissage / validation / test (1 916, 276 et 554 dates cibles, soit environ 80/20 entre apprentissage-validation et test) avec évaluation sur le test
+- `config.json` — configuration du projet (identifiant Cloud vide)
+- `lstm_results.png` — pertes d'apprentissage et de validation, cent premières prévisions de test
+- `ARCHIVE.md` — état antérieur aux sorties actuelles du carnet
+
+[quantbook.ipynb](quantbook.ipynb) contient l’apprentissage PyTorch, l’évaluation et la sauvegarde du modèle de recherche. [main.py](main.py) charge un modèle existant et traite les barres journalières. La [configuration](config.json) laisse l’identifiant Cloud vide. [L’archive](ARCHIVE.md) décrit un état antérieur aux sorties actuelles du carnet.
+
 ## Exécution
+
+**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/DL-LSTM"`
+**QC Cloud :** pas encore déployé ; copier les fichiers dans un nouveau projet QC Cloud pour le lancer.
 
 **Vérifiez les deux clés de l’Object Store.** Le carnet écrit `lstm_spy_research_validation_model`. L’algorithme lit `lstm_spy_model`. Avant de le lancer, assurez-vous que cette seconde clé contient un modèle compatible et de provenance connue. Vérifiez les poids, les bornes de normalisation, la longueur de séquence et la dernière date utilisée pour apprendre. Le [carnet de recherche associé au message de chargement](../../Python/research/QC-Py-Research-02-LSTM-Python.ipynb) écrit bien `lstm_spy_model`. Il définit toutefois un réseau unidirectionnel avec une couche de sortie `fc`, alors que `main.py` attend un réseau bidirectionnel avec `fc1` et `fc2`. Une clé identique ne garantit donc pas que les poids puissent être chargés. Pour un essai isolé, utilisez une copie du programme et une clé distincte pointant vers un export compatible. Conservez le modèle de recherche et ses métadonnées.
 
