@@ -572,21 +572,35 @@ def location_causal_verdict(
     min_follow: float = 0.5,
     min_gap: float = 0.25,
     max_off_target: float = 0.10,
+    sham_identity: float | None = None,
 ) -> dict[str, Any]:
     """Verdict causal du panneau de patching, canaux séparés (#15475).
 
-    ``follow_donor`` : taux auquel la sortie patchée suit la reference du
-    donneur apparié ; ``sham`` (auto-echange, doit rester au niveau baseline) et
-    ``random_target`` (échange non apparié) sont les deux planchers. Le verdict
-    exige que l'effet apparié depasse le sham d'au moins ``min_gap`` ET que le
-    dommage hors cible reste sous ``max_off_target`` — la selectivité et
-    l'effet sont DEUX conditions, jamais une seule.
+    Les trois taux se lisent dans le même sens : « la sortie donne-t-elle la
+    réponse du donneur ? ».
+
+    * ``follow_donor`` : après échange avec le donneur apparié (l'effet) ;
+    * ``sham`` : après auto-échange, taux auquel le témoin suit le donneur
+      (premier plancher) ;
+    * ``random_target`` : après échange avec un donneur non apparié, taux auquel
+      la sortie donne la réponse de CE donneur (second plancher).
+
+    Le verdict ``causal`` exige que l'effet apparié dépasse les deux planchers
+    d'au moins ``min_gap`` ET que le dommage hors cible reste sous
+    ``max_off_target`` — la sélectivité et l'effet sont DEUX conditions.
+
+    ``sham_identity`` est un contrôle de validité distinct des planchers : le
+    taux auquel l'auto-échange rend la même prédiction que le modèle intact.
+    Fourni et inférieur à 1, il rend le verdict ``invalid_control`` : le chemin
+    d'intervention modifie le modèle par lui-même, rien n'est interprétable.
     """
     effect = float(follow_donor)
     gap = effect - max(float(sham), float(random_target))
     off = float(damage.get("off_target_rel", float("inf")))
     selective = off <= max_off_target
-    if selective and effect >= min_follow and gap >= min_gap:
+    if sham_identity is not None and float(sham_identity) < 1.0:
+        verdict = "invalid_control"
+    elif selective and effect >= min_follow and gap >= min_gap:
         verdict = "causal"
     elif effect < min_follow:
         # Aucun effet apparie mesure. Le dommage eventuel reste reporte comme
@@ -599,11 +613,12 @@ def location_causal_verdict(
     elif not selective:
         verdict = "global_damage"
     else:
-        verdict = "undiscriminated"      # effet present mais sham non separe
+        verdict = "undiscriminated"      # effet present, non separe des planchers
     return {
         "verdict": verdict,
         "follow_donor": effect,
         "sham": float(sham),
+        "sham_identity": None if sham_identity is None else float(sham_identity),
         "random_target": float(random_target),
         "gap_vs_controls": float(gap),
         "off_target_rel": off,
@@ -712,7 +727,8 @@ def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
         "selectivity_ratio": stats["selectivity_ratio"],
     }
     causal = location_causal_verdict(
-        stats["follow_donor"], stats["sham"], stats["random_target"], damage)
+        stats["follow_donor"], stats["sham"], stats["random_target"], damage,
+        sham_identity=stats.get("sham_identity"))
     return {
         "task": run["meta"]["task"],
         "arch": run["meta"]["arch"],

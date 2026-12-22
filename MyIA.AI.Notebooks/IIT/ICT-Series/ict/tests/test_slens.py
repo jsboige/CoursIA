@@ -292,6 +292,107 @@ def test_causal_verdict_does_not_label_an_absent_effect_as_global_damage():
         0.9, 0.1, 0.1, damaged)["verdict"] == "global_damage"
 
 
+def test_causal_verdict_refuses_a_sham_that_is_not_the_identity():
+    damage_ok = {"off_target_rel": 0.0}
+    broken = slens.location_causal_verdict(0.9, 0.06, 0.06, damage_ok,
+                                           sham_identity=0.2)
+    assert broken["verdict"] == "invalid_control"
+    valid = slens.location_causal_verdict(0.9, 0.06, 0.06, damage_ok,
+                                          sham_identity=1.0)
+    assert valid["verdict"] == "causal"
+
+
+def _poc():
+    """Charge ``scripts/slens_poc.py`` (torch), ou saute le test sans torch."""
+    pytest.importorskip("torch")
+    scripts = str(Path(__file__).resolve().parent.parent.parent / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import slens_poc
+
+    return slens_poc
+
+
+@pytest.mark.parametrize("task", ["copy_offset", "variable_binding"])
+@pytest.mark.parametrize("arch", ["rope", "abs", "none"])
+@pytest.mark.parametrize("layer", [0, 1])
+def test_self_patch_of_patch_experiment_is_the_exact_identity(task, arch, layer):
+    """L'auto-echange rend les memes logits que le modele intact, au bit pres."""
+    poc = _poc()
+    import torch
+
+    torch.manual_seed(0)
+    model = poc.MicroTransformer(
+        vocab_size=poc.task_config(task).vocab_size, d_model=16, n_heads=2,
+        n_layers=2, arch=arch,
+    ).eval()
+    forward = model.forward
+    calls = []
+
+    def spy(tokens, capture=False, patch=None):
+        out = forward(tokens, capture=capture, patch=patch)
+        calls.append((tokens, patch, out[0]))
+        return out
+
+    model.forward = spy
+    stats = poc.patch_experiment(model, task, 0, 32, layer, "cpu")
+
+    host, host_logits = next((t, lg) for t, p, lg in calls if p is None)
+    assert any(p is not None and torch.equal(t, host) and torch.equal(lg, host_logits)
+               for t, p, lg in calls)
+    assert stats["sham_identity"] == 1.0
+
+
+def test_causal_verdict_is_reachable_through_patch_experiment():
+    """Un modele qui porte la REFERENCE au pivot doit obtenir ``causal``.
+
+    Modele jouet ecrit a la main : la couche 0 depose l'offset au pivot, la
+    lecture va chercher la valeur de l'hote a cet offset.
+    """
+    poc = _poc()
+    import torch
+
+    cfg = poc.task_config("copy_offset")
+    length, n_sym = cfg.seq_values, cfg.n_symbols
+
+    class Encode(torch.nn.Module):
+        def forward(self, h):
+            h = h.clone()
+            h[:, length, :] = h[:, length, :] - n_sym      # offset - 1
+            return h, []
+
+    class Reader(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.blocks = torch.nn.ModuleList([Encode()])
+
+        def forward(self, tokens, capture=False, patch=None):
+            h = tokens.float()[:, :, None]
+            entry = h
+            h, _ = self.blocks[0](h)
+            if patch is not None:
+                h = h.clone()
+                h[:, patch[1], :] = patch[2]
+            pos = (length - 1 - h[:, length, 0].long()).clamp(0, length - 1)
+            value = tokens[torch.arange(tokens.shape[0]), pos]
+            logits = torch.nn.functional.one_hot(value, cfg.vocab_size).float()
+            logits = logits[:, None, :].expand(-1, tokens.shape[1], -1)
+            caps = ({"L0": entry.numpy(), "post_stack": h.numpy()}
+                    if capture else None)
+            return logits, {} if capture else None, caps
+
+    stats = poc.patch_experiment(Reader(), "copy_offset", 0, 256, 0, "cpu")
+    assert stats["sham_identity"] == 1.0
+    assert stats["follow_donor"] == 1.0
+    assert stats["sham"] < 0.2
+    assert stats["random_target"] < 0.2
+    assert stats["random_target_reference"] == 1.0
+    verdict = slens.location_causal_verdict(
+        stats["follow_donor"], stats["sham"], stats["random_target"], stats,
+        sham_identity=stats["sham_identity"])
+    assert verdict["verdict"] == "causal"
+
+
 # --------------------------------------------------------------------------- #
 # 7. Gate de promotion
 # --------------------------------------------------------------------------- #

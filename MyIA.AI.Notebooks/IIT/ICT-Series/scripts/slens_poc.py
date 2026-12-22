@@ -104,7 +104,13 @@ class MicroTransformer(nn.Module):
 
     def forward(self, tokens: torch.Tensor, capture: bool = False,
                 patch: tuple[int, int, torch.Tensor] | None = None):
-        """``patch`` = (couche, position, valeurs) applique APRES la couche."""
+        """``patch`` = (couche, position, valeurs) applique APRES la couche.
+
+        Attention : avec ``capture=True``, ``caps_layer["L{li}"]`` est le
+        residuel a l'ENTREE de la couche ``li`` (matiere des sondes). Pour
+        relire ce que ``patch`` remplace, c'est-a-dire la SORTIE de la couche,
+        utiliser :func:`block_output`.
+        """
         b, t = tokens.shape
         h = self.embed(tokens)
         if self.pos is not None:
@@ -265,6 +271,27 @@ def evaluate(model: MicroTransformer, task: str, seed: int, n: int, device):
 # --------------------------------------------------------------------------- #
 
 @torch.no_grad()
+def block_output(model: MicroTransformer, tokens: torch.Tensor,
+                 layer: int) -> tuple[torch.Tensor, torch.Tensor]:
+    """Logits et residuel en SORTIE du bloc ``layer``, en une seule passe.
+
+    C'est exactement le tenseur que ``forward(patch=...)`` ecrase : le
+    reinjecter tel quel laisse donc les logits inchanges.
+    """
+    seen: dict[str, torch.Tensor] = {}
+
+    def keep(_module, _inputs, output) -> None:
+        seen["h"] = output[0].detach().clone()
+
+    handle = model.blocks[layer].register_forward_hook(keep)
+    try:
+        logits, _, _ = model(tokens)
+    finally:
+        handle.remove()
+    return logits, seen["h"]
+
+
+@torch.no_grad()
 def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int,
                      patch_layer: int, device) -> dict:
     """Patching apparie du residual a la position pivot, avec controles.
@@ -275,9 +302,27 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
     (:func:`ict.slens.paired_by_query`). Si la sortie patchee suit la reference
     du donneur, elle suit la REFERENCE, pas une correlation de surface.
 
-    Controles : sham = auto-echange (le modele recoit sa propre valeur, la
-    prediction doit rester celle de l'hote) ; cible aleatoire = donneur decale
-    d'un rang (non apparie, doit retomber au niveau du hasard). Le dommage
+    Le residuel echange est celui de la SORTIE du bloc ``patch_layer``, la ou
+    ``forward(patch=...)`` l'ecrit.
+
+    Controles : sham = auto-echange (le modele recoit sa propre valeur).
+    ``sham_identity`` est le taux auquel sa prediction reste celle du modele
+    intact : c'est le controle de validite du chemin de code, il doit valoir 1.
+    ``sham`` est le taux auquel ce temoin « suit » la cible du donneur : c'est
+    le plancher de ``follow_donor``. Cible aleatoire = donneur d'une autre
+    paire : ``random_target`` est le taux auquel la sortie adopte la reponse de
+    ce donneur sans lien avec l'hote. Un taux eleve signifie que le residuel
+    echange porte deja la reponse, et non la reference. Sur ``copy_offset``,
+    ``random_target_reference`` mesure l'autre hypothese avec les memes
+    predictions : la valeur du bloc de l'HOTE a la position designee par ce
+    donneur.
+
+    Limite du banc ``variable_binding`` : le pivot (marqueur de requete)
+    precede la variable interrogee. Le transformer etant causal, le residuel y
+    est le meme chez l'hote et chez le donneur apparie : l'echange apparie est
+    l'identite et ne teste rien sur ce banc.
+
+    Le dommage
     general est mesure sur le residuel FINAL via
     :func:`ict.causal_engine.damage_metrics` : une intervention chirurgicale
     n'y laisse que ce que la propagation aval emporte.
@@ -296,15 +341,14 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
 
     xa = torch.as_tensor(pairs["tokens_a"], dtype=torch.long, device=device)
     xb = torch.as_tensor(pairs["tokens_b"], dtype=torch.long, device=device)
-    key = f"L{patch_layer}"
 
-    # etats internes : hote et donneur, a la position pivot
-    _, _, caps_a = model(xa, capture=True)
-    _, _, caps_b = model(xb, capture=True)
-    host_vals = torch.as_tensor(caps_a[key][:, pivot, :], device=device)
-    donor_vals = torch.as_tensor(caps_b[key][:, pivot, :], device=device)
+    # etats internes : hote et donneur, a la position pivot, en sortie de bloc
+    base_logits, res_a = block_output(model, xa, patch_layer)
+    _, res_b = block_output(model, xb, patch_layer)
+    host_vals = res_a[:, pivot, :]
+    donor_vals = res_b[:, pivot, :]
 
-    base_pred = model(xa)[0][:, -1, :].argmax(-1).cpu().numpy()
+    base_pred = base_logits[:, -1, :].argmax(-1).cpu().numpy()
     patched_pred = model(xa, patch=(patch_layer, pivot, donor_vals))[0][:, -1, :]
     patched_pred = patched_pred.argmax(-1).cpu().numpy()
     # sham : le modele recoit sa propre valeur par la meme voie de code
@@ -313,7 +357,7 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
     # cible aleatoire : donneur decale (jamais apparie a l'hote)
     shift = max(1, n_pairs // 7)
     unpaired = np.roll(np.arange(n_pairs), shift)
-    rand_donor = torch.as_tensor(caps_b[key][unpaired, pivot, :], device=device)
+    rand_donor = res_b[torch.as_tensor(unpaired, device=device), pivot, :]
     rand_pred = model(xa, patch=(patch_layer, pivot, rand_donor))[0][:, -1, :]
     rand_pred = rand_pred.argmax(-1).cpu().numpy()
 
@@ -352,10 +396,19 @@ def patch_experiment(model: MicroTransformer, task: str, seed: int, n_pairs: int
     def _agg(name: str) -> float:
         return float(np.mean([d[name] for d in damages]))
 
+    extra: dict[str, float] = {}
+    if task == "copy_offset":
+        # valeur que l'hote a a la position designee par le donneur aleatoire
+        host_at_ref = pairs["tokens_a"][np.arange(n_pairs),
+                                        pairs["target_pos_b"][unpaired]]
+        extra["random_target_reference"] = float(np.mean(rand_pred == host_at_ref))
+
     return {
         "follow_donor": float(np.mean(patched_pred == target_b)),
-        "sham": float(np.mean(sham_pred == target_a)),
+        "sham": float(np.mean(sham_pred == target_b)),
+        "sham_identity": float(np.mean(sham_pred == base_pred)),
         "random_target": float(np.mean(rand_pred == target_b[unpaired])),
+        **extra,
         "base_accuracy": float(np.mean(base_pred == target_a)),
         "pivot": int(pivot),
         # ``target_rel``   = deplacement DANS le cone causal (mecanisme) ;
