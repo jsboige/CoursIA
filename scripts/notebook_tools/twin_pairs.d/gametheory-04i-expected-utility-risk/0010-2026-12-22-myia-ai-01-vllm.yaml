@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: d3ee3e2a067ed283cabdd5348a0f6a390d2144de
+csharp_sha: 164c17a0593a4fd8fa6f028e6a6827e784a1c74b
+content_python_sha: e85c846ee53fe671da238871ee06536af712fa3474ae76a0f7aff989dd105bac
+content_csharp_sha: 3f5d5fa7e47c0dcaad7aae365923933a6dbbffa8697c8b7d0082dcd669609e53
+rust_sha: f6bc656ffce684c329b19fe7a8f5b27a4e3f808c
+content_rust_sha: 64dddacdb68f9e911c53bed1e9864cfb122dd9e3999e3c1d595eff14b1645354
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [GameTheory-04i-Utilite-Esperee-Risque-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb
+  (libellé « Rust », cellules 0,37) ; comparée exactement au blob attesté b2131efabe75
+  / contenu 085c4a5c24ff (attestation scripts/notebook_tools/twin_pairs.d/gametheory-04i-expected-utility-risk/0008-2026-12-15-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
