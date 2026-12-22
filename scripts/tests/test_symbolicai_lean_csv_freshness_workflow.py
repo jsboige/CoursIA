@@ -7,7 +7,8 @@ Ce que ce fichier garde
 CSV de synchro traduction. Il ne régénère rien et il ne bloque rien : il
 nomme la dérive sur les PR qui touchent l'artefact dérivé lui-même, en
 appelant l'organe existant `scripts/translation/check_translation_sync.py`
-en mode `--check` (exit 0 toujours).
+en mode `--check` : `--check` sort 0 sur dérive détectée ; une entrée
+introuvable sort 2 (job rouge, non bloquant pour le gate).
 
 Le contrat tient en trois invariants, tous vérifiables structurellement :
 
@@ -19,13 +20,14 @@ Le contrat tient en trois invariants, tous vérifiables structurellement :
 - **le workflow n'écrit rien** — un détecteur qui commite ou pousse sur la
   branche réintroduirait le treadmill que le modèle du catalogue a supprimé.
 
-Portée volontairement bornée (mesure du 2026-12-21 : `main` porte déjà
-567 anomalies héritées) : les carnets ne déclenchent pas le job. La voie 2
-complète (attribution `--base` + régénération sur `main`) est une tranche
+Portée volontairement bornée (mesure du 2026-12-21, SHA cité dans le
+corps de la PR : `main` porte déjà des anomalies héritées) : les carnets
+ne déclenchent pas le job — tranche44 les couvre déjà. La voie 2 complète
+(attribution `--base` + régénération sur `main`) est une tranche
 suivante, nommée dans l'en-tête du workflow.
 
 Le témoin est **falsifiable** : retirer le marqueur du nom du job fait
-échouer `test_le_nom_du_job_porte_le_marqueur_advisory`, et le retirer de
+échouer `test_le_nom_du_job_porte_le_marqueur_advisory`, et retirer
 `--check` fait échouer `test_l_organe_est_appele_en_mode_check`.
 """
 from __future__ import annotations
@@ -44,8 +46,7 @@ GENERATEUR = "scripts/translation/extract_cells_to_csv.py"
 
 @pytest.fixture(scope="module")
 def texte() -> str:
-    if not WORKFLOW.is_file():
-        pytest.skip("workflow absent de ce checkout : %s" % WORKFLOW)
+    assert WORKFLOW.is_file(), "workflow absent de ce checkout : %s" % WORKFLOW
     return WORKFLOW.read_text(encoding="utf-8")
 
 
@@ -102,17 +103,23 @@ def test_le_detecteur_declenche_sur_l_artefact_et_son_outillage(
 def test_le_detecteur_ne_declenche_pas_sur_les_carnets(
     texte: str, yaml: object,
 ) -> None:
-    """`main` porte 567 anomalies heritees : declencher sur les carnets
-    ferait porter cette dette a chaque PR de la serie sans rien mesurer."""
+    """`main` porte des anomalies heritees (SHA cite dans le corps de la
+    PR) : declencher sur les carnets ferait porter cette dette a chaque
+    PR de la serie sans rien mesurer. tranche44 couvre deja les carnets."""
     paths = _triggers(texte, yaml)["pull_request"]["paths"]
     assert "MyIA.AI.Notebooks/**/*.ipynb" not in paths
-    assert not any(p.endswith("/*.ipynb") for p in paths), paths
+    assert not any(p.startswith("MyIA.AI.Notebooks/") for p in paths), paths
+    assert not any(".ipynb" in p for p in paths), paths
 
 
-def test_le_detecteur_n_ecrit_rien(texte: str) -> None:
+def test_le_detecteur_n_ecrit_rien(texte: str, yaml: object) -> None:
     """Un detecteur qui commite ou pousse reintroduit le treadmill du catalogue."""
     commandes = re.findall(r"git (?:push|commit|add|checkout -B)[^\n]*", texte)
     assert not commandes, "le detecteur doit rester read-only : %s" % commandes
+    doc = yaml.safe_load(texte)  # type: ignore[attr-defined]
+    assert doc["permissions"] == {"contents": "read"}
+    job = _job(texte, yaml)
+    assert "permissions" not in job, "aucune elevation de permissions au niveau du job"
 
 
 def test_aucun_declencheur_push(texte: str, yaml: object) -> None:

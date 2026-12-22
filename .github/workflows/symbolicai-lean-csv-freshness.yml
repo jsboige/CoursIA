@@ -14,20 +14,29 @@ name: symbolicai-lean-csv-freshness
 # **Ce que ce job fait, et ne fait pas.** Il *detecte* la derive et la
 # **nomme** sur les PR qui touchent l'artefact derive lui-meme (ou son
 # generateur, ou son organe de verification) : l'organe est appele en mode
-# `--check`, qui sort **toujours 0** — ce job ne peut pas rougir la PR. Il ne
-# regenere rien et n'ecrit rien.
+# `--check`, qui sort 0 sur derive detectee ; une entree introuvable sort 2
+# (job rouge, non bloquant pour le gate). Il ne regenere rien et n'ecrit
+# rien.
 #
-# **Pourquoi les carnets ne declenchent pas ce job.** Sur `main` au
-# 2026-12-21, l'organe signale deja 567 anomalies hereditees (300 SRC_DRIFT,
-# 267 ORPHAN_ROW) : le CSV de `main` est perime par les reorganisations
-# passees, pas par la PR en cours. Declencher sur les carnets ferait porter
-# cette dette a chaque PR de la serie sans rien mesurer sur elle. La voie 2
-# de l'arbitrage c0274 (branches gardent la version de `main`, regeneration
-# par organe sur `main`) reste a poser : elle suppose un mode `--base`
-# d'attribution dans l'organe, comme `freshness_attribution.py` pour le
-# census Pyodide, et une jambe de regeneration dans `derived-pages-cron.yml`.
-# Ce job est la tranche 1 : il empeche qu'une PR qui touche le CSV ne le
-# fasse en silence.
+# **Ce qui existe deja.** La garde tranche44 (`scripts/ci/fast_lane_registry.d/tranche44.yaml`,
+# source `translation-drift.yml`, absorbée dans le fast-lane) fait deja
+# tourner cet organe a chaque PR, sur tout `translations/` et sur les
+# carnets. Ce job ne la remplace pas : il ajoute un check dedie a la
+# serie, nomme « SymbolicAI/Lean CSV freshness », qui vise uniquement
+# `translations/symbolicai-lean/` et ne se declenche que sur l'artefact et
+# son outillage.
+#
+# **Pourquoi les carnets ne declenchent pas ce job.** tranche44 couvre
+# deja les carnets ; ce job reste volontairement limite a l'artefact.
+# Sur `main` au 2026-12-21, l'organe signale deja des anomalies
+# héritées (300 `SRC_DRIFT`, 267 `ORPHAN_ROW`, mesure au SHA du corps de
+# la PR) : le CSV de `main` est perime par les reorganisations passees,
+# pas par la PR en cours. La voie 2 de l'arbitrage c0274 (branches
+# gardent la version de `main`, regeneration par organe sur `main`) reste
+# a poser : elle suppose un mode `--base` d'attribution dans l'organe,
+# comme `freshness_attribution.py` pour le census Pyodide, et une jambe
+# de regeneration dans `derived-pages-cron.yml`. Ce job est la tranche 1 :
+# il empeche qu'une PR qui touche le CSV ne le fasse en silence.
 #
 # Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :
 # `pr_gate.py` classe par nom (`ADVISORY_MARKER`, regle 6) et ne lit PAS
@@ -38,7 +47,7 @@ on:
   pull_request:
     paths:
       # L'artefact derive et son outillage : c'est la PR qui les touche qui
-      # doit etre prevenuee.
+      # doit être prévue.
       - 'translations/symbolicai-lean/**'
       - 'scripts/translation/extract_cells_to_csv.py'
       - 'scripts/translation/check_translation_sync.py'
@@ -82,10 +91,20 @@ jobs:
           python-version: '3.12'
 
       - name: Derive du CSV SymbolicAI/Lean (detection, advisory)
-        # `--check` : mode CI non-bloquant de l'organe -- exit 0 meme si un
-        # drift est detecte ; le rapport va sur stderr. `--no-json` : le JSON
-        # occuperait la place entiere du resume de check-run ; le signal
-        # stderr reste integral.
+        # `--check` : mode CI non-bloquant de l'organe -- exit 0 sur derive
+        # detectee (une entree introuvable sort 2) ; le rapport va sur
+        # stderr. `--no-json` : le JSON occuperait la place entiere du
+        # resume de check-run ; le signal stderr reste integral. La ligne
+        # `DRIFT DETECTE` est relevee en `::notice` pour qu'elle survive au
+        # resume coupe vers 60 Ko.
         run: |
+          set +e
           python scripts/translation/check_translation_sync.py \
-              --check --no-json translations/symbolicai-lean/
+              --check --no-json translations/symbolicai-lean/ 2>.tmp-drift.err
+          rc=$?
+          set -e
+          if grep -q '^DRIFT DETECTE' .tmp-drift.err; then
+            grep '^DRIFT DETECTE' .tmp-drift.err | head -1 | sed 's/^/::notice title=SymbolicAI\/Lean CSV freshness ::/'
+            cat .tmp-drift.err >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc

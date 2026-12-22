@@ -9,7 +9,7 @@ leur générateur. Un carnet ou une preuve Lean entre dans l'arbre, le
 générateur change, la page ne change pas : la page est alors périmée, et la
 jambe de fraîcheur rougit.
 
-Il y a deux familles :
+Il y a trois familles (la troisième sans jambe de cron) :
 
 | Famille | Artefacts | Générateur | Garde (détecteur) |
 | --- | --- | --- | --- |
