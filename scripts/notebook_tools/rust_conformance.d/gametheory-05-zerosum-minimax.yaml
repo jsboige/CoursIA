@@ -7,18 +7,26 @@
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
 #
 # Cellules non mesurées (motif relevé à la génération) :
+#   - c1: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
+#   - c1_text: lignes déclarées par la spec (#33655, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Imports OK : numpy, scipy.optimize » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absente côté Rust : la bibliothèque standard de Rust n'a ni numpy ni scipy ; propre à Rust : ligne d'environnement de ce carnet, sans version de paquet -- 1 mesure de séquence
 #   - c10_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 10) : invariants : stratégies [0.5 0.5] des deux joueurs, valeur nulle à 1e-9 près, primal = dual True, tableau des gains identique — vérifiés par assert!
 #   - c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 12) : invariants : stratégies uniformes [0.3333 0.3333 0.3333] des deux joueurs, valeur nulle à 1e-9 près, vérification par support_enumeration identique — vérifiés par assert!
-#   - c15: sortie riche côté Python (figure/HTML), non mesurée
-#   - c17: sortie riche côté Python (figure/HTML), non mesurée
+#   - c15: figure côté Python, aucune ligne chiffrée à comparer
+#   - c17: figure côté Python, aucune ligne chiffrée à comparer
 #   - c20_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 20) : invariants : sigma* et tau* identiques, dualité forte True, chaque contrainte >= vraie, valeurs nulles à 1e-9 près — vérifiés par assert!
 #   - c26_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 26) : invariants : colonnes « exact » et « certificat exact » identiques, écart appris − exact inférieur à 1e-9 — vérifiés par assert!
 #   - c31_text: séquence de 7 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 3 ligne(s) vide(s) ; 1 nombre(s) de même valeur exacte, mesurés un à un
-#   - c33: sortie riche côté Python (figure/HTML), non mesurée
+#   - c33: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c1_text : lignes déclarées par la spec (#33655, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Imports OK : numpy, scipy.optimize » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absente côté Rust : la bibliothèque standard de Rust n'a ni numpy ni scipy ; propre à Rust : ligne d'environnement de ce carnet, sans version de paquet
 - name: "GameTheory-05-ZeroSum-Minimax"
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb
@@ -26,20 +34,18 @@
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Rust.ipynb
   measures:
     - id: c1_text
-      description: "Sortie de la cellule 1, texte identique au jumeau Python"
+      description: "Sortie de la cellule 1 : séquence identique au jumeau Python après réconciliation des lignes déclarées (0 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33655, Tolerances, cellule 1))"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 1
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\AImports\\ OK\\ :\\ numpy,\\ scipy\\.optimize[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
           transform: text
         rust:
           cell: 1
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\ARust,\\ bibliothèque\\ standard\\ seule[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
           transform: text
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 1 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"
       tolerance: 0
