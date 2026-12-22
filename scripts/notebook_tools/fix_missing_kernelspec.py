@@ -250,14 +250,9 @@ def examine(path: Path) -> dict:
         nom = str(kernelspec.get("name"))
         verdict["kernel"] = nom
         if nom in _KERNELSPEC_ALIASES:
-            # Alias mesure d'un canon : la pose n'en veut pas, le
-            # recensement le signale pour l'alignement (#33432).
-            lue, source = resolve_technology(notebook)
-            verdict["technology"], verdict["source"] = lue, source
-            verdict["action"] = ACTION_A_ALIGNER
-            verdict["reason"] = MOTIF_ALIAS
-            verdict["detail"] = _detail_alias(nom)
-            return verdict
+            # Le recensement porte le meme verdict que l'alignement : un
+            # alias non alignable reste un refus motive, jamais `a-aligner`.
+            return examine_alias(path)
         verdict["action"] = "deja-pourvu"
         verdict["reason"] = REFUS_DEJA_PRESENT
         return verdict

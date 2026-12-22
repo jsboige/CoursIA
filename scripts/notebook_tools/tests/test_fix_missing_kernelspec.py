@@ -502,6 +502,23 @@ def test_le_recensement_signale_un_noyau_alias(tmp_path):
 
 # --- le recensement ----------------------------------------------------------
 
+def test_le_recensement_refuse_un_alias_non_alignable(tmp_path):
+    """Le recensement rend le verdict d'examine_alias, pas un faux `a-aligner`."""
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    nb = corpus / "Serie-01-Titre-CSharp.ipynb"
+    avant = _write(nb, _carnet(ALIAS_LUS[1], "C#", "12.0.0"))
+
+    result = _run(["--root", str(corpus), "--json"])
+
+    assert result.returncode == 1
+    assert _verdicts(result) == [
+        ("refus", "version-incompatible-avec-le-noyau-canonique")]
+    assert json.loads(result.stdout)[0]["detail"] == (
+        "version 12.0, ligne canonique 13.0")
+    assert nb.read_bytes() == avant
+
+
 def test_le_recensement_rend_1_tant_qu_un_carnet_manque(tmp_path):
     """Sans `--apply`, l'organe est une garde : 1 tant qu'un carnet est a poser, 0 apres."""
     corpus = tmp_path / "corpus"

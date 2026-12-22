@@ -85,14 +85,15 @@ if ($envList -match "$EnvName\s") {
 # 3. Install the local `ict` package (editable) + its declared core deps.
 #    Les pins durs (pyphi==1.2.0, numpy<2) sont deja satisfaits par le clone,
 #    le resolver ne les touche pas ; pip complete seulement ce qui manque
-#    (antropy, pandas, cryptography -- tous en wheel, sans compilation).
+#    (antropy, gudhi, pandas, cryptography -- tous en wheel, sans compilation).
+#    antropy et gudhi viennent de l'extra [iit] : le coeur seul ne les porte pas.
 Write-Host "[3/5] Installing local package `ict` (editable)..." -ForegroundColor Cyan
 $ictSeriesDir = Join-Path $PSScriptRoot "..\ICT-Series"
 if (-not (Test-Path $ictSeriesDir)) {
     Write-Host "ERROR: ICT-Series dir not found at $ictSeriesDir" -ForegroundColor Red
     exit 1
 }
-& $condaExe run -n $EnvName pip install --quiet -e $ictSeriesDir
+& $condaExe run -n $EnvName pip install --quiet -e "${ictSeriesDir}[iit]"
 
 # 4. torch (build CPU) + transformers pour les strates LLM/SAE
 Write-Host "[4/5] Installing torch (CPU) + transformers..." -ForegroundColor Cyan
