@@ -25,7 +25,8 @@ Usage :
 
 Sortie : un rapport par cellule churnee (id base -> id(s) tete, type, apercu
 de la source) + les compteurs d'ids ajoutes/retires. Exit 1 si au moins une
-cellule churnee, 0 sinon, 2 sur erreur d'usage. `--json-out` pour la forme
+cellule churnee, 0 sinon, 2 sur erreur d'usage ou ref/carnet illisible en
+mode atomique. `--json-out` pour la forme
 machine.
 
 Pure lecture JSON + `git show`. Zero execution de notebook.
@@ -164,15 +165,31 @@ def main(argv: list[str] | None = None) -> int:
                 f"recu : {args.notebook}"
             )
             return 2
+        for label, ref in (("base", args.base), ("tete", args.head)):
+            if ref is None:
+                continue
+            valid = subprocess.run(
+                ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+            if valid.returncode != 0:
+                print(f"ERREUR : ref {label} invalide : {ref} ; churn non mesure")
+                return 2
         base_cells = cells_from_text(git_show(args.base, rel))
         if not base_cells:
             print(
-                f"ERREUR : base illisible pour {rel} @ {args.base} ; "
-                "le churn n'est pas mesure (ni vert ni rouge)"
+                "ERREUR : carnet absent, illisible ou vide en base : "
+                f"{rel} @ {args.base}"
             )
             return 2
         if args.head:
             head_cells = cells_from_text(git_show(args.head, rel))
+            if not head_cells:
+                print(
+                    "ERREUR : carnet absent, illisible ou vide en tete : "
+                    f"{rel} @ {args.head}"
+                )
+                return 2
         else:
             head_cells = load_cells_from_path(args.notebook)
         res = detect_churn(base_cells, head_cells)

@@ -124,5 +124,39 @@ def test_cli_dry_run_n_ecrit_pas(tmp_path):
     assert path.read_bytes() == before
 
 
+def test_carnet_44_sans_id_refuse_sans_ecrire(tmp_path):
+    path = tmp_path / "ancien.ipynb"
+    nb = nbformat.v4.new_notebook()
+    nb.nbformat_minor = 4
+    nb.cells = [nbformat.v4.new_markdown_cell("A"), nbformat.v4.new_markdown_cell("B")]
+    for cell in nb.cells:
+        del cell["id"]
+    nbformat.write(nb, path)
+    before = path.read_bytes()
+    result = move_cell(path, from_index=0, to_index=1, apply=True)
+    assert result["status"] == "refus"
+    assert path.read_bytes() == before
+
+
+def test_verification_echouee_restaure_octets(tmp_path, monkeypatch):
+    import move_notebook_cell as tool
+
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    before = path.read_bytes()
+    monkeypatch.setattr(tool, "find_index_by_cell_id", lambda cells, wanted: None)
+    result = move_cell(path, from_index=0, to_index=1, apply=True)
+    assert result["status"] == "refus"
+    assert "verification post-ecriture" in result["raison"]
+    assert path.read_bytes() == before
+
+
+def test_index_negatif_et_cible_par_id(tmp_path):
+    path = _write_notebook(tmp_path / "carnet.ipynb")
+    assert move_cell(path, from_index=0, to_index=-1, apply=True)["status"] == "ecrit"
+    assert [c.id for c in nbformat.read(path, as_version=4).cells] == ["code-01", "tail-01", "head-01"]
+    assert move_cell(path, from_index=2, before_cell_id="tail-01", apply=True)["status"] == "ecrit"
+    assert [c.id for c in nbformat.read(path, as_version=4).cells] == ["code-01", "head-01", "tail-01"]
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

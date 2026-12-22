@@ -22,12 +22,9 @@ meme metadata, meme source, meme sorties. Seul l'ORDRE des cellules change.
 INVARIANTS
 ----------
   I1  dry-run par defaut : rien n'est ecrit sans ``--apply``.
-  I2  la cellule deplacee garde son id, sa metadata et sa source (aucune
-      re-serialisation de la cellule elle-meme).
-  I3  les autres cellules ne sont pas reecrites : le carnet est re-serialise
-      par ``nbformat``, qui restitue les sources en listes de lignes comme le
-      fichier d'origine (round-trip verifie octet pour octet sur le carnet de
-      reference de la serie GameTheory).
+  I2  la cellule deplacee garde son id, sa metadata et sa source.
+  I3  les autres cellules conservent leur contenu ; l'identite des octets
+      suppose un carnet deja au format canonique de ``nbformat``.
   I4  apres ecriture, le fichier est relu : meme nombre de cellules, meme
       multiset d'ids, cellule deplacee retrouvee a l'indice annonce, avec la
       meme source.
@@ -42,7 +39,8 @@ USAGE
         --from-index 2 --before-cell-id c45084ed [--apply]
 
 ``--to-index`` est exprime dans la liste APRES retrait de la cellule deplacee
-(comme ``list.insert``). ``--before-heading`` designe la premiere cellule dont
+; les indices negatifs comptent depuis la fin, ``-1`` signifiant a la fin.
+``--before-heading`` designe la premiere cellule dont
 la source commence par le motif donne ; ``--before-cell-id`` designe la cellule
 par son identifiant.
 
@@ -59,7 +57,7 @@ from typing import Any, Optional
 try:
     import nbformat
 except ImportError as exc:  # pragma: no cover - dependance declaree du depot
-    raise SystemExit(f"nbformat est requis pour de placer une cellule : {exc}")
+    raise SystemExit(f"nbformat est requis pour deplacer une cellule : {exc}")
 
 
 def cell_source(cell: Any) -> str:
@@ -147,6 +145,11 @@ def move_cell(
             }
 
     moved = cells[origin]
+    if not moved.get("id"):
+        return {
+            "status": "refus",
+            "raison": "cellule sans identifiant : deplacement refuse",
+        }
     reduced = list(cells)
     reduced.pop(origin)
 
@@ -175,25 +178,34 @@ def move_cell(
     reduced.insert(target, moved)
     notebook.cells = reduced
 
-    with path.open("w", encoding="utf-8", newline=newline) as handle:
-        nbformat.write(notebook, handle)
+    original = path.read_bytes()
+    try:
+        with path.open("w", encoding="utf-8", newline=newline) as handle:
+            nbformat.write(notebook, handle)
 
-    # Verification post-ecriture (I4).
-    with path.open("r", encoding="utf-8") as handle:
-        reloaded = nbformat.read(handle, as_version=4)
-    after = reloaded.cells
-    problems = []
-    if len(after) != len(cells):
-        problems.append(f"nombre de cellules : {len(cells)} -> {len(after)}")
-    if sorted(cell_ids(after)) != sorted(cell_ids(cells)):
-        problems.append("multiset d'identifiants modifie")
-    landed = find_index_by_cell_id(after, moved.get("id", ""))
-    if landed != target:
-        problems.append(f"cellule deplacee a l'indice {landed}, attendu {target}")
-    elif cell_source(after[landed]) != cell_source(moved):
-        problems.append("source de la cellule deplacee modifiee")
-    if problems:
-        return {"status": "refus", "raison": "verification post-ecriture : " + " ; ".join(problems)}
+        # Verification post-ecriture (I4).
+        with path.open("r", encoding="utf-8") as handle:
+            reloaded = nbformat.read(handle, as_version=4)
+        after = reloaded.cells
+        problems = []
+        if len(after) != len(cells):
+            problems.append(f"nombre de cellules : {len(cells)} -> {len(after)}")
+        if sorted(cell_ids(after)) != sorted(cell_ids(cells)):
+            problems.append("multiset d'identifiants modifie")
+        landed = find_index_by_cell_id(after, moved.get("id", ""))
+        if landed != target:
+            problems.append(f"cellule deplacee a l'indice {landed}, attendu {target}")
+        elif cell_source(after[landed]) != cell_source(moved):
+            problems.append("source de la cellule deplacee modifiee")
+        if problems:
+            path.write_bytes(original)
+            return {
+                "status": "refus",
+                "raison": "verification post-ecriture : " + " ; ".join(problems),
+            }
+    except Exception:
+        path.write_bytes(original)
+        raise
 
     plan["status"] = "ecrit"
     plan["ecrit"] = True
@@ -211,7 +223,10 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--from-index", type=int, help="Indice de la cellule a deplacer")
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--to-index", type=int, help="Indice d'insertion apres retrait")
-    target.add_argument("--before-heading", help="Deplacer avant la premiere cellule dont la source commence par ce motif")
+    target.add_argument(
+        "--before-heading",
+        help="Deplacer avant la premiere cellule dont la source commence par ce motif",
+    )
     target.add_argument("--before-cell-id", help="Deplacer avant la cellule portant cet identifiant")
     parser.add_argument("--apply", action="store_true", help="Ecrire le deplacement (sans ce drapeau : dry-run)")
     return parser

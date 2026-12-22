@@ -133,7 +133,7 @@ def test_main_clean_end_to_end(tmp_path, monkeypatch):
 # une base illisible sortent en 2 (« non mesure ») au lieu d'un vert muet.
 
 
-def test_churn_detecte_avec_un_chemin_imrique(tmp_path, monkeypatch):
+def test_churn_detecte_avec_un_chemin_imbrique(tmp_path, monkeypatch):
     # Le defaut ne se voit qu'avec un separateur de repertoires dans le chemin.
     monkeypatch.chdir(tmp_path)
     _init_repo(tmp_path)
@@ -171,3 +171,25 @@ def test_base_illisible_signale_non_mesure(tmp_path, monkeypatch):
     _git(tmp_path, "commit", "-q", "-m", "base")
 
     assert main(["nb.ipynb", "--base", "ref-inexistant"]) == 2
+
+
+def test_carnet_absent_de_la_base_signale_non_mesure(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    _init_repo(tmp_path)
+    _write_nb(tmp_path / "autre.ipynb", [cell("aaaa0001", "x = 1\n")])
+    _git(tmp_path, "add", "autre.ipynb")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+
+    assert main(["nb.ipynb", "--base", "HEAD"]) == 2
+
+
+def test_carnet_absent_de_la_tete_signale_non_mesure(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    _init_repo(tmp_path)
+    _write_nb(tmp_path / "nb.ipynb", [cell("aaaa0001", "x = 1\n")])
+    _git(tmp_path, "add", "nb.ipynb")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "rm", "-q", "nb.ipynb")
+    _git(tmp_path, "commit", "-q", "-m", "head sans carnet")
+
+    assert main(["nb.ipynb", "--base", "HEAD~1", "--head", "HEAD"]) == 2
