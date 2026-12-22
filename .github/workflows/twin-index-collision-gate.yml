@@ -89,12 +89,12 @@ name: Twin index collision gate
 #    cas ou la porte n'a pas pu lire l'API.
 
 on:
-  pull_request:
-    paths:
-      - 'scripts/notebook_tools/twin_pairs.d/**'
-      - 'scripts/notebook_tools/check_twin_index_collisions.py'
-      - 'scripts/notebook_tools/check_twin_parity.py'
-      - 'scripts/notebook_tools/twin_open_claims.py'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 permissions:
@@ -127,90 +127,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Collect the ordinal claims of the open PRs
-        # La porte de base juge cette PR contre SA base au push : deux PRs
-        # paralleles qui prennent le meme ordinal passent donc toutes les deux,
-        # et la collision n'apparait qu'apres le merge -- sur `main`, en rouge
-        # fleet-wide (mesure #22299 : #24010 vs #23832, `0024`-`0026`).
-        # L'ordinal est dans le NOM du fichier : la liste des fichiers d'une
-        # PR suffit, aucun fetch n'est necessaire.
-        # Un API illisible ne BLOQUE pas la PR (la porte de base, elle, reste
-        # appliquee) : le motif est affiche par l'organe, pas masque.
+      # Une relance manuelle juge la branche choisie contre `main`, sans la couche
+      # des PR ouvertes : elle n'a pas de numero de PR a exclure de la lecture.
+      - name: Gate the attestation index collisions
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set +e
-          python scripts/notebook_tools/twin_open_claims.py --json \
-              > twin_open_claims.json 2>twin_open_claims_stderr.log
-          EXIT=$?
-          set -e
-          if [ "$EXIT" != "0" ]; then
-            echo "::notice title=Twin ordinal claims illisibles::L'API des PRs ouvertes n'a pas pu etre lue (rc=$EXIT). La porte d'index s'applique sans la couche OPEN-PR."
-            cat twin_open_claims_stderr.log || true
-            rm -f twin_open_claims.json
-          fi
-
-      - name: Gate the attestation index collisions
-        # `EVENT`/`PR_BASE`/`PR_HEAD` sont lus dans l'evenement, jamais deduits
-        # de la forme du checkout : le checkout d'un evenement `pull_request`
-        # materialise la REF DE MERGE, dont la forme ne dit rien de la tete de
-        # la PR. La comparaison porte sur (base, tete de la PR) -- c'est elle
-        # qui dit ce que la PR INTRODUIT.
-        env:
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set +e
-          BASE=origin/main
-          HEAD_SHA="$(git rev-parse HEAD)"
-          if [ "$EVENT" = "pull_request" ]; then
-            BASE="$PR_BASE"
-            HEAD_SHA="$PR_HEAD"
-          fi
-          echo "Twin index collision : base=$BASE  head=$HEAD_SHA"
-          CLAIMS_ARGS=""
-          if [ -s twin_open_claims.json ]; then
-            CLAIMS_ARGS="--open-claims twin_open_claims.json --head-pr $PR_NUMBER"
-          fi
-          python scripts/notebook_tools/check_twin_index_collisions.py \
-              --base "$BASE" --head "$HEAD_SHA" --gate --json $CLAIMS_ARGS \
-              > twin_index_collision.json 2>twin_index_collision_stderr.log
-          EXIT=$?
-          set -e
-          if [ -s twin_index_collision_stderr.log ]; then
-            echo "Twin-index-collision tool diagnostics (stderr, non-fatal):"
-            cat twin_index_collision_stderr.log
-          fi
-          # Garde : un rapport illisible doit faire echouer la porte avec un
-          # motif CLAIR, pas avec une traceback qui masque le verdict.
-          if ! python3 -c "import json; json.load(open('twin_index_collision.json'))" 2>/dev/null; then
-            echo "::error title=Twin index collision report unparseable::The JSON report (twin_index_collision.json) could not be parsed. Tool exit was $EXIT. The report tail and stderr are shown below. This indicates the report stream was corrupted or the tool crashed before emitting JSON."
-            echo "--- report tail (last 400 chars) ---"
-            tail -c 400 twin_index_collision.json || true
-            echo "--- stderr ---"
-            cat twin_index_collision_stderr.log 2>/dev/null || true
-            exit 1
-          fi
-          python3 - <<'PY'
-          import json
-          import sys
-
-          data = json.load(open("twin_index_collision.json"))
-          reasons = data.get("gate_reasons") or []
-
-          if not data.get("gate_fail"):
-              print("::notice title=Twin index collision gate::Aucune collision d'index introduite par cette revision (base=%s, head=%s)."
-                    % (data.get("base_ref"), ", ".join(data.get("refs", []))))
-              sys.exit(0)
-
-          print("::error title=Twin index collision introduced::Cette PR INTRODUIT %d collision(s) d'index dans le registre twin-pairs : le merge la rendra visible sur `main`." % len(reasons))
-          for r in reasons:
-              print("- %s / index %s (%s)" % (r["pair"], r["index"], r["kind"]))
-              print("  noms en jeu : %s" % ", ".join(r.get("names", [])))
-              print("  geste : %s" % r.get("gist", ""))
-          print("Correctif : un `git mv` PUR suffit (aucun contenu a toucher, aucune re-execution) -- renumeroter le fichier de la tete vers le premier index libre de la paire.")
-          sys.exit(1)
-          PY
+        run: >-
+          python scripts/ci/run_absorbed_gate.py twin-index-collision
+          --base origin/main --head "$(git rev-parse HEAD)"

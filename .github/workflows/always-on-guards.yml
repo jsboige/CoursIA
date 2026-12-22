@@ -187,6 +187,9 @@ jobs:
       # #17713 -- tete de PR (nom de branche), consomme par variation_tag_required
       # pour exempter les sessions cloud du mainteneur (`claude/*` + `Hors flotte`).
       HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      # Seuil du veto de creation de carnets, lu par « Provenance des carnets neufs »
+      # (tranche 61). Variable absente -> chaine vide -> veto inactif, comme avant.
+      NOTEBOOK_CREATION_VETO_MIN_OPEN_ISSUES: ${{ vars.NOTEBOOK_CREATION_VETO_MIN_OPEN_ISSUES }}
 
     steps:
       # ------------------------------------------------------------------
@@ -271,9 +274,11 @@ jobs:
       # closure markdown-rendering, Pillow pour scan_md_hierarchy) --
       # #11850 : sans install, un ImportError etait reporte a tort comme
       # un _quarto.yml invalide. pytest pour le garde dwell-narrative-pin
-      # (#22279) : son argv est un pytest de scripts/tests/.
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest)"
-        run: pip install --quiet pyyaml Pillow pytest
+      # (#22279) : son argv est un pytest de scripts/tests/. nbformat pour
+      # validate-notebooks (tranche 61) : sans lui, `run_absorbed_gate.py
+      # notebook-structure` ne peut pas lire un carnet et rend rouge.
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat)"
+        run: pip install --quiet pyyaml Pillow pytest nbformat
 
       # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
       - name: "Vérifier les références à la liste d’exemption G-VAR-3"

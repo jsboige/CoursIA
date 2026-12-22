@@ -278,16 +278,30 @@ def test_git_returns_none_raises():
 
 # === Defect 6: workflow pulls edited events ===
 
-def test_workflow_pull_request_types():
-    """The workflow should declare pull_request.types including 'edited'."""
+def _absorbed_guard() -> dict:
+    """L'entree de la garde dans la voie rapide, ou elle tourne sur les PR (#25510)."""
+    yaml = pytest.importorskip("yaml")
     # Path: tests/ -> notebook_tools/ -> scripts/ -> repo_root
-    yml = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "notebook-kernel-drift-guard.yml"
-    if not yml.exists():
-        pytest.skip(f"workflow file not present at {yml}")
-    content = yml.read_text(encoding="utf-8")
-    # The new contract: pull_request.types includes 'edited'
-    assert "edited" in content, \
-        "workflow must include 'edited' in pull_request.types"
+    tranche = Path(__file__).resolve().parents[3] / "scripts" / "ci" / "fast_lane_registry.d" / "tranche61.yaml"
+    guards = yaml.safe_load(tranche.read_text(encoding="utf-8"))["guards"]
+    (guard,) = [g for g in guards if g["name"] == "Kernel drift guard (base vs PR)"]
+    return guard
+
+
+def test_guard_reads_the_live_body():
+    """Editer le corps ne relance plus la garde ; un rejeu doit donc le relire.
+
+    Le workflow autonome ecoutait `edited` pour que l'exemption `## Diagnostic
+    derive`, ajoutee apres coup, soit vue. Dans la voie rapide, le corps est lu par
+    l'API a l'EXECUTION (#15697) : rejouer le job « Always-on guards » suffit, et
+    la garde doit recevoir ce corps-la, pas celui de l'evenement.
+    """
+    guard = _absorbed_guard()
+    assert guard["blocking"]
+    assert guard["argv"][guard["argv"].index("--body-file") + 1] == "{pr_body_file}"
+    umbrella = (Path(__file__).resolve().parents[3] / ".github" / "workflows"
+                / "always-on-guards.yml").read_text(encoding="utf-8")
+    assert "Body live : lecture API a l'execution (#15697)" in umbrella
 
 
 def test_workflow_defines_pr_body_env():

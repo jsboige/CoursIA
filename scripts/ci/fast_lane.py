@@ -103,6 +103,7 @@ from fast_lane_registry import TRANCHE58  # noqa: E402
 # ouverte avant cette PR) et les 54 a 57 sur origin/main (#27611, #27544,
 # #27676, #27132).
 from fast_lane_registry import TRANCHE59  # noqa: E402
+from fast_lane_registry import TRANCHE61  # noqa: E402  # #25510, meme motif
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -1065,6 +1066,9 @@ def main(argv: list[str] | None = None) -> int:
               # (#27544, #27676, #27132, #29593, #29036) ; ligne isolee,
               # meme motif.
               + TRANCHE60
+              # #25510 : tranche 61 (absorption de la fournee des workflows
+              # unitaires restants) -- ligne isolee, meme motif.
+              + TRANCHE61
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
@@ -1152,14 +1156,20 @@ def main(argv: list[str] | None = None) -> int:
         body_path = tmp / "pr_body.txt"
         body_path.write_text(body_raw, encoding="utf-8")
         ctx["pr_body_file"] = str(body_path)
+    # Le merge-base est rempli dans TOUS les modes (#25510, tranche 61) : un
+    # garde qui mesure l'apport de la PR contre sa souche le prend dans son argv
+    # (`{merge_base}`), il n'est pas reserve aux detecteurs a effets de bord. Il
+    # part de la tete de la PR : sur la ref de fusion, la souche de `HEAD` est la
+    # base elle-meme, et l'avance de la base serait imputee a la PR. Les
+    # detecteurs a effets gardent `HEAD`, la forme de leurs workflows sources.
+    merged = git("merge-base", args.base_ref,
+                 "HEAD" if args.effects else (args.head_sha or "HEAD"))
+    ctx["merge_base"] = merged.stdout.strip() if merged.returncode == 0 else ""
     if args.effects:
         # Contexte des detecteurs a effets de bord, construit UNE fois. La
         # base est le merge-base (ce que les workflows sources utilisent),
         # pas `base_sha` : une PR basee sur un main ancien doit etre jugee
         # sur son apport, et `base_sha` sert de reference de re-scan.
-        merged = git("merge-base", args.base_ref, "HEAD")
-        ctx["merge_base"] = (merged.stdout.strip()
-                             if merged.returncode == 0 else "")
         if not ctx["merge_base"]:
             print("[fast-lane][effets] merge-base introuvable : les "
                   "detecteurs s'abstiennent, aucun verdict n'est fabrique",

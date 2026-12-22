@@ -280,9 +280,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   sous la forme docker : `gitleaks-fork`.
     "secret-scan-controls.yml",
     # secret-scan-controls.yml (#25510 tranche T-B, 2026-11-12, lane
-    #   myia-ai-01:CoursIA) : les jobs positive-controls et assert-egress
-    #   sortis de secret-scan.yml, a forme hybride inchangee (#22461) et
-    #   garde anti-fork conservee. Seul le declenchement change (paths:).
+    #   myia-ai-01:CoursIA) : le job positive-controls sorti de
+    #   secret-scan.yml, a forme hybride inchangee (#22461) et garde
+    #   anti-fork conservee. Seul le declenchement change (paths:). Son
+    #   ancien voisin assert-egress est absorbe par la voie rapide (tranche
+    #   61) ; ce qui en reste, secret-egress-guard.yml, est 100 % heberge.
     # always-on-metadata-guards.yml : routable (triggers pull_request +
     #   workflow_dispatch seulement). Son jumeau always-on-guards.yml ne l'est
     #   PAS -- il porte pull_request_review, classe FORK_REACHABLE (#14294).

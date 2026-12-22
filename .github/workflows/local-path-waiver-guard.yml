@@ -25,15 +25,12 @@ name: Local path waiver guard
 # la passer en local relacherait une garde de securite pour un gain de slots.
 
 on:
-  # Pas de filtre `paths:` (#18853, review ai-01 5395319838) : il supprimait le
-  # run `pull_request` sur presque toutes les PRs, or c'est la SEULE surface ou
-  # l'avertissement s'affiche sur la PR. La garde porte sur la SURFACE DES
-  # COMMENTAIRES, pas sur le diff : un commentaire peut deposer un chemin local
-  # sur une PR qui ne touche aucun fichier particulier ; un filtre `paths:` la
-  # rendrait aveugle sur exactement les PRs ou le defect arrive. Le
-  # sparse-checkout suffit au gain de temps (91 s -> ~6 s).
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. La garde vit, sans filtre `paths`,
+  # dans `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
     inputs:
       pr_number:
