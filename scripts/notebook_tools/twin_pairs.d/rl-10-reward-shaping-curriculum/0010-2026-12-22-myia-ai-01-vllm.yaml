@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 65ca06214cd2735679ccb079a4dc6e80ce3a3ee8
+csharp_sha: 8e95b3e8bb569a54513ae8ea17a86cb3538e5955
+content_python_sha: 87e6c07dcca97be04ce0a2c4c5e8274b0c2f109d536b111c110d86eac58ad811
+content_csharp_sha: 513c5cb22731137dcffcb8cf78a5921d7042a24b5afff1c4dd3d2776e279cdc0
+rust_sha: 2d54a35eb7b8f0ca42c3d256ceea2926a1644fcd
+content_rust_sha: d00ef7e7d1aa4daa8ce21667e412eb8473959c44eee8b7573d22ecff079ef597
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [RL-10-Reward-Shaping-Curriculum-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,20) ; comparée exactement au
+  blob attesté 2823f6d1b0f7 / contenu 35adf1586aec (attestation scripts/notebook_tools/twin_pairs.d/rl-10-reward-shaping-curriculum/0009-2026-12-19-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
