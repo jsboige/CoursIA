@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 5b144ad72000827bf66ce8569739e464c06ff650
-csharp_sha: ab63470278416dc68472db3d68614c4be7c8cd4e
-content_python_sha: f0eb886c07df77de901388741a06f6b8f53de39d31e4c7fc85daf502918bb27a
-content_csharp_sha: 6ec66ea31b690cb9785df6ed8d6c3b671c643f4e8d7b2e1dd48676b8186d2682
+python_sha: 60fcfabe51a7fd8fc3be3807be8d4c7e7dcfbb06
+csharp_sha: 45556265350b994a36ebe5b534c82fafd1d0a63c
+content_python_sha: 3efed3e3f385cde8cbbd03286e99adf0088632a7360ad97e25062ff091086600
+content_csharp_sha: 37bcf3cbafb74b7bb3cab787d75169bd8070467e5071f6869dd4dd35aa6b3fd7
 reason: Les trois langages separent les lentilles bien comportees de celles des jeux
   ouverts, et mesurent la meilleure reponse de G1 seul puis en contexte avec les memes
   resultats.
