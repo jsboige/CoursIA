@@ -4,6 +4,11 @@
 Aucune requete reseau : le runner GitHub est injecte, la serie horaire est
 synthetique. Les seuils sont verifies sur une serie construite a la main --
 une alerte prouvee par un calcul, pas par une esperience.
+
+Les trois garanties de mesure (reponses a la revue du 22/12) sont figees ici :
+la lecture des PRs suit le curseur jusqu'a la derniere page, une lecture
+incomplete leve, et les claims sont lus dans les COMMENTAIRES des issues
+(jamais dans leur corps).
 """
 
 from __future__ import annotations
@@ -60,6 +65,15 @@ def test_le_premier_tag_grain_gagne():
     assert lane_resilience.attribuer_lane(corps) == AUTRE_LANE
 
 
+def test_une_lane_mentionnee_dans_la_prose_ne_vaut_pas_attribution():
+    """La lane du TAG fait foi, pas celle citee dans la prose."""
+    corps = (
+        f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #1\n\n"
+        f"Merci a lane {AUTRE_LANE} pour la relecture.\n"
+    )
+    assert lane_resilience.attribuer_lane(corps) == LANE
+
+
 # --- Les heures -------------------------------------------------------------
 
 
@@ -76,108 +90,110 @@ def test_un_horodatage_illisible_rend_none():
     assert lane_resilience._heure(None) is None
 
 
+def test_la_fenetre_exclut_l_heure_en_cours():
+    """L'heure en cours est partielle : elle ne compte pas comme une heure."""
+    heures = lane_resilience._bornes(MAINTENANT, 26)
+    assert len(heures) == 26
+    assert heures[0] == "2026-12-21T10"
+    assert heures[-1] == "2026-12-22T11"
+    assert "2026-12-22T12" not in heures
+
+
 # --- La serie horaire --------------------------------------------------------
 
 
-def test_la_serie_n_a_pas_de_trou():
-    evenements = [("ouvertes", "2026-12-22T11"), ("ouvertes", "2026-12-22T11")]
-    series = lane_resilience._replier_heures(evenements, MAINTENANT, 4)
-    assert len(series) == 4
-    assert series["2026-12-22T11"]["ouvertes"] == 2
-    assert series["2026-12-22T10"]["ouvertes"] == 0
-    assert set(series) == {
-        "2026-12-22T09",
-        "2026-12-22T10",
-        "2026-12-22T11",
-        "2026-12-22T12",
-    }
+def test_une_heure_sans_evenement_compte_zero():
+    heures = ["2026-12-22T10", "2026-12-22T11"]
+    series = lane_resilience._replier_heures([("ouvertes", "2026-12-22T11")], heures)
+    assert series["2026-12-22T10"] == {"ouvertes": 0, "fusionnees": 0, "claims": 0}
+    assert series["2026-12-22T11"]["ouvertes"] == 1
 
 
 def test_un_evenement_hors_fenetre_est_ignore():
-    series = lane_resilience._replier_heures(
-        [("ouvertes", "2026-12-20T10")], MAINTENANT, 4
+    heures = ["2026-12-22T10", "2026-12-22T11"]
+    series = lane_resilience._replier_heures([("ouvertes", "2026-12-20T11")], heures)
+    assert all(valeurs["ouvertes"] == 0 for valeurs in series.values())
+
+
+# --- La surveillance ---------------------------------------------------------
+
+
+def _series(compte_reference: int, compte_recent: int) -> dict:
+    """Une serie : `compte_reference` par heure de reference, `compte_recent` sur les 2 heures vues.
+
+    La reference couvre les 24 heures COMPLETES precedant les deux heures
+    surveillees (21/12 10:00 .. 22/12 09:00) ; les heures surveillees sont
+    les deux dernieres (22/12 10:00 et 11:00).
+    """
+    series = {}
+    for heure in [f"2026-12-21T{h:02d}" for h in range(10, 24)] + [
+        f"2026-12-22T{h:02d}" for h in range(0, 10)
+    ]:
+        series[heure] = {"ouvertes": compte_reference, "fusionnees": compte_reference, "claims": 0}
+    series["2026-12-22T10"] = {"ouvertes": compte_recent, "fusionnees": compte_recent, "claims": 0}
+    series["2026-12-22T11"] = {"ouvertes": compte_recent, "fusionnees": compte_recent, "claims": 0}
+    return series
+
+
+def _reference(series: dict) -> list[str]:
+    """Les 24 heures de reference de la serie de test."""
+    return [heure for heure in series if heure not in ("2026-12-22T10", "2026-12-22T11")]
+
+
+def test_le_seuil_est_franchi_au_dessous_de_la_moitie_de_la_moyenne():
+    series = _series(compte_reference=4, compte_recent=0)
+    verdict = lane_resilience.surveiller(
+        series, "ouvertes", ["2026-12-22T10", "2026-12-22T11"], _reference(series)
     )
-    assert sum(ligne["ouvertes"] for ligne in series.values()) == 0
-
-
-def test_la_reference_exclut_les_heures_surveillees():
-    series = {
-        "2026-12-22T09": {"ouvertes": 6},
-        "2026-12-22T10": {"ouvertes": 6},
-        "2026-12-22T11": {"ouvertes": 0},
-        "2026-12-22T12": {"ouvertes": 0},
-    }
-    # Reference de 2 h se terminant 2 h avant maintenant : les heures 09 et
-    # 10 -- l'activite d'avant la chute -- et non les heures surveillees.
-    moyenne = lane_resilience.moyenne_serie(
-        series, "ouvertes", MAINTENANT, heures_reference=2, exclure_heures=2
-    )
-    assert moyenne == 6.0
-    # Sans exclusion, la reference porte les heures surveillees : la chute
-    # s'annulerait elle-meme dans sa propre reference.
-    moyenne_avec = lane_resilience.moyenne_serie(
-        series, "ouvertes", MAINTENANT, heures_reference=2, exclure_heures=0
-    )
-    assert moyenne_avec == 0.0
-
-
-# --- Le seuil d'alerte -------------------------------------------------------
-
-
-def _series_constantes(valeur: int, heures: int = 26) -> dict[str, dict[str, int]]:
-    return {
-        (MAINTENANT.replace(minute=0, second=0, microsecond=0)
-         - lane_resilience.timedelta(hours=heures - 1 - i)).strftime("%Y-%m-%dT%H"):
-        {"ouvertes": valeur}
-        for i in range(heures)
-    }
-
-
-def test_une_chute_franchit_le_seuil():
-    series = _series_constantes(4)
-    for heure in ("2026-12-22T11", "2026-12-22T12"):
-        series[heure]["ouvertes"] = 0
-    verdict = lane_resilience.surveiller(series, "ouvertes", MAINTENANT)
     assert verdict["seuil_franchi"] is True
-    assert verdict["recent"] == 0
-    assert verdict["recent_par_heure"] == 0
     assert verdict["moyenne_reference"] == 4.0
-    assert "moitie" in verdict["raison"]
+    assert "sous la moitie" in verdict["raison"]
 
 
-def test_une_serie_saine_ne_franchit_pas_le_seuil():
-    series = _series_constantes(4)
-    verdict = lane_resilience.surveiller(series, "ouvertes", MAINTENANT)
-    assert verdict["seuil_franchi"] is False
-    assert verdict["raison"] == ""
-
-
-def test_une_serie_sans_referenciaire_ne_forge_pas_d_alerte():
-    series = _series_constantes(0)
-    verdict = lane_resilience.surveiller(series, "ouvertes", MAINTENANT)
-    assert verdict["moyenne_reference"] == 0
+def test_le_seuil_n_est_pas_franchi_au_dessus_de_la_moitie():
+    series = _series(compte_reference=4, compte_recent=4)
+    verdict = lane_resilience.surveiller(
+        series, "ouvertes", ["2026-12-22T10", "2026-12-22T11"], _reference(series)
+    )
     assert verdict["seuil_franchi"] is False
 
 
-def test_le_seuil_est_configurable():
-    series = _series_constantes(4)
-    for heure in ("2026-12-22T11", "2026-12-22T12"):
-        series[heure]["ouvertes"] = 1
-    # 1 / h sur les heures surveillees, reference 4 / h : 1 < 0,5 * 4.
-    verdict = lane_resilience.surveiller(series, "ouvertes", MAINTENANT)
-    assert verdict["seuil_franchi"] is True
-    assert verdict["seuil"] == 0.5
+def test_une_serie_sans_referentiel_ne_forge_pas_d_alerte():
+    series = _series(compte_reference=0, compte_recent=0)
+    verdict = lane_resilience.surveiller(
+        series, "ouvertes", ["2026-12-22T10", "2026-12-22T11"], _reference(series)
+    )
+    assert verdict["seuil_franchi"] is False
+    assert verdict["moyenne_reference"] == 0.0
 
 
-def test_la_comparaison_se_fait_entre_rythmes_et_non_entre_un_total_et_une_moyenne():
-    # 3 evenements sur 2 h surveillees = 1,5 / h ; reference 4 / h -> 1,5 < 2.
-    series = _series_constantes(4)
-    series["2026-12-22T11"]["ouvertes"] = 0
-    series["2026-12-22T12"]["ouvertes"] = 3
-    verdict = lane_resilience.surveiller(series, "ouvertes", MAINTENANT)
-    assert verdict["recent"] == 3
-    assert verdict["recent_par_heure"] == 1.5
-    assert verdict["seuil_franchi"] is True
+def test_un_signal_trop_faible_ne_declenche_pas_d_alerte():
+    """0,54 fusion/h sur 2 h fait 1,08 attendu : pas de panne, pas d'alerte."""
+    series = _series(compte_reference=0, compte_recent=0)
+    # une reference de 0,54/h sur 24 h : 13 fusions reparties
+    for index, heure in enumerate(_reference(series)):
+        series[heure]["fusionnees"] = 1 if index < 13 else 0
+    verdict = lane_resilience.surveiller(
+        series, "fusionnees", ["2026-12-22T10", "2026-12-22T11"], _reference(series)
+    )
+    assert verdict["attendu"] < verdict["attendu_mini"]
+    assert verdict["signal_faible"] is True
+    assert verdict["seuil_franchi"] is False
+    assert "pas d'alerte" in verdict["raison"]
+
+
+def test_le_minimum_de_signal_est_configurable():
+    series = _series(compte_reference=0, compte_recent=0)
+    for index, heure in enumerate(_reference(series)):
+        series[heure]["fusionnees"] = 1 if index < 13 else 0
+    verdict = lane_resilience.surveiller(
+        series,
+        "fusionnees",
+        ["2026-12-22T10", "2026-12-22T11"],
+        _reference(series),
+        attendu_mini=0.5,
+    )
+    assert verdict["signal_faible"] is False
 
 
 # --- Le rapport ---------------------------------------------------------------
@@ -209,77 +225,76 @@ def test_la_ligne_de_rapport_porte_la_lane_et_le_verdict():
     assert "fusionnees=3/2h" in ligne
 
 
-# --- La lecture des faits ----------------------------------------------------
+# --- La lecture des PRs -------------------------------------------------------
 
 
-def _runner_factice(reponses: dict[str, dict]):
+def _pr(numero: int, corps: str, cree: str = "2026-12-22T10:00:00Z",
+        fusionnee: str | None = None) -> dict:
+    return {
+        "number": numero,
+        "createdAt": cree,
+        "mergedAt": fusionnee,
+        "body": corps,
+        "url": f"https://example.invalid/{numero}",
+    }
+
+
+def _runner_pages(pages: list[dict]):
+    """Un runner GraphQL qui rend les pages donnees, dans l'ordre."""
+    appels: list[list[str]] = []
+
     def runner(argv, args):
-        requete = ""
-        for element in argv:
-            if element.startswith("q="):
-                requete = element[2:]
-        for clef, noeuds in reponses.items():
-            if clef in requete:
-                return 0, json.dumps({"data": {"search": {"nodes": noeuds}}}), ""
-        return 0, json.dumps({"data": {"search": {"nodes": []}}}), ""
+        appels.append(list(args))
+        page = pages[min(len(appels) - 1, len(pages) - 1)]
+        return 0, json.dumps({"data": {"search": page}}), ""
 
-    return runner
+    return runner, appels
 
 
-def test_la_lecture_attribue_les_evenements_a_la_lane():
-    prs = [
+def test_la_lecture_suit_le_curseur_jusqu_a_la_derniere_page():
+    pages = [
         {
-            "number": 1,
-            "createdAt": "2026-12-22T11:00:00Z",
-            "mergedAt": None,
-            "body": f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #2\n",
-            "url": "https://example.invalid/1",
+            "nodes": [_pr(1, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #1\n")],
+            "pageInfo": {"hasNextPage": True, "endCursor": "CURSEUR1"},
         },
         {
-            "number": 2,
-            "createdAt": "2026-12-22T10:00:00Z",
-            "mergedAt": "2026-12-22T11:30:00Z",
-            "body": f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #3\n",
-            "url": "https://example.invalid/2",
-        },
-        {
-            "number": 3,
-            "createdAt": "2026-12-22T10:00:00Z",
-            "mergedAt": None,
-            "body": f"Grain: DEEP/guard — lane {AUTRE_LANE} — prev: MED/guard #4\n",
-            "url": "https://example.invalid/3",
+            "nodes": [_pr(2, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #2\n")],
+            "pageInfo": {"hasNextPage": False, "endCursor": None},
         },
     ]
-    issues = [
-        {
-            "number": 10,
-            "createdAt": "2026-12-22T10:15:00Z",
-            "body": f"[CLAIMED] lane {LANE} — un grain\n",
-            "url": "https://example.invalid/10",
-        },
-        {
-            "number": 11,
-            "createdAt": "2026-12-22T10:20:00Z",
-            "body": f"[CLAIMED] lane {LANE} — un grain\n[DELIVERED] lane {LANE}\n",
-            "url": "https://example.invalid/11",
-        },
-        {
-            "number": 12,
-            "createdAt": "2026-12-22T10:30:00Z",
-            "body": "une issue sans claim\n",
-            "url": "https://example.invalid/12",
-        },
-    ]
-    runner = _runner_factice({"is:pr": prs, "is:issue": issues})
-    prs_lues, claims, claims_ouverts = lane_resilience.lire_evenements(
-        LANE, runner=runner, pages=1
-    )
-    assert ("ouvertes", "2026-12-22T11") in prs_lues
-    assert ("fusionnees", "2026-12-22T11") in prs_lues
-    assert ("ouvertes", "2026-12-22T10") in prs_lues
-    assert len(prs_lues) == 3
-    assert claims == [("claims", "2026-12-22T10"), ("claims", "2026-12-22T10")]
-    assert claims_ouverts == 1
+    runner, appels = _runner_pages(pages)
+    noeuds = lane_resilience.chercher_prs(26, MAINTENANT, runner=runner)
+    assert [noeud["number"] for noeud in noeuds] == [1, 2]
+    assert len(appels) == 2
+    assert "after=CURSEUR1" in appels[1]
+
+
+def test_la_recherche_est_bornee_par_les_dates_et_triee():
+    captures: list[str] = []
+
+    def runner_capture(argv, args):
+        captures.append(" ".join(argv))
+        return 0, json.dumps({"data": {"search": {"nodes": [], "pageInfo": {"hasNextPage": False}}}}), ""
+
+    lane_resilience.chercher_prs(26, MAINTENANT, runner=runner_capture)
+    assert "updated:" in captures[0]
+    assert "sort:updated-desc" in captures[0]
+
+
+def test_une_lecture_incomplete_leve_au_lieu_de_forger_un_verdict():
+    pages = [{"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": "C"}}]
+    runner, _ = _runner_pages(pages)
+    with pytest.raises(RuntimeError) as exc:
+        lane_resilience.chercher_prs(26, MAINTENANT, runner=runner, pages_max=2)
+    assert "incomplete" in str(exc.value)
+
+
+def test_un_curseur_absent_leve():
+    pages = [{"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": None}}]
+    runner, _ = _runner_pages(pages)
+    with pytest.raises(RuntimeError) as exc:
+        lane_resilience.chercher_prs(26, MAINTENANT, runner=runner)
+    assert "endCursor" in str(exc.value)
 
 
 def test_une_requete_qui_echoue_ne_forge_pas_de_verdict():
@@ -287,7 +302,121 @@ def test_une_requete_qui_echoue_ne_forge_pas_de_verdict():
         return 1, "", "boom"
 
     with pytest.raises(RuntimeError):
-        lane_resilience.lire_evenements(LANE, runner=runner, pages=1)
+        lane_resilience.chercher_prs(26, MAINTENANT, runner=runner)
+
+
+# --- La lecture des claims ----------------------------------------------------
+
+
+def _commentaire(corps: str, cree: str = "2026-12-22T10:15:00Z") -> dict:
+    return {
+        "body": corps,
+        "createdAt": cree,
+        "updatedAt": cree,
+        "author": {"login": "jsboige"},
+        "url": "https://example.invalid/c",
+    }
+
+
+def test_un_claim_est_lu_dans_le_commentaire():
+    commentaires = {
+        10: [_commentaire(f"[CLAIMED] lane {LANE} — un grain\n")],
+    }
+    evenements, ouverts = lane_resilience.claims_de_la_lane(LANE, commentaires, MAINTENANT)
+    assert ouverts == 1
+    assert ("claims", "2026-12-22T10") in evenements
+
+
+def test_un_claim_livre_ne_compte_plus():
+    commentaires = {
+        11: [
+            _commentaire(f"[CLAIMED] lane {LANE} — un grain\n"),
+            _commentaire(f"[DELIVERED] lane {LANE} — PR #1\n", "2026-12-22T11:00:00Z"),
+        ],
+    }
+    evenements, ouverts = lane_resilience.claims_de_la_lane(LANE, commentaires, MAINTENANT)
+    assert ouverts == 0
+    # le claim reste un evenement de production : il a ete ouvert
+    assert ("claims", "2026-12-22T10") in evenements
+
+
+def test_un_claim_perime_ne_compte_plus():
+    commentaires = {
+        12: [_commentaire(f"[CLAIMED] lane {LANE} — un grain\n", "2026-12-19T10:00:00Z")],
+    }
+    _evenements, ouverts = lane_resilience.claims_de_la_lane(LANE, commentaires, MAINTENANT)
+    assert ouverts == 0
+
+
+def test_le_claim_d_une_autre_lane_ne_compte_pas():
+    commentaires = {
+        13: [_commentaire(f"[CLAIMED] lane {AUTRE_LANE} — un grain\n")],
+    }
+    evenements, ouverts = lane_resilience.claims_de_la_lane(LANE, commentaires, MAINTENANT)
+    assert ouverts == 0
+    assert evenements == []
+
+
+def test_le_claim_est_lu_dans_le_commentaire_et_pas_dans_le_corps_de_l_issue():
+    """Un claim est un commentaire : un corps d'issue n'en porte jamais."""
+    commentaires = {
+        14: [_commentaire("une issue sans claim\n")],
+    }
+    _evenements, ouverts = lane_resilience.claims_de_la_lane(LANE, commentaires, MAINTENANT)
+    assert ouverts == 0
+
+
+# --- La lecture complete ------------------------------------------------------
+
+
+def test_lire_evenements_attribue_les_evenements_a_la_lane():
+    pages = [
+        {
+            "nodes": [
+                _pr(1, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #2\n",
+                    cree="2026-12-22T11:00:00Z"),
+                _pr(2, f"Grain: DEEP/guard — lane {LANE} — prev: MED/guard #3\n",
+                    cree="2026-12-22T10:00:00Z", fusionnee="2026-12-22T11:30:00Z"),
+                _pr(3, f"Grain: DEEP/guard — lane {AUTRE_LANE} — prev: MED/guard #4\n",
+                    cree="2026-12-22T10:00:00Z"),
+            ],
+            "pageInfo": {"hasNextPage": False, "endCursor": None},
+        }
+    ]
+    runner, _ = _runner_pages(pages)
+    commentaires = {
+        10: [_commentaire(f"[CLAIMED] lane {LANE} — un grain\n")],
+        11: [
+            _commentaire(f"[CLAIMED] lane {LANE} — un grain\n"),
+            _commentaire(f"[DELIVERED] lane {LANE} — PR #2\n", "2026-12-22T11:00:00Z"),
+        ],
+        12: [_commentaire("une issue sans claim\n")],
+    }
+    prs_lues, claims, claims_ouverts = lane_resilience.lire_evenements(
+        LANE,
+        maintenant=MAINTENANT,
+        runner=runner,
+        fetch_comments=lambda repo, now, peremption_heures=0.0: commentaires,
+    )
+    assert ("ouvertes", "2026-12-22T11") in prs_lues
+    assert ("fusionnees", "2026-12-22T11") in prs_lues
+    assert ("ouvertes", "2026-12-22T10") in prs_lues
+    assert len(prs_lues) == 3
+    assert ("claims", "2026-12-22T10") in claims
+    assert claims_ouverts == 1
+
+
+def test_lire_evenements_leve_si_la_lecture_des_prs_est_incomplete():
+    pages = [{"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": "C"}}]
+    runner, _ = _runner_pages(pages)
+    with pytest.raises(RuntimeError):
+        lane_resilience.lire_evenements(
+            LANE,
+            maintenant=MAINTENANT,
+            runner=runner,
+            pages_max=2,
+            fetch_comments=lambda repo, now, peremption_heures=0.0: {},
+        )
 
 
 # --- La commande --------------------------------------------------------------
@@ -314,9 +443,10 @@ def test_la_commande_rend_0_sans_alerte(monkeypatch, capsys):
 
 def test_la_commande_rend_2_quand_le_seuil_est_franchi(monkeypatch):
     def fake_lire(lane, **kwargs):
-        # 4 PRs par heure sur les 24 h de reference, puis silence.
+        # 4 PRs par heure sur les 24 h COMPLETES de reference, puis silence
+        # sur les deux heures surveillees.
         evenements = []
-        for heures in range(2, 26):
+        for heures in range(3, 27):
             moment = MAINTENANT.replace(minute=0, second=0, microsecond=0)
             moment = moment - lane_resilience.timedelta(hours=heures)
             for _ in range(4):
@@ -336,6 +466,21 @@ def test_la_commande_rend_1_si_la_mesure_echoue(monkeypatch):
     monkeypatch.setattr(lane_resilience, "lire_evenements", fake_lire)
     monkeypatch.setattr(lane_resilience, "datetime", _HorlogeFixe)
     assert lane_resilience.main(["--lane", LANE]) == 1
+
+
+def test_le_rapport_json_porte_la_fenetre_mesuree(monkeypatch, capsys):
+    def fake_lire(lane, **kwargs):
+        return ([], [], 0)
+
+    monkeypatch.setattr(lane_resilience, "lire_evenements", fake_lire)
+    monkeypatch.setattr(lane_resilience, "datetime", _HorlogeFixe)
+    lane_resilience.main(["--lane", LANE, "--json"])
+    rapport = json.loads(capsys.readouterr().out)
+    assert rapport["fenetre_heures"] == 26
+    assert rapport["heures_surveillees"] == 2
+    assert rapport["heures_reference"] == 24
+    assert len(rapport["series"]) == 26
+    assert "2026-12-22T12" not in rapport["series"]
 
 
 if __name__ == "__main__":
