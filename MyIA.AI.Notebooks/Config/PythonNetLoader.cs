@@ -62,25 +62,19 @@ public static class PythonNetLoader
         var engine = pythonnet.GetType("Python.Runtime.PythonEngine", throwOnError: true)!;
         var isSupported = engine.GetMethod("IsSupportedVersion", new[] { typeof(Version) })!;
         var rejected = new List<string>();
-        var withoutLibrary = new List<string>();
         foreach (var interpreter in CandidateInterpreters())
         {
             var probe = ProbeInterpreter(interpreter, module);
             if (probe == null) continue;
             var (info, version) = probe.Value;
-            if (!(bool)isSupported.Invoke(null, new object[] { version })!) rejected.Add($"{interpreter} ({version})");
-            else if (info.Dll.Length == 0) withoutLibrary.Add($"{interpreter} ({version})");
-            else return info;
+            if ((bool)isSupported.Invoke(null, new object[] { version })!) return info;
+            rejected.Add($"{interpreter} ({version})");
         }
 
         var min = (Version)engine.GetProperty("MinSupportedVersion")!.GetValue(null)!;
         var max = (Version)engine.GetProperty("MaxSupportedVersion")!.GetValue(null)!;
         var range = $"{min.ToString(2)} a {max.ToString(2)}";
         var detail = rejected.Count == 0 ? "" : $" Versions hors de cette plage : {string.Join(", ", rejected)}.";
-        if (withoutLibrary.Count > 0)
-            throw new FileNotFoundException(
-                $"{module} s'importe, mais la bibliotheque partagee libpython manque : {string.Join(", ", withoutLibrary)}. " +
-                $"Sous Debian et Ubuntu : sudo apt install libpython3.x, avec la version affichee. Sinon, definir PYTHONNET_PYDLL.{detail}");
         throw new FileNotFoundException(
             $"Aucun CPython {range} n'importe {module} : l'installer (pip install), ou definir PYTHONNET_PYDLL.{detail}");
     }
@@ -190,7 +184,8 @@ public static class PythonNetLoader
             if (process.ExitCode != 0) return null;
 
             var json = JsonDocument.Parse(stdout.Result).RootElement;
-            var dll = json.GetProperty("dll").GetString() ?? "";   // vide : libpython introuvable
+            var dll = json.GetProperty("dll").GetString();
+            if (string.IsNullOrEmpty(dll)) return null;
             var v = json.GetProperty("version").EnumerateArray().Select(e => e.GetInt32()).ToArray();
             var sysPath = json.GetProperty("path").EnumerateArray().Select(e => e.GetString() ?? "").ToArray();
             var info = new PythonRuntimeInfo(dll, json.GetProperty("home").GetString(), sysPath, interpreter);
