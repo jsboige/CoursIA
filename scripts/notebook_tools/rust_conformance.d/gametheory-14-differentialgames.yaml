@@ -339,7 +339,7 @@
           absent: >-
             tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
     - id: c21_l03_ref
-      description: "Cellule 21, ligne 4 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      description: "Cellule 21, ligne 5 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
       tolerance: 0
       reference: python
       sides:
@@ -362,7 +362,7 @@
           cell: 21
           pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
     - id: c21_l05_ref
-      description: "Cellule 21, ligne 5 : retours sous 0.3 apres une sortie, divergents par le tirage, temoin negatif"
+      description: "Cellule 21, ligne 4 : retours sous 0.3 apres une sortie, divergents par le tirage, temoin negatif"
       tolerance: 0
       reference: python
       sides:
