@@ -291,3 +291,54 @@ def test_wsl_venv_step_targets_setup_wsl_python(setup_module, monkeypatch):
     monkeypatch.setattr(setup_module.subprocess, "run", _fake_run)
     assert setup_module.step_wsl_python_venv() is True
     assert any("setup_wsl_python.sh" in str(part) for part in recorded["cmd"])
+
+
+# --- Verdict selon le systeme : pas de composant Windows sous Linux/macOS ---
+
+
+def test_kernels_are_read_without_the_jupyter_command(validator, monkeypatch, tmp_path):
+    """Environnement non active : `jupyter` n'est pas dans le PATH."""
+    pytest.importorskip("jupyter_client")
+    kernel = tmp_path / "kernels" / "lean4-wsl"
+    kernel.mkdir(parents=True)
+    (kernel / "kernel.json").write_text(
+        '{"argv": ["python"], "display_name": "Lean 4", "language": "lean4"}',
+        encoding="utf-8")
+    monkeypatch.setenv("JUPYTER_PATH", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+    assert validator.check_jupyter_kernel("lean4-wsl") is True
+
+
+def test_native_validation_has_no_windows_only_component(validator, monkeypatch):
+    seen = []
+
+    def _record(name, *_args, **_kwargs):
+        seen.append(name)
+        return True
+
+    for function in ("check_python_package", "check_jupyter_kernel"):
+        monkeypatch.setattr(validator, function, _record)
+    for function in ("check_python", "check_command", "check_repl",
+                     "check_kernel_wrapper", "check_env_file", "check_lean_runner",
+                     "lean4_jupyter_in_kernel"):
+        monkeypatch.setattr(validator, function, lambda *a, **k: True)
+    monkeypatch.setattr(validator, "lean_kernel_python", lambda: "python")
+
+    assert validator.validate_native() is True
+    assert "lean4-wsl" in seen
+    assert "python3-wsl" not in seen
+    assert "lean4-jupyter" not in seen  # verifie dans l'interpreteur du noyau
+
+
+@pytest.mark.parametrize("argv", [["v.py"], ["v.py", "--wsl"]])
+def test_main_on_native_linux_uses_the_native_validation(validator, monkeypatch, argv):
+    called = []
+    monkeypatch.setattr(validator.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(validator.platform, "release", lambda: "6.8.0-generic")
+    for name in ("validate_windows", "validate_wsl", "validate_native"):
+        monkeypatch.setattr(validator, name, lambda name=name: called.append(name) or True)
+    monkeypatch.setattr(validator.sys, "argv", argv)
+    with pytest.raises(SystemExit):
+        validator.main()
+    assert called == ["validate_native"]
+

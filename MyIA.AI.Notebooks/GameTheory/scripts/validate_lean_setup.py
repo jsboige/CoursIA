@@ -3,15 +3,17 @@
 Script de validation de l'environnement Lean pour GameTheory
 Adapte de la serie Lean existante
 
-Usage:
+Usage (depuis MyIA.AI.Notebooks/GameTheory/):
     python scripts/validate_lean_setup.py
     python scripts/validate_lean_setup.py --wsl  # Test dans WSL
 """
 
+import json
+import os
+import platform
+import shutil
 import subprocess
 import sys
-import os
-import shutil
 from pathlib import Path
 import argparse
 
@@ -56,8 +58,6 @@ def check_python():
 
 def check_command(cmd, name, version_flag="--version"):
     """Verifie si une commande existe et retourne sa version"""
-    import platform
-
     # Sur Linux/WSL, sourcer .elan/env pour elan/lean/lake
     if platform.system() == "Linux" and cmd in ["elan", "lean", "lake", "repl"]:
         try:
@@ -111,24 +111,68 @@ def check_python_package(pkg_name, import_name=None):
         return False
 
 
+def list_kernel_specs() -> dict:
+    """Noyaux Jupyter vus par CET interpreteur : {nom: spec}.
+
+    La commande `jupyter` n'est pas forcement dans le PATH (environnement non
+    active) : on interroge `jupyter_client`, sinon `python -m jupyter`.
+    """
+    try:
+        from jupyter_client.kernelspec import KernelSpecManager
+    except ImportError:
+        result = subprocess.run(
+            [sys.executable, "-m", "jupyter", "kernelspec", "list", "--json"],
+            capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+            timeout=30
+        )
+        if result.returncode != 0:
+            raise RuntimeError("Jupyter absent de cet interpreteur "
+                               f"({sys.executable}) : pip install jupyter")
+        specs = json.loads(result.stdout)["kernelspecs"]
+    else:
+        specs = KernelSpecManager().get_all_specs()
+    return {name: info.get("spec", {}) for name, info in specs.items()}
+
+
 def check_jupyter_kernel(kernel_name):
     """Verifie si un kernel Jupyter est enregistre"""
     try:
-        result = subprocess.run(
-            ["jupyter", "kernelspec", "list"],
-            capture_output=True,
-            text=True, encoding="utf-8", errors="replace",
-            timeout=10
-        )
-        if kernel_name.lower() in result.stdout.lower():
-            print_ok(f"Kernel Jupyter: {kernel_name}")
-            return True
-        else:
-            print_error(f"Kernel Jupyter: {kernel_name} non trouve")
-            return False
+        names = list_kernel_specs()
     except Exception as e:
         print_error(f"Kernel Jupyter: Erreur verification ({e})")
         return False
+    if any(kernel_name.lower() in name.lower() for name in names):
+        print_ok(f"Kernel Jupyter: {kernel_name}")
+        return True
+    print_error(f"Kernel Jupyter: {kernel_name} non trouve")
+    return False
+
+
+def check_lean4_jupyter():
+    """Verifie lean4_jupyter la ou le noyau Lean s'execute.
+
+    Sous Linux et macOS il vit dans l'interpreteur du kernelspec `lean4-wsl`
+    (sinon dans ~/.lean4-venv), pas dans celui qui lance ce script.
+    """
+    if platform.system() == "Windows":
+        return check_python_package("lean4-jupyter", "lean4_jupyter")
+    try:
+        argv = list_kernel_specs().get("lean4-wsl", {}).get("argv", [])
+    except Exception:
+        argv = []
+    venv = os.environ.get("LEAN4_VENV") or str(Path.home() / ".lean4-venv")
+    python = argv[0] if argv else str(Path(venv) / "bin" / "python3")
+    try:
+        found = subprocess.run([python, "-c", "import lean4_jupyter"],
+                               capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        found = False
+    if found:
+        print_ok(f"lean4_jupyter (interpreteur du noyau: {python})")
+    else:
+        print_error(f"lean4_jupyter: absent de {python}")
+    return found
 
 
 def _load_inspect_kernel_wrapper():
@@ -227,7 +271,7 @@ def validate_windows():
     checks.append(check_command("lake", "Lake"))
 
     # Packages Python
-    checks.append(check_python_package("lean4-jupyter", "lean4_jupyter"))
+    checks.append(check_lean4_jupyter())
     checks.append(check_python_package("nashpy"))
     checks.append(check_python_package("numpy"))
     checks.append(check_python_package("sympy"))
@@ -253,9 +297,13 @@ def validate_windows():
     else:
         print_warning(f"Composants OK: {success}/{total}")
         print("\nPour installer les composants manquants:")
-        print("  1. Executez dans WSL: bash scripts/setup_wsl_lean4.sh")
-        print("  2. Executez PowerShell: .\\scripts\\setup_lean4_kernel.ps1")
-        print("  3. Redemarrez VSCode")
+        if platform.system() == "Windows":
+            print("  1. Executez dans WSL: bash scripts/setup_wsl_lean4.sh")
+            print("  2. Executez PowerShell: .\\scripts\\setup_lean4_kernel.ps1")
+            print("  3. Redemarrez VSCode")
+        else:
+            print("  Lean, REPL, noyau : bash scripts/setup_wsl_lean4.sh")
+            print("  Paquets Python    : pip install nashpy numpy sympy")
         return False
 
 
