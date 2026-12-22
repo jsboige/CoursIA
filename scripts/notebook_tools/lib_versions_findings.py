@@ -215,12 +215,18 @@ _NUGET_HINT_RE = re.compile(r'#r\s*"nuget:', re.IGNORECASE)
 _PIP_HINT_RE = re.compile(r"pip", re.IGNORECASE)
 _INSTALL_HINT_RE = re.compile(r"install", re.IGNORECASE)
 # Un motif de provisionnement du manifeste n'a droit au préfiltre sur le
-# texte entier que s'il ne porte AUCUNE assertion de position : `^`, `$`,
-# `\A`, `\Z` et les regards (`(?<`, `(?!`) ont un sens qui dépend de la
-# place dans la chaîne, et une ligne peut les satisfaire là où le texte
-# entier ne les satisfait pas. Pour un tel motif, la recherche reste ligne
-# par ligne, comme avant.
-_POSITIONAL_ASSERTION_RE = re.compile(r"[\^$]|\\[AZ]|\(\?[<!]")
+# texte entier que si la recherche sur le texte entier ne peut PAS RATER une
+# correspondance que la lecture ligne à ligne trouve. Seules les ANCRES DE
+# TEXTE (`\A`, `\Z` et, depuis Python 3.14, `\z`) rompent cette implication :
+# elles satisfont une ligne et pas le texte entier. La liste des formes
+# admises est donc FERMEE (une liste d'ADMIS, pas une liste d'interdits) :
+# toute séquence d'échappement qui n'est pas dans la liste, toute ancre de
+# ligne (`^`, `$`) et tout groupe de recherche contextuelle (`(?` autre que
+# `(?:` et `(?P<`) font retomber le motif sur la lecture ligne à ligne.
+# Une énumération d'interdits aurait laissé passer `\z` -- inerte avant
+# Python 3.14, accepté par `re` depuis.
+_SAFE_ESCAPE_LETTERS = frozenset("dDwWsSbBntarfvexuUN")
+_SAFE_GROUP_PREFIXES = ("(?:", "(?P<")
 # Trois caractères dont la minuscule Python ne suit PAS la règle de `re`
 # sous IGNORECASE (U+0130 dont `lower` rend `i` + U+0307, U+0131, U+017F),
 # et que `lower` garde visibles : leur présence dans le texte fait
@@ -244,6 +250,38 @@ def _literal_pattern(source: str) -> str | None:
     if literal.isascii() and re.escape(literal) == source:
         return literal.lower()
     return None
+
+
+def _whole_text_eligible(source: str) -> bool:
+    """Le motif peut-il être cherché sur le texte entier de la cellule ?
+
+    Vrai si, et seulement si, une correspondance ligne à ligne implique une
+    correspondance dans le texte entier de la cellule -- c'est-à-dire si le
+    préfiltre ne peut pas rater un épinglage.
+
+    Sont admis : les littéraux, les littéraux échappés (`\\.`), les classes de
+    caractères, les quantificateurs, les alternatives, les groupes capturants
+    ou non capturants, et les classes d'échappement de `re` sans effet de
+    place (`\\d`, `\\s`, `\\b`, `\\u`, `\\x`, `\\N`...). Sont refusés : les
+    ancres de texte (`\\A`, `\\Z`, `\\z`), les ancres de ligne (`^`, `$`),
+    les recherches contextuelles (`(?=`, `(?!`, `(?<=`, `(?<!`) et toute
+    séquence d'échappement hors liste -- dont les ancres qu'une version
+    future de `re` pourrait ajouter.
+    """
+    if "^" in source or "$" in source:
+        return False
+    for match in re.finditer(r"\\(.)", source, re.DOTALL):
+        echappe = match.group(1)
+        if echappe.isalpha() and echappe not in _SAFE_ESCAPE_LETTERS:
+            return False
+    index = 0
+    while True:
+        index = source.find("(?", index)
+        if index < 0:
+            return True
+        if not source.startswith(_SAFE_GROUP_PREFIXES, index):
+            return False
+        index += 2
 
 
 def _cell_text(cell: dict) -> str:
@@ -339,11 +377,12 @@ def pins_from_payload(payload: dict, manifest: ManifestVue) -> list[Pin]:
             if literal is not None:
                 # Préfiltre par sous-chaîne dans le texte minuscule.
                 mode = "literal"
-            elif _POSITIONAL_ASSERTION_RE.search(source) is None:
+            elif _whole_text_eligible(source):
                 # Préfiltre par le motif lui-même sur le texte entier.
                 mode = "regex"
             else:
-                # Assertion de position : aucun préfiltre, lecture ligne à ligne.
+                # Ancre de texte, ancre de ligne ou recherche contextuelle :
+                # aucun préfiltre, lecture ligne à ligne.
                 mode = "line"
             provisioning_patterns.append(
                 (re.compile(source, re.IGNORECASE), lib.id, mode, literal)
