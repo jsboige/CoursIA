@@ -30,8 +30,10 @@ Stratégie de **suivi de tendance multi-actifs** sur 6 ETF diversifiés (SPY, GL
 > projet 28657834, IBKR margin, 2913 jours tradeables (2015-2024), $100k initial.
 > Re-exécuter via QC Cloud ou `lean backtest` pour recalculer.
 >
-> **Lecture honnête** : un Sharpe de 0,07 avec PSR 0,007 % est un **edge statistiquement
-> nul** — la stratégie ne bat pas de façon fiable le buy-and-hold de SPY. La docstring du
+> **Lecture honnête** : un Sharpe de 0,07 est **quasi nul**, et le PSR de 0,007 % dit qu'un
+> vrai Sharpe supérieur à 1 est extrêmement improbable
+> ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Rien n'indique
+> que la stratégie batte le buy-and-hold de SPY ; l'écart n'a pas été testé. La docstring du
 > `main.py` épingle v3.1 = Sharpe 0,301 / CAGR 8,0 %, mesurés sur une fenêtre plus étroite
 > (antérieure à l'extension 2015-2024) ; sur la période complète, l'edge de trend-following
 > s'érode (0,301 → 0,07). C'est un contre-exemple pédagogique : une logique de suivi de

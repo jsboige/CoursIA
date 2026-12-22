@@ -36,10 +36,12 @@ Verified out-of-sample backtest (2021-01-01 to 2026-03-01, Binance cash, USDT):
 | Total orders | 13 |
 | Tradeable days | 1886 |
 
-The low Sharpe (0.057) and near-zero Probabilistic Sharpe (1.52%) indicate the
-strategy's edge over this OOS window is statistically indistinguishable from
-noise — i.e. **NO BEATS** vs buy-and-hold BTC over the same period. Honest
-verdict: the strategy runs cleanly and is correctly structured (no compile
+The Sharpe is low (0.057). The Probabilistic Sharpe of 1.52% says that a true
+Sharpe above **1** is very unlikely ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr));
+it does not compare the strategy with a benchmark. The verdict, **NO BEATS** vs
+buy-and-hold BTC, rests on the paired comparisons of the correction section below:
+the Sharpe gap is negative on both windows (0.02 vs 0.46 on w1, 0.82 vs 1.07 on
+w2) and neither gap is significant. Honest reading: the strategy runs cleanly and is correctly structured (no compile
 errors, no data leakage), but does not demonstrate alpha. Suitable as a
 pedagogical reference for ML-strategy scaffolding, not as a live alpha source.
 

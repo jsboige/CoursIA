@@ -126,7 +126,7 @@ Sur le code actuel, le double filtre (SMA200 + momentum 126 j positif) et la pon
 
 - **Concentration.** Quand un seul titre passe le double filtre, il reçoit 100 % du portefeuille. En 2022, la position est entièrement en SPY en février, entièrement en GLD en mars, puis en mai et juin. De février à décembre 2022, le portefeuille ne détient jamais plus de deux lignes.
 - **Défensif tardif.** Le repli sur SHY ne se produit que lorsqu'**aucun** actif ne passe le double filtre. En 2022, il n'arrive que le 05/07, après la baisse de SPY du premier semestre. La sortie, le 01/12 vers SPY et IWM, précède de peu la baisse de décembre.
-- **PSR ≈ 0.** Avec un PSR de 0,496 %, le Sharpe observé n'est pas statistiquement significatif : on ne peut pas distinguer ce résultat d'un tirage aléatoire. Tout claim de bord serait trompeur (règle C, PR-review-discipline §C).
+- **PSR ≈ 0.** Avec un PSR de 0,496 %, un vrai Sharpe supérieur à 1 est très improbable ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Ce chiffre ne teste ni un Sharpe nul, ni l'écart à SPY. Rien ici n'établit un avantage : tout claim de bord serait trompeur (règle C, PR-review-discipline §C).
 
 **Pas de re-tuning.** Re-optimiser les paramètres (lookback momentum, période de rebalancement, univers) pour récupérer un Sharpe sur cette seule fenêtre serait du surapprentissage jusqu'à preuve du contraire, le biais dénoncé dans l'EPIC #9768 (D2 « fenêtre non figée »). Les correctifs de #20264 et #20286 ne sont pas des réglages : ils font faire au code ce que sa description annonce (rééquilibrer toutes les 21 séances, sur 126 jours de momentum), sans toucher aux paramètres.
 

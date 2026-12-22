@@ -126,7 +126,9 @@ record.
 - **Aligned baseline.** The `readme` run (`base` on 2018-01-01 → 2025-01-01,
   1760 sessions) reproduces it: QC Sharpe 0.614, CAGR 16.73 %, max drawdown
   27.9 %, 8396 orders. The PSR differs (8.95 % against 19.8 %); the cause was
-  not measured. These figures measured the `base` code, whose slices were not
+  not measured. LEAN has subtracted the risk-free rate in the PSR since July 2026, which
+  may explain part of the gap ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
+  These figures measured the `base` code, whose slices were not
   added on the shared stocks.
 - **"The MultiStrategyPCM additively combines weights."** This was false under
   `base`; it is true under `intent`.

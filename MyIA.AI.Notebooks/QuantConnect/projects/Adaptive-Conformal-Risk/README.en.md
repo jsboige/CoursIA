@@ -90,7 +90,7 @@ Earlier measurements, on other QC projects and other windows. The current code, 
 | Sharpe | **0.449** | 2018-2025, IBKR real fees (#1630-aligned) |
 | CAGR | 11.5% | 2018-2025, IBKR |
 | MaxDD | 22.5% | 2018-2025, IBKR |
-| PSR | 12.5% (non-significant) | 2018-2025, IBKR |
+| PSR | 12.5% (probability that the true Sharpe exceeds 1, [how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) | 2018-2025, IBKR |
 | Sharpe (prior, no-fee) | 0.604 | 2015-2026, default fee model (negligible) |
 
 **#1630 caveat (verified 2026-06-23).** Two findings: (a) the low-turnover monthly rebalance + ACI vol-targeting make the overlay **fee-resistant** (0.449 with IBKR is only modestly below the 0.604 no-fee figure, and much of that gap is the harder aligned window) — confirming the #1630 *realized-turnover* discriminator; (b) **but the universe is Mag7-heavy** (AAPL/MSFT/NVDA/AMZN/TSLA = 5 of 7 Mag7), so the Sharpe is substantially Mag7 survivorship drift rather than the marginal value of the conformal overlay (same caveat class as EMATrend). Full analysis: `docs/qc/qc-comparative-backtests.md` finding #38 (See #1630).

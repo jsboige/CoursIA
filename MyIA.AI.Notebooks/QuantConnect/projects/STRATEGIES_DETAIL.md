@@ -12,7 +12,7 @@ Descriptions par catégorie des projets de trading algorithmique. Pour le tablea
 | PuppiesOfTheDow | 1.99 | **0.30** | effondrement -85% |
 | ML-Trend-Scanning | 0.66 | **0.33** | effondrement -50% |
 | AllWeather | 0.67 | **0.47** | dégradation -30% |
-| LongShortHarvest | 3.39 | **1.64** | tient (PSR 98.7%, le plus robuste) |
+| LongShortHarvest | 3.39 | **1.64** | tient (PSR 98.7% : un vrai Sharpe supérieur à 1 est très probable, [lire le PSR](../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 | TrendWeather | 1.16 | **0.948** | tient (PSR 56.6%, meilleur composite) |
 
 Leaders vérifiés alignés (backbone no-ML) : **EMATrend 0.611** / **composite-c2 0.574**. Discriminateur : la résistance aux frais dépend du *realized-turnover* (fréquence × taille par trade × homogénéité des frais du panier), pas de l'asset-class. Catalogue complet + comparatifs best-vs-aligned + diagnostics par stratégie : [docs/qc/qc-comparative-backtests.md](../../../docs/qc/qc-comparative-backtests.md) (See #1630).
@@ -180,7 +180,7 @@ Projets présents sur le disque sans entrée dans les sections thématiques ci-d
 - [Corrective-AI](Corrective-AI/) : Corrective AI / meta-labeling (Ch08-02) — stub planifié, pas de main.py
 - [Ensemble-DLinear-TFT](Ensemble-DLinear-TFT/) : recherche DL ensemble DLinear + TFT — pas de main.py (research)
 - [Filing-Language-Stability](Filing-Language-Stability/) : recherche NLP stabilité du langage des filings (qc-research #20966)
-- [GlobalMacro-Regime](GlobalMacro-Regime/) : rotation macro par régime — PSR 16.7 % (plus haute de la cohorte, sous le seuil)
+- [GlobalMacro-Regime](GlobalMacro-Regime/) : rotation macro par régime — PSR 16.7 % (plus haut de la cohorte, sous le seuil de tri de 50 %)
 - [GraphSAGE-MultiAsset-Ranking](GraphSAGE-MultiAsset-Ranking/) : recherche GNN ranking multi-actifs — pas de main.py (research)
 - [HAR-RV-J-Kelly](HAR-RV-J-Kelly/) : volatilité HAR-RV + Kelly (variante J) — Needs-improvement (Sharpe 0.531 aligné)
 - [HAR-RV-Kelly](HAR-RV-Kelly/) : volatilité HAR-RV + Kelly — Needs-improvement (Sharpe 0.146)

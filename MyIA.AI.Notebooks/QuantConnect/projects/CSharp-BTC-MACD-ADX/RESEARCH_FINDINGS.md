@@ -419,8 +419,9 @@ validation isolé `CSharp-BTC-MACD-ADX-robustness` (34914270) — le canonical
 
 **1. La réparation fonctionne (l'échec N'ÉTAIT PAS intrinsèque).** Retirer le
 filtre ADX percentile multiplie le Sharpe par **8** (0.123 → 0.988) sur le moteur
-réel. Le PSR passe de bruit (0.8 %) à statistiquement significatif (29.6 %,
-au-dessus du seuil 10 %). Le diagnostic de février 2026 (sur-filtrage : 52 ordres
+réel. Le PSR suit : de 0.8 % à 29.6 %. C'est la probabilité que le vrai Sharpe
+dépasse 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) ;
+elle reste sous 50 %, et sous celle du buy & hold (35.7 %). Le diagnostic de février 2026 (sur-filtrage : 52 ordres
 vs 188, fenêtres percentile trop lentes pour la volatilité crypto) est **confirmé
 sur QC Cloud**. Le nombre local yfinance (0.939) survient quasi à l'identique sur
 le moteur réel (0.988) — l'analyse locale **n'était pas un artefact**.

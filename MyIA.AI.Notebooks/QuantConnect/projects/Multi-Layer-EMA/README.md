@@ -102,7 +102,7 @@ Les clôtures sous le stop se comptent par ligne et par jour. Le dépassement es
 
 - **CAGR 24,99 % publié** : il mesurait une stratégie qui gardait ses lignes sans stop pendant 1206 jours de filtre actif, soit 47 % des jours de w1. Ce n'était ni de l'alpha ni une sortie défensive, mais une exposition au marché crypto retenue pendant ses phases les plus agitées.
 - **Drawdown** : 57,1 % publié, 37,3 % corrigé, contre 76,4 % pour BTC détenu. C'est le seul point où la stratégie fait mieux que BTC détenu sur w1 ; corrigée, elle le réduit encore, au prix des deux tiers du CAGR.
-- **PSR** : 19,2 % publié, 5,2 % corrigé. Aucun des deux ne franchit le seuil conventionnel de 50 %.
+- **PSR** : 19,2 % publié, 5,2 % corrigé. Aucun des deux n'atteint 50 %, soit un Sharpe quotidien estimé de 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 - **Filtre ATR 60 %** : tel que mesuré, il n'isole pas des régimes extrêmes ; il est actif la majorité du temps. Le comparer à une vraie mesure de volatilité et à des seuils plus hauts est l'expérience de la section suivante (#28409), avec son propre protocole écrit avant mesure.
 
 **Conclusion honnête** : ne pas présenter le CAGR publié comme de l'alpha. La stratégie corrigée ne bat ni BTC ni le panier détenus sur aucune des deux fenêtres. Son intérêt pédagogique est de montrer comment un `return` mal placé peut fabriquer un backtest flatteur, et pourquoi un chiffre reproduit au centième doit encore être relu contre le code.
@@ -165,5 +165,5 @@ Les clôtures sous le stop se comptent par ligne et par jour. Le dépassement es
 - **Gate de volatilité ATR** : bloquer les entrées quand la volatilité annualisée dépasse le seuil. Un filtre qui coupe aussi les sorties suspend les stops au pire moment (#23460).
 - **Mesurer ce que le seuil annonce** : l'ATR rapporté au prix n'est pas une volatilité, et une série qui cote tous les jours s'annualise en √365. Un seuil corrigé et choisi sur une fenêtre de découverte peut ensuite ne jamais se déclencher sur la fenêtre de contrôle (#28409).
 - **Lire la portée d'un `return`** : un `return` en tête de `OnData` saute toute la gestion des positions, pas seulement les entrées. Le compteur `suspended_breaches` mesure ce que la version d'origine laissait passer.
-- **Probabilistic Sharpe Ratio (PSR)** : un CAGR élevé sur un actif à forte dérive haussière (crypto) ne prouve pas le skill (PSR 19 % publié, 5 % corrigé).
+- **Probabilistic Sharpe Ratio (PSR)** : un CAGR élevé sur un actif à forte dérive haussière (crypto) ne prouve pas le skill ; le PSR, lui, mesure la probabilité que le vrai Sharpe dépasse 1 (19 % publié, 5 % corrigé).
 - **Honnêteté métrique** : un chiffre reproductible n'est pas un chiffre juste. Le Sharpe 0.798 se reproduit au centième, mais il mesurait un code qui ne faisait pas ce que le README décrivait.

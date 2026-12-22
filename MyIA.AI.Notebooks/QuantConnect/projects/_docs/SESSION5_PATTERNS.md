@@ -208,7 +208,7 @@ For composite strategies:
 | **Sharpe Ratio** | > 0.5 | Risk-adjusted return (robust) |
 | **CAGR** | > 10% | Compound annual growth rate |
 | **Max Drawdown** | < 30% | Maximum peak-to-trough decline |
-| **PSR** | > 95% | Probability Sharpe > 0 |
+| **PSR** | > 95% | Probability that the true Sharpe exceeds 1 annualized, QuantConnect's reference, not 0 ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 
 ### Robustness Testing
 

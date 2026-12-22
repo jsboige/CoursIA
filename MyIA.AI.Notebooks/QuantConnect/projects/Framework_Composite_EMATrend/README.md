@@ -168,7 +168,9 @@ l'historique.
 **Lecture corrigée par #19759.**
 - **Baseline alignée.** Le run `readme` (`base` sur 2018-01-01 → 2025-01-01, 1760 séances)
   la reproduit : Sharpe QC 0,614, CAGR 16,73 %, pire baisse 27,9 %, 8396 ordres. Le PSR
-  diffère (8,95 % contre 19,8 %) ; la cause n'a pas été mesurée. Ces chiffres mesuraient le
+  diffère (8,95 % contre 19,8 %) ; la cause n'a pas été mesurée. LEAN soustrait le taux sans risque dans le PSR depuis juillet 2026,
+  ce qui peut expliquer une partie de l'écart ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
+  Ces chiffres mesuraient le
   code `base`, dont les parts ne s'additionnaient pas sur les titres communs.
 - **« Le MultiStrategyPCM combine additivement les poids. »** C'était faux sous `base` ;
   c'est vrai sous `intent`.

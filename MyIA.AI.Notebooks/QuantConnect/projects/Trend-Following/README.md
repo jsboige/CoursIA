@@ -33,13 +33,13 @@ Mesurée contre deux références détenues, la stratégie est `NO BEATS` sur 20
 
 ### Lecture honnête — beta gérée, pas alpha
 
-Le **PSR à 0,68 %** est sans ambiguïté : la probabilité que le ratio de Sharpe observé soit **statistiquement supérieur à zéro** est quasi nulle. Autrement dit, malgré un rendement absolu positif (CAGR 7.29 %) et un drawdown contenu (15 %), **cette stratégie ne démontre aucune compétence (skill) statistiquement significative**.
+Le **PSR à 0,68 %** dit qu'un vrai ratio de Sharpe supérieur à **1 annualisé** est très improbable ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Il ne dit pas que le Sharpe est nul, et il ne compare pas la stratégie à SPY. Ce qui tranche, c'est la comparaison ci-dessous : malgré un rendement absolu positif (CAGR 7.29 %) et un drawdown contenu (15 %), **rien ne démontre ici une compétence (skill)**.
 
 Ce résultat est **cohérent et pédagogiquement sain** : TrendFollowingAQR est une stratégie de **beta de marché géré**, pas d'alpha. Sur la décennie 2015-2024, elle rend moins que SPY détenu (CAGR QC 7,29 % contre 12,97 %), avec une pire baisse plus faible (15,0 % contre 33,7 %).
 
 Cette section attribuait la pire baisse plus faible à la bascule vers `BND` en marché baissier, au premier trimestre 2020 et en 2022. La mesure #22959 ne le confirme qu'en partie. Dans l'année 2020 et dans l'année 2022, le régime réduit la baisse (10,9 % contre 13,9 % sans régime, puis 13,5 % contre 14,9 %), mais il coûte du rendement sur ces mêmes années (+21,6 % contre +24,6 %, puis un rendement à peu près nul contre +4,0 %). Sur la décennie, la pire baisse est la même avec ou sans régime (15,0 %, atteinte le 26 août 2015, hors de tout régime baissier), et le Sharpe à taux nul est voisin (0,715 contre 0,725, écart non significatif). La pire baisse plus faible que celle de SPY vient du reste de la règle, que la mesure ne sépare pas davantage : les sept ETF détenus à poids égal, sans filtre ni sélection, ont déjà une pire baisse de 19,3 %. Ces baisses sont calculées sur la valeur du portefeuille à l'ouverture de chaque séance, sans test.
 
-**Conclusion honnête** : ne PAS présenter cette stratégie comme génératrice d'alpha. C'est un **exemple pédagogique de gestion de risque systématique** — un beta de marché diversifié et filtré par la tendance ; le régime baissier qu'elle porte n'a d'effet mesurable ni sur son Sharpe ni sur sa pire baisse de la décennie. Le rendement positif s'explique par l'exposition au marché (beta), pas par une capacité prédictive (le PSR le confirme). À rapprocher de l'Option-Wheel et de l'EMA-Cross-Stocks : même famille pédagogique de « stratégies qui rendent au marché, pas qui le battent ».
+**Conclusion honnête** : ne PAS présenter cette stratégie comme génératrice d'alpha. C'est un **exemple pédagogique de gestion de risque systématique** — un beta de marché diversifié et filtré par la tendance ; le régime baissier qu'elle porte n'a d'effet mesurable ni sur son Sharpe ni sur sa pire baisse de la décennie. Le rendement positif s'explique par l'exposition au marché (beta), pas par une capacité prédictive : SPY détenu rend davantage sur la même décennie. À rapprocher de l'Option-Wheel et de l'EMA-Cross-Stocks : même famille pédagogique de « stratégies qui rendent au marché, pas qui le battent ».
 
 ## Verdict contre références détenues (#22959)
 
@@ -143,4 +143,4 @@ Trois paramètres servent à la mesure #22959 : `mode` (`strategy` par défaut, 
 - **Pondération par rang** (rank-based) plutôt que par pondération naive égale.
 - **Régime de marché / safe-haven switch** : détection baissière (`SPY < SMA(200)`) → réallocation défensive vers obligations.
 - **Backtesting avec frais réels** (IBKR margin) vs frais nuls — isoler l'impact des coûts de transaction.
-- **Probabilistic Sharpe Ratio (PSR)** : distinguer un rendement positif d'une compétence statistiquement significative (leçon clé : CAGR 7.29 % ≠ skill si PSR ≈ 0).
+- **Probabilistic Sharpe Ratio (PSR)** : la probabilité que le vrai Sharpe dépasse 1, pas un test de compétence (leçon clé : un CAGR de 7.29 % se compare d'abord à la référence détenue).
