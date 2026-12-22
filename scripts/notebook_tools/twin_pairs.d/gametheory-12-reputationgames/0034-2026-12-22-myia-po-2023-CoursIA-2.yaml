@@ -5,7 +5,7 @@ csharp_sha: 1247a112333e99e21e5e7229f2e5e714fb41ca86
 content_python_sha: 834de803cb1f3c3f57d1ecb1edfcafe3a2aa4826b0f6fd3131c25ff52246e7bf
 content_csharp_sha: 77bdd055d0fffd501e79035d288ee436d25af82f53ee3472873c4ee2e88427cc
 reason: 'Deplacement du bloc ''## References'' en fin de carnet (#33471 tranche 2,
-  classe ordre) : cote C#/Rust deplace (bloc de tete fusionne dans le bloc de fin),
+  classe ordre) : cotes C# et Rust fusionnes dans les blocs de fin,
   cote Python inchange -- PR #33150 (myia-po-2024:CoursIA-2) occupe les carnets Python
   de cette famille ; asymetrie declaree, cote Python a replacer au merge de #33150.'
 audit_kind: manual
