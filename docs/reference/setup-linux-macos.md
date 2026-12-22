@@ -55,7 +55,7 @@ Sur Mac, préférer **Miniforge** à Miniconda : les wheels conda-forge sont nat
 
 Lean 4 s'installe via `elan` (cross-OS), équivalent de `rustup` pour Lean. **Pas besoin de WSL sur Mac/Linux** (WSL n'est qu'un contournement Windows).
 
-Le script canonique est le même que sous WSL. Il pose elan, la toolchain épinglée par les lakes du dépôt (lue dans `game_theory_lean/lean-toolchain`), le REPL au tag de même version, le venv `~/.lean4-venv` avec `lean4_jupyter` et le wrapper `~/.lean4-kernel-wrapper.py`. Hors WSL, il enregistre aussi le kernel Jupyter :
+Le script canonique est le même que sous WSL. Il pose elan, deux REPL, le venv `~/.lean4-venv` avec `lean4_jupyter` et le wrapper `~/.lean4-kernel-wrapper.py`. Hors WSL, il enregistre aussi le kernel Jupyter :
 
 ```bash
 bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh
@@ -63,6 +63,15 @@ bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh
 source "${ELAN_HOME:-$HOME/.elan}/env"  # ou relancer le shell
 jupyter kernelspec list        # doit afficher lean4-wsl
 ```
+
+Le REPL est le programme auquel le kernel envoie les cellules. Il ne sait lire que les fichiers compilés par sa propre version de Lean, il en faut donc un par version utilisée :
+
+| REPL dans `~/.elan/bin/` | Version lue dans | Sert à |
+|--------------------------|------------------|--------|
+| `repl` | `GameTheory/game_theory_lean/lean-toolchain` | la plupart des lakes du dépôt |
+| `repl-<version>` | `SymbolicAI/Lean/lean-toolchain` | les notebooks de `SymbolicAI/Lean` sans lake, et les lakes de cette version |
+
+Quelques lakes suivent une autre version. Le kernel refuse alors de démarrer et son message donne la commande qui compile le REPL manquant, par exemple `python scripts/lean/setup_native_lean4_import.py build-repl v4.33.1`.
 
 Le kernel s'appelle `lean4-wsl` sur toutes les plateformes, parce que c'est le nom que déclarent les notebooks Lean ; son nom d'affichage est « Lean 4 ». Son `language=lean4` et son `argv` pointent vers le wrapper Python Lean, pas vers `ipykernel`. Le wrapper démarre le REPL depuis la racine du lake (répertoire qui contient `lakefile.lean` ou `lakefile.toml`) : un notebook compagnon rangé hors de son lake s'exécute avec `--cwd <lake>`, et un lake qui dépend de Mathlib demande `lake exe cache get` dans ce lake avant la première exécution.
 
@@ -72,7 +81,9 @@ Les variables `ELAN_HOME`, `LEAN4_VENV`, `LEAN4_REPL_DIR` et `LEAN4_WRAPPER_PATH
 python scripts/notebook_tools/notebook_tools.py execute <notebook.ipynb> --cwd <lake>
 ```
 
-Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake (n'importe quel lake convenant alors comme racine) et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
+Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
+
+Les notebooks qui n'importent aucun module d'un lake se répartissent en deux cas. Ceux de `SymbolicAI/Lean` démarrent depuis leur propre dossier, sans `--cwd`. Ceux de `GameTheory` et de `Probas` (par exemple `GameTheory-02b` ou `DecInfer-07b`) n'ont aucun fichier `lean-toolchain` au-dessus d'eux et le kernel refuse de démarrer : passer `--cwd MyIA.AI.Notebooks/GameTheory/lean_game_defs`. Ce lake n'a aucune dépendance, le notebook s'exécute en une dizaine de secondes, alors qu'un lake Mathlib commencerait par télécharger Mathlib et dépasserait le délai de démarrage du kernel.
 
 > **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
 

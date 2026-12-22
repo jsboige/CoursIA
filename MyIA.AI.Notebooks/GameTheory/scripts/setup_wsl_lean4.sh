@@ -24,6 +24,13 @@ WRAPPER_PATH="${LEAN4_WRAPPER_PATH:-$HOME/.lean4-kernel-wrapper.py}"
 LEAN_TOOLCHAIN="$(tr -d '[:space:]' < "$SCRIPT_DIR/../game_theory_lean/lean-toolchain")"
 LEAN_TAG="${LEAN_TOOLCHAIN##*:}"
 
+# Version de Lean des notebooks de SymbolicAI/Lean qui n'ont pas de lake : le
+# kernel la lit dans le lean-toolchain le plus proche en remontant les dossiers,
+# et refuse de demarrer sans un REPL de cette version.
+SERIES_DIR="$SCRIPT_DIR/../../SymbolicAI/Lean"
+SERIES_TOOLCHAIN="$(tr -d '[:space:]' < "$SERIES_DIR/lean-toolchain")"
+SERIES_TAG="${SERIES_TOOLCHAIN##*:}"
+
 echo "=============================================="
 echo "   INSTALLATION DE LEAN 4 DANS WSL"
 echo "=============================================="
@@ -122,28 +129,36 @@ else
     git clone https://github.com/leanprover-community/repl.git "$REPL_DIR"
     cd "$REPL_DIR"
 fi
-# Tag du REPL aligne sur la version des lakes (voir LEAN_TOOLCHAIN plus haut)
 git fetch --tags --quiet || true
-if ! git checkout --quiet "$LEAN_TAG"; then
-    log_error "Tag $LEAN_TAG introuvable dans le depot du REPL"
-    exit 1
-fi
-log_info "REPL au tag $LEAN_TAG"
 
-# Build REPL
-log_info "Compilation du REPL (peut prendre quelques minutes)..."
-lake build
-
-# Copy to PATH
-REPL_BIN="$REPL_DIR/.lake/build/bin/repl"
-if [ -f "$REPL_BIN" ]; then
+# Compile le REPL au tag $1 et l'installe sous le nom $2 dans $ELAN_HOME/bin.
+# Un REPL d'une autre version ne charge pas les .olean : il en faut un par
+# toolchain. La branche master du REPL suit la derniere, d'ou le tag explicite.
+build_repl() {
+    local tag="$1" name="$2"
+    if ! git checkout --quiet "$tag"; then
+        log_error "Tag $tag introuvable dans le depot du REPL. Commande de secours, a lancer depuis la racine du depot :"
+        echo "  python scripts/lean/setup_native_lean4_import.py build-repl $tag"
+        exit 1
+    fi
+    log_info "Compilation du REPL au tag $tag (peut prendre quelques minutes)..."
+    lake build
+    if [ ! -f "$REPL_DIR/.lake/build/bin/repl" ]; then
+        log_error "REPL non trouve apres compilation"
+        exit 1
+    fi
     mkdir -p "$ELAN_HOME/bin"
-    cp "$REPL_BIN" "$ELAN_HOME/bin/"
-    log_info "REPL copie vers $ELAN_HOME/bin/"
-else
-    log_error "REPL non trouve apres compilation"
-    exit 1
+    cp "$REPL_DIR/.lake/build/bin/repl" "$ELAN_HOME/bin/$name"
+    log_info "REPL copie vers $ELAN_HOME/bin/$name"
+}
+
+# Le REPL des lakes garde le nom `repl` et se compile en dernier : le depot du
+# REPL reste ainsi au tag des lakes. Le wrapper cherche les autres versions sous
+# le nom `repl-<version>`.
+if [ "$SERIES_TAG" != "$LEAN_TAG" ]; then
+    build_repl "$SERIES_TAG" "repl-${SERIES_TAG#v}"
 fi
+build_repl "$LEAN_TAG" repl
 
 # 7. Create the kernel wrapper script
 log_info "Creation du wrapper pour le kernel..."
@@ -198,7 +213,20 @@ log_info "Verification de l'installation..."
 
 echo ""
 echo "--- Test REPL ---"
-echo '{"cmd": "#eval 2 + 2"}' | "$ELAN_HOME/bin/repl"
+# Chaque REPL est lance depuis un dossier epingle a sa toolchain, comme le fait
+# le wrapper : c'est elan qui choisit alors la bonne version de Lean.
+test_repl() {
+    local dir="$1" name="$2" tag="$3" reply
+    reply="$(cd "$dir" && echo '{"cmd": "#eval Lean.versionString"}' | "$ELAN_HOME/bin/$name")" || true
+    case "$reply" in
+        *"\\\"${tag#v}\\\""*) echo "$name : Lean ${tag#v} OK" ;;
+        *) log_error "$name ne repond pas avec Lean ${tag#v} : $reply"; exit 1 ;;
+    esac
+}
+test_repl "$SCRIPT_DIR/../game_theory_lean" repl "$LEAN_TAG"
+if [ "$SERIES_TAG" != "$LEAN_TAG" ]; then
+    test_repl "$SERIES_DIR" "repl-${SERIES_TAG#v}" "$SERIES_TAG"
+fi
 
 echo ""
 echo "--- Test lean4_jupyter ---"

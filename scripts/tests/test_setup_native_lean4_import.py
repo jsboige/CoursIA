@@ -256,6 +256,20 @@ def test_installer_pins_the_fork_tag_of_the_setup_script():
     assert 'pip install --force-reinstall --no-deps "$LEAN4_JUPYTER_SPEC"' in installer
 
 
+def test_installer_builds_the_repl_of_the_lean_series():
+    """L'installeur lit la version de la serie dans son `lean-toolchain` et pose le
+    REPL sous le nom que cherche le wrapper ; la commande de secours qu'il affiche
+    connait ce tag."""
+    notebooks = Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks"
+    installer = (notebooks / "GameTheory" / "scripts" / "setup_wsl_lean4.sh").read_text(
+        encoding="utf-8")
+    assert 'SERIES_DIR="$SCRIPT_DIR/../../SymbolicAI/Lean"' in installer
+    assert 'build_repl "$SERIES_TAG" "repl-${SERIES_TAG#v}"' in installer
+    tag = (notebooks / "SymbolicAI" / "Lean" / "lean-toolchain").read_text(
+        encoding="utf-8").strip().split(":")[1]
+    assert setup.REPL_TOOLCHAIN_TAGS[tag] == f"repl-{tag[1:]}"
+
+
 # --- Review de #25360 : `install` ne declare plus un echec comme reussi ----
 
 

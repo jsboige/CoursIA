@@ -395,12 +395,14 @@ def test_watch_areas_derivation_parent():
         "scripts/ci/", "scripts/notebook_tools/")
     # La generique scripts/tests veille TOUT scripts/ + ses selecteurs
     # additionnels (registre #17850, prosody_lab relu via ancres __file__,
-    # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,
+    # arete #25360 setup_wsl_lean4.sh, arete #24913 version de Lean de la
+    # serie, arete #26269 carnet ChoixSocial 08,
     # arete #29742 argumentation_lib d'ArgumentAnalysis).
     assert mod.watch_areas("scripts/tests") == (
         "scripts/", "docs/reference/arxiv_attributions_registry.yaml",
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/",
         "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/lean-toolchain",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/"
         "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/")
