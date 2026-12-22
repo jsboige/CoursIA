@@ -44,7 +44,7 @@ def _init_repo(repo: Path) -> str:
     _git(repo, "config", "user.email", "test@example.invalid")
     _git(repo, "config", "user.name", "test")
     _git(repo, "config", "diff.renames", "true")
-    _write(repo, "a/03-DL/DL-01-Retropropagation-Python.ipynb")
+    _write(repo, "a/03-DL/3.1-Retropropagation.ipynb")
     _write(repo, "a/03-DL/5.2-Annexe.ipynb", '{"cells": []}\n')
     _git(repo, "add", "-A")
     _git(repo, "commit", "-qm", "base")

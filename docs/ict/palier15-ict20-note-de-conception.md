@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-21
+> REFERENCE — vivante — dernière révision 2026-11-16
 
 # Palier 15 « Lentilles et représentations ICT » — note de conception (tête ICT-20)
 
@@ -76,7 +76,7 @@ sous-série avait une seule entrée de chaîne.
   (`SMOKE OK`, pipeline Qwen3.5-9B + SAE sur RTX 3090) au lieu du message
   de repli.
 - **Liens croisés hors série réparés** : `2.9-Grokking` et
-  `DL-05-Phenomenes-de-Generalisation-Python` (ML) pointaient vers ICT-21 à plat ;
+  `3.5-Phenomenes-de-Generalisation` (ML) pointaient vers ICT-21 à plat ;
   `docs/ict/cadrage-trajectoires-representations.md` et
   `docs/ict/dissolution-scalaires.md` aussi. Les mentions en prose sans lien
   (barest noms de fichiers) restent, conformément au précédent du palier 14.

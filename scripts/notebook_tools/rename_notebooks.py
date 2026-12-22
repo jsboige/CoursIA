@@ -54,8 +54,8 @@ BASELINE DE DENSITE (#32047) : en `--apply`, les cles renommees sont deplacees
 dans `pedagogy_density_baseline.json` (ou son fragment proprietaire) via
 `pedagogy_density.py --update-baseline --move-key OLD NEW` : valeur conservee
 telle quelle, aucune re-mesure, ordre canonique et fins de ligne du fichier
-inchanges. Les surfaces `.qmd` sont balayees ; les fixtures et exemples declares
-non referents vivent dans `FIXTURES_DECLARED` (liste fermee).
+inchanges. Les surfaces `.qmd` sont balayees ; `scripts/tests/` est exclu et
+les autres fixtures et exemples non referents sont declares dans `FIXTURES_DECLARED`.
 
 HOOKS PRE-COMMIT : les commits de l'outil passent par les hooks du depot. Un
 hook qui CORRIGE un fichier indexe (fix-hr-separator sur un carnet renomme) ou
@@ -362,7 +362,8 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
     ctx = plan_couche.build_scan_context(forms_list)
     for line in ls.stdout.splitlines():
         rel = line.strip()
-        if not rel or _is_history(rel) or rel in FIXTURES_DECLARED:
+        if (not rel or _is_history(rel) or rel in FIXTURES_DECLARED
+                or rel.startswith("scripts/tests/")):
             continue
         # Le REGISTRE des renommages EST l'historique du geste : le reecrire
         # reviendrait a effacer la memoire du renommage (une ligne de ledger

@@ -36158,9 +36158,9 @@ Mais la mesure centrale du notebook est ailleurs : **les paramètres supplément
 
 La leçon de méthode vaut au-delà du MoE : un composant qui promet un découplage (ici paramètres/calcul) se vérifie en **mesurant les deux côtés du découplage** — et en vérifiant d'abord que le mécanisme tient ses bornes analytiques (la loss à 1 à l'uniforme, l'entropie à $\log E$, la capacité à son décompte exact) avant de lui faire confiance sur des chiffres bruités d'entraînement.
 ",,,,,,,,af38f18a8d77d914,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb,c0853f6f,markdown,fr,b0fea17749ed5009,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb,c0853f6f,markdown,fr,160d34ddc342ff80,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
 
-**Navigation** : [<< 3.4c — MoE](3.4c-MoE-from-scratch.ipynb) · [DL-05-Phenomenes-de-Generalisation-Python >](DL-05-Phenomenes-de-Generalisation-Python.ipynb) · [Feuille de route de la série](README.md) | [jumeau C#](3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb)
+**Navigation** : [<< 3.4c — MoE](3.4c-MoE-from-scratch.ipynb) · [3.5 — Phénomènes de généralisation >](DL-05-Phenomenes-de-Generalisation-Python.ipynb) · [Feuille de route de la série](README.md) | [jumeau C#](3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb)
 
 Les notebooks 3.1 à 3.4 ont construit un MLP pas à pas, l'ont armé d'Adam, et l'ont transporté jusqu'à un mini-Transformer. Sur tout ce parcours, le réseau était testé sur des tâches *algorithmiques* : classification d'un modulo, inversion de séquence, prédiction de jeton. Ces tâches ont un point commun : elles ne **ressemblent pas** à un signal — elles ont une structure symbolique, et le réseau la découvre ou la mémorise.
 
@@ -36175,7 +36175,7 @@ Le mapping $\gamma(x) = [\cos(2\pi B x), \sin(2\pi B x)]$, popularisé par Milde
 Ce qu'on cherche à voir, au-delà du MLP qui plafonne : la transition **continue** entre trois régimes — sous-ajustement (bandes trop basses), ajustement (bandes à la bonne échelle), aliasing (bandes trop hautes). Trois valeurs de $\sigma$, une seule métrique (MSE test), une seule figure.
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, matplotlib · **CPU** : oui (~30 s) · **Prérequis** : 3.1 (MLP NumPy, rétropropagation), 3.2 (Adam)
-",,,,,,,,b0fea17749ed5009,,,,,,,,,,,,,,,
+",,,,,,,,160d34ddc342ff80,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb,ba382e33,code,fr,ef5eaeb1a8cbf264,"import time
 import numpy as np
 import matplotlib.pyplot as plt
@@ -41683,10 +41683,10 @@ exigerait un budget d'étiquettes plus grand — c'est la limite honnête de cet
 La suite naturelle est de faire l'économie des étiquettes elles-mêmes : sur des exemples non étiquetés, les cibles
 molles du maître servent de pseudo-étiquettes (distillation semi-supervisée). Et pour un vrai grand modèle, la
 même mécanique est ce que la série GenAI/FineTuning utilise sous d'autres noms — cf. la distinction de la section 10.",,,,,,,,ad35324f1dfbae7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb,intro-1,markdown,fr,e1fa3b327cca73ad,"# Représentations contrastives modernes — du skip-gram aux vues continues
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb,intro-1,markdown,fr,302a1b99645b9a43,"# Représentations contrastives modernes — du skip-gram aux vues continues
 **Navigation** : [<< 3.7-Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) · [Feuille de route de la série](README.md) · [3.9 — Compression : quantification FP >>](3.9-Compression-Quantization-FP.ipynb)
 
-Le notebook [`03-Embeddings-From-Scratch`](../../../GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb) apprend des embeddings par **cooccurrence discrète** : un mot positif = un mot qui apparaît dans la même fenêtre ; un mot négatif = un mot tiré au hasard dans le vocabulaire. C'est le paradigme **word2vec skip-gram** (Mikolov 2013), et il a fondé l'idée qu'on peut **pré-entraîner sans étiquette**.
+Le notebook [`RAG-03-Embeddings-From-Scratch-Python`](../../../GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) apprend des embeddings par **cooccurrence discrète** : un mot positif = un mot qui apparaît dans la même fenêtre ; un mot négatif = un mot tiré au hasard dans le vocabulaire. C'est le paradigme **word2vec skip-gram** (Mikolov 2013), et il a fondé l'idée qu'on peut **pré-entraîner sans étiquette**.
 
 Les représentations **contrastives modernes** poussent cette idée plus loin : un exemple positif n'est plus un mot du contexte, c'est **deux vues du même exemple**, produites par des **augmentations** (mask, swap, jitter sur des signaux continus). La loss **InfoNCE** (van den Oord 2018) formalise l'objectif : *rendre la vue positive plus proche de l'original que toute vue négative du mini-lot, à une température donnée*.
 
@@ -41698,10 +41698,10 @@ Le pré-entraînement se fait **sans étiquette** : les **thèmes** (cuisine, in
 
 ## Bibliothèques
 
-NumPy pour l'encodeur et la loss (from scratch), matplotlib pour les figures, rien d'autre.",,,,,,,,e1fa3b327cca73ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb,sec-1,markdown,fr,def25552ed834d39,"## 1. Mini-corpus 7 thèmes — réutilisation du socle skip-gram
+NumPy pour l'encodeur et la loss (from scratch), matplotlib pour les figures, rien d'autre.",,,,,,,,302a1b99645b9a43,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb,sec-1,markdown,fr,3439c166b1e428e3,"## 1. Mini-corpus 7 thèmes — réutilisation du socle skip-gram
 
-On reprend **exactement** le mini-corpus de `03-Embeddings-From-Scratch.ipynb` : 7 thèmes sémantiques, générés par gabarits, **graine fixée** (reproductibilité). Chaque phrase est étiquetée par son thème *uniquement pour l'évaluation aval* — pas pour le pré-entraînement.",,,,,,,,def25552ed834d39,,,,,,,,,,,,,,,
+On reprend **exactement** le mini-corpus de `RAG-03-Embeddings-From-Scratch-Python.ipynb` : 7 thèmes sémantiques, générés par gabarits, **graine fixée** (reproductibilité). Chaque phrase est étiquetée par son thème *uniquement pour l'évaluation aval* — pas pour le pré-entraînement.",,,,,,,,3439c166b1e428e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb,code-corpus,code,fr,91025f80faa68e77,"import re
 import math
 import numpy as np
@@ -92029,9 +92029,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-02-Optimisateurs-
 - [AdamW](https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html).
 - [Références du carnet](#references).
 ",,,,,,,,987a3a05384587cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-000,markdown,fr,24ccf2bfebf1b8ec,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-000,markdown,fr,b0d32574b5ed75a8,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
 
-**Navigation** : [<< 3.4c — MoE](3.4c-MoE-from-scratch.ipynb) · [DL-05-Phenomenes-de-Generalisation-Python >](DL-05-Phenomenes-de-Generalisation-Python.ipynb) · [Feuille de route de la série](README.md) | [jumeau Python](3.4d-Fourier-Features-Biais-Spectral-Python.ipynb)
+**Navigation** : [<< 3.4c — MoE](3.4c-MoE-from-scratch.ipynb) · [3.5 — Phénomènes de généralisation >](DL-05-Phenomenes-de-Generalisation-Python.ipynb) · [Feuille de route de la série](README.md) | [jumeau Python](3.4d-Fourier-Features-Biais-Spectral-Python.ipynb)
 
 Les notebooks 3.1 à 3.4 ont construit un MLP pas à pas, l'ont armé d'Adam, et l'ont transporté jusqu'à un mini-Transformer. Sur tout ce parcours, le réseau était testé sur des tâches *algorithmiques* : classification d'un modulo, inversion de séquence, prédiction de jeton. Ces tâches ont un point commun : elles ne **ressemblent pas** à un signal — elles ont une structure symbolique, et le réseau la découvre ou la mémorise.
 
@@ -92045,7 +92045,7 @@ Le mapping $\gamma(x) = [\cos(2\pi B x), \sin(2\pi B x)]$, popularisé par Milde
 
 Ce qu'on cherche à voir, au-delà du MLP qui plafonne : la transition **continue** entre trois régimes — sous-ajustement (bandes trop basses), ajustement (bandes à la bonne échelle), aliasing (bandes trop hautes). Trois valeurs de $\sigma$, une seule métrique (MSE test), une seule figure.
 
-**Kernel** : .NET C# · **Bibliothèques** : BCL · **CPU** : oui · **Prérequis** : 3.1 (MLP, rétropropagation), 3.2 (Adam)",,,,,,,,24ccf2bfebf1b8ec,,,,,,,,,,,,,,,
+**Kernel** : .NET C# · **Bibliothèques** : BCL · **CPU** : oui · **Prérequis** : 3.1 (MLP, rétropropagation), 3.2 (Adam)",,,,,,,,b0d32574b5ed75a8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-001,code,fr,3157d5832e1ece48,"using System;
 using System.Linq;
 using System.Collections.Generic;
