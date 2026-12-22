@@ -929,12 +929,15 @@ def _check_continuity(
     Un numero MANQUANT n'est un trou que s'il n'est pas DIGERE (present
     dans un exemple guide) : voir ``_explained_numbers``.
 
-    Un numero porte par un « Exemple guide N » excuses un TROU INTERIEUR
-    (entre deux enonces d'un meme concept) : le lecteur voit la serie
-    complete, l'exercice manquant a ete digere en exemple (mesure : SL-01,
-    ou les numeros 3 et 5 n'existent que comme exemples guides). Il n'excuse
-    PAS l'advisory « la numerotation ne repart pas a 1 » : celui-ci porte sur
-    la suite d'un carnet qui continue une serie, pas sur une digestion.
+    Un numero porte par un « Exemple guide N » rend le numero PRESENT mais
+    consomme : il excuse donc un TROU INTERIEUR (entre deux enonces d'un
+    meme concept), le trou ENTRE concepts, et l'advisory « la numerotation
+    ne repart pas a 1 » (mesure : Z3-01b, exemples guides 1, 2, 3 puis
+    exercice 4 ; le lecteur voit la serie complete, les numeros manquants
+    ont ete digeres en exemples). Pour le premier exercice numerote
+    seulement, un numero qui apparait plus loin dans le carnet n'est
+    jamais « absent » non plus (mesure : CSP-07-Soft-CSharp, exercice 4
+    en cellule 34, exercice 1 en cellule 36).
     """
     consumed = explained | (example_numbers or set())
     findings: list[Finding] = []
@@ -990,8 +993,14 @@ def _check_continuity(
     unnumbered_before = any(
         r.number is None and r.cell_index < first.cell_index for r in records
     )
+    # Un numero porte par un exemple guide est present (consomme) ; un
+    # numero qui apparait plus loin dans le carnet existe aussi : seul
+    # reste « absent » celui qui n'existe ni en exemple ni en exercice.
+    present = {r.number for r in numbered}
     missing_before = [
-        str(n) for n in range(1, int(first.number)) if str(n) not in explained
+        str(n)
+        for n in range(1, int(first.number))
+        if str(n) not in consumed and str(n) not in present
     ]
     if int(first.number) != 1 and not unnumbered_before and missing_before:
         findings.append(
@@ -1047,7 +1056,7 @@ def _check_continuity(
                         )
             elif actual not in (1, expected):
                 missing = [
-                    str(n) for n in range(expected, actual) if str(n) not in explained
+                    str(n) for n in range(expected, actual) if str(n) not in consumed
                 ]
                 if missing:
                     findings.append(

@@ -123,10 +123,11 @@ def test_numbering_gap_is_an_error(tmp_path):
 
 def test_numbering_not_starting_at_one_is_an_advisory(tmp_path):
     """Une suite qui commence a N > 1 est un ADVISORY : c'est legitime dans
-    une serie qui poursuit la numerotation d'un carnet precedent."""
+    une serie qui poursuit la numerotation d'un carnet precedent. Le
+    numero 1 n'est porte par AUCUN exemple guide ici : il est reellement
+    absent."""
     cells = [
         _md("# Titre"),
-        _md("### Exemple guide 1 : un exemple"),
         _md("## 1. Premier concept"),
         _md("### Exercice 2 : second"),
         _stub("2"),
@@ -135,6 +136,62 @@ def test_numbering_not_starting_at_one_is_an_advisory(tmp_path):
     assert _errors(report) == []
     assert _rules(report) == ["G7-a"]
     assert "ne repart pas a 1" in report.findings[0].message
+
+
+def test_guided_example_carrying_first_number_excuses_start(tmp_path):
+    """Un « Exemple guide 1 » rend le numero 1 present mais consomme :
+    une numerotation dont le premier exercice numerote est 2 n'est PAS
+    un faux « numero(s) absent(s) : 1 » (mesure : Z3-01b, exemples
+    guides 1, 2, 3 puis exercice 4)."""
+    cells = [
+        _md("# Titre"),
+        _md("### Exemple guide 1 : un exemple"),
+        _md("### Exemple guide 2 : un exemple"),
+        _md("### Exemple guide 3 : un exemple"),
+        _md("## 1. Premier concept"),
+        _md("### Exercice 4 : quatrieme"),
+        _stub("4"),
+    ]
+    report = analyse_notebook(_write(tmp_path, "guided_start.ipynb", cells))
+    assert report.findings == []
+
+
+def test_number_existing_later_is_not_absent(tmp_path):
+    """Un numero qui apparait PLUS LOIIN dans le carnet n'est jamais
+    « absent » : premier exercice numerote 4, exercice 1 en cellule
+    suivante (mesure : CSP-07-Soft-CSharp, exercice 4 en cellule 34,
+    exercice 1 en cellule 36)."""
+    cells = [
+        _md("# Titre"),
+        _md("## 1. Premier concept"),
+        _md("### Exercice 4 : quatrieme"),
+        _stub("4"),
+        _md("### Exercice 1 : premier"),
+        _stub("1"),
+    ]
+    report = analyse_notebook(_write(tmp_path, "later.ipynb", cells))
+    for finding in report.findings:
+        assert "numero(s) absent(s) : 1" not in finding.message
+        assert "1, 2, 3" not in finding.message
+
+
+def test_guided_example_excuses_cross_group_gap(tmp_path):
+    """Un « Exemple guide 2 » porte le numero 2 : le trou ENTRE concepts
+    (exercice 1 puis exercice 3) n'est pas un faux « numero(s)
+    absent(s) : 2 »."""
+    cells = [
+        _md("# Titre"),
+        _md("### Exemple guide 1 : un exemple"),
+        _md("## 1. Premier concept"),
+        _md("### Exercice 1 : premier"),
+        _stub("1"),
+        _md("## 2. Second concept"),
+        _md("### Exemple guide 2 : un exemple"),
+        _md("### Exercice 3 : troisieme"),
+        _stub("3"),
+    ]
+    report = analyse_notebook(_write(tmp_path, "cross_group.ipynb", cells))
+    assert report.findings == []
 
 
 def test_restart_at_one_in_another_concept_is_accepted(tmp_path):
