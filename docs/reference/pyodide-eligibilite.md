@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1678** carnets Python, **690** eligibles, **988** refuses.
+Census : **1679** carnets Python, **690** eligibles, **989** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -74,7 +74,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Applications | 13 | 11 | 2 | 2 | 0 | 0 | 2 | 0 |
 | ApprentissageParRenforcement | 42 | 11 | 31 | 23 | 1 | 0 | 4 | 22 |
 | ApprentissageSymbolique | 20 | 7 | 13 | 7 | 2 | 2 | 6 | 6 |
-| ArgumentAnalysis | 43 | 17 | 26 | 1 | 8 | 11 | 13 | 19 |
+| ArgumentAnalysis | 44 | 18 | 26 | 1 | 8 | 11 | 13 | 19 |
 | Audio | 51 | 1 | 50 | 29 | 21 | 18 | 20 | 48 |
 | Audit-Algorithme | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | Biologie | 16 | 9 | 7 | 0 | 0 | 0 | 4 | 4 |
@@ -97,8 +97,8 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | ICT-Series | 113 | 89 | 24 | 9 | 1 | 3 | 1 | 18 |
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Informatique | 76 | 65 | 11 | 2 | 0 | 1 | 4 | 6 |
-| Lean | 128 | 97 | 31 | 1 | 6 | 5 | 19 | 21 |
+| Informatique | 77 | 65 | 12 | 2 | 0 | 1 | 4 | 7 |
+| Lean | 127 | 96 | 31 | 1 | 6 | 5 | 19 | 21 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
 | Mathematiques | 41 | 37 | 4 | 0 | 0 | 1 | 1 | 3 |
@@ -155,7 +155,7 @@ par classe :
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
 | `dependance_locale` | un module de la serie a une dependance absente de la distribution | 19 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 37 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 38 |
 | `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 188 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
@@ -165,7 +165,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 924 | 690 |
+| Carnets eligibles | 925 | 690 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -220,6 +220,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
@@ -514,7 +515,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb` | Lean | python3 | - | - |
