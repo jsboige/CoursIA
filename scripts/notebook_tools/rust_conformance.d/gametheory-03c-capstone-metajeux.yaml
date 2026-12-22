@@ -32,7 +32,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 5 diffère du texte Python (ligne 12 : « ….250 (1, 1)         +0.300  NON-NASH du compose (J1 devie) » contre « ….250 (1, 1)               +0.300  NON-NASH du compose (J1 de… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 5 diffère du texte Python (ligne 12 : « ….250 (1, 1)         +0.300  NON PARFAIT (J1 devie) » contre « ….250 (1, 1)               +0.300  NON PARFAIT (J1 devie) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c5_contre_fait_2
       description: "« [Contre-fait 2 : » de la cellule 5, même valeur sur les trois côtés"
       tolerance: 0
@@ -443,4 +443,6 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 25 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
