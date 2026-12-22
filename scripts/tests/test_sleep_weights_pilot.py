@@ -579,21 +579,40 @@ class TestSondes:
         assert sortie.value.code == 2
         assert not (tmp_path / "x.json").exists()
 
-    def test_extension_garde_validation_et_test(self, sonde, toy) -> None:
-        t0 = toy.generer_taches(1000)[0]
-        etendu = sonde.etendre_apprentissage(t0, 1000, 16)
-        assert etendu.ids.shape[0] == 2 * len(t0.train)
-        scelle = toy.encoder(t0.train, t0.correspondance)
-        assert torch.equal(etendu.ids[: len(t0.train)], scelle.ids)
-        # Aucun enonce d'apprentissage, ajoute ou non, ne se retrouve en validation ni en test.
-        cles = {tuple(ligne) for ligne in etendu.ids.tolist()}
-        assert len(cles) == etendu.ids.shape[0]
-        for decoupe in (t0.val, t0.test_id):
-            assert not cles & {tuple(x) for x in toy.encoder(decoupe, t0.correspondance).ids.tolist()}
+    def test_pre_refuse_moins_d_enonces_que_la_v12(self, sonde, tmp_path) -> None:
+        with pytest.raises(SystemExit) as sortie:
+            sonde.main(["pre", "--steps", "1", "--per-pair", "4", "--out", str(tmp_path / "x.json")])
+        assert sortie.value.code == 2
 
-    def test_extension_refuse_moins_que_le_scelle(self, sonde, toy) -> None:
-        with pytest.raises(ValueError):
-            sonde.etendre_apprentissage(toy.generer_taches(1000)[0], 1000, 4)
+    @pytest.mark.parametrize(("options", "enonces"), [([], 2304), (["--per-pair", "16", "--identity", "2"], 6432)])
+    def test_pre_sans_option_garde_les_enonces_de_la_v12(self, sonde, tmp_path, options, enonces) -> None:
+        # 48 entites x 6 gabarits x 8 en v1.2 ; 16 par couple, plus (120 + 32) jetons x 6 gabarits x 2.
+        out = tmp_path / "pre.json"
+        assert sonde.main(["pre", "--steps", "1", "--batch", "8", "--out", str(out), *options]) == 0
+        rapport = json.loads(out.read_text(encoding="utf-8"))
+        assert rapport["enonces_apprentissage"] == enonces
+        assert ("identite_entites" in rapport["points"][0]) == bool(options)
+
+    def test_simulation_de_g2_encadre_un_eleve_qui_sait_et_un_eleve_qui_ignore(self, sonde) -> None:
+        loi = sonde.loi_g2(300)
+        # La valeur vraie n'est choisie que si la valeur permutee manque (4 fois sur 7), une fois sur quatre.
+        assert loi["eleve_parfait"]["moyenne"] == pytest.approx(4 / 7 / 4, abs=0.01)
+        assert loi["eleve_au_hasard"]["moyenne"] == pytest.approx(0.25, abs=0.01)
+        assert loi["eleve_parfait"]["etude_refusee_a_tort"] < 0.05
+        assert loi["eleve_au_hasard"]["etude_acceptee_a_tort"] < 0.05
+        # La lecture de la v1.2, graine par graine, refusait bien plus souvent la meme etude.
+        assert loi["eleve_parfait"]["etude_avec_une_graine_au_dessus"] > loi["eleve_parfait"]["etude_refusee_a_tort"]
+
+    def test_sonde_des_portes_sur_une_base_enregistree(self, sonde, toy, tmp_path) -> None:
+        torch.manual_seed(3)
+        modele = toy.ModeleTroisNiveaux(toy.Config())
+        torch.save([p.detach().clone() for p in modele.params_base()], tmp_path / "base.pt")
+        out = tmp_path / "portes.json"
+        tirages = ["--draws-g0", "4", "--draws-g2", "5"]
+        assert sonde.main(["gates", "--base", str(tmp_path / "base.pt"), "--out", str(out), *tirages]) == 0
+        g0 = json.loads(out.read_text(encoding="utf-8"))["g0"]
+        assert g0["tache_seule"]["moyenne"] == pytest.approx(0.25, abs=0.1)
+        assert g0["moyenne_des_trois"]["ecart_type"] >= 0
 
     def test_sans_option_le_sujet_est_celui_du_protocole(self, sonde, toy) -> None:
         scelle = toy.Config()

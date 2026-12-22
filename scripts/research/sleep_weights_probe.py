@@ -9,19 +9,27 @@ Il ne rend aucun verdict, ne joue aucun bras et refuse toute graine d'etude :
 une sonde sert a **choisir une grille avant de la sceller**, jamais a lire une
 hypothese. Il importe le sujet de `sleep_weights_toy.py` sans le modifier.
 
-Trois sondes :
+Quatre sondes ; sans option, chacune garde les donnees de la v1.2 :
 
   * `pre`  : pre-entrainement sur la tache 0, precision relevee tous les
     `--every` pas. `--per-pair` est le nombre d'enonces d'apprentissage par
-    couple (gabarit, entite) : 8 est la valeur scellee (2 304 enonces). Les
-    enonces ajoutes au-dela de 8 sont tires par un flux separe et excluent
-    ceux de la validation et du test, qui restent donc **les memes** ;
+    couple (gabarit, entite) : 8 dans la v1.2 (2 304 enonces), 64 dans la v1.3.
+    Les enonces ajoutes au-dela de 8 sont tires par un flux separe et excluent
+    ceux de la validation et du test, qui restent donc **les memes**.
+    `--identity` est le nombre d'enonces par (gabarit, jeton) de l'exercice
+    d'identite : 0 dans la v1.2, qui ne l'avait pas, 8 dans la v1.3 ;
   * `wake` : a partir d'une base enregistree, la sequence de veilles du bras
-    `seq` (adaptateurs rapides seuls), meme releve ;
+    `seq` (adaptateurs rapides seuls), meme releve. `--per-pair` tire
+    a neuf les enonces des taches 1 a 3, a ce nombre par couple (96 dans la
+    v1.3) ; sans lui, ce sont ceux de la v1.2 ;
   * `tokens` : a partir d'une base enregistree, ce qui separe encore les
     jetons des taches 1 a 3, que le pre-entrainement n'a jamais montres. Le
     softmax de sortie partage ses poids avec les plongements : il repousse
-    tous les jetons absents dans la meme direction.
+    tous les jetons absents dans la meme direction ;
+  * `gates` : ce que les portes G0 et G2 (ii) rendent quand il n'y a rien a
+    signaler. G0 : precision de la base sur des correspondances tirees au
+    hasard. G2 (ii) : eleves simules, l'un sait parfaitement la cle permutee,
+    l'autre ne sait rien. Les seuils se lisent dans `sleep_weights_report.py`.
 
 `--d-model` et `--layers` sondent la capacite du sujet (FFN de deux fois la
 largeur, comme le sujet scelle), `--entities` le nombre d'entites de la tache
@@ -39,6 +47,14 @@ Usage :
     python scripts/research/sleep_weights_probe.py wake --base <base.pt> \\
         --steps 400 --every 25 --out <fichier.json>
     python scripts/research/sleep_weights_probe.py tokens --base <base.pt> --out <fichier.json>
+    python scripts/research/sleep_weights_probe.py gates --base <base.pt> --out <fichier.json>
+
+Les reglages retenus par la v1.3, pour refaire sa base puis ses veilles :
+
+    python scripts/research/sleep_weights_probe.py pre --steps 24000 --every 2000 \\
+        --per-pair 64 --identity 8 --lr 1e-3 --out <fichier.json> --save-base <base.pt>
+    python scripts/research/sleep_weights_probe.py wake --base <base.pt> --steps 2400 \\
+        --every 400 --per-pair 96 --batch 64 --out <fichier.json>
 
 Codes de retour : 0 sonde ecrite ; 2 usage ou graine refusee.
 """
@@ -49,35 +65,40 @@ import argparse
 import json
 import pathlib
 import random
+import statistics
 import sys
 import time
+from dataclasses import replace
 
-# Le frere de dossier vide `CUDA_VISIBLE_DEVICES` avant d'importer torch.
+from sleep_weights_report import BANDE_G0, GRAINES, PLAFOND_G2_II_GRAINE, PORTE_G2_II
+
+# Le frere de dossier masque le GPU avant d'importer torch.
 from sleep_weights_toy import (  # noqa: E402
     ENTITE0,
-    GABARITS_TENUS,
     GABARITS_VUS,
+    PAR_COUPLE_TACHE0,
     VALEUR0,
     Config,
     Items,
     ModeleTroisNiveaux,
-    Tache,
-    _decoupe,
     arrondi,
+    derangement,
+    donnees_de,
     encoder,
+    etendre,
     evaluer,
     fixer_trainable,
     generer_taches,
     graine_de,
     perte,
     preparer,
+    tache,
 )
 
 import torch  # noqa: E402
 from torch.nn import functional as F  # noqa: E402
 
 GRAINE_PILOTE = 1000
-PAR_COUPLE_SCELLE = 8
 
 
 def sujet(args: argparse.Namespace) -> Config:
@@ -85,20 +106,6 @@ def sujet(args: argparse.Namespace) -> Config:
     return Config(
         d_model=args.d_model, n_layers=args.layers, d_ff=2 * args.d_model, entities_pre=args.entities
     )
-
-
-def etendre_apprentissage(t0: Tache, graine: int, par_couple: int) -> Items:
-    """Enonces d'apprentissage de la tache 0, completes a `par_couple` par (gabarit, entite)."""
-    if par_couple < PAR_COUPLE_SCELLE:
-        raise ValueError(f"par_couple doit valoir au moins {PAR_COUPLE_SCELLE}")
-    train = t0.train
-    if par_couple > PAR_COUPLE_SCELLE:
-        vus = {(g, e, *o) for d in (t0.train, t0.val, t0.test_id) for g, e, o in d}
-        rng = random.Random(graine_de(f"taches/{graine}/extension"))
-        train = train + _decoupe(
-            rng, GABARITS_VUS + GABARITS_TENUS, t0.valeurs, t0.correspondance, par_couple - PAR_COUPLE_SCELLE, vus
-        )
-    return encoder(train, t0.correspondance)
 
 
 def courbe(modele, items: Items, steps: int, every: int, lr: float, lot: int, releve) -> None:
@@ -139,10 +146,10 @@ def _entete(args: argparse.Namespace) -> dict:
 
 
 def sonder_pre(args: argparse.Namespace) -> dict:
-    cfg = sujet(args)
-    t0 = generer_taches(GRAINE_PILOTE, cfg)[0]
-    train = etendre_apprentissage(t0, GRAINE_PILOTE, args.per_pair)
-    val, test = encoder(t0.val, t0.correspondance), encoder(t0.test_id, t0.correspondance)
+    cfg = replace(sujet(args), train_pre=args.per_pair, identity=args.identity)
+    donnees = donnees_de(GRAINE_PILOTE, cfg)
+    train, val, test = donnees.pre, donnees.encodees[0].val, donnees.encodees[0].test_id
+    exercice = donnees.identite if args.identity else {}
     temoin = Items(*(x[:512] for x in (train.ids, train.length, train.letter)))
     torch.manual_seed(graine_de(f"base/{GRAINE_PILOTE}"))
     modele = ModeleTroisNiveaux(cfg)
@@ -160,6 +167,7 @@ def sonder_pre(args: argparse.Namespace) -> dict:
             "apprentissage": arrondi(evaluer(modele, temoin, ())),
             "val": arrondi(evaluer(modele, val, ())),
             "test": arrondi(evaluer(modele, test, ())),
+            **{f"identite_{nom}": arrondi(evaluer(modele, items, ())) for nom, items in exercice.items()},
             "secondes": round(time.perf_counter() - debut, 1),
         }
         rapport["points"].append(point)
@@ -174,7 +182,10 @@ def sonder_pre(args: argparse.Namespace) -> dict:
 
 def sonder_veille(args: argparse.Namespace) -> dict:
     cfg = sujet(args)
-    encodees = preparer(generer_taches(GRAINE_PILOTE, cfg))
+    taches = generer_taches(GRAINE_PILOTE, cfg)
+    if args.per_pair:
+        taches = etendre(taches, GRAINE_PILOTE, replace(cfg, train_wake=args.per_pair))
+    encodees = preparer(taches)
     modele = ModeleTroisNiveaux(cfg)
     torch.manual_seed(graine_de(f"{GRAINE_PILOTE}/commun"))
     modele.remettre_a_zero(torch.load(args.base, weights_only=True))
@@ -229,22 +240,130 @@ def sonder_jetons(args: argparse.Namespace) -> dict:
     return rapport
 
 
+def part(oui: list[bool]) -> float:
+    return arrondi(statistics.fmean(oui))
+
+
+def loi_g0(modele: ModeleTroisNiveaux, tirages: int) -> dict:
+    """`initial` sur `tirages` triplets de taches dont la correspondance est tiree au hasard."""
+    cfg = modele.cfg
+    par_tirage = []
+    for k in range(tirages):
+        rng = random.Random(graine_de(f"g0/{k}"))
+        ligne = []
+        for i in range(1, cfg.n_tasks + 1):
+            debut = ENTITE0 + cfg.entities_pre + cfg.entities_task * (i - 1)
+            t = tache(
+                rng,
+                f"tache{i}",
+                [VALEUR0 + 8 * i + j for j in range(8)],
+                list(range(debut, debut + cfg.entities_task)),
+                par_couple=2,
+            )
+            ligne.append(evaluer(modele, encoder(t.test_id, t.correspondance), ()))
+        par_tirage.append(ligne)
+
+    def hors(x: float) -> bool:
+        return not BANDE_G0[0] <= x <= BANDE_G0[1]
+
+    seules = [x for ligne in par_tirage for x in ligne]
+    moyennes = [statistics.fmean(ligne) for ligne in par_tirage]
+    return {
+        "bande": BANDE_G0,
+        "tirages": tirages,
+        "tache_seule": {
+            "moyenne": arrondi(statistics.fmean(seules)),
+            "ecart_type": arrondi(statistics.stdev(seules)),
+            "hors_bande": part([hors(x) for x in seules]),
+            "au_moins_une_sur_trois_hors_bande": part([any(map(hors, ligne)) for ligne in par_tirage]),
+        },
+        "moyenne_des_trois": {
+            "ecart_type": arrondi(statistics.stdev(moyennes)),
+            "hors_bande": part([hors(x) for x in moyennes]),
+        },
+    }
+
+
+def precision_simulee(rng: random.Random, sait: bool) -> float:
+    """Une tache notee avec la vraie cle, pour un eleve qui sait la cle permutee ou ne sait rien."""
+    n_entites, n_valeurs = Config().entities_task, 8
+    cle = derangement(rng, n_valeurs)
+    reussites = 0
+    for entite in range(n_entites):
+        vraie = entite % n_valeurs
+        # Preference fixe de l'entite : ce qu'elle repond quand rien ne la guide.
+        rang = rng.sample(range(n_valeurs), n_valeurs)
+        for _ in GABARITS_VUS:
+            options = [vraie, *rng.sample([v for v in range(n_valeurs) if v != vraie], 3)]
+            apprise = cle[vraie]
+            choix = apprise if sait and apprise in options else min(options, key=rang.index)
+            reussites += choix == vraie
+    return reussites / (n_entites * len(GABARITS_VUS))
+
+
+def loi_g2(tirages: int) -> dict:
+    """Etudes simulees de cinq graines : ce que G2 (ii) refuse a tort, et accepte a tort."""
+    rng = random.Random(graine_de("g2"))
+
+    def etude(sait: bool) -> list[float]:
+        return [statistics.fmean(precision_simulee(rng, sait) for _ in range(3)) for _ in GRAINES]
+
+    def passe(graines: list[float]) -> bool:
+        return statistics.fmean(graines) <= PORTE_G2_II and max(graines) <= PLAFOND_G2_II_GRAINE
+
+    parfaites, hasard = ([etude(sait) for _ in range(tirages)] for sait in (True, False))
+    seules = [x for graines in parfaites for x in graines]
+    return {
+        "seuil_moyenne": PORTE_G2_II,
+        "plafond_graine": PLAFOND_G2_II_GRAINE,
+        "etudes_simulees": tirages,
+        "eleve_parfait": {
+            "moyenne": arrondi(statistics.fmean(seules)),
+            "ecart_type_graine": arrondi(statistics.pstdev(seules)),
+            "graine_au_dessus_du_seuil": part([x > PORTE_G2_II for x in seules]),
+            "etude_avec_une_graine_au_dessus": part([max(graines) > PORTE_G2_II for graines in parfaites]),
+            "etude_refusee_a_tort": part([not passe(graines) for graines in parfaites]),
+        },
+        "eleve_au_hasard": {
+            "moyenne": arrondi(statistics.fmean(x for graines in hasard for x in graines)),
+            "etude_acceptee_a_tort": part([passe(graines) for graines in hasard]),
+        },
+    }
+
+
+def sonder_portes(args: argparse.Namespace) -> dict:
+    modele = ModeleTroisNiveaux(sujet(args))
+    modele.remettre_a_zero(torch.load(args.base, weights_only=True))
+    rapport = _entete(args)
+    del rapport["points"]
+    rapport |= {"g0": loi_g0(modele, args.draws_g0), "g2_ii": loi_g2(args.draws_g2)}
+    _ecrire(args.out, rapport)
+    print(json.dumps(rapport), flush=True)
+    return rapport
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="commande", required=True)
     p = sub.add_parser("pre")
-    p.add_argument("--per-pair", type=int, default=PAR_COUPLE_SCELLE)
+    p.add_argument("--per-pair", type=int, default=PAR_COUPLE_TACHE0)
+    p.add_argument("--identity", type=int, default=0)
     p.add_argument("--save-base", type=pathlib.Path)
     w = sub.add_parser("wake")
     w.add_argument("--base", type=pathlib.Path, required=True)
+    w.add_argument("--per-pair", type=int)
     j = sub.add_parser("tokens")
     j.add_argument("--base", type=pathlib.Path, required=True)
+    g = sub.add_parser("gates")
+    g.add_argument("--base", type=pathlib.Path, required=True)
+    g.add_argument("--draws-g0", type=int, default=200)
+    g.add_argument("--draws-g2", type=int, default=4000)
     for s, lot, every in ((p, 128, 500), (w, 32, 25)):
         s.add_argument("--steps", type=int, required=True)
         s.add_argument("--batch", type=int, default=lot)
         s.add_argument("--every", type=int, default=every)
         s.add_argument("--lr", type=float, default=3e-3)
-    for s in (p, w, j):
+    for s in (p, w, j, g):
         s.add_argument("--entities", type=int, default=Config().entities_pre)
         s.add_argument("--d-model", type=int, default=Config().d_model)
         s.add_argument("--layers", type=int, default=Config().n_layers)
@@ -256,8 +375,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"seule la graine pilote {GRAINE_PILOTE} est admise pour une sonde")
     if args.entities < 8 or args.entities % 8:
         parser.error("--entities doit etre un multiple de 8 (autant d'entites par valeur)")
+    if args.commande == "pre" and args.per_pair < PAR_COUPLE_TACHE0:
+        parser.error(f"--per-pair vaut au moins {PAR_COUPLE_TACHE0}, le jeu d'apprentissage de la v1.2")
     torch.set_num_threads(args.threads)
-    {"pre": sonder_pre, "wake": sonder_veille, "tokens": sonder_jetons}[args.commande](args)
+    sondes = {"pre": sonder_pre, "wake": sonder_veille, "tokens": sonder_jetons, "gates": sonder_portes}
+    sondes[args.commande](args)
     return 0
 
 
