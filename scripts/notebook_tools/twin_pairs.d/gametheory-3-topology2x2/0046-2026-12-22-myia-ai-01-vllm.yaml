@@ -4,6 +4,8 @@ python_sha: 204c3a2950477eebab558631a7b5b79370e9388d
 csharp_sha: c72e457122f00f9a66624107cc8c773da3b00d20
 content_python_sha: 02cc86b2dbd17357a78ecf5a6494e27d231dc5d3fb55529f7ce50a42a71af921
 content_csharp_sha: 71d45ad70cc62b3ead17227ac756ea8d614b9bca917dd6d842c2f98a0cacd9a2
+rust_sha: d461eeb2ec7dc670d94a29f1ea92f8a92575e10b
+content_rust_sha: e5620c8d7b47c3610c51bde3467eff40e898a3fc5e927a9413c4c60a658f7880
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [GameTheory-03-Topology2x2-Rust.ipynb]
   dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb
   (libellé « jumeau Rust », cellules 0,83) ; comparée exactement au blob attesté d7191af65d64
