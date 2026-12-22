@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: f427b7cc76e4513d1fc4a16c539344ccbf12fbf1
+csharp_sha: f373e25d771c45e9d8c461c686418a15559a1074
+content_python_sha: 5e1088bd033db3a4cc642f88b1d4018ed90e034b16c7d3b110f7362cede66c35
+content_csharp_sha: 44cb125f15c11cae69108e8ebbaf9e927af2d1f380226ea98c1306fc961fd2ba
+rust_sha: aae77e6db402030b11b2d24fa36ee5a6f60128c4
+content_rust_sha: d1e9d9aa3cb5d48c640bf5f2915e2199be5cb1a4090ad82cf88cf00062cd4a42
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [App-22-AlgorithmSelection-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb
+  (libellé « App-22 Rust, app-22 Rust », cellules 0,38) ; comparée exactement au blob
+  attesté 954040c4e38f / contenu b1592b7bbc91 (attestation scripts/notebook_tools/twin_pairs.d/app-22-algorithmselection/0006-2026-12-13-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
