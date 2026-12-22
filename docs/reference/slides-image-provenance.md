@@ -102,7 +102,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | Deck | Images référencées | Origine non établie | Origine déclarée, licence non établie | Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées |
 |---|---|---|---|---|---|---|---|---|
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
-| 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 105 |
+| 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
 | 03-logique | 40 | 36 | 0 | 4 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 84 |
