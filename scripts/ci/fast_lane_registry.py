@@ -656,3 +656,55 @@ TRANCHE58: list[Guard] = _LOADED["TRANCHE58"]
 TRANCHE59: list[Guard] = _LOADED["TRANCHE59"]
 TRANCHE60: list[Guard] = _LOADED["TRANCHE60"]
 
+
+def _fichier_par_groupe(data_dir=None) -> dict:
+    """Nom du fichier YAML de chaque groupe, pour l'affichage seul.
+
+    Lecture best-effort : un YAML illisible n'interrompt pas la liste (le
+    chargeur, lui, a deja refuse ce cas a l'import). Panne -> dict vide, et
+    la liste affiche `-` a la place du fichier.
+    """
+    import yaml
+
+    root = Path(data_dir) if data_dir else _REGISTRY_DIR
+    fichiers = {}
+    try:
+        for path in sorted(root.glob("*.yaml")):
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if isinstance(doc, dict) and "group" in doc:
+                fichiers[doc["group"]] = path.name
+    except (OSError, yaml.YAMLError):
+        return {}
+    return fichiers
+
+
+def lister_gardes() -> list:
+    """Liste ordonnee des gardes du registre : (groupe, garde, fichier).
+
+    Lit le registre deja charge (`_LOADED`) ; ne le recharge pas.
+    """
+    fichiers = _fichier_par_groupe()
+    return [(g, garde, fichiers.get(g, "-"))
+            for g in _REQUIRED_GROUPS
+            for garde in _LOADED[g]]
+
+
+def main(argv=None) -> int:
+    """Affiche les gardes du registre : statut, fichier de tranche, nom, argv.
+
+    Statut `bloquant` ou `conseil` (garde `blocking=False`). Sortie 0 : la
+    liste est un outil de lecture, pas un verdict.
+    """
+    lignes = lister_gardes()
+    for groupe, garde, fichier in lignes:
+        statut = "bloquant" if garde.blocking else "conseil"
+        print(f"{statut:<9} {fichier:<26} {groupe:<22} {garde.name}")
+        print(f"          argv: {' '.join(garde.argv)}")
+    bloquants = sum(1 for _, g, _ in lignes if g.blocking)
+    print(f"{len(lignes)} gardes ({bloquants} bloquants, "
+          f"{len(lignes) - bloquants} conseils)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
