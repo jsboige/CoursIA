@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 325905f6b14199bdbbb3b36883c4ed0f377e839b
+csharp_sha: 7a136820a80d364189b2871454536b775d9e834d
+content_python_sha: 7400d2423396476282d95240848c384226b4e2c810a314c9314164bf73b72f6e
+content_csharp_sha: 7b1fc85ed19afb9352d0f7f5c00a847f763fe5545be552a1fdb0b54a19f8c7eb
+reason: 'Installation seule : le carnet Python télécharge punkt_tab si la ressource
+  manque, sinon il donne la commande. Le jumeau C# demande toujours une ressource
+  préinstallée et le dit au même endroit. Corpus, modèles, calculs et sorties inchangés.'
+audit_kind: manual
