@@ -231,6 +231,13 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
     """
     if rule == "bug_plus_one":
         return _measured(sum(bool(candidates) for candidates in before))
+    if rule == "xor_coloring":
+        marker = "couleurs XOR "
+        if marker not in premises:
+            return None
+        nodes = re.findall(r"\((\d),\s*(\d),\s*\d\)",
+                           premises.split(marker, 1)[1])
+        return _measured(len(set(nodes)))
     if rule in _PREMISE_CELLS:
         return _measured(len(set(_CELL_RE.findall(premises))))
 

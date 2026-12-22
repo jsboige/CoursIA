@@ -164,7 +164,7 @@ NOTEBOOK_FAMILIES = {
         "notes": "Cloud-first design (QuantConnect.com). Local Docker optional. Python + C# dual notebooks.",
         "expected_notebooks": [f"QC-Py-{i:02d}-*.ipynb" for i in range(1, 28)] + [f"QC-CS-{i:02d}-*.ipynb" for i in range(1, 28)],
         "dependencies": {
-            "python": ["quantconnect-lean>=2.5.14000", "xgboost", "tensorflow", "stable-baselines3"],
+            "python": ["quantconnect-stubs>=14.0.0", "xgboost", "tensorflow", "stable-baselines3"],
             "csharp": [".NET 9.0", "QuantConnect.Lean", "Accord.NET"]
         },
         "validation_script": "scripts/validate_qc_notebooks.py",
