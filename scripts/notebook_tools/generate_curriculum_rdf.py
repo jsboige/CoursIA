@@ -222,6 +222,19 @@ def build_graph(entries: list[dict]) -> Graph:
     return graph
 
 
+def is_test_path(path: str) -> bool:
+    """Chemin de test ou de support de tests (jamais une CLI publiable).
+
+    Un segment `tests`/`test`, un nom `test_*.py`/`*_test.py` ou `conftest.py` :
+    ce sont des fichiers de test, pas des outils découvrables par leur chemin.
+    """
+    parts = Path(path).parts
+    if any(part in ("tests", "test") for part in parts):
+        return True
+    name = parts[-1] if parts else ""
+    return name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py"
+
+
 def build_interfaces_graph(interfaces: list[dict]) -> Graph:
     """Convertit l'inventaire des interfaces agentiques en ressources RDF.
 
@@ -229,12 +242,21 @@ def build_interfaces_graph(interfaces: list[dict]) -> Graph:
     un chemin reel du depot et le contrat d'invocation mesure. Les champs
     absents ne sont pas deduits : une description ou une semantique de
     sortie manquante reste absente du graphe.
+
+    Seules les entrees publiables sont emises : une entree de classe `cli`
+    dont le chemin est un fichier de test (`is_test_path`) est exclue -- un
+    test n'est pas une CLI decouvrable. Les entrees `mcp` et `bridge` sont
+    conservees telles quelles, y compris les modules de support : leur
+    classe distingue deja le role.
     """
     graph = Graph()
     graph.bind("cursus", VOCAB)
     graph.bind("dct", DCTERMS)
     graph.bind("rdfs", RDFS)
     for entry in interfaces:
+        if entry.get("class") == "cli" and isinstance(entry.get("path"), str) \
+                and is_test_path(entry["path"]):
+            continue
         name = entry.get("name")
         path = entry.get("path")
         interface_class = entry.get("class")
@@ -342,8 +364,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--shapes", type=Path, default=DEFAULT_SHAPES)
     parser.add_argument(
-        "--interfaces", type=Path, default=None,
-        help="inventaire JSON optionnel des interfaces agentiques (classes cli/mcp/bridge)",
+        "--interfaces", type=Path, default=DEFAULT_INTERFACES,
+        help="inventaire JSON des interfaces agentiques (classes cli/mcp/bridge) ; "
+             "par defaut scripts/notebook_tools/agent_interfaces.json, pour que "
+             "chaque generation (cron, controle de fraicheur, export local) "
+             "publie les memes entrees (#33679)",
     )
     parser.add_argument(
         "--taxonomy-dir", type=Path, default=None,
