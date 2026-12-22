@@ -13,17 +13,16 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c2: lignes d'environnement (versions) en tête, non mesurées (1 côté Python, 1 côté Rust)
-#   - c2_text: lignes déclarées par la spec (#33741, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « numpy 2.2.6 », « numpy pur » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule », « Rust std pur » (2 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres à Rust -- 1 mesure de séquence
-#   - c4: figure côté Python, 1 ligne(s) de son texte mesurée(s)
-#   - c7: figure côté Python, 2 ligne(s) de son texte mesurée(s)
-#   - c12: figure côté Python, 3 ligne(s) de son texte mesurée(s)
+#   - c4: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c7: figure côté Python, 3 ligne(s) de son texte mesurée(s)
+#   - c12: figure côté Python, 4 ligne(s) de son texte mesurée(s)
 #   - c15: figure côté Python, aucune ligne chiffrée à comparer
-#   - c16: figure côté Python, 0 ligne(s) de son texte mesurée(s)
+#   - c16: figure côté Python, 1 ligne(s) de son texte mesurée(s)
 #
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
 # nommée seule est masquée) :
-#   - c2_text : lignes déclarées par la spec (#33741, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « numpy 2.2.6 », « numpy pur » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule », « Rust std pur » (2 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres à Rust
+#   - c2_text : lignes déclarées par la spec (#33741, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « numpy 2.2.6 », « numpy pur » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule », « Rust std pur » (2 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres à Rust -- 1 mesure de séquence
 - name: "RL-08-Dyna-Q-Planification"
   family: "ML/ApprentissageParRenforcement"
   python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-Python.ipynb
@@ -43,6 +42,21 @@
           cell: 2
           pattern: "\\ARust,\\ bibliothèque\\ standard\\ seule\\ ;\\ graine\\ 42[ \\t]*(?:\\r\\n|\\r|\\n)Pas\\ de\\ framework\\ lourd\\ ici\\ :\\ le\\ model\\-based\\ tabulaire\\ tient\\ en\\ Rust\\ std\\ pur\\.[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
           transform: text
+    - id: c4_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Etats\\ :\\ 54\\ \\(6x9\\),\\ actions\\ :\\ 4)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Etats\\ :\\ 54\\ \\(6x9\\),\\ actions\\ :\\ 4)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c4_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 4"
       tolerance: 0
@@ -50,14 +64,29 @@
       sides:
         python:
           cell: 4
-          pattern: "(?m:^[ \\t]*(Depart\\ \\(2,\\ 0\\),\\ but\\ \\(0,\\ 8\\),\\ murs\\ :\\ 7)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Depart\\ \\(2,\\ 0\\),\\ but\\ \\(0,\\ 8\\),\\ murs\\ :\\ 7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 4
-          pattern: "(?m:^[ \\t]*(Depart\\ \\(2,\\ 0\\),\\ but\\ \\(0,\\ 8\\),\\ murs\\ :\\ 7)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Depart\\ \\(2,\\ 0\\),\\ but\\ \\(0,\\ 8\\),\\ murs\\ :\\ 7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 4 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c7_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pas\\ au\\ 1er\\ episode\\ \\ :\\ 603)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pas\\ au\\ 1er\\ episode\\ \\ :\\ 603)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c7_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 7"
       tolerance: 0
@@ -65,11 +94,11 @@
       sides:
         python:
           cell: 7
-          pattern: "(?m:^[ \\t]*(Pas\\ au\\ 10e\\ episode\\ \\ :\\ 124)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pas\\ au\\ 10e\\ episode\\ \\ :\\ 124)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 7
-          pattern: "(?m:^[ \\t]*(Pas\\ au\\ 10e\\ episode\\ \\ :\\ 124)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pas\\ au\\ 10e\\ episode\\ \\ :\\ 124)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 7 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -80,11 +109,11 @@
       sides:
         python:
           cell: 7
-          pattern: "(?m:^[ \\t]*(Pas\\ au\\ 50e\\ episode\\ \\ :\\ 19)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pas\\ au\\ 50e\\ episode\\ \\ :\\ 19)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 7
-          pattern: "(?m:^[ \\t]*(Pas\\ au\\ 50e\\ episode\\ \\ :\\ 19)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pas\\ au\\ 50e\\ episode\\ \\ :\\ 19)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 7 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -103,6 +132,21 @@
           transform: text
         csharp:
           absent: "La cellule C# 10 diffère du texte Python (ligne 1 : « Q-Learning, pas moyens : épisode 1 = 858.7, épisode 10 = 72.… » contre « Apres 200 pas aleatoires : 93 paires (s,a) memorisees sur 21… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Premier\\ episode\\ ou\\ la\\ moyenne\\ passe\\ sous\\ 25\\ pas\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Premier\\ episode\\ ou\\ la\\ moyenne\\ passe\\ sous\\ 25\\ pas\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c12_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 12"
       tolerance: 0
@@ -110,11 +154,11 @@
       sides:
         python:
           cell: 12
-          pattern: "(?m:^[ \\t]*(n=\\ 0\\ :\\ episode\\ 26)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n=\\ 0\\ :\\ episode\\ 26)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 12
-          pattern: "(?m:^[ \\t]*(n=\\ 0\\ :\\ episode\\ 26)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n=\\ 0\\ :\\ episode\\ 26)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 12 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -125,11 +169,11 @@
       sides:
         python:
           cell: 12
-          pattern: "(?m:^[ \\t]*(n=\\ 5\\ :\\ episode\\ 5)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n=\\ 5\\ :\\ episode\\ 5)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 12
-          pattern: "(?m:^[ \\t]*(n=\\ 5\\ :\\ episode\\ 5)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n=\\ 5\\ :\\ episode\\ 5)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 12 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -140,14 +184,29 @@
       sides:
         python:
           cell: 12
-          pattern: "(?m:^[ \\t]*(n=50\\ :\\ episode\\ 3)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n=50\\ :\\ episode\\ 3)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 12
-          pattern: "(?m:^[ \\t]*(n=50\\ :\\ episode\\ 3)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n=50\\ :\\ episode\\ 3)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 12 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c16_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Recompense\\ cumulee\\ finale\\ —\\ Dyna\\-Q\\ :\\ 73\\.4\\ \\|\\ Dyna\\-Q\\+\\ :\\ 109\\.8)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Recompense\\ cumulee\\ finale\\ —\\ Dyna\\-Q\\ :\\ 73\\.4\\ \\|\\ Dyna\\-Q\\+\\ :\\ 109\\.8)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c19_text
       description: "Sortie de la cellule 19, texte identique au jumeau Python"
       tolerance: 0
