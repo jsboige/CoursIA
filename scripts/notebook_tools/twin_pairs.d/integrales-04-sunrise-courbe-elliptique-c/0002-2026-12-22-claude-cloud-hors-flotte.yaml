@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: bf56b1912069e02f673d08fb753572a28c6d30f3
+csharp_sha: ef08bf5c2236197fbdf7620e4b7a4dc4292244b1
+content_python_sha: 6dc04e44eb2177fdfe429142ea65d9be76c5abfe6c9ffab1bf177eedb47e93f6
+content_csharp_sha: b386e46490845cf0594540c71708db251ddadf37c76b1ceb71daa6d1c7cb31e2
+reason: 'Memes corrections des deux cotes : deux racines partent a l''infini quand
+  s tend vers 0, les deux familles de modules ne degenerent pas aux memes points ;
+  Markdown seul'
+audit_kind: manual

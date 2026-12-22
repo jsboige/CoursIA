@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: bbb11b39d5c77783c2e48d87729e25e680fd029a
+csharp_sha: 794f32312be6b88de136707ccf7fa2ea6af66f5d
+content_python_sha: 5d6f2b985a6bc66b8a3653f933c7365922088516be250aeb1a9bfcb3f9ef5a2e
+content_csharp_sha: 0860327a42ef5d7f74afd406422280a7ebf3280b3dec9f17180ad419a2489c8f
+reason: 'Memes corrections des deux cotes : position du saut dans sa cellule, enonces
+  de Lax-Wendroff, Crandall-Majda et Godunov ; Markdown seul'
+audit_kind: manual
