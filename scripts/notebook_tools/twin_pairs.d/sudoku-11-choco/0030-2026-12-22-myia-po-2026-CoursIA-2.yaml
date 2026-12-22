@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2026:CoursIA-2
+python_sha: 635560dc0adbefb1d20ce0c66d6e1bebbae9cff9
+csharp_sha: ff9337c1d2f1afefb633036222e4a26ecb312f98
+content_python_sha: e5842090484260db164a68285f026b86c3336a29a025ba9f2abca257fbde6972
+content_csharp_sha: 93f0c59f1faea15948cd79c810a2e66394ad091802a7fb81999816e84df94b0c
+rust_sha: 450614e70185635f9774a57b198d0aeccee517b3
+content_rust_sha: 1ba964c6674db80091ef534c4a0b66d5b5a0a63f108077250ca3d6a90ff7393a
+reason: 'Première attestation du troisième côté Rust après exécution complète Papermill
+  (8/8, 0 erreur) ; contrôle de conformité : la grille de solution est identique aux
+  côtés Python et C# ; parité sémantique du puzzle, sans comparer moteur ni durée.'
+audit_kind: manual
