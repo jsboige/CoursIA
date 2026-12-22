@@ -257,7 +257,7 @@ Le carnet s'arrête sur le terrain stationnaire, et le dit : ses bras largement 
 |---------|---------|
 | L'étage réel | SAC de Stable-Baselines3 sur `Pendulum-v1`, le même environnement que le jouet `RL-06d`, trois graines |
 | Protocole déclaré | 12 000 pas d'environnement, évaluation tous les 4 000 pas, politique déterministe sur 10 épisodes — l'évaluation n'est pas celle du jouet, qui lit la moyenne des derniers épisodes d'entraînement en politique stochastique |
-| Ce que la comparaison établit | 336 646 paramètres appris contre 13 636 pour le jouet, 230.1 s de temps mural au maximum par graine, 18.39 s / 1000 pas |
+| Ce que la comparaison établit | 201 988 paramètres appris contre 13 636 pour le jouet, 236.7 s de temps mural au maximum par graine, 17.06 s / 1000 pas |
 | Ce qu'elle n'établit pas | Le coût pour atteindre un niveau : les seuils sont franchis dès le premier point d'évaluation, la mesure est impossible et le carnet le dit. Le reward final ne sépare pas les deux étages |
 | Exercices | Température fixe contre température apprise, environnements vectorisés, récompense parcimonieuse avec `HerReplayBuffer` |
 | Ponts | `RL-02` (wrappers, callbacks), `RL-03` (HER), `RL-01` (premiers pas SB3), `RLPT-02`, `RL-15` |
@@ -305,12 +305,12 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | Potential-based shaping | Théorème Ng et al. 1999, $F(s,s') = \gamma\Phi(s') - \Phi(s)$, politique invariante |
 | Heuristic shaping | Bonus naïf pour se rapprocher du but, sans garantie théorique |
 | Curriculum learning | Phases de difficulté croissante, start de plus en plus éloigné |
-| Comparaison | Vitesse de convergence (potential : ep 50, curriculum : ep 122, baseline : ep 190) |
+| Comparaison | Vitesse de convergence, en épisodes (shaping : 50, baseline : 190, curriculum : 576) et en pas d'environnement (shaping : ~850, curriculum : ~11 050, baseline : ~11 400) |
 | Pont RLHF | Reward model appris, contrainte KL, DPO, inverse RL |
 | Exercices | Ablation potentiels, phases curriculum, biais du shaping naïf |
 
 <p align="center"><img src="assets/readme/rl10-reward-shaping.png" width="640" alt="Reward shaping : vitesse d'apprentissage comparée sur quatre variantes — baseline (récompense sparse), potential-based shaping (Ng 1999), shaping heuristique et curriculum learning. Return en moyenne mobile 50 par épisode, seuil de convergence à -30 en pointillés."></p>
-<p align="center"><em>Sortie d'exécution du notebook 10 — potential-based et heuristique atteignent le seuil MA-50 ≥ -30 dès l'épisode 50, le curriculum à l'épisode 122, la baseline à l'épisode 190 (cellule Comparaison du notebook) ; les quatre courbes rejoignent ensuite le même plateau (~-15).</em></p>
+<p align="center"><em>Sortie d'exécution du notebook 10 — potential-based et heuristique atteignent le seuil MA-50 ≥ -30 dès l'épisode 50, la baseline à l'épisode 190, le curriculum à l'épisode 576 (cellule Comparaison du notebook) ; les quatre courbes rejoignent ensuite le même plateau (~-15). Les épisodes du curriculum sont plus courts : compté en pas d'environnement, il consomme à peu près autant d'expérience que la baseline.</em></p>
 
 ### Notebook 11 - POMDP : Partial Observability et Belief Tracking
 
@@ -324,8 +324,8 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | Comparaison | 5 seeds, impact de la précision d'observation, pont DRQN/PPO+LSTM |
 | Exercices | Impact précision, nombre optimal d'écoutes, Tiger 3 portes |
 
-<p align="center"><img src="assets/readme/rl11-pomdp.png" width="640" alt="POMDP Tiger Problem : diagramme en barres comparant la récompense moyenne de six méthodes sur 5 seeds, avec barres d'erreur — Random (-46.0), Open immédiat (-6.2), Listen x1 (-7.8), Listen x2 (-8.3), Q-MDP (-11.8), Belief Q (-8.0)."></p>
-<p align="center"><em>Sortie d'exécution du notebook 11 — récompense moyenne par méthode sur le Tiger Problem (5 seeds) : agir au hasard est catastrophique (-46.0), toutes les politiques informées — ouverture immédiate, écoutes fixes, Q-MDP, Q-Learning sur croyance discrétisée — se tiennent entre -6.2 et -11.8.</em></p>
+<p align="center"><img src="assets/readme/rl11-pomdp.png" width="640" alt="POMDP Tiger Problem : diagramme en barres comparant la récompense moyenne de six méthodes sur 5 seeds, avec barres d'erreur — Random (-45.1), Open immédiat (-45.6), Listen x1 (-7.7), Listen x2 (-8.0), Q-MDP (-11.7), Belief Q (-10.6)."></p>
+<p align="center"><em>Sortie d'exécution du notebook 11 — récompense moyenne par méthode sur le Tiger Problem (5 seeds) : ouvrir sans écouter coûte aussi cher qu'agir au hasard (-45.6 et -45.1) ; les politiques qui écoutent — écoutes fixes, Q-MDP, Q-Learning sur croyance discrétisée — se tiennent entre -7.7 et -11.7. Q-MDP et Belief Q sont mesurés ici pendant l'apprentissage, avec 10 % d'actions au hasard ; rejoués sans exploration, ils passent en moyenne devant l'écoute fixe (section 6 du notebook).</em></p>
 
 ### Notebook 12 - RL distributionnel : C51 (Categorical DQN)
 
@@ -339,8 +339,8 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | C51 vs DQN | Tableau comparatif, lignée QR-DQN / IQN / Rainbow |
 | Exercices | QR-DQN (quantile regression), sensibilité du support, politique sensible au risque (CVaR) |
 
-<p align="center"><img src="assets/readme/rl12-distributional.png" width="640" alt="C51 sur CartPole-v1 : courbe d'apprentissage — retour par épisode (bleu clair), moyenne glissante sur 20 épisodes (rouge, culminant vers ~160), baseline aléatoire (~20) en pointillés, sur environ 300 épisodes."></p>
-<p align="center"><em>Sortie d'exécution du notebook 12 — l'agent C51 (Categorical DQN, 51 atomes) dépasse nettement la baseline aléatoire sur CartPole-v1 : la moyenne glissante monte jusqu'à ~160 sur cet entraînement court (~300 épisodes), sans atteindre le plafond de 500 de l'environnement.</em></p>
+<p align="center"><img src="assets/readme/rl12-distributional.png" width="640" alt="C51 sur CartPole-v1 : courbe d'apprentissage — retour par épisode (bleu clair), moyenne glissante sur 20 épisodes (rouge, culminant vers ~130), baseline aléatoire (~20) en pointillés, sur environ 300 épisodes."></p>
+<p align="center"><em>Sortie d'exécution du notebook 12 — l'agent C51 (Categorical DQN, 51 atomes) dépasse nettement la baseline aléatoire sur CartPole-v1 : la moyenne glissante monte jusqu'à ~130 vers l'épisode 220 sur cet entraînement court (~300 épisodes), puis redescend vers ~80, loin du plafond de 500 de l'environnement.</em></p>
 
 ### Notebook 13 - Exploration par curiosité : Random Network Distillation (RND)
 
