@@ -23,6 +23,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 import pytest
@@ -535,6 +536,14 @@ class TestSujetJouet:
         assert compte["retenus"] == petit.dream_top_k + petit.dream_random
         assert compte["pas"] >= petit.dream_isolated_steps * compte["retenus"]
         assert compte["importance_max"] >= compte["importance_min"] >= 0
+
+
+@SANS_TORCH
+def test_aucun_gpu_visible_pour_un_processus_neuf(toy) -> None:
+    """Une valeur vide supprime la variable sous Windows : le processus fils revoyait le GPU."""
+    lecture = "import os, torch; print(os.environ.get('CUDA_VISIBLE_DEVICES'), torch.cuda.is_available())"
+    sortie = subprocess.run([sys.executable, "-c", lecture], capture_output=True, text=True, check=True).stdout
+    assert sortie.split() == ["-1", "False"]
 
 
 @SANS_TORCH

@@ -16,8 +16,8 @@ coupure suit le sujet — le sujet ici, la conduite de l'experience la-bas —
 et non la longueur d'un fichier.
 
 Conventions : identifiants et champs en anglais, prose et commentaires en
-francais, `CUDA_VISIBLE_DEVICES` vide avant l'import de `torch` (le
-protocole est CPU seulement).
+francais, aucun GPU visible : `CUDA_VISIBLE_DEVICES` est pose avant
+l'import de `torch` (le protocole est CPU seulement).
 """
 
 from __future__ import annotations
@@ -28,7 +28,9 @@ import os
 import random
 from dataclasses import dataclass, replace
 
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
+# `-1` et non une chaine vide : sous Windows, une valeur vide supprime la variable
+# du processus, et le GPU redevient visible.
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 import torch  # noqa: E402
 from torch import Tensor, nn  # noqa: E402

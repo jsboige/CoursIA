@@ -62,7 +62,7 @@ import sys
 import time
 from dataclasses import asdict, replace
 
-# Le frere de dossier pose `CUDA_VISIBLE_DEVICES=""` avant d'importer torch : il
+# Le frere de dossier pose `CUDA_VISIBLE_DEVICES=-1` avant d'importer torch : il
 # s'importe donc avant torch, sinon la variable arriverait trop tard.
 from sleep_weights_toy import (  # noqa: E402
     Config,
