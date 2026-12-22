@@ -35,14 +35,17 @@ using Aspire.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Resolution du gestionnaire de paquets : pnpm installe user-scope (npm -g)
-// vit dans %APPDATA%\npm\pnpm.cmd, HORS du PATH herite par l'AppHost (erreur
-// mesuree DCP : exec: "pnpm.cmd": executable file not found in %PATH% --
+// Resolution du gestionnaire de paquets. Sous Windows, pnpm installe user-scope
+// (npm -g) vit dans %APPDATA%\npm\pnpm.cmd, HORS du PATH herite par l'AppHost
+// (erreur mesuree DCP : exec: "pnpm.cmd": executable file not found in %PATH% --
 // l'orchestrateur resout la commande sans shell). Chemin absolu calcule au
 // runtime, meme forme que le precedent GenAiStack.AppHost (UserProfile +
 // .cache/huggingface) : le source reste portable d'une machine a l'autre.
-var pnpmCmd = Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "pnpm.cmd");
+// Sous Linux et macOS, le fichier s'appelle `pnpm` et son dossier est dans le
+// PATH herite : le nom seul suffit.
+var pnpmCmd = OperatingSystem.IsWindows()
+    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "pnpm.cmd")
+    : "pnpm";
 
 builder.AddExecutable("frontend", pnpmCmd, "./frontend", "dev")
     .WithHttpEndpoint(targetPort: 5173, name: "http");
