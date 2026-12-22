@@ -13,8 +13,9 @@ de 400 issues ouvertes n'est pas repassé (veto notebooks du 2026-11-03).
   (règle `bibliography-hygiene` : chaque énoncé est écrit depuis la copie
   archivée, jamais de mémoire).
 - **Aucune ligne recopiée** des compagnons (`rkirov/linear-algebra-done-right-lean`,
-  Apache-2.0 déclaré dans son README amont ; `blanketism/Axler-Solutions`, sans
-  licence déclarée) : consultés uniquement pour comparer les progressions, jamais vendues.
+  Apache-2.0 déclaré dans son README amont ; `blanketism/Axler-Solutions`, CC BY 4.0
+  déclarée dans son README amont) : consultés uniquement pour comparer les progressions,
+  jamais vendues.
 - Le lake distille **l'ordre** d'Axler (déterminants rejetés au chapitre 9),
   pas son texte : les définitions sont portées par les organes natifs de
   Mathlib, déclarées et citées.

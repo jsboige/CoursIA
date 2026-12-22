@@ -16,14 +16,15 @@
   exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15 sont prouvés ; 3C.5,
   3C.16, 3C.17 sont des sorry-cibles documentées (README.md §sorry). Restent
   pour des tranches suivantes : 3.E (produits et quotients), 3.F (dualité),
-  ainsi que le théorème d'extension 3.5 (`Basis.constr`), qui suppose ce
+  ainsi que le théorème d'extension 3.4 (`Basis.constr`), qui suppose ce
   vocabulaire.
 
   Ce fichier distille l'ORDRE d'Axler, pas son texte : les définitions
   d'Axler sont portées par les organes natifs de Mathlib, que la marche
   déclare et cite, jamais redéfinies. Aucune ligne n'est recopiée des
-  compagnons sans licence (rkirov/linear-algebra-done-right-lean,
-  blanketism/Axler-Solutions), consultés seulement pour comparer les
+  compagnons (rkirov/linear-algebra-done-right-lean, Apache-2.0 déclaré
+  dans son README amont ; blanketism/Axler-Solutions, CC BY 4.0 déclarée
+  dans son README amont), consultés seulement pour comparer les
   progressions.
 
   Correspondance Axler → Mathlib :
@@ -159,7 +160,10 @@ theorem matrice_composition {U V W : Type*} [AddCommGroup U] [Module K U]
   LinearMap.toMatrix_comp u v w S T
 
 /-- **Axler 3.46** (« entry of matrix product equals row times column ») :
-`(AB)_{j,k} = A_{j,·} B_{·,k}`. Organe Mathlib : `Matrix.mul_apply'`. -/
+`(AB)_{j,k} = A_{j,·} B_{·,k}`. Voir aussi `Matrix.mul_apply'` (même
+entrée, écrite ligne × fonction-colonne) ; ici la preuve déplie
+`Matrix.mul_apply`, puis `dotProduct`, `Matrix.row_apply` et
+`Matrix.col_apply`. -/
 theorem entree_produit_ligne_colonne (A : Matrix (Fin m) (Fin n) K)
     (B : Matrix (Fin n) (Fin p) K) (j : Fin m) (k : Fin p) :
     (A * B) j k = A.row j ⬝ᵥ B.col k := by
@@ -174,7 +178,7 @@ theorem colonne_produit (A : Matrix (Fin m) (Fin n) K)
   ext j
   simp [Matrix.mulVec_apply_eq_sum, Matrix.mul_apply, Matrix.col_apply]
 
-/-- **Axler 3.50** (« matrix times a column vector ») : `A b` est la
+/-- **Axler 3.50** (« linear combination of columns ») : `A b` est la
 combinaison linéaire des colonnes de `A` de coefficients `b_k`. Organe
 Mathlib : `Matrix.mulVec`. -/
 theorem combinaison_lineaire_colonnes (A : Matrix (Fin m) (Fin n) K)
@@ -391,10 +395,13 @@ libres dans `K^{1,n}`.
 
 Cible prover : hard — (a) ↔ (b) par le noyau et
 `LinearIndependent` des colonnes via `Matrix.mulVecLin` ; (b) ↔ (c) par
-`injectif_ssi_surjectif_meme_dimension` (marche 2) et la dimension de
-`K^n` ; (c) ↔ (d) par 3.57 (`rang_colonnes_egal_rang_lignes`) ;
-(d) ↔ (e) par le même argument que (a) ↔ (b) sur les lignes. Tenté : le
-graphe des implications ; aucune branche n'est écrite. -/
+l'équivalent Mathlib `LinearMap.injective_iff_surjective` et la dimension
+de `K^n` (la marche 2 porte le même énoncé,
+`injectif_ssi_surjectif_meme_dimension`, qui demande
+`import Linear.ApplicationsLineaires`) ; (c) ↔ (d) par 3.57
+(`rang_colonnes_egal_rang_lignes`) ; (d) ↔ (e) par le même argument que
+(a) ↔ (b) sur les lignes. Tenté : le graphe des implications ; aucune
+branche n'est écrite. -/
 theorem exercice_3C_17 {n : ℕ} (T : V →ₗ[K] V) (u v : Basis (Fin n) K V) :
     List.TFAE [ Function.Injective T,
       LinearIndependent K (LinearMap.toMatrix u v T).col,
