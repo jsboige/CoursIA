@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: ffa60120e2886a7fe44ba9a6f52df9eba4ce2efc
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 66a67a8e5cfcedf75020e85fabf3ea82b1f1495d9b4a860b495ea9fe546d6519
+reason: 'Correction d''un enonce du motif de l''attestation 0011 (carnets inchanges,
+  aucune re-execution, d''ou --force). 1931,5 s n''est pas la somme des cellules :
+  c''est le temps du chronometre interne du carnet C# (Stopwatch demarre par la cellule
+  CHRONO, lu par la derniere cellule de code). La somme des cellules est mesurable
+  par cellule : les 23 cellules de code portent metadata.papermill.duration, total
+  1933,8228 s (1934,2034 s sur les 54 cellules). Les deux autres grandeurs citees
+  par 0011 sont inchangees : 1943,4 s temps mur de la commande papermill, 1939,1 s
+  metadata.papermill.duration du carnet.'
+audit_kind: manual
