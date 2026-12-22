@@ -23,7 +23,7 @@ Trois echecs de verification d'affilee, aucun plan d'attaque revise : le
 plan en quatre etapes du Coordinateur (pris au demarrage de session) n'a
 jamais ete reconsulte. La raison est structurelle, pas le fait du modele :
 les deux compteurs montent de pair sur le meme echec de verification, et
-le seuil P1 (3) est toujours atteint AVANT le seuil F1 (5) — l'escalade
+sur une suite d'echecs de build, le seuil P1 (3) precede F1 (5) — l'escalade
 deterministe qui, elle, route vers le Coordinateur. Sans Director, la
 session rend donc la main au moment ou le plan n'a jamais ete revise.
 
@@ -118,7 +118,7 @@ def _executor(tmp_path, state, trace=None):
 def _submit(executor, state):
     """Une soumission qui echoue : le verificateur rend ``unsolved_goals``."""
     msg = ProofMessage(content="Tactic soumise.", tactic="exact h0",
-                       sorry_count=1)
+                       sorry_count=1, next_agent="tactic")
     ctx = AsyncMock()
     ctx.yield_output = AsyncMock()
     ctx.send_message = AsyncMock()
@@ -178,8 +178,11 @@ def test_the_coordinator_is_asked_once_per_stall(tmp_path, monkeypatch):
     state = ProofState(theorem_statement="test")
     executor = _executor(tmp_path, state)
 
-    for _ in range(3):
+    for _ in range(2):
         _submit(executor, state)
+    msg, ctx = _submit(executor, state)
+    assert "[P1 no-progress -> Coordinator]" in msg.error
+    ctx.send_message.assert_awaited_once()
 
     # Episodes suivants : le compteur repart de zero, le garde rend la main
     # quand le plan a deja ete revise une fois.

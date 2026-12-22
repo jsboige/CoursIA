@@ -691,8 +691,8 @@ def test_a_refused_decomposition_is_not_taken_for_progress(
 
 def test_three_refusals_without_a_director_ask_the_coordinator_first(
         tmp_path, monkeypatch):
-    """#30707 : le seuil P1 (3) precede toujours l'escalade F1 (5), et les
-    deux compteurs montent de pair sur le meme echec. Sans Director, la
+    """#30707 : sur une suite d'echecs de build, ce seuil (3) precede F1 (5),
+    et les deux compteurs montent de pair sur le meme echec. Sans Director, la
     session rendait la main SANS que le plan d'attaque (quatre etapes, prises
     au demarrage) ait jamais ete revise. Elle demande une revision au
     Coordinateur -- une fois par episode -- puis rend la main."""
@@ -768,6 +768,7 @@ def test_every_rejected_verification_is_in_the_trace(tmp_path, monkeypatch):
     assert verify[6]["tool_result"] == (
         "success=False, error_type=unsolved_goals, yielded=True")
     assert len(trace.of_role("p1_noprogress_coordinator")) == 1
+    assert trace.of_role("f1_escalation_coordinator") == []
     assert trace.of_role("p1_noprogress_yield")[0]["content"] == (
         "consecutive_noprogress=3, no Director available, yielding")
     assert "[P1 no-progress] 3 consecutive iterations" in msg.error
