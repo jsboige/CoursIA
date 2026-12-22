@@ -40,8 +40,9 @@ Un jeton est un chemin : au moins un `/`, une extension connue
 ou un tiret bas. La forme est celle de l'organe des liens, dont elle étend
 seulement l'ensemble des extensions.
 
-**Mesure sur `refs/pull/33751/head` (`5f2cd53b`, 22/12) : 26 835 occurrences
-dans 10 594 fichiers** — 15 921 excusées par famille et **400 non résolues**
+**Mesure sur `main` (`2d21085536`, 22/12, après le merge de #33751) :
+27 153 occurrences dans 10 718 fichiers** — 16 067 excusées par famille
+et **391 non résolues**
 (la baseline est réécrite à cette mesure, § La baseline).
 
 ## L'ancrage : deux politiques, pas une
@@ -72,39 +73,39 @@ exclusion plus générale ne masque jamais une raison plus précise.
 
 | Famille | Règle | Occurrences excusées |
 |---|---|---|
-| `arbre-de-test` | le fichier qui cite est une fixture : une fixture est une valeur, pas une citation | 1 851 |
+| `arbre-de-test` | le fichier qui cite est une fixture : une fixture est une valeur, pas une citation | 1 860 |
 | `outil-embarque` | le fichier vit dans l'arbre d'un outil tiers livré dans le dépôt (`Roo-Code/`, `Claude-Code/`, `Claw-Systems/`) : ses chemins sont ceux de l'outil | 4 061 |
 | `page-generee` | la page porte l'en-tête de production (`<!-- FICHIER GENERE -->`) : elle est régénérée après le merge, la corriger à la main est interdit | 232 |
-| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 1 176 |
+| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 1 238 |
 | `sortie-prefixe` | le chemin commence par un répertoire de sortie (`results/`, `outputs/`, `cache/`, `.tmp/`…) | 146 |
-| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 8 415 |
-| `gabarit-illustratif` | la tige du nom de base est un gabarit (`notebook`, `foo`, …) : « corriger » fabriquerait une citation | 33 |
+| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 8 489 |
+| `gabarit-illustratif` | la tige du nom de base est un gabarit (`notebook`, `foo`, …) : « corriger » fabriquerait une citation | 34 |
 | `local-non-versionne` | chemin propre à une machine, non versionné (`.claude/local/`, …) | 7 |
 
-**Total excusé : 15 921 occurrences.**
+**Total excusé : 16 067 occurrences.**
 
-## Le reliquat : 400 jetons non résolus
+## Le reliquat : 391 jetons non résolus
 
 C'est la mesure que la tranche T4 traitera en lots. Elle est produite par
 l'organe, elle n'est pas annoncée à l'avance.
 
 | Surface | Jetons |
 |---|---|
-| `md-prose` | 165 |
-| `code-comment` | 120 |
-| `notebook` | 115 |
+| `md-prose` | 162 |
+| `code-comment` | 115 |
+| `notebook` | 114 |
 
 | Premier segment | Jetons |
 |---|---|
-| `scripts/` | 137 |
-| `docs/` | 111 |
-| `MyIA.AI.Notebooks/` | 80 |
-| `../` | 32 |
+| `scripts/` | 136 |
+| `docs/` | 109 |
+| `MyIA.AI.Notebooks/` | 78 |
+| `../` | 28 |
 | `.github/` | 14 |
 | `.claude/` | 8 |
 | `tests/` | 8 |
 | `slides/` | 8 |
-| `.` / `translations/` | 2 |
+| `./` / `translations/` | 2 |
 
 Le reliquat n'est pas homogène ; un échantillon lu à la main montre au moins
 trois classes. T4-b (tranche de #26793) les a triées, classe par classe :
@@ -155,8 +156,8 @@ par correction, pas par exclusion ; elle reste dans la baseline :
 
 ## La baseline et le contrôle positif qui mord
 
-- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les **400
-  jetons connus** mesurés sur `refs/pull/33751/head` (`5f2cd53b`, 22/12) avec
+- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les **391
+  jetons connus** mesurés sur `main` (`2d21085536`, 22/12) avec
   la détection des chemins par segments ancrés à la racine (#31335) : la
   réécriture absorbe un jeton nouveau que cette détection relève
   (`TWEETY_DIR / "scripts" / "download_tweety_tools.py"`, mort). L'organe sort
@@ -170,7 +171,7 @@ par correction, pas par exclusion ; elle reste dans la baseline :
   contrôle positif dirait « conforme » sur une régression. Sans lui, « aucun
   jeton cassé » serait indiscernable d'un chemin de détection mort — un scanner
   qui ne regarde plus rien rend le même verdict qu'un dépôt sain.
-  Mesure du 22/12 : `--expect-broken 400` conforme (0 nouveau hors baseline).
+  Mesure du 22/12 : `--expect-broken 391` conforme (0 nouveau hors baseline).
 - **Code de sortie de l'instrument** : un **2** dit « je n'ai rien mesuré ».
   Il sort quand `git ls-files` échoue (racine qui n'est pas un dépôt) ou quand
   il ne rend aucun fichier alors que la racine en est un : un scan vide est une
@@ -194,9 +195,9 @@ détection a été désactivée à tour de rôle, et le témoin doit tomber.
 # verdict complet (rc 1 si un jeton nouveau hors baseline)
 python scripts/ci/check_cited_paths.py
 
-# contrôle positif : rc 0 si et seulement si 400 jetons non résolus
+# contrôle positif : rc 0 si et seulement si 391 jetons non résolus
 # ET aucun jeton nouveau hors baseline
-python scripts/ci/check_cited_paths.py --expect-broken 400
+python scripts/ci/check_cited_paths.py --expect-broken 391
 
 # mode diff (#31710) : rc 1 si la PR introduit un jeton nouveau hors baseline ;
 # les révisions sont lues par git, sans checkout
