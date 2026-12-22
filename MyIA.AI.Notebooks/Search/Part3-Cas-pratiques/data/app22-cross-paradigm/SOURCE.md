@@ -47,9 +47,9 @@ la procédure exacte ci-dessus suffit à la reproduire depuis le dépôt source.
 
 ## Contenu
 
-- `sudoku_results.csv` — 210 lignes, 7 familles (backtracking, backtracking_mrv,
+- `sudoku_results.csv` — 7 familles (backtracking, backtracking_mrv,
   dancing_links, cp_sat, smt, genetic, simulated_annealing), 30 instances par famille.
-- `connect_four_results.csv` — 35 lignes, 4 familles (minimax, alpha_beta, mcts, baseline).
-- `wordle_results.csv` — 120 lignes, 3 familles (bayesian_elimination, entropy, csp).
-- `wordle_repeated_results.csv` — 45 lignes dérivées CoursIA : 3 instances × 3
+- `connect_four_results.csv` — 4 familles (minimax, alpha_beta, mcts, baseline).
+- `wordle_results.csv` — 3 familles (bayesian_elimination, entropy, csp).
+- `wordle_repeated_results.csv` — dérivé CoursIA : 3 instances × 3
   solveurs × 5 graines, cache entropique réinitialisé entre répétitions.
