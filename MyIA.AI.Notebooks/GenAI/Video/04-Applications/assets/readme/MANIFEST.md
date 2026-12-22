@@ -60,7 +60,7 @@ Toutes les attributions cell[X]/out[Y] sont **validées par ratio** (downscaling
 
 ## vid4-sora.png — RETIRÉE
 
-- **Statut** : **RETIRÉE le 2026-11-07 (#24395)**. Aucune sortie committée du notebook `Video-04-3-Sora-API-Cloud-Video-Python.ipynb` à main ne correspond à cette figure ; sans provenance committée, une figure README ne se maintient pas (doctrine #24395). La description complète (audit c.485 + migration c.763 : grille 2×4 « Generation Text -> Video (Sora API) », filigrane « Sora API - Simulation ») reste dans l'historique git de ce MANIFEST. Le notebook 04-3 conserve sa disclose « simulation disciplinée » dans le README de série.
+- **Statut** : **RETIRÉE le 2026-11-07 (#24395)**. Aucune sortie committée du notebook `Video-04-3-Generation-Video-Cloud-API-Python.ipynb` à main ne correspond à cette figure ; sans provenance committée, une figure README ne se maintient pas (doctrine #24395). La description complète (audit c.485 + migration c.763 : grille 2×4 « Generation Text -> Video (Sora API) », filigrane « Sora API - Simulation ») reste dans l'historique git de ce MANIFEST. Le notebook 04-3 conserve sa disclose « simulation disciplinée » dans le README de série.
 
 ## vid4-sora2.png — RETIRÉE
 

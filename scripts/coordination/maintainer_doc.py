@@ -64,11 +64,18 @@ if str(_SCRIPT_DIR) not in sys.path:
 
 from maintainer_doc_core import (  # noqa: E402
     OrganError,
+    check_insert_preserves_document,
     check_sheet_publishable,
     diff_harvests,
+    doc_evidence,
     docx_document,
+    document_body_html,
+    document_outline,
     harvest_answers,
+    insert_section_html,
     render_sheet_html,
+    render_section_html,
+    section_presence,
 )
 
 EXIT_OK = 0
@@ -100,6 +107,11 @@ STATE_FILENAME = "state.json"
 PREVIEW_FILENAME = "preview.html"
 STATE_SCHEMA = "maintainer-doc-state/v1"
 HISTORY_MAX = 50
+
+# Actions qui écrivent le Doc. La garde « récolter avant écrire » se compare au
+# dernier écritage, quelle que soit la voie : publication de la feuille ou
+# insertion d'une section.
+WRITE_ACTIONS = ("last_publish_at", "last_insert_section_at")
 
 SAVED_TO_RE = re.compile(r"Saved to:\s*(.+?)\s*$")
 AUTH_NEEDED_MARKERS = ("authentication needed", "action required")
@@ -325,6 +337,19 @@ def publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
         return False, f"état local illisible ({exc}) : publier serait agir à l'aveugle"
 
 
+def last_write_at(state: Mapping[str, Any]) -> str | None:
+    """L'instant du dernier écritage du Doc : publication ou insertion de section.
+
+    Les deux voies écrivent le Doc. Prendre seulement `last_publish_at` laisserait
+    une écriture par `insert-section` hors de la garde : la récolte suivante
+    semblerait fraîche alors que le Doc a été réécrit depuis.
+    """
+    stamps = [str(state[key]) for key in WRITE_ACTIONS if state.get(key)]
+    if not stamps:
+        return None
+    return max(stamps, key=parse_utc)
+
+
 def _publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
     harvest_at = state.get("last_harvest_at")
     if not harvest_at:
@@ -336,21 +361,27 @@ def _publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
             f"la dernière récolte ({harvest_at}) est antérieure au dernier export "
             f"({export_at}) : cet export n'a pas été récolté"
         )
-    publish_at = state.get("last_publish_at")
-    if publish_at and harvest <= parse_utc(str(publish_at)):
+    write_at = last_write_at(state)
+    if write_at and harvest <= parse_utc(write_at):
         return False, (
-            f"aucune récolte depuis la dernière publication ({publish_at}) : "
+            f"aucune récolte depuis le dernier écritage du Doc ({write_at}) : "
             "exporter puis récolter avant de publier à nouveau"
         )
-    return True, "récolte postérieure au dernier export et à la dernière publication"
+    return True, "récolte postérieure au dernier export et au dernier écritage"
 
 
-def load_docx(path: Path) -> list[dict[str, str]]:
-    """Récolte les réponses d'un fichier DOCX ; refuse ce qui n'en est pas un."""
+def load_docx(path: Path) -> tuple[list[dict[str, str]], dict[str, int]]:
+    """Récolte les réponses d'un fichier DOCX et la preuve qui les accompagne.
+
+    La preuve (`doc_evidence`) dit ce que le Doc porte : fiches, réponses,
+    fiches sans réponse, réponses non récoltées. Elle permet à la garde de
+    publication de distinguer un registre vide légitimement d'un registre
+    vide par erreur de lecture.
+    """
     if not path.is_file():
         raise OrganError(f"fichier absent : {path}")
     document_xml = docx_document(path.read_bytes())
-    return harvest_answers(document_xml)
+    return harvest_answers(document_xml), doc_evidence(document_xml)
 
 
 def write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> None:
@@ -568,9 +599,11 @@ def run_harvest(
     diff_out: Path | None, now: str,
 ) -> int:
     """Récolte un DOCX vers JSONL ; avec `--previous`, rend aussi le diff."""
-    answers = load_docx(docx)
+    answers, evidence = load_docx(docx)
     write_jsonl(out, answers)
-    details: dict[str, Any] = {"out": str(out), "answers": len(answers)}
+    details: dict[str, Any] = {
+        "out": str(out), "answers": len(answers), "evidence": evidence
+    }
     summary = {"out": str(out), "answers": len(answers)}
     diff: dict[str, Any] | None = None
     if previous is not None:
@@ -588,7 +621,10 @@ def run_harvest(
     print(
         f"harvest: answers={len(answers)} out={out} "
         f"new={counts.get('new', 0)} modified={counts.get('modified', 0)} "
-        f"disappeared={counts.get('disappeared', 0)}",
+        f"disappeared={counts.get('disappeared', 0)} "
+        f"fiches={evidence['fiches']} "
+        f"fiches_sans_reponse={evidence['fiches_sans_reponse']} "
+        f"reponses_non_recoltees={evidence['reponses_non_recoltees']}",
         file=sys.stderr,
     )
     if diff is None:
@@ -617,8 +653,10 @@ def run_publish(
 ) -> int:
     """Feuille -> HTML -> Doc. `--dry-run` écrit le HTML et n'appelle rien.
 
-    Une feuille sans section ni question est refusée avant tout appel :
-    publier remplacerait le Doc par un registre vide. Toute tentative est
+    Une feuille sans section, ou une feuille vidée sans preuve de récolte, est
+    refusée avant tout appel : publier remplacerait le Doc par un registre
+    vide. Une feuille vidée *légitimement* (le mainteneur a répondu à tout)
+    se publie, sur preuve de la récolte du Doc courant. Toute tentative est
     inscrite, même quand l'appel lève ; l'instant inscrit est celui de
     l'inscription (après le retour ou l'échec de l'appel), pas du lancement.
     """
@@ -629,10 +667,14 @@ def run_publish(
         raise OrganError(f"feuille illisible : {sheet}") from exc
     label = stamp if stamp is not None else default_stamp(now)
     page, counts = render_sheet_html(sheet_text, label)
-    check_sheet_publishable(counts)
+    state = read_state(config.state_file)
+    preuve = state.get("last_harvest_evidence")
+    check_sheet_publishable(
+        counts, evidence=preuve if isinstance(preuve, dict) else None
+    )
     target = html_out if html_out is not None else config.state_dir / PREVIEW_FILENAME
     _write_text_atomic(target, page)
-    allowed, reason = publish_verdict(read_state(config.state_file))
+    allowed, reason = publish_verdict(state)
     summary: dict[str, Any] = {
         "mode": "dry-run" if dry_run else "publish",
         "sheet": str(sheet),
@@ -678,6 +720,141 @@ def run_publish(
         raise _drive_failure(result)
     summary["called"] = True
     summary["forced"] = forced
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return EXIT_OK
+
+
+def run_insert_section(
+    config: Config,
+    section: Path,
+    *,
+    doc_id: str | None,
+    dry_run: bool,
+    force: bool,
+    html_out: Path | None,
+    title: str | None,
+    call_tool: CallTool,
+    now: str,
+) -> int:
+    """Insère une section dans un Doc tiers, sans écraser le reste du document.
+
+    La voie est celle que le jeton permet : le scope Drive ne couvre pas
+    l'API Docs, donc l'organe n'insère pas dans le document en place -- il
+    exporte le Doc, fusionne la section dans le corps exporté, puis
+    republie le tout en mode remplacement (le contenu du Doc est donc
+    préservé et réécrit à l'identique, plus la section).
+
+    Trois gardes, dans cet ordre :
+    1. la garde « récolter avant écrire » : la republication écrase le Doc, donc
+       elle exige une récolte postérieure à son dernier écritage, comme
+       `publish` ;
+    2. le corps exporté est comparé au corps réécrit : le document d'origine
+       doit être retrouvé intact, bloc inséré retiré (comparaison de sections
+       avant/après) ;
+    3. un nouvel export après écriture doit contenir la section ET le même
+       squelette de titres.
+
+    `--dry-run` n'écrit **rien** dans le Doc : il exporte le Doc (lecture),
+    écrit le HTML fusionné et l'affiche. L'export est nécessaire à la fusion,
+    il ne modifie pas le Doc.
+    """
+    check_tool_allowed(TOOL_EXPORT)
+    check_tool_allowed(TOOL_PUBLISH)
+    try:
+        section_markdown = section.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise OrganError(f"section illisible : {section}") from exc
+    section_html = render_section_html(section_markdown, title or "")
+
+    target_doc_id = (doc_id or config.doc_id).strip()
+    if not target_doc_id:
+        raise OrganError("aucun Doc cible : `--doc-id` ou la configuration")
+    if any(ch.isspace() for ch in target_doc_id):
+        raise OrganError("l'id du Doc cible contient un espace")
+
+    allowed, reason = publish_verdict(read_state(config.state_file))
+    if not dry_run and not allowed and not force:
+        print(f"insertion refusée : {reason}", file=sys.stderr)
+        return EXIT_REFUSED
+    forced = force and not allowed
+
+    arguments = {
+        "file_id": target_doc_id,
+        "export_format": "docx",
+        "user_google_email": config.account,
+    }
+    result = call_tool(TOOL_EXPORT, arguments)
+    if result.is_error:
+        raise _drive_failure(result)
+    source = saved_attachment_path(result.text)
+    document_xml = docx_document(source.read_bytes())
+
+    body_before = document_body_html(document_xml)
+    outline_before = document_outline(body_before)
+    merged = insert_section_html(body_before, section_html)
+    outline_after = document_outline(merged)
+    check_insert_preserves_document(outline_before, outline_after, section_html)
+
+    preview = html_out if html_out is not None else config.state_dir / PREVIEW_FILENAME
+    _write_text_atomic(preview, merged)
+    summary: dict[str, Any] = {
+        "mode": "dry-run" if dry_run else "insert-section",
+        "section": str(section),
+        "doc_id_configured": True,
+        "html_out": str(preview),
+        "bytes": len(merged.encode("utf-8")),
+        "sections_before": len(outline_before),
+        "sections_after": len(outline_after),
+        "inserted": True,
+        "guard": {"allowed": allowed, "reason": reason},
+    }
+    if dry_run:
+        summary["called"] = False
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return EXIT_OK
+
+    publish_arguments = {
+        "file_id": target_doc_id,
+        "content": merged,
+        "source_format": "html",
+        "mode": "replace",
+        "user_google_email": config.account,
+    }
+    ok, error = False, ""
+    try:
+        published = call_tool(TOOL_PUBLISH, publish_arguments)
+        ok = not published.is_error and "successfully updated" in published.text.lower()
+    except BaseException as exc:  # KeyboardInterrupt comprise : inscrite, puis relayée
+        error = type(exc).__name__
+        raise
+    finally:
+        record_event(
+            config, "insert_section", clock(), html=str(preview),
+            sections_before=len(outline_before), sections_after=len(outline_after),
+            forced=forced, ok=ok, error=error,
+        )
+    if not ok:
+        raise _drive_failure(published)
+
+    # Vérification après écriture : un nouvel export doit porter la section et
+    # le même squelette de titres.
+    after = call_tool(TOOL_EXPORT, arguments)
+    if after.is_error:
+        raise _drive_failure(after)
+    after_source = saved_attachment_path(after.text)
+    after_xml = docx_document(after_source.read_bytes())
+    body_after = document_body_html(after_xml)
+    if not section_presence(body_after, section_html):
+        raise OrganError(
+            "insertion non vérifiée : la section n'apparaît pas dans le nouvel export"
+        )
+    outline_final = document_outline(body_after)
+    check_insert_preserves_document(outline_before, outline_final, section_html)
+    # L'événement d'écriture ne dit pas que linsertion a été vérifiée : un
+    # second événement porte la vérification, pour que l'état ne mente pas.
+    record_event(config, "insert_section_verified", clock(), verified=True)
+    summary["called"] = True
+    summary["verified"] = True
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return EXIT_OK
 
@@ -743,6 +920,24 @@ def build_parser() -> argparse.ArgumentParser:
     publish.add_argument("--html-out", help="chemin du HTML écrit")
     publish.add_argument("--stamp", help="mention de mise à jour, en tête du Doc")
 
+    insert = sub.add_parser(
+        "insert-section", parents=[shared],
+        help="insérer une section dans un Doc tiers, sans écraser le reste",
+    )
+    insert.add_argument("--section", required=True, help="section Markdown à insérer")
+    insert.add_argument(
+        "--doc-id",
+        help="id du Doc cible (par défaut : celui de la configuration)",
+    )
+    insert.add_argument("--title", help="titre de la section (défaut : son `## `)")
+    insert.add_argument(
+        "--dry-run", action="store_true", help="écrire le HTML fusionné, n'appeler rien"
+    )
+    insert.add_argument(
+        "--force", action="store_true", help="passer outre la garde, explicitement"
+    )
+    insert.add_argument("--html-out", help="chemin du HTML écrit")
+
     sub.add_parser("status", parents=[shared], help="dernier export, récolte, publication")
     return parser
 
@@ -775,6 +970,15 @@ def main(
                 dry_run=args.dry_run, force=args.force,
                 html_out=Path(args.html_out) if args.html_out else None,
                 stamp=args.stamp, call_tool=caller, now=now,
+            )
+        if args.command == "insert-section":
+            return run_insert_section(
+                config, Path(args.section),
+                doc_id=getattr(args, "doc_id", None),
+                dry_run=args.dry_run, force=args.force,
+                html_out=Path(args.html_out) if args.html_out else None,
+                title=getattr(args, "title", None),
+                call_tool=caller, now=now,
             )
         return run_status(config)
     except OrganError as exc:

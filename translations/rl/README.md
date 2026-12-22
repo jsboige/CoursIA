@@ -4,7 +4,7 @@
 
 | Métrique | Valeur |
 |----------|--------|
-| Série source | `MyIA.AI.Notebooks/RL/` (reinforcement learning — DQN, PPO, SAC, GRPO, multi-agent, Python) |
+| Série source | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` (reinforcement learning — DQN, PPO, SAC, GRPO, multi-agent, Python) |
 | Notebooks source | **17 au seed 2026-07-10** (RL-01 intro cartpole → RL-13 curiosity/exploration, + sous-séries RL-06b/6c/6d/6e — le compte courant vit dans le CSV) |
 | Cellules extraites | **486 au seed 2026-07-10** (275 markdown + 211 code, nbformat canonique, 95 % avec id stable — compte courant mesurable dans `rl.csv`) |
 | Taille CSV | ~450 KB au seed (486 enregistrements × 21 colonnes à l'époque) — taille et schéma actuels mesurables directement dans [`rl.csv`](rl.csv) |
@@ -17,7 +17,7 @@
 
 T0 (catalogue CSV) **LIVRÉ** : le CSV seed `rl.csv` capture la substance canonique de la série au commit `a93a08e21`. Chaque enregistrement = `notebook, cell_id, cell_type, src_lang, src_hash, text_fr, text_<7 langues>, hash_fr, hash_<7 hash>`. Les hashes `sha256-16` sur le texte normalisé (rstrip lines + strip newlines) détectent les dérives cellule-par-cellule.
 
-T1 (extraction) **LIVRÉ** : `python scripts/translation/extract_cells_to_csv.py MyIA.AI.Notebooks/RL/ -o translations/rl/rl.csv --src-lang fr --repo-root .`. Script déterministe byte-identique. Exclut `_output.ipynb` (Papermill) et `_agent.ipynb` (auto-générés). cellules markdown/code extraites, sauf celles sans id nbformat stable.
+T1 (extraction) **LIVRÉ** : `python scripts/translation/extract_cells_to_csv.py MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/ -o translations/rl/rl.csv --src-lang fr --repo-root .`. Script déterministe byte-identique. Exclut `_output.ipynb` (Papermill) et `_agent.ipynb` (auto-générés). cellules markdown/code extraites, sauf celles sans id nbformat stable.
 
 T2 (drift detector) **LIVRÉ** : `python scripts/translation/check_translation_sync.py translations/rl/rl.csv` → `{"csvs_checked": 1, "anomalies": [], "anomaly_count": 0}` (IN_SYNC round-trip). Workflow CI `.github/workflows/translation-drift.yml` non-bloquant read-only.
 
@@ -27,7 +27,7 @@ T3 (moteur Argumentum) **GATED** : run du moteur #1650 Phase 1 (connecteur Argum
 
 ```bash
 python scripts/translation/extract_cells_to_csv.py \
-    MyIA.AI.Notebooks/RL/ \
+    MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/ \
     -o translations/rl/rl.csv --src-lang fr --repo-root .
 python scripts/translation/check_translation_sync.py translations/rl/rl.csv
 ```

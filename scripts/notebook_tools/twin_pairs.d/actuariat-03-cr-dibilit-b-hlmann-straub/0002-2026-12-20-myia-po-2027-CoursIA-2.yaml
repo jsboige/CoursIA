@@ -1,0 +1,12 @@
+date: '2026-12-20'
+by: myia-po-2027:CoursIA-2
+python_sha: 15622fc767427818ce899c2177b37f320c97d7c0
+csharp_sha: 462115a4fd90216adf7b5256eef3ad7889616420
+content_python_sha: 1c931f8d204dd92bd016270a5a39e2e9b99d2a3344cd9d4b4b807c5b66afdb28
+content_csharp_sha: bdae195d2e964fd8371210709c106d8e629aba499176514e3ced6a190dfb6d07
+reason: 'Re-attestation apres re-exec C.2 papermill --cwd (commit e272d9180cd59) :
+  meme modele que l''attestation 0001 (RNG MathNet vs numpy PCG64, arviz 0.23.4 HDI
+  vs 1.1.0 equal-tail, divergences 2/0/7 vs 2/23/171, K 153,02 vs 250,69) ; le blob
+  C# a bouge (462115a4fd902) a la suite de la re-execute et du strip probeAddresses
+  par le hook pre-commit.'
+audit_kind: manual
