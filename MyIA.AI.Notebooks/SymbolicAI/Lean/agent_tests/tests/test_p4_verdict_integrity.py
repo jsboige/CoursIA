@@ -867,12 +867,17 @@ def test_probe_runner_sends_the_whole_file_then_every_probe(monkeypatch):
     assert seen["cmd_args"] == ["lake", "env", "lean", "--stdin"]
     assert seen["timeout"] == 900
     assert seen["exists_during_run"] is True
-    assert seen["payload"] == (
+    probes, signatures = seen["payload"].split(
+        "#eval IO.println \"COURSIA_TYPE_SIG_BEGIN_V1\"\n")
+    assert probes == (
         "theorem t : True := by\n  sorry\n"
         + "#eval IO.println \"COURSIA_TYPE_PROBE_V1 0\"\n"
           "set_option pp.all true in\n#check @t\n"
           "#eval IO.println \"COURSIA_TYPE_PROBE_V1 1\"\n"
           "set_option pp.all true in\n#check @u\n")
+    assert signatures.endswith(
+        "\n#eval coursiaSigPrint 0 ``t\n#eval coursiaSigPrint 1 ``u\n"), (
+        "The signatures come last: nothing they define reaches the probes.")
     assert not Path(seen["stdin_file"]).exists(), "The payload goes after the run."
 
 
@@ -902,10 +907,10 @@ def test_probe_runner_has_its_own_budget(monkeypatch):
     )
 
     monkeypatch.delenv("LEAN_PROBE_TIMEOUT_S")
-    assert lean_server._lean_probe_timeout_s() == 600.0
+    assert lean_server._lean_probe_timeout_s() == 900.0
     for bad in ("not-a-number", "0", "-5", "inf", "nan"):
         monkeypatch.setenv("LEAN_PROBE_TIMEOUT_S", bad)
-        assert lean_server._lean_probe_timeout_s() == 600.0, (
+        assert lean_server._lean_probe_timeout_s() == 900.0, (
             f"non-parsable or unbounded probe budget {bad!r} must fail closed"
         )
 
