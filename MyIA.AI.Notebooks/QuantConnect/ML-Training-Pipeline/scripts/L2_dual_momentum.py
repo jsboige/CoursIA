@@ -64,6 +64,23 @@ LOOKBACKS = [63, 126, 252]  # 3/6/12 month momentum lookbacks
 TOP_N = 5  # long top-5 assets
 
 
+def rebalance_cost_rate(changed: np.ndarray, is_crypto: np.ndarray,
+                        cash_changed: bool = False) -> float:
+    """Cost rate of one rebalance: mean unit cost of the modified lines.
+
+    A held crypto whose weight does not move is not a modified line, so the
+    rate always lies between the equity and the crypto unit costs. A change of
+    the cash weight is one more line, priced as an ETF (SHY).
+    """
+    n_crypto = int(np.sum(changed & is_crypto))
+    n_equity = int(np.sum(changed)) - n_crypto + int(cash_changed)
+    n_lines = n_equity + n_crypto
+    if n_lines == 0:
+        return 0.0
+    return (n_equity * EQUITY_COST.cost_per_trade(100)
+            + n_crypto * CRYPTO_COST.cost_per_trade(100)) / n_lines
+
+
 def run_cross_sectional(
     closes: pd.DataFrame,
     lookback: int,
@@ -78,6 +95,7 @@ def run_cross_sectional(
     # the last row has no next-day return: dropped, as in the baseline
     returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
     mom = closes[symbols].pct_change(lookback).iloc[:-1]
+    is_crypto = np.array([s in CRYPTO_SYMBOLS for s in symbols])
 
     all_seed_results = []
 
@@ -112,7 +130,9 @@ def run_cross_sectional(
                         if valid[ti]:
                             new_positions[ti] = 1.0 / top_n
 
-                    trades = np.sum(new_positions != current_positions)
+                    changed = new_positions != current_positions
+                    trades = np.sum(changed)
+                    cost_rate = rebalance_cost_rate(changed, is_crypto)
                     current_positions = new_positions
                 else:
                     trades = 0
@@ -121,17 +141,8 @@ def run_cross_sectional(
                 day_ret = ret_arr[idx]
                 port_gross = np.nansum(current_positions * day_ret)
 
-                # Transaction cost
-                if trades > 0:
-                    n_crypto = sum(1 for i, s in enumerate(symbols)
-                                   if s in CRYPTO_SYMBOLS and current_positions[i] > 0)
-                    n_equity = trades - n_crypto
-                    cost = (n_equity * EQUITY_COST.cost_per_trade(100) +
-                            n_crypto * CRYPTO_COST.cost_per_trade(100))
-                    avg_cost = cost / max(trades, 1)
-                    port_net = port_gross - avg_cost
-                else:
-                    port_net = port_gross
+                # Transaction cost, taken once on the whole portfolio
+                port_net = port_gross - cost_rate if trades > 0 else port_gross
 
                 if not np.isnan(port_gross):
                     fold_gross.append(port_gross)
@@ -184,6 +195,7 @@ def run_dual_momentum(
     # the last row has no next-day return: dropped, as in the baseline
     returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
     mom = closes[symbols].pct_change(lookback).iloc[:-1]
+    is_crypto = np.array([s in CRYPTO_SYMBOLS for s in symbols])
 
     # Cash proxy returns
     if cash_proxy in closes.columns:
@@ -228,9 +240,10 @@ def run_dual_momentum(
                             else:
                                 cash_alloc += 1.0 / top_n
 
-                    trades = np.sum(new_positions != current_positions)
-                    if cash_alloc != cash_weight:
-                        trades += 1
+                    changed = new_positions != current_positions
+                    cash_changed = cash_alloc != cash_weight
+                    trades = np.sum(changed) + int(cash_changed)
+                    cost_rate = rebalance_cost_rate(changed, is_crypto, cash_changed)
                     current_positions = new_positions
                     cash_weight = cash_alloc
                 else:
@@ -244,16 +257,7 @@ def run_dual_momentum(
                 if idx < len(cash_ret):
                     port_gross += cash_weight * cash_ret[idx]
 
-                if trades > 0:
-                    n_crypto = sum(1 for i, s in enumerate(symbols)
-                                   if s in CRYPTO_SYMBOLS and current_positions[i] > 0)
-                    n_equity = max(trades - n_crypto, 0)
-                    cost = (n_equity * EQUITY_COST.cost_per_trade(100) +
-                            n_crypto * CRYPTO_COST.cost_per_trade(100))
-                    avg_cost = cost / max(trades, 1)
-                    port_net = port_gross - avg_cost
-                else:
-                    port_net = port_gross
+                port_net = port_gross - cost_rate if trades > 0 else port_gross
 
                 if not np.isnan(port_gross):
                     fold_gross.append(port_gross)
@@ -311,6 +315,7 @@ def run_outlier_selection(
     # the last row has no next-day return: dropped, as in the baseline
     returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
     mom = closes[symbols].pct_change(lookback).iloc[:-1]
+    is_crypto = np.array([s in CRYPTO_SYMBOLS for s in symbols])
 
     if seeds is None:
         seeds = DEFAULT_SEEDS
@@ -354,7 +359,9 @@ def run_outlier_selection(
                             for oi in outliers:
                                 new_positions[oi] = 1.0 / len(outliers)
 
-                    trades = np.sum(new_positions != current_positions)
+                    changed = new_positions != current_positions
+                    trades = np.sum(changed)
+                    cost_rate = rebalance_cost_rate(changed, is_crypto)
                     current_positions = new_positions
                 else:
                     trades = 0
@@ -362,16 +369,7 @@ def run_outlier_selection(
                 day_ret = ret_arr[idx]
                 port_gross = np.nansum(current_positions * day_ret)
 
-                if trades > 0:
-                    n_crypto = sum(1 for i, s in enumerate(symbols)
-                                   if s in CRYPTO_SYMBOLS and current_positions[i] > 0)
-                    n_equity = trades - n_crypto
-                    cost = (n_equity * EQUITY_COST.cost_per_trade(100) +
-                            n_crypto * CRYPTO_COST.cost_per_trade(100))
-                    avg_cost = cost / max(trades, 1)
-                    port_net = port_gross - avg_cost
-                else:
-                    port_net = port_gross
+                port_net = port_gross - cost_rate if trades > 0 else port_gross
 
                 if not np.isnan(port_gross):
                     fold_gross.append(port_gross)
