@@ -333,6 +333,8 @@ guards:
     needs_base: false
     absorbed: true
   -
+    # Le tag `Grain:` vit dans le corps : ce garde tourne dans le job qui ecoute `edited`
+    # (`always-on-guards-edited.yml`), comme son workflow d'origine.
     name: "Identite d'ouverture de la PR (advisory)"
     argv: ["python", "scripts/ci/check_lane_pr_identity.py", "--pr", "{pr_number}", "--strict"]
     source: "lane-pr-identity-advisory.yml"
@@ -340,6 +342,7 @@ guards:
     blocking: false
     needs_base: false
     absorbed: true
+    body_lane: true
     warn_rc:
       -
         2

@@ -1020,7 +1020,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-effects", dest="effects", action="store_false",
                         help="exclure les gardes a effets de bord (defaut)")
     parser.set_defaults(effects=False)
+    # Gardes lies au CORPS de la PR (#25510) : lances par le job qui ecoute
+    # `edited`, et par lui seul -- un nom de check-run, un emetteur.
+    parser.add_argument("--body-lane", action="store_true",
+                        help="ne lancer que les gardes dont le verdict depend "
+                             "du corps de la PR")
     args = parser.parse_args(argv)
+    if args.body_lane:
+        # La cle du cache est (arbre, base) : elle ne voit pas le corps. Un
+        # vert memorise survivrait a une edition qui le contredit.
+        args.cache = False
 
     changed = changed_files(args.base_ref)
     print(f"[fast-lane] {len(changed)} fichier(s) modifie(s) "
@@ -1082,6 +1091,16 @@ def main(argv: list[str] | None = None) -> int:
               + RISK_KERNEL_GUARDS + TOPLEVEL_SERIES_GUARDS
               + CURRICULUM_PREREQ_GUARDS
               if not args.only or g.name == args.only]
+    if args.body_lane:
+        guards = [g for g in guards if g.body_lane]
+        print(f"[fast-lane] job du corps : {len(guards)} garde(s) dont le "
+              "verdict depend du corps de la PR")
+    else:
+        for g in guards:
+            if g.body_lane:
+                print(f"[fast-lane] hors de ce job (corps de la PR, "
+                      f"`--body-lane` seulement) : {g.name}")
+        guards = [g for g in guards if not g.body_lane]
     if args.effects:
         guards = [g for g in guards if g.commenters]
         print(f"[fast-lane] job effets de bord : {len(guards)} garde(s) a "

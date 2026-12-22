@@ -17,7 +17,7 @@ name: Always-on guards
 #   variation-tag-guard.yml    -> 6 jobs pull_request (le chemin commentaire
 #                                 [G-VAR-3 OVERRIDE] y reste LIVE, il n'a
 #                                 jamais fait partie des 117 runs)
-#   perimeter-review-guard.yml -> 1 job (porte aussi sur pull_request_review)
+#   perimeter-review-guard.yml -> 1 job (porte par always-on-guards-edited.yml)
 #   fast-lane-shadow.yml       -> 1 job (moteur des 21 gardes diff-dependants)
 #   variation-light-genre.yml  -> 1 job advisory
 #   lane-claim-guard.yml       -> 2 jobs (1 bloquant + 1 advisory)
@@ -67,16 +67,12 @@ on:
   # auto-heberge -- et le check_self_hosted_runner_policy.py evalue les
   # declencheurs au niveau WORKFLOW, pas par job : le garder ici, meme gate
   # `if:` sur un seul job, rendrait TOUT le fichier inadmissible au pool.
-  # Le perimeter review guard reprend donc SA surface d'origine sur cet
-  # evenement : perimeter-review-guard.yml, ravive sur `pull_request_review`
-  # (ubuntu-latest). Aucune double execution -- les deux fichiers se
-  # partagent les evenements, ils ne les dupliquent pas :
-  #   pull_request        -> always-on-guards (hors perimeter) + perimeter-review-guard :: perimeter
-  #   pull_request_review -> perimeter-review-guard uniquement
-  # Depuis #24231, `perimeter` n'est plus porte par cet umbrella : le check
-  # `perimeter review guard (#11268)` est publie par perimeter-review-guard.yml
-  # seul, qui ré-évalue les éditions du body. Une copie ici ferait survivre
-  # son ancien verdict dans l'umbrella.
+  # Plus aucun workflow du depot n'ecoute une revue (#25510) : le garde du
+  # perimetre ne fait que signaler une assertion de revue.
+  # Ce garde n'est pas porte ici (#24231) : le check `perimeter review guard
+  # (#11268)` est publie par always-on-guards-edited.yml, qui re-evalue les
+  # editions du corps (`fast_lane.py --body-lane`). Une copie ici ferait
+  # survivre son ancien verdict dans l'umbrella ; le moteur l'exclut.
   workflow_dispatch:
 
 permissions:
@@ -85,11 +81,8 @@ permissions:
   issues: write
   checks: write         # fast-lane : un check-run nomme par garde absorbe
 
-# #11649 : pull_request et pull_request_review tirent sur la MEME paire
-# (PR, head SHA) -- un groupe partage avec cancel-in-progress laisserait un
-# run review ANNULER un run push encore en file. event_name dans la cle :
-# les pushes supplantent les pushes, les reviews supplantent les reviews,
-# les deux triggers ne s'annulent jamais entre eux.
+# #11649 : `event_name` est dans la cle pour que deux declencheurs qui tirent
+# sur la meme paire (PR, tete) ne s'annulent jamais entre eux.
 concurrency:
   group: always-on-guards-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true

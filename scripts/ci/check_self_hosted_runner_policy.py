@@ -1170,10 +1170,6 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
         "job `prover-tests` heberge : offre GitHub d'abord (consigne user "
         "#17397 du 2026-10-25, note portee par le fichier)"
     ),
-    "perimeter-review-guard.yml": (
-        "declencheur `pull_request_review` classe FORK_REACHABLE (#14201) : le "
-        "runner local est interdit, le garde refuse la jambe self-hosted"
-    ),
     "quarto-pages-deploy.yml": (
         "`build` : OOM du rendu complet mesuree sur le pool (1145/1276 "
         "notebooks, run 34217750689, #15202) ; `deploy` : push-only, "
@@ -1221,11 +1217,12 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
 # les 7 carnets temoins dans le conteneur ; le pool conteneur local n'a ni
 # socket Docker ni buildx, le runner heberge est son seul porteur. La
 # baseline est etendue dans le meme commit, comme l'exige l'invariant 2.
+# Reduite a 5 le 2026-12-22 (#25510) : perimeter-review-guard.yml n'ecoute plus
+# aucune PR, son garde tourne dans always-on-guards-edited.yml.
 HOSTED_PR_JOB_EXCEPTIONS_BASELINE: frozenset[str] = frozenset({
     "codeql.yml",
     "learning-image-ghcr.yml",
     "ml-tests.yml",
-    "perimeter-review-guard.yml",
     "quarto-pages-deploy.yml",
     "secret-scan.yml",
 })

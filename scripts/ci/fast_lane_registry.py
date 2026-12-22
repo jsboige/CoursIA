@@ -353,6 +353,15 @@ class Guard:
     # (`--no-effects`), sinon les deux emettraient le meme verdict ET le meme
     # commentaire. Le type `Commenter` est declare apres cette dataclass.
     commenters: tuple = ()
+    # Garde dont le verdict depend du CORPS de la PR (#25510, tranche 61). Il
+    # tourne dans `always-on-guards-edited.yml` (`--body-lane`), qui ecoute
+    # `edited` et lit le corps a l'execution ; `always-on-guards.yml` l'EXCLUT.
+    # Deux raisons : corriger le corps ne pousse aucun commit, donc le job de
+    # contenu ne rejouerait jamais ce garde (#21922) ; et ce job publie ses
+    # verdicts en fin de passage, donc un rouge mesure avant la correction
+    # recouvrirait le vert mesure apres (le pli de `pr_gate.py` garde le plus
+    # recent par nom).
+    body_lane: bool = False
 
 FAST_LANE_NATIVE = "(garde natif de la voie rapide : aucun workflow d'origine)"
 
