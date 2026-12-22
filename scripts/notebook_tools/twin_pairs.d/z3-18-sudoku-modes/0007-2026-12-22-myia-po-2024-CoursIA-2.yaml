@@ -1,0 +1,17 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: ec7b46b1e8afb49258b4412254c0d28e64d874fe
+csharp_sha: 28320fd3c98bd6cf5bc17c5f1198c537838ea49a
+content_python_sha: 6e9021667c166efec83692ef303d9c3f62d8bf7fc3a25d9c545f095d400b2a1c
+content_csharp_sha: 80337c54f0cf75353f647f523c446c34fc77f4c61a05d1e4dbe7dbd9fe1aadfb
+reason: '2026-12-22 (myia-po-2024:CoursIA-2, #33184) : apres fusion de origin/main
+  sur la branche, la paire a ete relue cellule a cellule des deux cotes. Cote python
+  (Z3-18-Sudoku-Modes-Python.ipynb) : 22 cellules comme sur origin/main, memes types
+  de cellules, memes sources de code, memes execution_count et sorties IDENTIQUES
+  a la re-execution de main ; seul ecart releve = cellule 0 markdown, le lien vers
+  le jumeau C# reecrit au nom canonique Linq2Z3-03-Sudoku-Modes-Comparison-CSharp
+  (la cible existe dans la branche), aucune re-execution due (C.2). Cote C# (Z3-18-Sudoku-Modes-CSharp.ipynb)
+  : 22 cellules, 0 ecart avec origin/main (sorties, compteurs et texte inchanges).
+  La variation du blob python vient donc du seul renommage de lien du canon #16231,
+  pas d''une divergence de contenu.'
+audit_kind: manual
