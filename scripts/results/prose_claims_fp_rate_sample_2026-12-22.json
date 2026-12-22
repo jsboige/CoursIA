@@ -1,0 +1,276 @@
+{
+ "schema": 1,
+ "date": "2026-12-22",
+ "base_commit": "33035151e0b2232c1dd47c413aa563de86196b57",
+ "stratification": {
+  "method": "quota fixe de 8 carnets par famille, plafonne a l'effectif disponible; tri lexicographique des chemins relatifs; tirage determine par rang espaces idx_k = floor((k + 0.5) * N / q), k=0..q-1",
+  "exclusions": [
+   "chemin contenant _archive ou .ipynb_checkpoints",
+   "carnet sans cellule de code portant des sorties committes"
+  ],
+  "quotas": {
+   "GameTheory": 8,
+   "GenAI/Texte": 8,
+   "Complexity": 8,
+   "InformationTheory": 8,
+   "Physique": 8,
+   "Lean": 8,
+   "RAG": 8,
+   "ML": 8
+  }
+ },
+ "notebooks": [
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-02c-Travelers-Dilemma-Python.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-CSharp.ipynb"
+  },
+  {
+   "series": "GameTheory",
+   "path": "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/10h_Roofline_Memory_Bandwidth.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-Python.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb"
+  },
+  {
+   "series": "GenAI/Texte",
+   "path": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-ComplexityZoo-Navigation-Rust.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04d-Secretaire-Matroidal-CSharp.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb"
+  },
+  {
+   "series": "Complexity",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Rust.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-CSharp.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais-Python.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-CSharp.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb"
+  },
+  {
+   "series": "InformationTheory",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Rust.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-CSharp.ipynb"
+  },
+  {
+   "series": "Physique",
+   "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11b-TorchLean-Python.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb"
+  },
+  {
+   "series": "Lean",
+   "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03b-Espace-Embeddings-Visualisation-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb"
+  },
+  {
+   "series": "RAG",
+   "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb"
+  },
+  {
+   "series": "ML",
+   "path": "MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-Python.ipynb"
+  }
+ ]
+}
