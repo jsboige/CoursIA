@@ -168,6 +168,7 @@ Derrière chaque concept de cette série se cache une application réelle :
 | **C# intermédiaire** | Classes, génériques, LINQ, async/await | Les notebooks utilisent ces concepts pour construire les pipelines et définir les classes de données |
 | **.NET SDK 9.0+** | dotnet CLI | Prérequis pour .NET Interactive (kernel Jupyter) |
 | **Jupyter** | Navigation basique dans un notebook | Les notebooks sont exécutés dans Jupyter / VS Code avec l'extension Polyglot Notebooks |
+| **`libiomp5`** (Linux, ML-05 seul) | `sudo apt install libomp-dev` | `ForecastBySsa` calcule avec Intel MKL, que le paquet NuGet ne livre complet que pour Windows ; MKL n'existe pas sur processeur ARM |
 
 ### Concepts ML utiles (non obligatoires)
 
@@ -247,9 +248,9 @@ Avoir une intuition de ces concepts aidera, mais ils sont **expliqués dans les 
 | Section | Contenu |
 |---------|---------|
 | ForecastBySsa | Singular Spectrum Analysis |
-| Saisonnalité | Détection de patterns périodiques |
-| AutoML | Optimisation d'hyperparamètres |
-| Intervalles de confiance | Quantification de l'incertitude |
+| Évaluation | Erreur par horizon, face à la persistance et à la recopie du même jour de la semaine précédente |
+| Intervalles de confiance | Quantification de l'incertitude, couverture mesurée |
+| Configurations | Effet de `windowSize` et de `seriesLength` |
 
 ### ML-05b-Series-Temporelles-Classiques-Python
 

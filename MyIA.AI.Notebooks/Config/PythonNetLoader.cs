@@ -37,13 +37,16 @@ public static class PythonNetLoader
     public sealed record PythonRuntimeInfo(string Dll, string? Home, IReadOnlyList<string>? SysPath, string Source);
 
     // Execute par l'interpreteur candidat : importe le module, puis decrit sa version, sa
-    // bibliotheque partagee, son prefixe et son sys.path.
+    // bibliotheque partagee, son prefixe et son sys.path. Le Python de conda n'annonce que
+    // libpython3.x.a, qui ne se charge pas, alors qu'il livre aussi libpython3.x.so : les noms
+    // usuels de la bibliotheque partagee sont donc essayes apres ceux que Python declare.
     const string ProbeScript =
         "import importlib, json, os, sys, sysconfig\n" +
         "importlib.import_module(sys.argv[1])\n" +
         "v = sysconfig.get_config_var; lib = v('LIBDIR') or ''; mm = sys.version_info[:2]\n" +
-        "c = [os.path.join(lib, n) for n in (v('INSTSONAME'), v('LDLIBRARY')) if n]\n" +
-        "c += [os.path.join(d, 'libpython%d.%d.dylib' % mm) for d in (lib, os.path.join(sys.base_prefix, 'lib'))]\n" +
+        "c = [os.path.join(lib, n) for n in (v('INSTSONAME'), v('LDLIBRARY')) if n and not n.endswith('.a')]\n" +
+        "c += [os.path.join(d, 'libpython%d.%d.' % mm + e) for d in (lib, os.path.join(sys.base_prefix, 'lib'))\n" +
+        "      for e in ('so.1.0', 'so', 'dylib')]\n" +
         "c.append(os.path.join(sys.base_prefix, 'python%d%d.dll' % mm))\n" +
         "dll = next((p for p in c if os.path.isfile(p)), '')\n" +
         "print(json.dumps({'version': list(sys.version_info[:3]), 'dll': dll,\n" +
@@ -59,19 +62,25 @@ public static class PythonNetLoader
         var engine = pythonnet.GetType("Python.Runtime.PythonEngine", throwOnError: true)!;
         var isSupported = engine.GetMethod("IsSupportedVersion", new[] { typeof(Version) })!;
         var rejected = new List<string>();
+        var withoutLibrary = new List<string>();
         foreach (var interpreter in CandidateInterpreters())
         {
             var probe = ProbeInterpreter(interpreter, module);
             if (probe == null) continue;
             var (info, version) = probe.Value;
-            if ((bool)isSupported.Invoke(null, new object[] { version })!) return info;
-            rejected.Add($"{interpreter} ({version})");
+            if (!(bool)isSupported.Invoke(null, new object[] { version })!) rejected.Add($"{interpreter} ({version})");
+            else if (info.Dll.Length == 0) withoutLibrary.Add($"{interpreter} ({version})");
+            else return info;
         }
 
         var min = (Version)engine.GetProperty("MinSupportedVersion")!.GetValue(null)!;
         var max = (Version)engine.GetProperty("MaxSupportedVersion")!.GetValue(null)!;
         var range = $"{min.ToString(2)} a {max.ToString(2)}";
         var detail = rejected.Count == 0 ? "" : $" Versions hors de cette plage : {string.Join(", ", rejected)}.";
+        if (withoutLibrary.Count > 0)
+            throw new FileNotFoundException(
+                $"{module} s'importe, mais la bibliotheque partagee libpython manque : {string.Join(", ", withoutLibrary)}. " +
+                $"Sous Debian et Ubuntu : sudo apt install libpython3.x, avec la version affichee. Sinon, definir PYTHONNET_PYDLL.{detail}");
         throw new FileNotFoundException(
             $"Aucun CPython {range} n'importe {module} : l'installer (pip install), ou definir PYTHONNET_PYDLL.{detail}");
     }
@@ -181,8 +190,7 @@ public static class PythonNetLoader
             if (process.ExitCode != 0) return null;
 
             var json = JsonDocument.Parse(stdout.Result).RootElement;
-            var dll = json.GetProperty("dll").GetString();
-            if (string.IsNullOrEmpty(dll)) return null;
+            var dll = json.GetProperty("dll").GetString() ?? "";   // vide : libpython introuvable
             var v = json.GetProperty("version").EnumerateArray().Select(e => e.GetInt32()).ToArray();
             var sysPath = json.GetProperty("path").EnumerateArray().Select(e => e.GetString() ?? "").ToArray();
             var info = new PythonRuntimeInfo(dll, json.GetProperty("home").GetString(), sysPath, interpreter);
