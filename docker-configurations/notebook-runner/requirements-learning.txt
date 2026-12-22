@@ -57,7 +57,7 @@ lean-interact>=0.11
 litellm==1.100.4
 lxml>=5.0
 lz4>=4.3
-mapclassify>=2.11
+mapclassify>=2.10
 matching
 matplotlib>=3.8,<3.11
 mealpy>=3.0

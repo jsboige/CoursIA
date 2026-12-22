@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "7ce37b78a672a79fd64e348f8d97a58b9b83e840",
+  "generated_from": "9d66bebda9656cae79e3998b8c41d01bfc4a5987",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 24568,
-    "notebooks": 2754,
+    "tracked_files": 24592,
+    "notebooks": 2759,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
     "infra_dependency_files": 8,
@@ -558,9 +558,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 37
+        "rust": 38
       },
-      "notebook_count": 171,
+      "notebook_count": 172,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -1551,9 +1551,9 @@
         "gpu": true,
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb",
@@ -20416,9 +20416,9 @@
       "kernelspecs": {
         ".net-csharp": 3,
         "python3": 4,
-        "rust": 2
+        "rust": 3
       },
-      "notebook_count": 9,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20529,10 +20529,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 12,
-        "python3": 18,
+        "python3": 19,
         "rust": 1
       },
-      "notebook_count": 31,
+      "notebook_count": 32,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21431,9 +21431,9 @@
         ".net-csharp": 33,
         "lean4-wsl": 1,
         "python3": 33,
-        "rust": 8
+        "rust": 9
       },
-      "notebook_count": 75,
+      "notebook_count": 76,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
       ],
@@ -23320,9 +23320,9 @@
       "kernelspecs": {
         ".net-csharp": 24,
         "python3": 26,
-        "rust": 8
+        "rust": 9
       },
-      "notebook_count": 58,
+      "notebook_count": 59,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt"
       ],
@@ -27407,7 +27407,7 @@
       "package": "mapclassify",
       "version": "",
       "specs": [
-        ">=2.11"
+        ">=2.10"
       ],
       "groups": [
         "MyIA.AI.Notebooks/SciencesCalcul/Geographie"
