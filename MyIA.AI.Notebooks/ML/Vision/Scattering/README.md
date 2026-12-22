@@ -1,8 +1,8 @@
 # 05 — Wavelet Scattering : ondelettes et scattering
 
-[↑ DataScienceWithAgents](../README.md) · [Entrée : ondelettes 1D](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb)
+[↑ DataScienceWithAgents](../../DataScienceWithAgents/README.md) · [Entrée : ondelettes 1D](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb)
 
-Comment représenter un signal ou une image pour que l'essentiel tienne en peu de nombres, puis pour que deux images décalées de quelques pixels se ressemblent encore ? Cette sous-série de [DataScienceWithAgents](../README.md) répond en deux temps. Elle construit d'abord à la main la transformée en ondelettes, en une puis deux dimensions, et la transformée de scattering — la cascade ondelette, module, moyenne locale. Elle confronte ensuite ces moteurs écrits ligne à ligne aux bibliothèques de référence, sur les mêmes bancs de mesure, et referme l'arc en comparant cette représentation construite aux caractéristiques apprises par un réseau pré-entraîné.
+Comment représenter un signal ou une image pour que l'essentiel tienne en peu de nombres, puis pour que deux images décalées de quelques pixels se ressemblent encore ? Cette sous-série de [DataScienceWithAgents](../../DataScienceWithAgents/README.md) répond en deux temps. Elle construit d'abord à la main la transformée en ondelettes, en une puis deux dimensions, et la transformée de scattering — la cascade ondelette, module, moyenne locale. Elle confronte ensuite ces moteurs écrits ligne à ligne aux bibliothèques de référence, sur les mêmes bancs de mesure, et referme l'arc en comparant cette représentation construite aux caractéristiques apprises par un réseau pré-entraîné.
 
 Elle s'adresse aux étudiants en science des données, en traitement du signal et en apprentissage automatique. Les bases d'algèbre linéaire (orthonormalité, adjoint) et la transformée de Fourier discrète suffisent pour commencer ; la régression logistique sert de sonde de classification à partir du scattering. Tous les carnets sont en Python.
 
@@ -104,10 +104,10 @@ Les précisions de classification citées par la sous-série dépendent de régl
 
 ### Liens avec les autres parcours
 
-- [4.1 — Le neurone convolutif from scratch](../../Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
-- [4.3 — Transfer learning](../../Vision/CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
-- [2.3 — Régression linéaire et régression logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
-- Les séries [03-Deep-Learning](../03-Deep-Learning/README.md) et [04-Vision](../../Vision/README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
+- [4.1 — Le neurone convolutif from scratch](../CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
+- [4.3 — Transfer learning](../CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
+- [2.3 — Régression linéaire et régression logistique](../../DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
+- Les séries [03-Deep-Learning](../../DataScienceWithAgents/03-Deep-Learning/README.md) et [04-Vision](../README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
 
 ## Ressources — tous niveaux
 
