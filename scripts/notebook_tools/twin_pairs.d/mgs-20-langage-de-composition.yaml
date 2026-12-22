@@ -18,6 +18,7 @@
     carnet ; score de la composition trouvee plus de cent fois superieur a celui de la composition de depart).
     La reproduction locale du langage n'est pas un contournement du moteur : le moteur est appele a cote, et la
     reproduction sert de temoin pour mesurer ce que le langage coute et ce que le moteur economise.
+    Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy).
   known_differences:
     - "Asymetrie de pont, assumee et declaree : le jumeau Python n'invoque ni DEAP ni MetaGeneticSharp (numpy seul, aucune directive #r) ; seul le jumeau C# charge le moteur natif de la serie et mesure l'ecart avec la boucle du carnet. Le pont est l'apport propre du portage, pas une equivalence entre les deux carnets."
     - "Realisations aleatoires distinctes : les deux carnets tirent leurs compositions par le meme protocole mais avec des flux aleatoires independants, donc la composition gagnante differe d'un cote a l'autre. Aucune equivalence de composition, de score ni de courbe n'est revendiquee entre les jumeaux ; le jumeau C# l'ecrit dans ses limites."
