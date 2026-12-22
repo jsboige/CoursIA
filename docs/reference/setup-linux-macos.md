@@ -42,6 +42,7 @@ La version canon **1.0.712001** s'applique cross-OS ([décision #18766](https://
 | ML-05 | `Microsoft.ML.TimeSeries` (`ForecastBySsa`) | `sudo apt install libomp-dev` | Apple Silicon : pas pris en charge, suivre le jumeau Python ; Intel : non vérifié |
 | ML-03, exercice 5 de ML-10 | `LightGBM`, amené par `Microsoft.ML.AutoML` | `sudo apt install libgomp1` | Apple Silicon : pas de version, suivre le jumeau Python ; Intel : `brew install libomp` |
 | App-09 | `Emgu.CV` | commande ci-dessous | macOS 15 au moins ; Intel : `brew install libavif` en plus |
+| ceux qui appellent Python (`PythonNetLoader.cs`) | `pythonnet` | avec le Python du système : `sudo apt install libpython3.12` ; avec Conda ou uv : rien | rien |
 | ceux qui chargent `TorchSharp-cpu` 0.107.0 | `TorchSharp` | rien | Apple Silicon : macOS 15 au moins ; Intel : pas de version |
 
 Pour App-09, la bibliothèque d'Emgu CV est compilée pour Ubuntu 24.04 et s'appuie sur FFmpeg, GStreamer, GTK et GeoTIFF :
@@ -57,6 +58,8 @@ ldd ~/.nuget/packages/emgu.cv.runtime.mini.ubuntu-x64/4.12.0.5764/runtimes/ubunt
 ```
 
 Sous Linux ARM64, les deux paquets ML.NET et `TorchSharp` n'ont pas de version ; Emgu CV en a une (`Emgu.CV.runtime.mini.debian-arm64`), que le carnet ne charge pas. La colonne Linux a été mesurée sous Ubuntu 24.04 en exécutant ces carnets ; la colonne macOS se lit dans les bibliothèques des paquets (processeur, version minimale, dépendances), aucun Mac n'a servi à la vérifier.
+
+Le Python d'Ubuntu et de Debian fonctionne sans sa bibliothèque partagée : ni `python3` ni `python3-venv` ne l'installent, un environnement virtuel non plus. Le numéro de `libpython3.12` est celui que donne `python3 --version`.
 
 ## Python 3.10+ + Conda
 
