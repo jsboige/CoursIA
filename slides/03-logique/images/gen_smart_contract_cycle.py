@@ -1,15 +1,18 @@
-"""Genere ``smart_contract_cycle_ours.png`` : le cycle de vie d'un smart contract.
+"""Genere ``img_045.png`` : le cycle de vie d'un smart contract.
 
-Tranche T4 de l'EPIC #28828 (deck ``03-logique``). La figure qu'elle remplace,
-``img_045.png``, est une **photographie d'illustration** (banc d'essai, logo
+Tranche T4 de l'EPIC #28828 (deck ``03-logique``). Le fichier ``img_045.png``
+qu'ecrase etait une **photographie d'illustration** (banc d'essai, logo
 Bitcoin) trouvee par une recherche d'images sur le web et reprise telle quelle
 dans le PPTX source du cours : sa description PPTX dit exactement cela
 (« Resultat de recherche d'images pour "smart contract" »), et aucune source
 n'est etablie -- ni dans le depot, ni dans les metadonnees du PPTX.
 
-La remplacer par un schema de notre production, c'est appliquer le second
+L'ecraser par un schema de notre production, c'est appliquer le second
 mouvement de l'issue #28907 : la figure du deck devient reproductible depuis
-le depot, au lieu d'etre une image copiee dont l'origine reste inconnue.
+le depot, au lieu d'etre une image copiee dont l'origine reste inconnue. Le
+nom du fichier est **conserve** : le deck garde sa numerotation d'origine, et
+seule la provenance de la figure change (declaration dans
+``slides/_tools/image_provenance_declarations.tsv``).
 
 Le schema est **descriptif** : les quatre etapes sont ecrites ici, la figure
 les represente. Le code, lui, est dans les carnets de la serie
@@ -111,7 +114,7 @@ ax.text(
     color=GRIS,
 )
 
-sortie = pathlib.Path(__file__).resolve().parent / "smart_contract_cycle_ours.png"
+sortie = pathlib.Path(__file__).resolve().parent / "img_045.png"
 fig.savefig(sortie, bbox_inches="tight", facecolor="white")
 plt.close(fig)
 print(f"ecrit : {sortie}")

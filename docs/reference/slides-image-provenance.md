@@ -54,7 +54,7 @@ baseline. Mesure du 27 novembre 2026 (`git ls-tree -r` de la baseline contre l'a
 `slide_20_img_*` (deck 07), 14 retirés sans descendant (02 : 1, 08 : 3, S3 : 10).
 
 Dans l'arbre courant, `01-introduction` en manque 2, `02-resolution-problemes` en manque 1,
-`03-logique` en manque 7, `04-probabilites` en manque 46, `08-ia-generative` en manque 3,
+`03-logique` en manque 6, `04-probabilites` en manque 46, `08-ia-generative` en manque 3,
 `S3-acculturation` en manque 12 : rangs annoncés par l'inventaire qu'aucun fichier `img_NNN` ne
 porte. `rang_manquant` mesure un retrait dans l'arbre (ou un rang jamais extrait), pas une
 erreur de l'organe.
@@ -103,7 +103,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 |---|---|---|---|---|---|---|---|---|
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
 | 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
-| 03-logique | 40 | 0 | 33 | 7 | PPTX-media 37, nomme 3 | partiel (38/45) | 1 | 67 |
+| 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 47 | 47 | 0 | 0 | PPTX-media 47 | certifié | 7 | 36 |
 | 06-apprentissage | 98 | 94 | 3 | 1 | PPTX-media 97, nomme 1 | certifié | 43 | 171 |
@@ -250,7 +250,7 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 - `images/img_021.jpg` — photographie du jeu de cartes Argumentum (argumentum.games), prise par l'auteur ; remplaçable : nc
 - `images/img_027.png` — sortie de la cellule index 11 de MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb (execution_count 4) ; remplaçable : non
 - `images/img_034.png` — sortie de la cellule index 31 de MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb (execution_count 12) ; remplaçable : non
-- `images/smart_contract_cycle_ours.png` — figure generee par slides/03-logique/images/gen_smart_contract_cycle.py : cycle de vie d'un smart contract (code source, compilation, deploiement, execution) ; remplaçable : non
+- `images/img_045.png` — figure generee par slides/03-logique/images/gen_smart_contract_cycle.py : cycle de vie d'un smart contract (code source, compilation, deploiement, execution) ; remplaçable : non
 - `images/wumpus_world_ours.png` — figure generee par slides/03-logique/images/gen_wumpus_world.py : monde decrit (puits en 3-1, 3-3 et 4-4 ; wumpus en 1-3 ; or en 2-3 ; depart en 1-1), percepts derives de l'adjacence, grille tracee par matplotlib ; remplaçable : non
 
 ### 06-apprentissage — 1 image(s)

@@ -2691,7 +2691,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 
 <template #visual>
 <figure class="m-0">
-<img src="./images/smart_contract_cycle_ours.png" style="max-height:366px;width:auto;height:auto;display:block;margin:0 auto" alt="Cycle de vie d'un smart contract : code source, compilation, déploiement sur la chaîne, exécution des clauses" />
+<img src="./images/img_045.png" style="max-height:366px;width:auto;height:auto;display:block;margin:0 auto" alt="Cycle de vie d'un smart contract : code source, compilation, déploiement sur la chaîne, exécution des clauses" />
 <figcaption class="text-xs text-slate-500 mt-1 leading-snug">Schema produit par <code>gen_smart_contract_cycle.py</code> (figure du depot).</figcaption>
 </figure>
 </template>
