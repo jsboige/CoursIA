@@ -1100,18 +1100,21 @@ def test_apres_un_squash_sans_empreinte_l_attestation_reste_fabriquee(
 # --- #33360 : une fusion concurrente depasse l'attestation, `main` reste vert ----
 #
 # Meme principe que ci-dessus : un depot synthetique, le VRAI test. Un cas doit
-# prevenir ; quatre cas voisins, qui ont la meme forme (un sha que l'historique de
+# prevenir ; cinq cas voisins, qui ont la meme forme (un sha que l'historique de
 # la base ne contient pas), doivent rester rouges.
 
 def _depot_fusion_concurrente(tmp_path: Path, atteste: str = "branche",
-                              etat: str = "fusionnee") -> tuple[Path, Path]:
+                              etat: str = "fusionnee", autres: int = 1,
+                              reecrit: str | None = None) -> tuple[Path, Path]:
     """Depot ou deux PR modifient le jumeau Python, la seconde l'attestant.
 
     ``atteste`` choisit le sha cite : le blob de la tete de la branche, celui de
     son commit ``intermediaire``, ou un sha ``fabrique``. ``etat`` dit ou en est
     la PR : ``fusionnee`` dans `main` ; ``ouverte``, HEAD etant son commit de
     fusion comme ``refs/pull/N/merge`` en CI ; ``essai``, HEAD etant son squash
-    joue d'avance sur `main`, qui ne le porte pas encore.
+    joue d'avance sur `main`, qui ne le porte pas encore. ``autres`` compte les PR
+    passees entre-temps sur le meme carnet : l'ancetre commun recule d'autant.
+    ``reecrit`` nomme le sha qu'un commit pose apres coup dans l'attestation.
     Rend (racine du depot, repertoire du registre).
     """
     import subprocess
@@ -1154,18 +1157,21 @@ def _depot_fusion_concurrente(tmp_path: Path, atteste: str = "branche",
             "intermediaire": _git("rev-parse", f"HEAD:{_SQ_PY}")}
     _commit("version finale", {_SQ_PY: _carnet_json(cellules[:4] + ["Version finale"])})
     shas["branche"] = _git("rev-parse", f"HEAD:{_SQ_PY}")
-    _commit("attestation", {
-        f"{_SQ_REGISTRY}/pair-x/0001-2026-12-21-lane.yaml":
-            "date: '2026-12-21'\nby: lane\n"
-            f"python_sha: {shas[atteste]}\n"
-            f"csharp_sha: {_git('rev-parse', 'HEAD:' + _SQ_CS)}\n"
-            f"content_python_sha: {_content_sha(repo, _SQ_PY, 'HEAD')}\n"
-            f"content_csharp_sha: {_content_sha(repo, _SQ_CS, 'HEAD')}\n",
-    })
+    audit = f"{_SQ_REGISTRY}/pair-x/0001-2026-12-21-lane.yaml"
+    attestation = (
+        "date: '2026-12-21'\nby: lane\n"
+        f"python_sha: {shas[atteste]}\n"
+        f"csharp_sha: {_git('rev-parse', 'HEAD:' + _SQ_CS)}\n"
+        f"content_python_sha: {_content_sha(repo, _SQ_PY, 'HEAD')}\n"
+        f"content_csharp_sha: {_content_sha(repo, _SQ_CS, 'HEAD')}\n"
+    )
+    _commit("attestation", {audit: attestation})
 
     # Entre-temps `main` a recu l'autre PR, qui touche le debut du meme carnet.
     _git("checkout", "-q", "main")
-    _commit("autre PR", {_SQ_PY: _carnet_json(["# Titre", "Lien Rust"] + cellules[2:])})
+    for n in range(autres):
+        _commit(f"autre PR {n}", {
+            _SQ_PY: _carnet_json(["# Titre", f"Lien Rust {n}"] + cellules[2:])})
     if etat != "fusionnee":
         _git("checkout", "-q", "-b", "a-part")
     if etat == "ouverte":
@@ -1173,6 +1179,9 @@ def _depot_fusion_concurrente(tmp_path: Path, atteste: str = "branche",
     else:
         _git("merge", "-q", "--squash", "branche")
         _git("commit", "-q", "-m", "squash de la PR")
+    if reecrit:
+        _commit("attestation reecrite sur place",
+                {audit: attestation.replace(shas[atteste], shas[reecrit])})
     _git("branch", "-q", "-D", "branche")
     return repo, repo / _SQ_REGISTRY
 
@@ -1185,13 +1194,15 @@ def _brancher_sur(monkeypatch, repo: Path, registre: Path) -> None:
     )
 
 
+@pytest.mark.parametrize("autres", [1, 2], ids=["une-autre-pr", "deux-autres-pr"])
 def test_une_attestation_depassee_par_une_fusion_concurrente_previent(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, autres
 ):
     """`main` porte un blob que personne n'a atteste, et l'attestation cite le
     blob exact de sa branche : avertissement qui nomme la paire, le commit et le
-    geste, pas un rouge sur toutes les PR."""
-    repo, registre = _depot_fusion_concurrente(tmp_path)
+    geste, pas un rouge sur toutes les PR. Avec deux autres PR passees entre-temps,
+    l'ancetre commun est le DEUXIEME blob anterieur, pas le premier."""
+    repo, registre = _depot_fusion_concurrente(tmp_path, autres=autres)
     # Le cas est bien celui-la : sha absent de l'historique, contenu different.
     dernier = _latest_audit(load_registry(registre)[0])
     path_blobs, blob_paths = _build_blob_history(repo)
@@ -1213,13 +1224,16 @@ def test_une_attestation_depassee_par_une_fusion_concurrente_previent(
     {"atteste": "intermediaire"},
     {"etat": "ouverte"},
     {"etat": "essai"},
-], ids=["sha-fabrique", "commit-intermediaire-de-branche", "pr-ouverte", "squash-d-essai"])
+    {"atteste": "intermediaire", "reecrit": "branche"},
+], ids=["sha-fabrique", "commit-intermediaire-de-branche", "pr-ouverte",
+        "squash-d-essai", "sha-pose-apres-coup"])
 def test_les_voisins_de_l_attestation_depassee_restent_rouges(
     tmp_path, monkeypatch, cas
 ):
     """Temoins negatifs : un sha invente, un sha de commit intermediaire (perdu
-    au squash) et une attestation deja depassee dans la PR qui l'apporte, vue par
-    la CI ou par un squash d'essai avant la fusion."""
+    au squash), une attestation deja depassee dans la PR qui l'apporte, vue par
+    la CI ou par un squash d'essai avant la fusion, et un sha de branche ecrit
+    apres coup : sur `main`, on n'atteste plus que le carnet de `main`."""
     repo, registre = _depot_fusion_concurrente(tmp_path, **cas)
     _brancher_sur(monkeypatch, repo, registre)
     with pytest.raises(AssertionError, match="jamais apparu.*python_sha"):
