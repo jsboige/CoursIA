@@ -87,11 +87,11 @@ Recouvrements (carnets cités par deux CSV, cellules de même clé
 **Affectation** :
 - `search-applications` est le pivot de `Part3-Cas-pratiques` (nom descriptif
   conservé).
-- `search-part3` couvre 15 carnets de la même série. Ses 627 cellules figurent
-  toutes dans `search-applications` ; à la rédaction, 623 lignes sont identiques
-  et 4 (`App-22-AlgorithmSelection-CSharp`) diffèrent par le texte pivot et ses
-  hashs, la version de `search-applications` étant celle qui suit le carnet. Le
-  recouvrement est déclaré tel quel, aucune ligne n'est retirée.
+- `search-part3` couvre une partie des carnets de la même série. Ses cellules
+  figurent toutes dans `search-applications`, à l'identique sauf pour
+  `App-22-AlgorithmSelection-CSharp`, où le texte pivot et ses hashs diffèrent
+  sur quelques lignes : la version de `search-applications` est celle qui suit
+  le carnet. Le recouvrement est déclaré tel quel, aucune ligne n'est retirée.
 
 ## Ru-orphelins (résorption, Epic #10038 §4 D3)
 
