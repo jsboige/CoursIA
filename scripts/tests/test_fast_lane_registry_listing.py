@@ -1,7 +1,7 @@
 """Le registre de la voie rapide se LIT depuis la ligne de commande (#29036).
 
 `python scripts/ci/fast_lane_registry.py` doit lister les gardes : nom,
-statut (bloquant ou conseil), fichier de tranche et argv. Le conseil du
+statut (bloquant, ombre ou conseil), fichier de tranche et argv. Le conseil du
 census de prose (`check_prose_walls`, non bloquant) doit y figurer.
 
 Garde-fou : l'import du module ne doit rien ecrire sur la sortie standard.
@@ -51,10 +51,21 @@ def test_conseil_prose_walls_est_non_bloquant_et_cite_sa_tranche():
 def test_une_ligne_par_garde_et_total_coherent():
     res = _executer_module()
     entetes = [ligne for ligne in res.stdout.splitlines()
-               if ligne.startswith(("bloquant", "conseil"))]
+               if ligne.startswith(("bloquant", "ombre", "conseil"))]
     attendu = sum(len(getattr(reg, g)) for g in reg._REQUIRED_GROUPS)
     assert len(entetes) == attendu
     assert f"{attendu} gardes" in res.stdout
+
+
+def test_garde_en_ombre_nest_pas_compte_bloquant():
+    """`blocking=True` sans absorption : conclusion neutre, donc `ombre`."""
+    gardes = [garde for _, garde, _ in reg.lister_gardes()]
+    ombres = [g for g in gardes if g.blocking and not g.absorbed]
+    assert ombres, "plus aucun garde en ombre : retirer ce statut"
+    assert {reg.statut_affiche(g) for g in ombres} == {"ombre"}
+    bloquants = sum(g.blocking and g.absorbed for g in gardes)
+    assert f"({bloquants} bloquants, {len(ombres)} en ombre, " in (
+        _executer_module().stdout)
 
 
 def test_import_du_module_est_muet():

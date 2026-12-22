@@ -689,20 +689,26 @@ def lister_gardes() -> list:
             for garde in _LOADED[g]]
 
 
-def main(argv=None) -> int:
-    """Affiche les gardes du registre : statut, fichier de tranche, nom, argv.
+def statut_affiche(garde: Guard) -> str:
+    """`bloquant`, `ombre` (blocking declare mais non absorbe : sans effet) ou `conseil`."""
+    if not garde.blocking:
+        return "conseil"
+    return "bloquant" if garde.absorbed else "ombre"
 
-    Statut `bloquant` ou `conseil` (garde `blocking=False`). Sortie 0 : la
-    liste est un outil de lecture, pas un verdict.
+
+def main() -> int:
+    """Affiche les gardes : statut, fichier de tranche, groupe, nom, argv.
+
+    Sortie 0 : la liste est un outil de lecture, pas un verdict.
     """
     lignes = lister_gardes()
-    for groupe, garde, fichier in lignes:
-        statut = "bloquant" if garde.blocking else "conseil"
+    statuts = [statut_affiche(garde) for _, garde, _ in lignes]
+    for statut, (groupe, garde, fichier) in zip(statuts, lignes):
         print(f"{statut:<9} {fichier:<26} {groupe:<22} {garde.name}")
         print(f"          argv: {' '.join(garde.argv)}")
-    bloquants = sum(1 for _, g, _ in lignes if g.blocking)
-    print(f"{len(lignes)} gardes ({bloquants} bloquants, "
-          f"{len(lignes) - bloquants} conseils)")
+    print(f"{len(lignes)} gardes ({statuts.count('bloquant')} bloquants, "
+          f"{statuts.count('ombre')} en ombre, "
+          f"{statuts.count('conseil')} conseils)")
     return 0
 
 
