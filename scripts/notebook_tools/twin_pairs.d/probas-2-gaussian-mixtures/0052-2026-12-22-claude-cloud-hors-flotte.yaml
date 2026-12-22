@@ -1,8 +1,8 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 821390b1d4e857ef8b2b8622f4f9d39021dbce94
+python_sha: 51ec5da7325cbedf42395e456671022237cd0424
 csharp_sha: adf61c6b841e3fbcbff7bbc63c0756a3f0a91c99
-content_python_sha: f427fc34c675114b959dd0246c2005a93956c083f9557d87f12c8e701736adb0
+content_python_sha: de9f0bb224cccca779dd946eac206df4617da871855f4dfdf3c78e77a0050bbd
 content_csharp_sha: 0adcfa0a453ed952242350a107d28c405232c36f13d2fe31d8e5e40e21ebf80a
 reason: Corrections cote PyMC (etiquettes moyennees sans tri, conjugaison jointe,
   role de la troncature, fourchette de probabilite) ; le carnet C# aligne deja les

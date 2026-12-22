@@ -1,8 +1,8 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 659a0a2c8d6a8a71eb3d8bb3ce7a323cdd39575e
+python_sha: f6c55be34c9fe10fb74307c5bf932d40e570a648
 csharp_sha: ad748c13213bc0b2c949b5f076bd9b5ae35b0fdb
-content_python_sha: 74c2fa4cff82cc2b095eae7bd9613053bd1987b9459e59a6639f40f06692455c
+content_python_sha: 77d9ab069f31b5ee5858de18a769f20535342b43273acacf2b0633a24af08dfd
 content_csharp_sha: 17af2de81c8dca11353c4da14951ac7a45316df426eda04b55aeda647c891e9b
 reason: Corrections cote PyMC (exemple des huit ecoles en entonnoir, divergences NUTS,
   modele de l exercice final, argument draws) ; le carnet C# debogue avec EP et VMP,
