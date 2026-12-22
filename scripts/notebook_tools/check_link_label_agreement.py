@@ -49,10 +49,10 @@ Troisieme chemin, depuis #33251 : l'**ancienne numeration decimale** (`2.5b-`,
 libelle qui cite un carnet sous son ancien nom (`2.5b-Calibration-Probabilites`
 vers `MLC-05b-...`) etait invisible. Borne au motif de l'issue
 `<n>.<n><lettre ?>-<Mot>-<Mot>` (majuscule apres le tiret) pour ne pas rouvrir
-les faux positifs de #31857. Sur `main` cette voie ne produit rien : les
-libelles anciens y pointent encore des cibles anciennes (`target_id` rend
-None) ; elle s'arme pour les tranches de renommage, ou le href suit le
-renommage et le libelle reste a l'ancien nom (le defaut #13645).
+les faux positifs de #31857. Sur `main` (7d99b871), cette voie signale 3
+libelles `2.3d-Modele-Gaussien` du trio MLC-03c, dont la correction attend
+#32071/#32112 ; les autres libelles anciens pointent des cibles anciennes
+(`target_id` rend None).
 
 La population mesuree au 2026-11-06 sur `origin/main` est de **84** findings
 (contre 1 avant l'elargissement) : la classe dominante est celle du reclass
@@ -125,7 +125,7 @@ ID_IN_LABEL_RE = re.compile(
 # `<n>.<n><lettre ?>-<Mot>-<Mot>` (majuscule apres le tiret, d'ou l'absence de
 # re.I sur les mots) : une version (`1.2.3`), une date (`2024-01`) ou un titre
 # d'un seul mot ne portent pas ce motif. La cible est de toute facon deja
-# filteree par LINK_RE (`.ipynb`) puis par target_id (convention nouvelle).
+# filtree par LINK_RE (`.ipynb`) puis par target_id (un `-NN[l]-` dans le nom).
 OLD_ID_IN_LABEL_RE = re.compile(
     r"\b(?P<oid>\d{1,3}\.\d{1,3}[a-zA-Z]?)-(?P<w1>[A-Z][A-Za-z]*)-(?P<w2>[A-Z][A-Za-z]*)"
 )
@@ -468,6 +468,10 @@ SELF_TEST_CASES = [
      "#33251 ancienne numeration decimale -- doit ROUGIR"),
     ("[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
      "#33251 version a trois segments -- doit passer"),
+    ("[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+     "#33251 version et titre d'un mot -- doit passer"),
+    ("[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+     "#33251 version et titre en minuscules -- doit passer"),
 ]
 
 

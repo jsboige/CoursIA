@@ -502,13 +502,11 @@ def test_old_numbering_label_fires_and_product_witnesses_stay_silent():
     """#33251: the widening fires on the old decimal label and leaves the
     #31857 product-name witnesses silent -- both acceptance cases in one test.
 
-    Measured on `main` 2026-12-21: the old decimal labels of `02-ML-Cours`
-    (`2.5b-Calibration-Probabilites`, ...) all point at old-format targets, so
-    `target_id` returns None and the guard stays silent there. The widening
-    arms the guard for the rename tranches, where the href follows and the
-    label keeps the old name -- the #13645 defect. The bound is the issue's
-    `<n>.<n><lettre ?>-<Mot>-<Mot>` (capital after the hyphen): a version
-    (`1.2.3`), a date (`2024-01`) or a one-word title carry no such pattern.
+    Sur `main` (7d99b871), les libelles decimaux anciens de `02-ML-Cours`
+    pointent vers des cibles anciennes, sauf les trois `2.3d-Modele-Gaussien`
+    du trio MLC-03c : ils pointent deja vers MLC-03d et sont signales.
+    La borne `<n>.<n><lettre ?>-<Mot>-<Mot>` exclut notamment les versions,
+    dates et titres d'un seul mot.
     """
     # (1) flag: an old decimal label naming a renamed target must fire.
     src = "[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)"
@@ -530,6 +528,8 @@ def test_version_and_date_labels_stay_silent():
     """#33251 bound: a three-segment version and a date are not notebook ids."""
     for src in (
         "[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)",
         "[2024-01-Donnees](ICT-15j-NerveDiscriminant-Python.ipynb)",
     ):
         assert organ.check_text(src, "<test>", {"ict"}) == [], src
