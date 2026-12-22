@@ -1651,6 +1651,233 @@
         "398fd567-9d7a-5f7c-b791-bceb717ea568"
       ],
       "matches": []
+    },
+    {
+      "id": "a1803fa2-2659-4991-8412-6249026b85a2",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-resolution-exacte-systeme-exposants",
+      "decimal_path": "6.8",
+      "depth": 1,
+      "label_fr": "Résolution exacte d'un système d'exposants",
+      "label_en": "Exact resolution of an exponent system",
+      "definition_fr": "Pour une forme F = k ρ^a v^b L^c, les exposants inconnus sont résolus par élimination de Gauss-Jordan en fractions exactes : la solution (a, b, c) = (1, 2, 2) donne F ∝ ρ v² L² et se vérifie par les trois équations scalaires écrites base par base. Le solveur rend la solution, le rang et le nombre de degrés de liberté.",
+      "definition_en": "For a form F = k ρ^a v^b L^c, the unknown exponents are solved by Gauss-Jordan elimination in exact fractions: the solution (a, b, c) = (1, 2, 2) yields F ∝ ρ v² L² and is checked against the three scalar equations written base by base. The solver returns the solution, the rank and the number of degrees of freedom.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "3dd1f325"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "87a01b97"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "1069a6ac"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445"
+      ],
+      "matches": []
+    },
+    {
+      "id": "200e07cb-7919-467f-b342-112e6c843b34",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-degre-liberte-rang-inferieur",
+      "decimal_path": "6.9",
+      "depth": 1,
+      "label_fr": "Degré de liberté quand le rang est inférieur au nombre d'inconnues",
+      "label_en": "Degree of freedom when the rank is below the number of unknowns",
+      "definition_fr": "Avec deux longueurs L et L' et l'accélération g, le système d'exposants a un rang de 2 pour 3 inconnues : il reste un degré de liberté. Deux solutions de même dimension — un temps — diffèrent par le partage de la puissance entre L et L' : les dimensions disent qu'un produit a la bonne dimension, pas quelles grandeurs portent l'échelle ; choisir est une hypothèse physique.",
+      "definition_en": "With two lengths L and L' and the acceleration g, the exponent system has rank 2 for 3 unknowns: one degree of freedom remains. Two solutions of the same dimension — a time — differ by how the power is shared between L and L': the dimensions say that a product has the right dimension, not which quantities carry the scale; choosing is a physical hypothesis.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "1069a6ac"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "87a01b97"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "a1803fa2-2659-4991-8412-6249026b85a2",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d7dce4f9-86a5-4c76-b2f3-cee2af64b286",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-rang-matrice-compte-groupes",
+      "decimal_path": "6.10",
+      "depth": 1,
+      "label_fr": "Rang de la matrice des dimensions et compte des groupes",
+      "label_en": "Rank of the dimension matrix and count of the groups",
+      "definition_fr": "Le rang exact de la matrice des exposants, calculé en fractions, fixe le nombre de groupes sans dimension : n grandeurs et r degrés de liberté dimensionnels donnent un espace de groupes de dimension n − r, et une base de cet espace est tous les groupes possibles. Pour F, ρ, v, L et μ, le rang vaut 3 pour 5 grandeurs : Π₁ et Π₂ sont indépendants et en forment une base, il n'existe pas d'autre groupe. L'exercice 4 demande de compter les groupes d'un autre jeu de grandeurs.",
+      "definition_en": "The exact rank of the exponent matrix, computed in fractions, fixes the number of dimensionless groups: n quantities and r dimensional degrees of freedom give a group space of dimension n − r, and a basis of this space is all the possible groups. For F, ρ, v, L and μ, the rank is 3 for 5 quantities: Π₁ and Π₂ are independent and form a basis, no other group exists. Exercise 4 asks to count the groups of another set of quantities.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "ff5dbeb3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "a8a8d7f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "b31477dc"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "2faaa999-637e-5d6d-937f-bf0cb9a3c598"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ee82930c-7cff-430d-8215-b21f527568cf",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-grandeur-ajoutee-degre-liberte",
+      "decimal_path": "6.11",
+      "depth": 1,
+      "label_fr": "Ajouter une grandeur n'ajoute un groupe que si elle ajoute un degré de liberté",
+      "label_en": "Adding a quantity adds a group only if it adds a degree of freedom",
+      "definition_fr": "Pour le jeu vitesse, pression, masse volumique et tension superficielle, passer de trois à quatre grandeurs ne change pas le nombre de groupes : il reste 1, car le rang passe de 2 à 3. Le groupe trouvé a un exposant nul pour la tension superficielle : une grandeur peut entrer dans la liste sans figurer dans le résultat.",
+      "definition_en": "For the set speed, pressure, density and surface tension, going from three to four quantities does not change the number of groups: it stays 1, because the rank goes from 2 to 3. The group found has a zero exponent for surface tension: a quantity can enter the list without appearing in the result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "a8a8d7f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "ff5dbeb3"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "d7dce4f9-86a5-4c76-b2f3-cee2af64b286"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0985ae07-4f2c-4649-87d8-7cc757b129bf",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-similitude-geometrique-invariants",
+      "decimal_path": "6.12",
+      "depth": 1,
+      "label_fr": "Similitude géométrique : groupes sans dimension invariants",
+      "label_en": "Geometric similarity: dimensionless groups are invariant",
+      "definition_fr": "Une similitude est une transformation qui conserve l'aspect d'un système : sous une similitude géométrique de facteur λ — L et v multipliés par λ, la viscosité μ par λ² — le nombre de Reynolds et Π₁ restent inchangés. Contre-témoin : multiplier la longueur seule change Re et donne un rapport de forces qui n'est ni λ⁴ ni une puissance simple de λ, marque d'une transformation qui n'est pas une similitude.",
+      "definition_en": "A similarity is a transformation that preserves the aspect of a system: under a geometric similarity of factor λ — L and v multiplied by λ, the viscosity μ by λ² — the Reynolds number and Π₁ remain unchanged. Counter-witness: multiplying the length alone changes Re and gives a force ratio that is neither λ⁴ nor a simple power of λ, the mark of a transformation that is not a similarity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "74392e4d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "3655a83c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "a8a8d7f3"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "2faaa999-637e-5d6d-937f-bf0cb9a3c598",
+        "d7dce4f9-86a5-4c76-b2f3-cee2af64b286"
+      ],
+      "matches": []
+    },
+    {
+      "id": "48686e1b-847c-49e9-868e-c220ac3980dc",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-loi-echelle-force-lambda-quatre",
+      "decimal_path": "6.13",
+      "depth": 1,
+      "label_fr": "Loi d'échelle : force en λ⁴, période en √λ",
+      "label_en": "Scaling law: force in λ⁴, period in √λ",
+      "definition_fr": "Sous la similitude géométrique de facteur λ, la relation Π₁ = f(Π₂) impose une loi d'échelle : le rapport des forces de traînée vaut exactement λ⁴, et la période du modèle de pendule, d'exposant 1/2, est multipliée par √λ. L'exercice 6 demande la transformation de (L, g) qui laisse la période inchangée, puis le rapport des périodes quand L est multipliée par 10.",
+      "definition_en": "Under the geometric similarity of factor λ, the relation Π₁ = f(Π₂) imposes a scaling law: the ratio of drag forces is exactly λ⁴, and the period of the pendulum model, of exponent 1/2, is multiplied by √λ. Exercise 6 asks for the transformation of (L, g) that leaves the period unchanged, then for the period ratio when L is multiplied by 10.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "74392e4d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "3655a83c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "7c8aa384"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "0985ae07-4f2c-4649-87d8-7cc757b129bf",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3982e3d6-47c3-4b1a-b8b7-2e79701a7dc3",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-audit-dimensionnel-accepte-refuse",
+      "decimal_path": "6.14",
+      "depth": 1,
+      "label_fr": "Audit dimensionnel : accepter ou refuser en nommant les dimensions",
+      "label_en": "Dimensional audit: accept or refuse while naming the dimensions",
+      "definition_fr": "Un vérificateur accepte une expression si la dimension de son produit de puissances est exactement celle attendue, et la refuse sinon en nommant la dimension obtenue et la dimension attendue. Six expressions homogènes sont acceptées (E = m c², p = F / S, P = F v, τ = F d, Ec = m v², F = ρ v² L²) et trois sont refusées : F = ρ v L (viscosité), P = F / t, p = F L (couple). L'exercice 5 demande d'auditer quatre autres expressions.",
+      "definition_en": "A checker accepts an expression when the dimension of its power product is exactly the expected one, and refuses it otherwise, naming the dimension obtained and the expected one. Six homogeneous expressions are accepted (E = m c², p = F / S, P = F v, τ = F d, Ec = m v², F = ρ v² L²) and three are refused: F = ρ v L (viscosity), P = F / t, p = F L (torque). Exercise 5 asks to audit four other expressions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "5c19de1d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "b5cde933"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "c4b0973b"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "6720dd07-83a2-5a03-b54d-79a30906097b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "25df46bf-e1c3-4f8d-bf30-5d56bb6d8512",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-audit-forme-pas-verite",
+      "decimal_path": "6.15",
+      "depth": 1,
+      "label_fr": "Un audit dimensionnel vérifie la forme d'une loi, pas sa vérité",
+      "label_en": "A dimensional audit checks the form of a law, not its truth",
+      "definition_fr": "Un audit dimensionnel ne valide pas une loi : il vérifie qu'une expression a la forme d'une loi. La fonction f de Π₁ = f(Π₂), le facteur numérique, le régime et les données restent hors de sa portée — deux modèles de traînée aux dimensions identiques et aux prédictions différentes le montrent.",
+      "definition_en": "A dimensional audit does not validate a law: it checks that an expression has the form of a law. The function f of Π₁ = f(Π₂), the numerical factor, the regime and the data remain beyond its reach — two drag models with identical dimensions and different predictions show it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "b5cde933"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "0c779121"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "3982e3d6-47c3-4b1a-b8b7-2e79701a7dc3",
+        "09a47e1d-2cbc-5cbb-936a-05b0682966c8",
+        "4eee9bb3-683e-5967-b47a-0e2d81e61f5d"
+      ],
+      "matches": []
     }
   ]
 }
