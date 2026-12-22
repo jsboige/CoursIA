@@ -2,7 +2,7 @@
 """Portes de workflow absorbees par la voie rapide dont le verdict tenait a du shell (#25510).
 
 La plupart des gardes absorbes (`scripts/ci/fast_lane.py`) sont une commande :
-leur argv va tel quel au registre. Six portes n'etaient pas dans ce cas -- leur
+leur argv va tel quel au registre. Sept portes n'etaient pas dans ce cas -- leur
 workflow enchainait deux organes, relisait un rapport JSON, ou traduisait un code
 de sortie en avertissement. Recopier ce shell dans l'argv est impossible, et
 l'abandonner perdrait un verdict. Ce script porte ces traductions, une
@@ -11,6 +11,7 @@ sous-commande par porte :
 | Sous-commande | Workflow d'origine | Ce que le shell faisait |
 |---|---|---|
 | `twin-attestation-name` | `twin-attestation-name-guard.yml` | plafond de 150 caracteres par composant de chemin sous `twin_pairs.d/`, lu dans l'arbre committe |
+| `twin-attestation-orphan` | `twin-attestation-orphan-gate.yml` | rapport JSON illisible = rouge AVANT de lire le code 2 ; JSON lisible et code 2 = avertissement |
 | `twin-index-collision` | `twin-index-collision-gate.yml` | revendications des PR ouvertes (best effort), puis collision d'index base x tete |
 | `new-notebook-ids` | `notebook-ids-gate.yml` | diff avec renommages, filtre « introduit par la PR », cliquet des identifiants |
 | `kernel-drift` | `notebook-kernel-drift-guard.yml` | corps de la PR passe a l'organe par `PR_BODY_FILE` |
@@ -155,6 +156,57 @@ def report_twin_index(rc: int, stdout: str, stderr: str) -> int:
         say(f"  geste : {reason.get('gist', '')}")
     say("Correctif : un `git mv` PUR suffit (aucun contenu a toucher, aucune re-execution) -- "
         "renumeroter le fichier de la tete vers le premier index libre de la paire.")
+    return 1
+
+
+# ---------------------------------------------------------------------------
+# twin-attestation-orphan
+# ---------------------------------------------------------------------------
+def gate_twin_attestation_orphan(args: argparse.Namespace) -> int:
+    say(f"Twin attestation orphan : base={args.base}  head={args.head}")
+    gate = run(organ(
+        _CI / "check_twin_attestation_orphans.py",
+        "--base", args.base, "--head", args.head, "--gate", "--json",
+    ))
+    return report_twin_orphans(gate.returncode, gate.stdout, gate.stderr)
+
+
+def report_twin_orphans(rc: int, stdout: str, stderr: str) -> int:
+    """Verdict de la porte des attestations orphelines, dans l'ordre du workflow d'origine.
+
+    Le rapport est lu AVANT le code de sortie : l'organe rend 2 sans aucun JSON
+    quand une attestation est malformee (YAML en forme de liste, par exemple),
+    et ce cas etait rouge. Seul un rapport lisible accompagne d'un code 2 laisse
+    la porte sans se prononcer.
+    """
+    if stderr.strip():
+        say("Diagnostics de l'organe (stderr) :")
+        say(stderr.strip())
+    try:
+        data = json.loads(stdout)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        say("::error title=Twin attestation orphan report unparseable::Rapport JSON illisible "
+            f"(rc={rc}). Fin de la sortie : {stdout[-400:]!r}")
+        return 1
+    if rc == 2:
+        say("::warning title=Twin attestation orphan gate indeterminate::L'organe n'a pas pu "
+            "lire son entree (rc=2) : la porte ne se prononce pas.")
+        return 0
+    orphelines = data.get("orphelines") or []
+    if not data.get("gate_fail"):
+        say("Aucune attestation orpheline introduite par cette revision "
+            f"(base={data.get('base')}, head={data.get('head')}, "
+            f"attestations examinees={data.get('examines')}).")
+        return 0
+    say(f"::error title=Twin attestation orpheline::Cette PR INTRODUIT {len(orphelines)} "
+        "attestation(s) de parite orpheline(s) : le blob atteste n'existe ni sur la base ni a "
+        "la tete de la revision, il n'arrivera donc jamais sur `main`.")
+    for element in orphelines:
+        say(f"- {element.get('attestation')} : {element.get('cle')}={element.get('sha')}")
+    say("Geste : attestation orpheline apres squash : retirer, ou resceller en derniere "
+        "operation (apres la derniere modification du carnet).")
     return 1
 
 
@@ -330,6 +382,11 @@ def build_parser() -> argparse.ArgumentParser:
     gates = parser.add_subparsers(dest="gate", required=True)
 
     gates.add_parser("twin-attestation-name").set_defaults(func=gate_twin_attestation_name)
+
+    orphan = gates.add_parser("twin-attestation-orphan")
+    orphan.add_argument("--base", required=True)
+    orphan.add_argument("--head", required=True)
+    orphan.set_defaults(func=gate_twin_attestation_orphan)
 
     index = gates.add_parser("twin-index-collision")
     index.add_argument("--base", required=True)

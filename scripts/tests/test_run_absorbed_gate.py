@@ -113,6 +113,52 @@ def test_revendications_lues_sont_transmises(monkeypatch) -> None:
     assert "--open-claims" in appels[1]
 
 
+# --- twin-attestation-orphan -------------------------------------------------
+@pytest.mark.parametrize(("rc", "sortie", "attendu"), [
+    (0, json.dumps({"gate_fail": False, "examines": 1}), 0),
+    (1, json.dumps({"gate_fail": True, "orphelines": [
+        {"attestation": "a/0001-x.yaml", "cle": "python_sha", "sha": "f" * 40}]}), 1),
+    # Rapport lisible et code 2 : la porte ne se prononce pas, elle avertit.
+    (2, json.dumps({"gate_fail": False}), 0),
+    # Code 2 SANS rapport : c'est l'attestation malformee, rouge comme a l'origine.
+    (2, "", 1),
+    (0, "Traceback", 1),
+    (0, "[]", 1),
+])
+def test_orphelines_lisent_le_rapport_avant_le_code(rc: int, sortie: str, attendu: int) -> None:
+    assert gate.report_twin_orphans(rc, sortie, "") == attendu
+
+
+def _depot_d_attestation(repo: Path, attestation: str) -> tuple[str, str]:
+    """Base vide, puis une tete qui ajoute une paire et son attestation."""
+    git(repo, "init", "-q")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "base")
+    base = git(repo, "rev-parse", "HEAD")
+    registre = repo / "scripts" / "notebook_tools" / "twin_pairs.d"
+    (registre / "paire").mkdir(parents=True)
+    (registre / "paire.yaml").write_text(
+        "- python: a.ipynb\n  csharp: b.ipynb\n", encoding="utf-8")
+    (registre / "paire" / "0001-scelle.yaml").write_text(attestation, encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "tete")
+    return base, git(repo, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize(("attestation", "attendu"), [
+    # Une attestation en forme de LISTE : l'organe rend 2 sans aucun JSON.
+    ("- python_sha: abc\n", 1),
+    ("note: rien a sceller\n", 0),
+])
+def test_orphelines_attestation_malformee_rougit(tmp_path: Path, monkeypatch, capsys,
+                                                 attestation: str, attendu: int) -> None:
+    pytest.importorskip("yaml")
+    base, tete = _depot_d_attestation(tmp_path, attestation)
+    monkeypatch.chdir(tmp_path)
+    assert gate.main(["twin-attestation-orphan", "--base", base, "--head", tete]) == attendu
+    sortie = capsys.readouterr().out
+    assert ("Twin attestation orphan report unparseable" in sortie) is bool(attendu)
+
+
 # --- new-notebook-ids --------------------------------------------------------
 def _ids(monkeypatch, *reponses: subprocess.CompletedProcess[str]) -> int:
     suite = iter(reponses)

@@ -289,19 +289,34 @@ def _absorbed_guard() -> dict:
 
 
 def test_guard_reads_the_live_body():
-    """Editer le corps ne relance plus la garde ; un rejeu doit donc le relire.
+    """Ajouter `## Diagnostic derive` au corps rejoue la garde sur ce corps-la.
 
-    Le workflow autonome ecoutait `edited` pour que l'exemption `## Diagnostic
-    derive`, ajoutee apres coup, soit vue. Dans la voie rapide, le corps est lu par
-    l'API a l'EXECUTION (#15697) : rejouer le job « Always-on guards » suffit, et
-    la garde doit recevoir ce corps-la, pas celui de l'evenement.
+    Le workflow autonome ecoutait `edited` pour que l'exemption, ajoutee apres
+    coup, soit vue. La garde tourne donc dans la voie du CORPS (`body_lane`), que
+    porte `always-on-guards-edited.yml` : il ecoute `edited`, son job admet une
+    edition du corps, et son etape « Body live » (#15697) exporte le corps lu par
+    l'API AVANT de lancer la voie, qui le passe au garde par `{pr_body_file}`
+    (`test_fast_lane_body_lane.py` suit ce corps jusqu'au fichier).
     """
     guard = _absorbed_guard()
     assert guard["blocking"]
+    assert guard["body_lane"] is True
     assert guard["argv"][guard["argv"].index("--body-file") + 1] == "{pr_body_file}"
-    umbrella = (Path(__file__).resolve().parents[3] / ".github" / "workflows"
-                / "always-on-guards.yml").read_text(encoding="utf-8")
-    assert "Body live : lecture API a l'execution (#15697)" in umbrella
+
+    yaml = pytest.importorskip("yaml")
+    host = yaml.safe_load(
+        (Path(__file__).resolve().parents[3] / ".github" / "workflows"
+         / "always-on-guards-edited.yml").read_text(encoding="utf-8"))
+    # PyYAML lit la cle `on:` comme le booleen True.
+    assert "edited" in host[True]["pull_request"]["types"]
+    (job,) = host["jobs"].values()
+    assert "github.event.changes.body != null" in job["if"]
+    runs = [str(step.get("run", "")) for step in job["steps"]]
+    names = [step.get("name", "") for step in job["steps"]]
+    live = names.index("Body live : lecture API a l'execution (#15697)")
+    (lane,) = [i for i, run in enumerate(runs) if "fast_lane.py --body-lane" in run]
+    assert "PR_BODY<<" in runs[live] and "GITHUB_ENV" in runs[live]
+    assert live < lane, "le corps doit etre lu avant que la voie ne le passe au garde"
 
 
 def test_workflow_defines_pr_body_env():

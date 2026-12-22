@@ -60,7 +60,11 @@ on:
     # always-on-guards-body.yml, et ne doivent plus revenir ici sur AUCUN
     # evenement : un rouge de body leve par une edition seule (sans push) doit
     # laisser le verdict de contenu intact (coordinateur, review #22333).
-    types: [ opened, synchronize, reopened ]
+    # `ready_for_review` (#25510) : une PR brouillon ouverte sur une autre branche, recalee
+    # sur `main` (un `edited`, que ce workflow n'ecoute pas) puis marquee prete, n'emet ni
+    # `opened` ni `synchronize` vers `main` -- sans ce type, aucune des gardes de contenu ne
+    # tournerait sur sa tete, et rien ne serait rouge.
+    types: [ opened, synchronize, reopened, ready_for_review ]
     # PAS de `paths:` ici -- cf en-tete + regle 2 d'#10045 + #13232.
   # PAS de `pull_request_review` ici : c'est un declencheur fork-reachable
   # (FORK_REACHABLE_TRIGGERS, #14201 tranche 2), interdit sur un runner

@@ -19,14 +19,17 @@ name: Always-on guards -- edited
 # DEPUIS #25510 (tranche 61), ce job porte aussi les gardes de la VOIE RAPIDE
 # dont le verdict depend du corps de la PR (`body_lane: true` dans
 # scripts/ci/fast_lane_registry.d/) : `perimeter review guard (#11268)`
-# (bloquant) et l'avis d'identite d'ouverture. Chacun publie son propre
+# (bloquant), `Kernel drift guard (base vs PR)` (bloquant, son exemption
+# `## Diagnostic derive` vit dans le corps) et l'avis d'identite
+# d'ouverture. Chacun publie son propre
 # check-run nomme, d'ou `checks: write`. Leur place est ici, pas dans
 # l'umbrella : seul ce workflow ecoute `edited`, et corriger le corps est le
 # remede de leurs rouges (#21922).
 #
 # POURQUOI PAS UNE ABSORPTION DANS `always-on-guards.yml`
 # ------------------------------------------------------
-# `always-on-guards.yml` declare `types: [ opened, synchronize, reopened ]`.
+# `always-on-guards.yml` declare `types: [ opened, synchronize, reopened,
+# ready_for_review ]`.
 # Les organes de metadonnees ont besoin de `edited` : RETARGETER LA BASE
 # d'une PR est un evenement `edited`. Ajouter `edited` a l'umbrella de
 # contenu reintroduirait #22331 : une edition de body annulait le run de
@@ -332,7 +335,7 @@ jobs:
       # rougit AUSSI ce job : une publication refusee par l'API ne peut pas
       # rendre la PR verte.
       # ------------------------------------------------------------------
-      - name: "Voie rapide : gardes du corps de la PR (perimetre, identite)"
+      - name: "Voie rapide : gardes du corps de la PR (perimetre, derive de kernel, identite)"
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           FAST_LANE_BASE: origin/${{ github.base_ref }}

@@ -1362,8 +1362,10 @@ def main(argv: list[str] | None = None) -> int:
     # Ce qui ramene la voie rapide sur la MEME tete (mesure sur les
     # appelants, 2026-11-13) :
     #   - `reopened` -- une PR fermee puis rouverte garde son head sha
-    #     (`always-on-guards.yml:63`, `always-on-commenters.yml:48` :
+    #     (`always-on-guards.yml`, `always-on-commenters.yml:48` :
     #     `[ opened, synchronize, reopened ]`) ;
+    #   - `ready_for_review` (`always-on-guards.yml`, #25510) -- une PR
+    #     brouillon marquee prete garde son head sha ;
     #   - le rejeu d'un job sur le meme run (`gh run rerun <run> --job
     #     <job>`) ;
     #   - le `workflow_dispatch` de la voie ombre (`fast-lane-shadow.yml`),
