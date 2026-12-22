@@ -105063,7 +105063,7 @@ qui porte son poids. (Le récolement de la couverture de ces modules figure à l
 Aucune de ces déclarations n'est exécutée ici : l'annexe se borne à les **nommer** pour
 rendre les quatre modules lisibles ; leur preuve est celle du lake, vérifiée par le build
 Lean en CI.",,,,,,,,c5442e291b354900,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-00,markdown,fr,d326a7827516cdd1,"# Lean-43 — La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-00,markdown,fr,d326a7827516cdd1,"# Lean-43 — La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean
 
 **Navigation** : [Index](README.md) | [<< Lean-21 Capstone MIMO](Lean-21-Capstone-MIMO-Python.ipynb) | [Lean-44 Trace de Frobenius >>](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | [English version](Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb)
 
@@ -105081,7 +105081,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.
 **Prérequis** : aucune connaissance préalable des designs de couverture n'est requise — la définition est donnée en tête de carnet, avant le plan. Il faut seulement savoir manier une famille de blocs et lire un énoncé de combinatoire. Côté Lean, les bases (modules, `lake`, `#print axioms`) : le carnet [Complexity-08f](../../SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb) a posé le motif du lac consommateur ; celui-ci enchaîne sur un exemple de combinatoire.
 
 **Durée estimée** : 45 minutes de lecture, plus le temps d'un build Lean (de l'ordre de quelques minutes sur un lac déjà construit).",,,,,,,,d326a7827516cdd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-01,markdown,fr,57b197b222f2840e,"## Avant de commencer : ce qu'est un nombre de couverture
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-01,markdown,fr,57b197b222f2840e,"## Avant de commencer : ce qu'est un nombre de couverture
 
 Avant la moindre ligne de Lean, il faut savoir de quoi l'on parle.
 
@@ -105109,7 +105109,7 @@ On lit d'abord le **sujet** (ci-dessus), puis la **chaîne de confiance** qui re
 5. **Les nombres du papier** : bornes, tableau du dépôt amont, propagation par Schönheim.
 6. **Lecture** : ce que « C(24,14,4) ≥ 20 » établit, et ce qu'il ne dit pas.
 7. **Exercices** : trois, à écrire dans les cellules stub.",,,,,,,,57b197b222f2840e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-02,markdown,fr,1147ce6988764634,"## 1. Le lac consommateur
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-02,markdown,fr,1147ce6988764634,"## 1. Le lac consommateur
 
 Le lac `covering_lean` ne définit **rien** : il épingle le paquet `covering` du dépôt amont et importe ses théorèmes. La clause du `lakefile.lean` est directe :
 
@@ -105133,7 +105133,7 @@ Le consommateur n'importe que `Covering`. Il ne touche ni `Challenge` (les `sorr
 Le toolchain du lac est **v4.35.0-rc3**, celui du paquet amont, qui épingle Mathlib au même tag. Ce n'est pas un oubli : la série compte maintenant trois lakes à trois toolchains (`formal_logic_lean` en 4.33.1, `busybeaver_lean` en v4.35.0, `covering_lean` en v4.35.0-rc3). Un lake par toolchain est la forme prévue par Lake ; les trois vivent côte à côte, sans dépendance entre eux.
 
 La cellule suivante localise le lac, calcule le chemin WSL, et compare les empreintes SHA-256 des fichiers de build entre le dépôt et le lake effectivement utilisé : un build réussi dans ce lac vaut pour le dépôt **seulement** si les quatre empreintes coïncident.",,,,,,,,1147ce6988764634,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-03,code,fr,ff177d99e32bf571,"import hashlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-03,code,fr,ff177d99e32bf571,"import hashlib
 import os
 import pathlib
 import subprocess
@@ -105206,17 +105206,17 @@ lignes.append(""tete du clone amont : "" + tete)
 lignes.append(""pin tenu (clone)    : "" + str(tete == PIN_ATTENDU))
 lignes.append(""toolchain           : "" + (REPO_LAKE / ""lean-toolchain"").read_text().strip())
 print(""\n"".join(lignes))",,,,,,,,ff177d99e32bf571,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-04,markdown,fr,0f6d2627277495e7,"### Lecture de la mise en place
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-04,markdown,fr,0f6d2627277495e7,"### Lecture de la mise en place
 
 Quatre lignes, une par fichier de build : chacune affiche l'empreinte côté dépôt et l'empreinte côté lake. Toutes doivent porter `identique` — sinon le lake construit est un autre objet que celui du dépôt (copie oubliée, état intermédiaire). Quand le lake est une copie préparée à l'avance (variable `COVERING_LAKE_WSL`), la comparaison est réelle ; sur le lake du dépôt elle est trivialement vraie, et la cellule le dit plutôt que de le laisser croire.
 
 Deux lignes ferment le point aveugle du manifeste : `git rev-parse HEAD` sur le clone amont rend la révision **réellement extraite**, et `pin tenu (clone)` doit valoir `True`. Un manifeste peut annoncer un pin que le clone n'a pas ; la tête du clone ne le peut pas. Le toolchain affiché est celui que `lake` utilisera — `v4.35.0-rc3`.",,,,,,,,0f6d2627277495e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-05,markdown,fr,9058ffaa0f2431a6,"## 2. Le pin, relu dans le manifeste
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-05,markdown,fr,9058ffaa0f2431a6,"## 2. Le pin, relu dans le manifeste
 
 `lake update` a résolu la clause `from git` en une révision inscrite dans `lake-manifest.json`. Ce fichier est le contrat : toute construction ultérieure part de ces révisions, pas de la branche amont.
 
 La cellule lit le manifeste et cherche le paquet `covering`. On attend le commit `e28962cf…` — celui sur lequel l'amont publie son paquet, son audit et son papier. Un manifeste qui porterait une autre révision serait une dérive silencieuse : le build réussirait, mais sur un autre contenu.",,,,,,,,9058ffaa0f2431a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-06,code,fr,a01681bd7fcefd38,"# Le manifeste Lake fige le commit exact du paquet : c'est la preuve du pin.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-06,code,fr,a01681bd7fcefd38,"# Le manifeste Lake fige le commit exact du paquet : c'est la preuve du pin.
 import json
 
 manifeste = json.loads((REPO_LAKE / ""lake-manifest.json"").read_text(encoding=""utf-8""))
@@ -105229,19 +105229,19 @@ print(""pin tenu    :"", paquet[""rev""] == PIN_ATTENDU)
 print(""sous-dir lu :"", paquet.get(""subDir""))
 print(""dependances :"", "", "".join(sorted(p[""name""] for p in manifeste[""packages""]
                                        if p[""name""] != ""covering"")))",,,,,,,,a01681bd7fcefd38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-07,markdown,fr,93f7fbdaf1c316ac,"### Lecture du pin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-07,markdown,fr,93f7fbdaf1c316ac,"### Lecture du pin
 
 Quatre valeurs à confronter : `rev` doit égaler le pin attendu (`pin tenu : True`), `url` doit désigner `jamesyc/covering`, `sous-dir lu` doit valoir `None` — le paquet est à la racine du dépôt amont, contrairement au paquet `PA196` du carnet Complexity-08f, logé dans un sous-répertoire — et la liste des dépendances doit être celle que le paquet amont déclare. Ces dépendances — Mathlib, puis `aesop`, `batteries`, `Qq`, `Cli`, `plausible`, `proofwidgets`, `import-graph`, `LeanSearchClient` — sont résolues par le paquet amont lui-même : ce lake ne les re-déclare pas, donc il ne peut pas les faire diverger.
 
 Mathlib est ici en `v4.35.0-rc3`, la révision que l'amont épingle : la garantie de cohérence entre le paquet et sa bibliothèque de base tient sans notre intervention.",,,,,,,,93f7fbdaf1c316ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-08,markdown,fr,1ade9453ce57ee2c,"## 3. Le build
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-08,markdown,fr,1ade9453ce57ee2c,"## 3. Le build
 
 La cellule lance `lake build` dans le lake, par l'organe `scripts/lean/lean_exec.py` : cap machine-wide, confinement de l'arbre de processus, budget mesuré. C'est le même organe que les autres carnets Lean de la série ; aucun `lake` n'est lancé à la main.
 
 Sur un lake neuf, deux commandes précèdent : `lake update` (résolution du pin et écriture du manifeste) puis `lake exe cache get` (oléans Mathlib de la révision amont). Sans le cache, Mathlib se compilerait depuis les sources — plusieurs heures pour un contenu que l'amont publie déjà. Le carnet les tient pour acquises : son objet est le build du témoin, pas la préparation du lake.
 
 Un premier build paie ensuite la compilation du paquet amont — une petite centaine de modules — tandis que Mathlib et Batteries arrivent déjà compilés par le cache. Les suivants sont incrémentaux. Le nombre de tâches affiché par `lake` est donc un état du cache, pas une propriété du résultat : c'est pourquoi la cellule ne retient que la ligne de conclusion.",,,,,,,,1ade9453ce57ee2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-09,code,fr,5a6b8b46fe8d5ed3,"# Build du temoin : incremental une fois les oleans en place.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-09,code,fr,5a6b8b46fe8d5ed3,"# Build du temoin : incremental une fois les oleans en place.
 code_retour, sortie, journal = lean_exec(""lake build"", timeout=5400)
 # Seule la ligne de conclusion est retenue : le detail des taches (et leur
 # duree) depend de l'etat du cache, pas du resultat.
@@ -105253,14 +105253,14 @@ print(""build reussi :"", code_retour == 0)
 import re
 print(""\n"".join(re.sub(r""duration=[0-9.]+s"", ""duration=mesuree"", l) for l in journal))
 print(""code de retour :"", code_retour)",,,,,,,,5a6b8b46fe8d5ed3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-10,markdown,fr,44adfcea98c15830,"### Lecture du build
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-10,markdown,fr,44adfcea98c15830,"### Lecture du build
 
 Le **code de retour** doit être nul : un `lake build` qui échoue rend un code non nul et des lignes d'erreur. Le **journal de l'organe** porte la mesure d'admission et la postcondition « zéro descendant orphelin » ; sa durée est normalisée, car elle dépend de la machine et non du résultat.
 
 La ligne de conclusion — `Build completed successfully` — est celle qui compte : elle signifie que l'ensemble des cibles a été construit, le paquet amont comme le module consommateur. Un build incrémental peut n'afficher aucune tâche : c'est le signe que les `.olean` sont à jour, pas que rien n'a été vérifié.
 
 Le paquet amont publie ses propres vérifications : le module `Solution` porte les `#print axioms` de ses deux théorèmes, et le fichier `comparator.json` la liste des axiomes que l'amont s'autorise. La section suivante confronte notre audit à cette liste, plutôt qu'à une liste imaginée sur place.",,,,,,,,44adfcea98c15830,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-11,markdown,fr,66efaaa9a52e322e,"## 4. L'audit d'axiomes
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-11,markdown,fr,66efaaa9a52e322e,"## 4. L'audit d'axiomes
 
 Lean permet de demander, pour chaque théorème, la liste des axiomes dont sa preuve dépend. C'est la mesure qui distingue une preuve complète d'une preuve qui s'appuie sur `sorry` (`sorryAx`) ou sur l'évaluation native (`Lean.ofReduceBool`, via `native_decide`).
 
@@ -105269,18 +105269,18 @@ Le module `CoveringConsumer.lean` du lac écrit deux `#print axioms` : `Covering
 Le module porte aussi deux **témoins** à corps constant (`def witness_covering_24_14_4`, `def witness_covering_25_15_5`) : le type inféré est l'énoncé amont, sans le recopier. Ce ne sont pas des objets de preuve — ce sont les déclarations que l'organe d'axiomes de la CI énumère pour ce lac ; sans elles, la porte n'inspecterait rien.
 
 Le verdict est ensuite mécanique, pas déclaratif : la cellule suivante compare l'ensemble cité à la liste blanche `propext`, `Classical.choice`, `Quot.sound`, à la liste interdite `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, **et** à la liste que l'amont publie lui-même dans `comparator.json`.",,,,,,,,66efaaa9a52e322e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-12,code,fr,255260bfd317eaad,"# Audit d'axiomes : `lake env lean` re-elabore le module et imprime chaque
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-12,code,fr,255260bfd317eaad,"# Audit d'axiomes : `lake env lean` re-elabore le module et imprime chaque
 # ligne `#print axioms` ecrite dans CoveringConsumer.lean.
 code_retour, sortie, journal = lean_exec(""lake env lean CoveringConsumer.lean"", timeout=1800)
 lignes_axiomes = [l.strip() for l in sortie.splitlines() if ""axioms"" in l.lower()]
 print(""\n"".join(lignes_axiomes))
 print(""code de retour :"", code_retour)",,,,,,,,255260bfd317eaad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-13,markdown,fr,8f90d8f304d75e94,"### Lecture des lignes d'axiomes
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-13,markdown,fr,8f90d8f304d75e94,"### Lecture des lignes d'axiomes
 
 Deux lignes, une par théorème, et la même liste dans les deux cas : `propext`, `Classical.choice`, `Quot.sound`. Ce sont les trois axiomes du noyau de Lean et de Mathlib — l'extensionalité propositionnelle, le choix classique, les quotients. Aucun n'est un trou de preuve : `sorryAx` en serait un, et il ne figure pas dans la liste.
 
 La cellule suivante ne se contente pas de cette lecture : elle confronte l'ensemble mesuré à la liste que l'amont publie dans `comparator.json`, c'est-à-dire à ce que l'amont lui-même déclare acceptable pour sa soumission. C'est un contrôle croisé, pas une relecture de la même liste deux fois.",,,,,,,,8f90d8f304d75e94,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-14,code,fr,dbd565bdbd440d44,"AUTORISES = {""propext"", ""Classical.choice"", ""Quot.sound""}
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-14,code,fr,dbd565bdbd440d44,"AUTORISES = {""propext"", ""Classical.choice"", ""Quot.sound""}
 INTERDITS = {""sorryAx"", ""Lean.ofReduceBool"", ""Lean.trustCompiler""}
 
 
@@ -105310,7 +105310,7 @@ autorises_amont = set(comparateur[""permitted_axioms""])
 print(""liste de l'amont :"", sorted(autorises_amont))
 print(""concordance avec l'amont :"", cites <= autorises_amont)
 print(""theoremes declares :"", "" | "".join(comparateur[""theorem_names""]))",,,,,,,,dbd565bdbd440d44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-15,markdown,fr,4ea3f60e35c05514,"### Lecture de l'audit
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-15,markdown,fr,4ea3f60e35c05514,"### Lecture de l'audit
 
 Trois verdicts se lisent ici, et ils sont distincts.
 
@@ -105319,14 +105319,14 @@ Trois verdicts se lisent ici, et ils sont distincts.
 `concordance avec l'amont : True` est un contrôle **indépendant** : la liste de référence n'est pas celle qu'on a écrite à la main au-dessus, c'est celle du fichier `comparator.json` publié par l'amont. Un écart entre les deux signalerait que l'amont s'autorise davantage que le noyau de Lean n'exige — ou que le fichier du dépôt et le paquet construit ne sont pas le même objet.
 
 `theoremes declares` nomme les deux énoncés que l'amont soumet au registre : `Covering.Palomar.covering_24_14_4_lower_bound` et `Covering.Palomar.covering_25_15_5_lower_bound`. Ce sont les mêmes énoncés, exprimés dans la formulation `Finset` usuelle, que ceux que le module `Covering/Main.lean` prouve et que le carnet lit ci-dessous.",,,,,,,,4ea3f60e35c05514,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-16,markdown,fr,481baa6a8238772c,"## 5. Les nombres du papier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-16,markdown,fr,481baa6a8238772c,"## 5. Les nombres du papier
 
 On a défini `C(v,k,t)` en tête de carnet : ici `v = 24` points, des blocs de `k = 14` points, et chaque `t = 4`-sous-ensemble doit être couvert. La question du papier est de type **plancher** : combien de blocs faut-il **au moins** ?
 
 La cellule lit ces nombres **dans le paquet consommé**, à la révision épinglée — le tableau des bornes est parsé depuis le `README.md` amont et les constantes sont relevées dans `Covering/Main.lean` — puis elle calcule la propagation par la récurrence de Schönheim.
 
 Elle ne re-prouve rien : la preuve est celle de l'amont, consommée par le lake. Confronter un énoncé à sa donnée est une hygiène de lecture, pas une revendication de résultat.",,,,,,,,481baa6a8238772c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-17,code,fr,2feb72868d29bd14,"# Les nombres, lus dans le paquet consomme a la revision epinglee : le tableau
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-17,code,fr,2feb72868d29bd14,"# Les nombres, lus dans le paquet consomme a la revision epinglee : le tableau
 # des bornes est parse depuis le README amont, pas recopie depuis le texte.
 import re
 
@@ -105375,7 +105375,7 @@ for (v, k, t, base), annonce in zip(propages, lus + [None] * 3):
     calcule = schoenheim(v, k, base)
     print(f""  C({v},{k},{t}) : {base} -> {calcule} | amont annonce {annonce}""
           + ("" | concordance : "" + str(calcule == annonce) if annonce else """"))",,,,,,,,2feb72868d29bd14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-18,markdown,fr,f2dd3b9f2994687f,"### Lecture des nombres
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-18,markdown,fr,f2dd3b9f2994687f,"### Lecture des nombres
 
 Trois lectures, trois portées différentes.
 
@@ -105388,7 +105388,7 @@ Trois lectures, trois portées différentes.
 **Pourquoi un gain d'une unité compte.** Le tableau amont garde la trace de deux choses : la borne **précédemment** prouvée, et celle que le paquet prouve. L'écart entre la borne prouvée et la meilleure construction connue — 23 blocs pour la première valeur — est exactement l'espace que la recherche explore : tant que les deux nombres ne se rejoignent pas, le nombre de couverture n'est pas déterminé. Gagner **un** bloc sur le plancher déplace cette frontière d'un cran ; c'est un gain faible en apparence, et c'est un résultat qui se publie. Notons enfin le sens de la troisième colonne : la meilleure construction connue est un **plafond**, obtenu par construction — donc une borne inférieure qui l'atteindrait serait optimum.
 
 Ces trois derniers nombres ne sont **pas** prouvés par le paquet : ils sont la conséquence arithmétique de la borne de Schönheim, appliquée par nous. Le paquet ne les formalise pas — l'amont le dit explicitement.",,,,,,,,f2dd3b9f2994687f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-19,markdown,fr,01035e661e88f60f,"## 6. Lecture : ce que « C(24,14,4) ≥ 20 » dit, et ce qu'il ne dit pas
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-19,markdown,fr,01035e661e88f60f,"## 6. Lecture : ce que « C(24,14,4) ≥ 20 » dit, et ce qu'il ne dit pas
 
 On a défini `C(v,k,t)` en tête de carnet ; les deux théorèmes se répondent, et il vaut la peine de les séparer :
 
@@ -105408,10 +105408,10 @@ Ce que cela **ne dit pas** :
 L'intérêt de la formalisation n'est pas le nombre — un point de plus sur une borne connue depuis des décennies de combinatoire. Il est dans la **traçabilité** : la chaîne de déductions (comptages de degrés et d'incidences, arguments de rang, résultats de rigidité, puis exclusion des configurations restantes) est écrite en Lean et vérifiée par le noyau. Une erreur de cas de base dans l'une de ces étapes ne passerait pas inaperçue, alors qu'elle passerait probablement inaperçue dans un article.
 
 C'est le versant formel qui manquait au carnet [Complexity-08d](../../SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb) : celui-là présentait les bornes et annonçait leur branchement ; celui-ci les branche.",,,,,,,,01035e661e88f60f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-20,markdown,fr,5259a6fdd26bda6b,"### Exercice 1 — Le prédicat d'audit
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-20,markdown,fr,5259a6fdd26bda6b,"### Exercice 1 — Le prédicat d'audit
 
 **Objectif** : transformer une liste blanche en décision. Un audit d'axiomes ne se contente pas d'énumérer ce qui est interdit — il répond « oui » ou « non » à une liste d'axiomes réellement cités par une preuve. C'est le geste qui fait passer la lecture d'un `#print axioms` (un constat) à une **garde** (un contrôle automatique).",,,,,,,,5259a6fdd26bda6b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-21,code,fr,8a51c1cf5dcf955f,"# Exercice 1 : ecrire le predicat d'audit qui refuserait un axiome interdit.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-21,code,fr,8a51c1cf5dcf955f,"# Exercice 1 : ecrire le predicat d'audit qui refuserait un axiome interdit.
 def audit_concluant(lignes):
     # TODO etudiant : renvoyer True si tous les axiomes cites sont dans AUTORISES.
     resultat = None  # TODO etudiant
@@ -105419,10 +105419,10 @@ def audit_concluant(lignes):
 
 
 print(""Exercice a completer : audit_concluant(lignes_axiomes)"")",,,,,,,,8a51c1cf5dcf955f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-22,markdown,fr,cf999aecd1ac6551,"### Exercice 2 — La récurrence de Schönheim
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-22,markdown,fr,cf999aecd1ac6551,"### Exercice 2 — La récurrence de Schönheim
 
 **Objectif** : écrire la propagation, c'est-à-dire passer d'un plancher à un autre sans refaire le travail de l'amont. La récurrence est une **dérivation arithmétique** : à partir d'une borne sur les paramètres intérieurs, elle produit un plancher sur les paramètres extérieurs. L'exercice ne demande pas de comprendre la preuve combinatoire — il demande de savoir **l'appliquer**, et de savoir dire ce qu'elle ne prouve pas.",,,,,,,,cf999aecd1ac6551,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-23,code,fr,002de67ddd2e168b,"# Exercice 2 : ecrire la borne de Schonheim C(v,k,t) >= ceil(v/k * borne interieure).
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-23,code,fr,002de67ddd2e168b,"# Exercice 2 : ecrire la borne de Schonheim C(v,k,t) >= ceil(v/k * borne interieure).
 def borne_de_schonheim(v, k, borne_interieure):
     # TODO etudiant : renvoyer le plus petit entier superieur ou egal a
     # (v * borne_interieure) / k.
@@ -105431,10 +105431,10 @@ def borne_de_schonheim(v, k, borne_interieure):
 
 
 print(""Exercice a completer : borne_de_schonheim(25, 15, 20)"")",,,,,,,,002de67ddd2e168b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-24,markdown,fr,db3b40c4d539fd13,"### Exercice 3 — Borne inférieure et nombre de couverture
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-24,markdown,fr,db3b40c4d539fd13,"### Exercice 3 — Borne inférieure et nombre de couverture
 
 **Objectif** : nommer le statut d'un résultat. C'est l'exercice qui sépare les deux notions que tout le carnet cherche à ne pas confondre : un **plancher** (`C(v,k,t) ≥ m`) et un **nombre de couverture** (`C(v,k,t) = m`). Une borne inférieure et une borne supérieure qui se rejoignent donnent le nombre exact ; tant qu'elles ne se rejoignent pas, l'espace entre les deux reste ouvert.",,,,,,,,db3b40c4d539fd13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-25,code,fr,7c345228acdabd10,"# Exercice 3 : distinguer une borne inferieure prouvee d'un nombre de couverture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-25,code,fr,7c345228acdabd10,"# Exercice 3 : distinguer une borne inferieure prouvee d'un nombre de couverture.
 def classe_du_resultat(borne_inferieure, meilleure_couverture_connue):
     # TODO etudiant : renvoyer ""borne inferieure"" si le resultat ne donne qu'un
     # plancher, ""nombre de couverture"" s'il determine exactement C(v,k,t).
@@ -105443,7 +105443,7 @@ def classe_du_resultat(borne_inferieure, meilleure_couverture_connue):
 
 
 print(""Exercice a completer : classe_du_resultat(20, 23)"")",,,,,,,,7c345228acdabd10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-26,markdown,fr,30487f755cad59e6,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-26,markdown,fr,30487f755cad59e6,"## 7. Conclusion
 
 - Le paquet `covering` est consommé **tel quel**, au commit épinglé, par la clause `from git` : aucun fork, aucune copie, aucune adaptation.
 - Le build passe sous l'organe borné, et l'audit d'axiomes ne cite que `propext`, `Classical.choice`, `Quot.sound` — un ensemble **concordant** avec la liste que l'amont publie lui-même dans `comparator.json`. Aucun `sorryAx`, aucun `native_decide`.
