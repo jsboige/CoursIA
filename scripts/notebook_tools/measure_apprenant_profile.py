@@ -39,14 +39,24 @@ Usage :
         --series MyIA.AI.Notebooks/GameTheory [--json] [--profile <fichier>]
 
 ``--profile`` compare les mesures aux plafonds declares dans le document de
-profil (lignes ``cle = valeur``) et signale les depassements ; la sortie est
-alors non nulle.
+profil (lignes ``cle = valeur``) et signale les depassements.
+
+Codes de sortie :
+
+- ``0`` : tout a ete mesure, aucun plafond declare n'est depasse ;
+- ``1`` : au moins un plafond est depasse (constat certain, meme si une partie
+  de la serie n'a pas pu etre lue) ;
+- ``2`` : mesure non concluante -- un carnet illisible, un plafond declare dont
+  la valeur n'est pas un nombre fini, un profil sans aucun plafond, ou une serie
+  sans carnet. « Je n'ai pas pu mesurer » n'est jamais rendu comme « aucun
+  depassement ».
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -83,6 +93,15 @@ PLAFONDS = (
     "notions_neuves_par_etape",
 )
 
+#: Codes de sortie du point d'entree.
+CONFORME = 0
+DEPASSEMENT = 1
+NON_CONCLUANT = 2
+
+
+class CarnetIllisible(ValueError):
+    """Un carnet present sur disque dont les cellules ne peuvent pas etre lues."""
+
 
 def _est_gemellot(nom: str) -> bool:
     """Vrai si le nom du carnet (sans extension) est un jumeau (C#, Rust, Lean)."""
@@ -111,12 +130,19 @@ def _famille_etape(nom: str) -> tuple[str, str]:
 
 
 def _cellules(notebook: Path) -> list[dict]:
-    """Retourne les cellules d'un carnet, dans l'ordre d'origine."""
+    """Retourne les cellules d'un carnet, dans l'ordre d'origine.
+
+    Leve ``CarnetIllisible`` plutot que de rendre une liste vide : un carnet
+    illisible compte comme zero cellule passerait sous tous les plafonds.
+    """
     try:
         donnees = json.loads(notebook.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    return list(donnees.get("cells", []))
+    except (OSError, ValueError) as erreur:  # JSON ou encodage invalide
+        raise CarnetIllisible(f"{type(erreur).__name__}: {erreur}") from erreur
+    cellules = donnees.get("cells") if isinstance(donnees, dict) else None
+    if not isinstance(cellules, list) or not all(isinstance(c, dict) for c in cellules):
+        raise CarnetIllisible("aucune liste de cellules (cle ``cells``)")
+    return cellules
 
 
 def _texte(cellule: dict) -> str:
@@ -176,9 +202,14 @@ def mesurer(serie: Path) -> dict:
     max_suite = 0
     max_suite_carnets: list[str] = []
     durees: list[tuple[int, str]] = []
+    illisibles: list[dict] = []
     declarations = {"prerequis": 0, "duree": 0, "objectifs": 0, "navigation": 0}
     for carnet in carnets:
-        mesure = _mesure_carnet(carnet)
+        try:
+            mesure = _mesure_carnet(carnet)
+        except CarnetIllisible as erreur:
+            illisibles.append({"chemin": carnet.as_posix(), "raison": str(erreur)})
+            continue
         premiere = mesure["premiere"]
         famille, numero = _famille_etape(carnet.name)
         cle = f"{famille}-{numero}"
@@ -231,6 +262,7 @@ def mesurer(serie: Path) -> dict:
     return {
         "serie": serie.as_posix(),
         "carnets": len(carnets),
+        "carnets_illisibles": illisibles,
         "familles": sorted({e["famille"] for e in etapes.values()}),
         "etapes": [etapes[k] for k in sorted(etapes, key=lambda k: (etapes[k]["famille"], etapes[k]["etape"]))],
         "max_cellules_code_carnet": {"valeur": max_code, "carnets": sorted(max_code_carnets)},
@@ -249,9 +281,14 @@ def mesurer(serie: Path) -> dict:
     }
 
 
-def _lire_plafonds(fichier: Path) -> dict:
-    """Lit les plafonds declares d'un document de profil (``cle = valeur``)."""
+def _analyser_plafonds(fichier: Path) -> tuple[dict[str, float], list[str]]:
+    """Plafonds declares d'un profil, et lignes de plafond qui n'en donnent pas.
+
+    La seconde liste porte les lignes dont la cle est un plafond connu mais dont
+    la valeur n'est pas un nombre fini (``abc``, ``nan``, ``inf``, vide).
+    """
     plafonds: dict[str, float] = {}
+    illisibles: list[str] = []
     for ligne in fichier.read_text(encoding="utf-8").splitlines():
         ligne = ligne.strip()
         if not ligne or ligne.startswith("#") or "=" not in ligne:
@@ -261,10 +298,33 @@ def _lire_plafonds(fichier: Path) -> dict:
         if cle not in PLAFONDS:
             continue
         try:
-            plafonds[cle] = float(valeur.strip())
+            nombre = float(valeur.strip())
         except ValueError:
-            continue
-    return plafonds
+            nombre = math.nan
+        if math.isfinite(nombre):
+            plafonds[cle] = nombre
+        else:
+            illisibles.append(ligne)
+    return plafonds, illisibles
+
+
+def _lire_plafonds(fichier: Path) -> dict[str, float]:
+    """Lit les plafonds declares d'un document de profil (``cle = valeur``)."""
+    return _analyser_plafonds(fichier)[0]
+
+
+def _lacunes(mesures: dict, plafonds: dict | None, plafonds_illisibles: list[str]) -> list[str]:
+    """Ce qui empeche de conclure ; ``plafonds`` vaut ``None`` sans ``--profile``."""
+    lacunes = [
+        f"carnet illisible : {item['chemin']} ({item['raison']})"
+        for item in mesures["carnets_illisibles"]
+    ]
+    if mesures["carnets"] == 0:
+        lacunes.append("aucun carnet dans la serie")
+    lacunes.extend(f"plafond illisible : {ligne}" for ligne in plafonds_illisibles)
+    if plafonds is not None and not plafonds and not plafonds_illisibles:
+        lacunes.append("aucun plafond declare dans le profil")
+    return lacunes
 
 
 def _verifier(mesures: dict, plafonds: dict) -> list[dict]:
@@ -338,18 +398,25 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.series.is_dir():
         raise SystemExit(f"serie introuvable : {args.series}")
+    if args.profile and not args.profile.is_file():
+        parseur.error(f"profil introuvable : {args.profile}")
     mesures = mesurer(args.series)
-    depassements = _verifier(mesures, _lire_plafonds(args.profile)) if args.profile else []
+    plafonds, plafonds_illisibles = (
+        _analyser_plafonds(args.profile) if args.profile else (None, [])
+    )
+    depassements = _verifier(mesures, plafonds) if plafonds else []
+    lacunes = _lacunes(mesures, plafonds, plafonds_illisibles)
+    code = DEPASSEMENT if depassements else NON_CONCLUANT if lacunes else CONFORME
 
     if args.json:
         print(
             json.dumps(
-                {"mesures": mesures, "depassements": depassements},
+                {"mesures": mesures, "depassements": depassements, "lacunes": lacunes},
                 ensure_ascii=False,
                 indent=2,
             )
         )
-        return 1 if depassements else 0
+        return code
 
     print(f"Serie : {mesures['serie']} -- {mesures['carnets']} carnets")
     print(_tableau(mesures))
@@ -376,9 +443,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"  {item['plafond']} : {item['mesure']} > {item['valeur']} "
                     f"({', '.join(item['carnets'][:5])})"
                 )
-        else:
+        elif not lacunes:
             print("\nAucun depassement des plafonds declares.")
-    return 1 if depassements else 0
+    if lacunes:
+        print(f"\nMesure non concluante, {len(lacunes)} lacune(s) :")
+        for lacune in lacunes:
+            print(f"  {lacune}")
+    return code
 
 
 if __name__ == "__main__":

@@ -323,3 +323,90 @@ def test_point_d_entree_sort_zero_si_conforme(tmp_path: Path) -> None:
     document.write_text("cellules_code_par_carnet = 40\n", encoding="utf-8")
 
     assert mapa.main(["--series", str(serie), "--profile", str(document)]) == 0
+
+
+# --- mesure non concluante (faux vert releve sur la PR #33406) -----------------
+#
+# Un carnet illisible comptait zero cellule et un plafond non numerique etait
+# ignore : dans les deux cas l'organe rendait 0 et « Aucun depassement ».
+
+
+def _profil(tmp_path: Path, texte: str) -> str:
+    """Ecrit un document de profil et rend son chemin."""
+    document = tmp_path / "PROFIL.md"
+    document.write_text(texte, encoding="utf-8")
+    return str(document)
+
+
+@pytest.mark.parametrize(
+    "contenu",
+    [b"{ceci n'est pas du JSON", b"\xff\xfe\x00", b"[]", b"{}", b'{"cells": null}', b'{"cells": [1]}'],
+)
+def test_cli_carnet_illisible_non_concluant(tmp_path: Path, capsys, contenu: bytes) -> None:
+    """Un carnet illisible rend 2, pas « Aucun depassement »."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code()])
+    (serie / "Serie-02-Casse-Python.ipynb").write_bytes(contenu)
+    profil = _profil(tmp_path, "cellules_code_par_carnet = 40\n")
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.NON_CONCLUANT
+    sortie = capsys.readouterr().out
+    assert "Aucun depassement" not in sortie
+    assert "Serie-02-Casse-Python.ipynb" in sortie
+
+
+@pytest.mark.parametrize("valeur", ["abc", "nan", "inf", ""])
+def test_cli_plafond_illisible_non_concluant(tmp_path: Path, capsys, valeur: str) -> None:
+    """Un plafond declare sans nombre fini rend 2, pas « Aucun depassement »."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code(), _code()])
+    profil = _profil(tmp_path, f"cellules_code_par_carnet = {valeur}\n")
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.NON_CONCLUANT
+    sortie = capsys.readouterr().out
+    assert "Aucun depassement" not in sortie
+    assert "plafond illisible : cellules_code_par_carnet" in sortie
+
+
+def test_cli_depassement_prime_sur_la_lacune(tmp_path: Path, capsys) -> None:
+    """Un depassement constate reste un depassement, et la lacune est dite aussi."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code(), _code()])
+    (serie / "Serie-02-Casse-Python.ipynb").write_text("{", encoding="utf-8")
+    profil = _profil(tmp_path, "cellules_code_par_carnet = 1\n")
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.DEPASSEMENT
+    sortie = capsys.readouterr().out
+    assert "1 depassement(s)" in sortie
+    assert "Mesure non concluante, 1 lacune(s)" in sortie
+
+
+@pytest.mark.parametrize(
+    ("carnet", "texte"),
+    [(True, "# profil sans bloc D\n"), (False, "cellules_code_par_carnet = 40\n")],
+)
+def test_cli_rien_a_comparer_non_concluant(tmp_path: Path, carnet: bool, texte: str) -> None:
+    """Un profil sans plafond, ou une serie vide, ne prouve aucune conformite."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    if carnet:
+        _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code()])
+
+    code = mapa.main(["--series", str(serie), "--profile", _profil(tmp_path, texte)])
+    assert code == mapa.NON_CONCLUANT
+
+
+def test_cli_json_porte_les_lacunes(tmp_path: Path, capsys) -> None:
+    """La sortie JSON rend le meme code et nomme le carnet illisible."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    (serie / "Serie-01-Casse-Python.ipynb").write_text("{", encoding="utf-8")
+
+    assert mapa.main(["--series", str(serie), "--json"]) == mapa.NON_CONCLUANT
+    rendu = json.loads(capsys.readouterr().out)
+    assert rendu["mesures"]["carnets"] == 1
+    assert len(rendu["mesures"]["carnets_illisibles"]) == 1
+    assert "Serie-01-Casse-Python.ipynb" in rendu["lacunes"][0]
