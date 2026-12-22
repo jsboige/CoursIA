@@ -7,11 +7,12 @@
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
 #
 # Cellules non mesurées (motif relevé à la génération) :
-#   - c17: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c17: figure côté Python, 2 ligne(s) de son texte mesurée(s)
 - name: "RL-07b-Sur-Generalisation-Climbing-Game"
   family: "ML/ApprentissageParRenforcement"
   python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb
@@ -125,6 +126,21 @@
           transform: text
         csharp:
           absent: "La cellule C# 14 diffère du texte Python (ligne 1 : « Hysteretic : (A,A):20 » contre « Coordinations terminales hysteretic : {('A', 'A'): 20} » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 17"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(IQL\\ \\ \\ \\ \\ \\ \\ \\ IQM=4\\.93,\\ IC95%=\\[4\\.91,\\ 4\\.95\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(IQL\\ \\ \\ \\ \\ \\ \\ \\ IQM=4\\.93,\\ IC95%=\\[4\\.91,\\ 4\\.95\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c17_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 17"
       tolerance: 0
@@ -132,11 +148,11 @@
       sides:
         python:
           cell: 17
-          pattern: "(?m:^[ \\t]*(Hysteretic\\ IQM=10\\.30,\\ IC95%=\\[10\\.17,\\ 10\\.37\\])[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Hysteretic\\ IQM=10\\.30,\\ IC95%=\\[10\\.17,\\ 10\\.37\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 17
-          pattern: "(?m:^[ \\t]*(Hysteretic\\ IQM=10\\.30,\\ IC95%=\\[10\\.17,\\ 10\\.37\\])[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Hysteretic\\ IQM=10\\.30,\\ IC95%=\\[10\\.17,\\ 10\\.37\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 17 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
