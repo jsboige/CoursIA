@@ -1,6 +1,6 @@
 # 01-Python-For-Data-Science — Fondations NumPy & Pandas
 
-[← DataScienceWithAgents (série parente)](../README.md) | [02-ML-Cours (suite) →](../02-ML-Cours/README.md)
+[← DataScienceWithAgents (série parente)](../DataScienceWithAgents/README.md) | [02-ML-Cours (suite) →](../DataScienceWithAgents/02-ML-Cours/README.md)
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, Pandas, matplotlib, seaborn · **Niveau** : débutant (socle de la formation)
 
@@ -12,11 +12,11 @@ Le socle Python data science qui précède tout le reste de la formation `DataSc
 
 Avant d'orchestrer des agents LLM qui *écrivent* du code data science (labs LangChain / Google ADK), il faut lire, transformer et visualiser soi-même des données. Cette série installe les deux briques indépassables : la **vectorisation** NumPy — pourquoi une opération sur un tableau est à la fois plus courte et plus rapide qu'une boucle Python — et le **DataFrame** Pandas, le conteneur tabulaire qui structure tout le travail ultérieur. Sans elles, les labs agentiques sont une boîte noire ; avec elles, on comprend *ce que* l'agent manipule et *pourquoi* son code tient.
 
-La suite n'est pas un cours généraliste de Python : chaque notion est introduite parce qu'elle ressert deux cellules plus loin ou au carnet suivant. Les six carnets se lisent comme une **voie des prérequis** — le langage strict-minimum, puis le tableau, puis la table, puis la figure, puis le terrain réel, puis les chiffres — dont l'aboutissement est le socle Machine Learning canonique ([`02-ML-Cours`](../02-ML-Cours/README.md)).
+La suite n'est pas un cours généraliste de Python : chaque notion est introduite parce qu'elle ressert deux cellules plus loin ou au carnet suivant. Les six carnets se lisent comme une **voie des prérequis** — le langage strict-minimum, puis le tableau, puis la table, puis la figure, puis le terrain réel, puis les chiffres — dont l'aboutissement est le socle Machine Learning canonique ([`02-ML-Cours`](../DataScienceWithAgents/02-ML-Cours/README.md)).
 
 ## Comment lire ce README — découverte
 
-Le principe [« Choisir sa vitesse de lecture »](../../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses de lecture, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
+Le principe [« Choisir sa vitesse de lecture »](../../../README.md#choisir-sa-vitesse-de-lecture) distingue trois vitesses de lecture, qui suivent le même fil : le parcours principal, les approfondissements et la recherche.
 
 - **Vous découvrez** : lisez les numéros nus du parcours principal, de 1.1 à 1.6, dans l'ordre, sans ouvrir une seule lettre. Ils forment à eux seuls le fil du socle : le langage strict-minimum, le tableau NumPy, la table Pandas, la figure, l'audit des données réelles et les statistiques descriptives.
 - **Vous creusez un palier** : la section « Approfondissements » présente palier par palier ce que le carnet du palier montre et mesure — son noyau, son jeu de données et la mesure qui atteste le propos. Cette série ne compte **aucun carnet lettré** : les numéros nus sont tout le chemin, et la profondeur se prend dans le carnet lui-même.
@@ -35,9 +35,9 @@ Les numéros nus forment le fil de la sous-série : le Python strict-minimum d'a
 | 1.3 | [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | Le `DataFrame` : sélection et filtrage, jointures selon `how`, valeurs manquantes (`isna`/`dropna`/`fillna`), séries temporelles (`to_datetime`, `resample`), `read_csv` et ses arguments décisifs | Licence. Noyau `python3`, Pandas. S'appuie sur 1.2 (tableau, masque, indexation). | [Autour de 1.3](#autour-de-13) : le carnet en détail. |
 | 1.4 | [1.4-Visualisation Matplotlib / Seaborn](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | Choisir le graphique selon la question posée ; construire une figure lisible ; reconnaître les erreurs classiques (axe tronqué, surcharge) ; passer à seaborn (`hue`, `pairplot`, heatmap) | Licence. Noyau `python3`, matplotlib et seaborn. S'appuie sur 1.3 (tables et colonnes). | [Autour de 1.4](#autour-de-14) : le carnet en détail. |
 | 1.5 | [1.5-Exploration et nettoyage de données réelles](notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | L'audit de première rencontre (dimensions, types, manquants, doublons, plages), le nettoyage consigné dans un journal des décisions, la différence entre faux doublon et quasi-doublon, nettoyer sans supprimer | Licence. Noyau `python3`, Pandas. S'appuie sur 1.3 et sur le jeu brut `penguins_raw.csv`. | [Autour de 1.5](#autour-de-15) : le carnet en détail. |
-| 1.6 | [1.6-Statistiques descriptives (Python)](notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb) · [Version C#](notebooks/PyDS-06-Statistiques_Descriptives-CSharp.ipynb) | Résumer une série (tendance centrale, dispersion, quartiles), reconnaître une distribution (skewness), calculer une corrélation et la tenir à distance de la causalité — le paradoxe de Simpson, mesuré ici | Python : noyau `python3`, Pandas. C# : noyau `.net-csharp`, bibliothèque standard .NET. Les deux s'appuient sur la table propre de 1.5 ; la suite (inférence, modèles) est dans [`Probas/`](../../../Probas/README.md). | [Autour de 1.6](#autour-de-16) : le carnet en détail. |
+| 1.6 | [1.6-Statistiques descriptives (Python)](notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb) · [Version C#](notebooks/PyDS-06-Statistiques_Descriptives-CSharp.ipynb) | Résumer une série (tendance centrale, dispersion, quartiles), reconnaître une distribution (skewness), calculer une corrélation et la tenir à distance de la causalité — le paradoxe de Simpson, mesuré ici | Python : noyau `python3`, Pandas. C# : noyau `.net-csharp`, bibliothèque standard .NET. Les deux s'appuient sur la table propre de 1.5 ; la suite (inférence, modèles) est dans [`Probas/`](../../Probas/README.md). | [Autour de 1.6](#autour-de-16) : le carnet en détail. |
 
-> **Numérotation.** La série commence à `1.1` (Python strict-minimum pour lire 1.2). La continuité logique est `1.1` (Python) → `1.2` (NumPy) → `1.3` (Pandas) → `1.4` (Visualisation) → `1.5` (Exploration) → `1.6` (Statistiques) → [Lab 1](../06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) → [02-ML-Cours 2.1](../02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb).
+> **Numérotation.** La série commence à `1.1` (Python strict-minimum pour lire 1.2). La continuité logique est `1.1` (Python) → `1.2` (NumPy) → `1.3` (Pandas) → `1.4` (Visualisation) → `1.5` (Exploration) → `1.6` (Statistiques) → [Lab 1](../DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) → [02-ML-Cours 2.1](../DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb).
 
 ## Approfondissements — Licence et lectures avancées
 
@@ -162,10 +162,10 @@ Un seul noyau porte la série : **`python3`**. Aucune installation n'est optionn
 
 Ces fondations posées, la formation se poursuit sur deux axes complémentaires :
 
-- **[02-ML-Cours](../02-ML-Cours/README.md)** — le socle scikit-learn canonique (workflow ML, descente de gradient, régression, arbres, biais-variance, clustering) qui ouvre la boîte noire de `fit()`.
-- **[06-Agents-de-Donnees](../06-Agents-de-Donnees/README.md)** — le track LangChain (labs) qui passe « de la data aux agents IA » : on y interroge un `DataFrame` et on y entraîne un modèle.
+- **[02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/README.md)** — le socle scikit-learn canonique (workflow ML, descente de gradient, régression, arbres, biais-variance, clustering) qui ouvre la boîte noire de `fit()`.
+- **[06-Agents-de-Donnees](../DataScienceWithAgents/06-Agents-de-Donnees/README.md)** — le track LangChain (labs) qui passe « de la data aux agents IA » : on y interroge un `DataFrame` et on y entraîne un modèle.
 
-Le [Lab 1](../06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) fait le pont : il met en pratique, sur des ventes synthétiques, exactement les gestes posés ici.
+Le [Lab 1](../DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) fait le pont : il met en pratique, sur des ventes synthétiques, exactement les gestes posés ici.
 
 ## Références transverses — recherche
 
@@ -181,8 +181,8 @@ Le geste du 1.1 — exécuter, puis **lire** la sortie — est le fil qui traver
 
 ### Pour prolonger
 
-- **Formaliser la suite** : [`Probas/`](../../../Probas/README.md) prend la suite — « des observations à la décision » : inférence, théorie de la décision, modèles probabilistes sous PyMC, causalité. Le 1.6 envoie vers cette suite explicitement : les statistiques descriptives répondent « que voit-on », pas « est-ce réel ».
-- **Monter d'un cran** : [`02-ML-Cours`](../02-ML-Cours/README.md) applique le vocabulaire de cette série à des modèles — la table devient l'entrée du workflow ML, et la graine du 1.2 trouve sa suite dans la robustesse mesurée sur plusieurs graines (multi-seed).
+- **Formaliser la suite** : [`Probas/`](../../Probas/README.md) prend la suite — « des observations à la décision » : inférence, théorie de la décision, modèles probabilistes sous PyMC, causalité. Le 1.6 envoie vers cette suite explicitement : les statistiques descriptives répondent « que voit-on », pas « est-ce réel ».
+- **Monter d'un cran** : [`02-ML-Cours`](../DataScienceWithAgents/02-ML-Cours/README.md) applique le vocabulaire de cette série à des modèles — la table devient l'entrée du workflow ML, et la graine du 1.2 trouve sa suite dans la robustesse mesurée sur plusieurs graines (multi-seed).
 - **Réviser par la lecture** : les sections « À retenir » et « Vérifiez votre compréhension » de chaque carnet se relisent comme des fiches ; les exercices de fin sont le vrai travail, la relecture n'est que la correction.
 
 ---
