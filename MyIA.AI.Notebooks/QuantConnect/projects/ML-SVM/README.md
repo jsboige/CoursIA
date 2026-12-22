@@ -1,6 +1,6 @@
 # ML-SVM — SVM linéaire sur ETF sectoriels (le contre-point de ML-RandomForest)
 
-Ce projet QuantConnect prédit, pour huit ETF d'actions américaines, le signe du rendement à dix séances avec un SVM linéaire (scikit-learn `SVC`, noyau linéaire, `C=0.5`), puis investit à parts égales dans au plus quatre fonds dont la probabilité de hausse dépasse 0,55. On y apprend ce qu'un modèle linéaire capture, ou non, de variables techniques non linéaires, comment une probabilité calibrée devient une position, et pourquoi un Sharpe positif peut rester indiscernable du bruit. Le projet forme un triptyque avec [ML-RandomForest](../ML-RandomForest/README.md) et [ML-XGBoost](../ML-XGBoost/README.md) : une même forme de chaîne, trois architectures.
+Ce projet QuantConnect prédit, pour huit ETF d'actions américaines, le signe du rendement à dix séances avec un SVM linéaire (scikit-learn `SVC`, noyau linéaire, `C=0.5`), puis investit à parts égales dans au plus quatre fonds dont la probabilité de hausse dépasse 0,55. On y apprend ce qu'un modèle linéaire capture, ou non, de variables techniques non linéaires, comment une probabilité calibrée devient une position, et pourquoi un Sharpe positif ne suffit pas à établir un avantage. Le projet forme un triptyque avec [ML-RandomForest](../ML-RandomForest/README.md) et [ML-XGBoost](../ML-XGBoost/README.md) : une même forme de chaîne, trois architectures.
 
 **Classe d'actifs :** Actions US via ETF sectoriels (8 ETF)
 **Cloud project ID :** 29434752
@@ -12,7 +12,7 @@ Ce projet QuantConnect prédit, pour huit ETF d'actions américaines, le signe d
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Pour retrouver le calcul des poids, suivez [la règle de sélection](#du-score-à-la-position). Pour comparer les noyaux d'une machine à vecteurs de support, ouvrez le [carnet de recherche](#carnet-de-recherche--choisir-un-noyau). Pour interpréter le résultat financier, commencez par [identifier l'univers et les dates](#backtest-réel-qc-cloud-frais-ibkr-inclus), puis lisez [la lecture honnête](#lecture-honnête--quasi-bruit-plafond-structurel). Pour situer le SVM face aux deux autres architectures, allez au [triptyque](#triptyque-ml--trois-architectures-une-même-forme-de-chaîne).
+Pour retrouver le calcul des poids, suivez [la règle de sélection](#du-score-à-la-position). Pour comparer les noyaux d'une machine à vecteurs de support, ouvrez le [carnet de recherche](#carnet-de-recherche--choisir-un-noyau). Pour interpréter le résultat financier, commencez par [identifier l'univers et les dates](#backtest-réel-qc-cloud-frais-ibkr-inclus), puis lisez [la lecture honnête](#lecture-honnête--plafond-structurel). Pour situer le SVM face aux deux autres architectures, allez au [triptyque](#triptyque-ml--trois-architectures-une-même-forme-de-chaîne).
 
 ## Description
 
@@ -37,6 +37,8 @@ Entraînement mensuel, rebalancement bimensuel. Seuil 0,55, 4 positions max.
 | Graine | `random_state=42` | **Graine unique** (voir la lecture honnête) |
 
 ### Du score à la position
+
+Un SVM linéaire cherche une frontière qui sépare deux classes en ménageant une marge autour d'elle ; ici, chaque observation résume le comportement récent d'un fonds.
 
 Le score signé du SVM situe un exemple par rapport à la frontière. Avec `probability=True`, une étape de calibration (Platt) transforme les scores en estimations de probabilité. La stratégie classe les fonds par probabilité de hausse, en retient au plus quatre **strictement au-dessus de 0,55** et leur répartit 90 % du capital à parts égales.
 
@@ -76,11 +78,11 @@ Les indicateurs encore indisponibles en début de fenêtre sont remplacés par z
 
 **La période effective du relevé reste à confirmer.** Le code fixe dix années (2015-2024) et le relevé mentionne 2 914 jours. Sur dix ans, une croissance composée de 5,70 % par an donnerait un gain de 74,1 % ; pour obtenir 90,168 %, il faudrait environ 6,64 % par an.
 
-### Lecture honnête — quasi-bruit, plafond structurel
+### Lecture honnête — plafond structurel
 
-Le README anglais disait déjà : « *Structural ceiling: SVM for ETF direction prediction has limited signal-to-noise ratio. Sharpe 0.147 reflects this ceiling, not a code issue.* » Le backtest (Sharpe 0,166, **PSR 0,028 %**) **confirme et durcit** ce diagnostic :
+Le README anglais disait déjà : « *Structural ceiling: SVM for ETF direction prediction has limited signal-to-noise ratio. Sharpe 0.147 reflects this ceiling, not a code issue.* » Le backtest donne un Sharpe de 0,166 et un **PSR de 0,028 %** : le Sharpe observé reste très loin du Sharpe annuel de 1 pris comme référence par LEAN. L'hypothèse d'un plafond structurel reste une interprétation, que les points suivants détaillent comme hypothèses à tester :
 
-1. **PSR 0,028 % ≈ zéro** : la probabilité que le Sharpe observé soit statistiquement supérieur à zéro est **quasi nulle**. C'est le PSR le plus bas de la famille ML — la stratégie est **indiscernable du bruit**. Le CAGR de 5,70 % (à peine au-dessus du cash sur la décennie) est compatible avec une fluctuation aléatoire. Le PSR dépend du Sharpe de référence retenu pour le test, et ce résultat ne départage pas à lui seul une calibration inadéquate, un problème de cible et un modèle trop simple : les trois points suivants sont des hypothèses à tester.
+1. **PSR 0,028 %** : le PSR que calcule LEAN mesure la probabilité que le Sharpe vrai dépasse un Sharpe annuel de 1. À 0,028 %, le Sharpe observé (0,166) est très inférieur à ce seuil ; le PSR ne dit rien de l'écart à zéro. Le CAGR de 5,70 % reste modeste sur la décennie. Ce résultat ne départage pas à lui seul une calibration inadéquate, un problème de cible et un modèle trop simple : les trois points suivants sont des hypothèses à tester. L'absence d'avantage ne se déduit pas de ce chiffre : elle demanderait une comparaison avec SPY et le panier à poids égaux.
 
 2. **Noyau linéaire = sous-ajustement** : un SVM linéaire ne capture que des frontières de décision *affines*. Les variables techniques (RSI, momentum) ont une relation **non linéaire** avec les rendements futurs, qu'un noyau linéaire ne peut pas exprimer. ML-RandomForest (`max_depth=5`) capture ces non-linéarités par ses arbres. Le SVM linéaire sous-ajuste là où le RF sur-ajuste : **deux échecs ML différents** (under-fit vs over-fit).
 
@@ -88,9 +90,9 @@ Le README anglais disait déjà : « *Structural ceiling: SVM for ETF direction 
 
 4. **Univers ETF vs Mag7 (contraste avec ML-RandomForest)** : ML-RandomForest (10 actions dont 7 Mag7) atteint un CAGR de 24,25 % dans son relevé historique et de 24,10 % dans le contrôle de #21804 — mais c'est du **beta Mag7** : ses dix titres détenus à poids égaux font mieux (32,42 %). ML-SVM (8 ETF sectoriels) atteint seulement 5,70 % : l'univers ETF **dilue** l'effet de concentration Mag7 que RF exploite (XLK et QQQ portent du beta Mag7, dilué dans SPY, DIA et IWM). **Aucune des deux n'est de l'alpha** : RF sur-performe par beta Mag7, SVM sous-performe par sous-ajustement. Le duo forme un **diptyque pédagogique** sur (a) l'univers comme variable confondante et (b) le choix du modèle.
 
-5. **Graine unique (`random_state=42`)** : la règle du dépôt exige au moins 4 graines. Le PSR de 0,028 % rend la question académique (aucune graine ne sauvera un signal absent), mais la robustesse n'est pas démontrée.
+5. **Graine unique (`random_state=42`)** : la robustesse n'est pas démontrée ; une affirmation de performance exige plusieurs graines (au moins quatre) et un écart ≥ 2σ entre elles.
 
-**Conclusion honnête** : ne PAS présenter ML-SVM comme une stratégie « qui marche moyennement ». C'est une **stratégie au plafond structurel** — SVM linéaire sur ETF avec Platt scaling = quasi-bruit (PSR 0,03 %). Sa **valeur pédagogique est le contre-point de ML-RandomForest** : même chaîne ML, modèle linéaire vs arbres, univers ETF vs Mag7 → résultats radicalement différents (CAGR 5,7 % vs 24,2 %), et **aucun des deux n'est de l'alpha** (RF = beta Mag7, SVM = bruit).
+**Conclusion honnête** : ne PAS présenter ML-SVM comme une stratégie « qui marche moyennement ». C'est une **stratégie au plafond structurel** — SVM linéaire sur ETF avec Platt scaling, Sharpe observé de 0,166 très inférieur au seuil annuel de 1 (PSR 0,028 %). Sa **valeur pédagogique est le contre-point de ML-RandomForest** : même chaîne ML, modèle linéaire vs arbres, univers ETF vs Mag7 → résultats radicalement différents (CAGR 5,7 % vs 24,2 %), sans démonstration d’alpha : le panier équipondéré devance RF, et il manque une comparaison à une référence détenue pour le SVM.
 
 ## Triptyque ML — trois architectures, une même forme de chaîne
 
@@ -99,7 +101,7 @@ ML-SVM, [ML-RandomForest](../ML-RandomForest/README.md) et [ML-XGBoost](../ML-XG
 | Projet | Modèle | Cible | Univers | Variables | Fenêtre | Sélection et poids | Mode d'échec relevé |
 |---|---|---|---|---:|---:|---|---|
 | ML-RandomForest | `RandomForestClassifier` (bagging) | signe du rendement du lendemain | 10 actions, dont 7 Mag7 | 12 | 120 | probabilité > 0,54, au plus 5 titres, 90 % / n | ne fait pas mieux que ses dix titres détenus à poids égaux ; optima du balayage sur-ajustés |
-| **ML-SVM** | `SVC` linéaire (marge) | signe du rendement à 10 séances | 8 ETF | 8 | 120 | probabilité > 0,55, au plus 4 fonds, 90 % / n | sous-ajustement ; PSR indiscernable du bruit |
+| **ML-SVM** | `SVC` linéaire (marge) | signe du rendement à 10 séances | 8 ETF | 8 | 120 | probabilité > 0,55, au plus 4 fonds, 90 % / n | sous-ajustement ; PSR 0,028 % (Sharpe observé < 1) |
 | ML-XGBoost | `GradientBoostingRegressor` (boosting) | rendement à 10 séances (continu) | 15 actions, dont 7 Mag7 | 23 | 90 | prévision > 0,1 %, au plus 9 titres, 10 % chacun | régresseur utilisé en classement ; ne fait pas mieux que ses quinze titres détenus |
 
 Comparer les trois résultats tels quels mélange donc l'effet de l'architecture avec ceux de l'univers, de l'horizon, des variables et de la pondération. Pour isoler l'architecture, fixez d'abord ces réglages, puis ne changez que le modèle.
@@ -144,10 +146,10 @@ Pour comparer ce projet à [la forêt aléatoire](../ML-RandomForest/README.md),
 - **Platt scaling (`probability=True`)** : la calibration probabiliste d'un SVM est **bruitée** loin des marges — un seuil de décision à 0,55 sur probabilités Platt = couper dans le bruit.
 - **Du seuil au poids** : la pondération dépend du nombre de fonds retenus, donc des prévisions des autres fonds, pas seulement du score du fonds lui-même.
 - **Exactitude et taux de base** : 55,89 % de bonnes réponses ne vaut rien quand la proportion de hausses est déjà de 55,89 %.
-- **Univers comme variable confondante** : ETF sectoriels (SVM) vs actions Mag7 (RF) → dilution vs concentration du beta Mag7. Comparer les deux isole l'effet de l'univers.
-- **Probabilistic Sharpe Ratio (PSR)** : PSR 0,028 % = la stratégie est indiscernable du bruit (le diagnostic le plus tranché de la famille ML).
-- **Graine unique** : `random_state=42` seul ; la règle du dépôt exige au moins 4 graines et un écart de 2σ pour toute affirmation de performance.
-- **Diptyque ML-RF ↔ ML-SVM** : même chaîne, modèle et univers différents → résultats divergents, **aucun des deux n'est de l'alpha** (RF = beta, SVM = bruit) ; ML-XGBoost complète le triptyque.
+- **Univers comme variable confondante** : ETF sectoriels (SVM) vs actions Mag7 (RF) → dilution vs concentration du beta Mag7. Comparer les deux ne fait pas que changer l'univers : le modèle, l'horizon, les variables et la pondération changent aussi ; l'écart observé mélange ces effets.
+- **Probabilistic Sharpe Ratio (PSR)** : le PSR que calcule LEAN compare le Sharpe à un Sharpe annuel de 1 ; à 0,028 %, le Sharpe observé (0,166) reste très inférieur à ce seuil, sans rien dire de l'écart à zéro.
+- **Graine unique** : `random_state=42` seul ; une affirmation de performance exige plusieurs graines (au moins quatre) et un écart ≥ 2σ entre elles.
+- **Diptyque ML-RF ↔ ML-SVM** : même chaîne, modèle et univers différents → résultats divergents, aucun de ces résultats ne démontre d’alpha : RF est devancé par son panier équipondéré, le SVM n’est pas évalué contre une référence détenue ; ML-XGBoost complète le triptyque.
 
 ## Références
 

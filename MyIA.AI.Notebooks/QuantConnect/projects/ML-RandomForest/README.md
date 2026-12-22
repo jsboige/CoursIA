@@ -76,9 +76,9 @@ La graine est 42. Pour apprécier la sensibilité à l'aléa, il faudrait répé
 
 Le CAGR de 24,25 % semble élevé, mais **trois réserves** l'atténuent sévèrement :
 
-1. **Biais Mag7/FAANG dans l'univers** : 7 des 10 tickers (AAPL, MSFT, GOOGL, AMZN, **NVDA**, META, **TSLA**) sont des Mag7/FAANG. Le critère C des revues de PR du dépôt (skill `/pr-review`, point 5) exclut les FAANG/Mag7 du jeu d'entraînement pour éviter ce biais. Plusieurs de ces titres ont connu une très forte hausse sur 2015-2024 : l'essentiel du CAGR vient de **l'exposition beta au bull run Mag7**, pas de la capacité prédictive du Random Forest. Les dix titres de l'univers détenus à poids égaux, rééquilibrés chaque mois, font mieux que la stratégie sur la même fenêtre : CAGR QC de 32,42 % contre 24,10 % (mesure ci-dessous, #21804).
+1. **Biais Mag7/FAANG dans l'univers** : 7 des 10 tickers (AAPL, MSFT, GOOGL, AMZN, **NVDA**, META, **TSLA**) sont des Mag7/FAANG. Un univers composé majoritairement de Mag7 choisi après coup gonfle la mesure : une affirmation d'alpha ne doit pas reposer sur un univers choisi après coup. Plusieurs de ces titres ont connu une très forte hausse sur 2015-2024 : l'essentiel du CAGR vient de **l'exposition beta au bull run Mag7**, pas de la capacité prédictive du Random Forest. Les dix titres de l'univers détenus à poids égaux, rééquilibrés chaque mois, font mieux que la stratégie sur la même fenêtre : CAGR QC de 32,42 % contre 24,10 % (mesure ci-dessous, #21804).
 
-2. **Graine unique (`random_state=42`)** : aucune robustesse multi-graine. Le même critère C exige au moins 4 graines (0/1/7/42/99) avec un écart ≥ 2σ entre graines pour toute affirmation « BEATS ». **PSR 14,52 %** < 50 % : le Sharpe observé n'est **pas** statistiquement supérieur à zéro au seuil conventionnel. Le rendement observé est compatible avec du bruit de chance sur une seule réalisation.
+2. **Graine unique (`random_state=42`)** : aucune robustesse multi-graine. Une affirmation de supériorité (« BEATS ») demande plusieurs graines (par exemple 0, 1, 7, 42, 99) et un écart ≥ 2σ entre elles. **PSR 14,52 %** (< 50 %) : le Sharpe observé reste sous le Sharpe annuel de 1 pris comme référence par LEAN ; ce chiffre ne renseigne pas sur l'écart à zéro.
 
 3. **Signaux de sur-ajustement dans le balayage de recherche** : les figures H2 et H4 célèbrent « depth=10 S=1.064 BAT TOUTES LES STRATÉGIES » et « Universe=5 S=1.118 OPTIMAL MASSIF » (les sorties actuelles du carnet donnent 1,084 et 1,046, voir [le balayage](#modifier-une-hypothèse-à-la-fois)). Ce sont des **signatures classiques de sur-ajustement in-sample** sur le Mag7 : arbres plus profonds = mémorisation de la tendance haussière ; univers plus petit = concentration sur les titres qui ont le plus monté. Notamment, **la configuration déployée (v3) utilise `max_depth=5` et `universe=10` — le choix CONSERVATEUR, pas les « optimaux » du balayage**. Le choix de production revient implicitement à reconnaître que depth=10 et universe=5 étaient du sur-ajustement : ces « optimaux » se lisent comme des **avertissements**, pas comme des victoires.
 
@@ -144,7 +144,7 @@ Statistiques QC des mêmes backtests. Le Sharpe QC déduit un taux sans risque, 
 
 **Lecture.** Sur la fenêtre codée, la stratégie rend 24,4 % par an contre 13,0 % pour SPY détenu, avec une volatilité plus forte (23,2 % contre 17,6 %) et un drawdown plus profond (49,6 % contre 33,7 %). Par unité de risque, à taux nul, elle dépasse en point SPY détenu et le 60/40, sans écart mesurable. Son rendement moyen dépasse significativement celui du 60/40, mais avec deux fois sa volatilité : un rendement plus haut n'est pas un Sharpe plus haut, et le verdict porte sur le Sharpe. Après la fenêtre codée, la stratégie reste au-dessus en point ; 389 séances ne suffisent pas à distinguer ses écarts de zéro. Ces écarts héritent aussi de l'univers choisi après coup, décrit plus bas.
 
-**La forêt ne fait pas mieux que son univers sur la fenêtre codée.** Les dix titres détenus à poids égaux rendent 32,7 % par an contre 24,4 % pour la stratégie, à volatilité égale (23,4 % contre 23,2 %), avec un drawdown plus faible (37,7 % contre 49,6 %). Leur Sharpe est plus haut (1,327 contre 1,056), sans écart significatif (p de Holm 0,597). Après la fenêtre codée, l'ordre s'inverse : la stratégie passe devant `ew10` (1,256 contre 0,849), sans écart significatif non plus (0,844). Sur la fenêtre longue, rien ne dit que la sélection apporte quelque chose par rapport à l'univers dans lequel elle choisit ; sur la fenêtre courte, la question reste ouverte. Les prédictions écrites dans #21804 tiennent : contrôle tenu, verdict `INCONCLUSIVE` sur la fenêtre codée, `ew10` au-dessus de la stratégie avec une corrélation journalière de 0,763.
+**La forêt ne fait pas mieux que son univers sur la fenêtre codée.** Les dix titres détenus à poids égaux rendent 32,7 % par an contre 24,4 % pour la stratégie, à volatilité égale (23,4 % contre 23,2 %), avec un drawdown plus faible (37,7 % contre 49,6 %). Leur Sharpe est plus haut (1,327 contre 1,056), sans écart significatif (p de Holm 0,597). Après la fenêtre codée, l'ordre s'inverse : la stratégie passe devant `ew10` (1,256 contre 0,849), sans écart significatif non plus (0,844). Sur la fenêtre longue, rien ne dit que la sélection apporte quelque chose par rapport à l'univers dans lequel elle choisit ; sur la fenêtre courte, la question reste ouverte. Les prédictions écrites dans #21804 tiennent : contrôle tenu, verdict `INCONCLUSIVE` sur la fenêtre codée, `ew10` au-dessus de la stratégie avec une corrélation journalière de 0,763. Le panier `ew10` partage ce biais de sélection avec la forêt : il permet de discuter l'apport de la sélection, mais les écarts de fréquence, de concentration et de liquidités comptent eux aussi.
 
 **La convention de Sharpe change un classement.** Sous la convention QC, SPY détenu passe devant le 60/40 (0,533 contre 0,442) ; à taux nul, c'est l'inverse (0,786 contre 0,802). Le 60/40 est moins volatil (10,9 % contre 17,6 % par an sur les traces) : la même déduction du taux sans risque pèse plus sur son Sharpe. La place de la stratégie ne change pas : elle est devant les deux références sous les deux conventions.
 
@@ -152,10 +152,10 @@ Statistiques QC des mêmes backtests. Le Sharpe QC déduit un taux sans risque, 
 
 **Propriétés du code, gardées telles quelles dans cette mesure.**
 
-- **Univers choisi après coup.** Les dix titres sont des gagnants connus aujourd'hui. Le verdict contre SPY détenu et le 60/40 hérite de ce biais en faveur de la stratégie. `ew10` partage le même univers : le diagnostic ne voit pas ce biais, il isole la sélection.
+- **Univers choisi après coup.** Les dix titres sont des gagnants connus aujourd'hui. Le verdict contre SPY détenu et le 60/40 hérite de ce biais en faveur de la stratégie. `ew10` partage le même univers : le diagnostic ne voit pas ce biais ; il retire la sélection mais change aussi les poids, le calendrier et les liquidités.
 - **Données d'entraînement.** `calculate_features` remplace les valeurs manquantes par zéro avant le `dropna()`. Les premières séances de chaque fenêtre de 120 entrent donc dans l'entraînement avec des indicateurs nuls. La dernière séance de chaque titre reçoit la cible 0, faute de lendemain.
 - **Une seule graine.** `random_state=42` : la mesure porte sur cette graine.
-- **Liquidités.** La stratégie garde au moins 10 % en liquidités, et tout en liquidités quand aucun titre ne passe le seuil. Sa trace ne bouge pas d'une séance à l'autre sur 343 des 2515 rendements de la fenêtre codée (13,6 %) et sur 42 des 388 de la seconde (10,8 %), signe qu'elle ne détient alors aucun titre. Cette part variable de liquidités entre dans son Sharpe.
+- **Liquidités.** La stratégie garde au moins 10 % en liquidités, et tout en liquidités quand aucun titre ne passe le seuil. Sa trace ne bouge pas d'une séance à l'autre sur 343 des 2515 rendements de la fenêtre codée (13,6 %) et sur 42 des 388 de la seconde (10,8 %), signe qu'elle ne détient alors aucun titre. Cette part variable de liquidités entre dans son Sharpe. Pour connaître les positions exactes, il faut consulter les avoirs.
 - **Compte.** Il est déclaré sur marge ; les poids visés somment au plus à 90 %, sans emprunt voulu.
 
 ## Comment exécuter
@@ -175,7 +175,7 @@ Sans paramètre, `main.py` exécute la stratégie sur sa fenêtre codée (2015-0
 - `mode` : `strategy` (défaut), `spy` (SPY détenu), `6040` (SPY 60 %, BND 40 %) ou `ew10` (les dix titres de l'univers, 10 % chacun). Les trois références se rééquilibrent le premier jour de cotation de chaque mois, une minute après l'ouverture ; l'entraînement et le rééquilibrage de la stratégie n'y font rien. SPY n'est abonné qu'en modes `spy` et `6040`, BND qu'en mode `6040` : le mode `strategy` garde les seuls abonnements du code d'origine ;
 - `start_date` et `end_date` (format `%Y%m%d`) : remplacent les bornes de la fenêtre.
 
-Chaque mode trace aussi `shadow` : la valeur du portefeuille à l'ouverture de chaque séance de SPY, répartie sur les séries e0 à e4 (contrat #18923). Ni ordre ni trace pendant le préchauffage de 60 séances, qui donne un prix à chaque titre abonné.
+Chaque mode trace aussi `shadow` : la valeur du portefeuille à l'ouverture de chaque séance de SPY, répartie sur les séries e0 à e4 (contrat #18923). Pour reconstituer `shadow`, réunissez les séries `e0` à `e4` dans l'ordre des dates. Ni ordre ni trace pendant le préchauffage de 60 séances, qui donne un prix à chaque titre abonné.
 
 ## Fichiers
 
@@ -213,37 +213,39 @@ Dans chaque figure, le panneau supérieur représente la valeur du portefeuille,
 **H1 — Nombre d'estimateurs.** Combien d'arbres (*n_estimators*) suffit-il d'agréger pour stabiliser la prédiction ? Trop peu d'arbres, la forêt reste bruitée ; au-delà d'un certain seuil, le gain marginal s'amenuise et l'on paie un coût de calcul croissant pour un plateau de performance.
 
 <p align="center">
-  <img src="assets/readme/mrf-h1-nestimators.png" alt="H1: Number of Estimators — n_est=50/100/200 vs SPY B&H (2018-2026)" width="460"/><br>
+  <img src="assets/readme/mrf-h1-nestimators.png" alt="Nombre d'arbres, avec la courbe bleue des cinquante arbres en tête à droite et un creux vert marqué en 2023." width="460"/><br>
   <em>H1 — au dernier point, la courbe des cinquante arbres dépasse les deux autres forêts ; suivez son recul au début de 2025 pour voir ce que le classement final laisse de côté. La production utilise n_est=100.</em>
 </p>
 
 **H2 — Profondeur maximale.** Jusqu'où laisser chaque arbre croître (*max_depth*) : une profondeur faible sous-ajuste, une profondeur élevée sur-ajuste (mémorisation du bruit). Le bon régime sépare le signal du bruit.
 
 <p align="center">
-  <img src="assets/readme/mrf-h2-maxdepth.png" alt="H2: Max Depth — depth=3/5/10 vs SPY B&H (2018-2026)" width="460"/><br>
+  <img src="assets/readme/mrf-h2-maxdepth.png" alt="Profondeur des arbres, avec une courbe verte de profondeur dix qui dépasse six fois la mise initiale." width="460"/><br>
   <em>H2 — depth=10 « bat B&H » (Sharpe 1,064 sur la figure) = signature de sur-ajustement (mémorisation du trend Mag7). La production choisit depth=5 (conservatif), pas 10. Le contrôle pertinent serait de figer cette profondeur avant d'observer une nouvelle période.</em>
 </p>
 
 **H3 — Seuil de prédiction.** Une position ne s'ouvre que si la probabilité prédite dépasse le seuil (0,54 en production). Un seuil bas multiplie les trades (bruit, coûts), un seuil haut restreint l'univers (concentration).
 
 <p align="center">
-  <img src="assets/readme/mrf-h3-threshold.png" alt="H3: Prediction Threshold — 0.50/0.54/0.58 vs SPY B&H" width="460"/><br>
+  <img src="assets/readme/mrf-h3-threshold.png" alt="Seuil de probabilité, avec la courbe orange qui culmine début 2025 et la bleue qui la dépasse en fin de période." width="460"/><br>
   <em>H3 — les seuils 0,50 et 0,54 échangent leur place selon la date à laquelle on arrête la lecture ; la production utilise 0,54.</em>
 </p>
 
 **H4 — Taille de l'univers.** Élargir l'univers au-delà des 10 large-caps de référence : plus de candidats diversifie, mais peut diluer le signal. Modifier la taille de l'univers change en même temps les titres auxquels on s'expose.
 
 <p align="center">
-  <img src="assets/readme/mrf-h4-universe.png" alt="H4: Universe Size — 5/10/15 vs SPY B&H" width="460"/><br>
+  <img src="assets/readme/mrf-h4-universe.png" alt="Taille de l'univers, avec une courbe bleue de cinq titres qui se détache fortement à partir de 2024." width="460"/><br>
   <em>H4 — « Universe=5 OPTIMAL MASSIF » (Sharpe 1,118 sur la figure) = concentration sur les plus fortes hausses (sur-ajustement). La production garde Universe=10, pas 5.</em>
 </p>
 
 **H5 — Intervalle entre rééquilibrages.** L'expérience garde un apprentissage toutes les 21 séances et ne fait varier que la fréquence des décisions. Une cadence plus courte capte un régime changeant mais multiplie les transactions ; plus longue, elle lisse le signal au risque de rater les ruptures de marché.
 
 <p align="center">
-  <img src="assets/readme/mrf-h5-trainfreq.png" alt="H5: Rebalancing Frequency — weekly/biweekly/monthly vs SPY B&H" width="460"/><br>
+  <img src="assets/readme/mrf-h5-trainfreq.png" alt="Fréquence de rééquilibrage, avec la courbe verte mensuelle au-dessus de la courbe orange et de la bleue hebdomadaire en fin de période." width="460"/><br>
   <em>H5 — la cadence mensuelle finit au-dessus ; l'écart entre les courbes grandit après 2022 — comparez le nombre de transactions de chaque cadence pour l'interpréter. La production rééquilibre un lundi sur deux (compromis).</em>
 </p>
+
+Le nom du fichier (`mrf-h5-trainfreq.png`) est hérité de l'ancien intitulé : l'expérience H5 fait varier l'intervalle de rééquilibrage, pas la fréquence d'entraînement.
 
 Sur la [figure des importances](assets/readme/mrf-synthese.png), la position dans les bandes de prix occupe la première place. Elle décrit les séparations retenues par les arbres. Pour savoir si cette variable améliore les décisions futures, retirez-la puis comparez les deux modèles sur des dates restées à l'écart de tous ces essais.
 
@@ -254,7 +256,7 @@ ML-RandomForest, [ML-SVM](../ML-SVM/README.md) et [ML-XGBoost](../ML-XGBoost/REA
 | Projet | Modèle | Cible | Univers | Variables | Fenêtre | Sélection et poids | Mode d'échec relevé |
 |---|---|---|---|---:|---:|---|---|
 | **ML-RandomForest** | `RandomForestClassifier` (bagging) | signe du rendement du lendemain | 10 actions, dont 7 Mag7 | 12 | 120 | probabilité > 0,54, au plus 5 titres, 90 % / n | ne fait pas mieux que ses dix titres détenus à poids égaux ; optima du balayage sur-ajustés |
-| ML-SVM | `SVC` linéaire (marge) | signe du rendement à 10 séances | 8 ETF | 8 | 120 | probabilité > 0,55, au plus 4 fonds, 90 % / n | sous-ajustement ; PSR indiscernable du bruit |
+| ML-SVM | `SVC` linéaire (marge) | signe du rendement à 10 séances | 8 ETF | 8 | 120 | probabilité > 0,55, au plus 4 fonds, 90 % / n | sous-ajustement ; PSR 0,028 % (Sharpe observé < 1) |
 | ML-XGBoost | `GradientBoostingRegressor` (boosting) | rendement à 10 séances (continu) | 15 actions, dont 7 Mag7 | 23 | 90 | prévision > 0,1 %, au plus 9 titres, 10 % chacun | régresseur utilisé en classement ; ne fait pas mieux que ses quinze titres détenus |
 
 Comparer les trois résultats tels quels mélange donc l'effet de l'architecture avec ceux de l'univers, de l'horizon, des variables et de la pondération. Pour isoler l'architecture, fixez d'abord ces réglages, puis ne changez que le modèle.
@@ -263,10 +265,10 @@ Comparer les trois résultats tels quels mélange donc l'effet de l'architecture
 
 - **Chaîne ML complète** : variables techniques → `RandomForestClassifier` → `predict_proba` → rééquilibrage seuillé.
 - **Balayage d'hyperparamètres** : la méthodologie H1-H5 (varier un paramètre, tracer valeur + drawdown) est pédagogiquement saine — **à condition de lire les optima comme des signaux de sur-ajustement in-sample, pas comme des recettes de production** (cf. le choix conservateur de la v3).
-- **Biais de sélection et d'entraînement** : entraîner et tester sur le même univers Mag7 en période de bull market gonfle artificiellement les métriques — le critère C des revues l'interdit pour les affirmations d'alpha.
-- **Garder l'univers, retirer le modèle** : la référence `ew10` (les dix titres à poids égaux) isole l'apport de la sélection ; ici elle fait mieux que la forêt sur la fenêtre codée.
+- **Biais de sélection et d'entraînement** : entraîner et tester sur le même univers Mag7 en période de bull market gonfle artificiellement les métriques — une affirmation d'alpha ne doit pas reposer sur un univers choisi après coup.
+- **Garder l'univers, retirer le modèle** : la référence `ew10` (les dix titres à poids égaux) discute l'apport de la sélection sans l'isoler complètement (les poids, la fréquence et les liquidités changent aussi) ; ici elle fait mieux que la forêt sur la fenêtre codée.
 - **Horizon de prévision vs durée de détention** : une probabilité de hausse pour le lendemain pilote un portefeuille conservé deux semaines.
-- **Probabilistic Sharpe Ratio (PSR)** : un Sharpe de 0,819 sur une seule graine n'est pas statistiquement significatif (PSR 14,5 %).
-- **Graine unique vs multi-graines** : `random_state=42` seul ne prouve pas la robustesse — le critère C exige au moins 4 graines et un écart de 2σ.
+- **Probabilistic Sharpe Ratio (PSR)** : le PSR que calcule LEAN mesure la probabilité que le Sharpe vrai dépasse un Sharpe annuel de 1 ; à 14,52 %, le Sharpe observé (0,819) reste sous ce seuil.
+- **Graine unique vs multi-graines** : `random_state=42` seul ne prouve pas la robustesse — une affirmation de performance exige plusieurs graines (au moins quatre) et un écart ≥ 2σ entre elles.
 
 [Comparer avec le SVM](../ML-SVM/README.md) · [Étudier les arbres ajustés successivement](../ML-XGBoost/README.md) · [Retrouver les projets](../README.md)
