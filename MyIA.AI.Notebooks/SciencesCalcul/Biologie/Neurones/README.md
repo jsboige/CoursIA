@@ -19,11 +19,14 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
   ([Neurones-02](Neurones-02-Populations-et-Motifs-Python.ipynb)), puis la mesure d'un signal
   cérébral ([Neurones-03](Neurones-03-Signaux-et-Complexite-Python.ipynb)) et l'information
   échangée entre deux régions ([Neurones-04](Neurones-04-Information-entre-Regions-Python.ipynb)).
-- **Vous approfondissez** : chaque carnet annonce ses statuts — **mesuré** dans la simulation,
+  [Neurones-10](Neurones-10-Representations-et-Decodage-Python.ipynb) se lit après Neurones-03 :
+  il passe aux enregistrements réels et à un modèle de fondation.
+- **Vous approfondissez** : chaque carnet annonce ses statuts — **mesuré** (en simulation ou sur enregistrement),
   **cité** d'une source archivée, **ouvert** — et la section « Approfondissements » ci-dessous
   indique ce qui existe au-delà.
 - **Vous cherchez les questions ouvertes** : elles sont écrites en fin de carnet, sans résultat
-  prétendu ; les carnets ne chargent aucune donnée de patient.
+  prétendu. Neurones-10 utilise des enregistrements publics de volontaires, sans prétention
+  clinique ; les autres carnets simulent leurs données.
 
 ## Carnets
 
@@ -33,6 +36,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | [02 — Populations et motifs](Neurones-02-Populations-et-Motifs-Python.ipynb) | N2 | Comment des millions de neurones forment-ils des motifs ? | Trois échelles du couplage local excitation/inhibition : Wilson-Cowan (trois états stationnaires, hystérésis, cycle limite dont la fréquence croît avec l'entrée), l'instabilité de Turing sur une nappe corticale (longueur d'onde prédite par la relation de dispersion, confrontée à la FFT du motif simulé), l'attacteur en anneau (la bosse persiste sans entrée et suit la direction de la tête). Chaque instrument a son contre-témoin : sans couplage latéral aucun motif n'émerge, et à degrés conservés mais connexions mélangées la bosse s'effondre — c'est la localité du couplage qui fait la structure. Le cadre de symétrie $SE(2)$ de Bressloff et al. est cité, non reconstruit. |
 | [03 — Signaux et complexité](Neurones-03-Signaux-et-Complexite-Python.ipynb) | N3 | Comment mesurer la richesse d'un signal cérébral ? | Deux estimateurs calibrés sur des signaux simulés dont la complexité est connue par construction : la complexité de Lempel-Ziv (par compression) et la dimension fractale de Higuchi (par rugosité multi-échelle). Le contre-témoin est un second estimateur, la pente du spectre de puissance : les deux convergent sur les browniens fractionnaires, et le spectre sort de son régime sur un signal lisse ou un bruit blanc — le domaine de validité de chaque instrument est consigné, l'écart est rapporté et non moyenné. |
 | [04 — Information entre régions](Neurones-04-Information-entre-Regions-Python.ipynb) | N4 | Que s'échangent deux régions cérébrales — et comment distinguer ce qu'elles partagent, ce que chacune porte seule, et ce que seule leur combinaison porte ? | La décomposition partielle de l'information (PID) sur des distributions exactes à vérité de construction (XOR, copie, information propre, indépendance) : redondance, information propre et synergie, avec la redondance $I_{\min}$ de Williams & Beer recalculée à la main sans `dit` comme contrôle indépendant. Puis la décomposition intégrée (ΦID) sur processus couplés : chaque atome attendu est rendu et la somme égale l'information mutuelle décalée recalculée par l'organe ICT. Le contre-témoin par échantillonnage retrouve une synergie nulle sur processus découplés ; le cas `copie_de_soi` montre que la répartition dépend de la règle de double redondance, le total non. Les résultats de Luppi et al. et de Li et al. sont cités, pas rejoués. Une section finale (11) définit la couverture de Markov — l'indépendance conditionnelle nulle $I(\mu; \eta \mid b) = 0$ qui sépare une région interne du reste (Ramstead et al. 2023) — et la mesure sur un modèle exact à cinq états, avec un contournement direct comme contre-témoin. |
+| [10 — Représentations et décodage](Neurones-10-Representations-et-Decodage-Python.ipynb) | N10 | Que lit-on dans les représentations d'un modèle de fondation du cerveau qu'on ne lisait pas déjà dans le signal ? | Décoder « visage célèbre ou image brouillée » à partir d'une seconde de MEG réelle (OpenNeuro ds000117, un participant), avec une sonde linéaire testée sur une acquisition entière tenue à l'écart. Le signal brut atteint 0,81 ; les jetons d'Universal Brain Model, poids figés, 0,70, comme le même réseau aux poids tirés au hasard. Moyenner tous les jetons efface tout. Deux contre-témoins, réseau au hasard et étiquettes mélangées, montrent la différence entre « mieux que le hasard » et « grâce à l'entraînement ». |
 
 ## Approfondissements
 
