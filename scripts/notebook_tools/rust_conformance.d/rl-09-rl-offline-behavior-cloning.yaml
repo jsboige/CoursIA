@@ -13,8 +13,8 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c2: bannière d'environnement (versions) côté Python, non mesurée
-#   - c3: figure côté Python, 0 ligne(s) de son texte mesurée(s)
-#   - c14: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c3: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c14: figure côté Python, 3 ligne(s) de son texte mesurée(s)
 #   - c18: figure côté Python, aucune ligne chiffrée à comparer
 - name: "RL-09-RL-Offline-Behavior-Cloning"
   family: "ML/ApprentissageParRenforcement"
@@ -22,6 +22,21 @@
   csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb
   rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb
   measures:
+    - id: c3_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(54\\ etats\\ x\\ 4\\ actions\\ =\\ 216\\ paires\\ \\(s,\\ a\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(54\\ etats\\ x\\ 4\\ actions\\ =\\ 216\\ paires\\ \\(s,\\ a\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"
       tolerance: 0
@@ -89,11 +104,11 @@
       sides:
         python:
           cell: 14
-          pattern: "(?m:^[ \\t]*(Etats\\ visites\\ par\\ le\\ dataset\\ expert\\ :\\ 35)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Etats\\ visites\\ par\\ le\\ dataset\\ expert\\ :\\ 35)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 14
-          pattern: "(?m:^[ \\t]*(Etats\\ visites\\ par\\ le\\ dataset\\ expert\\ :\\ 35)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Etats\\ visites\\ par\\ le\\ dataset\\ expert\\ :\\ 35)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 14 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -104,11 +119,26 @@
       sides:
         python:
           cell: 14
-          pattern: "(?m:^[ \\t]*(\\.\\.\\.\\ dont\\ la\\ politique\\ greedy\\ naive\\ choisit\\ une\\ action\\ JAMAIS\\ observee\\ :\\ 33\\ \\(94%\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\.\\.\\.\\ dont\\ la\\ politique\\ greedy\\ naive\\ choisit\\ une\\ action\\ JAMAIS\\ observee\\ :\\ 33\\ \\(94%\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 14
-          pattern: "(?m:^[ \\t]*(\\.\\.\\.\\ dont\\ la\\ politique\\ greedy\\ naive\\ choisit\\ une\\ action\\ JAMAIS\\ observee\\ :\\ 33\\ \\(94%\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\.\\.\\.\\ dont\\ la\\ politique\\ greedy\\ naive\\ choisit\\ une\\ action\\ JAMAIS\\ observee\\ :\\ 33\\ \\(94%\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c14_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Q\\ naif\\ en\\ \\(3,\\ 4\\)\\ :\\ \\[\\ 0\\.\\ \\-1\\.\\ \\-1\\.\\ \\-1\\.\\]\\ —\\ actions\\ observees\\ :\\ \\['bas',\\ 'gauche',\\ 'droite'\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Q\\ naif\\ en\\ \\(3,\\ 4\\)\\ :\\ \\[\\ 0\\.\\ \\-1\\.\\ \\-1\\.\\ \\-1\\.\\]\\ —\\ actions\\ observees\\ :\\ \\['bas',\\ 'gauche',\\ 'droite'\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 14 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
