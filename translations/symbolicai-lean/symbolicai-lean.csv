@@ -49326,9 +49326,9 @@ Une preuve vérifiée par Lean n'est pas encore une preuve comprise. La sous-sé
 | **Admettre** | l'endroit exact où une primitive cesse de valoir | ANALYSE-04 |
 
 Le dernier geste est celui qu'on oublie. Une primitive qui ne se transporte pas n'est pas un échec : c'est un résultat, qui dit où finit le cadre d'origine.",,,,,,,,441f3608d0a36e3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,890e48d5,markdown,fr,bdb974045c914020,"## 2. Où entrer : les quatre carnets
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,890e48d5,markdown,fr,f249b54fb1b75562,"## 2. Où entrer : les quatre carnets
 
-La sous-série vit dans le dossier [`Analyse/`](Analyse/README.md). Elle a grandi depuis les quatre carnets d'origine que ce tableau présente — la section 5 en mesure la surface actuelle (**23 carnets** au 31/10/2026).
+La sous-série vit dans le dossier [`Analyse/`](Analyse/README.md). Elle a grandi depuis les quatre carnets d'origine que ce tableau présente — la section 5 en mesure la surface actuelle (**38 carnets** au 13/12/2026).
 
 | # | Carnet | Ce qu'il digère | Lac source |
 |---|---|---|---|
@@ -49337,7 +49337,7 @@ La sous-série vit dans le dossier [`Analyse/`](Analyse/README.md). Elle a grand
 | 03 | [PFR](Analyse/ANALYSE-03-PFR-Lean.ipynb) | la conjecture de Freiman-Ruzsa polynomiale sur F₂ⁿ et sa méthode entropique, avec des `#check` réels sur le lac compilé | `teorth/pfr` |
 | 04 | [Primitives de PFR](Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | trois primitives de la preuve, et l'endroit exact où chacune cesse de valoir | `teorth/pfr` |
 
-**Deux chemins de lecture.** 01 puis 02 apprennent à lire un lac de recherche. 03 puis 04 digèrent une preuve de recherche jusqu'à ses primitives. Le second chemin suppose l'entropie de Shannon : c'est la marche que la section 4 fait monter.",,,,,,,,bdb974045c914020,,,,,,,,,,,,,,,
+**Deux chemins de lecture.** 01 puis 02 apprennent à lire un lac de recherche. 03 puis 04 digèrent une preuve de recherche jusqu'à ses primitives. Le second chemin suppose l'entropie de Shannon : c'est la marche que la section 4 fait monter.",,,,,,,,f249b54fb1b75562,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,9aa81e9a,markdown,fr,0716c85bed12918f,"## 3. Le versant formel : trois lacs externes
 
 Les carnets citent des déclarations réelles, pas des paraphrases. ANALYSE-03 passe à `#check`, dans un noyau Lean réel (`lean4-wsl`), les énoncés du lac `teorth/pfr` :
@@ -49453,9 +49453,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,a
 - **La règle de chaîne tient exactement** : 2,7087 = 1,7610 + 0,9477 bits, avec un écart nul à la précision machine. Elle vaut pour toute loi et pour toute projection. C'est pourquoi ANALYSE-04 classe cette primitive parmi celles qui se transportent le plus largement.
 - **La structure, c'est une distance nulle.** Aux deux extrémités, ε = 0 (loi uniforme sur un sous-groupe à 4 éléments) et ε = 1 (loi uniforme sur F₂³ tout entier, qui est lui-même un sous-groupe), d[X ; X] vaut exactement 0. Entre les deux, la distance est strictement positive, et le sous-groupe le plus proche passe de 4 à 8 éléments entre ε = 0,1 et ε = 0,3.
 - **Sur chaque ligne, min_H d[X ; U_H] reste inférieur à d[X ; X]**, donc très en deçà de ce que garantit le théorème (2 · d[X ; U_H] ≤ 11 · d[X ; X]). Sur un groupe aussi petit, la borne n'est pas serrée, et on peut essayer les 16 sous-groupes un par un. Tout l'intérêt du théorème est qu'il vaut dans F₂ⁿ pour tout n, là où le nombre de sous-groupes explose et où aucune énumération n'est possible.",,,,,,,,9cf2c41269c85b73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,8026bf22,markdown,fr,d3e3f6c76c18cd4e,"## 5. Mesurer la surface de la sous-série
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,8026bf22,markdown,fr,7e363e7a9d78853c,"## 5. Mesurer la surface de la sous-série
 
-Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel noyau, combien d'exercices, quels lacs) ont des réponses objectives, écrites dans les carnets eux-mêmes. La cellule suivante lit les 23 carnets du dossier. Pour chacun, elle relève :
+Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel noyau, combien d'exercices, quels lacs) ont des réponses objectives, écrites dans les carnets eux-mêmes. La cellule suivante lit les 38 carnets du dossier au 13/12/2026. Pour chacun, elle relève :
 
 - le noyau déclaré ;
 - le nombre de cellules de code et combien portent une trace d'exécution ;
@@ -49464,7 +49464,7 @@ Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel n
 - les lacs `teorth` cités ;
 - le premier titre.
 
-Elle rend aussi visible ce que la description ne dit pas.",,,,,,,,d3e3f6c76c18cd4e,,,,,,,,,,,,,,,
+Elle rend aussi visible ce que la description ne dit pas.",,,,,,,,7e363e7a9d78853c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,a3afbf86,code,fr,a72c5a36a31e4a5f,"# Surface de la sous-serie : on lit les carnets, on ne suppose rien.
 import json
 import os
@@ -49507,18 +49507,18 @@ print(""\nLacs externes cites :"", sorted({l for f in fiches.values() for l in f
 print(""\nPremier titre de chaque carnet :"")
 for nom, f in fiches.items():
     print(""  %-12s -> %s"" % (nom[:11], f[""titre""]))",,,,,,,,a72c5a36a31e4a5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,c6cbd048,markdown,fr,be60f6b7db2db898,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,c6cbd048,markdown,fr,3a395fcc600eadc9,"### Lecture du résultat
 
-La mesure porte sur **23 carnets** du dossier `Analyse/` — la sous-série a grandi depuis les quatre carnets d'origine de la section 2, et la cellule en rend compte à chaque exécution.
+La mesure porte sur **38 carnets** du dossier `Analyse/` au 13/12/2026 — la sous-série a grandi depuis les quatre carnets d'origine de la section 2, et la cellule en rend compte à chaque exécution.
 
-- **5 carnets tournent dans un noyau Lean** (`lean4-wsl`) : ANALYSE-03, ANALYSE-06b et ANALYSE-07, plus leurs deux jumeaux `_en`. Les 18 autres sont en `python3` : ils pilotent le lac depuis Python, ou ne l'appellent pas.
+- **5 carnets tournent dans un noyau Lean** (`lean4-wsl`) : ANALYSE-03, ANALYSE-06b et ANALYSE-07, plus leurs deux jumeaux `_en`. **22** sont en `python3`, **8** en `.net-csharp` et **3** en `rust` : ils pilotent le lac depuis leur langage, ou ne l'appellent pas.
 - **Les déclarations à `#check` se concentrent sur les carnets qui pilotent un lac compilé** : 17 pour ANALYSE-03, 15 pour ANALYSE-06b, 10 pour ANALYSE-07, 7 pour ANALYSE-13, 6 pour ANALYSE-12, 1 pour ANALYSE-01, 1 pour ANALYSE-02 — 95 au total, jumeaux `_en` compris.
-- **Toutes les cellules de code portent une trace d'exécution** : pour les 23 carnets, `exec = code`.
-- **La convention des trois exercices tient pour 13 carnets sur 23.** ANALYSE-04 et ANALYSE-05b en comptent 4, ANALYSE-06 et ANALYSE-12 en comptent 2 ; les 6 carnets à zéro exercice sont les jumeaux `_en` (traductions), qui ne portent pas d'exercices.
+- **Toutes les cellules de code portent une trace d'exécution** : pour les 38 carnets, `exec = code`.
+- **La convention des trois exercices tient pour 24 carnets sur 38.** ANALYSE-04 (trois versions linguistiques) et ANALYSE-05b en comptent 4, ANALYSE-06 et ANALYSE-12 (deux versions chacun) en comptent 2 ; les 6 carnets à zéro exercice sont les jumeaux `_en` (traductions), qui ne portent pas d'exercices.
 - **Trois lacs externes**, tous publiés par Tao : `teorth/sendov`, `teorth/analysis`, `teorth/pfr`.
 - **Les titres portent désormais l'identifiant `ANALYSE-xx`** : la descente a renommé les carnets, et le décalage `Lean-18`… que cette section signalait n'existe plus.
 
-Les deux défauts que cette section signalait — les titres restés sur l'ancienne numérotation et l'absence d'exercices dans ANALYSE-04 — sont donc **corrigés** ; la fin de la descente (navigation, nom du dossier) est suivie dans l'issue [#18408](https://github.com/jsboige/CoursIA/issues/18408), encore ouverte. Cette mesure s'appuie sur les carnets eux-mêmes : elle suivra leur correction sans qu'on ait à réécrire cette section.",,,,,,,,be60f6b7db2db898,,,,,,,,,,,,,,,
+Les deux défauts que cette section signalait — les titres restés sur l'ancienne numérotation et l'absence d'exercices dans ANALYSE-04 — sont donc **corrigés** ; la fin de la descente (navigation, nom du dossier) est suivie dans l'issue [#18408](https://github.com/jsboige/CoursIA/issues/18408), encore ouverte. Cette mesure s'appuie sur les carnets eux-mêmes : elle suivra leur correction sans qu'on ait à réécrire cette section.",,,,,,,,3a395fcc600eadc9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,57fa15f7,markdown,fr,475cc71e12cf562e,"## 6. Exercices
 
 Les trois exercices prolongent la marche et la mesure. Les stubs ne contiennent aucune erreur volontaire : le carnet s'exécute de bout en bout, exercices non complétés compris.",,,,,,,,475cc71e12cf562e,,,,,,,,,,,,,,,
