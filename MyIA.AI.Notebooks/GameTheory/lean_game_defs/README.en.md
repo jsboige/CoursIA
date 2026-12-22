@@ -34,7 +34,7 @@ These files are reference definitions (introductory layer, 0 proofs), verifiable
    import GameTheory.lean_game_defs.SocialChoice
    ```
 
-3. **Standalone exploration** via the Lean 4 WSL kernel (see [scripts/README.md](../scripts/README.md) for kernel setup).
+3. **Standalone exploration** via the Lean 4 `lean4-wsl` kernel (WSL only on Windows; see [scripts/README.md](../scripts/README.md) for kernel setup).
 
 For full `PGame` support (combinatorial game theory in its mathematical generality), use Mathlib directly:
 
@@ -54,7 +54,7 @@ These projects do **not** depend on `lean_game_defs/` at build time — they ven
 ## See also
 
 - [GameTheory/README.md](../README.md) — Series overview (OpenSpiel + Lean tracks)
-- [scripts/README.md](../scripts/README.md) — Lean 4 WSL kernel setup
+- [scripts/README.md](../scripts/README.md) — Lean 4 `lean4-wsl` kernel setup
 - [.claude/rules/wsl-kernels.md](../../../.claude/rules/wsl-kernels.md) — Kernel rules
 
 ## Conclusion
@@ -80,7 +80,7 @@ notebook and is self-contained.
 
 - **Copy-paste** into a notebook cell (the typical pedagogical workflow);
 - **Import** from an adjacent Lake project via `import GameTheory.lean_game_defs.*`; or
-- **Standalone exploration** via the Lean 4 WSL kernel.
+- **Standalone exploration** via the Lean 4 `lean4-wsl` kernel (WSL only on Windows).
 
 For full combinatorial-game theory (`PGame`, surreals, nimbers), the track points to
 Mathlib's `SetTheory.PGame` / the [`conway_cgt_lean/`](../conway_cgt_lean/) tour
