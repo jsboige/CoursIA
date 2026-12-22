@@ -1,0 +1,21 @@
+date: '2026-12-22'
+by: myia-ai-01:CoursIA
+python_sha: b97306f979f3d08546c3e0ee0bbf33d212023128
+csharp_sha: 266ca8e76e7cf3cf29718d33b035ca120055bcb6
+content_python_sha: 14a39f06b9b4eb1ae9ecb3705506bd874f509730d2e9b6c26e34fc1aa2d0ef3b
+content_csharp_sha: 262d00e58ab1449b9929cfad6745e48b386191c2a40b02ebec9dadf388283051
+rust_sha: eaf55fc0d95eadb83bc0f6579b1d5df1ff86c00a
+content_rust_sha: 86844381e0e9ff3208c3c7843813786cd440f1102c7a638f9a422ca8519518cc
+reason: 'Reserve CHANGES_REQUESTED #33647 (2026-12-22T05:30Z) traitee aux trois points
+  : sortie de la cellule 2 desormais vraie pour Rust std, commentaires d''echafaudage
+  de parite retires des cellules 2, 12, 16 et 19 (24 et 26 reformulees en valeurs
+  par defaut), cote rust du descripteur declare avec ses known_differences et cote
+  rust de c2_text declare absent dans rust_conformance.d. Re-execution complete :
+  Papermill MCP noyau rust (evcxr), 12/12 cellules code, 0 erreur, 26 s. Sorties des
+  cellules 12, 16 et 19 reproduites a l''octet (texte et SVG) ; seule la sortie de
+  la cellule 2 change. Recoupement contre les jumeaux committes : cellules 4, 6, 8,
+  10, 15, 22, 24 et 26 egales au Python, histogrammes totalisant 300 et 200 suites,
+  pagination et plafond 96 conformes, OPT de la heatmap = 6. Les cotes python et csharp
+  ne sont pas modifies par ce geste ; ce cote rust n''etait scelle par aucune attestation
+  anterieure.'
+audit_kind: manual
