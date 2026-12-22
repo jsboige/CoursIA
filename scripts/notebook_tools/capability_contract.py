@@ -44,18 +44,22 @@ ID_PATTERN = re.compile(r"^[a-z0-9]+([._-][a-z0-9]+)*$")
 NB_PATH_PATTERN = re.compile(r"^[^/]+(/[^/]+)*\.ipynb$")
 
 # Les six groupes de champs obligatoires (+ schema/id/capability/exposes).
+# `exposes_ancien` est optionnel : les anciens chemins d'un carnet renomme,
+# acceptes par la mesure de couverture jusqu'a la prochaine regeneration du
+# catalogue genere (qui porte encore l'ancien nom).
 REQUIRED_TOP_LEVEL = (
     "schema", "id", "capability", "exposes",
     "preconditions", "inputs", "cost", "effects", "invariants", "failures",
     "permissions",
 )
+OPTIONAL_TOP_LEVEL = ("exposes_ancien",)
 INPUT_FIELDS = ("name", "type")
 COST_DIMENSIONS = ("time_bound_seconds", "memory", "credits", "calls")
 
 # Cles autorisees par niveau — portee des `additionalProperties: false` du
 # schema : le validateur rejette tout champ hors de ces ensembles, comme
 # jsonschema le ferait.
-ROOT_KEYS = frozenset(REQUIRED_TOP_LEVEL)
+ROOT_KEYS = frozenset(REQUIRED_TOP_LEVEL) | frozenset(OPTIONAL_TOP_LEVEL)
 COST_KEYS = frozenset(COST_DIMENSIONS)
 EFFECT_KEYS = frozenset({"expected", "side_effects"})
 INPUT_KEYS = frozenset({"name", "type", "required", "description", "bounds"})
@@ -95,6 +99,18 @@ def validate_contract(contract: Any) -> list[str]:
             problems.append("exposes : chaque element doit etre un chemin de carnet du catalogue")
         if all(isinstance(p, str) for p in exposes) and len(set(exposes)) != len(exposes):
             problems.append("exposes : doublons (uniqueItems) — chaque chemin une fois")
+    ancien = contract.get("exposes_ancien")
+    if ancien is not None:
+        if not isinstance(ancien, list) or not ancien:
+            problems.append("exposes_ancien present mais vide (liste d'anciens chemins)")
+        else:
+            if not all(isinstance(p, str) and NB_PATH_PATTERN.match(p) for p in ancien):
+                problems.append("exposes_ancien : chaque element doit etre un chemin de carnet")
+            if all(isinstance(p, str) for p in ancien) and len(set(ancien)) != len(ancien):
+                problems.append("exposes_ancien : doublons (uniqueItems)")
+            if isinstance(exposes, list) and all(isinstance(p, str) for p in ancien):
+                if set(ancien) & set(exposes):
+                    problems.append("exposes_ancien : un ancien chemin ne doit pas etre aussi dans exposes")
 
     preconditions = contract.get("preconditions")
     if not isinstance(preconditions, list):

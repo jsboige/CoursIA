@@ -21,7 +21,8 @@ Definitions :
   * ``complete``      = carnets exposes par au moins un contrat COMPLET
                         (``validate_contract`` sans manques) ;
   * ``dangling_exposes`` = chemins declares dans un ``exposes`` mais absents
-                        du catalogue (incoherence a corriger).
+                        du catalogue, y compris par leur ancien chemin
+                        (``exposes_ancien``) — incoherence a corriger.
 """
 
 from __future__ import annotations
@@ -59,9 +60,14 @@ def measure(catalog_path: Path, registry_path: Path) -> dict[str, Any]:
         if not isinstance(contract, dict):
             continue
         is_complete = not validate_contract(contract)
+        # Un carnet renomme porte son nouvel exposes ET son ancien chemin :
+        # le catalogue genere, non regenere entre-temps, ne connait que
+        # l'ancien. L'un ou l'autre suffit a rattacher le contrat.
+        anciens = {str(raw).replace("\\", "/")
+                   for raw in contract.get("exposes_ancien", [])}
         for raw in contract.get("exposes", []):
             path = str(raw).replace("\\", "/")
-            if path not in all_paths:
+            if path not in all_paths and not anciens & all_paths:
                 dangling.add(path)
                 continue
             with_contract.add(path)

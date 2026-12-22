@@ -10,6 +10,9 @@
       "exposes": [
         "Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"
       ],
+      "exposes_ancien": [
+        "Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+      ],
       "preconditions": [
         "Python 3 ; le driver CLI (mgs_tsp_gateway_driver.py) est autonome, stdlib uniquement. Le carnet C# consomme le sous-module Search/MetaGeneticSharp.",
         "un jeu de 4 a 200 villes nommees, a coordonnees x/y finies"
