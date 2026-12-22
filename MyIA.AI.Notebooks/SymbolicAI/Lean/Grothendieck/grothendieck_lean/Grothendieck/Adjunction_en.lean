@@ -18,6 +18,15 @@ An adjunction L ⊣ R between two categories is a natural equivalence
 (R returns to the base category). Every universal construction (limits,
 colimits, free objects) is expressible as an adjunction.
 
+As background, Senia Sheydvasser introduces functors, universal objects and
+the forgetful functor in “Thinking Categorically”:
+https://derangedmathematician.substack.com/p/thinking-categorically
+“Is Category Theory Practical?” also illustrates composition and the
+interpretation of structures through functors:
+https://derangedmathematician.substack.com/p/is-category-theory-practical
+These introductions motivate the language used here; they do not prove the
+adjunctions formalised in this module.
+
 Mathlib 4 formalises all of this infrastructure in
 `Mathlib.CategoryTheory.Adjunction`:
   - `CategoryTheory.Adjunction : C ⥤ D → Type*` — the L ⊣ R structure
