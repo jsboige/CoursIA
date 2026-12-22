@@ -1,0 +1,58 @@
+# Conformance différentielle du triplet Sudoku-15 (v4 max-product AllDiff).
+# Les temps d'exécution ne sont pas comparés : ils dépendent du matériel.
+# Les top95 ont un écart observé d'une grille entre les flux RNG ; ChaCha8
+# (Rust), NumPy (Python) et .NET ne reproduisent pas les mêmes trajectoires.
+- name: "Sudoku-15 Infer"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Rust.ipynb
+  known_differences:
+    - "Le solveur Rust reprend le max-product v4 par facteurs AllDiff et couplage hongrois, mais utilise ChaCha8 avec une graine par puzzle ; les flux RNG NumPy et .NET sont différents. Le benchmark observé donne 10/15 sur top95 côté Rust contre 9/15 dans les sorties Python et C#. Cette différence d'une grille est conservée comme écart stochastique déclaré, sans comparaison des durées absolues."
+    - "Les mesures de conformance n'extraient pas les scores C# : sa cellule de benchmark ne publie le tableau que sous forme text/html, que le parseur du registre ne traite pas. Les valeurs C# sont visibles dans le carnet et sont reprises dans la différence connue, pas dans les mesures automatisées."
+  measures:
+    - id: easy51_solved
+      description: "Nombre de grilles Easy51 résolues et validées, extrait des sorties Python et Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "Easy51 (\\d+)/51"
+          transform: int
+        csharp:
+          absent: "Le score C# est affiché dans un tableau text/html sans sortie textuelle ; l'extracteur du registre ne lit pas ce format."
+        rust:
+          cell: 17
+          pattern: "Easy51\\s+(\\d+)/51"
+          transform: int
+    - id: hardest_solved
+      description: "Nombre de grilles du corpus hardest résolues et validées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "hardest \\(11\\) (\\d+)/11"
+          transform: int
+        csharp:
+          absent: "Le score C# est affiché dans un tableau text/html sans sortie textuelle ; l'extracteur du registre ne lit pas ce format."
+        rust:
+          cell: 17
+          pattern: "hardest \\(11\\)\\s+(\\d+)/11"
+          transform: int
+    - id: top95_solved
+      description: "Nombre de grilles parmi les quinze premières de top95 résolues et validées"
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "top95 \\(15 premieres\\) (\\d+)/15"
+          transform: int
+        csharp:
+          absent: "Le score C# est affiché dans un tableau text/html sans sortie textuelle ; l'extracteur du registre ne lit pas ce format."
+        rust:
+          cell: 17
+          pattern: "top95 \\(15 premiers\\)\\s+(\\d+)/15"
+          transform: int
