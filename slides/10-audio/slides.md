@@ -117,7 +117,7 @@ flowchart LR
     A["Audio"] -->|STT| T["Texte"]
     T -->|LLM| T2["Texte enrichi"]
     T2 -->|TTS| A2["Audio"]
-    A -.->|ASR de controle| V["Vérification : WER, MOS"]
+    A -.->|ASR de contrôle| V["Vérification : WER, MOS"]
 ```
 
 | | STT (reconnaissance) | TTS (synthèse) |
@@ -302,7 +302,7 @@ Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-
 
 # 02-11 — Bruitages et scènes sonores : AudioGen
 
-- `audiocraft` fournit AudioGen : génération **autoregressive en tokens audio**, texte → effet sonore
+- `audiocraft` fournit AudioGen : génération **autorégressive en tokens audio**, texte → effet sonore
 - Complémentaire d'AudioLDM2 : deux familles de modèles pour le même besoin, deux signatures de sortie
 - Attention à l'installation : le pin `torch==2.1.0` d'`audiocraft` n'a pas de roue pour Python 3.13
 
@@ -783,8 +783,8 @@ layout: section
 ```mermaid
 flowchart LR
     W["Onde"] -->|"encodeur (Mel)"| Z["Latent z"]
-    Z -->|"U-Net + DDPM"| Z2["Latent z estime"]
-    Z2 -->|"decodeur (vocodeur)"| W2["Onde"]
+    Z -->|"U-Net + DDPM"| Z2["Latent z estimé"]
+    Z2 -->|"décodeur (vocodeur)"| W2["Onde"]
 ```
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/05-Diffusion-from-scratch/Audio-05-1-AudioDiffusion-Latent-From-Scratch-Python.ipynb` — local GPU
