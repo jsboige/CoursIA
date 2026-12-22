@@ -302,6 +302,7 @@ import combined_tree_replay  # noqa: E402 -- rejeu isole des tests rouges, a la 
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
 # ne retiendrait plus rien. Resolution importee, jamais recopiee.
 from matrix_legs import leg_matches  # noqa: E402
+import lot_reel  # noqa: E402 -- verdict du lot quand la suite lourde est sautee (#25510)
 # #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
 # est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
 # ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
@@ -4450,6 +4451,13 @@ def evaluate_pr(
                         stack_state, stack_inc)
         if pre_live_head != view_head:
             return skip("head-moved", stack_state, stack_inc)
+        # 3ter. suite lourde sautee sur la PR : le verdict du lot la remplace.
+        reason = lot_reel.porte_de_merge(
+            lambda cmd: ((res := runner.run(cmd, env=gh_env)).returncode, res.stdout or ""),
+            view_head,
+        )
+        if reason is not None:
+            return skip(reason, stack_state, stack_inc)
     # 4. organe B.0 (re-verification reelle).
     nits_rc = run_nits(runner, pr, gh_env)
     if nits_rc == TIMEOUT_RC:

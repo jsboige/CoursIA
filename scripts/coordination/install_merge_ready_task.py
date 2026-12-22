@@ -105,6 +105,10 @@ INTERVAL_MINUTES = 20
 #: ecrire 60 lignes par passe.
 HEARTBEAT_S = 60.0
 
+#: Borne du pas de lot avant la passe : il lit ~200 tetes et pousse une
+#: branche (moins de deux minutes) ; au-dela il est en panne.
+LOT_TIMEOUT_S = 600
+
 # --- miroir du journal ------------------------------------------------------------
 #
 # Pourquoi ce miroir existe (mesure du 2026-11-23)
@@ -570,6 +574,27 @@ def append_pass_timing(repo: Path, journal: Path, log_fh) -> str:
     return f"rc={getattr(res, 'returncode', 0)}"
 
 
+def tour_de_lot(repo: Path, log_fh) -> str:
+    """Un pas de `lot_reel.py` (#25510) avant la passe : conclure, puis lancer.
+
+    Un lot en panne ne retient pas les fusions deja vertes : l'echec s'ecrit
+    au journal et la passe continue.
+    """
+    organ = repo / "scripts" / "ci" / "lot_reel.py"
+    try:
+        res = subprocess.run(
+            [sys.executable, str(organ), "tour"],
+            capture_output=True, check=False, text=True, encoding="utf-8",
+            errors="replace", cwd=str(repo), timeout=LOT_TIMEOUT_S,
+        )
+        sortie = ((res.stdout or "") + (res.stderr or "")).strip()
+    except subprocess.TimeoutExpired:
+        sortie = f"[lot] ERREUR : plus de {LOT_TIMEOUT_S} s"
+    log_fh.write(f"{sortie}\n")
+    log_fh.flush()
+    return sortie
+
+
 def cmd_run(repo: Path) -> int:
     """Invoque par la tache planifiee (via le lanceur VBS masque) : journal
     horodate, pas de TTY.
@@ -589,6 +614,7 @@ def cmd_run(repo: Path) -> int:
             return 2
         fh.write(f"depot synchronise sur {msg}\n")
         fh.flush()
+        tour_de_lot(repo, fh)
         # Le journal de l'organe est lu PENDANT le run : une ligne par PR,
         # avec la duree de l'evaluation, dans le journal de la tache.
         # L'organe n'imprime ses verdicts qu'apres sa boucle (mesure du
