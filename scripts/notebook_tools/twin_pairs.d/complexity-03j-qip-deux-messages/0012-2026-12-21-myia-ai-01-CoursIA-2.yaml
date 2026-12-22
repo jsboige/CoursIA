@@ -16,5 +16,19 @@ reason: 'Figure 3g : les marges de lisibilite sont desormais mesurees par la cel
   promesse » est ancre a droite de l''axe (x = 96). Les neuf nombres de la section
   3g sont inchanges (la 3g relit balayage3f, elle ne recalcule rien) ; seules les
   durees ont bouge, et la prose qui les citait a ete recalee sur les sorties (10,7
-  s pour la route de bibliotheque, 109,9 s pour la route from scratch).'
+  s pour la route de bibliotheque, 109,9 s pour la route from scratch). Convention
+  des durees (#32898) : une meme execution porte trois durees, aucune n est
+  fausse, et un relecteur qui rejoue doit pouvoir dire laquelle il lit. (a) la
+  somme des durees par cellule (metadata.papermill.duration des 23 cellules de
+  code) ; (b) le chronometre interne du carnet (« duree totale du carnet »,
+  somme vue par le carnet lui-meme) ; (c) le temps mur de l execution papermill
+  (metadata.papermill start_time -> end_time, qui ajoute le demarrage du noyau
+  et l entretien entre cellules). Sur l execution de la base (main, 23 cellules
+  de code) : 1 933,8 s (a), 1 931,5 s (b), 1 939,1 s (c) -- un ecart de 7,6 s,
+  soit 0,4 %. Sur l execution atteste ici (re-execution du 22/12 05:31Z ->
+  06:07Z) : 2 146,0 s (a), 2 143,8 s (b), 2 153,8 s (c) -- meme ecart relatif.
+  L ecart entre les deux executions (212,2 s, 11 %) vient de la cellule 42 (route
+  de bibliotheque, solveur Google.OrTools : 1 613,7 s -> 1 816,7 s), dont le
+  temps depend de la charge de la machine ; les neuf nombres de la 3g et les
+  sorties des cellules de mesure sont identiques.'
 audit_kind: manual
