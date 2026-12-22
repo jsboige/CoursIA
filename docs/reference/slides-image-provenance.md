@@ -177,11 +177,11 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 
 ### 03-logique — 33 image(s)
 
-- `images/img_002.png` (diapo Slidev 6) — schema du cours (PPTX source) : echange enonces en entree / conclusions en sortie entre l'utilisateur et l'agent a base de connaissances, d'apres Russell et Norvig, AIMA, chapitre 7
+- `images/img_002.png` (diapo Slidev 6) — schema du cours (PPTX source) : echange enonces en entree / conclusions en sortie entre l'utilisateur et l'agent a base de connaissances (monde, utilisateur, agent)
 - `images/img_004.png` (diapo Slidev 9) — grille du monde du Wumpus redessinee par l'auteur d'apres Russell et Norvig, AIMA, figure 7.2 (monde du Wumpus), reprise du PPTX
 - `images/img_007.png` (diapo Slidev 10) — schema du cours (PPTX source) : relation semantique entre un enonce et le monde reel, d'apres le chapitre 7 de Russell et Norvig, AIMA
 - `images/img_008.png` (diapo Slidev 15) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : grammaire BNF de la logique propositionnelle, figure 7.7, reprise du PPTX translate en francais
-- `images/img_010.png` (diapo Slidev 23) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : table de verite de l'algorithme TT-Entails, figure 7.10, reprise du PPTX translate en francais
+- `images/img_010.png` (diapo Slidev 23) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : pseudocode des routines propositionnelles TT-ENTAILS et TT-CHECK-ALL, figure 7.10, reprise du PPTX translate en francais
 - `images/img_011.png` (diapo Slidev 18) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : equivalences logiques, figure 7.11, reprise du PPTX translate en francais
 - `images/img_012.png` (diapo Slidev 37) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : base de clauses Horn dessinee en graphe ET-OU, figure 7.16(b), reprise du PPTX translate en francais
 - `images/img_013.png` (diapo Slidev 21) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : base de clauses Horn, figure 7.16(a), reprise du PPTX translate en francais
@@ -193,9 +193,9 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 - `images/img_019.png` (diapo Slidev 36) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : grammaire BNF de la logique du premier ordre, figure 8.3, reprise du PPTX
 - `images/img_022.png` (diapo Slidev 55,59) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : arbre de preuve par chainage arriere, figure 9.7, reprise du PPTX
 - `images/img_023.png` (diapo Slidev 67) — rendu de l'outil de visualisation d'argumentation OVA (ova.arg.tech) : hierarchie Support/Conflict de l'exemple « Should we invade Syria? »
-- `images/img_024.png` (diapo Slidev 74,89) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : situations resultantes des actions dans le monde du Wumpus, figure 10.12, reprise du PPTX
+- `images/img_024.png` (diapo Slidev 74,89) — variante du cours (PPTX source) : quatre situations S0, S1, S2, S3 du monde du Wumpus et leurs transitions (Forward, Turn(Right), Forward), d'apres Russell et Norvig, AIMA, 3e edition, figure 10.12
 - `images/img_026.png` (diapo Slidev 82) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 4e edition) : domaine du transport de cargo aerien (Load, Unload, Fly), figure 11.1, reprise du PPTX
-- `images/img_028.png` (diapo Slidev 86) — schema d'action STRIPS Action(Slide) (precondition et effet) reproduit de Russell et Norvig, AIMA, 3e edition, section 10.2 (p. 396)
+- `images/img_028.png` (diapo Slidev 86) — schema d'action STRIPS Action(Slide) (precondition et effet) reproduit de Russell et Norvig, AIMA, 3e edition, section 10.2 (p. 375-377)
 - `images/img_029.png` (diapo Slidev 93) — visualisation 3D filaire d'un graphe de planification produite pour le cours (rendu type matplotlib 3D), reprise du PPTX
 - `images/img_031.png` (diapo Slidev 86) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : graphe de planification du probleme « have cake and eat cake too », figure 10.8, reprise du PPTX
 - `images/img_032.png` (diapo Slidev 83) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : probleme « have cake and eat cake too », figure 10.7, reprise du PPTX
@@ -204,8 +204,8 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 - `images/img_036.png` (diapo Slidev 92) — schema de decomposition hierarchique HTN « Build House » (exemple canonique de la litterature HTN), repris du PPTX source du cours
 - `images/img_037.png` (diapo Slidev 93) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : systemes vainqueurs de l'International Planning Competition, figure 10.11, reprise du PPTX
 - `images/img_038.png` (diapo Slidev 97) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : ontologie superieure du monde, figure 12.1, reprise du PPTX
-- `images/img_039.png` (diapo Slidev 98) — schema de la pile du Web semantique publie par le W3C (w3.org) : URI, XML, RDF, ontologie, regles, logique, preuve, confiance
-- `images/img_040.png` (diapo Slidev 98) — schema de reification d'un triplet RDF publie par le W3C (RDF 1.0, w3.org) : sujet, predicat, objet et noeuds de reification
+- `images/img_039.png` (diapo Slidev 98) — schema de la pile du Web semantique publie par le W3C (w3.org) : URI/IRI, Unicode, Namespaces, XML, XML Schema, XML Query, RDF Model & Syntax, ontologie, Rules/Query, logique, preuve, confiance, avec les colonnes Signature et Encryption
+- `images/img_040.png` (diapo Slidev 98) — schema de reification d'un triplet RDF publie par le W3C (RDF 1.0, w3.org) : sujet, predicat, objet et noeuds de reification (I, IR, IP, IEXT)
 - `images/img_041.png` (diapo Slidev 98) — logo du projet BrightstarDB (brightstardb.com)
 - `images/img_042.jpg` (diapo Slidev 98) — bandeau du projet dotNetRDF (dotnetrdf.org)
 - `images/img_043.png` (diapo Slidev 98) — nuage des donnees liees (LOD cloud) publie sur lod-cloud.net, licence CC BY-SA

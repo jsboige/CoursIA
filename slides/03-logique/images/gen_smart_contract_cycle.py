@@ -34,13 +34,13 @@ from matplotlib.patches import FancyBboxPatch
 # --- Les etapes, decrites une fois ---------------------------------------------
 
 ETAPES: list[tuple[str, str]] = [
-    ("Code source", "contrat ecrit en Solidity"),
-    ("Compilation", "bytecode deployable"),
-    ("Deploiement", "adresse unique sur la chaine"),
-    ("Execution", "appels, evenements, paiement"),
+    ("Code source", "contrat écrit en Solidity"),
+    ("Compilation", "bytecode déployable"),
+    ("Déploiement", "adresse unique sur la chaîne"),
+    ("Exécution", "appels, événements, paiement"),
 ]
 
-PROPRIETES: list[str] = ["code immuable", "execution deterministe", "etat public"]
+PROPRIETES: list[str] = ["code immuable", "exécution déterministe", "état public"]
 
 # --- Rendu --------------------------------------------------------------------
 
