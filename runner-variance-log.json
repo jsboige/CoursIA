@@ -1,51 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-20T20:51:37.614438Z",
-   "runners": {
-    "myia-po-2027-linux-docker-3": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
-       "duration_minutes": 2.65,
-       "pool_median_minutes": 0.57,
-       "ratio": 4.68,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-2": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
-       "duration_minutes": 3.97,
-       "pool_median_minutes": 1.18,
-       "ratio": 3.35,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-9": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 19 organes, 1 checkout",
-       "duration_minutes": 15.3,
-       "pool_median_minutes": 4.5,
-       "ratio": 3.4,
-       "conclusion": "failure"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "ts": "2026-12-21T01:09:44.614869Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-21T08:25:15.749963Z",
    "runners": {
     "myia-ai-01-linux-waiter-6": {
@@ -158,6 +113,35 @@
        "pool_median_minutes": 0.73,
        "ratio": 3.05,
        "conclusion": "success"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-22T02:28:10.541536Z",
+   "runners": {
+    "myia-ai-01-wsl-waiterb-2": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 17.02,
+       "pool_median_minutes": 3.61,
+       "ratio": 4.72,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-linux-waiter-4": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 16.45,
+       "pool_median_minutes": 3.61,
+       "ratio": 4.56,
+       "conclusion": "cancelled"
       }
      ]
     }
