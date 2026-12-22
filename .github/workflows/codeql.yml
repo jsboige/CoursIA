@@ -310,6 +310,10 @@ jobs:
   # 3 a 4 s, mais il attendait sa place hebergee comme les autres, et `PR gate`
   # l'attendait : 61, 54 et 57 min mesurees le 2026-12-22 (runs 50941172217 et
   # 50941046050), pour repondre « rien a rejouer » (#25510).
+  #
+  # Repli large, voulu : si une seule jambe d'analyse casse, la reprise tourne
+  # pour TOUTES les langues, comme avant. `PR gate` est alors deja rouge :
+  # l'attente ne retarde aucune fusion, et aucun SARIF publie n'est oublie.
   upload-reprise:
     name: Reprise du televersement (${{ matrix.language }})
     needs: [changes, analyze]

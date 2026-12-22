@@ -262,6 +262,10 @@ def test_la_reprise_ne_demande_une_place_que_s_il_y_a_a_rejouer(reprise, analyse
     assert "steps.artefact.outcome == 'success' && 'oui' || ''" in sortie, (
         "la sortie doit suivre l'artefact : c'est lui, le marqueur"
     )
+    assert _etape("artefact")["uses"] == "actions/upload-artifact@v4", (
+        "`artefact` doit designer l'etape qui publie : renommee, la sortie reste "
+        "vide, la reprise est sautee et le SARIF se perd sous un vert"
+    )
     condition = re.fullmatch(r"\$\{\{ (.+) \}\}", jobs[JOB_REPRISE]["if"]).group(1)
     for avant, apres in (
         ("always()", "True"),
