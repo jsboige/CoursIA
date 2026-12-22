@@ -6,24 +6,46 @@
 # 28, 30, 33, 35, 37) ; le jumeau C# a la sienne (38 cellules dont 16 de code : 1, 4,
 # 5, 7, 9, 11, 14, 17, 20, 22, 25, 27, 29, 32, 34, 36), d'où les rangs propres de ses
 # mesures (26 -> 25, 28 -> 27, 30 -> 29, 33 -> 32, 35 -> 34, 37 -> 36). Tolérance 0
-# sur les 86 mesures, toutes de référence Python, de type texte (motif propre à chaque
-# côté, jetons séparés par `\s+`, un groupe capturant comparé littéralement).
+# sur les 86 mesures (82 de référence Python, 4 de référence Rust depuis la revue
+# #32835 du 2026-12-22, voir « Revue #32835 » plus bas), de type texte (motif propre
+# à chaque côté, jetons séparés par `\s+`, un groupe capturant comparé littéralement).
 #
-# Classes des 86 mesures (chiffrées sur ce fichier par la lane) :
-#   - 26 mesures dont la ligne se retrouve des trois côtés (cellules Python 4 : 1,
-#     9 : 1, 11 : 1, 14 : 1, 17 : 3, 22 : 1, 26 : 7, 28 : 8, 30 : 3 ; côté C# cellules
-#     4, 9, 11, 14, 17, 22, 25, 27, 29) ;
-#   - 60 mesures dont la ligne est ABSENTE côté C# (cellules C# 4 : 9, 5 : 1, 7 : 1,
-#     9 : 5, 11 : 2, 14 : 18, 17 : 6, 20 : 1, 22 : 1, 25 : 3, 27 : 5, 29 : 5, 32 : 1,
-#     34 : 1, 36 : 1), chacune déclarée `absent` avec la cellule C# jumelle et un motif
-#     dérivé de la référence : l'organe la rend `confirmed` quand le motif est bien
-#     absent de la cellule nommée, `contradicted` s'il y figure. Ces 60 absences sont
-#     des mises en forme propres au jumeau C# (noms, colonnes, libellés de tableaux),
-#     pas des résultats manquants : le socle (états, croyances, census WSE, suites de
-#     Kreps-Wilson, vérificateurs) est mesuré par les 26 lignes présentes.
+# Classes des 86 mesures (chiffrées sur ce fichier par la lane ; revues le 2026-12-22
+# après la revue #32835) :
+#   - 25 mesures dont la ligne se retrouve des trois côtés (cellules Python 4 : 1,
+#     9 : 1, 11 : 1, 14 : 1, 17 : 3, 26 : 7, 28 : 8, 30 : 3 ; côté C# cellules
+#     4, 9, 11, 14, 17, 25, 27, 29) ;
+#   - 61 mesures où le côté C# est déclaré `absent` (cellules C# 4 : 9, 5 : 1, 7 : 1,
+#     9 : 5, 11 : 2, 14 : 18, 17 : 6, 20 : 1, 22 : 2, 25 : 3, 27 : 5, 29 : 5, 32 : 1,
+#     34 : 1, 36 : 1), chacune avec la cellule C# jumelle et un motif dérivé de la
+#     référence : l'organe la rend `confirmed` quand le motif est bien absent de la
+#     cellule nommée ou quand la valeur diffère de la référence, `contradicted` s'il y
+#     figure. 60 de ces absences sont celles de la livraison (mises en forme propres au
+#     jumeau C# : noms, colonnes, libellés de tableaux, pas des résultats manquants) ;
+#     la 61e est c22_l02 (cellule 22), valeur DIFFÉRENTE de la référence Rust (libellé
+#     « 70 ordres possibles. » contre « 70 affectations de niveaux. »), voir « Revue
+#     #32835 » ci-dessous. Le socle (états, croyances, census WSE, suites de
+#     Kreps-Wilson, vérificateurs) est mesuré par les 25 lignes présentes des trois
+#     côtés.
+#
+# Revue #32835 (2026-12-22, myia-po-2027:CoursIA) — quatre mesures déclarent un écart
+# de valeur entre Rust et ses jumeaux (côté Python pour les quatre, côté C# en plus
+# pour c22_l02), le temps que la correction demandée par la revue (« dans les trois
+# jumeaux ») soit portée côté Python et C#, tenus par d'autres lanes (PR #33150 en
+# cours sur le jumeau Python). La référence de ces quatre mesures est le côté Rust :
+#   - c09_l01, c09_l04, c09_l05 (cellule 9) : le carnet Rust porte la correction
+#     mu_A (mu(racine)=1, mu(a)=mu(b)=1/2) ; Python imprime encore les anciennes
+#     valeurs (0.0) ; écart déclaré `absent` côté Python, référence = Rust ;
+#   - c22_l02 (cellule 22) : Rust imprime « 70 affectations de niveaux. » (revue
+#     #32835) ; Python et C# impriment encore « 70 ordres possibles. » ; écart
+#     déclaré `absent` des deux côtés, référence = Rust.
+# Ces quatre déclarations se retirent (référence Python et motif commun rétablis)
+# quand les jumeaux Python et C# auront reçu la correction.
 #
 # Témoins négatifs rejoués contre l'organe (script rejoue_temoins_11d.py, scratch de
-# la lane, avant livraison) : témoin positif 86/86 `OK` et 60 absences `confirmed` ;
+# la lane, avant livraison) : témoin positif 86/86 `OK` et 60 absences `confirmed` à
+# la livraison (65 absences ou différences `confirmed` après le 2026-12-22 : 61 côté
+# C# et 4 côté Python, voir « Revue #32835 ») ;
 # A. cellule 04 du Rust recopiée du C# 04 -> c04_l02 à c04_l10 en échec ;
 # B. cellule 07 du Rust, `payoff_espere,` renommé -> c07_l01 en échec ;
 # C. cellule 17 du Rust, `0.8       1.000e-02` -> `0.9       1.000e-02` -> c17_l02 ;
@@ -266,14 +288,16 @@
     - id: c09_l01
       description: "Cellule 09, ligne 1 de la sortie texte"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
           cell: 9
           pattern: '(Croyances\s+de\s+A\s+:\s+\{\(\):\s+0\.0,\s+\(''a'',\):\s+0\.0,\s+\(''b'',\):\s+0\.0,\s+\(''a'',\s+''d''\):\s+0\.0,\s+\(''a'',\s+''e''\):\s+0\.0,\s+\(''b'',\s+''d''\):\s+0\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
+          absent: >-
+            Écart déclaré le 2026-12-22 (revue #32835) : le carnet Rust applique la correction demandée (mu_A : mu(racine)=1, mu(a)=mu(b)=1/2) ; le jumeau Python imprime encore les anciennes valeurs (0.0). Valeur différente de la référence Rust, vérifiée par l'organe ; à remettre en référence Python quand le jumeau Python aura reçu la même correction (PR #33150 en cours sur ce jumeau, autre lane).
         rust:
           cell: 9
-          pattern: '(Croyances\s+de\s+A\s+:\s+\{\(\):\s+0\.0,\s+\(''a'',\):\s+0\.0,\s+\(''b'',\):\s+0\.0,\s+\(''a'',\s+''d''\):\s+0\.0,\s+\(''a'',\s+''e''\):\s+0\.0,\s+\(''b'',\s+''d''\):\s+0\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
+          pattern: '(Croyances\s+de\s+A\s+:\s+\{\(\):\s+1\.0,\s+\(''a'',\):\s+0\.5,\s+\(''b'',\):\s+0\.5,\s+\(''a'',\s+''d''\):\s+0\.0,\s+\(''a'',\s+''e''\):\s+0\.0,\s+\(''b'',\s+''d''\):\s+0\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
         csharp:
           cell: 9
           absent: >-
@@ -310,14 +334,16 @@
     - id: c09_l04
       description: "Cellule 09, ligne 4 de la sortie texte"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
           cell: 9
           pattern: '(I1\s+\(J1\)\s+:\s+\{''a'':\s+0\.0,\s+''b'':\s+0\.0,\s+''c'':\s+0\.0\}\s+\->\s+joue\s+c)'
+          absent: >-
+            Écart déclaré le 2026-12-22 (revue #32835) : avec la correction de mu_A côté Rust (mu(racine)=1, mu(a)=mu(b)=1/2), la ligne devient {'a': 1.0, 'b': 0.0, 'c': 3.0} -> joue c ; le jumeau Python imprime encore les anciennes valeurs (0.0). Valeur différente de la référence Rust, vérifiée par l'organe ; à remettre en référence Python quand le jumeau Python aura reçu la même correction (PR #33150 en cours sur ce jumeau, autre lane).
         rust:
           cell: 9
-          pattern: '(I1\s+\(J1\)\s+:\s+\{''a'':\s+0\.0,\s+''b'':\s+0\.0,\s+''c'':\s+0\.0\}\s+\->\s+joue\s+c)'
+          pattern: '(I1\s+\(J1\)\s+:\s+\{''a'':\s+1\.0,\s+''b'':\s+0\.0,\s+''c'':\s+3\.0\}\s+\->\s+joue\s+c)'
         csharp:
           cell: 9
           absent: >-
@@ -325,14 +351,16 @@
     - id: c09_l05
       description: "Cellule 09, ligne 5 de la sortie texte"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
           cell: 9
           pattern: '(I2\s+\(J2\)\s+:\s+\{''d'':\s+0\.0,\s+''e'':\s+0\.0\}\s+\->\s+joue\s+d)'
+          absent: >-
+            Écart déclaré le 2026-12-22 (revue #32835) : avec la correction de mu_A côté Rust (mu(racine)=1, mu(a)=mu(b)=1/2), la ligne devient {'d': 2.0, 'e': 1.0} -> joue d ; le jumeau Python imprime encore les anciennes valeurs (0.0). Valeur différente de la référence Rust, vérifiée par l'organe ; à remettre en référence Python quand le jumeau Python aura reçu la même correction (PR #33150 en cours sur ce jumeau, autre lane).
         rust:
           cell: 9
-          pattern: '(I2\s+\(J2\)\s+:\s+\{''d'':\s+0\.0,\s+''e'':\s+0\.0\}\s+\->\s+joue\s+d)'
+          pattern: '(I2\s+\(J2\)\s+:\s+\{''d'':\s+2\.0,\s+''e'':\s+1\.0\}\s+\->\s+joue\s+d)'
         csharp:
           cell: 9
           absent: >-
@@ -845,17 +873,21 @@
     - id: c22_l02
       description: "Cellule 22, ligne 2 de la sortie texte"
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
         python:
           cell: 22
           pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+ordres\s+possibles\.)'
+          absent: >-
+            Libellé non propagé (revue #32835, 2026-12-22) : Python imprime encore « 70 ordres possibles. » ; la revue demande « 70 affectations de niveaux » dans les trois jumeaux, Rust fait, Python différé (jumeau en cours sur la PR #33150, autre lane). Valeur différente de la référence Rust, vérifiée par l'organe.
         rust:
           cell: 22
-          pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+ordres\s+possibles\.)'
+          pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+affectations\s+de\s+niveaux\.)'
         csharp:
           cell: 22
           pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+ordres\s+possibles\.)'
+          absent: >-
+            Libellé non propagé (revue #32835, 2026-12-22) : le jumeau C# imprime encore « 70 ordres possibles. » ; la revue demande « 70 affectations de niveaux » dans les trois jumeaux, Rust fait, C# différé au lot C# (hors périmètre de cette PR). Valeur différente de la référence Rust, vérifiée par l'organe.
     - id: c26_l01
       description: "Cellule 26, ligne 1 de la sortie texte"
       tolerance: 0
