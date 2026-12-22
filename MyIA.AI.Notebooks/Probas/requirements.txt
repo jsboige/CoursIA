@@ -35,3 +35,7 @@ dowhy>=0.12                  # Identification causale (estimand backdoor/frontdo
 
 # === causal-learn (Causalite-04 : decouverte de structure) ===
 causal-learn>=0.1.4          # PC, GES, DirectLiNGAM -- importe par Causalite/dowhy_discovery_organs.py
+
+# === BoTorch (Applications/BoTorch-01-Optimisation-Bayesienne-Python) ===
+gpytorch>=1.15               # Processus gaussiens (GP exact) ; torch est declare section Pyro
+botorch>=0.18                # Optimisation bayesienne (SingleTaskGP, LogExpectedImprovement)
