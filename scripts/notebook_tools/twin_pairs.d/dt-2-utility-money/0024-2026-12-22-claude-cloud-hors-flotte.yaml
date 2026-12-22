@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: f9a0f59555d80d9ddbed43522fe231871a093463
+csharp_sha: be98c9041a931e604d76afae38f6dae4ed9a56b2
+content_python_sha: a3cf4ac0ba0b7bda5934742da1837d4a915f82e92773496430829de06b36e8b7
+content_csharp_sha: cd62ea161a06b5c4822688f3f4715ad54530cc1c2c27523cb8717bd18df73baa
+reason: Sur la meme loterie 60 et 40 pour cent, meme lecture de la prime de risque
+  comme esperance abandonnee, sans la confondre avec une somme exigee pour jouer.
+  Les corrections sur les crypto-actifs, la calibration, Arrow-Pratt et le posterieur
+  de la prime portent sur des sections propres au carnet Python.
+audit_kind: manual
