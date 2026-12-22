@@ -232,6 +232,26 @@ def test_a_bound_naming_a_package_absent_from_the_manifest_is_an_error(
     assert not (tmp_path / "requirements-learning.txt").exists()
 
 
+def test_invalid_bounds_fail_before_writing(tmp_path: Path, capsys) -> None:
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(_manifest([
+        {"package": "numpy", "specs": [">=1"], "version": ""},
+        {"package": "pyphi", "specs": [], "version": ""},
+    ])), encoding="utf-8")
+    policy_path = tmp_path / "policy.json"
+    out = tmp_path / "requirements.txt"
+    for policy, reason in [
+        ({"bounds": [{"package": "numpy", "spec": "  "}]}, "spec absente"),
+        ({"bounds": [{"package": "pyphi", "spec": ">=1"}],
+          "exclude": [{"package": "pyphi"}]}, "paquet ecarte"),
+    ]:
+        policy_path.write_text(json.dumps(policy), encoding="utf-8")
+        assert emitter.main(["--manifest", str(manifest_path), "--policy",
+                             str(policy_path), "--out", str(out), "--write"]) == 2
+        assert reason in capsys.readouterr().err
+        assert not out.exists()
+
+
 def test_every_declared_bound_carries_a_motif_and_a_source() -> None:
     """Meme contrat que pour les exclusions : motif et source obligatoires."""
     policy = json.loads(
@@ -254,6 +274,24 @@ def test_check_lock_detects_a_stale_lock(tmp_path: Path) -> None:
     lock_path.write_text(
         f"# manifeste sha256 : {emitter._sha256(manifest_path)}\n", encoding="utf-8"
     )
+    assert emitter.check_lock(lock_path, manifest_path) == 0
+
+
+def test_lock_fingerprint_ignores_line_endings(tmp_path: Path) -> None:
+    """L'empreinte du verrou ne depend pas des fins de ligne du poste.
+
+    Un checkout Windows (`core.autocrlf=true`) rend le manifeste en CRLF :
+    mesuree sur les octets bruts, l'empreinte differerait de celle de la CI
+    Linux alors que le contenu versionne est identique. R5 verrait une derive
+    de FORME. Le test echoue si `_sha256` cesse de normaliser en LF.
+    """
+    manifest_path = tmp_path / "manifeste-dependances.json"
+    manifest_path.write_bytes(b'{\n  "a": 1\n}\n')
+    reference = emitter._sha256(manifest_path)
+    manifest_path.write_bytes(b'{\r\n  "a": 1\r\n}\r\n')
+    assert emitter._sha256(manifest_path) == reference
+    lock_path = tmp_path / "requirements-learning.lock.txt"
+    lock_path.write_text(f"# manifeste sha256 : {reference}\n", encoding="utf-8")
     assert emitter.check_lock(lock_path, manifest_path) == 0
 
 

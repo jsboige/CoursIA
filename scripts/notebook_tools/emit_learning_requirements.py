@@ -214,6 +214,7 @@ def build_plan(
         for item in policy.get("bounds") or []
     }
 
+    invalid_bounds: list[dict[str, str]] = []
     installs: list[dict[str, Any]] = []
     dropped: list[dict[str, Any]] = []
     bound_applied: list[dict[str, Any]] = []
@@ -224,6 +225,12 @@ def build_plan(
         conflict = conflicts.get(name)
         spec, origin = resolve_package(entry, conflict)
         rule = excludes.get(name)
+        bound = bounds.get(name)
+        if bound is not None:
+            if not str(bound.get("spec") or "").strip():
+                invalid_bounds.append({"package": name, "reason": "spec absente"})
+            if rule is not None or origin == "manifeste:ecarte":
+                invalid_bounds.append({"package": name, "reason": "paquet ecarte"})
         if rule is not None:
             dropped.append(
                 {
@@ -288,6 +295,7 @@ def build_plan(
         "dropped": dropped,
         "bounds_applied": bound_applied,
         "orphan_bounds": orphan_bounds,
+        "invalid_bounds": invalid_bounds,
         "pip_installed": sorted(pip_installed),
         "manifest_packages": len(manifest.get("consolidated_manifest") or []),
         "policy": str(policy.get("_source") or policy.get("_role") or ""),
@@ -347,7 +355,7 @@ def render_uv_input(plan: dict[str, Any]) -> str:
 def _sha256(path: Path) -> str:
     import hashlib
 
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def check_lock(lock_path: Path, manifest_path: Path) -> int:
@@ -357,6 +365,12 @@ def check_lock(lock_path: Path, manifest_path: Path) -> int:
     projection : si l'un des deux change, le verrou est perime et doit etre
     regenere. Une empreinte absente = une verification absente, pas une
     verification reussie.
+
+    L'empreinte est mesuree sur les octets **normalises en LF** : un meme
+    contenu versionne doit donner la meme empreinte sur un poste Windows
+    (`core.autocrlf=true`, arbre de travail CRLF) et dans la CI Linux. Sans
+    cette normalisation, R5 signalerait une derive de FORME qui n'existe pas
+    dans le depot.
     """
     if not lock_path.is_file():
         print(f"ECHEC : verrou absent : {lock_path}", file=sys.stderr)
@@ -404,6 +418,13 @@ def main(argv: list[str] | None = None) -> int:
                 f"ERREUR : la politique declare une borne pour `{orphan['package']}`, "
                 "paquet absent du manifeste consolide : declaration muette "
                 "(corriger la politique ou le manifeste)",
+                file=sys.stderr,
+            )
+        return 2
+    if plan["invalid_bounds"]:
+        for invalid in plan["invalid_bounds"]:
+            print(
+                f"ERREUR : borne de `{invalid['package']}` : {invalid['reason']}",
                 file=sys.stderr,
             )
         return 2

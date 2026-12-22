@@ -27,7 +27,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS base
 #   borne `numpy>=1.24,<2.0` du manifeste tient » -- est tombe le 2026-12-21
 #   (#32215) : la borne `numpy<2` est levee pour l'image (section `bounds` de
 #   `learning_image_policy.json` : `numpy>=1.24,<2.5`), parce que ses motifs
-#   (`pyemd`, `pyphi`) sont ecartees de l'image et que la serie SIG exige
+#   (`pyemd`, `pyphi`) sont écartés de l'image et que la serie SIG exige
 #   `numpy>=2` (via `mapclassify>=2.11`). Le passage a 3.13 n'est PAS mesure
 #   pour cette image : le motif honnete reste « version mesuree ».
 RUN apt-get update && apt-get install -y --no-install-recommends \

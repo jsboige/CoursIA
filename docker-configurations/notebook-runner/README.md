@@ -208,7 +208,7 @@ The runner is designed for CI/CD:
   2026-11-20), pas une contrainte de paquet : la borne `numpy<2` qui
   motivait le 3.12 est levee pour l'image le 2026-12-21 (#32215, section
   `bounds` de `learning_image_policy.json` : `numpy>=1.24,<2.5`), ses motifs
-  (`pyemd`, `pyphi`) etant ecartees de l'image et la serie SIG exigeant
+  (`pyemd`, `pyphi`) étant écartés de l'image et la serie SIG exigeant
   `numpy>=2` via `mapclassify>=2.11`. Le passage a 3.13 n'est pas mesure pour
   cette image. Le noyau `global-3.13` reste donc enregistre **sans** les
   paquets du manifeste.
