@@ -284,7 +284,7 @@ def perimeter_line(per):
 _CASES = [
     ("3.1-Retropropagation.ipynb", "3.1"),
     ("3.1-Retropropagation-From-Scratch.ipynb", "3.1"),
-    ("Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb", "4.13"),
+    ("Audio-04-13-Audiobook-Agentique-Python.ipynb", "4.13"),
     ("Audio-04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
     ("22_Evaluating_Generated_Text.ipynb", "22"),
     ("22_TensorSharp_DotNet_Inference.ipynb", "22"),

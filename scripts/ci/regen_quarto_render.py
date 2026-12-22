@@ -204,6 +204,14 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
+    # Carnets temoins du test scan_media sur un vrai noyau (#30546) : donnees de
+    # test, jamais rendues pour le site.
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_et_texte_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_markdown_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_display.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_print.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par

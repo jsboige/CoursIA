@@ -199,9 +199,9 @@ REGISTRE: tuple[Entree, ...] = (
         # La reference retenue est donc 38 : c'est la valeur de l'arbre
         # que l'instrument nomme (`origin/main` a 6135a06), mesuree dans
         # les conditions ou l'instrument mesure ce qu'il dit mesurer. Le
-        # garde `arbre_aligne` refuse desormais la mesure quand le
-        # checkout n'est pas sur la revision nommee -- sinon on publierait
-        # un melange de deux arbres sous un verdict unique.
+        # garde `arbre_aligne` refusait alors un checkout divergent.
+        # L'instrument courant lit depuis les blobs de la revision :
+        # ce garde reste utile aux autres instruments lisant le checkout.
         #
         # SECOND rebasage (2026-10-31, apres le merge de #23625) :
         # #23625 a touche l'instrument LUI-MEME (6144b71eb), donc
@@ -773,10 +773,7 @@ REGISTRE: tuple[Entree, ...] = (
                                   "@e5ed848e1df12206cf71573ceef883986d9f6263")),
         ),
         note="`ambigu` = nom non parsé ou kernel non verifie.",
-        # L'instrument prend sa LISTE de carnets dans `origin/main` et lit
-        # le CONTENU de chaque carnet dans l'ARBRE LOCAL : le rayon a
-        # verifier est donc celui des carnets.
-        arbre="MyIA.AI.Notebooks",
+        # Chemins et contenus sont lus dans la revision mesuree.
     ),
     Entree(
         cle="catalogue-fraicheur",
@@ -1336,14 +1333,16 @@ def arbre_aligne(commande, rayon: str = "") -> tuple[bool, str]:
     `git ls-tree -r`/`git cat-file` de la revision nommee n'y accedent pas.
     Les changements dans les fichiers suivis du rayon restent bloquants.
 
-    Mesure (2026-10-31, meme `origin/main` = 6135a06, deux checkouts) :
+    Exemple historique de l'ancien inventaire (2026-10-31, meme
+    `origin/main` = 6135a06, deux checkouts) :
     un checkout aligne rend **38** carnets `ambigu`, un checkout en retard
     (main a d9aee247) en rend **44** : l'ecart est exactement la serie
     Wavelet renommee par 6135a06 — son nom nouveau est dans la liste
     (prise sur la revision), son contenu absent du checkout (nom ancien),
     donc le kernel n'est pas lu et le carnet compte `ambigu`. La valeur
     de l'instrument dependait donc du checkout, sans que rien ne le
-    dise.
+    dise. L'inventaire courant lit les blobs dans la revision et ne
+    requiert plus ce garde ; celui-ci reste necessaire aux lectures mixtes.
     """
     ref = _ref_de_la_commande(commande)
     if not ref or not rayon:
@@ -1477,6 +1476,15 @@ def mesurer(entree: Entree,
             f"instrument rc={code} : aucune sortie"
         return None, motif, ""
     try:
+        if entree.cle == "padding-nommage" and _ref_de_la_commande(entree.commande):
+            data = json.loads(stdout)
+            entries = data["entries"]
+            if (data["ref"] != _ref_de_la_commande(entree.commande)
+                    or not isinstance(entries, list)
+                    or any(not isinstance(e, dict) or e.get("kernel_lu") is not True
+                           for e in entries)
+                    or data["denominator"] != len(entries)):
+                raise ValueError("inventaire incomplet ou revision differente")
         valeur = extraire(stdout, entree.extraction, maintenant=maintenant)
     except Exception as exc:  # noqa: BLE001 - extraction illisible = pas de valeur
         detail = (stderr.strip().splitlines() or [""])[-1][:300]
@@ -1743,6 +1751,8 @@ def commentaire_du_jour(entrees: list[dict], mesure_le: str) -> str:
         detail += f" — sens {e.get('sens')}, cible {_fmt(e.get('cible'))}"
         if e.get("instrument"):
             detail += f" — instrument `{e['instrument']}`"
+        if e.get("revision"):
+            detail += f" — revision mesuree `{e['revision']}`"
         if e.get("alignement"):
             detail += f" — arbre : {e['alignement']}"
         if e.get("fenetre"):
@@ -1750,7 +1760,10 @@ def commentaire_du_jour(entrees: list[dict], mesure_le: str) -> str:
         if e.get("erreur"):
             detail += f" — **INSTRUMENT ILLEGIBLE** : {e['erreur']}"
         elif e.get("non_comparable"):
-            detail += f" — **comparaison refusee** : {e['non_comparable']}"
+            # Un refus de la publication ne condamne pas la reference de repli.
+            libelle = ("publication ecartee, repli applique"
+                       if e.get("reference") else "comparaison refusee")
+            detail += f" — **{libelle}** : {e['non_comparable']}"
         elif e.get("note"):
             detail += f" — {e['note']}"
         lignes.append(detail)
@@ -1780,10 +1793,9 @@ def commentaire_du_jour(entrees: list[dict], mesure_le: str) -> str:
         "",
         ("L'**identite de l'instrument** est portee avec la valeur : deux "
         "valeurs ne sont comparables que si le meme instrument les a "
-        "produites. Une reference produite par un autre instrument est "
-        "refusee — le verdict affiche alors `INSTRUMENT ILLEGIBLE` plutot "
-        "que de comparer des grandeurs qui ne se mesurent pas l'une comme "
-        "l'autre."),
+        "produites. Si la publication est incompatible, le registre "
+        "cherche une reference de rebasage comparable. Il affiche "
+        "`INSTRUMENT ILLEGIBLE` si aucune des deux ne convient."),
         "",
         ("La **serie a instrument constant** est publiee en regard : c'est la "
          "seule comparaison qui se defend quand l'instrument a change. "
@@ -2105,9 +2117,22 @@ def lire_etat(chemin: str | None = None) -> dict:
 # Le cycle
 # ---------------------------------------------------------------------------
 
+def _resoudre_revision(ref: str) -> tuple[str, str]:
+    """Resout une ref en commit, ou explique pourquoi elle est illisible."""
+    if not ref.strip():
+        return "", "revision vide"
+    code, sortie, detail = _run(("git", "rev-parse", "--verify",
+                                 "--end-of-options", ref + "^{commit}"))
+    sha = sortie.strip()
+    if code or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", sha):
+        return "", f"revision `{ref}` illisible : {detail.strip() or 'resolution impossible'}"
+    return sha, ""
+
+
 def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
                  issue_filtre: int | None = None,
-                 now: dt.datetime | None = None) -> list[dict]:
+                 now: dt.datetime | None = None,
+                 revision: str | None = None) -> list[dict]:
     """Mesure toutes les entrees, avec leur reference et leur verdict.
 
     `now` est l'instant de la mesure : il sert a choisir la reference
@@ -2120,8 +2145,25 @@ def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
     for entree in registre:
         if issue_filtre and entree.issue != issue_filtre:
             continue
-        valeur, erreur, note = mesurer(entree, maintenant=reference)
-        identite = identite_instrument(entree.commande)
+        if revision is not None and entree.cle != "padding-nommage":
+            # Ne pas joindre a ce releve le catalogue courant de la meme issue.
+            continue
+        commande_locale = entree.commande
+        revision_mesuree = ""
+        erreur_revision = ""
+        base = _ref_de_la_commande(commande_locale)
+        if entree.cle == "padding-nommage" and base:
+            ref_demandee = revision if revision is not None else base
+            revision_mesuree, erreur_revision = _resoudre_revision(ref_demandee)
+            if revision_mesuree:
+                commande = list(commande_locale)
+                commande[commande.index("--base") + 1] = revision_mesuree
+                entree = dataclasses.replace(entree, commande=tuple(commande))
+        if erreur_revision:
+            valeur, erreur, note = None, erreur_revision, ""
+        else:
+            valeur, erreur, note = mesurer(entree, maintenant=reference)
+        identite = identite_instrument(commande_locale)
         aligne, motif_alignement = arbre_aligne(entree.commande, entree.arbre)
         ref = lire_reference(entree.issue, entree.cle, now=reference)
         origine_reference = "publication" if ref is not None else ""
@@ -2156,7 +2198,7 @@ def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
                     f"l instrument courant est `{identite or 'instrument d identite inconnue'}`")
         # La FENETRE de comparaison est un element de la mesure : pendant
         # la fenetre de rebasage, la reference n'est pas une publication de
-        # sept jours, et le verdict porte sur un intervalle plus court. Un
+        # sept jours, et le verdict porte sur un autre intervalle. Un
         # lecteur qui ne le voit pas lit « STAGNE » comme « le chantier
         # n'a pas bouge depuis sept jours » -- c'est exactement le faux
         # « AVANCE » qu'on a corrige. Le marqueur est donc porte par la
@@ -2165,13 +2207,12 @@ def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
         comparaison_suspendue = False
         if ref is not None:
             if origine_reference == "rebase":
-                ouverture = (dt.date.fromisoformat(ref.mesure_le)
-                             + dt.timedelta(days=7)).isoformat()
+                seuil = (dt.date.fromisoformat(ref.mesure_le)
+                         + dt.timedelta(days=7)).isoformat()
                 comparaison_suspendue = True
-                fenetre = (f"comparaison de 7 j SUSPENDUE : reference de "
-                           f"rebasage ({ref.mesure_le}, meme instrument, "
-                           f"mesuree le jour du rebasage) ; elle s'ouvre le "
-                           f"{ouverture}")
+                fenetre = (f"comparaison de 7 j SUSPENDUE faute de publication "
+                           f"compatible assez ancienne. Reference de rebasage "
+                           f"du {ref.mesure_le}, seuil de sept jours le {seuil}.")
             else:
                 fenetre = (f"comparaison de 7 j active (reference publiee "
                            f"le {ref.mesure_le})")
@@ -2210,6 +2251,7 @@ def mesurer_tout(registre: tuple[Entree, ...] = REGISTRE,
             "issue": entree.issue,
             "titre": entree.titre,
             "commande": list(entree.commande),
+            **({"revision": revision_mesuree} if revision_mesuree else {}),
             "sens": entree.sens,
             "cible": entree.cible,
             "valeur": valeur,
@@ -2239,11 +2281,14 @@ def main(argv: list[str] | None = None) -> int:
                     help="ne mesurer que cette issue")
     ap.add_argument("--json", default=None, help="ecrire le rapport JSON ici")
     ap.add_argument("--etat", default=None, help="chemin du fichier d'etat")
+    ap.add_argument("--revision", help="revision a mesurer pour padding-nommage (dry-run #5081)")
     args = ap.parse_args(argv)
+    if args.revision is not None and (not args.dry_run or args.issue != 5081):
+        ap.error("--revision exige --dry-run --issue 5081")
 
     now = dt.datetime.now(dt.UTC)
     mesure_le = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    entrees = mesurer_tout(issue_filtre=args.issue, now=now)
+    entrees = mesurer_tout(issue_filtre=args.issue, now=now, revision=args.revision)
 
     par_issue: dict[int, list[dict]] = {}
     for e in entrees:
@@ -2294,6 +2339,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{_fmt(e.get('valeur')):>6}  reference="
               f"{_fmt((e.get('reference') or {}).get('valeur')):>6}  "
               f"verdict={e['verdict']}"
+              + (f"  revision={e['revision']}" if e.get("revision") else "")
               + (f"  ERREUR: {e['erreur']}" if e.get("erreur") else ""))
     for p in publies:
         if p["poste"]:
