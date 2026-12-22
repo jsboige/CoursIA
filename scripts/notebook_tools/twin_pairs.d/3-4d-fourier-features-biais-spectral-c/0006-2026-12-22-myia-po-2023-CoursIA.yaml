@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 52002e92b64ec3c2fc4d6dd690ec1c23a0ce4f7a
+csharp_sha: 4fdb1d010aa908d4e5fd05eba2b7b55d6e7e960b
+content_python_sha: d0ba9aebe69389cf82918ca877c4b2b7176ecf470405c252d9c70e3b64a65b7f
+content_csharp_sha: 1dcc01d793bb8c5f543a7013f60b25ffccbef3ce724abc88835e73467e83826a
+reason: Les deux cellules de navigation changent seulement de libellé vers le même
+  carnet ; les sources de code et sorties restent inchangées.
+audit_kind: manual
