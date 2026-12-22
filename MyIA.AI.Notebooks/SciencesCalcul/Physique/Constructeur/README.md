@@ -29,6 +29,12 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience numérique distingue la perte d'information sur le registre de la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
 
+### Constructeur-04 — Copier et distinguer : la matrice de Gram
+
+[Python](Constructeur-04-Copie-Distinguabilite-Python.ipynb) · [C#](Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) · [Rust](Constructeur-04-Copie-Distinguabilite-Rust.ipynb)
+
+Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie.
+
 ### Autour de 01 : le témoin de non-classicité
 
 Le carnet simule l'idée d'un test proposé pour la gravité. Deux sondes quantiques n'interagissent que par un médiateur. Si elles ressortent intriquées, le médiateur ne peut pas être classique. La cellule mesure l'intrication par la négativité : `0.500` avec un médiateur quantique, `0.000` avec un médiateur classique. Entre les deux, la négativité décroît de `0.318` à `0.038` quand la part classique du médiateur passe de 0,25 à 0,75.
