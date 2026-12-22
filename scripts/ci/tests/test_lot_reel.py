@@ -8,9 +8,11 @@ import time
 from pathlib import Path
 
 import pytest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lot_reel  # noqa: E402
+import matrix_legs  # noqa: E402
 
 WORKFLOW = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "scripts-tests.yml"
 LOURD = lot_reel.JOB_LOURD
@@ -22,6 +24,7 @@ def _jambe(nom: str, conclusion: str | None) -> dict:
 
 SAUTEE = [_jambe("PR gate", "success"), _jambe(LOURD, "skipped")]
 JOUEE = [_jambe(f"{LOURD} ({i})", "success") for i in (1, 2, 3)]
+ANNULEE = [_jambe("PR gate", "failure"), *JOUEE[:2], _jambe(f"{LOURD} (3)", "cancelled")]
 
 
 # --- la suite lourde a la tete --------------------------------------------------------
@@ -35,6 +38,12 @@ JOUEE = [_jambe(f"{LOURD} ({i})", "success") for i in (1, 2, 3)]
     ([*JOUEE[:2], _jambe(f"{LOURD} (3)", None)], "autre"),
     # Titre modifie apres coup : un saut s'ajoute, la suite a bien tourne.
     ([*JOUEE, _jambe(LOURD, "skipped")], "verte"),
+    (ANNULEE, "interrompue"),
+    ([*ANNULEE, _jambe(LOURD, "skipped")], "interrompue"),
+    ([*JOUEE, _jambe("qc-mcp-lite suite (113)", "cancelled")], "interrompue"),
+    # Une jambe rouge a mesure quelque chose, une jambe en file va conclure.
+    ([*ANNULEE, _jambe(f"{LOURD} (1)", "failure"), _jambe(f"{LOURD} (4)", "failure")], "autre"),
+    ([*ANNULEE, _jambe(f"{LOURD} (4)", None)], "autre"),
 ])
 def test_etat_de_la_suite_lourde(jambes: list[dict], attendu: str) -> None:
     assert lot_reel.suite_lourde(jambes) == attendu
@@ -45,6 +54,8 @@ def test_etat_de_la_suite_lourde(jambes: list[dict], attendu: str) -> None:
     (SAUTEE, "pending", "lot:en-attente"),
     (SAUTEE, "failure", "lot:rouge"),
     (SAUTEE, "success", None),
+    (ANNULEE, None, "lot:en-attente"),
+    (ANNULEE, "success", None),
     (JOUEE, None, None),
     ([_jambe("PR gate", "success")], None, None),
 ])
@@ -82,6 +93,13 @@ def test_les_noms_lus_sont_ceux_du_workflow() -> None:
     assert f"name: {LOURD}\n" in texte
     assert f"name: {lot_reel.ARTEFACT}\n" in texte
     assert texte.count("vars.CI_HEAVY_IN_LOT != 'true'") == 3
+
+
+def test_les_jobs_du_lot_sont_ceux_que_la_variable_saute() -> None:
+    jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"].values()
+    sautes = {matrix_legs.base_leg_name(j["name"]) for j in jobs
+              if "vars.CI_HEAVY_IN_LOT != 'true'" in str(j.get("if"))}
+    assert sautes == matrix_legs.JOBS_DU_LOT
 
 
 # --- choix des PRs --------------------------------------------------------------------
@@ -132,6 +150,13 @@ class Forge:
     def run_du_lot(self, branche): return self._run
     def attribution(self, run_id): return self._rapport
     def lancer(self, branche): self.gestes.append(f"lancer {branche}")
+
+    def rejouer_porte(self, tete):
+        self.gestes.append(f"porte {tete}")
+        if tete == "t9":
+            raise RuntimeError("refus")
+        return True
+
     def gh(self, *args): self.gestes.append(" ".join(args[:2]))
 
     def statut(self, tete, vert, description, url):
@@ -151,6 +176,11 @@ def test_le_lot_prend_les_seules_prs_sautees_et_se_borne(monkeypatch) -> None:
     monkeypatch.setattr(lot_reel, "TAILLE_MAX", 2)
     forge = Forge([_pr(n) for n in (1, 2, 3, 4)],
                   {"t1": JOUEE, "t2": SAUTEE, "t3": SAUTEE, "t4": SAUTEE})
+    assert [p["pr"] for p in lot_reel.choisir(forge, _etat(), [])] == [2, 3]
+
+
+def test_le_lot_reprend_une_pr_aux_jambes_annulees() -> None:
+    forge = Forge([_pr(1), _pr(2), _pr(3)], {"t1": JOUEE, "t2": ANNULEE, "t3": SAUTEE})
     assert [p["pr"] for p in lot_reel.choisir(forge, _etat(), [])] == [2, 3]
 
 
@@ -207,6 +237,40 @@ def test_un_lot_vert_verdit_toutes_ses_tetes(poste) -> None:
     lot_reel.tour()
     assert forge.statuts == {"t1": True, "t2": True} and forge.commentaires == []
     assert branches == ["lot/x"] and lot_reel.lire_etat()["en_cours"] is None
+
+
+def test_la_porte_des_seules_prs_interrompues_et_vertes_est_rejouee(poste, capsys) -> None:
+    rapport = {"verdict": "attribue", "coupables": {"2": ["t"]}}
+    forge = Forge(run=_run("failure"), rapport=rapport,
+                  jambes={"t1": ANNULEE, "t2": ANNULEE, "t3": SAUTEE, "t9": ANNULEE})
+    poste(forge, _etat(en_cours=_lot(1, 2, 3, 9), dernier_depart=time.time()))
+    dit = lot_reel.tour()
+    assert [g for g in forge.gestes if g.startswith("porte")] == ["porte t1", "porte t9"]
+    # Un refus de relance ne defait pas les verdicts.
+    assert forge.statuts == {"t1": True, "t2": False, "t3": True, "t9": True}
+    assert "1 porte(s) relancee(s)" in dit and "refus" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("runs, relance", [
+    ([], None),
+    ([("success", "completed")], None),
+    ([(None, "in_progress")], None),
+    ([("failure", "completed")], 0),
+    # Le plus recent decide : une porte annulee apres une verte se rejoue.
+    ([("success", "completed"), ("cancelled", "completed")], 1),
+])
+def test_quelle_porte_se_rejoue(runs, relance) -> None:
+    appels: list[str] = []
+
+    def api(chemin, *args, entree=None):
+        appels.append(chemin)
+        return {"workflow_runs": [
+            {"id": i, "conclusion": c, "status": s, "created_at": f"2026-12-22T0{i}:00:00Z"}
+            for i, (c, s) in enumerate(runs)]}
+    forge = lot_reel.Forge.__new__(lot_reel.Forge)
+    forge.api = api
+    assert forge.rejouer_porte("abc") is (relance is not None)
+    assert appels[1:] == ([] if relance is None else [f"actions/runs/{relance}/rerun"])
 
 
 def test_un_lot_rouge_nomme_la_coupable_et_verdit_les_autres(poste) -> None:

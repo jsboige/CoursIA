@@ -16,8 +16,12 @@ coupable` a deja rejoue les seuls tests rouges PR par PR ; la ou les coupables
 sont rouges, les autres vertes. Si le coupable n'est pas nomme : une relance,
 puis le lot est coupe en deux.
 
-`merge_ready.py` ne fusionne une PR dont la suite lourde a ete sautee que si ce
-statut est vert a sa tete (`motif_attente`).
+Une PR dont la suite lourde a ete annulee avant de conclure entre aussi dans le
+lot : `PR gate` lit son statut a la place des jambes annulees, et l'organe
+rejoue cette porte des que le lot est vert. Aucune branche n'est modifiee.
+
+`merge_ready.py` ne fusionne une PR dont la suite lourde a ete sautee ou annulee
+que si ce statut est vert a sa tete (`motif_attente`).
 
 L'organe tourne sur ai-01, avant chaque passe de `merge_ready`. Il ne peut pas
 tourner dans GitHub Actions : le jeton d'un job n'a pas le droit de pousser une
@@ -52,9 +56,12 @@ DEPOT = "jsboige/CoursIA"
 RACINE = Path(__file__).resolve().parents[2]
 COORDINATEUR = "myia-ai-01"
 WORKFLOW = "scripts-tests.yml"
+PORTE = "pr-gate.yml"
 JOB_LOURD = "Scripts Tests (CPU)"
-CONTEXTE = "Lot (tests mutualises)"
+CONTEXTE = matrix_legs.CONTEXTE_DU_LOT
 ARTEFACT = "lot-attribution"
+#: Etats de la suite lourde (`suite_lourde`) dont le verdict revient au lot.
+A_JUGER = ("sautee", "interrompue")
 
 #: Taille d'un lot. La suite coute le meme temps pour une PR ou pour vingt-cinq ;
 #: seule la recherche du coupable grandit avec le lot (un rejeu par PR).
@@ -153,6 +160,15 @@ class Forge:
                         "&event=workflow_dispatch&per_page=1")["workflow_runs"]
         return runs[0] if runs else None
 
+    def rejouer_porte(self, tete: str) -> bool:
+        """Relance le dernier `PR gate` de cette tete s'il a conclu sans etre vert."""
+        runs = self.api(f"actions/workflows/{PORTE}/runs?head_sha={tete}")["workflow_runs"]
+        dernier = max(runs, key=lambda r: r["created_at"], default=None)
+        if not dernier or dernier["status"] != "completed" or dernier["conclusion"] == "success":
+            return False
+        self.api(f"actions/runs/{dernier['id']}/rerun", "--method", "POST")
+        return True
+
     def attribution(self, run_id: int) -> dict:
         with tempfile.TemporaryDirectory(prefix="lot-") as dossier:
             try:
@@ -167,29 +183,33 @@ class Forge:
 
 
 def suite_lourde(jambes: list[dict]) -> str:
-    """`verte`, `sautee`, `absente` (la PR ne la declenche pas) ou `autre`.
+    """`verte`, `sautee`, `interrompue`, `absente` (la PR ne la declenche pas) ou `autre`.
 
     Un job de matrice saute porte le nom du job sans suffixe ; un job joue porte
     une jambe par valeur. Une modification du titre de la PR ajoute un saut a
-    cote des jambes jouees : les jambes jouees l'emportent.
+    cote des jambes jouees : les jambes jouees l'emportent. `interrompue` : des
+    jambes annulees et aucune rouge ni en cours -- la PR n'a pas ete jugee.
     """
-    noms = [j for j in jambes if matrix_legs.leg_matches(j["name"], JOB_LOURD)]
+    noms = [j for j in jambes if matrix_legs.est_du_lot(j["name"])]
     jouees = [j for j in noms if j.get("conclusion") != "skipped"]
     if not noms:
         return "absente"
     if not jouees:
         return "sautee"
     vertes = {j["name"] for j in jouees if j.get("conclusion") == "success"}
-    return "verte" if vertes == {j["name"] for j in jouees} else "autre"
+    restantes = {j.get("conclusion") for j in jouees if j["name"] not in vertes}
+    if not restantes:
+        return "verte"
+    return "interrompue" if restantes == {"cancelled"} else "autre"
 
 
 def motif_attente(jambes: list[dict], statut_du_lot: str | None) -> str | None:
     """Pourquoi `merge_ready` ne fusionne pas encore, ou None.
 
-    Seule la PR dont la suite lourde a ete SAUTEE depend du lot : une suite jouee
-    sur la PR, ou que la PR ne declenche pas, reste jugee par le `PR gate`.
+    Seule la PR dont la suite lourde a ete sautee ou annulee depend du lot : une
+    suite jouee sur la PR, ou que la PR ne declenche pas, reste jugee par le `PR gate`.
     """
-    if suite_lourde(jambes) != "sautee" or statut_du_lot == "success":
+    if suite_lourde(jambes) not in A_JUGER or statut_du_lot == "success":
         return None
     return "lot:rouge" if statut_du_lot in ("failure", "error") else "lot:en-attente"
 
@@ -209,7 +229,7 @@ def porte_de_merge(lire: Callable[[list[str]], tuple[int, str]], tete: str) -> s
         code = 1
     if code != 0:
         return "lot:illisible"
-    if suite_lourde(jambes) != "sautee":
+    if suite_lourde(jambes) not in A_JUGER:
         return None
     code, sortie = lire(["gh", "api", f"{depot}/status", "--jq",
                          f'.statuses[] | select(.context == "{CONTEXTE}") | .state'])
@@ -251,8 +271,8 @@ def choisir(forge: Forge, etat: dict, seules: list[int]) -> list[dict]:
             return restantes
     with ThreadPoolExecutor(max_workers=8) as pool:
         etats = pool.map(lambda pr: suite_lourde(forge.jambes(pr["tete"])), candidates)
-        sautees = [pr for pr, etat in zip(candidates, etats) if etat == "sautee"]
-    return sautees[:TAILLE_MAX]
+        a_juger = [pr for pr, etat in zip(candidates, etats) if etat in A_JUGER]
+    return a_juger[:TAILLE_MAX]
 
 
 # --- le tour ---------------------------------------------------------------------------
@@ -324,12 +344,29 @@ def conclure(forge: Forge, etat: dict, run: dict) -> str:
         forge.statut(tetes[numero], False, f"{len(tests)} echec(s) : {tests[0]}", url)
         forge.api(f"issues/{numero}/comments",
                   entree={"body": commentaire(tetes[numero], tests, url)})
+    rejouees = rejouer_les_portes(forge, [tetes[n] for n in suite["verts"]])
     etat["a_scinder"] = suite["scinder"] + etat["a_scinder"]
     etat["en_cours"] = None
     supprimer_branche(lot["branche"])
     return (f"lot {lot['branche']} : {len(suite['verts'])} verte(s), "
             f"rouges {sorted(suite['rouges']) or 'aucune'}, "
-            f"{len(suite['scinder'])} moitie(s) a rejouer -- {url}")
+            f"{len(suite['scinder'])} moitie(s) a rejouer, {rejouees} porte(s) relancee(s) -- {url}")
+
+
+def rejouer_les_portes(forge: Forge, tetes: list[str]) -> int:
+    """Rejoue la porte des PRs que leurs jambes annulees retenaient.
+
+    La porte avait conclu rouge avant le lot ; rien d'autre ne la relance. Un
+    refus de GitHub ne defait pas le verdict deja pose : il se compte, il se dit.
+    """
+    relancees = 0
+    for tete in tetes:
+        try:
+            if suite_lourde(forge.jambes(tete)) == "interrompue":
+                relancees += forge.rejouer_porte(tete)
+        except RuntimeError as exc:
+            print(f"[lot] porte de {tete[:10]} non relancee : {exc}")
+    return relancees
 
 
 def pousser(*args: str, ok: tuple[int, ...] = (0,)) -> None:
