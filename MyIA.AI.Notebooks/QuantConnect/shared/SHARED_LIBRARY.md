@@ -328,11 +328,12 @@ df = pd.DataFrame(...)  # Vos features + target
 
 splits = walk_forward_split(
     df=df,
-    train_size=0.7,  # 70% train, 30% test
-    n_splits=5
+    train_size=0.7,  # entraînement initial : 70 % des lignes
+    n_splits=5       # les 30 % restants en 5 fenêtres de test successives
 )
 
-# Returns: List[(train_df, test_df), ...]
+# Returns: List[(train_df, test_df), ...], une paire par fenêtre
+# Trains : 70 %, 76 %, 82 %, 88 %, 94 % des lignes ; chaque test : 6 %
 # Utilisation:
 for train_df, test_df in splits:
     X_train, y_train = train_df[features], train_df['target']
