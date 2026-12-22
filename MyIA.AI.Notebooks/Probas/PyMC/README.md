@@ -51,11 +51,11 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 
 ### Autour de 02 : un résultat précis peut être faux
 
-Dans [le diagnostic des modèles](PyMC-02b-Debugging-Python.ipynb), une loi a priori trop serrée près de zéro empêche les observations de déplacer la moyenne. Ailleurs, `R-hat` arrondi à 1,00 coexiste avec 165 divergences. Vérifiez d'abord le support et les échelles, puis les divergences, les traces et la taille effective ; davantage de tirages ne corrige pas une mauvaise spécification.
+Dans [le diagnostic des modèles](PyMC-02b-Debugging-Python.ipynb), une loi a priori trop serrée près de zéro empêche les observations de déplacer la moyenne. Ailleurs, un `R-hat` affiché à 1,01 coexiste avec 181 divergences. Vérifiez d'abord le support et les échelles, puis les divergences, les traces et la taille effective ; davantage de tirages ne corrige pas une mauvaise spécification.
 
-![Densités et traces de la moyenne et de la dispersion entre groupes](assets/readme/pymc13-mcmc-diagnostics.png)
+![Traces de la moyenne et de la dispersion entre groupes, quatre chaînes superposées](assets/readme/pymc13-mcmc-diagnostics.png)
 
-Les densités se superposent à gauche. Ce graphique ne suffit pas pour écarter les divergences signalées dans la sortie de l'échantillonneur.
+Les quatre chaînes se superposent sans tendance visible. Les traits noirs, en bas, marquent les tirages divergents ; leur nombre se lit dans la sortie de l'échantillonneur.
 
 ### Autour de 11 : partager les observations sans confondre les groupes
 
