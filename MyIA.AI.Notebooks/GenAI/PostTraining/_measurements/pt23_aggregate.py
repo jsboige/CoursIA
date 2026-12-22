@@ -10,8 +10,8 @@ Il ne fait qu'assembler le plan, agreger les graines et ecrire deux artefacts
 JSONL relisibles sans GPU.
 
 Usage :
-  python pt23_aggregate.py --runs-root D:/dev/pt23_runs --validate
-  python pt23_aggregate.py --runs-root D:/dev/pt23_runs --write
+  python pt23_aggregate.py --validate
+  python pt23_aggregate.py --write
 
 `--validate` rejoue le controle de l'instrument PT-18 avant toute lecture ;
 `--write` ecrit `pt23_per_run_metrics.jsonl` et `pt23_dm_pairs.jsonl` a cote de
@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import pt23_dm  # noqa: E402
+from pt23_common import RUNS_ROOT  # noqa: E402
 
 ARMS = ("rl_ce",)
 VOLUMES = ("sub1400", "sub2800")
@@ -73,7 +74,7 @@ def write_jsonl(path, rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs-root", default="D:/dev/pt23_runs")
+    ap.add_argument("--runs-root", default=RUNS_ROOT)
     ap.add_argument("--models", nargs="+", default=["ml-base", "mb-large"])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 7, 42])
     ap.add_argument("--volumes", nargs="+", default=list(VOLUMES))
