@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: c123a202e867491109266f31c91e728159dd818b
-csharp_sha: e0e6f4a3acea4cedea64020bcade705ffb2f3068
-content_python_sha: a95b42d0a2712671a3519009fdddf771497639de4ba3fbaab4fdfcd0d1149285
-content_csharp_sha: 57f40a374a8609fff93096c743d0a55a79d6bd6990e0a839cfcdb6999e531230
+python_sha: 060e18c49270f724eeff263a270cc69497d79213
+csharp_sha: fb6b1db7d66e856d48f4bb7c7a0d9356bcee4b2a
+content_python_sha: fc3dc46a12e4a1e27e6e8580a96503292fa34116edd5ec45caeaf2555d670e62
+content_csharp_sha: d6e538d10e5a114a561693885bec8a7e44e664c45076f24721593dd6352f75d2
 reason: Meme cout par evaluation avec beta1 = 0,001, meme comparaison des largeurs
   a 240 evaluations sur 200 graines, meme regle qui lit tout l arbre et rend presque
   toujours la meme politique, et garantie portant sur V. Qualites, comptes et marges
