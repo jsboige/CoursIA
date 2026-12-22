@@ -79,8 +79,10 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
 
     Scheduled training (tranche 3b): the network is trained by LEAN's
     ``self.train`` at 08:00 on each rebalancing date, before the trade of
-    09:31, so that a training is no longer bound by the 10-minute limit of a
-    time step. The trade only reads the last trained network.
+    09:31. Runs of the tranche 3b grid still stopped at 08:00 on a training
+    day on the 10-minute limit per time step, and the cause is not
+    established (QC bounds scheduled training by a 120-minute leaky bucket).
+    The trade only reads the last trained network.
     """
 
     def initialize(self):
@@ -140,7 +142,8 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         )
         if self._extractor == "conv_transformer":
             # Scheduled training (tranche 3b): same dates as the trade, before
-            # the open; its time budget is not the limit of a time step
+            # the open. Grid runs still stopped at 08:00 on the 10-minute
+            # limit per time step; cause not established
             self.train(
                 date_rule, self.time_rules.at(8, 0),
                 self._train_conv_transformer
