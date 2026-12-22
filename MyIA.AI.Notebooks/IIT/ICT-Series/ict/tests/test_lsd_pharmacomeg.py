@@ -9,8 +9,9 @@ antropy = pytest.importorskip("antropy")  # antropy apporte numba.
 
 from ict.lsd_pharmacomeg import (  # noqa: E402
     BRIDGE_EXPONENTS, BRIDGE_REALISATIONS, KMAX, RESULTS, HiguchiBridge, SessionMeasures,
-    SpectralFit, aperiodic_route, epoch_spectra, filter_signal, fit_spectrum, higuchi_by_epoch,
-    lempel_ziv, power_law_noise, power_route, repair_line_noise, sign_flip_p, split_epochs)
+    SpectralFit, aperiodic_route, decompose_rise, epoch_spectra, filter_signal, fit_spectrum,
+    higuchi_by_epoch, increment_dimensions, lempel_ziv, measure_session, power_law_noise,
+    power_route, repair_line_noise, share_route, sign_flip_p, spectral_dimension, split_epochs)
 
 RATE = 1200.0
 
@@ -53,6 +54,13 @@ def test_higuchi_is_the_antropy_value_of_each_epoch() -> None:
     values = higuchi_by_epoch(epochs)
     assert values.shape == (2, 3)
     assert values[1, 2] == antropy.higuchi_fd(epochs[1, 2].copy(), kmax=KMAX)
+
+
+@pytest.mark.parametrize("exponent", (0.5, 1.5, 3.0))
+def test_higuchi_counts_every_increment_of_the_epoch(exponent: float) -> None:
+    """Avant antropy 0.2.1, un incrément manquait par courbe : 0,003 d'écart."""
+    epochs = power_law_noise(exponent, 24000, RATE, np.random.default_rng(1)).reshape(1, 10, 2400)
+    np.testing.assert_allclose(higuchi_by_epoch(epochs), increment_dimensions(epochs)[0], atol=2e-4)
 
 
 def test_noise_follows_the_requested_power_law() -> None:
@@ -188,3 +196,98 @@ def test_aperiodic_route_reads_the_ratio_to_the_bridge(gain: float, verdict: str
         assert aperiodic_route(still, bridge)["verdict"] == "NON CONCLUSIF"
     shifted = [(flat(1.4, after + 0.3), flat(1.6, before + 0.3))] * 15
     assert aperiodic_route(shifted, bridge)["verdict"] == "NON CONCLUSIF_PONT"
+
+
+@pytest.mark.parametrize("exponent", (0.5, 1.5, 2.5))
+def test_increments_give_higuchi_and_a_gaussian_signal_leaves_no_remainder(
+        exponent: float) -> None:
+    x = power_law_noise(exponent, 120_000, RATE, np.random.default_rng(5))
+    epochs = split_epochs(x[None], RATE)
+    absolute, quadratic = increment_dimensions(epochs)
+    assert absolute.mean() == pytest.approx(higuchi_by_epoch(epochs).mean(), abs=0.005)
+    assert (absolute - quadratic).mean() == pytest.approx(0.0, abs=0.002)
+
+
+def test_bursts_of_fast_activity_leave_a_remainder_at_equal_spectrum() -> None:
+    rng = np.random.default_rng(6)
+    slow = power_law_noise(2.0, 240_000, RATE, rng)
+    fast = 0.05 * slow.std() * rng.standard_normal(slow.size)
+    gate = np.repeat(rng.integers(0, 2, slow.size // 120), 120)
+    steady, bursts = (split_epochs(x[None], RATE) for x in (slow + fast,
+                                                          slow + fast * gate * np.sqrt(2)))
+    (a0, q0), (a1, q1) = increment_dimensions(steady), increment_dimensions(bursts)
+    assert q1.mean() == pytest.approx(q0.mean(), abs=0.01)
+    assert (a1 - q1).mean() < (a0 - q0).mean() - 0.02
+
+
+def test_spectral_dimension_is_the_quadratic_dimension_of_the_signal() -> None:
+    x = power_law_noise(1.8, 480_000, RATE, np.random.default_rng(8))
+    epochs = split_epochs(x[None], RATE)
+    freqs, power = epoch_spectra(epochs, RATE)
+    from_signal = increment_dimensions(epochs)[1].mean()
+    assert spectral_dimension(freqs, power.mean(axis=0)[0], RATE) == pytest.approx(
+        from_signal, abs=0.01)
+    assert spectral_dimension(freqs, np.ones(freqs.size), RATE) == pytest.approx(2.0, abs=1e-3)
+
+
+FREQS = np.arange(1201) * 0.5
+
+
+def modelled(exponent: float = 1.2, alpha: float = 0.8, remainder: float = 0.0,
+             extra: float = 0.0) -> SessionMeasures:
+    """Session dont la HFD est celle de son spectre, plus ``remainder`` et ``extra``."""
+    empty = {"alpha": float("nan"), "beta": float("nan")}
+    peaks = np.array([[10.0, alpha, 1.5], [60.0, 0.4, 2.0]])
+    curve = sum(h * np.exp(-(FREQS - c) ** 2 / (2 * w ** 2)) for c, h, w in peaks)
+    power = np.maximum(FREQS, 0.5) ** -exponent * 10 ** curve
+    hfd = float(spectral_dimension(FREQS, power, RATE)) + remainder + extra
+    return SessionMeasures(np.full(3, hfd), np.zeros(3), np.zeros(3),
+                           SpectralFit(exponent, 0.0, 1.0, empty, empty, peaks),
+                           np.full(3, remainder), FREQS, power)
+
+
+def test_split_spectrum_keeps_only_alpha_and_beta_peaks_apart() -> None:
+    session_ = modelled()
+    ground, peaks = session_.split_spectrum()
+    np.testing.assert_allclose(ground + peaks, np.log10(session_.power))
+    assert peaks[FREQS == 10] == pytest.approx(0.8)
+    assert peaks[FREQS == 60] == pytest.approx(0.0, abs=1e-9)  # Reste dans le fond.
+    assert ground[FREQS == 60] == pytest.approx(-1.2 * np.log10(60) + 0.4)
+
+
+@pytest.mark.parametrize("change, part, verdict", (
+    ({"alpha": 0.5}, "pics", "PICS"),
+    ({"exponent": 1.0}, "fond", "FOND"),
+    ({"remainder": 0.02}, "non spectrale", "NON SPECTRALE")))
+def test_share_route_names_the_only_cause(change: dict, part: str, verdict: str) -> None:
+    parts = decompose_rise(modelled(**change), modelled())
+    assert parts["hausse"] > 0
+    assert parts[part] == pytest.approx(parts["hausse"], abs=1e-9)
+    assert parts["fermeture"] == pytest.approx(0.0, abs=1e-9)
+    result = share_route([(modelled(**change), modelled())] * 15)
+    assert (result["verdict"], result["p"][part]) == (verdict, 2.0 ** -15)
+
+
+def test_share_route_reports_mixed_causes_and_abstains_when_the_sum_does_not_close() -> None:
+    lifted = modelled(alpha=0.5)
+    rise = decompose_rise(lifted, modelled())["hausse"]
+    both = share_route([(modelled(alpha=0.5, remainder=rise), modelled())] * 15)
+    assert both["verdict"] == "MIXTE"
+    assert both["parts"]["pics"] == pytest.approx(0.5)
+    open_sum = share_route([(modelled(alpha=0.5, extra=rise), modelled())] * 15)
+    assert open_sum["parts"]["fermeture"] == pytest.approx(0.5)
+    assert open_sum["verdict"] == "NON CONCLUSIF"
+    assert share_route([(modelled(), lifted)] * 15)["verdict"] == "NON CONCLUSIF"
+
+
+@pytest.mark.filterwarnings("ignore::DeprecationWarning")
+def test_measure_session_gathers_what_the_routes_read() -> None:
+    pytest.importorskip("fooof")
+    rng = np.random.default_rng(9)
+    x = np.stack([power_law_noise(1.5, 24_000, RATE, rng) for _ in range(2)])
+    epochs = split_epochs(x, RATE)
+    measures = measure_session(epochs, RATE)
+    assert measures.hfd.shape == measures.beyond_spectrum.shape == (10,)
+    np.testing.assert_allclose(measures.hfd, higuchi_by_epoch(epochs).mean(axis=1))
+    assert measures.spectrum.exponent == pytest.approx(1.5, abs=0.1)
+    assert 2 * measures.freqs[-1] == RATE

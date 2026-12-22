@@ -1,0 +1,3754 @@
+{
+ "protocole": "docs/ict/lsd-pharmacomeg-pre-enregistrement.md, §4 et §6bis",
+ "reglages": {
+  "sujets": 15,
+  "capteurs": 4,
+  "duree_s": 420,
+  "frequence_hz": 1200.0,
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "planchers_hz": {
+   "plancher à 60 Hz": 60.0,
+   "sans plancher": 0.0
+  },
+  "mondes": {
+   "rien": {
+    "exposant": 0.0,
+    "pics": 0.0,
+    "intermittence": 0.0
+   },
+   "puissance": {
+    "exposant": 0.0,
+    "pics": -0.25,
+    "intermittence": 0.0
+   },
+   "fond": {
+    "exposant": -0.15,
+    "pics": 0.0,
+    "intermittence": 0.0
+   },
+   "puissance et fond": {
+    "exposant": -0.15,
+    "pics": -0.25,
+    "intermittence": 0.0
+   },
+   "dynamique": {
+    "exposant": 0.0,
+    "pics": 0.0,
+    "intermittence": -0.2
+   },
+   "les trois": {
+    "exposant": -0.15,
+    "pics": -0.25,
+    "intermittence": -0.2
+   }
+  }
+ },
+ "decompte": {
+  "plancher à 60 Hz": {
+   "rien": {
+    "branche_v1": {
+     "NON CONCLUSIF": 6,
+     "PUISSANCE": 2
+    },
+    "branche_v2": {
+     "NON CONCLUSIF": 8
+    }
+   },
+   "puissance": {
+    "branche_v1": {
+     "DYNAMIQUE PROPRE": 5,
+     "NON CONCLUSIF": 3
+    },
+    "branche_v2": {
+     "PUISSANCE": 8
+    }
+   },
+   "fond": {
+    "branche_v1": {
+     "NON CONCLUSIF": 8
+    },
+    "branche_v2": {
+     "APÉRIODIQUE": 8
+    }
+   },
+   "puissance et fond": {
+    "branche_v1": {
+     "APÉRIODIQUE": 6,
+     "DYNAMIQUE PROPRE": 1,
+     "NON CONCLUSIF": 1
+    },
+    "branche_v2": {
+     "PUISSANCE": 8
+    }
+   },
+   "dynamique": {
+    "branche_v1": {
+     "NON CONCLUSIF": 6,
+     "APÉRIODIQUE": 2
+    },
+    "branche_v2": {
+     "DYNAMIQUE PROPRE": 5,
+     "NON CONCLUSIF": 3
+    }
+   },
+   "les trois": {
+    "branche_v1": {
+     "APÉRIODIQUE": 5,
+     "DYNAMIQUE PROPRE": 2,
+     "NON CONCLUSIF": 1
+    },
+    "branche_v2": {
+     "PUISSANCE": 7,
+     "MIXTE": 1
+    }
+   }
+  },
+  "sans plancher": {
+   "rien": {
+    "branche_v1": {
+     "PUISSANCE": 1,
+     "NON CONCLUSIF": 7
+    },
+    "branche_v2": {
+     "NON CONCLUSIF": 8
+    }
+   },
+   "puissance": {
+    "branche_v1": {
+     "NON CONCLUSIF": 5,
+     "DYNAMIQUE PROPRE": 3
+    },
+    "branche_v2": {
+     "PUISSANCE": 8
+    }
+   },
+   "fond": {
+    "branche_v1": {
+     "APÉRIODIQUE": 8
+    },
+    "branche_v2": {
+     "APÉRIODIQUE": 8
+    }
+   },
+   "puissance et fond": {
+    "branche_v1": {
+     "DYNAMIQUE PROPRE": 8
+    },
+    "branche_v2": {
+     "APÉRIODIQUE": 7,
+     "MIXTE": 1
+    }
+   },
+   "dynamique": {
+    "branche_v1": {
+     "NON CONCLUSIF": 7,
+     "DYNAMIQUE PROPRE": 1
+    },
+    "branche_v2": {
+     "DYNAMIQUE PROPRE": 7,
+     "NON CONCLUSIF": 1
+    }
+   },
+   "les trois": {
+    "branche_v1": {
+     "DYNAMIQUE PROPRE": 8
+    },
+    "branche_v2": {
+     "APÉRIODIQUE": 2,
+     "MIXTE": 6
+    }
+   }
+  }
+ },
+ "repetitions": {
+  "plancher à 60 Hz": {
+   "rien": [
+    {
+     "hausse": 0.00039,
+     "p": 0.0946,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 0.33172,
+      "p": 0.181,
+      "vif_median": 1.00453,
+      "paires_medianes": 146.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -2.74729,
+      "hausse_observee": 0.00039,
+      "hausse_predite": -0.00014,
+      "aplatissement": -0.0007,
+      "ecart_de_niveau": 0.00963
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.00039,
+      "parts": {
+       "pics": 1.3448,
+       "fond": 0.43812,
+       "non spectrale": 0.23953,
+       "fermeture": -0.85273
+      },
+      "p": {
+       "pics": 0.02539,
+       "fond": 0.47205,
+       "non spectrale": 0.173
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 1e-05,
+     "p": 0.73984,
+     "P1": {
+      "verdict": "DISPARAÎT",
+      "bras": "regression",
+      "S": -62.50926,
+      "p": 0.84637,
+      "vif_median": 1.0021,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.00472,
+      "hausse_observee": 1e-05,
+      "hausse_predite": 0.00124,
+      "aplatissement": 0.00828,
+      "ecart_de_niveau": 0.00808
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 1e-05,
+      "parts": {
+       "pics": 49.53563,
+       "fond": 87.89211,
+       "non spectrale": 2.27857,
+       "fermeture": -86.10443
+      },
+      "p": {
+       "pics": 0.5405,
+       "fond": 0.33829,
+       "non spectrale": 0.50342
+      }
+     },
+     "branche_v1": "PUISSANCE",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -0.00085,
+     "p": 0.87766,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": -0.08979,
+      "p": 0.56219,
+      "vif_median": 1.00334,
+      "paires_medianes": 151.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.32357,
+      "hausse_observee": -0.00085,
+      "hausse_predite": 0.00264,
+      "aplatissement": 0.01511,
+      "ecart_de_niveau": 0.01011
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -0.00085,
+      "parts": {
+       "pics": -0.33735,
+       "fond": 0.88345,
+       "non spectrale": -0.10748,
+       "fermeture": -0.70424
+      },
+      "p": {
+       "pics": 0.71478,
+       "fond": 0.87817,
+       "non spectrale": 0.4725
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 0.00069,
+     "p": 0.32925,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 0.43851,
+      "p": 0.32739,
+      "vif_median": 1.00621,
+      "paires_medianes": 146.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.96738,
+      "hausse_observee": 0.00069,
+      "hausse_predite": 0.00072,
+      "aplatissement": 0.00425,
+      "ecart_de_niveau": -0.00061
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.00069,
+      "parts": {
+       "pics": 0.45886,
+       "fond": -0.0514,
+       "non spectrale": -0.20718,
+       "fermeture": -0.53498
+      },
+      "p": {
+       "pics": 0.32181,
+       "fond": 0.43036,
+       "non spectrale": 0.66672
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -0.00045,
+     "p": 0.94644,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": 1.24418,
+      "p": 0.97687,
+      "vif_median": 1.0026,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.19044,
+      "hausse_observee": -0.00045,
+      "hausse_predite": -0.00235,
+      "aplatissement": -0.01317,
+      "ecart_de_niveau": 0.00721
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -0.00045,
+      "parts": {
+       "pics": 0.14714,
+       "fond": -0.33641,
+       "non spectrale": 0.08266,
+       "fermeture": 0.06281
+      },
+      "p": {
+       "pics": 0.4256,
+       "fond": 0.63885,
+       "non spectrale": 0.59189
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -0.00069,
+     "p": 0.9483,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": 0.82554,
+      "p": 0.91736,
+      "vif_median": 1.00306,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.89834,
+      "hausse_observee": -0.00069,
+      "hausse_predite": 0.00076,
+      "aplatissement": 0.00428,
+      "ecart_de_niveau": 0.00982
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -0.00069,
+      "parts": {
+       "pics": 0.67174,
+       "fond": 0.29244,
+       "non spectrale": 0.29602,
+       "fermeture": -0.35931
+      },
+      "p": {
+       "pics": 0.76251,
+       "fond": 0.58377,
+       "non spectrale": 0.90668
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 9e-05,
+     "p": 0.3761,
+     "P1": {
+      "verdict": "DISPARAÎT",
+      "bras": "regression",
+      "S": -0.33112,
+      "p": 0.4606,
+      "vif_median": 1.00239,
+      "paires_medianes": 149.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.19171,
+      "hausse_observee": 9e-05,
+      "hausse_predite": 0.00047,
+      "aplatissement": 0.00231,
+      "ecart_de_niveau": 0.00487
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 9e-05,
+      "parts": {
+       "pics": 4.03739,
+       "fond": -6.76189,
+       "non spectrale": -2.08626,
+       "fermeture": 4.90275
+      },
+      "p": {
+       "pics": 0.19702,
+       "fond": 0.89594,
+       "non spectrale": 0.871
+      }
+     },
+     "branche_v1": "PUISSANCE",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -3e-05,
+     "p": 0.1344,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": -3.70414,
+      "p": 0.24533,
+      "vif_median": 1.00317,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.03223,
+      "hausse_observee": -3e-05,
+      "hausse_predite": 0.00104,
+      "aplatissement": 0.00595,
+      "ecart_de_niveau": 0.00768
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -3e-05,
+      "parts": {
+       "pics": 6.43245,
+       "fond": -44.12689,
+       "non spectrale": -2.0741,
+       "fermeture": 22.28125
+      },
+      "p": {
+       "pics": 0.90121,
+       "fond": 0.00861,
+       "non spectrale": 0.39731
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    }
+   ],
+   "puissance": [
+    {
+     "hausse": 0.01791,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.65416,
+      "p": 3e-05,
+      "vif_median": 1.41593,
+      "paires_medianes": 102.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 5.94533,
+      "hausse_observee": 0.01791,
+      "hausse_predite": 0.00301,
+      "aplatissement": 0.01694,
+      "ecart_de_niveau": 0.00963
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01791,
+      "parts": {
+       "pics": 0.94673,
+       "fond": 0.18961,
+       "non spectrale": 0.01247,
+       "fermeture": -0.055
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.04712,
+       "non spectrale": 0.00397
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01765,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.59375,
+      "p": 3e-05,
+      "vif_median": 1.22807,
+      "paires_medianes": 119.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 4.66062,
+      "hausse_observee": 0.01765,
+      "hausse_predite": 0.00379,
+      "aplatissement": 0.02269,
+      "ecart_de_niveau": 0.00808
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01765,
+      "parts": {
+       "pics": 0.86212,
+       "fond": 0.19152,
+       "non spectrale": 0.0074,
+       "fermeture": -0.04298
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.004,
+       "non spectrale": 0.12897
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01727,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.66104,
+      "p": 3e-05,
+      "vif_median": 1.28838,
+      "paires_medianes": 115.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 4.63983,
+      "hausse_observee": 0.01727,
+      "hausse_predite": 0.00372,
+      "aplatissement": 0.02401,
+      "ecart_de_niveau": 0.01011
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01727,
+      "parts": {
+       "pics": 0.9859,
+       "fond": 0.07656,
+       "non spectrale": 0.00911,
+       "fermeture": -0.02729
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.50296,
+       "non spectrale": 0.03595
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01853,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.63209,
+      "p": 3e-05,
+      "vif_median": 1.32107,
+      "paires_medianes": 112.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 11.90485,
+      "hausse_observee": 0.01853,
+      "hausse_predite": 0.00156,
+      "aplatissement": 0.00886,
+      "ecart_de_niveau": -0.00061
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01853,
+      "parts": {
+       "pics": 0.90835,
+       "fond": 0.09506,
+       "non spectrale": 0.00021,
+       "fermeture": -0.05566
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.00409,
+       "non spectrale": 0.24936
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01799,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.70964,
+      "p": 3e-05,
+      "vif_median": 1.41084,
+      "paires_medianes": 106.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 5.49926,
+      "hausse_observee": 0.01799,
+      "hausse_predite": 0.00327,
+      "aplatissement": 0.01941,
+      "ecart_de_niveau": 0.00721
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01799,
+      "parts": {
+       "pics": 0.954,
+       "fond": 0.06896,
+       "non spectrale": 0.00747,
+       "fermeture": -0.04744
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.14648,
+       "non spectrale": 0.11905
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01843,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.62152,
+      "p": 3e-05,
+      "vif_median": 1.35821,
+      "paires_medianes": 106.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 4.44434,
+      "hausse_observee": 0.01843,
+      "hausse_predite": 0.00415,
+      "aplatissement": 0.02377,
+      "ecart_de_niveau": 0.00982
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01843,
+      "parts": {
+       "pics": 0.86054,
+       "fond": 0.15489,
+       "non spectrale": -0.00618,
+       "fermeture": -0.02448
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.04587,
+       "non spectrale": 0.66714
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01916,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.65282,
+      "p": 3e-05,
+      "vif_median": 1.31703,
+      "paires_medianes": 106.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": NaN,
+      "hausse_observee": 0.01916,
+      "hausse_predite": NaN,
+      "aplatissement": 0.01443,
+      "ecart_de_niveau": 0.00487
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01916,
+      "parts": {
+       "pics": 0.89617,
+       "fond": 0.04342,
+       "non spectrale": -0.00047,
+       "fermeture": -0.01693
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.06,
+       "non spectrale": 0.53964
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.01664,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.6658,
+      "p": 3e-05,
+      "vif_median": 1.25501,
+      "paires_medianes": 116.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 4.51587,
+      "hausse_observee": 0.01664,
+      "hausse_predite": 0.00369,
+      "aplatissement": 0.02046,
+      "ecart_de_niveau": 0.00768
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.01664,
+      "parts": {
+       "pics": 0.91085,
+       "fond": 0.1507,
+       "non spectrale": 0.0111,
+       "fermeture": -0.07749
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.00204,
+       "non spectrale": 0.06216
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    }
+   ],
+   "fond": [
+    {
+     "hausse": 0.00585,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.60777,
+      "p": 9e-05,
+      "vif_median": 1.0843,
+      "paires_medianes": 134.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.35287,
+      "hausse_observee": 0.00585,
+      "hausse_predite": 0.01658,
+      "aplatissement": 0.0905,
+      "ecart_de_niveau": 0.00963
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00585,
+      "parts": {
+       "pics": -0.22694,
+       "fond": 1.40279,
+       "non spectrale": -0.17392,
+       "fermeture": -0.13849
+      },
+      "p": {
+       "pics": 0.98404,
+       "fond": 3e-05,
+       "non spectrale": 0.99997
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.00491,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.50968,
+      "p": 3e-05,
+      "vif_median": 1.07022,
+      "paires_medianes": 137.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.29827,
+      "hausse_observee": 0.00491,
+      "hausse_predite": 0.01647,
+      "aplatissement": 0.08398,
+      "ecart_de_niveau": 0.00808
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00491,
+      "parts": {
+       "pics": -0.16555,
+       "fond": 1.69834,
+       "non spectrale": -0.22816,
+       "fermeture": -0.18052
+      },
+      "p": {
+       "pics": 0.97159,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.00445,
+     "p": 9e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.73988,
+      "p": 0.00027,
+      "vif_median": 1.06323,
+      "paires_medianes": 140.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.3468,
+      "hausse_observee": 0.00445,
+      "hausse_predite": 0.01284,
+      "aplatissement": 0.06808,
+      "ecart_de_niveau": 0.01011
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00445,
+      "parts": {
+       "pics": -0.40142,
+       "fond": 1.40167,
+       "non spectrale": -0.25692,
+       "fermeture": 0.03209
+      },
+      "p": {
+       "pics": 0.99734,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.00787,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.72241,
+      "p": 9e-05,
+      "vif_median": 1.12274,
+      "paires_medianes": 130.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.48047,
+      "hausse_observee": 0.00787,
+      "hausse_predite": 0.01638,
+      "aplatissement": 0.08962,
+      "ecart_de_niveau": -0.00061
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00787,
+      "parts": {
+       "pics": -0.21162,
+       "fond": 1.54432,
+       "non spectrale": -0.16935,
+       "fermeture": -0.10645
+      },
+      "p": {
+       "pics": 0.99905,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.00487,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 0.39868,
+      "p": 9e-05,
+      "vif_median": 1.07882,
+      "paires_medianes": 135.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.40535,
+      "hausse_observee": 0.00487,
+      "hausse_predite": 0.01201,
+      "aplatissement": 0.07056,
+      "ecart_de_niveau": 0.00721
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00487,
+      "parts": {
+       "pics": -0.35922,
+       "fond": 1.87053,
+       "non spectrale": -0.23305,
+       "fermeture": -0.10969
+      },
+      "p": {
+       "pics": 0.99991,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.00474,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.69625,
+      "p": 3e-05,
+      "vif_median": 1.06926,
+      "paires_medianes": 137.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.33616,
+      "hausse_observee": 0.00474,
+      "hausse_predite": 0.01409,
+      "aplatissement": 0.08306,
+      "ecart_de_niveau": 0.00982
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00474,
+      "parts": {
+       "pics": -0.21145,
+       "fond": 1.47824,
+       "non spectrale": -0.22366,
+       "fermeture": -0.05254
+      },
+      "p": {
+       "pics": 0.98724,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.00508,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.70317,
+      "p": 3e-05,
+      "vif_median": 1.07146,
+      "paires_medianes": 138.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": NaN,
+      "hausse_observee": 0.00508,
+      "hausse_predite": NaN,
+      "aplatissement": 0.09166,
+      "ecart_de_niveau": 0.00487
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.00508,
+      "parts": {
+       "pics": -0.14631,
+       "fond": 1.54307,
+       "non spectrale": -0.21164,
+       "fermeture": -0.02941
+      },
+      "p": {
+       "pics": 0.9873,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.0047,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.60961,
+      "p": 6e-05,
+      "vif_median": 1.07909,
+      "paires_medianes": 140.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.31175,
+      "hausse_observee": 0.0047,
+      "hausse_predite": 0.01509,
+      "aplatissement": 0.08456,
+      "ecart_de_niveau": 0.00768
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.0047,
+      "parts": {
+       "pics": -0.26432,
+       "fond": 1.59548,
+       "non spectrale": -0.21529,
+       "fermeture": -0.2259
+      },
+      "p": {
+       "pics": 0.99994,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "APÉRIODIQUE"
+    }
+   ],
+   "puissance et fond": [
+    {
+     "hausse": 0.02282,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.65294,
+      "p": 3e-05,
+      "vif_median": 1.64157,
+      "paires_medianes": 81.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.21379,
+      "hausse_observee": 0.02282,
+      "hausse_predite": 0.0188,
+      "aplatissement": 0.10848,
+      "ecart_de_niveau": 0.00963
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02282,
+      "parts": {
+       "pics": 0.69013,
+       "fond": 0.43148,
+       "non spectrale": -0.03622,
+       "fermeture": -0.06334
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99997
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.0209,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.66028,
+      "p": 3e-05,
+      "vif_median": 1.40084,
+      "paires_medianes": 102.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.15452,
+      "hausse_observee": 0.0209,
+      "hausse_predite": 0.0181,
+      "aplatissement": 0.10126,
+      "ecart_de_niveau": 0.00808
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.0209,
+      "parts": {
+       "pics": 0.70807,
+       "fond": 0.44641,
+       "non spectrale": -0.04421,
+       "fermeture": -0.04733
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.024,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.70479,
+      "p": 3e-05,
+      "vif_median": 1.47604,
+      "paires_medianes": 95.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.12214,
+      "hausse_observee": 0.024,
+      "hausse_predite": 0.02139,
+      "aplatissement": 0.12728,
+      "ecart_de_niveau": 0.01011
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.024,
+      "parts": {
+       "pics": 0.61075,
+       "fond": 0.44843,
+       "non spectrale": -0.04239,
+       "fermeture": -0.02714
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02443,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.67855,
+      "p": 3e-05,
+      "vif_median": 1.45472,
+      "paires_medianes": 93.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.60777,
+      "hausse_observee": 0.02443,
+      "hausse_predite": 0.01519,
+      "aplatissement": 0.09094,
+      "ecart_de_niveau": -0.00061
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02443,
+      "parts": {
+       "pics": 0.611,
+       "fond": 0.49094,
+       "non spectrale": -0.04455,
+       "fermeture": -0.0537
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02284,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.61456,
+      "p": 3e-05,
+      "vif_median": 1.51205,
+      "paires_medianes": 90.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.40706,
+      "hausse_observee": 0.02284,
+      "hausse_predite": 0.01623,
+      "aplatissement": 0.08604,
+      "ecart_de_niveau": 0.00721
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02284,
+      "parts": {
+       "pics": 0.60815,
+       "fond": 0.43716,
+       "non spectrale": -0.03713,
+       "fermeture": -0.05709
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02166,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.59261,
+      "p": 3e-05,
+      "vif_median": 1.52416,
+      "paires_medianes": 95.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.33966,
+      "hausse_observee": 0.02166,
+      "hausse_predite": 0.01617,
+      "aplatissement": 0.08798,
+      "ecart_de_niveau": 0.00982
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02166,
+      "parts": {
+       "pics": 0.72959,
+       "fond": 0.39542,
+       "non spectrale": -0.04348,
+       "fermeture": -0.02991
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 6e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02405,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.65245,
+      "p": 3e-05,
+      "vif_median": 1.48817,
+      "paires_medianes": 94.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": NaN,
+      "hausse_observee": 0.02405,
+      "hausse_predite": NaN,
+      "aplatissement": 0.08984,
+      "ecart_de_niveau": 0.00487
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02405,
+      "parts": {
+       "pics": 0.7225,
+       "fond": 0.39143,
+       "non spectrale": -0.03817,
+       "fermeture": -0.02714
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02074,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.6922,
+      "p": 3e-05,
+      "vif_median": 1.3976,
+      "paires_medianes": 102.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.19898,
+      "hausse_observee": 0.02074,
+      "hausse_predite": 0.01729,
+      "aplatissement": 0.09248,
+      "ecart_de_niveau": 0.00768
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02074,
+      "parts": {
+       "pics": 0.72763,
+       "fond": 0.43017,
+       "non spectrale": -0.04236,
+       "fermeture": -0.07684
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    }
+   ],
+   "dynamique": [
+    {
+     "hausse": 0.00186,
+     "p": 9e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 1.02925,
+      "p": 0.00012,
+      "vif_median": 1.00426,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 11.53111,
+      "hausse_observee": 0.00186,
+      "hausse_predite": 0.00016,
+      "aplatissement": 0.0008,
+      "ecart_de_niveau": 0.00963
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.00186,
+      "parts": {
+       "pics": 0.28429,
+       "fond": 0.03984,
+       "non spectrale": 0.64123,
+       "fermeture": -0.01416
+      },
+      "p": {
+       "pics": 0.02304,
+       "fond": 0.54138,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.00151,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.97529,
+      "p": 3e-05,
+      "vif_median": 1.00251,
+      "paires_medianes": 151.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.12269,
+      "hausse_observee": 0.00151,
+      "hausse_predite": 0.00134,
+      "aplatissement": 0.00907,
+      "ecart_de_niveau": 0.00808
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.00151,
+      "parts": {
+       "pics": 0.20257,
+       "fond": 0.23439,
+       "non spectrale": 0.91338,
+       "fermeture": -0.09855
+      },
+      "p": {
+       "pics": 0.49838,
+       "fond": 0.35428,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.00166,
+     "p": 0.00363,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 1.15771,
+      "p": 0.00085,
+      "vif_median": 1.00329,
+      "paires_medianes": 149.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.71242,
+      "hausse_observee": 0.00166,
+      "hausse_predite": 0.00233,
+      "aplatissement": 0.01339,
+      "ecart_de_niveau": 0.01011
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.00166,
+      "parts": {
+       "pics": 0.1727,
+       "fond": -0.45277,
+       "non spectrale": 0.95081,
+       "fermeture": 0.43689
+      },
+      "p": {
+       "pics": 0.67886,
+       "fond": 0.87976,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 0.00295,
+     "p": 0.00021,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 1.21431,
+      "p": 0.00018,
+      "vif_median": 1.00712,
+      "paires_medianes": 147.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 9.1599,
+      "hausse_observee": 0.00295,
+      "hausse_predite": 0.00032,
+      "aplatissement": 0.0019,
+      "ecart_de_niveau": -0.00061
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.00295,
+      "parts": {
+       "pics": 0.09965,
+       "fond": -0.04598,
+       "non spectrale": 0.75084,
+       "fermeture": 0.05376
+      },
+      "p": {
+       "pics": 0.26566,
+       "fond": 0.51855,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.00176,
+     "p": 0.00021,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.68544,
+      "p": 0.00027,
+      "vif_median": 1.00232,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.79036,
+      "hausse_observee": 0.00176,
+      "hausse_predite": -0.00223,
+      "aplatissement": -0.01256,
+      "ecart_de_niveau": 0.00721
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.00176,
+      "parts": {
+       "pics": -0.04068,
+       "fond": 0.08451,
+       "non spectrale": 0.84657,
+       "fermeture": 0.15231
+      },
+      "p": {
+       "pics": 0.40503,
+       "fond": 0.69647,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.00143,
+     "p": 0.00012,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.82569,
+      "p": 0.00031,
+      "vif_median": 1.00288,
+      "paires_medianes": 146.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.37543,
+      "hausse_observee": 0.00143,
+      "hausse_predite": 0.00104,
+      "aplatissement": 0.00568,
+      "ecart_de_niveau": 0.00982
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.00143,
+      "parts": {
+       "pics": -0.23386,
+       "fond": -0.06931,
+       "non spectrale": 1.02344,
+       "fermeture": 0.43761
+      },
+      "p": {
+       "pics": 0.69858,
+       "fond": 0.57471,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 0.00245,
+     "p": 6e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.90289,
+      "p": 9e-05,
+      "vif_median": 1.00274,
+      "paires_medianes": 151.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 6.40935,
+      "hausse_observee": 0.00245,
+      "hausse_predite": 0.00038,
+      "aplatissement": 0.00181,
+      "ecart_de_niveau": 0.00487
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.00245,
+      "parts": {
+       "pics": 0.05604,
+       "fond": -0.30902,
+       "non spectrale": 0.65964,
+       "fermeture": 0.32252
+      },
+      "p": {
+       "pics": 0.30154,
+       "fond": 0.83853,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 0.00182,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.95544,
+      "p": 3e-05,
+      "vif_median": 1.00323,
+      "paires_medianes": 152.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 1.60843,
+      "hausse_observee": 0.00182,
+      "hausse_predite": 0.00113,
+      "aplatissement": 0.00646,
+      "ecart_de_niveau": 0.00768
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.00182,
+      "parts": {
+       "pics": -0.11111,
+       "fond": 0.43981,
+       "non spectrale": 0.89222,
+       "fermeture": -0.11172
+      },
+      "p": {
+       "pics": 0.86542,
+       "fond": 0.01993,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    }
+   ],
+   "les trois": [
+    {
+     "hausse": 0.02469,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.68932,
+      "p": 3e-05,
+      "vif_median": 1.65668,
+      "paires_medianes": 85.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.30811,
+      "hausse_observee": 0.02469,
+      "hausse_predite": 0.01888,
+      "aplatissement": 0.11136,
+      "ecart_de_niveau": 0.00963
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02469,
+      "parts": {
+       "pics": 0.63727,
+       "fond": 0.39269,
+       "non spectrale": 0.04223,
+       "fermeture": -0.03404
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.0239,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.69242,
+      "p": 3e-05,
+      "vif_median": 1.4232,
+      "paires_medianes": 98.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.31385,
+      "hausse_observee": 0.0239,
+      "hausse_predite": 0.01819,
+      "aplatissement": 0.10175,
+      "ecart_de_niveau": 0.00808
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.0239,
+      "parts": {
+       "pics": 0.62023,
+       "fond": 0.38428,
+       "non spectrale": 0.04521,
+       "fermeture": -0.02287
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.029,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.68478,
+      "p": 3e-05,
+      "vif_median": 1.48813,
+      "paires_medianes": 93.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.36188,
+      "hausse_observee": 0.029,
+      "hausse_predite": 0.02129,
+      "aplatissement": 0.12671,
+      "ecart_de_niveau": 0.01011
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.029,
+      "parts": {
+       "pics": 0.49563,
+       "fond": 0.39502,
+       "non spectrale": 0.03698,
+       "fermeture": -0.00866
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.02862,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.73561,
+      "p": 3e-05,
+      "vif_median": 1.47947,
+      "paires_medianes": 90.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.72627,
+      "hausse_observee": 0.02862,
+      "hausse_predite": 0.01658,
+      "aplatissement": 0.08913,
+      "ecart_de_niveau": -0.00061
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02862,
+      "parts": {
+       "pics": 0.52403,
+       "fond": 0.40022,
+       "non spectrale": 0.06501,
+       "fermeture": -0.01253
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 6e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02571,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.63921,
+      "p": 3e-05,
+      "vif_median": 1.53599,
+      "paires_medianes": 87.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.56953,
+      "hausse_observee": 0.02571,
+      "hausse_predite": 0.01638,
+      "aplatissement": 0.08828,
+      "ecart_de_niveau": 0.00721
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02571,
+      "parts": {
+       "pics": 0.54434,
+       "fond": 0.38939,
+       "non spectrale": 0.04127,
+       "fermeture": -0.02885
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02412,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.6795,
+      "p": 3e-05,
+      "vif_median": 1.5358,
+      "paires_medianes": 92.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.49031,
+      "hausse_observee": 0.02412,
+      "hausse_predite": 0.01619,
+      "aplatissement": 0.09251,
+      "ecart_de_niveau": 0.00982
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02412,
+      "parts": {
+       "pics": 0.65441,
+       "fond": 0.35457,
+       "non spectrale": 0.04877,
+       "fermeture": -0.00871
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 6e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02696,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.68155,
+      "p": 3e-05,
+      "vif_median": 1.52503,
+      "paires_medianes": 91.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": NaN,
+      "hausse_observee": 0.02696,
+      "hausse_predite": NaN,
+      "aplatissement": 0.08952,
+      "ecart_de_niveau": 0.00487
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02696,
+      "parts": {
+       "pics": 0.60564,
+       "fond": 0.35371,
+       "non spectrale": 0.04849,
+       "fermeture": 0.00681
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02361,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.72054,
+      "p": 3e-05,
+      "vif_median": 1.40817,
+      "paires_medianes": 100.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.40355,
+      "hausse_observee": 0.02361,
+      "hausse_predite": 0.01682,
+      "aplatissement": 0.09006,
+      "ecart_de_niveau": 0.00768
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02361,
+      "parts": {
+       "pics": 0.64257,
+       "fond": 0.42277,
+       "non spectrale": 0.06093,
+       "fermeture": -0.04151
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "PUISSANCE"
+    }
+   ]
+  },
+  "sans plancher": {
+   "rien": [
+    {
+     "hausse": 0.0001,
+     "p": 0.59082,
+     "P1": {
+      "verdict": "DISPARAÎT",
+      "bras": "regression",
+      "S": 0.23863,
+      "p": 0.85205,
+      "vif_median": 1.00342,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.52546,
+      "hausse_observee": 0.0001,
+      "hausse_predite": -0.0002,
+      "aplatissement": -0.001,
+      "ecart_de_niveau": -0.07368
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.0001,
+      "parts": {
+       "pics": 2.97154,
+       "fond": -4.30202,
+       "non spectrale": -0.15276,
+       "fermeture": -0.47271
+      },
+      "p": {
+       "pics": 0.1384,
+       "fond": 0.87744,
+       "non spectrale": 0.64661
+      }
+     },
+     "branche_v1": "PUISSANCE",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 8e-05,
+     "p": 0.25125,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 2.77939,
+      "p": 0.32913,
+      "vif_median": 1.00196,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.13564,
+      "hausse_observee": 8e-05,
+      "hausse_predite": 0.00059,
+      "aplatissement": 0.00275,
+      "ecart_de_niveau": -0.07275
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 8e-05,
+      "parts": {
+       "pics": 2.33867,
+       "fond": -0.02366,
+       "non spectrale": -0.73447,
+       "fermeture": -5.09155
+      },
+      "p": {
+       "pics": 0.28909,
+       "fond": 0.39221,
+       "non spectrale": 0.87616
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -0.00077,
+     "p": 0.92313,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": -0.20258,
+      "p": 0.46222,
+      "vif_median": 1.00681,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 1.17972,
+      "hausse_observee": -0.00077,
+      "hausse_predite": -0.00065,
+      "aplatissement": -0.00317,
+      "ecart_de_niveau": -0.06932
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -0.00077,
+      "parts": {
+       "pics": 0.23824,
+       "fond": 1.3012,
+       "non spectrale": -0.04733,
+       "fermeture": -0.91181
+      },
+      "p": {
+       "pics": 0.78537,
+       "fond": 0.82413,
+       "non spectrale": 0.26074
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 4e-05,
+     "p": 0.31506,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 8.16376,
+      "p": 0.40643,
+      "vif_median": 1.00141,
+      "paires_medianes": 146.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.27464,
+      "hausse_observee": 4e-05,
+      "hausse_predite": 0.00015,
+      "aplatissement": 0.0008,
+      "ecart_de_niveau": -0.07422
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 4e-05,
+      "parts": {
+       "pics": 7.9198,
+       "fond": -2.43723,
+       "non spectrale": 0.37837,
+       "fermeture": 5.67677
+      },
+      "p": {
+       "pics": 0.27548,
+       "fond": 0.34604,
+       "non spectrale": 0.57108
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -9e-05,
+     "p": 0.82803,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": 2.76722,
+      "p": 0.84,
+      "vif_median": 1.00096,
+      "paires_medianes": 152.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 0.41485,
+      "hausse_observee": -9e-05,
+      "hausse_predite": -0.00022,
+      "aplatissement": -0.00107,
+      "ecart_de_niveau": -0.07212
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -9e-05,
+      "parts": {
+       "pics": 7.42209,
+       "fond": 2.66748,
+       "non spectrale": -3.78428,
+       "fermeture": -1.14318
+      },
+      "p": {
+       "pics": 0.98254,
+       "fond": 0.16782,
+       "non spectrale": 0.01773
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": -0.00018,
+     "p": 0.91672,
+     "P1": {
+      "verdict": "NON CONCLUSIF",
+      "bras": "regression",
+      "S": -0.39742,
+      "p": 0.62415,
+      "vif_median": 1.0034,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.3372,
+      "hausse_observee": -0.00018,
+      "hausse_predite": 0.00053,
+      "aplatissement": 0.00245,
+      "ecart_de_niveau": -0.07184
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": -0.00018,
+      "parts": {
+       "pics": 3.96922,
+       "fond": 0.17703,
+       "non spectrale": -0.15751,
+       "fermeture": -1.65771
+      },
+      "p": {
+       "pics": 0.75534,
+       "fond": 0.86078,
+       "non spectrale": 0.72467
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 2e-05,
+     "p": 0.24689,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 1.80269,
+      "p": 0.4949,
+      "vif_median": 1.00213,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -0.03767,
+      "hausse_observee": 2e-05,
+      "hausse_predite": -0.00065,
+      "aplatissement": -0.00322,
+      "ecart_de_niveau": -0.06775
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 2e-05,
+      "parts": {
+       "pics": 38.33295,
+       "fond": -28.9771,
+       "non spectrale": -0.72066,
+       "fermeture": -3.4951
+      },
+      "p": {
+       "pics": 0.19049,
+       "fond": 0.86829,
+       "non spectrale": 0.43744
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 6e-05,
+     "p": 0.10059,
+     "P1": {
+      "verdict": "INDÉTERMINÉ",
+      "bras": "regression",
+      "S": 3.26484,
+      "p": 0.32611,
+      "vif_median": 1.0022,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "DÉFICIT",
+      "R": 0.062,
+      "hausse_observee": 6e-05,
+      "hausse_predite": 0.00104,
+      "aplatissement": 0.00508,
+      "ecart_de_niveau": -0.06706
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 6e-05,
+      "parts": {
+       "pics": 5.6845,
+       "fond": 19.10126,
+       "non spectrale": 1.15266,
+       "fermeture": -21.2075
+      },
+      "p": {
+       "pics": 0.60907,
+       "fond": 0.00488,
+       "non spectrale": 0.51508
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    }
+   ],
+   "puissance": [
+    {
+     "hausse": 0.02539,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.60007,
+      "p": 3e-05,
+      "vif_median": 1.39201,
+      "paires_medianes": 98.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 150.60033,
+      "hausse_observee": 0.02539,
+      "hausse_predite": 0.00017,
+      "aplatissement": 0.00088,
+      "ecart_de_niveau": -0.07368
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02539,
+      "parts": {
+       "pics": 1.00557,
+       "fond": 0.05031,
+       "non spectrale": -0.01088,
+       "fermeture": -0.04615
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.03979,
+       "non spectrale": 0.9993
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02409,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.59896,
+      "p": 3e-05,
+      "vif_median": 1.22395,
+      "paires_medianes": 113.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 25.12618,
+      "hausse_observee": 0.02409,
+      "hausse_predite": 0.00096,
+      "aplatissement": 0.0052,
+      "ecart_de_niveau": -0.07275
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02409,
+      "parts": {
+       "pics": 0.97432,
+       "fond": 0.05792,
+       "non spectrale": -0.02082,
+       "fermeture": -0.05901
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.00168,
+       "non spectrale": 0.99954
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02278,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.63535,
+      "p": 3e-05,
+      "vif_median": 1.30044,
+      "paires_medianes": 108.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 104.38637,
+      "hausse_observee": 0.02278,
+      "hausse_predite": 0.00022,
+      "aplatissement": 0.00124,
+      "ecart_de_niveau": -0.06932
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02278,
+      "parts": {
+       "pics": 1.04869,
+       "fond": 0.03091,
+       "non spectrale": -0.01405,
+       "fermeture": -0.02496
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.03943,
+       "non spectrale": 0.9859
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02424,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.54529,
+      "p": 3e-05,
+      "vif_median": 1.3143,
+      "paires_medianes": 113.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 26.45575,
+      "hausse_observee": 0.02424,
+      "hausse_predite": 0.00092,
+      "aplatissement": 0.00445,
+      "ecart_de_niveau": -0.07422
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02424,
+      "parts": {
+       "pics": 1.04655,
+       "fond": 0.06549,
+       "non spectrale": -0.01092,
+       "fermeture": -0.05047
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.03064,
+       "non spectrale": 0.99228
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02791,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.60203,
+      "p": 3e-05,
+      "vif_median": 1.39233,
+      "paires_medianes": 104.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 48.72969,
+      "hausse_observee": 0.02791,
+      "hausse_predite": 0.00057,
+      "aplatissement": 0.00267,
+      "ecart_de_niveau": -0.07212
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02791,
+      "parts": {
+       "pics": 0.97961,
+       "fond": 0.06429,
+       "non spectrale": -0.00917,
+       "fermeture": -0.05617
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.00333,
+       "non spectrale": 0.7883
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02607,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.59804,
+      "p": 3e-05,
+      "vif_median": 1.35843,
+      "paires_medianes": 111.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 20.40261,
+      "hausse_observee": 0.02607,
+      "hausse_predite": 0.00128,
+      "aplatissement": 0.0067,
+      "ecart_de_niveau": -0.07184
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02607,
+      "parts": {
+       "pics": 1.01828,
+       "fond": 0.06562,
+       "non spectrale": -0.02424,
+       "fermeture": -0.03504
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.0527,
+       "non spectrale": 0.99927
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02422,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.59565,
+      "p": 3e-05,
+      "vif_median": 1.32473,
+      "paires_medianes": 107.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -3383.49097,
+      "hausse_observee": 0.02422,
+      "hausse_predite": -1e-05,
+      "aplatissement": -4e-05,
+      "ecart_de_niveau": -0.06775
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02422,
+      "parts": {
+       "pics": 1.03318,
+       "fond": 0.02971,
+       "non spectrale": -0.011,
+       "fermeture": -0.06033
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 0.07404,
+       "non spectrale": 0.99564
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "PUISSANCE"
+    },
+    {
+     "hausse": 0.02352,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.62151,
+      "p": 3e-05,
+      "vif_median": 1.26242,
+      "paires_medianes": 111.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 17.66173,
+      "hausse_observee": 0.02352,
+      "hausse_predite": 0.00133,
+      "aplatissement": 0.00653,
+      "ecart_de_niveau": -0.06706
+     },
+     "P7": {
+      "verdict": "PICS",
+      "hausse": 0.02352,
+      "parts": {
+       "pics": 0.97099,
+       "fond": 0.1179,
+       "non spectrale": -0.01374,
+       "fermeture": -0.122
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 6e-05,
+       "non spectrale": 0.99915
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "PUISSANCE"
+    }
+   ],
+   "fond": [
+    {
+     "hausse": 0.03957,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.85162,
+      "p": 3e-05,
+      "vif_median": 1.3165,
+      "paires_medianes": 109.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.1239,
+      "hausse_observee": 0.03957,
+      "hausse_predite": 0.03521,
+      "aplatissement": 0.18263,
+      "ecart_de_niveau": -0.07368
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.03957,
+      "parts": {
+       "pics": 0.00462,
+       "fond": 1.03121,
+       "non spectrale": -0.01526,
+       "fermeture": -0.01361
+      },
+      "p": {
+       "pics": 0.1824,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.03567,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.81793,
+      "p": 3e-05,
+      "vif_median": 1.25155,
+      "paires_medianes": 114.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.10951,
+      "hausse_observee": 0.03567,
+      "hausse_predite": 0.03215,
+      "aplatissement": 0.15785,
+      "ecart_de_niveau": -0.07275
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.03567,
+      "parts": {
+       "pics": 0.00213,
+       "fond": 1.03942,
+       "non spectrale": -0.026,
+       "fermeture": -0.02938
+      },
+      "p": {
+       "pics": 0.53311,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.03378,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.88606,
+      "p": 3e-05,
+      "vif_median": 1.23939,
+      "paires_medianes": 118.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.06621,
+      "hausse_observee": 0.03378,
+      "hausse_predite": 0.03169,
+      "aplatissement": 0.1612,
+      "ecart_de_niveau": -0.06932
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.03378,
+      "parts": {
+       "pics": -0.00783,
+       "fond": 1.04676,
+       "non spectrale": -0.01872,
+       "fermeture": 0.00513
+      },
+      "p": {
+       "pics": 0.83411,
+       "fond": 3e-05,
+       "non spectrale": 0.99936
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.03455,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.82103,
+      "p": 3e-05,
+      "vif_median": 1.2353,
+      "paires_medianes": 114.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.1671,
+      "hausse_observee": 0.03455,
+      "hausse_predite": 0.0296,
+      "aplatissement": 0.16261,
+      "ecart_de_niveau": -0.07422
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.03455,
+      "parts": {
+       "pics": 0.00627,
+       "fond": 1.07574,
+       "non spectrale": -0.01343,
+       "fermeture": -0.00931
+      },
+      "p": {
+       "pics": 0.32693,
+       "fond": 3e-05,
+       "non spectrale": 0.99969
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.03263,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.83983,
+      "p": 3e-05,
+      "vif_median": 1.24682,
+      "paires_medianes": 118.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.05272,
+      "hausse_observee": 0.03263,
+      "hausse_predite": 0.031,
+      "aplatissement": 0.15209,
+      "ecart_de_niveau": -0.07212
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.03263,
+      "parts": {
+       "pics": -0.02357,
+       "fond": 1.0808,
+       "non spectrale": -0.00989,
+       "fermeture": -0.02594
+      },
+      "p": {
+       "pics": 0.98935,
+       "fond": 3e-05,
+       "non spectrale": 0.98965
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.02986,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.8226,
+      "p": 3e-05,
+      "vif_median": 1.21186,
+      "paires_medianes": 116.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.20311,
+      "hausse_observee": 0.02986,
+      "hausse_predite": 0.02482,
+      "aplatissement": 0.12946,
+      "ecart_de_niveau": -0.07184
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.02986,
+      "parts": {
+       "pics": -0.02479,
+       "fond": 0.95182,
+       "non spectrale": -0.02612,
+       "fermeture": -0.01401
+      },
+      "p": {
+       "pics": 0.79639,
+       "fond": 3e-05,
+       "non spectrale": 0.99997
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.02731,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.88773,
+      "p": 3e-05,
+      "vif_median": 1.17671,
+      "paires_medianes": 119.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.06368,
+      "hausse_observee": 0.02731,
+      "hausse_predite": 0.02568,
+      "aplatissement": 0.13732,
+      "ecart_de_niveau": -0.06775
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.02731,
+      "parts": {
+       "pics": 0.03178,
+       "fond": 1.16239,
+       "non spectrale": -0.02853,
+       "fermeture": -0.02465
+      },
+      "p": {
+       "pics": 0.23291,
+       "fond": 3e-05,
+       "non spectrale": 0.99979
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.02968,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.8333,
+      "p": 3e-05,
+      "vif_median": 1.19725,
+      "paires_medianes": 119.0
+     },
+     "P2": {
+      "verdict": "COHÉRENT",
+      "R": 1.07709,
+      "hausse_observee": 0.02968,
+      "hausse_predite": 0.02755,
+      "aplatissement": 0.13786,
+      "ecart_de_niveau": -0.06706
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.02968,
+      "parts": {
+       "pics": 0.00877,
+       "fond": 1.07961,
+       "non spectrale": -0.02046,
+       "fermeture": -0.07783
+      },
+      "p": {
+       "pics": 0.6806,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "APÉRIODIQUE",
+     "branche_v2": "APÉRIODIQUE"
+    }
+   ],
+   "puissance et fond": [
+    {
+     "hausse": 0.06423,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.74536,
+      "p": 3e-05,
+      "vif_median": 1.92541,
+      "paires_medianes": 64.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.76512,
+      "hausse_observee": 0.06423,
+      "hausse_predite": 0.03639,
+      "aplatissement": 0.1845,
+      "ecart_de_niveau": -0.07368
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.06423,
+      "parts": {
+       "pics": 0.38637,
+       "fond": 0.63089,
+       "non spectrale": -0.01233,
+       "fermeture": -0.02491
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99997
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.0546,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.75513,
+      "p": 3e-05,
+      "vif_median": 1.59616,
+      "paires_medianes": 85.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.70963,
+      "hausse_observee": 0.0546,
+      "hausse_predite": 0.03194,
+      "aplatissement": 0.15771,
+      "ecart_de_niveau": -0.07275
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.0546,
+      "parts": {
+       "pics": 0.41861,
+       "fond": 0.67847,
+       "non spectrale": -0.01761,
+       "fermeture": -0.03289
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99991
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.05624,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.75029,
+      "p": 3e-05,
+      "vif_median": 1.74774,
+      "paires_medianes": 81.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.72887,
+      "hausse_observee": 0.05624,
+      "hausse_predite": 0.03253,
+      "aplatissement": 0.16485,
+      "ecart_de_niveau": -0.06932
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.05624,
+      "parts": {
+       "pics": 0.40666,
+       "fond": 0.63332,
+       "non spectrale": -0.01096,
+       "fermeture": -0.02158
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99878
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.05646,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.77098,
+      "p": 3e-05,
+      "vif_median": 1.586,
+      "paires_medianes": 84.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.85849,
+      "hausse_observee": 0.05646,
+      "hausse_predite": 0.03038,
+      "aplatissement": 0.16558,
+      "ecart_de_niveau": -0.07422
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.05646,
+      "parts": {
+       "pics": 0.4262,
+       "fond": 0.66384,
+       "non spectrale": -0.01372,
+       "fermeture": -0.02963
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99948
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.05564,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.70496,
+      "p": 3e-05,
+      "vif_median": 1.58174,
+      "paires_medianes": 87.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.73389,
+      "hausse_observee": 0.05564,
+      "hausse_predite": 0.03209,
+      "aplatissement": 0.15518,
+      "ecart_de_niveau": -0.07212
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.05564,
+      "parts": {
+       "pics": 0.45957,
+       "fond": 0.65093,
+       "non spectrale": -0.01155,
+       "fermeture": -0.03891
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99469
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.05139,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.71859,
+      "p": 3e-05,
+      "vif_median": 1.65772,
+      "paires_medianes": 80.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.99635,
+      "hausse_observee": 0.05139,
+      "hausse_predite": 0.02574,
+      "aplatissement": 0.13294,
+      "ecart_de_niveau": -0.07184
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.05139,
+      "parts": {
+       "pics": 0.50077,
+       "fond": 0.55781,
+       "non spectrale": -0.01824,
+       "fermeture": -0.0241
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99997
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.05072,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.72558,
+      "p": 3e-05,
+      "vif_median": 1.65547,
+      "paires_medianes": 83.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.90202,
+      "hausse_observee": 0.05072,
+      "hausse_predite": 0.02667,
+      "aplatissement": 0.13901,
+      "ecart_de_niveau": -0.06775
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.05072,
+      "parts": {
+       "pics": 0.47459,
+       "fond": 0.64092,
+       "non spectrale": -0.02054,
+       "fermeture": -0.0328
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 0.99927
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.05141,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.72775,
+      "p": 3e-05,
+      "vif_median": 1.59927,
+      "paires_medianes": 82.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 1.82164,
+      "hausse_observee": 0.05141,
+      "hausse_predite": 0.02822,
+      "aplatissement": 0.14288,
+      "ecart_de_niveau": -0.06706
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.05141,
+      "parts": {
+       "pics": 0.42464,
+       "fond": 0.63444,
+       "non spectrale": -0.01519,
+       "fermeture": -0.06231
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 1.0
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    }
+   ],
+   "dynamique": [
+    {
+     "hausse": 0.0141,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 1.03038,
+      "p": 3e-05,
+      "vif_median": 1.00386,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 175.09884,
+      "hausse_observee": 0.0141,
+      "hausse_predite": 8e-05,
+      "aplatissement": 0.0004,
+      "ecart_de_niveau": -0.07368
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.0141,
+      "parts": {
+       "pics": 0.02009,
+       "fond": -0.06174,
+       "non spectrale": 0.80285,
+       "fermeture": 0.23196
+      },
+      "p": {
+       "pics": 0.08734,
+       "fond": 0.94806,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.01507,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.92649,
+      "p": 3e-05,
+      "vif_median": 1.00242,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 21.39983,
+      "hausse_observee": 0.01507,
+      "hausse_predite": 0.0007,
+      "aplatissement": 0.00322,
+      "ecart_de_niveau": -0.07275
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.01507,
+      "parts": {
+       "pics": 0.02639,
+       "fond": 0.01853,
+       "non spectrale": 0.74647,
+       "fermeture": 0.22274
+      },
+      "p": {
+       "pics": 0.14105,
+       "fond": 0.38248,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.01488,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.99807,
+      "p": 3e-05,
+      "vif_median": 1.00448,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -181.31025,
+      "hausse_observee": 0.01488,
+      "hausse_predite": -8e-05,
+      "aplatissement": -0.00044,
+      "ecart_de_niveau": -0.06932
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.01488,
+      "parts": {
+       "pics": -0.00751,
+       "fond": -0.04095,
+       "non spectrale": 0.78672,
+       "fermeture": 0.23646
+      },
+      "p": {
+       "pics": 0.61652,
+       "fond": 0.79102,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.01934,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.93939,
+      "p": 3e-05,
+      "vif_median": 1.00369,
+      "paires_medianes": 145.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 73.62102,
+      "hausse_observee": 0.01934,
+      "hausse_predite": 0.00026,
+      "aplatissement": 0.00127,
+      "ecart_de_niveau": -0.07422
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.01934,
+      "parts": {
+       "pics": 0.03411,
+       "fond": 0.02187,
+       "non spectrale": 0.72202,
+       "fermeture": 0.1891
+      },
+      "p": {
+       "pics": 0.20221,
+       "fond": 0.37,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.01618,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.93988,
+      "p": 3e-05,
+      "vif_median": 1.00503,
+      "paires_medianes": 149.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -54.09544,
+      "hausse_observee": 0.01618,
+      "hausse_predite": -0.0003,
+      "aplatissement": -0.00146,
+      "ecart_de_niveau": -0.07212
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.01618,
+      "parts": {
+       "pics": -0.03425,
+       "fond": -0.03325,
+       "non spectrale": 0.77434,
+       "fermeture": 0.24429
+      },
+      "p": {
+       "pics": 0.96423,
+       "fond": 0.36533,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.01721,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.9862,
+      "p": 3e-05,
+      "vif_median": 1.00419,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": 30.96805,
+      "hausse_observee": 0.01721,
+      "hausse_predite": 0.00056,
+      "aplatissement": 0.00278,
+      "ecart_de_niveau": -0.07184
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.01721,
+      "parts": {
+       "pics": -0.02954,
+       "fond": 0.01729,
+       "non spectrale": 0.79843,
+       "fermeture": 0.2252
+      },
+      "p": {
+       "pics": 0.51605,
+       "fond": 0.77713,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    },
+    {
+     "hausse": 0.01591,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.95996,
+      "p": 3e-05,
+      "vif_median": 1.00311,
+      "paires_medianes": 148.0
+     },
+     "P2": {
+      "verdict": "NON CONCLUSIF",
+      "R": -20.51435,
+      "hausse_observee": 0.01591,
+      "hausse_predite": -0.00078,
+      "aplatissement": -0.00431,
+      "ecart_de_niveau": -0.06775
+     },
+     "P7": {
+      "verdict": "NON CONCLUSIF",
+      "hausse": 0.01591,
+      "parts": {
+       "pics": 0.06046,
+       "fond": -0.05385,
+       "non spectrale": 0.77044,
+       "fermeture": 0.25549
+      },
+      "p": {
+       "pics": 0.16336,
+       "fond": 0.89795,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "NON CONCLUSIF",
+     "branche_v2": "NON CONCLUSIF"
+    },
+    {
+     "hausse": 0.01561,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.94635,
+      "p": 3e-05,
+      "vif_median": 1.00492,
+      "paires_medianes": 150.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 225.75072,
+      "hausse_observee": 0.01561,
+      "hausse_predite": 7e-05,
+      "aplatissement": 0.00031,
+      "ecart_de_niveau": -0.06706
+     },
+     "P7": {
+      "verdict": "NON SPECTRALE",
+      "hausse": 0.01561,
+      "parts": {
+       "pics": 0.02059,
+       "fond": 0.02468,
+       "non spectrale": 0.74303,
+       "fermeture": 0.20071
+      },
+      "p": {
+       "pics": 0.37732,
+       "fond": 0.04404,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "DYNAMIQUE PROPRE"
+    }
+   ],
+   "les trois": [
+    {
+     "hausse": 0.07996,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.82031,
+      "p": 3e-05,
+      "vif_median": 2.0348,
+      "paires_medianes": 59.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.1948,
+      "hausse_observee": 0.07996,
+      "hausse_predite": 0.03643,
+      "aplatissement": 0.18653,
+      "ecart_de_niveau": -0.07368
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.07996,
+      "parts": {
+       "pics": 0.3115,
+       "fond": 0.50252,
+       "non spectrale": 0.13352,
+       "fermeture": 0.02847
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.07141,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.80181,
+      "p": 3e-05,
+      "vif_median": 1.64656,
+      "paires_medianes": 82.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.20904,
+      "hausse_observee": 0.07141,
+      "hausse_predite": 0.03233,
+      "aplatissement": 0.15713,
+      "ecart_de_niveau": -0.07275
+     },
+     "P7": {
+      "verdict": "FOND",
+      "hausse": 0.07141,
+      "parts": {
+       "pics": 0.31899,
+       "fond": 0.52748,
+       "non spectrale": 0.15384,
+       "fermeture": 0.01935
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "APÉRIODIQUE"
+    },
+    {
+     "hausse": 0.07199,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.8283,
+      "p": 3e-05,
+      "vif_median": 1.85751,
+      "paires_medianes": 72.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.25375,
+      "hausse_observee": 0.07199,
+      "hausse_predite": 0.03194,
+      "aplatissement": 0.16565,
+      "ecart_de_niveau": -0.06932
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.07199,
+      "parts": {
+       "pics": 0.32176,
+       "fond": 0.48845,
+       "non spectrale": 0.15993,
+       "fermeture": 0.03256
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.07578,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.82288,
+      "p": 3e-05,
+      "vif_median": 1.66977,
+      "paires_medianes": 80.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.46668,
+      "hausse_observee": 0.07578,
+      "hausse_predite": 0.03072,
+      "aplatissement": 0.16401,
+      "ecart_de_niveau": -0.07422
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.07578,
+      "parts": {
+       "pics": 0.31966,
+       "fond": 0.48289,
+       "non spectrale": 0.18411,
+       "fermeture": 0.02874
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.07358,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.77839,
+      "p": 3e-05,
+      "vif_median": 1.66167,
+      "paires_medianes": 82.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.30459,
+      "hausse_observee": 0.07358,
+      "hausse_predite": 0.03193,
+      "aplatissement": 0.15453,
+      "ecart_de_niveau": -0.07212
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.07358,
+      "parts": {
+       "pics": 0.34914,
+       "fond": 0.48388,
+       "non spectrale": 0.16593,
+       "fermeture": 0.02048
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.0715,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.77718,
+      "p": 3e-05,
+      "vif_median": 1.72153,
+      "paires_medianes": 75.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.7292,
+      "hausse_observee": 0.0715,
+      "hausse_predite": 0.0262,
+      "aplatissement": 0.13319,
+      "ecart_de_niveau": -0.07184
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.0715,
+      "parts": {
+       "pics": 0.36572,
+       "fond": 0.41102,
+       "non spectrale": 0.19041,
+       "fermeture": 0.03304
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.06762,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.83516,
+      "p": 3e-05,
+      "vif_median": 1.72899,
+      "paires_medianes": 80.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.52596,
+      "hausse_observee": 0.06762,
+      "hausse_predite": 0.02677,
+      "aplatissement": 0.14003,
+      "ecart_de_niveau": -0.06775
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.06762,
+      "parts": {
+       "pics": 0.35664,
+       "fond": 0.47107,
+       "non spectrale": 0.17831,
+       "fermeture": 0.0363
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    },
+    {
+     "hausse": 0.06682,
+     "p": 3e-05,
+     "P1": {
+      "verdict": "SURVIT",
+      "bras": "regression",
+      "S": 0.83757,
+      "p": 3e-05,
+      "vif_median": 1.68106,
+      "paires_medianes": 79.0
+     },
+     "P2": {
+      "verdict": "EXCÈS",
+      "R": 2.38481,
+      "hausse_observee": 0.06682,
+      "hausse_predite": 0.02802,
+      "aplatissement": 0.1389,
+      "ecart_de_niveau": -0.06706
+     },
+     "P7": {
+      "verdict": "MIXTE",
+      "hausse": 0.06682,
+      "parts": {
+       "pics": 0.33366,
+       "fond": 0.48965,
+       "non spectrale": 0.16836,
+       "fermeture": 0.0204
+      },
+      "p": {
+       "pics": 3e-05,
+       "fond": 3e-05,
+       "non spectrale": 3e-05
+      }
+     },
+     "branche_v1": "DYNAMIQUE PROPRE",
+     "branche_v2": "MIXTE"
+    }
+   ]
+  }
+ }
+}

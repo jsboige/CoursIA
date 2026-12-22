@@ -61,6 +61,36 @@ def higuchi_by_epoch(epochs: np.ndarray) -> np.ndarray:
     return np.array([antropy.higuchi_fd(x, kmax=KMAX) for x in flat]).reshape(epochs.shape[:2])
 
 
+def _slope_dimension(log_length: np.ndarray) -> np.ndarray:
+    """2 - H, où H est la pente de ``log_length`` contre ln k, k = 1..Kmax."""
+    x = np.log(np.arange(1, KMAX + 1))
+    x -= x.mean()
+    return 2 - (log_length @ x) / (x @ x)
+
+
+def increment_dimensions(epochs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """HFD lue sur les accroissements absolus moyens, puis sur leur racine quadratique.
+
+    La première est la HFD, aux bords d'époque près. La seconde ne dépend que du
+    spectre de l'époque. Leur écart est nul pour un signal gaussien : il isole ce
+    que la complexité doit à autre chose qu'au spectre.
+    """
+    absolute, quadratic = [], []
+    for k in range(1, KMAX + 1):
+        step = epochs[..., k:] - epochs[..., :-k]
+        absolute.append(np.log(np.abs(step).mean(axis=-1)))
+        quadratic.append(0.5 * np.log((step ** 2).mean(axis=-1)))
+    return (_slope_dimension(np.stack(absolute, axis=-1)),
+            _slope_dimension(np.stack(quadratic, axis=-1)))
+
+
+def spectral_dimension(freqs: np.ndarray, power: np.ndarray, sample_rate: float) -> np.ndarray:
+    """HFD d'un signal gaussien stationnaire de ce spectre (Wiener-Khintchine)."""
+    lags = np.arange(1, KMAX + 1)[:, None] / sample_rate
+    gap = (1 - np.cos(2 * np.pi * lags * freqs)) @ np.asarray(power)[..., None]
+    return _slope_dimension(0.5 * np.log(gap[..., 0]))
+
+
 @njit(cache=False)
 def _lz76_phrases(bits: np.ndarray) -> int:
     """Nombre de phrases LZ76 d'une suite binaire, par automate des suffixes.
@@ -147,6 +177,7 @@ class SpectralFit:
     r_squared: float
     peak_frequency: dict[str, float]
     peak_power: dict[str, float]
+    peaks: np.ndarray | None = None
 
 
 def fit_spectrum(freqs: np.ndarray, power: np.ndarray, *,
@@ -167,7 +198,7 @@ def fit_spectrum(freqs: np.ndarray, power: np.ndarray, *,
         centre[name] = float(found[np.argmax(found[:, 1]), 0]) if len(found) else float("nan")
         height[name] = float(flat[(model.freqs >= low) & (model.freqs < high)].max())
     return SpectralFit(float(aperiodic[-1]), float(aperiodic[0]),
-                       float(model.get_params("r_squared")), centre, height)
+                       float(model.get_params("r_squared")), centre, height, peaks)
 
 
 def power_law_noise(exponent: float, samples: int, sample_rate: float,
@@ -211,6 +242,21 @@ class SessionMeasures:
     alpha_power: np.ndarray
     offset: np.ndarray
     spectrum: SpectralFit
+    beyond_spectrum: np.ndarray | None = None
+    freqs: np.ndarray | None = None
+    power: np.ndarray | None = None
+
+    def split_spectrum(self) -> tuple[np.ndarray, np.ndarray]:
+        """Fond et pics du spectre de session, en log10, sur toute la grille.
+
+        Les pics sont les gaussiennes ajustées entre 6 et 35 Hz ; le fond est
+        tout le reste, plancher de bruit et coupe-bande compris.
+        """
+        peaks = np.zeros(self.freqs.size)
+        for centre, height, width in self.spectrum.peaks:
+            if BANDS["alpha"][0] <= centre < BANDS["beta"][1]:
+                peaks += height * np.exp(-(self.freqs - centre) ** 2 / (2 * width ** 2))
+        return np.log10(np.maximum(self.power, 1e-300)) - peaks, peaks
 
 
 def measure_session(epochs: np.ndarray, sample_rate: float) -> SessionMeasures:
@@ -218,11 +264,13 @@ def measure_session(epochs: np.ndarray, sample_rate: float) -> SessionMeasures:
     freqs, power = epoch_spectra(epochs, sample_rate)
     group = repair_line_noise(freqs, power.mean(axis=1))
     fits = [fit_spectrum(freqs, row) for row in group]
-    whole = repair_line_noise(freqs, power.mean(axis=(0, 1)))
+    session = power.mean(axis=(0, 1))
+    absolute, quadratic = increment_dimensions(epochs)
     return SessionMeasures(higuchi_by_epoch(epochs).mean(axis=1),
                            np.array([f.peak_power["alpha"] for f in fits]),
                            np.array([f.offset for f in fits]),
-                           fit_spectrum(freqs, whole))
+                           fit_spectrum(freqs, repair_line_noise(freqs, session)),
+                           (absolute - quadratic).mean(axis=1), freqs, session)
 
 
 def sign_flip_p(differences: np.ndarray) -> float:
@@ -311,6 +359,50 @@ def aperiodic_route(pairs: list[tuple[SessionMeasures, SessionMeasures]],
     return {"verdict": verdict, "R": ratio, "hausse_observee": float(np.median(observed)),
             "hausse_predite": float(np.median(predicted)),
             "aplatissement": float(np.median(flattening)), "ecart_de_niveau": float(np.median(level))}
+
+
+def decompose_rise(drug: SessionMeasures, placebo: SessionMeasures) -> dict[str, float]:
+    """Hausse de HFD d'un sujet, partagée entre pics, fond et part non spectrale.
+
+    Les parts spectrales échangent le fond ou les pics d'une session contre ceux
+    de l'autre, moyennées sur les deux ordres d'échange. ``fermeture`` est ce que
+    les trois parts laissent de côté.
+    """
+    rate = 2 * placebo.freqs[-1]
+    (ground_d, peaks_d), (ground_p, peaks_p) = drug.split_spectrum(), placebo.split_spectrum()
+
+    def dimension(ground: np.ndarray, peaks: np.ndarray) -> float:
+        return float(spectral_dimension(placebo.freqs, 10 ** (ground + peaks), rate))
+
+    both, none = dimension(ground_d, peaks_d), dimension(ground_p, peaks_p)
+    only_ground, only_peaks = dimension(ground_d, peaks_p), dimension(ground_p, peaks_d)
+    parts = {"pics": (only_peaks - none + both - only_ground) / 2,
+             "fond": (only_ground - none + both - only_peaks) / 2,
+             "non spectrale": float(drug.beyond_spectrum.mean() - placebo.beyond_spectrum.mean())}
+    total = float(drug.hfd.mean() - placebo.hfd.mean())
+    return {"hausse": total, **parts, "fermeture": total - sum(parts.values())}
+
+
+PARTS = ("pics", "fond", "non spectrale")
+
+
+def share_route(pairs: list[tuple[SessionMeasures, SessionMeasures]]) -> dict:
+    """P7 : laquelle des trois parts porte la hausse de HFD ?
+
+    Une part est porteuse si elle vaut au moins la moitié de la hausse médiane et
+    si elle est positive à p < 0,05. ``MIXTE`` : aucune, ou plusieurs.
+    """
+    rows = [decompose_rise(*pair) for pair in pairs]
+    column = {name: np.array([row[name] for row in rows]) for name in rows[0]}
+    rise = float(np.median(column["hausse"]))
+    shares = {name: float(np.median(column[name]) / rise) for name in (*PARTS, "fermeture")}
+    p = {name: sign_flip_p(column[name]) for name in PARTS}
+    carriers = [name for name in PARTS if shares[name] >= 0.5 and p[name] < 0.05]
+    if rise <= 0 or sign_flip_p(column["hausse"]) >= 0.05 or abs(shares["fermeture"]) > 0.25:
+        verdict = "NON CONCLUSIF"
+    else:
+        verdict = carriers[0].upper() if len(carriers) == 1 else "MIXTE"
+    return {"verdict": verdict, "hausse": rise, "parts": shares, "p": p}
 
 
 BRIDGE_EXPONENTS = np.round(np.arange(0.5, 3.0 + 1e-9, 0.05), 2)
