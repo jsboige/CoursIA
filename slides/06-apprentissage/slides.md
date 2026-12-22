@@ -922,6 +922,7 @@ layout: two-cols-header
       <i>w</i><sub><i>i,j</i></sub> ← <i>w</i><sub><i>i,j</i></sub> + α × <i>a</i><sub><i>i</i></sub> × Δ[<i>j</i>]
 <b>jusqu'à</b> la satisfaction d'un critère d'arrêt
 <b>retourner</b> réseau</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 18.24, p. 734.</p>
 </div>
 
 <style scoped>
@@ -1742,19 +1743,20 @@ layout: two-cols-header
   <b>si</b> <i>e</i> est cohérent avec <i>h</i> <b>alors</b>
     <b>retourner</b> CURRENT-BEST-LEARNING(RESTE(exemples), <i>h</i>)
   <b>sinon si</b> <i>e</i> est un faux positif pour <i>h</i> <b>alors</b>
-    <b>∀</b> <i>h'</i> ∈ spécialisations(<i>h</i>) cohérente avec exemples <b>faire</b>
+    <b>∀</b> <i>h'</i> ∈ spécialisations(<i>h</i>) cohérente avec les exemples déjà vus <b>faire</b>
       <i>h''</i> ← CURRENT-BEST-LEARNING(RESTE(exemples), <i>h'</i>)
       <b>si</b> <i>h''</i> ≠ ÉCHEC <b>alors retourner</b> <i>h''</i>
   <b>sinon si</b> <i>e</i> est un faux négatif pour <i>h</i> <b>alors</b>
-    <b>∀</b> <i>h'</i> ∈ généralisations(<i>h</i>) cohérente avec exemples <b>faire</b>
+    <b>∀</b> <i>h'</i> ∈ généralisations(<i>h</i>) cohérente avec les exemples déjà vus <b>faire</b>
       <i>h''</i> ← CURRENT-BEST-LEARNING(RESTE(exemples), <i>h'</i>)
       <b>si</b> <i>h''</i> ≠ ÉCHEC <b>alors retourner</b> <i>h''</i>
   <b>retourner</b> ÉCHEC</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 19.2, p. 771.</p>
 </div>
 
 <style>
-.fol73 { font-size: 0.92em; }
-.fol73 ul > li { line-height: 1.22; margin: 0.05em 0; }
+.fol73 { font-size: 0.88em; }
+.fol73 ul > li { line-height: 1.20; margin: 0.05em 0; }
 </style>
 ---
 layout: two-cols
@@ -1925,6 +1927,7 @@ fonction ÉTENDRE-EXEMPLE(exemple, littéral)
     alors retourner les exemples étendus par chaque constante
                     possible pour chaque nouvelle variable
   sinon retourner l’ensemble vide</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 19.12, p. 793 (FOIL, Quinlan 1990).</p>
 </div>
 
 <style>
@@ -2422,6 +2425,7 @@ $$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
   si s’.TERMINAL ? alors s, a ← nul
   sinon s, a ← s’, π[s’]
   retourner a</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 21.2, p. 834.</p>
 </div>
 
 <style>
@@ -3005,8 +3009,8 @@ layout: section
 - **Cours ML appliqué** : `ML/DataScienceWithAgents/02-ML-Cours/` — workflow, arbres, biais-variance, régularisation, PAC
 - **Théorie formelle (Lean)** : `ML/learning_theory_lean/` — PAC, perceptron, flot de gradient
 - **ML.NET** (C#) : `ML/ML.Net/` — classification, régression, clustering
-- **Reinforcement Learning** : `RL/` — CartPole, DQN, Stable Baselines3
-- **Algorithmes génétiques** : `Sudoku/Sudoku-02-Genetic.ipynb`, `Search/Portfolio_Optimization_GeneticSharp.ipynb`
+- **Reinforcement Learning** : `ML/ApprentissageParRenforcement/` — CartPole, DQN, Stable Baselines3
+- **Algorithmes génétiques** : `Sudoku/Sudoku-03-Genetic-Python.ipynb`, `Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb`
 - **Deep Learning et GenAI** : `GenAI/` — transformers, diffusion, LLMs
 - **Post-training LLM** : `GenAI/PostTraining/` — SFT, DPO, GRPO, RLVR
 - **Probabilités et inférence** : `Probas/` — Infer.NET, réseaux bayésiens
