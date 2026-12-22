@@ -124,7 +124,7 @@ python scripts/demo_manager.py update
 python scripts/demo_manager.py reorder 2 3
 ```
 
-Sur le notebook du dépôt, `update --dry-run` annonce 0 cellule. Une annonce différente signifie que le notebook a été corrigé à la main : reportez la correction dans `demo_manager.py` avant de lancer `update`, sinon elle serait écrasée. Après un `update` qui change une cellule de code, ré-exécutez le notebook.
+Sur le notebook du dépôt, `update --dry-run` n'annonce aucune cellule à réécrire. Une annonce différente signifie que le notebook a été corrigé à la main : reportez la correction dans `demo_manager.py` avant de lancer `update`, sinon elle serait écrasée. Après un `update` qui change une cellule de code, ré-exécutez le notebook.
 
 ### setup_wsl_python.sh
 
