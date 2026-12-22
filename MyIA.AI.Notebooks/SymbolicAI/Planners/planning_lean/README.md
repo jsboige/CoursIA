@@ -107,8 +107,8 @@ entrée `planning` du manifeste `scripts/lean/ci_lakes.json` depuis la consolida
 La **machinerie complète des heuristiques h_max / h_add** (fixpoint de l'atteignabilité
 relaxée et l'inégalité `h_max ≤ h⁺ ≤ h_add`) n'est pas formalisée ici : elle nécessite
 une définition récursive du point fixe relaxed-reachability et la preuve de convergence,
-substantielle. L'admissibilité fondamentale `h⁺ ≤ h*` — le résultat qui légitime toute la
-famille d'heuristiques de relaxation — est prouvée 0 sorry.
+substantielle. L'admissibilité fondamentale `h⁺ ≤ h*` — le résultat sur lequel repose
+celle de h_max — est prouvée 0 sorry.
 
 ## Notebook compagnon
 
