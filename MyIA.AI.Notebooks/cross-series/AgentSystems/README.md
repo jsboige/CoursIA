@@ -124,7 +124,7 @@ Vous pouvez aussi extraire les primitives de 01 dans un module et les réutilise
 
 ## Position dans les séries
 
-Ce projet présente une méthode transversale : il assemble perception, raisonnement symbolique, recherche et rejeu d'une politique, plutôt que de traiter un seul domaine métier. La [page des projets transversaux](../README.md) le rattache aux séries Search, SymbolicAI, GenAI, ML et Compression. Il s'appuie notamment sur les primitives de Compression-07b et se distingue des études de cas centrées sur un domaine et des autres projets transversaux.
+Ce projet présente une méthode transversale : il assemble perception, raisonnement symbolique, recherche et rejeu d'une politique, plutôt que de traiter un seul domaine métier. Ce projet mobilise les séries Search, SymbolicAI, GenAI, ML et Compression. Il s'appuie notamment sur les primitives de Compression-07b et se distingue des études de cas centrées sur un domaine et des autres projets transversaux.
 
 ## Ressources
 
