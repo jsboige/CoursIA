@@ -1,6 +1,6 @@
 # Documentation Probabilités — index de référence
 
-> REFERENCE — vivante — dernière révision 2026-12-14
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Index de découvrabilité des documents déportés qui portent sur la famille **Probabilités** du dépôt (`MyIA.AI.Notebooks/Probas/`). Cette page est symétrique de [`docs/genai/`](../genai/) et [`docs/lean/`](../lean/) ; son rôle est de signaler ce qui existe comme référence durable à côté des notebooks.
 
@@ -36,7 +36,7 @@ Un consommateur cross-série mérite d'être signalé : `ML/ML.Net/ML-10-Previsi
 | Infer / Infer-*  (C#/.NET) | .NET Interactive | .NET 9.0 + `Microsoft.SemanticKernel` optionnel | `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` |
 | PyMC / DecPyMC  | Python 3.12+ | PyMC v5+, ArviZ, NumPyro en option | kernel `python3` (conda env dédié) |
 | DecInfer / CSharp kernels | .NET Interactive | .NET 9.0 | même que Infer |
-| Lean 4 kernels (DecInfer-01b, -09) | Lean 4 via WSL | `leanprover/lean4:stable` (résolution actuelle : v4.34.1 — voir [#18511](../../issues/18511) pour l'écart toolchain) | `wsl` + `elan toolchain install stable` |
+| Lean 4 kernels (DecInfer-01b, -09) | Lean 4 (sous Windows : via WSL) | `leanprover/lean4:stable` (résolution actuelle : v4.34.1 — voir [#18511](../../issues/18511) pour l'écart toolchain) | `elan toolchain install stable` (sous Windows : dans `wsl`) |
 | Pont causal (`Causalite/`) | Python + ML-Training | Python 3.12+ + `dowhy`, `causal-learn` | kernel `coursia-ml-training` |
 
 Inventaire cluster complet, versions des kernels et commandes de réparation : [`docs/reference/kernels-runtime.md`](../reference/kernels-runtime.md). Volumes et maturité de la série : voir le marqueur `CATALOG-STATUS` dans `MyIA.AI.Notebooks/Probas/README.md` (autoritatif, régénéré chaque nuit par `catalog-cron.yml` à 03:37 UTC). Ce README documente l'**organisation thématique et les références** ; il ne duplique pas les compteurs que le catalogue tient à jour.

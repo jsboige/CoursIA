@@ -83,18 +83,22 @@ jobs:
           python-version: '3.11.18'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29919 : la restauration du cache pip partage est RETIREE de ce job.
+      #
+      # Mesure du 22/12 (trois runs recents, etapes lues via l'API) :
+      #   - 50932390910 (myia-po-2025-linux-docker-2) : `Restore pip cache`
+      #     99 s pour 736 403 081 octets ; `Install dependencies` 3 s, 37
+      #     `Requirement already satisfied`, aucun telechargement -- les
+      #     dependances sont deja dans le toolcache Python 3.11.18 ;
+      #   - 50972483757 et 50954866180 (ubuntu-latest heberge) : restauration
+      #     9 s et 8 s, installation 43 s et 51 s ; xgboost (131,7 Mo) et
+      #     nvidia_nccl_cu12 (336,6 Mo) sont telecharges a ~90 Mo/s (1,2 s et
+      #     4,1 s) et les 386,1 Mo servis par le cache valent ~4 s de
+      #     telechargement, moins que les 8-9 s de restauration. Sur
+      #     50972483757 la cle `hashFiles('**/requirements.txt')` a manque et
+      #     le repli `pip-Linux-` a servi une entree py3.9.25 (937 392 989
+      #     octets).
+      # Cout certain, gain nul : l'etape est retiree avec son enregistrement.
 
       - name: Install dependencies
         run: |
@@ -112,12 +116,8 @@ jobs:
           python -c "import pyarrow; print('pyarrow resolu:', pyarrow.__version__)"
           pip install torch --index-url https://download.pytorch.org/whl/cpu
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29919 : l'enregistrement du cache pip disparait avec la restauration
+      # (cle primaire non rendue -> enregistrement sur une cle vide).
 
       - name: Borner les threads au quota CPU du conteneur
         # Le conteneur runner porte un quota CFS (`docker run --cpus`), mais
