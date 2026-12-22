@@ -5,9 +5,17 @@ Fige les comportements mesures du carnet source : registres d'arret,
 asymetrie d'axes, regle de calibration et sa limite mesuree.
 """
 
+import sys
 import unittest
+from pathlib import Path
 
-from orchestration_modes import (
+# Ajoute ArgumentAnalysis/ au path pour importer le module orchestration_modes.
+# Meme convention que les tests voisins (test_argumentation_state.py,
+# test_knowledge_base.py) : pytest collecte en mode `importlib`, qui ne touche
+# pas a sys.path, donc l'import plat du module voisin echoue sans cette ligne.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from orchestration_modes import (  # noqa: E402
     DEPTH_PARITY,
     RUNS,
     ModeRun,

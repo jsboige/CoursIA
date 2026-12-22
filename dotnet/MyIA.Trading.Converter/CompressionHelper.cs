@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using SevenZip;
 using SevenZipExtractor;
+using SharpCompress.Archives;
 using SharpCompress.Common;
 using SharpCompress.Readers;
 using SharpCompress.Writers;
@@ -138,9 +139,19 @@ namespace MyIA.Trading.Converter
     public static class CompressionHelper
     {
 
+        /// <summary>
+        /// Bibliothèque réellement employée pour une configuration. SevenZipExtractor et
+        /// SevenZipSharp chargent une DLL de 7-Zip par kernel32 : hors de Windows,
+        /// SharpCompress (entièrement managé) prend leur place.
+        /// </summary>
+        public static CompressionLibrary GetEffectiveLibrary(this CompressionConfig config)
+        {
+            return OperatingSystem.IsWindows() ? config.Library : CompressionLibrary.SharpCompress;
+        }
+
         public static Stream DecompressSingleFile(this Stream entryStream, out string fileName, CompressionConfig config, InputArchiveFormat? format = null)
         {
-            switch (config.Library)
+            switch (config.GetEffectiveLibrary())
             {
                 case CompressionLibrary.SevenZipExtractor:
                     return entryStream.DecompressSingleFileSevenZipExtractor(out fileName, format);
@@ -159,10 +170,13 @@ namespace MyIA.Trading.Converter
 
         public static void CompressSingleFile(this Stream entryStream, Stream archiveFileStream, string innerFileName, CompressionConfig config, InputArchiveFormat format)
         {
-            switch (config.Library)
+            if (config.Library == CompressionLibrary.SevenZipExtractor)
             {
-                case CompressionLibrary.SevenZipExtractor:
-                    throw new ArgumentOutOfRangeException(nameof(config.Library), config.Library, "SevenZipExtractor only supports decompression");
+                throw new ArgumentOutOfRangeException(nameof(config.Library), config.Library, "SevenZipExtractor only supports decompression");
+            }
+
+            switch (config.GetEffectiveLibrary())
+            {
                 case CompressionLibrary.SevenZipSharp:
                     entryStream.CompressSingleFileSevenZipSharp(archiveFileStream, innerFileName, format, config);
                     break;
@@ -178,6 +192,20 @@ namespace MyIA.Trading.Converter
         private static Stream DecompressSingleFileSharpCompress(this Stream entryStream, out string fileName)
         {
             fileName = string.Empty;
+
+            // La table d'un 7z est en fin de fichier : le lecteur séquentiel ReaderFactory
+            // ne le reconnaît pas, il faut l'accès direct d'ArchiveFactory.
+            if (entryStream.CanSeek)
+            {
+                var start = entryStream.Position;
+                var isArchive = ArchiveFactory.IsArchive(entryStream, out _);
+                entryStream.Position = start;
+                if (isArchive)
+                {
+                    return entryStream.DecompressSingleFileSharpCompressArchive(out fileName);
+                }
+            }
+
             using var reader = ReaderFactory.OpenReader(entryStream, new ReaderOptions());
             while (reader.MoveToNextEntry())
             {
@@ -192,6 +220,26 @@ namespace MyIA.Trading.Converter
             }
 
             return null;
+        }
+
+        private static Stream DecompressSingleFileSharpCompressArchive(this Stream entryStream, out string fileName)
+        {
+            fileName = string.Empty;
+            using var archive = ArchiveFactory.OpenArchive(entryStream, new ReaderOptions());
+            var entry = archive.Entries.FirstOrDefault(e => !e.IsDirectory);
+            if (entry == null)
+            {
+                return null;
+            }
+
+            fileName = entry.Key;
+            Stream exitStream = entry.Size > int.MaxValue ? new HugeMemoryStream() : new MemoryStream();
+            using (var content = entry.OpenEntryStream())
+            {
+                content.CopyTo(exitStream);
+            }
+            exitStream.Position = 0;
+            return exitStream;
         }
 
         private static Dictionary<string, SevenZipFormat> _sevenZipExtractorFormatDictionary = System.Enum.GetNames(typeof(SevenZipFormat))
@@ -380,7 +428,9 @@ namespace MyIA.Trading.Converter
         {
             if (!CompressionTypeMapping.TryGetValue(format, out var toReturn))
             {
-                toReturn = CompressionType.None;
+                // Un format sans correspondance (.lz4, .zstd...) est écrit dans un conteneur 7z,
+                // où SharpCompress n'accepte que LZMA et LZMA2.
+                toReturn = CompressionType.LZMA;
             }
 
             return toReturn;

@@ -1,0 +1,23 @@
+# ML.NET - dependances des carnets Python (jumeaux et approfondissements)
+# Installation : pip install -r requirements.txt
+
+# Calcul et donnees
+numpy>=1.24
+pandas>=2.0
+scipy>=1.13
+matplotlib>=3.7
+
+# Modeles
+scikit-learn>=1.2
+statsmodels>=0.14            # series temporelles (ML-05, 05b)
+xgboost>=3.0                 # Tree SHAP (ML-04)
+shap>=0.44                   # explications (ML-04)
+stumpy>=1.14                 # matrix profile (ML-09c)
+
+# Export ONNX (ML-06)
+skl2onnx>=1.20
+onnx>=1.17
+onnxruntime>=1.20
+
+# Noyau Jupyter
+ipykernel>=6.0
