@@ -367,7 +367,12 @@ def check_entretien_git(root: Path, now: float | None = None) -> list[Check]:
 
     L'organe MESURE (le disque, l'horloge), le module pur DECIDE.
     """
-    objets = Path(git("rev-parse", "--git-path", "objects", cwd=root))
+    rc, chemin, erreur = git_rc("rev-parse", "--git-path", "objects", cwd=root)
+    if rc != 0 or not chemin:
+        return [Check("entretien-git", AMBER,
+                      f"non mesurable : `git rev-parse` a echoue (rc={rc}) {erreur[:120]}",
+                      "rejouer `git rev-parse --git-path objects` dans ce depot")]
+    objets = Path(chemin)
     if not objets.is_absolute():
         objets = root / objets
     verrou = objets / "maintenance.lock"

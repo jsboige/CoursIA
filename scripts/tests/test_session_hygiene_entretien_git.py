@@ -95,6 +95,14 @@ def test_la_mesure_vaut_aussi_depuis_un_worktree(depot: Path, tmp_path: Path) ->
     assert constat.level == shc.AMBER and constat.data["packs"] == 6
 
 
+def test_un_git_en_panne_n_est_pas_un_depot_sain(depot: Path, monkeypatch) -> None:
+    """Sans cette branche, un `git rev-parse` en echec rendait un vert « 0 pack(s) »."""
+    monkeypatch.setenv("GIT_DIR", str(depot / "absent"))
+    [constat] = session_hygiene.check_entretien_git(depot)
+    assert constat.level == shc.AMBER and constat.fix
+    assert "non mesurable" in constat.detail and "rc=128" in constat.detail
+
+
 @pytest.mark.parametrize("packs,age,niveau", [
     (50, None, shc.GREEN),
     (shc.PACKS_TROP_NOMBREUX - 1, None, shc.GREEN),
