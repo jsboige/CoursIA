@@ -187,3 +187,51 @@ def test_la_chaine_du_moteur_ne_liste_pas_de_garde_en_double(engine):
     assert len(occurrences) == 1, (
         "TRANCHE52 doit apparaitre UNE seule fois dans la chaine des gardes "
         f"(trouve {len(occurrences)} : {occurrences})")
+
+
+@pytest.mark.parametrize("carnet", [
+    "MyIA.AI.Notebooks/racine.ipynb",
+    "MyIA.AI.Notebooks/GenAI/imbrique.ipynb",
+])
+@pytest.mark.parametrize("cas", ["seul", "sans_rapport", "mixte"])
+def test_avis_32039_selection_et_iteration(monkeypatch, tmp_path, carnet, cas):
+    """Les deux avis suivent les carnets présents, sans passer les suppressions."""
+    present = tmp_path / carnet
+    present.parent.mkdir(parents=True)
+    present.touch()
+    outil = "scripts/notebook_tools/count_exercises.py"
+    (tmp_path / outil).parent.mkdir(parents=True)
+    (tmp_path / outil).touch()
+    changes = {
+        "seul": [carnet],
+        "sans_rapport": ["docs/sans-rapport.md"],
+        "mixte": [carnet, "MyIA.AI.Notebooks/supprime.ipynb", outil],
+    }[cas]
+    appels = []
+    monkeypatch.setattr(fast_lane, "REPO_ROOT", tmp_path)
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setattr(fast_lane, "changed_files", lambda _base: changes)
+    monkeypatch.setattr(fast_lane, "run_argv", lambda *a, **k: (0, ""))
+
+    def relever_iteration(argv, paths, ctx, **kwargs):
+        appels.append((argv, paths, ctx["base_ref"]))
+        return 0, "simule"
+
+    monkeypatch.setattr(fast_lane, "run_iter", relever_iteration)
+    for nom, script in [
+        ("Exercises ratchet advisory (base vs PR, #32039)", "check_pr_exercises.py"),
+        ("Palier advisory (base vs PR, #32039)", "check_pr_palier.py"),
+    ]:
+        appels.clear()
+        assert fast_lane.main([
+            "--base-ref", "base-test", "--dry-run", "--no-cache", "--only", nom,
+        ]) == 0
+        if cas == "sans_rapport":
+            assert appels == []
+        else:
+            assert len(appels) == 1
+            argv, chemins, base = appels[0]
+            assert any(arg.endswith(script) for arg in argv)
+            assert chemins == [carnet]
+            assert base == "base-test"
+            assert "{base_ref}" in argv

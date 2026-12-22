@@ -29,7 +29,7 @@ Preuve de terminaison et complexité O(n³) (Edmonds-Karp/Tomizawa) — la corre
 
 ## Build
 
-Toolchain v4.33.0, Mathlib épinglée `db584cd6d46c` (cache local). `lake build Assignment` (WSL + elan, cf `docs/reference/kernels-runtime.md`).
+Toolchain v4.33.0, Mathlib épinglée `db584cd6d46c` (cache local). `lake build Assignment` (elan ; sous Windows : dans WSL, cf `docs/reference/kernels-runtime.md`).
 
 ## Voir aussi
 
