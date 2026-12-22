@@ -20,7 +20,8 @@ CE QU'IL ECRIT
 --------------
 Un seul fichier : `<dossier>/<NOM>/kernel.json`, dans le dossier utilisateur
 de Jupyter (`%APPDATA%\\jupyter\\kernels` sous Windows,
-`~/.local/share/jupyter/kernels` sinon -- la cible de
+`~/Library/Jupyter/kernels` sous macOS, `~/.local/share/jupyter/kernels` sous
+Linux ; `JUPYTER_DATA_DIR` passe avant ces trois-la -- la cible de
 `jupyter kernelspec install --user`), avec
 
     {"argv": [INTERPRETEUR, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
@@ -109,13 +110,22 @@ DETECTOR = "scripts/notebook_tools/check_kernelspec_temp_paths.py"
 
 
 def user_kernelspec_dir() -> Path:
-    """Dossier utilisateur des kernelspecs (cible de `jupyter kernelspec install --user`)."""
+    """Dossier utilisateur des kernelspecs (cible de `jupyter kernelspec install --user`).
+
+    Meme ordre que `jupyter_core.paths.jupyter_data_dir` : `JUPYTER_DATA_DIR`
+    designe deja le dossier de Jupyter, on n'y ajoute donc pas `jupyter` ;
+    macOS ne lit pas `~/.local/share`.
+    """
+    if os.environ.get("JUPYTER_DATA_DIR"):
+        return Path(os.environ["JUPYTER_DATA_DIR"]) / "kernels"
     if os.name == "nt":
         appdata = os.environ.get("APPDATA")
         if not appdata:
             raise OSError("%APPDATA% absent : dossier utilisateur Jupyter indetermine")
         return Path(appdata) / "jupyter" / "kernels"
-    data = (os.environ.get("JUPYTER_DATA_DIR") or os.environ.get("XDG_DATA_HOME")
+    if sys.platform == "darwin":
+        return Path(os.path.expanduser("~")) / "Library" / "Jupyter" / "kernels"
+    data = (os.environ.get("XDG_DATA_HOME")
             or os.path.join(os.path.expanduser("~"), ".local", "share"))
     return Path(data) / "jupyter" / "kernels"
 

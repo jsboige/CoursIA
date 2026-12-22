@@ -1,5 +1,5 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,66fac460,markdown,fr,ef3b2707e4e168a0,"# Deep Research: Sector Momentum Optimization
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,66fac460,markdown,fr,ef3b2707e4e168a0,"# Deep Research: Sector Momentum Optimization
 
 ## Objectif
 Maximiser le ratio de Sharpe de la stratégie *Sector Momentum* en balayant ses quatre leveurs (fenêtre de *lookback*, seuil VIX, levier, nombre de secteurs retenus). Le notebook ne se contente pas de trouver « les meilleurs paramètres » : il cherche aussi à comprendre **pourquoi** ils le sont, afin de distinguer un vrai signal d'un artefact d'optimisation sur une seule trajectoire historique.
@@ -41,7 +41,7 @@ Maximize Sharpe ratio for the Sector Momentum strategy.
 2. Should the VIX threshold be dynamic (percentile-based)?
 3. What leverage maximizes risk-adjusted returns?
 4. How many sectors should we hold (diversification vs concentration)?",,,,,,,ef3b2707e4e168a0,6ac3774a0ad9a6a8,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,a46828bc,code,fr,1ce0449ce0e4c709,"import numpy as np
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,a46828bc,code,fr,1ce0449ce0e4c709,"import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import sys
@@ -62,13 +62,13 @@ SECTORS = {
 }
 
 print(f""Sector Universe: {len(SECTORS)} ETFs"")",,,,,,,,1ce0449ce0e4c709,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,ea7ab798,markdown,fr,f691b8809610ff46,"## Téléchargement de l'univers sectoriel
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,ea7ab798,markdown,fr,f691b8809610ff46,"## Téléchargement de l'univers sectoriel
 
 On charge l'historique des 9 ETF sectoriels et du VIX depuis 2010 (sortie de la crise financière : on évite ainsi le régime 2008-2009 dont la dynamique de volatilité écraserait tout signal momentum ultérieur). Le point important est la **reproductibilité** : un cache fige les données téléchargées via `yfinance`, de sorte que deux exécutions du notebook — aujourd'hui et dans six mois — travaillent sur la même trajectoire. Sans cette précaution, toute optimisation serait non-comparable d'une exécution à l'autre, et le « meilleur Sharpe » deviendrait une cible mouvante.
 ","## Downloading the sector universe
 
 We load the history of the 9 sector ETFs and the VIX since 2010 (past the financial crisis: this avoids the 2008-2009 regime whose volatility dynamics would crush any subsequent momentum signal). The key point is **reproducibility**: a cache freezes the data downloaded via `yfinance`, so that two runs of the notebook — today and six months from now — work on the same trajectory. Without this precaution, any optimization would be non-comparable from one run to the next, and the ""best Sharpe"" would become a moving target.",,,,,,,f691b8809610ff46,30e8fb91a247fc28,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,faf9fe11,code,fr,8bc2370e10581b5b,"# Download data with cache
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,faf9fe11,code,fr,8bc2370e10581b5b,"# Download data with cache
 print(""Loading sector data..."")
 sector_data = {}
 for etf in SECTORS.keys():
@@ -82,13 +82,13 @@ vix_close = get_yf_data(""^VIX"", ""2010-01-01"", ""2025-02-18"")
 
 print(f""\nVIX: {len(vix_close)} days"")
 print(f""Sectors loaded: {len(sector_data)}"")",,,,,,,,8bc2370e10581b5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,6b8b3c7e,markdown,fr,eedc9e22d5d4d7aa,"## Calibration du filtre VIX
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,6b8b3c7e,markdown,fr,eedc9e22d5d4d7aa,"## Calibration du filtre VIX
 
 Le filtre VIX défend la stratégie : il suspend le rééquilibrage quand la volatilité implicite du marché entre en régime hostile. Calibrer son seuil est un arbitrage coût/bénéfice — un seuil trop bas filtre trop souvent et laisse le stratège hors-marché pendant les rebonds ; un seuil trop haut ne filtre plus que les crises extrêmes et laisse passer la volatilité ordinaire. La cellule suivante mesure la **distribution empirique** du VIX (moyenne, médiane, percentiles) pour ancrer ce seuil dans la statistique réelle de l'échantillon plutôt que dans une règle arbitraire.
 ","## Calibrating the VIX filter
 
 The VIX filter defends the strategy: it suspends rebalancing when the market's implied volatility enters a hostile regime. Calibrating its threshold is a cost/benefit trade-off — a threshold set too low filters too often and leaves the strategist out of the market during rebounds; a threshold set too high only filters extreme crises and lets ordinary volatility through. The next cell measures the **empirical distribution** of the VIX (mean, median, percentiles) to anchor this threshold in the actual statistics of the sample rather than in an arbitrary rule.",,,,,,,eedc9e22d5d4d7aa,d0e33749e9cda653,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,f1ef90af,code,fr,c4d02d06a381e857,"# Analyze VIX for filter optimization
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,f1ef90af,code,fr,c4d02d06a381e857,"# Analyze VIX for filter optimization
 print(""VIX Statistics:"")
 print(f""  Mean: {vix_close.mean():.2f}"")
 print(f""  Median: {vix_close.median():.2f}"")
@@ -101,13 +101,13 @@ for threshold in [20, 25, 30]:
     high_vix_days = (vix_close > threshold).sum()
     pct = high_vix_days / len(vix_close) * 100
     print(f""  Days above {threshold}: {high_vix_days} ({pct:.1f}%)"")",,,,,,,,c4d02d06a381e857,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,afaaafbf,markdown,fr,b3f47c8e21c62597,"## Calcul du facteur momentum
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,afaaafbf,markdown,fr,b3f47c8e21c62597,"## Calcul du facteur momentum
 
 Le momentum classe les secteurs par rendement passé sur la fenêtre de *lookback*. Le présupposé comportemental est l'**under-reaction** : les prix intègrent lentement l'information, si bien que les secteurs qui ont surperformé continuent statistically de le faire sur l'horizon court-moyen. La fenêtre de 126 jours (~6 mois) est le choix par défaut de la littérature (Jegadeesh-Titman), mais elle n'est pas nécessairement optimale pour des ETF sectoriels dont la rotation de cycle peut être plus rapide — c'est précisément ce que le grid search va trancher.
 ","## Computing the momentum factor
 
 Momentum ranks sectors by past return over the *lookback* window. The behavioral premise is **under-reaction**: prices incorporate information slowly, so sectors that have outperformed keep doing so statistically over the short-to-medium horizon. The 126-day window (~6 months) is the default choice of the literature (Jegadeesh-Titman), but it is not necessarily optimal for sector ETFs whose cycle rotation can be faster — this is precisely what the grid search will settle.",,,,,,,b3f47c8e21c62597,8fffab77d7902421,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,4d0544d6,code,fr,87c66ec2fe8bf1e5,"# Calculate momentum signals
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,4d0544d6,code,fr,87c66ec2fe8bf1e5,"# Calculate momentum signals
 def calculate_momentum(prices, lookback=126):
     """"""
     Calculate momentum score for each sector.
@@ -140,13 +140,13 @@ top_counts = momentum_126.dropna(how='all').idxmax(axis=1).value_counts()
 print(""\nMost frequently top sectors (126-day lookback):"")
 for sector, count in top_counts.items():
     print(f""  {SECTORS.get(sector, sector)}: {count} times"")",,,,,,,,87c66ec2fe8bf1e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,5aaedb66,markdown,fr,153b7393738f3ef2,"## Backtest de la configuration courante
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,5aaedb66,markdown,fr,153b7393738f3ef2,"## Backtest de la configuration courante
 
 Le backtest calcule la trajectoire de richesse de la stratégie sur l'échantillon et en déduit deux métriques complémentaires : le **ratio de Sharpe** (rendement ajusté de la volatilité — pénalise un signal bruité) et le **drawdown maximal** (perte de pic à creux — pénalise un signal dont la volétile vient ruin). Les deux sont nécessaires : un Sharpe élevé obtenu au prix d'un drawdown profond n'est pas investissable, parce qu'un investisseur réel abandonnerait la stratégie avant le rebond. La cellule suivante apply les paramètres courants (126/25/1.5) pour établir la **baseline** que l'optimisation devra battre.
 ","## Backtest of the current configuration
 
 The backtest computes the strategy's wealth trajectory over the sample and derives two complementary metrics from it: the **Sharpe ratio** (volatility-adjusted return — penalizes a noisy signal) and the **maximum drawdown** (peak-to-trough loss — penalizes a signal whose volatility leads to ruin). Both are necessary: a high Sharpe obtained at the price of a deep drawdown is not investable, because a real investor would abandon the strategy before the rebound. The next cell applies the current parameters (126/25/1.5) to establish the **baseline** that the optimization must beat.",,,,,,,153b7393738f3ef2,b164bc0d52e6c346,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,1c22d59e,code,fr,4d33aa2c695c831c,"# Backtest sector momentum strategy (numpy-optimized)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,1c22d59e,code,fr,4d33aa2c695c831c,"# Backtest sector momentum strategy (numpy-optimized)
 def backtest_sector_momentum(sector_data, vix_data,
                               lookback=126,
                               vix_threshold=25,
@@ -229,13 +229,13 @@ print(""Current Parameters (lookback=126, vix=25, leverage=1.5):"")
 print(f""  Sharpe: {result['sharpe']:.3f}"")
 print(f""  Total Return: {result['total_return']*100:.1f}%"")
 print(f""  Max Drawdown: {result['max_drawdown']*100:.1f}%"")",,,,,,,,4d33aa2c695c831c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,eb08467b,markdown,fr,298e17de7983df46,"## Grid search sur les quatre leviers
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,eb08467b,markdown,fr,298e17de7983df46,"## Grid search sur les quatre leviers
 
 Le grid search balaye 320 combinaisons (5 *lookback* × 4 seuils VIX × 4 leviers × 4 *top_n*) et retient, pour chacune, le Sharpe réalisé. C'est un **balayage exhaustif en échantillon** : il trouve la configuration qui aurait été optimale sur cette trajectoire passée. La précaution est de ne pas confondre « optimal en échantillon » et « optimal à venir » — avec 320 combinaisons testées sur une seule trajectoire de 15 ans, le risque de surajustement est réel. La lecture des résultats doit donc privilégier les **tendances stables** (un paramètre qui gagne sur plusieurs configurations voisines) plutôt que le singleton absolu du top-1, et c'est ce que le tableau des 15 meilleures combinaisons permet de faire.
 ","## Grid search over the four levers
 
 The grid search sweeps 320 combinations (5 *lookbacks* x 4 VIX thresholds x 4 leverages x 4 *top_n*) and records, for each, the realized Sharpe. This is an **exhaustive in-sample sweep**: it finds the configuration that would have been optimal on this past trajectory. The precaution is not to confuse ""optimal in-sample"" with ""optimal going forward"" — with 320 combinations tested on a single 15-year trajectory, the overfitting risk is real. Reading the results should therefore favor **stable trends** (a parameter that wins across several neighboring configurations) over the absolute top-1 singleton, and this is exactly what the table of the 15 best combinations allows.",,,,,,,298e17de7983df46,41df37d40c533b20,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,080a2bd8,code,fr,940e4e54c144498e,"# Grid search for optimal parameters
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,080a2bd8,code,fr,940e4e54c144498e,"# Grid search for optimal parameters
 def grid_search_sector_momentum(sector_data, vix_data):
     results = []
     lookback_values = [63, 90, 126, 180, 252]
@@ -283,7 +283,7 @@ grid_results = grid_results.sort_values('sharpe', ascending=False)
 
 print(""\nTop 15 Parameter Combinations:"")
 print(grid_results.head(15).to_string())",,,,,,,,940e4e54c144498e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,9ac7cfa8,markdown,fr,9db08478b2c6fcc3,"## Conclusions et recommandations
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,9ac7cfa8,markdown,fr,9db08478b2c6fcc3,"## Conclusions et recommandations
 
 ### Lecture des résultats du grid search
 
@@ -335,7 +335,7 @@ Expected Sharpe (in-sample): **~2.0**, versus **1.65** for the 126/25/1.5 baseli
 ### Methodological caveat
 
 The maximum drawdown shown for the optimized configuration (~-6%) looks low given the cumulative return (~3720x) and needs to be **verified**: on a return of that order, a 6% drawdown is mechanically suspicious (either the metric is computed on a different basis than the baseline, or leverage is not applied uniformly in the grid). Before any deployment, the drawdown scale must be reconciled between the baseline (-120% at 1.5x leverage) and the grid (-6%), and leverage confirmed as actually applied. That is the difference between a presentable backtest and an investable one.",,,,,,,9db08478b2c6fcc3,62dee4d746f5e69c,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,d9361768,markdown,fr,24680f41b6430f65,"# Why 7 Months of Bull Market is NOT a Valid Backtest
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,d9361768,markdown,fr,24680f41b6430f65,"# Why 7 Months of Bull Market is NOT a Valid Backtest
 
 ## Le problème du Sharpe gonflé
 
@@ -376,7 +376,7 @@ The Sector-Momentum strategy currently shows a **Sharpe of 2.53** over the perio
 - **Leverage sensitivity**: 2x vs 1.5x vs 1x across different regimes
 
 **Pedagogical conclusion**: A 7-month backtest in a bull market has no predictive value.",,,,,,,24680f41b6430f65,052692e7bb9621b4,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,2a44d004,code,fr,1d323981d1acc9da,"# Setup et chargement des donnees (version standalone avec cache)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,2a44d004,code,fr,1d323981d1acc9da,"# Setup et chargement des donnees (version standalone avec cache)
 import pandas as pd
 import numpy as np
 from datetime import datetime
@@ -437,13 +437,13 @@ for ticker in prices.columns:
     last_date = prices[ticker].last_valid_index()
     non_null = prices[ticker].notna().sum()
     print(f""  {ticker}: {first_date.date()} -> {last_date.date()} ({non_null} jours)"")",,,,,,,,1d323981d1acc9da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,a69be2f9,markdown,fr,60b878e007c34c72,"## Régimes de marché et momentum hebdomadaire
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,a69be2f9,markdown,fr,60b878e007c34c72,"## Régimes de marché et momentum hebdomadaire
 
 Le momentum sectoriel ne vit pas dans un monde stationnaire : il **dépend du régime**. On agrège donc les données en fréquence hebdomadaire (réduit le bruit haute-fréquence sans perdre le signal de rotation) et on identifie les régimes *bull/bear/crash* (2015-2019 bull, 2020 COVID, 2021 recovery, 2022 bear, 2023-2025 AI bull) qui serviront à découper l'analyse de sensibilité. L'enjeu est de ne pas mesurer une performance « moyenne » qui lisse un régime favorable avec un crash — c'est précisément ce que le Sharpe 2.53 sur 7 mois de bull fait, et ce que la décomposition par régime va démasquer.
 ","## Market regimes and weekly momentum
 
 Sector momentum does not live in a stationary world: it **depends on the regime**. We therefore aggregate the data at weekly frequency (reduces high-frequency noise without losing the rotation signal) and identify the *bull/bear/crash* regimes (2015-2019 bull, 2020 COVID, 2021 recovery, 2022 bear, 2023-2025 AI bull) that will serve to slice the sensitivity analysis. The stake is not to measure an ""average"" performance that smooths a favorable regime with a crash — this is exactly what the 2.53 Sharpe over 7 months of bull does, and what the regime decomposition will unmask.",,,,,,,60b878e007c34c72,96ec2fe83f1b190a,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,2c205053,code,fr,d578959d661356cd,"# Detection des regimes de marche et calcul du momentum hebdomadaire
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,2c205053,code,fr,d578959d661356cd,"# Detection des regimes de marche et calcul du momentum hebdomadaire
 
 # SPY regime detection (simple: SMA200)
 spy_prices = prices['SPY']
@@ -482,13 +482,13 @@ for period_name, (start, end) in regime_periods.items():
         total_return = (period_prices.iloc[-1] / period_prices.iloc[0]) - 1
         volatility = period_prices.pct_change().std() * np.sqrt(252)
         print(f""{period_name:20s}: Return {total_return:+7.1%}, Vol {volatility:5.1%}"")",,,,,,,,d578959d661356cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,750ead53,markdown,fr,70b854ebb036cd33,"## Backtest sur l'échantillon complet (le verdict du Sharpe réel)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,750ead53,markdown,fr,70b854ebb036cd33,"## Backtest sur l'échantillon complet (le verdict du Sharpe réel)
 
 On applique la configuration courante (levier 2x) sur l'ensemble de l'échantillon 2018-2026 — pas seulement les 7 mois du backtest trompeur. C'est le moment où l'inflation du Sharpe se révèle : la cellule suivante produit le Sharpe **réel** sur ~8 ans, et la chute par rapport à 2.53 est la leçon centrale du notebook. Un backtest honnête inclut les bear markets ; un backtest qui les évite est une publicité, pas une validation.
 ","## Backtest on the full sample (the verdict of the real Sharpe)
 
 We apply the current configuration (2x leverage) over the entire 2018-2026 sample — not just the 7 months of the misleading backtest. This is the moment the Sharpe inflation is revealed: the next cell produces the **real** Sharpe over ~8 years, and the fall from 2.53 is the notebook's central lesson. An honest backtest includes bear markets; a backtest that avoids them is an advertisement, not a validation.",,,,,,,70b854ebb036cd33,ede7b4316f60f248,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,654ce44b,code,fr,3e08aeb441c6c52f,"# Backtest vectorise: Sector Momentum avec leverage variable
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,654ce44b,code,fr,3e08aeb441c6c52f,"# Backtest vectorise: Sector Momentum avec leverage variable
 
 def sector_momentum_backtest(weekly_returns, weekly_momentum, leverage=2.0, min_sectors=1):
     """"""
@@ -580,13 +580,13 @@ for key, value in results_2x.items():
 print(""\n"" + ""=""*60)
 print(""OBSERVATION: Le Sharpe REEL sur 10 ans est bien inferieur a 2.53!"")
 print(""=""*60)",,,,,,,,3e08aeb441c6c52f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,ed89bfec,markdown,fr,8d1f68dfd6b882d6,"## Sensibilité au levier, par régime
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,ed89bfec,markdown,fr,8d1f68dfd6b882d6,"## Sensibilité au levier, par régime
 
 C'est l'analyse la plus révélatrice. On balaye trois niveaux de levier (1x, 1.5x, 2x) **dans chaque régime séparément**. Le présupposé naïf est « plus de levier = plus de Sharpe » : la cellule suivante montre que c'est **faux**. Le levier amplifie le rendement ET la volatilité dans les mêmes proportions, donc le Sharpe (rendement/volatilité) est invariant au levier dans chaque régime — mais le drawdown maximal, lui, explose. C'est la distinction cruciale : le levier n'améliore jamais le rendement ajusté du risque, il ne fait qu'aggraver la ruine quand le régime tourne.
 ","## Leverage sensitivity, by regime
 
 This is the most revealing analysis. We sweep three leverage levels (1x, 1.5x, 2x) **within each regime separately**. The naive assumption is ""more leverage = more Sharpe"": the next cell shows this is **false**. Leverage amplifies return AND volatility in the same proportions, so the Sharpe (return/volatility) is invariant to leverage within each regime — but the maximum drawdown explodes. This is the crucial distinction: leverage never improves risk-adjusted return; it only worsens ruin when the regime turns.",,,,,,,8d1f68dfd6b882d6,324ee6c4ebdb21d8,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,6712f99a,code,fr,eb19a2d957e1f86d,"# Analyse de sensibilite au leverage par regime
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,6712f99a,code,fr,eb19a2d957e1f86d,"# Analyse de sensibilite au leverage par regime
 
 leverage_levels = [1.0, 1.5, 2.0]
 regime_results = {}
@@ -687,13 +687,13 @@ print(""\n"" + ""=""*80)
 print(""CONCLUSION: Le leverage 2x amplifie les gains en bull ET les pertes en bear."")
 print(""2022 bear market est particulierement devastateur avec leverage 2x."")
 print(""=""*80)",,,,,,,,eb19a2d957e1f86d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,7980c28a,markdown,fr,d391e4fde645ad6f,"## Validation walk-forward (le test ultime d'honnêteté)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,7980c28a,markdown,fr,d391e4fde645ad6f,"## Validation walk-forward (le test ultime d'honnêteté)
 
 Le walk-forward est l'antidote au surajustement. On entraîne le choix de levier sur une fenêtre passée (2 ans), puis on teste sur une fenêtre future (6 mois) que le modèle n'a **jamais vue**. On répète sur toute la période, en glissant la fenêtre. Si la stratégie marche vraiment, le Sharpe hors-échantillon tiendra ; si elle était surajustée, il s'effondrera. Le verdict de la cellule suivante est sans appel : le walk-forward choisit systématiquement le levier **le plus bas** (1.0x) — l'optimiseur lui-même refuse le 2x qui avait produit le Sharpe 2.53 trompeur.
 ","## Walk-forward validation (the ultimate honesty test)
 
 Walk-forward is the antidote to overfitting. We train the leverage choice on a past window (2 years), then test on a future window (6 months) the model has **never seen**. We repeat over the whole period, sliding the window. If the strategy genuinely works, the out-of-sample Sharpe will hold; if it was overfit, it will collapse. The next cell's verdict is unambiguous: the walk-forward systematically picks the **lowest** leverage (1.0x) — the optimizer itself refuses the 2x that had produced the misleading 2.53 Sharpe.",,,,,,,d391e4fde645ad6f,be7e5785de860190,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,9baab11f,code,fr,8fb543dd93ccd653,"# Walk-forward validation: train 2 ans, test 6 mois
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,9baab11f,code,fr,8fb543dd93ccd653,"# Walk-forward validation: train 2 ans, test 6 mois
 
 print(""Walk-Forward Validation (Train 2 ans, Test 6 mois)"")
 print(""=""*80)
@@ -786,7 +786,7 @@ plt.show()
 print(""\n"" + ""=""*80)
 print(""OBSERVATION: Leverage optimal varie selon le regime. 1.5x est un compromis robuste."")
 print(""=""*80)",,,,,,,,8fb543dd93ccd653,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,d40d7017,markdown,fr,dd10cc7737e6fc9d,"## Le Cout du Leverage en Bear Markets
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,d40d7017,markdown,fr,dd10cc7737e6fc9d,"## Le Cout du Leverage en Bear Markets
 
 ## Synthese pedagogique
 
@@ -893,7 +893,7 @@ To improve robustness:
 4. **Expect a realistic Sharpe**: 0.5-0.8 over 10 years instead of 2.53 over 7 months
 
 **Pedagogical lesson**: Robustness > in-sample performance. Always test on bear markets.",,,,,,,dd10cc7737e6fc9d,a5a9ed1b2eb271d2,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,7fe018bc,code,fr,a1388a78b7373531,"# Recommendations JSON pour implementation
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,7fe018bc,code,fr,a1388a78b7373531,"# Recommendations JSON pour implementation
 
 import json
 
@@ -3423,7 +3423,7 @@ This cell makes it possible to test or verify the performance of a specific stra
 *   **Strategy Creation:** The `create_strategy_from_params` function is used to build the strategy structure from the manual parameters.
 *   **Simulation:** The same simulation logic as that used in the GA fitness function is executed for this specific strategy, recording the equity curve and the trades.
 *   **Analysis and Display:** The performance metrics and the equity curve for this manual simulation are calculated and displayed, allowing comparison with the GA results or other benchmarks.",,,,,,,6f3bc2633c7972aa,6bf55c037d212091,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-3d9be346,markdown,fr,11d60724eda41ca5,"# Analyse de Canaux Multi-Échelles avec ZigZag et Lignes de Régression Pondérées
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-3d9be346,markdown,fr,11d60724eda41ca5,"# Analyse de Canaux Multi-Échelles avec ZigZag et Lignes de Régression Pondérées
 
 Ce notebook explore une approche d'analyse technique multi-échelles pour l'actif BTCUSDT (sur Binance), basée sur l'identification de pivots via l'indicateur ZigZag et la construction de canaux de tendance hiérarchiques (Macro, Méso, Micro).
 
@@ -3458,12 +3458,12 @@ This notebook explores a multi-scale technical analysis approach for the BTCUSDT
 * Setting up the QuantConnect environment and downloading hourly BTCUSDT data.
 * Calculating a simple HODL strategy as a performance benchmark.
 * Implementing and visualizing the ZigZag indicator.",,,,,,,11d60724eda41ca5,70164bac7114897f,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-fa09888a,markdown,fr,26fff6db46aabbed,"## 1. Initialisation : Environnement et Données
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-fa09888a,markdown,fr,26fff6db46aabbed,"## 1. Initialisation : Environnement et Données
 
 Mise en place de l'environnement QuantConnect, définition de l'actif (BTCUSDT), de la période d'analyse et téléchargement des données horaires nécessaires.","## 1. Initialization: Environment and Data
 
 Setting up the QuantConnect environment, defining the asset (BTCUSDT), the analysis period, and downloading the necessary hourly data.",,,,,,,26fff6db46aabbed,4f0d23ea20629652,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-28b91773,code,fr,4d5d45d275be0f2d,"# Import necessary libraries from the QC framework
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-28b91773,code,fr,4d5d45d275be0f2d,"# Import necessary libraries from the QC framework
 from AlgorithmImports import *
 from datetime import datetime
 import pandas as pd
@@ -3487,12 +3487,12 @@ print('History loaded: ')
 print(bars_df.head())
 
 ",,,,,,,,4d5d45d275be0f2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-950844b4,markdown,fr,5c40205f5ef43351,"## 2. Stratégie de Référence : HODL
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-950844b4,markdown,fr,5c40205f5ef43351,"## 2. Stratégie de Référence : HODL
 
 Calcul et visualisation de la performance d'une stratégie simple ""Buy and Hold"" (HODL) sur la période d'analyse. Ceci sert de benchmark pour évaluer toute stratégie de trading ultérieure.","## 2. Baseline Strategy: HODL
 
 Calculation and visualization of the performance of a simple ""Buy and Hold"" (HODL) strategy over the analysis period. This serves as a benchmark for evaluating any subsequent trading strategy.",,,,,,,5c40205f5ef43351,553ed368d6d5ff62,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-515d860e,code,fr,28d2f7c5c461ccd7,"# Assume we use the close prices from the hourly DataFrame as the HODL basis
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-515d860e,code,fr,28d2f7c5c461ccd7,"# Assume we use the close prices from the hourly DataFrame as the HODL basis
 initial_investment = 10000  # in USDT
 first_price = bars_df['close'].iloc[0]
 bars_df['HODL_Value'] = initial_investment * (bars_df['close'] / first_price)
@@ -3514,7 +3514,7 @@ plt.title('HODL Strategy Performance')
 plt.legend()
 # plt.show()
 ",,,,,,,,28d2f7c5c461ccd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-e7067b0d,markdown,fr,9440b316e4b96c34,"## 3. Détection des Pivots : Indicateur ZigZag
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-e7067b0d,markdown,fr,9440b316e4b96c34,"## 3. Détection des Pivots : Indicateur ZigZag
 
 Cette section se concentre sur l'identification des points de retournement significatifs du marché à l'aide de l'indicateur ZigZag.
 
@@ -3545,7 +3545,7 @@ To identify significant trend reversals, we use the ZigZag indicator. Since Quan
 *   The function returns a list of pivots `(timestamp, price, type)`, ensuring strict alternation between High and Low.
 
 This list of pivots (`pivotList`) will serve as the basis for constructing our channels.",,,,,,,9440b316e4b96c34,a80b7afc913b726e,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-04b83b12,code,fr,94187c4184785904,"import pandas as pd
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-04b83b12,code,fr,94187c4184785904,"import pandas as pd
 import numpy as np
 
 def classic_chart_zigzag(df, thresholdPercent=0.05):
@@ -3637,12 +3637,12 @@ def classic_chart_zigzag(df, thresholdPercent=0.05):
 
 pivotList = classic_chart_zigzag(bars_df[['time','close']], thresholdPercent=0.04)
 ",,,,,,,,94187c4184785904,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-38585393,markdown,fr,7339ed85e7ae1ea8,"### 3.2. Visualisation du ZigZag
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-38585393,markdown,fr,7339ed85e7ae1ea8,"### 3.2. Visualisation du ZigZag
 
 Nous affichons ici les prix de clôture horaires superposés avec l'indicateur ZigZag (lignes de connexion et marqueurs de pivots High/Low) pour vérifier visuellement la pertinence des points détectés.","### 3.2. ZigZag Visualization
 
 Here we display the hourly closing prices overlaid with the ZigZag indicator (connection lines and High/Low pivot markers) to visually verify the relevance of the detected points.",,,,,,,7339ed85e7ae1ea8,6efb9a8bca853169,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-87453a6f,code,fr,3b7889adb2bd943c,"def plot_manual_zigzag(bars_df, pivotList):
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-87453a6f,code,fr,3b7889adb2bd943c,"def plot_manual_zigzag(bars_df, pivotList):
     import plotly.graph_objects as go
 
     # A) lines for raw price
@@ -3708,7 +3708,7 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-Mult
 
 # plot_manual_zigzag(bars_df, pivotList)
 ",,,,,,,,3b7889adb2bd943c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-bafbbcdd,markdown,fr,975febd5171baecc,"### 3.3. Préparation des Données Pivots pour les Canaux
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-bafbbcdd,markdown,fr,975febd5171baecc,"### 3.3. Préparation des Données Pivots pour les Canaux
 
 Avant de construire les canaux, une étape cruciale est de préparer les données des pivots extraits par le ZigZag :
 
@@ -3723,7 +3723,7 @@ Before building the channels, a crucial step is to prepare the data of the pivot
 2.  **Adding `time_numeric`:** Conversion of the timestamp into seconds since the Unix epoch. **Essential** for geometric calculations (slope, y-intercept) that require a numeric and linear 'x' coordinate.
 3.  **High/Low Separation:** Creation of separate DataFrames (`high_pivots`, `low_pivots`).
 4.  **Storage for Verification:** Creation of NumPy copies (`all_high_pivots_for_check`, `all_low_pivots_for_check`) for quick containment checks when searching for the best lines.",,,,,,,975febd5171baecc,d4bb565692df5a56,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-733f98ea,code,fr,cfa6135e1c79167c,"# Convert pivot list to DataFrame
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-733f98ea,code,fr,cfa6135e1c79167c,"# Convert pivot list to DataFrame
 pivots_df = pd.DataFrame(pivotList, columns=['time', 'price', 'type']) # type: +1 Low, -1 High
 
 # Convert time to numerical representation (seconds since epoch) for accurate line calculations
@@ -3747,7 +3747,7 @@ print(low_pivots.head())
 # Store all pivots for global checks later
 all_high_pivots_for_check = high_pivots[['time_numeric', 'price']].values
 all_low_pivots_for_check = low_pivots[['time_numeric', 'price']].values",,,,,,,,cfa6135e1c79167c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-88f7e2b0,markdown,fr,ff3b15f40e03c4d1,"## 4. Construction des Canaux : Algorithme et Paramètres
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-88f7e2b0,markdown,fr,ff3b15f40e03c4d1,"## 4. Construction des Canaux : Algorithme et Paramètres
 
 Cette section détaille l'algorithme utilisé pour tracer les lignes de support et de résistance formant les canaux, ainsi que la configuration des paramètres qui influencent ce processus.
 
@@ -3782,7 +3782,7 @@ The function `find_best_channel_line_strict_weighted` is at the heart of our cha
 3.  **Parameterization:** `wp` and `rpf` are adjustable independently for each type of line and scale.
 
 This approach ensures respect for the overall pivot structure while prioritizing recent dynamics.",,,,,,,ff3b15f40e03c4d1,4a7214d3d917855f,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-14d8fe45,code,fr,13e053cca8c15c5f,"# CELLULE 13 : Définitions des Fonctions 
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-14d8fe45,code,fr,13e053cca8c15c5f,"# CELLULE 13 : Définitions des Fonctions 
 
 import numpy as np
 import pandas as pd
@@ -3873,7 +3873,7 @@ def find_best_channel_line_strict_weighted(pivots_df, all_pivots_for_check_np, i
     strictly_valid_lines_info.sort(key=lambda x: x['wsse_recent'])
     best_line_info = strictly_valid_lines_info[0]
     return best_line_info['p1'], best_line_info['p2']",,,,,,,,13e053cca8c15c5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-46823ca8,markdown,fr,839d9c54a1058212,"### 4.2. Configuration des Paramètres de Canal
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-46823ca8,markdown,fr,839d9c54a1058212,"### 4.2. Configuration des Paramètres de Canal
 
 Ici, nous définissons les jeux de paramètres (`wp` et `rpf`) qui seront utilisés pour construire les canaux à différentes échelles.
 
@@ -3884,7 +3884,7 @@ Here, we define the parameter sets (`wp` and `rpf`) that will be used to build c
 
 1.  **`final_config`:** Unique configuration selected (potentially after optimization) for the final plot, snapshots, and any eventual backtesting. Contains `wp`/`rpf` for Support/Resistance at the Macro, Meso, and Micro levels.
 2.  **`configurations_to_explore`:** List of configurations generated to test the algorithm’s sensitivity (e.g., variation of `wp_micro_sup` and `rpf_micro_sup`). The results will feed into a comparative visualization.",,,,,,,839d9c54a1058212,8f39e2244b9d10be,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-00fcdc83,code,fr,a376be8be97bfc19,"# CELLULE 14 : Définition des Configurations
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-00fcdc83,code,fr,a376be8be97bfc19,"# CELLULE 14 : Définition des Configurations
 
 import itertools
 
@@ -3914,7 +3914,7 @@ for rpf_micsup in rpf_micro_sup_options:
 
 print(f""Nombre de configurations à explorer: {len(configurations_to_explore)}"")
 results_list_explore = [] # Liste séparée pour les résultats de l'exploration",,,,,,,,a376be8be97bfc19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-e6c80a3d,markdown,fr,dd8142e96ee22bf9,"## 5. Calcul et Analyse des Canaux
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-e6c80a3d,markdown,fr,dd8142e96ee22bf9,"## 5. Calcul et Analyse des Canaux
 
 Exécution des calculs pour déterminer les lignes de canal selon les configurations définies, suivie de l'analyse et de la visualisation des résultats.
 
@@ -3927,7 +3927,7 @@ Running the calculations to determine the channel lines according to the defined
 ### 5.1. Parameter Exploration (Calculation)
 
 This cell runs the channel calculation for **all** the configurations defined in `configurations_to_explore`. The resulting pivots for each line of each configuration are stored in `results_df_explore`. This enables subsequent comparative analysis.",,,,,,,dd8142e96ee22bf9,c5a2e8c581c476d4,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-40999ed5,code,fr,6599bfbcea449a9e,"# CELLULE 15 : Calcul en Boucle pour l'Exploration (CORRIGÉE - Ajout time_numeric dans get_pivot_info)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-40999ed5,code,fr,6599bfbcea449a9e,"# CELLULE 15 : Calcul en Boucle pour l'Exploration (CORRIGÉE - Ajout time_numeric dans get_pivot_info)
 
 import pandas as pd
 import numpy as np
@@ -4079,12 +4079,12 @@ if not results_df_explore.empty:
         print(""WARN: Colonnes 'micro_sup_p1' ou 'micro_sup_p2' manquantes dans results_df_explore."")
         print(results_df_explore.head())
 else: print(""results_df_explore is empty."")",,,,,,,,6599bfbcea449a9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-ba96dc65,markdown,fr,cf5c05a99d356c9b,"### 5.2. Identification de la Configuration Cible (`final_config`)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-ba96dc65,markdown,fr,cf5c05a99d356c9b,"### 5.2. Identification de la Configuration Cible (`final_config`)
 
 Examen des résultats de l'exploration (`results_df_explore`), potentiellement basé sur des critères visuels ou quantitatifs (non implémentés ici), pour sélectionner la configuration (`final_config`) qui semble la plus pertinente pour une analyse plus approfondie (visualisation finale, snapshots, backtesting).","### 5.2. Identification of the Target Configuration (`final_config`)
 
 Review of the exploration results (`results_df_explore`), potentially based on visual or quantitative criteria (not implemented here), to select the configuration (`final_config`) that seems most relevant for further analysis (final visualization, snapshots, backtesting).",,,,,,,cf5c05a99d356c9b,e7667e7f03686152,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-e2331e01,code,fr,8287ac2f10885f3e,"# CELLULE 16 : Identification Configuration Cible
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-e2331e01,code,fr,8287ac2f10885f3e,"# CELLULE 16 : Identification Configuration Cible
 
 target_p1_date = pd.Timestamp(""2025-04-07 07:00:00"")
 target_p2_date = pd.Timestamp(""2025-04-09 04:00:00"")
@@ -4167,7 +4167,7 @@ if len(meso_pivots_list) >= 2:
     except Exception as e: print(f""ERROR Final Micro: {e}"")
 
 print(""\nFinal channels calculated using selected configuration."")",,,,,,,,8287ac2f10885f3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-b5bd3c21,markdown,fr,9a1b447679e403e9,"### 5.3. Visualisation Finale (Configuration Cible)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-b5bd3c21,markdown,fr,9a1b447679e403e9,"### 5.3. Visualisation Finale (Configuration Cible)
 
 Cette section utilise Plotly pour générer une visualisation complète intégrant :
 
@@ -4194,7 +4194,7 @@ This section uses Plotly to generate a complete visualization integrating:
 *   Channel levels distinguished by color/style.
 *   Lines extended to the end of the data.
 *   Pivots defining each line highlighted (star markers).",,,,,,,9a1b447679e403e9,9f0340b5b97bb66e,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-563c980b,code,fr,2ab90b771927d88a,"import plotly.graph_objects as go
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-563c980b,code,fr,2ab90b771927d88a,"import plotly.graph_objects as go
 
 def plot_channels_and_zigzag(bars_df, pivotList, channel_definitions):
     
@@ -4303,7 +4303,7 @@ if 'final_channel_definitions' in locals():
 else:
     print(""ERREUR: `final_channel_definitions` non trouvées. Exécuter la cellule 16 pour recalculer les canaux finaux."")
 ",,,,,,,,2ab90b771927d88a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-938ee17e,markdown,fr,bb1b023f6dd29064,"### 5.4. Visualisation Comparative (Exploration Paramètres)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-938ee17e,markdown,fr,bb1b023f6dd29064,"### 5.4. Visualisation Comparative (Exploration Paramètres)
 
 Ce graphique utilise une grille de sous-graphiques (subplots) pour visualiser comment les canaux **Macro, Méso et Micro** varient en fonction des **différentes configurations testées** dans `configurations_to_explore`.
 
@@ -4326,7 +4326,7 @@ This chart uses a grid of subplots to visualize how the **Macro, Meso, and Micro
 *   All relevant channels (Macro, Meso, Micro) and ZigZag pivots are displayed in each zoomed subplot.
 
 Helps to understand the **stability** and **sensitivity** of the algorithm to variations in the `wp` and `rpf` parameters.",,,,,,,bb1b023f6dd29064,c4367cc11def7173,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-05bade95,code,fr,3d86ee34d717077f,"# CELLULE 28 : Visualisation 2D (Grille 4x4) Exploration - Tous Canaux, Zoom X/Y sur Pivots Meso par Config
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-05bade95,code,fr,3d86ee34d717077f,"# CELLULE 28 : Visualisation 2D (Grille 4x4) Exploration - Tous Canaux, Zoom X/Y sur Pivots Meso par Config
 
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -4545,7 +4545,7 @@ if 'configs_to_plot' in locals() and configs_to_plot is not None:
             annot.update(font=dict(size=9))
 
     fig.show()",,,,,,,,3d86ee34d717077f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-86e7b9bf,markdown,fr,10b1e304046c44c4,"## 6. Analyse Temporelle : Snapshots Historiques
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-86e7b9bf,markdown,fr,10b1e304046c44c4,"## 6. Analyse Temporelle : Snapshots Historiques
 
 Pour évaluer la robustesse et l'évolution des canaux dans le temps, nous recalculons l'ensemble de la structure de canaux (Macro, Méso, Micro) tels qu'ils auraient été tracés à différentes **dates passées (""snapshots"")**, en utilisant la **configuration fixe** `final_config`.
 
@@ -4578,7 +4578,7 @@ To assess the robustness and evolution of channels over time, we recalculate the
 4.  **Storage:** The resulting pivots and channel definitions (`snapshot_results`) are stored for each date.
 
 This makes it possible to check whether recent channels were already present or similar in the past.",,,,,,,10b1e304046c44c4,99b7895881c0bf1c,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-1a295536,code,fr,de2d3f7b1376659f,"# CELLULE HELPER (MODIFIÉE) : Fonction pour Calculer Tous les Canaux à une Date Donnée AVEC FALLBACK
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-1a295536,code,fr,de2d3f7b1376659f,"# CELLULE HELPER (MODIFIÉE) : Fonction pour Calculer Tous les Canaux à une Date Donnée AVEC FALLBACK
 
 import pandas as pd
 import numpy as np
@@ -4759,8 +4759,8 @@ def calculate_all_channels_at_date(end_date_dt, full_history_df, config, zigzag_
         # traceback.print_exc()
         return None, None
 ",,,,,,,,de2d3f7b1376659f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-6dbc73c3,markdown,fr,f57e472298424531,L'environnement QuantConnect est configuré et les données horaires BTCUSD sont téléchargées pour l'analyse multi-canal.,The QuantConnect environment is configured and the hourly BTCUSD data is downloaded for multi-channel analysis.,,,,,,,f57e472298424531,5a0745101873802c,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-b7957a76,code,fr,4ad6913ca3f7e58a,"# CELLULE 29 : Calcul des Snapshots Historiques (Révisée)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-6dbc73c3,markdown,fr,f57e472298424531,L'environnement QuantConnect est configuré et les données horaires BTCUSD sont téléchargées pour l'analyse multi-canal.,The QuantConnect environment is configured and the hourly BTCUSD data is downloaded for multi-channel analysis.,,,,,,,f57e472298424531,5a0745101873802c,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-b7957a76,code,fr,4ad6913ca3f7e58a,"# CELLULE 29 : Calcul des Snapshots Historiques (Révisée)
 
 import pandas as pd
 import numpy as np
@@ -4852,12 +4852,12 @@ print(""\nCalcul des snapshots terminé."")
 successful_channel_calcs = sum(1 for r in snapshot_results.values() if r and r.get('channels') is not None)
 print(f""{successful_channel_calcs} / {len(snapshot_dates)} snapshots ont pu calculer au moins une partie des canaux."")
 ",,,,,,,,4ad6913ca3f7e58a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-9e84ab58,markdown,fr,553050437efafbba,"### 6.2. Analyse de Stabilité des Pivots (Optionnel)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-9e84ab58,markdown,fr,553050437efafbba,"### 6.2. Analyse de Stabilité des Pivots (Optionnel)
 
 Cette cellule analyse les résultats des snapshots (`snapshot_results`) pour quantifier la fréquence à laquelle les pivots définissant chaque ligne de canal (Macro, Méso, Micro - Support & Résistance) changent d'un snapshot à l'autre. Une faible fréquence de changement suggère une plus grande robustesse des canaux identifiés.","### 6.2. Pivot Stability Analysis (Optional)
 
 This cell analyzes the snapshot results (`snapshot_results`) to quantify how often the pivots defining each channel line (Macro, Meso, Micro - Support & Resistance) change from one snapshot to the next. A low frequency of change suggests greater robustness of the identified channels.",,,,,,,553050437efafbba,6f7613fe8a10f317,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-fa79f27d,code,fr,6fadf489a28f131e,"# CELLULE 29b (Nouvelle) : Analyse de la Stabilité des Pivots Définissant les Canaux
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-fa79f27d,code,fr,6fadf489a28f131e,"# CELLULE 29b (Nouvelle) : Analyse de la Stabilité des Pivots Définissant les Canaux
 
 import pandas as pd
 
@@ -4916,7 +4916,7 @@ else:
 
     else:
         print(""Impossible de générer les données de stabilité."")",,,,,,,,6fadf489a28f131e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-dcb0de31,markdown,fr,b71528e6ea88a9da,"### 6.3. Visualisation des Snapshots (Configuration Cible)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-dcb0de31,markdown,fr,b71528e6ea88a9da,"### 6.3. Visualisation des Snapshots (Configuration Cible)
 
 Ce graphique présente les résultats de l'analyse temporelle (basée sur `final_config`) sous forme de grille de sous-graphiques (subplots).
 
@@ -4945,7 +4945,7 @@ This chart presents the results of the temporal analysis (based on `final_config
 *   Each subplot **automatically zooms** in on a time window and price range defined by the **pivots of the Meso and Micro channels** (if available, otherwise Macro) calculated for that specific snapshot, to better visualize the recent structure.
 
 Allows observing how the hierarchical structure (calculated with `final_config`) has **evolved over time**.",,,,,,,b71528e6ea88a9da,4e2157fc72d4bd48,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-bac6f11a,code,fr,d09db38319759005,"# CELLULE 30 (MODIFIÉE) : Visualisation 2D Snapshots - Zoom Meso/Micro
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-bac6f11a,code,fr,d09db38319759005,"# CELLULE 30 (MODIFIÉE) : Visualisation 2D Snapshots - Zoom Meso/Micro
 
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -5129,7 +5129,7 @@ else:
             for i_annot, annot in enumerate(fig.layout.annotations):
                  if i_annot < n_snapshots_to_plot: annot.update(font=dict(size=9))
             fig.show()",,,,,,,,d09db38319759005,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-3fa9e682,markdown,fr,8364d453b99539b1,"### 6.4. Visualisation des Snapshots (Configurations Multiples)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-3fa9e682,markdown,fr,8364d453b99539b1,"### 6.4. Visualisation des Snapshots (Configurations Multiples)
 
 Similaire à la visualisation précédente, mais cette cellule génère une grille de snapshots **pour plusieurs configurations de canaux sélectionnées** (définies par `indices_configs_snapshots`).
 
@@ -5138,7 +5138,7 @@ Cela permet de comparer directement comment différentes configurations de `wp`/
 Similar to the previous visualization, but this cell generates a grid of snapshots **for several selected channel configurations** (defined by `indices_configs_snapshots`).
 
 This makes it possible to directly compare how different `wp`/`rpf` configurations would have influenced the perceived historical evolution of the channels. Each configuration generates its own complete snapshot chart. The zoom is also based on the Meso/Micro pivots (or Macro as a fallback) for each snapshot of each configuration.",,,,,,,8364d453b99539b1,96ad1ed36273ee20,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-fe5736d3,code,fr,93e2f3450c011374,"# CELLULE 30b (MODIFIÉE) : Affichage Snapshots pour Plusieurs Configs - Zoom Meso/Micro
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-fe5736d3,code,fr,93e2f3450c011374,"# CELLULE 30b (MODIFIÉE) : Affichage Snapshots pour Plusieurs Configs - Zoom Meso/Micro
 
 import pandas as pd
 import numpy as np
@@ -5327,7 +5327,7 @@ for config_idx in indices_configs_snapshots:
 
 print(""\n--- Visualisation des snapshots pour les configurations sélectionnées terminée ---"")
 ",,,,,,,,93e2f3450c011374,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-992d4075,markdown,fr,de5c116a63cd1a39,"## 7. Backtesting (Exemple Simplifié)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-992d4075,markdown,fr,de5c116a63cd1a39,"## 7. Backtesting (Exemple Simplifié)
 
 Après avoir développé et analysé la construction des canaux multi-échelles, cette section présente un exemple **simplifié** de backtesting d'une stratégie de trading qui tente d'exploiter ces canaux.
 
@@ -5348,7 +5348,7 @@ After developing and analyzing the construction of multi-scale channels, this se
 1.  Define a basic configuration for the strategy (which channels to use, simple risk parameters).
 2.  Implement a \""manual\"" simulation loop to test the general idea on **several *channel construction* configurations**.
 3.  Compare the performance (equity curves) resulting from the use of different channel configurations within the same simplistic trading logic.",,,,,,,de5c116a63cd1a39,bb94182de2579680,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-c96189e6,markdown,fr,2a2ab0b19b9f9eae,"### 7.1. Configuration de la Simulation
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-c96189e6,markdown,fr,2a2ab0b19b9f9eae,"### 7.1. Configuration de la Simulation
 
 Ces cellules définissent les paramètres utilisés dans la boucle de simulation simplifiée.
 
@@ -5383,7 +5383,7 @@ These cells define the parameters used in the simplified simulation loop.
 *   **`simulation_results`:** Initializes a dictionary to store the results (equity curve, trades) of each simulation.
 
 **Important:** The simulation iterates over `configs_to_simulate`, using each configuration to recalculate the channels *and* apply the *same* simplistic trading logic (`strategy_params`). This compares the impact of *channel construction* on the result, not different *trading strategies*.",,,,,,,2a2ab0b19b9f9eae,1849cabb2984d137,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-460ae725,code,fr,7be49f2954f21415,"# CELLULE 21 : Configuration Stratégie
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-460ae725,code,fr,7be49f2954f21415,"# CELLULE 21 : Configuration Stratégie
 
 # --- Paramètres de Construction des Canaux ---
 # Utiliser la configuration finale déterminée précédemment
@@ -5428,8 +5428,8 @@ algo_configuration = {
 }
 
 print(""Configuration de l'algorithme de stratégie définie."")",,,,,,,,7be49f2954f21415,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-38972e5f,markdown,fr,0942da396346c814,Sélection des Configurations à Simuler.,Selection of Configurations to Simulate,,,,,,,0942da396346c814,6e273cd4474cfd3b,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-d00b9e88,code,fr,ea48ed7e3cdb17e7,"# CELLULE 21b : Sélection des Configurations à Simuler
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-38972e5f,markdown,fr,0942da396346c814,Sélection des Configurations à Simuler.,Selection of Configurations to Simulate,,,,,,,0942da396346c814,6e273cd4474cfd3b,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-d00b9e88,code,fr,ea48ed7e3cdb17e7,"# CELLULE 21b : Sélection des Configurations à Simuler
 
 # Choisir les index des configurations à tester depuis 'configurations_to_explore'
 # Exemple : l'originale (6) et une alternative (12)
@@ -5455,7 +5455,7 @@ print(f""Configurations sélectionnées pour la simulation comparative : {labels
 
 # Stockage des résultats de simulation par config
 simulation_results = {}",,,,,,,,ea48ed7e3cdb17e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-5bc203b8,markdown,fr,35cc3757f6264c89,"### 7.2. Exécution de la Simulation Comparative
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-5bc203b8,markdown,fr,35cc3757f6264c89,"### 7.2. Exécution de la Simulation Comparative
 
 Cette cellule exécute la boucle de simulation pour chacune des configurations de *construction de canaux* sélectionnées dans `configs_to_simulate`.
 
@@ -5504,7 +5504,7 @@ This cell runs the simulation loop for each of the *channel construction* config
 3.  **Result Storage:** Stores the equity curve, trades, final equity, and config used in `simulation_results`.
 
 **Note:** “Manual” simulation without all the `QCAlgorithm` features.",,,,,,,35cc3757f6264c89,5bf52bfce12dc1b4,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-1b50d80b,code,fr,fc35860fec7242cf,"# --- AJOUT : Définition de la fonction manquante ---
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-1b50d80b,code,fr,fc35860fec7242cf,"# --- AJOUT : Définition de la fonction manquante ---
 def calculate_channels_for_simulation(current_sim_time, full_history_df, lookback_days, zigzag_threshold, config):
     """"""
     Calcule les pivots et canaux pour la simulation à un temps donné.
@@ -5613,8 +5613,8 @@ def calculate_channels_for_simulation(current_sim_time, full_history_df, lookbac
         # traceback.print_exc() # Décommenter pour le debug
         return None
 # --- FIN AJOUT ---",,,,,,,,fc35860fec7242cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-c960c9dd,markdown,fr,2fe13f625150a277,"La simulation des stratégies de canal (Macro, Méso, Micro) est exécutée sur les données historiques BTC pour comparer les performances.","The simulation of channel strategies (Macro, Meso, Micro) is run on historical BTC data to compare performance.",,,,,,,2fe13f625150a277,9fe9a874bdc544bd,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-3c1147cd,code,fr,7bc4c231fdca6437,"# CELLULE 31 & 32 combinée : Boucle de Simulation pour Plusieurs Configurations
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-c960c9dd,markdown,fr,2fe13f625150a277,"La simulation des stratégies de canal (Macro, Méso, Micro) est exécutée sur les données historiques BTC pour comparer les performances.","The simulation of channel strategies (Macro, Meso, Micro) is run on historical BTC data to compare performance.",,,,,,,2fe13f625150a277,9fe9a874bdc544bd,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-3c1147cd,code,fr,7bc4c231fdca6437,"# CELLULE 31 & 32 combinée : Boucle de Simulation pour Plusieurs Configurations
 
 import pandas as pd
 import numpy as np
@@ -5834,7 +5834,7 @@ for config_to_test in tqdm(configs_to_simulate, desc=""Simulating Configs""):
 
 # --- Fin de la Boucle sur les Configurations ---
 print(""\n--- Toutes les simulations sont terminées ---"")",,,,,,,,7bc4c231fdca6437,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-9939f57c,markdown,fr,ac308c89c34b86b4,"### 7.3. Analyse Comparative des Résultats de Simulation
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-9939f57c,markdown,fr,ac308c89c34b86b4,"### 7.3. Analyse Comparative des Résultats de Simulation
 
 Cette cellule analyse et visualise les résultats stockés dans `simulation_results`.
 
@@ -5859,7 +5859,7 @@ This cell analyzes and visualizes the results stored in `simulation_results`.
 2.  **Comparative Chart:** Plots the equity curves of all simulations on a single `matplotlib` chart, with the configuration and final equity in the legend.
 
 Allows a visual comparison of which *channel construction* configuration may have led to better results with the *simplistic* trading logic used.",,,,,,,ac308c89c34b86b4,918619a46156de55,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-d7e8ec9e,code,fr,9e524ca604286c3c,"# CELLULE 33 : Analyse Comparative des Simulations
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-d7e8ec9e,code,fr,9e524ca604286c3c,"# CELLULE 33 : Analyse Comparative des Simulations
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -5899,8 +5899,8 @@ else:
     ax.grid(True)
     plt.tight_layout()
     plt.show()",,,,,,,,9e524ca604286c3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-f1c50a36,markdown,fr,0082678255b1a41d,Définition des stratégies (chromosomes) à tester : action_bounce_long et action_breakout avec stop_loss_pct et target_rr_ratio.,Definition of the strategies (chromosomes) to test: action_bounce_long and action_breakout with stop_loss_pct and target_rr_ratio.,,,,,,,0082678255b1a41d,924cc251c4f93b35,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-5f0eee34,code,fr,35a61dc9715bf98b,"# Définition des Stratégies à Tester
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-f1c50a36,markdown,fr,0082678255b1a41d,Définition des stratégies (chromosomes) à tester : action_bounce_long et action_breakout avec stop_loss_pct et target_rr_ratio.,Definition of the strategies (chromosomes) to test: action_bounce_long and action_breakout with stop_loss_pct and target_rr_ratio.,,,,,,,0082678255b1a41d,924cc251c4f93b35,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-5f0eee34,code,fr,35a61dc9715bf98b,"# Définition des Stratégies à Tester
 
 import pandas as pd
 import numpy as np
@@ -6058,8 +6058,8 @@ if 'final_config' not in locals():
     raise NameError(""La configuration de canaux 'final_config' n'a pas été définie ou sélectionnée."")
 fixed_channel_config = final_config
 print(f""Utilisation de la configuration de canaux fixe : '{fixed_channel_config.get('label', 'N/A')}'"")",,,,,,,,35a61dc9715bf98b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-a55df24d,markdown,fr,3febaea88c4a6f76,Définition des fonctions auxiliaires get_channel_value_at_time et simulate_trade pour la simulation de stratégie.,Definition of the helper functions get_channel_value_at_time and simulate_trade for strategy simulation.,,,,,,,3febaea88c4a6f76,c03db96aa3232fff,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-9b30c5ce,code,fr,bff957173d519df4,"# CELLULE HELPER (Mise à jour pour inclure channel_trend)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-a55df24d,markdown,fr,3febaea88c4a6f76,Définition des fonctions auxiliaires get_channel_value_at_time et simulate_trade pour la simulation de stratégie.,Definition of the helper functions get_channel_value_at_time and simulate_trade for strategy simulation.,,,,,,,3febaea88c4a6f76,c03db96aa3232fff,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-9b30c5ce,code,fr,bff957173d519df4,"# CELLULE HELPER (Mise à jour pour inclure channel_trend)
 
 import pandas as pd
 import numpy as np
@@ -6164,8 +6164,8 @@ def apply_fees(order, symbol_security, fee_model):
 
 print(""Fonctions helper (avec check_conditions mis à jour) définies."")
 ",,,,,,,,bff957173d519df4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-cd0e06d9,markdown,fr,c437632040a6e6b8,La performance HODL est calculée comme benchmark et la boucle principale de simulation multi-stratégies est lancée sur les canaux.,The HODL performance is calculated as a benchmark and the main multi-strategy simulation loop is launched on the channels.,,,,,,,c437632040a6e6b8,96690fa81d2016ed,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-890a6c1a,code,fr,9c01b7710eb5bfbe,"# CELLULE PRINCIPALE : Simulation des Stratégies sur Canaux Fixes (Révisée)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-cd0e06d9,markdown,fr,c437632040a6e6b8,La performance HODL est calculée comme benchmark et la boucle principale de simulation multi-stratégies est lancée sur les canaux.,The HODL performance is calculated as a benchmark and the main multi-strategy simulation loop is launched on the channels.,,,,,,,c437632040a6e6b8,96690fa81d2016ed,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-890a6c1a,code,fr,9c01b7710eb5bfbe,"# CELLULE PRINCIPALE : Simulation des Stratégies sur Canaux Fixes (Révisée)
 
 import pandas as pd
 import numpy as np
@@ -6488,8 +6488,8 @@ strategy_simulation_results = {} # Réinitialiser les résultats
 # # --- Fin de la Boucle sur les Stratégies ---
 # print(""\n--- Toutes les simulations de stratégies sont terminées ---"")
 ",,,,,,,,9c01b7710eb5bfbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-f2a82e2b,markdown,fr,9b5982d8a11b73b4,Les stratégies candidates de trading par canal sont définies avec leurs règles d'entrée/sortie basées sur les niveaux Macro/Méso/Micro.,Candidate channel trading strategies are defined with their entry/exit rules based on Macro/Meso/Micro levels.,,,,,,,9b5982d8a11b73b4,474ebd3079f4d64a,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-220386a5,code,fr,98cbca168b29477b,"# # CELLULE D'ANALYSE : Analyse Comparative des Simulations par Stratégie
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-f2a82e2b,markdown,fr,9b5982d8a11b73b4,Les stratégies candidates de trading par canal sont définies avec leurs règles d'entrée/sortie basées sur les niveaux Macro/Méso/Micro.,Candidate channel trading strategies are defined with their entry/exit rules based on Macro/Meso/Micro levels.,,,,,,,9b5982d8a11b73b4,474ebd3079f4d64a,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-220386a5,code,fr,98cbca168b29477b,"# # CELLULE D'ANALYSE : Analyse Comparative des Simulations par Stratégie
 
 # import matplotlib.pyplot as plt
 # import pandas as pd
@@ -6548,8 +6548,8 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-Mult
 #     else:
 #         print(""\nAucune courbe d'équité à tracer."")
 ",,,,,,,,98cbca168b29477b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-873b96d1,markdown,fr,ff855d4b6e84c136,Le helper de simulation est mis à jour pour inclure la variable `channel_trend` nécessaire aux calculs de signal multi-canal.,The simulation helper is updated to include the `channel_trend` variable required for multi-channel signal calculations.,,,,,,,ff855d4b6e84c136,ae60a0c4801268c5,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-7dc1ff86,code,fr,b3bdf456c4670196,"# CELLULE 1 (RÉVISÉE) : Espace Paramétrique pour la Génération de Stratégies
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-873b96d1,markdown,fr,ff855d4b6e84c136,Le helper de simulation est mis à jour pour inclure la variable `channel_trend` nécessaire aux calculs de signal multi-canal.,The simulation helper is updated to include the `channel_trend` variable required for multi-channel signal calculations.,,,,,,,ff855d4b6e84c136,ae60a0c4801268c5,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-7dc1ff86,code,fr,b3bdf456c4670196,"# CELLULE 1 (RÉVISÉE) : Espace Paramétrique pour la Génération de Stratégies
 
 import itertools
 
@@ -6597,8 +6597,8 @@ print(f""Nombre total de combinaisons brutes générées avec l'espace révisé 
 # --- Stockage pour les stratégies générées ---
 generated_strategies = []
 ",,,,,,,,b3bdf456c4670196,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-682af53b,markdown,fr,d9ec5c7bd547c0bf,La simulation principale est lancée pour évaluer chaque stratégie de canal sur l'historique BTC avec la configuration finale retenue.,The main simulation is run to evaluate each channel strategy on the BTC history with the final selected configuration.,,,,,,,d9ec5c7bd547c0bf,3371d05359c1e3ec,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-f4638ca3,code,fr,ba40b11f60c8bf7a,"# CELLULE NOUVELLE : Fonction pour Créer une Stratégie (Chromosome) depuis les Paramètres
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-682af53b,markdown,fr,d9ec5c7bd547c0bf,La simulation principale est lancée pour évaluer chaque stratégie de canal sur l'historique BTC avec la configuration finale retenue.,The main simulation is run to evaluate each channel strategy on the BTC history with the final selected configuration.,,,,,,,d9ec5c7bd547c0bf,3371d05359c1e3ec,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-f4638ca3,code,fr,ba40b11f60c8bf7a,"# CELLULE NOUVELLE : Fonction pour Créer une Stratégie (Chromosome) depuis les Paramètres
 
 print(""Définition de la fonction de création de stratégie..."")
 
@@ -6706,8 +6706,8 @@ def create_strategy_from_params(param_combination, param_keys):
 
 print(""Fonction de création de stratégie définie."")
 ",,,,,,,,ba40b11f60c8bf7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-b88a6b20,markdown,fr,9541c025ecaff0aa,Définition de create_strategy_from_params pour convertir un chromosome DEAP en configuration de stratégie de canal.,Definition of create_strategy_from_params to convert a DEAP chromosome into a channel strategy configuration.,,,,,,,9541c025ecaff0aa,3f48fa18733b895b,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-08f00ee5,code,fr,3380d4220ce78365,"# CELLULE 3 (MODIFIÉE) : Génération et Filtrage/Échantillonnage des Stratégies
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-b88a6b20,markdown,fr,9541c025ecaff0aa,Définition de create_strategy_from_params pour convertir un chromosome DEAP en configuration de stratégie de canal.,Definition of create_strategy_from_params to convert a DEAP chromosome into a channel strategy configuration.,,,,,,,9541c025ecaff0aa,3f48fa18733b895b,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-08f00ee5,code,fr,3380d4220ce78365,"# CELLULE 3 (MODIFIÉE) : Génération et Filtrage/Échantillonnage des Stratégies
 
 import random # Importer random pour l'échantillonnage
 
@@ -6755,8 +6755,8 @@ if strategies_to_test:
 else:
     print(""\nWARN: Aucune stratégie sélectionnée pour la simulation."")
 ",,,,,,,,3380d4220ce78365,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-68b8971e,markdown,fr,73d3e3e75043e51c,"L'espace paramétrique des stratégies de canal est défini (ratio risque/récompense, type de sortie) pour l'exploration par échantillonnage.","The parameter space of channel strategies is defined (risk/reward ratio, exit type) for sampling-based exploration.",,,,,,,73d3e3e75043e51c,316596b95b1741d4,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-e211b53b,code,fr,82c616306fda29cc,"# # CELLULE PRINCIPALE : Simulation des Stratégies Générées (CORRIGÉE pour NameError)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-68b8971e,markdown,fr,73d3e3e75043e51c,"L'espace paramétrique des stratégies de canal est défini (ratio risque/récompense, type de sortie) pour l'exploration par échantillonnage.","The parameter space of channel strategies is defined (risk/reward ratio, exit type) for sampling-based exploration.",,,,,,,73d3e3e75043e51c,316596b95b1741d4,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-e211b53b,code,fr,82c616306fda29cc,"# # CELLULE PRINCIPALE : Simulation des Stratégies Générées (CORRIGÉE pour NameError)
 
 # import pandas as pd
 # import numpy as np
@@ -6944,8 +6944,8 @@ if loop_bars_all.empty:
 # # --- Fin Boucle Stratégies ---
 # print(f""\n--- Simulation terminée pour {len(strategy_simulation_results)} stratégies ---"")
 ",,,,,,,,82c616306fda29cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-a43fab4c,markdown,fr,17e5c9da73c3325c,La fonction de création des chromosomes de stratégie est définie pour transformer les paramètres en règles de trading exécutables.,The function for creating strategy chromosomes is defined to transform parameters into executable trading rules.,,,,,,,17e5c9da73c3325c,eeed7abf4a67bece,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-3eb96d38,code,fr,9891bd5571faa3f7,"# # CELLULE D'ANALYSE : Analyse Comparative des Stratégies Générées
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-a43fab4c,markdown,fr,17e5c9da73c3325c,La fonction de création des chromosomes de stratégie est définie pour transformer les paramètres en règles de trading exécutables.,The function for creating strategy chromosomes is defined to transform parameters into executable trading rules.,,,,,,,17e5c9da73c3325c,eeed7abf4a67bece,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-3eb96d38,code,fr,9891bd5571faa3f7,"# # CELLULE D'ANALYSE : Analyse Comparative des Stratégies Générées
 
 # import matplotlib.pyplot as plt
 # import pandas as pd
@@ -7039,8 +7039,8 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-Mult
 #     else:
 #         print(""Aucun résultat de simulation de stratégie à afficher."")
 ",,,,,,,,9891bd5571faa3f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-e1865094,markdown,fr,327011e8952c305e,"Configuration du framework DEAP : création des types Individual/Fitness et enregistrement des opérateurs (mutation, croisement, sélection).","Configuration of the DEAP framework: creation of the Individual/Fitness types and registration of the operators (mutation, crossover, selection).",,,,,,,327011e8952c305e,7848df5c2a6d9494,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-b65529ae,code,fr,86b906f1b09189f0,"# CELLULE GA-1 : Setup de l'Algorithme Génétique avec DEAP (CORRIGÉE v2 + LOGGING)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-e1865094,markdown,fr,327011e8952c305e,"Configuration du framework DEAP : création des types Individual/Fitness et enregistrement des opérateurs (mutation, croisement, sélection).","Configuration of the DEAP framework: creation of the Individual/Fitness types and registration of the operators (mutation, crossover, selection).",,,,,,,327011e8952c305e,7848df5c2a6d9494,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-b65529ae,code,fr,86b906f1b09189f0,"# CELLULE GA-1 : Setup de l'Algorithme Génétique avec DEAP (CORRIGÉE v2 + LOGGING)
 
 import random
 import numpy as np
@@ -7295,8 +7295,8 @@ toolbox.register(""mutate"", mutate_individual, indpb=0.1)
 toolbox.register(""select"", tools.selTournament, tournsize=3)
 
 logger.info(""Configuration DEAP (corrigée v2 avec logging) terminée."")",,,,,,,,86b906f1b09189f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-6a6a24d1,markdown,fr,3f83cae7e77d72ca,"Exécution de l'algorithme génétique DEAP (POPULATION_SIZE=50, GENERATIONS=20) avec logging pour optimiser les paramètres de canal ZigZag sur BTC.","Execution of the DEAP genetic algorithm (POPULATION_SIZE=50, GENERATIONS=20) with logging to optimize ZigZag channel parameters on BTC.",,,,,,,3f83cae7e77d72ca,cdfbadd57c6ed959,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-590e9d6e,code,fr,fc4f8b8baf7c2fd1,"# CELLULE GA-2 : Exécution de l'Algorithme Génétique (Avec Logging)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-6a6a24d1,markdown,fr,3f83cae7e77d72ca,"Exécution de l'algorithme génétique DEAP (POPULATION_SIZE=50, GENERATIONS=20) avec logging pour optimiser les paramètres de canal ZigZag sur BTC.","Execution of the DEAP genetic algorithm (POPULATION_SIZE=50, GENERATIONS=20) with logging to optimize ZigZag channel parameters on BTC.",,,,,,,3f83cae7e77d72ca,cdfbadd57c6ed959,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-590e9d6e,code,fr,fc4f8b8baf7c2fd1,"# CELLULE GA-2 : Exécution de l'Algorithme Génétique (Avec Logging)
 
 logger.info(""Lancement de l'algorithme génétique..."")
 memoization_cache.clear() # Vider le cache avant une nouvelle exécution
@@ -7348,8 +7348,8 @@ else:
 # Vider le cache après l'exécution
 memoization_cache.clear()
 logger.debug(""Cache de fitness vidé."")",,,,,,,,fc4f8b8baf7c2fd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-58bbc426,markdown,fr,1b6d2b0b374374de,L'algorithme génétique DEAP est exécuté pour optimiser les paramètres de la stratégie de canal multi-échelle sur les données BTC.,The DEAP genetic algorithm is run to optimize the parameters of the multi-scale channel strategy on the BTC data.,,,,,,,1b6d2b0b374374de,7051002e87fc4539,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb,cell-e36fe622,code,fr,459e330ecf80cdec,"# CELLULE GA-3 : Analyse des Résultats de l'AG (CORRIGÉE - Erreur action_details)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-58bbc426,markdown,fr,1b6d2b0b374374de,L'algorithme génétique DEAP est exécuté pour optimiser les paramètres de la stratégie de canal multi-échelle sur les données BTC.,The DEAP genetic algorithm is run to optimize the parameters of the multi-scale channel strategy on the BTC data.,,,,,,,1b6d2b0b374374de,7051002e87fc4539,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb,cell-e36fe622,code,fr,459e330ecf80cdec,"# CELLULE GA-3 : Analyse des Résultats de l'AG (CORRIGÉE - Erreur action_details)
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
@@ -8810,15 +8810,15 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-F
 - **Add a 3rd alpha**: RSI<30 mean-reversion on oversold sectors — decoupled from momentum, complementary to the defensive sleeve.
 - **Adaptive circuit breaker**: dynamic threshold 15% in bull, 20% in bear (avoids false triggers in turbulent regimes).
 - **Reference OOS backtest**: compare the main.py results (QC Cloud 2015-2024) to the §5 proxy to quantify the cost of the simplification.",,,,,,,b0b980dbe4bd6a0a,a5e93bc2e4d062ea,,,,,,,b0b980dbe4bd6a0a,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,deepresearch-interp-data,markdown,fr,eb7391b18e56944c,"**Lecture des sorties.** L'univers charge 9 ETF sectoriels couvrant ~15 ans de cotation (3804 jours de VIX). Les `hit` du cache confirment que la trajectoire est figée : le notebook est reproductible. Notons que `XLI` (Industrials) apparaît dans la liste de téléchargement de la prose mais pas dans l'univers final des 9 — l'univers effectif est XLK/XLF/XLV/XLY/XLP/XLE/XLB/XLU/XLRE, soit la décomposition Sector SPDR canonique. C'est un point à garder en tête pour l'interprétation : le signal momentum porte sur ces 9 rotateurs, pas sur un panier plus large.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,deepresearch-interp-data,markdown,fr,eb7391b18e56944c,"**Lecture des sorties.** L'univers charge 9 ETF sectoriels couvrant ~15 ans de cotation (3804 jours de VIX). Les `hit` du cache confirment que la trajectoire est figée : le notebook est reproductible. Notons que `XLI` (Industrials) apparaît dans la liste de téléchargement de la prose mais pas dans l'univers final des 9 — l'univers effectif est XLK/XLF/XLV/XLY/XLP/XLE/XLB/XLU/XLRE, soit la décomposition Sector SPDR canonique. C'est un point à garder en tête pour l'interprétation : le signal momentum porte sur ces 9 rotateurs, pas sur un panier plus large.
 ","**Reading the outputs.** The universe loads 9 sector ETFs covering ~15 years of quotes (3,804 days of VIX). The cache `hit`s confirm the trajectory is frozen: the notebook is reproducible. Note that `XLI` (Industrials) appears in the prose's download list but not in the final 9-ETF universe — the effective universe is XLK/XLF/XLV/XLY/XLP/XLE/XLB/XLU/XLRE, the canonical Sector SPDR decomposition. Keep this in mind for interpretation: the momentum signal applies to these 9 rotators, not to a broader basket.",,,,,,,eb7391b18e56944c,70a736aa231c533e,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,deepresearch-interp-vix,markdown,fr,0d20c56000abf6d8,"**Lecture des statistiques VIX.** La distribution est **asymétrique à droite** : moyenne 18.36, médiane 16.59 — l'écart signale une longue queue de valeurs hautes (crises). Le percentile 90 à 27.02 et les jours au-dessus de 30 (6.4 % seulement) montrent que le régime extrême est rare mais marqué. Deux conséquences pour le calibrage du filtre : (1) un seuil absolu de 25 filtre ~29.2 % des jours (au-dessus de la moyenne), ce qui est **beaucoup** pour un filtre défensif ; (2) un seuil de 35 ne filtre que les ~6 % de jours de panique franche. Le grid search tranchera lequel des deux protège réellement le Sharpe — l'intuition « filtrer plus = plus sûr » n'est pas garantie, car chaque jour filtré est aussi un rebond manqué.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,deepresearch-interp-vix,markdown,fr,0d20c56000abf6d8,"**Lecture des statistiques VIX.** La distribution est **asymétrique à droite** : moyenne 18.36, médiane 16.59 — l'écart signale une longue queue de valeurs hautes (crises). Le percentile 90 à 27.02 et les jours au-dessus de 30 (6.4 % seulement) montrent que le régime extrême est rare mais marqué. Deux conséquences pour le calibrage du filtre : (1) un seuil absolu de 25 filtre ~29.2 % des jours (au-dessus de la moyenne), ce qui est **beaucoup** pour un filtre défensif ; (2) un seuil de 35 ne filtre que les ~6 % de jours de panique franche. Le grid search tranchera lequel des deux protège réellement le Sharpe — l'intuition « filtrer plus = plus sûr » n'est pas garantie, car chaque jour filtré est aussi un rebond manqué.
 ","**Reading the VIX statistics.** The distribution is **right-skewed**: mean 18.36, median 16.59 — the gap signals a long tail of high values (crises). The 90th percentile at 27.02 and the days above 30 (only 6.4%) show that the extreme regime is rare but marked. Two consequences for calibrating the filter: (1) an absolute threshold of 25 filters ~29.2% of days (above the mean), which is **a lot** for a defensive filter; (2) a threshold of 35 only filters the ~6% of outright panic days. The grid search will decide which of the two actually protects the Sharpe — the intuition ""filter more = safer"" is not guaranteed, because every filtered day is also a missed rebound.",,,,,,,0d20c56000abf6d8,9acac5904e546b14,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,deepresearch-interp-momentum,markdown,fr,b50b444cb4593bf9,"**Lecture des scores momentum.** À la date la plus récente, XLF (Financials) et XLY (Consumer Discretionary) dominent (1.55, 1.52), tandis que XLV (Healthcare) est négatif (-0.29) — une carte typique de régime *risk-on* où les valeurs cycliques mènent et les défensives décrochent. Le tableau de fréquence est plus instructif : Utilities arrive en tête (650 occurrences dans le top), devant Technology (640). C'est **contre-intuitif** pour une stratégie « momentum » (Utilities = défensif), et c'est précisément le signal que le momentum sectoriels capture mal seul : la persistance dépend du régime. C'est un argument pour le *dual momentum* (relatif + absolu) — le relatif seul raterait pourquoi Utilities, peu volatil, persiste si souvent.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,deepresearch-interp-momentum,markdown,fr,b50b444cb4593bf9,"**Lecture des scores momentum.** À la date la plus récente, XLF (Financials) et XLY (Consumer Discretionary) dominent (1.55, 1.52), tandis que XLV (Healthcare) est négatif (-0.29) — une carte typique de régime *risk-on* où les valeurs cycliques mènent et les défensives décrochent. Le tableau de fréquence est plus instructif : Utilities arrive en tête (650 occurrences dans le top), devant Technology (640). C'est **contre-intuitif** pour une stratégie « momentum » (Utilities = défensif), et c'est précisément le signal que le momentum sectoriels capture mal seul : la persistance dépend du régime. C'est un argument pour le *dual momentum* (relatif + absolu) — le relatif seul raterait pourquoi Utilities, peu volatil, persiste si souvent.
 ","**Reading the momentum scores.** At the most recent date, XLF (Financials) and XLY (Consumer Discretionary) dominate (1.55, 1.52), while XLV (Healthcare) is negative (-0.29) — a typical *risk-on* regime map where cyclicals lead and defensives lag. The frequency table is more instructive: Utilities come out on top (650 occurrences in the top), ahead of Technology (640). This is **counter-intuitive** for a ""momentum"" strategy (Utilities = defensive), and it is precisely the signal that sector momentum alone captures poorly: persistence depends on the regime. This is an argument for *dual momentum* (relative + absolute) — relative alone would miss why low-volatility Utilities persist so often.",,,,,,,b50b444cb4593bf9,bb34f73fd1563cd5,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,deepresearch-interp-backtest,markdown,fr,fca89f1f06e6545d,"**Lecture de la baseline.** Sharpe 1.653 est un point de départ solide. Le signal d'alarme est le **drawdown de -120.7 %** : avec un levier de 1.5, la stratégie a perdu à un creux plus que la totalité du capital non levé. Concrètement, un investisseur ayant mis 100 $ aurait vu le levier le pousser en territoire de *margin call* avant le rebond. Un drawdown > 100 % n'est pas un détail de présentation — c'est la signature d'une stratégie **non-survivable** à ce levier. C'est la première chose que l'optimisation doit corriger (en réduisant le levier ou la concentration), avant même de chercher à monter le Sharpe. Un Sharpe de 1.65 qui tue son porteur en route n'est pas un résultat investissable.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,deepresearch-interp-backtest,markdown,fr,fca89f1f06e6545d,"**Lecture de la baseline.** Sharpe 1.653 est un point de départ solide. Le signal d'alarme est le **drawdown de -120.7 %** : avec un levier de 1.5, la stratégie a perdu à un creux plus que la totalité du capital non levé. Concrètement, un investisseur ayant mis 100 $ aurait vu le levier le pousser en territoire de *margin call* avant le rebond. Un drawdown > 100 % n'est pas un détail de présentation — c'est la signature d'une stratégie **non-survivable** à ce levier. C'est la première chose que l'optimisation doit corriger (en réduisant le levier ou la concentration), avant même de chercher à monter le Sharpe. Un Sharpe de 1.65 qui tue son porteur en route n'est pas un résultat investissable.
 ","**Reading the baseline.** A Sharpe of 1.653 is a solid starting point. The alarm signal is the **-120.7% drawdown**: with 1.5x leverage, the strategy lost at its trough more than the entire unlevered capital. Concretely, an investor who put in $100 would have been pushed into *margin call* territory by the leverage before the rebound. A drawdown > 100% is not a presentation detail — it is the signature of a strategy that is **not survivable** at this leverage. This is the first thing the optimization must fix (by reducing leverage or concentration), before even trying to raise the Sharpe. A 1.65 Sharpe that kills its holder along the way is not an investable result.",,,,,,,fca89f1f06e6545d,d00c601cc88f310a,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb,deepresearch-interp-gridsearch,markdown,fr,c31ca88cb2cb3399,"**Lecture du grid search.** Les 15 meilleures combinaisons dessinent un motif lisible :
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb,deepresearch-interp-gridsearch,markdown,fr,c31ca88cb2cb3399,"**Lecture du grid search.** Les 15 meilleures combinaisons dessinent un motif lisible :
 
 - **LevierSharpe-invariant** : les 4 premières lignes (levier 1.0 à 2.0) partagent le même Sharpe (2.016) et le même drawdown. Le levier ne crée pas de valeur ajustée du risque — il scale rendement et volatilité de pair. C'est la propriété fondamentale du levier en marché efficient, et elle dit que **le « bon » levier est un choix de tolérance, pas une variable à optimiser**.
 - **Lookback 90 > 126** : le signal momentum sectoriel vit plus court que le canon 6-mois. Le paramètre par défaut de la baseline n'était pas optimal.
@@ -8834,11 +8834,11 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Mome
 - **VIX threshold = 35**: the filter is best left almost inactive. On this sample, filtering costs more than it protects.
 
 **Caveat**: the displayed drawdown (~-6%) for ~3720x cumulative return is **mechanically suspect**. To be reconciled with the baseline before deployment.",,,,,,,c31ca88cb2cb3399,84dd9599ecea9892,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,robustness-fr-interp-3,markdown,fr,3bc1c94e7980e61d,"**Lecture des régimes.** L'échantillon couvre 410 semaines hebdomadaires. Les premières valeurs de momentum hebdomadaire montrent la structure attendue : des rendements sectoriels divergents (XLK +2.3 %, XLV +3.1 % sur une même semaine de juillet 2018) — c'est cette divergence que la stratégie exploite en allouant aux secteurs les plus forts. LaNaN initiale correspond à la fenêtre de calcul du momentum (il faut quelques semaines pour établir le signal). Notons que la période 2018-2026 englobe **délibérément** le crash COVID (2020) et le bear market inflationniste (2022) : sans ces deux régimes hostiles, aucune conclusion de robustesse n'est possible.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,robustness-fr-interp-3,markdown,fr,3bc1c94e7980e61d,"**Lecture des régimes.** L'échantillon couvre 410 semaines hebdomadaires. Les premières valeurs de momentum hebdomadaire montrent la structure attendue : des rendements sectoriels divergents (XLK +2.3 %, XLV +3.1 % sur une même semaine de juillet 2018) — c'est cette divergence que la stratégie exploite en allouant aux secteurs les plus forts. LaNaN initiale correspond à la fenêtre de calcul du momentum (il faut quelques semaines pour établir le signal). Notons que la période 2018-2026 englobe **délibérément** le crash COVID (2020) et le bear market inflationniste (2022) : sans ces deux régimes hostiles, aucune conclusion de robustesse n'est possible.
 ","**Reading the regimes.** The sample covers 410 weekly observations. The first weekly momentum values show the expected structure: divergent sector returns (XLK +2.3%, XLV +3.1% in the same July 2018 week) — this divergence is what the strategy exploits by allocating to the strongest sectors. The initial NaNs correspond to the momentum computation window (it takes a few weeks to establish the signal). Note that the 2018-2026 period **deliberately** spans the COVID crash (2020) and the inflationary bear market (2022): without these two hostile regimes, no robustness conclusion is possible.",,,,,,,3bc1c94e7980e61d,28f0087e321c497d,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,robustness-fr-interp-5,markdown,fr,a94cfb8f89df85c2,"**Le verdict du Sharpe réel.** Sur ~8 ans (2018-2026), le Sharpe tombe à **0.697** — contre **2.53** affiché sur les 7 mois de bull market. C'est une chute de **72 %**, exactement l'ordre de grandeur annoncé en intro (0.5-0.8 attendu). Le drawdown maximal grimpe à **-45.8 %** avec le levier 2x. La conclusion est tranchée : le Sharpe 2.53 n'était pas une performance de stratégie, c'était l'artifact d'une fenêtre choisie dans le seul régime favorable. `avg_sectors_selected: 6.1` indique aussi que la stratégie sélectionne en moyenne 6 secteurs sur 9 — une diversification large, pas la concentration top-2 du notebook d'optimisation. C'est cohérent avec un signal momentum plus diffus en régime réel qu'en optimisation in-sample.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,robustness-fr-interp-5,markdown,fr,a94cfb8f89df85c2,"**Le verdict du Sharpe réel.** Sur ~8 ans (2018-2026), le Sharpe tombe à **0.697** — contre **2.53** affiché sur les 7 mois de bull market. C'est une chute de **72 %**, exactement l'ordre de grandeur annoncé en intro (0.5-0.8 attendu). Le drawdown maximal grimpe à **-45.8 %** avec le levier 2x. La conclusion est tranchée : le Sharpe 2.53 n'était pas une performance de stratégie, c'était l'artifact d'une fenêtre choisie dans le seul régime favorable. `avg_sectors_selected: 6.1` indique aussi que la stratégie sélectionne en moyenne 6 secteurs sur 9 — une diversification large, pas la concentration top-2 du notebook d'optimisation. C'est cohérent avec un signal momentum plus diffus en régime réel qu'en optimisation in-sample.
 ","**The real-Sharpe verdict.** Over ~8 years (2018-2026), the Sharpe drops to **0.697** — versus **2.53** displayed over the 7 months of bull market. That is a **72%** collapse, exactly the order of magnitude announced in the intro (0.5-0.8 expected). The maximum drawdown climbs to **-45.8%** at 2x leverage. The conclusion is clear-cut: the 2.53 Sharpe was not strategy performance, it was the artifact of a window picked in the only favorable regime. `avg_sectors_selected: 6.1` also indicates that the strategy selects on average 6 sectors out of 9 — broad diversification, not the top-2 concentration of the optimization notebook. This is consistent with a more diffuse momentum signal in the live regime than in in-sample optimization.",,,,,,,a94cfb8f89df85c2,7bde3c3c3206c28c,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,robustness-fr-interp-7,markdown,fr,412293ff936bd033,"**Lecture de la sensibilité par régime.** Le tableau confirme trois faits décisifs :
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,robustness-fr-interp-7,markdown,fr,412293ff936bd033,"**Lecture de la sensibilité par régime.** Le tableau confirme trois faits décisifs :
 
 1. **Le Sharpe est invariant au levier dans chaque régime** — 0.35 partout en Bull 2015-2019, 2.45 partout en Recovery 2021, -0.08 partout en COVID et Bear 2022. Le levier ne crée **jamais** de valeur ajustée du risque : il scale rendement et volatilité de pair. C'est la propriété mathématique fondamentale du levier, et elle dit que tout « Sharpe optimal » trouvé en balayant le levier est une illusion d'optimiseur.
 2. **Le drawdown, lui, n'est pas invariant** — il explose avec le levier : Bull -19.8 % → -36.4 %, Bear 2022 -25.4 % → **-45.8 %**. C'est le coût caché du levier : il ne change pas l'espérance, il change la **survivabilité**. Un drawdown de -45.8 % à levier 2x signifie qu'un investisseur à 100 $ est passé à 54 $ au creux — s'il a abandonné là (et la plupart le font), il a cristallisé la perte avant le rebond.
@@ -8852,7 +8852,7 @@ Le levier « optimal » n'est donc pas celui qui maximise le Sharpe (tous égaux
 3. **Sharpe depends on the regime, not on leverage** — Recovery 2021 = 2.45 (excellent), COVID 2020 and Bear 2022 = -0.08 (negative). The strategy does not ""work"" in absolute terms: it works in trends, and blows up in reversals. This is the risk profile specific to momentum (crash factor), documented since 2020.
 
 The ""optimal"" leverage is therefore not the one that maximizes Sharpe (all equal) — it is the one the tolerable drawdown allows. 1.0x survives everything; 2.0x does not survive 2022.",,,,,,,412293ff936bd033,6b506014657eb5e5,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,robustness-fr-interp-9,markdown,fr,6d16a694043229c8,"**Lecture du walk-forward.** Sur 11 fenêtres test hors-échantillon, le verdict est nuancé mais honnête :
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,robustness-fr-interp-9,markdown,fr,6d16a694043229c8,"**Lecture du walk-forward.** Sur 11 fenêtres test hors-échantillon, le verdict est nuancé mais honnête :
 
 - **Sharpe moyen test : 1.20**, return moyen +7.2 % par période de 6 mois. La stratégie a une valeur prédictive réelle — ce n'est pas du bruit.
 - **Le levier optimal choisi est TOUJOURS 1.0x** (le plus bas). L'optimiseur, confronté à des données qu'il n'a pas vues, refuse systématiquement le 2x du backtest trompeur. C'est la signature d'un modèle qui « sait » (via le walk-forward) que le levier élevé est dangereux hors-échantillon.
@@ -8866,7 +8866,7 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Mome
 - **The variance is huge**: the 2024-06→2024-12 test reaches **+3.41** (the best, AI bull), but the 2021-12→2022-06 test plunges to **-2.19** (the bear market kill). A mean Sharpe of 1.20 hides this dispersion — which is why the mean maximum drawdown (-8.1%) is a better guide for the investor than the mean Sharpe.
 
 **The apparent contradiction**: the code's final observation says ""1.5x is a robust compromise"", but the data shows the walk-forward picks 1.0x every time. The ""1.5x"" is a human choice (intermediate drawdown tolerance), not an optimization conclusion — the optimization itself says 1.0x. This distinction deserved to be named.",,,,,,,6d16a694043229c8,591e7433236efcf8,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb,robustness-fr-interp-11,markdown,fr,2c25e853fcd648b1,"**Lecture des recommandations.** Le JSON final codifie la leçon en changements concrets pour `main.py` : étendre la période (inclure 2020 et 2022), réduire le levier 2→1.5. C'est la traduction opérationnelle du verdict du walk-forward. Le `current_sharpe: 2.53` reste documenté comme le chiffre **à ne pas faire confiance** — il est conservé non comme une performance, mais comme la preuve du défaut que cette analyse démasque.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb,robustness-fr-interp-11,markdown,fr,2c25e853fcd648b1,"**Lecture des recommandations.** Le JSON final codifie la leçon en changements concrets pour `main.py` : étendre la période (inclure 2020 et 2022), réduire le levier 2→1.5. C'est la traduction opérationnelle du verdict du walk-forward. Le `current_sharpe: 2.53` reste documenté comme le chiffre **à ne pas faire confiance** — il est conservé non comme une performance, mais comme la preuve du défaut que cette analyse démasque.
 
 **Ce que ce notebook enseigne, au-delà des chiffres.** Un backtest n'est valide que s'il inclut les régimes hostiles ; un Sharpe sans drawdown est une moitié de mesure ; un levier qui n'a pas été testé hors-échantillon est un pari. La robustesse n'est pas un Sharpe élevé — c'est un Sharpe qui **tient** quand le régime tourne, et un drawdown qu'un investisseur réel peut traverser sans abandonner.
 ","**Reading the recommendations.** The final JSON codifies the lesson as concrete changes for `main.py`: extend the period (include 2020 and 2022), reduce leverage 2→1.5. This is the operational translation of the walk-forward verdict. The `current_sharpe: 2.53` remains documented as the number **not to be trusted** — it is kept not as a performance, but as the proof of the defect this analysis exposes.

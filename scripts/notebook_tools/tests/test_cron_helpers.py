@@ -43,7 +43,7 @@ def _run_helper(name: str, args: list[str]) -> subprocess.CompletedProcess:
         f"_cron_{name}.py",
     )
     return subprocess.run(
-        ["python", script, *args],
+        [sys.executable, script, *args],
         capture_output=True,
         text=True,
     )

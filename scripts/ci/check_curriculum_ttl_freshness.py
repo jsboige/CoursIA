@@ -24,9 +24,11 @@ ne le signalait.
 Champs volatils
 ---------------
 Aucun. Le generateur (`scripts/notebook_tools/generate_curriculum_rdf.py`)
-n'emmet que des champs derives du catalogue et de la taxonomie : chemin, titre,
+n'emmet que des champs derives du catalogue, de la taxonomie et de
+l'inventaire d'interfaces partage avec le cron (#33679) : chemin, titre,
 serie, sous-serie,requires_*, duree, statut, difficulte, recherche, prerequis,
-concepts. Pas d'horodatage, pas de champ git-derive. La comparaison de triplets
+concepts, interfaces agentiques. Pas d'horodatage, pas de champ git-derive.
+La comparaison de triplets
 est donc directe, sans exclusion. Si un champ volatil apparait un jour
 (horodatage de validation, ref de commit), il faudra l'exclure ici -- le voir
 passer dans le diff STALE est le signal.
@@ -53,6 +55,13 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 TTL = os.path.join(REPO_ROOT, "CURRICULUM.generated.ttl")
 GENERATOR = os.path.join(REPO_ROOT, "scripts", "notebook_tools", "generate_curriculum_rdf.py")
 TAXONOMY_DIR = os.path.join(REPO_ROOT, "docs", "curriculum", "taxonomy")
+# Meme inventaire d'interfaces que le cron (catalog-cron.yml, step "Export
+# the curriculum graph") : la generation fraiche doit porter les memes
+# entrees que celle livree, sinon le verdict STALE mesure un decalage
+# d'option, pas une derive (#33679).
+INTERFACES = os.path.join(
+    REPO_ROOT, "scripts", "notebook_tools", "agent_interfaces.json"
+)
 
 
 def regenerate_ttl(temp_path: str) -> tuple[int, str]:
@@ -67,6 +76,7 @@ def regenerate_ttl(temp_path: str) -> tuple[int, str]:
             sys.executable, GENERATOR,
             "--output", temp_path,
             "--taxonomy-dir", TAXONOMY_DIR,
+            "--interfaces", INTERFACES,
         ],
         capture_output=True,
         text=True,
