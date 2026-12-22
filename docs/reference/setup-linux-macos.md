@@ -55,7 +55,7 @@ Sur Mac, préférer **Miniforge** à Miniconda : les wheels conda-forge sont nat
 
 Lean 4 s'installe via `elan` (cross-OS), équivalent de `rustup` pour Lean. **Pas besoin de WSL sur Mac/Linux** (WSL n'est qu'un contournement Windows).
 
-Le script canonique est le même que sous WSL. Il pose elan, deux REPL, le venv `~/.lean4-venv` avec `lean4_jupyter` et le wrapper `~/.lean4-kernel-wrapper.py`. Hors WSL, il enregistre aussi le kernel Jupyter :
+Le script canonique est le même que sous WSL. Il pose elan, la toolchain épinglée par les lakes du dépôt (lue dans `game_theory_lean/lean-toolchain`), le REPL au tag de même version, le venv `~/.lean4-venv` avec `lean4_jupyter` et le wrapper `~/.lean4-kernel-wrapper.py`. Hors WSL, il enregistre aussi le kernel Jupyter :
 
 ```bash
 bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh
@@ -63,15 +63,6 @@ bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh
 source "${ELAN_HOME:-$HOME/.elan}/env"  # ou relancer le shell
 jupyter kernelspec list        # doit afficher lean4-wsl
 ```
-
-Le REPL est le programme auquel le kernel envoie les cellules. Il ne sait lire que les fichiers compilés par sa propre version de Lean, il en faut donc un par version utilisée :
-
-| REPL dans `~/.elan/bin/` | Version lue dans | Sert à |
-|--------------------------|------------------|--------|
-| `repl` | `GameTheory/game_theory_lean/lean-toolchain` | la plupart des lakes du dépôt |
-| `repl-<version>` | `SymbolicAI/Lean/lean-toolchain` | les notebooks de `SymbolicAI/Lean` sans lake, et les lakes de cette version |
-
-Quelques lakes suivent une autre version. Le kernel refuse alors de démarrer et son message donne la commande qui compile le REPL manquant, par exemple `python scripts/lean/setup_native_lean4_import.py build-repl v4.33.1`.
 
 Le kernel s'appelle `lean4-wsl` sur toutes les plateformes, parce que c'est le nom que déclarent les notebooks Lean ; son nom d'affichage est « Lean 4 ». Son `language=lean4` et son `argv` pointent vers le wrapper Python Lean, pas vers `ipykernel`. Le wrapper démarre le REPL depuis la racine du lake (répertoire qui contient `lakefile.lean` ou `lakefile.toml`) : un notebook compagnon rangé hors de son lake s'exécute avec `--cwd <lake>`, et un lake qui dépend de Mathlib demande `lake exe cache get` dans ce lake avant la première exécution.
 
