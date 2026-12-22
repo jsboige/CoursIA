@@ -104,7 +104,7 @@ Convention locale : suffixe kernel en **position finale** pour les fondations (`
 | `SW-08-SHACL-CSharp` ↔ `SW-08-SHACL-Python` | alignée |
 | `SW-09-JSONLD-CSharp` ↔ `SW-09-JSONLD-Python` | alignée |
 | `SW-10-RDFStar-CSharp` ↔ `SW-10-RDFStar-Python` | alignée |
-| `SW-11-CSharp-KnowledgeGraphs` ↔ `SW-11-Python-…` | alignée |
+| `SW-11-KnowledgeGraphs-CSharp` ↔ `SW-11-Python-…` | alignée |
 | `SW-13-Reasoners-CSharp` ↔ `SW-13-Reasoners-Python` | alignée (suffixes en position **finale**, incohérence d'ordre de position annotée) |
 
 ### SymbolicAI/Planners — 9 paires, toutes alignées, toutes enregistrées (énumération **récursive** des sous-dossiers : la racine ne porte aucun `.ipynb`)

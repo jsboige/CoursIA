@@ -23,7 +23,7 @@
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
         "NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",

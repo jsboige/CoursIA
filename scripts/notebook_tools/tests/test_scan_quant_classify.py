@@ -1067,7 +1067,7 @@ _COHORT_ML_DFA = frozenset((
     "02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
     "02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
     "02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
-    "02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
+    "02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
     "02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
     "02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
     "02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb",

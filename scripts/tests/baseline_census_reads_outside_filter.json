@@ -593,7 +593,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -903,7 +903,7 @@
     },
     {
       "test": "scripts/tests/test_check_quantconnect_notebook_freshness.py",
-      "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1093,12 +1093,12 @@
     },
     {
       "test": "scripts/tests/test_detect_organ_duplication.py",
-      "path": "MyIA.AI.Notebooks/Search/search_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_detect_organ_duplication.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean",
+      "path": "MyIA.AI.Notebooks/Search/search_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
