@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 33968d79529590dd97a0ea4f9c4ba165c0dd2e28
+csharp_sha: 4a943c2135a1b19a91d0cdb25b101eb902b9d550
+content_python_sha: 2d5af10dbce12ddb6ec27db3acad20bec8cc065ae6b13c071ba6b6f0543ea0bb
+content_csharp_sha: ae2bfa7bc1f7094372128a61e2ff5ee0178b79816e15ea13c78cc3c6213a0318
+reason: 'Côté C#, la restauration NuGet d''IKVM passe avant la recherche de son accueil
+  dans le cache : le carnet démarre sur un cache vide. Le jumeau Python passe par
+  JPype et n''a pas cette étape. Smoke test et contrôles identiques des deux côtés.'
+audit_kind: manual
