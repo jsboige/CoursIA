@@ -208,7 +208,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-Python.ipynb` | ApprentissageSymbolique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb` | ApprentissageSymbolique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb` | ApprentissageSymbolique | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01b-Schemes-Walton-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02b-Argumentum-Cards-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | matplotlib==3.10.8 | - |
@@ -219,13 +218,14 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-10-Privacy-Export-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb` | Audio | python3 | - | - |
+| `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb` | Audio | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb` | Biologie | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb` | Biologie | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb` | Biologie | python3 | numpy==2.4.6 | - |
@@ -492,12 +492,12 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-13-Metamathematique-Empirique-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, networkx==3.6.1, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/01-formes-modulaires-sl2z-hecke.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/02-monstrous-moonshine-invariant-j.ipynb` | Lean | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/03-chaine-de-modularite-vers-fermat.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb` | Lean | python3 | sympy==1.14.0 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/07-chabauty-kim-iwasawa-python.ipynb` | Lean | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb` | Lean | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb` | Lean | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb` | Lean | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/05-szpiro-pasten-2026.ipynb` | Lean | python3 | sympy==1.14.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/07-chabauty-kim-iwasawa-python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb` | Lean | python3-lean | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb` | Lean | python3-lean | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
@@ -735,7 +735,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb` | Physique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb` | Physique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb` | Physique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb` | Physique | python3 | ipython==9.12.0, matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb` | Physique | python3 | - | - |
@@ -799,7 +799,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb` | SemanticWeb | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/SC-00-Cypherpunk-Origins-Python.ipynb` | SmartContracts | python3 | pycryptodome==3.23.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/SC-01-Setup-Foundry-Python.ipynb` | SmartContracts | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb` | SmartContracts | python3 | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb` | SmartContracts | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-08b-MEV-LP-Python.ipynb` | SmartContracts | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-12-Foundry-Testing-Python.ipynb` | SmartContracts | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb` | SmartContracts | python3 | - | - |
@@ -835,7 +835,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb` | Vibe-Coding | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb` | Video | python3 | imageio==2.37.3, matplotlib==3.10.8, numpy==2.4.6, pillow==12.2.0 | - |
 | `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb` | Video | python3 | - | - |
-| `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb` | Video | python3 | - | - |
+| `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb` | Video | python3 | - | - |
 | `docker-configurations/notebook-runner/witness/witness-global-313.ipynb` | docker-configurations/notebook-runner | global-3.13 | - | - |
 | `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | docker-configurations/notebook-runner | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Python.ipynb` | kelly_lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |

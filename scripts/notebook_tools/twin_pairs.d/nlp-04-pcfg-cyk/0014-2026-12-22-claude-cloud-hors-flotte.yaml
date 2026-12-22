@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 67f1483ac333df06a9a3adca6e8ecd43b5158d14
+csharp_sha: a14f1c49c10dbeebb313d1ec1c1cebd92cfba0d0
+content_python_sha: 1bfcf037fbcdf4d0c059849b125447f2618a6ab6dee83131fa40396612e09335
+content_csharp_sha: 816ec990e21f4f6b5a68f930d19d02b24e3aa552648762f879b64462102a2751
+reason: Côté C#, l'amorce manuelle de Python.NET est remplacée par le chargeur partagé
+  Config/PythonNetLoader.cs et le prérequis est réécrit en conséquence ; carnet ré-exécuté
+  sous Linux, sorties identiques aux lignes de version près. Des deux côtés, main
+  a renommé le même lien vers RAG-04-Tokenisation-From-Scratch-Python. Algorithmes,
+  exercices et témoins inchangés.
+audit_kind: manual

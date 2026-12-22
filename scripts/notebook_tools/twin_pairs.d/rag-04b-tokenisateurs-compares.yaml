@@ -1,7 +1,7 @@
 - name: "RAG 04b Tokenisateurs compares"
   family: GenAI/RAG-et-Memoire-Semantique
-  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04b-Tokenisateurs-Compares.ipynb
-  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04b-Tokenisateurs-Compares-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes calculent les trois algorithmes pedagogiques, et interrogent les vrais tokenizers et entraineurs Rust ; le C# appelle tokenizers par Python.NET et Qwen par Microsoft.ML.Tokenizers avec normalisation NFC et regex officielles."
