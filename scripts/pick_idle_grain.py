@@ -1022,7 +1022,7 @@ GENRE_RULES: list[tuple[str, str]] = [
     (r"(?=.*(?:notebook|[.]ipynb|companion))(?=.*lean)", "notebook-lean"),
     # Idem pour un carnet a noyau Rust (Q46) : avant la regle `.ipynb|notebook`
     # generique, qui l'infererait `notebook-python`.
-    (r"(?=.*(?:notebook|[.]ipynb|companion))(?=.*rust)", "notebook-rust"),
+    (r"(?=.*(?:notebook|[.]ipynb|companion))(?=.*\brust\b)", "notebook-rust"),
     (r"\.lean\b|\blean[-_ ]|\blake\b|sorry|mathlib|grothendieck|knot|hashlife|tao\b", "lean"),
     (r"quantconnect|\bqc[-_ (]|backtest|quantbook|lean-cli|sharpe", "qc"),
     (r"training|post[- ]?training|\bppo\b|fine[- ]?tun|checkpoint|walk[- ]?forward", "training"),
