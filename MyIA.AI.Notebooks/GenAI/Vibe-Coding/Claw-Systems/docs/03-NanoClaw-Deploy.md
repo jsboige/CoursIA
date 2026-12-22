@@ -172,7 +172,9 @@ services:
 
 ## Mise a jour
 
+L'image `nanoclaw:latest` est locale : il n'y a rien à télécharger. Reconstruisez-la, puis relancez le service.
+
 ```bash
-docker compose pull
-docker compose up -d
+# depuis /opt/nanoclaw
+docker compose -f docker-compose.nanoclaw.yml up -d
 ```

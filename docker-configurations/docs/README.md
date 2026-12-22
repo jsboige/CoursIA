@@ -35,9 +35,9 @@ Service ComfyUI préconfiguré avec le modèle Qwen pour la génération d'image
 - `README.md` : Documentation spécifique au service
 
 **Volumes partagés utilisés :**
-- `../shared/models` → `/workspace/ComfyUI/models`
-- `../shared/cache` → `/workspace/ComfyUI/cache`
-- `../shared/outputs` → `/workspace/ComfyUI/output`
+- `../../shared/models` → `/workspace/ComfyUI/models`
+- `../../shared/cache` → `/workspace/ComfyUI/cache`
+- `../../shared/outputs` → `/workspace/ComfyUI/output`
 
 **Démarrage :**
 ```bash
@@ -95,9 +95,11 @@ Contient les modèles d'IA partagés entre tous les services.
 **Structure :**
 ```
 shared/models/
-├── qwen/          # Modèles Qwen
-├── flux/           # Modèles Flux
-├── stable-diffusion/ # Modèles Stable Diffusion
+├── checkpoints/       # Modèles complets
+├── diffusion_models/  # Modèles de diffusion seuls
+├── loras/             # Adaptateurs LoRA
+├── text_encoders/     # Encodeurs de texte
+├── vae/               # VAE
 └── .gitkeep        # Fichier pour maintenir le répertoire dans Git
 ```
 
@@ -105,21 +107,13 @@ shared/models/
 
 Cache temporaire partagé entre les services pour optimiser les performances.
 
-**Structure :**
-```
-shared/cache/
-└── .gitkeep        # Fichier pour maintenir le répertoire dans Git
-```
+Git ne suit pas ce dossier `shared/cache/`.
 
 ### Outputs (`shared/outputs/`)
 
 Répertoire de sortie partagé pour les fichiers générés par les services.
 
-**Structure :**
-```
-shared/outputs/
-└── .gitkeep        # Fichier pour maintenir le répertoire dans Git
-```
+Git ne suit pas ce dossier `shared/outputs/`.
 
 ## Archive
 
@@ -159,11 +153,11 @@ _archive-20251125/
 ### Arrêt des services
 
 ```bash
-# Pour un service spécifique
+# Pour un service spécifique (dont l'orchestrateur), depuis son dossier
 docker-compose down
 
-# Pour tous les services
-docker-compose down --remove-orphans
+# Pour les services gérés par genai.py, depuis la racine du dépôt
+python scripts/genai-stack/genai.py docker stop all
 ```
 
 ### Surveillance des services

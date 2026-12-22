@@ -195,6 +195,8 @@ RTX 3080 Ti (GPU 0) -> Forge (port 17861)
 RTX 3090 (GPU 1)    -> ComfyUI (port 8188)
 ```
 
+Avec la configuration du dépôt, les deux services prennent le GPU 0. Forge y est fixé dans son fichier Compose (`device_ids: ['0']`). `comfyui-qwen` lit la variable `GPU_PCI_INDEX`, qui vaut 0 par défaut. Sur une machine à deux cartes, écrivez `GPU_PCI_INDEX=1` dans `docker-configurations/services/comfyui-qwen/.env` avant de démarrer les deux. Avec une seule carte, démarrez-les l'un après l'autre.
+
 Utiliser l'outil de la pile GenAI pour demarrer les deux :
 ```bash
 # depuis la racine du dépôt

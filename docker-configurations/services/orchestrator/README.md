@@ -48,19 +48,12 @@ Chaque service utilise les volumes partagés pour les modèles, cache et outputs
 
 ### Variables d'Environnement
 
-- `GENAI_ENVIRONMENT` : Environnement (development/production)
-- `LOG_LEVEL` : Niveau de logging (DEBUG/INFO/WARN/ERROR)
-- `DOCKER_API_VERSION` : Version API Docker (défaut: 1.41)
-- `MAX_CONCURRENT_MODELS` : Nombre maximum de modèles concurrents
-- `API_AUTH_ENABLED` : Activation authentification API
-- `HEALTH_CHECK_INTERVAL` : Intervalle health checks (secondes)
-- `METRICS_ENABLED` : Activation des métriques
+`orchestrator.py` ne lit que deux variables d'environnement :
 
-### Endpoints Services
+- `ORCHESTRATOR_PORT` : port d'écoute (défaut : 8090). Avec Docker Compose, elle change le port publié sur la machine.
+- `CONFIG_PATH` : fichier de configuration (défaut : `/app/config/services.yml`)
 
-- `FLUX_URL` : URL service FLUX (interne)
-- `SD35_URL` : URL service Stable Diffusion 3.5 (interne)
-- `COMFYUI_URL` : URL service ComfyUI (interne)
+Le niveau de journal (INFO) et l'intervalle de 30 secondes sont écrits dans le code. Les ports et les chemins de santé des services se règlent dans [config/services.yml](config/services.yml).
 
 ## 📊 API Endpoints
 
@@ -104,8 +97,8 @@ L'orchestrateur relève l'état de santé des services listés dans sa configura
 
 - **Socket Docker** : le fichier Compose ne le monte pas, les routes `start`, `stop` et `restart` ne peuvent donc pas agir en l'état
 - **Isolation réseau** : Service sur réseau dédié
-- **Authentification optionnelle** : Bearer token pour l'API
-- **Logs structurés** : Traçabilité complète des actions
+- **Aucune authentification** : toutes les routes, dont `stop`, répondent sans contrôle ; le fichier Compose ne publie le port que sur `127.0.0.1`
+- **Journaux** : sur la sortie standard du conteneur
 
 ## 🚨 Dépannage
 
@@ -146,16 +139,16 @@ python scripts/genai-stack/genai.py docker logs comfyui-qwen --tail 100
 
 ### Python Requirements
 
-- `docker` : Client Docker API
-- `psutil` : Monitoring système
-- `pydantic` : Validation données
+- `PyYAML` : lecture de la configuration
 - `requests` : Client HTTP
+
+Les autres paquets de `requirements.txt` ne sont pas importés par `orchestrator.py`.
 
 ### Système
 
 - Docker Engine 20.10+
 - Python 3.8+
-- Accès au socket Docker (à ajouter au fichier Compose pour la gestion des conteneurs)
+- Pour la gestion des conteneurs, un accès au socket Docker : le fichier Compose ne le monte pas, et sous Linux l'utilisateur du conteneur (uid 1000) devrait aussi avoir le droit de l'utiliser (non essayé)
 
 ---
 
