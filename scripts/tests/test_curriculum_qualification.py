@@ -95,8 +95,21 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb',
     'MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })
+def _csharp_companion(path):
+    """Companion C# d'un carnet source Python.
+
+    Les carnets canoniques portent le suffixe `-Python` ; leur jumeau C#
+    le remplace, il ne s'y ajoute pas (`NLP-02-...-Python` ->
+    `NLP-02-...-CSharp`). Les sources sans suffixe gardent l'ajout simple.
+    """
+    stem = path.removesuffix(".ipynb")
+    if stem.endswith("-Python"):
+        stem = stem[: -len("-Python")]
+    return stem + "-CSharp.ipynb"
+
+
 _NLP_PILOT_COMPANIONS = frozenset(
-    path.removesuffix(".ipynb") + "-CSharp.ipynb" for path in _NLP_PILOT_SOURCES
+    _csharp_companion(path) for path in _NLP_PILOT_SOURCES
 )
 
 
