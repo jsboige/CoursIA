@@ -18,9 +18,11 @@ from laya.agent import _fix_tokenizer_config
 from laya.common import QTYPES, build_sequence, render_options
 from transformers import AutoTokenizer
 
+from pt_runs_dirs import pt18_runs_dir
+
 MODEL_ID = "convaiinnovations/laya-multilingual"
 REVISION = "e4e9ddf21a7b1903b7acffd8814ad4307bf63a67"  # pinned by laya/revisions.py
-OUT_DIR = "D:/dev/pt18_runs"
+OUT_DIR = pt18_runs_dir()
 
 TOK = None
 CFG = None

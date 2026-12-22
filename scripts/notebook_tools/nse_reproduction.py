@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 import re
 import subprocess
 import sys
@@ -102,13 +103,15 @@ AXIOM_DECL_RE = re.compile(
 
 @dataclass(frozen=True)
 class WslReader:
-    """Lecture bornée d'artefacts dans le checkout WSL ext4."""
+    """Lecture bornée d'artefacts du checkout : WSL ext4 sous Windows, natif ailleurs."""
 
     timeout: int = 120
 
     def run(self, command: str) -> str:
+        windows = platform.system() == "Windows"
+        prefix = ["wsl", "-e"] if windows else []
         proc = subprocess.run(
-            ["wsl", "-e", "bash", "-lc", command],
+            [*prefix, "bash", "-lc", command],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -118,12 +121,13 @@ class WslReader:
         )
         if proc.returncode != 0:
             raise RuntimeError(
-                f"Commande WSL en échec (rc={proc.returncode}): {proc.stderr.strip()}"
+                f"Commande {'WSL' if windows else 'bash'} en échec "
+                f"(rc={proc.returncode}): {proc.stderr.strip()}"
             )
         return proc.stdout
 
     def home_path(self, relative: str) -> str:
-        """Résout un chemin relatif au home WSL sans exposer son propriétaire."""
+        """Résout un chemin relatif au home du shell sans exposer son propriétaire."""
         return self.run(f"realpath -- \"$HOME/{relative}\"").strip()
 
     def read(self, relative: str) -> str:
