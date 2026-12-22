@@ -15,9 +15,9 @@ Les numéros ci-dessous sont les étapes de cette sous-série. Elles présentent
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 1 | [Chatterbox TTS](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) | Synthétiser une voix et faire varier expressivité, guidance et conditionnement vocal. | Intermédiaire | [Voix](#voix) |
-| 2 | [XTTS : clonage vocal](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) | Conditionner une voix par un extrait, changer de langue et examiner la similarité du locuteur. | Intermédiaire | [Voix](#voix) |
-| 3 | [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) | Générer de la musique instrumentale à partir d'un texte ou d'une mélodie de référence et explorer le sampling. | Intermédiaire | [Musique](#musique) |
-| 4 | [Demucs](Audio-02-04-Demucs-Source-Separation-Python.ipynb) | Séparer voix, batterie, basse et autres sources, visualiser et remixer les pistes ; examiner le SDR. | Intermédiaire | [Séparation](#séparation) |
+| 2 | [XTTS : clonage vocal](Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb) | Conditionner une voix par un extrait, changer de langue et examiner la similarité du locuteur. | Intermédiaire | [Voix](#voix) |
+| 3 | [MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb) | Générer de la musique instrumentale à partir d'un texte ou d'une mélodie de référence et explorer le sampling. | Intermédiaire | [Musique](#musique) |
+| 4 | [Demucs](Audio-02-04-Separation-Sources-Audio-Python.ipynb) | Séparer voix, batterie, basse et autres sources, visualiser et remixer les pistes ; examiner le SDR. | Intermédiaire | [Séparation](#séparation) |
 | 5 | [Gateway TTS multi-modèles](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) | Interroger un service de synthèse, contrôler sa disponibilité et comparer les moteurs déployés. | Intermédiaire | [Voix](#voix) |
 | 6 | [Génération MIDI](Audio-02-06-MIDI-Generation-Python.ipynb) | Produire et continuer des séquences symboliques, puis les synthétiser avec FluidSynth. | Intermédiaire | [Musique](#musique) |
 | 7 | [YuE2 : chansons complètes](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | Passer des paroles et d'un style à une chanson, puis explorer reprise et édition d'une partition. | Avancé | [Musique](#musique) |
@@ -34,7 +34,7 @@ Les numéros ci-dessous sont les étapes de cette sous-série. Elles présentent
 
 ### Voix
 
-Commencez par [Chatterbox](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) : fixez le texte et faites varier `exaggeration` ou `cfg_weight` pour distinguer expressivité et fidélité au conditionnement. [XTTS](Audio-02-02-XTTS-Voice-Cloning-Python.ipynb) prolonge cette expérience par le clonage sans entraînement supplémentaire et la comparaison entre langues. La similarité calculée et l'écoute répondent à des questions différentes ; la qualité et la durée de l'extrait de référence influencent le résultat.
+Commencez par [Chatterbox](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb) : fixez le texte et faites varier `exaggeration` ou `cfg_weight` pour distinguer expressivité et fidélité au conditionnement. [XTTS](Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb) prolonge cette expérience par le clonage sans entraînement supplémentaire et la comparaison entre langues. La similarité calculée et l'écoute répondent à des questions différentes ; la qualité et la durée de l'extrait de référence influencent le résultat.
 
 Le [gateway](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) déplace la question vers une application : vérifier la disponibilité d'un service, comparer les moteurs effectivement déployés et choisir un routage. Le carnet [TTS expressif](Audio-02-08-Expressive-TTS-Python.ipynb) explore ensuite les tags de prosodie, Fish S2 Pro et Dia ; il suppose déjà les notions de synthèse des premiers carnets. La [conversion RVC v2](Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) prend le chant enregistré pour point de départ : elle remplace le timbre en préservant la mélodie, mesurée note par note, sur CPU et avec un checkpoint de voix synthétique. Une seconde source — une voix de parole générée par le TTS [Kokoro](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) — montre que le même moteur convertit chant et parole ; le couple avant/après est committé dans `assets/`. Utilisez une voix de référence uniquement avec le consentement du locuteur et vérifiez les droits d'utilisation des modèles et des enregistrements.
 
@@ -44,7 +44,7 @@ Le carnet [Qwen3-Omni](Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb)
 
 ### Musique
 
-[MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb) part d'une description ou d'une mélodie pour produire un signal sonore instrumental. Le carnet [MIDI](Audio-02-06-MIDI-Generation-Python.ipynb) produit au contraire des événements musicaux modifiables : le rendu audio demande ensuite un synthétiseur et une banque de sons. Cette distinction aide à choisir entre un son directement exploitable et une partition que l'on peut retravailler.
+[MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb) part d'une description ou d'une mélodie pour produire un signal sonore instrumental. Le carnet [MIDI](Audio-02-06-MIDI-Generation-Python.ipynb) produit au contraire des événements musicaux modifiables : le rendu audio demande ensuite un synthétiseur et une banque de sons. Cette distinction aide à choisir entre un son directement exploitable et une partition que l'on peut retravailler.
 
 Pour ajouter des paroles, [ACE-Step](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) introduit les balises de structure et l'effet des paramètres de génération. [YuE2](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) va plus loin : planification symbolique, génération sémantique, synthèse et décodage, ainsi que reprise et édition. Son carnet demande Linux et un GPU adapté ; les poids YuE2-3B sont sous licence **CC BY-NC 4.0**, qui interdit l'usage commercial. Consultez le carnet pour les conditions et les avis tiers avant toute réutilisation.
 
@@ -54,11 +54,11 @@ Pour ajouter des paroles, [ACE-Step](Audio-02-09-Text-to-Song-Multilingue-Python
 
 ### Séparation
 
-[Demucs](Audio-02-04-Demucs-Source-Separation-Python.ipynb) prend le chemin inverse de la génération : il extrait des pistes d'un mélange. L'exemple synthétique permet d'examiner les sources et la métrique SDR ; sur un enregistrement réel, l'absence de sources de référence complique cette évaluation. La séparation peut laisser des artefacts et ne donne pas automatiquement les pistes originales. Utilisez des enregistrements dont vous détenez les droits nécessaires.
+[Demucs](Audio-02-04-Separation-Sources-Audio-Python.ipynb) prend le chemin inverse de la génération : il extrait des pistes d'un mélange. L'exemple synthétique permet d'examiner les sources et la métrique SDR ; sur un enregistrement réel, l'absence de sources de référence complique cette évaluation. La séparation peut laisser des artefacts et ne donne pas automatiquement les pistes originales. Utilisez des enregistrements dont vous détenez les droits nécessaires.
 
 ### Bruitages
 
-[AudioGen](Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb) génère des bruitages et des scènes sonores décrites en texte : un modèle autoregressif écrit l'audio comme une séquence de tokens de codec, conditionné par un encodeur de texte. Le carnet mesure le temps réel (RTF) et la mémoire occupée, chiffre l'effet de la température et du top-k sur la diversité, et compare le positionnement à la diffusion d'[AudioLDM-S](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) — textures rapides contre compositions multi-concepts — ainsi qu'à [MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb), même moteur dédié à la musique. Les poids `audiogen-medium` sont soumis à leur propre licence sur Hugging Face.
+[AudioGen](Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb) génère des bruitages et des scènes sonores décrites en texte : un modèle autoregressif écrit l'audio comme une séquence de tokens de codec, conditionné par un encodeur de texte. Le carnet mesure le temps réel (RTF) et la mémoire occupée, chiffre l'effet de la température et du top-k sur la diversité, et compare le positionnement à la diffusion d'[AudioLDM-S](../06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) — textures rapides contre compositions multi-concepts — ainsi qu'à [MusicGen](Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb), même moteur dédié à la musique. Les poids `audiogen-medium` sont soumis à leur propre licence sur Hugging Face.
 
 ### Compréhension
 
