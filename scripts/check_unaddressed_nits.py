@@ -4111,8 +4111,16 @@ def gh_json(args: list[str]) -> object:
     # un 304 est une PREUVE SERVEUR que le chemin est inchange, aucun corps
     # n'est jamais servi sans reponse du serveur), sinon `gh` en subprocess ;
     # sur rate-limit 403/429, bascule UNIQUE vers le jeton App de la lane.
+    #
+    # #17437 : le sweep B.0 est une LECTURE DE MASSE -- son seau est celui
+    # de l'App de la lane, pas le seau partage de `jsboige`. `read_env` est
+    # une FABRIQUE : elle est resolue a chaque tentative, donc la bascule de
+    # quota du funnel reste visible au rejeu. Sans App exploitable, la couche
+    # de lecture se replie sur l'identite de base et l'ANNONCE (jamais en
+    # silence) : le quota se degrade, le verdict ne bouge pas.
     return _project_gh_payload(args, gh_app_failover.call(
-        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304))
+        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304,
+        env=gh_identity.read_env))
 
 
 def _count_rest_304() -> None:
