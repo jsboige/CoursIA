@@ -2,9 +2,9 @@
 # Executes notebooks across Python, .NET Interactive, and Lean 4 kernels
 #
 # Usage:
-#   docker-compose build
-#   docker-compose run notebook-runner /notebooks/path/to/notebook.ipynb
-#   docker-compose run notebook-runner --batch /notebooks/MyIA.AI.Notebooks/ML/
+#   docker compose build
+#   docker compose run notebook-runner /notebooks/path/to/notebook.ipynb
+#   docker compose run notebook-runner --batch /notebooks/MyIA.AI.Notebooks/ML/
 
 services:
   notebook-runner:
@@ -53,7 +53,7 @@ services:
           memory: 4G
 
     # Timeout for the entire run (prevents hangs)
-    # Override with: docker-compose run -e EXECUTION_TIMEOUT=600 notebook-runner ...
+    # Override with: docker compose run -e EXECUTION_TIMEOUT=600 notebook-runner ...
     command: ["--help"]
 
   # Image d'APPRENTISSAGE (pli 1.2 de l'Epic #27543, #27545) : une image
