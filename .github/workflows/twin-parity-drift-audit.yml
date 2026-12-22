@@ -153,12 +153,14 @@ jobs:
     # `exit 1` au lieu de `echo "::warning..."`. Cf le job `drift-audit`
     # ci-dessus pour le precedent advisory-then-blocking.
     name: "Twin parity SHA mismatch (#9399 volet b, advisory)"
-    # Routage et garde : identiques au job `drift-audit` ci-dessus -- `schedule`
-    # et `workflow_dispatch` seulement, donc aucun code de fork ne l'atteint.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
-    # Borne : max mesure 954 s (16 min) sur runner heberge ; l'ancienne borne de
-    # 20 min laissait peu de marge. Une fois par jour, la borne sert a rendre un
-    # slot fige, pas a tenir un budget.
+    # Runner HEBERGE, contrairement a `drift-audit` : c'est la seule population
+    # ou ce controle a deja fini (585 a 969 s les 21 et 22/12). Sur nos slots
+    # locaux, 13 passages sur 14 ont ete coupes par la borne de 20 min le 22/12
+    # et le dernier a echoue ; sa duree y est donc inconnue. Une fois par jour,
+    # l'attente d'une place ne retarde personne.
+    runs-on: ubuntu-latest
+    # Borne : 2,5 fois le maximum mesure. Elle sert a rendre un runner fige, pas
+    # a tenir un budget.
     timeout-minutes: 40
 
     steps:
