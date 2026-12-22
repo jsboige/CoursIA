@@ -2,9 +2,10 @@
 #
 # Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties exécutées
 # des deux carnets (le carnet Rust est commité avec ses sorties dans la même PR) :
-# correspondance par index de cellule (le portage garde la structure de cellules du
-# jumeau Python, 54 cellules dont 19 de code depuis l'insertion de la vignette en
-# tête — PR #33150, recalage 22c26871b7a40), tolérance 0 sur les 88 mesures.
+# correspondance par index de cellule : le portage gardait la structure du jumeau
+# Python (53 cellules, 19 de code) ; depuis la vignette, le Python en compte 54 et
+# ses index bruts sont décalés de +1 — PR #33150, recalage 22c26871b7a40 —
+# tolérance 0 sur les 88 mesures.
 #
 # Classes des 88 mesures (chiffrées sur ce fichier par la lane) :
 #   - 65 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
