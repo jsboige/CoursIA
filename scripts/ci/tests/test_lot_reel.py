@@ -55,6 +55,12 @@ def test_etat_de_la_suite_lourde(jambes: list[dict], attendu: str) -> None:
     assert lot_reel.suite_lourde(jambes) == attendu
 
 
+def _statut(etat: str, auteur: str | None = lot_reel.COORDINATEUR,
+            contexte: str = lot_reel.CONTEXTE) -> str:
+    """Une ligne de la liste des statuts, au format demande a `gh api`."""
+    return json.dumps({"context": contexte, "state": etat, "auteur": auteur}) + "\n"
+
+
 def _lecteur(jambes: list[dict], statut: str = "", code: int = 0, code_statut: int = 0):
     appels: list[str] = []
 
@@ -67,14 +73,25 @@ def _lecteur(jambes: list[dict], statut: str = "", code: int = 0, code_statut: i
 
 
 @pytest.mark.parametrize("statut, attendu", [
-    ("", "lot:en-attente"), ("pending\n", "lot:en-attente"),
-    ("failure\n", "lot:rouge"), ("error\n", "lot:rouge"), ("success\n", None),
-])
+    ("", "lot:en-attente"), (_statut("pending"), "lot:en-attente"),
+    (_statut("failure"), "lot:rouge"), (_statut("error"), "lot:rouge"),
+    (_statut("success"), None),
+    # Le plus recent d'abord : c'est lui qui fait foi.
+    (_statut("failure") + _statut("success"), "lot:rouge"),
+    (_statut("success") + _statut("failure"), None),
+    # Seul le coordinateur juge un lot ; un autre compte ne l'efface pas non plus.
+    (_statut("success", "quelquun"), "lot:en-attente"),
+    (_statut("success", None), "lot:en-attente"),
+    (_statut("failure", "quelquun") + _statut("success"), None),
+    (_statut("success", contexte="autre controle"), "lot:en-attente"),
+    ("pas du json", "lot:illisible"),
+], ids=["aucun", "en-cours", "rouge", "erreur", "vert", "rouge-apres-vert", "vert-apres-rouge",
+        "vert-d-un-autre", "vert-anonyme", "rouge-d-un-autre", "autre-contexte", "illisible"])
 def test_une_suite_sautee_attend_son_lot(statut, attendu) -> None:
     lire, appels = _lecteur(SAUTEE, statut)
     assert lot_reel.porte_de_merge(lire, "abc") == attendu
     # Sans `per_page`, GitHub rend 30 statuts : celui du lot peut manquer.
-    assert appels[1].endswith("/status?per_page=100")
+    assert appels[1] == f"repos/{lot_reel.DEPOT}/commits/abc/statuses?per_page=100"
 
 
 @pytest.mark.parametrize("jambes", [JOUEE, ANNULEE, [_jambe("PR gate", "success")]])
@@ -139,13 +156,21 @@ def test_les_approuvees_passent_devant() -> None:
     assert [p["pr"] for p in lot_reel.eligibles(prs)] == [3, 1, 2]
 
 
+def test_un_statut_d_un_autre_compte_ne_prive_pas_une_pr_de_lot() -> None:
+    """`merge_ready` ne le croit pas : sans lot, cette PR n'aurait jamais de verdict."""
+    ailleurs = {"nodes": [{"commit": {"status": {"context": {
+        "state": "SUCCESS", "creator": {"login": "quelquun"}}}}}]}
+    assert [p["pr"] for p in lot_reel.eligibles([_pr(1, commits=ailleurs)])] == [1]
+
+
 @pytest.mark.parametrize("ecart", [
     {"isDraft": True},
     {"baseRefName": "feature/x"},
     {"mergeable": "CONFLICTING"},
     {"headRepository": {"nameWithOwner": "quelquun/CoursIA"}},
     {"headRepository": None},
-    {"commits": {"nodes": [{"commit": {"status": {"context": {"state": "SUCCESS"}}}}]}},
+    {"commits": {"nodes": [{"commit": {"status": {"context": {
+        "state": "SUCCESS", "creator": {"login": lot_reel.COORDINATEUR}}}}}]}},
 ])
 def test_les_prs_qui_n_entrent_pas_dans_un_lot(ecart: dict) -> None:
     """Le fork compte : sa branche partirait dans le depot, sur les machines locales."""

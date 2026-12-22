@@ -171,7 +171,8 @@ class Forge:
               headRepository { nameWithOwner }
               reviews(last: 5, author: "%s", states: [APPROVED]) { nodes { commit { oid } } }
               commits(last: 1) { nodes { commit { status {
-                context(name: "%s") { state } } } } } } } } }""" % (COORDINATEUR, CONTEXTE)
+                context(name: "%s") { state creator { login } } } } } } } } } }""" % (
+            COORDINATEUR, CONTEXTE)
         prs: list[dict] = []
         apres = None
         while True:
@@ -250,10 +251,23 @@ def suite_lourde(jambes: list[dict]) -> str:
 
 
 def statut_du_lot(lire: Lecteur, tete: str) -> str | None:
-    """L'etat pose par un lot a cette tete, "" s'il n'y en a pas, None s'il ne se lit pas."""
-    code, sortie = lire(["gh", "api", f"repos/{DEPOT}/commits/{tete}/status?per_page=100", "--jq",
-                         f'.statuses[] | select(.context == "{CONTEXTE}") | .state'])
-    return sortie.strip() if code == 0 else None
+    """Le dernier etat pose par le coordinateur a cette tete, "" s'il n'y en a pas, None
+    s'il ne se lit pas.
+
+    Tout jeton qui ecrit des statuts peut en poser un de ce nom : seul compte celui de
+    `COORDINATEUR`. La liste `/statuses` (la plus recente d'abord) nomme l'auteur ; le
+    resume `/status` ne le rend pas.
+    """
+    code, sortie = lire(["gh", "api", f"repos/{DEPOT}/commits/{tete}/statuses?per_page=100",
+                         "--jq", ".[] | {context, state, auteur: .creator.login} | tojson"])
+    if code != 0:
+        return None
+    try:
+        statuts = [json.loads(ligne) for ligne in sortie.splitlines() if ligne.strip()]
+    except ValueError:
+        return None
+    return next((s["state"] for s in statuts
+                 if s["context"] == CONTEXTE and s["auteur"] == COORDINATEUR), "")
 
 
 def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
@@ -291,12 +305,13 @@ def eligibles(prs: list[dict]) -> list[dict]:
     for pr in prs:
         commits = pr["commits"]["nodes"]
         statut = (commits[0]["commit"].get("status") or {}) if commits else {}
+        auteur = ((statut.get("context") or {}).get("creator") or {}).get("login")
         if (
             pr["isDraft"]
             or pr["baseRefName"] != "main"
             or pr["mergeable"] == "CONFLICTING"
             or (pr["headRepository"] or {}).get("nameWithOwner") != DEPOT
-            or statut.get("context")
+            or auteur == COORDINATEUR
         ):
             continue
         approuvee = any(r["commit"]["oid"] == pr["headRefOid"]

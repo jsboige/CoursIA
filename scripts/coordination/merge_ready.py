@@ -3101,10 +3101,10 @@ def _lot_reader(runner: Runner, gh_env: dict[str, str]) -> lot_reel.Lecteur:
 def lot_reason(runner: Runner, head: str, gh_env: dict[str, str]) -> str | None:
     """Etape 3ter (#25510) : une suite lourde SAUTEE attend le verdict du lot.
 
-    Interrupteur eteint : rien n'est lu a la tete, l'evaluation est celle
-    d'avant le lot. Interrupteur illisible : les jambes tranchent -- celles qui
-    ont tourne passent, une suite sautee attend. Seule une lecture reussie est
-    memorisee.
+    Interrupteur eteint : cette etape ne lit rien a la tete (une jambe ANNULEE
+    est l'affaire de `unstable_state_reason`). Interrupteur illisible : les
+    jambes tranchent -- celles qui ont tourne passent, une suite sautee attend.
+    Seule une lecture reussie est memorisee.
     """
     global _LOT_EN_SERVICE
     lire = _lot_reader(runner, gh_env)
@@ -4004,6 +4004,16 @@ def unstable_state_reason(
     jambe terminee, un nom dont la derniere jambe terminee est rouge, et une
     lecture des jambes impossible (fail-closed : l'absence de mesure n'est
     pas une mesure).
+
+    Exception declaree (#25510) -- une jambe lourde ANNULEE (ou coupee avant
+    de conclure : `pr_gate.CONCLUSION_UNCONCLUDED`) est remplacee par le
+    statut du lot, MEME quand `CI_HEAVY_IN_LOT` est absente ou eteinte.
+    C'est voulu : le `PR gate` lit ce statut quel que soit l'interrupteur
+    (#33645), et un lot joue a la main le pose variable eteinte. Sans
+    l'exception, cette etape refuserait une PR que la porte declare verte.
+    Elle exige un statut `success`, pose sur `head` exactement, par
+    `lot_reel.COORDINATEUR`. Elle ne lance rien. Sans jambe annulee, le
+    statut n'est pas lu : aucune requete de plus.
     """
     res = runner.run(
         ["gh", "api",
@@ -4048,10 +4058,9 @@ def unstable_state_reason(
                  or "no-verdict")
         return (f"mergeable-state:unstable:{GATE_CHECK_NAME}:{state}", "")
 
-    # #25510 : une jambe lourde annulee n'a rien mesure. Quand un lot a joue la
-    # meme suite a cette tete, son verdict la remplace, comme dans le `PR gate`
-    # (`matrix_legs.sans_jambes_jugees_par_le_lot`). Le statut n'est lu que
-    # pour une PR que cette annulation ferait refuser.
+    # #25510 : exception declaree dans la docstring. L'interrupteur n'est pas
+    # consulte ici, expres : meme regle que le `PR gate`
+    # (`matrix_legs.sans_jambes_jugees_par_le_lot`).
     par_le_lot = {
         name for name, leg in latest_done.items()
         if est_du_lot(name) and leg["conclusion"] in pr_gate.CONCLUSION_UNCONCLUDED
