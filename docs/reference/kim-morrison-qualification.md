@@ -9,11 +9,11 @@ Les builds, exécutions, temps, contre-témoins et sorties `#print axioms` rappo
 
 Vérifié ou rejoué le **2026-12-22** :
 
-- fichiers `LICENSE` et `lean-toolchain` des dix dépôts du tableau, lus aux révisions citées sur `raw.githubusercontent.com` ;
+- fichiers `LICENSE` et `lean-toolchain` des neuf dépôts du tableau, lus aux révisions citées sur `raw.githubusercontent.com` ;
 - énoncé de `zlib_decompressSingle_compress`, `lakefile.lean` et `lake-manifest.json` de `lean-zip` ; `Challenge.lean`, `Solution.lean`, `comparator.json`, `lake-manifest.json` et recherche de motifs dans `Basic.lean` de `KnuthClaudeLean` ; `lakefile.toml` de `leanprover/hex` ;
 - les tailles produites par le `zlib` de Python (niveaux 6 et 1) pour cinq des sept jeux, et le contre-exemple `m = 2` de Knuth (détails dans les sections concernées).
 
-Aucune compilation Lean n'a été faite le 2026-12-22. L'API GitHub et `codeload` étaient refusés par le proxy de la session : les dates de commit des révisions et le contenu complet des arbres n'ont pas été recontrôlés.
+Aucune compilation Lean n'a été faite le 2026-12-22. Les dates de commit des révisions et le contenu complet des arbres n'ont pas été recontrôlés.
 
 ## Tableau des projets et publications
 
@@ -96,7 +96,7 @@ Analyse sans build (relevé du 2026-12-16) :
 ## Piste 3 — `KnuthClaudeLean`
 
 - **Énoncé** (`Challenge.lean`) : sur les sommets `(ZMod m)^3`, avec un arc pour l'ajout de 1 à une coordonnée, le théorème `ClaudesCycles.hamiltonian_arc_decomposition` affirme, sous `Odd m` et `1 < m`, l'existence de trois cycles hamiltoniens orientés qui utilisent chaque arc exactement une fois. Mathlib est épinglé à `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`.
-- **Preuve** : `Solution.lean` délègue à `KnuthClaudeLean/Basic.lean` (1732 lignes). La recherche de `sorry`, `native_decide`, `^axiom`, `decide_cbv`, `set_option`, `unsafe`, `implemented_by` et `@[extern]` dans `Basic.lean` ne rend rien (rejouée le 22/12). `Challenge.lean` contient le `sorry` attendu d'un énoncé à remplir.
+- **Preuve** : `Solution.lean` délègue à `KnuthClaudeLean/Basic.lean`. La recherche de `sorry`, `native_decide`, `^axiom`, `decide_cbv`, `set_option`, `unsafe`, `implemented_by` et `@[extern]` dans `Basic.lean` ne rend rien (rejouée le 22/12). `Challenge.lean` contient le `sorry` attendu d'un énoncé à remplir.
 - **Build et axiomes** (relevé du 16/12, non rejoués) : `lake build Challenge Solution KnuthClaudeLean` réussi, 2559 jobs ; `#print axioms` rend `[propext, Classical.choice, Quot.sound]`, soit la liste `permitted_axioms` de `comparator.json`, sans `sorryAx`.
 - **Comparator : non rejoué.** Le README indiquait au 16/12 que Comparator n'était tagué que jusqu'à `v4.35.0`. Le 22/12, `leanprover/comparator` ne sert toujours rien à la référence `v4.37.0`. Rejeu à faire dès que ce tag existe.
 - **Base de confiance du contrôle** : noyau Lean, imports Mathlib, `Challenge.lean` comme énoncé à relire par un humain, Comparator avec `landrun` et `lean4export`.
