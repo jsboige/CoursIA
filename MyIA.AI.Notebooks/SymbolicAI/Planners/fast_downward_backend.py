@@ -16,6 +16,7 @@ pas de sortie de substitution. Les chemins machine ne sont jamais imprimes.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -52,12 +53,16 @@ def _probe_service() -> Optional[dict]:
 
 
 def _locate_driver() -> Optional[str]:
-    try:
-        import up_fast_downward
-    except ImportError:
+    # Localiser sans importer : l'__init__ du paquet importe unified_planning, dont le pilote
+    # n'a pas besoin et que up-fast-downward ne declare pas dans ses dependances.
+    spec = importlib.util.find_spec("up_fast_downward")
+    if spec is None:
         return None
-    path = os.path.join(os.path.dirname(up_fast_downward.__file__), "downward", "fast-downward.py")
-    return path if os.path.isfile(path) else None
+    for base in spec.submodule_search_locations or []:
+        path = os.path.join(base, "downward", "fast-downward.py")
+        if os.path.isfile(path):
+            return path
+    return None
 
 
 def _read_local_version(driver: str) -> Optional[str]:
