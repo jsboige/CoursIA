@@ -25,7 +25,7 @@ la baseline ne dirait pas LEQUEL des trois leviers porte l'effet.
 Deux verdicts distincts, sur deux instruments distincts -- ils ne se remplacent
 pas l'un l'autre :
 
-  * VERDICT STRATEGIE -- gate Sharpe de la regle C : walk-forward 5 folds,
+  * VERDICT STRATEGIE -- gate Sharpe de la regle C : 5 fenetres contigues,
     >= 4 graines, couts de transaction, baseline buy-and-hold equal-weight,
     edge >= 2 sigma inter-graines. Rend BEATS / NO BEATS / INCONCLUSIVE.
 
@@ -46,9 +46,14 @@ Tout se calcule sur les jours de bourse (ceux ou SPY a un cours), via
 `align_trading_calendar` : 252 lignes valent douze mois, et le mouvement d'un
 week-end entre dans le rendement du jour de bourse suivant.
 
+DATES JUGEES
+------------
+Rien n'est entraine : toutes les dates apres la chauffe des signaux (12 mois)
+sont jugees, en fenetres contigues (`contiguous_test_folds`).
+
 CE QUE LES GRAINES PERTURBENT
 -----------------------------
-Le splitter walk-forward est deterministe : sans tirage, toutes les graines
+Le decoupage est deterministe : sans tirage, toutes les graines
 rendraient les memes nombres et le sigma du gate vaudrait 0. La graine tire donc
 une VUE du probleme, et la meme vue (memes actifs, memes dates) sert au modele
 et a sa baseline (comparaison appariee) :
@@ -79,15 +84,15 @@ from panier_loader import (  # noqa: E402
     CALENDAR_REFERENCE,
     PANIER_GROUPS,
     align_trading_calendar,
-    get_panier_symbols,
+    contiguous_test_folds,
+    get_tradable_symbols,
     load_panier,
 )
-from walk_forward import WalkForwardSplitter  # noqa: E402
 from transaction_costs import TransactionCostModel  # noqa: E402
 from baselines import sharpe_from_returns  # noqa: E402
 from dm_test import diebold_mariano_test  # noqa: E402
 
-ALL_SYMBOLS = get_panier_symbols()
+ALL_SYMBOLS = get_tradable_symbols()  # le VIX, un indice, ne s'achete pas
 CRYPTO_SYMBOLS = set(PANIER_GROUPS.get("crypto", []))
 
 # Cost models -- memes parametres que L1_tsmom.py.
@@ -377,10 +382,8 @@ def _walk_forward_returns(pos, ret, cost_rate: float,
     n_assets = pos.shape[1]
     gross_all, net_all, net_l1_all, turnover_all, trades_all = [], [], [], [], []
 
-    splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
-    for _train_idx, test_idx in splitter.split(pos):
-        if len(test_idx) == 0:
-            continue
+    # `pos` commence deja apres la chauffe : warmup=0
+    for test_idx in contiguous_test_folds(len(pos), 0, n_splits, gap):
         p = np.nan_to_num(pos[test_idx], nan=0.0)
         r = ret[test_idx]
         gross = np.nansum(p * r, axis=1) / n_assets
@@ -454,10 +457,7 @@ def run_buyhold_baseline(pre: dict, seeds: list,
         ret_arr = fwd.to_numpy(dtype=float)
 
         fold = []
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
-        for _tr, te in splitter.split(ret_arr):
-            if len(te) == 0:
-                continue
+        for te in contiguous_test_folds(len(ret_arr), 0, n_splits, gap):
             port = np.nanmean(ret_arr[te], axis=1)
             fold.extend(port[~np.isnan(port)].tolist())
 
@@ -616,8 +616,9 @@ def main() -> int:
     panier_dir = Path(args.panier_dir) if args.panier_dir else None
     panier = load_panier(panier_dir=panier_dir)
     usable = {s: df for s, df in panier.items()
-              if {"Open", "High", "Low", "Close"} <= set(df.columns)}
-    print(f"  {len(usable)}/{len(panier)} symboles avec OHLC complet")
+              if {"Open", "High", "Low", "Close"} <= set(df.columns)
+              and s in ALL_SYMBOLS}
+    print(f"  {len(usable)}/{len(ALL_SYMBOLS)} symboles negociables avec OHLC complet")
     if usable:
         idx = next(iter(usable.values())).index
         print(f"  periode : {idx[0].date()} -> {idx[-1].date()}")

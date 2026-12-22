@@ -572,8 +572,8 @@ L'hypothèse était qu'un classifieur d'action capte une **non-linéarité direc
 
 | Rung | Modèle | Approche | Verdict | Métrique clé | Doc |
 |------|-------|----------|---------|--------------|-----|
-| L1 | TSMOM | Momentum time-series | NO BEATS | Sharpe net 0.03 à 0.80 contre 1.09 au buy-and-hold ; les coûts pèsent (252j : 0.99 brut, 0.80 net) | `docs/L1_tsmom.md` |
-| L2 | CS+DM | Carry + momentum dual | NO BEATS | meilleur CS 252d delta -0.055 | `docs/L2_dual_momentum.md` |
+| L1 | TSMOM | Momentum time-series | NO BEATS | Sharpe net -0.15 à 0.38 contre 1.13 au buy-and-hold ; les coûts pèsent (252j : 0.55 brut, 0.38 net) | `docs/L1_tsmom.md` |
+| L2 | CS+DM | Carry + momentum dual | NO BEATS | meilleur CS 252d delta -0.32 | `docs/L2_dual_momentum.md` |
 | L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, AUC médian 0.509, 300 combos | `results/l3_trend_long_horizon/` |
 | L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, AUC médian 0.496, 104 combos, protocole causal | `docs/L4_decision_transformer.md` |
 | L5 | Composite vol-targeted | Filtre trend + vol-targeting 10% sur composite S7 | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |

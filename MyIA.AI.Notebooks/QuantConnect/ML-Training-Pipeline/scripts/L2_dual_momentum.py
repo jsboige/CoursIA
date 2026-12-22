@@ -10,8 +10,10 @@ Two strategies on 25-symbol anti-bias panier (7 asset classes):
    momentum filter. Long top quantile only if absolute momentum > 0,
    otherwise go to cash/bonds.
 
-Walk-forward expanding 5-fold x 4 seeds, transaction costs, comparison vs
-L1 TSMOM and equal-weight B&H.
+Nothing is trained, so every date after a 252-day warm-up is judged, in 5
+contiguous windows (``contiguous_test_folds``). VIX cannot be bought and is
+left out. 4 seeds (nothing is drawn: they give identical runs), transaction
+costs, comparison vs L1 TSMOM and equal-weight B&H.
 
 Usage:
     python L2_dual_momentum.py
@@ -35,15 +37,16 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from panier_loader import (
     PANIER_GROUPS,
+    WARMUP_DAYS,
+    contiguous_test_folds,
+    get_tradable_symbols,
     load_panier_closes,
-    get_panier_symbols,
     require_gapless_window,
 )
-from walk_forward import WalkForwardSplitter
 from transaction_costs import TransactionCostModel
 from baselines import sharpe_from_returns
 
-ALL_SYMBOLS = get_panier_symbols()
+ALL_SYMBOLS = get_tradable_symbols()
 CRYPTO_SYMBOLS = set(PANIER_GROUPS["crypto"])
 
 EQUITY_COST = TransactionCostModel(
@@ -72,13 +75,13 @@ def run_cross_sectional(
     """Cross-sectional momentum: rank by past return, long top-N."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
     require_gapless_window(closes[symbols], lookback)
-    returns = closes[symbols].pct_change().shift(-1)
-    mom = closes[symbols].pct_change(lookback)
+    # the last row has no next-day return: dropped, as in the baseline
+    returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
+    mom = closes[symbols].pct_change(lookback).iloc[:-1]
 
     all_seed_results = []
 
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         mom_arr = mom.values
 
@@ -88,10 +91,7 @@ def run_cross_sectional(
         current_positions = np.zeros(len(symbols))
         last_rebal = -REBALANCE_FREQ  # force first rebalance
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             for t in range(len(test_idx)):
                 idx = test_idx[t]
                 abs_pos_in_fold = t
@@ -181,8 +181,9 @@ def run_dual_momentum(
     """
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
     require_gapless_window(closes[symbols], lookback)
-    returns = closes[symbols].pct_change().shift(-1)
-    mom = closes[symbols].pct_change(lookback)
+    # the last row has no next-day return: dropped, as in the baseline
+    returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
+    mom = closes[symbols].pct_change(lookback).iloc[:-1]
 
     # Cash proxy returns
     if cash_proxy in closes.columns:
@@ -193,7 +194,6 @@ def run_dual_momentum(
     all_seed_results = []
 
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         mom_arr = mom.values
 
@@ -204,10 +204,7 @@ def run_dual_momentum(
         cash_weight = 0.0
         last_rebal = -REBALANCE_FREQ
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             for t in range(len(test_idx)):
                 idx = test_idx[t]
                 abs_pos = t
@@ -311,8 +308,9 @@ def run_outlier_selection(
     """
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
     require_gapless_window(closes[symbols], lookback)
-    returns = closes[symbols].pct_change().shift(-1)
-    mom = closes[symbols].pct_change(lookback)
+    # the last row has no next-day return: dropped, as in the baseline
+    returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
+    mom = closes[symbols].pct_change(lookback).iloc[:-1]
 
     if seeds is None:
         seeds = DEFAULT_SEEDS
@@ -321,7 +319,6 @@ def run_outlier_selection(
     fold_sizes = []
 
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         mom_arr = mom.values
 
@@ -331,10 +328,7 @@ def run_outlier_selection(
         current_positions = np.zeros(len(symbols))
         last_rebal = -REBALANCE_FREQ  # force first rebalance
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             for t in range(len(test_idx)):
                 idx = test_idx[t]
                 abs_pos_in_fold = t
@@ -453,12 +447,9 @@ def run_buyhold_baseline(closes: pd.DataFrame, seeds: list[int],
 
     all_results = []
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         fold_ret = []
-        for _, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             port = np.nanmean(ret_arr[test_idx], axis=1)
             valid = ~np.isnan(port)
             fold_ret.extend(port[valid].tolist())

@@ -9,12 +9,12 @@ Lecture analytique et verdict de différenciation : issue #14462.
 | Instrument | Verdict |
 |---|---|
 | **Stratégie** (gate Sharpe, règle C) | **NO BEATS** — les quatre configurations, aux deux fréquences |
-| **Estimateur de volatilité** (Diebold-Mariano) | **NON CONCLUANT** — 0 / 0 / 26 symboles, p médiane 0,597 |
+| **Estimateur de volatilité** (Diebold-Mariano) | **NON CONCLUANT** — 0 / 0 / 25 symboles, p médiane 0,625 |
 
 Sur notre panier, aucune configuration ne fait passer le TSMOM au-dessus du
-buy-and-hold. En rebalancement mensuel, la fréquence de l'article, les quatre
-Sharpe sont même **négatifs, avant comme après coûts**. Aucun des trois leviers
-ne change cette conclusion, et la fréquence de rebalancement non plus.
+buy-and-hold : le Sharpe net reste entre 0,20 et 0,38, contre 1,10. Aucun des
+trois leviers ne change cette conclusion, et la fréquence de rebalancement non
+plus.
 
 ## Ce que l'article corrige, et où ça tombe dans notre code
 
@@ -37,16 +37,16 @@ leviers porte l'effet. D'où l'ablation :
 
 ## Méthode
 
-- **Données** : panier anti-biais, 26 symboles à OHLC complet, 2015-01-02 → 2026-05-22.
-- **Calendrier** : les 2 864 jours de bourse américains (ceux où SPY a un cours).
+- **Données** : panier anti-biais sans le VIX (un indice ne s'achète pas),
+  25 symboles à OHLC complet, 2015-01-02 → 2026-05-01.
+- **Calendrier** : les 2 849 jours de bourse américains (ceux où SPY a un cours).
   Signaux, volatilités et rendements se calculent sur ces jours, pour tous les
   actifs : 252 lignes valent douze mois et l'annualisation par √252 s'applique
   aussi aux cryptos. Le mouvement d'un week-end entre dans le rendement du jour de
   bourse suivant.
-- **Validation** : walk-forward expansif, écart de 21 jours. `n_splits = 5`, mais
-  le découpage ne produit que **4 fenêtres de test**, environ 1 040 jours en tout.
-  Pour la graine 0 : 2017-12 → 2018-12, 2019-10 → 2020-11, 2021-09 → 2022-09 et
-  2023-07 → 2024-08. Rien après août 2024 n'est testé.
+- **Évaluation** : rien n'est appris. Toutes les dates qui suivent les douze mois
+  de chauffe des signaux sont donc jugées, en 5 fenêtres qui se suivent (début 2016
+  au 30 avril 2026).
 - **Graines** : 0, 1, 7, 42 et 99 (voir « Ce que les graines perturbent »).
 - **Coûts** : proportionnels au montant échangé (`|Δposition|`). Frais explicites de
   5 bps pour les actions et 10 bps pour les cryptos, plus un terme d'impact de
@@ -58,13 +58,13 @@ leviers porte l'effet. D'où l'ablation :
 
 | config | Sharpe brut | Sharpe net | σ inter-graines | Δ vs B&H | edge | turnover/j | net (anc. conv.) | verdict |
 |---|---|---|---|---|---|---|---|---|
-| A `sign` + c2c + 1/N | −0,1910 | **−0,2219** | 0,1145 | −0,5438 | −2,02σ | 0,246 | −0,3754 | NO BEATS |
-| B `t-stat` + c2c + 1/N | −0,2399 | **−0,2678** | 0,0922 | −0,5896 | −2,27σ | 0,200 | −0,4826 | NO BEATS |
-| C `t-stat` + YZ + 1/N | −0,1941 | **−0,2269** | 0,0899 | −0,5488 | −2,12σ | 0,223 | −0,4527 | NO BEATS |
-| D `t-stat` + YZ + CF | −0,1579 | **−0,1855** | 0,0956 | −0,5074 | −1,94σ | 0,268 | −0,2840 | NO BEATS |
+| A `sign` + c2c + 1/N | +0,2644 | **+0,2302** | 0,0672 | −0,8717 | −9,12σ | 0,216 | +0,0735 | NO BEATS |
+| B `t-stat` + c2c + 1/N | +0,2968 | **+0,2643** | 0,0804 | −0,8376 | −7,95σ | 0,172 | +0,0148 | NO BEATS |
+| C `t-stat` + YZ + 1/N | +0,3433 | **+0,3068** | 0,0723 | −0,7952 | −8,01σ | 0,191 | +0,0540 | NO BEATS |
+| D `t-stat` + YZ + CF | +0,2290 | **+0,2004** | 0,0920 | −0,9016 | −7,88σ | 0,226 | +0,1074 | NO BEATS |
 
 Baseline buy-and-hold equal-weight, mêmes vues, mêmes graines :
-**Sharpe 0,3219** (écart-type inter-graines 0,2431).
+**Sharpe 1,1020** (écart-type inter-graines 0,0680).
 
 `net (anc. conv.)` est le **même résultat** facturé selon une convention
 abandonnée : un aller-retour plein notionnel par ligne touchée, chaque jour. La
@@ -75,45 +75,51 @@ colonne reste comme diagnostic, pour que l'écart entre les deux conventions soi
 
 | config | Sharpe brut | Sharpe net | Δ vs B&H | edge | turnover/j | net (anc. conv.) |
 |---|---|---|---|---|---|---|
-| A | +0,0023 | **−0,1390** | −0,4609 | −1,84σ | 0,835 | −4,3667 |
-| B | −0,0024 | **−0,1473** | −0,4692 | −1,89σ | 0,707 | −6,5542 |
-| C | +0,0490 | **−0,1085** | −0,4304 | −1,71σ | 0,737 | −6,7471 |
-| D | +0,1222 | **−0,0045** | −0,3264 | −1,23σ | 0,969 | −2,4749 |
+| A | +0,4658 | **+0,3213** | −0,7807 | −5,70σ | 0,805 | −3,3373 |
+| B | +0,4909 | **+0,3434** | −0,7586 | −5,72σ | 0,673 | −5,6381 |
+| C | +0,5362 | **+0,3788** | −0,7232 | −5,23σ | 0,708 | −5,5812 |
+| D | +0,4364 | **+0,3124** | −0,7896 | −4,67σ | 0,890 | −1,7796 |
 
 ## Trois lectures
 
 ### 1. La fréquence de rebalancement ne sauve pas la stratégie
 
-Passer du journalier au mensuel divise le notionnel déplacé par jour par **3,3 à
-3,6** (de 0,71–0,97 à 0,20–0,27). Les coûts retirent alors environ 0,03 de Sharpe,
-contre 0,13 à 0,16 en journalier.
+Passer du journalier au mensuel divise le notionnel déplacé par jour par **3,7 à
+3,9** (de 0,67–0,89 à 0,17–0,23). Les coûts retirent alors environ 0,03 de Sharpe,
+contre 0,12 à 0,16 en journalier.
 
-Ce gain ne suffit pas : le Sharpe **brut** est plus bas en mensuel (−0,24 à −0,16)
-qu'en journalier (−0,00 à +0,12), si bien que le net mensuel (−0,27 à −0,19) reste
-sous le net journalier (−0,15 à −0,00). Le résultat ne vient donc pas des coûts :
-sur ces fenêtres, le signal de momentum temporel ne rapporte rien avant coûts, ou
-presque rien.
+Ce gain ne se retrouve pas dans le résultat : graine par graine, le Sharpe brut
+journalier dépasse le mensuel d'environ 0,2 (5 graines sur 5), et le net
+journalier le dépasse de 0,07 à 0,11, un écart du même ordre que sa dispersion
+(0,06 à 0,11). On ne peut pas conclure qu'une fréquence vaut mieux que l'autre
+après coûts, et aucune des deux n'approche le buy-and-hold.
 
 Le mensuel reste le réglage par défaut, parce que le TSMOM de Moskowitz (2012)
 comme celui de Baltas & Kosowski (2017) sont des stratégies à rebalancement
 **mensuel**.
 
-### 2. Les trois leviers ont des effets faibles
+### 2. Les leviers de l'article ne changent pas le verdict
 
-Effet sur le Sharpe brut, moyenne des différences appariées graine par graine (entre
-parenthèses, le nombre de graines où l'effet est positif) :
+Différence de Sharpe **net** appariée graine par graine : moyenne ± écart-type, et
+nombre de graines où elle est positive.
 
 | levier | mensuel | journalier |
 |---|---|---|
-| 1 — t-stat au lieu de `sign` (B−A) | −0,049 (1 sur 5) | −0,005 (2 sur 5) |
-| 2 — Yang-Zhang au lieu de c2c (C−B) | +0,046 (5 sur 5) | +0,051 (5 sur 5) |
-| 3 — CF au lieu de 1/N (D−C) | +0,036 (4 sur 5) | +0,073 (5 sur 5) |
+| 1 — t-stat au lieu de `sign` (B−A) | +0,03 ± 0,07 (3 sur 5) | +0,02 ± 0,03 (3 sur 5) |
+| 2 — Yang-Zhang au lieu de c2c (C−B) | +0,04 ± 0,03 (5 sur 5) | +0,04 ± 0,02 (5 sur 5) |
+| 3 — CF au lieu de 1/N (D−C) | −0,11 ± 0,06 (0 sur 5) | −0,07 ± 0,05 (1 sur 5) |
+| les trois ensemble (D−A) | −0,03 ± 0,03 (2 sur 5) | −0,01 ± 0,04 (2 sur 5) |
 
-Les leviers 2 et 3 améliorent le Sharpe brut aux deux fréquences. Le levier 1 ne
-l'améliore à aucune. Ces écarts restent du même ordre que la dispersion entre
-graines (environ 0,1) et bien plus petits que le retard sur le buy-and-hold : le
-TSMOM-CF complet (D) est la moins mauvaise des quatre configurations, sans devenir
-rentable.
+- **Levier 1** : l'écart est plus petit que sa dispersion. On ne peut pas conclure.
+- **Levier 2** : le signe est le même pour les 5 graines, mais +0,04 reste plus
+  petit que la dispersion du Sharpe entre graines (0,07 à 0,15). On ne peut pas
+  en faire un gain établi.
+- **Levier 3** : sur ce panier, le facteur de corrélation coûte du Sharpe en
+  mensuel (environ 0,1, sur les 5 graines).
+- **TSMOM-CF complet** : il ne se distingue pas de la configuration A.
+
+Les 5 graines sont des vues du même historique (80 % des actifs, mêmes dates à
+quelques semaines près) : leur dispersion sous-estime l'incertitude réelle.
 
 ### 3. Yang-Zhang est moins biaisé, pas plus précis
 
@@ -122,10 +128,11 @@ Yang-Zhang contre close-to-close, cible = volatilité réalisée sur les 21 jour
 bourse **suivants**, HAC à `max_lag = 20` pour couvrir le recouvrement des
 fenêtres.
 
-- **0 victoire Yang-Zhang, 0 victoire close-to-close, 26 non concluants** sur 26
-  symboles ; p médiane **0,597**.
-- Biais signé moyen — `mean(estimateur − réalisé)` : **YZ +0,000848**,
-  **c2c +0,014883**. Yang-Zhang est environ 18 fois moins biaisé.
+- **0 victoire Yang-Zhang, 0 victoire close-to-close, 25 non concluants** sur 25
+  symboles ; p médiane **0,625**.
+- Biais signé moyen — `mean(estimateur − réalisé)` : **YZ −0,003649**,
+  **c2c +0,012638**. Yang-Zhang est environ 3,5 fois moins biaisé en valeur
+  absolue, et il sous-estime là où le close-to-close surestime.
 
 Les deux mesures ne disent pas la même chose et ne se remplacent pas : le DM
 mesure la **précision** (l'erreur quadratique), le biais mesure le **décalage
@@ -144,16 +151,11 @@ honnêtement.
 L'article backteste des **futures de matières premières** sur **janvier 2018 →
 septembre 2019**, soit 20 mois, et y rapporte Sharpe 0,198 pour TSMOM-CF contre
 −0,746 pour le TSMOM de base et 0,46 pour SPY sur la même fenêtre. Notre panier
-anti-biais mêle actions, obligations, matières premières, cryptos et l'indice VIX
-(qui ne se négocie pas tel quel), sur d'autres périodes.
+anti-biais mêle actions, obligations, matières premières et cryptos sur dix ans,
+et son buy-and-hold rend 1,10 : la barre est bien plus haute.
 
 Un NO BEATS ici ne réfute donc pas l'article. Il dit que les trois corrections ne
 suffisent pas à rendre le TSMOM compétitif sur notre univers.
-
-Le niveau de la barre dépend beaucoup des fenêtres de test. Sur des fenêtres qui
-commencent plus tôt (début 2015, sans la chauffe de douze mois des signaux), le
-même buy-and-hold rend un Sharpe de 1,39 au lieu de 0,32. Un Sharpe de ce rapport
-ne se compare qu'à un Sharpe mesuré sur les mêmes dates.
 
 À noter que l'article, dans sa propre fenêtre, ne bat pas non plus son benchmark :
 0,198 contre 0,46 pour SPY.
@@ -171,26 +173,25 @@ C'est ce qui rend le σ inter-graines du gate mesurable.
 
 ## Différences avec `L1_tsmom.py`
 
-La configuration A reprend les trois choix de L1, mais n'en reproduit pas les
-chiffres (L1 à 252 jours : Sharpe net 0,80, voir [L1_tsmom.md](L1_tsmom.md)). Trois
-différences, dont les parts respectives ne sont pas mesurées ici :
+La configuration A reprend les trois choix de L1. En rebalancement quotidien elle
+rend un Sharpe net de 0,32, contre 0,38 pour L1 à 252 jours (voir
+[L1_tsmom.md](L1_tsmom.md)). Les deux calculs diffèrent encore sur deux points :
 
 - L1b borne chaque position à [−1, +1] ; L1 borne seulement le facteur de
   volatilité, à [0,1 ; 3] ;
-- L1b inclut le VIX dans le panier, L1 non ;
-- L1b écarte la période de chauffe des signaux avant de découper les folds ; L1 ne
-  l'écarte pas, et ses fenêtres de test ne tombent donc pas aux mêmes dates.
+- L1b tire 5 graines et L1 en tire 4, chacun avec son propre tirage.
 
 ## Reproduction
 
 ```bash
 # depuis la racine du dépôt : construire le panier sur la période publiée
-python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01 --end 2026-05-23
+python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01 --end 2026-05-04
 
 cd MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts
 
 # tests
-python -m pytest tests/test_l1b_tsmom_cf.py tests/test_l1b_calendrier.py -q
+python -m pytest tests/test_l1b_tsmom_cf.py tests/test_l1b_calendrier.py \
+    tests/test_couverture_dates.py -q
 
 # ablation à la fréquence de l'article (défaut)
 python L1b_tsmom_cf.py --seeds 0 1 7 42 99
@@ -205,5 +206,5 @@ gitignoré — les nombres de cette page sont donc la trace committée de la mes
 
 ## Script
 
-`scripts/L1b_tsmom_cf.py` · tests `scripts/tests/test_l1b_tsmom_cf.py` et
-`scripts/tests/test_l1b_calendrier.py`
+`scripts/L1b_tsmom_cf.py` · tests `scripts/tests/test_l1b_tsmom_cf.py`,
+`scripts/tests/test_l1b_calendrier.py` et `scripts/tests/test_couverture_dates.py`

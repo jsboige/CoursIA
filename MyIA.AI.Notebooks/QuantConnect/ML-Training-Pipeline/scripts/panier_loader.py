@@ -47,6 +47,12 @@ PANIER_GROUPS = {
 
 FORBIDDEN_SYMBOLS = {"AAPL", "MSFT", "GOOG", "AMZN", "NVDA", "TSLA", "META"}
 
+# Series that cannot be bought: kept in the panier as features, never traded.
+NON_TRADABLE_SYMBOLS = frozenset({"VIX"})
+
+# Longest signal lookback of the rule-based strategies (L1, L1b, L2), in rows.
+WARMUP_DAYS = 252
+
 TICKER_MAP = {"VIX": "^VIX"}
 
 CALENDARS = ("union", "trading")
@@ -157,6 +163,44 @@ def ensure_symbol(
     out_path = panier_dir / fname
     df.to_csv(out_path)
     return out_path
+
+
+def get_tradable_symbols(group: str | None = None) -> list[str]:
+    """Panier symbols a portfolio can hold (without NON_TRADABLE_SYMBOLS)."""
+    return [s for s in get_panier_symbols(group) if s not in NON_TRADABLE_SYMBOLS]
+
+
+def contiguous_test_folds(
+    n_rows: int,
+    warmup: int = WARMUP_DAYS,
+    n_splits: int = 5,
+    gap: int = 21,
+) -> list[np.ndarray]:
+    """Cut rows [warmup, n_rows) into contiguous test windows of equal size.
+
+    For strategies with nothing to train: every date after the warm-up must be
+    judged. ``WalkForwardSplitter`` without ``train_size`` only tests half of
+    the sample, in windows separated by long holes. With ``train_size`` and
+    ``test_size`` chosen below, its windows follow each other and end on the last
+    row; the remainder of the division (at most ``n_splits - 1`` rows) is
+    dropped right after the warm-up. ``gap`` only shortens the unused train
+    window, it does not move the test windows.
+    """
+    from walk_forward import WalkForwardSplitter
+
+    test_size = (n_rows - warmup) // n_splits
+    if test_size < 1:
+        raise ValueError(
+            f"{n_rows} rows leave nothing to test after a warm-up of {warmup}")
+    first = n_rows - n_splits * test_size
+    # The splitter needs a non-empty train window before the gap: when the
+    # caller already removed the warm-up, pad the start and shift back.
+    lead = max(0, gap + 1 - first)
+    splitter = WalkForwardSplitter(
+        n_splits=n_splits, gap=gap,
+        train_size=first + lead - gap, test_size=test_size,
+    )
+    return [test - lead for _, test in splitter.split(np.arange(n_rows + lead))]
 
 
 def load_panier(

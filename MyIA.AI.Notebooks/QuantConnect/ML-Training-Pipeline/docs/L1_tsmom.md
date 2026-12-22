@@ -11,8 +11,10 @@ sans FAANG ni Mag7. **Aucun horizon ne bat le buy-and-hold équipondéré.**
 
 - **Signal** : signe du rendement passé, sur 21, 63, 126 ou 252 jours.
 - **Taille des positions** : ajustée à la volatilité, cible de 15 % par an.
-- **Portefeuille** : actifs à parts égales.
-- **Validation** : walk-forward expansif, 5 folds, écart de 21 jours.
+- **Portefeuille** : actifs à parts égales. Le VIX, un indice qui ne s'achète pas, est exclu.
+- **Évaluation** : rien n'est appris. Toutes les dates qui suivent les 252 jours de chauffe des
+  signaux sont donc jugées, en 5 fenêtres qui se suivent (début 2016 au 30 avril 2026). Le
+  reste de la division, 4 jours au plus, est écarté juste après la chauffe.
 - **Calendrier** : jours de bourse américains (ceux où SPY a un cours). Le dernier cours connu
   est recopié, jamais avant la première cotation d'un actif (`calendar="trading"`).
 - **Seeds** : chaque seed tire un sous-panier de 20 symboles (80 % de 25, sans remise) et un
@@ -23,7 +25,7 @@ sans FAANG ni Mag7. **Aucun horizon ne bat le buy-and-hold équipondéré.**
   cryptos et 50 bps en stress ; un terme d'impact de marché s'y ajoute. L'ancienne convention,
   un aller-retour complet par ligne qui bouge et par jour, reste affichée à titre de
   diagnostic.
-- **Référence** : buy-and-hold équipondéré, Sharpe de 1,09 sur les vues des seeds.
+- **Référence** : buy-and-hold équipondéré, Sharpe de 1,13 sur les vues des seeds.
 
 ## Résultats
 
@@ -32,36 +34,38 @@ Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 li
 
 | Horizon | Sharpe brut | Sharpe net | Net, ancienne convention | Buy-and-hold | Écart | Rotation par jour | Verdict |
 |---------|-------------|------------|--------------------------|--------------|-------|-------------------|---------|
-| 21 j | 0,63 | 0,09 | -4,27 | 1,09 | -1,00 | 4,00 | NO BEATS |
-| 63 j | 0,35 | 0,03 | -4,84 | 1,09 | -1,06 | 2,24 | NO BEATS |
-| 126 j | 0,65 | 0,41 | -4,53 | 1,09 | -0,68 | 1,69 | NO BEATS |
-| 252 j | 0,99 | 0,80 | -4,35 | 1,09 | -0,28 | 1,23 | NO BEATS |
-| 252 j, stress | 0,99 | -0,31 | -35,73 | 1,09 | -1,39 | 1,23 | NO BEATS |
+| 21 j | 0,44 | -0,15 | -5,09 | 1,13 | -1,28 | 3,88 | NO BEATS |
+| 63 j | 0,31 | -0,03 | -5,30 | 1,13 | -1,16 | 2,18 | NO BEATS |
+| 126 j | 0,49 | 0,25 | -5,07 | 1,13 | -0,89 | 1,58 | NO BEATS |
+| 252 j | 0,55 | 0,38 | -5,12 | 1,13 | -0,75 | 1,10 | NO BEATS |
+| 252 j, stress | 0,55 | -0,67 | -38,57 | 1,13 | -1,80 | 1,10 | NO BEATS |
 
 ## Ce qu'on en retient
 
-1. **Aucun horizon ne bat le buy-and-hold.** L'écart de Sharpe net va de -0,28 à -1,06, avec
-   un t-stat de -1,7 à -8,2. Le critère multi-seed (écart supérieur à 0,10, t d'au moins 2,
-   3 seeds sur 4) n'est jamais atteint.
-2. **Les coûts pèsent avec un rééquilibrage quotidien.** Entre brut et net, le Sharpe perd 0,54
-   à 21 jours (presque tout), 0,32 à 63 jours, 0,25 à 126 jours et 0,18 à 252 jours. La
-   rotation va de 1,2 à 4,0 lignes par jour, soit 6 % à 20 % du capital.
-3. **L'unité de coût change la conclusion.** Facturer un aller-retour par ligne qui bouge donne
-   -4,3 à -4,8 avec les mêmes positions : cette convention surestime le coût.
-4. **L'horizon le plus long fait le mieux** (252 jours : 0,80 net, 0,99 brut), avec la rotation
-   la plus faible.
-5. **L'alignement du calendrier compte.** Les chiffres publiés auparavant utilisaient l'union
-   des calendriers actions et cryptos. Depuis pandas 3, `pct_change` ne recopie plus le dernier
-   cours connu : les trous de week-end rendaient indéfinie toute volatilité d'action, et seules
-   les 4 cryptos étaient investies. Les fonctions `run_*` refusent maintenant un tel panier.
-6. **Le régime de stress rend perdant le meilleur horizon** (252 jours : -0,31 net).
+1. **Aucun horizon ne bat le buy-and-hold.** L'écart de Sharpe net va de -0,75 à -1,28, avec
+   un t-stat de -8,2 à -22,3. Aucune seed ne dépasse le buy-and-hold.
+2. **Les coûts pèsent avec un rééquilibrage quotidien.** Entre brut et net, le Sharpe perd 0,59
+   à 21 jours, 0,34 à 63 jours, 0,24 à 126 jours et 0,17 à 252 jours. La rotation va de 1,1 à
+   3,9 lignes par jour, soit 5 % à 19 % du capital.
+3. **L'unité de coût change l'ordre de grandeur.** Facturer un aller-retour par ligne qui bouge
+   donne -5,1 à -5,3 avec les mêmes positions : cette convention surestime le coût.
+4. **L'horizon le plus long fait le mieux sur cet historique** (252 jours : 0,38 net). Seed par
+   seed, l'écart apparié est de +0,14 entre 252 et 126 jours (écart-type 0,08), +0,27 entre 126
+   et 63 jours (0,04) et +0,12 entre 63 et 21 jours (0,06), positif pour les 4 seeds à chaque
+   fois. Les seeds sont des vues du même historique, pas des périodes indépendantes : ce
+   classement ne vaut pas preuve.
+5. **Le régime de stress rend perdant le meilleur horizon** (252 jours : -0,67 net).
 
 ## Données
 
-- 25 symboles : le panier anti-biais sans le VIX, absent de `panier_close_all.csv`.
+- 25 symboles : le panier anti-biais sans le VIX (`NON_TRADABLE_SYMBOLS` dans
+  `panier_loader.py`).
 - Construction : `python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01
   --end 2026-05-04`. Après alignement, 2849 jours de bourse, du 2015-01-02 au 2026-05-01.
-- Période de test : environ 1128 jours par seed.
+- Période de test : de 2555 à 2585 jours selon la seed.
+- Le panier mêle actions et cryptos : sur l'union de leurs calendriers, les trous de week-end
+  rendent indéfinie toute volatilité d'action (pandas 3). Les fonctions `run_*` refusent un tel
+  panier.
 
 ## Script
 
@@ -70,4 +74,4 @@ Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 li
 ## Conséquence pour la suite de l'échelle
 
 TSMOM est le plancher. Un modèle ML (L2 cross-sectionnel, L3 directionnel) n'est utile que
-s'il bat à la fois ce TSMOM et le buy-and-hold, dont le Sharpe de 1,09 est une barre exigeante.
+s'il bat à la fois ce TSMOM et le buy-and-hold, dont le Sharpe de 1,13 est une barre exigeante.
