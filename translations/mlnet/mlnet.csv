@@ -3317,9 +3317,9 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,fedfbc9c,markdown,fr,4
 - Cleveland, R. B., Cleveland, W. S., McRae, J. E., & Terpenning, I. (1990). *STL: A Seasonal-Trend Decomposition Procedure Based on Loess*. Journal of Official Statistics. — la décomposition STL.
 - Box, G. E. P., & Jenkins, G. M. (1976). *Time Series Analysis: Forecasting and Control*. — SARIMA / méthodologie Box-Jenkins.
 - Hyndman, R. J., & Athanasopoulos, G. (2018). *Forecasting: Principles and Practice* (2nd ed.). OTexts. — manuel de référence (gratuit en ligne), évaluation des prévisions, walk-forward.",,,,,,,,4b37dc39384f2e2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,454beeca,markdown,fr,fbe8e0c99ce6df24,"# ML-05 : Time Series Forecasting avec ML.NET
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,454beeca,markdown,fr,dca7d4ecede6a90e,"# ML-05 : Time Series Forecasting avec ML.NET
 
-**Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Suivant >> ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Socle 05b >>](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb) | [Suivant >> ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -3334,6 +3334,7 @@ A la fin de ce notebook, vous saurez :
 - .NET SDK 9.0
 - Notebooks ML-01 à ML-04 complétées
 - Connaissances de base en séries temporelles
+- Pour le socle statistique (stationnarité, ACF/PACF, ARIMA, lissage exponentiel) : [ML-05b](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb)
 
 ### Durée estimée : 45-60 minutes
 
@@ -3365,22 +3366,26 @@ Série Temporelle = Trend + Saisonnalité + Bruit
 - Fonctionne avec des données non stationnaires
 - Capture automatiquement la saisonnalité
 - Fournit des intervalles de confiance
-- Peu de paramètres à régler",,,,,,,,fbe8e0c99ce6df24,,,,,,,,,,,,,,,
+- Peu de paramètres à régler",,,,,,,,dca7d4ecede6a90e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,48ce9392,code,fr,985398c45b12f0ad,"#r ""nuget: Microsoft.ML, 5.0.0""
 #r ""nuget: Microsoft.ML.TimeSeries, 5.0.0""
 ",,,,,,,,985398c45b12f0ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,18321554,code,fr,dcf4b32f6ec13f3a,"using System;
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,18321554,code,fr,2d5199bbeb6e1fd5,"using System;
 using System.IO;
 using System.Linq;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using System.Collections.Generic;
 
-Console.WriteLine(""Packages et using charges avec succes !"");",,,,,,,,dcf4b32f6ec13f3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,01794d9d,markdown,fr,acd7dab281c949ca,"Les packages nécessaires sont :
+Console.WriteLine(""Paquets et espaces de noms chargés"");",,,,,,,,2d5199bbeb6e1fd5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,01794d9d,markdown,fr,5c382b9baaea1c14,"Les packages nécessaires sont :
 - **Microsoft.ML** : framework principal de machine learning
 - **Microsoft.ML.TimeSeries** : algorithmes de séries temporelles (ForecastBySsa)
-- **SvgChartHelper.Bar (déjà charge via #load).Interactive** : visualisations interactives",,,,,,,,acd7dab281c949ca,,,,,,,,,,,,,,,
+- **`SvgChartHelper.cs`** : fichier du dépôt, chargé en partie 2, qui dessine les graphiques en SVG
+
+**Sous Linux** : `ForecastBySsa` calcule avec Intel MKL, qui réclame la bibliothèque `libiomp5.so`. Le paquet NuGet ne la fournit que pour Windows. Sous Debian et Ubuntu, `sudo apt install libomp-dev` l'installe ; la cellule d'entraînement le rappelle si elle manque.
+
+**Sur processeur ARM** (Apple Silicon, Raspberry Pi) : MKL n'existe pas, et la partie 3 ne peut donc pas s'exécuter. Le [carnet Python](ML-05-TimeSeries-Python.ipynb) traite les mêmes données avec STL et SARIMA. Sur un Mac à processeur Intel, il manque aussi la bibliothèque `libiomp5.dylib` ; le carnet Python convient là encore.",,,,,,,,5c382b9baaea1c14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,c9b3ec50,markdown,fr,28baba35764f6ff1,"## Partie 1 : Chargement et exploration des données
 
 Nous utilisons un dataset de **ventes quotidiennes** sur 2 ans (2023-2024) avec une tendance et une saisonnalité hebdomadaire.
@@ -3395,7 +3400,7 @@ Nous utilisons un dataset de **ventes quotidiennes** sur 2 ans (2023-2024) avec 
 | Day | int | Jour du mois (1-31) |
 | DayOfWeek | int | Jour de la semaine (0=Lundi, 6=Dimanche) |
 | Sales | int | Nombre de ventes |",,,,,,,,28baba35764f6ff1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,8d4bd678,markdown,fr,d588c1ddf54948ed,> **Note technique** : les cellules de code de cette section (Partie 1 à Partie 7 et les exercices) s'exécutent dans le kernel .NET Interactive avec les assemblies ML.NET entièrement résolues. Les sorties committées (par exemple `Modèle entraîné avec succès` et les métriques MAE/RMSE en Parties 3-4) attestent d'une exécution complète du pipeline de prévision `ForecastBySsa`.,,,,,,,,d588c1ddf54948ed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,8d4bd678,markdown,fr,1e607f862c2a42f2,"> **Lire les cellules suivantes** : la première définit deux classes, `DailySalesData` pour une ligne du fichier CSV et `SalesForecast` pour une prévision et ses deux bornes. Elle charge ensuite la série et en affiche les statistiques.",,,,,,,,1e607f862c2a42f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,f0fb3cd6,code,fr,294ca6de5554f8c3,"// Définition du schéma de données
 public class DailySalesData
 {
@@ -3472,11 +3477,11 @@ Visualisons les ventes sur la période complète pour identifier :
 - La **tendance** à long terme
 - La **saisonnalité** hebdomadaire
 - Les **anomalies** éventuelles",,,,,,,,5da3aa6a200c323a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,b3de7349,code,fr,fdf227536c79c6f3,"#load ""../../Probas/Infer/SvgChartHelper.cs""
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,b3de7349,code,fr,61e9f973686999eb,"#load ""../../Probas/Infer/SvgChartHelper.cs""
 
 // Visualisation SVG statique (remplace Plotly-CDN qui rend BLANC en consultation statique --
 // GitHub sandbox les <script>; EPIC #3801 Prong A + EPIC #6927). Technique #6942 : <svg> inline
-// via SvgChartHelper (zero-dependance, rend sur GitHub/nbviewer/offline, aucun CDN ni <script>).
+// via SvgChartHelper (zéro dépendance, rend sur GitHub/nbviewer/offline, aucun CDN ni <script>).
 
 var allData = mlContext.Data.CreateEnumerable<DailySalesData>(fullData, reuseRowObject: false)
     .OrderBy(x => x.Date)
@@ -3486,7 +3491,7 @@ var dates = allData.Select(x => x.Date.ToString(""yyyy-MM-dd"")).ToArray();
 var sales = allData.Select(x => (double)x.Sales).ToArray();
 
 display(SvgChartHelper.Line(""Ventes quotidiennes (2023-2024)"", dates, sales, width: 1200, height: 400));
-",,,,,,,,fdf227536c79c6f3,,,,,,,,,,,,,,,
+",,,,,,,,61e9f973686999eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0b87ca96,markdown,fr,38ed5795975b410a,"### Interprétation du graphique
 
 **Observations attendues** :
@@ -3498,21 +3503,21 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0b87ca96,markdown,fr,3
 | Variabilité | Fluctuations aléatoires autour de la tendance |
 
 > **Question** : Identifiez visuellement la période des pics de ventes. Est-ce hebdomadaire ?",,,,,,,,38ed5795975b410a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,6ad7ac19,markdown,fr,fcba919b762910bc,"### Exercice 1 : Détection d'anomalies par écart à la moyenne mobile
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,6ad7ac19,markdown,fr,8fabb02eb820dfa1,"### Exercice 1 : Détection d'anomalies par écart à la moyenne mobile
 
-Calculez une moyenne mobile sur 7 jours des ventes et identifiez les jours ou les ventes reelles s'ecartent de plus de 2 ecarts-types de la moyenne mobile. Affichez les dates et les valeurs de ces anomalies.
+Calculez une moyenne mobile sur 7 jours des ventes et identifiez les jours où les ventes réelles s'écartent de plus de 2 écarts-types de la moyenne mobile. Affichez les dates et les valeurs de ces anomalies.
 
-**Indice** : Pour chaque jour, calculez la moyenne des 7 jours précédents (fenêtre glissante). L'ecart-type de la fenêtre mesure la variabilite locale. Un point est une anomalie si `|valeur - moyenne_mobile| > 2 * ecart_type`. Utilisez une boucle ou LINQ avec `Skip`/`Take` pour la fenêtre glissante.",,,,,,,,fcba919b762910bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0ecda37a,code,fr,190123bc1dced0cf,"// Exercice 1 : Detection d'anomalies par ecart a la moyenne mobile
-// TODO etudiant : Identifiez les jours anormaux dans la serie temporelle
-// Indice : moyenne mobile sur 7 jours, seuil = 2 ecarts-types
-// Etape 1 : charger les donnees dans un tableau trie par date
-// Etape 2 : pour chaque jour (a partir du 8e), calculer la moyenne et l'ecart-type des 7 jours precedents
-// Etape 3 : verifier si la valeur du jour s'ecarte de plus de 2 sigma de la moyenne mobile
-// Etape 4 : afficher les dates anormales avec leur valeur, la moyenne mobile et l'ecart
+**Indice** : Pour chaque jour, calculez la moyenne des 7 jours précédents (fenêtre glissante). L'écart-type de la fenêtre mesure la variabilité locale. Un point est une anomalie si `|valeur - moyenne_mobile| > 2 * ecart_type`. Utilisez une boucle ou LINQ avec `Skip`/`Take` pour la fenêtre glissante.",,,,,,,,8fabb02eb820dfa1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0ecda37a,code,fr,ba0ff8459eedc6e2,"// Exercice 1 : Détection d'anomalies par écart à la moyenne mobile
+// TODO etudiant : Identifiez les jours anormaux dans la série temporelle
+// Indice : moyenne mobile sur 7 jours, seuil = 2 écarts-types
+// Étape 1 : charger les données dans un tableau trié par date
+// Étape 2 : pour chaque jour (à partir du 8e), calculer la moyenne et l'écart-type des 7 jours précédents
+// Étape 3 : vérifier si la valeur du jour s'écarte de plus de 2 sigma de la moyenne mobile
+// Étape 4 : afficher les dates anormales avec leur valeur, la moyenne mobile et l'écart
 
-// var anomalies = ... // TODO etudiant : remplacer par la liste des anomalies detectees
-Console.WriteLine(""Exercice a completer : detection d'anomalies par moyenne mobile"");",,,,,,,,190123bc1dced0cf,,,,,,,,,,,,,,,
+// var anomalies = ... // TODO etudiant : remplacer par la liste des anomalies détectées
+Console.WriteLine(""Exercice à compléter : détection d'anomalies par moyenne mobile"");",,,,,,,,ba0ff8459eedc6e2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,e3d81b8f,markdown,fr,74be19042baccc7b,"## Partie 3 : Prévision avec ForecastBySsa
 
 Nous allons utiliser **ForecastBySsa** pour prédire les ventes futures.
@@ -3526,7 +3531,15 @@ Nous allons utiliser **ForecastBySsa** pour prédire les ventes futures.
 | `trainSize` | 365 | Nombre de points d'entraînement (1 année) |
 | `horizon` | 7 | Nombre de jours à prédire (1 semaine) |
 | `confidenceLevel` | 0.95 | Niveau de confiance pour les intervalles (95%) |",,,,,,,,74be19042baccc7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,b1acdeb0,code,fr,2f5693ab72742eeb,"using Microsoft.ML.Transforms.TimeSeries;
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,b1acdeb0,code,fr,5329e836ef5eb5f3,"using System.Runtime.InteropServices;
+using Microsoft.ML.Transforms.TimeSeries;
+
+// ForecastBySsa calcule avec Intel MKL, qui n'a pas de version ARM et qui charge libiomp5.
+// Windows la reçoit avec le paquet NuGet ; sous Linux, elle s'installe à part.
+if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
+    throw new PlatformNotSupportedException(""ForecastBySsa s'appuie sur Intel MKL, qui n'a pas de version ARM64 : suivre le carnet Python ML-05."");
+if (OperatingSystem.IsLinux() && !NativeLibrary.TryLoad(""libiomp5.so"", out _))
+    throw new DllNotFoundException(""ForecastBySsa a besoin de libiomp5.so : sudo apt install libomp-dev, puis relancer cette cellule."");
 
 // Séparer les données : entraînement sur 2023, test sur 2024
 var trainData = mlContext.Data.FilterRowsByColumn(fullData, ""Year"", upperBound: 2024);
@@ -3550,7 +3563,7 @@ var forecastingPipeline = mlContext.Forecasting.ForecastBySsa(
 
 Console.WriteLine(""\n=== Entraînement du modèle ForecastBySsa ==="");
 var forecaster = forecastingPipeline.Fit(trainData);
-Console.WriteLine(""Modèle entraîné avec succès"");",,,,,,,,2f5693ab72742eeb,,,,,,,,,,,,,,,
+Console.WriteLine(""Modèle entraîné avec succès"");",,,,,,,,5329e836ef5eb5f3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,e4581767,markdown,fr,52408afcf13ac3d5,"### Interprétation des paramètres
 
 `ForecastBySsa` repose sur l'**Analyse en Spectres Singuliers** (Singular Spectrum Analysis, SSA). L'idée, en une phrase : **décomposer la fenêtre récente de la série en composantes interprétables — tendance, cycles saisonniers, bruit — puis prolonger ces composantes pour prévoir.**
@@ -3576,53 +3589,56 @@ Les paramètres choisis dans le pipeline :
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,ea01317c,markdown,fr,a57743bed4d7285c,"## Partie 4 : Évaluation des prévisions
 
 Évaluons la qualité des prévisions en comparant les valeurs prédites aux valeurs réelles sur l'année 2024.",,,,,,,,a57743bed4d7285c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,00d642ff,code,fr,acf3ac872ae66b67,"// Faire des prédictions sur les données de test
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,00d642ff,code,fr,dd0de62a82284ddb,"// Faire des prédictions sur les données de test
 var predictions = forecaster.Transform(testData);
 
-// Reconstruire la table alignée (origine, horizon, date cible, réel, prédit, naïf)
+// Reconstruire la table alignée ; les dates des sept derniers jours de 2023 servent à la référence saisonnière
 var testRows = mlContext.Data.CreateEnumerable<DailySalesData>(testData, reuseRowObject: false)
     .OrderBy(x => x.Date).ToArray();
 var predRows = mlContext.Data.CreateEnumerable<SalesForecast>(predictions, reuseRowObject: false).ToArray();
-var salesByDate = testRows.ToDictionary(x => x.Date, x => (double)x.Sales);
+var salesByDate = allData.ToDictionary(x => x.Date, x => (double)x.Sales);
 var maxTest = testRows.Max(x => x.Date);
 
 var aligned = ForecastEval.BuildAlignedRows(predRows, testRows, salesByDate, maxTest);
 
 Console.WriteLine($""=== Table alignée ({aligned.Length} paires origine x horizon) ==="");
-Console.WriteLine(""Date origine | Hor | Date cible | Réel | Prédit | Naïf"");
+Console.WriteLine(""Date origine | Hor | Date cible | Réel | Prédit | Naïf | Saison."");
 for (int k = 0; k < 8; k++)
 {
     var r = aligned[k];
-    Console.WriteLine($""{r.Origin:yyyy-MM-dd} | h{r.H} | {r.Target:yyyy-MM-dd} | {r.Actual,4:F0} | {r.Pred,6:F1} | {r.Naive,4:F0}"");
+    Console.WriteLine($""{r.Origin:yyyy-MM-dd} | h{r.H} | {r.Target:yyyy-MM-dd} | {r.Actual,4:F0} | {r.Pred,6:F1} | {r.Naive,4:F0} | {r.Seasonal,4:F0}"");
 }
 
 // Horizon 1 : évaluation un pas en avant sur toute l'année hors échantillon
 var h1 = aligned.Where(r => r.H == 1).ToArray();
 var ssaH1 = ForecastEval.Metrics(h1.Select(r => r.Actual), h1.Select(r => r.Pred));
 var naiveH1 = ForecastEval.Metrics(h1.Select(r => r.Actual), h1.Select(r => r.Naive));
+var seasonalH1 = ForecastEval.Metrics(h1.Select(r => r.Actual), h1.Select(r => r.Seasonal));
+string Gain(double reference, double model) => $""{(reference - model) / reference * 100:F1}%"";
 Console.WriteLine($""\n=== Horizon 1 (pas en avant, {h1.Length} paires) ==="");
-Console.WriteLine($""SSA    MAE {ssaH1.mae:F2} | RMSE {ssaH1.rmse:F2}"");
-Console.WriteLine($""Naïve  MAE {naiveH1.mae:F2} | RMSE {naiveH1.rmse:F2}"");
-Console.WriteLine($""Gain   MAE {(naiveH1.mae - ssaH1.mae) / naiveH1.mae * 100:F1}% | RMSE {(naiveH1.rmse - ssaH1.rmse) / naiveH1.rmse * 100:F1}%"");
-Console.WriteLine($""\nLe SSA bat-il la persistance ? {(ssaH1.mae < naiveH1.mae ? ""OUI"" : ""NON"")}"");
+Console.WriteLine($""SSA           MAE {ssaH1.mae,5:F2} | RMSE {ssaH1.rmse,5:F2}"");
+Console.WriteLine($""Persistance   MAE {naiveH1.mae,5:F2} | RMSE {naiveH1.rmse,5:F2} | gain du SSA : MAE {Gain(naiveH1.mae, ssaH1.mae)}, RMSE {Gain(naiveH1.rmse, ssaH1.rmse)}"");
+Console.WriteLine($""Saisonnière   MAE {seasonalH1.mae,5:F2} | RMSE {seasonalH1.rmse,5:F2} | gain du SSA : MAE {Gain(seasonalH1.mae, ssaH1.mae)}, RMSE {Gain(seasonalH1.rmse, ssaH1.rmse)}"");
 
 // Métriques par horizon (évaluation multi-horizon par origine)
-Console.WriteLine(""\n=== Métriques par horizon : SSA vs Naïve ==="");
-Console.WriteLine(""Horizon | SSA MAE | SSA RMSE | Naïve MAE | Naïve RMSE | Gain MAE | Gain RMSE | n"");
+Console.WriteLine(""\n=== Métriques par horizon : SSA et ses deux références ==="");
+Console.WriteLine(""Horizon | SSA MAE | SSA RMSE | Persist. MAE | Saison. MAE | Gain/persist. | Gain/saison. | n"");
 for (int h = 1; h <= 7; h++)
 {
     var hr = aligned.Where(r => r.H == h).ToArray();
     if (hr.Length == 0) continue;
     var sm = ForecastEval.Metrics(hr.Select(r => r.Actual), hr.Select(r => r.Pred));
     var nm = ForecastEval.Metrics(hr.Select(r => r.Actual), hr.Select(r => r.Naive));
-    Console.WriteLine($""{h,7} | {sm.mae,7:F2} | {sm.rmse,7:F2} | {nm.mae,8:F2} | {nm.rmse,8:F2} | {(nm.mae - sm.mae) / nm.mae * 100,8:F1}% | {(nm.rmse - sm.rmse) / nm.rmse * 100,8:F1}% | {hr.Length}"");
+    var se = ForecastEval.Metrics(hr.Select(r => r.Actual), hr.Select(r => r.Seasonal));
+    Console.WriteLine($""{h,7} | {sm.mae,7:F2} | {sm.rmse,8:F2} | {nm.mae,12:F2} | {se.mae,11:F2} | {Gain(nm.mae, sm.mae),13} | {Gain(se.mae, sm.mae),12} | {hr.Length}"");
 }
 
 // Agrégat sur tous les horizons
 var allMae = ForecastEval.Metrics(aligned.Select(r => r.Actual), aligned.Select(r => r.Pred));
 var allNaive = ForecastEval.Metrics(aligned.Select(r => r.Actual), aligned.Select(r => r.Naive));
-Console.WriteLine($""\nAgrégat tous horizons ({aligned.Length}) : SSA MAE {allMae.mae:F2} RMSE {allMae.rmse:F2} | Naïve MAE {allNaive.mae:F2} RMSE {allNaive.rmse:F2} | gain {(allNaive.mae - allMae.mae) / allNaive.mae * 100:F1}%"");",,,,,,,,acf3ac872ae66b67,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,61277029,markdown,fr,e868cda2b6368984,"### Interprétation des métriques
+var allSeasonal = ForecastEval.Metrics(aligned.Select(r => r.Actual), aligned.Select(r => r.Seasonal));
+Console.WriteLine($""\nTous horizons ({aligned.Length} paires) : MAE SSA {allMae.mae:F2} | persistance {allNaive.mae:F2} (gain {Gain(allNaive.mae, allMae.mae)}) | saisonnière {allSeasonal.mae:F2} (gain {Gain(allSeasonal.mae, allMae.mae)})"");",,,,,,,,dd0de62a82284ddb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,61277029,markdown,fr,dd769af35e53bb2e,"### Interprétation des métriques
 
 | Métrique | Bonne performance | Mauvaise performance |
 |----------|-------------------|----------------------|
@@ -3631,40 +3647,42 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,61277029,markdown,fr,e
 
 **Exemple** : Si les ventes moyennes sont de 150, un MAE de 15 (10%) est considéré comme bon.
 
-### Interprétation : au-delà du MAE — la baseline naïve
+### Interprétation : au-delà du MAE, les prévisions de référence
 
-Un MAE ne dit pas si le modèle SSA est *utile* : il dit seulement de combien les prévisions s'écartent en moyenne de la vérité. **La question pédagogique déterminante** est : *le SSA bat-il une prédiction triviale ?*
+Un MAE ne dit pas si le modèle SSA est *utile* : il dit seulement de combien les prévisions s'écartent en moyenne de la vérité. **La question déterminante** est : *le SSA bat-il une prédiction triviale ?* Sur une série qui a un cycle hebdomadaire, il y en a deux à battre (Hyndman & Koehler, 2006) :
 
-**Baseline naïve (persistence, Hyndman & Koehler 2006)** : pour une série journalière, le forecast le plus simple est `Y(t+1) = Y(t)` (la valeur de demain = la valeur d'aujourd'hui). Cette baseline est **surprenamment efficace** sur des séries à forte autocorrélation court-terme — c'est précisément le cas des ventes quotidiennes.
+- la **persistance**, `Y(t+1) = Y(t)` : demain sera comme aujourd'hui ;
+- la **référence saisonnière**, `Y(t+1) = Y(t-6)` : mardi sera comme mardi dernier.
 
-**Test discriminant** : si SSA ne fait pas significativement mieux que `Y(t+1) = Y(t)`, alors SSA n'ajoute aucune valeur prédictive au-delà de la dernière observation.
+Toutes trois sont évaluées sur **exactement les mêmes paires (origine, horizon 1)** de l'année hors échantillon :
 
-Le protocole d'origine retenu évalue SSA et la baseline naïve sur **exactement les mêmes paires (origine, horizon 1)** de l'année hors échantillon. La table ci-dessous (partie 4) donne :
+| Prévision | MAE | RMSE | Gain du SSA (MAE) |
+|-----------|-----|------|-------------------|
+| SSA (w=7, s=30) | **10,5** | **13,4** | |
+| Persistance | **19,2** | **23,1** | 45,2 % |
+| Référence saisonnière | **11,9** | **14,8** | 11,9 % |
 
-| Modèle | MAE | RMSE | Verdict |
-|--------|-----|------|---------|
-| SSA (w=7, s=30), horizon 1 | **10.5** | **13.4** | calculé |
-| Baseline naïve `Y(t+1)=Y(t)` | **19.2** | **23.1** | calculé sur les mêmes dates |
+Face à la persistance, le SSA paraît excellent. Face à la référence saisonnière, son avance tombe à **11,9 %** : l'essentiel des 45 % vient du cycle de la semaine, qu'une simple recopie du même jour capture déjà. Ce que le SSA ajoute vraiment, c'est qu'il lisse le bruit au lieu de le recopier. La tendance, elle, joue peu à cette échelle : la série ne monte que d'une vente environ par semaine.
 
-**Gain relatif : 45.2% en MAE, 42.0% en RMSE** — le SSA bat nettement la persistance. La série porte donc une structure (tendance + saisonnalité hebdomadaire) que la dernière valeur seule ne porte pas : l'investissement ML.NET est ici justifié pour la prédiction ponctuelle.
+Le tableau par horizon le montre autrement. La persistance s'effondre en milieu de semaine (MAE de 38 aux horizons 3 et 4) et redevient bonne à l'horizon 7, où les deux références se confondent : `t+7-7 = t`. Un gain mesuré contre elle seule dépend donc surtout du jour visé ; contre la référence saisonnière, il reste entre 11,7 % et 13,8 %.
 
-> **Leçon** : corriger le protocole d'évaluation a fait passer le MAE affiché de **33.8** (valeur buggée par l'appariement `SelectMany.Zip`) à **10.5**. C'est exactement pourquoi *toujours comparer à une baseline triviale* (Hyndman & Koehler, 2006) et **aligner chaque prédiction sur sa date cible** sont deux réflexes indissociables de l'évaluation forecasting.
-",,,,,,,,e868cda2b6368984,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,ac77d757,markdown,fr,deac48a830fad667,"### Exercice 2 : Calcul du MAPE et analyse d'erreur par jour
+> **Leçon** : choisir la référence la plus forte, pas la plus commode, et **aligner chaque prédiction sur sa date cible**. Une prévision comparée à la vente d'un autre jour donne une erreur qui ne mesure plus le modèle.
+",,,,,,,,dd769af35e53bb2e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,ac77d757,markdown,fr,dc75a13d919f1c59,"### Exercice 2 : Calcul du MAPE et analyse d'erreur par jour
 
-Calculez le MAPE (Mean Absolute Percentage Error) sur les predictions de la Partie 4, puis decomposez l'erreur par jour de la semaine pour identifier les jours ou le modèle est le moins précis.
+Calculez le MAPE (Mean Absolute Percentage Error) sur les prédictions de la Partie 4, puis décomposez l'erreur par jour de la semaine pour identifier les jours où le modèle est le moins précis.
 
-**Indice** : Le MAPE = moyenne(|reel - predit| / |reel|) * 100. Utilisez LINQ pour joindre les predictions avec les données originales (incluant `DayOfWeek`), puis groupez par `DayOfWeek` et calculez le MAPE par jour. Visualisez avec un graphique en barres.",,,,,,,,deac48a830fad667,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,2a979292,code,fr,ccc4947531acd3de,"// Exercice 2 : Calcul du MAPE et analyse d'erreur par jour de la semaine
+**Indice** : Le MAPE = moyenne(|réel - prédit| / |réel|) * 100. Utilisez LINQ pour joindre les prédictions avec les données originales (incluant `DayOfWeek`), puis groupez par `DayOfWeek` et calculez le MAPE par jour. Visualisez avec un graphique en barres.",,,,,,,,dc75a13d919f1c59,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,2a979292,code,fr,dc71d72b883d99e0,"// Exercice 2 : Calcul du MAPE et analyse d'erreur par jour de la semaine
 // TODO etudiant : Calculez le MAPE global et par jour de la semaine
-// Indice : MAPE = moyenne(|reel - predit| / |reel|) * 100, utilisez GroupBy sur DayOfWeek
-// Etape 1 : extraire les valeurs reelles et predites depuis les predictions de la Partie 4
-// Etape 2 : calculer le MAPE global sur toutes les predictions
-// Etape 3 : joindre les predictions avec le jour de la semaine (DayOfWeek)
-// Etape 4 : grouper par jour et calculer le MAPE par jour, afficher les resultats
+// Indice : MAPE = moyenne(|réel - prédit| / |réel|) * 100, utilisez GroupBy sur DayOfWeek
+// Étape 1 : extraire les valeurs réelles et prédites depuis les prédictions de la Partie 4
+// Étape 2 : calculer le MAPE global sur toutes les prédictions
+// Étape 3 : joindre les prédictions avec le jour de la semaine (DayOfWeek)
+// Étape 4 : grouper par jour et calculer le MAPE par jour, afficher les résultats
 
 // var mapeByDay = ... // TODO etudiant : remplacer par le MAPE par jour de la semaine
-Console.WriteLine(""Exercice a completer : calcul du MAPE et analyse d'erreur par jour"");",,,,,,,,ccc4947531acd3de,,,,,,,,,,,,,,,
+Console.WriteLine(""Exercice à compléter : calcul du MAPE et analyse d'erreur par jour"");",,,,,,,,dc71d72b883d99e0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,f5ebbf28,markdown,fr,27218f9fc258b278,"## Partie 5 : Visualisation des prévisions
 
 Comparons les prévisions aux valeurs réelles pour les 30 premiers jours de 2024.",,,,,,,,27218f9fc258b278,,,,,,,,,,,,,,,
@@ -3687,17 +3705,17 @@ display(SvgChartHelper.Overlay(
     },
     width: 1000,
     height: 400));",,,,,,,,daa2ef73635e678c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,3838c507,markdown,fr,eb6eabd1573eb902,"### Interprétation du graphique
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,3838c507,markdown,fr,b965bc646f5be64c,"### Interprétation du graphique
 
 **Analyse visuelle** :
 
 | Observation | Signification |
 |-------------|---------------|
-| Lignes parallèles | Bonne capture de la tendance |
-| Décalage constant | Le modèle suit bien les variations |
-| Croisements fréquents | Le modèle n'anticipe pas bien les changements |
+| Pics et creux aux mêmes dates | Le cycle de la semaine est capturé |
+| Décalage constant vers le haut ou vers le bas | Biais : le modèle manque le niveau ou la tendance |
+| Courbe prévue en retard d'un jour | Le modèle recopie la veille au lieu d'anticiper |
 
-> **Question** : Les prévisions sont-elles systématiquement au-dessus ou en-dessous des valeurs réelles ?",,,,,,,,eb6eabd1573eb902,,,,,,,,,,,,,,,
+> **Question** : Les prévisions sont-elles systématiquement au-dessus ou en-dessous des valeurs réelles ?",,,,,,,,b965bc646f5be64c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,1a8fba07,markdown,fr,bc665550f23d4562,"## Partie 6 : Intervalles de confiance
 
 ForecastBySsa fournit des **intervalles de confiance** qui quantifient l'incertitude des prévisions.",,,,,,,,bc665550f23d4562,,,,,,,,,,,,,,,
@@ -3726,11 +3744,11 @@ Console.WriteLine($""\n=== Couverture des intervalles mesurée (niveau nominal 9
 Console.WriteLine($""Horizon 1 : {insideH1}/{h1Cov.Length} dans l'intervalle -> {(double)insideH1 / h1Cov.Length * 100:F1}%"");
 Console.WriteLine($""Tous horizons : {insideAll}/{aligned.Length} dans l'intervalle -> {(double)insideAll / aligned.Length * 100:F1}%"");
 ",,,,,,,,85f9f593de732bb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0ae03b59,markdown,fr,31f06e788c86dfe1,"### Interprétation des intervalles de confiance
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0ae03b59,markdown,fr,5a692f4568368d7e,"### Interprétation des intervalles de confiance
 
 La table ci-dessus montre que la **largeur** de l'intervalle de confiance **croît d'un horizon à l'autre** — de 33,7 en horizon 1 à 43,2 en horizon 7. Ce n'est pas un artefact, c'est la signature d'une prévision honnête.
 
-Chaque pas en avant **accumule de l'incertitude**. La prévision du jour J+7 n'est pas indépendante : elle est en partie construite à partir de celle de J+6, qui dépend de J+5, et ainsi de suite. L'erreur de chaque pas se **répercute** sur les suivants, si bien que l'ensemble des valeurs plausibles s'écarte au fur et à mesure qu'on regarde plus loin. Le modèle « sait » donc **mieux le proche que le lointain** — et l'exprime en élargissant l'intervalle.
+Chaque pas en avant **accumule de l'incertitude**. La prévision du jour J+7 n'est pas indépendante : elle est en partie construite à partir de celle de J+6, qui dépend de J+5, et ainsi de suite. L'erreur de chaque pas se **répercute** sur les suivants, si bien que l'ensemble des valeurs plausibles s'écarte au fur et à mesure qu'on regarde plus loin. Le modèle annonce donc qu'il connaît **mieux le proche que le lointain**, et l'exprime en élargissant l'intervalle. Sur cette série très régulière, l'erreur mesurée en partie 4 ne se dégrade pourtant pas : MAE de 10,5 à l'horizon 1 et de 10,6 à l'horizon 7.
 
 C'est pour ça qu'on lit un forecast multi-horizon **colonne par colonne** : un point de prévision à horizon 7 n'est pas aussi fiable qu'à horizon 1, même s'il sort du même modèle.
 
@@ -3745,36 +3763,36 @@ La même table mesure une seconde dimension de cette incertitude : **la couvertu
 
 > **Règle empirique** : si ~95% des valeurs réelles sont dans l'intervalle, le modèle est bien calibré.
 
-**Mesure réelle** : sur les dates évaluées en horizon 1, la couverture mesurée est **78.1%** (285/365) ; tous horizons confondus **85.4%** (2164/2534). La couverture est **inférieure** au niveau nominal de 95% : l'intervalle de confiance SSA est **optimiste** — il contient la valeur réelle moins souvent que le niveau déclaré ne le promet. C'est un résultat standard de la v1 de ForecastBySsa (les intervalles ne tiennent pas compte de l'incertitude d'estimation du modèle) ; à retenir avant d'utiliser ces bornes comme promesse de couverture.",,,,,,,,31f06e788c86dfe1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,4b0e0340,markdown,fr,e04088c1d1b40940,"### Exercice 3 : Impact du niveau de confiance sur les intervalles
+**Mesure réelle** : sur les dates évaluées en horizon 1, la couverture mesurée est **78.1%** (285/365) ; tous horizons confondus **85.4%** (2164/2534). La couverture est **inférieure** au niveau nominal de 95% : l'intervalle de confiance SSA est **optimiste** — il contient la valeur réelle moins souvent que le niveau déclaré ne le promet. C'est un résultat standard de la v1 de ForecastBySsa (les intervalles ne tiennent pas compte de l'incertitude d'estimation du modèle) ; à retenir avant d'utiliser ces bornes comme promesse de couverture.",,,,,,,,5a692f4568368d7e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,4b0e0340,markdown,fr,be019ff44c47c0d7,"### Exercice 3 : Impact du niveau de confiance sur les intervalles
 
-Reentrainez le modèle SSA en modifiant le paramètre `confidenceLevel` (0.80, 0.90, 0.95, 0.99) et comparez la largeur des intervalles et le pourcentage de valeurs reelles contenues dans chaque intervalle.
+Réentraînez le modèle SSA en modifiant le paramètre `confidenceLevel` (0.80, 0.90, 0.95, 0.99) et comparez la largeur des intervalles et le pourcentage de valeurs réelles contenues dans chaque intervalle.
 
-**Indice** : Pour chaque niveau de confiance, créez un nouveau pipeline `ForecastBySsa` avec la valeur correspondante. Parcourez les predictions et comptez combien de valeurs reelles tombent dans l'intervalle [LowerBound, UpperBound]. Un niveau de confiance plus eleve devrait produire des intervalles plus larges mais un meilleur taux de couverture.",,,,,,,,e04088c1d1b40940,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,41ec1cc7,code,fr,c5fa2b53b0647d31,"// Exercice 3 : Impact du niveau de confiance sur les intervalles
-// TODO etudiant : Comparez les intervalles pour differents niveaux de confiance
-// Indice : bouclez sur les niveaux 0.80, 0.90, 0.95, 0.99 et creez un pipeline pour chacun
-// Etape 1 : definir la liste des niveaux de confiance a tester
-// Etape 2 : pour chaque niveau, creer un pipeline ForecastBySsa avec ce confidenceLevel
-// Etape 3 : entrainer le modele et extraire les intervalles (LowerBound, UpperBound)
-// Etape 4 : calculer le pourcentage de valeurs reelles dans l'intervalle et la largeur moyenne
+**Indice** : Pour chaque niveau de confiance, créez un nouveau pipeline `ForecastBySsa` avec la valeur correspondante. Parcourez les prédictions et comptez combien de valeurs réelles tombent dans l'intervalle [LowerBound, UpperBound]. Un niveau de confiance plus élevé devrait produire des intervalles plus larges mais un meilleur taux de couverture.",,,,,,,,be019ff44c47c0d7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,41ec1cc7,code,fr,dcd9e6e867fbe108,"// Exercice 3 : Impact du niveau de confiance sur les intervalles
+// TODO etudiant : Comparez les intervalles pour différents niveaux de confiance
+// Indice : bouclez sur les niveaux 0.80, 0.90, 0.95, 0.99 et créez un pipeline pour chacun
+// Étape 1 : définir la liste des niveaux de confiance à tester
+// Étape 2 : pour chaque niveau, créer un pipeline ForecastBySsa avec ce confidenceLevel
+// Étape 3 : entraîner le modèle et extraire les intervalles (LowerBound, UpperBound)
+// Étape 4 : calculer le pourcentage de valeurs réelles dans l'intervalle et la largeur moyenne
 
-// var confidenceResults = ... // TODO etudiant : remplacer par les resultats de comparaison
-Console.WriteLine(""Exercice a completer : impact du niveau de confiance sur les intervalles"");",,,,,,,,c5fa2b53b0647d31,,,,,,,,,,,,,,,
+// var confidenceResults = ... // TODO etudiant : remplacer par les résultats de comparaison
+Console.WriteLine(""Exercice à compléter : impact du niveau de confiance sur les intervalles"");",,,,,,,,dcd9e6e867fbe108,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,7da6261d,markdown,fr,d4a357c4d5dd7d6a,"## Partie 7 : Comparaison de configurations
 
 Comparons différentes configurations de ForecastBySsa pour trouver la meilleure.",,,,,,,,d4a357c4d5dd7d6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,f8bc4c43,code,fr,458ed458eeded797,"// Tester différentes configurations avec le même protocole d'évaluation aligné (horizon 1)
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,f8bc4c43,code,fr,eb27f943be7253e7,"// Tester différentes configurations avec le même protocole d'évaluation aligné (horizon 1)
 var configs = new[]
 {
     new { windowSize = 7, seriesLength = 30, Name = ""Config 1: w=7, s=30 (base)"" },
-    new { windowSize = 14, seriesLength = 30, Name = ""Config 2: w=14, s=30 (saisonnalité 2 sem)"" },
+    new { windowSize = 14, seriesLength = 30, Name = ""Config 2: w=14, s=30 (fenêtre de 2 semaines)"" },
     new { windowSize = 7, seriesLength = 60, Name = ""Config 3: w=7, s=60 (plus d'historique)"" }
 };
 
 Console.WriteLine(""=== Comparaison des configurations (horizon 1, protocole aligné) ==="");
-Console.WriteLine(""\nConfiguration | MAE | RMSE | Gain vs naïve | n"");
-Console.WriteLine(new string('-', 78));
+Console.WriteLine(""\nConfiguration | MAE | RMSE | Gain/persist. | Gain/saison. | n"");
+Console.WriteLine(new string('-', 100));
 
 foreach (var config in configs)
 {
@@ -3795,18 +3813,19 @@ foreach (var config in configs)
     var rows = ForecastEval.BuildAlignedRows(pr, testRows, salesByDate, maxTest).Where(r => r.H == 1).ToArray();
     var sm = ForecastEval.Metrics(rows.Select(r => r.Actual), rows.Select(r => r.Pred));
     var nm = ForecastEval.Metrics(rows.Select(r => r.Actual), rows.Select(r => r.Naive));
-    Console.WriteLine($""{config.Name,-45} | {sm.mae,5:F1} | {sm.rmse,5:F1} | {(nm.mae - sm.mae) / nm.mae * 100,5:F1}% | {rows.Length}"");
-}",,,,,,,,458ed458eeded797,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0db5b025,markdown,fr,94d26dfd3738430e,"### Interprétation des résultats
+    var se = ForecastEval.Metrics(rows.Select(r => r.Actual), rows.Select(r => r.Seasonal));
+    Console.WriteLine($""{config.Name,-45} | {sm.mae,5:F1} | {sm.rmse,5:F1} | {Gain(nm.mae, sm.mae),6} | {Gain(se.mae, sm.mae),6} | {rows.Length}"");
+}",,,,,,,,eb27f943be7253e7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0db5b025,markdown,fr,833be1781578cba7,"### Interprétation des résultats
 
-| Configuration | MAE (horizon 1) | RMSE | Gain vs naïve | Lecture |
-|---------------|----------------|------|---------------|---------|
-| windowSize=7, seriesLength=30 (base) | 10.5 | 13.4 | 45.2% | Saisonnalité hebdomadaire |
-| **windowSize=14, seriesLength=30** | 9.0 | 11.3 | 53.1% | **Meilleure** : cycle bi-hebdomadaire |
-| windowSize=7, seriesLength=60 | 10.5 | 13.4 | 45.2% | Identique à la base (l'historique allongé ne change rien ici) |
+| Configuration | MAE (horizon 1) | RMSE | Gain / persistance | Gain / référence saisonnière | Lecture |
+|---------------|----------------|------|--------------------|------------------------------|---------|
+| windowSize=7, seriesLength=30 (base) | 10,5 | 13,4 | 45,2 % | 11,9 % | Fenêtre d'une seule semaine |
+| **windowSize=14, seriesLength=30** | 9,0 | 11,3 | 53,1 % | 24,6 % | **Meilleure** : fenêtre de deux semaines |
+| windowSize=7, seriesLength=60 | 10,5 | 13,4 | 45,2 % | 11,9 % | Identique à la base (l'historique allongé ne change rien ici) |
 
-> **Recommandation** : la configuration **windowSize=14** (saisonnalité bi-hebdomadaire) donne le MAE le plus faible sur les mêmes dates que la baseline naïve. **Leçon** : le `seriesLength` (30 vs 60) n'a ici aucun effet — c'est le `windowSize` qui porte la saisonnalité discriminante. Comparez toujours les configurations avec le **même protocole d'évaluation aligné**, sinon le classement peut être un artefact d'appariement.",,,,,,,,94d26dfd3738430e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,ba1f530d,markdown,fr,106505fad37f87a6,"## Conclusion et points clés
+> **Recommandation** : la configuration **windowSize=14** donne le MAE le plus faible et double l'avance du SSA sur la référence saisonnière. Le cycle de la série reste hebdomadaire : une fenêtre qui en contient deux périodes sépare mieux ce cycle du bruit et de la tendance. **Leçon** : le `seriesLength` (30 ou 60) n'a ici aucun effet, c'est le `windowSize` qui compte. Comparez toujours les configurations avec le **même protocole d'évaluation aligné**, sinon le classement peut être un artefact d'appariement.",,,,,,,,833be1781578cba7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,ba1f530d,markdown,fr,be6dda7d4e8ab071,"## Conclusion et points clés
 
 Ce notebook a couvert les principes du **forecasting** avec ML.NET :
 
@@ -3815,46 +3834,46 @@ Ce notebook a couvert les principes du **forecasting** avec ML.NET :
 | **ForecastBySsa** (Broomhead & King, 1986 ; Golyandina & Zhigljavsky, 2013) | Algorithme SSA pour décomposition trend/saisonnalité/bruit |
 | **Paramètres** | windowSize capture la saisonnalité, horizon = horizon de prévision |
 | **Intervalles de confiance** | Quantifient l'incertitude des prévisions |
-| **Évaluation** | MAE et RMSE pour mesurer la précision |
+| **Évaluation** | MAE et RMSE comparés à la persistance et à la référence saisonnière |
 
 **Prochaines étapes** :
 - Essayer différents paramètres selon vos données
 - Tester sur d'autres types de séries temporelles
 - Explorer d'autres algorithmes (AutoML pour TimeSeries)
 
-**Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Suivant >> ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb)",,,,,,,,106505fad37f87a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,7c055168,markdown,fr,489a29f7e8ac8363,"## Exercices supplementaires
+**Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Suivant >> ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb)",,,,,,,,be6dda7d4e8ab071,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,7c055168,markdown,fr,96072ccb45acaf86,"## Exercices supplémentaires
 
 ### Exercice 4 : Détection de saisonnalité
 
-Analysez les données temporelles pour identifier les patterns saisonniers mensuels. Groupez les ventes par mois et calculez la moyenne de chaque mois pour mettre en evidence la saisonnalite annuelle.
+Analysez les données temporelles pour chercher une saisonnalité annuelle. Groupez les ventes par année et par mois, calculez la moyenne de chaque groupe, puis comparez 2023 et 2024 : la série a une tendance, si bien que des moyennes qui montent de janvier à décembre ne suffisent pas à prouver une saisonnalité.
 
-**Indice** : Utilisez LINQ (`GroupBy`) pour grouper les données par mois et calculer la moyenne de chaque groupe. Visualisez avec un graphique en barres via XPlot.Plotly pour comparer les mois entre eux.",,,,,,,,489a29f7e8ac8363,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,fca59f8a,code,fr,67649d55fd8316a2,"// Exercice 4 : Detection de saisonnalite
-// TODO etudiant : Analysez la saisonnalite mensuelle dans les donnees de ventes
-// Indice : utilisez GroupBy pour grouper par mois et calculer la moyenne
-// Etape 1 : grouper les donnees par mois (champ Month)
-// Etape 2 : calculer la moyenne des ventes pour chaque mois
-// Etape 3 : afficher les resultats dans un tableau
-// Etape 4 : creer un graphique en barres avec SvgChartHelper.Bar (deja charge via \#load) pour visualiser les differences
+**Indice** : Utilisez LINQ (`GroupBy`) pour grouper les données par année et par mois et calculer la moyenne de chaque groupe. Visualisez avec un graphique en barres avec `SvgChartHelper.Bar` pour comparer les mois entre eux.",,,,,,,,96072ccb45acaf86,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,fca59f8a,code,fr,1ddf2ac4fd894853,"// Exercice 4 : Détection de saisonnalité
+// TODO etudiant : Cherchez une saisonnalité annuelle dans les données de ventes
+// Indice : utilisez GroupBy sur Year et Month pour calculer la moyenne
+// Étape 1 : grouper les données par année et par mois (champs Year et Month)
+// Étape 2 : calculer la moyenne des ventes de chaque groupe
+// Étape 3 : afficher les résultats dans un tableau, 2023 en face de 2024
+// Étape 4 : créer un graphique en barres avec SvgChartHelper.Bar pour visualiser les différences
 
-// var seasonalData = ... // TODO etudiant : remplacer par le resultat du groupement
-Console.WriteLine(""Exercice a completer : detection de saisonnalite mensuelle"");",,,,,,,,67649d55fd8316a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0d476059,markdown,fr,50df87aaf9e83605,"### Exercice 5 : Previsions multi-horizon
+// var seasonalData = ... // TODO etudiant : remplacer par le résultat du groupement
+Console.WriteLine(""Exercice à compléter : détection de saisonnalité annuelle"");",,,,,,,,1ddf2ac4fd894853,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,0d476059,markdown,fr,828c1961da79d4a6,"### Exercice 5 : Prévisions multi-horizon
 
-Entrainez plusieurs modèles SSA avec des horizons différents (3, 6 et 12 mois) et comparez leur precision a l'aide des metriques L1 (MAE) et L2 (RMSE).
+Entraînez plusieurs modèles SSA avec des horizons différents (3, 6 et 12 mois) et comparez leur précision à l'aide des métriques L1 (MAE) et L2 (RMSE).
 
-**Indice** : Pour chaque horizon, créez un nouveau pipeline `ForecastBySsa` avec la valeur d'horizon correspondante. Utilisez les mêmes données d'entraînement et de test que dans les parties précédentes pour avoir une comparaison equitable.",,,,,,,,50df87aaf9e83605,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,637aa0e9,code,fr,e0fa9e8e00bc76f9,"// Exercice 5 : Previsions multi-horizon
-// TODO etudiant : Comparez les previsions avec differents horizons (3, 6, 12 mois)
-// Indice : utilisez une boucle sur les horizons et creez un pipeline ForecastBySsa pour chacun
-// Etape 1 : definir les horizons a tester (3, 6, 12)
-// Etape 2 : pour chaque horizon, creer et entrainer un pipeline ForecastBySsa
-// Etape 3 : calculer MAE et RMSE pour chaque configuration
-// Etape 4 : afficher les resultats sous forme de tableau comparatif
+**Indice** : Pour chaque horizon, créez un nouveau pipeline `ForecastBySsa` avec la valeur d'horizon correspondante. Utilisez les mêmes données d'entraînement et de test que dans les parties précédentes pour avoir une comparaison équitable. `horizon` se compte en jours : prenez 90, 180 et 360. `ForecastEval.BuildAlignedRows` s'arrête à `h = 7` ; reprenez sa boucle avec votre horizon, et sans la référence saisonnière, qui n'est connue à l'origine que sur une semaine.",,,,,,,,828c1961da79d4a6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,637aa0e9,code,fr,c4ce27113b2ffca7,"// Exercice 5 : Prévisions multi-horizon
+// TODO etudiant : Comparez les prévisions avec différents horizons (3, 6, 12 mois)
+// Indice : utilisez une boucle sur les horizons et créez un pipeline ForecastBySsa pour chacun
+// Étape 1 : définir les horizons à tester, en jours (90, 180, 360)
+// Étape 2 : pour chaque horizon, créer et entraîner un pipeline ForecastBySsa
+// Étape 3 : calculer MAE et RMSE pour chaque configuration
+// Étape 4 : afficher les résultats sous forme de tableau comparatif
 
-// var horizonResults = ... // TODO etudiant : remplacer par les resultats de comparaison
-Console.WriteLine(""Exercice a completer : previsions multi-horizon (3, 6, 12 mois)"");",,,,,,,,e0fa9e8e00bc76f9,,,,,,,,,,,,,,,
+// var horizonResults = ... // TODO etudiant : remplacer par les résultats de comparaison
+Console.WriteLine(""Exercice à compléter : prévisions multi-horizon (3, 6, 12 mois)"");",,,,,,,,c4ce27113b2ffca7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,87c9e0f1,markdown,fr,f3ceafe71b4537cc,"## Exercice 6: Prévision de température
 
 Créez un modèle de forecasting pour prédire la **température quotidienne** sur 7 jours, en utilisant un dataset synthétique avec saisonnalité annuelle.
@@ -8699,22 +8718,28 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb,10e4c1ed,markdown,fr,b
 MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb,9139ec2b,markdown,fr,ac6b7a2758b0c6ee,"> **SHAP n'est pas la causalite.** Les phi mesurent comment le modèle *distribue le credit* de sa prediction entre les features -- une propriete du modèle, pas du monde. Si le générateur avait un confondeur (disons : les trajets de nuit sont a la fois plus longs et plus chers pour une raison non modelisee), SHAP attribuerait le surplus aux features visibles sans jamais reveler le mécanisme. Passer de l'attribution a l'effet causal exige les outils de la section suivante de la serie -- voir le notebook 2.14 - Explicabilite XAI (a paraitre dans l'Epic #16620 ; chemin : ../../DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) pour le parcours complet (LIME, contrefactuels DiCE, limites) et l'Epic #16620 pour la jonction formelle attribution <-> identification causale (do-calculus, effets spécifiques a un chemin).
 >
 > **Reference.** Lundberg & Lee, *A Unified Approach to Interpreting Model Predictions*, NeurIPS 2017 ([arXiv:1705.07874](https://arxiv.org/abs/1705.07874)) ; Lundberg et al., *Consistent Individualized Feature Attribution for Tree Ensembles*, [arXiv:1802.03888](https://arxiv.org/abs/1802.03888).",,,,,,,,ac6b7a2758b0c6ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,proto-eval-protocol,markdown,fr,a2a90127192311f1,"### Protocole d'évaluation aligné : origine x horizon
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,proto-eval-protocol,markdown,fr,4bb38d862f60f484,"### Protocole d'évaluation aligné : origine x horizon
 
 `ForecastBySsa` (horizon=7) produit, **pour chaque date d'origine**, un vecteur de prévision de longueur 7 — la première valeur étant la prévision du lendemain, la seconde celle du surlendemain, etc. Aplatir ce vecteur (`SelectMany`) puis le zipper aux valeurs réelles **fausse l'alignement** : on apparierait la prévision du jour J+k avec la vente du jour J.
 
-Le protocole retenu est l'**évaluation par origine et horizon explicites** : chaque prédiction est indexée par `(date d'origine, horizon h, date cible)` où `date cible = origine + h jours`. La table `(origine, horizon, date cible, réel, prédit, naïf)` est reconstruite ci-dessous et alimente **toutes** les métriques, la figure et les intervalles de confiance.
-",,,,,,,,a2a90127192311f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,proto-eval-helper,code,fr,eb084240b5e81ad8,"// Protocole d'évaluation explicite : chaque prédiction est indexée par (origine, horizon, date cible).
+Le protocole retenu est l'**évaluation par origine et horizon explicites** : chaque prédiction est indexée par `(date d'origine, horizon h, date cible)` où `date cible = origine + h jours`. La table `(origine, horizon, date cible, réel, prédit, naïf, saisonnier)` est reconstruite ci-dessous et alimente **toutes** les métriques, la figure et les intervalles de confiance.
+
+Elle porte deux prévisions de référence, sans aucun modèle :
+
+- la **persistance** répète la dernière vente connue : `Y(t+h) = Y(t)` ;
+- la **référence saisonnière** répète la vente du même jour de la semaine précédente : `Y(t+h) = Y(t+h-7)`. Jusqu'à l'horizon 7, cette valeur est déjà connue à la date d'origine.
+",,,,,,,,4bb38d862f60f484,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,proto-eval-helper,code,fr,1102a495e7ebc406,"// Protocole d'évaluation explicite : chaque prédiction est indexée par (origine, horizon, date cible).
 // La classe statique ForecastEval reconstruit la table alignée et fournit les métriques.
 public static class ForecastEval
 {
-    // Table alignée : pour chaque origine et chaque horizon h (1..7), prédit + réel + naïf de la cible.
-    // Le prédit naïf (persistance) pointe la valeur d'origine : Y(t+h) = Y(t).
-    public static (DateTime Origin, int H, DateTime Target, double Actual, double Pred, double Naive, double Lower, double Upper)[] BuildAlignedRows(
+    // Table alignée : pour chaque origine et chaque horizon h (1..7), réel, prédit et deux références.
+    // Naive (persistance) répète la valeur d'origine : Y(t+h) = Y(t).
+    // Seasonal répète le même jour de la semaine précédente : Y(t+h) = Y(t+h-7), connu à l'origine car h <= 7.
+    public static (DateTime Origin, int H, DateTime Target, double Actual, double Pred, double Naive, double Seasonal, double Lower, double Upper)[] BuildAlignedRows(
         SalesForecast[] predRows, DailySalesData[] testRows, System.Collections.Generic.Dictionary<DateTime, double> salesByDate, DateTime maxTest)
     {
-        var rows = new System.Collections.Generic.List<(DateTime, int, DateTime, double, double, double, double, double)>();
+        var rows = new System.Collections.Generic.List<(DateTime, int, DateTime, double, double, double, double, double, double)>();
         for (int i = 0; i < testRows.Length; i++)
         {
             var origin = testRows[i].Date;
@@ -8724,7 +8749,7 @@ public static class ForecastEval
                 if (target > maxTest) break;
                 if (!salesByDate.TryGetValue(target, out var actual)) continue;
                 var row = predRows[i];
-                rows.Add((origin, h, target, actual, (double)row.ForecastedSales[h - 1], (double)testRows[i].Sales,
+                rows.Add((origin, h, target, actual, (double)row.ForecastedSales[h - 1], (double)testRows[i].Sales, salesByDate[target.AddDays(-7)],
                     (double)row.LowerBoundSales[h - 1], (double)row.UpperBoundSales[h - 1]));
             }
         }
@@ -8736,7 +8761,7 @@ public static class ForecastEval
         var err = actuals.Zip(preds, (a, p) => a - p).ToArray();
         return (err.Average(e => Math.Abs(e)), Math.Sqrt(err.Average(e => e * e)));
     }
-}",,,,,,,,eb084240b5e81ad8,,,,,,,,,,,,,,,
+}",,,,,,,,1102a495e7ebc406,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,39a4994b,markdown,fr,81c408d1991fba5a,"## Pourquoi une série temporelle n'est pas un tableau
 
 En apprentissage classique, on mélange les lignes puis on coupe aléatoirement (80 % entraînement / 20 % test) : chaque ligne est supposée **indépendante** des autres. Cette hypothèse est ici **fausse**. Dans une série temporelle, l'**ordre des observations EST le signal** : la vente d'un jour dépend des jours qui l'ont précédé (tendance, saisonnalité, chocs). Mélanger les lignes détruirait exactement l'information que le modèle doit apprendre.
@@ -9443,24 +9468,24 @@ for scale in (1., 3.):
               and np.isfinite(answer[b]).all() and np.allclose(answer[b], expected[b]) for b in budgets))
         print(""Contrôle exercice 3 :"", ok)
 ",,,,,,,,a1ed875d1015a154,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,2427782d,markdown,fr,ed1f9301c2fdb9ee,"## À retenir
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,2427782d,markdown,fr,0c9717a897445e49,"## À retenir
 
 Dans ce notebook, vous avez exploré la **prévision de séries temporelles** avec SSA (Singular Spectrum Analysis) en ML.NET :
 
 1. **SSA** (`ForecastBySsa`) : décomposition de la série en sous-composantes (tendance, saisonnalité, bruit) puis reconstruction — une prévision qui n'impose pas de forme paramétrique a priori.
-2. **Horizons multiples** : prédire à 1, 7, 14, 30 jours depuis une même série, et mesurer la dégradation de la précision quand l'horizon s'allonge.
-3. **La baseline à battre** : le « seasonal naïve » est la référence de départ ; un modèle qui ne le surpasse pas n'apporte rien.
-4. **Tuning** : `windowSize` et `seasonalityPeriod` pilotent la décomposition ; un sweep révèle la configuration la plus robuste.
+2. **Horizons multiples** : prédire de 1 à 7 jours depuis une même origine, et mesurer l'erreur horizon par horizon.
+3. **La référence à battre** : sur une série à cycle hebdomadaire, c'est la recopie du même jour de la semaine précédente, pas la persistance ; un modèle qui ne la surpasse pas n'apporte rien.
+4. **Réglage** : `windowSize` pilote la décomposition ; comparer plusieurs valeurs sur les mêmes dates désigne la meilleure.
 
 ## Vérifiez votre compréhension
 
-1. SSA (MAE ≈ 10,5) bat nettement la baseline seasonal naïve (MAE ≈ 19,2) à l'horizon 1, soit un gain de ≈ 45 %. Que mesure ce gain, et pourquoi comparer systématiquement à une baseline « naïve » plutôt qu'à un autre modèle sophistiqué ?
+1. À l'horizon 1, le SSA (MAE ≈ 10,5) gagne ≈ 45 % sur la persistance (≈ 19,2) mais ≈ 12 % sur la référence saisonnière (≈ 11,9). Lequel des deux gains annonceriez-vous, et que mesure l'écart entre les deux ?
 
-2. Le meilleur réglage du sweep (windowSize = 14, saisonalityPeriod = 30) amène le MAE à ≈ 9,0. Pourquoi viser la configuration la plus **robuste** (stable sur plusieurs horizons) plutôt que celle qui minimise le MAE sur un seul horizon ?
+2. Le meilleur réglage (`windowSize` = 14, `seriesLength` = 30) amène le MAE à ≈ 9,0 à l'horizon 1. Ce choix a été fait sur l'année 2024, celle qui sert aussi à mesurer l'erreur. Pourquoi le 9,0 est-il alors un peu optimiste, et comment découper la série pour l'éviter ?
 
 3. L'intervalle de confiance couvre ≈ 85 % des observations réelles sur tous les horizons. Que dit ce taux de couverture sur la calibration des intervalles, et qu'est-ce qu'un taux nettement inférieur (par ex. 50 %) révélerait ?
 
-4. Pourquoi la précision se dégrade-t-elle quand l'horizon augmente (1 → 30 jours), et que masquerait-on en ne rapportant la précision que pour un seul horizon ?",,,,,,,,ed1f9301c2fdb9ee,,,,,,,,,,,,,,,
+4. De l'horizon 1 à l'horizon 7, le MAE du SSA reste entre 10,3 et 10,6, alors que ses intervalles s'élargissent. Qu'est-ce qui, dans cette série, explique une erreur aussi stable, et sur quelle série attendriez-vous l'inverse ?",,,,,,,,0c9717a897445e49,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,30ee1f15,markdown,fr,7a59406de611e0a3,"## À retenir
 
 Dans ce notebook, vous avez modélisé une **série temporelle** avec scikit-learn / statsmodels, en jumeau Python du carnet ML.NET :
