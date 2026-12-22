@@ -207,11 +207,11 @@
       sides:
         python:
           cell: 33
-          pattern: "(?m:^[ \\t]*(fin\\ courbe\\ flat\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(fin\\ courbe\\ flat\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 33
-          pattern: "(?m:^[ \\t]*(fin\\ courbe\\ flat\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(fin\\ courbe\\ flat\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 33 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -222,11 +222,11 @@
       sides:
         python:
           cell: 33
-          pattern: "(?m:^[ \\t]*(fin\\ courbe\\ options\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(fin\\ courbe\\ options\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 33
-          pattern: "(?m:^[ \\t]*(fin\\ courbe\\ options\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(fin\\ courbe\\ options\\ valeur\\ lissee\\ \\(moyenne\\ 3\\ runs,\\ padding\\ zero\\)\\ :\\ 0\\.52)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 33 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
