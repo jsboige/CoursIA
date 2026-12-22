@@ -36,4 +36,4 @@ Le carnet génère lui-même son jeu de ventes synthétique (ventes journalière
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../README.md) | [>> Lab 2](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md)
+[<- Index AgentsDonnees (06)](../../README.md) | [>> Lab 2](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md)

@@ -1,8 +1,8 @@
-# 05 — Wavelet Scattering : ondelettes et scattering
+# Scattering (05) — Ondelettes, invariance et vision
 
-[↑ DataScienceWithAgents](../../DataScienceWithAgents/README.md) · [Entrée : ondelettes 1D](../../../SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb)
+[↑ Vision](../README.md) · [↑ ML](../../README.md) · [Entrée : ondelettes 1D](../../../SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb)
 
-Comment représenter un signal ou une image pour que l'essentiel tienne en peu de nombres, puis pour que deux images décalées de quelques pixels se ressemblent encore ? Cette sous-série de [DataScienceWithAgents](../../DataScienceWithAgents/README.md) répond en deux temps. Elle construit d'abord à la main la transformée en ondelettes, en une puis deux dimensions, et la transformée de scattering — la cascade ondelette, module, moyenne locale. Elle confronte ensuite ces moteurs écrits ligne à ligne aux bibliothèques de référence, sur les mêmes bancs de mesure, et referme l'arc en comparant cette représentation construite aux caractéristiques apprises par un réseau pré-entraîné.
+Comment représenter un signal ou une image pour que l'essentiel tienne en peu de nombres, puis pour que deux images décalées de quelques pixels se ressemblent encore ? Cette sous-série de [Vision](../README.md), prolongement de [SignalProcessing](../../../SciencesCalcul/Informatique/SignalProcessing/README.md), répond en deux temps. Elle construit d'abord à la main la transformée en ondelettes, en une puis deux dimensions, et la transformée de scattering — la cascade ondelette, module, moyenne locale. Elle confronte ensuite ces moteurs écrits ligne à ligne aux bibliothèques de référence, sur les mêmes bancs de mesure, et referme l'arc en comparant cette représentation construite aux caractéristiques apprises par un réseau pré-entraîné.
 
 Elle s'adresse aux étudiants en science des données, en traitement du signal et en apprentissage automatique. Les bases d'algèbre linéaire (orthonormalité, adjoint) et la transformée de Fourier discrète suffisent pour commencer ; la régression logistique sert de sonde de classification à partir du scattering. Tous les carnets sont en Python.
 
@@ -40,7 +40,7 @@ L'étape 00 n'a pas de carnet unique : elle se compose de carnets lettrés, à l
 
 ### Autour de 01
 
-[WS-01](../../../SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb) reprend le moteur 2D et le seuil universel de l'étape 00 comme référence, et leur oppose trois estimateurs : VisuShrink et BayesShrink, fournis par scikit-image, et SureShrink, que le carnet implémente à la main parce que la bibliothèque ne le propose pas, en validant la formule du risque contre une recherche exhaustive. Le banc croise quatre images de `skimage.data`, trois niveaux de bruit et trois graines. Sur la moyenne du banc, le seuil universel dur atteint 28,13 dB, BayesShrink 30,62 dB et SureShrink 30,73 dB : les deux estimateurs adaptatifs par sous-bande occupent le haut du tableau alors que la transformée est la même partout.
+[06c — Débruitage (ex WS-01)](../../../SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb) reprend le moteur 2D et le seuil universel de l'étape 00 comme référence, et leur oppose trois estimateurs : VisuShrink et BayesShrink, fournis par scikit-image, et SureShrink, que le carnet implémente à la main parce que la bibliothèque ne le propose pas, en validant la formule du risque contre une recherche exhaustive. Le banc croise quatre images de `skimage.data`, trois niveaux de bruit et trois graines. Sur la moyenne du banc, le seuil universel dur atteint 28,13 dB, BayesShrink 30,62 dB et SureShrink 30,73 dB : les deux estimateurs adaptatifs par sous-bande occupent le haut du tableau alors que la transformée est la même partout.
 
 Le carnet isole aussi le seul écart qui ne relève pas de l'estimation. Le moteur maison étend le signal par périodisation, scikit-image laisse PyWavelets à son extension symétrique par défaut ; à seuil égal, la différence mesurée est de 0,25 dB, une fraction de ce que le choix du seuil apporte. Exercices : réécrire BayesShrink, changer d'ondelette des deux côtés du banc, comparer plusieurs estimateurs du niveau de bruit sur une image riche en contours.
 
@@ -107,7 +107,7 @@ Les précisions de classification citées par la sous-série dépendent de régl
 - [4.1 — Le neurone convolutif from scratch](../CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
 - [4.3 — Transfer learning](../CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
 - [2.3 — Régression linéaire et régression logistique](../../DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
-- Les séries [03-Deep-Learning](../../DataScienceWithAgents/03-Deep-Learning/README.md) et [04-Vision](../README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
+- Les séries [03-Deep-Learning](../../DataScienceWithAgents/03-Deep-Learning/README.md) et [Vision (04)](../README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison. [SignalProcessing](../../../SciencesCalcul/Informatique/SignalProcessing/README.md) porte les fondations d'ondelettes et de débruitage qui précèdent cette sous-série.
 
 ## Ressources — tous niveaux
 

@@ -1,6 +1,6 @@
 # Journée 2 — Agents pour l'analyse documentaire
 
-[← 06-Agents-de-Donnees (track)](../README.md) | [← Journée 1](../Day1-Foundations/Labs/README.md) | [Journée 3 →](../Day3-Data-Agents/README.md)
+[← AgentsDonnees (06, track)](../README.md) | [← Journée 1](../Day1-Foundations/Labs/README.md) | [Journée 3 →](../Day3-Data-Agents/README.md)
 
 La **Journée 2** opère le basculement central du workshop : de l'écriture du code data science à l'**orchestration d'un LLM**. On y traite deux tâches documentaires — l'analyse d'un appel d'offres et le pré-screening de CVs fictifs — où le modèle extrait une information structurée à partir d'un texte libre, tout en gardant l'humain dans la boucle pour la validation.
 

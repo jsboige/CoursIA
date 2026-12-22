@@ -33,4 +33,4 @@ Les exercices ajoutent un outil de conversion de température, un outil de stati
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 5 <<](../Lab5-Viz-ML/README.md) | [>> Lab 7](../Lab7-Data-Analysis-Agent/README.md)
+[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 5 <<](../Lab5-Viz-ML/README.md) | [>> Lab 7](../Lab7-Data-Analysis-Agent/README.md)

@@ -1,6 +1,6 @@
 # 03-Deep-Learning — Le deep learning from scratch : ouvrir la boîte noire couche par couche
 
-[← DataScienceWithAgents (série parente)](../README.md) | [02-ML-Cours (prérequis)](../02-ML-Cours/README.md)
+[← DataScienceWithAgents (série parente)](../README.md) | [02-ML-Cours (prérequis)](../02-ML-Cours/README.md) | [PythonDonnees (01, fondations) →](../../PythonDonnees/README.md)
 
 **Kernel** : Python 3 (`coursia-ml-training` pour 3.4c, 3.7, 3.9, 3.12 et 3.13) · **Bibliothèques** : NumPy (implémentations from scratch), matplotlib, torch (moteur principal de 3.6b à 3.13 ; parité ailleurs), torchvision, diffusers (3.10) · **Niveau** : intermédiaire (post socle ML) · **CPU** : oui (exceptions : famille compression 3.9/3.9b/3.9e/3.9g, recette complète ResNet-20 sur GPU, recette CPU de 6 époques sinon ; [3.7](3.7-Distillation-Maitre-Eleve.ipynb), dont la recette complète (40 époques, 3 graines, balayage de température) tourne sur GPU et la recette CPU compte 6 époques sur 1 graine ; 3.6c tourne sur CPU ; 3.13b : deux cartes CUDA et conteneur Linux requis — `nccl` n'existe pas sous Windows, exécution via l'image PyTorch officielle, dite comme tel dans le carnet)
 

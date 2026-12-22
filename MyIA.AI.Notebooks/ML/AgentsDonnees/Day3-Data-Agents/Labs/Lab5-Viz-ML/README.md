@@ -35,4 +35,4 @@ L'étape de **modélisation** change de jeu de données, et le carnet dit pourqu
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 4 <<](../Lab4-DataWrangling/README.md) | [>> Lab 6](../Lab6-First-Agent/README.md)
+[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 4 <<](../Lab4-DataWrangling/README.md) | [>> Lab 6](../Lab6-First-Agent/README.md)

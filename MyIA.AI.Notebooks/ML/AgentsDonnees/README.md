@@ -1,8 +1,8 @@
-# 06-Agents-de-Donnees — agents de données avec LangChain et LangGraph
+# AgentsDonnees (06) — Agents de données avec LangChain et LangGraph
 
-[← DataScienceWithAgents (parent)](../DataScienceWithAgents/README.md) | [07-Orchestration-d-Agents (Google ADK) →](../OrchestrationAgents/README.md)
+[← ML (famille parente)](../README.md) | [OrchestrationAgents (07, Google ADK) →](../OrchestrationAgents/README.md)
 
-Le track **LangChain** du workshop. Il mène de la prise en main des outils data science (Journée 1) à un agent qui répond à une question métier en écrivant et en exécutant lui-même son code Pandas (Journée 3). C'est le compagnon opérationnel des fondations [`01-Python-For-Data-Science`](../PythonDonnees/README.md) et [`02-ML-Cours`](../DataScienceWithAgents/02-ML-Cours/README.md) : on y apprend à orchestrer un LLM pour qu'il accomplisse des tâches data science concrètes — analyser un appel d'offres, pré-qualifier des CVs fictifs, interroger un DataFrame en langage naturel — sans jamais perdre la capacité de vérifier ce qu'il a fait.
+Le track **LangChain** du workshop. Il mène de la prise en main des outils data science (Journée 1) à un agent qui répond à une question métier en écrivant et en exécutant lui-même son code Pandas (Journée 3). C'est le compagnon opérationnel des fondations [`PythonDonnees (01)`](../PythonDonnees/README.md) et [`02-ML-Cours`](../DataScienceWithAgents/02-ML-Cours/README.md) : on y apprend à orchestrer un LLM pour qu'il accomplisse des tâches data science concrètes — analyser un appel d'offres, pré-qualifier des CVs fictifs, interroger un DataFrame en langage naturel — sans jamais perdre la capacité de vérifier ce qu'il a fait.
 
 ## Pourquoi cette série — découverte
 
@@ -19,7 +19,7 @@ Les Labs 1, 4 et 5 restent écrits à la main, sans LLM. Ce n'est pas un détour
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue parcours principal, approfondissements et prolongements de recherche.
 
 - **Vous découvrez** : suivez le parcours principal du Lab 1 au Lab 7, dans l'ordre. Chaque lab a son propre README (objectifs, données fournies, exercices, suite), lié depuis la colonne « Notebook ».
-- **Vous creusez un lab** : « Approfondissements » donne les exercices de chaque lab et ce que les autres sous-séries de DataScienceWithAgents ajoutent à chacun.
+- **Vous creusez un lab** : « Approfondissements » donne les exercices de chaque lab et ce que les autres sous-séries de la famille ML ajoutent à chacun.
 - **Vous enseignez** : le track est découpé en journées, une par dossier (`Day1-Foundations`, `Day2-Document-Agents`, `Day3-Data-Agents`), chacune avec son README ; « Installation » dit quels labs demandent une clé API.
 
 ## Parcours principal — découverte et Licence
@@ -55,7 +55,7 @@ Chaque lab se termine par des exercices à compléter, écrits comme des gabarit
 - **Le nettoyage du Lab 4** se fait sur un fichier jouet. Le carnet [1.5 — Exploration et nettoyage de données réelles](../PythonDonnees/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) mène le même geste sur un jeu réel, avec un journal de nettoyage qui garde la trace de chaque décision.
 - **La classification du Lab 5** est lue contre une seule référence, la baseline majoritaire. Le socle [02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/README.md) dit pourquoi elle ne suffit pas toujours : [2.1](../DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb) montre pourquoi l'on sépare entraînement et test — le surapprentissage n'apparaît qu'en comparant les deux scores —, [2.5](../DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb) la validation croisée et le coût du seuil derrière la courbe ROC des exercices, [2.12](../DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb) la précision qui ment quand une classe est rare.
 - **La notation du Lab 3** est une décision automatisée sur des personnes. [2.5c — Équité par sous-groupe](../DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb) montre qu'un score global peut masquer des écarts entre groupes, et [2.15 — La donnée comme responsabilité](../DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb) ce qu'un modèle entraîné laisse fuir de ses données (inférence d'appartenance) et comment s'en protéger (confidentialité différentielle, datasheet, model card).
-- **L'agent du Lab 7** exécute un code qu'il écrit lui-même. Dans [07-Orchestration-d-Agents](../OrchestrationAgents/README.md), le [Lab 9](../OrchestrationAgents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb) remplace cet interpréteur par des fonctions Pandas typées et compare les deux surfaces d'action ; le [Lab 11](../OrchestrationAgents/Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb) ajoute un vérificateur qui juge le résultat exécuté au regard de la question et renvoie le code au raffinement, puis contrôle la réponse par un calcul déterministe.
+- **L'agent du Lab 7** exécute un code qu'il écrit lui-même. Dans [OrchestrationAgents (07)](../OrchestrationAgents/README.md), le [Lab 9](../OrchestrationAgents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb) remplace cet interpréteur par des fonctions Pandas typées et compare les deux surfaces d'action ; le [Lab 11](../OrchestrationAgents/Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb) ajoute un vérificateur qui juge le résultat exécuté au regard de la question et renvoie le code au raffinement, puis contrôle la réponse par un calcul déterministe.
 
 ## Objectifs d'apprentissage
 
@@ -68,7 +68,7 @@ Chaque lab se termine par des exercices à compléter, écrits comme des gabarit
 
 ## Prérequis — découverte
 
-- Fondations [`01-Python-For-Data-Science`](../PythonDonnees/README.md) (NumPy/Pandas) et idéalement [`02-ML-Cours`](../DataScienceWithAgents/02-ML-Cours/README.md) (workflow scikit-learn). Le Lab 1 suffit à démarrer sans expérience préalable en data science.
+- Fondations [`PythonDonnees (01)`](../PythonDonnees/README.md) (NumPy/Pandas) et idéalement [`02-ML-Cours`](../DataScienceWithAgents/02-ML-Cours/README.md) (workflow scikit-learn). Le Lab 1 suffit à démarrer sans expérience préalable en data science.
 - Une clé API OpenAI pour les labs qui appellent un LLM (voir « Installation »).
 
 ## Installation — pratique, tous niveaux
@@ -79,4 +79,4 @@ Chaque lab se termine par des exercices à compléter, écrits comme des gabarit
 
 ## Suite logique
 
-Une fois le track mono-agent LangChain maîtrisé, la formation monte vers les **systèmes multi-agents** : [`07-Orchestration-d-Agents`](../OrchestrationAgents/README.md) (Google ADK, outils typés, boucle planner-coder-vérificateur, DS-STAR / MLE-STAR, simulateur de compétition Kaggle, mise en production).
+Une fois le track mono-agent LangChain maîtrisé, la formation monte vers les **systèmes multi-agents** : [`OrchestrationAgents (07)`](../OrchestrationAgents/README.md) (Google ADK, outils typés, boucle planner-coder-vérificateur, DS-STAR / MLE-STAR, simulateur de compétition Kaggle, mise en production). Les questions transverses de conception des systèmes d'agents (désignation, handoff, vérification) sont traitées dans [AgentSystems](../../cross-series/AgentSystems/README.md), la série transverse qui documente ces contrats.

@@ -22,7 +22,7 @@ Les exercices font estimer un budget, comparer deux appels d'offres et écrire u
 ## Prérequis
 
 - [Lab 1 (Day 1)](../../../Day1-Foundations/Labs/README.md) : bases Pandas et Matplotlib, première régression linéaire
-- Paquets du track : `pip install -r requirements.txt` depuis [`06-Agents-de-Donnees`](../../../README.md)
+- Paquets du track : `pip install -r requirements.txt` depuis [`AgentsDonnees (06)`](../../../README.md)
 - Clé API OpenAI dans la variable d'environnement `OPENAI_API_KEY` (le carnet utilise `gpt-5-mini` par défaut) ; ne jamais l'écrire dans le carnet ni la committer
 
 ## Notebook
@@ -31,4 +31,4 @@ Les exercices font estimer un budget, comparer deux appels d'offres et écrire u
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 1 (Day 1) <<](../../../Day1-Foundations/Labs/README.md) | [>> Lab 3](../Lab3-CV-Screening/README.md)
+[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 1 (Day 1) <<](../../../Day1-Foundations/Labs/README.md) | [>> Lab 3](../Lab3-CV-Screening/README.md)

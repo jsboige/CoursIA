@@ -1,6 +1,6 @@
-# 01-Python-For-Data-Science — Fondations NumPy & Pandas
+# PythonDonnees (01) — Fondations NumPy & Pandas
 
-[← DataScienceWithAgents (série parente)](../DataScienceWithAgents/README.md) | [02-ML-Cours (suite) →](../DataScienceWithAgents/02-ML-Cours/README.md)
+[← ML (famille parente)](../README.md) | [02-ML-Cours (suite) →](../DataScienceWithAgents/02-ML-Cours/README.md)
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, Pandas, matplotlib, seaborn · **Niveau** : débutant (socle de la formation)
 
@@ -8,7 +8,7 @@
 
 ## Pourquoi cette série — découverte
 
-Le socle Python data science qui précède tout le reste de la formation `DataScienceWithAgents` : **NumPy** pour les tableaux et la vectorisation, **Pandas** pour les données tabulaires.
+Le socle Python data science qui précède tout le reste du fil Python et agents de la famille ML : **NumPy** pour les tableaux et la vectorisation, **Pandas** pour les données tabulaires.
 
 Avant d'orchestrer des agents LLM qui *écrivent* du code data science (labs LangChain / Google ADK), il faut lire, transformer et visualiser soi-même des données. Cette série installe les deux briques indépassables : la **vectorisation** NumPy — pourquoi une opération sur un tableau est à la fois plus courte et plus rapide qu'une boucle Python — et le **DataFrame** Pandas, le conteneur tabulaire qui structure tout le travail ultérieur. Sans elles, les labs agentiques sont une boîte noire ; avec elles, on comprend *ce que* l'agent manipule et *pourquoi* son code tient.
 
@@ -163,7 +163,7 @@ Un seul noyau porte la série : **`python3`**. Aucune installation n'est optionn
 Ces fondations posées, la formation se poursuit sur deux axes complémentaires :
 
 - **[02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/README.md)** — le socle scikit-learn canonique (workflow ML, descente de gradient, régression, arbres, biais-variance, clustering) qui ouvre la boîte noire de `fit()`.
-- **[06-Agents-de-Donnees](../AgentsDonnees/README.md)** — le track LangChain (labs) qui passe « de la data aux agents IA » : on y interroge un `DataFrame` et on y entraîne un modèle.
+- **[AgentsDonnees (06)](../AgentsDonnees/README.md)** — le track LangChain (labs) qui passe « de la data aux agents IA » : on y interroge un `DataFrame` et on y entraîne un modèle.
 
 Le [Lab 1](../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) fait le pont : il met en pratique, sur des ventes synthétiques, exactement les gestes posés ici.
 

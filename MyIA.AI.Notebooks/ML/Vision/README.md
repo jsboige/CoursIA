@@ -1,6 +1,6 @@
-# 04-Vision — Vision par ordinateur : du neurone convolutif au transfer learning
+# Vision (04) — Vision par ordinateur : du neurone convolutif au transfer learning
 
-[← DataScienceWithAgents (série parente)](../DataScienceWithAgents/README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [07-Orchestration-d-Agents (autre série)](../OrchestrationAgents/README.md)
+[← ML (famille parente)](../README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [OrchestrationAgents (07) →](../OrchestrationAgents/README.md)
 
 **Kernel** : Python 3 (`coursia-ml-training` compatible ; le jumeau C# du 4.1 tourne sous `.net-csharp`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
 
@@ -168,7 +168,7 @@ Les carnets suivants approfondissent ce palier.
 ## Prérequis — découverte
 
 - [`03-Deep-Learning`](../DataScienceWithAgents/03-Deep-Learning/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) qui partage le mécanisme résiduel.
-- NumPy niveau [`01-Python-For-Data-Science/1.2`](../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
+- NumPy niveau [PythonDonnees (01), carnet 1.2](../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
 - PyTorch CPU (installé via `pip install torch torchvision`).
 
 ## Installation — pratique, tous niveaux
@@ -183,8 +183,9 @@ Les carnets 4.2 et 4.3 s'exécutent sur CPU comme sur GPU (entraînements borné
 
 ### Lien avec les autres séries
 
-- **`03-Deep-Learning` ↔ 04-Vision** : la résiduelle du 4.2 est exactement le bloc pré-norme du mini-GPT du 3.4. C'est cette convergence qui justifie le titre de la série parente *DataScienceWithAgents* : du MLP tabulaire au Transformer en passant par le CNN, **les mêmes primitives** (forward, backward, résiduelle) se réécrivent sans surprise.
-- **`07-Orchestration-d-Agents` ↔ 04-Vision** : les notebooks de Track2 chargent des modèles pré-entraînés via des outils ADK ; le 4.3 est la version *from scratch* de la même idée (ResNet18 pré-entraîné, sans orchestration agentique).
+- **`03-Deep-Learning` ↔ Vision (04)** : la résiduelle du 4.2 est exactement le bloc pré-norme du mini-GPT du 3.4. Du MLP tabulaire au Transformer en passant par le CNN, **les mêmes primitives** (forward, backward, résiduelle) se réécrivent sans surprise.
+- **[Orchestration d'agents](../OrchestrationAgents/README.md) ↔ Vision (04)** : les notebooks de Track2 chargent des modèles pré-entraînés via des outils ADK ; le 4.3 est la version *from scratch* de la même idée (ResNet18 pré-entraîné, sans orchestration agentique).
+- **[Scattering (sous-série 05)](Scattering/README.md) ↔ Vision (04)** : le scattering de la sous-série 05, voisin du 4.1 dans cette même famille, est **la théorie de l'invariance par translation des réseaux convolutifs** — la cascade ondelette-module-moyenne locale construit à la main ce que les couches convolutives du 4.1 acquièrent par apprentissage. Les carnets 4.1 et 4.2 y renvoient dans leur navigation.
 
 ### Formalisations Lean
 

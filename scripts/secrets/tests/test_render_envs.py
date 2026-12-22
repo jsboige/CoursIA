@@ -888,7 +888,7 @@ class TestComposeReferencedKeys:
 # extension added 5 paths, the #13955 follow-up added a 6th:
 #
 #   - ML/DataScienceWithAgents/AgenticDataScience/.env  (ECE TP series)
-#   - ML/DataScienceWithAgents/07-Orchestration-d-Agents/.env    (Lab11, OPENAI+OPENROUTER, #13955)
+#   - ML/OrchestrationAgents/.env    (Lab11, OPENAI+OPENROUTER, #13955 ; ex-07-Orchestration-d-Agents)
 #   - SemanticKernel/.env                               (0-AI-settings + 09-CLR)
 #   - SymbolicAI/SmartContracts/.env                    (Solidity / foundry)
 #   - QuantConnect/.env                                 (LLM summary channel)

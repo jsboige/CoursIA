@@ -126,7 +126,7 @@ TARGET_ENVS = [
     # AgenticDataScience (ML/DataScienceWithAgents series). ECE TP uses
     # OPENAI_API_KEY + OPENAI_BASE_URL; OPENROUTER is a duplicate alias.
     REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "DataScienceWithAgents" / "AgenticDataScience" / ".env",
-    # 07-Orchestration-d-Agents (ML/DataScienceWithAgents series, #13955). Lab11 reads
+    # OrchestrationAgents (ML series, ex-07-Orchestration-d-Agents, #13955). Lab11 reads
     # OPENAI_API_KEY + OPENROUTER_API_KEY + OPENAI_BASE_URL via
     # config/providers.py (Path(__file__).parent.parent / ".env"). Without
     # this entry, --check sees [OK] on machines that have NOT provisioned the
@@ -134,7 +134,7 @@ TARGET_ENVS = [
     # from before master.env was canonical, the drift is invisible. Adding
     # the path closes that blind spot for the series that PR #13933
     # introduced.
-    REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "DataScienceWithAgents" / "07-Orchestration-d-Agents" / ".env",
+    REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "OrchestrationAgents" / ".env",
     # SemanticKernel notebooks (.NET Interactive). 0-AI-settings.ipynb +
     # SemanticKernel-09-Building-CLR-Python consume this via Settings.LoadFromFile
     # (config/settings.json is gitignored and derived from this key -- see

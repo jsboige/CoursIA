@@ -196,6 +196,38 @@ def test_generate_model_forwarded(mock_completion):
     assert mock_completion.call_args.kwargs["model"] == "openai/gpt-5.6-sol"
 
 
+# --- provider levers (reasoning_effort) ------------------------------------
+
+@patch("utils.llm_client.completion")
+def test_generate_openai_gets_reasoning_effort_none(mock_completion):
+    """OpenAI: temperature != 1 is refused under the model's default reasoning."""
+    mock_completion.return_value = _fake_response("ok")
+    client = LLMClient(config=_cfg(ProviderType.OPENAI))
+    client.generate("hi", temperature=0.3)
+    sent = mock_completion.call_args.kwargs
+    assert sent["temperature"] == 0.3
+    assert sent["reasoning_effort"] == "none"
+
+
+@patch("utils.llm_client.completion")
+def test_generate_openai_caller_reasoning_effort_is_kept(mock_completion):
+    """An explicit reasoning_effort from the caller is never overridden."""
+    mock_completion.return_value = _fake_response("ok")
+    client = LLMClient(config=_cfg(ProviderType.OPENAI))
+    client.generate("hi", reasoning_effort="low")
+    assert mock_completion.call_args.kwargs["reasoning_effort"] == "low"
+
+
+@patch("utils.llm_client.completion")
+def test_generate_non_openai_gets_no_reasoning_effort(mock_completion):
+    """The lever is measured on OpenAI only; other providers stay untouched."""
+    mock_completion.return_value = _fake_response("ok")
+    for provider in (ProviderType.GEMINI, ProviderType.VLLM, ProviderType.OPENROUTER):
+        client = LLMClient(config=_cfg(provider, model="some-model"))
+        client.generate("hi", temperature=0.3)
+        assert "reasoning_effort" not in mock_completion.call_args.kwargs, provider
+
+
 # --- chat() ----------------------------------------------------------------
 
 @patch("utils.llm_client.completion")
@@ -217,6 +249,22 @@ def test_chat_vllm_api_base(mock_completion):
     )
     client.chat([{"role": "user", "content": "x"}])
     assert mock_completion.call_args.kwargs["api_base"] == "http://localhost:8000/v1"
+
+
+@patch("utils.llm_client.completion")
+def test_chat_openai_gets_reasoning_effort_none(mock_completion):
+    """chat() mirrors generate(): OpenAI gets the lever, others do not."""
+    mock_completion.return_value = _fake_response("ok")
+    msgs = [{"role": "user", "content": "x"}]
+    client = LLMClient(config=_cfg(ProviderType.OPENAI))
+    client.chat(msgs, temperature=0.2)
+    sent = mock_completion.call_args.kwargs
+    assert sent["temperature"] == 0.2
+    assert sent["reasoning_effort"] == "none"
+
+    other = LLMClient(config=_cfg(ProviderType.VLLM, model="some-model"))
+    other.chat(msgs, temperature=0.2)
+    assert "reasoning_effort" not in mock_completion.call_args.kwargs
 
 
 # --- __repr__ --------------------------------------------------------------

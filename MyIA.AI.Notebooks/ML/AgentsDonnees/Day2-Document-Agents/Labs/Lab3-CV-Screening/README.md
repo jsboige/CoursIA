@@ -31,4 +31,4 @@ Les exercices font écrire une grille d'analyse à cinq critères, générer un 
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 2 <<](../Lab2-RFP-Analysis/README.md) | [>> Lab 4](../../../Day3-Data-Agents/Labs/Lab4-DataWrangling/README.md)
+[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 2 <<](../Lab2-RFP-Analysis/README.md) | [>> Lab 4](../../../Day3-Data-Agents/Labs/Lab4-DataWrangling/README.md)

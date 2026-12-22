@@ -33,4 +33,4 @@ Ce laboratoire ouvre la **Journée 3** côté data. Il part du constat classique
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 3 <<](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md) | [>> Lab 5](../Lab5-Viz-ML/README.md)
+[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 3 <<](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md) | [>> Lab 5](../Lab5-Viz-ML/README.md)

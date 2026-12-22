@@ -168,8 +168,16 @@ def dataset_profile(rows: int, columns: int) -> dict[str, int | float]:
     }
 
 
-def build_adk_model(config: ProviderConfig) -> LiteLlm:
-    """Map a track provider configuration to ADK's public LiteLLM model."""
+def build_adk_model(
+    config: ProviderConfig, *, with_tools: bool = False
+) -> LiteLlm:
+    """Map a track provider configuration to ADK's public LiteLLM model.
+
+    ``with_tools`` signale que l'agent declare des function tools (ou des
+    sous-agents, qui injectent nativement ``transfer_to_agent``) : sur
+    OpenAI en Chat Completions, les tools entrent alors en conflit avec le
+    ``reasoning_effort`` par defaut du modele.
+    """
     kwargs: dict[str, object] = {"drop_params": True}
     if config.base_url:
         kwargs["api_base"] = config.base_url
@@ -186,8 +194,31 @@ def build_adk_model(config: ProviderConfig) -> LiteLlm:
         # le lever n'est pose que la ou le defaut a ete observe, jamais par
         # extrapolation a un provider qui ne l'a pas ete.
         kwargs["extra_body"] = _reasoning_control()
+    if config.provider == ProviderType.OPENAI and with_tools:
+        # Mesure (2026-12-22, api.openai.com, gpt-5.6-sol) : avec des
+        # function tools, Chat Completions rend un 400
+        # "function tools conflict with the default 'reasoning_effort'" et
+        # demande reasoning_effort='none'. Pose seulement quand l'agent porte
+        # des tools ; un agent sans tool garde le raisonnement par defaut.
+        kwargs["reasoning_effort"] = "none"
 
     return LiteLlm(model=get_litellm_model(config), **kwargs)
+
+
+def _arm_transfer_reasoning_control(agent: Agent) -> None:
+    """Pose ``reasoning_effort='none'`` sur un agent d'arbre OpenAI.
+
+    ADK injecte ``transfer_to_agent`` dans tout agent d'une hierarchie
+    (vers le parent, les pairs ou les sous-agents) : un sous-agent declare
+    sans outil porte donc des tools a l'appel. Sur OpenAI Chat Completions,
+    ces tools entrent en conflit avec le ``reasoning_effort`` par defaut
+    (mesure 2026-12-22, re-execution reelle de OA-12c).
+    """
+    kwargs = getattr(getattr(agent, "model", None), "_additional_args", None)
+    if isinstance(kwargs, dict):
+        kwargs.setdefault("reasoning_effort", "none")
+    for child in getattr(agent, "sub_agents", None) or ():
+        _arm_transfer_reasoning_control(child)
 
 
 def build_agent(
@@ -208,11 +239,14 @@ def build_agent(
     designation C4 (strategie explicite de l'orchestrateur).
     """
     provider = config or get_provider_config()
+    if provider.provider == ProviderType.OPENAI and sub_agents:
+        for sub_agent in sub_agents:
+            _arm_transfer_reasoning_control(sub_agent)
     return Agent(
         name=name,
         description=description,
         instruction=instruction,
-        model=build_adk_model(provider),
+        model=build_adk_model(provider, with_tools=bool(tools or sub_agents)),
         tools=list(tools),
         sub_agents=list(sub_agents),
     )

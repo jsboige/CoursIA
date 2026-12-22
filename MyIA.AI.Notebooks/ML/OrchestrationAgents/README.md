@@ -1,6 +1,6 @@
-# 07-Orchestration-d-Agents - Agents IA pour Data Science avec Google ADK
+# OrchestrationAgents (07) — Agents IA pour la data science avec Google ADK
 
-[← DataScienceWithAgents (parent)](../DataScienceWithAgents/README.md) | [ML.NET (C#) →](../ML.Net/README.md)
+[← ML (famille parente)](../README.md) | [AgentsDonnees (06, prérequis)](../AgentsDonnees/README.md) | [ML.NET (C#) →](../ML.Net/README.md)
 
 Formation avancée sur les agents IA pour la Data Science, intégrant les frameworks Google ADK (DS-STAR, MLE-STAR) avec support multi-provider.
 
@@ -33,7 +33,7 @@ Ce track utilise une **couche d'abstraction provider** permettant de brancher n'
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    07-Orchestration-d-Agents                        │
+│                    OrchestrationAgents (07)                    │
 ├─────────────────────────────────────────────────────────────┤
 │  Provider Abstraction Layer (LiteLLM)                        │
 ├──────────────┬──────────────┬──────────────┬────────────────┤
@@ -54,7 +54,7 @@ Ce track utilise une **couche d'abstraction provider** permettant de brancher n'
 ## Structure
 
 ```
-07-Orchestration-d-Agents/
+OrchestrationAgents/
 ├── config/                    # Configuration multi-provider
 │   ├── providers.py           # Abstraction layer
 │   └── .env.example           # Template configuration
@@ -194,7 +194,7 @@ réenregistrer `python3` vers un interpréteur 3.13, puis rejouer.
 ### Configuration
 
 ```bash
-# Depuis le dossier 07-Orchestration-d-Agents/
+# Depuis le dossier OrchestrationAgents/
 cp .env.example .env  # Linux/Mac
 copy .env.example .env  # Windows
 
@@ -336,7 +336,7 @@ VLLM_BASE_URL=http://localhost:8000/v1
 Le package google-adk n'est pas encore sur PyPI stable. Installer depuis le dépôt :
 
 ```bash
-pip install -r 07-Orchestration-d-Agents/requirements.txt
+pip install -r MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt
 # ou manuellement :
 pip install google-generativeai litellm
 ```
@@ -353,7 +353,7 @@ python -c "from litellm import completion; print('LiteLLM OK')"
 python -c "from dotenv import load_dotenv; import os; load_dotenv(); print(os.getenv('ACTIVE_PROVIDER'))"
 ```
 
-Causes courantes : mauvais chemin `.env` (doit être dans `07-Orchestration-d-Agents/`), clé API invalide, ou URL base incorrecte pour vLLM.
+Causes courantes : mauvais chemin `.env` (doit être dans `OrchestrationAgents/`, à côté de `config/`), clé API invalide, ou URL base incorrecte pour vLLM.
 
 ### Les agents bouclent sans converger (Planner-Coder)
 
@@ -412,7 +412,7 @@ Vous avez parcouru l'intégralité du track agentique avancé : du premier agent
 
 ### Le fil rouge
 
-La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3 (06-Agents-de-Donnees)](../AgentsDonnees/) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre.
+La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3, AgentsDonnees (06)](../AgentsDonnees/README.md) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre. Les contrats de conception que ces patterns instancient (désignation C4, handoff C5, persistance C1b) sont documentés transversalement dans [AgentSystems](../../cross-series/AgentSystems/README.md).
 
 ## Ressources
 

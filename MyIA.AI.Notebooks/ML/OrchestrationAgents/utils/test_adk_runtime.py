@@ -87,6 +87,75 @@ def test_build_adk_model_openai_uses_provider_mapping():
     assert model.model == "openai/gpt-5.6-luna"
 
 
+def _openai_config():
+    return _config(
+        ProviderType.OPENAI,
+        model="gpt-5.6-sol",
+        base_url="https://api.openai.com/v1",
+        api_key="configured-test-key",
+    )
+
+
+def test_openai_agent_with_tools_gets_reasoning_effort_none():
+    # Mesure (2026-12-22) : sur OpenAI Chat Completions, function tools et
+    # reasoning_effort par defaut entrent en conflit (400) ; le runtime pose
+    # reasoning_effort='none' pour les agents qui portent des outils.
+    agent = adk_runtime.build_agent(
+        name="tool_agent",
+        description="Agent avec un outil.",
+        instruction="Appelle l'outil.",
+        tools=(dataset_profile,),
+        config=_openai_config(),
+    )
+    assert agent.model._additional_args["reasoning_effort"] == "none"
+
+
+def test_openai_data_agent_gets_reasoning_effort_none():
+    agent = adk_runtime.build_data_agent(_openai_config())
+    assert agent.model._additional_args["reasoning_effort"] == "none"
+
+
+def test_openai_agent_with_sub_agents_gets_reasoning_effort_none():
+    child = adk_runtime.build_agent(
+        name="child_agent",
+        description="Sous-agent.",
+        instruction="Reponds court.",
+        config=_openai_config(),
+    )
+    parent = adk_runtime.build_agent(
+        name="parent_agent",
+        description="Orchestrateur.",
+        instruction="Transfert vers le sous-agent.",
+        sub_agents=(child,),
+        config=_openai_config(),
+    )
+    assert parent.model._additional_args["reasoning_effort"] == "none"
+    # ADK injecte transfer_to_agent dans le sous-agent (transfert vers le
+    # parent) : ses tools exigent le meme levier (mesure OA-12c, 2026-12-22).
+    assert child.model._additional_args["reasoning_effort"] == "none"
+
+
+def test_openai_agent_without_tools_keeps_default_reasoning():
+    agent = adk_runtime.build_agent(
+        name="plain_agent",
+        description="Agent sans outil.",
+        instruction="Reponds court.",
+        config=_openai_config(),
+    )
+    assert "reasoning_effort" not in agent.model._additional_args
+
+
+def test_tool_agent_on_non_openai_provider_has_no_reasoning_effort_override():
+    agent = adk_runtime.build_agent(
+        name="tool_agent",
+        description="Agent avec un outil.",
+        instruction="Appelle l'outil.",
+        tools=(dataset_profile,),
+        config=_config(),
+    )
+    assert "reasoning_effort" not in agent.model._additional_args
+
+
 def test_build_data_agent_uses_public_adk_agent_and_real_tool():
     agent = adk_runtime.build_data_agent(_config())
     assert agent.name == "dataset_profile_agent"

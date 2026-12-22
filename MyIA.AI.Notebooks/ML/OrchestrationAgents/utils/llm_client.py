@@ -10,7 +10,8 @@ from config.providers import (
     get_provider_config,
     get_litellm_model,
     get_global_settings,
-    ProviderConfig
+    ProviderConfig,
+    ProviderType
 )
 
 
@@ -34,6 +35,20 @@ class LLMClient:
             config = get_provider_config()
         self.config = config
         self.model = get_litellm_model(config)
+
+    def _apply_provider_levers(self, call_kwargs: Dict[str, Any]) -> None:
+        """Pose sur l'appel les leviers mesures du provider actif.
+
+        Mesure (2026-12-22, api.openai.com, gpt-5.6-sol) : avec le
+        raisonnement par defaut du modele, Chat Completions refuse une
+        ``temperature`` autre que 1 (400 "Only the default (1) value is
+        supported"). Avec ``reasoning_effort='none'``, la temperature est de
+        nouveau acceptee. Le levier est pose pour OPENAI seulement, la ou le
+        defaut a ete observe ; un appelant qui passe deja
+        ``reasoning_effort`` garde le sien.
+        """
+        if self.config.provider == ProviderType.OPENAI:
+            call_kwargs.setdefault("reasoning_effort", "none")
 
     def generate(
         self,
@@ -86,6 +101,7 @@ class LLMClient:
             call_kwargs["max_tokens"] = max_tokens
 
         call_kwargs.update(kwargs)
+        self._apply_provider_levers(call_kwargs)
 
         response = completion(**call_kwargs)
         return response.choices[0].message.content
@@ -120,6 +136,7 @@ class LLMClient:
             call_kwargs["api_key"] = self.config.api_key
 
         call_kwargs.update(kwargs)
+        self._apply_provider_levers(call_kwargs)
 
         response = completion(**call_kwargs)
         return response.choices[0].message.content

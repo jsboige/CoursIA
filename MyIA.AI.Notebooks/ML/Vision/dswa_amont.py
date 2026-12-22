@@ -1,4 +1,4 @@
-"""dswa_amont.py -- lectures ancrees des sorties d'amont de la serie 04-Vision.
+"""dswa_amont.py -- lectures ancrees des sorties d'amont de la serie Vision (04).
 
 Module partage par 4.5, 4.5b, 4.5d (issue #32352) et 4.6c (issue #32994).
 
@@ -144,7 +144,7 @@ def _notebook(carnet: str | Path) -> dict:
     if not chemin.is_file():
         raise ErreurLectureAmont(
             f"carnet amont introuvable : {chemin.name} ({chemin}) -- "
-            f"verifier que la serie 04-Vision est complete sur ce poste")
+            f"verifier que la serie Vision est complete sur ce poste")
     return json.loads(chemin.read_text(encoding="utf-8"))
 
 
