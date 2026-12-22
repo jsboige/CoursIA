@@ -109,6 +109,7 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb'
+      - 'MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/*.lean'
       - '.github/workflows/sudoku-tests.yml'
   pull_request:
     types: [opened, synchronize, edited, reopened]
@@ -139,6 +140,7 @@ on:
       - 'MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb'
       - 'MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb'
+      - 'MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/*.lean'
       - '.github/workflows/sudoku-tests.yml'
   workflow_dispatch:
 
