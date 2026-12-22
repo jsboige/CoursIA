@@ -4,7 +4,7 @@ Deux paquets du depot portent le nom `core` : `scripts/genai-stack/core` (ces
 tests) et `scripts/sudoku/core`. Les modules `scripts/tests/test_sudoku_*.py`
 mettent `scripts/sudoku` en tete de `sys.path` des leur collecte ; selon le
 worker xdist qui execute quoi, un `from core.auth_manager import ...` de cette
-suite resoluvait vers le paquet sudoku et levait « No module named
+suite résolvait vers le paquet sudoku et levait « No module named
 'core.auth_manager' » (42 echecs, shard 2 de la suite complete).
 
 Deux temoins : le premier rejoue la collision dans un processus neuf (le
