@@ -195,6 +195,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #25360 : test_setup_native_lean4_import.py relit le script
         # d'install WSL de GameTheory via une ancre __file__
         "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh",
+        # arete #33635 : test_gametheory_openspiel_setup_shell.py execute le
+        # script d'installation OpenSpiel via une ancre __file__
+        "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
         # arete #26269 : test_socialchoice_08.py relit le carnet ChoixSocial
         # 08 via une ancre __file__ (parents[2])
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
