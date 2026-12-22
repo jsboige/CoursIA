@@ -166,7 +166,7 @@ Le gain vise est la **CVE** : `werkzeug 3.1.9` est au-dela du correctif `3.1.4` 
 
 **Le cout, mesure** (recensement sur les **2731** carnets versionnes, 2026-12-21) : **39 carnets importent `semantic_kernel`** et ne tournent donc plus dans l'image — 14 `GenAI/SemanticKernel`, 9 `SymbolicAI/ArgumentAnalysis` (dont 4 dans son `_archive/`), 8 `GenAI/CaseStudies` (4 etudes de cas, version FR et EN), 2 `GenAI/Texte`, 2 `SciencesCalcul/Informatique/Compression`, 2 `cross-series/AgentSystems`, 1 `SymbolicAI/Lean`, 1 `QuantConnect/Python`. 17 autres carnets le **mentionnent** sans l'importer. Aucun de ces 39 carnets n'est couvert par les sept temoins de l'image (Python, .NET C#/F#/PowerShell, Rust, Lean, global 3.13) : le cout est donc porte par les carnets, pas par le jeu de témoins de l'image.
 
-**Les garde-fous restent au vert** : `check_learning_lock_constraints.py` sort 0 avec `VERDICT : OK -- le verrou est coherent (derive mesuree, 0 avertissement(s))` et la note N1 (« ni `openapi-core` ni `semantic-kernel` dans le verrou » : la chaine `semantic-kernel -> openapi-core -> werkzeug` ne s'applique plus a ce verrou) ; l'emetteur sort 0 (`108 paquets, 3 ecarts`) ; les 62 tests des trois suites (organe, module pur, emetteur) passent.
+**Les garde-fous restent au vert** : `check_learning_lock_constraints.py` sort 0 avec `VERDICT : OK -- le verrou est coherent (derive mesuree, 0 avertissement(s))` et la note N1 (« ni `openapi-core` ni `semantic-kernel` dans le verrou » : la chaine `semantic-kernel -> openapi-core -> werkzeug` ne s'applique plus a ce verrou) ; l'emetteur sort 0 (`108 paquets, 3 ecarts`) ; les 64 tests des trois suites (organe, module pur, émetteur) passent.
 
 ## 7. Regenerer le verrou (quand la voie est ouverte)
 
