@@ -12,7 +12,9 @@ Qwen3.5-2B-Base et Qwen3.5-9B-Base, aux profondeurs de calibration SAE
 target = logits finaux (defaut). Le checkpoint de fit est resumable
 (checkpoint_path + resume=True) ; le lens final est sauvegarde via
 JacobianLens.save (fp16) HORS du depot (convention #8236 : les lens fits
-ne sont jamais commites, seules les traces .npz le sont).
+ne sont jamais commites, seules les traces .npz le sont). Dossier : variable
+``JLENS_FITS_DIR``, sinon ``C:/dev/jlens_fits`` sous Windows, sinon
+``~/jlens_fits`` (cf. ``jlens_dirs.py``).
 
 Usage :
   python fit_jlens_local.py --model Qwen/Qwen3-1.7B-Base --tag qwen3-1-7b
@@ -24,16 +26,16 @@ import hashlib
 import json
 import logging
 import time
-from pathlib import Path
 
 import torch
+from jlens_dirs import jlens_fits_dir
 
 MODELS = {
     "Qwen/Qwen3-1.7B-Base": [7, 14],  # 28 couches : frac 0.25 / 0.5
     "Qwen/Qwen3.5-2B-Base": [6, 12],  # 24 couches : frac 0.25 / 0.5
     "Qwen/Qwen3.5-9B-Base": [8, 16],  # 32 couches : frac 0.25 / 0.5
 }
-FITS_DIR = Path("C:/dev/jlens_fits")
+FITS_DIR = jlens_fits_dir()
 
 
 def main() -> None:
