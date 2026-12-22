@@ -244,7 +244,7 @@
       sides:
         python:
           cell: 18
-          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ encodeur\\ tableau\\ de\\ suffixes\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\ \\ 0\\.10\\ Mo/s\\ \\(construction\\ seule\\ :\\ \\d+(?:[.,]\\d+)?\\ s,\\ 16384\\ suffixes\\)\\r?$)"
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ encodeur\\ tableau\\ de\\ suffixes\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ +\\d+(?:[.,]\\d+)?\\ Mo/s\\ \\(construction\\ seule\\ :\\ \\d+(?:[.,]\\d+)?\\ s,\\ 16384\\ suffixes\\)\\r?$)"
           transform: text
         rust:
           absent: "contrat a invariants declare par la spec (#33653, Tolerances, cellule 18) : sortie Python cellule 18 + invariants : même texte hors valeurs murales et hors ces deux écarts déclarés ; tailles naïf 10767 et SA 10796 octets-équivalents, aller-retour exact, vérifiés par assert! (seconde voie : comptage des littéraux et des couples, puis forme fermée drapeau + champs fixes)"
@@ -257,7 +257,7 @@
       sides:
         python:
           cell: 18
-          pattern: "\\A(?:.*?)(?m:^\\ \\ encodeur\\ tableau\\ de\\ suffixes\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\ \\ 0\\.10\\ Mo/s\\ \\(construction\\ seule\\ :\\ \\d+(?:[.,]\\d+)?\\ s,\\ 16384\\ suffixes\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          pattern: "\\A(?:.*?)(?m:^\\ \\ encodeur\\ tableau\\ de\\ suffixes\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ +\\d+(?:[.,]\\d+)?\\ Mo/s\\ \\(construction\\ seule\\ :\\ \\d+(?:[.,]\\d+)?\\ s,\\ 16384\\ suffixes\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
           absent: "contrat a invariants declare par la spec (#33653, Tolerances, cellule 18) : sortie Python cellule 18 + invariants : même texte hors valeurs murales et hors ces deux écarts déclarés ; tailles naïf 10767 et SA 10796 octets-équivalents, aller-retour exact, vérifiés par assert! (seconde voie : comptage des littéraux et des couples, puis forme fermée drapeau + champs fixes)"
