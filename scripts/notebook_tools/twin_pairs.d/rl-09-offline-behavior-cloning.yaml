@@ -6,7 +6,8 @@
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
-    Les deux carnets sont solver-free by design : l’objet pédagogique est l’implémentation tabulaire des algorithmes offline, et aucun moteur RL tiers n’est invoqué par le notebook Python ou C#. La version Python utilise NumPy et Matplotlib pour calcul et figures; la version C# utilise la bibliothèque standard .NET pour les calculs et un SVG statique pour les figures. Aucun appel moteur ou package NuGet n’a été omis.
+    Les carnets Python et C# sont solver-free by design : l’objet pédagogique est l’implémentation tabulaire des algorithmes offline, et aucun moteur RL tiers n’est invoqué par le notebook Python ou C#. La version Python utilise NumPy et Matplotlib pour calcul et figures; la version C# utilise la bibliothèque standard .NET pour les calculs et un SVG statique pour les figures. Aucun appel moteur ou package NuGet n’a été omis.
+    Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy).
   known_differences:
     - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 28 ; C# cellule md 35) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
     - "Socle commun : labyrinthe 6x9, Q-learning online pour générer les comportements, datasets expert/medium/random, Behavior Cloning majoritaire, Q-learning offline naïf et contrainte de support BCQ-lite; trois exercices sur la taille des données, la pénalité conservatrice et le nombre de passes."

@@ -28,6 +28,7 @@ on:
       - 'CURRICULUM.generated.ttl'
       - 'docs/curriculum/taxonomy/**'
       - 'scripts/notebook_tools/generate_curriculum_rdf.py'
+      - 'scripts/notebook_tools/agent_interfaces.json'
       - 'scripts/notebook_tools/curriculum-shapes.ttl'
       - 'scripts/ci/check_curriculum_ttl_freshness.py'
       - '.github/workflows/curriculum-ttl-freshness.yml'
