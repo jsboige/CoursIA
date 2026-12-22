@@ -6,21 +6,14 @@ Répertoire partagé pour tous les modèles GenAI utilisés par les différents 
 
 ```
 models/
-├── checkpoints/              (modèles principaux - Stable Diffusion, Qwen, etc.)
-│   ├── Qwen-Image-Edit-2509-FP8/
-│   ├── stable-diffusion-3.5-large/
-│   └── flux-1-dev/
-├── vae/                     (VAE models)
-│   ├── qwen_image_vae.safetensors
-│   └── sdxl_vae.safetensors
-├── unet/                    (UNET models)
+├── diffusion_models/        (modèles de diffusion, dont Qwen Image-Edit)
 │   └── qwen_image_edit_2509_fp8_e4m3fn.safetensors
-├── clip/                     (CLIP models)
+├── text_encoders/           (encodeurs de texte)
 │   └── qwen_2.5_vl_7b_fp8_scaled.safetensors
-├── lora/                    (LoRA adapters)
-├── embeddings/              (textual embeddings)
-├── controlnet/              (ControlNet models)
-└── upscale/                 (upscaling models)
+├── vae/                     (VAE)
+│   └── qwen_image_vae.safetensors
+├── checkpoints/             (modèles complets, lus aussi par Forge)
+└── loras/                   (adaptateurs LoRA, lus aussi par Forge)
 ```
 
 ## 🚀 Modèles Principaux
@@ -30,9 +23,9 @@ models/
 **Modèle principal pour ComfyUI Qwen** :
 
 - **Nom** : `Qwen-Image-Edit-2509-FP8`
-- **Taille** : ~54GB (quantifié FP8)
+- **Taille** : ~29 GB (quantifié FP8)
 - **Architecture** : 3 composants séparés
-- **Emplacement** : `checkpoints/Qwen-Image-Edit-2509-FP8/`
+- **Emplacement** : un dossier par composant (`diffusion_models/`, `text_encoders/`, `vae/`)
 
 **Composants** :
 - **UNET** : `qwen_image_edit_2509_fp8_e4m3fn.safetensors` (20GB)
@@ -41,63 +34,66 @@ models/
 
 ### Installation Automatisée
 
-Les modèles Qwen sont installés automatiquement par :
+La commande `models download-qwen` télécharge les trois composants Qwen dans ce répertoire :
+
 ```bash
-python scripts/genai-auth/core/setup_complete_qwen.py
+# depuis la racine du dépôt
+pip install -r scripts/genai-stack/requirements.txt
+python scripts/genai-stack/genai.py models download-qwen
 ```
 
 ## 🔧 Configuration Docker
 
 ### Volumes dans Docker Compose
 
-Les modèles sont montés en lecture seule pour la sécurité :
+Le service `comfyui-qwen` monte ce répertoire, en lecture et écriture ([docker-compose.yml](../../services/comfyui-qwen/docker-compose.yml)) :
 
 ```yaml
-volumes:
-  - genai-models:/app/models:ro
+- type: bind
+  source: ../../shared/models
+  target: /workspace/ComfyUI/models
 ```
 
-### Permissions
-
-- **Lecture seule** : Les conteneurs ne peuvent pas modifier les modèles
-- **Partage** : Accessible par tous les services GenAI
-- **Backup** : Inclu dans les sauvegardes système
+Le service `forge-turbo` monte les sous-dossiers `checkpoints/`, `loras/` et `vae/`.
 
 ## 📊 Gestion des Modèles
 
 ### Téléchargement
 
-**Via scripts genai-auth** :
 ```bash
-# Installation complète Qwen
-python scripts/genai-auth/core/setup_complete_qwen.py
+# depuis la racine du dépôt
+# Qwen Image-Edit FP8 (~29 GB)
+python scripts/genai-stack/genai.py models download-qwen
 
-# Validation des modèles
-python scripts/genai-auth/core/validate_genai_ecosystem.py
-```
-
-**Via HuggingFace CLI** :
-```bash
-# Téléchargement manuel
-huggingface-cli download Qwen/Qwen-Image-Edit-2509 --local-dir checkpoints/Qwen-Image-Edit-2509-FP8
+# Variante quantifiée Nunchaku INT4 (liste des variantes, puis téléchargement)
+python scripts/genai-stack/genai.py models download-nunchaku --list
+python scripts/genai-stack/genai.py models download-nunchaku
 ```
 
 ### Validation
 
-**Vérification intégrité** :
-```bash
-# Validation complète écosystème
-python scripts/genai-auth/core/validate_genai_ecosystem.py --models
+Les fichiers téléchargés se vérifient directement sur le disque :
 
-# Diagnostic modèles spécifiques
-python scripts/genai-auth/utils/diagnostic_utils.py --check-models
+```bash
+# depuis la racine du dépôt
+ls -lh docker-configurations/shared/models/diffusion_models docker-configurations/shared/models/text_encoders docker-configurations/shared/models/vae
+```
+
+Une fois le service `comfyui-qwen` démarré, la commande `validate` contrôle l'authentification, les nœuds et une génération d'image :
+
+```bash
+# depuis la racine du dépôt
+python scripts/genai-stack/genai.py validate --full
+
+# Checkpoints vus par ComfyUI (dossier checkpoints/ seulement)
+python scripts/genai-stack/genai.py models list-checkpoints
 ```
 
 ## 💾 Stockage et Performance
 
 ### Espace Requis
 
-- **Qwen complet** : ~54GB
+- **Qwen Image-Edit FP8** : ~29 GB
 - **Stable Diffusion 3.5** : ~12GB
 - **FLUX.1-dev** : ~35GB
 - **Total recommandé** : 200GB+
@@ -112,7 +108,6 @@ python scripts/genai-auth/utils/diagnostic_utils.py --check-models
 
 ### Isolation
 
-- **Read-only mounts** : Protection contre les modifications
 - **Permissions restreintes** : Accès uniquement aux services autorisés
 - **Backup automatique** : Inclusion dans les sauvegardes système
 
@@ -129,25 +124,21 @@ Les tokens pour les téléchargements sont gérés via :
 
 1. **Modèles non trouvés** :
    ```bash
-   # Vérifier la structure
-   ls -la models/checkpoints/
-   
-   # Valider avec scripts
-   python scripts/genai-auth/core/validate_genai_ecosystem.py
+   # depuis docker-configurations/shared/
+   ls -lh models/diffusion_models models/text_encoders models/vae
    ```
 
 2. **Espace insuffisant** :
    ```bash
-   # Vérifier l'espace disponible
+   # depuis docker-configurations/shared/
    df -h models/
-   
-   # Nettoyer les anciens modèles
-   python scripts/genai-auth/utils/cleanup_models.py
+   du -sh models/*/
    ```
+   Il n'y a pas de commande de nettoyage : arrêtez les services, puis supprimez à la main les fichiers de modèles que vous n'utilisez plus.
 
 3. **Permissions incorrectes** :
    ```bash
-   # Corriger les permissions
+   # depuis docker-configurations/shared/
    chmod -R 755 models/
    chown -R $USER:$USER models/
    ```
@@ -155,20 +146,18 @@ Les tokens pour les téléchargements sont gérés via :
 ### Diagnostic Complet
 
 ```bash
-# Validation complète du système
-python scripts/genai-auth/core/validate_genai_ecosystem.py --verbose --models
-
-# Diagnostic détaillé
-python scripts/genai-auth/utils/diagnostic_utils.py --full-scan
+# depuis la racine du dépôt
+python scripts/genai-stack/genai.py docker status
+python scripts/genai-stack/genai.py validate --full
 ```
 
 ## 📚 Références
 
 ### Documentation
 
-- **Scripts GenAI-Auth** : `../scripts/genai-auth/README.md`
-- **Configuration ComfyUI** : `../comfyui-qwen/README.md`
-- **Architecture GenAI** : `../../docs/genai-services.md`
+- **Outil genai.py** : [scripts/genai-stack/README.md](../../../scripts/genai-stack/README.md)
+- **Configuration ComfyUI** : [services/comfyui-qwen/README.md](../../services/comfyui-qwen/README.md)
+- **Architecture GenAI** : [docs/genai/genai-services.md](../../../docs/genai/genai-services.md)
 
 ### Modèles Supportés
 
@@ -181,4 +170,3 @@ python scripts/genai-auth/utils/diagnostic_utils.py --full-scan
 **Dernière mise à jour** : 2025-11-25  
 **Version** : 2.0.0  
 **Statut** : Production Ready ✅  
-**Compatibilité** : Scripts genai-auth Phase 29+

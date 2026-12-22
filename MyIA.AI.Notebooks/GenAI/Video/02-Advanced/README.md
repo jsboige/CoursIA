@@ -54,9 +54,9 @@ Accès : http://localhost:8188
 
 ### Dépendances
 ```bash
+# depuis MyIA.AI.Notebooks/GenAI/
 pip install -r requirements.txt
 pip install -r requirements-video.txt
-pip install -r requirements-comfyui.txt
 ```
 
 ## Progression recommandée

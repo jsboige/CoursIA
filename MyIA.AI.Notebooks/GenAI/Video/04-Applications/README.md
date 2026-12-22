@@ -73,6 +73,7 @@ MINIMAX_GENAI_API_KEY=...   # 04-5 (H3/v2 HD/2K + audio) et 04-5b (video-01/v1 m
 
 ### Dépendances
 ```bash
+# depuis MyIA.AI.Notebooks/GenAI/
 pip install -r requirements.txt
 pip install -r requirements-video.txt
 ```

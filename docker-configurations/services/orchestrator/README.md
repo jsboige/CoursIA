@@ -5,10 +5,9 @@ Service d'orchestration pour la gestion des conteneurs GenAI et monitoring des r
 ## 📋 Description
 
 L'orchestrator est un service Python qui fournit :
-- **Monitoring des ressources** : CPU, GPU, mémoire, disque
+- **Suivi de santé** : interrogation des services toutes les 30 secondes
 - **Gestion des conteneurs** : Démarrage, arrêt, redémarrage
 - **API REST** : Interface pour l'orchestration programmatique
-- **Intégration genai-auth** : Compatible avec les scripts consolidés
 
 ## 🏗️ Architecture
 
@@ -26,12 +25,14 @@ orchestrator/
 ### Construction et Démarrage
 
 ```bash
+# depuis la racine du dépôt
+cd docker-configurations/services/orchestrator
+
 # Construction de l'image
 docker build -t genai-orchestrator:latest .
 
 # Démarrage du service avec Docker Compose
-cd docker-configurations/services/orchestrator
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Intégration avec Docker Compose
@@ -68,59 +69,40 @@ Chaque service utilise les volumes partagés pour les modèles, cache et outputs
 GET /health
 ```
 
-### Monitoring
+### État et services
 ```
-GET /metrics
-GET /containers
-GET /resources
+GET /status
+GET /services
+GET /service/{id}
 ```
 
 ### Gestion Conteneurs
 ```
-POST /containers/{name}/start
-POST /containers/{name}/stop
-POST /containers/{name}/restart
-GET /containers/{name}/status
+GET /start/{id}
+GET /stop/{id}
+GET /restart/{id}
+POST /route_request
 ```
 
-## 🔍 Intégration Scripts GenAI-Auth
+Les identifiants sont ceux de [config/services.yml](config/services.yml).
 
-L'orchestrator est conçu pour fonctionner avec les scripts genai-auth :
+## 🔍 Outil de la pile GenAI
 
-### Scripts Compatibles
+L'orchestrateur ne fait pas partie des services pilotés par `scripts/genai-stack/genai.py`. Cet outil gère les autres services, dont `comfyui-qwen` :
 
-- `docker_qwen_manager.py` : Gestion conteneur ComfyUI Qwen
-- `validate_genai_ecosystem.py` : Validation écosystème complet
-- `diagnose_comfyui_auth.py` : Diagnostic authentification
-
-### Flux de Travail
-
-1. **Validation** : `validate_genai_ecosystem.py` vérifie tous les services
-2. **Monitoring** : L'orchestrator surveille les ressources en continu
-3. **Gestion** : `docker_qwen_manager.py` gère le cycle de vie des conteneurs
-4. **Diagnostic** : `diagnose_comfyui_auth.py` identifie les problèmes
+```bash
+# depuis la racine du dépôt
+pip install -r scripts/genai-stack/requirements.txt
+python scripts/genai-stack/genai.py docker status
+```
 
 ## 📈 Monitoring
 
-### Métriques Collectées
-
-- **CPU** : Utilisation par conteneur et globale
-- **GPU** : VRAM utilisée, température, utilisation
-- **Mémoire** : RAM utilisée par conteneur
-- **Réseau** : Bande passante entrante/sortante
-- **Stockage** : Espace disque utilisé
-
-### Alertes
-
-L'orchestrator peut générer des alertes pour :
-- Utilisation GPU > 90%
-- Mémoire disponible < 1GB
-- Conteneur arrêté inopinément
-- Espace disque < 10%
+L'orchestrateur relève l'état de santé des services listés dans sa configuration et l'expose sur `/status`. Il ne collecte pas de métriques CPU, GPU, mémoire ou disque et n'émet pas d'alertes. Il interroge les services sur `localhost`, c'est-à-dire à l'intérieur de son propre conteneur : leur statut peut y apparaître en échec alors qu'ils fonctionnent.
 
 ## 🔒 Sécurité
 
-- **Socket Docker read-only** : Accès limité à la surveillance
+- **Socket Docker** : le fichier Compose ne le monte pas, les routes `start`, `stop` et `restart` ne peuvent donc pas agir en l'état
 - **Isolation réseau** : Service sur réseau dédié
 - **Authentification optionnelle** : Bearer token pour l'API
 - **Logs structurés** : Traçabilité complète des actions
@@ -131,33 +113,33 @@ L'orchestrator peut générer des alertes pour :
 
 ```bash
 # Logs du conteneur orchestrator
-docker logs coursia-orchestrator
+docker logs coursia-genai-orchestrator
 
 # Logs en temps réel
-docker logs -f coursia-orchestrator
+docker logs -f coursia-genai-orchestrator
 ```
 
 ### Diagnostic API
 
 ```bash
 # Test health check
-curl http://localhost:8193/health
+curl http://localhost:8090/health
 
-# Test métriques
-curl http://localhost:8193/metrics
+# État des services
+curl http://localhost:8090/status
 ```
 
-### Intégration avec Scripts
+### Vérifier ComfyUI Qwen avec genai.py
 
 ```bash
-# Validation complète écosystème
-python scripts/genai-auth/core/validate_genai_ecosystem.py
+# depuis la racine du dépôt, service comfyui-qwen démarré
+python scripts/genai-stack/genai.py validate --full
 
-# Diagnostic conteneur ComfyUI
-python scripts/genai-auth/core/diagnose_comfyui_auth.py
+# Authentification seule
+python scripts/genai-stack/genai.py validate --auth-only
 
-# Gestion manuelle conteneur
-python scripts/genai-auth/utils/docker_qwen_manager.py status --container comfyui-qwen
+# Journaux du conteneur
+python scripts/genai-stack/genai.py docker logs comfyui-qwen --tail 100
 ```
 
 ## 📚 Dépendances
@@ -166,7 +148,6 @@ python scripts/genai-auth/utils/docker_qwen_manager.py status --container comfyu
 
 - `docker` : Client Docker API
 - `psutil` : Monitoring système
-- `flask` : Framework web API
 - `pydantic` : Validation données
 - `requests` : Client HTTP
 
@@ -174,21 +155,19 @@ python scripts/genai-auth/utils/docker_qwen_manager.py status --container comfyu
 
 - Docker Engine 20.10+
 - Python 3.8+
-- Accès socket Docker
+- Accès au socket Docker (à ajouter au fichier Compose pour la gestion des conteneurs)
 
 ---
 
 **Dernière mise à jour** : 2025-11-26
 **Version** : 2.0.0 (Migration vers volumes partagés)
 **Statut** : Production Ready ✅
-**Compatibilité** : Scripts genai-auth Phase 29+
 
 ## Migration vers les volumes partagés
 
 L'orchestrateur a été migré vers la nouvelle structure avec volumes partagés :
-- Les services utilisent maintenant `../shared/models/` pour les modèles
-- Le cache partagé est `../shared/cache/`
-- Les sorties sont dirigées vers `../shared/outputs/`
+- Les services `stable-diffusion-35` et `comfyui-workflows` montent `docker-configurations/shared/` (modèles, cache, sorties)
+- L'orchestrateur et `flux-1-dev` montent `docker-configurations/services/shared/`, un autre dossier
 
 Cette migration permet :
 - Partage des ressources entre services
