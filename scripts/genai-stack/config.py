@@ -46,8 +46,9 @@ def load_env() -> Dict[str, str]:
 # comfyui-qwen reste sur la 3090 ; la 3080 Ti porte tts-api, forge-turbo et
 # le serveur d'embeddings vLLM.
 #
-# Exclusivite mesuree : comfyui-qwen (6-8 Go au repos, pic ~23,6 Go) et
-# comfyui-video (18-20 Go) sont exclusifs sur la 3090 (24 576 Mio). Sur la
+# Exclusivite mesuree : comfyui-qwen (6-8 Go au repos, pic mesure 20 755 Mio
+# -- docs/ledgers/14549-tensorsharp-multimodal.md, c.272) et comfyui-video
+# (18-20 Go) sont exclusifs sur la 3090 (24 576 Mio). Sur la
 # 3080 Ti, forge-turbo (6-10 Go) ne cohabite pas avec le serveur
 # d'embeddings : 4 683 Mio libres releves le 2026-12-21, moins que les 6-10 Go
 # de Forge -- il faut arreter ce service pour le demarrer.
@@ -352,7 +353,7 @@ GPU_PROFILES: Dict[str, Dict[str, Any]] = {
         "services_up": ["comfyui-qwen", "forge-turbo"],
         "services_down": ["comfyui-video"],
         "gpu_0_usage": "forge-turbo (6-10 Go, exige la 3080 Ti libre du serveur d'embeddings) + tts-api (charge a la demande) sur RTX 3080 Ti",
-        "gpu_1_usage": "comfyui-qwen (6-8 Go au repos, pic ~23,6 Go) seul sur RTX 3090",
+        "gpu_1_usage": "comfyui-qwen (6-8 Go au repos, pic mesure 20 755 Mio) seul sur RTX 3090",
     },
     "audio_api": {
         "description": "Notebooks Audio API-only (pas de GPU local requis)",

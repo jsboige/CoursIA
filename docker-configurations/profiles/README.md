@@ -34,9 +34,9 @@ Gestion via CLI: `python scripts/genai-stack/genai.py gpu profile <action>`
 **Démarrer**: comfyui-qwen, forge-turbo
 **Arrêter**: comfyui-video
 **GPU 0 (RTX 3080 Ti)**: forge-turbo (6-10 Go, à démarrer sur une carte libre : le serveur d'embeddings occupe la majeure partie — 4 683 Mio libres relevés le 2026-12-21), tts-api (2 Go, charge à la demande)
-**GPU 1 (RTX 3090)**: comfyui-qwen (6-8 Go au repos, pic ~23,6 Go) — seul sur la carte
+**GPU 1 (RTX 3090)**: comfyui-qwen (6-8 Go au repos, pic mesuré 20 755 Mio) — seul sur la carte
 
-`comfyui-qwen` et `comfyui-video` sont **exclusifs** sur la 3090 : 6-8 Go et 18-20 Go ne tiennent pas ensemble dans 24 576 Mio. `comfyui-qwen` et `forge-turbo` sont sur deux cartes différentes : ils se lancent ensemble, mais `forge-turbo` exige la 3080 Ti libre du serveur d'embeddings.
+`comfyui-qwen` et `comfyui-video` sont **exclusifs** sur la 3090 : 6-8 Go et 18-20 Go ne tiennent pas ensemble dans 24 576 Mio. `comfyui-qwen` et `forge-turbo` sont sur deux cartes différentes : ils peuvent donc **générer en même temps** (Qwen culmine à 20 755 Mio sur la 3090, Forge occupe la 3080 Ti), mais `forge-turbo` exige la 3080 Ti libre du serveur d'embeddings.
 
 ```bash
 python scripts/genai-stack/genai.py gpu profile apply image_default
