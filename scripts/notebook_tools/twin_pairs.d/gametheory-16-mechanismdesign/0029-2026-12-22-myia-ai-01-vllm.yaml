@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 2b53617a9b27ba208262b164059349c93944a88b
+csharp_sha: eab46034c402443d9a933a32798c755259a97936
+content_python_sha: 71bf17a55d70d1daa51b62d443cfd005d56af997d3720dfbbaacdba00f556881
+content_csharp_sha: 0bbc0111583ac9227d93c0ac243772f675f99be9e7cae4763a7824c2a916e54d
+rust_sha: 5404602be7655e9b62ad3bbc1affdd6e6ffa1a75
+content_rust_sha: cc9f05c834a7b632c6fbd98f40ff9316ceec48176da0fcebfebd6cd12565c3a1
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [GameTheory-16-MechanismDesign-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb
+  (libellé « Version Rust », cellules 0,52) ; comparée exactement au blob attesté
+  6cfd6049b398 / contenu 68e3f5e0246d (attestation scripts/notebook_tools/twin_pairs.d/gametheory-16-mechanismdesign/0026-2026-12-20-astra-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
