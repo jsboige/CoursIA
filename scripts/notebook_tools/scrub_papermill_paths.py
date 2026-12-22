@@ -72,7 +72,8 @@ def _read_notebook(nb_path):
 
 
 def find_papermill_defects(nb_path, stale_renames=False):
-    """Return list of (key, current_value) for absolute papermill paths.
+    """Return list of (key, current_value) for absolute papermill paths
+    (or stale relative, with stale_renames).
 
     Only inspects ``metadata.papermill``. Returns [] if notebook is not
     papermill-executed or has only relative paths.
@@ -81,9 +82,9 @@ def find_papermill_defects(nb_path, stale_renames=False):
     basename no longer matches the notebook's own basename -- i.e. the
     notebook was renamed after its last papermill execution (issue #28165:
     the 05-History reorganization renamed three notebooks, and the
-    ``input_path``/``output_path`` metadata still carries the pre-rename
-    names). The target state is the same as for absolute paths: the
-    notebook's own basename.
+    ``input_path``/``output_path`` metadata carried the pre-rename names,
+    until normalized by #33192). The target state is the same as for
+    absolute paths: the notebook's own basename.
     """
     nb = _read_notebook(nb_path)
     if nb is None:
@@ -98,7 +99,7 @@ def find_papermill_defects(nb_path, stale_renames=False):
         if is_absolute(val):
             defects.append((key, val))
         elif (stale_renames and isinstance(val, str) and val
-                and os.path.basename(val) != basename):
+                and os.path.basename(val.replace("\\", "/")) != basename):
             defects.append((key, val))
     return defects
 

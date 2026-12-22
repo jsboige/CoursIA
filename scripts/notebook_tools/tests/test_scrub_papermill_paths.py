@@ -873,11 +873,11 @@ def test_scrub_stale_renames_combined_with_absolute(tmp_path):
     assert pm["output_path"] == name
 
 
-def test_cli_scan_all_stale_renames_exit_code(tmp_path):
-    """--scan-all --stale-renames --check exits 1 when a stale path is found."""
+def test_cli_scan_stale_renames_check_exit_code(tmp_path):
+    """--scan --stale-renames --check exits 1 when a stale path is found."""
     # The CLI scan-all walks the repo's MyIA.AI.Notebooks root; instead we
     # exercise the flag plumbing through --scan on a single file (same code
-    # path, no repo dependency).
+    # path, no repo dependency). --check is not limited to --scan-all.
     name = "05-1-GANs-Portraits-Moment-NFT.ipynb"
     p = _write_nb(tmp_path / name, pm={
         "input_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
@@ -889,6 +889,13 @@ def test_cli_scan_all_stale_renames_exit_code(tmp_path):
     )
     assert r.returncode == 0, r.stderr
     assert "DEFECT" in r.stdout
+    # With --check the same defect must make the scan fail.
+    r_check = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p), "--stale-renames", "--check"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r_check.returncode == 1, r_check.stderr
+    assert "DEFECT" in r_check.stdout
     # Without the flag the same file scans clean (default mode unchanged).
     r2 = subprocess.run(
         [sys.executable, _SCRIPT, "--scan", str(p)],
@@ -896,3 +903,14 @@ def test_cli_scan_all_stale_renames_exit_code(tmp_path):
     )
     assert r2.returncode == 0, r2.stderr
     assert "DEFECT" not in r2.stdout
+
+
+def test_stale_renames_backslash_relative_path(tmp_path):
+    """A stale relative path with Windows separators is still detected."""
+    name = "05-1-GANs-Portraits-Moment-NFT.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "MyIA.AI.Notebooks\\GenAI\\Image\\05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-1-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    defects = find_papermill_defects(str(p), stale_renames=True)
+    assert defects == [("input_path", "MyIA.AI.Notebooks\\GenAI\\Image\\05-0d-GANs-Portraits-Moment-NFT.ipynb")]
