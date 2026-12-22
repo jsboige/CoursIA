@@ -387,6 +387,8 @@ def validate_windows():
         if native:
             print("  bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh")
             print("  bash MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh")
+            print("  .env : copier .env.example en .env dans")
+            print("         MyIA.AI.Notebooks/SymbolicAI/Lean/, puis renseigner une cle API")
         else:
             print("  1. Ouvrir Lean-01-Setup-Lean-Python.ipynb")
             print("  2. Executer toutes les cellules")

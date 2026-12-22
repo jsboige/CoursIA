@@ -70,6 +70,6 @@ if [ "$IS_WSL" -eq 1 ]; then
     echo "Aucun script du depot ne cree ce fichier."
 else
     echo "Le noyau python3-wsl est enregistre pour l'utilisateur courant."
-    echo "Les outils propres a certains carnets (SWI-Prolog, moteurs ILP, cles API)"
-    echo "ne sont pas installes par ce script."
+    echo "Ce script n'installe pas les outils que certains carnets demandent en plus :"
+    echo "lean-interact, lean-dojo, SWI-Prolog, moteurs ILP, cles API."
 fi
