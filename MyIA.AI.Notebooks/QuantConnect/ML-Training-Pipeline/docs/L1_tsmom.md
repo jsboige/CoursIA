@@ -34,7 +34,7 @@ Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 li
 
 | Horizon | Sharpe brut | Sharpe net | Net, ancienne convention | Buy-and-hold | Écart | Rotation par jour | Verdict |
 |---------|-------------|------------|--------------------------|--------------|-------|-------------------|---------|
-| 21 j | 0,44 | -0,15 | -5,09 | 1,13 | -1,28 | 3,88 | NO BEATS |
+| 21 j | 0,44 | -0,15 | -5,09 | 1,13 | -1,28 | 3,87 | NO BEATS |
 | 63 j | 0,31 | -0,03 | -5,30 | 1,13 | -1,16 | 2,18 | NO BEATS |
 | 126 j | 0,49 | 0,25 | -5,07 | 1,13 | -0,89 | 1,58 | NO BEATS |
 | 252 j | 0,55 | 0,38 | -5,12 | 1,13 | -0,75 | 1,10 | NO BEATS |
@@ -43,7 +43,7 @@ Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 li
 ## Ce qu'on en retient
 
 1. **Aucun horizon ne bat le buy-and-hold.** L'écart de Sharpe net va de -0,75 à -1,28, avec
-   un t-stat de -8,2 à -22,3. Aucune seed ne dépasse le buy-and-hold.
+   un t-stat de -8,2 à -22,0. Aucune seed ne dépasse le buy-and-hold.
 2. **Les coûts pèsent avec un rééquilibrage quotidien.** Entre brut et net, le Sharpe perd 0,59
    à 21 jours, 0,34 à 63 jours, 0,24 à 126 jours et 0,17 à 252 jours. La rotation va de 1,1 à
    3,9 lignes par jour, soit 5 % à 19 % du capital.

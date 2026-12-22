@@ -33,7 +33,7 @@ Rerun of 2026-12-22, `python scripts/L1_tsmom.py --stress` (lookbacks 21/63/126/
 
 | Lookback | Gross Sharpe | Net Sharpe | Net Sharpe (L1 conv.) | B&H Sharpe | Delta | Avg daily turnover | Verdict |
 |----------|-------------|-----------|----------------------|-----------|-------|--------------------|---------|
-| 21d      | 0.44        | -0.15     | -5.09                | 1.13      | -1.28 | 3.88               | NO BEATS |
+| 21d      | 0.44        | -0.15     | -5.09                | 1.13      | -1.28 | 3.87               | NO BEATS |
 | 63d      | 0.31        | -0.03     | -5.30                | 1.13      | -1.16 | 2.18               | NO BEATS |
 | 126d     | 0.49        | 0.25      | -5.07                | 1.13      | -0.89 | 1.58               | NO BEATS |
 | 252d     | 0.55        | 0.38      | -5.12                | 1.13      | -0.75 | 1.10               | NO BEATS |
@@ -42,7 +42,7 @@ Rerun of 2026-12-22, `python scripts/L1_tsmom.py --stress` (lookbacks 21/63/126/
 ## Key Findings
 
 1. **No lookback beats buy-and-hold**. The net Sharpe gap ranges from -0.75 to -1.28
-   (t-stats -8.2 to -22.3). No seed exceeds buy-and-hold.
+   (t-stats -8.2 to -22.0). No seed exceeds buy-and-hold.
 
 2. **Costs weigh a lot with daily rebalancing**. From gross to net, 21d loses 0.59 Sharpe,
    63d 0.34, 126d 0.24 and 252d 0.17. Daily turnover is 1.1 to 3.9 line units, i.e. 5% to 19%
