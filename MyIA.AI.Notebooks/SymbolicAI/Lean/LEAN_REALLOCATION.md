@@ -439,7 +439,7 @@ Les fichiers **à l'écart** du déplacement, pour chaque carnet, sont mesurés 
 
 | Sous-série | Attestations `twin_pairs.d` | Registre `rust_conformance.d` |
 |---|---|---|
-| `Analyse` | 4 : `analyse-02b-entropie-shannon.yaml`, `analyse-04-pfr-primitives-c.yaml`, `analyse-08-ramsey-vdw-c.yaml`, `analyse-09-tuilage-aperiodique-c.yaml` | 3 : `analyse-02b-entropie-shannon.yaml`, `analyse-04-pfr-primitives.yaml`, `analyse-08-ramsey-vdw.yaml` |
+| `Analyse` | 4 : `analyse-02b-entropie-shannon.yaml`, `analyse-04-pfr-primitives-c.yaml`, `analyse-08-ramsey-vdw-python-c.yaml`, `analyse-09-tuilage-aperiodique-python-c.yaml` | 3 : `analyse-02b-entropie-shannon.yaml`, `analyse-04-pfr-primitives.yaml`, `analyse-08-ramsey-vdw.yaml` |
 | `Galois` | — | — |
 | `Grothendieck` | — | — |
 | `Langlands` | — | — |
