@@ -128,6 +128,18 @@ def test_python_gere_par_le_systeme_arrete_avant_toute_installation(setup):
     assert recovery.index("-m venv venv") < recovery.index("-m pip install numpy")
 
 
+def test_reprise_hors_du_venv_est_arretee(setup):
+    """Un premier passage dans un venv ne dispense pas la reprise du contrôle PEP 668."""
+    run_dir, run = setup
+    assert run("--auto-fix", fail="pip").returncode == 2  # préliminaires enregistrés
+    (run_dir / "pip-calls.txt").unlink()
+
+    resumed = run("--auto-fix", "--resume", fail="managed")
+    assert resumed.returncode == 2, resumed.stdout + resumed.stderr
+    assert "SETUP ARRÊTÉ" in resumed.stdout
+    assert not (run_dir / "pip-calls.txt").exists()
+
+
 def test_echec_pip_affiche_sa_cause(setup):
     run_dir, run = setup
     failed = run("--auto-fix", fail="pip")
