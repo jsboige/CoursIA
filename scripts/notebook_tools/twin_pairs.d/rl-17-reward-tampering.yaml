@@ -1,7 +1,7 @@
 - name: "RL-17 Reward Tampering"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-17-Reward-Tampering-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets construisent leurs environnements tabulaires et résolvent les mêmes agents et expériences ; la BCL .NET et les SVG statiques suffisent sans moteur externe."

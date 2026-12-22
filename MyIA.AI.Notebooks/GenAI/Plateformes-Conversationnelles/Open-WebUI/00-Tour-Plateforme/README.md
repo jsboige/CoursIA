@@ -1,326 +1,209 @@
-# Tour de la plateforme Open WebUI
+# Open WebUI — Converser, créer un assistant et travailler en groupe
 
-[← Plateformes conversationnelles](../../README.md) | [← Documentation GenAI](../../../README.md) | [↑ Open-WebUI](../README.md) | [Série QA Playwright-OWUI](../Playwright-OWUI/README.md)
+[↑ Open WebUI](../README.md) · [Plateformes conversationnelles](../../README.md) · [IA générative](../../../README.md) · [Essais avec Playwright](../Playwright-OWUI/README.md)
 
-> **Parcours découverte.** Ce tour guidé présente, fonctionnalité par
-> fonctionnalité, *à quoi sert Open WebUI et comment on l'utilise*. Il est le
-> pendant « utilisateur » de la [série QA Playwright-OWUI](../Playwright-OWUI/README.md)
-> qui, elle, *teste* la même plateforme de bout en bout. On apprend ici à se
-> servir de l'outil ; on apprend là-bas à en garantir la qualité.
+Open WebUI permet de dialoguer avec différents modèles de langage dans une même interface, de leur confier des documents à consulter et de partager des conversations avec un groupe. Ce tour vous accompagne depuis la première connexion jusqu’à la préparation d’un assistant de cours.
 
----
+Vous demandez un court poème sur la mer. Sous les derniers vers, votre interlocuteur vous explique que la consigne était vague et vous propose de refaire l’exercice en pleine tempête. Qui a décidé que cette conversation serait aussi un cours ?
 
-## À qui s'adresse ce tour ?
+Revenez à la zone où vous avez écrit votre message. Un tuteur y est sélectionné. Votre demande tient en une phrase, mais la réponse peut aussi dépendre de la consigne du tuteur, des documents qui lui sont accessibles et des préférences que vous lui avez confiées. Pour préparer un travail en groupe, une question s’ajoute à la première. **Quand vous partagez un échange, qu’est-ce que les autres pourront retrouver dans leur propre espace ?**
 
-À toute personne qui découvre Open WebUI : étudiant·e d'un cours hébergé sur la
-plateforme, futur·e administrateur·rice d'une instance, ou ingénieur·e qui veut
-comprendre les surfaces du produit avant d'écrire des tests dessus. Aucun
-prérequis technique pour les sections 1 à 5 ; la section 6 (administration et
-multi-tenant) suppose un compte administrateur et une curiosité pour
-l'architecture.
+## Comment lire ce README — Découverte
 
-## Comment lire ce tour
+Les cinq premières étapes sont accessibles sans prérequis technique. Pour pratiquer, il vous faut un compte de démonstration et, pour certains exercices, des droits de création ou de partage. La dernière étape s’adresse aussi aux personnes qui administrent l’instance ou préparent les tests de l’interface. On peut la suivre entièrement sur schéma.
 
-Chaque section suit le même rythme :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-1. **Ce que c'est** — la fonctionnalité en deux phrases.
-2. **Comment s'en servir** — la séquence de gestes concrets.
-3. **Capture** — une image annotée du résultat (voir la note ci-dessous).
-4. **Exercice** *(certaines sections)* — une manipulation à faire soi-même.
+- **Pour une première visite**, suivez les images avec un navigateur. Les [repères visuels](assets/README.md) aident à reconnaître le panneau actif. Vous pouvez faire cette lecture sans compte.
+- **Pour une séance de cours**, essayez le poème, préparez [un tuteur documentaire](#vérifier-les-citations-dun-assistant-documentaire) et invitez un binôme à comparer les résultats sur des données fictives.
+- **Pour préparer une instance ou un test**, suivez [les droits du groupe](#contrôle-des-droits-du-groupe-et-de-létablissement) sur les schémas, puis ouvrez le [guide de capture](capture/README.md). Il explique ce que le script peut reproduire et ce qui reste à observer.
 
-> **Note sur les captures.** Les images de ce tour sont produites de façon
-> **reproductible** par un script Playwright ([`capture/`](capture/)) exécuté
-> contre une **instance réelle** avec un **compte non-administrateur**, sur des
-> **données fictives ou fraîches**, et avec le **masquage** (`mask`) des zones
-> sensibles. Chaque image passe une **revue anti-fuite** avant d'être commitée.
-> Les surfaces qui exposeraient du contenu réel d'un établissement (listes de
-> modèles ou de bases internes, canaux) ne sont volontairement pas capturées :
-> le tour les signale par la mention **Surface non capturée**, et
-> [`architecture.md`](architecture.md) schématise le déploiement, le contrôle
-> d'accès et le flux RAG qui les sous-tendent. **Aucune capture ne montre d'URL
-> réelle de tenant, d'e-mail nominatif, de clé ni de jeton.**
+## Parcours principal — Découverte
 
----
+### Sommaire
 
-## Sommaire
+| Étape | Où aller | Ce qu'on y apprend | Essai à faire |
+|---|---|---|---|
+| 1 | [Connexion et accueil](#1--connexion-et-première-vue) | Reconnaître le compte, le tuteur et le panneau actif. | Repérer le destinataire avant de saisir un texte. |
+| 2 | [Modèles et conversation](#2--le-chat-les-modèles-et-les-pièces-jointes) | Distinguer une réponse du commentaire ajouté par un tuteur. | [Exercice 1](#exercice-1--prendre-le-chat-en-main) · Comparer deux modèles. |
+| 3 | [Espace de travail](#3--créer-un-assistant-documentaire-dans-le-workspace) | Relier modèle, consigne, recherche documentaire et outils. | [Exercice 2](#exercice-2--créer-un-assistant-rag) · Vérifier les sources d’un assistant RAG. |
+| 4 | [Canaux et dossiers](#4--canaux-et-dossiers-partagés) | Distinguer un fichier, une conversation et un message de groupe. | Faire ouvrir la ressource par un membre autorisé. |
+| 5 | [Notes et réglages](#5--notes-historique-et-mémoire) | Distinguer historique, préférences et souvenirs. | [Exercice 3](#exercice-3--personnaliser-son-espace) · Retrouver un fil et une invite. |
+| 6 | [Administration](#6--administration-et-isolation-des-établissements) | Suivre les droits d’un compte jusqu’à une ressource. | [Exercice 4](#exercice-4--cartographier-les-accès-sur-schéma) · Dessiner les limites d’accès. |
 
-| # | Section | Ce qu'on y découvre |
-|---|---------|---------------------|
-| 1 | [Connexion & première vue](#1--connexion--première-vue) | Se connecter, la fenêtre de chat |
-| 2 | [Le chat IA](#2--le-chat-ia--modèles-streaming-multimodal) | Modèles, streaming, pièces jointes |
-| 3 | [Le Workspace](#3--le-workspace--modèles-prompts-outils-rag) | Modèles personnalisés, prompts, outils, RAG |
-| 4 | [Canaux & collaboration](#4--canaux--collaboration) | Échanges en équipe, bots |
-| 5 | [Notes & autres surfaces](#5--notes--autres-surfaces) | Prise de notes, historique, paramètres |
-| 6 | [Administration & multi-tenant](#6--administration--multi-tenant) | Panneau admin, RBAC, isolation des tenants |
+Les [six captures commentées](assets/README.md) montrent Open WebUI 0.11.0. Les espaces qui pourraient révéler les documents, les comptes ou les échanges d’un établissement sont présentés à l’aide de [schémas](architecture.md). Avant de refaire une image, lisez les [consignes de sécurité](#sécurité--aucun-secret-dans-ce-tour).
 
-> **Nouveautés de la v0.10 (juillet 2026).** Cette édition du tour intègre les
-> apports marquants de la version 0.10 d'Open WebUI, signalés par la mention
-> ***(nouveau — v0.10)*** au fil des sections :
-> - **Raisonnement affiché en direct** et **compaction automatique du contexte** (section 2) ;
-> - **Dossiers d'équipe partageables** et **téléversement de dossier** vers une base de connaissances (section 3) ;
-> - **Mémoire** de l'assistant, sortie de bêta (section 5) ;
-> - **Configuration de l'authentification** déplacée dans le panneau d'administration (section 6).
->
-> Ces mêmes fonctionnalités sont *testées* par le **module 06** de la
-> [série QA Playwright-OWUI](../Playwright-OWUI/README.md) : le tour montre *comment
-> s'en servir*, la série QA vérifie *qu'elles marchent*.
+### 1 — Connexion et première vue
 
----
+#### Connexion avec un compte de cours
 
-## 1 — Connexion & première vue
+Ouvrez dans un navigateur l’URL fournie pour le cours (adresse fictive d’exemple, `https://cours.example.org`). Si l’instance utilise un compte local, saisissez l’adresse électronique et le mot de passe du compte d’exercice, puis validez. Ailleurs, on peut vous inviter ou vous rediriger vers le service d’identité de l’établissement. Un lien d’inscription permet de demander un compte. Une approbation peut encore être nécessaire pour accéder au chat.
 
-**Ce que c'est.** Le point d'entrée de la plateforme : une page de connexion,
-puis l'espace de conversation où tout se passe.
+![Formulaire de connexion avec champs vides et lien d’inscription](assets/01-connexion.png)
 
-**Comment s'en servir.**
+Une fois connecté, cherchez le nom de l’assistant au centre et dans la zone de saisie. À gauche, la barre de navigation donne accès à l’historique. À droite, le titre « Fichiers » indique à quoi s’appliqueront les commandes du panneau.
 
-1. Ouvrez l'URL de votre instance dans un navigateur (par ex.
-   `https://votre-instance.exemple`).
-2. Saisissez votre e-mail et votre mot de passe, puis validez. Selon la
-   configuration, l'inscription peut être ouverte, sur invitation, ou déléguée à
-   un fournisseur d'identité (LDAP, OAuth, SAML).
-3. Vous arrivez sur l'écran de chat : une zone de saisie au centre, l'historique
-   des conversations à gauche, le sélecteur de modèle en haut.
+![Accueil avec suggestions, tuteur d’analyse de données et panneau Fichiers ouvert à droite](assets/01-premiere-vue.png)
 
-![Capture de la page de connexion Open WebUI 0.11.0 : formulaire rendu (champs « E-mail » et « Mot de passe » vides, bouton « Connexion », lien d'inscription) — aucune donnée saisie, aucun compte identifiable.](assets/01-connexion.png)
+### 2 — Le chat, les modèles et les pièces jointes
 
-*Page de connexion (formulaire vide — aucune donnée saisie).*
+Selon les connecteurs installés, le sélecteur peut proposer des modèles locaux servis par Ollama ou vLLM et des services distants comme OpenAI, Mistral, Anthropic ou OpenRouter. Le nom affiché peut aussi désigner un assistant que l’enseignant a configuré sur l’un de ces modèles. Avant de joindre un fichier, vérifiez quel service recevra son contenu.
 
-> ![Capture de la première vue post-connexion Open WebUI 0.11.0 : l'écran de chat de départ sur un compte de capture non-admin — nom et description de l'assistant sélectionné, zone de saisie, suggestions d'invites, panneau « Fichiers » ouvert à droite ; zones d'identité masquées.](assets/01-premiere-vue.png)
+#### Première conversation avec un tuteur de rédaction
 
-> *Première vue après connexion (compte de capture neuf : aucune conversation,
-> identité masquée ; le nom de l'assistant sélectionné reste lisible).*
+Dans le sélecteur, choisissez un assistant disponible et écrivez « Rédige un court poème sur la mer. » Sur l’image suivante, le tuteur a changé depuis l’accueil. Lisez jusqu’au dernier vers puis repérez la première phrase qui s’adresse à vous en tant qu’élève.
 
----
+![Le tuteur de rédaction d’invites compose un poème, analyse la consigne et propose une réécriture](assets/02-chat-streaming.png)
 
-## 2 — Le chat IA : modèles, streaming, multimodal
+Le [manifeste](assets/readme/MANIFEST.md) explique pourquoi un modèle local a servi pour cette prise de vue après l’échec du premier essai. Pour comparer deux assistants, gardez la demande identique et ouvrez un fil neuf pour chacun. Chronométrez l’arrivée du premier fragment, puis celle de la fin de la réponse. L’image fixe ne donne aucun de ces délais.
 
-**Ce que c'est.** Le cœur du produit : converser avec un modèle de langage. Open
-WebUI unifie derrière une seule interface des modèles très différents — locaux
-(Ollama, vLLM) ou distants (OpenAI, Mistral, Anthropic, OpenRouter…).
+- **Envoi et affichage progressif.** Envoyez le message et observez si la réponse s’affiche par fragments (*streaming*). Selon les options disponibles, vous pouvez régénérer une réponse et comparer deux modèles côte à côte.
+- **Pièces jointes.** Avec le trombone, joignez une image fictive à un modèle qui accepte les images ou un document à résumer. Demandez un détail que vous pourrez retrouver dans la pièce jointe.
+- **Raisonnement affiché.** Certains modèles et connecteurs proposent un bloc repliable pendant la génération. Comparez l’explication affichée à la conclusion. Cet affichage ne suffit pas pour reconstituer le processus interne du modèle.
+- **Conversations longues.** La compaction automatique peut résumer les échanges anciens pour rester dans la fenêtre de contexte. Pour voir ce que le résumé conserve, demandez un détail du début puis vérifiez-le dans le document d’origine.
 
-**Comment s'en servir.**
+L’[exercice 1](#exercice-1--prendre-le-chat-en-main) permet de séparer le choix du modèle de l’influence de l’historique.
 
-1. Dans le sélecteur en haut, choisissez un modèle. Son nom indique souvent le
-   fournisseur (préfixe) et la taille.
-2. Tapez votre message et envoyez. La réponse s'affiche **en streaming**,
-   mot à mot, plutôt que d'un bloc — utile pour les longues réponses.
-3. Joignez un fichier (icône trombone) : image pour un modèle *vision*, document
-   pour le résumer ou l'interroger.
-4. Reprenez une réponse, régénérez-la, ou comparez deux modèles côte à côte selon
-   les options offertes par votre instance.
+## Approfondissements — Licence et recherche
 
-**Raisonnement affiché en direct *(nouveau — v0.10)*.** Avec les modèles dits
-« thinking » (Claude, Qwen, o-series…), la plateforme affiche désormais **en
-temps réel** les étapes de raisonnement du modèle, dans un bloc repliable placé
-au-dessus de la réponse finale. On voit le modèle « réfléchir » pendant qu'il
-génère, puis on peut replier ce bloc pour ne garder que la conclusion. C'est un
-appui pédagogique précieux : on rend visible le *cheminement*, pas seulement le
-résultat.
+### 3 — Créer un assistant documentaire dans le Workspace
 
-**Compaction automatique du contexte *(nouveau — v0.10)*.** Sur les conversations
-longues, la plateforme **résume et compacte** automatiquement les échanges les
-plus anciens pour rester dans la fenêtre de contexte du modèle, sans qu'on ait à
-démarrer une nouvelle conversation. La discussion se prolonge donc sans perdre le
-fil ni provoquer d'erreur de dépassement de contexte.
+Un assistant personnalisé associe un modèle de base à une consigne système, un nom, une description et éventuellement une icône. Dans l’espace de travail (*Workspace*), vous pouvez préparer ainsi un tuteur Python, un relecteur ou un assistant pour une sortie de classe. Donnez-lui un nom qui indique sa fonction et précisez dans la description quelles sources il peut consulter.
 
-![Capture Open WebUI 0.11.0 : réponse de l'assistant « TP Prompt Engineering » à l'invite fictive « Rédige un court poème sur la mer. » — un court poème sur la mer, suivi de l'analyse pédagogique du tuteur (leçon Zero-Shot, rôle et contexte, défi du module) ; éditeur de saisie en bas, zones d'identité masquées.](assets/02-chat-streaming.png)
+#### Vérifier les citations d’un assistant documentaire
 
-*Réponse d'un tuteur sur une invite fictive (aucun contenu propriétaire) : le
-poème, puis l'analyse de prompt que le tuteur ajoute par conception.*
+Préparez deux fiches de cours fictives. L’une situe la sortie en mer un mardi, l’autre indique le matériel à emporter. Si vos droits le permettent, ajoutez-les à une base de connaissances. Si vous importez un dossier entier, vérifiez comment les sous-dossiers apparaissent après l’import.
 
-> **Surfaces non capturées.** La liste des modèles (`02-selecteur-modele.png`)
-> porte les noms des modèles de l'instance : le script ne la capture que sur une
-> instance à données fictives. Le raisonnement affiché en direct
-> (`02-raisonnement-direct.png`) demande qu'un modèle de raisonnement soit
-> désigné au script.
+Créez un assistant à partir d’un modèle disponible, rattachez-lui la base et donnez-lui une consigne.
+
+> Réponds à partir des fiches de cours. Pour chaque réponse, cite le passage utilisé. Signale les renseignements qui manquent.
+
+Demandez le jour de la sortie, puis l’heure du départ que vous avez laissée de côté. Ouvrez la source citée et cherchez les mots qui autorisent chaque réponse. Le [schéma de recherche documentaire](architecture.md) suit ce trajet de l’extraction du texte à la récupération de passages, principe de la génération augmentée par recherche, ou RAG.
+
+Une invite enregistrée permet de rappeler la consigne par un raccourci comme `/resume` ou `/plan`. Une base documentaire fournit des passages à lire. Un outil connecté, par exemple via le [protocole MCP](architecture.md#4-flux-outils--mcp), peut en plus interroger une API, effectuer un calcul ou agir sur une ressource. Vérifiez avec le responsable de l’instance les opérations disponibles et leur portée avant de les utiliser.
+
+### 4 — Canaux et dossiers partagés
+
+#### Partager un fil avec un groupe
+
+Pour discuter de la sortie, ouvrez *Canaux*. Rejoignez un canal d’exercice ou créez-en un si vous en avez le droit. Envoyez-y un message fictif. Si un assistant y est associé, mentionnez-le et vérifiez avec votre binôme ce qui apparaît dans le fil commun.
+
+Pour partager un ensemble de conversations, cherchez leur dossier dans l’historique, choisissez le groupe autorisé si cette option est disponible et contrôlez l’accès depuis le compte du binôme.
+
+![Le champ Nom du dossier est ouvert dans Fichiers, au-dessus du répertoire datasets](assets/03-dossier-equipe.png)
+
+Le nom du fichier de cette image évoque un dossier d’équipe. Regardez pourtant le panneau de droite. Le champ « Nom du dossier » s’ouvre au-dessus de `datasets`. Le [scénario de capture](capture/tour-captures.spec.ts) cherche le premier bouton de création qui correspond au libellé. L’image s’arrête à la saisie dans « Fichiers ». Pour établir qu’une conversation a été partagée, il manque encore le choix du groupe et l’ouverture de cette conversation par son destinataire.
+
+### 5 — Notes, historique et mémoire
+
+Rédigez une note dans l’espace *Notes*, éventuellement avec l’aide du modèle. Pour retrouver un échange, essayez la recherche dans l’historique, classez la conversation dans un dossier et repérez la commande d’archivage. La reconnaissance vocale et la synthèse de la voix, quand elles sont proposées, se règlent aussi depuis le menu du compte.
+
+#### Historique et préférences conservées entre deux conversations
+
+Renommez le fil sur la sortie et retrouvez-le dans l’historique. Depuis le menu du compte, ouvrez les réglages. Changez la langue ou le thème. Une consigne système, elle, peut modifier la réponse aux prochaines questions.
+
+![Réglages généraux du thème, de la langue et de la consigne système](assets/05-parametres.png)
+
+Dans *Personnalisation*, observez séparément l’interrupteur et la liste des souvenirs. La mémoire est activée sur cette vue, encore marquée « EXPÉRIMENTAL », et la liste est vide. En 0.11.0, les souvenirs sont visibles directement dans cet onglet. Repérez les commandes d’ajout, de modification et de suppression disponibles sur votre instance.
+
+![Mémoire activée dans Personnalisation avec zéro souvenir enregistré](assets/05-memoire.png)
+
+Si l’instance le permet, enregistrez une préférence fictive pour les réponses sous forme de liste. Vérifiez sa présence, ouvrez une autre conversation et demandez quel matériel emporter. Comparez au même assistant avec un compte témoin sans souvenir. Retirez la préférence à la fin de l’essai. Le fil conservé dans l’historique et le souvenir consultable par l’assistant ont des usages différents.
+
+### 6 — Administration et isolation des établissements
+
+Le schéma de contrôle d’accès par rôles (*RBAC*) distingue le rôle d’un compte des droits que ses groupes reçoivent sur des ressources particulières.
+
+| Rôle ou état | Ce que vous pouvez vérifier |
+|---|---|
+| `pending` | L’inscription est enregistrée. L’accès peut attendre une validation. |
+| `user` | Le compte approuvé dispose des fonctions et des ressources que l’instance lui autorise. Suivez les groupes et leurs octrois pour expliquer l’accès à une base ou à un dossier. |
+| `admin` | Le panneau d’administration donne accès à la gestion des comptes, des groupes et des réglages globaux. Les opérations proposées peuvent inclure la promotion, la suspension ou la suppression d’un compte. Pour ce tour, lisez les schémas sans modifier de compte. |
+
+Un connecteur définit notamment le type de service de modèles et son adresse. Les secrets associés restent dans la configuration privée de l’instance. Les modes d’inscription et d’authentification disponibles dépendent du déploiement. Pour OAuth, LDAP ou SAML, vérifiez quels réglages sont exposés dans le panneau et lesquels relèvent de la configuration du serveur avant de prévoir un changement.
+
+#### Contrôle des droits du groupe et de l’établissement
+
+Suivez les [schémas de déploiement et de contrôle d’accès](architecture.md). Dans l’établissement A, quel groupe accorde l’accès au tuteur et à sa base ? Dans l’architecture représentée, chaque application accède à sa propre base, même lorsque le moteur de stockage est partagé. Repérez la séparation avec l’établissement B. Quelle observation permettrait de vérifier cette séparation sur une installation donnée ?
+
+Le panneau d’administration permet, selon la version et les droits, d’examiner les comptes en attente, les rôles, les groupes, les connecteurs et les réglages d’authentification. Un compte ordinaire suffit au tour des écrans d’usage. Pour étudier l’administration sans exposer de données d’établissement, travaillez sur les schémas.
+
+## Travaux pratiques — Quatre exercices pour préparer une séance de groupe
 
 ### Exercice 1 — Prendre le chat en main
 
-Ouvrez une conversation, posez une question ouverte, puis **changez de modèle en
-cours de conversation** et reposez la même question. Comparez : longueur,
-ton, vitesse de streaming. Notez quel modèle vous semble le mieux adapté à votre
-besoin et pourquoi. *(Objectif : comprendre que le choix du modèle change le
-résultat, et que l'interface rend ce choix immédiat.)*
+Vous cherchez un assistant pour préparer un cours. Quel modèle explique le mieux une notion à un débutant et combien de temps lui faut-il pour répondre ?
 
----
+1. Choisissez un modèle, ouvrez un fil et posez une question ouverte, par exemple « Comment expliquerais-tu les marées à un enfant ? ».
+2. Si le sélecteur le permet, changez de modèle dans ce fil et reposez la question mot pour mot. Le second modèle peut avoir accès à la première réponse. Repérez une éventuelle reprise de vocabulaire ou d’exemple.
+3. Recommencez avec un fil neuf pour chaque modèle. Gardez les mêmes réglages et relevez le ton, la longueur, le délai avant le premier fragment et le temps jusqu’à la fin. Une comparaison côte à côte peut faciliter la lecture.
+4. Choisissez une réponse pour votre cours. Justifiez ce choix par un extrait et par vos observations. Rejouez l’essai si vous voulez juger la régularité des délais.
 
-## 3 — Le Workspace : modèles, prompts, outils, RAG
-
-**Ce que c'est.** L'atelier où l'on *personnalise* la plateforme sans écrire de
-code : créer ses propres assistants, ses prompts réutilisables, brancher des
-outils, et constituer des bases de connaissances interrogeables (RAG).
-
-**Comment s'en servir.**
-
-- **Modèles personnalisés.** Partez d'un modèle de base, ajoutez un *system
-  prompt*, une description, une icône : vous obtenez un assistant spécialisé
-  (« Tuteur Python », « Relecteur juridique »…) réutilisable et partageable.
-- **Prompts.** Enregistrez des invites fréquentes sous un raccourci (`/resume`,
-  `/plan`…) pour les rappeler en un mot dans le chat.
-- **Outils & serveurs MCP.** Donnez au modèle la capacité d'agir : appeler une
-  API, exécuter du code, consulter une source externe via le protocole MCP.
-- **Bases de connaissances (RAG).** Téléversez des documents ; la plateforme les
-  découpe, les vectorise et les rend interrogeables. Le modèle cite alors vos
-  documents dans ses réponses. *(nouveau — v0.10)* Le **téléversement d'un dossier
-  entier** préserve désormais son **arborescence** : la structure des sous-dossiers
-  est conservée dans la base, ce qui aide à organiser de gros corpus.
-- **Dossiers d'équipe partageables *(nouveau — v0.10)*.** On peut regrouper des
-  conversations (et le travail associé) dans des **dossiers**, puis **partager un
-  dossier avec un groupe**. Tous les membres du groupe y accèdent avec les droits
-  accordés — pratique pour un binôme de TP ou une promotion entière. Le partage
-  s'appuie sur le même modèle d'octroi d'accès que les modèles et les bases (voir
-  le [modèle RBAC](architecture.md)).
-
-> **Surfaces non capturées.** Le modèle personnalisé (`03-workspace-modele.png`)
-> et la base de connaissances (`03-base-connaissances.png`) exposeraient le
-> contenu d'un établissement : le script ne les capture que sur une instance à
-> données fictives. Le dossier d'équipe n'est pas illustré non plus : la capture
-> `03-dossier-equipe.png` du dossier [`assets/`](assets/README.md) montre la
-> création d'un dossier dans le panneau « Fichiers », pas un dossier de
-> conversations partagé avec un groupe. Le [schéma du contrôle d'accès](architecture.md)
-> situe ces trois ressources.
+**À rendre.** Un comparatif qui distingue l’effet possible de l’historique des différences observées dans les fils neufs. Si vous n’avez accès qu’à un modèle, comparez deux fils et indiquez la limite de l’essai.
 
 ### Exercice 2 — Créer un assistant RAG
 
-1. Créez une **base de connaissances** et téléversez-y 2 ou 3 documents fictifs
-   (notes de cours, fiche produit imaginaire…).
-2. Créez un **modèle personnalisé** avec un *system prompt* du type « Tu réponds
-   uniquement à partir des documents fournis et tu cites tes sources ».
-3. Rattachez la base au modèle, puis posez-lui une question dont la réponse est
-   dans un document. Vérifiez qu'il **cite** le bon document.
+Vous voulez que les participants à la sortie en mer puissent retrouver une consigne et vérifier qui l’a donnée. Les étapes de création supposent un compte autorisé à gérer une base et un assistant. À défaut, travaillez en binôme avec la personne qui prépare la séance.
 
-*(Objectif : relier modèle, prompt et RAG — la chaîne qui transforme un chat
-généraliste en assistant ancré sur vos données.)*
+1. Créez une base de connaissances d’exercice. Ajoutez deux ou trois documents fictifs. Dans « Calendrier », écrivez « La sortie en mer aura lieu mardi ». Dans « Matériel », écrivez « Chaque participant apporte un coupe-vent ». Laissez l’heure de départ indéterminée.
+2. Dans l’espace de travail, créez un assistant « Sortie en mer ». Sélectionnez son modèle de base, renseignez sa description et reprenez la [consigne de citation](#vérifier-les-citations-dun-assistant-documentaire). Rattachez-lui la base, sauvegardez et vérifiez quel assistant apparaît dans le nouveau fil.
+3. Posez les questions ci-dessous. Ouvrez chaque référence fournie et cherchez dans le document la phrase qui justifie la réponse.
 
----
+| Question | Ce que vous pouvez vérifier |
+|---|---|
+| Quel jour partons-nous ? | La réponse « mardi » se lit dans « Calendrier ». |
+| Que dois-je emporter ? | La consigne sur le coupe-vent vient de « Matériel ». |
+| À quelle heure partons-nous ? | Les fiches ne donnent aucune heure. Relevez toute heure inventée, même accompagnée d’une citation. |
 
-## 4 — Canaux & collaboration
-
-**Ce que c'est.** Des espaces de discussion partagés, façon messagerie d'équipe,
-où des humains et des **bots** (assistants automatiques) échangent dans un fil
-commun.
-
-**Comment s'en servir.**
-
-1. Ouvrez la section *Canaux* et rejoignez (ou créez) un canal.
-2. Écrivez dans le fil ; les membres voient les messages en temps réel.
-3. Mentionnez un bot configuré pour lui poser une question : il répond dans le
-   canal, visible de tous.
-
-> **Surface non capturée.** Le fil d'un canal (`04-canal.png`) montre les noms
-> et les messages de ses membres : le script ne le capture que sur une instance
-> à données fictives.
-
----
-
-## 5 — Notes & autres surfaces
-
-**Ce que c'est.** Autour du chat, la plateforme offre des surfaces utilitaires :
-prise de **notes**, historique et recherche des conversations, dossiers, et
-**paramètres** personnels (langue, thème, raccourcis, voix).
-
-**Comment s'en servir.**
-
-- **Notes** — rédigez et conservez des notes, éventuellement assistées par le
-  modèle.
-- **Historique** — retrouvez, renommez, classez en dossiers et archivez vos
-  conversations.
-- **Paramètres** — changez la langue de l'interface (multilingue), le thème
-  clair/sombre, activez la synthèse ou la reconnaissance vocale.
-- **Mémoire *(nouveau — v0.10)*.** L'assistant peut **retenir des informations**
-  d'une conversation à l'autre (mémoire à long terme) ou au sein d'une conversation
-  donnée. On garde la **main** : la mémoire se gère depuis *Paramètres >
-  Personnalisation*, où l'on consulte, modifie ou supprime chaque souvenir. Sortie
-  de bêta en v0.10, elle permet par exemple à un tuteur de se rappeler le niveau ou
-  les préférences d'un·e étudiant·e sans qu'on ait à les répéter.
-
-![Capture écran Open WebUI 0.11.0 de l'onglet Personnalisation des Réglages : section « Mémoire » marquée EXPÉRIMENTAL avec l'état vide « Saved Memories 0 » directement affiché (compte neuf = aucun souvenir) ; en v0.11 le panneau mémoire s'affiche directement sur l'onglet, sans sous-modale « Gérer ».](assets/05-memoire.png)
-
-*Gestion de la mémoire **(v0.10)** : on consulte, ajoute ou supprime chaque
-souvenir depuis *Réglages > Personnalisation*. Compte neuf → mémoire vide.*
-
-> ![Capture du dialogue Réglages Open WebUI 0.11.0 (Menu utilisateur → Réglages), identité masquée.](assets/05-parametres.png)
-
-> *Paramètres personnels : langue, thème et préférences se configurent depuis le
-> menu utilisateur.*
+**À rendre.** Pour chaque réponse, notez le document cité, le passage retrouvé et ce qu’il permet d’affirmer. Si une réponse manque, suivez le [trajet du document dans le schéma RAG](architecture.md#3-flux-rag-génération-augmentée-par-récupération). Le texte a-t-il été extrait ? Le passage utile figure-t-il parmi les résultats de la recherche ? La réponse l’a-t-elle utilisé ?
 
 ### Exercice 3 — Personnaliser son espace
 
-Changez la **langue** de l'interface, basculez le **thème**, créez un **dossier**
-et rangez-y une conversation. Puis enregistrez un **prompt** réutilisable et
-rappelez-le par son raccourci dans le chat. *(Objectif : se rendre maître de son
-environnement de travail — l'ergonomie fait partie de la qualité perçue d'une
-plateforme.)*
+Les conversations sur la sortie se multiplient. Vous voulez retrouver celle sur le matériel et réutiliser sa consigne la semaine suivante.
 
----
+- [ ] Changez la langue de l’interface et retrouvez le menu des réglages dans la nouvelle langue.
+- [ ] Basculez du thème clair au thème sombre ou inversement. Vérifiez le changement dans le chat.
+- [ ] Créez un dossier de **conversations**, rangez-y le fil sur le matériel et rouvrez-le depuis le dossier. Vérifiez le titre du panneau avant de créer le dossier.
+- [ ] Enregistrez une invite réutilisable, par exemple « Résume les consignes en trois lignes et indique la source de chacune ». Rappelez-la par son raccourci dans une nouvelle conversation et vérifiez le texte inséré avant l’envoi.
 
-## 6 — Administration & multi-tenant
-
-**Ce que c'est.** La face cachée : le **panneau d'administration** (utilisateurs,
-groupes, rôles, connecteurs de modèles, réglages globaux) et l'architecture
-**multi-tenant** qui permet de faire cohabiter plusieurs établissements sur une
-même infrastructure, chacun isolé des autres.
-
-> **Cette section est volontairement *schématisée*.** Pour ne rien divulguer
-> d'une instance réelle, l'administration et le multi-tenant sont présentés par
-> des **diagrammes** plutôt que par des captures de panneaux réels. Voir
-> **[`architecture.md`](architecture.md)** pour :
-> - le schéma de **déploiement multi-tenant** (tenants isolés, infrastructure
->   partagée) ;
-> - le modèle de **contrôle d'accès (RBAC)** : utilisateurs → groupes → droits ;
-> - le **flux RAG** (document → extraction → vectorisation → récupération) ;
-> - le **flux outils/MCP**.
-
-**Comment s'en servir (côté admin).**
-
-1. Le panneau d'administration liste les **utilisateurs** (rôle : admin, user,
-   pending) et permet de les promouvoir, suspendre ou supprimer.
-2. Les **groupes** rassemblent des utilisateurs pour leur accorder des droits
-   collectifs (accès à tel modèle, telle base de connaissances).
-3. Les **connecteurs** déclarent les fournisseurs de modèles (URL, type) ; les
-   secrets associés ne vivent **jamais** dans un support pédagogique — voir la
-   section sécurité ci-dessous.
-4. *(nouveau — v0.10)* La **configuration de l'authentification** (OAuth, LDAP,
-   SAML, inscription ouverte ou sur invitation) se règle désormais **dans le
-   panneau d'administration** plutôt que par des variables d'environnement au
-   démarrage — un·e admin peut donc ajuster ces réglages sans redéployer l'instance.
+**À rendre.** Indiquez où vous avez retrouvé le fil, le raccourci et une éventuelle préférence mémorisée. Pour la mémoire, faites [l’essai avec un compte témoin](#historique-et-préférences-conservées-entre-deux-conversations). Remettez ensuite le compte dans son état initial.
 
 ### Exercice 4 — Cartographier les accès (sur schéma)
 
-À partir du diagramme RBAC de [`architecture.md`](architecture.md), décrivez le
-chemin d'autorisation qui permet à un·e étudiant·e du « Tenant A » d'accéder à un
-modèle réservé à son groupe, **sans** pouvoir accéder aux données du « Tenant B ».
-Identifiez le point exact où l'isolation est garantie. *(Objectif : comprendre
-que le multi-tenant n'est pas « plusieurs serveurs » mais une isolation
-logique — c'est précisément ce que la [série QA](../Playwright-OWUI/README.md)
-module 5 vérifie par des tests.)*
+Une étudiante de l’établissement A peut utiliser le tuteur de son groupe. Pourquoi cet accès ne lui donne-t-il aucun droit sur les documents de l’établissement B ? Travaillez sur les [schémas de déploiement et de contrôle d’accès](architecture.md). Aucun accès administratif n’est nécessaire.
 
----
+1. Sur le schéma 2, reliez son compte au groupe, le groupe à un octroi d’accès et cet octroi au modèle réservé. Refaites le tracé pour la base documentaire. Les deux autorisations sont-elles présentes ?
+2. Sur le schéma 1, suivez le chemin de la requête depuis le point d’entrée jusqu’à l’application de A, puis à sa base. Entourez les services partagés et repérez où les données des établissements doivent rester séparées.
+3. Supposez maintenant que l’étudiante quitte le groupe. Quel lien disparaît du premier tracé ? Qu’est-ce qui reste inchangé dans le second ?
 
-## Sécurité — aucun secret dans ce tour
+**À rendre.** Deux tracés annotés et une prédiction vérifiable pour chacun. Le premier explique les droits au sein de A. Le second situe l’isolation attendue de A et B. Pour tester ces prédictions sur des comptes de démonstration autorisés, précisez quelle ressource fictive doit s’ouvrir et laquelle doit rester inaccessible.
 
-Conformément à la [politique du dossier ombrelle](../README.md#sécurité--pas-de-secret-dans-les-supports) :
-pas d'URL de tenant réel, pas d'e-mail nominatif, pas de clé d'API ni de jeton,
-pas de mot de passe. Les captures sont produites contre une **instance réelle**
-via un **compte non-administrateur neuf** (aucune donnée réelle visible), avec
-**masquage Playwright** et **revue anti-fuite de chaque image**. Les identifiants
-et l'URL de capture vivent dans un `.env` **non commité** ; seuls les
-`*.env.example` documentent les variables attendues. Voir
-[`capture/README.md`](capture/README.md).
+## Installation — Choisir un terrain d’essai
 
----
+L’édition de juillet 2026 décrivait Open WebUI 0.10.2. Elle introduisait le raisonnement affiché et la compaction, les dossiers d’équipe et l’import de dossiers, la mémoire et les réglages d’authentification. Les images ont été renouvelées en 0.11.0. Si l’interface diffère, relevez sa version, le rôle du compte et le nom du panneau.
 
-## Et ensuite ?
+### Sécurité — Aucun secret dans ce tour
 
-- Pour **tester** ce que vous venez de découvrir, passez à la
-  [série QA Playwright-OWUI](../Playwright-OWUI/README.md) : vous y écrirez des
-  tests end-to-end qui vérifient automatiquement chacune de ces surfaces.
-- Pour **comprendre l'infrastructure** qui sert les modèles de cette plateforme,
-  voir le chapitre [LLMs locaux & serving](../../../Texte/LLMs-Locaux-Serving/README.md).
+Appliquez la [politique de sécurité du cours](../README.md#sécurité--pas-de-secret-dans-les-supports). Écartez des contributions les adresses d’instances réelles, les adresses électroniques nominatives, les clés d’API, les jetons et les mots de passe. Pour refaire les images, utilisez une instance de démonstration autorisée avec des données fictives et un compte sans droits d’administration. Utilisez de préférence un compte neuf. Conservez les paramètres de connexion dans un fichier local `.env` hors du suivi Git. Le [projet de capture](capture/) fournit un [gabarit sans identifiants](capture/.env.example). Seuls les modèles `*.env.example` sans données de connexion peuvent être publiés.
 
----
+Le [guide Playwright](capture/README.md) distingue les vues facultatives des prises habituelles. Inspectez les images à leur taille réelle. Dans [le script de capture](capture/tour-captures.spec.ts), l’option Playwright `mask` couvre en magenta les zones sélectionnées par `sensitiveZones(page)`. Les pièces jointes produites en cas d’échec peuvent échapper au masquage. Gardez ces traces privées et vérifiez aussi les données laissées sur le compte après la séance.
 
-*Tour de la plateforme — parcours découverte. Édition **v0.10** : contenu validé
-contre Open WebUI 0.10.2 (juillet 2026), captures prises sur la version 0.11.0
-(voir la [note sur les captures](#comment-lire-ce-tour)).*
+### Avant de mettre une capture à jour
+
+| Vue absente de la galerie actuelle | Condition de prise de vue |
+|---|---|
+| Sélecteur de modèles (`02-selecteur-modele.png`), assistant (`03-workspace-modele.png`), base documentaire (`03-base-connaissances.png`) et canal (`04-canal.png`) | Le script les prévoit avec `DEMO_OWUI_CAPTURE_REAL_CONTENT=1`. Réservez cette option à une instance entièrement fictive, y compris les listes et les messages. |
+| Raisonnement affiché (`02-raisonnement-direct.png`) | Le script demande `DEMO_OWUI_REASONING_MODEL`. Vérifiez que le modèle attendu a répondu et que l’explication est visible. L’ancienne figure de la version 0.10.2 a été retirée. |
+
+- [ ] Vérifiez la version, le rôle et l’état initial du compte. Contrôlez le panneau et son libellé, notamment pour le dossier de conversations.
+- [ ] Relisez chaque image avant diffusion, marges et notifications comprises. Faites-la examiner en revue. Écartez une vue que vous ne pouvez pas vérifier.
+- [ ] Mettez à jour ensemble la figure, son texte alternatif, l’[index des images](assets/README.md) et le [manifeste](assets/readme/MANIFEST.md).
+- [ ] Nettoyez les données fictives de la séance et contrôlez ce qui reste dans l’historique et la mémoire.
+
+## Pour aller plus loin — Recherche
+
+Choisissez un geste du tour et écrivez les observations nécessaires pour conclure à sa réussite. Pour le dossier, quel contrôle identifierait le bon panneau avant le clic ? Quel autre devrait attendre la connexion du second utilisateur ? La [série de tests Playwright](../Playwright-OWUI/README.md) prolonge l’expérience jusqu’aux essais sur plusieurs instances et à la mémoire. Le [module 05](../Playwright-OWUI/05-multi-tenant-ci/README.md) compare les accès lorsque deux instances de démonstration sont disponibles. Le [module 06](../Playwright-OWUI/06-nouveautes-v0.10/README.md) reprend les fonctions de la ligne 0.10. Un test ignoré faute de prérequis laisse la question ouverte.
+
+## Ressources — Tous niveaux
+
+Les [images commentées](assets/README.md) et les [schémas](architecture.md) se complètent pour préparer un cours. Pour suivre le trajet d’une requête au-delà de l’interface, poursuivez avec les [modèles locaux et leur mise en service](../../../Texte/LLMs-Locaux-Serving/README.md).

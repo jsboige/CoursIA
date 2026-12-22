@@ -38,6 +38,11 @@ from dataclasses import dataclass
 # --------------------------------------------------------------------------- #
 
 
+# Formes numeriques reconnues dans la prose francaise ET anglaise :
+# - decimale anglaise : 0.69, 1,234.56, 1e-3
+# - decimale francaise : 0,69 ; 1 234,56 ; 1,5e-3
+# On accepte virgule ET point comme separateurs ; l'ambiguite « 1,234 » est
+# resolue par contexte (presence d'un second separateur desambiguisant).
 FR_DECIMAL_RE = re.compile(
     r"""
     (?<![A-Za-z0-9_])              # pas au milieu d'un identifier
@@ -54,6 +59,8 @@ FR_DECIMAL_RE = re.compile(
 )
 
 
+# Bruits a filtrer systematiquement : annees, numeros de PR / issue, versions.
+# On filtre en post-processing -- le filtre strict etait trop fragile en c.1264.
 EXCLUDE_PATTERNS = (
     re.compile(r"^\d{4}$"),                # annees 1900-2099 (detectees par 4 chiffres seuls)
     re.compile(r"^#\d+$"),                 # numeros d'issue/PR : #9416
@@ -63,6 +70,16 @@ EXCLUDE_PATTERNS = (
 )
 
 
+# Identifiants de reference (DOI / arXiv) : classes dominantes de faux positifs
+# observees firsthand en EPIC #9768 Phase 0 (po-2025, c.1291) sur les familles
+# riches en citations -- Probas/Infer.NET (~40 findings/notebook) et ML.NET labs.
+# Ces identifiants sont parses comme des floats par FR_DECIMAL_RE mais ne sont
+# jamais des mesures calculees.
+#   (a) prefix registrant DOI : 10.1109, 10.1145, 10.1002 ... (10. + >=4 chiffres)
+#   (b) suffixe d'URL DOI     : le nombre suit immediatement un prefixe
+#       registrant sur la meme ligne (10.1145/564376.564421 -> 564376.564421)
+#   (c) arXiv ID              : YYMM.NNNNN (annee plausible 19-30) ou contexte
+#       explicite « arXiv: » (2402.0103, 2309.07864)
 _DOI_PREFIX_RE = re.compile(r"^10\.\d{4,}$")          # (a) 10.1109 / 10.1145
 
 
@@ -100,24 +117,96 @@ def _is_reference_identifier(raw: str, line_prefix: str) -> bool:
     return False
 
 
+# Ligne de titre markdown ATX (CommonMark) : 0-3 espaces puis 1-6 `#` puis un
+# espace ou fin de ligne. Les hints `## `/`### `/`#### ` ci-dessous couvraient
+# H2-H6 mais laissaient fuiter les titres H1 (`# SC-8-...`, `# MGS-9`,
+# `# SocialChoice 03`), source documentee de FP dans le corpus run #9790 (taux
+# de FP ~90 %, echantillon relu main). Un nombre sur une ligne de titre est un
+# numero de section/exercice/titre, jamais une mesure calculee.
 _ATX_HEADING_LINE_RE = re.compile(r"\s{0,3}#{1,6}(?:\s|$)")
 
 
+# Math inline LaTeX (cellules markdown pedagogiques) : un nombre dans une
+# formule ($2^n - 1$, $v(S) \in \{0, 1\}$, $3^n$) est une constante/base
+# mathematique, pas une mesure citee des outputs. Source documentee de FP
+# dans le corpus run #9790 : firsthand c.1293 sur Sudoku/Planners/GameTheory
+# montre que la classe residuelle dominante de MISSING_FROM_PROSE_ENUMERATION
+# est la math inline (Planners-6 cell[13] "$2^n - 1$" -> prose_number 2.0 FP ;
+# GameTheory-15b cell[28] "$v(S) \in \{0, 1\}$" -> FP). On exclut donc tout
+# nombre tombant dans un span math. Display math $$...$$ est matche en premier
+# (plus long) ; inline $...$ n'accepte ni $ ni newline interne (evite de
+# gobler un $ de monnaie isole jusqu'au prochain $ distant).
 _LATEX_MATH_SPAN_RE = re.compile(r"\$\$.*?\$\$|\$[^\$\n]*?\$", re.DOTALL)
 
 
+# Codes couleur hex (#RRGGBB / #RGB / #RRGGBBAA) dans les diagrammes mermaid
+# et le CSS inline. Un canal comme #084298 etait extrait comme le nombre
+# 84298 (c.1295 firsthand : SW-06-RDFS-CSharp cell[6] classDef mermaid ->
+# stroke:#084298, plus #0f5132/#b8860b/#5c4400 dans la meme cellule ; la
+# classe est systematique des qu'un notebook embarque du mermaid style).
+# On exclut tout token `#` + 3 a 8 chiffres hex ; une mesure reelle n'est
+# jamais prefixee de `#` (et les references `#123` sont deja filtrees par
+# les hints semantiques / _is_reference_identifier).
 _HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}")
 
 
+# Exposants en notation plaine (2^3, 10^5, n^2), hors math LaTeX ($2^3$ est
+# deja couvert par _LATEX_MATH_SPAN_RE). La base et l'exposant sont des
+# constituants d'une expression mathematique, pas des mesures separees
+# (c.1295 firsthand : Infer-7-Skills-IRT cell[64] "2^3 combinaisons" ->
+# prose_number 2.0 et 3.0 FP). On saute tout nombre tombant dans un span
+# alphanum^alphanum (couvre 2^3, n^2, 2^32 ; le caret est distinctif).
 _PLAINTEXT_EXPONENT_RE = re.compile(r"[0-9a-zA-Z]+\^[0-9a-zA-Z]+")
 
 
+# Ligne de table GFM (markdown) (po-2023 #9790, FP class 8 -- markdown-table-data) :
+# une ligne debutant par <= 3 espaces/tab, un `|`, du contenu, puis un `|` de fin
+# est une RANGEE de table -- le nombre est une CELLULE de donnees structurale,
+# pas une affirmation de mesure en prose. Source documentee : po-2023 a mesure
+# firsthand (G.1, 2026-08-09, classifier full-corpus SymbolicAI) 1001/2110
+# findings MISSING_FROM_OUTPUTS (47,4 %) tombent dans une rangee de table ;
+# echantillon divers 19/19 notebooks = 100 % tables de REFERENCE/DONNEES/SPEC
+# (dataset input Stigler `| Farine | 4,5 kg | 36 | 44,7 | 1411 |`, tables de
+# versions `RDF 1.2 (2020)`, benchmarks de papier `0.53 | 0.95 | +79 %`, specs
+# d'outils `IKVM 8.15.0`), zero table de resultats-calculés.
+# SAFE-by-construction (exclusion structurelle, cf. deja-exclus : titres ATX
+# `## 4.2`, marqueurs de liste `1.`, math LaTeX `$2^3$` -- tous presentation
+# structurelle, pas affirmation de mesure). Ancre debut-de-ligne `|` : un item
+# de liste (`- x |`) ou une math mid-sentence (`|r| = 0,5`) ne rend jamais sous
+# cette forme (ils ne commencent pas par `|`), donc non filtres. Considération
+# de faux-negatif : une table markdown de RESULTATS serait aussi exclue -- mais
+# un notebook qui calcule un resultat l'echo dans les outputs code (verifies
+# separatement) ; retaper un resultat calcule dans une table markdown est rare
+# dans ce corpus (0/19 echantillon). Le gain (1001 FP, 47 %) domine largement.
 _MARKDOWN_TABLE_ROW_RE = re.compile(r"^[ \t]{0,3}\|.*\|[ \t]*$", re.MULTILINE)
 
 
+# Marqueur de liste ordonnee markdown/CommonMark (po-2023 #9790, FP class 7) :
+# une ligne debutant par <= 3 espaces, un entier, puis `.` ou `)` puis un
+# espace (ou fin de ligne) est un ITEM de liste ordonnee -- l'entier est
+# l'INDICE d'enumeration, jamais une mesure d'output. Source documentee dans
+# le corpus run #9790 : po-2023 a quantifie 345 occurrences (14 %) de
+# `ordered-list-marker` sur SymbolicAI. Re-verifie firsthand (G.1, 2026-08-09,
+# classifier SAFE-by-construction sur le corpus full) : 770/10411 findings
+# MISSING_FROM_OUTPUTS (7.4 %) sont des marqueurs purs -- echantillon 12/12
+# est 100 % d'items de liste (« 5. Analyser le jeu de la Chasse au Cerf »,
+# « 6. **Exercices** », « 3. **Monitoring** : Necessaire uniquement en
+# production »).
+# Falsifiable both-directions (0 sur-filtrage par construction) : on ne filtre
+# QUE si le nombre extrait est le PREMIER token non-blanc de sa ligne ET est
+# immediatement suivi de `.`/`)` puis d'un espace/EOL. Une mesure decimale
+# (`1.15`, `0.73`) ne rend jamais sous cette forme -- le `.` est un separateur
+# decimal interne au token, donc apres le token matche le caractere suivant
+# n'est pas `.`/`)`+espace (c'est le contexte de la phrase). Une mesure entiere
+# en milieu de phrase (« on obtient 5 widgets ») a du texte avant elle ->
+# n'est pas le premier token de la ligne -> non filtree. Verifie : aucun
+# marqueur de liste dans l'echantillon n'est une mesure citee.
 _ORDERED_LIST_MARKER_LINE_RE = re.compile(r"\s{0,3}(\d+)[.)](?:[ \t]|$)")
 
 
+# Faux positifs semantiques : regex strictes (mot complet + caractere de
+# liaison) pour eviter de matcher au milieu d'une phrase legit.
+# Format : hint = substring qui DOIT etre immediatement suivi du nombre matche.
 SEMANTIC_FALSE_POSITIVE_HINTS = (
     "## ", "### ", "#### ",            # titres markdown (ligne commence par titres)
     "year ", "annee ",                  # contexte temporel
@@ -127,24 +216,43 @@ SEMANTIC_FALSE_POSITIVE_HINTS = (
 )
 
 
+# Tolerances pour le matching prose <-> outputs.
 RELATIVE_TOLERANCE = 0.05     # 5%
 
 
 ABSOLUTE_TOLERANCE = 1e-6
 
 
+# Bornes physiques pour eviter les nombres triviaux ou astronomiques.
 MIN_NUMBER_VALUE = 1e-9
 
 
 MAX_NUMBER_VALUE = 1e15
 
 
+# Gate anti-bruit pour MISSING_FROM_OUTPUTS (EPIC #9768 Phase 0 : le detecteur
+# v2 emettait 21589 findings full-corpus dont l'inspection firsthand montre
+# ~99% de faux positifs -- nombres de prose qui sont des references, numeros
+# de section, dates, identifiants, et non des mesures). Comme le detecteur D1
+# (scan_d1_d3_d4_d5.py D1_ORPHAN_RATIO_THRESHOLD), on ne signale une cellule
+# que si une fraction significative de SES nombres prose sont orphelins : une
+# cellule dont 1 nombre sur 10 est absent = bruit (reference croisee) ; une
+# cellule dont 5 sur 10 sont absents = derive authentique (la prose decrit des
+# resultats non calcules).
 MISSING_FROM_OUTPUTS_CELL_RATIO = 0.50   # >=50% des nombres prose orphelins (cell dense)
 
 
 MISSING_FROM_OUTPUTS_CELL_MIN = 3        # seuil "dense" (cell >=3 nombres prose)
 
 
+# FP class 2 (#9995) : cellules stub d'exercice. La prose d'enonce qui precede
+# immediatement un stub decrit le PROBLEME (maison 200 000 EUR, P=2%, prime
+# 5 000) -- ses nombres sont des DONNEES, pas des MESURES, et le stub n'a pas
+# de sortie reelle ("Exercice a completer") donc ne peut rien verifier contre.
+# Falsifiable both-directions : un stub n'a pas de sortie reelle -> ne peut
+# pas deriver. Un stub qui produirait des nombres n'est PAS un stub (ses nombres
+# sont des sorties reelles). Verifie firsthand : DecPyMC-01 cell[25]->[26],
+# Pyro_RSA_Hyperbole cell[15]->[16] (corpus Probas : 112/1023 = 11% FP).
 _STUB_OUTPUT_RE = re.compile(
     r"(?:exercice|exercise|exerc[cí]icio).{0,20}(?:compl[eé]t|termin[eé])"
     r"|à compléter|a completer|non compl[eé]t"
@@ -159,6 +267,22 @@ _STUB_SOURCE_RE = re.compile(
 )
 
 
+# FP class 4 (#9995) : references bibliographiques au format volume:page-page.
+# La prose qui cite une source (Comptes Rendus 25:536-538, textbook 12:2825-2830,
+# journal vol. 183:301-324) contient des nombres qui ne sont PAS des mesures
+# calculees -- ce sont des identifiants de citation, aucun output ne peut les
+# "verifier". Falsifiable both-directions : un nombre n'est filtre QUE s'il
+# apparait comme volume ou page d'un pattern N:N-N ET qu'une fenetre autour
+# porte un marqueur bibliographique (volume, pp., Comptes Rendus, journal,
+# proceedings...). Sans contexte biblio, le nombre demeure un orphelin a
+# signaler (conservateur : evite le sur-filtrage des coïncidences N:N-N
+# non bibliographiques). Verifie firsthand : 40/10895 orphelins corpus
+# supprimes (0.37%), 0 sur-filtrage (chaque suppression confirmee etre le
+# volume ou une page d'une citation reelle -- Comptes Rendus 25:536-538,
+# JMLR 12:2825-2830 / 14:567-599 / 6:1939-1959 / 3:993-1022 / 11:1297-1332,
+# Nature 323:533-536, NumPy 585:357-362, LNCS 4963:337-340, GameTheory
+# 183:301-324 / 100:295-320). Concentres dans ML\DataScienceWithAgents
+# (textbook 12:2825-2830, 8+ notebooks), Probas/Infer + PyMC, GameTheory.
 _BIBLIO_RANGE_RE = re.compile(r"(\d+)\s*:\s*(\d+)\s*-\s*(\d+)")
 
 
@@ -172,9 +296,48 @@ _BIBLIO_CONTEXT_RE = re.compile(
 _BIBLIO_CONTEXT_WINDOW = 200  # fenêtre de recherche du contexte (chars avant/après)
 
 
+# FP class 5 (#9998) : references croisees structurelles vers un autre notebook
+# de la serie. La prose pedagogique pointe frequemment un notebook voisin via un
+# lien markdown dont le TEXTE et/ou l'URL portent l'indice du notebook :
+# « la theorie du [2.8](2.8-Theorie-PAC.ipynb) », « l'ACP du
+# [2.6](2.6-Clustering-KMeans-PCA.ipynb) », « [<< 2.8-Theorie-PAC](...ipynb) ».
+# Le nombre extrait (2.8, 2.6, 1.3) est l'IDENTIFIANT du notebook pointe, pas une
+# mesure calculee -- aucun output ne peut le verifier. SAFE par construction : on
+# ne filtre la decimale N.M que si TOUTES ses occurrences dans la cellule
+# tombent a l'interieur d'un span de lien markdown ciblant un .ipynb. Si une
+# seule occurrence est hors-lien (potentielle mesure en prose), on ne filtre pas
+# (conservateur, 0 sur-filtrage). Verifie firsthand : 20/10895 orphelins corpus
+# supprimes (0.18%), concentres dans 2.9-Grokking-Generalisation (cellules de
+# conclusion/navigation referencent 2.5/2.6/2.8 via liens .ipynb -- chaque indice
+# y apparait exclusivement dans un lien). Les cellules ou l'indice apparait
+# AUSSI hors-lien (ex 1.2-NumPy « Pandas (1.3) » en prose + lien [1.3]) ne sont
+# PAS filtrees (conservateur : l'occurrence prose pourrait etre un measurand).
+# On ne s'appuie PAS sur le pattern keyword « section N.M » / prose-xref (plus
+# ambigu, defer -- grain futur si material).
 _MARKDOWN_IPYNB_LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]*\.ipynb)\)")
 
 
+# FP class 6 (#9998) : references bibliographiques au format volume(issue):pages,
+# p.ex. ``Nature 585(7825):357-362``, ``Econometrica 50(6):1431-1451``,
+# ``Annals of Mathematics 54(2):286-295``, ``J. American Statistical Association
+# 88(421):309-319``. Le pattern ``vol(issue):pages`` ancre 4 nombres par des
+# separateurs specifiques (parens + tiret) ; c'est un identifiant de citation
+# beaucoup plus restrictif que le pattern ``vol:page-page`` de #9995. Verifie
+# firsthand (G.1, 2026-08-08, scan Python du corpus) :
+#   - 270 occurrences du pattern ``N(M):P-Q`` dans 56 notebooks
+#   - 173 portaient un keyword biblio (Nature/Journal/etc.) en proximite 60 chars
+#     -> absorbees par _BIBLIO_RANGE_RE + _BIBLIO_CONTEXT_RE existants
+#   - 97 sans keyword biblio : 100% sont des refs biblio avec journaux
+#     sans mot-cle (Annals of Mathematics, Econometrica, Mathematische Annalen,
+#     Management Science, Theory and Decision, Int. Journal of Game Theory,
+#     J. American Statistical Association, etc.)
+#   - 81/97 ont une annee (19xx/20xx) sur la meme ligne : 0 faux-positifs mesures
+#   - 1/97 sans keyword ni annee = quand meme biblio (J. American Statistical
+#     Association 88(421):309-319 avec parenthese sur l'annee qui rend la regex
+#     `\b(19|20)\d{2}\b` silencieuse). Garde-fou = Tier 1 (keyword) OU
+#     Tier 2 (anchor + year on line). Cumul : 173 + 81 = 254 hits biblio.
+#   - 0 sur-filtrage mesure (le pattern ``N(M):P-Q`` est specifique a 4 nombres
+#     distincts separes par ()-: ; aucune mesure reelle ne rend sous cette forme).
 _BIBLIO_VOL_ISSUE_RE = re.compile(r"\b(\d{1,4})\((\d{1,4})\):(\d{1,4})-(\d{1,4})\b")
 
 
@@ -195,6 +358,7 @@ _BIBLIO_EXTENDED_CONTEXT_RE = re.compile(
 _BIBLIO_YEAR_ON_LINE_RE = re.compile(r"\(\d{4}\)|\b(?:19|20)\d{2}\b")
 
 
+#  Dataclasses
 @dataclass
 class AlignmentFinding:
     """Un cas de desalignement detecte."""
@@ -226,9 +390,16 @@ class NotebookAlignment:
         return self.total_findings > 0 and self.error is None
 
 
+#  Extraction de nombres
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 
+# Un COMMENTAIRE HTML n'est pas du contenu rendu : il ne doit jamais nourrir
+# l'extraction de nombres. `_HTML_TAG_RE` seul ne le retire pas quand la liste
+# `text/html` le scinde (`<!-- Generated by graphviz version 16.1.0
+# (20260904.0139)` + ` -->`), faute de `>` dans le premier item : l'estampille
+# de build graphviz `20260904.0139` fuyait alors comme "valeur pedagogique"
+# (#24268). DOTALL + non-greedy, applique APRES la jointure des items.
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
@@ -659,6 +830,31 @@ def _closest_output(prose_val: float, output_vals: list[float]) -> float | None:
     return None
 
 
+#  Détection d'énumération prose (MISSING_FROM_PROSE_ENUMERATION)
+# Catégorie #9416 : la prose déclare une liste de N niveaux/valeurs distincts
+# (via un mot-clé d'énumération : « N niveaux : a, b, c », « les3 valeurs sont »,
+# « on observe3 phases »), mais les outputs exhibent strictement plus de niveaux
+# distincts à tolérance raisonnable. L'omission est invisible au lecteur qui
+# ne recompte pas les outputs.
+# Limites assumées :
+# - On ne parse que les énumérations **explicites** (mot-clé d'annonce avant la
+#   liste). Une prose vague (« il y a plusieurs pics ») n'est pas attrapée — la
+#   catégorie #2 reste un point de départ d'investigation.
+# - La tolérance de groupement est RELATIVE_TOLERANCE (5%) pour rester cohérent
+#   avec MISSING_FROM_OUTPUTS ; on n'invente pas une métrique distincte.
+# Heuristique regex :
+#   - Mot-clé d'annonce : `(N|niveau|niveaux|valeur|valeurs|état|états|
+#     phase|phases|pic|pics|cluster|clusters|classe|classes|catégorie|
+#     catégories|étape|étapes|graphe|graphes)`.
+#   - Séparateur d'annonce : `:` ou `sont` ou `observ(e|ent|ons)` ou
+#     `correspondent à` ou ` vaut `.
+#   - Suite : nombres FR/EN séparés par virgules (accepte «, », « , », « ; »).
+# Heuristique d'annonce d'une énumération : soit (a) un mot-clé fort
+# (« N niveaux : », « les 3 valeurs sont »), soit (b) une formulation
+# naturelle « un/une <mot> à X, ... le reste à Y » qui déclare implicitement
+# 2 groupes. (b) attrape le cas fondateur ICT-1 (#9416) sans surcharger.
+# NB : on utilise un lookbehind pour ne PAS consommer le chiffre qui suit
+# « à/a » -- sinon on mange la 1ère valeur de l'énumération.
 _ENUMERATION_KEYWORDS_RE = re.compile(
     r"""
     (?:
@@ -776,6 +972,23 @@ def _distinct_levels(values: list[float], tol: float = RELATIVE_TOLERANCE) -> in
         if abs(v - s[count - 1]) / base > tol:
             count += 1
     return count
+
+
+# #14222 -- `MISSING_FROM_PROSE_ENUMERATION` choisit l'orphelin par *appartenance
+# au niveau output*, pas par distance relative maximale a l'enumeration prose
+# (la formulation originale `max(dist)` laissait `0,6875` invisible : il est
+# proche de 0,19 et de 1,875, donc il ne gagne jamais le maximum, et la garde
+# ne le nomme pas). Cette variante rend la liste des REPRESENTANTS (premiere
+# valeur de chaque groupe de tolerance) ; le predicat devient : « un representant
+# output sans correspondance dans l'enumeration prose a la tolerance du
+# groupement ». Pour ICT-1 (pre-fix) : representants = [0,1875 ; 0,6875 ; 2,3125],
+# enumeration = [0,19 ; 2,31], orphelin = 0,6875. Pour ICT-1 (post-fix) :
+# enumeration = [0,19 ; 0,69 ; 2,31], tous representants sont couverts -> 0 orphelin.
+#
+# Borne assumee : la tolerance utilisee pour le groupement est la meme que celle
+# du test d'appartenance. Si elle divergeait, on retomberait dans la classe de
+# defaut fondateur (un representant couvre un niveau prose a 6% alors qu'un
+# autre a 4% -- le second serait orphelin a tort). On garde la tolerance unique.
 
 
 def _distinct_level_values(values: list[float],

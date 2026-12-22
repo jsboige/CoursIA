@@ -10,7 +10,7 @@ Resolutions: daily, hourly, minute
 
 Usage:
     python scripts/datasets/dezip_forex.py --list              # list contents
-    python scripts/datasets/dezip_forepy.py --extract daily     # extract daily data
+    python scripts/datasets/dezip_forex.py --extract daily      # extract daily data
     python scripts/datasets/dezip_forex.py --extract hourly     # extract hourly data
     python scripts/datasets/dezip_forex.py --extract all        # extract everything
 """
