@@ -4,7 +4,7 @@
 
 Détail de [`.claude/commands/continue.md`](../../.claude/commands/continue.md), le prompt du cron worker de toutes les lanes `po-*` (harness-hygiene, tier 2).
 
-**Provenance** : campagne d'amincissement du harnais #29600, tranche 5f (mandat user du 03/12 10:07Z). La commande est réinjectée en entier à chaque tir du cron de chaque lane ; elle garde sa couche décision — le geste, la commande exacte, l'interdit, le code de sortie — et ce fichier reçoit ce qui en est sorti : raisons, mandats cités, mesures et rédactions longues. Chaque bloc est recopié **verbatim** depuis la révision `95ecf1cc05`, avec le numéro de ses lignes d'origine ; aucun mot n'est réécrit. Ce fichier n'est pas chargé : il se lit à la demande, par le lien « détail » de la commande, qui suit le même plan. Aucune prescription ne vit ici seule. Les états du code cités dans un bloc datent de leur rédaction.
+**Provenance** : campagne d'amincissement du harnais #29600, tranche 5f (mandat user du 03/12 10:07Z). La commande est réinjectée en entier à chaque tir du cron de chaque lane ; elle garde sa couche décision — le geste, la commande exacte, l'interdit, le code de sortie — et ce fichier reçoit ce qui en est sorti : raisons, mandats cités, mesures et rédactions longues. Chaque bloc est recopié **verbatim** depuis la révision `95ecf1cc05`, avec le numéro de ses lignes d'origine ; aucun mot n'est réécrit. Ce fichier n'est pas chargé : il se lit à la demande, par le lien « détail » de la commande, qui suit le même plan. Aucune prescription ne vit ici seule. Les états du code cités dans un bloc datent de leur rédaction, et ses chemins relatifs partent de `.claude/commands/`.
 
 Sommaire, dans l'ordre du fichier d'origine :
 
@@ -172,7 +172,7 @@ Lignes 58 à 60 d'origine, verbatim :
 
 ### Phase 2bis — registre des vérifications en attente, watchers
 
-Gestes dans `continue.md` : `### Phase 2bis : Ne jamais bloquer`. Le mandat cité dans le titre d'origine date du 07/10.
+Gestes dans `continue.md` : `### Phase 2bis : Ne jamais bloquer`. Le titre d'origine cite le mandat du 07/10.
 
 Lignes 62 à 69 d'origine, verbatim :
 
