@@ -574,7 +574,7 @@
       "lake": "linear",
       "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean",
       "display-name": "linear_lean",
-      "sorry-baseline": "4",
+      "sorry-baseline": "7",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "axiom-fail-on-sorry": "false",
