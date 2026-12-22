@@ -54236,7 +54236,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-
 - **B — SOTA** : PyWavelets pour le débruitage industriel (BayesShrink, SureShrink), `kymatio` pour le Scattering GPU, et le tableau comparatif from scratch vs SOTA.
 
 *Voir `README.md` de la série pour l'état d'avancement.*",,,,,,,,10213fd9285b9a8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-00,markdown,fr,6fbd368d8a5e1118,"# WS-00b — Ondelettes 2D *from scratch* : bandes orientées, reconstruction parfaite, et le duel compression
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-00,markdown,fr,6fbd368d8a5e1118,"# WS-00b — Ondelettes 2D *from scratch* : bandes orientées, reconstruction parfaite, et le duel compression
 [← Retour à la sous-série](README.md) · Précédent : [WS-00a — Ondelettes 1D](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb)
 
 Suite directe de [`WS-00a-Ondelettes-1D-from-scratch-Python`](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb).
@@ -54257,7 +54257,7 @@ implémentations indépendantes doivent s'accorder coefficient par coefficient (
 3. une image se reconstruit **exactement** à partir de ses coefficients (`allclose` à ~1e-12) ;
 4. en compression à budget de coefficients apparié, l'avantage de l'ondelette sur une DCT 8×8 **n'est pas uniforme** : il est massif quand le budget est serré et s'évanouit quand le budget devient confortable.
 ",,,,,,,,6fbd368d8a5e1118,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-01,markdown,fr,6ecc6e4957648d4a,"## 0. Le problème : deux questions au lieu d'une
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-01,markdown,fr,6ecc6e4957648d4a,"## 0. Le problème : deux questions au lieu d'une
 
 Une transformée 2D séparable, c'est l'idée que le filtrage horizontal et le filtrage vertical peuvent être
 faits **l'un après l'autre**. On filtre donc chaque ligne (→ basse et haute fréquence *horizontale*), puis
@@ -54280,7 +54280,7 @@ l'explosion que la séparabilité évite.
 Avant d'aller plus loin, on reprend le moteur 1D de `WS-00a`, à l'identique : c'est le même code, donc la
 2D hérite de ses garanties (orthonormalité, adjoint exact, périodisation).
 ",,,,,,,,6ecc6e4957648d4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-02,code,fr,dd58d66212c71c47,"import numpy as np
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-02,code,fr,dd58d66212c71c47,"import numpy as np
 import pywt  # UNIQUEMENT pour la validation croisee (allclose) -- jamais pour calculer
 import matplotlib.pyplot as plt
 from scipy.fft import dctn, idctn  # baseline DCT 8x8 du duel compression
@@ -54298,7 +54298,7 @@ print(""numpy"", np.__version__, ""| pywt"", pywt.__version__, ""| matplotlib"",
 print(""HAAR :"", HAAR, "" somme ="", HAAR.sum())
 print(""DB4  :"", len(DB4), ""taps,"", ""somme ="", DB4.sum(), "" somme^2 ="", np.sum(DB4 ** 2))
 ",,,,,,,,dd58d66212c71c47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-03,markdown,fr,193014b0c4923add,"### Le moteur 1D, repris tel quel
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-03,markdown,fr,193014b0c4923add,"### Le moteur 1D, repris tel quel
 
 Rappel de `WS-00a` : le filtre passe-haut d'analyse se déduit du passe-bas par la relation **QMF**
 `g_j = (-1)^(j+1) · h_{n-1-j}`, et la synthèse est écrite comme **l'adjoint exact** de l'analyse — même
@@ -54309,7 +54309,7 @@ La seule différence avec `WS-00a` est un changement de forme : la boucle porte 
 à 8) et non sur les échantillons, ce qui vectorise la transformée sur les `n//2` sorties à la fois. Même
 formule, coût négligeable sur une image.
 ",,,,,,,,193014b0c4923add,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-04,code,fr,3dd68d8331ce0deb,"def qmf(lo):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-04,code,fr,3dd68d8331ce0deb,"def qmf(lo):
     """"""Passe-haut d'analyse, convention PyWavelets : g_j = (-1)^(j+1) * h_{n-1-j}.""""""
     return ((-1.0) ** (np.arange(len(lo)) + 1)) * lo[::-1]
 
@@ -54350,7 +54350,7 @@ print(""controle 1D (doit etre identique a WS-00a) :"")
 print(""  longueur"", len(x_test), ""->"", len(a_t))
 print(""  adjoint exact : erreur max ="", f""{np.max(np.abs(idwt_axis(a_t, d_t, DB4) - x_test)):.2e}"")
 ",,,,,,,,3dd68d8331ce0deb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-05,markdown,fr,45875162eb22e6fd,"## 1. La transformée 2D : deux passes, quatre bandes
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-05,markdown,fr,45875162eb22e6fd,"## 1. La transformée 2D : deux passes, quatre bandes
 
 On applique `dwt_axis` le long des **lignes**, puis le long des **colonnes**. Pour la seconde passe on
 transpose, on filtre, on retranspose — un moyen commode de réutiliser la même fonction sur l'autre axe
@@ -54359,7 +54359,7 @@ sans écrire un second code.
 L'ordre des bandes retournées suit la convention de PyWavelets `(cH, cV, cD)` ; cet ordre **n'est pas
 deviné** : la cellule suivante le vérifie coefficient par coefficient contre `pywt.dwt2`.
 ",,,,,,,,45875162eb22e6fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-06,code,fr,bdc0b5e06bbbfd90,"def dwt2(img, lo):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-06,code,fr,bdc0b5e06bbbfd90,"def dwt2(img, lo):
     """"""Analyse 2D separable -> (approximation, (cH, cV, cD)).
 
     Passe 1 : le long des lignes  (l'axe horizontal : on separe les variations en x)
@@ -54412,7 +54412,7 @@ print(f""  cH            : {np.max(np.abs(cH - ref_H)):.2e}"")
 print(f""  cV            : {np.max(np.abs(cV - ref_V)):.2e}"")
 print(f""  cD            : {np.max(np.abs(cD - ref_D)):.2e}"")
 ",,,,,,,,bdc0b5e06bbbfd90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-07,markdown,fr,0562191aca7f8600,"## 2. Ce que chaque bande regarde vraiment
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-07,markdown,fr,0562191aca7f8600,"## 2. Ce que chaque bande regarde vraiment
 
 C'est le point que la littérature décrit mal et que la mesure tranche. On construit des images dont on
 **connaît** l'orientation — deux marches d'escalier (une discontinuité selon x, une selon y) et une marche
@@ -54421,7 +54421,7 @@ diagonale — plus une image constante, et on regarde où tombe l'énergie.
 La constante sert de **contrôle négatif** : la transformée étant orthonormale, une image constante n'a
 *aucun* détail. Si l'on y mesurait de l'énergie de détail, c'est le moteur qui serait faux.
 ",,,,,,,,0562191aca7f8600,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-08,code,fr,687a7fee4b515a1d,"def marche(kind, N=256):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-08,code,fr,687a7fee4b515a1d,"def marche(kind, N=256):
     """"""Motifs a orientation CONNUE (N multiple de 2, requis par la periodization).""""""
     yy, xx = np.mgrid[0:N, 0:N] / N
     if kind == ""constante"":
@@ -54447,7 +54447,7 @@ for kind in [""constante"", ""marche_verticale"", ""marche_horizontale"", ""marc
         part = f""  {100 * e[0] / tot:5.1f}% {100 * e[1] / tot:5.1f}% {100 * e[2] / tot:4.1f}%""
     print(f""{kind:22s} {m[0]:10.2e} {m[1]:10.2e} {m[2]:10.2e}{part}"")
 ",,,,,,,,687a7fee4b515a1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-09,markdown,fr,17b3d43e77518f8f,"### Deux lectures de ce tableau
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-09,markdown,fr,17b3d43e77518f8f,"### Deux lectures de ce tableau
 
 **Lecture 1 — la réponse est sélective, et nette.** Un bord vertical envoie *toute* son énergie dans une
 seule bande ; un bord horizontal dans une autre ; un bord diagonal se partage entre les trois. C'est la
@@ -54461,7 +54461,7 @@ lequel on a filtré. La convention inverse (nommer par l'axe filtré) circule au
 c'est une source classique d'inversion de figure. Le tableau ci-dessus est là pour qu'on n'ait pas à
 trancher de mémoire : `marche_horizontale -> cH` est une **mesure**, reproductible.
 ",,,,,,,,17b3d43e77518f8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-10,markdown,fr,cd354d5659b77a46,"## 3. Visualiser la pyramide
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-10,markdown,fr,cd354d5659b77a46,"## 3. Visualiser la pyramide
 
 Un tableau ne montre pas une image. On affiche donc les bandes, puis la pyramide complète assemblée à la
 manière de Mallat : l'approximation dans le coin, les détails à chaque échelle autour. Les bandes de
@@ -54469,7 +54469,7 @@ détail ont une dynamique bien plus faible que l'approximation (une image nature
 son énergie dans les basses fréquences) : on affiche donc `log(1+|coef|)`, ce qui est **une échelle
 d'affichage, pas une transformation des données** — les calculs restent faits sur les coefficients bruts.
 ",,,,,,,,cd354d5659b77a46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-11,code,fr,a18b28015295c1b7,"def mosaique_mallat(coeffs, taille):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-11,code,fr,a18b28015295c1b7,"def mosaique_mallat(coeffs, taille):
     """"""Assemble la pyramide en une seule image de cote `taille` (convention Mallat).
 
     L'approximation la plus grossiere en haut a gauche, puis on remplit des anneaux
@@ -54517,7 +54517,7 @@ plt.suptitle(""Niveau 1 : une approximation, trois detecteurs d'orientation (log
 plt.tight_layout()
 plt.show()
 ",,,,,,,,a18b28015295c1b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-12,markdown,fr,b8edae8c3014d0dc,"## 4. Reconstruction parfaite et validation croisée
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-12,markdown,fr,b8edae8c3014d0dc,"## 4. Reconstruction parfaite et validation croisée
 
 Deux garanties à établir, et à ne pas confondre :
 
@@ -54532,7 +54532,7 @@ reconstruit parfaitement, mais on calcule une autre transformée que celle annon
 testées. On ajoute une image **aléatoire**, plus dure que `camera` : elle n'offre aucune structure
 parcimonieuse, donc aucun coefficient négligeable où une erreur pourrait se cacher.
 ",,,,,,,,b8edae8c3014d0dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-13,code,fr,b49f2aa27dbb7477,"rng = np.random.default_rng(0)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-13,code,fr,b49f2aa27dbb7477,"rng = np.random.default_rng(0)
 alea = rng.normal(size=(256, 256))
 
 ATOL = 1e-9  # tolerance du allclose : 4 ordres au-dessus du bruit d'arrondi mesure (~1e-12)
@@ -54560,7 +54560,7 @@ rec_alea = waverec2(wavedec2(alea, DB4, Lr), DB4)
 print(f""image aleatoire 256x256 (db4, {Lr} niveaux) : reconstruction {np.max(np.abs(rec_alea - alea)):.2e}"")
 print(f""  allclose(rec, original) : {np.allclose(rec_alea, alea, atol=ATOL, rtol=0)}"")
 ",,,,,,,,b49f2aa27dbb7477,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-14,markdown,fr,6ea87246459ebc24,"## 5. Compression : le budget de coefficients
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-14,markdown,fr,6ea87246459ebc24,"## 5. Compression : le budget de coefficients
 
 Un coefficient négligeable coûte cher à transmettre et n'apporte rien : on le met à zéro. La question
 intéressante n'est pas *si* ça marche, mais **où passe le budget**. On se donne un budget `k` de
@@ -54575,7 +54575,7 @@ Deux précautions de protocole, pour que le duel soit honnête :
   codec comme JPEG 2000 y ajoute du codage entropique et une quantification, ici hors périmètre. Ce qu'on
   compare est le **pouvoir de parcimonie** des deux bases, pas deux tailles de fichier.
 ",,,,,,,,6ea87246459ebc24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-15,code,fr,fdc37e73e671ee79,"def psnr(ref, test, peak=255.0):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-15,code,fr,fdc37e73e671ee79,"def psnr(ref, test, peak=255.0):
     """"""PSNR en dB (peak = 255 : images 8 bits).""""""
     mse = np.mean((ref - test) ** 2)
     return 10 * np.log10(peak ** 2 / mse) if mse > 0 else float(""inf"")
@@ -54633,7 +54633,7 @@ ax.legend()
 plt.tight_layout()
 plt.show()
 ",,,,,,,,fdc37e73e671ee79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-16,markdown,fr,dcaf0d878f67740d,"### Le verdict de ce duel, et il n'est pas celui qu'on attend
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-16,markdown,fr,dcaf0d878f67740d,"### Le verdict de ce duel, et il n'est pas celui qu'on attend
 
 L'écart n'est **pas constant**, et c'est tout le résultat :
 
@@ -54656,7 +54656,7 @@ La conclusion pédagogique est donc **double**, et se garder de n'en retenir qu'
 C'est aussi pourquoi la compression d'image réelle a fini par combiner les deux familles (DCT par blocs dans
 JPEG, ondelettes dans JPEG 2000) plutôt que de trancher.
 ",,,,,,,,dcaf0d878f67740d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-17,markdown,fr,cab139aea82ff08c,"### Où passe le budget ?
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-17,markdown,fr,cab139aea82ff08c,"### Où passe le budget ?
 
 Une explication mécanique de ce qui précède se mesure : dans un top-k **global**, quels coefficients sont
 réellement retenus ? Deux lectures s'opposent *a priori*, et on ne tranche pas de mémoire :
@@ -54670,7 +54670,7 @@ réellement retenus ? Deux lectures s'opposent *a priori*, et on ne tranche pas 
 
 La mesure départage.
 ",,,,,,,,cab139aea82ff08c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-18,code,fr,b6eec51ff767657e,"print(f""{'budget':>7s} {'k total':>8s} {'dont approx':>12s} {'part approx':>12s}"")
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-18,code,fr,b6eec51ff767657e,"print(f""{'budget':>7s} {'k total':>8s} {'dont approx':>12s} {'part approx':>12s}"")
 for frac in [0.002, 0.01, 0.05, 0.25]:
     vals = np.concatenate([np.abs(coeffs[0]).ravel()] +
                           [np.abs(d).ravel() for det in coeffs[1:] for d in det])
@@ -54681,7 +54681,7 @@ for frac in [0.002, 0.01, 0.05, 0.25]:
 print(f""\ntaille de l'approximation seule : {coeffs[0].size} coefficients""
       f"" ({100 * coeffs[0].size / img.size:.2f}% du total)"")
 ",,,,,,,,b6eec51ff767657e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-19,markdown,fr,9e17006eaff20690,"### Ce que la mesure départage
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-19,markdown,fr,9e17006eaff20690,"### Ce que la mesure départage
 
 C'est la **seconde** lecture qui est la bonne, et l'écart est franc. L'approximation n'est que **0,02 %**
 de la pyramide (64 coefficients sur 262 144, six niveaux) : elle est donc conservée **quasi
@@ -54703,7 +54703,7 @@ Un mot d'honnêteté sur ce que ce tableau **ne** dit pas : la part de l'approxi
 contraire, c'est elle qui porte la luminance moyenne de l'image. Un top-k par module n'est pas un critère
 perceptif, et l'exercice 2 invite précisément à en sortir.
 ",,,,,,,,9e17006eaff20690,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-20,markdown,fr,9dddd4b337bbbdf9,"## 6. Exercice 1 — conservation de l'énergie en 2D (Parseval)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-20,markdown,fr,9dddd4b337bbbdf9,"## 6. Exercice 1 — conservation de l'énergie en 2D (Parseval)
 
 La transformée 2D est orthonormale : elle ne change pas l'énergie. En 1D, `WS-00a` l'a vérifié ; en 2D, la
 propriété doit tenir **bande par bande** autant que globalement.
@@ -54716,7 +54716,7 @@ l'écart relatif à l'énergie de l'image.
 **Etape 1** : sommer l'approximation. **Etape 2** : sommer les trois bandes de chaque niveau. **Etape 3** :
 calculer `(energie_coeffs - energie_image) / energie_image`.
 ",,,,,,,,9dddd4b337bbbdf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-21,code,fr,3641d71df5ec2b95,"def energie_pyramide(coeffs):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-21,code,fr,3641d71df5ec2b95,"def energie_pyramide(coeffs):
     """"""Retourne (energie des coefficients, ecart relatif a l'energie de l'image).
 
     TODO etudiant : sommer les carres de l'approximation et de toutes les bandes.
@@ -54733,7 +54733,7 @@ else:
     print(f""energie coefficients = {e_coef:.6f} | ecart relatif = {ecart:.2e}"")
     print(""attendu : ecart de l'ordre de 1e-13 (orthonormalite en flottant)"")
 ",,,,,,,,3641d71df5ec2b95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-22,markdown,fr,7d6f5b4e946ec65b,"## 7. Exercice 2 — le budget par bande plutôt que global
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-22,markdown,fr,7d6f5b4e946ec65b,"## 7. Exercice 2 — le budget par bande plutôt que global
 
 Le top-k global traite tous les coefficients à égalité. Or les bandes n'ont pas la même importance
 perceptive : garder un coefficient d'approximation vaut mieux, visuellement, que garder un coefficient
@@ -54752,7 +54752,7 @@ approximation comprise. `np.partition` évite un tri complet.
 **Question à trancher par la mesure** : le budget par bande fait-il mieux ou moins bien que le budget
 global ? Les deux réponses sont défendables *a priori* — c'est la mesure qui décide.
 ",,,,,,,,7d6f5b4e946ec65b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-23,code,fr,fa2a278aac7bcb62,"def ondelette_budget_par_bande(coeffs, lo, frac):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-23,code,fr,fa2a278aac7bcb62,"def ondelette_budget_par_bande(coeffs, lo, frac):
     """"""Garde un quota EGAL par bande (au lieu du top-k global) et reconstruit.
 
     Le budget TOTAL reste frac*total : le quota de chaque bande vaut
@@ -54776,7 +54776,7 @@ else:
     print(f""budget global    : {p_global:.2f} dB"")
     print(f""ecart            : {p_bande - p_global:+.2f} dB"")
 ",,,,,,,,fa2a278aac7bcb62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-24,markdown,fr,3fecdcafaf030508,"## 8. Exercice 3 — détecter l'orientation d'un contour inconnu
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-24,markdown,fr,3fecdcafaf030508,"## 8. Exercice 3 — détecter l'orientation d'un contour inconnu
 
 On a mesuré au §2 que chaque bande répond à une orientation. On peut donc **classer** un bord sans le
 regarder : il suffit de lire dans quelle bande tombe son énergie.
@@ -54792,7 +54792,7 @@ cas « aucune » pour l'image constante.
 **Etape 1** : décomposer sur un niveau. **Etape 2** : comparer les énergies. **Etape 3** : retourner le
 label, en testant votre fonction sur les quatre motifs du §2.
 ",,,,,,,,3fecdcafaf030508,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-25,code,fr,71b87570e2aea3bf,"def orientation_dominante(image, lo=DB4):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-25,code,fr,71b87570e2aea3bf,"def orientation_dominante(image, lo=DB4):
     """"""Retourne 'vertical', 'horizontal', 'diagonal' ou 'aucune' (moteur : niveau 1).
 
     TODO etudiant : comparer l'energie des trois bandes de detail et conclure.
@@ -54808,7 +54808,7 @@ for kind in [""constante"", ""marche_verticale"", ""marche_horizontale"", ""marc
         break
     print(f""  {kind:22s} -> {got}"")
 ",,,,,,,,71b87570e2aea3bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,ws00b-26,markdown,fr,dd82176e035b884f,"## 9. Récapitulatif et suite
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,ws00b-26,markdown,fr,dd82176e035b884f,"## 9. Récapitulatif et suite
 
 **Ce qui a été établi, par la mesure :**
 
@@ -93927,14 +93927,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-
 - **Le pend SOTA** : [WS-01 — Denoising SOTA](WS-01-Denoising-SOTA-Python.ipynb) — BayesShrink et SureShrink achètent sur ce même banc les +2 à +3 dB que le seuil universel laisse sur la table.
 - **Exercices du carnet** : l'entropie par échelle, le seuil par échelle et la localisation de transitoire sont les trois prolongements à compléter.
 - **Lecture** : les références complètes de la sous-série (Donoho & Johnstone 1994 pour le seuillage, Chang-Yu-Vetterli 2000 pour BayesShrink) vivent dans la Conclusion de WS-01.",,,,,,,,593da3f85188e955,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,36dca650,markdown,fr,6399005be979c5f0,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,36dca650,markdown,fr,6399005be979c5f0,"## À retenir
 
 1. La 2D séparable n'est **pas un nouvel algorithme** : deux passes du moteur 1D (lignes puis colonnes) produisent quatre sous-images totalisant exactement N² coefficients, et la synthèse reste l'adjoint exact — reconstruction à **5,4·10⁻¹³** (db4) et accord PyWavelets sur toutes les bandes (allclose, écart max 3,6·10⁻¹²) (§4).
 2. Chaque bande de détail est un **détecteur d'orientation**, mesuré : une marche verticale met **100,0 %** de son énergie de détail dans une seule bande, une horizontale dans une autre, la diagonale se partage (32,7 / 32,7 / 34,6 %) — et le contrôle négatif (image constante : bandes ~10⁻¹⁶) prouve le moteur en même temps (§2).
 3. Le **nom** de la bande désigne l'orientation du contour *vu*, pas l'axe filtré : `cH` répond à la marche horizontale — le tableau du §2 est la mesure qui évite de trancher de mémoire.
 4. À budget de coefficients apparié, l'avantage de l'ondelette sur la DCT 8×8 est **conditionnel au budget** : **+16,40 dB** à 0,2 %, +10,23 à 1 %, +1,49 à 2 %, ≈ +0,2 à ≥5 % (§5) — « l'ondelette compresse mieux » n'est vrai que dans le régime où compresser sert.
 5. Le duel ne se joue pas sur la structure grossière : l'approximation ne couvre que **64 coefficients (0,02 % de la pyramide)**, conservée quasi intégralement dès 0,2 % de budget — à 5 %, l'essentiel des coefficients retenus est en détail (§5).",,,,,,,,6399005be979c5f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,c361af0e,markdown,fr,a9835eb058d440bc,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,c361af0e,markdown,fr,a9835eb058d440bc,"## Vérifiez votre compréhension
 
 1. Pourquoi un canevas 2n×2n ne suffit-il pas à afficher une pyramide à plusieurs niveaux — et que faut-il à la place ?
 2. Une image constante sert de contrôle négatif au §2. Que prouverait une énergie de détail non nulle sur cette image ?
@@ -93949,7 +93949,7 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.
 4. Parce que le top-k **global** classe tous les coefficients ensemble : au budget de 524 coefficients, le plus petit coefficient de l'approximation passe sous le seuil — 63 sur 64 passent, et la mesure le montre.
 
 </details>",,,,,,,,a9835eb058d440bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00b-Ondelettes-2D-from-scratch-Python.ipynb,8d012c8d,markdown,fr,9562fbff5166676d,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb,8d012c8d,markdown,fr,9562fbff5166676d,"## Pour aller plus loin
 
 - **Carnet suivant** : [WS-00c — Scattering from scratch](WS-00c-Scattering-from-scratch-Python.ipynb) — quand on ne veut plus reconstruire mais comparer : la cascade ondelette → module → moyenne.
 - **Carnet précédent** : [WS-00a — Ondelettes 1D](WS-00a-Ondelettes-1D-from-scratch-Python.ipynb), dont ce carnet reprend le moteur à l'identique — le contrôle négatif de l'image constante y rejoue la preuve d'orthonormalité.
