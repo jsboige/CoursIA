@@ -470,3 +470,127 @@ class TestCrossInvariants:
         """Each Qwen model goes in a different subdir."""
         subdirs = [m["subdir"] for m in QWEN_MODELS]
         assert len(subdirs) == len(set(subdirs))
+
+
+# ─── Edition 2511 ─────────────────────────────────────────────────────
+
+
+QWEN_EDIT_2511_MODELS = _models_mod.QWEN_EDIT_2511_MODELS
+_WORKFLOWS = Path(_genai_stack) / "workflows"
+
+
+class TestQwenEdit2511Models:
+    def test_required_keys(self):
+        required = {"name", "repo_id", "filename", "local_name", "subdir", "size_gb"}
+        for model in QWEN_EDIT_2511_MODELS:
+            assert required.issubset(model), model["name"]
+
+    def test_gguf_revision_is_a_full_commit(self):
+        """Le depot a republie un autre fichier sous le meme nom : la revision fait foi."""
+        gguf = QWEN_EDIT_2511_MODELS[0]
+        assert gguf["filename"].endswith(".gguf")
+        assert len(gguf["revision"]) == 40
+        int(gguf["revision"], 16)
+
+    def test_encoder_and_vae_are_shared_with_2509(self):
+        assert QWEN_EDIT_2511_MODELS[2:] == QWEN_MODELS[1:]
+
+    def test_config_and_workflow_name_the_downloaded_files(self):
+        """Telechargement, configuration et flux doivent citer les memes fichiers."""
+        import json
+        from config import MODEL_CONFIGS
+
+        config = MODEL_CONFIGS["qwen"]
+        workflow = json.loads((_WORKFLOWS / config["workflow"]).read_text(encoding="utf-8"))
+        cited = {
+            value
+            for node in workflow.values() if "inputs" in node
+            for key, value in node["inputs"].items()
+            if key in ("unet_name", "lora_name", "clip_name", "vae_name")
+        }
+        assert cited == {m["local_name"] for m in QWEN_EDIT_2511_MODELS}
+        assert config["unet"] in cited
+
+    def test_workflow_links_point_to_existing_nodes(self):
+        import json
+
+        raw = json.loads((_WORKFLOWS / "workflow_qwen_edit_2511.json").read_text(encoding="utf-8"))
+        nodes = {k: v for k, v in raw.items() if "class_type" in v}
+        for node in nodes.values():
+            for value in node["inputs"].values():
+                if isinstance(value, list):
+                    assert value[0] in nodes
+        assert raw["_meta"]["nodes_used"] == [n["class_type"] for n in nodes.values()]
+
+    @patch.object(_models_mod, "download_qwen", return_value=True)
+    def test_dispatch(self, mock_qwen):
+        parser = argparse.ArgumentParser()
+        register(parser.add_subparsers(dest="command"))
+        args = parser.parse_args(["models", "download-qwen-edit-2511", "--dest", "/tmp/x"])
+        assert execute(args) == 0
+        assert mock_qwen.call_args.kwargs["models"] is QWEN_EDIT_2511_MODELS
+        assert mock_qwen.call_args.kwargs["docker"] is False
+
+    @pytest.mark.parametrize("command", ["download-qwen-image-21", "download-qwen-edit-2511"])
+    @patch.object(_models_mod, "download_qwen", return_value=True)
+    def test_documented_docker_option_reaches_the_downloader(self, mock_qwen, command):
+        parser = argparse.ArgumentParser()
+        register(parser.add_subparsers(dest="command"))
+        args = parser.parse_args(["models", command, "--docker", "--container", "autre"])
+        assert execute(args) == 0
+        assert mock_qwen.call_args.kwargs["docker"] is True
+        assert mock_qwen.call_args.kwargs["container"] == "autre"
+
+
+class TestDownloadRevisionAndDocker:
+    _MODEL = {
+        "name": "essai", "repo_id": "org/depot", "revision": "a" * 40,
+        "filename": "split_files/vae/essai.safetensors",
+        "local_name": "essai.safetensors", "subdir": "vae", "size_gb": 0.001,
+    }
+
+    @staticmethod
+    def _fake_download(calls):
+        """Imite le Hub : le fichier arrive sous l'arborescence du depot."""
+        def download(repo_id, filename, local_dir, **kwargs):
+            calls.append(kwargs)
+            path = Path(local_dir) / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"poids")
+            return str(path)
+        return download
+
+    def test_local_download_passes_revision_and_flattens_path(self, tmp_path):
+        calls = []
+        with patch("huggingface_hub.hf_hub_download", side_effect=self._fake_download(calls)), \
+                patch.object(_models_mod, "_get_hf_token", return_value=None):
+            assert _models_mod.download_qwen(dest=str(tmp_path), models=[self._MODEL]) is True
+        assert calls[0]["revision"] == "a" * 40
+        assert "local_dir_use_symlinks" not in calls[0]
+        assert (tmp_path / "vae" / "essai.safetensors").read_bytes() == b"poids"
+
+    def _run_docker(self, tmp_path, copy_code):
+        seen = []
+
+        def fake_run(command, **kwargs):
+            if command[:2] == ["docker", "cp"]:
+                seen.append(("cp", Path(command[2]).exists()))
+                return argparse.Namespace(returncode=copy_code, stdout="")
+            seen.append((command[1], command[-1]))
+            return argparse.Namespace(returncode=0, stdout="comfyui-qwen\n")
+
+        with patch("huggingface_hub.hf_hub_download", side_effect=self._fake_download([])), \
+                patch.object(_models_mod, "_repo_root", return_value=tmp_path), \
+                patch.object(_models_mod.subprocess, "run", side_effect=fake_run):
+            ok = _models_mod._download_qwen_docker("comfyui-qwen", None, [self._MODEL])
+        return ok, seen
+
+    def test_docker_mode_uses_a_valid_template_and_copies_an_existing_file(self, tmp_path):
+        ok, seen = self._run_docker(tmp_path, copy_code=0)
+        assert ok is True
+        assert ("ps", "{{.Names}}") in seen
+        assert ("cp", True) in seen
+
+    def test_docker_mode_reports_a_failed_copy(self, tmp_path):
+        ok, _ = self._run_docker(tmp_path, copy_code=1)
+        assert ok is False

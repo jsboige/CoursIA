@@ -30,7 +30,7 @@
 // `#pragma warning disable` (no rule ids) suppresses every AGSEC* rule at that
 // site — same semantics as the C# compiler's CS-suppression.
 //
-// Originally prototyped in `MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/Roslyn-Code-Guardrails.ipynb`
+// Originally prototyped in `MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb`
 // (cell 4, PR #10502). This standalone .csproj package is the production-ready
 // packaging exercise called out in cell 17 of the notebook.
 

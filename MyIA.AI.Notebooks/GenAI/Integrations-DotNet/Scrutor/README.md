@@ -37,7 +37,7 @@ Les exercices proposent d'ajouter une horloge, d'étudier la portée des instanc
 
 Ouvrez le carnet dans ce dossier avec le noyau C# de .NET Interactive. Le [projet compagnon](ScrutorLab/ScrutorLab.csproj) cible .NET 9 et restaure Scrutor 4.0.0 depuis NuGet. Conservez `ScrutorLab/` à côté du carnet, qui en lit les sources, le compile et choisit le port à partir de la sortie du serveur.
 
-La compilation, le lancement et l'arrêt supposent Windows. Sur un autre système, adaptez la recherche de `dotnet.exe` par `where.exe`, le nom de l'exécutable `ScrutorLab.exe` et la commande d'arrêt `taskkill`. Arrêtez l'hôte avant de reconstruire le projet pour un exercice.
+La compilation, le lancement et l'arrêt fonctionnent sous Windows comme sous Linux : le notebook choisit selon le système la recherche de `dotnet` (`where.exe` ou `which`), le nom de l'exécutable du lab et la commande d'arrêt (`taskkill` ou `Process.Kill`). Arrêtez l'hôte avant de reconstruire le projet pour un exercice.
 
 ## Pour aller plus loin — Conception
 
