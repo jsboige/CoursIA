@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1675** carnets Python, **687** eligibles, **988** refuses.
+Census : **1676** carnets Python, **688** eligibles, **988** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -115,7 +115,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
-| Physique | 48 | 41 | 7 | 5 | 0 | 0 | 1 | 2 |
+| Physique | 49 | 42 | 7 | 5 | 0 | 0 | 1 | 2 |
 | Planification-Oncologie | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 2 |
 | Planners | 16 | 3 | 13 | 1 | 2 | 3 | 4 | 11 |
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
@@ -165,7 +165,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 921 | 687 |
+| Carnets eligibles | 922 | 688 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -219,7 +219,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
@@ -739,9 +739,9 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb` | Physique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb` | Physique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb` | Physique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb` | Physique | python3 | ipython==9.12.0, matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb` | Physique | python3 | - | - |
@@ -759,6 +759,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb` | Physique | python3 | numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6, pandas==3.0.2, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
