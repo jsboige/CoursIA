@@ -173,6 +173,13 @@ on:
       - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb'
+      # #32054 : le renommage canon de la serie RAG a deplace la reference de
+      # trois tests (test_check_issue_concerns, test_check_lane_claim,
+      # test_rag02_sona_protocol) vers ces carnets, creant autant d'angles
+      # morts neufs pour le cliquet. Meme traitement que les quatre ci-dessus.
+      - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb'
       # #32525 (revue Hermes) : la suite pytest de PCA-StatArbitrage/tests
       # (cablee l.1011) n'avait aucun declencheur sur ses propres sources --
       # aucun motif paths: ne matchait le dossier, si bien qu'une PR qui ne
@@ -190,9 +197,16 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
-      - 'MyIA.AI.Notebooks/RL/gateway/**'
+      # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
+      # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
+      - 'MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/**'
       - 'MyIA.AI.Notebooks/Probas/Infer/gateway/**'
+      # Cible dossier ArgumentAnalysis : seul son fichier de test racine
+      # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
+      - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py'
   workflow_dispatch:
 
 permissions:
