@@ -11,18 +11,20 @@
 
   Périmètre de cette marche : 3.A (applications linéaires, opérations sur
   ℒ(V, W), composition), 3.B (noyau, image, injectivité, surjectivité,
-  théorème fondamental 3.21) et 3.D (inversibilité, isomorphismes). Restent
-  pour des tranches suivantes : 3.C (matrices, matrice d'une application,
-  rang), 3.E (produits et quotients), 3.F (dualité), ainsi que le théorème
-  d'extension 3.5 (une application linéaire est déterminée par les images
-  d'une base — organe Mathlib `Basis.constr`), qui suppose le vocabulaire
-  matriciel de 3.C.
+  théorème fondamental 3.21) et 3.D (inversibilité, isomorphismes). La
+  section 3.C (matrices, matrice d'une application, rang) est livrée par la
+  marche 3 (`Linear.Matrices`). Restent pour des tranches suivantes : 3.E
+  (produits et quotients), 3.F (dualité), ainsi que le théorème d'extension
+  3.4 (une application linéaire est déterminée par les images d'une base —
+  organe Mathlib `Basis.constr`), qui suppose le vocabulaire matriciel de
+  3.C, livré par `Linear.Matrices`.
 
   Ce fichier distille l'ORDRE d'Axler, pas son texte : les définitions
   d'Axler sont portées par les organes natifs de Mathlib, que la marche
   déclare et cite, jamais redéfinies. Aucune ligne n'est recopiée des
-  compagnons sans licence (rkirov/linear-algebra-done-right-lean,
-  blanketism/Axler-Solutions), consultés seulement pour comparer les
+  compagnons (rkirov/linear-algebra-done-right-lean, Apache-2.0 déclaré
+  dans son README amont ; blanketism/Axler-Solutions, CC BY 4.0 déclarée
+  dans son README amont), consultés seulement pour comparer les
   progressions. L'ouvrage de Riehl, *Category Theory in Context*, est
   archivé au même gisement (`2016 - Riehl - Category Theory in Context
   (Dover ; 2e edition en ligne, adaptee de la 1re).pdf`) : les marches qui
