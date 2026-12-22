@@ -110,13 +110,13 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     ce test tant que son epingle n'a pas ete ajoutee explicitement.
     """
     page = _lignes_de_la_page()
-    # 51 : les 50 de `main` -- les 49 de #31052 (dont `differential_poincare_lean`
-    # de #29472 et `chaines`), plus `compression_deflate_lean` (#32465) --, plus le
-    # lac `nf_bb_lean` ajoute par #27537 (Greffe D, jalon 2). Le nombre sort de la
-    # page regeneree par `lean_material_map.py --write` apres le commit de fusion,
-    # pas d'une addition a la main. Dans le commit de fusion, la page est encore
-    # celle de `main` (50 lacs) : l'assert suit la page regeneree au commit suivant.
-    assert len(page) == 50, f"la page porte {len(page)} lacs, attendu 50"
+    # 51 : les 50 de `main` au commit de fusion -- les 49 de #31052 (dont
+    # `differential_poincare_lean` de #29472 et `chaines`), plus
+    # `compression_deflate_lean` (#32465) --, plus le lac `nf_bb_lean` ajoute par
+    # #27537 (Greffe D, jalon 2). Le nombre sort de la page regeneree par
+    # `lean_material_map.py --write` apres le commit de fusion, pas d'une addition
+    # a la main : 51 lacs, 49 propres + 2 dossiers vendus.
+    assert len(page) == 51, f"la page porte {len(page)} lacs, attendu 51"
     
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))
