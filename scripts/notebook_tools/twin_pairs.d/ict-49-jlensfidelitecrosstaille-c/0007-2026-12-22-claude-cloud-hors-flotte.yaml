@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e4ae36247f8c686d9365267a86536b1b30ca8a99
+csharp_sha: 8422801e24e25b554ae1ec4d92416ecb3ffe45e0
+content_python_sha: 06a561891e296f1d6906dcf98db28afe32de7b279ed7b8de7e20da7c344122fc
+content_csharp_sha: d40cd1ef1ba00d2dd55397fc35f09997083429db15a9a66682b08d45db0fb9fa
+reason: Chemin des traces d'ICT-49 Python (remontee depuis le dossier courant, comme
+  le jumeau C#) ; sorties identiques
+audit_kind: manual
