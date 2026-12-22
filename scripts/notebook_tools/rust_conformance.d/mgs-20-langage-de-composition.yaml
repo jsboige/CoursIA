@@ -13,8 +13,8 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c1: bannière d'environnement (versions) côté Python, non mesurée
-#   - c3: figure côté Python, 0 ligne(s) de son texte mesurée(s)
-#   - c19: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c3: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c19: figure côté Python, 2 ligne(s) de son texte mesurée(s)
 #   - c21: figure côté Python, 3 ligne(s) de son texte mesurée(s)
 - name: "MGS-20-Langage-de-Composition"
   family: "Search/Part4-Metaheuristics"
@@ -22,6 +22,21 @@
   csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Rust.ipynb
   measures:
+    - id: c3_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Paysage\\ Rastrigin\\ trace\\ :\\ minimum\\ global\\ =\\ 0\\.0\\ a\\ \\(0,0\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Paysage\\ Rastrigin\\ trace\\ :\\ minimum\\ global\\ =\\ 0\\.0\\ a\\ \\(0,0\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c6_text
       description: "Sortie de la cellule 6, texte identique au jumeau Python"
       tolerance: 0
@@ -112,6 +127,21 @@
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 17 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 19"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Meilleure\\ composition\\ \\(par\\ score_early_dive\\)\\ :\\ Seq\\(Seq\\(Mutate\\(\\{'rate':\\ 0\\.44753843013510286,\\ 'scale':\\ 0\\.3262366418884367\\}\\),\\ Repeat\\(Mutate\\(\\{'rate':\\ 0\\.3009864121795879,\\ 'scale':\\ 0\\.0542512841397644\\}\\),\\ n=2\\),\\ Repeat\\(Select\\(\\{'tournament_size':\\ 4\\}\\),\\ n=4\\)\\),\\ Crossover\\(\\{'rate':\\ 0\\.44784358143058534\\}\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Meilleure\\ composition\\ \\(par\\ score_early_dive\\)\\ :\\ Seq\\(Seq\\(Mutate\\(\\{'rate':\\ 0\\.44753843013510286,\\ 'scale':\\ 0\\.3262366418884367\\}\\),\\ Repeat\\(Mutate\\(\\{'rate':\\ 0\\.3009864121795879,\\ 'scale':\\ 0\\.0542512841397644\\}\\),\\ n=2\\),\\ Repeat\\(Select\\(\\{'tournament_size':\\ 4\\}\\),\\ n=4\\)\\),\\ Crossover\\(\\{'rate':\\ 0\\.44784358143058534\\}\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 19 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c19_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 19"
       tolerance: 0
@@ -119,11 +149,11 @@
       sides:
         python:
           cell: 19
-          pattern: "(?m:^[ \\t]*(median\\ final\\ =\\ 0\\.000,\\ std\\ =\\ 0\\.398,\\ score\\ =\\ \\+7\\.555)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(median\\ final\\ =\\ 0\\.000,\\ std\\ =\\ 0\\.398,\\ score\\ =\\ \\+7\\.555)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 19
-          pattern: "(?m:^[ \\t]*(median\\ final\\ =\\ 0\\.000,\\ std\\ =\\ 0\\.398,\\ score\\ =\\ \\+7\\.555)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(median\\ final\\ =\\ 0\\.000,\\ std\\ =\\ 0\\.398,\\ score\\ =\\ \\+7\\.555)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 19 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -134,11 +164,11 @@
       sides:
         python:
           cell: 21
-          pattern: "(?m:^[ \\t]*(Composition\\ ecrite\\ a\\ la\\ main\\ :\\ Seq\\(Repeat\\(Mutate\\(\\{'rate':\\ 0\\.3,\\ 'scale':\\ 0\\.3\\}\\),\\ n=2\\),\\ Select\\(\\{'tournament_size':\\ 3\\}\\)\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Composition\\ ecrite\\ a\\ la\\ main\\ :\\ Seq\\(Repeat\\(Mutate\\(\\{'rate':\\ 0\\.3,\\ 'scale':\\ 0\\.3\\}\\),\\ n=2\\),\\ Select\\(\\{'tournament_size':\\ 3\\}\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 21
-          pattern: "(?m:^[ \\t]*(Composition\\ ecrite\\ a\\ la\\ main\\ :\\ Seq\\(Repeat\\(Mutate\\(\\{'rate':\\ 0\\.3,\\ 'scale':\\ 0\\.3\\}\\),\\ n=2\\),\\ Select\\(\\{'tournament_size':\\ 3\\}\\)\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Composition\\ ecrite\\ a\\ la\\ main\\ :\\ Seq\\(Repeat\\(Mutate\\(\\{'rate':\\ 0\\.3,\\ 'scale':\\ 0\\.3\\}\\),\\ n=2\\),\\ Select\\(\\{'tournament_size':\\ 3\\}\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 21 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -149,11 +179,11 @@
       sides:
         python:
           cell: 21
-          pattern: "(?m:^[ \\t]*(main\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.198\\ \\|\\ \\ \\ \\ \\ \\ 0\\.485\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+6\\.408)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(main\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.198\\ \\|\\ \\ \\ \\ \\ \\ 0\\.485\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+6\\.408)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 21
-          pattern: "(?m:^[ \\t]*(main\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.198\\ \\|\\ \\ \\ \\ \\ \\ 0\\.485\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+6\\.408)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(main\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.198\\ \\|\\ \\ \\ \\ \\ \\ 0\\.485\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+6\\.408)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 21 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -164,11 +194,11 @@
       sides:
         python:
           cell: 21
-          pattern: "(?m:^[ \\t]*(trouvee\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ 0\\.398\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+5\\.970)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(trouvee\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ 0\\.398\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+5\\.970)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 21
-          pattern: "(?m:^[ \\t]*(trouvee\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ 0\\.398\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+5\\.970)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(trouvee\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ 0\\.398\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\+5\\.970)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 21 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
