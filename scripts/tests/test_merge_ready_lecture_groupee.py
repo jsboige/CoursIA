@@ -18,11 +18,13 @@ from __future__ import annotations
 import datetime as dt
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 
 import pytest
 
+import install_merge_ready_task as tache
 import scripts.tests.test_merge_ready as organ
 from scripts.tests.test_merge_ready import ScriptedRunner, run_organ
 from scripts.tests.test_merge_ready_priority import (
@@ -242,7 +244,21 @@ def test_le_contexte_lu_est_celui_que_le_lot_ecrit():
     assert module.CONTEXTE == ORG.LOT_CONTEXTE
 
 
-# --- 4. la tache planifiee rend une priorite normale a la passe -------------------
+# --- 4. la tache planifiee : poussee sans balayage LFS, priorite normale ----------
+
+
+def test_la_passe_ne_balaie_pas_les_packs_pour_une_poussee_sans_lfs(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("GIT_LFS_SKIP_PUSH", "0")
+    monkeypatch.setattr(tache, "LOG_DIR", tmp_path)
+    monkeypatch.setattr(tache, "priorite_normale", lambda: "normale")
+    monkeypatch.setattr(tache, "sync_repo", lambda repo: (False, "arret du temoin"))
+
+    assert tache.cmd_run(tmp_path) == 2
+    assert os.environ["GIT_LFS_SKIP_PUSH"] == "1", "herite par les git de la passe"
+    assert "priorite du processus : normale" in next(
+        tmp_path.glob("*.log")).read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="priorites Windows")
