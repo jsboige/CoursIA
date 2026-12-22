@@ -441,9 +441,9 @@ layout: section
 
 # 03-1 — Benchmark STT et TTS
 
-- Comparer Kokoro et `openai/tts-1` sur la **latence** et la **taille** du fichier produit, selon le type de texte (dialogue, monologue, narration)
-- Résultat mesuré : l'axe latence discrimine nettement (Kokoro plus rapide), l'axe tailleaudio beaucoup moins
-- Un benchmark qui ne discrimine pas est un résultat : il dit que le critère n'a pas d'effet ici
+- Comparer les moteurs TTS disponibles sur la **latence**, la **qualité**, le **coût** et la **VRAM**, sur un même texte de test
+- Résultat mesuré (run CUDA du 16/10, moyenne de 3 runs) : l'axe latence discrimine nettement — `openai-tts-1` **1,79 s**, `kokoro-82m` **4,72 s**, `chatterbox` **14,27 s**
+- Un critère qui ne discrimine pas est aussi un résultat : ici l'axe taille n'est mesuré que pour le cloud (449,5 KB), il ne départage donc rien
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb` — ~12 Go
 
