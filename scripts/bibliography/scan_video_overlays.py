@@ -21,6 +21,18 @@ L'organe ferme cet angle mort en quatre gestes, sur un fichier vidéo LOCAL
   4. RELIRE -- ``--select`` agrandit les frames retenues au tri ; le texte lu
      est ensuite confronté aux motifs d'identifiants (arXiv, DOI) avant dépôt.
 
+Deux modes lisent le manifeste déjà écrit, sans rappeler ffmpeg (le passage
+complet d'un épisode de deux heures se compte en minutes) :
+
+  ``--toc``     la table index -> horodatage -> score, une ligne par frame
+                dont la copie « après » n'est pas identique à la précédente,
+                bornable par ``--from``/``--to``. C'est la sortie courte qui
+                remplace la lecture du manifeste JSON entier.
+  ``--select``  réutilise le manifeste de ``--out`` lorsqu'il existe ;
+                ``--rescan`` force un nouveau passage complet.
+
+``--video`` n'est requis que du passage complet.
+
 Ce que l'organe NE fait pas : il n'écrit aucune référence, ne dépose rien au
 gisement et ne juge pas la pertinence. Il rend des planches triables.
 
@@ -49,6 +61,8 @@ Usage :
     python scan_video_overlays.py --video IN.mp4 --out DIR --from 1:44:00
     python scan_video_overlays.py --video IN.mp4 --out DIR --interval 20
     python scan_video_overlays.py --video IN.mp4 --out DIR --select 3,7,12
+    python scan_video_overlays.py --out DIR --toc --from 1:44:00
+    python scan_video_overlays.py --out DIR --select 3,7,12
 """
 from __future__ import annotations
 
@@ -367,17 +381,101 @@ def run(
         "sheets": sheets,
         "selected": selected_files,
     }
-    (out_dir / "manifest.json").write_text(
+    write_manifest(manifest, out_dir)
+    return manifest
+
+
+MANIFEST_NAME = "manifest.json"
+
+
+def write_manifest(manifest: dict, out_dir: Path) -> None:
+    """Écrit le manifeste de ``out_dir`` (une seule forme d'écriture)."""
+    (out_dir / MANIFEST_NAME).write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    return manifest
+
+
+def load_manifest(out_dir: Path) -> dict | None:
+    """Manifeste déjà écrit dans ``out_dir`` ; ``None`` s'il est absent.
+
+    Présent mais illisible, il est une erreur et jamais une raison de refaire
+    en silence un passage de plusieurs minutes.
+    """
+    path = out_dir / MANIFEST_NAME
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise OrganError(
+            f"manifeste illisible ({path}) : {exc} ; --rescan refait un "
+            "passage complet et le réécrit"
+        ) from exc
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+        raise OrganError(
+            f"manifeste sans liste `entries` ({path}) ; --rescan le réécrit"
+        )
+    return data
+
+
+def toc_lines(
+    manifest: dict, start: float | None = None, end: float | None = None,
+) -> tuple[list[str], int]:
+    """Table courte du manifeste, dans la fenêtre ``[start, end]`` des coupures.
+
+    Rend ``(lignes, doublons_masqués)``. Une ligne par frame dont la copie
+    « après » n'est pas identique à la précédente (``duplicate_of_previous``).
+    L'étiquette est celle de la planche (``#index  horodatage``), suivie du
+    score de scène : de quoi choisir les frames à agrandir sans ouvrir la
+    planche ni lire le manifeste JSON.
+    """
+    lines: list[str] = []
+    hidden = 0
+    for entry in manifest["entries"]:
+        if not isinstance(entry, dict):
+            continue
+        t = float(entry.get("t") or 0.0)
+        if start is not None and t < start:
+            continue
+        if end is not None and t > end:
+            continue
+        if entry.get("duplicate_of_previous"):
+            hidden += 1
+            continue
+        line = (
+            f"#{int(entry.get('index', 0)):04d} {entry.get('time', fmt_time(t))} "
+            f"s={float(entry.get('score') or 0.0):.2f}"
+        )
+        if not entry.get("after_path"):
+            line += "  frame absente"
+        lines.append(line)
+    return lines, hidden
+
+
+def reselect(
+    manifest: dict, out_dir: Path, selected: list[int],
+) -> tuple[list[str], list[int]]:
+    """Réécrit ``selected/`` depuis le manifeste, sans ffmpeg.
+
+    Rend ``(fichiers_écrits, indices_absents_du_manifeste)``.
+    """
+    written = select_frames(manifest["entries"], selected, out_dir / "selected")
+    known = {
+        entry.get("index") for entry in manifest["entries"] if isinstance(entry, dict)
+    }
+    missing = [idx for idx in selected if idx not in known]
+    return written, missing
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Repérer les incrustations d'une vidéo par ses coupures."
     )
-    parser.add_argument("--video", required=True, type=Path)
+    parser.add_argument(
+        "--video", type=Path, default=None,
+        help="vidéo locale : requise pour un passage complet, inutile pour "
+             "--toc et pour le réemploi d'un manifeste par --select",
+    )
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     parser.add_argument("--analysis-width", type=int, default=DEFAULT_ANALYSIS_WIDTH)
@@ -390,6 +488,15 @@ def main(argv: list[str] | None = None) -> int:
         "--select", type=str, default=None,
         help="indices de frames à agrandir (séparés par des virgules)",
     )
+    parser.add_argument(
+        "--toc", action="store_true",
+        help="imprimer la table index -> horodatage -> score du manifeste de "
+             "--out, sans rappeler ffmpeg (bornable par --from/--to)",
+    )
+    parser.add_argument(
+        "--rescan", action="store_true",
+        help="ignorer le manifeste de --out et refaire un passage complet",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -398,6 +505,60 @@ def main(argv: list[str] | None = None) -> int:
         selected = None
         if args.select:
             selected = [int(x) for x in args.select.replace(" ", "").split(",") if x]
+        if args.toc and selected:
+            raise OrganError(
+                "--toc et --select ne se lisent pas ensemble : lire la table, "
+                "puis appeler --select avec les indices retenus"
+            )
+        if args.toc:
+            manifest = load_manifest(args.out)
+            if manifest is None:
+                raise OrganError(
+                    f"aucun manifeste dans {args.out} : un passage complet "
+                    "(--video) l'écrit d'abord"
+                )
+            lines, hidden = toc_lines(manifest, start=start, end=end)
+            print("\n".join(lines))
+            print(
+                f"frames={len(lines)} doublons_masques={hidden} "
+                f"planches={len(manifest.get('sheets', []))} "
+                f"manifeste={args.out / MANIFEST_NAME}"
+            )
+            return 0
+        existing = None if args.rescan else load_manifest(args.out)
+        if selected and existing is not None:
+            # Les options de passage ne s'appliquent pas à un réemploi : les
+            # ignorer en silence ferait croire à une relecture bornée.
+            ignored = [
+                flag for flag, value in (
+                    ("--video", args.video),
+                    ("--threshold", args.threshold != DEFAULT_THRESHOLD),
+                    ("--analysis-width", args.analysis_width != DEFAULT_ANALYSIS_WIDTH),
+                    ("--from", args.start),
+                    ("--to", args.end),
+                    ("--interval", args.interval),
+                    ("--per-sheet", args.per_sheet != DEFAULT_PER_SHEET),
+                    ("--cols", args.cols != DEFAULT_SHEET_COLS),
+                ) if value
+            ]
+            if ignored:
+                raise OrganError(
+                    "un manifeste existe dans --out : " + ", ".join(ignored)
+                    + " ne s'appliquent pas à son réemploi ; --rescan refait "
+                    "un passage complet"
+                )
+            written, missing = reselect(existing, args.out, selected)
+            existing["selected"] = written
+            write_manifest(existing, args.out)
+            print(
+                f"manifeste_reemploi frames={len(existing['entries'])} "
+                f"retenues={len(written)} dossier={args.out / 'selected'}"
+            )
+            if missing:
+                raise OrganError(f"indices absents du manifeste : {missing}")
+            return 0
+        if args.video is None:
+            raise OrganError("--video est requis pour un passage complet")
         manifest = run(
             args.video, args.out, threshold=args.threshold,
             analysis_width=args.analysis_width, start=start, end=end,
