@@ -43,6 +43,8 @@ def test_critere_2_satisfait_quatre_sous_series(tmp_path: Path) -> None:
     _make_tree(tmp_path)
     math = tmp_path / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques"
     _make_notebook(math / "Sous-serie")
+    _make_notebook(math / "_archive")
+    _make_notebook(math / "Cours" / ".ipynb_checkpoints")
     critere = organ._measure_criterion_2(tmp_path)
     assert critere["statut"] == "NON_MESURABLE"
     assert critere["sous_series"]["Mathematiques"] == 2

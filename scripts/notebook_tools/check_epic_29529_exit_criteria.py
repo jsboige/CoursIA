@@ -140,7 +140,13 @@ def _measure_criterion_2(root: Path) -> dict:
     for wanted, actual in FOUR_SUBSERIES.items():
         directory = directories.get(actual)
         if directory is not None:
-            found[wanted] = sum(1 for _ in directory.rglob("*.ipynb"))
+            found[wanted] = sum(
+                1
+                for notebook in directory.rglob("*.ipynb")
+                if not {"_archive", ".ipynb_checkpoints"}.intersection(
+                    notebook.relative_to(directory).parts[:-1]
+                )
+            )
     manquantes = [name for name in FOUR_SUBSERIES if name not in found]
     vides = [name for name, count in found.items() if count == 0]
     repertoire_statut = "SATISFAIT" if not manquantes and not vides else "NON_SATISFAIT"
