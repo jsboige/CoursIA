@@ -21,7 +21,7 @@ combinatoires et Winner Determination). Il contient :
 | **Dépôt source** | [jsboigeEpita/2026-Epita-Programmation-par-Contraintes](https://github.com/jsboigeEpita/2026-Epita-Programmation-par-Contraintes) |
 | **Répertoire source** | [`Groupe-J2-Enchere_combinatoire_et_Winner_Determination`](https://github.com/jsboigeEpita/2026-Epita-Programmation-par-Contraintes/tree/main/Groupe-J2-Enchere_combinatoire_et_Winner_Determination) |
 | **Commit source** | `b5f3f0351dbd41f3a76f047cf02e9c93e81192f3` (tip de `main` à la distillation) |
-| **Chemins d'origine** | `data/cats/*.txt` (18 fichiers, générateur CATS v2.1, Leyton-Brown 2000) ; outputs étudiants = cellules exécutées de `J2-CombinatorialAuctions.ipynb` |
+| **Chemins d'origine** | `data/cats/*.txt` (18 instances, générateur CATS v2.1, Leyton-Brown 2000) ; outputs étudiants = cellules exécutées de `J2-CombinatorialAuctions.ipynb` |
 | **Licence** | MIT — copyright 2026 « EPITA SCIA - Programmation par Contraintes (students and teaching staff) » (voir [`LICENSE`](LICENSE)) |
 
 ## Provenance et bon usage

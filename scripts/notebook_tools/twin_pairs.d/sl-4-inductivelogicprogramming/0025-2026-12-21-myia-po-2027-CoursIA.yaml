@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2027:CoursIA
+python_sha: 07a001145f33ab212cfc21cd3cdb094b3eb05d34
+csharp_sha: cc0525130aa8487c9e20785c39afcf855acdaf0d
+content_python_sha: a02920d7968de5e67ceb03ec80a20ca67a2c7c1f100913c9545d3b49b6c82c33
+content_csharp_sha: 9dad0124972268c45d006f9e5b2be493d3d695645b1691d1c43b0c238db12759
+reason: 'Section 10 ajoutee cote C# (2026-12-21, #26081) : 6 cellules (2 code, 4 markdown)
+  -- apprentissage sous clingo en ASP (58 clauses candidates, 9 theories optimales
+  de 2 clauses evaluees hors clingo : TP 9/9, FN 0, FP 0, TN 10/10), ablation de l''axiome
+  d''irreflexivite (10 theories optimales sans axiome contre 9), cellule 0 et Resume
+  (renumerote 11) mis a jour ; jumeau Python inchange ; carnet re-execute (13/13 cellules),
+  banniere probeAddresses retiree par strip_probe_banner.py.'
+audit_kind: manual
