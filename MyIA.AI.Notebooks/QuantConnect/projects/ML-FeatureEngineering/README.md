@@ -44,8 +44,6 @@ Expériences de construction de variables pour des stratégies de trading ML. Le
 
 | Paramètre | Valeur |
 |-----------|--------|
-| Méthode | Expériences de construction de variables |
-| Objet | Sélection et évaluation des variables |
 | Univers | AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA, JPM, V, WMT, données journalières |
 | Variables | 18 : les 12 de la référence ML-RandomForest v3, plus 6 ajoutées |
 | Modèles | Forêt aléatoire (200 arbres, profondeur 5) et gradient boosting (150 arbres, profondeur 4, taux 0,08) |
@@ -90,7 +88,7 @@ Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depu
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering"
 ```
 
-Le projet est fourni pour une exécution locale. Pour prolonger l’expérience, [la classification](../ML-Classification/README.md) suit une probabilité jusqu’à une décision et [la régression](../ML-Regression/README.md) examine l’effet des coûts sur le rendement prévu.
+Pour prolonger l’expérience, [la classification](../ML-Classification/README.md) suit une probabilité jusqu’à une décision et [la régression](../ML-Regression/README.md) examine l’effet des coûts sur le rendement prévu.
 
 **QC Cloud :** le projet `35168129` cité plus haut ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
 

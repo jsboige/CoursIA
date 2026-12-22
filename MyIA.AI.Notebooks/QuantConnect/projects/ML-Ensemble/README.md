@@ -37,6 +37,8 @@ Sur les trente titres demandés, SQ ne renvoie aucun cours. Les vingt-neuf autre
 
 L’unanimité donne le meilleur Sharpe des trois variantes. Elle réduit aussi l’exposition. Pour isoler le choix des titres, le carnet tire au hasard le même nombre de positions chaque jour dans le même univers. L’unanimité ne dépasse que sept des vingt tirages, la règle initiale neuf. Le verdict **`NO BEATS`** résume cette comparaison. Vingt tirages sur une liste fixe ne suffisent pas à établir une équivalence générale.
 
+**Verdict de recherche** (carnet) : **NO BEATS** — sur 29 titres et 2020-2025, l'ensemble obtient un Sharpe de 0,928 (taux sans risque nul) contre 0,975 pour SPY buy-and-hold. Il ne choisit pas mieux qu'un tirage au hasard des titres dans le même univers (médiane de 20 tirages : 0,950), et un portefeuille équipondéré des 29 titres fait aussi bien (0,943).
+
 <details>
 <summary>Vérifier la date des données dans LEAN</summary>
 
@@ -83,6 +85,6 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble"
 
 La simulation s’étend du 1er janvier 2018 au 1er janvier 2025 avec 100 000 dollars de capital initial sur marge. Pour retrouver le tableau, ouvrez le carnet dans QuantBook et conservez les mêmes dates pour les variantes et leurs témoins.
 
-**QC Cloud :** le projet `35167240` cité plus haut ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud. **Verdict de recherche** (carnet) : **NO BEATS** — sur 29 titres et 2020-2025, l'ensemble obtient un Sharpe de 0,928 (taux sans risque nul) contre 0,975 pour SPY buy-and-hold. Il ne choisit pas mieux qu'un tirage au hasard des titres dans le même univers (médiane de 20 tirages : 0,950), et un portefeuille équipondéré des 29 titres fait aussi bien (0,943).
+**QC Cloud :** le projet `35167240` cité plus haut ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
 
 [Retrouver les projets](../README.md) · [Étudier la prévision d’un rendement](../ML-Regression/README.md) · [Filtrer une décision déjà prise](../Corrective-AI/README.md)

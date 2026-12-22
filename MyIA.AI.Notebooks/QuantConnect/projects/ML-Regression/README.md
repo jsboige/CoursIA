@@ -3,7 +3,7 @@
 Ce projet LEAN estime chaque jour, avec une régression Ridge réentraînée le lundi, le rendement du lendemain de vingt grandes capitalisations américaines, puis achète au plus dix titres dont la prévision dépasse 0,5 %. Le [carnet de recherche](quantbook.ipynb) mesure l'effet des frais sur cette rotation quotidienne : la croissance annualisée passe de 5,5 % avant frais à 2,5 % après frais, et le carnet conclut `NO BEATS`.
 
 **Classe d'actifs :** Actions US (20 grandes capitalisations)
-**ID projet Cloud :** `35167238` d'après le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) (essai `regression-2018-2025-status25`)
+**ID projet Cloud :** `35167238` d'après le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) (essai `regression-2018-2025-status25`) — backtest Cloud : Sharpe −0,125, rendement annualisé 1,47 %, recul maximal 27,0 %, 9 754 ordres, verdict `BROKEN`
 
 ## Ce que coûtent cinq points de base
 
@@ -102,6 +102,6 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Regression"
 
 Le programme local couvre par défaut le début de 2018 au début de 2025. Son journal affiche le R² sur les données qui viennent de servir à l’ajustement. Pour retrouver les mesures hors échantillon ci-dessus, utilisez le protocole du carnet.
 
-**QC Cloud :** le projet `35167238` cité plus haut ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
+**QC Cloud :** le projet `35167238` cité plus haut (backtest Cloud : Sharpe −0,125, rendement annualisé 1,47 %, recul maximal 27,0 %, 9 754 ordres, verdict `BROKEN`) ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
 
 [Retrouver les projets](../README.md) · [Comparer avec une régression par arbres](../ML-XGBoost/README.md)
