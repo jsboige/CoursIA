@@ -4365,39 +4365,51 @@ probabilité est un multiple de $2^{-b}$. Alors :
 - $L(D\mid H) = -\sum_i c_i \log_2 p_i$ bits, où les $c_i$ sont les effectifs observés.
 
 Le paramètre `b` est un vrai choix de conception, et c'est lui que le MDL arbitre.",,,,,,,,a10d4b6a9c839bda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_04,code,fr,36900d16eb4f77ea,"def cout_modele(k, b):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_04,code,fr,32b8270a26c997da,"# Cout de description (L(H)) et cout d'encodage des donnees (L(D|H)) pour un
+# modele de probabilites quantifie sur b bits : le critere MDL retient le b
+# qui minimise le total des deux termes.
+def cout_modele(k, b):
     """"""Longueur de la description du modèle quantifié : k, puis k-1 probabilités à b bits.""""""
+    # k est code sur 8 bits, puis chacune des k-1 probabilites sur b bits.
     return 8 + (k - 1) * b
 
 
 def cout_donnees(compte, b):
     """"""Longueur d'encodage des données sous le modèle quantifié à b bits.""""""
+    # Frequences observees, puis version quantifiee sur b bits de chaque frequence.
     n = sum(compte.values())
     p = {s: c / n for s, c in compte.items()}
     q = {s: max(2 ** -b, round(v * 2 ** b) / 2 ** b) for s, v in p.items()}
+    # Les frequences quantifiees sont renormalisees pour sommer a 1.
     total = sum(q.values())
     q = {s: v / total for s, v in q.items()}
+    # Longueur codee = -sum c log2 q(s) : chaque symbole coute -log2 q(s) bits.
     return -sum(c * math.log2(q[s]) for s, c in compte.items())
 
 
+# Balayage de b sur 20 valeurs : on retient (b, L(H), L(D|H), total).
 LIGNES = []
 for b in range(1, 21):
     lh = cout_modele(len(compte), b)
     ld = cout_donnees(compte, b)
     LIGNES.append((b, lh, ld, lh + ld))
 
+# Tableau comparatif : le total minimal est marque par ""<- minimum"".
 print(f""{'b (bits)':>8} {'L(H)':>9} {'L(D|H)':>10} {'total':>10}"")
 for b, lh, ld, tot in LIGNES:
     marque = ""  <- minimum"" if tot == min(x[3] for x in LIGNES) else """"
     print(f""{b:>8} {lh:>9.1f} {ld:>10.1f} {tot:>10.1f}{marque}"")
 
+# Le critere MDL choisit le b qui minimise le total (ligne marquee ci-dessus).
 b_opt, _, _, l_min = min(LIGNES, key=lambda x: x[3])
 print(f""\nPrecision optimale au sens MDL : b* = {b_opt} bits, total {l_min:.1f} bits ""
       f""= {l_min / 8:.1f} octets pour {len(TRANCHE)} octets de donnees"")
+# Comparaison marginale entre b = 11 et b = 12 : un bit de plus coute 80 bits
+# de description mais ne fait gagner qu'environ 71 bits sur les donnees.
 lh11, ld11 = LIGNES[10][1], LIGNES[10][2]
 lh12, ld12 = LIGNES[11][1], LIGNES[11][2]
 print(f""Comparaison marginale 11 -> 12 : L(H) {lh12 - lh11:+.1f} bits, ""
-      f""L(D|H) {ld12 - ld11:+.2f} bits, total {(lh12 + ld12) - (lh11 + ld11):+.2f} bits"")",,,,,,,,36900d16eb4f77ea,,,,,,,,,,,,,,,
+      f""L(D|H) {ld12 - ld11:+.2f} bits, total {(lh12 + ld12) - (lh11 + ld11):+.2f} bits"")",,,,,,,,32b8270a26c997da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_05,markdown,fr,a8b51f0266cc76f0,"### Lecture.
 
 La colonne `L(D|H)` ne décroît pas régulièrement : elle **plafonne** d'abord, puis chute. Le
