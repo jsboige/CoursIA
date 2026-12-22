@@ -7,36 +7,23 @@
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
 #
 # Cellules non mesurées (motif relevé à la génération) :
+#   - c1: bannière d'environnement (versions) côté Python, non mesurée
 #   - c17_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33654, Tolerances, cellule 17) : sortie Python cellule 17 + invariants : 4.5928 bits/octet, H = 4.5704, ecart +0.0224, surcoût 367 bits (~46 par bloc) imprimés à l'identique, aller-retour exact vérifié par assert!
 #   - c17_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33654, Tolerances, cellule 17) : sortie Python cellule 17 + invariants : 4.5928 bits/octet, H = 4.5704, ecart +0.0224, surcoût 367 bits (~46 par bloc) imprimés à l'identique, aller-retour exact vérifié par assert!
 #   - c28_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33654, Tolerances, cellule 28) : sortie Python cellule 28 + invariants : 4.6152 bits/octet, ecart +0.0448, cas skew 0.0900 bits/symbole (H = 0.0808, Huffman = 1.0000) imprimés à l'identique, aller-retour exact vérifié par assert!
 #   - c28_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33654, Tolerances, cellule 28) : sortie Python cellule 28 + invariants : 4.6152 bits/octet, ecart +0.0448, cas skew 0.0900 bits/symbole (H = 0.0808, Huffman = 1.0000) imprimés à l'identique, aller-retour exact vérifié par assert!
-#   - c35: sortie riche côté Python (figure/HTML), non mesurée
+#   - c35: figure côté Python, 1 ligne(s) de son texte mesurée(s), 4 absente(s) ou différente(s) côté Rust : « Huffman canonique 4.5977 +0.0273 0.6 Mo/s »
 - name: "Compression-04-ANS"
   family: "SciencesCalcul/Informatique/Compression"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Rust.ipynb
   measures:
-    - id: c1_text
-      description: "Sortie de la cellule 1, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 1
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 1
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "La cellule C# 1 diffère du texte Python (ligne 1 : « Runtime 10.0.16 : rANS, cadre et tANS définis. » contre « Imports Python chargés. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"
       tolerance: 0
@@ -269,3 +256,18 @@
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 33 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(entropie\\ H\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.5704\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(entropie\\ H\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.5704\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
