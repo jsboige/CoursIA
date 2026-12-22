@@ -608,7 +608,14 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # sur l'arbre fusionne avec main le 03/12 (tete dfd42e65b25). Les deux
 # fichiers de test de la PR ne comptent pas dans la population : leur
 # dossier est couvert, donc le cliquet du dossier exclu ne les voit pas.
-CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 59, "items": 1017}
+# `SymbolicAI/Lean/scripts/tests` : `test_demo_manager.py` et
+# `test_notebook_utils.py` entrent sous le marqueur du dossier, et
+# `test_verify_lean.py` grandit (copies temporaires, zero reseau, rejoues
+# depuis le dossier Lean). Comme pour #29295, ce relevement ne pretend pas
+# ajouter une couverture CI : le dossier reste exclu tant que lean_dojo y
+# est exige. 59 + 2 = 61 fichiers, 1017 + 19 = 1036 items, mesure par cet
+# organe sur la branche.
+CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 61, "items": 1036}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
