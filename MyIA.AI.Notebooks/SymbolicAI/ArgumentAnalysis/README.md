@@ -98,7 +98,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 02b | Cartes Argumentum : [Python](Argumentation-02b-Argumentum-Cards-Python.ipynb) · [C#](Argumentation-02b-Argumentum-Cards-CSharp.ipynb) | Produire le deck imprimable du jeu Argumentum : chaque carte dérive mécaniquement d'une ligne de la taxonomie (nom, famille, description, exemple, liens transverses) et sert d'unité pédagogique et de référence pour entraîner un détecteur. C'est un carnet de production, qui consomme le socle ontologique sans ajouter de méthode de détection | Taxonomie chargée en 02 ; Matplotlib pour le rendu Python | Approfondissement |
+| 02b | Cartes Argumentum : [Python](Argumentation-02b-Argumentum-Cards-Python.ipynb) · [C#](Argumentation-02b-Argumentum-Cards-CSharp.ipynb) · [Rust](Argumentation-02b-Argumentum-Cards-Rust.ipynb) | Produire le deck imprimable du jeu Argumentum : chaque carte dérive mécaniquement d'une ligne de la taxonomie (nom, famille, description, exemple, liens transverses) et sert d'unité pédagogique et de référence pour entraîner un détecteur. C'est un carnet de production, qui consomme le socle ontologique sans ajouter de méthode de détection | Taxonomie chargée en 02 ; Matplotlib pour le rendu Python | Approfondissement |
 
 ### Autour de 03 — argumentation abstraite
 
