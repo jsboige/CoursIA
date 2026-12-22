@@ -80,7 +80,7 @@ Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebo
 
 ## Rust (carnets `-Rust`)
 
-Le kernel evcxr s'installe à l'identique sous Linux, macOS et Windows, une fois `rustup` en place :
+Sous Linux et macOS (sous Windows, l'outil `dlltool` peut manquer : voir [kernels-runtime.md](kernels-runtime.md#rust-notebooks-rust-via-evcxr)) :
 
 ```bash
 sudo apt install build-essential          # Debian/Ubuntu ; macOS : xcode-select --install
@@ -92,7 +92,7 @@ evcxr_jupyter --install
 jupyter kernelspec list | grep rust       # Vérification
 ```
 
-Les carnets qui emploient Z3, OR-Tools ou HiGHS lient en plus une bibliothèque native : la recette sans droits d'administrateur est dans [kernels-runtime.md](kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs).
+Quelques carnets demandent en plus une bibliothèque du système (Z3, OR-Tools, HiGHS, fontconfig) ou Java : les recettes sont dans [kernels-runtime.md](kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs).
 
 ## Packages système courants
 

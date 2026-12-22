@@ -284,7 +284,7 @@ Version mesurée sur ce siège : `20261104` (archive `llvm-mingw-20261104-ucrt-x
 
 ### Bibliothèques natives : Z3, OR-Tools, HiGHS
 
-La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléchargent et se compilent à la première cellule. Trois crates s'appuient sur une bibliothèque écrite en C++, et leur première cellule échoue si elle manque. Recettes mesurées le 2026-12-22 sous Ubuntu 24.04 ; une fois `build-essential` installé, celles de Z3 et d'OR-Tools ne demandent pas de droits d'administrateur :
+La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléchargent et se compilent à la première cellule. Quelques crates s'appuient sur une bibliothèque du système, ou sur Java, et leur carnet échoue si elle manque. Recettes mesurées le 2026-12-22 sous Ubuntu 24.04 ; une fois `build-essential` installé, celles de Z3 et d'OR-Tools ne demandent pas de droits d'administrateur :
 
 | Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
 |---|---|---|---|
@@ -292,6 +292,8 @@ La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléch
 | `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
 | `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
 | `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
+| `plotters` avec ses options par défaut | `Sudoku-18`, `18b` | `sudo apt install pkg-config libfontconfig1-dev` | ``The system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found`` |
+| `j4rs` | `Argumentation-00-Setup-Tweety-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
 
 **Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
 
@@ -314,7 +316,7 @@ jupyter lab
 
 Avec cette archive, `Sudoku-10` et `CSP-04` s'exécutent sans autre réglage. La variable `RUSTFLAGS='-Clink-arg=-lprotobuf'`, relevée avec l'archive `ubuntu-22.04`, ne sert que si l'édition de liens réclame `protobuf`.
 
-OR-Tools ne publie pas de binaires C++ pour Windows : passer par WSL. Le choix de l'option de la crate `z3` selon la chaîne de compilation, côté auteur d'un carnet, est décrit dans [rust-porting-spec.md, § 3 ter](rust-porting-spec.md#3-ter-la-crate-z3--la-feature-se-choisit-selon-le-toolchain).
+Cette recette n'a pas été essayée avec l'archive C++ d'OR-Tools pour Windows (Visual Studio 2022) : sous Windows, passer par WSL. Le choix de l'option de la crate `z3` selon la chaîne de compilation, côté auteur d'un carnet, est décrit dans [rust-porting-spec.md, § 3 ter](rust-porting-spec.md#3-ter-la-crate-z3--la-feature-se-choisit-selon-le-toolchain).
 
 ### Exécution
 
