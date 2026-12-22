@@ -9,7 +9,22 @@ est préservé comme provenance historique, et son registre de disposition vit i
 
 | Notebook | Verdict | Superseded by | Verdict recorded in |
 |---|---|---|---|
-| `05c-Moteurs-Vectoriels-Compares.ipynb` | OBSOLETE (fusion **#23588**) — comparatif de trois architectures de stockage vectoriel sur un corpus **propre à ce carnet** ; archivé pour que la comparaison et le corpus ne fasse plus qu'un, dans le carnet fusionné | [`../05b-Stockage-Vectoriel-Serveur.ipynb`](../05b-Stockage-Vectoriel-Serveur.ipynb) (carnet canonique, sections 3 à 8) | Issue #23588 (corps + critères d'acceptation) ; la PR de fusion qui la livre ; ce registre |
+| `RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb` | OBSOLETE (fusion **#23588**) — comparatif de trois architectures de stockage vectoriel sur un corpus **propre à ce carnet** ; archivé pour que la comparaison et le corpus ne fasse plus qu'un, dans le carnet fusionné | [`../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`](../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) (carnet canonique, sections 3 à 8) | Issue #23588 (corps + critères d'acceptation) ; la PR de fusion qui la livre ; ce registre |
+
+**Renommage au canon (2026-12-14, #31804).** Les deux carnets que nomme la ligne ci-dessus ont
+été renommés au format de série par `git mv` pur, le préfixe `RAG-` et le suffixe `-Python` ajoutés
+à leur nom d'alors : le carnet archivé (alors `05c-Moteurs-Vectoriels-Compares`) devient
+`RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb`, et son successeur (alors
+`05b-Stockage-Vectoriel-Serveur`) devient `RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`. La
+table complète ancien → nouveau est le registre de renommage
+`docs/reference/rename-ledger.d/2026-12-14-31804-rag-canon.tsv`. Le renommage n'a pas touché le contenu
+du carnet archivé (même blob `211d9226b58c` avant et après). La préservation byte pour byte
+annoncée pour ce fichier était toutefois **déjà caduque avant le renommage** : la frappe
+d'identifiants stables de la série (`cbdb859ad92`) y a ajouté `metadata.coursia.id`, et le fichier
+vaut désormais
+`sha256 = 70f8854b80b008352e1f2ab2ff7fb6df00eaadd5f287eecbff97b4ad375e9d2b`. Le constat
+`caae8ad9ebf3…` du 2026-10-30 reste le fait de cette date, et les mentions datées plus bas gardent
+les noms d'alors.
 
 ## Disposition par section
 
@@ -30,10 +45,11 @@ archivage, la disposition équivalente vit ici : chaque bloc de contenu est reli
 
 ## Vérifications faites à la mise au standard (2026-10-30)
 
-- **Préservation byte-exacte** — `sha256(05c-Moteurs-Vectoriels-Compares.ipynb)` =
+- **Préservation byte-exacte** — empreinte `sha256` du carnet archivé (nommé alors `05c-Moteurs-Vectoriels-Compares`) =
   `caae8ad9ebf3400af45d675d9cb4df31ac07687aa0bd5276451777265b8915fd`, identique au blob de `main`
   au moment du déplacement ; le fichier n'a reçu ni en-tête, ni réécriture, ni réexécution.
-- **Successeur nommé et présent** — `../05b-Stockage-Vectoriel-Serveur.ipynb` existe sur la branche
+- **Successeur nommé et présent** — le carnet fusionné, nommé aujourd'hui
+  `../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`, existe sur la branche
   de la fusion, avec ses cellules de code **exécutées et leurs sorties réelles** (C.2).
 - **Références maintenues à la main** — quatre points pointaient vers `05c` hors artefacts
   générés (le README de la série, la barre de navigation du carnet 06, la navigation du carnet 03b
@@ -41,7 +57,7 @@ archivage, la disposition équivalente vit ici : chaque bloc de contenu est reli
   de la série, la navigation du carnet 03b et la clé de la base ; le carnet fusionné ne cite plus
   `05c` que pour nommer sa provenance. **Le quatrième, la barre de navigation du carnet 06,
   conserve volontairement une entrée `05c (archive)`** pointée sur
-  `_archive/05c-Moteurs-Vectoriels-Compares.ipynb` : retirer cette entrée ferait perdre au
+  `_archive/RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb` : retirer cette entrée ferait perdre au
   lecteur le chemin vers la comparaison des moteurs (le lien « next » de la série), et le garde
   « No markdown content loss in changed notebooks » la relèverait. Ce pointeur vise la copie
   archivée, qui préserve le contenu byte-exact — ce n'est pas une référence résiduelle à un

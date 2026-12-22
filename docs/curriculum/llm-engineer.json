@@ -5,8 +5,8 @@
       "id": "fondations-texte",
       "description": "Fondations du texte modelise : tokenisation (BPE, tiktoken) et embeddings (representation vectorielle d'un token, puis d'un document). Avant tout appel de modele ou RAG, l'ingenieur doit savoir comment son texte est decoupe et represente.",
       "notebooks": [
-        "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb"
+        "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb"
       ]
     },
     {
@@ -31,11 +31,11 @@
         "fondations-texte"
       ],
       "notebooks": [
-        "GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/05b-Stockage-Vectoriel-Serveur.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb"
+        "GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb"
       ]
     },
     {
@@ -62,8 +62,8 @@
         "GenAI/Texte/13_Agentic_Orchestration.ipynb",
         "GenAI/Texte/14_Persistent_Memory.ipynb",
         "GenAI/Texte/14b_Paginated_Memory-Python.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/06-KernelMemory-InProcess.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb"
+        "GenAI/RAG-et-Memoire-Semantique/RAG-06-KernelMemory-InProcess-CSharp.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb"
       ]
     },
     {
@@ -136,7 +136,7 @@
       "description": "Detour multimodal (KernelMemory multimodal) : un LLM ne sert pas que du texte. Le parcours principal reste textuel ; un apprenant qui veut la voie vision/audio prend ce detour.",
       "branch": "agents-memoire",
       "notebooks": [
-        "GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb"
+        "GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb"
       ]
     },
     {
