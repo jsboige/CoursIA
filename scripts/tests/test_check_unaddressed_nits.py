@@ -4550,7 +4550,7 @@ def test_13938_comment_only_avec_rien_de_bloquant_passe():
         "[Hermes] COMMENT_WITH_CONCERNS — vérifié en local (checkout de la "
         "branche), pas juste lu le diff :\n"
         "- Cibles réelles des 3 liens ajoutés au README : `tutorials/README.md`, "
-        "`shared/helpers/README.md`, `_research/Research-02-e2e-quant-validation-Python.ipynb`.\n"
+        "`shared/helpers/README.md`, `_research/e2e_quant_validation.ipynb`.\n"
         "- Nav relative corrigée, scope clean, security scan néant.\n"
         "Delta +18/-2.\n"
         "Rien de bloquant. (contrainte token : COMMENT only)"
