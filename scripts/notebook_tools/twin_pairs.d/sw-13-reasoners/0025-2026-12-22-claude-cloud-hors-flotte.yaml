@@ -1,12 +1,13 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 20c0483c7cb4e89f0d7db165a345a081b5f37713
+python_sha: 129e393059facdb5ab9f6d5fe1b27854197a0005
 csharp_sha: adda25687dee0188e59134faf571fbae738d03b8
-content_python_sha: 40bc9b22950c62b290efd7ae6552646baf0ba3fb5d086b06548c170384d90507
+content_python_sha: f3f3bbf4342034026055ebcca905c1124c8a6b8a706a278608780cb2fe884e90
 content_csharp_sha: 181ae4de839165b14954894a1bc3a4e8ccc0ca5419e06483e9f274025f58d79f
 rust_sha: 1dd2b54abdde75de6a2d219e74c5512c4cd92d9f
 content_rust_sha: 18fbb9a14b38a7837ea44ce192014650643dcbadef25bf0390e8c67af0997f2a
-reason: 'SW-13 Python : suffixe .exe du Java de jdk4py reserve a Windows, re-execution
-  sous Linux ; memes comptes de triplets, prose des durees ramenee a l''ordre de grandeur.
+reason: 'SW-13 Python : suffixe .exe du Java de jdk4py reserve a Windows, commentaire
+  du graphique accorde aux trois barres, squelettes des exercices 4 a 6 sans solution,
+  liens et renvois corriges, re-execution sous Linux ; memes comptes de triplets.
   Cotes C# et Rust inchanges.'
 audit_kind: manual
