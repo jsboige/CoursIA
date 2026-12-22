@@ -8,6 +8,7 @@ verifies manuellement, cf. acceptance #33379).
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -74,15 +75,50 @@ def test_link_target_normalization_strips_anchor_and_dot_slash():
     assert mod._norm_link_target("mailto:a@b.c") is None
 
 
+def test_link_target_resolved_from_source_dir():
+    assert mod._norm_link_target("Guide.md", "series/README.md") == "series/Guide.md"
+    assert mod._norm_link_target("../Guide.md", "series/sub/README.md") == "series/Guide.md"
+    assert mod._norm_link_target("./Guide.md", "README.md") == "Guide.md"
+    assert mod._norm_link_target("https://example.invalid/x", "series/README.md") == "https://example.invalid/x"
+
+
 def test_bare_notebook_name_distinct_from_long_name():
     """Le nom nu n'est pas couvert par le nom long (temoin Aspire #33249)."""
     base = mod.inventory(_read("notebook_base.md"))
     head = mod.inventory(_read("notebook_head.md"))
+    long_name = "SemanticKernel-04-Filters-Observability-Python.ipynb"
+    assert long_name in [i.key for i in base.by_class("carnet")]
+    assert long_name in [i.key for i in head.by_class("carnet")]
     removed = mod.removed_items(base, head)
     assert [i.key for i in removed if i.cls == "carnet"] == ["04-Filters-Observability.ipynb"]
     # Et la forme longue, presente des deux cotes, n'est pas un retrait.
-    assert all(i.key != "SemanticKernel-04-Filters-Observability-Python.ipynb"
-               for i in removed)
+    assert all(i.key != long_name for i in removed)
+
+
+def test_notebook_regex_accepts_relative_prefixes_and_keeps_boundary():
+    inv = mod.inventory("| `../X/Nom.ipynb` | `My-Nom.ipynb` |\n", "README.md")
+    assert [i.key for i in inv.by_class("carnet")] == ["Nom.ipynb", "My-Nom.ipynb"]
+    bare = mod.Item("carnet", "Nom.ipynb", "Nom.ipynb", "Nom.ipynb")
+    assert mod._line_accepts(bare, "voir ../X/Nom.ipynb", "README.md")
+    assert not mod._line_accepts(bare, "voir My-Nom.ipynb", "README.md")
+
+
+def test_exercise_headings_au_pluriel_sont_bloquantes():
+    inv = mod.inventory(
+        "# Doc\n\n## Exercices\n\n## Checklists\n\n## Demarrage rapide\n",
+        "README.md")
+    assert [i.value for i in inv.by_class("titre_exercice")] == [
+        "Exercices", "Checklists", "Demarrage rapide"]
+
+
+def test_heading_regex_ne_retire_les_dieses_que_precedes_d_un_espace():
+    inv = mod.inventory("## C##\n\n## Titre ##\n", "README.md")
+    assert [i.value for i in inv.by_class("titre")] == ["C##", "Titre"]
+
+
+def test_inventory_ignore_les_blocs_de_code_vides():
+    inv = mod.inventory("```bash\n\n   \n```\n", "README.md")
+    assert inv.by_class("bloc_code") == []
 
 
 def test_removed_items_empty_when_head_grows():
@@ -99,7 +135,7 @@ def _fake_hits(items, tree: dict[str, str], source_path: str):
         for path, text in sorted(tree.items()):
             if path == source_path:
                 continue
-            if any(mod._line_accepts(item, line) for line in text.splitlines()):
+            if any(mod._line_accepts(item, line, path) for line in text.splitlines()):
                 hits.append(path)
         out.append(hits)
     return out
@@ -119,8 +155,8 @@ def test_classify_perdu_when_absent_elsewhere():
 
 
 def test_classify_deplace_when_moved_to_annexe():
-    base = mod.inventory(_read("deplace_base.md"))
-    head = mod.inventory(_read("deplace_head.md"))
+    base = mod.inventory(_read("deplace_base.md"), "README.md")
+    head = mod.inventory(_read("deplace_head.md"), "README.md")
     tree = {"Annexe.md": _read("deplace_annexe_head.md")}
     removed = mod.removed_items(base, head)
     verdicts = mod.classify_removed(
@@ -128,6 +164,33 @@ def test_classify_deplace_when_moved_to_annexe():
     assert verdicts
     assert all(v["verdict"] == "DEPLACE" and v["deplace_vers"] == "Annexe.md"
                for v in verdicts)
+
+
+def test_classify_deplace_ligne_tableau_avec_majuscules():
+    base = mod.inventory(
+        "| Critere | Seuil |\n|---|---|\n| Couverture | 90 % |\n", "README.md")
+    tree = {"Annexe.md": "| Critere | Seuil |\n|---|---|\n| Couverture | 90 % |\n"}
+    removed = mod.removed_items(base, mod.Inventory())
+    verdicts = mod.classify_removed(
+        removed, _fake_hits(removed, tree, "README.md"))
+    assert any(v["classe"] == "ligne_tableau" for v in verdicts)
+    assert all(v["verdict"] == "DEPLACE" and v["deplace_vers"] == "Annexe.md"
+               for v in verdicts)
+
+
+def test_ipynb_line_decodes_heading_and_code_line():
+    base = mod.inventory(
+        "## Exercice 2 — Creer un assistant\n\n```bash\npython x.py --help\n```\n",
+        "README.md")
+    heading = next(i for i in base.by_class("titre_exercice")
+                   if i.value == "Exercice 2 — Creer un assistant")
+    block = base.by_class("bloc_code")[0]
+    assert mod._line_accepts(
+        heading, '    "## Exercice 2 — Creer un assistant\\n",', "Carnet.ipynb")
+    assert mod._line_accepts(
+        block, '    "python x.py --help\\n",', "Carnet.ipynb")
+    assert not mod._line_accepts(
+        heading, '    "## Exercice 2 — Creer un assistant\\n",', "README.md")
 
 
 # ---------------------------------------------------------------------------
@@ -212,3 +275,108 @@ def test_e2e_ref_inconnue_exit_2(tmp_path):
     _commit(repo, {"README.md": "# Vide\n"}, "base")
     result = _run_organ(repo, "--commit", "0" * 40)
     assert result.returncode == 2
+
+
+def test_e2e_pr_fetche_la_ref_pull(tmp_path):
+    source = _init_repo(tmp_path)
+    _commit(source, {"README.md": _read("perte_exercices_base.md")}, "base")
+    remote = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)],
+                   check=True)
+    _git(source, "remote", "add", "origin", str(remote))
+    _git(source, "push", "-q", "origin", "main:refs/heads/main")
+    _commit(source, {"README.md": _read("perte_exercices_head.md")}, "reecriture")
+    _git(source, "push", "-q", "origin", "HEAD:refs/pull/42/head")
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(remote), str(clone)], check=True)
+    absent = subprocess.run(
+        ["git", "-C", str(clone), "show-ref", "--verify", "--quiet",
+         "refs/pull/42/head"], check=False)
+    assert absent.returncode != 0
+    result = _run_organ(clone, "--pr", "42")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "PERDU [titre_exercice] Exercice 1" in result.stdout
+
+
+def test_e2e_perte_section_exercices_pluriel_exit_1(tmp_path):
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"README.md": "# Doc\n\n## Exercices\n\nFaites ceci.\n"}, "base")
+    head = _commit(repo, {"README.md": "# Doc\n\nVersion courte.\n"}, "perte")
+    result = _run_organ(repo, "--commit", head)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "PERDU [titre_exercice] Exercices" in result.stdout
+
+
+def test_e2e_deplacement_vers_carnet_ipynb_exit_0(tmp_path):
+    repo = _init_repo(tmp_path)
+    base_md = (
+        "# Serie\n\n"
+        "## Exercice 2 — Creer un assistant\n\n"
+        "```bash\n"
+        'print("bonjour")\n'
+        "```\n")
+    head_md = "# Serie\n\nLe contenu vit dans le carnet.\n"
+    notebook = json.dumps({
+        "cells": [
+            {"cell_type": "markdown", "metadata": {}, "source": [
+                "## Exercice 2 — Creer un assistant\n"]},
+            {"cell_type": "code", "execution_count": None, "metadata": {},
+             "outputs": [], "source": [
+                'print("bonjour")\n']},
+        ],
+        "metadata": {}, "nbformat": 4, "nbformat_minor": 5,
+    }, ensure_ascii=False, indent=1) + "\n"
+    _commit(repo, {"README.md": base_md}, "base")
+    head = _commit(repo, {"README.md": head_md, "Carnet.ipynb": notebook},
+                   "deplace")
+    result = _run_organ(repo, "--commit", head)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert ("DEPLACE [titre_exercice] Exercice 2 — Creer un assistant"
+            " -> Carnet.ipynb") in result.stdout
+    assert 'DEPLACE [bloc_code] print("bonjour") -> Carnet.ipynb' in result.stdout
+
+
+def test_e2e_lien_resolu_depuis_le_dossier_du_fichier(tmp_path):
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"series/README.md": "# Serie\n\n[Guide](Guide.md)\n"}, "base")
+    head = _commit(repo, {
+        "series/README.md": "# Serie\n\nPlus de lien.\n",
+        "series/sub/README.md": "# Sous\n\n[Guide](../Guide.md)\n",
+    }, "deplace")
+    result = _run_organ(repo, "--commit", head)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "DEPLACE [lien] Guide.md -> series/sub/README.md" in result.stdout
+
+
+def test_e2e_lien_absent_n_est_pas_masque_par_un_autre_fichier(tmp_path):
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"series/README.md": "# Serie\n\n[Accueil](../README.md)\n"},
+            "base")
+    head = _commit(repo, {
+        "series/README.md": "# Serie\n\nPlus de lien.\n",
+        "series/sub/README.md": "# Sous\n\n[Parent](../README.md)\n",
+    }, "perte")
+    result = _run_organ(repo, "--commit", head)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "PERDU [lien] ../README.md" in result.stdout
+    assert "DEPLACE [lien] ../README.md" not in result.stdout
+
+
+def test_e2e_titre_change_de_niveau_dans_le_meme_readme_exit_0(tmp_path):
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"README.md": "# Serie\n\n## Exercice 1 — Premier pas\n\nTexte.\n"},
+            "base")
+    head = _commit(repo, {
+        "README.md": "# Serie\n\n### Exercice 1 — Premier pas\n\nTexte.\n",
+    }, "niveau")
+    result = _run_organ(repo, "--commit", head)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "PERDU [titre_exercice]" not in result.stdout
+
+
+def test_search_items_leve_input_error_si_git_grep_echoue(tmp_path):
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"README.md": "# Doc\n"}, "base")
+    item = mod.Item("titre", "Doc", "1:doc", "doc")
+    with pytest.raises(mod.InputError):
+        mod.search_items(repo, "refs/inconnue/head", [item], "README.md")

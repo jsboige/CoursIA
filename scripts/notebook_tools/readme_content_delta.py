@@ -14,7 +14,7 @@ quatre exercices disparus.
 La longueur n'est pas le critere : un README long est accepte s'il est
 stratifie. Le critere est la **conservation** : tout element qui sort d'un
 README va quelque part (README enfant, annexe, carnet) ou sa disparition est
-motivene. Cet organe rend cet inventaire mesurable : pour chaque element
+motivee. Cet organe rend cet inventaire mesurable : pour chaque element
 retire d'un README, il cherche s'il reapparait dans la revision de tete,
 ailleurs dans le depot, et rend le verdict `DEPLACE <chemin>` ou `PERDU`.
 
@@ -73,6 +73,7 @@ import posixpath
 import re
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -81,15 +82,18 @@ from typing import Iterable
 # Classes bloquantes : un PERDU de ces classes fait sortir en 1.
 BLOCKING_CLASSES = frozenset({"titre_exercice", "bloc_code", "lien", "carnet"})
 
-_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 _FENCE_RE = re.compile(r"^\s*(```+|~~~+)(.*)$")
 _LINK_RE = re.compile(r"\[[^\]]*\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+\"[^\"]*\")?\s*\)")
-_NOTEBOOK_RE = re.compile(r"(?<![\w\-./])([\w\-]+(?:/[\w\-]+)*\.ipynb)")
+_NOTEBOOK_RE = re.compile(
+    r"(?<![\w\-.])((?:\.\.?/)*[\w\-]+(?:/[\w\-]+)*\.ipynb)(?!\w)")
 _TABLE_SEP_RE = re.compile(r"^\s*\|?[\s:|-]+\|?\s*$")
 _NUMBER_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*%|\b\d[\d\s]*\d\b")
-_EXERCISE_WORDS = (
-    "exercice", "checklist", "prerequis", "demarrage", "demarrer",
+_EXERCISE_PATTERNS = (
+    r"exercices?", r"checklists?", r"prerequis", r"demarr\w*",
 )
+_EXERCISE_RES = tuple(re.compile(rf"\b{p}\b") for p in _EXERCISE_PATTERNS)
+_JSON_STRING_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
 _README_BASENAME_RE = re.compile(r"^README.*\.md$", re.IGNORECASE)
 
 
@@ -107,13 +111,16 @@ def _strip_accents(text: str) -> str:
 def _is_exercise_heading(normalized: str) -> bool:
     """Titre d'exercice : mot cle present dans le texte normalise (sans accents)."""
     flat = _strip_accents(normalized)
-    return any(re.search(rf"\b{re.escape(w)}\b", flat) for w in _EXERCISE_WORDS)
+    return any(rx.search(flat) for rx in _EXERCISE_RES)
 
 
-def _norm_link_target(raw: str) -> str | None:
+def _norm_link_target(raw: str, source_path: str = "") -> str | None:
     """Cible canonique d'un lien, ou None si la cible n'est pas inventoriable.
 
-    Ancre retiree, forme `<...>` depliee, chemin normalise lexicalement.
+    Ancre retiree, forme `<...>` depliee. Une cible relative est resolue
+    depuis le dossier du fichier qui porte le lien (`source_path`), puis
+    normalisee : deux fichiers a des profondeurs differentes qui visent le
+    meme fichier rendent le meme chemin depuis la racine du depot.
     Les ancres pures (`#section`) et `mailto:` ne portent pas de contenu
     externe a conserver : elles sont exclues de l'inventaire.
     """
@@ -127,7 +134,28 @@ def _norm_link_target(raw: str) -> str | None:
         return None
     if "://" in path:
         return path
+    base = posixpath.dirname(source_path)
+    if base:
+        path = posixpath.join(base, path)
     return posixpath.normpath(path)
+
+
+def _link_search_needle(raw: str) -> str:
+    """Aiguille `git grep` d'un lien : son dernier segment (ou l'URL entiere).
+
+    La cible d'un lien deplace change de prefixe relatif (`Guide.md` devient
+    `../Guide.md`) : seule la fin du chemin est commune a toutes ses formes.
+    """
+    target = raw.strip()
+    if target.startswith("<") and target.endswith(">"):
+        target = target[1:-1].strip()
+    path = target.split("#", 1)[0].strip()
+    if "://" in path:
+        return path
+    base = posixpath.basename(path)
+    if base and base not in (".", ".."):
+        return base
+    return path or raw
 
 
 def _split_fenced(text: str) -> tuple[list[str], list[list[str]]]:
@@ -192,8 +220,12 @@ class Inventory:
         return [i for i in self.items if i.cls == cls]
 
 
-def inventory(text: str) -> Inventory:
-    """Inventorier les elements conservables d'un README."""
+def inventory(text: str, source_path: str = "") -> Inventory:
+    """Inventorier les elements conservables d'un README.
+
+    `source_path` (chemin du README dans le depot) sert a resoudre les cibles
+    de liens relatives depuis son dossier.
+    """
     prose_lines, blocks = _split_fenced(text)
     inv = Inventory()
     for line in prose_lines:
@@ -211,21 +243,24 @@ def inventory(text: str) -> Inventory:
             inv.items.append(Item("ligne_tableau", stripped, norm, norm[:40]))
     for line in prose_lines:
         for m in _LINK_RE.finditer(line):
-            target = _norm_link_target(m.group(1))
+            target = _norm_link_target(m.group(1), source_path)
             if target is not None:
-                inv.items.append(Item("lien", m.group(1), target, target))
+                inv.items.append(Item("lien", m.group(1), target,
+                                      _link_search_needle(m.group(1))))
         for m in _NOTEBOOK_RE.finditer(line):
-            inv.items.append(Item("carnet", m.group(1), m.group(1), m.group(1)))
+            name = posixpath.basename(m.group(1))
+            inv.items.append(Item("carnet", m.group(1), name, name))
         for m in _NUMBER_RE.finditer(line):
             token = m.group(0).strip()
             digits = re.sub(r"\D", "", token)
             if len(digits) >= 3 or "%" in token:
                 inv.items.append(Item("nombre", token, token, token))
     for block in blocks:
-        fp = _code_fingerprint(block)
-        if fp:
-            inv.items.append(Item("bloc_code", _first_significant_line(block),
-                                  fp, _first_significant_line(block)))
+        first = _first_significant_line(block)
+        if not first:
+            continue
+        inv.items.append(Item("bloc_code", first,
+                              _code_fingerprint(block), first))
     return inv
 
 
@@ -254,24 +289,47 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
     partiel, un grep par element retelechargeait l'arbre a chaque appel
     (mesure 21/12 : le temoin 32b5559e3 n'avait pas termine apres 120 s).
     La prefiltre est insensible a la casse (les aiguilles de titres sont
-    casefold) ; `_line_accepts` re-verifie ensuite strictement, classe par
-    classe. Retourne une liste parallele a `items` (chemins tries, uniques).
+    casefold) ; chaque aiguille est aussi cherchee sous sa forme echappee
+    JSON (guillemets, accents `\\uXXXX`) pour atteindre les `.ipynb`.
+    `_line_accepts` re-verifie ensuite strictement, classe par classe.
+    Retourne une liste parallele a `items` (chemins tries, uniques).
     """
     results: list[list[str]] = [[] for _ in items]
     needles = [i.needle for i in items if i.needle]
     if not needles:
         return results
-    args = ["git", "-C", str(repo), "grep", "-n", "-F", "-i"]
+    patterns: list[str] = []
     for needle in needles:
-        args += ["-e", needle]
-    args += [head_ref, "--", ".", f":(exclude){source_path}"]
+        for form in (needle,
+                     json.dumps(needle, ensure_ascii=False)[1:-1],
+                     json.dumps(needle, ensure_ascii=True)[1:-1]):
+            if form and form not in patterns:
+                patterns.append(form)
+    pattern_file: Path | None = None
     try:
-        out = subprocess.run(args, capture_output=True, text=True,
-                             encoding="utf-8", errors="replace", check=False)
-    except (FileNotFoundError, OSError):
-        return results
+        with tempfile.NamedTemporaryFile(
+                "w", encoding="utf-8", suffix=".txt", delete=False,
+                newline="\n") as handle:
+            pattern_file = Path(handle.name)
+            handle.write("\n".join(patterns) + "\n")
+        args = ["git", "-C", str(repo), "grep", "-n", "-F", "-i",
+                "-f", str(pattern_file), head_ref, "--", ".",
+                f":(exclude){source_path}"]
+        try:
+            out = subprocess.run(args, capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", check=False)
+        except (FileNotFoundError, OSError) as exc:
+            raise InputError(f"git grep indisponible : {exc}") from exc
+    finally:
+        if pattern_file is not None:
+            try:
+                pattern_file.unlink()
+            except OSError:
+                pass
     if out.returncode not in (0, 1):
-        return results
+        raise InputError(
+            f"git grep en erreur (code {out.returncode}) : "
+            f"{out.stderr.strip()[:200]}")
     for raw in out.stdout.splitlines():
         parts = raw.split(":", 3)
         if len(parts) == 4:
@@ -280,30 +338,57 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
             path, _lineno, line = parts
         else:
             continue
+        texts = _ipynb_texts(line) if path.endswith(".ipynb") else [line]
         for idx, item in enumerate(items):
-            if item.needle and _line_accepts(item, line) and path not in results[idx]:
+            if not item.needle or path in results[idx]:
+                continue
+            if any(_accepts_text(item, text, path) for text in texts):
                 results[idx].append(path)
     return [sorted(h) for h in results]
 
 
-def _line_accepts(item: Item, line: str) -> bool:
-    """Un hit de `git grep -F` est-il reellement cet element ? (stricte par classe)."""
+def _ipynb_texts(line: str) -> list[str]:
+    """Textes candidats d'une ligne JSON de carnet : ses chaines JSON decodees.
+
+    Dans un `.ipynb`, `git grep` rend une ligne JSON (`"## Exercice 1\\n",`) :
+    le titre ou la ligne de code y est echappee. On decode chaque litteral de
+    chaine avant l'acceptance, en repli sur la ligne brute.
+    """
+    out: list[str] = []
+    for token in _JSON_STRING_RE.findall(line):
+        try:
+            value = json.loads(token)
+        except ValueError:
+            continue
+        if isinstance(value, str):
+            out.extend(value.splitlines() or [""])
+    return out or [line]
+
+
+def _accepts_text(item: Item, line: str, path: str) -> bool:
+    """Un texte de ligne accepte-t-il cet element ? (stricte par classe)."""
     if item.cls in ("titre", "titre_exercice"):
         m = _HEADING_RE.match(line.strip())
         return bool(m) and _norm_ws(m.group(2)) == item.needle
     if item.cls == "lien":
-        return any(_norm_link_target(m.group(1)) == item.needle
+        return any(_norm_link_target(m.group(1), path) == item.key
                    for m in _LINK_RE.finditer(line))
     if item.cls == "carnet":
-        return bool(re.search(rf"(?<![\w\-./]){re.escape(item.needle)}(?!\w)",
+        return bool(re.search(rf"(?<![\w\-.]){re.escape(item.needle)}(?!\w)",
                               line))
     if item.cls == "bloc_code":
         return line.strip() == item.needle
     if item.cls == "ligne_tableau":
-        return item.needle in line
+        return item.needle in _norm_ws(line)
     if item.cls == "nombre":
         return item.needle in line
     return False
+
+
+def _line_accepts(item: Item, line: str, path: str = "") -> bool:
+    """Un hit de `git grep -F` est-il reellement cet element ? (stricte par classe)."""
+    texts = _ipynb_texts(line) if path.endswith(".ipynb") else [line]
+    return any(_accepts_text(item, text, path) for text in texts)
 
 
 def classify_removed(items: Iterable[Item], hits_by_item: list[list[str]]) -> list[dict]:
@@ -362,7 +447,8 @@ def resolve_revisions(repo: Path, *, pr: int | None, commit: str | None,
     if pr is not None:
         head_ref = f"refs/pull/{pr}/head"
         if not _ref_resolves(repo, head_ref):
-            fetched = _git(repo, "fetch", "--quiet", "origin", f"pull/{pr}/head")
+            fetched = _git(repo, "fetch", "--quiet", "origin",
+                           f"+pull/{pr}/head:{head_ref}")
             if fetched.returncode != 0 or not _ref_resolves(repo, head_ref):
                 raise InputError(f"tete de PR #{pr} introuvable (fetch echoue)")
         if _ref_resolves(repo, "origin/main"):
@@ -433,9 +519,18 @@ def analyze(repo: Path, base: str, head: str) -> dict:
         head_text = (_read_at_ref(repo, head, change.new_path)
                      if change.new_path else None)
         # Ajout : rien a perdre. Suppression : tout est retire.
-        base_inv = inventory(base_text) if base_text is not None else Inventory()
-        head_inv = inventory(head_text) if head_text is not None else Inventory()
+        base_inv = (inventory(base_text, change.old_path or "")
+                    if base_text is not None else Inventory())
+        head_inv = (inventory(head_text, change.new_path or "")
+                    if head_text is not None else Inventory())
         removed = removed_items(base_inv, head_inv)
+        # Un titre conserve dans le meme README a un autre niveau n'est pas
+        # perdu (la cle porte le niveau, la recherche externe exclut la source).
+        head_headings = {i.needle for i in head_inv.items
+                         if i.cls in ("titre", "titre_exercice")}
+        removed = [i for i in removed
+                   if not (i.cls in ("titre", "titre_exercice")
+                           and i.needle in head_headings)]
         verdicts = classify_removed(
             removed, search_items(repo, head, removed, source_path))
         lost = [v for v in verdicts if v["verdict"] == "PERDU"]
