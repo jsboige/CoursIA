@@ -3346,6 +3346,23 @@ def test_timeout_clause_is_reachable_from_a_fetched_check(monkeypatch):
     assert "never concluded" not in msg
 
 
+@pytest.mark.parametrize("etat, retenue", [("success", False), ("failure", True)])
+def test_le_lot_vert_remplace_une_jambe_annulee(monkeypatch, etat, retenue):
+    """#25510 : le chemin reel, de la lecture au verdict."""
+    base = _fake_check_api()
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        return {"statuses": [{"context": "Lot (tests mutualises)", "state": etat, "id": 9,
+                              "created_at": "2026-09-12T15:00:00Z",
+                              "updated_at": "2026-09-12T15:00:00Z"}]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad) is retenue
+
+
 # --- #17031 : un `cancelled` de SUPERSESSION n'est pas un verdict -------------
 #
 # PR #17031, mesure du 2026-09-21. Deux livraisons `pull_request` a 2 s

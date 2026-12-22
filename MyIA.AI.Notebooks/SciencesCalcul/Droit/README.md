@@ -130,6 +130,10 @@ Le troisième exercice propose une propriété générale. Vérifier l'inégalit
 
 D'autres limites exigent de revenir aux sources. La durée totale englobe les renouvellements sans contrôler leur nombre maximal au titre de L. 1243-13. Les changements de salarié, les accords de branche effectivement applicables et la jurisprudence sur la requalification restent en dehors du modèle.
 
+### Lire un dossier sous un indice nouveau — Révision pénale
+
+Le carnet [Droit-04](Droit-04-Reouverture-Revision-Probatoire-Python.ipynb) applique le même contrat des cinq points à un autre terrain : la révision d'une condamnation définitive, ouverte par l'article 622 du code de procédure pénale lorsqu'un fait nouveau ou un élément inconnu de la juridiction au jour du procès fait naître un doute sur la culpabilité. On y suit une affaire fictive, chiffrée en cotes et en facteurs de vraisemblance : un indice peut exclure, fragiliser une pièce existante ou ne rien changer. Les contrôles sont un recalcul en arithmétique exacte, un dénombrement et deux énumérations exhaustives ; le contre-témoin est l'erreur du procureur, reproduite puis corrigée. Une recherche en fichier montre l'effet de sélection d'une concordance. Les chiffres d'activité cités viennent du Rapport annuel 2025 de la Cour de cassation.
+
 ## Sources et licences
 
 Les carnets citent les articles par numéro. Ils indiquent une consultation le 3 décembre 2026 du [miroir de la base LEGI](https://github.com/lexifina/france-law), qui annonce un droit consolidé au 17 novembre 2026. Pour la construction datée du 28 octobre, le fichier `REPRODUCE.md` de cette source signale que les vérifications internes n'ont pas été relancées. Les données LEGI relèvent de la Licence Ouverte 2.0 d'Etalab et les outils du miroir de la licence MIT.

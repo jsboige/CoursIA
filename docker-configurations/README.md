@@ -16,7 +16,7 @@ Configurations Docker pour les services GenAI sur po-2023 : la table « Services
 
 | Service | Modele | VRAM | Port | Cloud URL | Docker |
 |---------|--------|------|------|-----------|--------|
-| [comfyui-qwen](services/comfyui-qwen/) | qwen_image_edit_2509 | ~16GB | 8188 | https://qwen-image-edit.myia.io | comfyui-qwen |
+| [comfyui-qwen](services/comfyui-qwen/) | qwen-image-edit-2511 (édition), 2509 (génération) | ~16GB | 8188 | https://qwen-image-edit.myia.io | comfyui-qwen |
 | [vllm-zimage](services/vllm-zimage/) | Lumina-Next-SFT | ~9GB | 8001 | https://z-image.myia.io | vllm-zimage |
 | [forge-turbo](services/forge-turbo/) | SDXL Turbo | ~2GB | 17861 | https://turbo.stable-diffusion-webui-forge.myia.io | forge-turbo |
 | [sd-forge-main](services/sd-forge-main/) | SDXL 1.0 | ~2GB | 7860 | https://stable-diffusion-webui-forge.myia.io | sd-forge-main |
