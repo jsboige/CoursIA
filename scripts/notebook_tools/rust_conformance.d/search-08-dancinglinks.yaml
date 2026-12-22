@@ -51,11 +51,11 @@
       sides:
         python:
           cell: 5
-          pattern: "(?m:^[ \\t]*(\\-\\ Les\\ sous\\-ensembles\\ sont\\ disjoints\\ \\(S2\\ ∩\\ S4\\ =\\ ∅,\\ S2\\ ∩\\ S6\\ =\\ ∅,\\ S4\\ ∩\\ S6\\ =\\ ∅\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\-\\ Les\\ sous\\-ensembles\\ sont\\ disjoints\\ \\(S2\\ ∩\\ S4\\ =\\ ∅,\\ S2\\ ∩\\ S6\\ =\\ ∅,\\ S4\\ ∩\\ S6\\ =\\ ∅\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 5
-          pattern: "(?m:^[ \\t]*(\\-\\ Les\\ sous\\-ensembles\\ sont\\ disjoints\\ \\(S2\\ ∩\\ S4\\ =\\ ∅,\\ S2\\ ∩\\ S6\\ =\\ ∅,\\ S4\\ ∩\\ S6\\ =\\ ∅\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\-\\ Les\\ sous\\-ensembles\\ sont\\ disjoints\\ \\(S2\\ ∩\\ S4\\ =\\ ∅,\\ S2\\ ∩\\ S6\\ =\\ ∅,\\ S4\\ ∩\\ S6\\ =\\ ∅\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 5 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -246,11 +246,11 @@
       sides:
         python:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Probleme\\ 1:\\ Grille\\ 3x2\\ avec\\ triominos\\ I\\ et\\ L)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Probleme\\ 1:\\ Grille\\ 3x2\\ avec\\ triominos\\ I\\ et\\ L)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Probleme\\ 1:\\ Grille\\ 3x2\\ avec\\ triominos\\ I\\ et\\ L)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Probleme\\ 1:\\ Grille\\ 3x2\\ avec\\ triominos\\ I\\ et\\ L)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 49 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -261,11 +261,11 @@
       sides:
         python:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Solution\\ trouvee\\ avec\\ 2\\ polyominos)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Solution\\ trouvee\\ avec\\ 2\\ polyominos)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Solution\\ trouvee\\ avec\\ 2\\ polyominos)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Solution\\ trouvee\\ avec\\ 2\\ polyominos)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 49 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -276,11 +276,11 @@
       sides:
         python:
           cell: 49
-          pattern: "(?m:^[ \\t]*(I:\\ \\[\\(0,2\\),\\ \\(0,1\\),\\ \\(0,0\\)\\])[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(I:\\ \\[\\(0,2\\),\\ \\(0,1\\),\\ \\(0,0\\)\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 49
-          pattern: "(?m:^[ \\t]*(I:\\ \\[\\(0,2\\),\\ \\(0,1\\),\\ \\(0,0\\)\\])[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(I:\\ \\[\\(0,2\\),\\ \\(0,1\\),\\ \\(0,0\\)\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 49 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -291,11 +291,11 @@
       sides:
         python:
           cell: 49
-          pattern: "(?m:^[ \\t]*(I:\\ \\[\\(1,2\\),\\ \\(1,1\\),\\ \\(1,0\\)\\])[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(I:\\ \\[\\(1,2\\),\\ \\(1,1\\),\\ \\(1,0\\)\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 49
-          pattern: "(?m:^[ \\t]*(I:\\ \\[\\(1,2\\),\\ \\(1,1\\),\\ \\(1,0\\)\\])[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(I:\\ \\[\\(1,2\\),\\ \\(1,1\\),\\ \\(1,0\\)\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 49 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -306,11 +306,11 @@
       sides:
         python:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Probleme\\ 2:\\ Grille\\ 4x4\\ avec\\ carres\\ 2x2)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Probleme\\ 2:\\ Grille\\ 4x4\\ avec\\ carres\\ 2x2)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Probleme\\ 2:\\ Grille\\ 4x4\\ avec\\ carres\\ 2x2)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Probleme\\ 2:\\ Grille\\ 4x4\\ avec\\ carres\\ 2x2)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 49 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -321,11 +321,11 @@
       sides:
         python:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Solution\\ trouvee\\ avec\\ 4\\ carres\\ 2x2)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Solution\\ trouvee\\ avec\\ 4\\ carres\\ 2x2)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 49
-          pattern: "(?m:^[ \\t]*(Solution\\ trouvee\\ avec\\ 4\\ carres\\ 2x2)[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Solution\\ trouvee\\ avec\\ 4\\ carres\\ 2x2)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 49 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
@@ -390,11 +390,11 @@
       sides:
         python:
           cell: 58
-          pattern: "(?m:^[ \\t]*(Benchmark\\ :\\ pavage\\ par\\ pentominoes\\ \\(min\\ de\\ 3\\ executions\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Benchmark\\ :\\ pavage\\ par\\ pentominoes\\ \\(min\\ de\\ 3\\ executions\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 58
-          pattern: "(?m:^[ \\t]*(Benchmark\\ :\\ pavage\\ par\\ pentominoes\\ \\(min\\ de\\ 3\\ executions\\))[ \\t]*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Benchmark\\ :\\ pavage\\ par\\ pentominoes\\ \\(min\\ de\\ 3\\ executions\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 58 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
