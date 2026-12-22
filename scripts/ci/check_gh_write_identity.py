@@ -25,7 +25,16 @@ Ce que fait cette porte, et rien d'autre :
 Une lecture par identite et par session suffit : le verdict est memorise dans
 un cache local (dossier temporaire du systeme), TTL par defaut 12 h.
 
-Verdicts : ``AUTORISE`` · ``REFUSE`` · ``PROBE-INDISPONIBLE``.
+Verdicts : ``AUTORISE`` · ``REFUSE`` · ``PROBE-INDISPONIBLE`` ·
+``IDENTITE-INCONNUE``.
+
+L'identite active est le **compte qui ecrit** : le compte actif de `gh`, lu
+SANS reseau (`gh config get -h github.com user`), et non le compte nominal du
+siege. Les deux different : sur le poste `myia-po-2024`, le compte nominal est
+`myia-po-2024` (masque, 404), alors que les PRs de ce poste sont ouvertes sous
+`jsboige` -- la porte refusait une ecriture legitime. Si aucun des deux ne
+repond, le verdict est distinct (`IDENTITE-INCONNUE`) et l'ecriture n'est pas
+bloquee : un siege hors table n'est pas un profil masque.
 
 Usage :
 
@@ -34,7 +43,8 @@ Usage :
     python scripts/ci/check_gh_write_identity.py --json
     python scripts/ci/check_gh_write_identity.py --ttl-s 3600 --no-cache
 
-Codes de sortie : 0 (autorise, ou sonde degradee) · 1 (identite masquee).
+Codes de sortie : 0 (autorise, sonde degradee, ou identite inconnue) · 1
+(identite masquee).
 
 Aucune valeur n'est lue ni affichee : seuls des logins, des noms d'App et des
 codes HTTP.
@@ -45,6 +55,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -59,6 +70,7 @@ try:  # pragma: no cover - le module est local au depot
         APP_LOGIN_PREFIX,
         GhIdentityError,
         canonical_login,
+        is_fleet_app_login,
         machine_account,
         machine_hostname,
     )
@@ -74,6 +86,9 @@ AUTORISE = "AUTORISE"
 REFUSE = "REFUSE"
 #: Verdict : la sonde n'a pas repondu ; l'ecriture n'est pas bloquee.
 PROBE_INDISPONIBLE = "PROBE-INDISPONIBLE"
+#: Verdict : l'identite active n'a pas pu etre determinee ; l'ecriture n'est
+#: pas bloquee non plus (un siege hors table n'est pas un profil masque).
+IDENTITE_INCONNUE = "IDENTITE-INCONNUE"
 
 #: Duree de validite par defaut d'une lecture par identite et par session.
 TTL_DEFAUT_S = 12 * 3600
@@ -152,30 +167,107 @@ def sonde_anonyme(login: str, timeout: float = SONDE_TIMEOUT_S) -> tuple[int | N
 
 
 def est_identite_app(login: str) -> bool:
-    """L'identite est-elle celle d'une App (`<slug>[bot]`) ?
+    """L'identite est-elle celle d'une App ?
 
     Une App n'a pas de page de profil : `GET /users/<slug>[bot]` repond 404
     comme un compte masque, mais l'ecriture sous une App est precisement
     celle que #17437 veut voir. Le controle porte donc sur les COMPTES
     UTILISATEURS ; une identite d'App est exemptee, et le motif est ecrit
     dans le verdict.
+
+    Les Apps de la flotte sont reconnues par le point de passage UNIQUE
+    `gh_identity.is_fleet_app_login`, qui accepte les trois formes
+    rencontrees : `app/coursia-lane-po-2028` (auteur d'une PR),
+    `coursia-lane-po-2028[bot]` (REST) et `coursia-lane-po-2028` (GraphQL,
+    sans le suffixe). Le nom SANS suffixe etait refuse avant cette
+    revision -- alors que c'est la forme que GraphQL rend.
     """
     canon = canonical_login(login) or login
+    if is_fleet_app_login(canon):
+        return True
     return canon.strip().lower().endswith("[bot]")
 
 
-def resoudre_identite(login: str | None) -> str:
-    """L'identite active : `login` si donne, sinon le compte du siege.
+def compte_actif(runner=None) -> str | None:
+    """Le compte ACTIF de `gh`, lu SANS reseau.
 
-    Le jeton ambiant n'est PAS interroge : dire quel compte porte un jeton
-    demande un appel API (le seau du compte, celui que cette porte cherche a
-    epargner). L'identite par defaut est donc le compte NOMINAL du siege,
-    celui sous lequel la lane ecrit.
+    `gh config get -h github.com user` lit la configuration locale du
+    trousseau : c'est le compte qui ecrit. Aucun appel API n'est fait --
+    interroger le jeton consommerait le seau du compte, celui que cette porte
+    cherche a epargner.
+
+    Rendu : le login, ou None si la configuration est muette.
+    """
+    if runner is None:
+        try:
+            proc = subprocess.run(
+                ["gh", "config", "get", "-h", "github.com", "user"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        code, sortie = proc.returncode, proc.stdout or ""
+    else:
+        code, sortie, _ = runner(["gh", "config", "get", "-h", "github.com", "user"])
+    if code != 0:
+        return None
+    compte = (sortie or "").strip()
+    return compte or None
+
+
+class IdentiteInconnue(RuntimeError):
+    """L'identite active n'a pas pu etre determinee.
+
+    Distinct de `GhIdentityError` (compte machine absent de la table) : ici,
+    aucun compte n'a pu etre lu, ni par la configuration de `gh`, ni par la
+    table des sieges. Ce n'est pas un profil masque -- c'est une lecture
+    impossible, donc un verdict degrade, pas un refus.
+    """
+
+
+def resoudre_identite(
+    login: str | None, *, lecteur: Callable[[], str | None] | None = None
+) -> str:
+    """L'identite active : `login` si donne, sinon le compte qui ecrit.
+
+    L'ordre est mesure, pas suppose :
+
+    1. l'identite **explicite** (`--login`) ;
+    2. le compte **actif** de `gh`, lu sans reseau (`gh config get -h
+       github.com user`) : c'est le compte qui ecrit. Sur le poste
+       `myia-po-2024`, le compte nominal du siege est `myia-po-2024`
+       (masque, 404 en anonyme) alors que les PRs de ce poste sont ouvertes
+       sous `jsboige` : la porte refusait une ecriture legitime ;
+    3. a defaut, le compte **nominal** du siege (table des sieges).
+
+    Si aucun des trois ne repond, `IdentiteInconnue` est levee : l'appelant
+    rend un verdict distinct et n'arrete pas la production.
     """
     if login:
         return canonical_login(login) or login.strip()
-    compte = machine_account()
-    return compte or machine_hostname()
+    lire = lecteur or compte_actif
+    try:
+        compte = lire()
+    except Exception:  # noqa: BLE001 -- une lecture muette n'est pas un refus
+        compte = None
+    if compte:
+        return canonical_login(compte) or compte.strip()
+    try:
+        nominal = machine_account()
+    except GhIdentityError as exc:
+        raise IdentiteInconnue(
+            f"ni le compte actif de gh ni le compte nominal du siege n'ont "
+            f"repondu ({exc})"
+        ) from exc
+    if nominal:
+        return nominal
+    raise IdentiteInconnue(
+        f"le siege {machine_hostname()} n'a pas de compte connu"
+    )
 
 
 def verdict(
@@ -266,10 +358,21 @@ def _message(resultat: dict) -> str:
             )
         return f"AUTORISE : le profil public de « {login} » repond 200."
     if resultat["verdict"] == PROBE_INDISPONIBLE:
+        code = resultat.get("code")
+        mesure = f"code HTTP {code}, " if code is not None else ""
         return (
             f"PROBE-INDISPONIBLE : le profil de « {login} » n'a pas pu etre "
-            f"mesure ({resultat.get('detail') or 'sans detail'}) — l'ecriture "
-            "n'est pas bloquee, l'instrument est degrade."
+            f"mesure ({mesure}{resultat.get('detail') or 'sans detail'}) — "
+            "l'ecriture n'est pas bloquee, l'instrument est degrade."
+        )
+    if resultat["verdict"] == IDENTITE_INCONNUE:
+        return (
+            "IDENTITE-INCONNUE : l'identite active n'a pas pu etre determinee "
+            f"({resultat.get('detail') or 'sans detail'}) — ni le compte actif "
+            "de gh ni le compte nominal du siege n'ont repondu. L'ecriture "
+            "n'est pas bloquee : un siege hors table n'est pas un profil "
+            "masque. Verifiez le compte actif (`gh config get -h github.com "
+            "user`) ou passinguez `--login`."
         )
     app = resultat.get("app") or "coursia-lane-<siege>"
     return (
@@ -308,14 +411,25 @@ def main(argv: list[str] | None = None, sonde: Sonde = sonde_anonyme) -> int:
     cache: dict | None = None
     if not args.no_cache:
         cache = _cache_lire(chemin)
-    identite = resoudre_identite(args.login)
-    resultat = verdict(
-        identite,
-        sonde=sonde,
-        cache=cache,
-        chemin_cache=chemin,
-        ttl_s=args.ttl_s,
-    )
+    try:
+        identite = resoudre_identite(args.login)
+    except IdentiteInconnue as exc:
+        resultat = {
+            "verdict": IDENTITE_INCONNUE,
+            "login": "",
+            "code": None,
+            "app": "",
+            "source": "identite",
+            "detail": str(exc),
+        }
+    else:
+        resultat = verdict(
+            identite,
+            sonde=sonde,
+            cache=cache,
+            chemin_cache=chemin,
+            ttl_s=args.ttl_s,
+        )
     if args.json:
         print(json.dumps(resultat, sort_keys=True))
     else:

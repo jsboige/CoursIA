@@ -151,10 +151,60 @@ def test_l_identite_explicite_prime():
     assert porte.resoudre_identite("myia-po-2026") == "myia-po-2026"
 
 
-def test_sans_identite_explicite_la_porte_porte_le_compte_du_siege():
-    identite = porte.resoudre_identite(None)
-    assert identite
-    assert identite.startswith("myia-") or identite == "jsboige"
+def test_sans_identite_explicite_la_porte_porte_le_compte_du_siege(monkeypatch):
+    """Le poste est FIGE dans le test.
+
+    Le test ne depend pas du nom de la machine qui l'execute : un runner CI
+    (`runnervm1234`) n'est dans aucune table, et l'ancien test echouait
+    hors de nos postes. Le siege est donc simule explicitement.
+    """
+    monkeypatch.setattr(porte, "machine_account", lambda: "myia-po-2026")
+    identite = porte.resoudre_identite(None, lecteur=lambda: None)
+    assert identite == "myia-po-2026"
+
+
+def test_le_compte_actif_prime_sur_le_compte_nominal_du_siege(monkeypatch):
+    """Le compte qui ecrit n'est pas le compte du siege.
+
+    Mesure du 22/12 : sur `myia-po-2024`, le compte nominal du siege est
+    `myia-po-2024` (masque, 404), alors que les PRs du poste sont ouvertes
+    sous `jsboige`. La porte doit suivre le compte actif.
+    """
+    monkeypatch.setattr(porte, "machine_account", lambda: "myia-po-2024")
+    identite = porte.resoudre_identite(None, lecteur=lambda: "jsboige")
+    assert identite == "jsboige"
+
+
+def test_une_identite_inconnue_a_un_verdict_propre_et_ne_bloque_pas(monkeypatch, capsys):
+    """Un siege hors table n'est pas un profil masque.
+
+    Ni le compte actif ni le compte nominal ne repondent : le verdict est
+    distinct et l'ecriture n'est pas bloquee (un instrument de degrade
+    n'a pas le droit d'arreter la production).
+    """
+
+    def _compte_inconnu(hostname=None):
+        raise porte.GhIdentityError("pas de compte machine connu")
+
+    monkeypatch.setattr(porte, "compte_actif", lambda *a, **k: None)
+    monkeypatch.setattr(porte, "machine_account", _compte_inconnu)
+    code = porte.main(["--no-cache"], sonde=_sonde(404))
+    sortie = capsys.readouterr().out
+    assert code == 0
+    assert porte.IDENTITE_INCONNUE in sortie
+
+
+def test_le_compte_actif_est_lu_sans_reseau():
+    """`gh config get -h github.com user` : lecture locale, pas d'API."""
+    def _runner(argv):
+        assert argv == ["gh", "config", "get", "-h", "github.com", "user"]
+        return 0, "jsboige\n", ""
+
+    assert porte.compte_actif(runner=_runner) == "jsboige"
+
+
+def test_un_compte_actif_muet_ne_donne_pas_d_identite():
+    assert porte.compte_actif(runner=lambda argv: (1, "", "unknown config")) is None
 
 
 def test_le_nom_de_l_app_suit_la_convention_du_siege():
@@ -174,6 +224,18 @@ def test_une_identite_d_app_est_exemptee_du_controle_de_profil():
     """Une App n'a pas de page de profil : la controler serait un refus
     sur le chemin que #17437 veut ouvrir."""
     resultat = porte.verdict("coursia-lane-po-2026[bot]", sonde=_sonde(404))
+    assert resultat["verdict"] == porte.AUTORISE
+    assert resultat["source"] == "exemption-app"
+
+
+def test_une_app_de_fleet_sans_suffixe_bot_est_exemptee():
+    """GraphQL rend les Apps de la flotte SANS le suffixe `[bot]`.
+
+    Le point de passage unique `gh_identity.is_fleet_app_login` reconnait les
+    trois formes (`app/<slug>`, `<slug>[bot]`, `<slug>`) ; avant cette
+    revision, la forme sans suffixe etait refusee.
+    """
+    resultat = porte.verdict("coursia-lane-po-2028", sonde=_sonde(404))
     assert resultat["verdict"] == porte.AUTORISE
     assert resultat["source"] == "exemption-app"
 
