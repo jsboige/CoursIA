@@ -607,6 +607,70 @@ def test_forward_pointer_title_does_not_declare_an_exercise(tmp_path):
     assert _errors(report) == []
 
 
+def test_resolved_exercise_in_example_body_excuses_number(tmp_path):
+    """Un exemple guide SANS numero dans le titre porte celui de l'exercice
+    resolu dans le CORPS de la cellule (« Exercice N resolu ... repris ici
+    comme exemple guide ») : le numero est present, mais consomme
+    (mesure : Search-01-StateSpace, cellules 37, 42, 45)."""
+    cells = [
+        _md("# Titre"),
+        _md(
+            "### Exemple guide — Missionnaires et cannibales\n\n"
+            "*Exercice 1 resolu dans la PR #22688 et repris ici comme "
+            "exemple guide.*"
+        ),
+        _md(
+            "### Exemple guide — Taquins\n\n"
+            "*Exercice 2, resolu dans la PR #22645 ; repris ici comme "
+            "exemple guide.*"
+        ),
+        _md("## 1. Premier concept"),
+        _md("### Exercice 3 : troisieme"),
+        _stub("3"),
+        _md("### Exercice 4 : quatrieme"),
+        _stub("4"),
+    ]
+    report = analyse_notebook(_write(tmp_path, "resolved-body.ipynb", cells))
+    assert report.findings == []
+
+
+def test_example_title_carrying_exercice_number_excuses_number(tmp_path):
+    """Un titre « Exemple guide — Exercice N » porte le numero N de
+    l'ancien exercice digere : il excuse le trou (mesure : PyMC-04,
+    exemples guides 2 et 3 sous cette forme)."""
+    cells = [
+        _md("# Titre"),
+        _md("## 1. Premier concept"),
+        _md("### Exemple guide — Exercice 1 : ancien exercice digere"),
+        _md("### Exemple guide — Exercice 2 : ancien exercice digere"),
+        _md("### Exercice 3 : troisieme"),
+        _stub("3"),
+        _md("### Exercice 4 : quatrieme"),
+        _stub("4"),
+    ]
+    report = analyse_notebook(_write(tmp_path, "example-exercice.ipynb", cells))
+    assert report.findings == []
+
+
+def test_letter_suffixed_number_counts_as_base_number(tmp_path):
+    """« Exercice 1b » compte comme le numero 1 pour la continuite : la
+    variante a suffixe lettre est la suite du numero de base, pas une
+    serie a part (mesure : App-05-Timetabling-Python)."""
+    cells = [
+        _md("# Titre"),
+        _md("### Exemple guide : un exemple"),
+        _md("## 1. Premier concept"),
+        _md("### Exercice 1b : variante du premier"),
+        _stub("1b"),
+        _md("### Exercice 2 : second"),
+        _stub("2"),
+        _md("### Exercice 3 : troisieme"),
+        _stub("3"),
+    ]
+    report = analyse_notebook(_write(tmp_path, "letter-suffix.ipynb", cells))
+    assert report.findings == []
+
+
 def test_stub_under_a_multi_exercise_header_is_not_a_contradiction(tmp_path):
     """Une cellule d'en-tete peut regrouper PLUSIEURS enonces (mesure :
     MGS-07b, ou la section « Exercices » enonce les trois exercices) : le

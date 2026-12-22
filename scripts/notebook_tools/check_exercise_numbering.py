@@ -209,6 +209,20 @@ _RESOLVED_MARKER_RE = re.compile(
     re.IGNORECASE,
 )
 
+#: Un exercice RESOLU mentionne dans le CORPS d'une cellule d'exemple
+#: (« *Exercice 1 resolu dans la PR #22688 et repris ici comme exemple
+#: guide.* ») : le numero est porte par l'exemple, mais dans le texte,
+#: sous un titre sans numero (mesure : Search-01, cellules 37, 42, 45).
+#: La mention doit lier le numero au marqueur de resolution dans la
+#: meme phrase : une simple reference (« l'exercice 3, vu plus haut »)
+#: ne porte rien.
+_RESOLVED_EXERCISE_IN_BODY_RE = re.compile(
+    r"\bexercic(?:e|es)\s*([-+]?\d+[a-z]?)\b[^.\n]{0,60}?"
+    r"\b(resolu|resolue|resolus|resolues|corrige|corrigee|corriges|"
+    r"corrigees)\b",
+    re.IGNORECASE,
+)
+
 #: Le numero COMPLET d'un exercice. Le numero canonique
 #: (``exercise_number``) ne capture que la partie entiere : « Exercice 1.1 »
 #: y vaut « 1 », ce qui confond deux exercices distincts (mesure :
@@ -426,11 +440,17 @@ def _is_example_title(text: str) -> bool:
 
 
 def _example_number(text: str) -> str | None:
-    """Le numero porte par un titre d'exemple guide (« Exemple guide 3 »)."""
+    """Le numero porte par un titre d'exemple guide (« Exemple guide 3 »).
+
+    Un titre peut aussi porter le numero via le mot d'exercice
+    (« Exemple guide — Exercice 2 : ... ») : le numero est alors celui
+    de l'ancien exercice digere (mesure : PyMC-04, exemples guides 2 et
+    3 sous cette forme).
+    """
     match = _EXAMPLE_NUMBER_RE.search(_strip_accents(text))
-    if not match:
-        return None
-    return match.group(1)
+    if match:
+        return match.group(1)
+    return _full_number(text)
 
 
 def _is_correction_section(text: str) -> bool:
@@ -772,6 +792,15 @@ def _exercise_statements(
                     number = _example_number(text)
                     if number is not None:
                         example_numbers.add(number)
+            if any(_is_example_title(text) for text in atx + bold):
+                # Un titre d'exemple SANS numero peut porter celui de
+                # l'exercice resolu dans le CORPS de la cellule
+                # (« Exercice N resolu ... repris ici comme exemple
+                # guide ») : le numero est present, mais consomme.
+                for match in _RESOLVED_EXERCISE_IN_BODY_RE.finditer(
+                    _strip_accents(source)
+                ):
+                    example_numbers.add(match.group(1).lstrip("-+").lower())
             titles_in_cell = [t for t in atx if _statement_title(t)]
             if not titles_in_cell and not atx:
                 # Un titre en gras n'annonce un exercice que s'il est SEUL
@@ -904,6 +933,20 @@ def _merge_records(records: list[ExerciseRecord]) -> list[ExerciseRecord]:
     return merged
 
 
+def _base_number(number: str) -> int | None:
+    """Le numero de BASE d'une numerotation (« 1b » -> 1, « 1.1 » -> None).
+
+    Un suffixe LETTRE marque une variante du meme exercice
+    (« Exercice 1b » est la suite de l'exercice 1, pas une autre serie) :
+    pour la CONTINUITE, il compte comme son numero de base. Un numero
+    DECIMAL (« 1.1 ») est une autre serie (mesure : QC-Py-26) et ne
+    rentre pas dans la suite entiere.
+    """
+    if re.fullmatch(r"\d+[a-z]?", number):
+        return int(re.match(r"\d+", number).group())
+    return None
+
+
 def _is_restart(previous_number: str | None, number: str | None) -> bool:
     """La numerotation REDESCEND-t-elle ?
 
@@ -914,9 +957,11 @@ def _is_restart(previous_number: str | None, number: str | None) -> bool:
     """
     if previous_number is None or number is None:
         return False
-    if not (previous_number.isdigit() and number.isdigit()):
+    previous_base = _base_number(previous_number)
+    current_base = _base_number(number)
+    if previous_base is None or current_base is None:
         return False
-    return int(number) < int(previous_number)
+    return current_base < previous_base
 
 
 def _check_continuity(
@@ -942,10 +987,12 @@ def _check_continuity(
     consumed = explained | (example_numbers or set())
     findings: list[Finding] = []
     all_numbered = [r for r in records if r.number is not None]
-    # La CONTINUITE se lit sur les numeros ENTIERS : une numerotation
-    # decimale (« Exercice 1.1 », « Exercice 1.2 ») est une autre serie,
-    # pas une suite manquant (mesure : QC-Py-26).
-    numbered = [r for r in all_numbered if r.number.isdigit()]
+    # La CONTINUITE se lit sur les numeros ENTIERS et leurs variantes
+    # a suffixe lettre (« Exercice 1b » compte comme le 1) : une
+    # numerotation decimale (« Exercice 1.1 », « Exercice 1.2 ») est
+    # une autre serie, pas une suite manquant (mesure : QC-Py-26) ;
+    # « Exercice 1b » est la variante du 1 (mesure : App-05).
+    numbered = [r for r in all_numbered if _base_number(r.number) is not None]
 
     # Les DOUBLONS se lisent sur TOUS les numeros, decimaux compris.
     seen_in_group: dict[int, dict[str, int]] = {}
@@ -996,13 +1043,13 @@ def _check_continuity(
     # Un numero porte par un exemple guide est present (consomme) ; un
     # numero qui apparait plus loin dans le carnet existe aussi : seul
     # reste « absent » celui qui n'existe ni en exemple ni en exercice.
-    present = {r.number for r in numbered}
+    present = {str(_base_number(r.number)) for r in numbered}
     missing_before = [
         str(n)
-        for n in range(1, int(first.number))
+        for n in range(1, _base_number(first.number))
         if str(n) not in consumed and str(n) not in present
     ]
-    if int(first.number) != 1 and not unnumbered_before and missing_before:
+    if _base_number(first.number) != 1 and not unnumbered_before and missing_before:
         findings.append(
             Finding(
                 rule="G7-a",
@@ -1030,8 +1077,8 @@ def _check_continuity(
             # En-tete et stub du meme exercice : une seule occurrence.
             continue
         if previous is not None:
-            expected = int(previous.number) + 1
-            actual = int(current.number)
+            expected = _base_number(previous.number) + 1
+            actual = _base_number(current.number)
             if current.group == previous.group:
                 if actual != expected:
                     missing = [
