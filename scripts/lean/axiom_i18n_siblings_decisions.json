@@ -1,7 +1,7 @@
 {
   "_comment": "Decision par lake de l'opt-in i18n de la porte d'axiomes (#24107). Genere par `scripts/lean/axiom_i18n_siblings.py --update` ; le registre du manifeste fait foi sur la valeur, ce fichier porte la RAISON et la MESURE. Une cle du manifeste qui diverge de ce fichier fait rougir `--check`.",
-  "generated-at": "2026-12-08T13:00:10Z",
-  "generated-by": "myia-po-2024:CoursIA",
+  "generated-at": "2026-12-21T17:38:39Z",
+  "generated-by": "myia-po-2026:CoursIA",
   "organ": "scripts/lean/axiom_i18n_siblings.py",
   "issue": 24107,
   "lakes": [
@@ -10,8 +10,8 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 9,
-      "i18n-declarations": 124
+      "i18n-modules": 16,
+      "i18n-declarations": 410
     },
     {
       "lake": "chaines",
@@ -58,8 +58,8 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 27,
-      "i18n-declarations": 244
+      "i18n-modules": 28,
+      "i18n-declarations": 254
     },
     {
       "lake": "argumentation",
@@ -131,7 +131,7 @@
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
       "i18n-modules": 30,
-      "i18n-declarations": 242
+      "i18n-declarations": 243
     },
     {
       "lake": "decisiontheory",
@@ -154,8 +154,8 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 9,
-      "i18n-declarations": 115
+      "i18n-modules": 11,
+      "i18n-declarations": 131
     },
     {
       "lake": "socialchoicepeters",
@@ -226,8 +226,8 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 2,
-      "i18n-declarations": 8
+      "i18n-modules": 3,
+      "i18n-declarations": 16
     },
     {
       "lake": "combinators",
@@ -244,6 +244,14 @@
       "mode": "WILDCARD",
       "i18n-modules": 2,
       "i18n-declarations": 96
+    },
+    {
+      "lake": "compression-deflate",
+      "decision": "false",
+      "reason": "aucun frere `_en` dans la surface derivee : lac monolingue, l'opt-in ne change rien",
+      "mode": "WILDCARD",
+      "i18n-modules": 0,
+      "i18n-declarations": 0
     },
     {
       "lake": "sensitivity",
@@ -370,7 +378,7 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 1,
+      "i18n-modules": 2,
       "i18n-declarations": 0
     },
     {

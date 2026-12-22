@@ -73,7 +73,7 @@ Deux comptes, selon le filtre CI :
 - **sorry prose** = **25** (raw, any-line matchant `sorry`, fichiers FR —
   colonne re-mesurée le 2026-09-14 sur l'arbre rebasé de #15440 ; la valeur
   précédente (**37**) était recopiée de l'état du 2026-08-17 sans re-mesure,
-  annonçant 15 lignes pour `Invariant.lean` et 11 pour `Conway.lean` là où le
+  annonçant 15 `sorry` de prose pour `Invariant.lean` et 11 pour `Conway.lean` là où le
   disque en portait alors 5 et 12 (mesure `git show` sur le commit qui a
   écrit cette table, `b5e15b39b588` ; `origin/main` à Conway 12 raw mesurait
   28 — les deux bornes d'Alexander déchargées retirent aussi leur prose).

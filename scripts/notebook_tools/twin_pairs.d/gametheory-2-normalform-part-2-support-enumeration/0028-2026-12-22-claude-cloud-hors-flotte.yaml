@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 139df51a032f961a9ec62f924a358887bb40979e
+csharp_sha: 63d0dbd05439997e497450dad3d06ef01f37582c
+content_python_sha: 5e676ffc4f0c17b3fc91754871e3d7b0933bbe8dbcc41a0af46d12004f191bb6
+content_csharp_sha: 226b0c44e3a6d17254744ad9d6d386a8b01ca5b043640d56a0a521960ff8bd31
+rust_sha: bf8d921c97da2ef0a88c7d262614499ff9fdcc40
+content_rust_sha: 9503f0e8a728c07b37eb6b50c7a1692d0629defd81313da285eb1b6d0d28e408
+reason: Relecture des trois carnets. Le cote Python gagne une figure et ses deux cellules
+  de texte, declarees dans known_differences ; ses 14 cellules de code communes et
+  leurs sorties ne changent pas. Cotes C# et Rust, seul le markdown change, aligne
+  sur les memes corrections (antisymetrie, jeu dit asymetrique a tort, 184 755 paires,
+  gains de l'exercice 1 en C#).
+audit_kind: manual

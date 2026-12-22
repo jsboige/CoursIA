@@ -60,7 +60,9 @@ genai.py notebooks --cleanup               # Nettoyer apres validation
 ### models - Gestion des modeles
 
 ```bash
-genai.py models download-qwen [--dest DIR] [--docker]  # Modeles Qwen FP8 (~29GB)
+genai.py models download-qwen-edit-2511 [--dest DIR] [--docker]  # Édition d'images : Qwen-Image-Edit-2511 Q4 + LoRA 4 étapes (~22 Go)
+genai.py models download-qwen-image-21 [--dest DIR] [--docker]   # Qwen-Image-2.1 (génération et édition)
+genai.py models download-qwen [--dest DIR] [--docker]  # Génération 2509 : modèles Qwen FP8 (~29 Go)
 genai.py models download-nunchaku [--model NAME]        # Modeles Nunchaku INT4 (~4GB)
 genai.py models download-nunchaku --list                # Lister variantes Nunchaku
 genai.py models setup-zimage                            # Configurer Z-Image/Lumina
@@ -130,7 +132,7 @@ scripts/genai-stack/
 |   |-- auth.py                 # Facade authentification
 |
 |-- config/models_config.json   # Configuration modeles
-|-- workflows/                  # Workflows de test ComfyUI (6 JSON)
+|-- workflows/                  # Workflows ComfyUI versionnés (test, génération, édition 2511)
 |
 |-- archive/                    # Scripts legacy archives (voir ARCHIVE_README.md)
 |
