@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA-2
+python_sha: 53893295f24e7d070b1a3cd1247c3f18cf0f4642
+csharp_sha: 859ea65e698ec38c0754254cc153cb4f397b39ae
+content_python_sha: 092aef8b84ff5253b2bf70c1f87c9ce84fee2e0101f63d75fd04dd85e9ef8d79
+content_csharp_sha: b96b33f38bcd622a46e3706acdf873a9331daf9868b9c136bd2ee15d852bb1c9
+rust_sha: bb67e7f51826f695ef3cbb8c9707b9df62f1c5d5
+content_rust_sha: 25f7822f506a0eecd486568a74b816779d6a86d384df551648acfa4b6bff8112
+reason: 'Troisieme cote ajoutee a la paire (#33488) : GameTheory-04g-Supermodularite-Rust.ipynb,
+  kernel evcxr, std seul, 40 cellules dont 13 de code, execute de bout en bout (0
+  erreur, 3 figures SVG en execute_result). Cote Python : seul le lien ''jumeau Rust''
+  de la navigation est ajoute (cellules 0 et 39, markdown seul ; aucune cellule de
+  code, aucune sortie, aucun execution_count modifie). Cote C# : idem, cellules 0
+  et 39, markdown seul. Cote Rust : carnet neuf.'
+audit_kind: manual
