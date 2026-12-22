@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 0c02cd6ff602fe993a73c1ecda9123cceb2fd471
+csharp_sha: 2d6e750ea3902121b614d6f770a3007e572e7cf2
+content_python_sha: 018a0d0f889f0396149191ef11526993ea7bb85366128259d3908fb34477dadc
+content_csharp_sha: ef4104810351c7b79e78cced9d186d95ba7184c6b46daa445e541a7e90cfa7a8
+reason: Memes corrections des deux cotes, << s p o >> vise a remplacer les quatre
+  triplets auxiliaires par un seul rdf-reifies par fait et non zero. Les autres retouches
+  Python (sens non asserte, graphe plat, graphes nommes, seuil 0,40, compte de quatre
+  millions) portent sur des phrases absentes du jumeau C#.
+audit_kind: manual

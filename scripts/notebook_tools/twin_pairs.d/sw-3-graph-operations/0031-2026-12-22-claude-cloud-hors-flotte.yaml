@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 1ee7861d6c82535d43428352387a4eefd77f80e2
+csharp_sha: 7279a2704d16f7dade93853d21b82800aeb05823
+content_python_sha: 465ecdbf50469eabe126311d5714684919cf9828e624157626f73be3acc93865
+content_csharp_sha: 297fa00de346b5dc2db1a1c89d4d014c699c94cb88f368c83a85972a58b4fb44
+reason: Les corrections Python portent sur format= de rdflib, subject_objects et la
+  duplication des noeuds anonymes a la relecture. Le C# ne dit nulle part que format
+  est obligatoire, n utilise pas cet accesseur et decrit deja le renommage des noeuds
+  blancs a la fusion.
+audit_kind: manual

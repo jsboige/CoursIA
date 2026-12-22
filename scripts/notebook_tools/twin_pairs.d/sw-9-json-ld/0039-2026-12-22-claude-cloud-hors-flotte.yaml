@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 35b06192742155a0ee2308f48a8ae76c4d08330f
+csharp_sha: 1478457015c6dcce5a4d0b2fff2da5de3dfb058f
+content_python_sha: 20741109f9157e6f6228d5a989b24a25dcef5ee8aa36696eec44ae8a02502de8
+content_csharp_sha: 208ad9b944825613bc3126434c7cf0db1fd7cbe977da27e9308281af50052ed3
+reason: Les corrections Python (IRI foaf, http contre https, dates en chaines, filtre
+  sur 1943, Conference, tableaux comme ensembles, reverse) visent des phrases absentes
+  du jumeau C#, qui emploie partout http schema.org et laisse deja sa date en chaine
+  non typee.
+audit_kind: manual

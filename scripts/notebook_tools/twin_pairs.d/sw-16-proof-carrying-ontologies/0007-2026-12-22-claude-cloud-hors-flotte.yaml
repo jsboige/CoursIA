@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e9c84471f8ef9ae4a09ad15bc9d2b6d8b5106b07
+csharp_sha: c9b654ce9fb1466cbfdfb21f16775f7ccbe88937
+content_python_sha: b1570662f954509ff278766afff6b5e2caa9140bd4318d25438264c1f7b746fe
+content_csharp_sha: ae404c3b2871b7dce3180b0f96cee4cb9f461daab65a6c1f133fdef3dd5e166b
+reason: Memes corrections en Python et C#, regles integrees comparees a la copie du
+  verificateur, forge E rejetee BUILTIN_RULE_REDEFINED, ancienne forge E devenue F,
+  claim assertee ou conclue. Different le langage du code et les sorties propres a
+  chaque noyau.
+audit_kind: manual
