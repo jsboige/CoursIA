@@ -1395,7 +1395,7 @@ jobs:
 
   adk-contracts:
     name: ADK runtime contracts (18)
-    # #15058: #13572 makes 07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py
+    # #15058: #13572 makes ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py
     # (C1-C7, REAL ADK 2.8 runtime with a scripted LLM -- offline, no key, no
     # network) its measuring organ, but no CI job ran it: portage was
     # established by declaration, exactly what #13572's clause wanted to
@@ -1436,7 +1436,7 @@ jobs:
       # de pins (litellm, openai, google-adk, pydantic).
 
       - name: Install dependencies
-        # Exact pin chain of 07-Orchestration-d-Agents/requirements.txt (the verified
+        # Exact pin chain of ML/OrchestrationAgents/requirements.txt (the verified
         # compatibility chain, #13948): litellm 1.93.2 + openai 2.24.0 +
         # google-adk 2.8.0 + pydantic 2.12.5. Measured firsthand on a clean
         # venv with exactly these pins: 16/16 green in ~10 s, no conflicts.
@@ -1469,7 +1469,7 @@ jobs:
 
       - name: Run provider default contracts
         # #20002: config/test_providers.py was run by NO CI leg -- the trigger
-        # above already fired on 07-Orchestration-d-Agents/**, so the surface existed
+        # above already fired on ML/OrchestrationAgents/**, so the surface existed
         # while the collection was silently missing. Host is this job, not the
         # shared scripts-tests list: test_providers.py imports only pytest +
         # pathlib + importlib.util, and config/providers.py only pydantic +
