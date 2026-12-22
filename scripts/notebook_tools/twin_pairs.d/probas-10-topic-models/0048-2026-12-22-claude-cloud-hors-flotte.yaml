@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 7bd968fe938530744cd118f405c0708f2c7b5b0d
+csharp_sha: 5d41d87bdae8ee4f0faecf0eb56e9a70195a34c1
+content_python_sha: 4c76fd4ef29bd3f723939b8ced3e9f544dcbd3a2bca6514862229fced919e17f
+content_csharp_sha: 42d5707052da3c5cfdfbb7ec6848e19aa8676f20394cc8c444361ed90e1bbe94
+reason: 'Cote Python relu : quatre cellules de texte corrigees (table NMF, choix bag-of-words,
+  symetrie des labels, perplexite held-out). Le jumeau Infer.NET ne porte aucune de
+  ces phrases ; aucun code ni sortie ne change.'
+audit_kind: manual
