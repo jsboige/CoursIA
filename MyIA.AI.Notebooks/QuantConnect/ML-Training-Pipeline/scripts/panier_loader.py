@@ -253,7 +253,9 @@ def load_panier_closes(
         raise FileNotFoundError(
             f"No panier CSV data found in {panier_dir}. "
             f"Build it first with:\n"
-            f"    python scripts/datasets/build_panier_anti_bias.py\n"
+            f"    python scripts/datasets/build_panier_anti_bias.py "
+            f"--start 2015-01-01 --end 2026-05-04\n"
+            f"from the repository root.\n"
             f"(datasets/ is gitignored by design -- the build script is the "
             f"reproducibility path). Alternatively call "
             f"load_panier_closes(auto_fetch=True) to fetch via yfinance."

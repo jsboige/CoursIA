@@ -141,6 +141,17 @@ def test_deux_claims_sur_la_meme_issue_le_plus_ancien_parle():
     assert [it["lane"] for it in r["roles"]["relance"]] == ["lane-ancienne"]
 
 
+def test_le_texte_dit_l_origine_des_claims_manquants():
+    # Sans l'origine posee par l'organe (T4-b), l'angle mort reste « claims NON
+    # fournis » ; avec elle, une lecture echouee se dit ILLISIBLE -- jamais
+    # « sans claim ».
+    r = tf.classer(tirage([grain(23)]), None)
+    assert "claims NON fournis" in tf.texte(r)
+    r["claims_lecture"] = "ILLISIBLE -- files rendues sans relance ni en_service"
+    rendu = tf.texte(r)
+    assert "ILLISIBLE" in rendu and "claims NON fournis" not in rendu
+
+
 # --- CLI et rendu texte -------------------------------------------------------
 
 def test_cli_json_et_texte(tmp_path: Path, capsys):

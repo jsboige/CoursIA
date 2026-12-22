@@ -61,8 +61,8 @@ Provenance de chaque figure (convention d'indexation **all-cells** du module `ex
 - **Convention c.738 ★★ fondateur** : template `## <filename>.png` → Source → SHA → Description visuelle → Alt-text (FR) → Poids → Contenu réel vérifié → Verdict → Ce qui n'est PAS dans la figure, ordre canonique préservé.
 - **EPIC #5780 vague-2 canonical format** : migration conforme au pattern appliqué sur ML/DataScienceWithAgents/02-ML-Cours (c.769bis precedent direct) + GenAI/Image/Audio (c.748-c.751 cross-famille).
 - **C.1 / C.2 / C.3 (notebooks)** : N/A (MANIFEST markdown, pas un notebook).
-- **c.187 atomic** : 1 commit unique, 1 fichier modifié (MANIFEST.md).
-- **Catalog-pr-hygiene R3** : 1 fichier changed (MANIFEST.md), bien sous le seuil 3000L.
+- **c.187 atomic** : commit unique, fichier unique modifié (MANIFEST.md).
+- **Catalog-pr-hygiene R3** : fichier unique changed (MANIFEST.md), bien sous le seuil 3000L.
 - **Variation-protocol (mandat user 2026-07-21)** : grain **MED/docs-figures-audit** (sub-genre = migration legacy→canonique d'un MANIFEST QC) — pivot cross-famille depuis c.754 (notebook-tools/scanner bug) vers QuantConnect/projects/DualMomentum (QC docs-hygiene).
 
 ## Total & politique

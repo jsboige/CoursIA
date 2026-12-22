@@ -19,10 +19,21 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | [Constructeur-01 — Les lois comme tâches](Constructeur-01-Lois-Comme-Taches-Python.ipynb) · [version C#](Constructeur-01-Lois-Comme-Taches-CSharp.ipynb) · [version Rust](Constructeur-01-Lois-Comme-Taches-Rust.ipynb) | Le vocabulaire sur l'exemple d'un dé : substrat, état, attribut, tâche, constructeur. Le passage de la dynamique aux principes. La conservation de l'énergie lue comme l'impossibilité d'un moteur perpétuel. L'information définie par son support (permutations et copie possibles), d'où le non-clonage : le bit classique passe le test, le qubit inconnu ne le passe pas. Enfin un témoin de non-classicité simulé, où un médiateur quantique intrique deux sondes et un médiateur classique n'en intrique aucune. | Licence : Python de base. La dernière partie suppose des notions de qubit et d'intrication. | Les exercices du carnet, puis [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) pour une conservation mesurée. |
+| 02 | [Constructeur-02 — Composer des tâches](Constructeur-02-Composition-De-Taches-Python.ipynb) · [version C#](Constructeur-02-Composition-De-Taches-CSharp.ipynb) · [version Rust](Constructeur-02-Composition-De-Taches-Rust.ipynb) | Composer par une interface commune, vérifier le résultat par produit booléen et distinguer un chemin possible d'une sortie garantie. | Licence : ensembles et boucles. | Les exercices du carnet comparent possibilité, redondance et garantie. |
 
 ## Approfondissements — Licence et Master
 
-La sous-série n'a pas de palier lettré. Ses approfondissements sont dans le carnet lui-même.
+### Constructeur-03 — Effacer un bit : logique et chaleur
+
+[Python](Constructeur-03-Effacement-Bit-Python.ipynb) · [C#](Constructeur-03-Effacement-Bit-CSharp.ipynb) · [Rust](Constructeur-03-Effacement-Bit-Rust.ipynb)
+
+Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience numérique distingue la perte d'information sur le registre de la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
+
+### Constructeur-04 — Copier et distinguer : la matrice de Gram
+
+[Python](Constructeur-04-Copie-Distinguabilite-Python.ipynb) · [C#](Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) · [Rust](Constructeur-04-Copie-Distinguabilite-Rust.ipynb)
+
+Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie.
 
 ### Autour de 01 : le témoin de non-classicité
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Block NEW oversized results artifacts from entering scripts/results/ (#15890).
 
-Context: scripts/results/m16_har_asymmetric_debiased_7asset.json landed on
+Context: MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m16_har_asymmetric_debiased_7asset.json landed on
 main at 7,800,634 bytes -- 40x the largest prior artifact of the directory
 (193,333 o, m18_tsfm_benchmark.json) and ~37x the next four combined. The
 repo is public and forked by ~95 student projects that clone the whole
@@ -63,7 +63,7 @@ def _repo() -> Path:
 
 def _git(args: list[str]) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        ["git", *args], cwd=_repo(), capture_output=True,
+        ["git", "-c", "core.quotePath=false", *args], cwd=_repo(), capture_output=True,
     )
 
 

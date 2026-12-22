@@ -41,6 +41,20 @@ lit et rend le motif comptable sans intervention manuelle :
   * ``CANCELLED_OTHER``      -- cancelled sans annotation d'acquisition :
     concurrence (``cancel-in-progress`` inconditionnel, ex. quarto), annulation
     manuelle ou supersession.
+  * ``SUPERSEDED_DEATH``    -- mort observee dans une tentative **remplacee**
+    depuis : le job est mort, puis une tentative plus recente du meme job a
+    ete rejouee. Mesure 2026-12-20 (run ``50514352763``, PR #33013) :
+    ``actions/runs/<id>/jobs`` rend par defaut la derniere tentative
+    seulement -- 5 jobs, 0 echec -- alors que ``filter=all`` rend les 15 jobs
+    des 3 tentatives, dont **2 echecs** (jobs ``155865438126`` et
+    ``156294036666``, morts de worker xdist sur
+    ``myia-po-2024-linux-docker-1``). Sous la famine de runners, ou chaque
+    rouge est rejoue, un run cachait sa propre mort : le census des morts
+    d'infra ne comptait plus ce qu'il mesure. La classe est **neutre** --
+    elle ne dit ni infra ni contenu, la cause reste celle de la tentative
+    courante -- le champ ``cause`` porte le verdict de la cause (annotation
+    puis log, comme pour la tentative courante) et le champ ``resolved`` dit
+    si la reprise a reussi.
 
 Acceptance #15055 couverte par cette tranche :
   * critere 1 : la cause de l'absence d'assignation est NOMMEE (echec
@@ -59,6 +73,10 @@ heures) : c'est celle que porte le census planifie
 (``.github/workflows/job-deaths-census-advisory.yml``). Elle est exclusive de
 ``--created``, dont elle est le raccourci calcule.
 
+Une fenetre parcourt les echecs, les annulations puis les succes obtenus
+apres plusieurs tentatives. Seuls les runs retenus comptent dans le plafond
+``--max-runs``. La recherche par SHA inclut aussi ces succes rejoues.
+
 Note : ``actions/runs?head_sha=`` exige le SHA complet -- un prefixe de 12
 caracteres rend 0 run, zero propre indiscernable d'une absence reelle
 (mesure #15055). L'argument --sha valide donc la longueur.
@@ -66,6 +84,7 @@ caracteres rend 0 run, zero propre indiscernable d'une absence reelle
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import json
 import re
 import subprocess
@@ -119,6 +138,21 @@ WORKER_DEATH_SIGNATURES: tuple[str, ...] = (
     "can't start new thread",
     "KeyError: <WorkerController",
     "Fatal Python error: Aborted",
+    # Signature du garde-fou du depot lui-meme (`scripts/ci/xdist_watchdog.py`,
+    # #16288 / #19915) : le watchdog tue un groupe xdist rendu muet, et le
+    # job finit en `failure` d'etape SANS nommer aucun test. Mesure
+    # 2026-12-20 (job 156294036666, PR #33013, runner
+    # `myia-po-2024-linux-docker-1`) : le log porte
+    # "##[error]XDIST-WATCHDOG: BLOQUE -- silence de sortie depuis 480 s" et
+    # "##[error]XDIST-WATCHDOG: workers morts : gw0", plus
+    # "memory.events: ... oom 2, oom_kill 1". Sans ces deux needles, le
+    # classifieur rendait ce job REAL_STEP_FAILURE -- un **faux rouge de
+    # contenu** pour une mort de parc. Le watchdog annote aussi le
+    # check-run ("XDIST-WATCHDOG: workers morts : gw1"), mais l'annotation
+    # n'est pas lue quand une etape a echoue : la lecture du log reste le
+    # chemin qui tranche.
+    "XDIST-WATCHDOG: BLOQUE",
+    "XDIST-WATCHDOG: workers morts",
 )
 
 # Signatures de la famille GIT_OBJECT_MISSING (issue #18312, mesuree le
@@ -279,16 +313,54 @@ def classify_job(job: dict, annotations: list[dict]) -> str:
     return "CANCELLED_OTHER"
 
 
-def fetch_run_jobs(run_id: int) -> list[dict]:
+def fetch_run_jobs(run_id: int, all_attempts: bool = True) -> list[dict]:
+    """Les jobs d'un run, **toutes tentatives comprises** par defaut.
+
+    Mesure 2026-12-20 (run `50514352763`, PR #33013) : l'API
+    `actions/runs/<id>/jobs` rend par defaut la **derniere** tentative
+    seulement (`filter=latest`) -- 5 jobs, 0 echec -- alors que
+    `filter=all` rend les 15 jobs des 3 tentatives, dont **2 echecs**
+    (jobs `155865438126` et `156294036666`, morts de worker xdist sur le
+    runner `myia-po-2024-linux-docker-1`). Un run rejoue cache donc sa
+    propre mort : sous la famine de runners, ou chaque rouge est rejoue,
+    le census des morts d'infra ne comptait plus ce qu'il mesure.
+
+    `all_attempts=False` restitue l'ancien comportement (tentative la plus
+    recente seule) -- c'est ce que veut la sentinelle main-red, qui
+    mesure l'etat COURANT de main et non son historique.
+    """
     jobs: list[dict] = []
     page = 1
     while True:
-        data = gh_api(f"actions/runs/{run_id}/jobs", f"?per_page=100&page={page}")
+        params = (
+            f"?per_page=100&filter={'all' if all_attempts else 'latest'}"
+            f"&page={page}"
+        )
+        data = gh_api(f"actions/runs/{run_id}/jobs", params)
         batch = data.get("jobs", [])
         jobs.extend(batch)
         if len(batch) < 100:
             return jobs
         page += 1
+
+
+def attempt_of(job: dict) -> int:
+    """Numero de tentative du run ou du job (1 si absent)."""
+    try:
+        return int(job.get("run_attempt") or 1)
+    except (TypeError, ValueError):
+        return 1
+
+
+def latest_attempts_by_name(jobs: list[dict]) -> dict[str, tuple[int, str | None]]:
+    """Pour chaque NOM de job : (tentative la plus recente, sa conclusion)."""
+    latest: dict[str, tuple[int, str | None]] = {}
+    for job in jobs:
+        name = job.get("name", "?")
+        attempt = attempt_of(job)
+        if attempt >= latest.get(name, (0, None))[0]:
+            latest[name] = (attempt, job.get("conclusion"))
+    return latest
 
 
 def fetch_annotations(job_id: int) -> list[dict]:
@@ -407,10 +479,25 @@ def window_from_hours(hours: int, now: datetime | None = None) -> str:
     return f"{start.strftime(fmt)}..{end.strftime(fmt)}"
 
 
+def iter_api_runs(params: str) -> Iterator[dict]:
+    """Pagine les resultats bruts, limites par l'API a 1000 runs filtres."""
+    for page in range(1, 11):
+        data = gh_api("actions/runs", f"?{params}&per_page=100&page={page}")
+        batch = data.get("workflow_runs", [])
+        yield from batch
+        if len(batch) < 100:
+            break
+        if page == 10:
+            print(
+                "limite API de 1000 runs atteinte, resultats possiblement tronques",
+                file=sys.stderr,
+            )
+
+
 def iter_red_runs(
     branch: str, event: str, created: str, max_runs: int
 ) -> list[dict]:
-    """Runs non-verts de la fenetre, en deux passes (failure puis cancelled).
+    """Runs rouges puis succes rejoues de la fenetre, sous un plafond commun.
 
     ``branch`` vide omet le filtre : sur l'evenement ``pull_request`` le
     parametre API ``branch`` designe la branche HEAD de la PR, pas sa base
@@ -420,26 +507,23 @@ def iter_red_runs(
     mesure fondatrice des 414 runs du 28/09.
     """
     runs: list[dict] = []
+    seen: set[int] = set()
     branch_param = f"branch={branch}&" if branch else ""
-    for status in ("failure", "cancelled"):
-        page = 1
-        while True:
-            params = (
-                f"?{branch_param}event={event}&status={status}"
-                f"&created={created}&per_page=100&page={page}"
-            )
-            data = gh_api("actions/runs", params)
-            batch = data.get("workflow_runs", [])
-            runs.extend(batch)
-            if len(batch) < 100:
-                break
-            page += 1
-        if len(runs) >= max_runs:
-            print(
-                f"cap --max-runs={max_runs} atteint, fenetre tronquee",
-                file=sys.stderr,
-            )
-            return runs[:max_runs]
+    for status in ("failure", "cancelled", "success"):
+        params = f"{branch_param}event={event}&status={status}&created={created}"
+        for run in iter_api_runs(params):
+            if status == "success" and attempt_of(run) <= 1:
+                continue
+            if run["id"] in seen:
+                continue
+            seen.add(run["id"])
+            runs.append(run)
+            if len(runs) >= max_runs:
+                print(
+                    f"cap --max-runs={max_runs} atteint, fenetre tronquee",
+                    file=sys.stderr,
+                )
+                return runs[:max_runs]
     return runs
 
 
@@ -486,36 +570,67 @@ def analyse_runs(runs: list[dict]) -> dict:
                 }
             )
             continue
+        latest = latest_attempts_by_name(jobs)
         for job in jobs:
-            annotations = fetch_annotations(job["id"])
-            klass = classify_job(job, annotations)
-            if klass == "REAL_STEP_FAILURE" and git_object_missing(
-                job, annotations
-            ):
-                # Famille #18312 : l'etape a conclu `failure` (checkout ou
-                # comparaison de base) mais l'ANNOTATION porte une signature
-                # d'objet git introuvable -- c'est le clone de l'hote, pas le
-                # contenu. Teste AVANT worker_death : les annotations sont
-                # deja chargees, ce test ne coute aucun fetch de log.
-                klass = "GIT_OBJECT_MISSING"
-            if klass == "REAL_STEP_FAILURE":
-                # Le log est déjà la source canonique de WORKER_DEATH. Il
-                # porte aussi les détails Git absents de certaines
-                # annotations (récurrence #18312 : early EOF / invalid
-                # index-pack puis fetch promisor). Une seule lecture sert aux
-                # deux diagnostics ; la réclassification promisor reste
-                # conditionnée à un SHA complet et une fin de transfert.
-                log_text = fetch_job_log(job["id"])
-                if git_object_missing_from_log(log_text):
+            if job.get("conclusion") in ("success", "skipped"):
+                continue
+            name = job.get("name", "?")
+            attempt = attempt_of(job)
+            current = attempt >= latest.get(name, (0, None))[0]
+            if not current:
+                # Tentative ANTERIEURE : sa mort ne decrit plus l'etat
+                # courant du job -- une tentative plus recente l'a
+                # remplacee. Elle reste une mort OBSERVEE (c'est
+                # precisement celle que l'API ne rendait pas), mais elle
+                # n'est ni infra ni contenu : la cause est celle de la
+                # tentative courante. `resolved` dit si la reprise a
+                # reussi (verdict vert) ou non (echec repete).
+                klass = "SUPERSEDED_DEATH"
+                resolved = latest.get(name, (0, None))[1] == "success"
+                # La CAUSE de la mort est celle de la tentative anterieure :
+                # elle se lit comme celle de la tentative courante (annotation
+                # puis log -- une mort de worker ne se voit qu'au log).
+                # La classe, elle, reste neutre : la mort est OBSERVEE, elle
+                # ne decrit plus l'etat courant du job.
+                cause = classify_job(job, fetch_annotations(job["id"]))
+                if cause == "REAL_STEP_FAILURE":
+                    log_text = fetch_job_log(job["id"])
+                    if git_object_missing_from_log(log_text):
+                        cause = "GIT_OBJECT_MISSING"
+                    elif worker_death_from_log(log_text):
+                        cause = "WORKER_DEATH"
+            else:
+                annotations = fetch_annotations(job["id"])
+                klass = classify_job(job, annotations)
+                resolved = False
+                cause = ""
+                if klass == "REAL_STEP_FAILURE" and git_object_missing(
+                    job, annotations
+                ):
+                    # Famille #18312 : l'etape a conclu `failure` (checkout ou
+                    # comparaison de base) mais l'ANNOTATION porte une signature
+                    # d'objet git introuvable -- c'est le clone de l'hote, pas le
+                    # contenu. Teste AVANT worker_death : les annotations sont
+                    # deja chargees, ce test ne coute aucun fetch de log.
                     klass = "GIT_OBJECT_MISSING"
-                elif worker_death_from_log(log_text):
-                    # Le log ne nomme aucun test et porte une signature de
-                    # mort de session -- c'est le parc, pas le contenu.
-                    klass = "WORKER_DEATH"
+                if klass == "REAL_STEP_FAILURE":
+                    # Le log est déjà la source canonique de WORKER_DEATH. Il
+                    # porte aussi les détails Git absents de certaines
+                    # annotations (récurrence #18312 : early EOF / invalid
+                    # index-pack puis fetch promisor). Une seule lecture sert aux
+                    # deux diagnostics ; la réclassification promisor reste
+                    # conditionnée à un SHA complet et une fin de transfert.
+                    log_text = fetch_job_log(job["id"])
+                    if git_object_missing_from_log(log_text):
+                        klass = "GIT_OBJECT_MISSING"
+                    elif worker_death_from_log(log_text):
+                        # Le log ne nomme aucun test et porte une signature de
+                        # mort de session -- c'est le parc, pas le contenu.
+                        klass = "WORKER_DEATH"
             if klass in ("SUCCESS", "SKIPPED"):
                 continue
             steps = job.get("steps") or []
-            resolved = sum(1 for s in steps if s.get("conclusion") == "success")
+            done = sum(1 for s in steps if s.get("conclusion") == "success")
             rows.append(
                 {
                     "run_id": run_id,
@@ -524,8 +639,11 @@ def analyse_runs(runs: list[dict]) -> dict:
                     "job": job.get("name", "?"),
                     "class": klass,
                     "conclusion": job.get("conclusion"),
+                    "attempt": attempt,
+                    "resolved": resolved,
+                    "cause": cause if klass == "SUPERSEDED_DEATH" else "",
                     "runner": job.get("runner_name") or "(none)",
-                    "steps": f"{resolved}/{len(steps)}",
+                    "steps": f"{done}/{len(steps)}",
                     "duration": dur(job.get("started_at"), job.get("completed_at")),
                     "run_created": run.get("created_at"),
                     "url": f"https://github.com/{REPO_SLUG}/actions/runs/{run_id}",
@@ -547,24 +665,34 @@ def render_markdown(payload: dict) -> str:
     )
     out = ["# Audit job deaths (issue #15055)", ""]
     timeout = counts.get("TIMEOUT", 0)
+    superseded = counts.get("SUPERSEDED_DEATH", 0)
     out.append(
         f"Jobs morts non-skips analyses : **{total}** | "
         f"morts infrastructurelles : **{infra}** "
         f"({breakdown}) | "
         f"REAL_STEP_FAILURE={counts.get('REAL_STEP_FAILURE', 0)} | "
         f"TIMEOUT={timeout} (config timeout-minutes, hors sante du parc) | "
-        f"AUTRES={total - infra - counts.get('REAL_STEP_FAILURE', 0) - timeout}"
+        f"SUPERSEDED_DEATH={superseded} (mort observee dans une tentative "
+        f"remplacee depuis --ni infra ni contenu) | "
+        f"AUTRES={total - infra - counts.get('REAL_STEP_FAILURE', 0) - timeout - superseded}"
     )
     out.append("")
     out.append(
-        "| Run | Workflow | Job | Classe | Runner | Steps | Duree | SHA |"
+        "| Run | Workflow | Job | Classe | Tent. | Runner | Steps | Duree | SHA |"
     )
-    out.append("|---|---|---|---|---|---|---|---|")
+    out.append("|---|---|---|---|---|---|---|---|---|")
     for r in payload["rows"]:
+        attempt = r.get("attempt", "?")
+        if r.get("class") == "SUPERSEDED_DEATH":
+            cause = r.get("cause") or "?"
+            attempt = (
+                f"{attempt} (reprise {'verte' if r.get('resolved') else 'echouee'}"
+                f" ; cause {cause})"
+            )
         out.append(
             f"| [{r['run_id']}]({r.get('url', '')}) | {r['workflow']} | "
-            f"{r['job']} | **{r['class']}** | {r['runner']} | {r['steps']} | "
-            f"{r['duration']} | {r['head_sha']} |"
+            f"{r['job']} | **{r['class']}** | {attempt} | {r['runner']} | "
+            f"{r['steps']} | {r['duration']} | {r['head_sha']} |"
         )
     out.append("")
     return "\n".join(out)
@@ -603,7 +731,7 @@ def main() -> int:
         "--max-runs",
         type=int,
         default=200,
-        help="cap de runs rouges analyses (defaut 200)",
+        help="cap de runs rouges et succes rejoues analyses (defaut 200)",
     )
     parser.add_argument("--json", action="store_true", help="JSON sur stdout")
     parser.add_argument(
@@ -627,14 +755,17 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        data = gh_api(
-            "actions/runs", f"?head_sha={args.sha}&per_page=100"
-        )
-        runs = [
-            r
-            for r in data.get("workflow_runs", [])
-            if r.get("conclusion") not in ("success", "skipped")
-        ]
+        runs = []
+        seen: set[int] = set()
+        for run in iter_api_runs(f"head_sha={args.sha}"):
+            conclusion = run.get("conclusion")
+            if conclusion == "skipped" or (
+                conclusion == "success" and attempt_of(run) <= 1
+            ):
+                continue
+            if run["id"] not in seen:
+                seen.add(run["id"])
+                runs.append(run)
     elif args.created or args.hours:
         created = args.created or window_from_hours(args.hours)
         runs = iter_red_runs(args.branch, args.event, created, args.max_runs)

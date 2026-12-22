@@ -11,12 +11,39 @@ canonical 3-keys form, the bold variants, partial coverage (1 or 2 keys,
 not all 3), and the case where the trio is absent on a body that has the
 Grain tag (existing-PR scenario: advisory must NOT flag these).
 """
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import grain_tag as gt  # noqa: E402
+
+
+def test_import_by_file_location_without_scripts_on_path(tmp_path):
+    """L'import isolé charge le parseur voisin sans PYTHONPATH implicite."""
+    module_path = Path(__file__).resolve().parents[1] / "grain_tag.py"
+    code = """
+import importlib.util
+import sys
+from pathlib import Path
+path = Path(sys.argv[1]).resolve()
+assert str(path.parent) not in sys.path
+spec = importlib.util.spec_from_file_location('grain_tag_isolated', path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+assert module.parse_grain_tag('Grain: MED/tooling -- lane test:CoursIA')['tier'] == 'MED'
+"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code, str(module_path)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 # --- canonical form: `Grain: TIER/GENRE` -----------------------------------
@@ -519,6 +546,27 @@ def test_notebook_lean_is_canonical_content_genre():
         f"membership in GENRES must win over compound reduction, got {canon!r}"
     )
     assert canon not in vlc.LIGHT_GENRES, "a Lean notebook is CONTENT, never LIGHT"
+
+
+def test_notebook_rust_is_canonical_content_genre():
+    # Q46 (reponse mainteneur, Doc du 21/12) : un carnet a noyau Rust est un
+    # genre de CONTENU a part entiere, sur le modele de notebook-lean. Avant
+    # l'entree, le compose se reduisait a sa queue `rust`, hors enumeration :
+    # l'organe de variation comptait ces grains LIGHT (GENRE-UNKNOWN,
+    # fail-CLOSED) et le tag guard les etiquetait variation-tag-genre-offlist.
+    assert "notebook-rust" in gt.GENRES
+
+    import variation_light_cap as vlc  # sys.path already set at module level
+
+    canon = vlc.canonicalize_genre("notebook-rust")
+    assert canon == "notebook-rust", (
+        f"membership in GENRES must win over compound reduction, got {canon!r}"
+    )
+    assert canon not in vlc.LIGHT_GENRES, "a Rust notebook is CONTENT, never LIGHT"
+    # Un prefixe de famille se reduit toujours au genre canonique.
+    assert vlc.canonicalize_genre("gt13d-notebook-rust") == "notebook-rust"
+    # Un mot nu ne dit pas carnet ou outil : pas d'alias `rust` (comme `notebook`).
+    assert vlc.canonicalize_genre("rust") != "notebook-rust"
 
 
 def test_prev_close_keyword_backtick_wrapped():

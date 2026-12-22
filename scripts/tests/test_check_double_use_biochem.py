@@ -131,6 +131,72 @@ def test_une_phrase_benigne_ne_declenche_rien() -> None:
 # --- bout en bout sur un depot temporaire ------------------------------------
 
 
+def _resultat_existence(chemin: str, present: bool) -> subprocess.CompletedProcess[str]:
+    """Resultat par chemin compatible avec l'assertion `returncode == 0`."""
+    return subprocess.CompletedProcess(
+        ["git", "cat-file", "-e", "HEAD:" + chemin],
+        0 if present else 1,
+        stdout="",
+        stderr="",
+    )
+
+
+def _chemins_presents(chemins: list[str]) -> dict[str, subprocess.CompletedProcess[str]]:
+    """Existence des blobs `HEAD:<chemin>` en un seul git cat-file --batch-check."""
+    if not chemins:
+        return {}
+    resultat = subprocess.run(
+        ["git", "cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)"],
+        cwd=str(cdb.RACINE),
+        input="".join("HEAD:" + chemin + "\n" for chemin in chemins),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    lignes = resultat.stdout.splitlines()
+    if resultat.returncode != 0 or len(lignes) != len(chemins):
+        return {chemin: _resultat_existence(chemin, False) for chemin in chemins}
+    return {
+        chemin: _resultat_existence(
+            chemin, len(ligne.split()) == 3 and ligne.split()[1] == "blob"
+        )
+        for chemin, ligne in zip(chemins, lignes)
+    }
+
+
+def _grep_comptes(
+    motif: str, chemins: list[str]
+) -> dict[str, subprocess.CompletedProcess[str]]:
+    """Un git grep --count par motif, rendu par chemin pour les assertions."""
+    commande = [
+        "git", "-c", "core.quotepath=false", "grep", "-i", "-c", "-P",
+        motif, "HEAD", "--", *chemins,
+    ]
+    trouve = subprocess.run(
+        commande,
+        cwd=str(cdb.RACINE),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    comptes: dict[str, int] = {}
+    for ligne in trouve.stdout.splitlines():
+        tete, separateur, compte = ligne.rpartition(":")
+        if separateur and tete.startswith("HEAD:") and compte.isdigit():
+            comptes[tete[len("HEAD:"):]] = int(compte)
+    resultats: dict[str, subprocess.CompletedProcess[str]] = {}
+    for chemin in chemins:
+        compte = comptes.get(chemin, 0)
+        stdout = f"HEAD:{chemin}:{compte}\n" if compte > 0 else ""
+        code = trouve.returncode if compte > 0 else (trouve.returncode or 1)
+        resultats[chemin] = subprocess.CompletedProcess(
+            commande, code, stdout=stdout, stderr=trouve.stderr
+        )
+    return resultats
+
+
 def _depot_tmp(tmp_path: Path, fichiers: dict[str, str]) -> Path:
     subprocess.run(["git", "init", "-q"], cwd=str(tmp_path), check=True)
     for nom, contenu in fichiers.items():
@@ -222,12 +288,9 @@ def test_chaque_module_de_l_organe_est_exclu_et_existe() -> None:
         "scripts/tests/test_check_double_use_biochem.py",
         "docs/genai/securite-double-usage-inventaire.md",
     }
+    presents = _chemins_presents(list(cdb.FICHIERS_EXCLUS))
     for chemin in cdb.FICHIERS_EXCLUS:
-        present = subprocess.run(
-            ["git", "cat-file", "-e", "HEAD:" + chemin],
-            cwd=str(cdb.RACINE),
-            capture_output=True,
-        )
+        present = presents[chemin]
         assert present.returncode == 0, chemin
 
 
@@ -335,24 +398,20 @@ def test_les_faux_amis_sont_des_chemins_suivis_qui_portent_le_mot() -> None:
     # La liste est un angle mort declare : un chemin renomme ou disparu doit
     # faire echouer ce test, pour que la liste se corrige.
     motifs = dict(cdb.MARQUEURS_INSENSIBLES)
+    tous_chemins = list(dict.fromkeys(
+        chemin for chemins in cdb.FAUX_AMIS.values() for chemin in chemins
+    ))
+    presents = _chemins_presents(tous_chemins)
     for nom, chemins in cdb.FAUX_AMIS.items():
         assert nom in motifs, nom
         for chemin in chemins:
-            present = subprocess.run(
-                ["git", "cat-file", "-e", "HEAD:" + chemin],
-                cwd=str(cdb.RACINE),
-                capture_output=True,
-            )
+            present = presents[chemin]
             assert present.returncode == 0, chemin
-            trouve = subprocess.run(
-                ["git", "-c", "core.quotepath=false", "grep", "-i", "-c", "-P", motifs[nom],
-                 "HEAD", "--", chemin],
-                cwd=str(cdb.RACINE),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
+        if not chemins:
+            continue
+        resultats = _grep_comptes(motifs[nom], chemins)
+        for chemin in chemins:
+            trouve = resultats[chemin]
             assert trouve.returncode == 0 and trouve.stdout.strip(), chemin
 
 
