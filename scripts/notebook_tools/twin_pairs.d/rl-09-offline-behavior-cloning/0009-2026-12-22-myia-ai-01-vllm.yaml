@@ -4,8 +4,8 @@ python_sha: 7b7a0d3248d12dfb87de942786abf4826e7ee625
 csharp_sha: 3976c43766ec871935e905210010680f7845dff5
 content_python_sha: 5c697b9594c239fd4a158cc23d0db97c32d01eff45e14b20da511c1f4489c830
 content_csharp_sha: bc68c1e759cf75ee63de490ebf174b619c56f1cd6f1d1581c7a2b4405db5a582
-rust_sha: cef5059da4a8fd374687b72f82cc409533ec2940
-content_rust_sha: 02c32b77868b6cf5e3a574e21f1792caeec6f173ac9a8c547dfd697b3a107e72
+rust_sha: 42c08b06eb6beeebce43e4eaed7febdee3af97f8
+content_rust_sha: 9c90a76cde38f526e08307ec7e9e2acf7ca31ab130f31950879e0c7f67825d5f
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
   de [RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb
   (libellé « Version Rust, version Rust », cellules 0,28) ; comparée exactement au
