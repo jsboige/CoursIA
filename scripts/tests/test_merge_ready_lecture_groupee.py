@@ -16,9 +16,7 @@ cas voisin ou la PR garde sa visite ou son test. Aucun reseau.
 from __future__ import annotations
 
 import datetime as dt
-import importlib.util
 import json
-import os
 import subprocess
 import sys
 
@@ -190,9 +188,9 @@ def test_une_pr_fusionnable_passe_toujours_la_porte_de_pile(tmp_path, index_de_p
 
 
 def _statut(etat: str = "success", heures: float = 1.0,
-            contexte: str = ORG.LOT_CONTEXTE) -> dict:
+            contexte: str = ORG.LOT_CONTEXTE, auteur: str = HUMAIN) -> dict:
     pose = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=heures)
-    return {"context": contexte, "state": etat,
+    return {"context": contexte, "state": etat, "creator": {"login": auteur},
             "updated_at": pose.strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
@@ -213,6 +211,9 @@ ROUGE = {"combined_rc": 1,
     ("autre-contexte", [_statut(contexte="PR gate")], DELAI, True, "skipped"),
     ("aucun-lot", [], DELAI, True, "skipped"),
     ("date-illisible", [{**_statut(), "updated_at": "hier"}], DELAI, True, "skipped"),
+    ("date-dans-le-futur", [_statut(heures=-2)], DELAI, True, "skipped"),
+    ("pose-par-un-autre", [_statut(auteur="github-actions[bot]")], ROUGE, True, "skipped"),
+    ("rouge-apres-un-vert", [_statut("failure"), _statut(heures=2)], ROUGE, True, "skipped"),
 ])
 def test_ce_que_le_lot_change_a_l_arbre_combine(
     tmp_path, cas, statuts, organe, joue, verdict
@@ -229,34 +230,34 @@ def test_ce_que_le_lot_change_a_l_arbre_combine(
         assert lignes[0]["reason"].startswith("combined-tree-")
 
 
-def test_le_contexte_lu_est_celui_que_le_lot_ecrit():
-    """Les deux noms vivent dans deux organes : ils ne doivent pas diverger."""
-    chemin = organ.mr.SCRIPTS_DIR / "ci" / "lot_reel.py"
-    if not chemin.exists():
-        pytest.skip("lot_reel.py arrive avec #33539")
-    spec = importlib.util.spec_from_file_location("lot_reel_temoin", chemin)
-    module = importlib.util.module_from_spec(spec)
-    sys.path.insert(0, str(chemin.parent))
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.path.remove(str(chemin.parent))
-    assert module.CONTEXTE == ORG.LOT_CONTEXTE
+def test_le_lot_joue_tous_les_tests_dont_il_dispense():
+    """La dispense suppose que le lot rejoue `INTEGRITY_TESTS`.
+
+    Le lot lance `scripts-tests.yml` : chaque fichier de la liste doit vivre sous un
+    dossier de son bloc pytest litteral. Sinon un lot vert dispenserait d'un test
+    qu'il n'a pas joue.
+    """
+    from census_test_reads_outside_filter import parse_pytest_targets
+    from premerge_combined_check import INTEGRITY_TESTS
+
+    racine = organ.mr.SCRIPTS_DIR.parent
+    texte = (racine / ".github" / "workflows" / "scripts-tests.yml").read_text(
+        encoding="utf-8")
+    dossiers = tuple(c.rstrip("/") + "/" for c in parse_pytest_targets(texte))
+    assert len(dossiers) > 10, "bloc pytest de scripts-tests.yml illisible"
+    assert [t for t in INTEGRITY_TESTS
+            if not t.startswith(dossiers)] == []
 
 
-# --- 4. la tache planifiee : poussee sans balayage LFS, priorite normale ----------
+# --- 4. la tache planifiee : priorite normale -------------------------------------
 
 
-def test_la_passe_ne_balaie_pas_les_packs_pour_une_poussee_sans_lfs(
-    tmp_path, monkeypatch
-):
-    monkeypatch.setenv("GIT_LFS_SKIP_PUSH", "0")
+def test_la_passe_reprend_sa_priorite_avant_tout_et_le_journalise(tmp_path, monkeypatch):
     monkeypatch.setattr(tache, "LOG_DIR", tmp_path)
     monkeypatch.setattr(tache, "priorite_normale", lambda: "normale")
     monkeypatch.setattr(tache, "sync_repo", lambda repo: (False, "arret du temoin"))
 
     assert tache.cmd_run(tmp_path) == 2
-    assert os.environ["GIT_LFS_SKIP_PUSH"] == "1", "herite par les git de la passe"
     assert "priorite du processus : normale" in next(
         tmp_path.glob("*.log")).read_text(encoding="utf-8")
 

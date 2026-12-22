@@ -420,9 +420,12 @@ SLOT_RESERVATIONS_PATH = SCRIPTS_DIR / "notebook_tools" / "slot_reservations.jso
 # Etape 5quinquies : tests d'integrite joues sur l'arbre fusionne (2026-11-05).
 COMBINED_PATH = SCRIPTS_DIR / "coordination" / "premerge_combined_check.py"
 COMBINED_DISABLE_ENV = "MERGE_READY_COMBINED_CHECK"
-# Statut que le lot des tests mutualises pose sur chaque tete qu'il a jugee
-# (#25510, `scripts/ci/lot_reel.py`, `CONTEXTE`). Un test verifie l'egalite.
-LOT_CONTEXTE = "Lot (tests mutualises)"
+# Statut que le lot des tests mutualises pose sur chaque tete qu'il a jugee (#25510).
+from matrix_legs import (  # noqa: E402
+    CONTEXTE_DU_LOT as LOT_CONTEXTE,
+    est_du_lot,
+    sans_jambes_jugees_par_le_lot,
+)
 #: Age au-dela duquel un lot vert ne DISPENSE plus de l'arbre combine local :
 #: `main` a trop bouge depuis. Six heures = quatre lots a leur cadence de 90 min.
 LOT_FRAICHEUR_S = 6 * 3600.0
@@ -3680,19 +3683,25 @@ def lot_a_la_tete(
 
     ``"recent"`` : statut ``success`` sur le commit EXACT, pose il y a au
     plus ``LOT_FRAICHEUR_S``. ``"ancien"`` : ``success``, mais plus vieux --
-    ``main`` a bouge depuis. ``None`` : pas de lot vert, ou lecture
-    impossible ; l'etape locale garde alors sa rigueur d'avant.
+    ``main`` a bouge depuis. ``None`` : pas de lot vert, date illisible ou
+    dans le futur, ou lecture impossible ; l'etape locale garde alors sa
+    rigueur d'avant.
 
-    Le DERNIER statut du contexte fait foi (l'API combine rend le plus recent
-    par contexte) : un lot rouge pose apres un vert retire donc la dispense.
+    Tout jeton qui ecrit des statuts peut en poser un de ce nom : seul compte
+    celui du coordinateur, qui conduit le lot. ``/statuses`` nomme l'auteur, la
+    plus recente d'abord ; le resume ``/status`` ne le rend pas. Le DERNIER
+    fait foi : un lot rouge pose apres un vert retire donc la dispense.
     """
-    res = runner.run(["gh", "api", f"repos/{REPO}/commits/{head}/status"],
+    res = runner.run(["gh", "api",
+                      f"repos/{REPO}/commits/{head}/statuses?per_page=100"],
                      env=gh_env)
     if res.returncode != 0:
         return None
     try:
-        statuts = json.loads(res.stdout or "").get("statuses") or []
-        statut = next(x for x in statuts if x.get("context") == LOT_CONTEXTE)
+        statut = next(
+            x for x in json.loads(res.stdout or "")
+            if x["context"] == LOT_CONTEXTE
+            and (x["creator"] or {}).get("login") == COORDINATOR_USER)
         if statut.get("state") != "success":
             return None
         pose = _dt.datetime.fromisoformat(
@@ -3701,7 +3710,9 @@ def lot_a_la_tete(
                - pose).total_seconds()
     except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
         return None
-    return "recent" if 0 <= age <= LOT_FRAICHEUR_S else "ancien"
+    if age < 0:
+        return None
+    return "recent" if age <= LOT_FRAICHEUR_S else "ancien"
 
 
 def _combined_tree_ou_lot(
@@ -4053,6 +4064,12 @@ def unstable_state_reason(
     jambe terminee, un nom dont la derniere jambe terminee est rouge, et une
     lecture des jambes impossible (fail-closed : l'absence de mesure n'est
     pas une mesure).
+
+    Une exception, celle du ``PR gate`` (#33645, meme fonction) : une jambe des
+    tests mutualises qui n'a JAMAIS CONCLU (annulee, coupee) est jugee par le
+    lot, si ``lot_a_la_tete`` lit un lot vert a ``head``. Sans elle, l'etape
+    refusait ce que la porte venait d'accepter (26 PRs approuvees le 22/12).
+    Une jambe ROUGE a mesure quelque chose : elle reste bloquante.
     """
     res = runner.run(
         ["gh", "api",
@@ -4097,6 +4114,15 @@ def unstable_state_reason(
                  or "no-verdict")
         return (f"mergeable-state:unstable:{GATE_CHECK_NAME}:{state}", "")
 
+    par_le_lot: set[str] = set()
+    if any(est_du_lot(name) and leg["conclusion"] in pr_gate.CONCLUSION_UNCONCLUDED
+           for name, leg in latest_done.items()) and lot_a_la_tete(runner, head, gh_env):
+        lot = {"name": LOT_CONTEXTE, "conclusion": "success"}
+        gardees = sans_jambes_jugees_par_le_lot(
+            [lot, *latest_done.values()], pr_gate.CONCLUSION_UNCONCLUDED,
+            lambda ligne: print(ligne, file=sys.stderr))
+        par_le_lot = set(latest_done) - {leg["name"] for leg in gardees}
+
     jobs = advisory_jobs()
     advisory_count = 0
     # #28131 (voie L1) : le garde de perimetre heberge est en file, le merge
@@ -4122,7 +4148,7 @@ def unstable_state_reason(
                     verdict.detail,
                 )
             return (f"mergeable-state:unstable:{name}:no-completed-leg", "")
-        if done.get("conclusion") not in CHECK_GREEN:
+        if done.get("conclusion") not in CHECK_GREEN and name not in par_le_lot:
             return (
                 f"mergeable-state:unstable:{name}:{done.get('conclusion')}",
                 "",
@@ -4143,7 +4169,8 @@ def unstable_state_reason(
     return (
         None,
         f"unstable-accepted:{advisory_count + superseded} advisory/cancelled-superseded"
-        + (f"+{local_perimeter} perimeter-local" if local_perimeter else ""),
+        + (f"+{local_perimeter} perimeter-local" if local_perimeter else "")
+        + (f"+{len(par_le_lot)} par-le-lot" if par_le_lot else ""),
     )
 
 

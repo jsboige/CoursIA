@@ -210,7 +210,7 @@ class ScriptedRunner:
         commits: dict[str, dict] | None = None,
         auto_tree: str | None = None,
         # #25510 : statuts poses sur le commit (`gh api .../commits/<tete>/
-        # status`), ou le lot des tests mutualises ecrit. Vide par defaut :
+        # statuses`), ou le lot des tests mutualises ecrit. Vide par defaut :
         # aucun lot, l'arbre combine local se joue comme avant.
         statuts: list[dict] | None = None,
         base_search: dict[str, list[dict]] | None = None,
@@ -574,8 +574,8 @@ class ScriptedRunner:
         if c[:2] == ["gh", "api"] and "/commits?sha=" in c[2]:
             # Historique de main lu par la sentinelle (le plus recent d'abord).
             return mr.RunResult(0, "\n".join(self.main_history) + "\n", "")
-        if c[:2] == ["gh", "api"] and c[2].endswith("/status"):
-            return mr.RunResult(0, json.dumps({"statuses": self.statuts}), "")
+        if c[:2] == ["gh", "api"] and "/statuses?" in c[2]:
+            return mr.RunResult(0, json.dumps(self.statuts), "")
         if c[:2] == ["gh", "api"] and "/check-runs" in c[2]:
             sha = c[2].split("/commits/", 1)[1].split("/", 1)[0]
             if sha == self.main_sha or sha in self.main_history:
@@ -1215,6 +1215,63 @@ def test_unstable_une_jambe_en_vol_sans_jambe_terminee_saute(tmp_path):
         "mergeable-state:unstable:Scripts Tests (CPU):no-completed-leg"
     )
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+_STATUT_DU_LOT = {
+    "context": mr.LOT_CONTEXTE, "state": "success",
+    "creator": {"login": mr.COORDINATOR_USER},
+    "updated_at": "2026-11-07T10:30:00Z"}
+
+
+@pytest.mark.parametrize("cas, conclusion, statuts, motif", [
+    ("lot-vert", "cancelled", [_STATUT_DU_LOT], None),
+    ("sans-lot", "cancelled", [], "cancelled"),
+    ("lot-rouge", "cancelled", [{**_STATUT_DU_LOT, "state": "failure"}], "cancelled"),
+    ("lot-pose-par-un-autre", "cancelled",
+     [{**_STATUT_DU_LOT, "creator": {"login": "github-actions[bot]"}}], "cancelled"),
+    ("jambe-rouge", "failure", [_STATUT_DU_LOT], "failure"),
+])
+def test_unstable_une_jambe_annulee_est_jugee_par_le_lot(
+    tmp_path, cas, conclusion, statuts, motif
+):
+    """#25510 : la meme regle que le `PR gate` (#33645), et rien de plus.
+
+    Le 22/12, 26 PRs approuvees, porte verte et lot vert, etaient sautees sur
+    `mergeable-state:unstable:ADK runtime contracts (18):cancelled`.
+    """
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "ADK runtime contracts (18)", "conclusion": conclusion,
+         "status": "completed", "started_at": "2026-11-07T09:00:00Z", "id": 5},
+    )
+    runner = _unstable_runner(legs)
+    runner.statuts = statuts
+    _, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+
+    fusionnee = any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+    if motif is None:
+        assert (lines[-1]["verdict"], fusionnee) == ("merged", True)
+        assert lines[-1]["reason"].endswith("+1 par-le-lot")
+    else:
+        assert not fusionnee
+        assert lines[-1]["reason"] == (
+            f"mergeable-state:unstable:ADK runtime contracts (18):{motif}")
+
+
+def test_unstable_le_lot_ne_juge_que_les_jobs_qu_il_joue(tmp_path):
+    """Une garde annulee hors du lot reste bloquante, lot vert ou pas."""
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "Lean Build", "conclusion": "cancelled",
+         "status": "completed", "started_at": "2026-11-07T09:00:00Z", "id": 5},
+    )
+    runner = _unstable_runner(legs)
+    runner.statuts = [_STATUT_DU_LOT]
+    _, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+
+    assert lines[-1]["reason"] == "mergeable-state:unstable:Lean Build:cancelled"
 
 
 def test_skip_head_moved(tmp_path):

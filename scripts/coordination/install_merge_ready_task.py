@@ -620,11 +620,6 @@ def cmd_run(repo: Path) -> int:
     cablage ne ferait rien).
     """
     priorite = priorite_normale()
-    # La tache ne pousse que des branches de lot, faites de tetes deja sur
-    # GitHub : aucun objet LFS a envoyer. Sans ce reglage de git-lfs, son
-    # crochet pre-push ouvre l'index de chaque pack du clone (34 700 le
-    # 22/12) : 18 min par poussee, contre 21 s avec lui (#25510).
-    os.environ["GIT_LFS_SKIP_PUSH"] = "1"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     log = log_path_for()
     stamp = _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
