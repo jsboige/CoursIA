@@ -42,12 +42,14 @@ OU LA REGLE S'APPLIQUE, ET POURQUOI LA :
   prouve pas que la flotte connait la reservation. L'IDENTITE d'une fenetre
   porte le DEVICE : une fenetre annoncee sur `gpu2` ne rend pas une annonce
   tardive sur `gpu0` un renouvellement de la sienne ;
-* **pas a la lecture** (`parse_observation`, la reduction, la gate) -- une
-  enveloppe deja publiee reste lisible, et la gate garde son contrat. Une
-  regle de refus a la lecture rendrait le registre illisible (tout le
-  registre, pas la seule ligne fautive) et deplacerait le verdict de la
-  gate -- dont le contrat est fige par un temoin de contrat rejoue octet
-  pour octet.
+* **au verdict** (`evaluate_gpu_pending`) -- une enveloppe deja publiee, ou
+  ecrite sans passer par `append`, ne vaut pas autorisation : la ou la gate
+  aurait rendu `OK_TO_RUN`, elle rend `HOLD` et nomme l'ecart. Aucun autre
+  verdict ne bouge. La fenetre RENOUVELEE reste admise si l'une de ses
+  annonces publiees etait pre-run (`late_reservation`) ;
+* **pas au parsing** (`parse_observation`, la reduction) -- l'enveloppe
+  tardive reste lisible et reste pliee dans l'etat : la rejeter effacerait
+  du registre une occupation reelle.
 
 Ce module porte la DECISION (des fonctions pures, sans disque, sans reseau,
 sans horloge implicite), comme `debt_ledger_gate.py` porte celle de la gate.
@@ -57,7 +59,7 @@ depot git, l'horloge et le journal.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -196,4 +198,58 @@ def prerun_refusal(
         f"qu'elle annonce (started_at={started_at.isoformat()}, "
         f"observed_at={observed_at.isoformat()}) -- une observation held est "
         "PRE-RUN : sa fenetre commence a sa publication"
+    )
+
+
+def _aware_moment(raw: object) -> datetime | None:
+    """Un horodatage lisible ET date d'un fuseau, sinon None."""
+    try:
+        moment = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo is not None else None
+
+
+def late_reservation(records: Sequence[Any]) -> str | None:
+    """La reservation en vigueur a-t-elle ete annoncee APRES son lancement ?
+
+    ``records`` porte les observations PUBLIEES d'UN device (attributs
+    ``observation_id``, ``observed_at``, ``entity``, ``fields``). Un snapshot
+    les rend champ par champ : les morceaux d'une meme observation sont
+    d'abord reunis par leur identifiant, pour que l'ecart se mesure sur ce
+    qu'une observation a dit, et non sur une ligne fusionnee dont la date est
+    celle du dernier champ touche.
+
+    Rend la raison du refus, ou None. Un RENOUVELLEMENT est admis quand une
+    annonce de la MEME fenetre etait pre-run. Une fenetre dont toutes les
+    annonces sont tardives ne le devient pas a force d'etre republiee : sans
+    cela, une seconde copie de l'enveloppe fautive suffirait a l'autoriser.
+    """
+    observations: dict[str, tuple[datetime, Any, dict[str, Any]]] = {}
+    for record in records:
+        known = observations.setdefault(
+            record.observation_id, (record.observed_at, record.entity, {})
+        )
+        known[2].update(record.fields)
+    if not observations:
+        return None
+    pre_run = set()
+    for observed_at, entity, fields in observations.values():
+        started_at = _aware_moment(fields.get("started_at"))
+        if fields.get("state") != "held" or started_at is None:
+            continue
+        if pre_run_gap(state="held", started_at=started_at, observed_at=observed_at) is None:
+            pre_run.add(
+                announce_key(
+                    holder=fields.get("holder"), started_at=started_at, entity=entity
+                )
+            )
+    observed_at, entity, fields = max(observations.values(), key=lambda item: item[0])
+    return prerun_refusal(
+        state=fields.get("state"),
+        holder=fields.get("holder"),
+        started_at=_aware_moment(fields.get("started_at")),
+        observed_at=observed_at,
+        entity=entity,
+        announced=pre_run - {None},
     )
