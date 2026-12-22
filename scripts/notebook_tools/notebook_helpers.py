@@ -818,6 +818,7 @@ class NotebookExecutor:
         'lean4': 'lean4',
         'lean4-wsl': 'lean4-wsl',
         'lean': 'lean4',
+        'rust': 'rust',
     }
 
     def __init__(self, timeout: int = 300, verbose: bool = False):
@@ -831,6 +832,25 @@ class NotebookExecutor:
         self.timeout = timeout
         self.verbose = verbose
         self._jupyter_client = None
+
+    @staticmethod
+    def _installed_kernels() -> set:
+        """Noms en minuscules des noyaux Jupyter installes (vide si illisible)."""
+        try:
+            from jupyter_client.kernelspec import KernelSpecManager
+            return {name.lower() for name in KernelSpecManager().find_kernel_specs()}
+        except Exception:
+            return set()
+
+    @staticmethod
+    def _is_python_kernel(km, kernel_name: str) -> bool:
+        """Vrai si le noyau lance execute du Python (il accepte os.chdir)."""
+        if kernel_name == 'python3':
+            return True
+        try:
+            return str(km.kernel_spec.language).lower() == 'python'
+        except Exception:
+            return False
 
     def detect_kernel(self, notebook_path: str) -> str:
         """
@@ -846,12 +866,19 @@ class NotebookExecutor:
             helper = NotebookHelper(notebook_path)
             metadata = helper.notebook.get('metadata', {})
             kernel_spec = metadata.get('kernelspec', {})
-            kernel_name = kernel_spec.get('name', '').lower()
+            declared_name = kernel_spec.get('name', '')
+            kernel_name = declared_name.lower()
             language = kernel_spec.get('language', '').lower()
 
             # Check kernel name directly
             if kernel_name in self.KERNEL_PATTERNS:
                 return self.KERNEL_PATTERNS[kernel_name]
+
+            # Noyau propre a une serie : on le garde s'il est installe ici,
+            # sinon repli sur le noyau standard du langage
+            installed = self._installed_kernels()
+            if kernel_name in installed:
+                return declared_name
 
             # Check language
             if 'python' in language:
@@ -860,7 +887,12 @@ class NotebookExecutor:
                 return '.net-csharp'
             elif language in ['f#', 'fsharp']:
                 return '.net-fsharp'
+            elif 'rust' in language:
+                return 'rust'
             elif 'lean' in language:
+                # setup_wsl_lean4.sh installe lean4-wsl, pas lean4
+                if 'lean4' not in installed and 'lean4-wsl' in installed:
+                    return 'lean4-wsl'
                 return 'lean4'
 
             # Check for .NET magic commands in cells
@@ -986,7 +1018,7 @@ class NotebookExecutor:
         try:
             # Set working directory
             nb_dir = str(Path(notebook_path).parent)
-            if kernel_name == 'python3':
+            if self._is_python_kernel(km, kernel_name):
                 kc.execute(f"import os; os.chdir(r'{nb_dir}')")
             elif '.net' in kernel_name:
                 kc.execute(f'System.IO.Directory.SetCurrentDirectory(@"{nb_dir}")')
@@ -1131,7 +1163,7 @@ class NotebookExecutor:
         try:
             # Set working directory
             nb_dir = str(Path(notebook_path).parent)
-            if kernel_name == 'python3':
+            if self._is_python_kernel(km, kernel_name):
                 kc.execute(f"import os; os.chdir(r'{nb_dir}')")
             elif '.net' in kernel_name:
                 kc.execute(f'System.IO.Directory.SetCurrentDirectory(@"{nb_dir}")')
@@ -1279,7 +1311,12 @@ class NotebookExecutor:
 
         # Add parameters (lean4 kernels don't support Python parameter injection)
         is_lean_kernel = 'lean' in kernel_name.lower()
-        if parameters and not is_lean_kernel:
+        # Papermill n'a pas de traducteur de parametres pour Rust : -p echoue
+        is_rust_kernel = 'rust' in kernel_name.lower()
+        if parameters and is_rust_kernel and self.verbose:
+            print(f"Parameters not injected for kernel {kernel_name}: "
+                  f"{', '.join(parameters)}")
+        if parameters and not (is_lean_kernel or is_rust_kernel):
             for key, value in parameters.items():
                 cmd.extend(['-p', str(key), str(value)])
 

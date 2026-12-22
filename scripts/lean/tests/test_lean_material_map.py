@@ -115,10 +115,12 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     # #24183/#25262, epingle 2026-11-08, plus le lac `covering_lean` ajoute par
     # #27477, SURF-02, et le lac `gkdim_lean` ajoute par #27589, GROTH-07), plus
     # le lac `differential_poincare_lean` ajoute sur `main` par #29472 et le lac
-    # `chaines` ajoute par cette PR. Le nombre sort de la page regeneree par
+    # `chaines` ajoute par cette PR, plus le lac `compression_deflate_lean`
+    # ajoute par #32465 (pli 03c de la serie Compression, toolchain v4.37.0).
+    # Le nombre sort de la page regeneree par
     # `lean_material_map.py --write` apres le commit de fusion, pas d'une
     # addition a la main.
-    assert len(page) == 49, f"la page porte {len(page)} lacs, attendu 49"
+    assert len(page) == 50, f"la page porte {len(page)} lacs, attendu 50"
     
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))
