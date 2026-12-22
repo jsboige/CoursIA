@@ -37,7 +37,7 @@ Latest run through the QC Cloud MCP, 2026-10-20 (`main.py` as committed, project
 
 Underperformance and significance are measured separately, not conflated:
 
-- **Excess returns** — paired test over the 1756 sessions where both legs are observed (circular block bootstrap, 21-session blocks, 10,000 draws, seed 18921, the repository's `voltarget_strategy_verdict.circular_block_diff`): Sharpe difference **-0.015**, **one-sided p 0.556**, 95% CI [-0.374; +0.307]. The cumulative underperformance is real (+106.5% vs +146.9% for SPY over the window); the Sharpe difference is noise.
+- **Excess returns** — paired test over the 1756 sessions where both legs are observed (circular block bootstrap, 21-session blocks, 10,000 draws, seed 18921, the repository's `voltarget_strategy_verdict.circular_block_diff`): Sharpe difference **-0.015**, **one-sided p 0.556**, 95% CI [-0.374; +0.307]. The cumulative underperformance is real (+106.5% vs +146.9% for SPY over the window); the Sharpe difference is not significant.
 - **QC's PSR** — 3.263%: a true Sharpe above 1 is very unlikely. This figure tests neither a zero Sharpe nor the gap to SPY.
 
 Long window 2007-2026 (`21585-v1-warmup-oos` = `f3839e9e82a78d83bb45d37045864c6e`, 4946 tradeable dates, 235 orders): Sharpe 0.488, CAGR 10.630%, max drawdown 31.300%, net profit 630.024% (+$630,024.26), PSR 0.229%. **No verdict on this window**: no SPY leg is available there (the sibling run that exposes `set_benchmark("SPY")` covers the aligned 2018-2025 window), so neither the Sharpe gap nor its test is computed, and the PSR does not replace them. The run before the warm-up fix carried a QuantConnect test on excess returns (p = 0.298, see below), not repeated for this one.

@@ -1,6 +1,6 @@
 # Statut des stratégies QuantConnect — source de vérité
 
-> REFERENCE — vivante — dernière révision 2026-12-18
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 > **Issue parente** : [#1621 EPIC Consolidation QC/Trading](https://github.com/jsboige/CoursIA/issues/1621) (mandat user 2026-05-27).
 > **Partition** : `po-2024:CoursIA` (QC). **Tranche 1** (livrable incrémental — l'EPIC demande explicitement « un sujet par PR, ne pas tout faire d'un coup »).
@@ -102,8 +102,8 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 | Vérifié (tranche 6, backtests QC Cloud MCP) | 5 | cohorte Régime/Factor/Vol/Leveraged-Factor — **1 edge candidat** (LeveragedETFMomentum PSR 79.8 %, ETF leveraged → flag OOS ; mesuré depuis contre SPY et QQQ : INCONCLUSIVE faute de période hors échantillon, #19587), 4 Needs-improvement |
 | Vérifié (tranche 7, backtests QC Cloud MCP) | 5 | cohorte **ML supervisé / DL / SVM-wavelet** (5 stratégies best-guess ML du bucket Vivant promues) — **0 stratégie au-dessus de 50 % de PSR** (PSR max = 29.3 % Sector-ML-Classification ; 2/5 PSR < 10 % ; aucune > 50 %), 5 Needs-improvement — confirme que le ML in-sample sans walk-forward multi-seed ne surfit pas la cohorte |
 | Vérifié (tranche 8, backtests QC Cloud MCP) | 5 | cohorte **Trend + Régime + Vol risk** (5 stratégies best-guess du bucket Vivant promues) — **0 stratégie au-dessus de 50 % de PSR**, 4 Needs-improvement, 1 BROKEN (VIX-TermStructure Sharpe négatif −0.125, PSR 0.18 %) ; max PSR 24.99 % TrendStocksLite |
-| Vérifié (tranche 9, backtests QC Cloud MCP) | 5 | cohorte Composite+Options+Vol/Momentum — **0 edge** (PSR < 50 % partout) ; PSR max 19.78 % (Framework_Composite_EMATrend, PSR non reproduit par #19759 : 8,95 %) |
-| Vérifié (tranche 10, backtests QC Cloud MCP) | 5 | cohorte DeepLearning+LSTM+Temporal-CNN — **1 BROKEN** (Crypto-LSTM-Prediction Sharpe -0.021) ; PSR max 28.70 % (Temporal-CNN-Prediction) |
+| Vérifié (tranche 9, backtests QC Cloud MCP) | 5 | cohorte Composite+Options+Vol/Momentum — **0 stratégie au-dessus de 50 % de PSR** ; PSR max 19.78 % (Framework_Composite_EMATrend, PSR non reproduit par #19759 : 8,95 %) |
+| Vérifié (tranche 10, backtests QC Cloud MCP) | 5 | cohorte DeepLearning+LSTM+Temporal-CNN — **1 BROKEN** (Crypto-LSTM-Prediction Sharpe -0.021) ; PSR max 28,70 % pour l’essai Conv1D Ex14 (`29816576`), pas pour le perceptron du dépôt |
 | Vérifié (tranche 11, backtests QC Cloud MCP) | 4 | cohorte Crypto BTC + IBKR-Binance-Hybrid — **0 stratégie au-dessus de 50 % de PSR**, 4 Needs-improvement (1 MaxDD catastrophique 72.7 %) ; cohorte limitée à 4 stratégies vérifiables firsthand (les 5ᵉ `Crypto-LSTM-Prediction` overlap tranche 10) |
 | Vérifié (tranche 12, backtests QC Cloud MCP) | 3 | cohorte ML NLP + Reinforcement Learning — 3 promotions Vivant (ML-FinBERT-Sentiment, ML-LLM-Summarization, RL-DQN-Trading) + 2 vérifications hors-Vivant (`RL-Options-Hedging` Stub BROKEN Sharpe -1.264 ; `Reinforcement-Learning-Trading` Squelette Needs-improvement PSR 2.19 %) — **1 BROKEN + 2 Needs-improvement**, PSR max 37.14 % (ML-LLM-Summarization, aucune > 50 %) |
 | Vérifié (tranche 13, backtests QC Cloud MCP) | 4 | cohorte ML Classification / Clustering / Hybrid — **0 stratégie au-dessus de 50 % de PSR** (PSR max 22.74 %), 4 Needs-improvement |
@@ -233,7 +233,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 > OOS). **1 edge candidat** : `LeveragedETFMomentum-QC` **PSR 79.8 %** = 2ᵉ stratégie (toutes
 > tranches 2-6) avec PSR > 50 % (1ʳᵉ = tranche 3 BlackLitterman 51.4 %). **MAIS** ETF leveraged
 > (CAGR 126 %, drawdown 53.3 %) → l'edge est vraisemblablement **amplifiée par le levier**, pas du
-> skill pur ; à confirmer en walk-forward OOS avant promotion. Les 4 autres : PSR < 10 % (0 edge).
+> skill pur ; à confirmer en walk-forward OOS avant promotion. Les 4 autres : PSR < 10 %.
 >
 > **Mesure du 2026-10-06 (#19587)** : `LeveragedETFMomentum-QC` comparé à SPY et QQQ détenus sur
 > 2012-2026, différence de Sharpe testée : verdict INCONCLUSIVE, faute de période hors échantillon (tableau vérifié en tête de document).
@@ -275,8 +275,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 > (distincte des tranches 2-7 : Vol-/risk, Momentum/Factor, MeanReversion/Macro,
 > Trend/Macro-Régime/Options/Causal/Factor, Régime/Factor/Vol/Leveraged-Factor, ML). Métriques
 > pleine période in-sample (non walk-forward OOS). **1 BROKEN** : `VIX-TermStructure` Sharpe négatif
-> (−0.125) PSR 0.18 % = quasi-nul. **0 edge** sur les 4 autres (max PSR 24.99 % `TrendStocksLite`,
-> sous le seuil 50 %).
+> (−0.125) PSR 0.18 % = quasi-nul. **Aucune des 4 autres au-dessus de 50 % de PSR** (max 24.99 %, `TrendStocksLite`).
 
 | Stratégie | Chemin | Type | Statut | Métriques backtest (période ; Sharpe ; CAGR ; MaxDD ; PSR ; Net Profit) |
 |-----------|--------|------|--------|------------------------------------------------------------------------|
@@ -311,14 +310,14 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 > **Scope tranche 10 (#1621)** : 5 stratégies promues via backtests QC Cloud réels (MCP `qc-mcp`,
 > backtests existants relus firsthand). Cohorte **DeepLearning + LSTM + Temporal-CNN** (5 variantes
 > DL distinctes des tranches 2-9 — focus sur réseaux récurrents / convolutifs temporels).
-> Métriques pleine période in-sample (non walk-forward OOS). **0 stratégie au-dessus de 50 % de PSR**
-> (PSR < 50 % partout — PSR max 28.70 % `Temporal-CNN-Prediction`). **1 BROKEN** :
+> Métriques pleine période, sans validation walk-forward hors échantillon. Le PSR maximal, 28,70 %,
+> appartient à l’essai Conv1D Ex14 (`29816576`). Le PSR de QC se réfère à un Sharpe annualisé de 1. **1 BROKEN** :
 > `Crypto-LSTM-Prediction` Sharpe -0.021 (légèrement négatif, drawdown 27.4 %) — chiffre d'un projet cloud au code
 > différent du dépôt ; mesure du code du dépôt dans #23563 (NO BEATS sur 2021-2026).
 > Walk-forward multi-seed OOS requis avant toute promotion production. Identité de profil
 > `DL-LSTM` ↔ `LSTM-Forecasting` (Sharpe 0.525 / MaxDD 32.5 % / PSR ~13.4 % quasi-identiques)
-> = cohérent ; mais **divergence** `ML-Temporal-CNN` (Sharpe 0.161) vs `Temporal-CNN-Prediction`
-> (Sharpe 0.734) → deux variantes divergentes (hand-rolled vs MLPClassifier sklearn).
+> = cohérent. Le Sharpe de 0,734 du projet Cloud Ex14 ne permet pas de comparer les deux
+> implémentations du dépôt : il ne mesure pas le `MLPClassifier` de `Temporal-CNN-Prediction`.
 
 | Stratégie | Chemin | Type | Statut | Métriques backtest (période ; Sharpe ; CAGR ; MaxDD ; PSR ; Net Profit) |
 |-----------|--------|------|--------|------------------------------------------------------------------------|
@@ -326,7 +325,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 | `LSTM-Forecasting` | `projects/LSTM-Forecasting/` | DL (MLPClassifier sklearn) | **Needs-improvement** | 2766 j. ; Sharpe 0.525 ; CAGR 11.30 % ; MaxDD 32.5 % ; PSR 13.44 % ; NP 224.9 % ($227 712) — quasi-identique à `DL-LSTM` (hand-rolled vs sklearn convergent) |
 | `Crypto-LSTM-Prediction` | `projects/Crypto-LSTM-Prediction/` | DL (DLinear/LSTM crypto) | **BROKEN** | 2313 j. ; **Sharpe -0.021** ; CAGR 3.40 % ; MaxDD 27.4 % ; **PSR 1.21 %** ; NP 23.6 % ($25 198) — Sharpe négatif, PSR quasi-nul, edge absent. **Ce backtest vient du projet cloud 31855350, dont le code (`MLPClassifier` sklearn) n'est pas celui du dépôt** ; le `main.py` du dépôt ne passait aucun ordre (quatre verrous, #23563). Portage du classement BTC/ETH mesuré par #23563 : NO BEATS sur 2021-2026 (Sharpe QC 0,48 à 0,59, PSR 9 à 12 %, sous BTC détenu sur les 4 graines), INCONCLUSIVE sur 2026-03 à 2026-10 — détail dans le README du projet |
 | `ML-Temporal-CNN` | `projects/ML-Temporal-CNN/` | DL (Temporal CNN hand-rolled) | **Needs-improvement** | post-#2801 (tradeableDates=0) ; Sharpe 0.161 ; CAGR 4.81 % ; MaxDD 31.7 % ; PSR 2.68 % ; NP 26.5 % ($30 099) — Sharpe faible, edge absent |
-| `Temporal-CNN-Prediction` | `projects/Temporal-CNN-Prediction/` | DL (Temporal CNN) | **Needs-improvement (max cohorte)** | post-#2801 (tradeableDates=0) ; **Sharpe 0.734** ; **CAGR 20.51 %** ; **MaxDD 21.6 %** (min cohorte) ; **PSR 28.70 %** ; NP 154.1 % ($169 062) — meilleur Sharpe/CAGR/MaxDD cohorte mais PSR < 50 % |
+| `Temporal-CNN-Prediction` | `projects/Temporal-CNN-Prediction/` | Perceptron multicouche (MLPClassifier sklearn) | **Backtest Cloud non identifié** | Les valeurs Sharpe 0,734, CAGR 20,51 %, MaxDD 21,6 %, PSR 28,70 % et rendement net 154,1 % proviennent de `HandsOn-Ex14-Temporal-CNN` (Conv1D, projet Cloud `29816576`), identifié dans [le carnet Cloud Ex14](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb), et ne mesurent pas ce projet du dépôt. |
 
 #### Vérifié (tranche 11, backtests QC Cloud via MCP) (4)
 
@@ -346,7 +345,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 | `CSharp-BTC-MACD-ADX` | 30751067 | `ff36dde9650487744ab72d9c119039fa` | "BTC-MACD-ADX Baseline" | 2026-04-27 | 0.225 | 3.63 % | **72.7 %** | 2.88 % | **Needs-improvement** (MaxDD catastrophique — MACD/ADX sur BTC = whipsaw en bear market) |
 | `Portfolio-IBKR-Binance-Hybrid` | 31717642 | `173434a130bee666b26b33b6463bc694` | "Phase3-WF-2022-2024-5050" | 2026-07-16 | 0.391 | 14.11 % | 35.3 % | 9.05 % | **Needs-improvement** (WF walk-forward 50/50 multi-actifs, PSR < 50 %) |
 
-**Verdict honnête : 0 edge sur la cohorte**. PSR max 33.50 % (hors-périmètre Vivant), max périmètre = 12.95 % (`Crypto-MultiCanal`). Confirme pour la cohorte Crypto BTC ce que les tranches 2-9 confirmaient : les backtests in-sample pleine période **ne valident aucun edge** sur la cohorte. Walk-forward multi-seed OOS requis avant toute promotion production.
+**Verdict : aucune stratégie de la cohorte au-dessus de 50 % de PSR**, donc aucun vrai Sharpe jugé probablement supérieur à 1 ; l'écart à SPY n'est pas testé ici. PSR max 33.50 % (hors-périmètre Vivant), max périmètre = 12.95 % (`Crypto-MultiCanal`). Confirme pour la cohorte Crypto BTC ce que les tranches 2-9 confirmaient : les backtests in-sample pleine période **ne valident aucun edge** sur la cohorte. Walk-forward multi-seed OOS requis avant toute promotion production.
 
 ### Observations pédagogiques
 
@@ -379,7 +378,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 > Needs-improvement / BROKEN, insuffisantes pour un verdict de production. **0 stratégie au-dessus de 50 %
 > de PSR** (partout) — confirme pour la cohorte ML Classification / Clustering ce
 > que les tranches 7-12 confirmaient. `Gaussian-Direction-Classifier` post-#2801 (Sharpe 0.761) =
-> meilleure candidate de la cohorte, mais PSR 22.74 % reste sous le seuil edge.
+> meilleure candidate de la cohorte, mais PSR 22.74 % : un vrai Sharpe supérieur à 1 reste peu probable.
 
 | Stratégie | Chemin | Type | Statut | Métriques backtest (période ; Sharpe ; CAGR ; MaxDD ; PSR ; Net Profit) |
 |-----------|--------|------|--------|------------------------------------------------------------------------|
@@ -521,7 +520,7 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 
 - **`Positive-Negative-Splits-ML` (Sharpe 1.511 / PSR 82.33 % / CAGR 75.72 % / MaxDD 37.60 %)` : **edge ★ cohorte max** = **2ᵉ PSR > 50 % cohorte QC #1621 depuis tr.3 BlackLitterman PSR 51 %** (tranche 16 c.705 `Framework_Composite_TrendWeather` PSR 77.94 % désormais 3ᵉ). Sharpe 1.511 + CAGR 75.72 % + NP $1.83M record cohorte = profil event-driven fundamental exceptionnel. `LinearRegression` à deux variables, le facteur de division et le taux de variation de XLK sur 22 séances, qui prédit le rendement à 3 jours après l'annonce d'une division (le code n'utilise aucune donnée de résultats : description corrigée par #19242). tradeableDates=1320 j. (post-#2801 IBKR margin verify) confirmant robustness long-terme. **Confirmation empirique** : event-driven fundamental bien calibré >>> trend pur sur Sharpe par unité de risque ET PSR. Walk-forward multi-seed OOS requis avant promotion production, et un PSR de 82.33 % en échantillon ne dit rien du hors-échantillon.
   - **Revu par #19242 (2026-10-05)** : la mesure ne se reproduit pas (Sharpe 1,16 et PSR 43,6 % sur 2018 → 2024-04, statistiques QC) ; 89 % du résultat vient de 2023-2024 et 69 % de titres entrés à moins d'un dollar ; QC estime la capacité à 3 000 dollars. Sur 2018 → 2026-09, la règle d'origine se ruine sur une vente à découvert (décembre 2025) et la variante long seul est `NO BEATS` contre SPY et le 60/40 SPY/IEF. Détail : [SplitEventsLongOnly](../../MyIA.AI.Notebooks/QuantConnect/projects/SplitEventsLongOnly/).
-- **`Stoploss-Volatility-ML` (Sharpe 0.291 / MaxDD 20.00 % / PSR 1.84 %)` : **min MaxDD cohorte (20.00 %)** + profil risk-management discipliné = stoploss volatility SPY vol-proxy v2 fonctionne structurellement (MaxDD contenu) MAIS PSR 1.84 % reste sous 50 %, edge **non confirmé**. ML risk-management = discipline structurelle sans alpha établi, typique des stratégies défensives post-2020.
+- **`Stoploss-Volatility-ML` (Sharpe 0.291 / MaxDD 20.00 % / PSR 1.84 %)` : **min MaxDD cohorte (20.00 %)** + profil risk-management discipliné = stoploss volatility SPY vol-proxy v2 fonctionne structurellement (MaxDD contenu) MAIS PSR 1.84 % : un vrai Sharpe supérieur à 1 est très improbable, et l'écart à SPY n'est **pas testé**. ML risk-management = discipline structurelle sans alpha établi, typique des stratégies défensives post-2020.
 
 - **`ML-SVM` (Sharpe 0.147 / MaxDD 27.10 % / PSR 0.46 %)` : SVM biweekly equity-only v3-no-regime-2015 = profil le plus prudent cohorte. 823 ordres sur 2825 j. = signal haute fréquence. MAIS PSR 0.46 % quasi-nul + Sharpe 0.147 = SVM supervisé equity ne surfit pas la cohorte, **pattern ML/DL post-2020**.
 
@@ -708,7 +707,7 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 | 31932810 | `Equity Aroon Trend` (clone) | 0.227 | 6.41 % | 36.50 % | 0.81 % | $77,283 | NI | freshly-discovered, clone Equity Aroon Trend original (projectId différent) ; Aroon trend-following = profil médiocre post-#2801 |
 | 31996999 | `Equity Aroon Trend 1` (clone) | 0.225 | 6.35 % | 37.70 % | 0.79 % | $76,351 | NI | freshly-discovered, second clone Equity Aroon Trend ; Sharpe/MaxDD quasi-identique au clone 31932810 (diff ~0.4 % = même moteur, projectId distinct = tests param variants) |
 
-**Synthèse cohorte** : **0 edge + 1 BROKEN empty + 4 NI** (PSR max 23.81 % vs cap 50 %) ; **2 post-#2801 freshly-discovered** (CausalEventAlpha + MacroFactorRotation) confirment robustesse méthodologique #2801 ; **2 Equity Aroon Trend clones** = profil médiocre post-#2801 (Sharpe ~0.225, PSR < 1 %) ; **1 BROKEN empty Multi-Layer-EMA-Crypto** = homonymie QC Cloud distincte du tr.4 `Multi-Layer-EMA`.
+**Synthèse cohorte** : **1 BROKEN empty + 4 NI, aucun PSR au-dessus de 50 %** (max 23.81 %) ; **2 post-#2801 freshly-discovered** (CausalEventAlpha + MacroFactorRotation) confirment robustesse méthodologique #2801 ; **2 Equity Aroon Trend clones** = profil médiocre post-#2801 (Sharpe ~0.225, PSR < 1 %) ; **1 BROKEN empty Multi-Layer-EMA-Crypto** = homonymie QC Cloud distincte du tr.4 `Multi-Layer-EMA`.
 
 #### Vérifié (tranche 24, statut réel Cloud-* — sync + backtests frais baseline #1630) (4)
 
@@ -733,7 +732,7 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 30822524  Cloud-DualMomentum-NoTLT    -> projects/DualMomentumNoTLT      (doublon cloud, conservé)
 ```
 
-**Synthèse cohorte** : **0 edge + 1 BROKEN + 3 NI** (PSR max 0.557 % ≪ cap 50 %) ; la correction clé de la tranche = **MeanReversion-Sectors** : la métrique 0.278/14.7 % citée depuis juillet provenait du run **v3** sur code **stale 2014-2025** — sur la baseline #1630 alignée, v1 tombe à 0.067 (l'alignement retire les années fastes 2014-2017). Leçon de méthode (pour toute relecture de tranche 4) : **toujours étiqueter variante + période d'un run cité** — deux runs du même projet peuvent différer d'un facteur 4 en Sharpe sans que rien ne le signale dans le catalogue.
+**Synthèse cohorte** : **1 BROKEN + 3 NI, aucun PSR au-dessus de 50 %** (max 0.557 %) ; la correction clé de la tranche = **MeanReversion-Sectors** : la métrique 0.278/14.7 % citée depuis juillet provenait du run **v3** sur code **stale 2014-2025** — sur la baseline #1630 alignée, v1 tombe à 0.067 (l'alignement retire les années fastes 2014-2017). Leçon de méthode (pour toute relecture de tranche 4) : **toujours étiqueter variante + période d'un run cité** — deux runs du même projet peuvent différer d'un facteur 4 en Sharpe sans que rien ne le signale dans le catalogue.
 
 **Leçons c.714** :
 

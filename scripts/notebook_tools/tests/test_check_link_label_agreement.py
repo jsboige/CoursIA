@@ -495,5 +495,58 @@ def test_product_name_never_produces_a_finding_in_the_corpus():
     assert offenders == [], f"le nom de modele ne doit jamais produire un desaccord: {offenders}"
 
 
+MLC_FAMILIES = {"mlc"}
+
+
+def test_old_numbering_label_fires_and_product_witnesses_stay_silent():
+    """#33251: the widening fires on the old decimal label and leaves the
+    #31857 product-name witnesses silent -- both acceptance cases in one test.
+
+    Sur `main` (7d99b871), parmi les libelles de forme
+    `<n>.<n><lettre ?>-<Mot>-<Mot>`, seuls les trois `2.3d-Modele-Gaussien`
+    du trio MLC-03c visent une cible renommee. Les formes a espace ou a tiret
+    long (`2.3b Naive Bayes`, `2.3 — …`) restent hors de portee. La borne
+    exclut aussi les versions, dates et titres d'un seul mot.
+    """
+    # (1) flag: an old decimal label naming a renamed target must fire.
+    src = "[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)"
+    findings = organ.check_text(src, "<test>", MLC_FAMILIES)
+    assert len(findings) == 1
+    assert findings[0]["says"] == "2.5b"
+    assert findings[0]["points_to"] == "mlc-5b"
+
+    # (2) witnesses: the #31857 product names stay silent (unchanged by this).
+    target = "Video-04-5b-Video-Cloud-API-v1-Python.ipynb"
+    for label in (
+        "04-5b MiniMax video-01 v1 >>",
+        "MiniMax video-01 (v1) — Service cloud generation video…",
+    ):
+        assert organ.check_text(f"[{label}]({target})", "<test>", VIDEO_FAMILIES) == [], label
+
+
+def test_version_and_date_labels_stay_silent():
+    """#33251 bound: a three-segment version and a date are not notebook ids."""
+    for src in (
+        "[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2024-01-Donnees](ICT-15j-NerveDiscriminant-Python.ipynb)",
+    ):
+        assert organ.check_text(src, "<test>", {"ict"}) == [], src
+
+
+def test_fail_flag_reds_on_old_numbering_label(tmp_path, monkeypatch):
+    """#33251 acceptance, `--fail` compris: the stale label makes `main` return 1."""
+    nb_dir = tmp_path / "MyIA.AI.Notebooks" / "ML" / "Cours"
+    nb_dir.mkdir(parents=True)
+    (nb_dir / "README.md").write_text(
+        "[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(organ, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["check_link_label_agreement.py", "--fail"])
+    assert organ.main() == 1
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

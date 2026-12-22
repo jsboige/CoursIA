@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-30
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # QC #1621 Batch Methodology Playbook
 
