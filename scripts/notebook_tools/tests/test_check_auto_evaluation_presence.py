@@ -112,8 +112,8 @@ def test_comptes_des_pilotes_inchanges():
         "MLC-02-Descente-de-gradient-Python.ipynb": (1, 2, 1),
         "MLC-03-Regression-lineaire-logistique-Python.ipynb": (1, 2, 1),
         "MLC-04-Arbres-Forets-Ensembles-Python.ipynb": (1, 2, 1),
-        "2.5-Biais-Variance-CV-ROC.ipynb": (1, 2, 1),
-        "2.6-Clustering-KMeans-PCA.ipynb": (1, 3, 1),
+        "MLC-05-Biais-Variance-CV-ROC-Python.ipynb": (1, 2, 1),
+        "MLC-06-Clustering-KMeans-PCA-Python.ipynb": (1, 3, 1),
     }
     resultats = organe.bilan([organe.resoudre_pilote(d, i)[0]
                                for d, i in organe.PILOTES])
