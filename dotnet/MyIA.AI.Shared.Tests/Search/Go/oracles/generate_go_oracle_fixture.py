@@ -27,20 +27,25 @@ Usage (depuis ce dossier) :
 
 Prerequis :
 - `pyspiel` importable dans le python courant (`pip install open-spiel`)
-- gnugo dans WSL : build local documente dans la PR (`$HOME/gnugo-install/bin/gnugo`)
+- gnugo 3.8 : `GNUGO_CMD` (ligne de commande complete), sinon `gnugo` sur le PATH,
+  sinon le build local documente dans la PR (`$HOME/gnugo-install/bin/gnugo`),
+  lu dans WSL sous Windows et directement sous Linux et macOS
 """
 from __future__ import annotations
 
 import json
+import os
+import platform
 import random
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pyspiel
 
-GNUGO_WSL_PATH = "$HOME/gnugo-install/bin/gnugo"
+GNUGO_LOCAL_BUILD = "$HOME/gnugo-install/bin/gnugo"
 GTP_LETTERS = "ABCDEFGHJKLMNOPQRSTUVWXYZ"  # le I est saute (convention GTP)
 
 # (board_size, komi, nb_parties, seed de base)
@@ -53,12 +58,34 @@ MAX_MOVES = 70
 PASS_ACTION = lambda size: size * size  # noqa: E731 -- passe = dernier id d'action
 
 
+def gnugo_command() -> list[str]:
+    """Commande qui lance gnugo en GTP, sans repli silencieux.
+
+    Meme ordre que `GnuGoLauncher.Resolve()` (MyIA.AI.Shared), dont `GNUGO_CMD`
+    est la variable ; le dernier recours est ici le build local.
+    """
+    forced = os.environ.get("GNUGO_CMD", "").split()
+    if forced:
+        return [*forced, "--mode", "gtp"]
+    if shutil.which("gnugo"):
+        return ["gnugo", "--mode", "gtp"]
+    if platform.system() == "Windows":
+        return ["wsl", "-e", "sh", "-c", f"{GNUGO_LOCAL_BUILD} --mode gtp"]
+    local = os.path.expandvars(GNUGO_LOCAL_BUILD)
+    if not os.access(local, os.X_OK):
+        raise SystemExit(
+            f"aucun gnugo joignable : installer gnugo 3.8, le construire dans {local}, "
+            "ou poser GNUGO_CMD"
+        )
+    return [local, "--mode", "gtp"]
+
+
 class GnuGo:
     """Client GTP minimal : une session gnugo --mode gtp pilotee par stdin."""
 
     def __init__(self) -> None:
         self.proc = subprocess.Popen(
-            ["wsl", "-e", "sh", "-c", f"{GNUGO_WSL_PATH} --mode gtp"],
+            gnugo_command(),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

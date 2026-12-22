@@ -27,9 +27,14 @@ set -e
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
+# shellcheck source=outils_systeme.sh
+source "$SCRIPT_DIR/outils_systeme.sh"
+coursia_exiger_bash4 || exit 1
 JAVA_HOME=$(coursia_resolve_java_home) || exit 1
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
+PYTHON=$(coursia_resolve_python) || exit 1
+CPSEP=$(coursia_classpath_separator "$JAVA_HOME")
 
 cd "$SCRIPT_DIR"
 WORK=$(pwd)
@@ -207,7 +212,7 @@ for url_pkg in \
   "$M2/$OJA_P:$OJA_O" \
   "$M2/$SAT_P:$SAT_O" \
   ; do
-  url="${url_pkg%%:*}"
+  url="${url_pkg%:*}"  # au dernier « : » : l'adresse en contient un
   out="${url_pkg##*:}"
   if [ ! -f "jars/$out" ]; then
     rc=$(curl -sL --retry 3 --retry-delay 2 -o "jars/$out" -w "%{http_code}" "$url" 2>/dev/null || echo CURL_FAIL)
@@ -270,7 +275,7 @@ done
 # code; without --add-modules java.xml.bind the package is unavailable). Same
 # fix as rebuild-7a.sh.
 if [ -f "sources-extracted/arg.dung/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java" ]; then
-  sed -i '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' \
+  coursia_sed_sur_place '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' \
     "sources-extracted/arg.dung/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java"
   echo "  patched: removed unused ojalgo SuperimposedStore import"
 fi
@@ -282,7 +287,7 @@ fi
 # reaching into the private field. Semantically identical: `this` IS the collection
 # of formulas, so `new HashSet<>(this)` produces the same set as `new HashSet<>(formulas)`.
 if [ -f "sources-extracted/causal/org/tweetyproject/causal/syntax/CausalKnowledgeBase.java" ]; then
-  sed -i 's|Collection<PlFormula> result = new HashSet<>(formulas);|Collection<PlFormula> result = new HashSet<>(this);|' \
+  coursia_sed_sur_place 's|Collection<PlFormula> result = new HashSet<>(formulas);|Collection<PlFormula> result = new HashSet<>(this);|' \
     "sources-extracted/causal/org/tweetyproject/causal/syntax/CausalKnowledgeBase.java"
   echo "  patched: CausalKnowledgeBase.java:135 use HashSet<>(this) (Collection<PlFormula>) instead of private parent field"
 fi
@@ -359,7 +364,7 @@ PYEOF
 DUNG_ABS="sources-extracted/arg.dung/org/tweetyproject/arg/dung/reasoner/AbstractExtensionReasoner.java"
 if [ -f "$DUNG_ABS" ]; then
   if ! grep -q "\[c211 patch\]" "$DUNG_ABS"; then
-    python "$PATCH_PY" "$DUNG_ABS" || { echo "  c211 patch_abstract FAILED"; exit 1; }
+    "$PYTHON" "$PATCH_PY" "$DUNG_ABS" || { echo "  c211 patch_abstract FAILED"; exit 1; }
   fi
 fi
 
@@ -369,8 +374,9 @@ fi
 DUNG_THEORY="sources-extracted/arg.dung/org/tweetyproject/arg/dung/syntax/DungTheory.java"
 if [ -f "$DUNG_THEORY" ]; then
   if ! grep -q "\[c211 patch\]" "$DUNG_THEORY"; then
-    sed -i 's/var tempArgsToRemove = new HashSet<Argument>();/HashSet<Argument> tempArgsToRemove = new HashSet<Argument>();/' "$DUNG_THEORY"
-    sed -i '1i // [c211 patch] DungTheory: Java 10+ var replaced with explicit type' "$DUNG_THEORY"
+    coursia_sed_sur_place 's/var tempArgsToRemove = new HashSet<Argument>();/HashSet<Argument> tempArgsToRemove = new HashSet<Argument>();/' "$DUNG_THEORY"
+    coursia_sed_sur_place '1s|^|// [c211 patch] DungTheory: Java 10+ var replaced with explicit type\
+|' "$DUNG_THEORY"
     echo "  patched: dung DungTheory.java var -> explicit type"
   fi
 fi
@@ -381,21 +387,24 @@ fi
 COMMONS_PARSER="sources-extracted/commons/org/tweetyproject/commons/Parser.java"
 if [ -f "$COMMONS_PARSER" ]; then
   if ! grep -q "\[c211 patch\]" "$COMMONS_PARSER"; then
-    sed -i 's/Path.of(/Paths.get(/g' "$COMMONS_PARSER"
+    coursia_sed_sur_place 's/Path.of(/Paths.get(/g' "$COMMONS_PARSER"
     # Match the full readString(Paths.get(X)) call so the replacement keeps
     # balanced parens: new String(Files.readAllBytes(Paths.get(X))). A naive
     # open-only replace leaves new String( unclosed -> "') expected".
-    sed -i 's/Files.readString(\(Paths.get([^)]*)\))/new String(Files.readAllBytes(\1))/g' "$COMMONS_PARSER"
-    sed -i 's/.isBlank()/.trim().isEmpty()/g' "$COMMONS_PARSER"
+    coursia_sed_sur_place 's/Files.readString(\(Paths.get([^)]*)\))/new String(Files.readAllBytes(\1))/g' "$COMMONS_PARSER"
+    coursia_sed_sur_place 's/.isBlank()/.trim().isEmpty()/g' "$COMMONS_PARSER"
     # Ensure StandardCharsets import present (readAllBytes needs explicit charset)
     if ! grep -q "import java.nio.charset.StandardCharsets;" "$COMMONS_PARSER"; then
-      sed -i '/^import java.nio.file/i import java.nio.charset.StandardCharsets;' "$COMMONS_PARSER"
+      coursia_sed_sur_place 's/^import java.nio.file/import java.nio.charset.StandardCharsets;\
+&/' "$COMMONS_PARSER"
     fi
     # Path.of -> Paths.get requires java.nio.file.Paths (original imported only Path)
     if ! grep -q "import java.nio.file.Paths;" "$COMMONS_PARSER"; then
-      sed -i '/^import java.nio.file.Path;/a import java.nio.file.Paths;' "$COMMONS_PARSER"
+      coursia_sed_sur_place 's/^import java.nio.file.Path;/&\
+import java.nio.file.Paths;/' "$COMMONS_PARSER"
     fi
-    sed -i '1i // [c211 patch] Parser.java downgraded to Java 8 (Paths.get/readAllBytes/trim.isEmpty)' "$COMMONS_PARSER"
+    coursia_sed_sur_place '1s|^|// [c211 patch] Parser.java downgraded to Java 8 (Paths.get/readAllBytes/trim.isEmpty)\
+|' "$COMMONS_PARSER"
     echo "  patched: commons Parser.java -> Java 8 (Paths/get/readAllBytes/trim)"
   fi
 fi
@@ -447,24 +456,24 @@ for m in "${COMPILE_ORDER[@]}"; do
   CP=""
   # Bootstrap jars from Maven Central (all 1.30 for version consistency)
   for j in "commons" "math" "graphs"; do
-    [ -f "jars/${j}-${COMMON_VERSION}.jar" ] && CP="$CP;jars/${j}-${COMMON_VERSION}.jar"
+    [ -f "jars/${j}-${COMMON_VERSION}.jar" ] && CP="$CP${CPSEP}jars/${j}-${COMMON_VERSION}.jar"
   done
   for j in "logics.commons" "logics.pl"; do
-    [ -f "jars/${j}-${COMMON_VERSION}.jar" ] && CP="$CP;jars/${j}-${COMMON_VERSION}.jar"
+    [ -f "jars/${j}-${COMMON_VERSION}.jar" ] && CP="$CP${CPSEP}jars/${j}-${COMMON_VERSION}.jar"
   done
   # Math needs Jama + slf4j + Apache Commons Math 2/3 + ojalgo at compile time
-  [ -f "jars/jama-1.0.3.jar" ] && CP="$CP;jars/jama-1.0.3.jar"
-  [ -f "jars/slf4j-api-1.7.36.jar" ] && CP="$CP;jars/slf4j-api-1.7.36.jar"
-  [ -f "jars/commons-math-2.2.jar" ] && CP="$CP;jars/commons-math-2.2.jar"
-  [ -f "jars/commons-math3-3.6.1.jar" ] && CP="$CP;jars/commons-math3-3.6.1.jar"
-  [ -f "jars/ojalgo-45.1.1.jar" ] && CP="$CP;jars/ojalgo-45.1.1.jar"
+  [ -f "jars/jama-1.0.3.jar" ] && CP="$CP${CPSEP}jars/jama-1.0.3.jar"
+  [ -f "jars/slf4j-api-1.7.36.jar" ] && CP="$CP${CPSEP}jars/slf4j-api-1.7.36.jar"
+  [ -f "jars/commons-math-2.2.jar" ] && CP="$CP${CPSEP}jars/commons-math-2.2.jar"
+  [ -f "jars/commons-math3-3.6.1.jar" ] && CP="$CP${CPSEP}jars/commons-math3-3.6.1.jar"
+  [ -f "jars/ojalgo-45.1.1.jar" ] && CP="$CP${CPSEP}jars/ojalgo-45.1.1.jar"
   # logics.pl needs sat4j for Sat4jSolver.java
-  [ -f "jars/org.sat4j.core-2.3.1.jar" ] && CP="$CP;jars/org.sat4j.core-2.3.1.jar"
+  [ -f "jars/org.sat4j.core-2.3.1.jar" ] && CP="$CP${CPSEP}jars/org.sat4j.core-2.3.1.jar"
   # Previously compiled module classes
   for prev in "${COMPILE_ORDER[@]}"; do
     if [ "$prev" = "$m" ]; then break; fi
     if [ -d "classes/$prev" ]; then
-      CP="$CP;classes/$prev"
+      CP="$CP${CPSEP}classes/$prev"
     fi
   done
   if ! javac --release 8 \
@@ -510,7 +519,7 @@ ls -la "$LIBS_DIR/org.tweetyproject.tweety-causal-java8-shade.jar"
 
 echo ""
 echo "=== Step 7: bytecode audit (must be major 52 only) ==="
-python -c "
+"$PYTHON" -c "
 import zipfile
 from collections import Counter
 with zipfile.ZipFile('jars/org.tweetyproject.tweety-causal-java8-shade.jar') as z:

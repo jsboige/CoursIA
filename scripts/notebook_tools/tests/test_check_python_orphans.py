@@ -691,3 +691,17 @@ def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
         f"{projet}/main.py", f"{projet}/scripts/fairness_report.py"
     ]
     assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []
+
+
+def test_lanceur_prover_documente_est_une_entree(tmp_path):
+    racine = _arbre(tmp_path)
+    projet = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
+    _ecrire(racine, f"{projet}/run_prover_bg.py", "from prover import moteur")
+    _ecrire(racine, f"{projet}/prover/__init__.py", "")
+    _ecrire(racine, f"{projet}/prover/moteur.py", "pass")
+    _ecrire(racine, f"{projet}/autre.py", "pass")
+
+    rapport = cpo.analyser(racine, "SymbolicAI")
+    assert f"{projet}/run_prover_bg.py" in rapport["entrees_applicatives"]
+    assert f"{projet}/prover/moteur.py" in rapport["exposes"]
+    assert f"{projet}/autre.py" in rapport["orphelins_non_couverts"]
