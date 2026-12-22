@@ -19,19 +19,22 @@
 #   est ecrit.
 #
 # Dossiers presents sur `main` (autorisation = leur merge) :
+#
+# Une serie qui quitte le premier niveau (descente dans un hub, #28764) voit
+# sa ligne retiree par la PR du deplacement : l'organe signale desormais les
+# lignes mortes (#31335). Exemple : Complexity et Compression sont descendues
+# dans SciencesCalcul/Informatique (#31289), Physique dans SciencesCalcul/
+# Physique (#29851) -- leurs lignes ont ete retirees ici. RL est descendue
+# dans ML/ApprentissageParRenforcement (#17417), sa ligne a ete retiree ici.
 CaseStudies
-Complexity
-Compression
 Config
 GameTheory
 GenAI
 IIT
 ML
 NLP
-Physique
 Probas
 QuantConnect
-RL
 Search
 Sudoku
 SymbolicAI

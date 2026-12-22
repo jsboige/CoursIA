@@ -173,6 +173,14 @@ import debt_ledger_reduce as reduce_decision  # noqa: E402
 # rien, il RELIT les decisions dans le module.
 import debt_ledger_check_pending as check_pending  # noqa: E402
 
+# #32537 : la COUCHE DE DECISION de la REGLE PRE-RUN est un module voisin,
+# `scripts/coordination/debt_ledger_prerun.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal). Une observation `held` est une
+# reservation PRE-RUN : sa fenetre ne commence pas avant l'observation.
+# L'organe garde le disque, le depot git, l'horloge et le journal ; le module
+# garde ce qui se DECIDE. Meme discipline que la gate et la publication.
+import debt_ledger_prerun as prerun  # noqa: E402
+
 # #26364 (T7) : la COUCHE DE LECTURE est un module voisin,
 # `scripts/coordination/debt_ledger_parsing.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal), dont chaque regle est testee
@@ -1576,7 +1584,7 @@ def _git(args: Sequence[str], *, cwd: Path) -> tuple[int, str, str]:
     """Run git in ``cwd``; ``(returncode, stdout, stderr)``, never raises."""
     try:
         proc = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             cwd=str(cwd),
             capture_output=True,
             text=True,
@@ -1789,6 +1797,42 @@ def observations_from_git_ledger(
     return observations, rejections
 
 
+def _posted_observations(spool_dir: Path, *, ledger: str) -> list[dict[str, Any]]:
+    """Les seules observations que la FLOTTE a vues : les archives ``posted``.
+
+    Une annonce restee dans le spool local (`PENDING`) n'est connue que de ce
+    poste : elle ne prouve pas que la flotte connait la reservation, donc
+    elle n'ouvre pas l'exemption de renouvellement (reserve du coordinateur du
+    2026-12-17 13:29Z : « une annonce locale non publiee ne prouve pas que
+    la flotte connait la reservation »).
+
+    La source de PUBLICATION reste `_publishable_observations` (spool PENDING
+    + archives) : publier et prouver sont deux actes distincts, et le build
+    ne confond pas les deux.
+
+    Une archive endommagee est ignoree : elle ne doit pas bloquer le
+    transport, ni la publication, ni la preuve de publication.
+    """
+    posted_dir = spool_dir / "posted"
+    if not posted_dir.exists():
+        return []
+    posted: list[dict[str, Any]] = []
+    for path in sorted(posted_dir.glob("*.json")):
+        if path.name.startswith(".superseded-"):
+            continue
+        try:
+            archived = parse_envelope(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ObservationError):
+            continue  # une archive endommagee ne doit pas bloquer le transport
+        if (
+            isinstance(archived, dict)
+            and archived.get("ledger") == ledger
+            and archived.get("observation_id")
+        ):
+            posted.append(archived)
+    return posted
+
+
 def _publishable_observations(spool_dir: Path, *, ledger: str) -> list[dict[str, Any]]:
     """Source de publication : spool PENDING + archives ``posted``, dedupliquees
     par ``observation_id`` et triees par horodatage.
@@ -1799,21 +1843,8 @@ def _publishable_observations(spool_dir: Path, *, ledger: str) -> list[dict[str,
     merged: dict[str, dict[str, Any]] = {}
     for item in spool_pending(spool_dir, ledger=ledger):
         merged[str(item["observation"]["observation_id"])] = item["observation"]
-    posted_dir = spool_dir / "posted"
-    if posted_dir.exists():
-        for path in sorted(posted_dir.glob("*.json")):
-            if path.name.startswith(".superseded-"):
-                continue
-            try:
-                archived = parse_envelope(path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, ObservationError):
-                continue  # une archive endommagee ne doit pas bloquer le transport
-            if (
-                isinstance(archived, dict)
-                and archived.get("ledger") == ledger
-                and archived.get("observation_id")
-            ):
-                merged.setdefault(str(archived["observation_id"]), archived)
+    for archived in _posted_observations(spool_dir, ledger=ledger):
+        merged.setdefault(str(archived["observation_id"]), archived)
     return sorted(
         merged.values(),
         key=lambda obs: (str(obs.get("observed_at", "")), str(obs.get("observation_id", ""))),
@@ -2636,6 +2667,50 @@ def _cli_append(args: argparse.Namespace) -> int:
             raw["note"] = args.note
     warnings: list[str] = []
     observation = parse_observation(raw, args.ledger, warnings=warnings)
+    # #32537 -- une observation `held` est PRE-RUN : la fenetre qu'elle
+    # annonce ne commence pas AVANT sa publication. Une PREMIERE annonce
+    # tardive n'anticipe rien -- la collision que le protocole redoute
+    # (publier apres le lancement) n'ecarte pas -- et elle se confond avec
+    # une reservation pre-run a la lecture. Le BUILD refuse donc l'enveloppe :
+    # rien n'est ecrit, l'appelant corrige et republie. Un RENOUVELLEMENT
+    # d'une fenetre deja annoncee par ce poste est ADMIS : la flotte connait
+    # deja cette occupation, l'enveloppe ne reserve rien de neuf, et la
+    # refuser empecherait la liberation du device. La LECTURE, elle, reste
+    # tolerante -- une enveloppe deja publiee demeure lisible et le contrat
+    # de la gate ne bouge pas.
+    _fields = observation.get("fields") or {}
+    if _fields.get("state") == "held":
+        _started_at = None
+        _started_raw = _fields.get("started_at")
+        if _started_raw is not None:
+            try:
+                _started_at = parse_utc_timestamp(_started_raw, where="started_at")
+            except ObservationError:
+                _started_at = None
+        try:
+            _observed_at = parse_utc_timestamp(observation["observed_at"])
+        except ObservationError:
+            _observed_at = None
+        # Seules les observations PUBLIEES (archives `posted/`) ouvrent
+        # l'exemption de renouvellement : une annonce restee dans le spool
+        # local (PENDING) n'est connue que de ce poste, elle ne prouve pas
+        # que la flotte connait la reservation (reserve du coordinateur du
+        # 2026-12-17 13:29Z).
+        _announced = prerun.announced_windows(
+            _posted_observations(
+                state_dir / args.ledger / "spool", ledger=args.ledger
+            )
+        )
+        _refusal = prerun.prerun_refusal(
+            state=_fields.get("state"),
+            holder=_fields.get("holder"),
+            started_at=_started_at,
+            observed_at=_observed_at,
+            entity=observation.get("entity"),
+            announced=_announced,
+        )
+        if _refusal:
+            raise LedgerError("PRE_RUN_HOLD", _refusal)
     for warning in warnings:
         print(f"WARNING {warning}", file=sys.stderr)
     line = envelope_line(observation)

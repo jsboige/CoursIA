@@ -58,14 +58,38 @@ if ! command -v dotnet >/dev/null 2>&1; then
     exit 1
 fi
 
-# --- idempotency check -----------------------------------------------------------------
-# Native solver per OS, and the Z3 version pinned by the wrapper csproj (the
-# managed Microsoft.Z3.dll and the native library must come from the same release).
-Z3_VERSION="$(sed -n 's/.*Include="Microsoft\.Z3" Version="\([0-9.]*\)".*/\1/p' "$CSPROJ" | head -1)"
+# --- pins : source de verite = solutions/Directory.Packages.props ---------------------
+# La solution du fork utilise la gestion centralisee des versions de packages :
+# le csproj ne porte AUCUN attribut Version, les pins vivent dans
+# solutions/Directory.Packages.props. Lire le csproj echoue donc sur tout
+# checkout reel (le script sortait 1 : « PackageReference version not found »).
+# Les pins sont lus dans le props ; le csproj n'est plus qu'un repli pour les
+# sous-modules anterieurs a la gestion centralisee.
+PROPS_FILE="$SUBMODULE_DIR/solutions/Directory.Packages.props"
+read_pin() {  # <PackageId> -> version epinglee (vide si absente)
+    [[ -f "$PROPS_FILE" ]] || return 0
+    sed -n "s/.*PackageVersion Include=\"$1\" Version=\"\([0-9][0-9.]*\)\".*/\1/p" "$PROPS_FILE" | head -1
+}
+read_csproj_version() {  # <PackageId> -> version du PackageReference (repli)
+    sed -n "s/.*Include=\"$1\" Version=\"\([0-9][0-9.]*\)\".*/\1/p" "$CSPROJ" | head -1
+}
+Z3_VERSION="$(read_pin 'Microsoft\.Z3')"
+[[ -n "$Z3_VERSION" ]] || Z3_VERSION="$(read_csproj_version 'Microsoft\.Z3')"
 if [[ -z "$Z3_VERSION" ]]; then
-    echo "ERROR: Microsoft.Z3 PackageReference version not found in $CSPROJ"
+    echo "ERROR: no Microsoft.Z3 version pin found in $PROPS_FILE (nor in $CSPROJ)"
     exit 1
 fi
+EXPR_UTILS_VERSION="$(read_pin 'MiaPlaza\.ExpressionUtils')"
+[[ -n "$EXPR_UTILS_VERSION" ]] || EXPR_UTILS_VERSION="$(read_csproj_version 'MiaPlaza\.ExpressionUtils')"
+if [[ -z "$EXPR_UTILS_VERSION" ]]; then
+    echo "ERROR: no MiaPlaza.ExpressionUtils version pin found in $PROPS_FILE (nor in $CSPROJ)"
+    exit 1
+fi
+echo "  Pinned deps: Microsoft.Z3 $Z3_VERSION, MiaPlaza.ExpressionUtils $EXPR_UTILS_VERSION"
+
+# --- idempotency check -----------------------------------------------------------------
+# Native solver per OS, and the Z3 version pinned by the solution (the managed
+# Microsoft.Z3.dll and the native library must come from the same release).
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 case "$OS" in
@@ -79,14 +103,46 @@ case "$OS" in
     *) NATIVE_LIB="libz3.dll" ;;
 esac
 required_dlls=("Z3.Linq.dll" "Microsoft.Z3.dll" "$NATIVE_LIB" "ExpressionUtils.dll")
+
+# Managed dependencies are resolved from the versions the solution PINS, never
+# from hardcoded ones: the props pin MiaPlaza.ExpressionUtils 1.3.1 and
+# Microsoft.Z3 5.3.2, while this script used to copy 1.2.0 / the csproj's
+# (absent) version -- a silent downgrade of the .deploy artifacts.
+NUGET_ROOT="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
+Z3_MANAGED="$NUGET_ROOT/microsoft.z3/$Z3_VERSION/lib/netstandard2.0/Microsoft.Z3.dll"
+EXPR_UTILS="$NUGET_ROOT/miaplaza.expressionutils/$EXPR_UTILS_VERSION/lib/netstandard2.0/ExpressionUtils.dll"
+
 if [[ -d "$DEPLOY_DIR" && "$FORCE" != "1" ]]; then
     missing=()
     for d in "${required_dlls[@]}"; do
         [[ -s "$DEPLOY_DIR/$d" ]] || missing+=("$d")
     done
     if [[ ${#missing[@]} -eq 0 ]]; then
-        echo ".deploy/ already complete (4 DLLs present). Set Z3_FORCE=1 to rebuild."
-        exit 0
+        # La PRESENCE ne prouve pas la FRAICHEUR : un .deploy/ construit avant
+        # le correctif des pins (dependances managees downgradees) passe le
+        # controle de presence sans etre repare. Les dependances livrees sont
+        # donc comparees aux pins ; au premier ecart, l'arbre est reconstruit.
+        drift=()
+        check_pinned() {  # <nom DLL managee> <paquet> <version pinnee>
+            local deployed="$DEPLOY_DIR/$1"
+            local pinned="$NUGET_ROOT/$2/$3/lib/netstandard2.0/$1"
+            if [[ ! -f "$pinned" ]]; then
+                # Paquet absent du cache local : la version livree ne peut pas
+                # etre verifiee ici. On ne reconstruit pas sur une hypothese,
+                # on le dit.
+                echo "WARNING: $2 $3 absent du cache NuGet ($pinned) : version livree non verifiee."
+                return
+            fi
+            cmp -s "$deployed" "$pinned" || drift+=("$1: livree != $2 $3")
+        }
+        check_pinned "Microsoft.Z3.dll" "microsoft.z3" "$Z3_VERSION"
+        check_pinned "ExpressionUtils.dll" "miaplaza.expressionutils" "$EXPR_UTILS_VERSION"
+        if [[ ${#drift[@]} -eq 0 ]]; then
+            echo ".deploy/ already complete (4 DLLs present, versions conformes aux pins). Set Z3_FORCE=1 to rebuild."
+            exit 0
+        fi
+        echo ".deploy/ is present but stale: ${drift[*]}"
+        echo "  -> rebuilding so the delivered dependencies match the pins."
     fi
 fi
 
@@ -130,15 +186,12 @@ fi
 # 2. managed dependencies from the NuGet package cache.
 #    dotnet build of a library does not copy managed deps into bin/ (resolved at
 #    runtime via deps.json), but #r path-loads in a notebook need them on disk.
-NUGET_ROOT="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
+#    The versions come from the solution's pins (see above).
 if [[ ! -d "$NUGET_ROOT" ]]; then
     echo "ERROR: NuGet package cache not found at $NUGET_ROOT"
     echo "  (run the build once to restore packages, or set NUGET_PACKAGES)"
     exit 1
 fi
-
-Z3_MANAGED="$NUGET_ROOT/microsoft.z3/$Z3_VERSION/lib/netstandard2.0/Microsoft.Z3.dll"
-EXPR_UTILS="$NUGET_ROOT/miaplaza.expressionutils/1.2.0/lib/netstandard2.0/ExpressionUtils.dll"
 
 # Les chemins se parcourent tels quels : pas de separateur ':' arbitraire,
 # qui couperait un chemin Windows au deux-points du lecteur (C:).

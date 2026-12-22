@@ -81,6 +81,7 @@ kaggle>=1.6.0
 xgboost>=3.0.0
 
 # === Web Search (Day 6) ===
+requests>=2.31
 tavily-python>=0.3.0
 duckduckgo-search>=4.0.0
 
