@@ -59,4 +59,4 @@ Le carnet 04 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 13
 
 Le carnet 05 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, la constante de structure fine et sa note sur `Q²`, l'énergie de Rydberg, les deux longueurs de l'électron de l'exercice 3 et la pression d'une atmosphère). Aucune publication de mécanique des fluides n'est archivée : les grandeurs de l'air et de l'eau y sont des hypothèses de travail, annoncées comme telles.
 
-Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`.
+Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Le carnet 07 nécessite Python 3.10 ou plus récent, `numpy` et `matplotlib`.
