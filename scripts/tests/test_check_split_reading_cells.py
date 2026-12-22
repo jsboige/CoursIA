@@ -2172,7 +2172,7 @@ def test_cli_ratchet_rend_les_exemptions_dans_le_resume(tmp_path):
 # VERBATIM -- en-tete `# Exercice N` compris. Le jeton « Exercice » est donc
 # present par construction dans un exemple, et la lecture posee apres
 # l'exemple etait signalee EXERCISE_READING (faux positif mesure sur #23378,
-# instance reelle PR #23368, cellule 37 de 01-Hands-On-Grounding.ipynb).
+# instance reelle PR #23368, cellule 37 de RAG-01-Hands-On-Grounding-Python.ipynb).
 #
 # Les tests ci-dessous sont des CONTROLES POSITIFS ET NEGATIFS : chacun
 # verifie qu'un cas continue de mordre, ou qu'un cas continue de ne pas

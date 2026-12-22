@@ -1,12 +1,12 @@
 ---
-pagetitle: "Profil d'apprenant - Theorie des Jeux"
+pagetitle: "Profil d'apprenant - Théorie des Jeux"
 ---
 
 # Profil d'apprenant — série GameTheory
 
 Ce fichier est le **profil d'apprenant pré-enregistré** de la série, au sens de l'EPIC [#31402](https://github.com/jsboige/CoursIA/issues/31402) (fille 2). Il est écrit **avant** la relecture des carnets et **ne bouge plus** après la lecture d'un carnet : c'est la règle qui rend la relecture honnête. Un relecteur qui ajuste son apprenant à ce qu'il lit laisse tout passer.
 
-Version 2 — écrite le 2026-12-21, avant toute relecture de la série par cette lane. La version 1 (même date) est corrigée sur les points factuels relevés par la revue du 21/12 : **aucun plafond, aucune mesure et aucune déclaration pédagogique ne change** — seules des formulations qui n'étaient pas exactes sont reprises. Mesures : `main` au commit `80167384e2`, 295 carnets, via `scripts/notebook_tools/measure_apprenant_profile.py`.
+Version 3 — écrite le 2026-12-22, avant toute relecture de la série par cette lane. Elle corrige les mesures de déclaration des versions 1 et 2 : l'organe ne lisait que la **première cellule** de chaque carnet, alors que beaucoup de carnets déclarent leur socle ou leur durée une ou deux cellules plus bas. **Aucun plafond ne change.** Mesures : `main` au commit `6aa60e683b`, 295 carnets, via `scripts/notebook_tools/measure_apprenant_profile.py`.
 
 ## Ce que ce fichier est, et ce qu'il n'est pas
 
@@ -20,9 +20,9 @@ Version 2 — écrite le 2026-12-21, avant toute relecture de la série par cett
 
 Un profil par série, un fichier par série : `MyIA.AI.Notebooks/<Serie>/PROFIL-APPRENANT.md`. Six blocs, dans cet ordre :
 
-1. **A — Le socle d'entrée** : ce que l'apprenant sait déjà, ce qu'il ne sait pas, et d'où vient l'affirmation (le README de la série, les prérequis déclarés par les carnets eux-mêmes).
-2. **B — Le socle par étape** : ce que chaque étape exige en entrée, et les étapes qui ne le disent pas.
-3. **C — Les ressources de concentration** : durée de séance cible, longueur maximale d'une séance, longueur maximale d'une suite de cellules de code sans interprétation, nombre de notions neuves par étape.
+1. **A — Le socle d'entrée** : ce que l'apprenant sait déjà, ce qu'il ne sait pas, et d'où vient l'affirmation (le README de la série, les prérequis déclarés par les carnets eux-mêmes) ; ce que chaque étape exige en entrée, et les étapes qui ne le disent pas.
+2. **B — Les ressources de concentration** : durée de séance cible, longueur maximale d'une séance, longueur maximale d'une suite de cellules de code sans interprétation, nombre de notions neuves par étape.
+3. **C — Les mesures de la série** : les chiffres re-mesurables sur lesquels s'appuient les blocs A et B.
 4. **D — Les plafonds** : un bloc `cle = valeur`, lisible par l'organe (voir « Mesurer »).
 5. **E — La règle de non-modification** : ce qui se passe quand le profil doit changer.
 6. **F — Les limites** : ce que le profil ne couvre pas.
@@ -39,16 +39,20 @@ L'apprenant visé est l'étudiant du parcours de théorie des jeux de l'ECE, au 
 
 ### A.2 Ce que l'apprenant sait en entrant
 
-Ce n'est pas une liste *rendue* : c'est la liste **exigée par la série elle-même**, lue dans les blocs « Prérequis » que les carnets déclarent dans leur première cellule. Un prérequis déclaré par un carnet est une promesse faite à l'apprenant ; s'il n'est pas là, le carnet ment.
+Ce n'est pas une liste *rendue* : c'est la liste **exigée par la série elle-même**, lue dans les blocs « Prérequis » de l'en-tête des carnets (toutes les cellules de texte placées avant la première cellule de code). Un prérequis déclaré engage le carnet : l'apprenant qui a ce socle doit pouvoir le suivre. Le **statut** dit si le profil accorde ce savoir à l'apprenant en entrant.
 
 | Savoir | Où la série l'exige | Statut |
 |---|---|---|
 | Algèbre linéaire : matrices, produit matriciel, systèmes linéaires, élimination de Gauss | étapes 02 (forme normale), 04 (Nash) | acquis |
 | Notions de probabilités : règle de Bayes, distribution conditionnelle | étape 11 (jeux bayésiens) | acquis |
-| Programmation Python : structures de contrôle, `numpy`, `matplotlib` | étape 01 (setup), toute la série | acquis |
+| Programmation Python (3.9 ou plus récent) et `numpy`, niveau basique | étape 01 (setup), toute la série | acquis |
 | Arbres et graphes | étape 07 (forme extensive) | acquis |
+| Combinatoire : notions de base | étape 08 (jeux combinatoires) | acquis |
 | Récursivité | étape 09 (induction arrière) | acquis |
-| Programmation linéaire (facultatif) | étapes 05 et 16 | utile, non exigé |
+| Calcul différentiel : dérivées, équations différentielles ordinaires | étape 14 (jeux différentiels) | acquis ; le principe de Pontryagin est introduit par l'étape 14 |
+| Programmation linéaire et optimisation : bases | étape 16 (exigée) ; étape 05 (« optionnel mais utile ») | **non acquis en entrant** : introduit par la série à l'étape 05 (résolution par programme linéaire, dualité), donc disponible à l'étape 16 |
+| Apprentissage par renforcement : notions de base | étape 17 (multi-agents) | **non acquis en entrant, et non introduit par le parcours principal** : c'est un trou, voir A.6 |
+| Dynamique des systèmes | étape 06 (« optionnel ») | utile, non exigé |
 
 ### A.3 Ce que l'apprenant ne sait pas en entrant
 
@@ -58,26 +62,26 @@ Hors périmètre de ce profil : Lean 4, C#, Rust et l'environnement OpenSpiel (�
 
 ### A.4 Le socle par étape (déclaré par les carnets)
 
-Lecture des blocs « Prérequis » de la première cellule des carnets Python du parcours principal (le carnet source est nommé quand une étape en compte plusieurs) :
+Lecture des blocs « Prérequis » dans l'en-tête des carnets Python du parcours principal (le carnet source est nommé quand une étape en compte plusieurs). Les puces sont citées mot pour mot, y compris leurs accents manquants ; le commentaire qui suit un deux-points est parfois omis.
 
-| Étape | Socle exigé en entrée (verbatim du carnet) |
+| Étape | Socle exigé en entrée |
 |---|---|
-| 01 Setup | point d'entrée — aucun prérequis déclaré |
+| 01 Setup | « Python 3.9+ installe » ; « Connaissances basiques en Python et NumPy » |
 | 02 Forme normale | `GameTheory-02-NormalForm-Python` : « Notebook 1 (Setup) complete » ; « Notions de base en algebre lineaire (matrices) » — `GameTheory-02-NormalForm-Part2-Python` : « Tranche 1 (forme normale, Nash pur, principe d'indifférence) » ; « Algèbre linéaire (système linéaire, élimination de Gauss) » |
 | 03 Topologie 2×2 | « Notebooks 1-2 : Fondations et jeux en forme normale » ; « Notion de gain ordinal et de matrice de gains » |
-| 04 Nash | « Notebooks 1-3 : Fondations, jeux en forme normale, topologie des jeux 2x2 » ; « Notion de best response et de stratégie dominante » |
-| 05 Zero-sum / minimax | « Notebooks 1-4 : Fondations, jeux en forme normale, topologie, equilibres de Nash » ; « Notion de stratégie mixte et d'equilibre en stratégies mixtes » |
-| 06 Évolution et confiance | « Notebooks 1-5 : Fondations, equilibres de Nash, jeux a somme nulle » ; « Notion de stratégie dominante et de dilemme du prisonnier » |
-| 07 Forme extensive | « Notebooks 1-6 » ; « Notions de base sur les arbres et graphes » |
+| 04 Nash | « Notebooks 1-3 : Fondations, jeux en forme normale, topologie des jeux 2x2 » ; « Notion de best response et de stratégie dominante » ; « Bases de l'algebre lineaire (produit matriciel) » |
+| 05 Zero-sum / minimax | « Notebooks 1-4 : Fondations, jeux en forme normale, topologie, equilibres de Nash » ; « Notion de stratégie mixte et d'equilibre en stratégies mixtes » ; « Bases de la programmation lineaire (optionnel mais utile) » |
+| 06 Évolution et confiance | « Notebooks 1-5 : Fondations, equilibres de Nash, jeux a somme nulle » ; « Notion de stratégie dominante et de dilemme du prisonnier » ; « Bases de dynamique des systèmes (optionnel) » |
+| 07 Forme extensive | « Notebooks 1-6 » ; « Notions de base sur les arbres et graphes » ; « Familiarite avec les jeux en forme normale (matrices de gains) » |
 | 08 Jeux combinatoires | « Notebooks 1-7 » ; « Notions de base en combinatoire » |
-| 09 Induction arrière | « Notebooks 7-8 : Jeux sous forme extensive et jeux combinatoires » ; « Notions d'equilibre de Nash et de best response » |
-| 10 Induction avant / SPE | « Notebooks 7-9 » ; « Notion de sous-jeu et d'equilibre parfait en sous-jeux (SPE) » |
-| 11 Jeux bayésiens | « Notebooks 1-10 » ; « Notions de base en probabilités (règle de Bayes, distribution conditionnelle) » |
-| 12 Jeux de réputation | « Notebooks 1-11 » ; « Notebook 11 en particulier : types, croyances, equilibre bayesien de Nash » |
+| 09 Induction arrière | « Notebooks 7-8 : Jeux sous forme extensive et jeux combinatoires » ; « Notions d'equilibre de Nash et de best response » ; « Bases de la recursivite (pour comprendre l'algorithme) » |
+| 10 Induction avant / SPE | « Notebooks 7-9 » ; « Notion de sous-jeu et d'equilibre parfait en sous-jeux (SPE) » ; « Familiarite avec les jeux de coordination (Stag Hunt, Bataille des Sexes) » |
+| 11 Jeux bayésiens | « Notebooks 1-10 » ; « Notions de base en probabilités (règle de Bayes, distribution conditionnelle) » ; « Familiarite avec les jeux extensifs et l'induction avant » |
+| 12 Jeux de réputation | « Notebooks 1-11 » ; « Notebook 11 en particulier : types, croyances, equilibre bayesien de Nash » ; « Notion de mise a jour bayesienne et d'induction arriere » |
 | 13 Information imparfaite / CFR | « Notebooks 1-11 (notamment 7-ExtensiveForm) » |
 | 14 Jeux différentiels | « Notebooks 1-12, notions de calcul differentiel » |
 | 15 Jeux coopératifs | « Notebooks 1-13 » ; « Notebook 14 : Jeux differentiels » ; « Notion de coalition, transfert d'utilite, et maximisation collective » |
-| 16 Design de mécanismes | « Notebooks 1-13, notamment 11-BayesianGames » ; « Bases de la programmation lineaire et de l'optimisation » |
+| 16 Design de mécanismes | « Notebooks 1-13, notamment 11-BayesianGames » ; « Notions de types, croyances, et equilibre bayesien de Nash » ; « Bases de la programmation lineaire et de l'optimisation » |
 | 17 Apprentissage multi-agents | « Notebooks 1-14, notions de base en RL » |
 | 22–23 Escaliers | renvoient à d'autres séries (`Dynamics-01`, `Metajeux-04/05`, `Lean-25`) |
 
@@ -87,33 +91,35 @@ Chaque ligne est une étape du parcours principal (`GameTheory-NN`), tous noyaux
 
 | Étape | Carnets | Python | Cellules de code | Suite code max | Socle déclaré | Navigation |
 |---|---|---|---|---|---|---|
-| 01 | 1 | 1 | 25 | 1 | 0 (entrée) | 0 |
-| 02 | 6 | 2 | 88 | 1 | 6 | 0 |
-| 03 | 2 | 1 | 40 | 1 | 2 | 0 |
-| 04 | 2 | 1 | 40 | 2 | 2 | 0 |
-| 05 | 2 | 1 | 32 | 2 | 2 | 0 |
-| 06 | 2 | 1 | 45 | 2 | **1** | 0 |
-| 07 | 2 | 1 | 26 | 1 | **1** | 0 |
-| 08 | 3 | 1 | 36 | 1 | 3 | 0 |
-| 09 | 2 | 1 | 32 | 1 | 2 | 0 |
-| 10 | 3 | 1 | 42 | 1 | **2** | 0 |
-| 11 | 3 | 1 | 51 | 1 | 3 | 0 |
-| 12 | 3 | 1 | 34 | 3 | 3 | 0 |
-| 13 | 3 | 1 | 65 | 2 | 3 | 0 |
-| 14 | 3 | 1 | 51 | 4 | **2** | 0 |
-| 15 | 2 | 1 | 46 | 4 | **1** | 1 |
-| 16 | 2 | 1 | 25 | 2 | **1** | 0 |
-| 17 | 2 | 1 | 25 | 3 | **1** | 0 |
+| 01 | 1 | 1 | 25 | 1 | 1 | 1 |
+| 02 | 6 | 2 | 88 | 1 | 6 | 6 |
+| 03 | 2 | 1 | 40 | 1 | 2 | 2 |
+| 04 | 2 | 1 | 40 | 2 | 2 | 2 |
+| 05 | 2 | 1 | 32 | 2 | 2 | 2 |
+| 06 | 2 | 1 | 45 | 2 | **1** | 1 |
+| 07 | 2 | 1 | 26 | 1 | **1** | 2 |
+| 08 | 3 | 1 | 36 | 1 | 3 | 3 |
+| 09 | 2 | 1 | 32 | 1 | 2 | 2 |
+| 10 | 3 | 1 | 42 | 1 | 3 | 3 |
+| 11 | 3 | 1 | 51 | 1 | 3 | 3 |
+| 12 | 3 | 1 | 34 | 3 | 3 | 3 |
+| 13 | 3 | 1 | 65 | 2 | 3 | 3 |
+| 14 | 3 | 1 | 51 | 4 | **2** | 3 |
+| 15 | 2 | 1 | 46 | 4 | 2 | 2 |
+| 16 | 2 | 1 | 25 | 2 | **1** | 2 |
+| 17 | 2 | 1 | 25 | 3 | **1** | 2 |
 
-Les valeurs en gras marquent une étape dont **un jumeau ne déclare pas son socle** : c'est le défaut décrit en A.6.
+« Socle déclaré » et « Navigation » comptent les carnets de l'étape dont l'en-tête porte la déclaration. Les valeurs en gras marquent une étape dont **un jumeau ne déclare pas son socle** : c'est le deuxième trou décrit en A.6.
 
-### A.6 Deux trous mesurés
+### A.6 Trois trous mesurés
 
-**Les étapes du parcours principal qui ne disent pas leur socle.** Sur la famille `GameTheory`, 15 étapes ne déclarent aucun prérequis : l'étape 01 (point d'entrée, normal) et **14 approfondissements** — `06l`, `11c`, `11e`, `11f`, `13e`, `13f`, `13g`, `15b`, `15g`, `16d`, `17d`, `17e`, `17g`, `18c`. L'apprenant qui entre par là n'a pas de socle déclaré : on ne sait pas ce qu'il a sous la main.
+**Des approfondissements qui ne disent pas leur socle.** Toutes les étapes numérotées du parcours principal (01 à 17, 22, 23) déclarent un socle dans au moins un carnet. Dans la famille `GameTheory`, **6 approfondissements** n'en déclarent aucun : `13e`, `13f`, `16d`, `17d`, `17e`, `17g`. Leur en-tête situe parfois le carnet par rapport à ses voisins, mais ne dit pas ce qu'il faut savoir pour y entrer.
 
-Deux corrections possibles, à trancher par la relecture : déclarer le socle manquant dans la première cellule du carnet, ou signaler l'étape comme « hors parcours, à lire après l'étape N ». Ce profil n'arbitre pas : il **nomme** le trou.
+Deux corrections possibles, à trancher par la relecture : déclarer le socle manquant dans l'en-tête du carnet, ou signaler l'étape comme « hors parcours, à lire après l'étape N ». Ce profil n'arbitre pas : il **nomme** le trou.
 
-**Les jumeaux ne répètent pas le socle.** Les sept carnets **C#** de `GameTheory-06`, `07`, `10`, `14`, `15`, `16`, `17` ne déclarent **aucun prérequis**, là où leur jumeau Python le fait ; six sur sept ne déclarent pas non plus de durée — `GameTheory-14-DifferentialGames-CSharp` déclare 60 minutes. Un apprenant qui choisit le portage C# entre sans socle ; l'apprenant qui suit le parcours Python l'a. Le profil atteste un apprenant unique : **le parcours Python fait foi**, et un jumeau qui ne reprend pas le socle n'est pas un parcours équivalent.
+**Des jumeaux qui ne répètent pas le socle.** Sur les sept étapes 06, 07, 10, 14, 15, 16 et 17, cinq carnets **C#** ne déclarent aucun prérequis là où leur jumeau Python le fait : `GameTheory-06`, `07`, `14`, `16`, `17`. Ceux des étapes 10 et 15 le déclarent. Un seul des sept donne une durée (`GameTheory-14-DifferentialGames-CSharp`, 60 minutes). Le profil atteste un apprenant unique : **le parcours Python fait foi**, et un jumeau qui ne reprend pas le socle n'est pas un parcours équivalent.
+
+**Un prérequis que la série n'enseigne pas.** L'étape 17 demande des « notions de base en RL », et aucune étape antérieure du parcours principal ne les introduit : ni l'apprenant ni le parcours ne les apporte. Le carnet renvoie à la série [RL](../ML/ApprentissageParRenforcement/) dans sa conclusion ; la relecture devra dire si ce renvoi doit remonter dans l'en-tête. L'approfondissement `13g` déclare le même besoin.
 
 ---
 
@@ -125,13 +131,13 @@ Deux corrections possibles, à trancher par la relecture : déclarer le socle ma
 |---|---|---|
 | Séance cible | 45 à 60 min | profil (choix pédagogique) |
 | Séance maximale consentie | 120 min | plafond déclaré, Partie D |
-| Durées déclarées par les carnets | 15 à 120 min, mode 60 min (23 carnets), 45 min (21), 35 min (16) | mesure |
-| Carnets déclarant plus de 60 min | 40 sur 122 qui déclarent une durée | mesure |
-| Carnets déclarant 90 min ou plus | 15 | mesure |
-| Carnets ne déclarant aucune durée | 173 sur 295 | mesure |
+| Durées déclarées par les carnets | 15 à 120 min ; les plus fréquentes : 45 min (28 carnets), 60 min (20), 35 min (16) | mesure |
+| Carnets déclarant plus de 60 min | 46 sur 133 qui déclarent une durée | mesure |
+| Carnets déclarant 90 min ou plus | 21 | mesure |
+| Carnets ne déclarant aucune durée | 162 sur 295 | mesure |
 | Plus longue durée déclarée | 120 min — `GameTheory-02d-Epistemique-Connaissance-Commune` (3 carnets), `GameTheory-02e-IESDS-Rationalisation-Rust`, `GameTheory-03d-Deux-Especes-de-Fleches` (3 carnets) | mesure |
 
-La déclaration de durée est une **estimation d'auteur** ; le profil fixe la ressource, pas l'estimation. Les 40 carnets au-delà de 60 min sont les candidats naturels d'un découpage (une séance de 120 min n'est pas une séance).
+La déclaration de durée est une **estimation d'auteur** ; le profil fixe la ressource, pas l'estimation. Quand un carnet donne un intervalle, sa borne haute fait foi. Les 46 carnets au-delà de 60 min dépassent la séance cible sans dépasser le maximum consenti : ce sont les candidats naturels d'un découpage.
 
 ### B.2 Longueur d'une séance (cellules de code)
 
@@ -159,12 +165,14 @@ Mesures brutes, 295 carnets :
 | Carnet le plus long | `GameTheory-18c-Humour-Banc-Python` (mesure : voir §B.2) |
 | Plus longue suite de code sans interprétation | 4 (`GameTheory-14-DifferentialGames-CSharp`, `GameTheory-15-CooperativeGames-Python`) |
 | Plus longue durée déclarée | 120 min |
-| Déclarant un prérequis | 179 / 295 |
-| Déclarant une durée | 122 / 295 |
-| Déclarant des objectifs | 125 / 295 |
-| Portant une navigation | 38 / 295 |
+| Déclarant un prérequis | 210 / 295 |
+| Déclarant une durée | 133 / 295 |
+| Déclarant des objectifs | 144 / 295 |
+| Portant une ligne de navigation | 278 / 295 |
 
-La couverture des déclarations est elle-même un résultat : **182 des 295 carnets (62 %) ne déclarent pas à la fois leur socle et leur durée**, **116 (39 %) ne déclarent aucun prérequis**, et **101 (34 %) ne déclarent ni prérequis, ni durée, ni objectifs**. C'est le principal obstacle à une relecture « comme un apprenant », et il se corrige en déclarant (ou en remplaçant) le socle manquant, pas en relisant plus longtemps.
+La couverture des déclarations est elle-même un résultat : **85 des 295 carnets (29 %) ne déclarent aucun prérequis**, **162 (55 %) ne déclarent aucune durée**, **170 (58 %) ne déclarent pas à la fois leur socle et leur durée**, et **70 (24 %) ne déclarent ni prérequis, ni durée, ni objectifs**. La durée est donc la déclaration la plus souvent absente. Une relecture « comme un apprenant » bute d'abord là-dessus, et cela se corrige en écrivant la déclaration manquante, pas en relisant plus longtemps.
+
+L'organe constate qu'une déclaration existe ; il ne juge ni sa justesse ni sa complétude.
 
 ---
 
@@ -172,8 +180,8 @@ La couverture des déclarations est elle-même un résultat : **182 des 295 carn
 
 ```
 serie = GameTheory
-version = 2
-date = 2026-12-21
+version = 3
+date = 2026-12-22
 statut = fige
 cellules_code_par_carnet = 40
 plus_longue_serie_code = 5
@@ -191,7 +199,7 @@ python scripts/notebook_tools/measure_apprenant_profile.py \
     --profile MyIA.AI.Notebooks/GameTheory/PROFIL-APPRENANT.md
 ```
 
-Sortie non nulle si un plafond mesurable est dépassé, avec le carnet fautif et les valeurs. `--json` rend la même chose en JSON. Le profil est ainsi **falsifiable** : il n'est pas un vœu, il est comparable à des chiffres re-mesurés sur la série.
+Code 1 si un plafond mesurable est dépassé, avec le carnet fautif et les valeurs ; code 2 si la mesure n'est pas concluante (carnet illisible, plafond mesurable absent du profil ou non numérique, aucune durée déclarée à comparer) ; code 0 sinon. `--json` rend la même chose en JSON. Le profil est ainsi **falsifiable** : il n'est pas un vœu, il est comparable à des chiffres re-mesurés sur la série.
 
 ---
 
@@ -201,7 +209,7 @@ Sortie non nulle si un plafond mesurable est dépassé, avec le carnet fautif et
 2. Si la relecture montre qu'un plafond est faux (trop bas, trop haut), le plafond ne se corrige pas sur le carnet : il se corrige **dans une version datée du profil**, motivée, avec la mesure qui le justifie.
 3. Toute nouvelle version doit porter : la date, l'auteur, la raison, et la mesure avant/après. Un profil sans journal de versions n'est pas versionné.
 4. Un profil ne se réécrit jamais pour **sauver un verdict** : si le carnet dépasse le plafond, c'est au carnet de répondre (découpage, allègement, ou justification écrite d'une exception).
-5. Le profil ne se modifie pas **après** la lecture d'un carnet de la série : au-delà, il n'est plus pré-enregistré et ne vaut plus comme référence d'un tiers.
+5. Une nouvelle version ne vaut que pour les carnets **pas encore relus**. Les carnets déjà lus restent jugés par la version en vigueur au moment de leur lecture : sans cela, le profil ne serait plus pré-enregistré pour eux.
 
 ### Journal des versions
 
@@ -209,6 +217,7 @@ Sortie non nulle si un plafond mesurable est dépassé, avec le carnet fautif et
 |---|---|---|---|---|
 | 1 | 2026-12-21 | `myia-po-2023:CoursIA` | version initiale, écrite avant toute relecture de la série | `main` @ `80167384e2` — 295 carnets, 122 étapes |
 | 2 | 2026-12-21 | `myia-po-2023:CoursIA` | corrections factuelles pointées par la revue du 21/12 : citation de l'étape 02 (§A.4, carnet source nommé), durée du jumeau C# de l'étape 14 (§A.6), chiffres de couverture remplacés par les valeurs mesurées (§C) | mesures **inchangées** — 295 carnets, 179/122/125/38 ; `max_duree_declaree` 120 ; dépassements `[]` |
+| 3 | 2026-12-22 | `myia-po-2023:CoursIA` | mesures de déclaration fausses, relevées par la revue du 22/12 : l'organe lit désormais tout l'en-tête (et non la première cellule), les durées « 1 h 30 » et « 60–90 minutes », et reconnaît la ligne de navigation à son lien. §A.2 complété (combinatoire, calcul différentiel, programmation linéaire, RL), §A.4 à §A.6, §B.1 et §C réécrits, liste des six blocs alignée sur les titres du document. Aucun carnet relu : seuls les en-têtes et les titres de section ont été consultés | `main` @ `6aa60e683b` — 295 carnets, 122 étapes ; déclarations 179/122/125/38 → 210/133/144/278 ; plafonds **inchangés**, dépassements `[]` |
 
 ---
 
