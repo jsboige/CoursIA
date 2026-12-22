@@ -11,8 +11,9 @@
 #   - ByteArray.uint32_le_roundtrip   -- Zip/Native/TokenArray.lean ;
 #   - Zip.Native.Deflate.codeIdx_packCode -- Zip/Native/Deflate.lean.
 #
-# Mesure du 21/12 (porte scripts/lean/axiom_check_step.py, module DeflateCLI,
-# 21 declarations) : axiomes = ces deux ancres + propext, Classical.choice,
-# Quot.sound ; 0 sorryAx.
+# Mesure du 22/12 (porte scripts/lean/axiom_check_step.py, module DeflateCLI,
+# 24 declarations, rejouee en WSL apres l'introduction du decodeur de l'enonce) :
+# axiomes = ces deux ancres + propext, Classical.choice, Quot.sound ;
+# 0 sorryAx.
 ByteArray.uint32_le_roundtrip._native.bv_decide.ax_1_5
 Zip.Native.Deflate.codeIdx_packCode._native.bv_decide.ax_1_8
