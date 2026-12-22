@@ -23,8 +23,8 @@ Ce répertoire contient les scripts de configuration et de validation des kernel
 
 | Script | Description | Usage |
 |--------|-------------|-------|
-| `setup_wsl_openspiel.sh` | Configure OpenSpiel dans WSL pour les notebooks CFR | `bash scripts/setup_wsl_openspiel.sh` (dans WSL) |
-| `setup_wsl_kernel.ps1` | Crée le kernel Python (GameTheory WSL) | `.\scripts\setup_wsl_kernel.ps1` (PowerShell) |
+| `setup_wsl_openspiel.sh` | Configure OpenSpiel pour les notebooks CFR, sous Linux, macOS ou WSL ; hors WSL, enregistre aussi le kernel `gametheory-wsl` | `bash scripts/setup_wsl_openspiel.sh` |
+| `setup_wsl_kernel.ps1` | Sous Windows, crée le kernel Python (GameTheory WSL) | `.\scripts\setup_wsl_kernel.ps1` (PowerShell) |
 
 ### Validation
 
@@ -63,6 +63,8 @@ Puis redémarrez VSCode et sélectionnez le kernel **"Lean 4"** (`lean4-wsl`). C
 Les scripts acceptent `ELAN_HOME`, `LEAN4_VENV`, `LEAN4_REPL_DIR` et `LEAN4_WRAPPER_PATH` pour placer leurs artefacts ailleurs sans modifier `HOME`; le kernelspec transmet `ELAN_HOME` et `LEAN4_VENV` au wrapper. Limite mesurée : le fork `lean4_jupyter` installé par ce script conserve des chemins `~/.elan` codés en dur dans son lanceur. Avec un `ELAN_HOME` distinct, `kernel_info` répond mais `#eval 2 + 2` échoue sur une sortie REPL vide (`JSONDecodeError`), alors que le REPL appelé directement rend `4`. Ces préfixes personnalisés ne constituent donc pas une validation d'exécution complète tant que ce lanceur n'est pas corrigé séparément.
 
 ### Étape 1a-wsl : Configuration WSL OpenSpiel (GT-13, GT-17) — Windows uniquement
+
+Sous Linux et macOS, lancez seulement `bash setup_wsl_openspiel.sh` depuis ce répertoire : le script enregistre lui-même le kernel `gametheory-wsl`. Les deux blocs ci-dessous concernent Windows.
 
 ```bash
 # Dans WSL Ubuntu

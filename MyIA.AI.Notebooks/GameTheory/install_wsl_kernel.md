@@ -1,13 +1,29 @@
 # Installation des Kernels WSL pour GameTheory
 
-Ce guide couvre l'installation de deux kernels WSL pour la série GameTheory :
+Ce guide couvre l'installation de deux kernels pour la série GameTheory. Sous Windows, ils tournent dans WSL ; sous Linux et macOS, ils s'installent directement, sous les mêmes noms.
 
 | Kernel | Notebooks | Usage |
 |--------|-----------|-------|
-| **Python (GameTheory WSL + OpenSpiel)** | 7, 12, 15 | OpenSpiel (CFR, NFSP) |
-| **Lean 4 (WSL)** | 16, 19 | Code Lean natif |
+| **Python (GameTheory WSL + OpenSpiel)**, nom `gametheory-wsl` | `GameTheory-13` et `GameTheory-17` (versions Python) | OpenSpiel (CFR, apprentissage multi-agents) |
+| **Lean 4 (WSL)**, nom `lean4-wsl` | `GameTheory-02b`, `04b`, `04h`, `05b`, `08b`, `08d`, `11b`, `15b`, `17c`, `17d` (versions Lean), `Coalitions-05`, `Dynamics-04b`, `Dynamics-05`, `ChoixSocial-01b` | Code Lean natif |
 
-Les notebooks 17 et 18 utilisent Python avec `lean_runner.py` et peuvent fonctionner avec le kernel Python standard.
+---
+
+## Linux et macOS
+
+WSL n'est nécessaire que sous Windows. Sous Linux et macOS, une seule commande, lancée depuis la racine du dépôt, crée l'environnement `~/.gametheory-venv` et enregistre le kernel `gametheory-wsl` :
+
+```bash
+bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh
+```
+
+Contrôle : la liste affichée doit contenir `gametheory-wsl`.
+
+```bash
+~/.gametheory-venv/bin/python -m jupyter kernelspec list
+```
+
+Pour le kernel Lean, la commande est `bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh`. La suite de ce guide concerne Windows.
 
 ---
 
@@ -180,7 +196,7 @@ jupyter kernelspec list
 
 ### 5. Redémarrer VSCode
 
-Après installation, redémarrez **complètement** VSCode (pas juste recharger la fenêtre) et sélectionnez le kernel "Python (GameTheory WSL + OpenSpiel)" pour les notebooks qui utilisent OpenSpiel (7, 12, 15).
+Après installation, redémarrez **complètement** VSCode (pas juste recharger la fenêtre) et sélectionnez le kernel "Python (GameTheory WSL + OpenSpiel)" pour les notebooks qui déclarent ce kernel (`GameTheory-13-ImperfectInfo-CFR-Python` et `GameTheory-17-MultiAgent-RL-Python`).
 
 ## Vérification
 
@@ -224,8 +240,9 @@ print(f"Kuhn Poker: {game.num_players()} joueurs, {game.num_distinct_actions()} 
 
 | Notebook | Utilise OpenSpiel | Alternative |
 |----------|-------------------|-------------|
-| 1-6 | Non | Nashpy (Windows natif) |
-| 7-ExtensiveForm | Optionnel | game_theory_utils.py |
+| 01-Setup-Python | Optionnel (test de présence) | Kernel Python standard |
+| 02 à 06 (versions Python) | Non | Nashpy (Windows natif) |
+| 07-ExtensiveForm | Optionnel | game_theory_utils.py |
 | 13-ImperfectInfo-CFR | Oui (CFR) | game_theory_utils.CFRSolver |
 | 17-MultiAgent-RL | Oui (NFSP) | game_theory_utils.FictitiousPlay |
 
@@ -412,6 +429,8 @@ python3 -c "import lean4_jupyter; print('OK')"
 ```
 
 ### Notebooks concernés
+
+Le tableau en tête de ce guide donne la liste complète ; en voici quelques-uns.
 
 | Notebook | Kernel | Contenu |
 |----------|--------|---------|

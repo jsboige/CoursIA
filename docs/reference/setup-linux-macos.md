@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-14
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -75,6 +75,20 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook.ipynb> --cwd <
 Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake (n'importe quel lake convenant alors comme racine) et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
 
 > **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
+
+## OpenSpiel (carnets GameTheory 13 et 17)
+
+Les carnets `GameTheory-13-ImperfectInfo-CFR-Python` et `GameTheory-17-MultiAgent-RL-Python` utilisent OpenSpiel. Sous Linux et macOS, il s'installe par pip, sans WSL : le script ci-dessous crée l'environnement `~/.gametheory-venv` et enregistre le kernel Jupyter.
+
+```bash
+bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh
+```
+
+Le kernel s'appelle `gametheory-wsl` sur toutes les plateformes, suffixe `-wsl` compris, parce que c'est le nom que déclarent les carnets. Pour vérifier que la liste affichée le contient :
+
+```bash
+~/.gametheory-venv/bin/python -m jupyter kernelspec list
+```
 
 ## Packages système courants
 

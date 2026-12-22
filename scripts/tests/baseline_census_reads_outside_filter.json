@@ -1162,6 +1162,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_gametheory_openspiel_setup_shell.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_generate_release_notes.py",
       "path": "MyIA.AI.Notebooks/GenAI/README.md",
       "resolution": "racine"
