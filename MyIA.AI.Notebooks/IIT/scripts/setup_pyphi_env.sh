@@ -9,7 +9,7 @@
 #   - conda env 'pyphi' with Python 3.9
 #   - Jupyter kernel 'pyphi' (Python 3 - PyPhi/IIT)
 #
-# Prerequisites: conda (miniconda3 or anaconda)
+# Prerequisites: conda (miniforge3, miniconda3 or anaconda)
 #
 # NOTE conda-forge : le script utilise -c conda-forge --override-channels
 # partout. Raison (mesure firsthand 2026-08-25, Windows + PyPI) :
@@ -35,7 +35,8 @@ echo ""
 # 1. Check conda is available
 CONDA_EXE="$(command -v conda || true)"
 if [ -z "$CONDA_EXE" ]; then
-    for p in "$HOME/miniconda3/bin/conda" "$HOME/anaconda3/bin/conda" \
+    for p in "$HOME/miniforge3/bin/conda" "$HOME/miniconda3/bin/conda" \
+             "$HOME/anaconda3/bin/conda" "/opt/miniforge3/bin/conda" \
              "/opt/miniconda3/bin/conda" "/opt/anaconda3/bin/conda" \
              "/usr/local/miniconda3/bin/conda"; do
         if [ -x "$p" ]; then
@@ -46,8 +47,8 @@ if [ -z "$CONDA_EXE" ]; then
 fi
 
 if [ -z "$CONDA_EXE" ]; then
-    echo "ERROR: conda not found. Install miniconda3 first." >&2
-    echo "  https://docs.conda.io/en/latest/miniconda.html" >&2
+    echo "ERROR: conda not found. Install Miniforge first." >&2
+    echo "  https://conda-forge.org/download/ (steps: docs/reference/setup-linux-macos.md)" >&2
     exit 1
 fi
 
@@ -87,7 +88,9 @@ else
     exit 1
 fi
 
-if jupyter kernelspec list 2>/dev/null | grep -q "pyphi"; then
+# The list comes from the env itself: a base conda has no global `jupyter`.
+KERNELS="$("$CONDA_EXE" run -n "$ENV_NAME" python -m jupyter_client.kernelspecapp list 2>/dev/null || true)"
+if grep -qE '^[[:space:]]*pyphi[[:space:]]' <<<"$KERNELS"; then
     echo "  Kernel 'pyphi': registered"
 else
     echo "  Kernel 'pyphi': NOT FOUND" >&2

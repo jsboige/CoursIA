@@ -7,7 +7,7 @@
 #   - conda env 'pyphi' with Python 3.9
 #   - Jupyter kernel 'pyphi' (Python 3 - PyPhi/IIT)
 #
-# Prerequisites: conda (miniconda3 or anaconda)
+# Prerequisites: conda (miniforge3, miniconda3 or anaconda)
 #
 # NOTE conda-forge : ce script utilise -c conda-forge --override-channels
 # partout. Raison (mesure firsthand 2026-08-25) : les canaux defaults
@@ -34,6 +34,8 @@ $condaExe = Get-Command conda -ErrorAction SilentlyContinue
 if (-not $condaExe) {
     # Try common miniconda3 paths
     $condaPaths = @(
+        "C:\ProgramData\miniforge3\Scripts\conda.exe",
+        "$env:USERPROFILE\miniforge3\Scripts\conda.exe",
         "C:\ProgramData\miniconda3\Scripts\conda.exe",
         "$env:USERPROFILE\miniconda3\Scripts\conda.exe",
         "$env:USERPROFILE\anaconda3\Scripts\conda.exe"
@@ -47,8 +49,8 @@ if (-not $condaExe) {
 }
 
 if (-not $condaExe) {
-    Write-Host "ERROR: conda not found. Install miniconda3 first." -ForegroundColor Red
-    Write-Host "  https://docs.conda.io/en/latest/miniconda.html"
+    Write-Host "ERROR: conda not found. Install Miniforge first." -ForegroundColor Red
+    Write-Host "  https://conda-forge.org/download/"
     exit 1
 }
 
@@ -96,7 +98,8 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "  Error: $pyphiVer"
 }
 
-$kernelList = jupyter kernelspec list 2>$null
+# The list comes from the env itself: a base conda has no global `jupyter`.
+$kernelList = & $condaExe run -n $EnvName python -m jupyter_client.kernelspecapp list 2>$null
 if ($kernelList -match "pyphi") {
     Write-Host "  Kernel 'pyphi': registered" -ForegroundColor Green
 } else {
