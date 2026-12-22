@@ -110,15 +110,11 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     ce test tant que son epingle n'a pas ete ajoutee explicitement.
     """
     page = _lignes_de_la_page()
-    # 49 apres la fusion de main de cette PR (#31052) : les 47 d'origine
-    # (44 de main + le lac autonome `social_choice_core_lean` de la descente
-    # #24183/#25262, epingle 2026-11-08, plus le lac `covering_lean` ajoute par
-    # #27477, SURF-02, et le lac `gkdim_lean` ajoute par #27589, GROTH-07), plus
-    # le lac `differential_poincare_lean` ajoute sur `main` par #29472 et le lac
-    # `chaines` ajoute par cette PR. Le nombre sort de la page regeneree par
-    # `lean_material_map.py --write` apres le commit de fusion, pas d'une
-    # addition a la main.
-    assert len(page) == 49, f"la page porte {len(page)} lacs, attendu 49"
+    # 50 : les 49 de #31052 (dont `differential_poincare_lean` de #29472 et
+    # `chaines`), plus `nf_bb_lean` ajoute par #27537 (Greffe D, jalon 2).
+    # Le nombre sort de la page regeneree par `lean_material_map.py --write`
+    # apres le commit de fusion, pas d'une addition a la main.
+    assert len(page) == 50, f"la page porte {len(page)} lacs, attendu 50"
     
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))
