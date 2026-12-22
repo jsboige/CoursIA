@@ -1,75 +1,73 @@
-# L1 — TSMOM Baseline Multi-Assets (Panier Anti-Biais 25 Symboles)
+# L1 — TSMOM, référence multi-actifs (panier anti-biais, 25 symboles)
 
-## Verdict: NO BEATS
+[English](L1_tsmom.en.md)
 
-Time-Series Momentum (Moskowitz-Ooi-Pedersen 2012) on 25-symbol anti-bias panier
-(7 asset classes, NO FAANG/Mag7). **All lookbacks fail to beat equal-weight buy-and-hold.**
+## Verdict : NO BEATS
 
-## Method
+Momentum temporel (Moskowitz, Ooi et Pedersen, 2012) sur le panier anti-biais de 25 symboles,
+sans FAANG ni Mag7. **Aucun horizon ne bat le buy-and-hold équipondéré.**
 
-- **Signal**: sign(past return) at lookbacks 21/63/126/252 days
-- **Position sizing**: volatility-scaled to 15% annualized target
-- **Portfolio**: equal-weight across assets
-- **Validation**: walk-forward expanding, 5 folds, gap=21d
-- **Calendar**: US trading days only (rows where SPY has a close); the last known close is
-  carried forward, never before an asset's first quote (`calendar="trading"`)
-- **Seeds** (live): each seed draws a 20-symbol sub-basket (80% of 25, without
-  replacement) + an origin offset of 0-40 business days; the SAME view feeds TSMOM and its
-  B&H baseline (paired comparison)
-- **Transaction costs**: proportional to the notional actually moved (daily turnover,
-  `sum |Δposition|`); 5bps equity / 10bps crypto explicit costs (stress: 50bps), plus a
-  market impact term. The former convention (one full round-trip per moving line per day)
-  is kept as the diagnostic column `Net Sharpe (L1 conv.)`
-- **Benchmark**: equal-weight buy-and-hold (Sharpe 1.09, per-seed views)
+## Méthode
 
-## Results
+- **Signal** : signe du rendement passé, sur 21, 63, 126 ou 252 jours.
+- **Taille des positions** : ajustée à la volatilité, cible de 15 % par an.
+- **Portefeuille** : actifs à parts égales.
+- **Validation** : walk-forward expansif, 5 folds, écart de 21 jours.
+- **Calendrier** : jours de bourse américains (ceux où SPY a un cours). Le dernier cours connu
+  est recopié, jamais avant la première cotation d'un actif (`calendar="trading"`).
+- **Seeds** : chaque seed tire un sous-panier de 20 symboles (80 % de 25, sans remise) et un
+  décalage du départ de 0 à 40 jours ouvrés. TSMOM et le buy-and-hold reçoivent la même vue :
+  la comparaison est appariée.
+- **Coûts** : proportionnels au montant réellement échangé (rotation quotidienne,
+  `sum |Δposition|`). Les frais explicites sont de 5 bps pour les actions, 10 bps pour les
+  cryptos et 50 bps en stress ; un terme d'impact de marché s'y ajoute. L'ancienne convention,
+  un aller-retour complet par ligne qui bouge et par jour, reste affichée à titre de
+  diagnostic.
+- **Référence** : buy-and-hold équipondéré, Sharpe de 1,09 sur les vues des seeds.
 
-Rerun of 2026-12-22, `python scripts/L1_tsmom.py --stress` (lookbacks 21/63/126/252, seeds
-0/1/7/42). Means over the 4 seeds. Turnover is `sum |Δposition|` over the 20 lines per day.
+## Résultats
 
-| Lookback | Gross Sharpe | Net Sharpe | Net Sharpe (L1 conv.) | B&H Sharpe | Delta | Avg daily turnover | Verdict |
-|----------|-------------|-----------|----------------------|-----------|-------|--------------------|---------|
-| 21d      | 0.63        | 0.09      | -4.27                | 1.09      | -1.00 | 4.00               | NO BEATS |
-| 63d      | 0.35        | 0.03      | -4.84                | 1.09      | -1.06 | 2.24               | NO BEATS |
-| 126d     | 0.65        | 0.41      | -4.53                | 1.09      | -0.68 | 1.69               | NO BEATS |
-| 252d     | 0.99        | 0.80      | -4.35                | 1.09      | -0.28 | 1.23               | NO BEATS |
-| 252d stress | 0.99     | -0.31     | -35.73               | 1.09      | -1.39 | 1.23               | NO BEATS |
+Exécution du 2026-12-22, `python scripts/L1_tsmom.py --stress` (seeds 0, 1, 7 et 42).
+Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 lignes.
 
-## Key Findings
+| Horizon | Sharpe brut | Sharpe net | Net, ancienne convention | Buy-and-hold | Écart | Rotation par jour | Verdict |
+|---------|-------------|------------|--------------------------|--------------|-------|-------------------|---------|
+| 21 j | 0,63 | 0,09 | -4,27 | 1,09 | -1,00 | 4,00 | NO BEATS |
+| 63 j | 0,35 | 0,03 | -4,84 | 1,09 | -1,06 | 2,24 | NO BEATS |
+| 126 j | 0,65 | 0,41 | -4,53 | 1,09 | -0,68 | 1,69 | NO BEATS |
+| 252 j | 0,99 | 0,80 | -4,35 | 1,09 | -0,28 | 1,23 | NO BEATS |
+| 252 j, stress | 0,99 | -0,31 | -35,73 | 1,09 | -1,39 | 1,23 | NO BEATS |
 
-1. **No lookback beats buy-and-hold**. The net Sharpe gap ranges from -0.28 to -1.06
-   (t-stats -1.7 to -8.2), and the multi-seed gate (delta > 0.10, t >= 2, 3 of 4 seeds) is
-   never met.
+## Ce qu'on en retient
 
-2. **Costs weigh a lot with daily rebalancing**. From gross to net, 21d loses 0.54 Sharpe
-   (almost all of it), 63d 0.32, 126d 0.25 and 252d 0.18. Daily turnover is 1.2 to 4.0 line
-   units, i.e. 6% to 20% of capital per day.
+1. **Aucun horizon ne bat le buy-and-hold.** L'écart de Sharpe net va de -0,28 à -1,06, avec
+   un t-stat de -1,7 à -8,2. Le critère multi-seed (écart supérieur à 0,10, t d'au moins 2,
+   3 seeds sur 4) n'est jamais atteint.
+2. **Les coûts pèsent avec un rééquilibrage quotidien.** Entre brut et net, le Sharpe perd 0,54
+   à 21 jours (presque tout), 0,32 à 63 jours, 0,25 à 126 jours et 0,18 à 252 jours. La
+   rotation va de 1,2 à 4,0 lignes par jour, soit 6 % à 20 % du capital.
+3. **L'unité de coût change la conclusion.** Facturer un aller-retour par ligne qui bouge donne
+   -4,3 à -4,8 avec les mêmes positions : cette convention surestime le coût.
+4. **L'horizon le plus long fait le mieux** (252 jours : 0,80 net, 0,99 brut), avec la rotation
+   la plus faible.
+5. **L'alignement du calendrier compte.** Les chiffres publiés auparavant utilisaient l'union
+   des calendriers actions et cryptos. Depuis pandas 3, `pct_change` ne recopie plus le dernier
+   cours connu : les trous de week-end rendaient indéfinie toute volatilité d'action, et seules
+   les 4 cryptos étaient investies. Les fonctions `run_*` refusent maintenant un tel panier.
+6. **Le régime de stress rend perdant le meilleur horizon** (252 jours : -0,31 net).
 
-3. **The cost unit changes the story**. Billing one round-trip per moving line gives -4.3
-   to -4.8 on the same positions; that convention overstates rebalancing cost.
+## Données
 
-4. **The longest lookback does best** (252d net 0.80, gross 0.99), with the lowest turnover.
-
-5. **Calendar alignment matters**. Earlier published numbers were computed on the union of
-   equity and crypto calendars. Since pandas 3, `pct_change` no longer forward-fills, so
-   week-end gaps left every equity volatility window undefined: only the 4 crypto lines were
-   traded. `run_*` functions now refuse such a panel.
-
-6. **The stress regime turns the best lookback negative** (252d net -0.31).
-
-## Data
-
-- 25 symbols: the anti-bias panier without VIX (not in `panier_close_all.csv`)
-- Built with `python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01
-  --end 2026-05-04`; after alignment, 2849 trading days from 2015-01-02 to 2026-05-01
-- OOS observations: about 1128 per seed
+- 25 symboles : le panier anti-biais sans le VIX, absent de `panier_close_all.csv`.
+- Construction : `python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01
+  --end 2026-05-04`. Après alignement, 2849 jours de bourse, du 2015-01-02 au 2026-05-01.
+- Période de test : environ 1128 jours par seed.
 
 ## Script
 
-`scripts/L1_tsmom.py` — outputs to `checkpoints/l1_tsmom/L1_tsmom_results.json`
+`scripts/L1_tsmom.py`, qui écrit `checkpoints/l1_tsmom/L1_tsmom_results.json`.
 
-## Implication for Ladder
+## Conséquence pour la suite de l'échelle
 
-TSMOM = baseline floor. Any ML model (L2 cross-sectional, L3 directional) must beat
-both this TSMOM AND the B&H benchmark to be considered useful. The high B&H Sharpe
-(1.09) sets a demanding bar for L2/L3.
+TSMOM est le plancher. Un modèle ML (L2 cross-sectionnel, L3 directionnel) n'est utile que
+s'il bat à la fois ce TSMOM et le buy-and-hold, dont le Sharpe de 1,09 est une barre exigeante.
