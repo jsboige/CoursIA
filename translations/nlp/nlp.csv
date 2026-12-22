@@ -66,15 +66,24 @@ MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,cc7267b6,markdown,fr,b
 
 Le fil rouge du carnet repose sur deux textes : les fables de La Fontaine, en prose versifiée, et un registre juridico-technique dense. Toutes les analyses des sections 2 à 6 portent sur ces deux corpus, et jamais sur d'autres.
 ",,,,,,,,b50c9f3c50a3d391,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,b3278c27,markdown,fr,384c241104e1c5de,"## 2. Tokenisation en mots — ce que « un mot » veut dire
+MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,b3278c27,markdown,fr,93a668b631220271,"## 2. Tokenisation en mots — ce que « un mot » veut dire
+
+La cellule de code ci-dessous charge le modèle français `fr_core_news_sm`, qui s'installe une fois avec `python -m spacy download fr_core_news_sm`. Si Jupyter ne trouve pas le noyau `coursia-ml-training` inscrit dans ce carnet, choisissez votre noyau Python 3.
 
 Avant tout calcul, il faut trancher : « l'odeur » est-il **un** mot ou **deux** ? La tokenisation linguistique sépare l'élision (`l'` + `odeur`), isole la ponctuation, et distingue les formes fléchies (`chantait`, `chantiez`) comme des tokens distincts. C'est le premier écart avec le BPE — qui découpe *sous* le mot — et avec `str.split()`, qui ne découpe *qu'à l'espace*.
-",,,,,,,,384c241104e1c5de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,1305854e,code,fr,fc131d0a63949a42,"import spacy
+",,,,,,,,93a668b631220271,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,1305854e,code,fr,defc82bc041f92d8,"import spacy
 
-# Modele installe dans l'environnement (python -m spacy download fr_core_news_sm),
-# aucun telechargement au chargement. fr_core_news_sm : pipeline leger, CPU.
-nlp = spacy.load(""fr_core_news_sm"")
+# fr_core_news_sm : pipeline léger, sur CPU. Le modèle s'installe à part de spaCy.
+try:
+    nlp = spacy.load(""fr_core_news_sm"")
+except OSError as erreur:
+    raise RuntimeError(
+        ""Le modèle français de spaCy n'a pas pu être chargé. S'il n'est pas installé, ""
+        ""lancez dans l'environnement du carnet :\n""
+        ""    python -m spacy download fr_core_news_sm\n""
+        ""puis redémarrez le noyau.""
+    ) from erreur
 print(""Pipeline:"", nlp.pipe_names)
 
 DOCS = {nom: nlp(texte) for nom, texte in CORPUS.items()}
@@ -86,7 +95,7 @@ for nom, doc in DOCS.items():
     print(f""{nom}:"")
     print(f""  spaCy            : {len(toks):4d} tokens ({len(mots)} alphabétiques), {len(set(t.text.lower() for t in mots)):4d} types"")
     print(f""  str.split()      : {len(split):4d} tokens, {len(set(w.lower() for w in split)):4d} types"")
-    print(f""  écart tokens     : {len(toks) - len(split):+4d} (élisions + ponctuation)"")",,,,,,,,fc131d0a63949a42,,,,,,,,,,,,,,,
+    print(f""  écart tokens     : {len(toks) - len(split):+4d} (élisions + ponctuation)"")",,,,,,,,defc82bc041f92d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,lecttal-02,markdown,fr,45f631fafb7959d0,"### Lecture du résultat — le pipeline, puis les tokens qu'il produit
 
 La première ligne imprimée liste les composants chargés : `tok2vec` (représentations locales), `morphologizer` (POS + traits), `parser` (dépendances), `attribute_ruler` (règles d'exception), `lemmatizer`, `ner`. L'**ordre** n'est pas décoratif : en français, le lemmatiseur statique de spaCy a besoin du POS pour trancher — `témoignage` (NOUN) garde sa forme, `témoigne` (VERB) part vers l'infinitif. C'est une chaîne où chaque étage consomme la sortie du précédent, exactement l'inverse du BPE du notebook 04, qui ne sait rien du mot qu'il découpe. Retenez aussi ce que la liste ne contient pas : aucun composant de *génération* — ce pipeline **analyse**, il n'écrit pas.
@@ -360,18 +369,18 @@ MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,lecttal-10,markdown,fr
 
 
 L'échelle spaCy se lit comme un compromis coût/qualité mesurable : `sm` (léger, CPU, lemmes fiables, NER limité) → `md` → `trf` (transformer, précis, GPU souhaitable) — la section 7 a chiffré exactement ce que `sm` vaut et ne vaut pas. Trois directions naturelles depuis ce notebook : la **désambiguïsation lexicale** (le même `souris` verbe/nom se tranche par POS + contexte) ; le **GraphRAG**, dont les nœuds sont des lemmes et les arêtes des relations de dépendance — la section 8 en était l'embryon d'index ; et le pont vers le notebook 04 : BPE et TAL ne sont pas concurrents mais **étages complémentaires** — l'un encode tout sans rien comprendre, l'autre comprend peu mais transporte la structure. Les systèmes modernes vivent exactement à l'interface des deux.",,,,,,,,835bf87f9cb7ab3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-00,markdown,fr,d25e04705d7ecde4,"# Modèles de langue n-grammes — la probabilité d'une phrase
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-00,markdown,fr,ebd274e2e06d050c,"# Modèles de langue n-grammes — la probabilité d'une phrase
 
 Un n-gramme prédit chaque mot à partir de ses `n-1` prédécesseurs. Ce carnet estime les modèles NLTK **MLE**, **Laplace** et **Kneser-Ney interpolé**, puis mesure leur perplexité sur un test tenu à l'écart. Les probabilités sont agrégées en log-espace : un événement de probabilité nulle rend la perplexité infinie.
 
 **Version jumelle** : [C#](02_NGrammes_Modeles_De_Langue-CSharp.ipynb).  
 **Objectifs** : estimer des n-grammes, gérer les frontières et les inconnus, interpréter la perplexité et générer des phrases.  
-**Prérequis** : Python, probabilités et NLTK avec `punkt_tab` français installé. **Durée** : 75 minutes.
+**Prérequis** : Python, probabilités et NLTK. La ressource `punkt_tab` de NLTK est téléchargée par le carnet si elle manque. Si Jupyter ne trouve pas le noyau `coursia-ml-training` inscrit dans ce carnet, choisissez votre noyau Python 3. **Durée** : 75 minutes.
 
 ## Comment lire ce notebook
 
 Chaque section entraîne un modèle, mesure les zéros et la perplexité sur le test, puis interprète les sorties. Le train contient 358 tokens NLTK ; le test en contient 70. En bigramme avec frontières, MLE a 43 zéros sur 76 événements, Laplace a une perplexité de 109,021 sans zéro, et Kneser-Ney possède 15 zéros et une perplexité infinie. Ces nombres dépendent du corpus et des conventions de vocabulaire et de padding.
-",,,,,,,,d25e04705d7ecde4,,,,,,,,,,,,,,,
+",,,,,,,,ebd274e2e06d050c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-01,markdown,fr,338acb0d21bbecbe,"## 1. Corpus fil rouge -- un seul texte, deux partitions
 ",,,,,,,,338acb0d21bbecbe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-02,markdown,fr,5bd5c31819b41fc5,"Le corpus synthétique d'extraits de fables est séparé en entraînement et test : **299 et 64 mots séparés par des espaces**. La tokenisation NLTK, qui sépare aussi la ponctuation, donnera d'autres comptes. Ce petit banc sert à examiner les effets des comptes nuls, non à classer les modèles en général.
@@ -423,8 +432,8 @@ Deux propriétés de ce découpage comptent pour la suite. D'abord le déséquil
 ",,,,,,,,7d25d73469fcd46c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-05,markdown,fr,ef26e49c33d8f4f0,"## 2. Tokenisation en mots et padding
 ",,,,,,,,ef26e49c33d8f4f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-06,markdown,fr,ac31b0a4640fc0f0,"La casse et la ponctuation sont conservées. Pour un ordre `n`, le pipeline ajoute `n-1` symboles de début et de fin à chaque phrase ; les évaluations utilisent explicitement le même padding. La ressource `punkt_tab` française doit être préinstallée et accessible à NLTK (par exemple via `NLTK_DATA`) ; aucun téléchargement n'est effectué dans ce carnet.",,,,,,,,ac31b0a4640fc0f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-07,code,fr,586163c0d71301ab,"import nltk
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-06,markdown,fr,fea64b36304b78c1,"La casse et la ponctuation sont conservées. Pour un ordre `n`, le pipeline ajoute `n-1` symboles de début et de fin à chaque phrase ; les évaluations utilisent explicitement le même padding. La cellule suivante a besoin de la ressource `punkt_tab` de NLTK. Elle la cherche dans les dossiers de données de NLTK, dont celui que désigne la variable `NLTK_DATA`, et la télécharge si elle manque. Si le téléchargement échoue, elle s'arrête et donne la commande à lancer.",,,,,,,,fea64b36304b78c1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-07,code,fr,fcb0d9cf68cccc2f,"import nltk
 from nltk.lm.preprocessing import padded_everygram_pipeline, pad_sequence
 from nltk.tokenize import word_tokenize
 from nltk.util import ngrams
@@ -432,7 +441,18 @@ from nltk.lm import MLE, Laplace, KneserNeyInterpolated
 from collections import Counter
 import math
 
-nltk.data.find(""tokenizers/punkt_tab/french/"")
+# Ressource NLTK : on vérifie sa présence, on ne la télécharge que si elle manque.
+try:
+    nltk.data.find(""tokenizers/punkt_tab/french/"")
+except LookupError:
+    if not nltk.download(""punkt_tab"", quiet=True):
+        raise RuntimeError(
+            ""La ressource NLTK punkt_tab est absente et son téléchargement a échoué ""
+            ""(la cause est affichée ci-dessus). Avec un accès au réseau, lancez :\n""
+            ""    python -m nltk.downloader punkt_tab\n""
+            ""puis redémarrez le noyau.""
+        ) from None
+
 def tokeniser_phrases(texte):
     return [word_tokenize(s, language=""french"") for s in nltk.sent_tokenize(texte, language=""french"")]
 
@@ -441,7 +461,7 @@ sents_test = tokeniser_phrases(FABLES_TEST)
 print(f""NLTK {nltk.__version__} : train {len(sents_train)} phrases / {sum(map(len, sents_train))} tokens ; test {len(sents_test)} phrases / {sum(map(len, sents_test))} tokens"")
 for n in (1, 2, 3):
     data, _ = padded_everygram_pipeline(n, [sents_train[0]])
-    print(f""n={n}, premiers everygrams : {list(next(data))[:8]}"")",,,,,,,,586163c0d71301ab,,,,,,,,,,,,,,,
+    print(f""n={n}, premiers everygrams : {list(next(data))[:8]}"")",,,,,,,,fcb0d9cf68cccc2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-08,markdown,fr,8512ba7ca1f6aff0,"### Lecture du résultat
 
 NLTK compte **22 phrases / 358 tokens** au train et **6 / 70** au test, ponctuation incluse. Ces comptes diffèrent des 299/64 mots-espace. L'aperçu montre les frontières ajoutées selon l'ordre ; elles restent distinctes de `<UNK>` dans le vocabulaire du modèle.
@@ -9754,15 +9774,15 @@ Les carnets 07 à 09 représentent un mot par un vecteur appris de ses contextes
 Le §5 traite un usage dérivé : les étiquettes affectives. Qu'un mot soit rangé parmi les « sentiments » d'un lexique ne dit pas l'émotion exprimée par la phrase qui le contient, et encore moins l'état de la personne qui l'a écrite.
 
 Un fil court dans tout le carnet : **un score de similarité n'est pas une probabilité.** C'est un nombre sur une échelle propre à chaque mesure, et deux mesures peuvent ordonner les mêmes paires différemment.",,,,,,,,7d0b6b47356f44e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-01,markdown,fr,bd931eabb02dbc2c,"## 0. Mise en place
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-01,markdown,fr,1194f32c36062631,"## 0. Mise en place
 
 La cellule suivante vérifie la présence de trois ressources NLTK et télécharge celles qui manquent :
 - la base **WordNet 3.0** (anglais) ;
-- le module multilingue **OMW 1.4** (*Open Multilingual Wordnet*), qui rattache des lemmes d'autres langues aux synsets anglais ;
+- le module multilingue **OMW** (*Open Multilingual Wordnet*), qui rattache des lemmes d'autres langues aux synsets anglais (paquet `omw-1.4` avec NLTK 3.9, `omw-2.0` à partir de NLTK 3.10) ;
 - les fichiers de **contenu informationnel** (`wordnet_ic`), qu'utilisent trois des six mesures.
 
-Ces données ne sont pas copiées dans le dépôt : chaque lecteur les obtient depuis le serveur de NLTK, aux conditions rappelées au §1.",,,,,,,,bd931eabb02dbc2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-02,code,fr,88af33e5a8e5e65d,"import re
+Ces données ne sont pas copiées dans le dépôt : chaque lecteur les obtient depuis le serveur de NLTK, aux conditions rappelées au §1.",,,,,,,,1194f32c36062631,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-02,code,fr,7210689859aad54c,"import re
 import sys
 from collections import Counter
 
@@ -9770,9 +9790,12 @@ import nltk
 import numpy as np
 
 # Ressources NLTK : on vérifie leur présence, on ne télécharge que ce qui manque.
+# À partir de NLTK 3.10, le module multilingue s'appelle omw-2.0 au lieu de omw-1.4.
+VERSION_NLTK = tuple(int(x) for x in nltk.__version__.split(""."")[:2])
+OMW = ""omw-2.0"" if VERSION_NLTK >= (3, 10) else ""omw-1.4""
 RESSOURCES = {
     ""wordnet"": (""corpora/wordnet.zip"", ""corpora/wordnet""),
-    ""omw-1.4"": (""corpora/omw-1.4.zip"", ""corpora/omw-1.4""),
+    OMW: (f""corpora/{OMW}.zip"", f""corpora/{OMW}""),
     ""wordnet_ic"": (""corpora/wordnet_ic.zip"", ""corpora/wordnet_ic""),
 }
 
@@ -9788,12 +9811,24 @@ def ressource_presente(chemins: tuple[str, ...]) -> bool:
     return False
 
 
+manquantes = []
 for paquet, chemins in RESSOURCES.items():
     if ressource_presente(chemins):
         etat = ""présente""
+    elif nltk.download(paquet, quiet=True):
+        etat = ""téléchargée""
     else:
-        etat = ""téléchargée"" if nltk.download(paquet, quiet=True) else ""échec du téléchargement""
+        etat = ""échec du téléchargement""
+        manquantes.append(paquet)
     print(f""{paquet:<11} {etat}"")
+
+if manquantes:
+    raise RuntimeError(
+        f""Ressources NLTK absentes : {', '.join(manquantes)}. Leur téléchargement a échoué ""
+        ""(la cause est affichée ci-dessus). Avec un accès au réseau, lancez :\n""
+        f""    python -m nltk.downloader {' '.join(manquantes)}\n""
+        ""puis redémarrez le noyau.""
+    )
 
 from nltk.corpus import wordnet as wn, wordnet_ic
 from nltk.corpus.reader.wordnet import WordNetError, information_content
@@ -9804,15 +9839,15 @@ print(""WordNet"", wn.get_version())
 for pos, nom in [(""n"", ""noms""), (""v"", ""verbes""), (""a"", ""adjectifs (satellites compris)""), (""r"", ""adverbes"")]:
     print(f""  {nom:<31} {sum(1 for _ in wn.all_synsets(pos)):>6} synsets"")
 wn.synsets(""chien"", lang=""fra"")  # première requête en français : charge le module multilingue
-print(""Langues accessibles :"", len(wn.langs()), ""| français présent :"", ""fra"" in wn.langs())",,,,,,,,88af33e5a8e5e65d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-03,markdown,fr,5c225da26a7cae76,"La base compte 82115 synsets nominaux, 13767 verbaux, 18156 adjectivaux et 3621 adverbiaux. Le module multilingue ne se charge qu'à la première requête dans une autre langue que l'anglais : c'est pourquoi la cellule interroge « chien » avant de compter les langues (32, dont le français).
+print(""Langues accessibles :"", len(wn.langs()), ""| français présent :"", ""fra"" in wn.langs())",,,,,,,,7210689859aad54c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-03,markdown,fr,300bd08dc01a2907,"La base compte 82115 synsets nominaux, 13767 verbaux, 18156 adjectivaux et 3621 adverbiaux. Le module multilingue ne se charge qu'à la première requête dans une autre langue que l'anglais : c'est pourquoi la cellule interroge « chien » avant de compter les langues (32, dont le français).
 
-Sur la machine qui a produit ces sorties, les trois ressources étaient déjà installées : la cellule affiche « présente » trois fois et la branche de téléchargement n'a pas servi. Sur une installation neuve, elle affiche « téléchargée », ou « échec du téléchargement » sans accès au réseau ; la suite du carnet ne dépend que de la présence des ressources, pas du chemin par lequel elles sont arrivées.
+Sur la machine qui a produit ces sorties, les trois ressources étaient déjà installées : la cellule affiche « présente » trois fois et la branche de téléchargement n'a pas servi. Sur une installation neuve, elle affiche « téléchargée ». Si un téléchargement échoue, par exemple sans accès au réseau, elle s'arrête et donne la commande à lancer. La suite du carnet ne dépend que de la présence des ressources, pas du chemin par lequel elles sont arrivées.
 
-Les chiffres du carnet dépendent des versions affichées : WordNet 3.0 et le paquet `omw-1.4`, tels que NLTK 3.9 les distribue. Une autre version de la base ou du module multilingue peut changer les effectifs (82115 noms, 32 langues) et les sens rattachés aux mots français (ceux de *bogue* ou de *chat* au §4).
+Les chiffres du carnet dépendent des versions affichées : WordNet 3.0 et le paquet `omw-1.4`, tels que NLTK 3.9 les distribue. Une autre version de la base ou du module multilingue peut changer les effectifs (82115 noms, 32 langues) et les sens rattachés aux mots français (ceux de *bogue* ou de *chat* au §4). Avec NLTK 3.10.4, la cellule charge `omw-2.0` au lieu d'`omw-1.4` : le nom du paquet et la ligne des versions changent, les autres sorties du carnet restent les mêmes.
 
-Le français n'a pas de hiérarchie propre dans cette interface : chaque lemme français est rattaché à un synset anglais, et c'est la hiérarchie anglaise qui sert aux mesures. Retenez-le pour le §4.",,,,,,,,5c225da26a7cae76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-04,markdown,fr,d6e8cd563649a6d5,"## 1. Inventaire : ce que le dépôt possède, ce qui vient de l'extérieur
+Le français n'a pas de hiérarchie propre dans cette interface : chaque lemme français est rattaché à un synset anglais, et c'est la hiérarchie anglaise qui sert aux mesures. Retenez-le pour le §4.",,,,,,,,300bd08dc01a2907,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-04,markdown,fr,633d2aa4bec5c050,"## 1. Inventaire : ce que le dépôt possède, ce qui vient de l'extérieur
 
 Ce carnet part de deux projets Java publiés par dmeoli :
 - **WS4J**, qui calcule des mesures de similarité entre sens WordNet ;
@@ -9821,7 +9856,7 @@ Ce carnet part de deux projets Java publiés par dmeoli :
 Avant d'en tirer quoi que ce soit, chaque composant a été relu le 12/12/2026, en séparant le code des données. **Une licence de code ne couvre pas les données que le projet embarque** : WS4J et WNAffect sont publiés sous GPL v3, mais cette licence ne dit rien des dictionnaires qu'ils contiennent.
 
 **Ce que le dépôt possède déjà.**
-- NLTK sert aux carnets 02, 04 et 05 de la série.
+- NLTK sert aux carnets 02, 03 et 04 de la série.
 - La représentation distributionnelle (PPMI) est construite au carnet 07, et Word2Vec au carnet 08.
 - Aucun carnet ne calculait de similarité sur WordNet.
 
@@ -9829,7 +9864,7 @@ Avant d'en tirer quoi que ce soit, chaque composant a été relu le 12/12/2026, 
 |---|---|---|---|---|
 | NLTK | 3.9.4 à l'exécution | bibliothèque Python | Apache 2.0 | importée ; elle calcule les six mesures du §3 |
 | WordNet 3.0 (Princeton) | paquet NLTK `wordnet` | base lexicale | licence Princeton : usage, copie, modification et distribution libres, **à condition** que la notice de droits et l'avertissement figurent sur toutes les copies | téléchargée par la cellule de mise en place, jamais copiée dans le dépôt ; notice reproduite ci-dessous |
-| WOLF, *Wordnet Libre du Français* | paquet NLTK `omw-1.4`, partie `fra` | lemmes français rattachés aux synsets anglais | CeCILL-C (fichier `fra/LICENSE` et en-tête des données du paquet) | téléchargé ; interrogé au §4 |
+| WOLF, *Wordnet Libre du Français* | paquet NLTK `omw-1.4` (`omw-2.0` à partir de NLTK 3.10), partie `fra` | lemmes français rattachés aux synsets anglais | CeCILL-C (fichier `fra/LICENSE` et en-tête des données du paquet) | téléchargé ; interrogé au §4 |
 | WordNet-InfoContent 3.0 | paquet NLTK `wordnet_ic` | contenus informationnels calculés sur des corpus (Brown, SemCor...) pour le projet Perl WordNet::Similarity | **aucune licence déclarée**, ni dans le README du paquet ni dans l'index de NLTK | téléchargé ; `ic-brown.dat` sert à `res`, `jcn` et `lin` ; non copié |
 | WS4J (code) | commit `827264e` | réécriture Java de WordNet::Similarity ; le README nomme Hideki Shima comme auteur d'origine | GPL v3, texte standard, sans ligne de copyright propre au projet | non exécuté, non copié |
 | Données embarquées par WS4J | même commit | `wn30.dict` (27,8 Mo, un objet Java sérialisé du dictionnaire WordNet 3.0), `infoContent` (identique à `ic-semcor.dat`), `stopWords` | aucune notice dans les fichiers ; la notice Princeton n'apparaît pas dans `wn30.dict` | non utilisées |
@@ -9847,7 +9882,7 @@ JWI (*MIT Java WordNet Interface*), la dépendance par laquelle WS4J et WNAffect
 **Décision, composant par composant.**
 
 - **Adopter NLTK et ses ressources WordNet.**
-  - La série est écrite en Python, et NLTK y est déjà l'outil des carnets 02, 04 et 05.
+  - La série est écrite en Python, et NLTK y est déjà l'outil des carnets 02, 03 et 04.
   - Six des huit mesures de WS4J y sont implémentées : `path`, `lch`, `wup`, `res`, `jcn`, `lin`. Rien n'est réimplémenté.
   - Chaque lecteur obtient les données depuis le serveur de NLTK.
 - **Enseigner WS4J comme comparaison, sans l'exécuter.**
@@ -9876,7 +9911,7 @@ THIS SOFTWARE AND DATABASE IS PROVIDED ""AS IS"" AND PRINCETON UNIVERSITY MAKES 
 
 The name of Princeton University or Princeton may not be used in advertising or publicity pertaining to distribution of the software and/or database. Title to copyright in this software, database and any associated documentation shall at all times remain with Princeton University and LICENSEE agrees to preserve same.
 
-</details>",,,,,,,,d6e8cd563649a6d5,,,,,,,,,,,,,,,
+</details>",,,,,,,,633d2aa4bec5c050,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-05,markdown,fr,96ca2098cccb194f,"## 2. Un mot, plusieurs sens
 
 Dans WordNet, l'unité n'est pas le mot mais le **synset** : un ensemble de lemmes synonymes qui partagent un sens, nommé `lemme.pos.NN` (partie du discours, puis numéro d'ordre). Un mot ambigu appartient à plusieurs synsets. Chaque synset porte aussi une **catégorie lexicale** (`lexname`) : le fichier thématique dans lequel les lexicographes ont rangé ce sens (`noun.object`, `noun.group`, `verb.motion`...).
