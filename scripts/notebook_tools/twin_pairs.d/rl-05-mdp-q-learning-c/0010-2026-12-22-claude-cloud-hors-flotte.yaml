@@ -1,9 +1,9 @@
 date: '2026-12-22'
 by: claude-cloud:hors-flotte
-python_sha: 41265f9fe409fb564b9d8d07c0e3eeccae94398f
-csharp_sha: eb35054a4ea5acdf706cbc3d77baf15dafec6662
-content_python_sha: 46dd19044560032111e6e287578f0961c29156814a95bfed80e8aa176598811b
-content_csharp_sha: 0426440183a4856fb5ddd7607ef183f475a6198b97962650be00e7c0fcad79ca
+python_sha: 6e08691f65aa9418c7be816aaba9e193d8185c03
+csharp_sha: 6877906ff49d958040ca9ce3260773ecee7c2b25
+content_python_sha: b0a3b6b6bf038b435b3888e4d79f523643f22967b4d61cfc19dc24e7e72f5a3b
+content_csharp_sha: 35303b35bfcda461d5351dbcc5a5706e4c47d16d6ba7e9071d3eb715ea0dee66
 reason: Memes poids d Expected SARSA (somme 1), meme retour de -17 pour Expected SARSA
   comme pour SARSA contre -13 pour Q-Learning, et meme chemin du bord de 13 pas. Le
   n-step Python amorce desormais sur l action jouee comme le C#, les dispersions par
