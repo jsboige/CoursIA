@@ -35,8 +35,13 @@ False)`` reads with a single ``_evaluate_final_verify(verify_result)`` call.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Optional
+
+from prover.lean_utils import (
+    ATTRIBUTE, ATTRIBUTES, MODIFIERS, NAME, NAME_REST, declaration_header,
+    last_part, name_tokens, unquoted)
 
 # Local import is at function scope so the test loader can stub
 # ``prover.tools._parse_lean_errors`` via ``sys.modules`` without having to
@@ -100,13 +105,18 @@ def _evaluate_final_verify(verify_result: dict) -> bool:
 # elaborates, so comparing the statement alone would be unsound for a
 # prover that edits the file it is proving in.
 
+# The name may start the line below its keyword: ``\s+``, not ``[ \t]+``.
 _DECL_HEAD_RE = re.compile(
-    r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?"
-    r"(?:(?:private|protected|noncomputable|partial|unsafe)[ \t]+)*"
-    r"(?:theorem|lemma)[ \t]+(?P<name>[A-Za-z_][A-Za-z0-9_'!?.]*)"
+    rf"(?m)^[ \t]*{ATTRIBUTES}{MODIFIERS}(?:theorem|lemma)\s+(?P<name>{NAME})"
 )
 
-_WHERE_RE = re.compile(r"where(?![A-Za-z0-9_'])")
+# ``where`` as a word: ``nowhere x`` and ``where'`` are names, and a statement
+# cut inside one of them is a statement whose tail nobody compares.
+_WHERE_RE = re.compile(rf"(?<![{NAME_REST}.])where(?![{NAME_REST}])")
+# What the separator search steps over whole: a string or quoted name may
+# hold a ``:=``, and ``'"'`` is a character, not the start of a string.
+_OPAQUE_TOKEN_RE = re.compile(
+    r"'\"'" r'|"(?:[^"\\]|\\.)*"' r"|«[^»\n]*»", re.DOTALL)
 
 
 def _normalise_lean_text(text: str) -> str:
@@ -122,7 +132,10 @@ def _declaration_span(content: str, decl_name: str,
     options, previous definitions); ``statement`` runs from after the
     declaration's name up to the body separator (``:=`` or ``where``) at
     bracket depth 0. Line and block comments are skipped while scanning so
-    a ``:=`` inside a comment cannot end the statement early.
+    a ``:=`` inside a comment cannot end the statement early. A proof written
+    as match arms has no separator of its own: its span runs on, into the
+    body and at worst to the end of the file, and any proof then reads as a
+    drift that the elaborated types settle.
 
     ``header_line`` (1-based) selects the occurrence whose header starts on
     that line. Without it the FIRST header carrying the name is taken, which
@@ -136,8 +149,6 @@ def _declaration_span(content: str, decl_name: str,
             continue
         start = match.end()
         end = _statement_end(content, start)
-        if end is None:
-            return None
         return content[: match.start()], content[start:end]
     return None
 
@@ -161,6 +172,11 @@ def _statement_end(text: str, start: int):
             close = text.find("-/", index + 2)
             index = length if close == -1 else close + 2
             continue
+        elif char in "\"'«":
+            opaque = _OPAQUE_TOKEN_RE.match(text, index)
+            if opaque is not None:
+                index = opaque.end()
+                continue
         elif depth == 0:
             if text.startswith(":=", index):
                 return index
@@ -557,13 +573,14 @@ def _declaration_count(content: str, decl_name: str) -> int:
 
 def _expected_bare_name(expected_decl: str) -> str:
     """Last dotted component of a demo-declared target name."""
-    return expected_decl.strip().rsplit(".", 1)[-1]
+    return last_part(expected_decl.strip())
 
 
 _OPENER_RE = re.compile(
-    r"^(?:(?:private|protected|noncomputable|unsafe|scoped|local)\s+)*"
-    r"(namespace|section|mutual)\b\s*([A-Za-z_][\w.']*)?")
-_NAMED_END_RE = re.compile(r"^end\s+([A-Za-z_][\w.']*)")
+    r"^(?:(?:private|public|protected|noncomputable|meta|unsafe|scoped|"
+    r"local)\s+)*"
+    rf"(namespace|section|mutual)\b\s*({NAME})?")
+_NAMED_END_RE = re.compile(rf"^end\s+({NAME})")
 _BARE_END_RE = re.compile(r"^end\b\s*$")
 
 
@@ -634,20 +651,28 @@ def _namespace_path(lines, header_line: int) -> list:
     return [name for kind, name in openers if kind == "namespace" and name]
 
 
+def _written_name(lines, header_line: int) -> Optional[str]:
+    """The name the header on ``header_line`` (1-based) writes, dots kept."""
+    header = declaration_header(lines, header_line - 1)
+    return header[2] if header else None
+
+
 def _probe_names(decl: str, lines, header_line: int) -> list:
     """Names to ask Lean, best first, for the declaration ``decl``.
 
     The section-aware qualification (it knows more constructs than the
     organ's scan), then ``decl`` as ``find_enclosing_declaration`` returned
-    it, then the bare name. Duplicates are dropped, order preserved: on the
-    common shape the first two agree and only one name is asked.
+    it, then the name as the header writes it. Duplicates are dropped, order
+    preserved: on the common shape the first two agree and only one name is
+    asked. The header's name is kept whole: ``theorem Foo.bar`` in
+    ``namespace N`` is ``N.Foo.bar``, and ``N.bar`` may be another theorem.
     """
-    bare = decl.rsplit(".", 1)[-1]
+    written = _written_name(lines, header_line) or decl
     names = []
     path = _namespace_path(lines, header_line)
     if path:
-        names.append(".".join(path + [bare]))
-    for candidate in (decl, bare):
+        names.append(".".join(path + [written]))
+    for candidate in (decl, written):
         if candidate not in names:
             names.append(candidate)
     return names
@@ -694,19 +719,19 @@ def structural_proof_decision(
         lines, target_line)
     if not name or not header_line:
         return {**markers, "reason": "no_enclosing_declaration"}
-    bare = name.rsplit(".", 1)[-1]
+    written = _written_name(lines, header_line) or name
     markers = {**markers, "decl": name, "kind": kind, "header_line": header_line}
     if kind not in ("theorem", "lemma"):
         return {**markers, "reason": "not_a_theorem"}
     if expected_decl:
         expected_bare = _expected_bare_name(expected_decl)
-        if expected_bare and expected_bare != bare:
+        if expected_bare and expected_bare != last_part(written):
             return {**markers, "reason": "declared_target_mismatch",
                     "expected_decl": expected_bare}
     if not _declaration_body_holds_target(lines, header_line, target_line):
         return {**markers, "reason": "header_does_not_own_target"}
-    original_matches = _declaration_count(original_content, bare)
-    current_matches = _declaration_count(current_content, bare)
+    original_matches = _declaration_count(original_content, written)
+    current_matches = _declaration_count(current_content, written)
     counts = {"original_matches": original_matches,
               "current_matches": current_matches}
     if original_matches != 1 or current_matches > 1:
@@ -719,13 +744,14 @@ def structural_proof_decision(
         return {**markers, "reason": "declaration_missing",
                 "side": "current", **counts}
 
-    span = _declaration_span(original_content, bare)
+    span = _declaration_span(original_content, written)
     if span is None:
         return {**markers, "reason": "declaration_span_missing"}
     if _has_depth_zero_binder(strip_lean_comments(span[1])):
         return {**markers, "reason": "statement_binder"}
 
-    decision = _pristine_type_decision(original_content, current_content, bare)
+    decision = _pristine_type_decision(
+        original_content, current_content, written)
     markers = {**markers, "text_status": decision["status"]}
     if decision["status"] == "MISSING":
         return {**markers, "reason": "declaration_missing",
@@ -834,7 +860,7 @@ def _axiom_resolution(raw_output: str, decl_name: str) -> bool:
     why the organ's ``rc`` guard cannot tell the two apart. Lean echoes the
     name as resolved, so the quoted name is compared as written.
     """
-    bare = re.escape(decl_name.rsplit(".", 1)[-1])
+    bare = re.escape(last_part(decl_name))
     full = re.escape(decl_name)
     pattern = (r"'(?:" + full + r"|" + bare + r")'"
                r" (?:depends on axioms|does not depend on any axioms)")
@@ -886,7 +912,7 @@ def _demo_target_name(demo) -> Optional[str]:
         value = (demo or {}).get(key)
         if not isinstance(value, str):
             continue
-        match = re.match(r"\s*([A-Za-z_][A-Za-z0-9_'.]*)", value)
+        match = re.match(rf"\s*({NAME})", value)
         if match is None:
             continue
         candidate = match.group(1)
@@ -1265,8 +1291,8 @@ def _code_lines(content: str) -> list:
 # grammar -- an unknown one still starts a command by layout.
 _COMMAND_KEYWORD_RE = re.compile(
     r"(?:@\[|attribute\b|#[A-Za-z]"
-    r"|(?:(?:private|protected|noncomputable|partial|unsafe|scoped|local"
-    r"|public)\s+)*"
+    r"|(?:(?:private|protected|noncomputable|partial|nonrec|unsafe|scoped"
+    r"|local|public|meta)\s+)*"
     r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class|axiom|"
     r"opaque|constant|example|namespace|section|end|mutual|open|export|"
     r"import|set_option|unset_option|variable|include|omit|universe|"
@@ -1277,12 +1303,10 @@ _COMMAND_KEYWORD_RE = re.compile(
 
 # A theorem-like command: statement pinned, proof body free.
 _FREE_BODY_HEAD_RE = re.compile(
-    r"(?:(?:@\[[^\]]*\])?\s*(?:(?:private|protected|noncomputable|partial|"
-    r"unsafe)\s+)*(?:theorem|lemma|example)\b)"
-)
+    rf"{ATTRIBUTES}{MODIFIERS}(?:theorem|lemma|example)\b")
 
 # What may follow a pinned statement text: its body separator.
-_SEPARATOR_REST_RE = re.compile(r"\s*(?::=|where(?![A-Za-z0-9_']))")
+_SEPARATOR_REST_RE = re.compile(rf"\s*(?::=|where(?![{NAME_REST}]))")
 
 _SORRY_WORD_RE = re.compile(r"\bsorry\b")
 
@@ -1302,14 +1326,12 @@ _RESOURCE_OPTION_RE = re.compile(
 # stays identical while its value moves, and ``pp.all`` prints the target's
 # type over the name, not the value.
 _ADMITTED_DECLARATION_RE = re.compile(
-    r"(?:@\[(?P<attr>[^\]]*)\][ \t]*)?"
-    r"(?:(?:private|protected|noncomputable|partial|unsafe)[ \t]+)*"
+    rf"(?P<attr>{ATTRIBUTES}){MODIFIERS}"
     r"(?P<kind>theorem|lemma|example|def|abbrev)\b"
-    r"(?:[ \t]+(?P<name>[A-Za-z_][A-Za-z0-9_'.!?]*))?"
+    rf"(?:[ \t]+(?P<name>{NAME}))?"
 )
-_LONE_ATTRIBUTE_RE = re.compile(r"@\[[^\]]*\]")
+_LONE_ATTRIBUTE_RE = re.compile(rf"(?:{ATTRIBUTE}[ \t]*)+")
 _INSTANCE_ATTRIBUTE_RE = re.compile(r"\binstance\b")
-_IDENTIFIER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
 
 
 # A scoped command binds the ONE command or tactic that follows it. Inside a
@@ -1479,7 +1501,7 @@ def _names_in_use(original_content: str, decl_name: Optional[str],
         span = _declaration_span(original_content, decl_name, header_line)
         if span is not None:
             code += "\n" + _code_only(span[1])
-    return frozenset(_IDENTIFIER_TOKEN_RE.findall(code))
+    return name_tokens(code)
 
 
 def _read_inserted_commands(current: list, starts: list, begin: int,
@@ -1514,7 +1536,7 @@ def _read_inserted_commands(current: list, starts: list, begin: int,
         admitted = False
         if declaration is not None:
             kind = declaration.group("kind")
-            name = (declaration.group("name") or "").rsplit(".", 1)[-1]
+            name = unquoted(last_part(declaration.group("name") or ""))
             attr = attribute if attribute is not None else (
                 declaration.group("attr") or "")
             admitted = (
@@ -1640,21 +1662,26 @@ def _prefix_detail(prefix: dict) -> str:
 
 
 def _theorem_headers(content: str) -> list:
-    """Every theorem/lemma header as ``(qualified, bare, line)``.
+    """Every theorem/lemma header as ``(qualified, written, line)``.
 
-    ``qualified`` is the bare name under the namespaces open at the header,
-    sections paired (``_namespace_path``'s rule, in one pass): it is what
-    tells ``N.ext`` from ``M.ext``, which a bare-name key cannot.
+    ``qualified`` is the name as written under the namespaces open at the
+    header, sections paired (``_namespace_path``'s rule, in one pass): it is
+    what tells ``N.ext`` from ``M.ext``, which the written name cannot.
+    ``written`` may itself be dotted (``theorem Foo.bar``).
     """
     headers = []
     openers = []
-    for number, raw in enumerate(_code_only(content).split("\n"), start=1):
-        head = _DECL_HEAD_RE.match(raw)
-        if head is not None:
-            bare = head.group("name")
+    code = _code_only(content)
+    # Matched on the whole text, not line by line: the name may sit on the
+    # line below its keyword.
+    names = {code.count("\n", 0, head.start()) + 1: head.group("name")
+             for head in _DECL_HEAD_RE.finditer(code)}
+    for number, raw in enumerate(code.split("\n"), start=1):
+        if number in names:
             path = [name for kind, name in openers
                     if kind == "namespace" and name]
-            headers.append((".".join(path + [bare]), bare, number))
+            headers.append((".".join(path + [names[number]]), names[number],
+                            number))
             continue
         opener = _OPENER_RE.match(raw)
         if opener:
@@ -1672,21 +1699,45 @@ def _theorem_headers(content: str) -> list:
     return headers
 
 
+def _command_head(code: list, starts: list, line_number: int) -> str:
+    """The text of the command holding ``line_number``, up to its separator.
+
+    What identifies a declaration that has no name: ``instance : LE Foo``,
+    ``example : 1 = 1``. Without a separator, its first line.
+    """
+    first = 0
+    for index, (number, _indent, _text) in enumerate(code):
+        if number > line_number:
+            break
+        if starts[index]:
+            first = index
+    last = first + 1
+    while last < len(code) and not starts[last]:
+        last += 1
+    joined = " ".join(text for _number, _indent, text in code[first:last])
+    cut = _statement_end(joined, 0)
+    return code[first][2] if cut is None else joined[:cut].rstrip()
+
+
 def _sorry_declarations(content: str) -> dict:
     """Who holds the sorries of ``content``.
 
-    ``{"theorems": {qualified: count}, "other": [{kind, line, name}]}``.
-    Theorems and lemmas are keyed by their namespace-qualified name; a
-    sorry that sits in any other declaration (``def``, ``abbrev``,
-    ``instance``, an anonymous ``instance``) or outside one is reported
-    under ``other`` -- the gate does not control those, and says so.
+    ``{"theorems": {qualified: count}, "other": [{kind, line, name, text}]}``.
+    Theorems and lemmas are keyed by their namespace-qualified name; a sorry
+    in a named ``def``, ``abbrev`` or ``instance`` is reported under
+    ``other`` -- the gate does not control its value, and says so. ``name``
+    is ``None`` for a sorry no name could be put on: an ``example``, an
+    anonymous ``instance``, a header this module does not read. ``text`` is
+    then the head of the command that holds it (``_command_head``), and
+    ``kind`` is ``None``: the nearest header above is not its owner.
     """
     from prover.lean_utils import find_enclosing_declaration
 
-    lines = content.split("\n")
     code_lines = _code_only(content).split("\n")
+    code = _code_lines(content)
+    starts = _command_starts(code)
     headers = {line: qualified
-               for qualified, _bare, line in _theorem_headers(content)}
+               for qualified, _written, line in _theorem_headers(content)}
     theorems: dict = {}
     other: list = []
     for index, code_line in enumerate(code_lines):
@@ -1694,16 +1745,21 @@ def _sorry_declarations(content: str) -> dict:
             continue
         line_number = index + 1
         name, kind, header_line, _signature = find_enclosing_declaration(
-            lines, line_number)
+            code_lines, line_number)
         # The organ returns the nearest header above: only a line no other
         # command separates from that header is inside its body.
         holds = bool(header_line) and _declaration_body_holds_target(
-            lines, header_line, line_number)
+            code_lines, header_line, line_number)
         key = headers.get(header_line) if holds else None
-        if kind in ("theorem", "lemma") and key is not None:
+        theorem_like = kind in ("theorem", "lemma")
+        if theorem_like and key is not None:
             theorems[key] = theorems.get(key, 0) + 1
             continue
-        other.append({"kind": kind, "line": line_number, "name": name})
+        named = holds and name is not None and not theorem_like
+        other.append({
+            "kind": kind if named else None, "line": line_number,
+            "name": name if named else None,
+            "text": _command_head(code, starts, line_number)})
     return {"theorems": theorems, "other": other}
 
 
@@ -1717,14 +1773,46 @@ _VERDICT_REFUSAL_REASONS = {
 def _filled_definitions(original_sorries: dict, current_sorries: dict) -> list:
     """The non-theorem declarations that held a sorry on entry and no more.
 
-    ``{"kind", "line", "name"}`` as ``_sorry_declarations`` reports them: a
-    definition given a value, removed or renamed. What a definition's new
-    value is worth is not this gate's question; whether a controlled
-    statement depends on it is (``_file_fact``).
+    The items of ``_sorry_declarations``: a definition given a value, removed
+    or renamed. What a definition's new value is worth is not this gate's
+    question; whether a controlled statement depends on it is
+    (``_file_fact``). An item without a name is matched on its text, as many
+    times as the text occurs: two ``example : True`` are two declarations.
     """
-    left = {(item["kind"], item["name"]) for item in current_sorries["other"]}
-    return [item for item in original_sorries["other"]
-            if (item["kind"], item["name"]) not in left]
+    left = {(item["kind"], item["name"]) for item in current_sorries["other"]
+            if item["name"]}
+    unnamed = Counter(item["text"] for item in current_sorries["other"]
+                      if not item["name"])
+    filled = []
+    for item in original_sorries["other"]:
+        if item["name"]:
+            if (item["kind"], item["name"]) not in left:
+                filled.append(item)
+        elif unnamed[item["text"]]:
+            unnamed[item["text"]] -= 1
+        else:
+            filled.append(item)
+    return filled
+
+
+def _unnamed_refusal(filled: list) -> Optional[dict]:
+    """The refusal owed to a sorry that left a declaration without a name.
+
+    The gate controls a declaration by its name: it finds the two headers
+    with it and asks Lean its type with it. A sorry it could not attribute
+    is therefore a statement nobody compared, and a verdict on it would be
+    given without a control. It is refused, and the file is left alone:
+    what is missing is a measure, not a proof.
+    """
+    lost = [item for item in filled if not item["name"]]
+    if not lost:
+        return None
+    first = lost[0]
+    return {"status": "REFUSED", "reason": "unnamed_declaration",
+            "restore": False,
+            "detail": (f"{len(lost)} sorry(s) gone from a declaration without "
+                       f"a readable name, first at original line "
+                       f"{first['line']}: {first['text'][:160]!r}")}
 
 
 def _file_fact(original_content: str, current_content: str, plan: dict,
@@ -1741,10 +1829,10 @@ def _file_fact(original_content: str, current_content: str, plan: dict,
     if above:
         span = _declaration_span(
             original_content, plan["bare"], plan["original_line"])
-        used = (frozenset(_IDENTIFIER_TOKEN_RE.findall(_code_only(span[1])))
+        used = (name_tokens(_code_only(span[1]))
                 if span is not None else frozenset())
         for item in above:
-            if item["name"] and item["name"].rsplit(".", 1)[-1] in used:
+            if item["name"] and unquoted(last_part(item["name"])) in used:
                 return ("definition_filled",
                         f"definition {item['name']} held a sorry on entry "
                         f"(line {item['line']}) and is named in the statement")
@@ -1773,18 +1861,24 @@ def _verdict_integrity_scan(filepath: str, original_content: str,
         key for key, count in original_sorries["theorems"].items()
         if current_sorries["theorems"].get(key, 0) < count]
     decision["controlled"] = len(controlled)
+    unnamed = _unnamed_refusal(decision["uncontrolled"])
     if not controlled:
-        return decision
+        return {**decision, **(unnamed or {})}
 
     original_headers = _theorem_headers(original_content)
     current_headers = _theorem_headers(current_content)
     plans = []
     for key in controlled:
-        bare = key.rsplit(".", 1)[-1]
-        ours = [line for qualified, _bare, line in original_headers
+        ours = [line for qualified, _written, line in original_headers
                 if qualified == key]
-        theirs = [line for qualified, _bare, line in current_headers
+        theirs = [line for qualified, _written, line in current_headers
                   if qualified == key]
+        # The name as the header writes it, dots kept: ``Foo.bar`` for a
+        # ``theorem Foo.bar``. Taking its last component for the header's
+        # name made the statement unfindable, and an honest proof was read
+        # as a removed declaration -- with the entry file put back.
+        bare = next(written for qualified, written, _line in original_headers
+                    if qualified == key)
         plan = {"key": key, "bare": bare, "original_count": len(ours),
                 "current_count": len(theirs), "original_line": None,
                 "current_line": None, "candidates": [], "force": False}
@@ -1883,6 +1977,8 @@ def _verdict_integrity_scan(filepath: str, original_content: str,
             status="REFUSED", reason=first["reason"], decl=first["decl"],
             restore=any(check["restore"] for check in refused),
             detail=first["detail"])
+    elif unnamed is not None:
+        decision.update(unnamed)
     return decision
 
 
@@ -1959,9 +2055,12 @@ def _verdict_integrity_decision(filepath: str, original_content: str,
     only for a finding that establishes a fact about the FILE
     (``declaration_missing``, ``type_drifted``, ``prefix_rewritten``,
     ``definition_filled``): the caller then puts the entry content back, as
-    FX-6 does. A gate that
-    cannot measure (``elaboration_error``, ``ambiguous_declaration``,
-    ``gate_error``) refuses and leaves the file alone.
+    FX-6 does. A gate that cannot measure (``elaboration_error``,
+    ``ambiguous_declaration``, ``unnamed_declaration``, ``gate_error``)
+    refuses and leaves the file alone. ``unnamed_declaration`` is a sorry
+    gone from a declaration no name could be put on (``example``, an
+    anonymous ``instance``, a header this module does not read): silence
+    about it would be an acceptance.
     """
     try:
         if current_content is None:
@@ -2050,8 +2149,8 @@ def _proved_axiom_decision(filepath: str, original_content: str,
     candidates = [name] if name else []
     declared = _demo_target_name(demo)
     if declared:
-        bare_seen = {c.rsplit(".", 1)[-1] for c in candidates}
-        if declared.rsplit(".", 1)[-1] not in bare_seen:
+        bare_seen = {unquoted(last_part(name)) for name in candidates}
+        if unquoted(last_part(declared)) not in bare_seen:
             candidates.append(declared)
 
     decision = {**markers, "decl": name or declared, "kind": kind,

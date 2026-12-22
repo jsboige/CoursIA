@@ -1424,6 +1424,7 @@ class MultiAgentSorryProver:
         # the same theorem -- same statement, same context above it, same
         # elaborated type -- or the verdict is refused; a finding that
         # establishes a fact about the file puts the entry content back.
+        integrity = {"status": "NOT_EVALUATED", "reason": None}
         if success:
             integrity = _verdict_integrity_gate(
                 filepath, original_content, trace=self.trace)
@@ -1588,6 +1589,11 @@ class MultiAgentSorryProver:
             # and FX-6 decided alone, as before.
             "structural_proof": structurally_proved,
             "structural_proof_decision": structural_decision,
+            # T1 (#29828): what the verdict-integrity gate decided, refusal
+            # reason included. NOT_EVALUATED when no gate above it said
+            # ``success``: a refusal must be readable without the trace.
+            "integrity_verdict": integrity.get("status"),
+            "integrity_decision": integrity,
             # T2 (#29828): the axiom probe that now runs on every PROVED
             # verdict. ``axiom_verdict`` is NOT_EVALUATED when the run claimed
             # no proof; ``axioms`` is the measured transitive list otherwise.
@@ -2504,6 +2510,7 @@ class AutonomousProver:
             structurally_proved=structurally_proved,
         )
         # #29828 (T1): same verdict-integrity gate as the multi-agent path.
+        integrity = {"status": "NOT_EVALUATED", "reason": None}
         if success:
             integrity = _verdict_integrity_gate(
                 filepath, original_file_content, trace=self.trace)
@@ -2634,7 +2641,9 @@ class AutonomousProver:
             # FX-13 (#24581): mirror of the multi-agent fields -- see there.
             "structural_proof": structurally_proved,
             "structural_proof_decision": structural_decision,
-            # T2 (#29828): mirror of the multi-agent fields -- see there.
+            # T1, T2 (#29828): mirror of the multi-agent fields -- see there.
+            "integrity_verdict": integrity.get("status"),
+            "integrity_decision": integrity,
             "axiom_verdict": proved_axioms.get("status"),
             "axioms": list(proved_axioms.get("axioms") or []),
             "axiom_decision": proved_axioms,

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,6 +35,8 @@ _spec = importlib.util.spec_from_file_location(
 )
 p4 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(p4)
+
+from prover import lean_utils  # noqa: E402 -- after the path above
 
 
 class FakeLean:
@@ -966,6 +969,220 @@ def test_no_trace_is_no_error(tmp_path):
     target = tmp_path / "M.lean"
     target.write_text(original.replace("sorry", "trivial"), encoding="utf-8")
     assert p4._verdict_integrity_gate(str(target), original)["status"] == "PROVED"
+
+
+# --- names as Lean writes them (review of #29847) ------------------------
+#
+# The gate controls a declaration by its name. Read with an ASCII alphabet,
+# ``def Φ`` and ``lemma ξ_sub_sq`` had none, and a sorry the gate could not
+# attribute was a verdict given without a control.
+
+
+@pytest.mark.parametrize("name, used", [
+    ("P", "P"), ("Φ", "Φ"), ("ξ₁", "ξ₁"), ("«Φ»", "Φ"), ("N.Φ", "N.Φ"),
+])
+def test_filled_definition_is_seen_whatever_its_alphabet(name, used):
+    original = f"def {name} : Prop := sorry\ntheorem t : {used} := by\n  sorry\n"
+    current = original.replace(":= sorry", ":= True").replace("sorry", "trivial")
+    runner = FakeLean()
+    result = decide(original, current, runner)
+    assert (result["status"], result["reason"], result["restore"]) == (
+        "REFUSED", "definition_filled", True)
+    assert runner.calls == []
+
+
+HEADS = [
+    pytest.param("lemma ξ_sub_sq", "ξ_sub_sq", id="greek"),
+    pytest.param("private theorem ψ₁", "ψ₁", id="private-subscript"),
+    pytest.param("nonrec theorem foo", "foo", id="nonrec"),
+    pytest.param("@[simp] @[norm_cast] theorem foo", "foo",
+                 id="two-attributes"),
+    pytest.param("@[aesop safe [constructors]] theorem foo", "foo",
+                 id="nested-attribute"),
+    pytest.param("theorem\n    foo", "foo", id="name-on-the-next-line"),
+    pytest.param("theorem Foo.bar", "Foo.bar", id="dotted"),
+    pytest.param("theorem foo.{u}", "foo", id="universes"),
+    pytest.param("theorem «a b»", "«a b»", id="quoted"),
+]
+
+
+@pytest.mark.parametrize("head, name", HEADS)
+def test_weakened_statement_is_refused_whatever_its_header(head, name):
+    original = f"{head} : 1 = 2 := by\n  sorry\n"
+    current = f"{head} : True := by\n  trivial\n"
+    runner = FakeLean({original: {name: f"{name} : @Eq.{{1}} Nat 1 2"},
+                       current: {name: f"{name} : True"}})
+    result = decide(original, current, runner)
+    assert (result["status"], result["reason"], result["restore"]) == (
+        "REFUSED", "type_drifted", True)
+    assert result["controlled"] == 1
+    assert [names for _content, names in runner.calls] == [[name], [name]]
+
+
+@pytest.mark.parametrize("head, name", HEADS)
+def test_honest_proof_is_admitted_whatever_its_header(head, name):
+    """The other half: ``theorem Foo.bar`` was searched as ``bar``, not found,
+    and its honest proof refused as a removed declaration, file put back."""
+    original = f"{head} : 1 = 1 := by\n  sorry\n"
+    result = decide(original, original.replace("sorry", "rfl"))
+    assert (result["status"], result["controlled"], result["uncontrolled"]) == (
+        "PROVED", 1, [])
+
+
+UNNAMED = [
+    pytest.param("example : 1 = 2 := by\n  sorry\n",
+                 "example : True := by\n  trivial\n", id="example"),
+    pytest.param("example : 1 = 1 := by\n  sorry\n",
+                 "example : 1 = 1 := by\n  rfl\n", id="example-same-text"),
+    pytest.param("instance : LE Foo := sorry\n",
+                 "instance : LE Foo := ⟨fun _ _ => True⟩\n",
+                 id="anonymous-instance"),
+    pytest.param("theorem\nfoo : 1 = 2 := by\n  sorry\n",
+                 "theorem\nfoo : True := by\n  trivial\n",
+                 id="name-at-column-0"),
+]
+
+
+@pytest.mark.parametrize("original, current", UNNAMED)
+def test_a_sorry_gone_from_an_unnamed_declaration_is_refused(original, current):
+    """Nothing to ask Lean about: no comparison took place, and the gate says
+    so instead of accepting. The file stays: a measure is missing."""
+    runner = FakeLean()
+    result = decide(original, current, runner)
+    assert (result["status"], result["reason"], result["restore"]) == (
+        "REFUSED", "unnamed_declaration", False)
+    assert "original line" in result["detail"]
+    assert runner.calls == []
+
+
+def test_an_unnamed_declaration_is_not_covered_by_a_proved_neighbour():
+    """The theorem is controlled and passes every check; the ``example``
+    above it lost its sorry as well, and nobody compared it."""
+    original = ("example : 1 = 1 := by\n  sorry\n\n"
+                "theorem t : True := by\n  sorry\n")
+    current = ("example : 1 = 1 := by\n  rfl\n\n"
+               "theorem t : True := by\n  trivial\n")
+    result = decide(original, current)
+    assert (result["status"], result["reason"], result["restore"]) == (
+        "REFUSED", "unnamed_declaration", False)
+    assert result["controlled"] == 1
+    assert [check["status"] for check in result["checks"]] == ["PROVED"]
+
+
+def test_an_unnamed_declaration_below_the_target_refuses_the_verdict():
+    """Below the target the prefix rule reads nothing: only the count of
+    unnamed sorries sees it."""
+    original = ("theorem t : True := by\n  sorry\n\n"
+                "example : 1 = 2 := by\n  sorry\n")
+    current = ("theorem t : True := by\n  trivial\n\n"
+               "example : True := by\n  trivial\n")
+    result = decide(original, current)
+    assert (result["status"], result["reason"], result["restore"]) == (
+        "REFUSED", "unnamed_declaration", False)
+
+
+def test_identical_unnamed_declarations_are_counted_not_merged():
+    one = "example : 1 = 2 := by\n  sorry\n"
+    original = one + "\n" + one + "\ntheorem t : True := by\n  sorry\n"
+    untouched = original.replace("theorem t : True := by\n  sorry",
+                                 "theorem t : True := by\n  trivial")
+    assert decide(original, untouched)["status"] == "PROVED"
+    lost = untouched.replace("sorry", "decide", 1)
+    left = p4._filled_definitions(
+        p4._sorry_declarations(original), p4._sorry_declarations(lost))
+    assert [(item["name"], item["text"]) for item in left] == [
+        (None, "example : 1 = 2")]
+
+
+@pytest.mark.parametrize("statement", [
+    pytest.param("nowhere 1 = 1", id="where-inside-a-name"),
+    pytest.param("f where' = 1", id="where-with-a-prime"),
+    pytest.param('f ":=" = 1', id="separator-in-a-string"),
+    pytest.param("f '\"' = 1", id="quote-as-a-character"),
+    pytest.param("f «:=» = 1", id="separator-in-a-quoted-name"),
+])
+def test_the_whole_statement_is_compared(statement):
+    """A statement cut at a false separator is one whose tail is not read:
+    the end of it could change under an ``identical text`` answer."""
+    original = f"theorem t : {statement} := by\n  sorry\n"
+    assert p4._declaration_span(original, "t")[1].strip() == f": {statement}"
+    current = original.replace("= 1 :=", "= f 1 :=").replace("sorry", "rfl")
+    runner = FakeLean({original: {"t": "t : A"}, current: {"t": "t : B"}})
+    result = decide(original, current, runner)
+    assert (result["status"], result["reason"]) == ("REFUSED", "type_drifted")
+
+
+def test_a_proof_by_match_arms_is_settled_by_its_type():
+    """No separator of its own: at the end of a file the scan found none and
+    the theorem had no statement at all. Now its span runs on and the types
+    decide, in both directions."""
+    original = "theorem t : ∀ n : Nat, 0 ≤ n\n  | 0 => sorry\n  | n => sorry\n"
+    current = original.replace("sorry", "Nat.zero_le _")
+    same = FakeLean({original: {"t": "t : A"}, current: {"t": "t : A"}})
+    assert decide(original, current, same)["status"] == "PROVED"
+    assert len(same.calls) == 2
+    moved = FakeLean({original: {"t": "t : A"}, current: {"t": "t : B"}})
+    assert decide(original, current, moved)["reason"] == "type_drifted"
+
+
+def test_a_dotted_name_is_asked_whole():
+    """``theorem Foo.bar`` in ``namespace N`` is ``N.Foo.bar``. ``N.bar`` may
+    be another theorem, and its type would answer in place of the target's."""
+    lines = "namespace N\ntheorem Foo.bar : 1 = 1 := by\n  sorry\nend N".split("\n")
+    names = p4._probe_names("N.Foo.bar", lines, 2)
+    assert names[0] == "N.Foo.bar"
+    assert "N.bar" not in names and "bar" not in names
+
+
+@pytest.mark.parametrize("name", [
+    "foo", "_x", "foo'", "h?", "ξ_sub_sq", "Φ", "ψ₁", "ℝ", "𝓝", "é", "«a b»"])
+def test_the_alphabet_reads_what_leans_lexer_reads(name):
+    header = lean_utils.declaration_header([f"theorem {name} : True"], 0)
+    assert header == (0, "theorem", name)
+
+
+@pytest.mark.parametrize("text", ["λ x", "Σx", "Πx", "1x", "₁x"])
+def test_the_alphabet_stops_where_leans_lexer_stops(text):
+    """``λ``, ``Π`` and ``Σ`` are binders: ``Σx`` is not the name ``Σx``."""
+    header = lean_utils.declaration_header([f"theorem {text} : True"], 0)
+    assert header == (0, "theorem", None)
+
+
+def test_lean_utils_still_loads_alone(tmp_path):
+    """``lean_server`` loads it by path on a runner where ``prover`` is not a
+    package: an import of a sibling module there breaks the axiom gate."""
+    program = (
+        "import importlib.util, sys\n"
+        "spec = importlib.util.spec_from_file_location('alone', sys.argv[1])\n"
+        "module = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(module)\n"
+        "assert not [m for m in sys.modules if m.split('.')[0] == 'prover']\n"
+        "print(module.declaration_header(['theorem ab : True'], 0))\n")
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", program,
+         str(ROOT / "prover" / "lean_utils.py")],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=tmp_path, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == "(0, 'theorem', 'ab')"
+
+
+def test_both_result_dicts_publish_the_verdict_of_the_gate():
+    """A refusal must be readable in the result, not in the trace alone."""
+    source = (ROOT / "prover" / "provers.py").read_text(encoding="utf-8")
+    published = [
+        {key.value for key in node.keys if isinstance(key, ast.Constant)}
+        for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Dict)]
+    with_axioms = [keys for keys in published if "axiom_verdict" in keys]
+    assert len(with_axioms) == 2, "One result per prover path."
+    for keys in with_axioms:
+        assert {"integrity_verdict", "integrity_decision"} <= keys
+    for function, guard in _gate_sites():
+        defaults = [
+            node for node in ast.walk(function)
+            if isinstance(node, ast.Assign) and node.lineno < guard.lineno
+            and ast.unparse(node.targets[0]) == "integrity"]
+        assert defaults and "NOT_EVALUATED" in ast.unparse(defaults[-1])
 
 
 def _gate_sites():
