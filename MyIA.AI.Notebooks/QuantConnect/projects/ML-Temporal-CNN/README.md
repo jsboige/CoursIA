@@ -75,7 +75,7 @@ Le rejeu compte 624 ordres et un gain net de 36,6 %. Son Sharpe se situe près d
 ## Fichiers
 
 - main.py - Stratégie (v1.0, CNN temporel)
-- temporalcnn.py - Architecture du CNN, étiquettes et entraînement (le README d'origine citait ici un `research.ipynb`, qui ne figure pas dans le dossier)
+- temporalcnn.py - Architecture du CNN, étiquettes et entraînement
 - README.en.md - version anglaise de ce README
 
 Le dossier réunit [le réseau et ses étiquettes](temporalcnn.py) et [l’algorithme de marché](main.py). Le [carnet Cloud consacré au CNN](../../Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb) se trouve dans la série Python. Il décrit une autre simulation, celle du projet `29816576`.

@@ -1,6 +1,6 @@
 # Temporal-CNN-Prediction — Prévoir la direction de huit ETF avec un perceptron multicouche
 
-Malgré son nom, ce projet LEAN n'utilise pas de convolution : pour chacun de huit ETF, un `MLPClassifier` de scikit-learn, réentraîné chaque mois, classe la direction des dix prix suivants à partir de dix-huit variables calculées sur cinq, dix et vingt séances. Toutes les dix séances, le portefeuille est réparti à parts égales entre les fonds dont la probabilité de hausse dépasse 0,40. Le [carnet](research.ipynb) étudie de son côté un filtre à coefficients fixes sur SPY.
+Malgré son nom, ce projet LEAN n'utilise pas de convolution : pour chacun de huit ETF, un `MLPClassifier` de scikit-learn, réentraîné chaque mois, classe en hausse, baisse ou stabilité la variation entre le cours `i` et le cours `i + 9`, soit neuf variations, à partir de dix-huit variables calculées sur cinq, dix et vingt séances. Toutes les dix séances, le portefeuille est réparti à parts égales entre les fonds dont la probabilité de hausse dépasse 0,40. Le [carnet](research.ipynb) étudie de son côté un filtre à coefficients fixes sur SPY.
 
 **Classe d'actifs :** Actions US (8 ETF diversifiés : SPY, QQQ, IWM, XLK, XLF, XLV, DIA, EFA)
 **Cloud project ID :** aucun (exécution locale)
@@ -71,9 +71,11 @@ Toutes les dix séances, le programme classe les fonds dont il a obtenu une pré
 ## Fichiers
 
 - `main.py` - Stratégie (v2, `MLPClassifier` sur variables temporelles)
-- `research.ipynb` - Filtre à noyau fixe (`tanh` d'une somme pondérée de trois rendements) et ses deux boucles de mesure sur SPY ; le README d'origine y annonçait la construction des variables et le réglage des hyperparamètres, que le carnet ne contient pas
+- `research.ipynb` - Filtre à noyau fixe (`tanh` d'une somme pondérée de trois rendements) et ses deux boucles de mesure sur SPY
 
 Comparez le noyau fixe de [research.ipynb](research.ipynb) au `MLPClassifier` de [main.py](main.py). Pour une convolution dont les coefficients sont appris, ouvrez [ML-Temporal-CNN](../ML-Temporal-CNN/README.md). Le [carnet Cloud de l’exemple 14](../../Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb) attribue au réseau Conv1D du projet `29816576` un Sharpe de 0,734. Ce chiffre ne permet pas d’évaluer le perceptron à huit fonds.
+
+Ce même carnet nomme le projet `29816576` `HandsOn-Ex14-Temporal-CNN` et lui attribue un rendement annualisé de 20,51 %.
 
 ## Exécution
 
