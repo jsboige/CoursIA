@@ -412,7 +412,7 @@ Vous avez parcouru l'intégralité du track agentique avancé : du premier agent
 
 ### Le fil rouge
 
-La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3 (06-Agents-de-Donnees)](../06-Agents-de-Donnees/) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre.
+La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3 (06-Agents-de-Donnees)](../../AgentsDonnees/) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre.
 
 ## Ressources
 
