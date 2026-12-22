@@ -71,7 +71,7 @@ Le [capstone des modèles bayésiens dynamiques](PyMC-16b-Modeles-Bayesiens-Dyna
 
 ![Densités de la moyenne et de la précision du trajet](assets/readme/pymc2-gaussian-mixtures.png)
 
-**Réussite à un item (06).** La courbe ROC compare taux de vrais et de faux positifs quand on déplace le seuil de décision. L'image affiche une aire de 0,788 ; la sortie numérique du carnet donne 0,784. Ni l'une ni l'autre ne représente une probabilité de réussite individuelle.
+**Réussite à un item (06).** La courbe ROC compare taux de vrais et de faux positifs quand on déplace le seuil de décision. L'aire sous la courbe vaut ici 0,776. Elle est mesurée sur les données qui ont servi à ajuster le modèle, et ne représente pas une probabilité de réussite individuelle.
 
 ![Courbe ROC en escalier et diagonale du hasard](assets/readme/pymc5-irt-curves.png)
 
