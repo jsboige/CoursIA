@@ -1122,7 +1122,7 @@
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive_en.ipynb",
    "sha1_fr": "e462df2b94690355c8a5043e35c139d13f621b2c",
-   "sha1_en": "a1d9fee230ded1efd00b9f08a7c3c69150db0855",
+   "sha1_en": "841c800a077b94478f24893bd674e06bbe62dae3",
    "sources_sha1_fr": "1c40b3e2310a31a7d680f933e0a4de962437643b",
    "sources_sha1_en": "6e08835b0843d5fcaa84aaa5ea64ef46543524b5"
   },
@@ -1131,7 +1131,7 @@
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization_en.ipynb",
    "sha1_fr": "99f24104c3b299bb5eb7f7caf8314ebdde5a21ee",
-   "sha1_en": "a9cd10c9b251b9ae4a7ef873917b8126ec41a1c6",
+   "sha1_en": "5540677c41379ab8014c8aea62a724e1bbec0e0d",
    "sources_sha1_fr": "c1c1ed70483e27f1a1d35993c4fb6a6048f3f2ad",
    "sources_sha1_en": "119987767098dbbbc4f9beb62772b1e5c47c22c6"
   },
@@ -1140,7 +1140,7 @@
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness_en.ipynb",
    "sha1_fr": "63f697b623dbed69539816b3abdb789470a9be1b",
-   "sha1_en": "0e638600bc831ffc029438c4372925742fccceb1",
+   "sha1_en": "42327065e87ca00ff6ac633642ebcc3813d3929e",
    "sources_sha1_fr": "3070affc2170dbe081531f6a7afde28ce23c2896",
    "sources_sha1_en": "2e0f515b6d6c142d5f2e44d0d9732304a6f77c74"
   },
@@ -2179,10 +2179,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
-   "sha1_fr": "795bb9643dace52992a06bfaeabf19b69863da71",
-   "sha1_en": "3f719b2c76b5c415a467c71c135edad3f69bfed9",
-   "sources_sha1_fr": "084233ec31f4258507fd461b050e4a5572b84912",
-   "sources_sha1_en": "d7b0d6e0d5528aa99315a29020df67b3183a46df"
+   "sha1_fr": "db64639b6c63971a4ce272b54d36a6c86730bdf1",
+   "sha1_en": "e8d390158d9c04e6627a3f1f6aa0f05d3e767541",
+   "sources_sha1_fr": "fa989971eb226a761448f1f49bdc5105cd28aaa0",
+   "sources_sha1_en": "85c597fb82d29296ef678f40525e4caa3f205038"
   },
   {
    "kind": "lean",
@@ -3429,7 +3429,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.en.md",
-   "sha1_fr": "06653983802ef45e14e7eac866e1985135576a52",
+   "sha1_fr": "385bb87ec3cb9ecf07b4014810cc9216a05967d7",
    "sha1_en": "7bc0c050340c609b9d9241064330d8b13d8e5d48"
   },
   {
