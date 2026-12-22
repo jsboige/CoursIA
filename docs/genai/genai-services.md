@@ -6,13 +6,13 @@
 
 | Service | Hôte | Modèle | VRAM | Description |
 |---------|------|--------|------|-------------|
-| **Qwen Image Edit** | po-2023 | qwen_image_edit_2509 | ~29GB | Edition d'images avec prompts multimodaux |
+| **Qwen Image Edit** | po-2023 | `qwen-image-edit-2511-Q4_K_M.gguf` + LoRA 4 étapes (édition) ; `qwen_image_edit_2509_fp8_e4m3fn` (génération texte→image des carnets) | 22,1 Gio de fichiers pour l'édition | Édition d'images par consigne, avec masque et images de référence facultatifs — voir [Architecture d'édition 2511](#architecture-dédition-qwen-image-edit-2511) |
 | **Z-Image/Lumina** | po-2023 | Lumina-Next-SFT | ~10GB | Generation text-to-image haute qualite |
 | **MiniMax H3 (Hailuo 3.0)** | non déployé (licence UE) | MiniMax-H3 (open-weights) | ~24+ GB | **VIDEO omni-modale + audio stereo natif (UE exclue par licence)** — voir [Architecture MiniMax H3](#architecture-minimax-h3-hailuo-30--video-avec-audio-natif) |
 
 ## Architecture Qwen (Phase 29)
 
-Workflow ComfyUI pour Qwen Image Edit 2509 :
+Workflow ComfyUI **texte→image** des carnets, sur les poids Qwen Image Edit 2509 (aucune image source : il part d'un latent vide). Pour modifier une image existante, utiliser l'[architecture d'édition 2511](#architecture-dédition-qwen-image-edit-2511).
 
 ```
 VAELoader (qwen_image_vae.safetensors, 16 channels)
@@ -41,6 +41,35 @@ VAEDecode
 - `scheduler=beta` obligatoire
 - `cfg=1.0` (pas de CFG classique, utilise CFGNorm)
 - `ModelSamplingAuraFlow` avec shift=3.0
+
+## Architecture d'édition Qwen-Image-Edit-2511
+
+Le graphe part d'une image source. Il est versionné dans [`workflow_qwen_edit_2511.json`](../../scripts/genai-stack/workflows/workflow_qwen_edit_2511.json) et construit, avec ses options, par `ComfyUIClient.edit_image` ([`comfyui_client.py`](../../MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py)) ; un test vérifie que les deux graphes sont identiques.
+
+```mermaid
+flowchart LR
+    U["UnetLoaderGGUF<br/>2511 Q4_K_M"] --> LO["LoraLoaderModelOnly<br/>Lightning 4 étapes"] --> A["ModelSamplingAuraFlow<br/>shift 3.1"] --> N["CFGNorm 1.0"] --> K["KSampler<br/>euler, simple, 4 étapes, cfg 1"]
+    I["LoadImage"] --> S["ImageScaleToTotalPixels<br/>1 Mpx, multiples de 16"]
+    S --> E["TextEncodeQwenImageEditPlus<br/>consigne + 1 à 3 images"] --> R["FluxKontextMultiReferenceLatentMethod<br/>index_timestep_zero"] --> K
+    S --> V["VAEEncode"] --> M["SetLatentNoiseMask<br/>(facultatif)"] --> K
+    K --> D["VAEDecode"] --> O["SaveImage"]
+```
+
+| Paramètre | Édition 2511 | Génération 2509 (Phase 29) |
+|---|---|---|
+| Latent de départ | `VAEEncode` de l'image source | `EmptySD3LatentImage` |
+| Chargeur | `UnetLoaderGGUF` | `UNETLoader` |
+| `CLIPLoader` | `type=qwen_image` | `type=sd3` |
+| Encodage de la consigne | `TextEncodeQwenImageEditPlus` (jusqu'à trois images) | `TextEncodeQwenImageEdit` |
+| `ModelSamplingAuraFlow` | `shift=3.1` | `shift=3.0` |
+| Scheduler | `simple` | `beta` |
+| Étapes et cfg | 4 étapes, cfg 1 avec la LoRA Lightning ; 40 étapes, cfg 3 à 4 sans elle | cfg 1 |
+
+- **Masque** : `SetLatentNoiseMask` limite le débruitage à la zone blanche du masque. Hors de cette zone, seul l'aller-retour par le VAE modifie les pixels ; pour une identité stricte, recoller l'image source hors du masque après décodage.
+- **Mise à l'échelle** : l'encodeur ramène ses images de référence à environ 1 Mpx. Mettre la source à la même échelle avant `VAEEncode` évite un décalage de cadrage entre les deux copies.
+- **Appel depuis Python** : `client.edit_image("photo.png", "Paint the door blue.", mask="porte.png", references=["nuance.png"], seed=7)`.
+- **Provenance** : poids `unsloth/Qwen-Image-Edit-2511-GGUF`, révision `0d33d9692b4b26212297240d87b0d4719aa4fd06`. La révision est épinglée car l'éditeur a depuis remplacé le fichier sous le même nom. Le modèle d'origine, la quantification, la LoRA et l'encodeur sont publiés sous licence Apache 2.0.
+- **Installation** : `python scripts/genai-stack/genai.py models download-qwen-edit-2511 [--docker]`.
 
 ## Architecture Z-Image/Lumina
 
@@ -366,7 +395,7 @@ Le placement du 2026-11-24 reste tel quel. Pendant une réparation de l'embedder
 
 | Service | Hôte | Model | Quantization | Idle VRAM |
 |---------|------|-------|-------------|-----------|
-| comfyui-qwen | po-2023 | Qwen Image Edit 2509 | fp16 (fp8 checkpoint) | ~6-8 GB |
+| comfyui-qwen | po-2023 | Qwen-Image-Edit-2511 (édition) ; Qwen Image Edit 2509 (génération) | Q4_K_M GGUF (2511) ; fp8 (2509) | ~6-8 GB (relevé avec 2509) |
 | whisper-api | po-2023 | faster-whisper-large-v3-turbo | int8_float16 | ~4-6 GB |
 | demucs-api | po-2023 | htdemucs_ft | fp16 | ~4 GB |
 | vllm-zimage | po-2023 | Z-Image-Turbo | bfloat16 (fp8 opt via `VLLM_QUANTIZATION=fp8`) | ~5-10 GB |
