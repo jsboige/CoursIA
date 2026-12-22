@@ -86318,16 +86318,15 @@ Pour ajuster ses paramètres sur chaque entraînement, sans utiliser les donnée
 
 [SMO from scratch](2.7b-SMO-From-Scratch.ipynb) détaille l’optimisation du SVM à noyau.
 ",,,,,,,,47d24d848f7f5af8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch-CSharp.ipynb,2a7464e9,markdown,fr,436305892e051074,"# 2.7b — SMO : SVM à marge souple, KKT et dualité
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch-CSharp.ipynb,2a7464e9,markdown,fr,d8640d395b5461ef,"# 2.7b — SMO : SVM à marge souple, KKT et dualité
 
 [Source Python](2.7b-SMO-From-Scratch.ipynb) | [Index](README.md) | [Comparaison LIBSVM](2.7c-SVM-SOTA-Comparison-CSharp.ipynb)
 
 **Objectifs** : formuler le dual SVM, résoudre le sous-problème à deux variables, suivre biais et cache, comparer prédictions et supports, puis calculer gap et violations KKT. **Prérequis** : SVM à noyau, optimisation convexe et lecture d'une marge. **Durée indicative** : 60 minutes.
 
-La boucle SMO, le noyau RBF et les diagnostics sont écrits en C#. Python.NET fournit le même jeu `make_moons` et le vrai `sklearn.svm.SVC`/LIBSVM. Installer NumPy et scikit-learn avec `pip` dans l'environnement Python d'où Jupyter est lancé. Le [chargeur partagé](../../../Config/PythonNetLoader.cs) choisit le premier interpréteur du poste qui importe scikit-learn, environnement virtuel compris ; `PYTHONNET_PYDLL` reste prioritaire si elle est définie.",,,,,,,,436305892e051074,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch-CSharp.ipynb,87e1b5f3,code,fr,93c54575978ea271,"#r ""nuget: pythonnet, 3.1.0""
+La boucle SMO, le noyau RBF et les diagnostics sont écrits en C#. Python.NET fournit le même jeu `make_moons` et le vrai `sklearn.svm.SVC`/LIBSVM. L'exécution charge Python.NET et MathNet : installer NumPy et scikit-learn dans un CPython compatible, définir `PYTHONNET_PYDLL` vers sa bibliothèque et rendre son standard library et ses `site-packages` visibles du processus .NET ; selon l'installation, configurer `PYTHONHOME` et `PYTHONPATH`. La bibliothèque seule ne sélectionne pas forcément le venv. Vérifier les imports dans l'environnement choisi avant l'exécution.",,,,,,,,d8640d395b5461ef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch-CSharp.ipynb,87e1b5f3,code,fr,fdde7ec15fb87f31,"#r ""nuget: pythonnet, 3.1.0""
 #r ""nuget: MathNet.Numerics, 5.0.0""
-#load ""../../../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -86341,8 +86340,15 @@ using Microsoft.DotNet.Interactive.Formatting;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 // Le pont charge le solveur LIBSVM réel et conserve le tirage NumPy partagé.
-// CPython de Python.NET : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur du poste qui importe sklearn (voir PythonNetLoader.cs).
-if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
+if (!PythonEngine.IsInitialized)
+{
+    var library = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
+    if (string.IsNullOrWhiteSpace(library))
+        throw new InvalidOperationException(""Configurer PYTHONNET_PYDLL et installer NumPy et scikit-learn."");
+    Runtime.PythonDLL = library;
+    PythonEngine.Initialize();
+    PythonEngine.BeginAllowThreads();
+}
 
 double[][] Matrix(JsonElement e) => e.EnumerateArray().Select(row => row.EnumerateArray().Select(v => v.GetDouble()).ToArray()).ToArray();
 double[] Vector(JsonElement e) => e.EnumerateArray().Select(v => v.GetDouble()).ToArray();
@@ -86384,7 +86390,7 @@ var alphaSk = new double[ytrain.Length];
 var signedSk = Vector(data.GetProperty(""dual""));
 for (int i = 0; i < supportSk.Length; i++)
     alphaSk[supportSk[i]] = Math.Abs(signedSk[i]);
-Console.WriteLine($""NumPy {data.GetProperty(""numpy"").GetString()}, scikit-learn {data.GetProperty(""sklearn"").GetString()} ; train={train.Length}, test={test.Length}, C=1, gamma=2, tol=1e-3"");",,,,,,,,93c54575978ea271,,,,,,,,,,,,,,,
+Console.WriteLine($""NumPy {data.GetProperty(""numpy"").GetString()}, scikit-learn {data.GetProperty(""sklearn"").GetString()} ; train={train.Length}, test={test.Length}, C=1, gamma=2, tol=1e-3"");",,,,,,,,fdde7ec15fb87f31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch-CSharp.ipynb,14419b9c,markdown,fr,de880e18046bcdd2,"## 1. Le dual SVM et les conditions KKT
 
 Pour les points `(xᵢ,yᵢ)` avec `yᵢ∈{−1,+1}`, le dual soft-margin maximise
@@ -87153,7 +87159,7 @@ L’écart entre les objectifs primal et dual évalués sur une solution admissi
 
 [Comparaison LIBSVM](2.7c-SVM-SOTA-Comparison.ipynb) reconstruit le dual et examine la tolérance du solveur.
 ",,,,,,,,ee9bbd504e574fb1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,7f5d5683,markdown,fr,80a798d3ab6fbd3e,"# 2.7c — LIBSVM sous l'interface SVC
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,7f5d5683,markdown,fr,335283343bb5f862,"# 2.7c — LIBSVM sous l'interface SVC
 
 [Source Python](2.7c-SVM-SOTA-Comparison.ipynb) | [Index](README.md) | [SMO C#](2.7b-SMO-From-Scratch-CSharp.ipynb)
 
@@ -87163,9 +87169,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-
 
 ### Environnement Python.NET
 
-Installer NumPy et scikit-learn avec `pip` dans l'environnement Python d'où Jupyter est lancé. Le [chargeur partagé](../../../Config/PythonNetLoader.cs) choisit le premier interpréteur du poste qui importe scikit-learn, environnement virtuel compris ; `PYTHONNET_PYDLL` reste prioritaire si elle est définie. Aucun chemin local n'est codé dans le carnet.",,,,,,,,80a798d3ab6fbd3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,e556cbcf,code,fr,71aaf2798e648666,"#r ""nuget: pythonnet, 3.1.0""
-#load ""../../../Config/PythonNetLoader.cs""
+Installer NumPy et scikit-learn dans un CPython compatible, puis définir `PYTHONNET_PYDLL` vers sa bibliothèque partagée. Son standard library et les `site-packages` du venv doivent être visibles par le processus .NET ; selon l'installation, configurer `PYTHONHOME` et `PYTHONPATH`. La seule bibliothèque ne sélectionne pas nécessairement un environnement. Vérifier les imports avant exécution ; aucun chemin local n'est codé dans le carnet.",,,,,,,,335283343bb5f862,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,e556cbcf,code,fr,a08f2c8eb97895f9,"#r ""nuget: pythonnet, 3.1.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -87178,8 +87183,15 @@ using Microsoft.DotNet.Interactive.Formatting;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 // Le pont charge le solveur LIBSVM réel et conserve le tirage NumPy partagé.
-// CPython de Python.NET : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur du poste qui importe sklearn (voir PythonNetLoader.cs).
-if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
+if (!PythonEngine.IsInitialized)
+{
+    var library = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
+    if (string.IsNullOrWhiteSpace(library))
+        throw new InvalidOperationException(""Configurer PYTHONNET_PYDLL et installer NumPy et scikit-learn."");
+    Runtime.PythonDLL = library;
+    PythonEngine.Initialize();
+    PythonEngine.BeginAllowThreads();
+}
 
 double[][] Matrix(JsonElement e) => e.EnumerateArray().Select(row => row.EnumerateArray().Select(v => v.GetDouble()).ToArray()).ToArray();
 double[] Vector(JsonElement e) => e.EnumerateArray().Select(v => v.GetDouble()).ToArray();
@@ -87221,7 +87233,7 @@ var alphaSk = new double[ytrain.Length];
 var signedSk = Vector(data.GetProperty(""dual""));
 for (int i = 0; i < supportSk.Length; i++)
     alphaSk[supportSk[i]] = Math.Abs(signedSk[i]);
-Console.WriteLine($""NumPy {data.GetProperty(""numpy"").GetString()}, scikit-learn {data.GetProperty(""sklearn"").GetString()} ; train={train.Length}, test={test.Length}, C=1, gamma=2, tol=1e-3"");",,,,,,,,71aaf2798e648666,,,,,,,,,,,,,,,
+Console.WriteLine($""NumPy {data.GetProperty(""numpy"").GetString()}, scikit-learn {data.GetProperty(""sklearn"").GetString()} ; train={train.Length}, test={test.Length}, C=1, gamma=2, tol=1e-3"");",,,,,,,,a08f2c8eb97895f9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,afbe2fa5,markdown,fr,b27d74ba5b9fb572,"## 1. Le même terrain que 2.7b
 
 `make_moons(200, noise=0,25, random_state=42)` est partagé avec la SMO, puis réparti en 140 points d'entraînement et 60 de test par split stratifié de graine 42. Les étiquettes sont converties en −1/+1. C=1, γ=2 et tol=10⁻³ sont les mêmes que dans le carnet précédent ; SVC garde le plafond de 20 000 itérations.
@@ -87598,39 +87610,58 @@ Le cours source distingue trois mécanismes : sélection du working set utilisan
 | Dual, primal, gap | écart numérique et faisabilité | le gap exige un point dualement faisable |
 | Somme/pire KKT | violations globales et ponctuelles | des unités et arrêts différents doivent être nommés |
 | 50 fits à froid | temps moyen du protocole | mesure dépendante de l'environnement et du pont |",,,,,,,,fe7eebcff19cd63a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,2c2de765,markdown,fr,073d8d76b21ef77f,"### Exemple guidé — le geste de production : `GridSearchCV` sur `C × gamma`
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,2c2de765,markdown,fr,1bb372608971e29b,"### Exercice 3 — Grille de validation croisée
 
-*Contribution de `jay07-beep` (PR #31347), portée depuis le carnet Python.*
+Utiliser le vrai `GridSearchCV` sur un SVC RBF avec C={0,1 ; 1 ; 10} et γ={0,5 ; 2 ; 8}, cinq plis et scoring accuracy. Retourner les neuf moyennes de validation, les meilleurs paramètres, le meilleur score CV et l'accuracy du modèle refitté sur le test. Le garde compare la grille complète à un appel réel ; interpréter le gain éventuel comme une mesure sur ce split, pas une garantie de généralisation.
 
-Le SOTA ne s'arrête pas au solveur : l'écosystème enchaîne la validation croisée sur la grille d'hyperparamètres, avec le scoring de votre choix.
-
-**L'approche.** C# transporte les jeux d'entraînement et de test vers le vrai `GridSearchCV` par Python.NET, puis relit le résultat en JSON. La grille est celle du carnet Python — `C ∈ {0,1 ; 1 ; 10} × gamma ∈ {0,5 ; 2 ; 8}`, cinq plis, scoring accuracy — et la fonction rend les quatre mêmes choses : les meilleurs paramètres, leur score moyen de validation croisée, les **neuf** moyennes de la grille et l'accuracy sur le test du modèle refitté avec les meilleurs paramètres.",,,,,,,,073d8d76b21ef77f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,9cb007e0,code,fr,53983c52a5eef3e1,"// Exemple guidé : grille C×gamma par validation croisée sur les données fournies (contribution de la PR #31347).
-(double bestC, double bestGamma, double bestCv, double testAccuracy, double[] scores) GrilleCv(double[][] xTrain, double[] yTrain, double[][] xTest, double[] yTest)
+La fonction reçoit explicitement les jeux d’entraînement et de test : le garde la confronte à deux jeux distincts, dont une petite fixture équilibrée.",,,,,,,,1bb372608971e29b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,9cb007e0,code,fr,053505c06c2bccb7,"(double[] scores, double? bestC, double? bestGamma, double? bestCv, double? testAccuracy) ExerciceGrille(double[][] xTrain, double[] yTrain, double[][] xTest, double[] yTest)
 {
-    // Le vrai GridSearchCV tourne côté Python.NET ; C# transporte les jeux et relit le JSON.
-    using (Py.GIL())
-    {
-        py.Set(""gx_json"", new PyString(JsonSerializer.Serialize(xTrain)));
-        py.Set(""gy_json"", new PyString(JsonSerializer.Serialize(yTrain)));
-        py.Set(""gtx_json"", new PyString(JsonSerializer.Serialize(xTest)));
-        py.Set(""gty_json"", new PyString(JsonSerializer.Serialize(yTest)));
-        py.Exec(@""from sklearn.model_selection import GridSearchCV
-gx=np.asarray(json.loads(gx_json)); gy=np.asarray(json.loads(gy_json))
-gtx=np.asarray(json.loads(gtx_json)); gty=np.asarray(json.loads(gty_json))
-g=GridSearchCV(SVC(kernel='rbf'),{'C':[.1,1.,10.],'gamma':[.5,2.,8.]},cv=5,scoring='accuracy').fit(gx,gy)
-grille_result=json.dumps(dict(scores=g.cv_results_['mean_test_score'].tolist(),C=float(g.best_params_['C']),gamma=float(g.best_params_['gamma']),cv=float(g.best_score_),test=float((g.predict(gtx)==gty).mean())))"");
-        var grid = JsonDocument.Parse(py.Get(""grille_result"").As<string>()).RootElement;
-        return (grid.GetProperty(""C"").GetDouble(), grid.GetProperty(""gamma"").GetDouble(),
-                grid.GetProperty(""cv"").GetDouble(), grid.GetProperty(""test"").GetDouble(),
-                Vector(grid.GetProperty(""scores"")));
-    }
+    // TODO : utiliser GridSearchCV SVC RBF, grille 3×3, cv=5 et accuracy sur les données fournies.
+    return (null, null, null, null, null);
 }
 
-var grille = GrilleCv(train, ytrain, test, ytest);
-Console.WriteLine($""Meilleurs paramètres : C={grille.bestC}, gamma={grille.bestGamma}"");
-Console.WriteLine($""Score moyen en validation : {grille.bestCv:F4} ; score sur le test : {grille.testAccuracy:F4}"");
-Console.WriteLine(""Les 9 scores moyens : "" + string.Join("", "", grille.scores.Select(v => v.ToString(""F4""))));",,,,,,,,53983c52a5eef3e1,,,,,,,,,,,,,,,
+var tinyX = Enumerable.Range(0, 40).Select(i => new[] { (i % 2 == 0 ? -1.0 : 1.0) + .03 * i, Math.Sin(.5 * i) }).ToArray();
+var tinyY = Enumerable.Range(0, 40).Select(i => i % 2 == 0 ? -1.0 : 1.0).ToArray();
+var fixturesGrid = new[]
+{
+    (train, ytrain, test, ytest),
+    (tinyX, tinyY, tinyX.Take(10).ToArray(), tinyY.Take(10).ToArray())
+};
+var answersGrid = fixturesGrid.Select(f => ExerciceGrille(f.Item1, f.Item2, f.Item3, f.Item4)).ToArray();
+if (answersGrid.All(a => a.scores == null && a.bestC == null && a.bestGamma == null && a.bestCv == null && a.testAccuracy == null))
+{
+    Console.WriteLine(""Exercice 3 à compléter."");
+}
+else if (answersGrid.Any(a => a.scores == null || a.bestC == null || a.bestGamma == null || a.bestCv == null || a.testAccuracy == null))
+{
+    Console.WriteLine(""Exercice 3 : à revoir"");
+}
+else
+{
+    bool ok = true;
+    for (int i = 0; i < fixturesGrid.Length; i++)
+    {
+        var(xTrain, yTrain, xTest, yTest) = fixturesGrid[i];
+        JsonElement reference;
+        using (Py.GIL())
+        {
+            py.Set(""gx_json"", new PyString(JsonSerializer.Serialize(xTrain)));
+            py.Set(""gy_json"", new PyString(JsonSerializer.Serialize(yTrain)));
+            py.Set(""gtx_json"", new PyString(JsonSerializer.Serialize(xTest)));
+            py.Set(""gty_json"", new PyString(JsonSerializer.Serialize(yTest)));
+            py.Exec(""from sklearn.model_selection import GridSearchCV; gx=np.asarray(json.loads(gx_json)); gy=np.asarray(json.loads(gy_json)); gtx=np.asarray(json.loads(gtx_json)); gty=np.asarray(json.loads(gty_json)); g=GridSearchCV(SVC(kernel='rbf'),{'C':[.1,1.,10.],'gamma':[.5,2.,8.]},cv=5,scoring='accuracy').fit(gx,gy); grid_reference=json.dumps(dict(scores=g.cv_results_['mean_test_score'].tolist(),C=float(g.best_params_['C']),gamma=float(g.best_params_['gamma']),cv=float(g.best_score_),test=float((g.predict(gtx)==gty).mean())))"");
+            reference = JsonDocument.Parse(py.Get(""grid_reference"").As<string>()).RootElement;
+        }
+
+        var result = answersGrid[i];
+        var expected = Vector(reference.GetProperty(""scores""));
+        bool valid = result.scores.Length == 9 && result.scores.All(double.IsFinite) && result.scores.Zip(expected, (a, b) => Math.Abs(a - b) < 1e-10).All(v => v) && Math.Abs(result.bestC.Value - reference.GetProperty(""C"").GetDouble()) < 1e-10 && Math.Abs(result.bestGamma.Value - reference.GetProperty(""gamma"").GetDouble()) < 1e-10 && Math.Abs(result.bestCv.Value - reference.GetProperty(""cv"").GetDouble()) < 1e-10 && Math.Abs(result.testAccuracy.Value - reference.GetProperty(""test"").GetDouble()) < 1e-10;
+        ok = ok && valid;
+    }
+
+    Console.WriteLine(ok ? ""Exercice 3 : correct"" : ""Exercice 3 : à revoir"");
+}",,,,,,,,053505c06c2bccb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,332fd497,markdown,fr,c2b31ee9df08d9b2,"## À retenir
 
 1. Les deux solveurs sont comparés sur les mêmes données et hyperparamètres ; leurs mécanismes et compteurs diffèrent.
@@ -89077,7 +89108,7 @@ reste plat et la lentille sparse constante, ou si l'une des deux bascule.
 - Liu, Michaud & Tegmark, *Towards Understanding Grokking — An Effective Theory of Representation Learning* (2022), [arXiv:2205.10343](https://arxiv.org/abs/2205.10343) — le R02 de la série ; formalisé dans `learning_theory_lean/EffectiveTheory/Grokking.lean` (`prop1_zeroLoss`, `prop2_injectiveDecoder`).
 - Nanda, Chan, Lieberum, Smith & Steinhardt, *Progress Measures for Grokking via Mechanistic Interpretation* (ICLR 2023), [arXiv:2301.05217](https://arxiv.org/abs/2301.05217) — la structure de Fourier des réseaux d'addition modulaire.
 - Dans la série : [2.9 — Grokking & généralisation](2.9-Grokking-Generalisation.ipynb) · [2.9c — Diagrammes de phases](2.9c-Grokking-Diagrammes-Phases.ipynb) · [2.9d — Features circulaires & hélice](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [2.9f — Théorie effective en Lean](2.9f-Grokking-Theorie-Effective-Lean.ipynb) · [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb) (méthode : `ict.sae_dictionary.TopKSae`).",,,,,,,,e5784bc1661f5df1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,c2fe3779,markdown,fr,70b915774f50f02f,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,c2fe3779,markdown,fr,8896f62a218c2496,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
 
 **Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/2.8-Theorie-PAC.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version Python](3.0-Theorie-Information.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
 
@@ -89090,9 +89121,7 @@ Toute la théorie de l'information tient en trois quantités. On les construit i
 **Durée conseillée** : 45 minutes.
 
 **Kernel** : .NET C# · **Bibliothèques** : Python.NET et scikit-learn pour les données, BCL pour les calculs · **CPU** : oui (~1 min) · **Prérequis** : 2.3 (régression logistique), 2.8 (bornes), un peu de probabilités
-
-Installer scikit-learn avec `pip` dans l'environnement Python d'où Jupyter est lancé. Le [chargeur partagé](../../../Config/PythonNetLoader.cs) choisit le premier interpréteur du poste qui importe scikit-learn, environnement virtuel compris ; `PYTHONNET_PYDLL` reste prioritaire si elle est définie.
-",,,,,,,,70b915774f50f02f,,,,,,,,,,,,,,,
+",,,,,,,,8896f62a218c2496,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,ee319a08,markdown,fr,a79acf4ff161a1d1,"***
 
 ## 1. L'entropie : la surprise moyenne d'une source
@@ -89103,8 +89132,7 @@ Deux bornes la cadrent : $H(p) \ge 0$ (la surprise n'est pas négative) et $H(p)
 
 On mesure tout ça sur un vrai texte français (une fable de La Fontaine, domaine public), au niveau des caractères.
 ",,,,,,,,a79acf4ff161a1d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,83e74dc2,code,fr,70942ebc56bd42dd,"#r ""nuget: PythonNet, 3.1.0""
-#load ""../../../Config/PythonNetLoader.cs""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,83e74dc2,code,fr,69500b74918d0000,"#r ""nuget: PythonNet, 3.1.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -89133,7 +89161,7 @@ double Ent(double[] a)
 Console.WriteLine($"".NET {Environment.Version} ; Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
 // Entropie mesuree, entropie maximale (log2 du nombre de symboles) et redondance = 1 - H / Hmax.
 Console.WriteLine($""caractères {texte.Length}, symboles {alphabet.Length}, H={Ent(p):F4} bits/caractère, Hmax={Math.Log2(alphabet.Length):F4}, redondance={1 - Ent(p) / Math.Log2(alphabet.Length):P1}"");
-",,,,,,,,70942ebc56bd42dd,,,,,,,,,,,,,,,
+",,,,,,,,69500b74918d0000,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,d2b25c17,markdown,fr,6918cfd738139596,"**Lecture.** Sur ces 1 307 caractères et 59 symboles, l'entropie empirique vaut 4,5334 bits/caractère contre 5,8826 bits au maximum uniforme, soit 22,9 % de redondance. Ce seul texte ne définit pas une loi universelle du français ; cette statistique unigramme ne mesure pas les dépendances entre caractères.",,,,,,,,6918cfd738139596,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,d60678db,markdown,fr,064bec4ad2a7c962,"## Exercice 1 — Entropie du second texte
 
@@ -89379,8 +89407,12 @@ Le mécanisme est un **gradient qui disparaît**. Pour la sortie sigmoïde $\sig
 
 Le premier terme $(p - y)$ est le même dans les deux cas ; c'est le facteur $p(1-p)$ qui les sépare.
 ",,,,,,,,d1aeb06ba6752e36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,6ea1bcc2,code,fr,055d07abc195fea9,"// CPython de Python.NET : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur du poste qui importe sklearn (voir PythonNetLoader.cs).
-if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,6ea1bcc2,code,fr,6e129d888afa6694,"if (!PythonEngine.IsInitialized)
+{
+    Runtime.PythonDLL = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
+    PythonEngine.Initialize();
+    PythonEngine.BeginAllowThreads();
+}
 
 double[][] X = null;
 double[] y = null;
@@ -89461,7 +89493,7 @@ foreach (bool ce in new[]
 }
 
 Console.WriteLine(""Contrôles logits extrêmes et différences finies : OK"");
-",,,,,,,,055d07abc195fea9,,,,,,,,,,,,,,,
+",,,,,,,,6e129d888afa6694,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,cf331f1e,markdown,fr,11b1cb0bcbf1b4ed,Comparons maintenant les deux pertes depuis la même initialisation saturée et visualisons la frontière CE.,,,,,,,,11b1cb0bcbf1b4ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,81b925b4,code,fr,8ecabd14718cf68b,"using Microsoft.DotNet.Interactive.Formatting;
 using System.Net;
@@ -90449,7 +90481,7 @@ Le notebook suivant ouvre la mécanique qui exploite ces tenseurs pour apprendre
 - [Risques de `numpy.as_strided`](https://numpy.org/doc/stable/reference/generated/numpy.lib.stride_tricks.as_strided.html) et [fenêtres sûres](https://numpy.org/doc/stable/reference/generated/numpy.lib.stride_tricks.sliding_window_view.html).
 - [TorchSharp](https://github.com/dotnet/TorchSharp) pour les API .NET et le stockage natif ; [Python.NET](https://pythonnet.github.io/) pour le témoin NumPy.
 ",,,,,,,,354ca624dc9e7aef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,4f3621c5,markdown,fr,2af602c7d8695916,"# 3.1 — La rétropropagation : la chaîne des gradients à la main
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,4f3621c5,markdown,fr,97149d4472787b87,"# 3.1 — La rétropropagation : la chaîne des gradients à la main
 
 **Navigation** : [<< MLC-02-Descente-de-gradient-Python](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) | [2.9-Grokking (épilogue du socle ML)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) | [Index](README.md) | [3.2 — Les optimisateurs >>](3.2-Optimisateurs.ipynb)
 
@@ -90481,8 +90513,8 @@ back-propagating errors* — l'article qui a generalisé la chain rule aux rése
 **Objectifs** : dériver et vérifier les gradients, mesurer les entraînements et comparer à l’autograd. **Prérequis** : algèbre matricielle et dérivation. **Durée** : 2–3 heures. [Version Python](3.1-Retropropagation.ipynb).
 
 
-La première cellule de code restaure TorchSharp-cpu 0.107.0, MathNet.Numerics et Python.NET, qui sert aux jeux de données et à la baseline sklearn. Installer scikit-learn avec `pip` dans l'environnement Python d'où Jupyter est lancé. Le [chargeur partagé](../../../Config/PythonNetLoader.cs) choisit le premier interpréteur du poste qui importe scikit-learn, environnement virtuel compris ; `PYTHONNET_PYDLL` reste prioritaire si elle est définie.
-",,,,,,,,2af602c7d8695916,,,,,,,,,,,,,,,
+Installer TorchSharp-cpu 0.107.0, MathNet.Numerics et CPython avec scikit-learn ; définir `PYTHONNET_PYDLL` et, si nécessaire, `PYTHONHOME` et `PYTHONPATH`. Python.NET sert aux jeux de données et à la baseline sklearn.
+",,,,,,,,97149d4472787b87,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,69b14639,markdown,fr,ee5912c91157e997,"***
 
 ## 1. Le problème : une frontière courbe que la régression logistique ne peut pas tracer
@@ -90490,15 +90522,13 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation
 Le jeu de données `make_moons` (déjà croisé en [2.7](../02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb))
 compose deux demi-lunes imbriquées : aucune droite ne sépare les deux classes. C'est le terrain
 où un modèle **linéaire** se heurte à sa frontière droite. Les réseaux et d’autres modèles non linéaires peuvent représenter des frontières courbes.",,,,,,,,ee5912c91157e997,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,0894e8de,code,fr,3ce96822eecb91ca,"#r ""nuget: MathNet.Numerics, 5.0.0""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,0894e8de,code,fr,57b4f477b4af31ee,"#r ""nuget: MathNet.Numerics, 5.0.0""
 #r ""nuget: TorchSharp-cpu, 0.107.0""
 #r ""nuget: PythonNet, 3.1.0""
-#load ""../../../Config/PythonNetLoader.cs""
 using System; using System.Linq; using System.Collections.Generic; using System.Text; using System.Globalization; using System.Net;
 using MathNet.Numerics.LinearAlgebra; using MathNet.Numerics.LinearAlgebra.Double; using TorchSharp; using static TorchSharp.torch; using Python.Runtime; using Microsoft.DotNet.Interactive.Formatting;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;torch.set_num_threads(1);
-// CPython de Python.NET : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur du poste qui importe sklearn (voir PythonNetLoader.cs).
-if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
+if(!PythonEngine.IsInitialized){var dll=Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");if(string.IsNullOrWhiteSpace(dll))throw new Exception(""Définir PYTHONNET_PYDLL vers la bibliothèque partagée CPython"");Runtime.PythonDLL=dll;PythonEngine.Initialize();PythonEngine.BeginAllowThreads();}
 record PlotSvg(string Svg);
 Formatter.Register<PlotSvg>((p,w)=>w.Write(p.Svg),""text/html"");
 string F(double d)=>d.ToString(""0.###"",CultureInfo.InvariantCulture);
@@ -90519,7 +90549,7 @@ string Begin(int width,int height,string title)=>$""<svg xmlns='http://www.w3.or
 string Axes(double x,double y,double w,double hh,string xlabel,string ylabel,double xmin0,double xmax0,double ymin0,double ymax0){var s=new StringBuilder();s.Append($""<rect x='{F(x)}' y='{F(y)}' width='{F(w)}' height='{F(hh)}' fill='white' stroke='#333'/>"");for(int k=0;k<=4;k++){double px=x+w*k/4,py=y+hh-hh*k/4;s.Append($""<text x='{F(px)}' y='{F(y+hh+16)}' text-anchor='middle' font-size='10'>{F(xmin0+(xmax0-xmin0)*k/4)}</text><text x='{F(x-6)}' y='{F(py+3)}' text-anchor='end' font-size='10'>{F(ymin0+(ymax0-ymin0)*k/4)}</text>"");}s.Append($""<text x='{F(x+w/2)}' y='{F(y+hh+32)}' text-anchor='middle' font-size='11'>{Esc(xlabel)}</text><text transform='translate({F(x-40)} {F(y+hh/2)}) rotate(-90)' text-anchor='middle' font-size='11'>{Esc(ylabel)}</text>"");return s.ToString();}
 string Decision(string title,double[][] rows,long[] labels,Func<double,double,double> score){double x=70,y=55,w=500,hh=330;var s=new StringBuilder(Begin(640,450,title));s.Append(Axes(x,y,w,hh,""x1"",""x2"",xmin,xmax,ymin,ymax));double PX(double a)=>x+(a-xmin)/(xmax-xmin)*w;double PY(double b)=>y+hh-(b-ymin)/(ymax-ymin)*hh;for(int i=0;i<rows.Length;i++)s.Append($""<circle cx='{F(PX(rows[i][0]))}' cy='{F(PY(rows[i][1]))}' r='2.5' fill='{(labels[i]==0?""#3168b0"":""#d34b49"")}' opacity='.7'/>"");int n=200;for(int i=0;i<n-1;i++)for(int j=0;j<n-1;j++){double x0=xmin+(xmax-xmin)*i/(n-1),x1=xmin+(xmax-xmin)*(i+1)/(n-1),y0=ymin+(ymax-ymin)*j/(n-1),y1=ymin+(ymax-ymin)*(j+1)/(n-1);double a=score(x0,y0),b=score(x1,y0),c=score(x0,y1);if((a>=0)!=(b>=0))s.Append($""<circle cx='{F(PX((x0+x1)/2))}' cy='{F(PY(y0))}' r='1' fill='#222'/>"");if((a>=0)!=(c>=0))s.Append($""<circle cx='{F(PX(x0))}' cy='{F(PY((y0+y1)/2))}' r='1' fill='#222'/>"");}s.Append(""<text x='75' y='440' font-size='11' fill='#3168b0'>● classe 0</text><text x='160' y='440' font-size='11' fill='#d34b49'>● classe 1</text><text x='250' y='440' font-size='11'>● frontière de décision</text></svg>"");return s.ToString();}
 string Curve(string title,List<(int,double)> first,List<(int,double)> second=null){int width=640,height=450;double x=70,y=55,w=500,hh=330;var all=second==null?first:first.Concat(second).ToList();double low=Math.Min(0,all.Min(p=>p.Item2)),high=all.Max(p=>p.Item2)*1.05,maxit=Math.Max(1,all.Max(p=>p.Item1));var s=new StringBuilder(Begin(width,height,title));s.Append(Axes(x,y,w,hh,""itération"",""cross-entropy"",0,maxit,low,high));string Path(List<(int,double)> data,string color)=>""<polyline fill='none' stroke='""+color+""' stroke-width='2' points='""+string.Join("" "",data.Select(p=>F(x+w*p.Item1/maxit)+"",""+F(y+hh-(p.Item2-low)/(high-low)*hh)))+""'/>"";s.Append(Path(first,""#3168b0""));if(second!=null)s.Append(Path(second,""#d34b49""));s.Append(""<text x='80' y='440' font-size='11' fill='#3168b0'>— manuel</text>"");if(second!=null)s.Append(""<text x='180' y='440' font-size='11' fill='#d34b49'>— TorchSharp autograd</text>"");return s+""</svg>"";}
-display(new PlotSvg(Decision(""Données d’entraînement et frontière logistique"",xtrRows,ytr,(x,y)=>coef[0]*x+coef[1]*y+intercept)));",,,,,,,,3ce96822eecb91ca,,,,,,,,,,,,,,,
+display(new PlotSvg(Decision(""Données d’entraînement et frontière logistique"",xtrRows,ytr,(x,y)=>coef[0]*x+coef[1]*y+intercept)));",,,,,,,,57b4f477b4af31ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,76f6ce0d,markdown,fr,48425e4ab1e7e290,"**Lecture.** La régression logistique réelle imprimée ci-dessus fournit une frontière linéaire et une précision test mesurée sur 150 points ; une frontière courbe peut capturer une structure différente, sans garantir un résultat universel.
 ",,,,,,,,48425e4ab1e7e290,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,c20bff08,markdown,fr,6cb61ff042234ab0,"***
@@ -90806,7 +90836,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13b-Deux-Cartes-Re
 La sortie liste les deux cartes visibles, de modèles différents : chaque rang s'installera sur sa propre carte, et c'est l'asymétrie de ces deux modèles que le diagnostic du rang lent va justement exploiter. Les noms affichés dépendent du matériel qui exécute le carnet et ne sont pas à retenir.
 
 Chaque rang s'installe sur la carte de même numéro (`torch.cuda.set_device(RANG)`) : le rang 0 sur la carte 0, le rang 1 sur la carte 1. C'est cette correspondance qui permet de lire les tableaux suivants rang par rang.",,,,,,,,4569b02dd962f1e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,3f3ce896,markdown,fr,ae5cf9da72a38ba7,"# 3.2 — Les optimisateurs : de SGD à Adam, ce qui change vraiment
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,3f3ce896,markdown,fr,110d4d3a28436f03,"# 3.2 — Les optimisateurs : de SGD à Adam, ce qui change vraiment
 
 **Navigation** : [<< 3.1-Retropropagation](3.1-Retropropagation.ipynb) | [Index](README.md) | [3.3 — Régularisation >>](3.3-Regularisation.ipynb)
 
@@ -90834,8 +90864,8 @@ qui terminent le tableau.
 **Objectifs** : comparer les états et les trajectoires, puis étudier les schedules. **Prérequis** : gradients, tableaux et rétropropagation. **Durée** : 2–3 heures. [Version Python](3.2-Optimisateurs.ipynb).
 
 
-La première cellule de code restaure MathNet.Numerics 5.0, TorchSharp-cpu 0.107 et Python.NET, qui sert au vrai jeu de données sklearn. Installer scikit-learn avec `pip` dans l'environnement Python d'où Jupyter est lancé. Le [chargeur partagé](../../../Config/PythonNetLoader.cs) choisit le premier interpréteur du poste qui importe scikit-learn, environnement virtuel compris ; `PYTHONNET_PYDLL` reste prioritaire si elle est définie.
-",,,,,,,,ae5cf9da72a38ba7,,,,,,,,,,,,,,,
+Installer MathNet.Numerics 5.0, TorchSharp-cpu 0.107 et CPython avec scikit-learn. Définir `PYTHONNET_PYDLL`, et si nécessaire `PYTHONHOME` et `PYTHONPATH`. Python.NET sert au vrai jeu de données sklearn.
+",,,,,,,,110d4d3a28436f03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,a77d2693,markdown,fr,937b963b8b45e238,"***
 
 ## 1. Le problème visible : le même paysage, trois destins
@@ -90843,10 +90873,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CS
 Le terrain des trajectoires : la fonction de **Beale**, courbée en vallon étroit, minimum global
 en $(3, 0{,}5)$. Le rappel de [2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) y prend sa
 forme profonde : le learning rate influe sur la trajectoire et la convergence selon le paysage et le budget.",,,,,,,,937b963b8b45e238,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d095933b,code,fr,c92b7b4d24ea4265,"#r ""nuget: MathNet.Numerics, 5.0.0""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d095933b,code,fr,495c421b3c60c452,"#r ""nuget: MathNet.Numerics, 5.0.0""
 #r ""nuget: TorchSharp-cpu, 0.107.0""
 #r ""nuget: PythonNet, 3.1.0""
-#load ""../../../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -90862,8 +90891,15 @@ using Microsoft.DotNet.Interactive.Formatting;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 torch.set_num_threads(1);
-// CPython de Python.NET : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur du poste qui importe sklearn (voir PythonNetLoader.cs).
-if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
+if (!PythonEngine.IsInitialized)
+{
+    var dll = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
+    if (string.IsNullOrWhiteSpace(dll))
+        throw new Exception(""Définir PYTHONNET_PYDLL vers CPython"");
+    Runtime.PythonDLL = dll;
+    PythonEngine.Initialize();
+    PythonEngine.BeginAllowThreads();
+}
 
 using (Py.GIL())
 {
@@ -91063,7 +91099,7 @@ foreach (var(name, path)in cases)
 }
 
 AfficherSvg(new PlotSvg(Compose3(BealePlot(cases[0].Item1, new() { cases[0] }), BealePlot(cases[1].Item1, new() { cases[1] }), BealePlot(cases[2].Item1, new() { cases[2] }))));
-",,,,,,,,c92b7b4d24ea4265,,,,,,,,,,,,,,,
+",,,,,,,,495c421b3c60c452,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,ab9db28f,markdown,fr,41e607b8f792b225,"**Lecture.** Trois destins sur le même paysage : à .001, la bille rampe et reste à **1,498** du minimum après 400 pas ; à .01, elle descend jusqu'à **0,142** ; avec momentum à .01, elle s'emballe — la trajectoire **quitte le cadre** et le calcul devient non fini. Le problème que les optimiseurs de ce carnet attaquent est exactement là : **rendre le pas sûr sans le rendre minuscule**. Ces observations concernent ce départ et ce budget.
 ",,,,,,,,41e607b8f792b225,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,054c248e,markdown,fr,eb23641d81533d3e,"***
@@ -94970,63 +95006,3 @@ Le tableau apporte trois faits que les cellules précédentes ne montraient pas.
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,3eeb4814,markdown,fr,ce4c84322f09dcf5,"### Lecture du départage
 
 La ligne « meilleur mAP10 : retinanet » ne contredit pas la lecture de l’évaluation : les trois scores sont ex æquo à trois décimales, et le `max` de cette cellule les départage sur des valeurs non arrondies que rien ici n’affiche. Le nom retenu n’est donc pas un résultat, seulement le choix du modèle que la figure montre. Sur huit images de validation, ses détections (rouge, nombre annoté en haut à gauche de chaque vignette) sont superposées aux vérités-terrain (vert) — un cadre rouge qui recouvre un cadre vert est une détection bien posée, un cadre rouge sans objet ou un objet sans cadre rouge est une erreur. Localiser ces erreurs sur l’ensemble de validation est l’objet de l’exercice 3.",,,,,,,,ce4c84322f09dcf5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,d2e7545a,markdown,fr,ee7ca279d87b879d,"### Lecture du résultat : neuf scores, un maximum
-
-La sortie donne le couple retenu, son score moyen de validation croisée, l'accuracy du modèle refitté sur le test et les neuf moyennes de la grille. Trois points de lecture :
-
-- **Un score de validation croisée est une moyenne de cinq ajustements.** Chaque couple de la grille est ajusté cinq fois, sur quatre plis, puis évalué sur le cinquième ; la moyenne lisse la variance d'un seul découpage, sans l'annuler.
-- **La grille est discrète.** Le couple retenu est le meilleur des neuf essayés, pas l'optimum continu : un couple hors grille peut faire mieux, et deux couples de moyennes proches ne se distinguent pas par cette mesure seule.
-- **L'accuracy de test n'est pas un score de validation.** Le jeu de test n'a servi à aucun choix de la grille ; il mesure le modèle refitté avec le couple retenu, et c'est la seule ligne de la sortie qui ne vient pas de la validation croisée.
-
-L'exercice suivant ouvre la boîte noire : il refait à la main ce que `GridSearchCV` moyenne.",,,,,,,,ee7ca279d87b879d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,3afb496e,markdown,fr,4f738ca730514765,"### Exercice 3 — la validation croisée à la main
-
-L'exemple guidé délègue le découpage à `GridSearchCV`. Écrire `CvMoyenne(C, gamma, X, y, nPlis)` qui, **sans** `GridSearchCV` ni `cross_val_score`, ajuste un vrai `SVC` RBF sur chaque pli d'une validation croisée stratifiée à `nPlis` plis et retourne la moyenne des accuracies de validation.
-
-Le découpage se demande à `StratifiedKFold` par le pont, comme l'exemple guidé demande la grille ; l'ajustement de chaque pli passe par le vrai SVC. Le garde compare le résultat à `cross_val_score` sur quatre réglages, dont un à quatre plis.",,,,,,,,4f738ca730514765,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison-CSharp.ipynb,b0b8f677,code,fr,8318652c2db47b7c,"// Exercice 3 : la validation croisée à la main -- que moyenne GridSearchCV ?
-double? CvMoyenne(double C, double gamma, double[][] x, double[] y, int nPlis = 5)
-{
-    // TODO etudiant : ajuster un vrai SVC(kernel='rbf', C=C, gamma=gamma) sur chaque
-    // pli d'une validation croisée stratifiée à nPlis plis, puis retourner la moyenne
-    // des accuracies de validation. GridSearchCV et cross_val_score sont interdits ici.
-    // Indice : StratifiedKFold(n_splits=nPlis).split(...) côté Python donne les indices
-    // des plis ; transporter (x, y) et les indices par le pont, comme l'exemple guidé.
-    // Etape 1 : obtenir les découpages (apprentissage, validation) des nPlis plis.
-    // Etape 2 : pour chaque pli, ajuster le vrai SVC sur la partie apprentissage et
-    //           prédire la partie validation.
-    // Etape 3 : accuracy du pli, puis moyenne des nPlis accuracies.
-    return null;  // TODO etudiant
-}
-
-var reglagesCv = new[] { (C: .1, Gamma: .5, Plis: 5), (C: 1.0, Gamma: 2.0, Plis: 5), (C: 10.0, Gamma: 8.0, Plis: 5), (C: 1.0, Gamma: 2.0, Plis: 4) };
-var reponsesCv = reglagesCv.Select(r => CvMoyenne(r.C, r.Gamma, train, ytrain, r.Plis)).ToArray();
-if (reponsesCv.All(v => v == null))
-{
-    Console.WriteLine(""Exercice 3 à compléter."");
-}
-else if (reponsesCv.Any(v => v == null))
-{
-    Console.WriteLine(""Exercice 3 : à revoir"");
-}
-else
-{
-    bool ok = true;
-    for (int i = 0; i < reglagesCv.Length; i++)
-    {
-        var (cValue, gammaValue, plis) = reglagesCv[i];
-        double reference;
-        using (Py.GIL())
-        {
-            py.Set(""cv_c"", new PyFloat(cValue));
-            py.Set(""cv_gamma"", new PyFloat(gammaValue));
-            py.Set(""cv_plis"", new PyInt(plis));
-            py.Exec(""from sklearn.model_selection import StratifiedKFold, cross_val_score; cv_reference=float(cross_val_score(SVC(kernel='rbf',C=cv_c,gamma=cv_gamma),X_tr,y_tr,cv=StratifiedKFold(n_splits=cv_plis)).mean())"");
-            reference = py.Get(""cv_reference"").As<double>();
-        }
-
-        ok = ok && Math.Abs(reponsesCv[i].Value - reference) < 1e-10;
-    }
-
-    Console.WriteLine(ok ? ""Exercice 3 : correct"" : ""Exercice 3 : à revoir"");
-}",,,,,,,,8318652c2db47b7c,,,,,,,,,,,,,,,
