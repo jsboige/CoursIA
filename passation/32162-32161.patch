@@ -1,0 +1,2569 @@
+diff --git a/MyIA.AI.Notebooks/Sudoku/README.md b/MyIA.AI.Notebooks/Sudoku/README.md
+index f8c8f51fc..18c6aa7f7 100644
+--- a/MyIA.AI.Notebooks/Sudoku/README.md
++++ b/MyIA.AI.Notebooks/Sudoku/README.md
+@@ -181,7 +181,7 @@ Ces choix se retrouvent dans l'ordonnancement et l'allocation sous contraintes,
+ 
+ ### Comparaison statistique en Rust
+ 
+-[Sudoku-18b — Comparaison statistique en Rust](Sudoku-18b-Statistical-Comparison-Rust.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb) et la [version C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb). Les solveurs, le bootstrap et le test apparié de Wilcoxon sont réimplémentés à la main ; le noyau `rust` fournit le langage, `rand_chacha` les tirages aléatoires et `plotters` les figures. Le protocole est le même des trois côtés — huit puzzles, quinze répétitions agrégées, intervalle bootstrap, Wilcoxon apparié, taille d'effet, correction de Bonferroni — mais les moteurs aléatoires diffèrent (NumPy, RNG .NET, ChaCha8) : les grilles réellement mesurées ne sont pas les mêmes, donc les temps réalisés ne sont pas supposés identiques. Ce qui coïncide est le protocole et le verdict statistique, et l'organe [`scripts/notebook_tools/check_rust_conformance.py`](../../scripts/notebook_tools/check_rust_conformance.py) le vérifie mesure par mesure sur les sorties committées.
++[Sudoku-18b — Comparaison statistique en Rust](Sudoku-18b-Statistical-Comparison-Rust.ipynb) complète la [version Python](Sudoku-18b-Statistical-Comparison-Python.ipynb) et la [version C#](Sudoku-18b-Statistical-Comparison-CSharp.ipynb). Les solveurs, le bootstrap et le test apparié de Wilcoxon sont réimplémentés à la main ; le carnet n'utilise que la bibliothèque standard, avec un générateur pseudo-aléatoire SplitMix64 et des figures SVG écrits à la main. Le protocole est le même des trois côtés — huit puzzles, quinze répétitions agrégées, intervalle bootstrap, Wilcoxon apparié, taille d'effet, correction de Bonferroni — mais les moteurs aléatoires diffèrent (NumPy, RNG .NET, SplitMix64) : les grilles réellement mesurées ne sont pas les mêmes, donc les temps réalisés ne sont pas supposés identiques. Ce qui coïncide est le protocole et le verdict statistique, et l'organe [`scripts/notebook_tools/check_rust_conformance.py`](../../scripts/notebook_tools/check_rust_conformance.py) le vérifie mesure par mesure sur les sorties committées.
+ 
+ ## Installation — pratique, tous niveaux
+ 
+diff --git a/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb b/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+index 306bb6038..abda5fdae 100644
+--- a/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
++++ b/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+@@ -5,10 +5,10 @@
+    "id": "1ed81acf",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005439,
+-     "end_time": "2026-12-17T15:50:30.308172",
++     "duration": 0.004577,
++     "end_time": "2026-12-22T01:42:14.972450+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:30.302733",
++     "start_time": "2026-12-22T01:42:14.967873+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -27,9 +27,10 @@
+     "## Ce que le portage change (et ce qu'il ne change pas)\n",
+     "\n",
+     "- **L'unité de temps est la microseconde (µs)**, pas la milliseconde : le solveur naïf Rust résout un puzzle de 37 indices en quelques microsecondes, la milliseconde serait un arrondi. Tous les chiffres de ce carnet sont donc en µs.\n",
+-    "- **Le générateur de nombres pseudo-aléatoires est ChaCha8** (`rand_chacha`), et non l'algorithme de NumPy côté Python. **Les cases masquées diffèrent** : les huit puzzles d'ici ne sont pas les mêmes grilles que ceux du jumeau Python, et les quatre grilles par densité non plus. Les **conclusions méthodologiques** (variance, bootstrap, test apparié, correction de multiplicité) sont inchangées ; les **valeurs** et le classement par régime de difficulté ne sont pas supposés identiques.\n",
++    "- **Le carnet n'utilise que la bibliothèque standard** : aucune crate, aucune directive `:dep`.\n",
++    "- **Le générateur de nombres pseudo-aléatoires est SplitMix64**, écrit à la main, et non l'algorithme de NumPy côté Python. **Les cases masquées diffèrent** : les huit puzzles d'ici ne sont pas les mêmes grilles que ceux du jumeau Python, et les quatre grilles par densité non plus. Les **conclusions méthodologiques** (variance, bootstrap, test apparié, correction de multiplicité) sont inchangées ; les **valeurs** et le classement par régime de difficulté ne sont pas supposés identiques.\n",
+     "- **Le test de Wilcoxon signé est calculé par la loi EXACTE** — les 2⁸ répartitions de signes sont énumérées — au lieu de l'approximation de SciPy. La convention est identique (les différences nulles sont retirées avant le classement) et, sur huit paires de même signe, les deux côtés affichent la même borne minimale.\n",
+-    "- **Les figures sont des SVG produits par `plotters`**, tracés à la main (rectangles, axes, textes) ; le jumeau Python utilise Matplotlib.\n",
++    "- **Les figures sont des SVG écrits à la main** (lignes, rectangles, textes) et affichés comme images ; le jumeau Python utilise Matplotlib.\n",
+     "- **Les solveurs sont écrits from scratch**, comme côté Python : la comparaison porte sur les algorithmes, pas sur une bibliothèque tierce.\n",
+     "\n",
+     "**Objectifs** : mesurer le bruit et la variabilité entre puzzles ; distinguer le bootstrap du pool du bootstrap par puzzle ; comparer des médianes appariées, mesurer un effet et corriger les tests multiples.\n",
+@@ -52,10 +53,10 @@
+    "id": "5fd4c157",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005867,
+-     "end_time": "2026-12-17T15:50:30.319543",
++     "duration": 0.002488,
++     "end_time": "2026-12-22T01:42:14.977890+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:30.313676",
++     "start_time": "2026-12-22T01:42:14.975402+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -65,7 +66,7 @@
+     "\n",
+     "Commençons par un backtracking Sudoku naïf (on essaie 1-9 dans l'ordre, on récurse sur la première case vide). Il est **déterministe** : même puzzle, même chemin de recherche. Pourtant, mesurons son temps sur un seul puzzle, répété 30 fois.\n",
+     "\n",
+-    "La première cellule pose aussi tout l'environnement du carnet : les crates (`rand`, `rand_chacha`, `plotters`), la grille de référence, les trois solveurs auxiliaires (`case_valide`, `solve_naif`, `solution_valide`) et le générateur `make_puzzle`. Les cellules suivantes **réutilisent** ces helpers : c'est la pratique du carnet Rust déjà livré ([Sudoku-18-Comparison](./Sudoku-18-Comparison-Rust.ipynb)), où le noyau `evcxr` partage la portée de session d'une cellule à l'autre."
++    "La première cellule pose aussi tout l'environnement du carnet : le générateur pseudo-aléatoire, les fonctions de dessin SVG, la grille de référence, les fonctions `case_valide`, `solve_naif`, `solution_valide` et le générateur `make_puzzle`. Les cellules suivantes les **réutilisent** : le noyau `evcxr` partage la portée de session d'une cellule à l'autre."
+    ]
+   },
+   {
+@@ -74,16 +75,16 @@
+    "id": "2d8e9ecc",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:50:30.330807Z",
+-     "iopub.status.busy": "2026-12-17T15:50:30.330807Z",
+-     "iopub.status.idle": "2026-12-17T15:50:50.082983Z",
+-     "shell.execute_reply": "2026-12-17T15:50:50.082983Z"
++     "iopub.execute_input": "2026-12-22T01:42:14.984979Z",
++     "iopub.status.busy": "2026-12-22T01:42:14.984042Z",
++     "iopub.status.idle": "2026-12-22T01:42:17.644095Z",
++     "shell.execute_reply": "2026-12-22T01:42:17.643912Z"
+     },
+     "papermill": {
+-     "duration": 19.759218,
+-     "end_time": "2026-12-17T15:50:50.082983",
++     "duration": 2.663737,
++     "end_time": "2026-12-22T01:42:17.644197+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:30.323765",
++     "start_time": "2026-12-22T01:42:14.980460+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -100,21 +101,28 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  min=7.300 us  max=24.800 us  moyenne=10.163 us  ecart-type=3.064 us\n"
++      "  min=4.058 us  max=22.958 us  moyenne=5.218 us  ecart-type=3.868 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  coefficient de variation = 30 %\n"
++      "  coefficient de variation = 74 %\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  ratio max/min = 3.4x\n"
++      "  ratio max/min = 5.7x\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  effectifs des 15 classes : [27, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]\n"
+      ]
+     },
+     {
+@@ -140,65 +148,38 @@
+     },
+     {
+      "data": {
+-      "text/html": [
+-       "<div style=\"width:100%\"><svg width=\"760\" height=\"380\" viewBox=\"0 0 760 380\" xmlns=\"http://www.w3.org/2000/svg\">\n",
+-       "<rect x=\"0\" y=\"0\" width=\"760\" height=\"380\" opacity=\"1\" fill=\"#FFFFFF\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"70,320 740,320 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"70,60 70,320 \"/>\n",
+-       "<rect x=\"71\" y=\"60\" width=\"42\" height=\"260\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<text x=\"86\" y=\"44\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "8\n",
+-       "</text>\n",
+-       "<rect x=\"115\" y=\"93\" width=\"42\" height=\"227\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<text x=\"130\" y=\"77\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "7\n",
+-       "</text>\n",
+-       "<rect x=\"159\" y=\"93\" width=\"42\" height=\"227\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<text x=\"174\" y=\"77\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "7\n",
+-       "</text>\n",
+-       "<rect x=\"203\" y=\"125\" width=\"42\" height=\"195\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<text x=\"218\" y=\"109\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "6\n",
+-       "</text>\n",
+-       "<rect x=\"247\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"291\" y=\"288\" width=\"42\" height=\"32\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<text x=\"306\" y=\"272\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "1\n",
+-       "</text>\n",
+-       "<rect x=\"335\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"379\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"423\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"467\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"511\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"555\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"599\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"643\" y=\"320\" width=\"42\" height=\"0\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<rect x=\"687\" y=\"288\" width=\"42\" height=\"32\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<text x=\"702\" y=\"272\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "1\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#D62728\" stroke-width=\"1\" points=\"179,60 179,320 \"/>\n",
+-       "<text x=\"30\" y=\"20\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"11.290322580645162\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Bruit du systeme : 30 runs d&apos;un solveur deterministe sur 1 puzzle\n",
+-       "</text>\n",
+-       "<text x=\"550\" y=\"34\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "moyenne = 10.163 us\n",
+-       "</text>\n",
+-       "<text x=\"70\" y=\"330\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "min = 7.300 us\n",
+-       "</text>\n",
+-       "<text x=\"620\" y=\"330\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "max = 24.800 us\n",
+-       "</text>\n",
+-       "<text x=\"220\" y=\"352\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Temps d&apos;execution (us)\n",
+-       "</text>\n",
+-       "<text x=\"8\" y=\"54\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Nombre de runs (sur 30)\n",
+-       "</text>\n",
+-       "</svg>\n",
+-       "</div>"
++      "image/svg+xml": [
++       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" viewBox=\"0 0 760 380\">\n",
++       "<rect width=\"760\" height=\"380\" fill=\"#FFFFFF\"/>\n",
++       "<line x1=\"70\" y1=\"320\" x2=\"740\" y2=\"320\" stroke=\"#000000\"/>\n",
++       "<line x1=\"70\" y1=\"60\" x2=\"70\" y2=\"320\" stroke=\"#000000\"/>\n",
++       "<rect x=\"71\" y=\"60\" width=\"42\" height=\"260\" fill=\"#9ECAE1\"/>\n",
++       "<text x=\"86\" y=\"55\" font-family=\"sans-serif\" font-size=\"11\">27</text>\n",
++       "<rect x=\"115\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"159\" y=\"311\" width=\"42\" height=\"9\" fill=\"#9ECAE1\"/>\n",
++       "<text x=\"174\" y=\"306\" font-family=\"sans-serif\" font-size=\"11\">1</text>\n",
++       "<rect x=\"203\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"247\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"291\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"335\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"379\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"423\" y=\"311\" width=\"42\" height=\"9\" fill=\"#9ECAE1\"/>\n",
++       "<text x=\"438\" y=\"306\" font-family=\"sans-serif\" font-size=\"11\">1</text>\n",
++       "<rect x=\"467\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"511\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"555\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"599\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"643\" y=\"320\" width=\"42\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<rect x=\"687\" y=\"311\" width=\"42\" height=\"9\" fill=\"#9ECAE1\"/>\n",
++       "<text x=\"702\" y=\"306\" font-family=\"sans-serif\" font-size=\"11\">1</text>\n",
++       "<line x1=\"111\" y1=\"60\" x2=\"111\" y2=\"320\" stroke=\"#D62728\"/>\n",
++       "<text x=\"30\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\">Bruit du systeme : 30 runs d'un solveur deterministe sur 1 puzzle</text>\n",
++       "<text x=\"550\" y=\"45\" font-family=\"sans-serif\" font-size=\"11\">moyenne = 5.218 us</text>\n",
++       "<text x=\"70\" y=\"341\" font-family=\"sans-serif\" font-size=\"11\">min = 4.058 us</text>\n",
++       "<text x=\"620\" y=\"341\" font-family=\"sans-serif\" font-size=\"11\">max = 22.958 us</text>\n",
++       "<text x=\"220\" y=\"363\" font-family=\"sans-serif\" font-size=\"11\">Temps d'execution (us)</text>\n",
++       "<text x=\"8\" y=\"43\" font-family=\"sans-serif\" font-size=\"11\">Nombre de runs (sur 30)</text>\n",
++       "</svg>"
+       ]
+      },
+      "execution_count": 2,
+@@ -208,22 +189,76 @@
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 1 : le bruit du systeme.\n",
+-    "//  Spec : cellule 3 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
++    "//  Le bruit du systeme : 30 executions du meme solveur sur la meme grille.\n",
+     "//\n",
+-    "//  Les crates sont chargees ICI, une seule fois (comme dans le carnet Rust\n",
+-    "//  deja livre Sudoku-18-Comparison-Rust.ipynb) : evcxr recompile a chaque\n",
+-    "//  directive `:dep` ajoutee, donc on les regroupe dans la premiere cellule.\n",
++    "//  Bibliotheque standard seule : le generateur pseudo-aleatoire et les figures\n",
++    "//  SVG sont ecrits ici, et reutilises par les cellules suivantes.\n",
+     "// ============================================================================\n",
+-    ":dep rand = \"0.8\"\n",
+-    ":dep rand_chacha = \"0.3\"\n",
+-    ":dep plotters = { version = \"0.3\", features = [\"evcxr\", \"evcxr_bitmap\"] }\n",
+-    "\n",
+-    "use rand::seq::SliceRandom;\n",
+-    "use rand::SeedableRng;\n",
+-    "use rand_chacha::ChaCha8Rng;\n",
+     "use std::time::Instant;\n",
+     "\n",
++    "// Generateur pseudo-aleatoire SplitMix64 : un etat de 64 bits avance d'un pas\n",
++    "// constant, puis melange par deux multiplications. Meme graine, meme suite.\n",
++    "struct Alea(u64);\n",
++    "\n",
++    "impl Alea {\n",
++    "    fn suivant(&mut self) -> u64 {\n",
++    "        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);\n",
++    "        let mut z = self.0;\n",
++    "        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);\n",
++    "        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);\n",
++    "        z ^ (z >> 31)\n",
++    "    }\n",
++    "\n",
++    "    // Entier uniforme dans 0..n : on rejette la queue qui ne se divise pas par n.\n",
++    "    fn sous(&mut self, n: usize) -> usize {\n",
++    "        let n = n as u64;\n",
++    "        let limite = u64::MAX - u64::MAX % n;\n",
++    "        loop {\n",
++    "            let x = self.suivant();\n",
++    "            if x < limite {\n",
++    "                return (x % n) as usize;\n",
++    "            }\n",
++    "        }\n",
++    "    }\n",
++    "\n",
++    "    // Melange de Fisher-Yates.\n",
++    "    fn melanger<T>(&mut self, v: &mut [T]) {\n",
++    "        for i in (1..v.len()).rev() {\n",
++    "            let j = self.sous(i + 1);\n",
++    "            v.swap(i, j);\n",
++    "        }\n",
++    "    }\n",
++    "}\n",
++    "\n",
++    "// --- Dessin SVG a la main : une forme = une balise ---\n",
++    "fn ligne(x1: i32, y1: i32, x2: i32, y2: i32, couleur: &str) -> String {\n",
++    "    format!(\"<line x1=\\\"{x1}\\\" y1=\\\"{y1}\\\" x2=\\\"{x2}\\\" y2=\\\"{y2}\\\" stroke=\\\"{couleur}\\\"/>\\n\")\n",
++    "}\n",
++    "\n",
++    "fn rectangle(x0: i32, y0: i32, x1: i32, y1: i32, couleur: &str) -> String {\n",
++    "    format!(\n",
++    "        \"<rect x=\\\"{}\\\" y=\\\"{}\\\" width=\\\"{}\\\" height=\\\"{}\\\" fill=\\\"{}\\\"/>\\n\",\n",
++    "        x0.min(x1), y0.min(y1), (x1 - x0).abs(), (y1 - y0).abs(), couleur\n",
++    "    )\n",
++    "}\n",
++    "\n",
++    "// (x, y) est le coin haut gauche du texte.\n",
++    "fn texte(x: i32, y: i32, taille: u32, contenu: &str) -> String {\n",
++    "    format!(\n",
++    "        \"<text x=\\\"{x}\\\" y=\\\"{}\\\" font-family=\\\"sans-serif\\\" font-size=\\\"{taille}\\\">{contenu}</text>\\n\",\n",
++    "        y + taille as i32\n",
++    "    )\n",
++    "}\n",
++    "\n",
++    "// Entoure les formes d'un document SVG et le transmet au noyau evcxr, qui\n",
++    "// l'affiche comme une image.\n",
++    "fn afficher_svg(largeur: i32, hauteur: i32, formes: &str) {\n",
++    "    let svg = format!(\n",
++    "        \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"100%\\\" viewBox=\\\"0 0 {largeur} {hauteur}\\\">\\n<rect width=\\\"{largeur}\\\" height=\\\"{hauteur}\\\" fill=\\\"#FFFFFF\\\"/>\\n{formes}</svg>\"\n",
++    "    );\n",
++    "    println!(\"EVCXR_BEGIN_CONTENT image/svg+xml\\n{}\\nEVCXR_END_CONTENT\", svg);\n",
++    "}\n",
++    "\n",
+     "// Grille complete de reference : identique a la constante `_SOLUTION` du carnet\n",
+     "// Python. Les 81 cases sont remplies, on n'en garde que 37 (44 masquees).\n",
+     "const SOLUTION: [[u8; 9]; 9] = [\n",
+@@ -334,9 +369,9 @@
+     "// Python (autre generateur de nombres pseudo-aleatoires) : la difficulty reste\n",
+     "// comparable, les cases masquees ne sont pas les memes.\n",
+     "fn make_puzzle(seed: u64, k_remove: usize) -> [[u8; 9]; 9] {\n",
+-    "    let mut rng = ChaCha8Rng::seed_from_u64(seed);\n",
++    "    let mut alea = Alea(seed);\n",
+     "    let mut cases: Vec<usize> = (0..81).collect();\n",
+-    "    cases.shuffle(&mut rng);\n",
++    "    alea.melanger(&mut cases);\n",
+     "    let mut g = SOLUTION;\n",
+     "    for &m in cases.iter().take(k_remove) {\n",
+     "        g[m / 9][m % 9] = 0;\n",
+@@ -384,97 +419,49 @@
+     "    classes[k] += 1;\n",
+     "}\n",
+     "\n",
+-    "// Figure : la derniere expression de la cellule EST la figure (evcxr affiche\n",
+-    "// la valeur de la derniere expression).\n",
+-    "use plotters::evcxr::evcxr_figure;\n",
+-    "use plotters::prelude::*;\n",
+-    "\n",
+-    "let figure = evcxr_figure((760, 380), move |root| {\n",
+-    "        root.fill(&WHITE)?;\n",
+-    "        let font = (\"sans-serif\", 14).into_font();\n",
+-    "        let small = (\"sans-serif\", 11).into_font();\n",
+-    "\n",
+-    "        let (gauche, droite, haut, bas) = (70i32, 20, 60, 60);\n",
+-    "        let (largeur_zone, hauteur_zone) = (760 - gauche - droite, 380 - haut - bas);\n",
+-    "        let maxi = classes.iter().cloned().max().unwrap_or(1).max(1) as f64;\n",
+-    "\n",
+-    "        // Axes : ligne d'abscisse et ligne d'ordonnee\n",
+-    "        root.draw(&PathElement::new(\n",
+-    "            [(gauche, haut + hauteur_zone), (gauche + largeur_zone, haut + hauteur_zone)],\n",
+-    "            ShapeStyle::from(&BLACK),\n",
+-    "        ))?;\n",
+-    "        root.draw(&PathElement::new(\n",
+-    "            [(gauche, haut), (gauche, haut + hauteur_zone)],\n",
+-    "            ShapeStyle::from(&BLACK),\n",
+-    "        ))?;\n",
+-    "\n",
+-    "        // Barres de l'histogramme\n",
+-    "        let largeur_barre = largeur_zone / NB_CLASSES as i32;\n",
+-    "        for (i, &compte) in classes.iter().enumerate() {\n",
+-    "            let x0 = gauche + largeur_barre * i as i32 + 1;\n",
+-    "            let x1 = gauche + largeur_barre * (i as i32 + 1) - 1;\n",
+-    "            let hauteur = (hauteur_zone as f64 * (compte as f64 / maxi)) as i32;\n",
+-    "            let y = haut + hauteur_zone - hauteur;\n",
+-    "            root.draw(&Rectangle::new(\n",
+-    "                [(x0, y), (x1, haut + hauteur_zone)],\n",
+-    "                ShapeStyle::from(&RGBColor(0x9E, 0xCA, 0xE1)).filled(),\n",
+-    "            ))?;\n",
+-    "            if compte > 0 {\n",
+-    "                root.draw(&Text::new(\n",
+-    "                    format!(\"{}\", compte),\n",
+-    "                    ((x0 + x1) / 2 - 6, y - 16),\n",
+-    "                    small.clone(),\n",
+-    "                ))?;\n",
+-    "            }\n",
+-    "        }\n",
+-    "\n",
+-    "        // Trait vertical sur la moyenne\n",
+-    "        let x_moyenne = if max > min {\n",
+-    "            gauche + ((moyenne - min) / (max - min) * largeur_zone as f64) as i32\n",
+-    "        } else {\n",
+-    "            gauche\n",
+-    "        };\n",
+-    "        root.draw(&PathElement::new(\n",
+-    "            [(x_moyenne, haut), (x_moyenne, haut + hauteur_zone)],\n",
+-    "            ShapeStyle::from(&RGBColor(0xD6, 0x27, 0x28)).filled(),\n",
+-    "        ))?;\n",
+-    "\n",
+-    "        // Titres et legendes\n",
+-    "        root.draw(&Text::new(\n",
+-    "            \"Bruit du systeme : 30 runs d'un solveur deterministe sur 1 puzzle\".to_string(),\n",
+-    "            (30, 20),\n",
+-    "            font.clone(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&Text::new(\n",
+-    "            format!(\"moyenne = {:.3} us\", moyenne),\n",
+-    "            (gauche + largeur_zone - 190, haut - 26),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&Text::new(\n",
+-    "            format!(\"min = {:.3} us\", min),\n",
+-    "            (gauche, haut + hauteur_zone + 10),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&Text::new(\n",
+-    "            format!(\"max = {:.3} us\", max),\n",
+-    "            (gauche + largeur_zone - 120, haut + hauteur_zone + 10),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&Text::new(\n",
+-    "            \"Temps d'execution (us)\".to_string(),\n",
+-    "            (gauche + 150, haut + hauteur_zone + 32),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&Text::new(\"Nombre de runs (sur 30)\".to_string(), (8, haut - 6), small.clone()))?;\n",
+-    "        Ok(())\n",
+-    "    })\n",
+-    "    .style(\"width:100%\");\n",
+-    "\n",
++    "// --- Figure : histogramme des 30 temps ---\n",
++    "assert_eq!(classes.iter().sum::<u32>() as usize, temps_us.len());\n",
++    "println!(\"  effectifs des {} classes : {:?}\", NB_CLASSES, classes);\n",
+     "println!(\"\\nLecture : meme en deterministe, le temps varie d'un facteur non negligeable.\");\n",
+     "println!(\"Un seul chronometrage n'est PAS une mesure fiable.\");\n",
+     "\n",
+-    "// La figure est la derniere expression de la cellule : evcxr l'affiche.\n",
+-    "figure"
++    "{\n",
++    "    let (gauche, droite, haut, bas) = (70i32, 20, 60, 60);\n",
++    "    let (largeur_zone, hauteur_zone) = (760 - gauche - droite, 380 - haut - bas);\n",
++    "    let pied = haut + hauteur_zone;\n",
++    "    let maxi = classes.iter().cloned().max().unwrap_or(1).max(1) as f64;\n",
++    "    let mut f = String::new();\n",
++    "\n",
++    "    f += &ligne(gauche, pied, gauche + largeur_zone, pied, \"#000000\");\n",
++    "    f += &ligne(gauche, haut, gauche, pied, \"#000000\");\n",
++    "\n",
++    "    let largeur_barre = largeur_zone / NB_CLASSES as i32;\n",
++    "    for (i, &compte) in classes.iter().enumerate() {\n",
++    "        let x0 = gauche + largeur_barre * i as i32 + 1;\n",
++    "        let x1 = gauche + largeur_barre * (i as i32 + 1) - 1;\n",
++    "        let y = pied - (hauteur_zone as f64 * (compte as f64 / maxi)) as i32;\n",
++    "        f += &rectangle(x0, y, x1, pied, \"#9ECAE1\");\n",
++    "        if compte > 0 {\n",
++    "            f += &texte((x0 + x1) / 2 - 6, y - 16, 11, &compte.to_string());\n",
++    "        }\n",
++    "    }\n",
++    "\n",
++    "    // Trait vertical sur la moyenne\n",
++    "    let x_moyenne = if max > min {\n",
++    "        gauche + ((moyenne - min) / (max - min) * largeur_zone as f64) as i32\n",
++    "    } else {\n",
++    "        gauche\n",
++    "    };\n",
++    "    f += &ligne(x_moyenne, haut, x_moyenne, pied, \"#D62728\");\n",
++    "\n",
++    "    f += &texte(30, 14, 14, \"Bruit du systeme : 30 runs d'un solveur deterministe sur 1 puzzle\");\n",
++    "    f += &texte(gauche + largeur_zone - 190, haut - 26, 11, &format!(\"moyenne = {:.3} us\", moyenne));\n",
++    "    f += &texte(gauche, pied + 10, 11, &format!(\"min = {:.3} us\", min));\n",
++    "    f += &texte(gauche + largeur_zone - 120, pied + 10, 11, &format!(\"max = {:.3} us\", max));\n",
++    "    f += &texte(gauche + 150, pied + 32, 11, \"Temps d'execution (us)\");\n",
++    "    f += &texte(8, haut - 28, 11, \"Nombre de runs (sur 30)\");\n",
++    "    afficher_svg(760, 380, &f);\n",
++    "};"
+    ]
+   },
+   {
+@@ -482,10 +469,10 @@
+    "id": "2cf1d264",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005902,
+-     "end_time": "2026-12-17T15:50:50.095452",
++     "duration": 0.003061,
++     "end_time": "2026-12-22T01:42:17.650414+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:50.089550",
++     "start_time": "2026-12-22T01:42:17.647353+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -503,10 +490,10 @@
+    "id": "8af73e0d",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.007121,
+-     "end_time": "2026-12-17T15:50:50.108783",
++     "duration": 0.002845,
++     "end_time": "2026-12-22T01:42:17.656199+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:50.101662",
++     "start_time": "2026-12-22T01:42:17.653354+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -518,7 +505,7 @@
+     "\n",
+     "La graine détermine les positions retirées, pas une classe de difficulté : les solutions peuvent être multiples et les trajets du solveur dépendent des positions conservées. Les répétitions servent à distinguer l'effet de la grille du bruit des chronomètres.\n",
+     "\n",
+-    "**Différence assumée avec le jumeau Python** : le mélange des cases vient de ChaCha8, pas de NumPy. Les huit grilles mesurées ici ne sont donc pas celles du jumeau Python, et la dispersion *entre* puzzles affichée plus bas n'est pas censée lui ressembler. C'est le protocole (agrégation, bootstrap, test apparié) qui est porté d'un côté à l'autre, pas les valeurs."
++    "**Différence assumée avec le jumeau Python** : le mélange des cases vient de SplitMix64, pas de NumPy. Les huit grilles mesurées ici ne sont donc pas celles du jumeau Python, et la dispersion *entre* puzzles affichée plus bas n'est pas censée lui ressembler. C'est le protocole (agrégation, bootstrap, test apparié) qui est porté d'un côté à l'autre, pas les valeurs."
+    ]
+   },
+   {
+@@ -527,16 +514,16 @@
+    "id": "fa78b7cd",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:50:50.120729Z",
+-     "iopub.status.busy": "2026-12-17T15:50:50.120729Z",
+-     "iopub.status.idle": "2026-12-17T15:50:52.166884Z",
+-     "shell.execute_reply": "2026-12-17T15:50:52.165487Z"
++     "iopub.execute_input": "2026-12-22T01:42:17.666277Z",
++     "iopub.status.busy": "2026-12-22T01:42:17.666074Z",
++     "iopub.status.idle": "2026-12-22T01:42:18.741011Z",
++     "shell.execute_reply": "2026-12-22T01:42:18.737439Z"
+     },
+     "papermill": {
+-     "duration": 2.052428,
+-     "end_time": "2026-12-17T15:50:52.167409",
++     "duration": 1.082253,
++     "end_time": "2026-12-22T01:42:18.741147+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:50.114981",
++     "start_time": "2026-12-22T01:42:17.658894+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -553,56 +540,56 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P1           16.100           17.660               1.10\n"
++      "      P1            4.480            5.404               1.21\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P2            2.500            2.980               1.19\n"
++      "      P2            3.300            4.335               1.31\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P3            4.600            5.527               1.20\n"
++      "      P3            3.065            9.049               2.95\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P4            3.900            4.640               1.19\n"
++      "      P4            9.700           11.662               1.20\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P5            2.500            2.913               1.17\n"
++      "      P5            1.950            2.359               1.21\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P6            1.800            2.167               1.20\n"
++      "      P6            1.553            1.897               1.22\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P7           32.000           34.927               1.09\n"
++      "      P7            1.001            1.182               1.18\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "      P8            4.900            5.947               1.21\n"
++      "      P8            3.901            4.730               1.21\n"
+      ]
+     },
+     {
+@@ -623,7 +610,7 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  mediane=4.600 us  moyenne=9.595 us\n"
++      "  mediane=3.550 us  moyenne=5.077 us\n"
+      ]
+     },
+     {
+@@ -633,100 +620,144 @@
+       "  Comparer moyenne et mediane aide a lire le melange de temps observe.\n"
+      ]
+     },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Valeurs tracees par les boites (us) :\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  Puzzle        min         Q1         Q3        max\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P1      4.468      4.473      4.541     15.336\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P2      3.248      3.257      4.575     11.990\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P3      2.604      2.608      4.135     60.088\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P4      9.677      9.681      9.877     31.937\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P5      1.942      1.946      2.000      6.901\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P6      1.548      1.550      1.570      5.880\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P7      1.000      1.001      1.027      3.340\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "      P8      3.866      3.879      3.970     13.553\n"
++     ]
++    },
+     {
+      "data": {
+-      "text/html": [
+-       "<div style=\"width:100%\"><svg width=\"900\" height=\"420\" viewBox=\"0 0 900 420\" xmlns=\"http://www.w3.org/2000/svg\">\n",
+-       "<rect x=\"0\" y=\"0\" width=\"900\" height=\"420\" opacity=\"1\" fill=\"#FFFFFF\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"90,350 870,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"90,70 90,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,350 90,350 \"/>\n",
+-       "<text x=\"28\" y=\"343\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "0\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,280 90,280 \"/>\n",
+-       "<text x=\"28\" y=\"273\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "17\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,210 90,210 \"/>\n",
+-       "<text x=\"28\" y=\"203\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "34\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,140 90,140 \"/>\n",
+-       "<text x=\"28\" y=\"133\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "51\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,70 90,70 \"/>\n",
+-       "<text x=\"28\" y=\"63\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "68\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"138,291 138,219 \"/>\n",
+-       "<rect x=\"114\" y=\"277\" width=\"48\" height=\"11\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"114,284 162,284 \"/>\n",
+-       "<rect x=\"133\" y=\"273\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"128\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P1\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"236,341 236,324 \"/>\n",
+-       "<rect x=\"212\" y=\"338\" width=\"48\" height=\"3\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"212,340 260,340 \"/>\n",
+-       "<rect x=\"231\" y=\"333\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"226\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P2\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"333,333 333,302 \"/>\n",
+-       "<rect x=\"309\" y=\"328\" width=\"48\" height=\"5\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"309,332 357,332 \"/>\n",
+-       "<rect x=\"328\" y=\"323\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"323\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P3\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"431,335 431,308 \"/>\n",
+-       "<rect x=\"407\" y=\"332\" width=\"48\" height=\"3\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"407,334 455,334 \"/>\n",
+-       "<rect x=\"426\" y=\"326\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"421\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P4\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"528,341 528,327 \"/>\n",
+-       "<rect x=\"504\" y=\"339\" width=\"48\" height=\"2\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"504,340 552,340 \"/>\n",
+-       "<rect x=\"523\" y=\"334\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"518\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P5\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"626,344 626,333 \"/>\n",
+-       "<rect x=\"602\" y=\"342\" width=\"48\" height=\"1\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"602,343 650,343 \"/>\n",
+-       "<rect x=\"621\" y=\"337\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"616\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P6\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"723,221 723,107 \"/>\n",
+-       "<rect x=\"699\" y=\"210\" width=\"48\" height=\"11\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"699,219 747,219 \"/>\n",
+-       "<rect x=\"718\" y=\"202\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"713\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P7\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"821,331 821,296 \"/>\n",
+-       "<rect x=\"797\" y=\"327\" width=\"48\" height=\"4\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"797,330 845,330 \"/>\n",
+-       "<rect x=\"816\" y=\"321\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"811\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "P8\n",
+-       "</text>\n",
+-       "<text x=\"30\" y=\"20\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"11.290322580645162\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Variance inter-puzzles : 8 puzzles de 37 clues (carre rouge = moyenne)\n",
+-       "</text>\n",
+-       "<text x=\"30\" y=\"42\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Meme nombre d&apos;indices, structures differentes\n",
+-       "</text>\n",
+-       "<text x=\"410\" y=\"384\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Temps d&apos;execution (us)\n",
+-       "</text>\n",
+-       "</svg>\n",
+-       "</div>"
++      "image/svg+xml": [
++       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" viewBox=\"0 0 900 420\">\n",
++       "<rect width=\"900\" height=\"420\" fill=\"#FFFFFF\"/>\n",
++       "<line x1=\"90\" y1=\"350\" x2=\"870\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<line x1=\"90\" y1=\"70\" x2=\"90\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<line x1=\"84\" y1=\"350\" x2=\"90\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<text x=\"28\" y=\"354\" font-family=\"sans-serif\" font-size=\"11\">0</text>\n",
++       "<line x1=\"84\" y1=\"280\" x2=\"90\" y2=\"280\" stroke=\"#000000\"/>\n",
++       "<text x=\"28\" y=\"284\" font-family=\"sans-serif\" font-size=\"11\">17</text>\n",
++       "<line x1=\"84\" y1=\"210\" x2=\"90\" y2=\"210\" stroke=\"#000000\"/>\n",
++       "<text x=\"28\" y=\"214\" font-family=\"sans-serif\" font-size=\"11\">35</text>\n",
++       "<line x1=\"84\" y1=\"140\" x2=\"90\" y2=\"140\" stroke=\"#000000\"/>\n",
++       "<text x=\"28\" y=\"144\" font-family=\"sans-serif\" font-size=\"11\">52</text>\n",
++       "<line x1=\"84\" y1=\"70\" x2=\"90\" y2=\"70\" stroke=\"#000000\"/>\n",
++       "<text x=\"28\" y=\"74\" font-family=\"sans-serif\" font-size=\"11\">69</text>\n",
++       "<line x1=\"138\" y1=\"332\" x2=\"138\" y2=\"288\" stroke=\"#000000\"/>\n",
++       "<rect x=\"114\" y=\"332\" width=\"48\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"114\" y1=\"332\" x2=\"162\" y2=\"332\" stroke=\"#000000\"/>\n",
++       "<rect x=\"133\" y=\"324\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"128\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P1</text>\n",
++       "<line x1=\"236\" y1=\"337\" x2=\"236\" y2=\"302\" stroke=\"#000000\"/>\n",
++       "<rect x=\"212\" y=\"332\" width=\"48\" height=\"5\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"212\" y1=\"337\" x2=\"260\" y2=\"337\" stroke=\"#000000\"/>\n",
++       "<rect x=\"231\" y=\"328\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"226\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P2</text>\n",
++       "<line x1=\"333\" y1=\"340\" x2=\"333\" y2=\"107\" stroke=\"#000000\"/>\n",
++       "<rect x=\"309\" y=\"334\" width=\"48\" height=\"6\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"309\" y1=\"338\" x2=\"357\" y2=\"338\" stroke=\"#000000\"/>\n",
++       "<rect x=\"328\" y=\"309\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"323\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P3</text>\n",
++       "<line x1=\"431\" y1=\"311\" x2=\"431\" y2=\"221\" stroke=\"#000000\"/>\n",
++       "<rect x=\"407\" y=\"310\" width=\"48\" height=\"1\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"407\" y1=\"311\" x2=\"455\" y2=\"311\" stroke=\"#000000\"/>\n",
++       "<rect x=\"426\" y=\"298\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"421\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P4</text>\n",
++       "<line x1=\"528\" y1=\"343\" x2=\"528\" y2=\"323\" stroke=\"#000000\"/>\n",
++       "<rect x=\"504\" y=\"342\" width=\"48\" height=\"1\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"504\" y1=\"343\" x2=\"552\" y2=\"343\" stroke=\"#000000\"/>\n",
++       "<rect x=\"523\" y=\"336\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"518\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P5</text>\n",
++       "<line x1=\"626\" y1=\"344\" x2=\"626\" y2=\"327\" stroke=\"#000000\"/>\n",
++       "<rect x=\"602\" y=\"344\" width=\"48\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"602\" y1=\"344\" x2=\"650\" y2=\"344\" stroke=\"#000000\"/>\n",
++       "<rect x=\"621\" y=\"338\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"616\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P6</text>\n",
++       "<line x1=\"723\" y1=\"346\" x2=\"723\" y2=\"337\" stroke=\"#000000\"/>\n",
++       "<rect x=\"699\" y=\"346\" width=\"48\" height=\"0\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"699\" y1=\"346\" x2=\"747\" y2=\"346\" stroke=\"#000000\"/>\n",
++       "<rect x=\"718\" y=\"341\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"713\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P7</text>\n",
++       "<line x1=\"821\" y1=\"335\" x2=\"821\" y2=\"296\" stroke=\"#000000\"/>\n",
++       "<rect x=\"797\" y=\"334\" width=\"48\" height=\"1\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"797\" y1=\"335\" x2=\"845\" y2=\"335\" stroke=\"#000000\"/>\n",
++       "<rect x=\"816\" y=\"326\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"811\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">P8</text>\n",
++       "<text x=\"30\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\">Variance inter-puzzles : 8 puzzles de 37 indices (carre rouge = moyenne)</text>\n",
++       "<text x=\"30\" y=\"51\" font-family=\"sans-serif\" font-size=\"11\">Meme nombre d'indices, structures differentes</text>\n",
++       "<text x=\"8\" y=\"61\" font-family=\"sans-serif\" font-size=\"11\">Temps d'execution (us)</text>\n",
++       "</svg>"
+       ]
+      },
+      "execution_count": 3,
+@@ -736,16 +767,10 @@
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 2 : la variance inter-puzzles.\n",
+-    "//  Spec : cellule 6 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
+-    "//\n",
+-    "//  Cette cellule REUTILISE les helpers de la cellule 1 (make_puzzle,\n",
+-    "//  solve_naif, solution_valide) : le carnet Rust deja livre\n",
+-    "//  Sudoku-18-Comparison-Rust.ipynb procede de meme (les helpers sont poses\n",
+-    "//  une fois, les cellules suivantes mesurent).\n",
+-    "//\n",
+-    "//  Les chrono sont en MICROsecondes (Rust est plus rapide que Python) ; le\n",
+-    "//  carnet Python exprime les siens en millisecondes.\n",
++    "//  La variance inter-puzzles. Cette cellule reutilise make_puzzle, solve_naif,\n",
++    "//  solution_valide et les fonctions de dessin definies plus haut.\n",
++    "//  Les chronos sont en MICROsecondes (le carnet Python exprime les siens en\n",
++    "//  millisecondes).\n",
+     "// ============================================================================\n",
+     "\n",
+     "// Nombre de repetitions par puzzle (comme le carnet Python).\n",
+@@ -831,108 +856,47 @@
+     "    .map(|t| t.iter().sum::<f64>() / t.len() as f64)\n",
+     "    .collect();\n",
+     "\n",
+-    "let figure = plotters::evcxr::evcxr_figure((900, 420), move |root| {\n",
+-    "    root.fill(&plotters::prelude::WHITE)?;\n",
+-    "    let font = plotters::prelude::IntoFont::into_font((\"sans-serif\", 14));\n",
+-    "    let small = plotters::prelude::IntoFont::into_font((\"sans-serif\", 11));\n",
++    "println!(\"\\nValeurs tracees par les boites (us) :\");\n",
++    "println!(\"{:>8} {:>10} {:>10} {:>10} {:>10}\", \"Puzzle\", \"min\", \"Q1\", \"Q3\", \"max\");\n",
++    "for (i, s) in stats.iter().enumerate() {\n",
++    "    assert!(s.windows(2).all(|w| w[0] <= w[1]));\n",
++    "    println!(\"{:>8} {:>10.3} {:>10.3} {:>10.3} {:>10.3}\", format!(\"P{}\", i + 1), s[0], s[1], s[3], s[4]);\n",
++    "}\n",
+     "\n",
++    "{\n",
+     "    let (gauche, droite, haut, bas) = (90i32, 30, 70, 70);\n",
+     "    let (largeur_zone, hauteur_zone) = (900 - gauche - droite, 420 - haut - bas);\n",
+-    "    let mut y_max = 0.0f64;\n",
+-    "    for s in stats.iter() {\n",
+-    "        if s[4] > y_max {\n",
+-    "            y_max = s[4];\n",
+-    "        }\n",
+-    "    }\n",
+-    "    y_max *= 1.15;\n",
+-    "    let vers_y = move |v: f64| -> i32 { haut + hauteur_zone - (v / y_max * hauteur_zone as f64) as i32 };\n",
+-    "\n",
+-    "    // Axes\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [\n",
+-    "            (gauche, haut + hauteur_zone),\n",
+-    "            (gauche + largeur_zone, haut + hauteur_zone),\n",
+-    "        ],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(gauche, haut), (gauche, haut + hauteur_zone)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
+-    "\n",
+-    "    // Graduations de l'axe des ordonnees\n",
++    "    let pied = haut + hauteur_zone;\n",
++    "    let y_max = stats.iter().map(|s| s[4]).fold(0.0f64, f64::max) * 1.15;\n",
++    "    let vers_y = |v: f64| -> i32 { pied - (v / y_max * hauteur_zone as f64) as i32 };\n",
++    "    let mut f = String::new();\n",
++    "\n",
++    "    f += &ligne(gauche, pied, gauche + largeur_zone, pied, \"#000000\");\n",
++    "    f += &ligne(gauche, haut, gauche, pied, \"#000000\");\n",
+     "    for k in 0..5 {\n",
+     "        let v = y_max * k as f64 / 4.0;\n",
+     "        let y = vers_y(v);\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(gauche - 6, y), (gauche, y)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "        ))?;\n",
+-    "        root.draw(&plotters::prelude::Text::new(\n",
+-    "            format!(\"{:.0}\", v),\n",
+-    "            (gauche - 62, y - 7),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
++    "        f += &ligne(gauche - 6, y, gauche, y, \"#000000\");\n",
++    "        f += &texte(gauche - 62, y - 7, 11, &format!(\"{:.0}\", v));\n",
+     "    }\n",
+     "\n",
+-    "    // Une boite par puzzle\n",
+     "    let pas = largeur_zone as f64 / 8.0;\n",
+     "    for i in 0..8usize {\n",
+     "        let s = stats[i];\n",
+-    "        let moyenne = moyennes[i];\n",
+     "        let x = gauche + (pas * (i as f64 + 0.5)) as i32;\n",
+-    "\n",
+-    "        // Moustache : min -> max\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(x, vers_y(s[0])), (x, vers_y(s[4]))],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "        ))?;\n",
+-    "        // Boite : Q1 -> Q3\n",
+-    "        root.draw(&plotters::prelude::Rectangle::new(\n",
+-    "            [(x - 24, vers_y(s[3])), (x + 24, vers_y(s[1]))],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::RGBColor(0x9E, 0xCA, 0xE1)).filled(),\n",
+-    "        ))?;\n",
+-    "        // Mediane\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(x - 24, vers_y(s[2])), (x + 24, vers_y(s[2]))],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "        ))?;\n",
+-    "        // Moyenne : carre rouge\n",
+-    "        let ym = vers_y(moyenne);\n",
+-    "        root.draw(&plotters::prelude::Rectangle::new(\n",
+-    "            [(x - 5, ym - 5), (x + 5, ym + 5)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::RGBColor(0xD6, 0x27, 0x28)).filled(),\n",
+-    "        ))?;\n",
+-    "        // Etiquette\n",
+-    "        root.draw(&plotters::prelude::Text::new(\n",
+-    "            format!(\"P{}\", i + 1),\n",
+-    "            (x - 10, haut + hauteur_zone + 12),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
++    "        f += &ligne(x, vers_y(s[0]), x, vers_y(s[4]), \"#000000\");\n",
++    "        f += &rectangle(x - 24, vers_y(s[3]), x + 24, vers_y(s[1]), \"#9ECAE1\");\n",
++    "        f += &ligne(x - 24, vers_y(s[2]), x + 24, vers_y(s[2]), \"#000000\");\n",
++    "        let ym = vers_y(moyennes[i]);\n",
++    "        f += &rectangle(x - 5, ym - 5, x + 5, ym + 5, \"#D62728\");\n",
++    "        f += &texte(x - 10, pied + 12, 11, &format!(\"P{}\", i + 1));\n",
+     "    }\n",
+     "\n",
+-    "    // Titres\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Variance inter-puzzles : 8 puzzles de 37 clues (carre rouge = moyenne)\".to_string(),\n",
+-    "        (30, 20),\n",
+-    "        font.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Meme nombre d'indices, structures differentes\".to_string(),\n",
+-    "        (30, 42),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Temps d'execution (us)\".to_string(),\n",
+-    "        (gauche + 320, haut + hauteur_zone + 34),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    Ok(())\n",
+-    "})\n",
+-    ".style(\"width:100%\");\n",
+-    "\n",
+-    "// La figure est la derniere expression de la cellule : evcxr l'affiche.\n",
+-    "figure"
++    "    f += &texte(30, 14, 14, \"Variance inter-puzzles : 8 puzzles de 37 indices (carre rouge = moyenne)\");\n",
++    "    f += &texte(30, 40, 11, \"Meme nombre d'indices, structures differentes\");\n",
++    "    f += &texte(8, haut - 20, 11, \"Temps d'execution (us)\");\n",
++    "    afficher_svg(900, 420, &f);\n",
++    "};"
+    ]
+   },
+   {
+@@ -940,10 +904,10 @@
+    "id": "64ffc3ee",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00677,
+-     "end_time": "2026-12-17T15:50:52.182297",
++     "duration": 0.003654,
++     "end_time": "2026-12-22T01:42:18.748604+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:52.175527",
++     "start_time": "2026-12-22T01:42:18.744950+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -961,10 +925,10 @@
+    "id": "da3b533a",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.007004,
+-     "end_time": "2026-12-17T15:50:52.197511",
++     "duration": 0.003995,
++     "end_time": "2026-12-22T01:42:18.757574+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:52.190507",
++     "start_time": "2026-12-22T01:42:18.753579+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -974,7 +938,7 @@
+     "\n",
+     "On rééchantillonne avec remise les 120 chronos observés et on calcule 5 000 moyennes. Cet intervalle percentile du pool observé rééchantillonne les 120 temps comme s'ils étaient indépendants et fait varier les poids des puzzles malgré les 15 répétitions fixes. Il illustre la pseudo-réplication et ne certifie pas un intervalle de population de puzzles. En comparaison, on rééchantillonne aussi les huit médianes par puzzle : leur moyenne est un estimand distinct, dont l'interprétation dépend du plan de sélection des puzzles.\n",
+     "\n",
+-    "Côté Rust, le rééchantillonnage tire ses indices dans un `ChaCha8Rng` **de graine fixe** (42 pour le pool, 43 pour les médianes, 7 pour les sous-échantillons) : la partie aléatoire du bootstrap est donc reproductible, contrairement aux temps mesurés qui, eux, changent à chaque exécution (le noyau `evcxr` signale cette dérive par un commentaire `kernel-drift` dans la cellule)."
++    "Côté Rust, le rééchantillonnage tire ses indices d'un générateur SplitMix64 **de graine fixe** (42 pour le pool, 43 pour les médianes, 7 pour les sous-échantillons) : la partie aléatoire du bootstrap est donc reproductible, contrairement aux temps mesurés qui, eux, changent à chaque exécution (le noyau `evcxr` signale cette dérive par un commentaire `kernel-drift` dans la cellule)."
+    ]
+   },
+   {
+@@ -983,16 +947,16 @@
+    "id": "2fe4abec",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:50:52.214132Z",
+-     "iopub.status.busy": "2026-12-17T15:50:52.213628Z",
+-     "iopub.status.idle": "2026-12-17T15:50:54.626319Z",
+-     "shell.execute_reply": "2026-12-17T15:50:54.624572Z"
++     "iopub.execute_input": "2026-12-22T01:42:18.768037Z",
++     "iopub.status.busy": "2026-12-22T01:42:18.767728Z",
++     "iopub.status.idle": "2026-12-22T01:42:19.932486Z",
++     "shell.execute_reply": "2026-12-22T01:42:19.929547Z"
+     },
+     "papermill": {
+-     "duration": 2.420884,
+-     "end_time": "2026-12-17T15:50:54.626319",
++     "duration": 1.171087,
++     "end_time": "2026-12-22T01:42:19.932575+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:52.205435",
++     "start_time": "2026-12-22T01:42:18.761488+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1002,70 +966,119 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Temps moyen naif = 9.595 us\n"
++      "Temps moyen naif = 5.077 us\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Intervalle percentile du pool (95 %, 5000 tirages) = [3.985, 6.433] us\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Largeur de l'intervalle du pool = 2.448 us (soit 48 % de la moyenne)\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Moyenne des huit medianes par puzzle = 3.619 us ; intervalle percentile par puzzle = [2.122, 5.510] us\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  taille   5 : largeur percentile 95 % = 15.868 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Intervalle percentile du pool (95 %, 5000 tirages) = [7.743, 11.639] us\n"
++      "  taille  10 : largeur percentile 95 % = 5.334 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Largeur de l'intervalle du pool = 3.896 us (soit 41 % de la moyenne)\n"
++      "  taille  20 : largeur percentile 95 % = 3.735 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Moyenne des huit medianes par puzzle = 8.537 us ; intervalle percentile par puzzle = [3.062, 16.000] us\n"
++      "  taille  40 : largeur percentile 95 % = 2.003 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  taille   5 : largeur percentile 95 % = 0.880 us\n"
++      "  taille  80 : largeur percentile 95 % = 3.005 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  taille  10 : largeur percentile 95 % = 9.380 us\n"
++      "  taille 120 : largeur percentile 95 % = 2.730 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  taille  20 : largeur percentile 95 % = 6.810 us\n"
++      "\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Histogramme des 5000 moyennes, de 3.340 a 8.552 us, effectifs des 50 classes :\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  taille  40 : largeur percentile 95 % = 7.109 us\n"
++      "  [2, 2, 10, 18, 30, 44, 91, 108, 152, 181]\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  taille  80 : largeur percentile 95 % = 4.399 us\n"
++      "  [232, 249, 339, 307, 360, 304, 309, 312, 298, 260]\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  taille 120 : largeur percentile 95 % = 4.086 us\n"
++      "  [225, 216, 186, 148, 132, 110, 86, 79, 51, 45]\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  [34, 22, 15, 15, 6, 5, 5, 5, 3, 2]\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  [1, 0, 0, 0, 0, 0, 0, 0, 0, 1]\n"
+      ]
+     },
+     {
+@@ -1084,121 +1097,93 @@
+     },
+     {
+      "data": {
+-      "text/html": [
+-       "<div style=\"width:100%\"><svg width=\"940\" height=\"420\" viewBox=\"0 0 940 420\" xmlns=\"http://www.w3.org/2000/svg\">\n",
+-       "<rect x=\"0\" y=\"0\" width=\"940\" height=\"420\" opacity=\"1\" fill=\"#FFFFFF\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"70,350 450,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"70,70 70,350 \"/>\n",
+-       "<rect x=\"71\" y=\"348\" width=\"5\" height=\"2\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"78\" y=\"349\" width=\"5\" height=\"1\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"85\" y=\"350\" width=\"5\" height=\"0\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"92\" y=\"349\" width=\"5\" height=\"1\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"99\" y=\"344\" width=\"5\" height=\"6\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"106\" y=\"342\" width=\"5\" height=\"8\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"113\" y=\"345\" width=\"5\" height=\"5\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"120\" y=\"330\" width=\"5\" height=\"20\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"127\" y=\"321\" width=\"5\" height=\"29\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"134\" y=\"309\" width=\"5\" height=\"41\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"141\" y=\"278\" width=\"5\" height=\"72\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"148\" y=\"278\" width=\"5\" height=\"72\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"155\" y=\"261\" width=\"5\" height=\"89\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"162\" y=\"253\" width=\"5\" height=\"97\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"169\" y=\"226\" width=\"5\" height=\"124\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"176\" y=\"191\" width=\"5\" height=\"159\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"183\" y=\"173\" width=\"5\" height=\"177\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"190\" y=\"128\" width=\"5\" height=\"222\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"197\" y=\"125\" width=\"5\" height=\"225\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"204\" y=\"83\" width=\"5\" height=\"267\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"211\" y=\"82\" width=\"5\" height=\"268\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"218\" y=\"74\" width=\"5\" height=\"276\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"225\" y=\"70\" width=\"5\" height=\"280\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"232\" y=\"75\" width=\"5\" height=\"275\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"239\" y=\"83\" width=\"5\" height=\"267\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"246\" y=\"88\" width=\"5\" height=\"262\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"253\" y=\"98\" width=\"5\" height=\"252\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"260\" y=\"141\" width=\"5\" height=\"209\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"267\" y=\"146\" width=\"5\" height=\"204\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"274\" y=\"142\" width=\"5\" height=\"208\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"281\" y=\"170\" width=\"5\" height=\"180\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"288\" y=\"205\" width=\"5\" height=\"145\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"295\" y=\"222\" width=\"5\" height=\"128\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"302\" y=\"234\" width=\"5\" height=\"116\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"309\" y=\"253\" width=\"5\" height=\"97\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"316\" y=\"285\" width=\"5\" height=\"65\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"323\" y=\"291\" width=\"5\" height=\"59\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"330\" y=\"310\" width=\"5\" height=\"40\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"337\" y=\"311\" width=\"5\" height=\"39\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"344\" y=\"327\" width=\"5\" height=\"23\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"351\" y=\"326\" width=\"5\" height=\"24\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"358\" y=\"336\" width=\"5\" height=\"14\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"365\" y=\"334\" width=\"5\" height=\"16\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"372\" y=\"342\" width=\"5\" height=\"8\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"379\" y=\"341\" width=\"5\" height=\"9\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"386\" y=\"348\" width=\"5\" height=\"2\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"393\" y=\"349\" width=\"5\" height=\"1\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"400\" y=\"349\" width=\"5\" height=\"1\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"407\" y=\"348\" width=\"5\" height=\"2\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<rect x=\"414\" y=\"349\" width=\"5\" height=\"1\" opacity=\"1\" fill=\"#A1D99B\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#D62728\" stroke-width=\"1\" points=\"147,70 147,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#D62728\" stroke-width=\"1\" points=\"361,70 361,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"249,70 249,350 \"/>\n",
+-       "<text x=\"78\" y=\"44\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "IC 95 % = [7.743, 11.639] us\n",
+-       "</text>\n",
+-       "<text x=\"78\" y=\"60\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "moyenne = 9.595 us\n",
+-       "</text>\n",
+-       "<text x=\"70\" y=\"26\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"11.290322580645162\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Distribution bootstrap de la moyenne\n",
+-       "</text>\n",
+-       "<text x=\"180\" y=\"382\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Moyenne bootstrap (us)\n",
+-       "</text>\n",
+-       "<text x=\"8\" y=\"64\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Nombre de tirages\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"560,350 900,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"560,70 560,350 \"/>\n",
+-       "<rect x=\"556\" y=\"320\" width=\"8\" height=\"8\" opacity=\"1\" fill=\"#756BB1\" stroke=\"none\"/>\n",
+-       "<text x=\"550\" y=\"360\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "5\n",
+-       "</text>\n",
+-       "<rect x=\"570\" y=\"66\" width=\"8\" height=\"8\" opacity=\"1\" fill=\"#756BB1\" stroke=\"none\"/>\n",
+-       "<text x=\"564\" y=\"360\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "10\n",
+-       "</text>\n",
+-       "<rect x=\"600\" y=\"143\" width=\"8\" height=\"8\" opacity=\"1\" fill=\"#756BB1\" stroke=\"none\"/>\n",
+-       "<text x=\"594\" y=\"360\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "20\n",
+-       "</text>\n",
+-       "<rect x=\"659\" y=\"134\" width=\"8\" height=\"8\" opacity=\"1\" fill=\"#756BB1\" stroke=\"none\"/>\n",
+-       "<text x=\"653\" y=\"360\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "40\n",
+-       "</text>\n",
+-       "<rect x=\"777\" y=\"215\" width=\"8\" height=\"8\" opacity=\"1\" fill=\"#756BB1\" stroke=\"none\"/>\n",
+-       "<text x=\"771\" y=\"360\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "80\n",
+-       "</text>\n",
+-       "<rect x=\"896\" y=\"225\" width=\"8\" height=\"8\" opacity=\"1\" fill=\"#756BB1\" stroke=\"none\"/>\n",
+-       "<text x=\"890\" y=\"360\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "120\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#756BB1\" stroke-width=\"1\" points=\"560,324 574,70 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#756BB1\" stroke-width=\"1\" points=\"574,70 604,147 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#756BB1\" stroke-width=\"1\" points=\"604,147 663,138 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#756BB1\" stroke-width=\"1\" points=\"663,138 781,219 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#756BB1\" stroke-width=\"1\" points=\"781,219 900,229 \"/>\n",
+-       "<text x=\"560\" y=\"26\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"11.290322580645162\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Largeur observee selon la taille\n",
+-       "</text>\n",
+-       "<text x=\"640\" y=\"382\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Taille du sous-echantillon\n",
+-       "</text>\n",
+-       "<text x=\"400\" y=\"64\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Largeur percentile 95 % (us)\n",
+-       "</text>\n",
+-       "</svg>\n",
+-       "</div>"
++      "image/svg+xml": [
++       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" viewBox=\"0 0 940 420\">\n",
++       "<rect width=\"940\" height=\"420\" fill=\"#FFFFFF\"/>\n",
++       "<line x1=\"70\" y1=\"350\" x2=\"450\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<line x1=\"70\" y1=\"70\" x2=\"70\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<rect x=\"71\" y=\"349\" width=\"5\" height=\"1\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"78\" y=\"349\" width=\"5\" height=\"1\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"85\" y=\"343\" width=\"5\" height=\"7\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"92\" y=\"336\" width=\"5\" height=\"14\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"99\" y=\"327\" width=\"5\" height=\"23\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"106\" y=\"316\" width=\"5\" height=\"34\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"113\" y=\"280\" width=\"5\" height=\"70\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"120\" y=\"266\" width=\"5\" height=\"84\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"127\" y=\"232\" width=\"5\" height=\"118\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"134\" y=\"210\" width=\"5\" height=\"140\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"141\" y=\"170\" width=\"5\" height=\"180\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"148\" y=\"157\" width=\"5\" height=\"193\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"155\" y=\"87\" width=\"5\" height=\"263\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"162\" y=\"112\" width=\"5\" height=\"238\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"169\" y=\"70\" width=\"5\" height=\"280\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"176\" y=\"114\" width=\"5\" height=\"236\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"183\" y=\"110\" width=\"5\" height=\"240\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"190\" y=\"108\" width=\"5\" height=\"242\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"197\" y=\"119\" width=\"5\" height=\"231\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"204\" y=\"148\" width=\"5\" height=\"202\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"211\" y=\"175\" width=\"5\" height=\"175\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"218\" y=\"182\" width=\"5\" height=\"168\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"225\" y=\"206\" width=\"5\" height=\"144\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"232\" y=\"235\" width=\"5\" height=\"115\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"239\" y=\"248\" width=\"5\" height=\"102\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"246\" y=\"265\" width=\"5\" height=\"85\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"253\" y=\"284\" width=\"5\" height=\"66\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"260\" y=\"289\" width=\"5\" height=\"61\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"267\" y=\"311\" width=\"5\" height=\"39\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"274\" y=\"315\" width=\"5\" height=\"35\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"281\" y=\"324\" width=\"5\" height=\"26\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"288\" y=\"333\" width=\"5\" height=\"17\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"295\" y=\"339\" width=\"5\" height=\"11\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"302\" y=\"339\" width=\"5\" height=\"11\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"309\" y=\"346\" width=\"5\" height=\"4\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"316\" y=\"347\" width=\"5\" height=\"3\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"323\" y=\"347\" width=\"5\" height=\"3\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"330\" y=\"347\" width=\"5\" height=\"3\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"337\" y=\"348\" width=\"5\" height=\"2\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"344\" y=\"349\" width=\"5\" height=\"1\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"351\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"358\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"365\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"372\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"379\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"386\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"393\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"400\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"407\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<rect x=\"414\" y=\"350\" width=\"5\" height=\"0\" fill=\"#A1D99B\"/>\n",
++       "<line x1=\"117\" y1=\"70\" x2=\"117\" y2=\"350\" stroke=\"#D62728\"/>\n",
++       "<line x1=\"295\" y1=\"70\" x2=\"295\" y2=\"350\" stroke=\"#D62728\"/>\n",
++       "<line x1=\"196\" y1=\"70\" x2=\"196\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<text x=\"78\" y=\"49\" font-family=\"sans-serif\" font-size=\"11\">IC 95 % = [3.985, 6.433] us</text>\n",
++       "<text x=\"78\" y=\"65\" font-family=\"sans-serif\" font-size=\"11\">moyenne = 5.077 us</text>\n",
++       "<text x=\"70\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\">Distribution bootstrap de la moyenne</text>\n",
++       "<text x=\"180\" y=\"385\" font-family=\"sans-serif\" font-size=\"11\">Moyenne bootstrap (us)</text>\n",
++       "<text x=\"330\" y=\"65\" font-family=\"sans-serif\" font-size=\"11\">Nombre de tirages (ordonnee)</text>\n",
++       "<line x1=\"560\" y1=\"350\" x2=\"900\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<line x1=\"560\" y1=\"70\" x2=\"560\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<rect x=\"556\" y=\"66\" width=\"8\" height=\"8\" fill=\"#756BB1\"/>\n",
++       "<text x=\"550\" y=\"369\" font-family=\"sans-serif\" font-size=\"11\">5</text>\n",
++       "<rect x=\"570\" y=\"252\" width=\"8\" height=\"8\" fill=\"#756BB1\"/>\n",
++       "<text x=\"564\" y=\"369\" font-family=\"sans-serif\" font-size=\"11\">10</text>\n",
++       "<rect x=\"600\" y=\"281\" width=\"8\" height=\"8\" fill=\"#756BB1\"/>\n",
++       "<text x=\"594\" y=\"369\" font-family=\"sans-serif\" font-size=\"11\">20</text>\n",
++       "<rect x=\"659\" y=\"311\" width=\"8\" height=\"8\" fill=\"#756BB1\"/>\n",
++       "<text x=\"653\" y=\"369\" font-family=\"sans-serif\" font-size=\"11\">40</text>\n",
++       "<rect x=\"777\" y=\"293\" width=\"8\" height=\"8\" fill=\"#756BB1\"/>\n",
++       "<text x=\"771\" y=\"369\" font-family=\"sans-serif\" font-size=\"11\">80</text>\n",
++       "<rect x=\"896\" y=\"298\" width=\"8\" height=\"8\" fill=\"#756BB1\"/>\n",
++       "<text x=\"890\" y=\"369\" font-family=\"sans-serif\" font-size=\"11\">120</text>\n",
++       "<line x1=\"560\" y1=\"70\" x2=\"574\" y2=\"256\" stroke=\"#756BB1\"/>\n",
++       "<line x1=\"574\" y1=\"256\" x2=\"604\" y2=\"285\" stroke=\"#756BB1\"/>\n",
++       "<line x1=\"604\" y1=\"285\" x2=\"663\" y2=\"315\" stroke=\"#756BB1\"/>\n",
++       "<line x1=\"663\" y1=\"315\" x2=\"781\" y2=\"297\" stroke=\"#756BB1\"/>\n",
++       "<line x1=\"781\" y1=\"297\" x2=\"900\" y2=\"302\" stroke=\"#756BB1\"/>\n",
++       "<text x=\"500\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\">Largeur observee selon la taille</text>\n",
++       "<text x=\"640\" y=\"389\" font-family=\"sans-serif\" font-size=\"11\">Taille du sous-echantillon</text>\n",
++       "<text x=\"500\" y=\"55\" font-family=\"sans-serif\" font-size=\"11\">Largeur percentile 95 % (us), max = </text>\n",
++       "<text x=\"700\" y=\"55\" font-family=\"sans-serif\" font-size=\"11\">15.868</text>\n",
++       "</svg>"
+       ]
+      },
+      "execution_count": 4,
+@@ -1208,19 +1193,16 @@
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 3 : l'intervalle de confiance.\n",
+-    "//  Spec : cellule 9 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
++    "//  L'intervalle percentile par bootstrap.\n",
+     "//\n",
+     "//  kernel-drift : les valeurs viennent d'un chrono (Instant::now) — chaque\n",
+     "//  re-execution decale l'intervalle bootstrap (grandeur non reproductible).\n",
+     "//  Le garde compare la FORME de la signature de cette cellule, pas ses valeurs.\n",
+     "//\n",
+-    "//  Les chrono sont en MICROsecondes (le carnet Python exprime les siens en\n",
++    "//  Les chronos sont en MICROsecondes (le carnet Python exprime les siens en\n",
+     "//  millisecondes).\n",
+     "// ============================================================================\n",
+     "\n",
+-    "use rand::Rng;\n",
+-    "\n",
+     "// Percentile lineaire (convention numpy.percentile) sur une serie.\n",
+     "fn percentile(valeurs: &[f64], q: f64) -> f64 {\n",
+     "    let mut v = valeurs.to_vec();\n",
+@@ -1239,13 +1221,13 @@
+     "// Bootstrap de la moyenne : n_boot reechantillonnages AVEC remise, la moyenne\n",
+     "// de chaque echantillon. La graine fixe le tirage, PAS les temps mesures.\n",
+     "fn bootstrap_moyennes(data: &[f64], n_boot: usize, graine: u64) -> Vec<f64> {\n",
+-    "    let mut rng = ChaCha8Rng::seed_from_u64(graine);\n",
++    "    let mut rng = Alea(graine);\n",
+     "    let n = data.len();\n",
+     "    let mut boots = Vec::with_capacity(n_boot);\n",
+     "    for _ in 0..n_boot {\n",
+     "        let mut somme = 0.0;\n",
+     "        for _ in 0..n {\n",
+-    "            let i: usize = rng.gen_range(0..n);\n",
++    "            let i = rng.sous(n);\n",
+     "            somme += data[i];\n",
+     "        }\n",
+     "        boots.push(somme / n as f64);\n",
+@@ -1283,13 +1265,13 @@
+     "\n",
+     "// --- Effet de la taille d'echantillon sur la largeur d'intervalle ---\n",
+     "let tailles: [usize; 6] = [5, 10, 20, 40, 80, 120];\n",
+-    "let mut rng_sz = ChaCha8Rng::seed_from_u64(7);\n",
++    "let mut alea_sz = Alea(7);\n",
+     "let mut largeurs: Vec<f64> = Vec::new();\n",
+     "for &nt in tailles.iter() {\n",
+     "    let n = nt.min(tous.len());\n",
+     "    let mut sous: Vec<f64> = Vec::with_capacity(n);\n",
+     "    for _ in 0..n {\n",
+-    "        let i: usize = rng_sz.gen_range(0..tous.len());\n",
++    "        let i = alea_sz.sous(tous.len());\n",
+     "        sous.push(tous[i]);\n",
+     "    }\n",
+     "    let b = bootstrap_moyennes(&sous, 2000, nt as u64);\n",
+@@ -1315,137 +1297,73 @@
+     "}\n",
+     "let max_bin = bins.iter().copied().max().unwrap_or(1).max(1);\n",
+     "let largeur_max = largeurs.iter().cloned().fold(0.0f64, f64::max);\n",
+-    "let figure = plotters::evcxr::evcxr_figure((940, 420), move |root| {\n",
+-    "    root.fill(&plotters::prelude::WHITE)?;\n",
+-    "    let font = plotters::prelude::IntoFont::into_font((\"sans-serif\", 14));\n",
+-    "    let small = plotters::prelude::IntoFont::into_font((\"sans-serif\", 11));\n",
++    "\n",
++    "assert_eq!(bins.iter().sum::<u32>() as usize, boots.len());\n",
++    "assert!(b_min <= ci_lo && ci_lo <= ci_hi && ci_hi <= b_max);\n",
++    "println!(\"\\nHistogramme des {} moyennes, de {:.3} a {:.3} us, effectifs des {} classes :\", boots.len(), b_min, b_max, NB_BINS);\n",
++    "for tranche in bins.chunks(10) {\n",
++    "    println!(\"  {:?}\", tranche);\n",
++    "}\n",
++    "println!(\n",
++    "    \"\\nLecture : intervalle conditionnel au melange observe ; les largeurs ne sont pas garanties monotones.\"\n",
++    ");\n",
++    "\n",
++    "{\n",
++    "    let mut f = String::new();\n",
+     "\n",
+     "    // --- panneau de gauche : histogramme des moyennes bootstrap ---\n",
+     "    let (p1x, p1w, p1haut, p1h) = (70i32, 380i32, 70i32, 280i32);\n",
+     "    let p1bas = p1haut + p1h;\n",
+-    "    let vers_x1 = move |v: f64| -> i32 { p1x + ((v - b_min) / (b_max - b_min) * p1w as f64) as i32 };\n",
+-    "    let vers_y1 = move |c: u32| -> i32 { p1bas - (p1h as f64 * (c as f64 / max_bin as f64)) as i32 };\n",
+-    "\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(p1x, p1bas), (p1x + p1w, p1bas)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(p1x, p1haut), (p1x, p1bas)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
++    "    let vers_x1 = |v: f64| -> i32 { p1x + ((v - b_min) / (b_max - b_min) * p1w as f64) as i32 };\n",
+     "\n",
++    "    f += &ligne(p1x, p1bas, p1x + p1w, p1bas, \"#000000\");\n",
++    "    f += &ligne(p1x, p1haut, p1x, p1bas, \"#000000\");\n",
+     "    let pas = p1w / NB_BINS as i32;\n",
+     "    for (i, &compte) in bins.iter().enumerate() {\n",
+     "        let x0 = p1x + pas * i as i32 + 1;\n",
+     "        let x1 = p1x + pas * (i as i32 + 1) - 1;\n",
+-    "        let y = vers_y1(compte);\n",
+-    "        root.draw(&plotters::prelude::Rectangle::new(\n",
+-    "            [(x0, y), (x1, p1bas)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::RGBColor(0xA1, 0xD9, 0x9B)).filled(),\n",
+-    "        ))?;\n",
++    "        let y = p1bas - (p1h as f64 * (compte as f64 / max_bin as f64)) as i32;\n",
++    "        f += &rectangle(x0, y, x1, p1bas, \"#A1D99B\");\n",
+     "    }\n",
+-    "\n",
+     "    // Bornes de l'intervalle percentile (rouge) et moyenne (noir)\n",
+-    "    for (v, couleur) in [\n",
+-    "        (ci_lo, plotters::prelude::RGBColor(0xD6, 0x27, 0x28)),\n",
+-    "        (ci_hi, plotters::prelude::RGBColor(0xD6, 0x27, 0x28)),\n",
+-    "        (moyenne_pool, plotters::prelude::RGBColor(0x00, 0x00, 0x00)),\n",
+-    "    ] {\n",
++    "    for (v, couleur) in [(ci_lo, \"#D62728\"), (ci_hi, \"#D62728\"), (moyenne_pool, \"#000000\")] {\n",
+     "        let x = vers_x1(v);\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(x, p1haut), (x, p1bas)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&couleur),\n",
+-    "        ))?;\n",
++    "        f += &ligne(x, p1haut, x, p1bas, couleur);\n",
+     "    }\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        format!(\"IC 95 % = [{:.3}, {:.3}] us\", ci_lo, ci_hi),\n",
+-    "        (p1x + 8, p1haut - 26),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        format!(\"moyenne = {:.3} us\", moyenne_pool),\n",
+-    "        (p1x + 8, p1haut - 10),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Distribution bootstrap de la moyenne\".to_string(),\n",
+-    "        (p1x, 26),\n",
+-    "        font.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Moyenne bootstrap (us)\".to_string(),\n",
+-    "        (p1x + 110, p1bas + 32),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Nombre de tirages\".to_string(),\n",
+-    "        (8, p1haut - 6),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
++    "    f += &texte(p1x + 8, p1haut - 32, 11, &format!(\"IC 95 % = [{:.3}, {:.3}] us\", ci_lo, ci_hi));\n",
++    "    f += &texte(p1x + 8, p1haut - 16, 11, &format!(\"moyenne = {:.3} us\", moyenne_pool));\n",
++    "    f += &texte(p1x, 14, 14, \"Distribution bootstrap de la moyenne\");\n",
++    "    f += &texte(p1x + 110, p1bas + 24, 11, \"Moyenne bootstrap (us)\");\n",
++    "    f += &texte(p1x + 260, p1haut - 16, 11, \"Nombre de tirages (ordonnee)\");\n",
+     "\n",
+     "    // --- panneau de droite : largeur de l'intervalle selon la taille ---\n",
+     "    let (p2x, p2w, p2haut, p2h) = (560i32, 340i32, 70i32, 280i32);\n",
+     "    let p2bas = p2haut + p2h;\n",
+     "    let t_min = *tailles.iter().min().unwrap() as f64;\n",
+     "    let t_max = *tailles.iter().max().unwrap() as f64;\n",
+-    "    let vers_x2 = move |t: f64| -> i32 { p2x + ((t - t_min) / (t_max - t_min) * p2w as f64) as i32 };\n",
+-    "    let vers_y2 = move |w: f64| -> i32 { p2bas - (p2h as f64 * (w / largeur_max) as f64) as i32 };\n",
+-    "\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(p2x, p2bas), (p2x + p2w, p2bas)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(p2x, p2haut), (p2x, p2bas)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
++    "    let vers_x2 = |t: f64| -> i32 { p2x + ((t - t_min) / (t_max - t_min) * p2w as f64) as i32 };\n",
++    "    let vers_y2 = |w: f64| -> i32 { p2bas - (p2h as f64 * (w / largeur_max) as f64) as i32 };\n",
+     "\n",
++    "    f += &ligne(p2x, p2bas, p2x + p2w, p2bas, \"#000000\");\n",
++    "    f += &ligne(p2x, p2haut, p2x, p2bas, \"#000000\");\n",
+     "    let mut points: Vec<(i32, i32)> = Vec::new();\n",
+     "    for (k, &nt) in tailles.iter().enumerate() {\n",
+     "        let x = vers_x2(nt as f64);\n",
+     "        let y = vers_y2(largeurs[k]);\n",
+     "        points.push((x, y));\n",
+-    "        root.draw(&plotters::prelude::Rectangle::new(\n",
+-    "            [(x - 4, y - 4), (x + 4, y + 4)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::RGBColor(0x75, 0x6B, 0xB1)).filled(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&plotters::prelude::Text::new(\n",
+-    "            format!(\"{}\", nt),\n",
+-    "            (x - 10, p2bas + 10),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
++    "        f += &rectangle(x - 4, y - 4, x + 4, y + 4, \"#756BB1\");\n",
++    "        f += &texte(x - 10, p2bas + 8, 11, &nt.to_string());\n",
+     "    }\n",
+     "    for k in 1..points.len() {\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [points[k - 1], points[k]],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::RGBColor(0x75, 0x6B, 0xB1)),\n",
+-    "        ))?;\n",
++    "        let ((x1, y1), (x2, y2)) = (points[k - 1], points[k]);\n",
++    "        f += &ligne(x1, y1, x2, y2, \"#756BB1\");\n",
+     "    }\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Largeur observee selon la taille\".to_string(),\n",
+-    "        (p2x, 26),\n",
+-    "        font.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Taille du sous-echantillon\".to_string(),\n",
+-    "        (p2x + 80, p2bas + 32),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Largeur percentile 95 % (us)\".to_string(),\n",
+-    "        (400, p2haut - 6),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    Ok(())\n",
+-    "})\n",
+-    ".style(\"width:100%\");\n",
+-    "\n",
+-    "println!(\n",
+-    "    \"\\nLecture : intervalle conditionnel au melange observe ; les largeurs ne sont pas garanties monotones.\"\n",
+-    ");\n",
+-    "\n",
+-    "figure"
++    "    f += &texte(p2x - 60, 14, 14, \"Largeur observee selon la taille\");\n",
++    "    f += &texte(p2x + 80, p2bas + 28, 11, \"Taille du sous-echantillon\");\n",
++    "    f += &texte(p2x - 60, p2haut - 26, 11, \"Largeur percentile 95 % (us), max = \");\n",
++    "    f += &texte(p2x + 140, p2haut - 26, 11, &format!(\"{:.3}\", largeur_max));\n",
++    "    afficher_svg(940, 420, &f);\n",
++    "};"
+    ]
+   },
+   {
+@@ -1453,10 +1371,10 @@
+    "id": "5c880afe",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.008075,
+-     "end_time": "2026-12-17T15:50:54.642949",
++     "duration": 0.004688,
++     "end_time": "2026-12-22T01:42:19.942342+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:54.634874",
++     "start_time": "2026-12-22T01:42:19.937654+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1472,10 +1390,10 @@
+    "id": "f17d5c83",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.008187,
+-     "end_time": "2026-12-17T15:50:54.658805",
++     "duration": 0.004901,
++     "end_time": "2026-12-22T01:42:19.952282+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:54.650618",
++     "start_time": "2026-12-22T01:42:19.947381+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1494,16 +1412,16 @@
+    "id": "2b30c556",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:50:54.676850Z",
+-     "iopub.status.busy": "2026-12-17T15:50:54.676850Z",
+-     "iopub.status.idle": "2026-12-17T15:50:56.438913Z",
+-     "shell.execute_reply": "2026-12-17T15:50:56.438913Z"
++     "iopub.execute_input": "2026-12-22T01:42:19.964231Z",
++     "iopub.status.busy": "2026-12-22T01:42:19.963852Z",
++     "iopub.status.idle": "2026-12-22T01:42:21.216595Z",
++     "shell.execute_reply": "2026-12-22T01:42:21.215787Z"
+     },
+     "papermill": {
+-     "duration": 1.77175,
+-     "end_time": "2026-12-17T15:50:56.438913",
++     "duration": 1.259355,
++     "end_time": "2026-12-22T01:42:21.216700+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:54.667163",
++     "start_time": "2026-12-22T01:42:19.957345+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1520,14 +1438,14 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "naif : mediane des medianes=6.900 us  moyenne=12.787 us\n"
++      "naif : mediane des medianes=4.912 us  moyenne=7.864 us\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "MRV  : mediane des medianes=85.250 us  moyenne=84.775 us\n"
++      "MRV  : mediane des medianes=64.228 us  moyenne=66.781 us\n"
+      ]
+     },
+     {
+@@ -1562,7 +1480,7 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Médiane MRV / médiane naïf : 12.355\n"
++      "Médiane MRV / médiane naïf : 13.076\n"
+      ]
+     },
+     {
+@@ -1572,55 +1490,64 @@
+       "Le sens et le verdict concernent ce jeu de puzzles et ce run.\n"
+      ]
+     },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Valeurs tracees (us) : min, Q1, mediane, Q3, max\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  naif : 2.453  3.491  4.912  8.412  25.891\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  MRV  : 56.165  59.241  64.228  67.369  97.994\n"
++     ]
++    },
+     {
+      "data": {
+-      "text/html": [
+-       "<div style=\"width:100%\"><svg width=\"760\" height=\"420\" viewBox=\"0 0 760 420\" xmlns=\"http://www.w3.org/2000/svg\">\n",
+-       "<rect x=\"0\" y=\"0\" width=\"760\" height=\"420\" opacity=\"1\" fill=\"#FFFFFF\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"90,350 730,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"90,70 90,350 \"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,350 90,350 \"/>\n",
+-       "<text x=\"20\" y=\"343\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "0.0\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,280 90,280 \"/>\n",
+-       "<text x=\"20\" y=\"273\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "26.9\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,210 90,210 \"/>\n",
+-       "<text x=\"20\" y=\"203\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "53.8\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,140 90,140 \"/>\n",
+-       "<text x=\"20\" y=\"133\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "80.7\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"84,70 90,70 \"/>\n",
+-       "<text x=\"20\" y=\"63\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "107.6\n",
+-       "</text>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"200,343 200,220 \"/>\n",
+-       "<rect x=\"155\" y=\"322\" width=\"90\" height=\"18\" opacity=\"1\" fill=\"#9ECAE1\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"155,333 245,333 \"/>\n",
+-       "<rect x=\"195\" y=\"312\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"460,139 460,117 \"/>\n",
+-       "<rect x=\"415\" y=\"126\" width=\"90\" height=\"12\" opacity=\"1\" fill=\"#FDAE6B\" stroke=\"none\"/>\n",
+-       "<polyline fill=\"none\" opacity=\"1\" stroke=\"#000000\" stroke-width=\"1\" points=\"415,129 505,129 \"/>\n",
+-       "<rect x=\"455\" y=\"125\" width=\"10\" height=\"10\" opacity=\"1\" fill=\"#D62728\" stroke=\"none\"/>\n",
+-       "<text x=\"140\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Backtracking naif\n",
+-       "</text>\n",
+-       "<text x=\"452\" y=\"362\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "MRV\n",
+-       "</text>\n",
+-       "<text x=\"30\" y=\"20\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"11.290322580645162\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Naif vs MRV (mediane par puzzle) — Wilcoxon p = 7.8e-3\n",
+-       "</text>\n",
+-       "<text x=\"390\" y=\"382\" dy=\"0.76em\" text-anchor=\"start\" font-family=\"sans-serif\" font-size=\"8.870967741935484\" opacity=\"1\" fill=\"#000000\">\n",
+-       "Temps d&apos;execution (us)\n",
+-       "</text>\n",
+-       "</svg>\n",
+-       "</div>"
++      "image/svg+xml": [
++       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" viewBox=\"0 0 760 420\">\n",
++       "<rect width=\"760\" height=\"420\" fill=\"#FFFFFF\"/>\n",
++       "<line x1=\"90\" y1=\"350\" x2=\"730\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<line x1=\"90\" y1=\"70\" x2=\"90\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<line x1=\"84\" y1=\"350\" x2=\"90\" y2=\"350\" stroke=\"#000000\"/>\n",
++       "<text x=\"20\" y=\"354\" font-family=\"sans-serif\" font-size=\"11\">0.0</text>\n",
++       "<line x1=\"84\" y1=\"280\" x2=\"90\" y2=\"280\" stroke=\"#000000\"/>\n",
++       "<text x=\"20\" y=\"284\" font-family=\"sans-serif\" font-size=\"11\">29.4</text>\n",
++       "<line x1=\"84\" y1=\"210\" x2=\"90\" y2=\"210\" stroke=\"#000000\"/>\n",
++       "<text x=\"20\" y=\"214\" font-family=\"sans-serif\" font-size=\"11\">58.8</text>\n",
++       "<line x1=\"84\" y1=\"140\" x2=\"90\" y2=\"140\" stroke=\"#000000\"/>\n",
++       "<text x=\"20\" y=\"144\" font-family=\"sans-serif\" font-size=\"11\">88.2</text>\n",
++       "<line x1=\"84\" y1=\"70\" x2=\"90\" y2=\"70\" stroke=\"#000000\"/>\n",
++       "<text x=\"20\" y=\"74\" font-family=\"sans-serif\" font-size=\"11\">117.6</text>\n",
++       "<line x1=\"200\" y1=\"345\" x2=\"200\" y2=\"289\" stroke=\"#000000\"/>\n",
++       "<rect x=\"155\" y=\"330\" width=\"90\" height=\"12\" fill=\"#9ECAE1\"/>\n",
++       "<line x1=\"155\" y1=\"339\" x2=\"245\" y2=\"339\" stroke=\"#000000\"/>\n",
++       "<rect x=\"195\" y=\"327\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<line x1=\"460\" y1=\"217\" x2=\"460\" y2=\"117\" stroke=\"#000000\"/>\n",
++       "<rect x=\"415\" y=\"190\" width=\"90\" height=\"19\" fill=\"#FDAE6B\"/>\n",
++       "<line x1=\"415\" y1=\"198\" x2=\"505\" y2=\"198\" stroke=\"#000000\"/>\n",
++       "<rect x=\"455\" y=\"186\" width=\"10\" height=\"10\" fill=\"#D62728\"/>\n",
++       "<text x=\"150\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">Backtracking naif</text>\n",
++       "<text x=\"448\" y=\"373\" font-family=\"sans-serif\" font-size=\"11\">MRV</text>\n",
++       "<text x=\"30\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\">Naif vs MRV (mediane par puzzle) — Wilcoxon p = 7.8e-3</text>\n",
++       "<text x=\"8\" y=\"61\" font-family=\"sans-serif\" font-size=\"11\">Temps d'execution (us)</text>\n",
++       "</svg>"
+       ]
+      },
+      "execution_count": 5,
+@@ -1630,12 +1557,8 @@
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 4 : naïf contre MRV.\n",
+-    "//  Spec : cellule 12 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
+-    "//\n",
+-    "//  Deuxieme solveur : le backtracking qui choisit la case VIDE ayant le\n",
+-    "//  moins de candidats (Minimum Remaining Values). Meme strategie que\n",
+-    "//  `solve_mrv` du carnet Python.\n",
++    "//  Naif contre MRV. Deuxieme solveur : le backtracking qui choisit la case VIDE\n",
++    "//  ayant le moins de candidats (Minimum Remaining Values).\n",
+     "//\n",
+     "//  Une valeur par puzzle et par solveur : la MEDIANE des N_RUNS repetitions.\n",
+     "//  (Agreger par puzzle evite de traiter les repetitions comme des puzzles\n",
+@@ -1799,91 +1722,49 @@
+     "// --- Figure : deux boites (naif, MRV) sur les medianes par puzzle ---\n",
+     "let stats_naif: [f64; 5] = stat5(&medianes_naif);\n",
+     "let stats_mrv: [f64; 5] = stat5(&medianes_mrv);\n",
+-    "let figure = plotters::evcxr::evcxr_figure((760, 420), move |root| {\n",
+-    "    root.fill(&plotters::prelude::WHITE)?;\n",
+-    "    let font = plotters::prelude::IntoFont::into_font((\"sans-serif\", 14));\n",
+-    "    let small = plotters::prelude::IntoFont::into_font((\"sans-serif\", 11));\n",
++    "println!(\"\\nValeurs tracees (us) : min, Q1, mediane, Q3, max\");\n",
++    "for (nom, s) in [(\"naif\", stats_naif), (\"MRV\", stats_mrv)] {\n",
++    "    assert!(s.windows(2).all(|w| w[0] <= w[1]));\n",
++    "    println!(\"  {:<4} : {:.3}  {:.3}  {:.3}  {:.3}  {:.3}\", nom, s[0], s[1], s[2], s[3], s[4]);\n",
++    "}\n",
+     "\n",
++    "{\n",
+     "    let (gauche, droite, haut, bas) = (90i32, 30, 70, 70);\n",
+     "    let (largeur_zone, hauteur_zone) = (760 - gauche - droite, 420 - haut - bas);\n",
++    "    let pied = haut + hauteur_zone;\n",
+     "    let mut y_max = stats_naif[4].max(stats_mrv[4]) * 1.2;\n",
+     "    if y_max <= 0.0 {\n",
+     "        y_max = 1.0;\n",
+     "    }\n",
+-    "    let vers_y = move |v: f64| -> i32 { haut + hauteur_zone - (v / y_max * hauteur_zone as f64) as i32 };\n",
+-    "\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(gauche, haut + hauteur_zone), (gauche + largeur_zone, haut + hauteur_zone)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::PathElement::new(\n",
+-    "        [(gauche, haut), (gauche, haut + hauteur_zone)],\n",
+-    "        plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "    ))?;\n",
++    "    let vers_y = |v: f64| -> i32 { pied - (v / y_max * hauteur_zone as f64) as i32 };\n",
++    "    let mut f = String::new();\n",
+     "\n",
++    "    f += &ligne(gauche, pied, gauche + largeur_zone, pied, \"#000000\");\n",
++    "    f += &ligne(gauche, haut, gauche, pied, \"#000000\");\n",
+     "    for k in 0..5 {\n",
+     "        let v = y_max * k as f64 / 4.0;\n",
+     "        let y = vers_y(v);\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(gauche - 6, y), (gauche, y)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "        ))?;\n",
+-    "        root.draw(&plotters::prelude::Text::new(\n",
+-    "            format!(\"{:.1}\", v),\n",
+-    "            (gauche - 70, y - 7),\n",
+-    "            small.clone(),\n",
+-    "        ))?;\n",
++    "        f += &ligne(gauche - 6, y, gauche, y, \"#000000\");\n",
++    "        f += &texte(gauche - 70, y - 7, 11, &format!(\"{:.1}\", v));\n",
+     "    }\n",
+     "\n",
+     "    let series = [\n",
+-    "        (stats_naif, moyenne_naif, 200i32, \"Backtracking naif\", plotters::prelude::RGBColor(0x9E, 0xCA, 0xE1)),\n",
+-    "        (stats_mrv, moyenne_mrv, 460i32, \"MRV\", plotters::prelude::RGBColor(0xFD, 0xAE, 0x6B)),\n",
++    "        (stats_naif, moyenne_naif, 200i32, \"#9ECAE1\"),\n",
++    "        (stats_mrv, moyenne_mrv, 460i32, \"#FDAE6B\"),\n",
+     "    ];\n",
+-    "    for (s, moyenne, x, _, couleur) in series.iter() {\n",
+-    "        let x = *x;\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(x, vers_y(s[0])), (x, vers_y(s[4]))],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "        ))?;\n",
+-    "        root.draw(&plotters::prelude::Rectangle::new(\n",
+-    "            [(x - 45, vers_y(s[3])), (x + 45, vers_y(s[1]))],\n",
+-    "            plotters::prelude::ShapeStyle::from(couleur).filled(),\n",
+-    "        ))?;\n",
+-    "        root.draw(&plotters::prelude::PathElement::new(\n",
+-    "            [(x - 45, vers_y(s[2])), (x + 45, vers_y(s[2]))],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::BLACK),\n",
+-    "        ))?;\n",
+-    "        let ym = vers_y(*moyenne);\n",
+-    "        root.draw(&plotters::prelude::Rectangle::new(\n",
+-    "            [(x - 5, ym - 5), (x + 5, ym + 5)],\n",
+-    "            plotters::prelude::ShapeStyle::from(&plotters::prelude::RGBColor(0xD6, 0x27, 0x28)).filled(),\n",
+-    "        ))?;\n",
++    "    for (s, moyenne, x, couleur) in series {\n",
++    "        f += &ligne(x, vers_y(s[0]), x, vers_y(s[4]), \"#000000\");\n",
++    "        f += &rectangle(x - 45, vers_y(s[3]), x + 45, vers_y(s[1]), couleur);\n",
++    "        f += &ligne(x - 45, vers_y(s[2]), x + 45, vers_y(s[2]), \"#000000\");\n",
++    "        let ym = vers_y(moyenne);\n",
++    "        f += &rectangle(x - 5, ym - 5, x + 5, ym + 5, \"#D62728\");\n",
+     "    }\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Backtracking naif\".to_string(),\n",
+-    "        (140, haut + hauteur_zone + 12),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"MRV\".to_string(),\n",
+-    "        (452, haut + hauteur_zone + 12),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        format!(\"Naif vs MRV (mediane par puzzle) — Wilcoxon p = {:.1e}\", p_value),\n",
+-    "        (30, 20),\n",
+-    "        font.clone(),\n",
+-    "    ))?;\n",
+-    "    root.draw(&plotters::prelude::Text::new(\n",
+-    "        \"Temps d'execution (us)\".to_string(),\n",
+-    "        (gauche + 300, haut + hauteur_zone + 32),\n",
+-    "        small.clone(),\n",
+-    "    ))?;\n",
+-    "    Ok(())\n",
+-    "})\n",
+-    ".style(\"width:100%\");\n",
+-    "\n",
+-    "figure"
++    "    f += &texte(150, pied + 12, 11, \"Backtracking naif\");\n",
++    "    f += &texte(448, pied + 12, 11, \"MRV\");\n",
++    "    f += &texte(30, 14, 14, &format!(\"Naif vs MRV (mediane par puzzle) — Wilcoxon p = {:.1e}\", p_value));\n",
++    "    f += &texte(8, haut - 20, 11, \"Temps d'execution (us)\");\n",
++    "    afficher_svg(760, 420, &f);\n",
++    "};"
+    ]
+   },
+   {
+@@ -1891,10 +1772,10 @@
+    "id": "aacd150f",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.009111,
+-     "end_time": "2026-12-17T15:50:56.456579",
++     "duration": 0.00546,
++     "end_time": "2026-12-22T01:42:21.228679+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:56.447468",
++     "start_time": "2026-12-22T01:42:21.223219+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1912,10 +1793,10 @@
+    "id": "50c3c724",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.008858,
+-     "end_time": "2026-12-17T15:50:56.475968",
++     "duration": 0.005367,
++     "end_time": "2026-12-22T01:42:21.239595+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:56.467110",
++     "start_time": "2026-12-22T01:42:21.234228+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1932,16 +1813,16 @@
+    "id": "84ef2929",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:50:56.494505Z",
+-     "iopub.status.busy": "2026-12-17T15:50:56.494505Z",
+-     "iopub.status.idle": "2026-12-17T15:50:57.510394Z",
+-     "shell.execute_reply": "2026-12-17T15:50:57.508761Z"
++     "iopub.execute_input": "2026-12-22T01:42:21.251649Z",
++     "iopub.status.busy": "2026-12-22T01:42:21.251374Z",
++     "iopub.status.idle": "2026-12-22T01:42:21.936498Z",
++     "shell.execute_reply": "2026-12-22T01:42:21.936370Z"
+     },
+     "papermill": {
+-     "duration": 1.026252,
+-     "end_time": "2026-12-17T15:50:57.510394",
++     "duration": 0.691639,
++     "end_time": "2026-12-22T01:42:21.936568+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:56.484142",
++     "start_time": "2026-12-22T01:42:21.244929+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1951,7 +1832,7 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Rapport des medianes MRV / naif = 12.355 sur ce jeu de puzzles.\n"
++      "Rapport des medianes MRV / naif = 13.076 sur ce jeu de puzzles.\n"
+      ]
+     },
+     {
+@@ -1985,10 +1866,7 @@
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 5 : la taille d'effet.\n",
+-    "//  Spec : cellule 15 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
+-    "//\n",
+-    "//  Taille d'effet APPARIÉ : rapport des médianes + rank-bisérial.\n",
++    "//  Taille d'effet APPARIE : rapport des medianes + rank-biserial.\n",
+     "// ============================================================================\n",
+     "\n",
+     "// Rapport des médianes (l'amplitude brute, facile à lire).\n",
+@@ -2031,10 +1909,10 @@
+    "id": "91e8c434",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.007932,
+-     "end_time": "2026-12-17T15:50:57.528009",
++     "duration": 0.004016,
++     "end_time": "2026-12-22T01:42:21.944939+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:57.520077",
++     "start_time": "2026-12-22T01:42:21.940923+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2052,10 +1930,10 @@
+    "id": "8f6479e0",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.009371,
+-     "end_time": "2026-12-17T15:50:57.546997",
++     "duration": 0.003868,
++     "end_time": "2026-12-22T01:42:21.952901+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:57.537626",
++     "start_time": "2026-12-22T01:42:21.949033+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2079,16 +1957,16 @@
+    "id": "7872f91e",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:50:57.566737Z",
+-     "iopub.status.busy": "2026-12-17T15:50:57.566210Z",
+-     "iopub.status.idle": "2026-12-17T15:51:00.366627Z",
+-     "shell.execute_reply": "2026-12-17T15:51:00.366627Z"
++     "iopub.execute_input": "2026-12-22T01:42:21.961633Z",
++     "iopub.status.busy": "2026-12-22T01:42:21.961451Z",
++     "iopub.status.idle": "2026-12-22T01:42:23.782891Z",
++     "shell.execute_reply": "2026-12-22T01:42:23.782770Z"
+     },
+     "papermill": {
+-     "duration": 2.810215,
+-     "end_time": "2026-12-17T15:51:00.366627",
++     "duration": 1.826295,
++     "end_time": "2026-12-22T01:42:23.782972+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:50:57.556412",
++     "start_time": "2026-12-22T01:42:21.956677+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2112,74 +1990,73 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "masque 37 (generateur)        1         18.100        71.600      3.956      naif\n"
++      "masque 37 (generateur)        1          8.936        49.093      5.494      naif\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "masque 31 (generateur)        1        158.700       104.800      0.660       MRV\n"
++      "masque 31 (generateur)        1         67.439        87.274      1.294      naif\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "masque 27 (generateur)        1      19237.800       174.200      0.009       MRV\n"
++      "masque 27 (generateur)        1        498.062       495.793      0.995       MRV\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "masque 23 (generateur)        1       1206.900       188.600      0.156       MRV\n"
++      "masque 23 (generateur)        1       1919.428       123.509      0.064       MRV\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "platinum_blonde (21)          1      61061.200      7748.300      0.127       MRV\n"
++      "platinum_blonde (21)          1      61720.620      5222.758      0.085       MRV\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "golden_nugget (21)            1      17390.800     43322.700      2.491      naif\n"
++      "golden_nugget (21)            1      16163.170     26151.677      1.618      naif\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "norvig_hard1 (17)             1     497740.100      1686.700      0.003       MRV\n"
++      "norvig_hard1 (17)             1     482445.927      1263.801      0.003       MRV\n"
+      ]
+     },
+     {
+-     "data": {
+-      "text/plain": [
+-       "()"
+-      ]
+-     },
+-     "execution_count": 7,
+-     "metadata": {},
+-     "output_type": "execute_result"
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "n : nombre de grilles du regime ; chaque temps est la mediane de ses repetitions.\n"
++     ]
+     }
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 6 : la difficulté.\n",
+-    "//  Spec : cellule 18 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
++    "//  Les deux solveurs par niveau de difficulte : generateur du carnet a quatre\n",
++    "//  densites + trois grilles nommees de reference.\n",
+     "//\n",
+-    "//  Mesurer les deux solveurs par niveau de difficulté : générateur du carnet\n",
+-    "//  à 4 densités + 3 grilles nommées de référence.\n",
+-    "//\n",
+-    "//  Le corpus est cherché en REMONTANT depuis le répertoire courant : le carnet\n",
+-    "//  peut ainsi être exécuté depuis n'importe quel répertoire (noyau evcxr,\n",
+-    "//  papermill, CI), alors que le jumeau Python suppose un chemin relatif à la\n",
+-    "//  racine du dépôt.\n",
++    "//  Le corpus est cherche en REMONTANT depuis le repertoire courant : le carnet\n",
++    "//  peut ainsi etre execute depuis n'importe quel repertoire.\n",
+     "// ============================================================================\n",
+     "\n",
+     "// Cherche le fichier du corpus en remontant les répertoires parents.\n",
+@@ -2284,7 +2161,8 @@
+     "        \"{:<28} {:>2}  {:>13.3} {:>13.3} {:>10.3}  {:>8}\",\n",
+     "        label, 1, med_naif, med_mrv, ratio, premier\n",
+     "    );\n",
+-    "}"
++    "}\n",
++    "println!(\"\\nn : nombre de grilles du regime ; chaque temps est la mediane de ses repetitions.\");"
+    ]
+   },
+   {
+@@ -2292,10 +2170,10 @@
+    "id": "5a25e0bf",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.007315,
+-     "end_time": "2026-12-17T15:51:00.382328",
++     "duration": 0.005664,
++     "end_time": "2026-12-22T01:42:23.794415+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:00.375013",
++     "start_time": "2026-12-22T01:42:23.788751+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2305,10 +2183,10 @@
+     "\n",
+     "Deux lectures du tableau :\n",
+     "\n",
+-    "1. **Le renversement n'arrive que sur les grilles réellement dures.** Sur les trois grilles nommées de référence, l'ordre s'inverse par rapport aux grilles du générateur : `platinum_blonde` et `norvig_hard1` portent un rapport `MRV/naïf` très en dessous de l'unité — elles sont résolues beaucoup plus vite par MRV — tandis que `golden_nugget` est l'exception honnête du trio, où le naïf reste devant. Sur les quatre densités du générateur, le rapport n'est pas monotone : enlever des indices ne fait pas glisser l'ordre des solveurs d'une façon régulière.\n",
+-    "2. **Le nombre d'indices est un mauvais proxy de difficulté.** Les deux grilles à 21 indices du trio s'opposent sur le signe du rapport `MRV/naïf` affiché par la cellule précédente.\n",
++    "1. **MRV ne passe pas devant seulement sur les grilles nommées.** Sur les quatre densités du générateur, le naïf reste devant à 37 et 31 indices ; à 27 indices les deux temps sont voisins (rapport `MRV/naïf` proche de 1, et la colonne `premier` peut changer d'une exécution à l'autre) ; à 23 indices MRV est nettement devant. Parmi les trois grilles nommées, `platinum_blonde` et `norvig_hard1` sont résolues beaucoup plus vite par MRV, tandis que `golden_nugget` fait exception : le naïf y reste devant.\n",
++    "2. **Le nombre d'indices est un mauvais proxy de difficulté.** Les deux grilles à 21 indices s'opposent sur le sens du rapport `MRV/naïf`, et `golden_nugget` (21 indices) reste au naïf alors que la grille à 23 indices du générateur va à MRV.\n",
+     "\n",
+-    "**Écart assumé avec le jumeau Python** : le mélange des cases vient de ChaCha8, donc les quatre grilles du générateur d'ici ne sont pas celles du jumeau Python, et le classement par régime y diffère (de ce côté-là, les quatre densités laissaient le naïf devant). C'est la démonstration même de la leçon : à positions d'indices différentes, une même densité produit un autre ordre des solveurs. Le protocole, lui, est identique des deux côtés."
++    "**Écart assumé avec le jumeau Python** : le mélange des cases vient de SplitMix64, donc les quatre grilles du générateur d'ici ne sont pas celles du jumeau Python, et le classement par régime y diffère (de ce côté-là, les quatre densités laissaient le naïf devant). À positions d'indices différentes, une même densité peut produire un autre ordre des solveurs. Le protocole, lui, est identique des deux côtés."
+    ]
+   },
+   {
+@@ -2316,10 +2194,10 @@
+    "id": "4bfbf930",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005739,
+-     "end_time": "2026-12-17T15:51:00.394798",
++     "duration": 0.0051,
++     "end_time": "2026-12-22T01:42:23.805285+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:00.389059",
++     "start_time": "2026-12-22T01:42:23.800185+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2340,16 +2218,16 @@
+    "id": "dca40a31",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:51:00.413196Z",
+-     "iopub.status.busy": "2026-12-17T15:51:00.413196Z",
+-     "iopub.status.idle": "2026-12-17T15:51:01.866102Z",
+-     "shell.execute_reply": "2026-12-17T15:51:01.862851Z"
++     "iopub.execute_input": "2026-12-22T01:42:23.815649Z",
++     "iopub.status.busy": "2026-12-22T01:42:23.815342Z",
++     "iopub.status.idle": "2026-12-22T01:42:24.873134Z",
++     "shell.execute_reply": "2026-12-22T01:42:24.869061Z"
+     },
+     "papermill": {
+-     "duration": 1.462442,
+-     "end_time": "2026-12-17T15:51:01.866627",
++     "duration": 1.063926,
++     "end_time": "2026-12-22T01:42:24.873240+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:00.404185",
++     "start_time": "2026-12-22T01:42:23.809314+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2380,14 +2258,14 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "   naif vs reverse        1.09e-1                    3.28e-1                non\n"
++      "   naif vs reverse        7.42e-1                     1.00e0                non\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "    MRV vs reverse        7.81e-3                    2.34e-2                OUI\n"
++      "    MRV vs reverse        1.56e-2                    4.69e-2                OUI\n"
+      ]
+     },
+     {
+@@ -2442,11 +2320,8 @@
+    ],
+    "source": [
+     "// ============================================================================\n",
+-    "//  Portage Rust du carnet Sudoku-18b — cellule 7 : les comparaisons multiples.\n",
+-    "//  Spec : cellule 21 de Sudoku-18b-Statistical-Comparison-Python.ipynb.\n",
+-    "//\n",
+-    "//  Troisième solveur : backtracking qui essaie les chiffres dans l'ordre\n",
+-    "//  DÉCROISSANT.\n",
++    "//  Comparaisons multiples. Troisieme solveur : backtracking qui essaie les\n",
++    "//  chiffres dans l'ordre DECROISSANT.\n",
+     "// ============================================================================\n",
+     "\n",
+     "fn solve_reverse(g: &mut [[u8; 9]; 9]) -> bool {\n",
+@@ -2519,10 +2394,10 @@
+    "id": "e96815b4",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.009669,
+-     "end_time": "2026-12-17T15:51:01.887822",
++     "duration": 0.005321,
++     "end_time": "2026-12-22T01:42:24.884584+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:01.878153",
++     "start_time": "2026-12-22T01:42:24.879263+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2542,10 +2417,10 @@
+    "id": "05baeac5",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.009911,
+-     "end_time": "2026-12-17T15:51:01.908309",
++     "duration": 0.00612,
++     "end_time": "2026-12-22T01:42:24.896329+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:01.898398",
++     "start_time": "2026-12-22T01:42:24.890209+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2563,10 +2438,10 @@
+    "id": "efb517a3",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.010339,
+-     "end_time": "2026-12-17T15:51:01.928064",
++     "duration": 0.00926,
++     "end_time": "2026-12-22T01:42:24.915059+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:01.917725",
++     "start_time": "2026-12-22T01:42:24.905799+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2587,7 +2462,7 @@
+     "\n",
+     "Sans ce cadre, un classement peut s'inverser au prochain run, ou proclamer vainqueur un solveur qui n'est en réalité pas distinguable du bruit. La honnêteté méthodologique est ce qui distingue une comparaison utilisable d'un tableau flatteur.\n",
+     "\n",
+-    "> **Référence** : Wilcoxon, F. (1945). *Individual Comparisons by Ranking Methods*. Biometrics Bulletin, 1(6), 80-83. — Efron, B. (1979). *Bootstrap Methods: Another Look at the Jackknife*. — Rust : `rand` 0.8, `rand_chacha` 0.3 (ChaCha8), `plotters` 0.3 (figures SVG)."
++    "> **Référence** : Wilcoxon, F. (1945). *Individual Comparisons by Ranking Methods*. Biometrics Bulletin, 1(6), 80-83. — Efron, B. (1979). *Bootstrap Methods: Another Look at the Jackknife*. — Rust : bibliothèque standard seule (générateur SplitMix64 et figures SVG écrits à la main)."
+    ]
+   },
+   {
+@@ -2595,10 +2470,10 @@
+    "id": "5e6a1287",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.009995,
+-     "end_time": "2026-12-17T15:51:01.948914",
++     "duration": 0.005146,
++     "end_time": "2026-12-22T01:42:24.924687+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:01.938919",
++     "start_time": "2026-12-22T01:42:24.919541+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2614,10 +2489,10 @@
+    "id": "257f9af8",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.008577,
+-     "end_time": "2026-12-17T15:51:01.967952",
++     "duration": 0.004524,
++     "end_time": "2026-12-22T01:42:24.935458+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:01.959375",
++     "start_time": "2026-12-22T01:42:24.930934+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2636,16 +2511,16 @@
+    "id": "996b5da1",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:51:01.987921Z",
+-     "iopub.status.busy": "2026-12-17T15:51:01.987921Z",
+-     "iopub.status.idle": "2026-12-17T15:51:02.977620Z",
+-     "shell.execute_reply": "2026-12-17T15:51:02.977620Z"
++     "iopub.execute_input": "2026-12-22T01:42:24.944952Z",
++     "iopub.status.busy": "2026-12-22T01:42:24.944227Z",
++     "iopub.status.idle": "2026-12-22T01:42:25.481669Z",
++     "shell.execute_reply": "2026-12-22T01:42:25.481114Z"
+     },
+     "papermill": {
+-     "duration": 1.000675,
+-     "end_time": "2026-12-17T15:51:02.978143",
++     "duration": 0.542391,
++     "end_time": "2026-12-22T01:42:25.481758+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:01.977468",
++     "start_time": "2026-12-22T01:42:24.939367+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2679,10 +2554,10 @@
+    "id": "1f6e1df5",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.008147,
+-     "end_time": "2026-12-17T15:51:02.997111",
++     "duration": 0.006386,
++     "end_time": "2026-12-22T01:42:25.495582+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:02.988964",
++     "start_time": "2026-12-22T01:42:25.489196+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2699,16 +2574,16 @@
+    "id": "5edd0ffa",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:51:03.018533Z",
+-     "iopub.status.busy": "2026-12-17T15:51:03.018533Z",
+-     "iopub.status.idle": "2026-12-17T15:51:03.997613Z",
+-     "shell.execute_reply": "2026-12-17T15:51:03.997613Z"
++     "iopub.execute_input": "2026-12-22T01:42:25.504413Z",
++     "iopub.status.busy": "2026-12-22T01:42:25.504296Z",
++     "iopub.status.idle": "2026-12-22T01:42:25.913452Z",
++     "shell.execute_reply": "2026-12-22T01:42:25.913321Z"
+     },
+     "papermill": {
+-     "duration": 0.989986,
+-     "end_time": "2026-12-17T15:51:03.997613",
++     "duration": 0.413635,
++     "end_time": "2026-12-22T01:42:25.913523+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:03.007627",
++     "start_time": "2026-12-22T01:42:25.499888+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2743,10 +2618,10 @@
+    "id": "181a65b8",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.0049,
+-     "end_time": "2026-12-17T15:51:04.011146",
++     "duration": 0.004722,
++     "end_time": "2026-12-22T01:42:25.923384+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:04.006246",
++     "start_time": "2026-12-22T01:42:25.918662+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2763,16 +2638,16 @@
+    "id": "283f1c9c",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T15:51:04.026242Z",
+-     "iopub.status.busy": "2026-12-17T15:51:04.024740Z",
+-     "iopub.status.idle": "2026-12-17T15:51:05.297331Z",
+-     "shell.execute_reply": "2026-12-17T15:51:05.297331Z"
++     "iopub.execute_input": "2026-12-22T01:42:25.938305Z",
++     "iopub.status.busy": "2026-12-22T01:42:25.938031Z",
++     "iopub.status.idle": "2026-12-22T01:42:26.338507Z",
++     "shell.execute_reply": "2026-12-22T01:42:26.338713Z"
+     },
+     "papermill": {
+-     "duration": 1.280124,
+-     "end_time": "2026-12-17T15:51:05.297331",
++     "duration": 0.40774,
++     "end_time": "2026-12-22T01:42:26.338821+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:04.017207",
++     "start_time": "2026-12-22T01:42:25.931081+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2806,10 +2681,10 @@
+    "id": "6125ddd5",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.006729,
+-     "end_time": "2026-12-17T15:51:05.312370",
++     "duration": 0.004922,
++     "end_time": "2026-12-22T01:42:26.349180+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T15:51:05.305641",
++     "start_time": "2026-12-22T01:42:26.344258+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2865,14 +2740,14 @@
+   },
+   "papermill": {
+    "default_parameters": {},
+-   "duration": 40.600719,
+-   "end_time": "2026-12-17T15:51:05.890989",
++   "duration": 15.242775,
++   "end_time": "2026-12-22T01:42:26.569395+00:00",
+    "environment_variables": {},
+    "exception": null,
+    "input_path": "Sudoku-18b-Statistical-Comparison-Rust.ipynb",
+    "output_path": "Sudoku-18b-Statistical-Comparison-Rust.ipynb",
+    "parameters": {},
+-   "start_time": "2026-12-17T15:50:25.290270",
++   "start_time": "2026-12-22T01:42:11.326620+00:00",
+    "version": "2.6.0"
+   }
+  },
+diff --git a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
+index 6d849cdbf..a0b3aeb68 100644
+--- a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
++++ b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
+@@ -1348,7 +1348,7 @@
+    "source": [
+     "## Synthèse\n",
+     "\n",
+-    "- **Six corpus, sept axes, un seul organe versionné** (`scripts/sudoku/core/symmetry.py`) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, grilles symétriques — §1, §3 ;\n",
++    "- **Six corpus, huit axes, un seul organe versionné** (`scripts/sudoku/core/symmetry.py`) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, solution unique, grilles symétriques — §1, §3 ;\n",
+     "- **La seule redondance du corpus est localisée** : un doublon exact dans `Easy51`, lignes 10 et 42, confirmé par une **voie mécaniquement indépendante** (empreinte `sha256` des lignes brutes) — §4 ;\n",
+     "- **Aucune redondance par symétrie** : pour les cinq autres corpus, autant de classes que de grilles — §3 ;\n",
+     "- **Le « biais du générateur » est une question mal posée** : aucune grille complète valide n'est symétrique (chaque symétrie non triviale possède une paire de cases distinctes dans une même boîte 3×3), donc aucun puzzle à solution unique ne l'est — §6, §7 ;\n",
+diff --git a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb
+index 775cfda96..dcfad6f62 100644
+--- a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb
++++ b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb
+@@ -2646,7 +2646,7 @@
+    "source": [
+     "## Synthèse\n",
+     "\n",
+-    "- **Six corpus, sept axes, une seule implémentation versionnée** (le groupe `D4` et les mesures de distribution rejoués en Rust `std` seul) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, grilles symétriques — §1, §3 ;\n",
++    "- **Six corpus, huit axes, une seule implémentation versionnée** (le groupe `D4` et les mesures de distribution rejoués en Rust `std` seul) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, solution unique, grilles symétriques — §1, §3 ;\n",
+     "- **La seule redondance du corpus est localisée** : un doublon exact dans `Easy51`, lignes 10 et 42, confirmé par une **voie mécaniquement indépendante** (empreinte `sha256` des lignes brutes) — §4 ;\n",
+     "- **Aucune redondance par symétrie** : pour les cinq autres corpus, autant de classes que de grilles — §3 ;\n",
+     "- **Le « biais du générateur » est une question mal posée** : aucune grille complète valide n'est symétrique (chaque symétrie non triviale possède une paire de cases distinctes dans une même boîte 3×3), donc aucun puzzle à solution unique ne l'est — §6, §7 ;\n",
+diff --git a/scripts/notebook_tools/rust_conformance.d/sudoku-18b-statistical-comparison.yaml b/scripts/notebook_tools/rust_conformance.d/sudoku-18b-statistical-comparison.yaml
+index b169990a1..6aebddc38 100644
+--- a/scripts/notebook_tools/rust_conformance.d/sudoku-18b-statistical-comparison.yaml
++++ b/scripts/notebook_tools/rust_conformance.d/sudoku-18b-statistical-comparison.yaml
+@@ -12,7 +12,7 @@
+ #     statistiques (p-value de Wilcoxon, p corrigee, taille d'effet) ;
+ #   - ne coincident PAS : les temps mesures (millisecondes cote Python et
+ #     C#, microsecondes cote Rust), les grilles reellement employees (NumPy
+-#     d'un cote, RNG .NET de l'autre, ChaCha8 du troisieme : les huit
++#     d'un cote, RNG .NET de l'autre, SplitMix64 du troisieme : les huit
+ #     puzzles et les quatre densites de generateurs sont differents), ni le
+ #     classement par regime, qui depend des grilles. Ces ecarts sont
+ #     declares dans la prose du carnet Rust (« Ce que le portage change ») ;
+diff --git a/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison.yaml b/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison.yaml
+index 8f05b0c97..6be2b733f 100644
+--- a/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison.yaml
++++ b/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison.yaml
+@@ -16,3 +16,4 @@
+     - "2026-12-05 (myia-po-2024:CoursIA-2) : le jumeau Python gagne un commentaire kernel-drift dans la source de la cellule qui chronomètre (#29907, PR #30404) — déclaration que les valeurs time.perf_counter() ne sont pas reproductibles (le garde ne compare plus que la forme de la signature) ; commentaire seul, 0 cellule de calcul touchée, le jumeau C# n'est pas modifié, la parité sémantique est inchangée. Asymétrie Python-only déclarée. --update en DERNIÈRE opération (cf #8957)."
+     - "2026-12-17 (myia-ai-01:CoursIA-2, #32162) : troisième côté Rust déclaré (`rust:`) — le carnet Sudoku-18b-Statistical-Comparison-Rust.ipynb rejoue le protocole du jumeau Python sur le noyau rust (evcxr) : mêmes solveurs (backtracking naïf et MRV), même bootstrap percentile, même test apparié de Wilcoxon (loi exacte par énumération des signatures), même correction de Bonferroni sur trois comparaisons. Les moteurs aléatoires diffèrent des deux autres côtés (rand_chacha d'un côté, NumPy et le RNG .NET des autres) : les grilles réellement mesurées ne sont pas les mêmes, donc les classements par régime diffèrent — écart déjà décrit dans la section « Ce que le portage change » du carnet Rust. La parité des grandeurs est portée par `rust_conformance.d/sudoku-18b-statistical-comparison.yaml` (12 mesures, tolérance 0, exposant de la p-value comparé séparément de sa mantisse)."
+     - "2026-12-17 (myia-ai-01:CoursIA-2, #32162) : la ligne de navigation du jumeau Python reçoit le lien [Version Rust](Sudoku-18b-Statistical-Comparison-Rust.ipynb), ce qui donne au carnet Rust un lien entrant INTRA-série et laisse la série Sudoku avec une seule entrée (l'organe `check_notebook_nav_chain.py` ne juge une série que si elle a plus d'une entrée). Portée : une ligne markdown de la cellule 1, côté Python seul ; 0 cellule de code touchée, 0 sortie modifiée, `execution_count` inchangé, aucune re-exécution due. Le jumeau C# n'est pas modifié. Parité sémantique inchangée. --update en DERNIÈRE opération (cf #8957)."
++    - "Cote Rust, bibliotheque standard seule : le generateur ChaCha8 (rand_chacha) cede la place a un SplitMix64 ecrit a la main et les figures plotters a des SVG ecrits a la main (image/svg+xml). Meme graines, flux different : les grilles masquees, les temps et le classement par regime du carnet Rust ne se comparent ni a ceux des jumeaux ni a ceux de la version precedente. Cette declaration remplace la mention de rand_chacha dans celle du 2026-12-17."
+diff --git a/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison/0018-2026-12-22-hors-flotte-cloud.yaml b/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison/0018-2026-12-22-hors-flotte-cloud.yaml
+new file mode 100644
+index 000000000..861b14b49
+--- /dev/null
++++ b/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison/0018-2026-12-22-hors-flotte-cloud.yaml
+@@ -0,0 +1,15 @@
++date: '2026-12-22'
++by: hors-flotte:cloud
++python_sha: 94cf3b7acf1131775794f16362a3d90361048bc1
++csharp_sha: 65a0a81e42541ba679e2b51065e203fd8862f6dd
++content_python_sha: f99d9a48f45f4ca82aef7ddffe30e566a221379bc5a59a8470f284af84faff5a
++content_csharp_sha: 9603cccd19c44859ac73c3a569ca2b405bcd1d1dfa42560b8ac2ab26ce20d5ab
++rust_sha: abda5fdae355d840368cb92cef62431b052c014c
++content_rust_sha: 07ca359915ea57f0f7a734e5c4f807ea7db3f896f35f3c23f5a1ead4fae0e5b7
++reason: 'Relus les trois cotes : Python et C# inchanges (memes empreintes qu''a 0017).
++  Carnet Rust reecrit sur la bibliotheque standard seule (SplitMix64 et SVG ecrits
++  a la main, plus aucune directive dep), plus de sortie unite, lecture du tableau
++  par niveau de difficulte corrigee d''apres la sortie. Reexecute en entier sous evcxr
++  0.22.0, rustc 1.100.0, 11 cellules de code, sans erreur ; protocole et verdicts
++  Wilcoxon et Bonferroni inchanges (12 mesures conformes).'
++audit_kind: manual
+diff --git a/scripts/notebook_tools/twin_pairs.d/sudoku-22-symmetry-distribution/0009-2026-12-22-hors-flotte-cloud.yaml b/scripts/notebook_tools/twin_pairs.d/sudoku-22-symmetry-distribution/0009-2026-12-22-hors-flotte-cloud.yaml
+new file mode 100644
+index 000000000..e8c257e49
+--- /dev/null
++++ b/scripts/notebook_tools/twin_pairs.d/sudoku-22-symmetry-distribution/0009-2026-12-22-hors-flotte-cloud.yaml
+@@ -0,0 +1,9 @@
++date: '2026-12-22'
++by: hors-flotte:cloud
++python_sha: a0b3aeb6814779df3efd09adbf38e034fcd6f10f
++csharp_sha: bdd2b0ed95f754c8ba0a21ffd817df81c20c5b29
++content_python_sha: 7fb759ec8b1280ce840b9625bc7dc2f4320222941c93898879d0fb24a1211f66
++content_csharp_sha: c04e5d86fdd1f175fa0e93835cb130c2504ed83c0136f3377863a6bdb7a9e75d
++reason: 'Synthese Python alignee sur son tableau : huit axes, solution unique comprise
++  ; le C# disait deja huit. Code et sorties inchanges.'
++audit_kind: manual

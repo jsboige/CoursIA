@@ -1,0 +1,62 @@
+diff --git a/scripts/ci/pr_perimeter_assertion_lexique.py b/scripts/ci/pr_perimeter_assertion_lexique.py
+index c2451ef5b..a41d5331a 100644
+--- a/scripts/ci/pr_perimeter_assertion_lexique.py
++++ b/scripts/ci/pr_perimeter_assertion_lexique.py
+@@ -701,6 +701,14 @@ def _count_is_separated_measurement(line: str, m: re.Match) -> bool:
+     IMPLEMENTEE puis MESUREE : elle rompait 29 controles fail-loud du
+     corpus (« 13 fichiers » nu doit rester bloquant -- #13471). Le defaut
+     reste donc bruyant, et la regle s'applique a la forme mesuree.
++
++    Deux consommateurs, a garder alignes :
++
++    - `evaluate_assertion` (`pr_perimeter_assertion.py`), a la SELECTION du
++      compte revendique : c'est le chemin qui bloque, et il ne consulte pas
++      `_count_is_exempt` ;
++    - `_count_is_exempt`, lu par `_count_is_incidental` (d'ou `Candidate`,
++      `pr_perimeter_candidates.py`) et par `_additive_line_sum`.
+     """
+     brut = m.group(1)
+     if not re.search(r"[\s\u00a0\u202f]\d", brut):
+diff --git a/scripts/ci/script_size_ceilings.d/scripts+ci+pr_perimeter_assertion_lexique.py.json b/scripts/ci/script_size_ceilings.d/scripts+ci+pr_perimeter_assertion_lexique.py.json
+index 74760cb1a..d2acfc29e 100644
+--- a/scripts/ci/script_size_ceilings.d/scripts+ci+pr_perimeter_assertion_lexique.py.json
++++ b/scripts/ci/script_size_ceilings.d/scripts+ci+pr_perimeter_assertion_lexique.py.json
+@@ -1,5 +1,5 @@
+ {
+   "path": "scripts/ci/pr_perimeter_assertion_lexique.py",
+-  "lines": 844,
+-  "note": "Module NEUF de #26364 (tranche T7, suite) : le LEXIQUE du compte revendique -- le vocabulaire ferme du compte (les motifs, les listes de mots, les fenetres d antecedent) et les predicats qui classent un compte chiffre en lisant la PROSE SEULE : est-il une REVENDICATION du perimetre de CETTE PR, ou seulement une mention (discours rapporte dans une citation, intervalle de noms rendus, previsionnel hors scope, sous-compte incidentiel, option niee, compte d une autre PR, provenance relayee, prose descriptive d un constat). Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur son ARBRE SYNTAXTIQUE, comme pour le module de decision) -- et une API publique VIDE : le lexique rend des predicats, jamais un verdict. Epingle ici avec son motif malgre une taille sous le plafond des scripts neufs (712 < 800) : l epinglage est plus severe que le plafond general -- il interdit la croissance au centimetre pres, et la tranche suivante devra le faire descendre avec la suite de la decoupe (modele nit_reserve_rubric, meme pratique). La fleche est a sens unique : le lexique ne connait pas la decision et ne se relit pas lui-meme. Releve du 19/12 dans cette PR (#11268, grain 5) : +96 lignes (712 -> 808) -- la LECTURE d'un nombre a separateur de milliers et la DESIGNATION du perimetre. (1) `COUNT_CLAIM` lit desormais « 8 195 » comme UN nombre (separateurs : espace, U+00A0, U+202F) au lieu de « 195 » ; le fondateur #33030 (body « 8 195 fichiers perdus », une MESURE) etait lu comme 195 et confrontait la liste effective des 3 fichiers de la PR. (2) `_count_designates_pr_files` : un compte qui designe les fichiers de la PR (mot de scope, libelle de declaration, verbe de scope apres le compte) designe son perimetre ; un nombre ecrit avec separateur qui ne designe rien est un COMPTE DE MESURE -- il reste dans le rapport, il ne bloque pas. La regle generale (« seul un compte qui designe les fichiers de la PR est une revendication ») a ete IMPLEMENTEE puis MESUREE sur le corpus : elle rompait 29 controles fail-loud de `scripts/tests/test_check_pr_perimeter.py` (un « 13 fichiers » nu doit rester bloquant, #13471). Le defaut reste donc bruyant et la regle s'applique a la forme ou l'incident a ete mesure. Temoin : 7 tests dans `scripts/tests/test_pr_perimeter_milliers.py` ; les 414 tests du corpus restent verts. Releve du 20/12 dans cette PR (#11268, grain 5, reprise apres la revue Hermes) : +36 lignes (808 -> 844) -- la DESIGNATION LOCALE. `_count_designates_pr_files` lisait le mot de scope sur la LIGNE ENTIERE : une ligne portant a la fois une MESURE et une DECLARATION « Mesure : 8 195 fichiers analyses. Perimetre : 3 fichiers » designait les DEUX comptes (la mesure par le mot « Perimetre » de la declaration), et le compte de mesure redevenait une revendication. `_count_phrase` borne desormais la lecture du mot de scope a la PHRASE du compte (frontiere : point, point-virgule, point d'exclamation, point d'interrogation, retour a la ligne ; le DEUX-POINTS n'en fait pas partie car il introduit le libelle de declaration « Perimetre : 3 fichiers »). Le libelle de declaration et le verbe de scope qui suit le compte sont deja locaux : ils ne changent pas."
++  "lines": 852,
++  "note": "Module NEUF de #26364 (tranche T7, suite) : le LEXIQUE du compte revendique -- le vocabulaire ferme du compte (les motifs, les listes de mots, les fenetres d antecedent) et les predicats qui classent un compte chiffre en lisant la PROSE SEULE : est-il une REVENDICATION du perimetre de CETTE PR, ou seulement une mention (discours rapporte dans une citation, intervalle de noms rendus, previsionnel hors scope, sous-compte incidentiel, option niee, compte d une autre PR, provenance relayee, prose descriptive d un constat). Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur son ARBRE SYNTAXTIQUE, comme pour le module de decision) -- et une API publique VIDE : le lexique rend des predicats, jamais un verdict. Epingle ici avec son motif malgre une taille sous le plafond des scripts neufs (712 < 800) : l epinglage est plus severe que le plafond general -- il interdit la croissance au centimetre pres, et la tranche suivante devra le faire descendre avec la suite de la decoupe (modele nit_reserve_rubric, meme pratique). La fleche est a sens unique : le lexique ne connait pas la decision et ne se relit pas lui-meme. Releve du 19/12 dans cette PR (#11268, grain 5) : +96 lignes (712 -> 808) -- la LECTURE d'un nombre a separateur de milliers et la DESIGNATION du perimetre. (1) `COUNT_CLAIM` lit desormais « 8 195 » comme UN nombre (separateurs : espace, U+00A0, U+202F) au lieu de « 195 » ; le fondateur #33030 (body « 8 195 fichiers perdus », une MESURE) etait lu comme 195 et confrontait la liste effective des 3 fichiers de la PR. (2) `_count_designates_pr_files` : un compte qui designe les fichiers de la PR (mot de scope, libelle de declaration, verbe de scope apres le compte) designe son perimetre ; un nombre ecrit avec separateur qui ne designe rien est un COMPTE DE MESURE -- il reste dans le rapport, il ne bloque pas. La regle generale (« seul un compte qui designe les fichiers de la PR est une revendication ») a ete IMPLEMENTEE puis MESUREE sur le corpus : elle rompait 29 controles fail-loud de `scripts/tests/test_check_pr_perimeter.py` (un « 13 fichiers » nu doit rester bloquant, #13471). Le defaut reste donc bruyant et la regle s'applique a la forme ou l'incident a ete mesure. Temoin : 7 tests dans `scripts/tests/test_pr_perimeter_milliers.py` ; les 414 tests du corpus restent verts. Releve du 20/12 dans cette PR (#11268, grain 5, reprise apres la revue Hermes) : +36 lignes (808 -> 844) -- la DESIGNATION LOCALE. `_count_designates_pr_files` lisait le mot de scope sur la LIGNE ENTIERE : une ligne portant a la fois une MESURE et une DECLARATION « Mesure : 8 195 fichiers analyses. Perimetre : 3 fichiers » designait les DEUX comptes (la mesure par le mot « Perimetre » de la declaration), et le compte de mesure redevenait une revendication. `_count_phrase` borne desormais la lecture du mot de scope a la PHRASE du compte (frontiere : point, point-virgule, point d'exclamation, point d'interrogation, retour a la ligne ; le DEUX-POINTS n'en fait pas partie car il introduit le libelle de declaration « Perimetre : 3 fichiers »). Le libelle de declaration et le verbe de scope qui suit le compte sont deja locaux : ils ne changent pas. Releve du 22/12 dans cette PR : +8 lignes (844 -> 852) -- la docstring de `_count_is_separated_measurement` nomme ses deux consommateurs (la selection du compte dans `evaluate_assertion` et `_count_is_exempt`), pour qu'une retouche du filtre ne s'arrete pas a l'un des deux. Aucun comportement ne change."
+ }
+diff --git a/scripts/tests/test_pr_perimeter_milliers.py b/scripts/tests/test_pr_perimeter_milliers.py
+index 4810a7707..5cef26031 100644
+--- a/scripts/tests/test_pr_perimeter_milliers.py
++++ b/scripts/tests/test_pr_perimeter_milliers.py
+@@ -211,3 +211,26 @@ def test_une_declaration_fausse_reste_rouge_meme_avec_une_mesure():
+     )
+     assert problemes, "une declaration fausse doit rouge meme avec une mesure"
+     assert "pretend 8195 fichier(s)" in problemes[0], problemes
++
++
++def test_perdus_uniquement_reste_une_mesure_et_la_forme_jumelle_une_revendication():
++    """Le mot de scope n'est lu que dans le mot qui SUIT le compte.
++
++    Dans « 8 195 fichiers perdus uniquement », ce mot est « perdus » : le
++    compte reste une mesure, sur le chemin qui bloque comme sur `Candidate`.
++    Dans la forme jumelle « 8 195 fichiers uniquement », « uniquement » suit
++    le compte : c'est une revendication, confrontee a la liste effective.
++
++    Les deux fichiers retenus excluent le workflow : « uniquement » est aussi
++    un marqueur d'exclusivite, juge par une autre regle (#11268-2).
++    """
++    fichiers = FILES_33030[:2]
++    mesure = "8 195 fichiers perdus uniquement"
++    assert check_assertion(fichiers, mesure) == []
++    assert Candidate(mesure, "body", "author", "body").blocking is False
++
++    jumelle = "8 195 fichiers uniquement"
++    problemes = check_assertion(fichiers, jumelle)
++    assert len(problemes) == 1, problemes
++    assert "pretend 8195 fichier(s)" in problemes[0], problemes
++    assert Candidate(jumelle, "body", "author", "body").blocking is True

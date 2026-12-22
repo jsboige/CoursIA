@@ -1,0 +1,26 @@
+diff --git a/MyIA.AI.Notebooks/Probas/Applications/BoTorch-01-Optimisation-Bayesienne-Python.ipynb b/MyIA.AI.Notebooks/Probas/Applications/BoTorch-01-Optimisation-Bayesienne-Python.ipynb
+index f666ca792..fe4a4928d 100644
+--- a/MyIA.AI.Notebooks/Probas/Applications/BoTorch-01-Optimisation-Bayesienne-Python.ipynb
++++ b/MyIA.AI.Notebooks/Probas/Applications/BoTorch-01-Optimisation-Bayesienne-Python.ipynb
+@@ -1202,7 +1202,7 @@
+     "\n",
+     "**Vers les carnets voisins de la série.** Le carnet [RSA](Pyro_RSA_Hyperbole.ipynb) fait l'inférence bayésienne par énumération exacte : il calcule une distribution postérieure complète sur un espace fini. La boucle de ce carnet-ci pose la question symétrique — non pas « que vaut le paramètre ? », mais « où mesurer ensuite ? » — quand chaque mesure coûte.\n",
+     "\n",
+-    "**Vers PyMC et Pyro.** PyMC et Pyro modélisent une distribution postérieure complète, par MCMC ou inférence variationnelle. BoTorch n'ajuste ici qu'un GP par maximum de vraisemblance marginale et n'échantillonne pas les hyperparamètres. La version entièrement bayésienne du même problème (SAASBO) échantillonne ces hyperparamètres avec Pyro/NUTS : c'est un pont direct entre les deux séries.\n",
++    "**Vers PyMC et Pyro.** PyMC et Pyro modélisent une distribution postérieure complète, par MCMC ou inférence variationnelle. BoTorch n'ajuste ici qu'un GP par maximum de vraisemblance marginale et n'échantillonne pas les hyperparamètres. La version entièrement bayésienne (SAASBO) les échantillonne par MCMC : dans BoTorch 0.18.1, `fit_fully_bayesian_model_nuts` emploie l'échantillonneur NUTS de NumPyro, sur JAX (extra `botorch[fully_bayesian]`, non installé ici). Pour l'inférence, voir la [série PyMC](../PyMC/README.md) ; pour le choix d'une action sous incertitude, la [série DecisionTheory](../DecisionTheory/README.md).\n",
+     "\n",
+     "**Vers le choix de la règle de choix.** L'amélioration attendue est une acquisition parmi d'autres : probabilité d'amélioration (PI), borne supérieure de confiance (UCB), amélioration attendue par lots (qEI). Chacune encode un compromis exploration/exploitation différent ; le carnet n'en compare qu'une.\n",
+     "\n",
+@@ -1251,10 +1251,10 @@
+     "Le carnet utilise le noyau `python3` et quatre paquets.\n",
+     "\n",
+     "```bash\n",
+-    "pip install torch gpytorch botorch matplotlib\n",
++    "pip install torch==2.14.1 gpytorch==1.15.2 botorch==0.18.1 matplotlib==3.11.1\n",
+     "```\n",
+     "\n",
+-    "La première cellule de code imprime les versions effectivement chargées. Pour ré-exécuter le carnet hors de Jupyter :\n",
++    "Ce sont les versions des sorties conservées (Python 3.11 ou plus récent ; `+cu126`, dans la première sortie, désigne la variante CUDA 12.6 de torch, que le carnet n'exige pas). La première cellule de code imprime les versions effectivement chargées. Pour ré-exécuter le carnet hors de Jupyter :\n",
+     "\n",
+     "```bash\n",
+     "python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/Probas/Applications/BoTorch-01-Optimisation-Bayesienne-Python.ipynb\n",

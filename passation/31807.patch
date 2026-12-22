@@ -1,0 +1,95 @@
+From 350d2e3ea6b7c118127d5fb57f1b2629e8036fbe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 02:18:21 +0000
+Subject: [PATCH] fix(notebook-tools,#31807): accepter le suffixe de langue
+ apres le noyau
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01R196nnD9u5PUj1SJXBdWoE
+---
+ .../notebook_tools/inventory_names_strict.py  | 15 ++++++++--
+ .../tests/test_inventory_names_strict.py      | 28 +++++++++++++++++++
+ 2 files changed, 41 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/notebook_tools/inventory_names_strict.py b/scripts/notebook_tools/inventory_names_strict.py
+index 34d96ca83..a9f893854 100644
+--- a/scripts/notebook_tools/inventory_names_strict.py
++++ b/scripts/notebook_tools/inventory_names_strict.py
+@@ -14,7 +14,8 @@ Le canon strict exige d'un carnet :
+   2. un NUMÉRO PADDÉ — deux chiffres au moins, trois dès que la série
+      dépasse 99 carnets ;
+   3. un SUFFIXE de noyau (`-Python` / `-CSharp` / `-Lean` / `-Lean-Python` /
+-     `-Rust`) à la CASSE canonique, toujours en dernier.
++     `-Rust`) à la CASSE canonique, toujours en dernier — seul un suffixe de
++     langue `_<langue>` (jumeau traduit, `-Python_en`) peut le suivre.
+ 
+ Chaque exigence est jugée par l'organe natif qui la possède déjà : le mode
+ strict ne réinvente aucune grammaire, il COMPOSE les jugements existants.
+@@ -81,6 +82,12 @@ WIDTH_DEFAULT = 2
+ WIDTH_WIDE = 3
+ WIDE_THRESHOLD = 100
+ 
++# Langues qu'un suffixe `_<langue>` peut declarer APRES le noyau : le pivot et
++# les cibles de traduction. Recopie de `check_perimeter.ALL_LANGS`
++# (scripts/translation) pour que cette couche reste sans dependance ; un test
++# tient les deux listes egales.
++TRANSLATION_LANGS = ("fr", "en", "es", "ar", "fa", "zh", "ru", "pt")
++
+ # Cle du regroupement par PREFIXE de serie pour les carnets qui n'en portent
+ # pas : ils ne sont pas dans une serie, ils ne sont pas non plus absents du
+ # decompte (un registre muet serait un trou dans la mesure).
+@@ -165,7 +172,11 @@ def strict_gaps(filename: str, width: int = WIDTH_DEFAULT) -> list[str]:
+         gaps.append(GAP_PREFIX)
+     elif parsed.number is not None and len(parsed.number) < width:
+         gaps.append(GAP_PADDING)
+-    raw = raw_kernel_suffix(parsed.stem)
++    stem = parsed.stem
++    base, sep, lang = stem.rpartition("_")
++    if sep and lang in TRANSLATION_LANGS:
++        stem = base
++    raw = raw_kernel_suffix(stem)
+     if raw is None:
+         gaps.append(GAP_SUFFIX)
+     else:
+diff --git a/scripts/notebook_tools/tests/test_inventory_names_strict.py b/scripts/notebook_tools/tests/test_inventory_names_strict.py
+index 1db77a467..35c2e5171 100644
+--- a/scripts/notebook_tools/tests/test_inventory_names_strict.py
++++ b/scripts/notebook_tools/tests/test_inventory_names_strict.py
+@@ -115,6 +115,34 @@ def test_le_mode_strict_signale_la_casse_du_suffixe_de_noyau():
+         "-CSharp est un suffixe de noyau present"
+ 
+ 
++def test_le_mode_strict_accepte_le_suffixe_de_langue_apres_le_noyau():
++    """Format cible : `...-<Noyau>[_<langue>]`.
++
++    Le jumeau traduit garde les exigences du canon : seul le suffixe de langue
++    final est tolere, le noyau reste requis et sa casse reste jugee.
++    """
++    strict = _load_strict_module()
++    for lang in ("en", "es", "zh"):
++        nom = "CaseStudy-01-barbie-schreck-Python_%s.ipynb" % lang
++        assert strict.strict_gaps(nom) == [], nom
++    assert strict.strict_gaps("Search-01-Foo-Lean-Python_en.ipynb") == []
++    assert strict.strict_gaps("Search-01-Foo_en.ipynb") == [strict.GAP_SUFFIX]
++    assert strict.strict_gaps("Search-01-Foo-Csharp_en.ipynb") == [
++        strict.GAP_SUFFIX_CASE]
++    assert strict.strict_gaps("Search-01-Foo-Python_ml.ipynb") == [
++        strict.GAP_SUFFIX], "`_ml` n'est pas une langue"
++
++
++def test_les_langues_du_mode_strict_suivent_le_perimetre_de_traduction():
++    """La liste recopiee reste egale a la source `check_perimeter.ALL_LANGS`."""
++    chemin = os.path.join(REPO_ROOT, "scripts", "translation")
++    if chemin not in sys.path:
++        sys.path.insert(0, chemin)
++    from check_perimeter import ALL_LANGS
++
++    assert list(_load_strict_module().TRANSLATION_LANGS) == ALL_LANGS
++
++
+ def _repo_strict(carnets, registre=None):
+     """Depot jetable : carnets minimaux + registre d'exemptions optionnel."""
+     repo = tempfile.mkdtemp(prefix="inv-strict-")
+-- 
+2.43.0
+

@@ -1,0 +1,24 @@
+diff --git a/docs/reference/rust-ecosystem-map.md b/docs/reference/rust-ecosystem-map.md
+index 0d7ee1636..8841a25fa 100644
+--- a/docs/reference/rust-ecosystem-map.md
++++ b/docs/reference/rust-ecosystem-map.md
+@@ -236,6 +236,19 @@ Mis en regard de la distribution mesurée, l'écart est net : **la demande la pl
+ 
+ **Ce que la mesure ne change pas : le rider.** Les six licences sont toujours byte-identiques (sha256 `32a82e0a5754e72e…`), GitHub les classe toujours `NOASSERTION`, et crates.io **ne déclare aucune licence sur les 52 crates publiées** (champ `license` vide) : qui lit crates.io ne voit pas le rider. La porte reste donc fermée aux acteurs automatisés ; le témoin d'exécution reste réservé au maintienien humain, ou à une autorisation écrite de l'auteur nommant les acteurs et les usages autorisés. Les six verdicts de l'organe restent `REPORT` (adoption reportée) ; la finesse « reporter / écarter » de la tranche 1 vient de l'analyse de maturité et de consommateur, qui n'a pas bougé.
+ 
++### Liens et carnets cibles par projet
++
++Les liens pointent le commit relevé en tranche 1. « Carnet cible » désigne le carnet existant où l'usage serait examiné si la porte de droits s'ouvrait : aucun portage ni remplacement de moteur n'est engagé, et le périmètre des lots reste le leur.
++
++| Projet | Sources (commit relevé) | Lot | Carnets cibles |
++|---|---|---|---|
++| `franken_numpy` | [README](https://github.com/Dicklesworthstone/franken_numpy/blob/4cfec83/README.md) · [LICENSE](https://github.com/Dicklesworthstone/franken_numpy/blob/4cfec83/LICENSE) | #27131 | sources du lot : [Dynamics-09](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb), [ChoixSocial-05](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb), [GameTheory-22](../../MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb), [Chaines-01](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb) (déjà servis par `ndarray`) |
++| `frankensympy` | [README](https://github.com/Dicklesworthstone/frankensympy/blob/476184c/README.md) · [LICENSE](https://github.com/Dicklesworthstone/frankensympy/blob/476184c/LICENSE) | aucun | série SymPy, à commencer par [SymPy-06 (algèbre linéaire exacte)](../../MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-06-Algebre-Lineaire-Exacte-Python.ipynb) |
++| `frankenscipy` | [README](https://github.com/Dicklesworthstone/frankenscipy/blob/461089f/README.md) · [LICENSE](https://github.com/Dicklesworthstone/frankenscipy/blob/461089f/LICENSE) | aucun (#27131 couvre `numpy` et `matplotlib`) | [GameTheory-05c (KKT, `scipy.optimize`)](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Python.ipynb) |
++| `frankentorch` | [README](https://github.com/Dicklesworthstone/frankentorch/blob/c0d00f1/README.md) · [LICENSE](https://github.com/Dicklesworthstone/frankentorch/blob/c0d00f1/LICENSE) | #27134 | [CV-01 (convolution NumPy et Torch)](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) |
++| `frankensearch` | [README](https://github.com/Dicklesworthstone/frankensearch/blob/f907bd1/README.md) · [LICENSE](https://github.com/Dicklesworthstone/frankensearch/blob/f907bd1/LICENSE) | aucun | [NLP-06 (TF-IDF, BM25)](../../MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb) et [RAG-08 (recherche hybride)](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb) ; recherche documentaire, distincte des graphes et algorithmes de la série Search |
++| `frankensim` | [README](https://github.com/Dicklesworthstone/frankensim/blob/2d3fcd4/README.md) · [LICENSE](https://github.com/Dicklesworthstone/frankensim/blob/2d3fcd4/LICENSE) | aucun | aucun : pas de consommateur dans le dépôt |
++
+ ## Ponts
+ 
+ Pour chaque domaine sans crate mûr, dire si un pont tient et si une implémentation brute est raisonnable :

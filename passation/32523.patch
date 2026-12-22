@@ -1,0 +1,54 @@
+diff --git a/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-CSharp.ipynb b/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-CSharp.ipynb
+index b607f4ff9..cd36cefb7 100644
+--- a/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-CSharp.ipynb
++++ b/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-CSharp.ipynb
+@@ -326,7 +326,7 @@
+    "source": [
+     "**Lecture.** Le comité $\\{c, d\\}$ sacrifie les deux premiers votants : la coalition $\\{v_1, v_2\\}$, forte de 2 votants (le quota entier pour 1 siège), peut leur proposer $T = \\{a\\}$ qu'ils approuvent tous deux et qui les fait passer de 0 à 1 élu. Blocage. À l'inverse $\\{a, b\\}$ ne peut être bloqué par aucun groupe : $v_3$ et $v_4$ sont trop peu nombreux (1 < 2) pour mériter un siège à eux seuls.\n",
+     "\n",
+-    "**JR et EJR en passant.** JR (juste représentation) exige : si un votant n'approuve personne dans $W$, alors un groupe d'au moins $q$ votants partageant un candidat approuvé hors $W$ existe. EJR renforce : un tel groupe de $q \\cdot t$ votants doit avoir un membre avec au moins $t$ élus approuvés. Le core exige l'inexistence de *n'importe quel* $T$ -- JR et EJR n'en vérifient que des formes particulières. Sur le fil rouge, $\\{c, d\\}$ viole JR (v1, v2 sans représentant) et $\\{a, b\\}$ satisfait tout."
++    "**JR et EJR en passant.** JR (juste représentation) exige que tout groupe cohésif d'au moins $q$ votants (partageant un candidat approuvé) ait au moins un membre qui approuve un élu de $W$. Un groupe cohésif d'au moins $q$ votants dont aucun membre n'approuve un élu de $W$ est un témoin de violation de JR ; un votant isolé non représenté ne suffit pas à en créer un. EJR renforce : un groupe cohésif de $q \\cdot t$ votants (partageant $t$ candidats approuvés) doit avoir un membre avec au moins $t$ élus approuvés. Le core exige l'inexistence de *n'importe quel* $T$ -- JR et EJR n'en vérifient que des formes particulières. Sur le fil rouge, $\\{c, d\\}$ viole JR (v1, v2 forment un groupe cohésif de 2 votants sans représentant) et $\\{a, b\\}$ satisfait tout."
+    ]
+   },
+   {
+@@ -1721,7 +1721,7 @@
+    "source": [
+     "### Exercice 2 -- JR : quand l'approbation simple ignore une minorité\n",
+     "\n",
+-    "La juste représentation (JR) demande : si un votant n'approuve aucun élu de $W$, alors il existe un groupe d'au moins $q$ votants, partageant un candidat approuvé hors de $W$, qui n'a aucun élu. C'est une exigence plus faible que le core -- et l'approbation simple la viole déjà sur le fil rouge.\n",
++    "La juste représentation (JR) exige que tout groupe cohésif d'au moins $q$ votants (partageant un candidat approuvé) ait au moins un membre qui approuve un élu de $W$. Un groupe cohésif d'au moins $q$ votants dont aucun membre n'approuve un élu de $W$ est un témoin de violation de JR ; un votant isolé non représenté ne suffit pas à créer un tel groupe. C'est une exigence plus faible que le core. L'approbation simple peut la violer (instance à deux blocs de la section 6), mais pas sur le fil rouge : les scores 2, 2, 1, 1 élisent $\\{a, b\\}$, qui la satisfait. C'est le comité $\\{c, d\\}$, choisi à la main, qui la viole.\n",
+     "\n",
+     "**À compléter** : écrire `VioleJR(profile, k, W)` qui retourne `true` si $W$ viole JR (et le témoin), puis tester sur $W = \\{c, d\\}$ (fil rouge) et sur $W = \\{a, b\\}$."
+    ]
+diff --git a/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb b/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb
+index 2190d9035..203d94ba7 100644
+--- a/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb
++++ b/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb
+@@ -2098,7 +2098,7 @@
+    "source": [
+     "### Exercice 2 -- JR : quand l'approbation simple ignore une minorité\n",
+     "\n",
+-    "La juste représentation (JR) exige que tout groupe cohésif d'au moins $q$ votants (partageant un candidat approuvé) ait au moins un membre qui approuve un élu de $W$. Un groupe cohésif d'au moins $q$ votants dont aucun membre n'approuve un élu de $W$ est un témoin de violation de JR ; un votant isolé non représenté ne suffit pas à créer un tel groupe. C'est une exigence plus faible que le core -- et l'approbation simple la viole déjà sur le fil rouge.\n",
++    "La juste représentation (JR) exige que tout groupe cohésif d'au moins $q$ votants (partageant un candidat approuvé) ait au moins un membre qui approuve un élu de $W$. Un groupe cohésif d'au moins $q$ votants dont aucun membre n'approuve un élu de $W$ est un témoin de violation de JR ; un votant isolé non représenté ne suffit pas à créer un tel groupe. C'est une exigence plus faible que le core. L'approbation simple peut la violer (instance à deux blocs de la section 6), mais pas sur le fil rouge : les scores 2, 2, 1, 1 élisent $\\{a, b\\}$, qui la satisfait. C'est le comité $\\{c, d\\}$, choisi à la main, qui la viole.\n",
+     "\n",
+     "**À compléter** : écrire `viole_jr(profile, k, w)` qui retourne `true` si $W$ viole JR (et le témoin), puis tester sur $W = \\{c, d\\}$ (fil rouge) et sur $W = \\{a, b\\}$."
+    ]
+diff --git a/scripts/notebook_tools/twin_pairs.d/socialchoice-7-committees-core/0007-2026-12-22-hors-flotte-cloud.yaml b/scripts/notebook_tools/twin_pairs.d/socialchoice-7-committees-core/0007-2026-12-22-hors-flotte-cloud.yaml
+new file mode 100644
+index 000000000..5d4dd1dd4
+--- /dev/null
++++ b/scripts/notebook_tools/twin_pairs.d/socialchoice-7-committees-core/0007-2026-12-22-hors-flotte-cloud.yaml
+@@ -0,0 +1,13 @@
++date: '2026-12-22'
++by: hors-flotte:cloud
++python_sha: ba5adff784dbef1a4c924e1cae6f79356a18c990
++csharp_sha: cd36cefb7ff4a83315c0809c970100c3d5ef5b90
++content_python_sha: f371643030d7700b9f36a9bd273d74136a704b13c31c68d5b20abf4f08acf76f
++content_csharp_sha: 3ab1e2fef25147042ad23100c0da7833e29e856ab83d056b09d3e6f53d7bd161
++rust_sha: 203d94ba7230b08bcd31f3989a96687264af7520
++content_rust_sha: 0fd8ead0699aaf63da72b0d70a9afe7ebb590f8a53dc314743faba35d4f5bac5
++reason: 'Markdown seul. C# cellules 5 et 25 : definition de la juste representation
++  alignee sur le jumeau Rust. C# et Rust cellule 25 : l''approbation simple satisfait
++  JR sur le fil rouge (elle elit {a,b}) ; c''est {c,d}, choisi a la main, qui la viole.
++  Python inchange. Aucune cellule de code, sortie ni execution_count modifie.'
++audit_kind: manual

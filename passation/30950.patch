@@ -1,0 +1,984 @@
+From 0e8ba9462c7385d3ff8f6a1a8bbcbc45d175155b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 02:18:26 +0000
+Subject: [PATCH] fix(complexity,#30950): verifier les affectations et la
+ preference de valeur de 02d
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01R196nnD9u5PUj1SJXBdWoE
+---
+ .../Complexity/CARNET-NUMEROTATION.md         |   2 +-
+ ...xity-02d-NeuroSAT-Guidage-SAT-Python.ipynb | 456 +++++++++++-------
+ .../Informatique/Complexity/README.md         |   8 +-
+ 3 files changed, 275 insertions(+), 191 deletions(-)
+
+diff --git a/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/CARNET-NUMEROTATION.md b/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/CARNET-NUMEROTATION.md
+index 0a50c83ff..e4069df5a 100644
+--- a/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/CARNET-NUMEROTATION.md
++++ b/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/CARNET-NUMEROTATION.md
+@@ -24,7 +24,7 @@
+ |---|---|---|---|
+ | 02 | **02b** — Le seuil du 3-SAT, mesuré contre la densité | Cheeseman, Kanefsky & Taylor (*Where the really hard problems are*, IJCAI-91) ; Mitchell, Selman & Levesque (*Hard and easy distributions of SAT problems*, AAAI-92) | Balayage `m/n` à `n` fixe : `P(satisfaisable)` et coût DPLL, oracle d'énumération exhaustive, contrôle 2-SAT, affûtage avec `n` |
+ | 02 | **02c** — Seuil sans mur, systèmes GF(2) | Mezard, Zecchina & Weisz (seuil des systèmes d'équations aléatoires sur GF(2)) | Transition de satisfaisabilité à $m/n = 1$ **sans** décollage de coût (Gauss $O(n^3)$ lisse), contrôle face au 3-SAT (coût DPLL qui décolle) |
+-| 02 | **02d** — NeuroSAT et le guidage SAT : pont neurosymbolique vérifiable | Kurin *et al.* (*Graph-Q-SAT*, NeurIPS 2020 — modèle de [GATQSAT](https://github.com/dmeoli/GATQSAT), portage PyTorch/PyG, Apache-2.0 Nvidia) ; Sels, Milani, Hsu & Zhang (*NeuroSAT*, umbrella amont, MIT) | Branchement guidé par Q-values d'un GNN dans le DPLL de 02b (recherche complète, oracle indépendant) : comparaison aux deux heuristiques manuelles sur les **mêmes** instances et le **même** budget ; gain mesuré en distribution d'entraînement, transfert structuré et 3-SAT aléatoire **dégradé** (résultat négatif rapporté tel quel) ; distinction UNSAT / certificat / budget épuisé ; aucune redistribution de poids ni de données (clone amont épinglé, licences vérifiées) |
++| 02 | **02d** — NeuroSAT et le guidage SAT : pont neurosymbolique vérifiable | Kurin *et al.* (*Graph-Q-SAT*, NeurIPS 2020 — modèle de [GATQSAT](https://github.com/dmeoli/GATQSAT), portage PyTorch/PyG, Apache-2.0 Nvidia) ; Sels, Milani, Hsu & Zhang (*NeuroSAT*, umbrella amont, MIT) | Branchement guidé par Q-values d'un GNN dans le DPLL de 02b (recherche complète, oracle indépendant sur formules SAT et UNSAT, affectations vérifiées) : comparaison aux deux heuristiques manuelles sur les **mêmes** instances et le **même** budget ; gain mesuré sur des colorations absentes de l'entraînement, transfert à `hole6` et au 3-SAT aléatoire **dégradé** (résultat négatif rapporté tel quel) ; distinction UNSAT / certificat / budget épuisé ; aucune redistribution de poids ni de données (clone amont épinglé, licences vérifiées) |
+ | 03 | **03b** — Hartmanis–Stearns 1965 | Juris Hartmanis & Richard Stearns (prix Turing 1993) | Théorème de hiérarchie en temps $\mathrm{TIME}(f) \subsetneq \mathrm{TIME}(f \log f)$, diagonalisation |
+ | 03 | **03c** — Zoo et oracles | Scott Aaronson (fondateur Complexity Zoo 2004), Baker–Gill–Solovay 1975 | Navigation dans le Zoo, barrière de relativisation |
+ | 03 | **03d** — La réfutation annoncée de l'ETH | Russell Impagliazzo & Ramamohan Paturi (ETH, 2001) ; les deux annonces d'octobre 2026 (OpenAI 25/10, Anthropic 26/10) | Trois surfaces Lean lues à la source, cinq limites citées, mur d'énumération et budget mesurés à $C = 1$ |
+diff --git a/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb b/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb
+index a9e879335..76ec40e8a 100644
+--- a/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb
++++ b/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb
+@@ -5,10 +5,10 @@
+    "id": "cell-000",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00367,
+-     "end_time": "2026-12-17T05:59:48.164429+00:00",
++     "duration": 0.033901,
++     "end_time": "2026-12-22T01:36:24.806942+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:48.160759+00:00",
++     "start_time": "2026-12-22T01:36:24.773041+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -32,10 +32,10 @@
+    "id": "cell-001",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003599,
+-     "end_time": "2026-12-17T05:59:48.173451+00:00",
++     "duration": 0.007839,
++     "end_time": "2026-12-22T01:36:24.822860+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:48.169852+00:00",
++     "start_time": "2026-12-22T01:36:24.815021+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -43,7 +43,7 @@
+    "source": [
+     "## Prérequis\n",
+     "\n",
+-    "- **02b — Le seuil du 3-SAT** : le harnais réutilisé ici (générateur d'instances à graine fixée, `propager`/`simplifier`, DPLL à deux heuristiques, `oracle_brut`) est celui de 02b. Les fonctions sont recopiées fidèlement **en code** ci-dessous — côté texte, les commentaires et docstrings d'amont ne sont pas reproduits, et `dpll` ajoute le paramètre `budget` (déclaré dans la section harnais) ; rien n'est réinventé.\n",
++    "- **02b — Le seuil du 3-SAT** : le harnais réutilisé ici (générateur d'instances à graine fixée, `propager`/`simplifier`, DPLL à deux heuristiques, `oracle_brut`) est celui de 02b. Les fonctions sont recopiées fidèlement **en code** ci-dessous — côté texte, les commentaires et docstrings d'amont ne sont pas reproduits, et `dpll` ajoute les paramètres `budget` et `modele` (déclarés dans la section harnais) ; rien n'est réinventé.\n",
+     "- **Représentation CNF** : une formule en forme normale conjonctive est un ensemble de clauses, chaque clause étant un ensemble de littéraux (une variable ou sa négation). Une formule est satisfiable s'il existe une affectation des variables qui satisfait toutes les clauses.\n",
+     "- **Notion de graphe biparti** : variables d'un côté, clauses de l'autre ; une arête relie une variable à chaque clause où elle apparaît.\n",
+     "\n",
+@@ -61,10 +61,10 @@
+    "id": "cell-002",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003315,
+-     "end_time": "2026-12-17T05:59:48.180348+00:00",
++     "duration": 0.008094,
++     "end_time": "2026-12-22T01:36:24.838855+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:48.177033+00:00",
++     "start_time": "2026-12-22T01:36:24.830761+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -92,10 +92,10 @@
+    "id": "cell-003",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003963,
+-     "end_time": "2026-12-17T05:59:48.187852+00:00",
++     "duration": 0.003025,
++     "end_time": "2026-12-22T01:36:24.844892+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:48.183889+00:00",
++     "start_time": "2026-12-22T01:36:24.841867+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -123,10 +123,10 @@
+    "id": "cell-004",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003357,
+-     "end_time": "2026-12-17T05:59:48.194751+00:00",
++     "duration": 0.008122,
++     "end_time": "2026-12-22T01:36:24.858911+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:48.191394+00:00",
++     "start_time": "2026-12-22T01:36:24.850789+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -143,16 +143,16 @@
+    "id": "cell-005",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T05:59:48.203424Z",
+-     "iopub.status.busy": "2026-12-17T05:59:48.201915Z",
+-     "iopub.status.idle": "2026-12-17T05:59:51.300412Z",
+-     "shell.execute_reply": "2026-12-17T05:59:51.298127Z"
++     "iopub.execute_input": "2026-12-22T01:36:24.867095Z",
++     "iopub.status.busy": "2026-12-22T01:36:24.866623Z",
++     "iopub.status.idle": "2026-12-22T01:36:26.378810Z",
++     "shell.execute_reply": "2026-12-22T01:36:26.375811Z"
+     },
+     "papermill": {
+-     "duration": 3.103933,
+-     "end_time": "2026-12-17T05:59:51.302038+00:00",
++     "duration": 1.517747,
++     "end_time": "2026-12-22T01:36:26.379594+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:48.198105+00:00",
++     "start_time": "2026-12-22T01:36:24.861847+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -163,7 +163,7 @@
+      "output_type": "stream",
+      "text": [
+       "clone GATQSAT : OK\n",
+-      "torch 2.8.0+cu126 | numpy 2.5.4\n"
++      "torch 2.8.0+cpu | numpy 2.5.4\n"
+      ]
+     }
+    ],
+@@ -206,10 +206,10 @@
+    "id": "cell-006",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003272,
+-     "end_time": "2026-12-17T05:59:51.308884+00:00",
++     "duration": 0.003656,
++     "end_time": "2026-12-22T01:36:26.386514+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:51.305612+00:00",
++     "start_time": "2026-12-22T01:36:26.382858+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -233,16 +233,16 @@
+    "id": "cell-007",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T05:59:51.319019Z",
+-     "iopub.status.busy": "2026-12-17T05:59:51.318037Z",
+-     "iopub.status.idle": "2026-12-17T05:59:51.333089Z",
+-     "shell.execute_reply": "2026-12-17T05:59:51.332068Z"
++     "iopub.execute_input": "2026-12-22T01:36:26.393920Z",
++     "iopub.status.busy": "2026-12-22T01:36:26.393157Z",
++     "iopub.status.idle": "2026-12-22T01:36:26.423552Z",
++     "shell.execute_reply": "2026-12-22T01:36:26.421913Z"
+     },
+     "papermill": {
+-     "duration": 0.02212,
+-     "end_time": "2026-12-17T05:59:51.334803+00:00",
++     "duration": 0.035162,
++     "end_time": "2026-12-22T01:36:26.424331+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:51.312683+00:00",
++     "start_time": "2026-12-22T01:36:26.389169+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -316,10 +316,10 @@
+    "id": "cell-008",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003293,
+-     "end_time": "2026-12-17T05:59:51.341639+00:00",
++     "duration": 0.008018,
++     "end_time": "2026-12-22T01:36:26.442900+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:51.338346+00:00",
++     "start_time": "2026-12-22T01:36:26.434882+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -330,7 +330,7 @@
+     "Le checkpoint épinglé est un `EncodeProcessDecode` (encode → 4 étapes de message-passing → décode) :\n",
+     "\n",
+     "- **entrée** : sommets (2 features), arêtes (2 features), global (1 feature) ;\n",
+-    "- **cœur** : 4 steps de `GATConv` (3 têtes, hidden 64 — **cité** d'après `model.yaml` du clone amont, relu firsthand le 17/12/2026 : `core_steps: 4`, `heads: 3`, `hidden_size: 64`), agrégation `sum` (`e2v_agg: sum`) ;\n",
++    "- **cœur** : 4 étapes de *message passing* — des perceptrons mettent à jour les arêtes, puis les sommets, puis l'attribut global, avec une agrégation `sum` (`model.yaml` du clone amont : `core_steps: 4`, `hidden_size: 64`, `e2v_agg: sum`, `use_attention: false`). Le fichier mentionne `heads: 3`, mais sans attention ce paramètre est sans effet : aucune couche `GATConv` n'est construite ;\n",
+     "- **sortie** : une Q-value par polarité pour chaque variable — `Q(True)` et `Q(False)`. Le branchement retient l'action de Q maximale (`argmax`), comme un DQN.\n",
+     "\n",
+     "Le modèle a été **entraîné sur la coloration de graphes** (`data/graph-coloring/train/flat50-115`, see `status.yaml` du run épinglé), puis **évalué par transfert** sur le SAT. C'est exactement ce transfert — in-distribution vs hors distribution — que ce carnet mesure."
+@@ -342,16 +342,16 @@
+    "id": "cell-009",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T05:59:51.351443Z",
+-     "iopub.status.busy": "2026-12-17T05:59:51.350830Z",
+-     "iopub.status.idle": "2026-12-17T06:00:00.157851Z",
+-     "shell.execute_reply": "2026-12-17T06:00:00.156834Z"
++     "iopub.execute_input": "2026-12-22T01:36:26.460691Z",
++     "iopub.status.busy": "2026-12-22T01:36:26.460461Z",
++     "iopub.status.idle": "2026-12-22T01:36:27.856580Z",
++     "shell.execute_reply": "2026-12-22T01:36:27.855465Z"
+     },
+     "papermill": {
+-     "duration": 8.814129,
+-     "end_time": "2026-12-17T06:00:00.159397+00:00",
++     "duration": 1.408434,
++     "end_time": "2026-12-22T01:36:27.859225+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T05:59:51.345268+00:00",
++     "start_time": "2026-12-22T01:36:26.450791+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -387,10 +387,10 @@
+    "id": "cell-010",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003475,
+-     "end_time": "2026-12-17T06:00:00.167220+00:00",
++     "duration": 0.004568,
++     "end_time": "2026-12-22T01:36:27.866841+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.163745+00:00",
++     "start_time": "2026-12-22T01:36:27.862273+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -398,7 +398,7 @@
+    "source": [
+     "## Le harnais de comparaison (recopié de 02b)\n",
+     "\n",
+-    "Les fonctions ci-dessous sont celles du carnet de base 02b, recopiées fidèlement **en code** : le générateur d'instances à graine fixée, la propagation unitaire, la simplification, le DPLL à deux heuristiques de branchement, et l'oracle exhaustif. La recopie est exacte côté **code** ; côté **texte**, les commentaires et docstrings d'amont ne sont pas reproduits (`oracle_brut` est byte-identique à 02b ; `propager`, `simplifier`, `generer_instance` ne diffèrent que par les commentaires ; `choisir_variable` et `dpll` diffèrent par la docstring). Un **budget de nœuds** est ajouté (option `budget`) : au-delà, le résultat est `None` (« non concluant »), ce qui permet de distinguer un vrai UNSAT d'un simple dépassement de budget — exigence de l'issue #30950, point 3."
++    "Les fonctions ci-dessous sont celles du carnet de base 02b, recopiées fidèlement **en code** : le générateur d'instances à graine fixée, la propagation unitaire, la simplification, le DPLL à deux heuristiques de branchement, et l'oracle exhaustif. La recopie est exacte côté **code** ; côté **texte**, les commentaires et docstrings d'amont ne sont pas reproduits (`oracle_brut` est byte-identique à 02b ; `propager`, `simplifier`, `generer_instance` ne diffèrent que par les commentaires ; `choisir_variable` diffère par la docstring ; `dpll` diffère par la docstring et par les deux ajouts qui suivent). Un **budget de nœuds** est ajouté (option `budget`) : au-delà, le résultat est `None` (« non concluant »), ce qui permet de distinguer un vrai UNSAT d'un simple dépassement de budget — exigence de l'issue #30950, point 3. Un paramètre `modele` recueille aussi l'affectation trouvée quand la réponse est SAT, **valeurs propagées comprises** ; il permet de la vérifier sur la formule d'origine. Sans propagation enregistrée, l'affectation serait incomplète."
+    ]
+   },
+   {
+@@ -407,16 +407,16 @@
+    "id": "cell-011",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:00.177242Z",
+-     "iopub.status.busy": "2026-12-17T06:00:00.176229Z",
+-     "iopub.status.idle": "2026-12-17T06:00:00.194236Z",
+-     "shell.execute_reply": "2026-12-17T06:00:00.192384Z"
++     "iopub.execute_input": "2026-12-22T01:36:27.885194Z",
++     "iopub.status.busy": "2026-12-22T01:36:27.884168Z",
++     "iopub.status.idle": "2026-12-22T01:36:27.904414Z",
++     "shell.execute_reply": "2026-12-22T01:36:27.903820Z"
+     },
+     "papermill": {
+-     "duration": 0.024453,
+-     "end_time": "2026-12-17T06:00:00.196089+00:00",
++     "duration": 0.030532,
++     "end_time": "2026-12-22T01:36:27.905275+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.171636+00:00",
++     "start_time": "2026-12-22T01:36:27.874743+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -484,10 +484,11 @@
+     "    return min(abs(l) for c in reduites for l in c)\n",
+     "\n",
+     "\n",
+-    "def dpll(clauses, affectation=None, mcv=False, budget=None):\n",
++    "def dpll(clauses, affectation=None, mcv=False, budget=None, modele=None):\n",
+     "    \"\"\"DPLL iteratif 02b + budget optionnel. Rend (satisfaisable, noeuds).\n",
+     "\n",
+     "    satisfaisable : True (SAT), False (UNSAT prouve), None (budget depasse).\n",
++    "    modele : dictionnaire optionnel, rempli avec l'affectation trouvee si SAT.\n",
+     "    \"\"\"\n",
+     "    affectation = {} if affectation is None else dict(affectation)\n",
+     "    noeuds = 0\n",
+@@ -497,14 +498,17 @@
+     "        noeuds += 1\n",
+     "        if budget is not None and noeuds > budget:\n",
+     "            return None, noeuds\n",
+-    "        ok, reduites = simplifier(clauses, dict(affectation))\n",
++    "        etat = dict(affectation)  # recoit aussi les valeurs propagees\n",
++    "        ok, reduites = simplifier(clauses, etat)\n",
+     "        if not ok:\n",
+     "            continue\n",
+     "        if not reduites:\n",
++    "            if modele is not None:\n",
++    "                modele.update(etat)\n",
+     "            return True, noeuds\n",
+     "        variable = choisir_variable(reduites, mcv)\n",
+     "        for valeur in (True, False):\n",
+-    "            suite = dict(affectation)\n",
++    "            suite = dict(etat)\n",
+     "            suite[variable] = valeur\n",
+     "            pile.append((reduites, suite))\n",
+     "    return False, noeuds\n",
+@@ -534,10 +538,10 @@
+    "id": "cell-012",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00349,
+-     "end_time": "2026-12-17T06:00:00.203033+00:00",
++     "duration": 0.006938,
++     "end_time": "2026-12-22T01:36:27.914838+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.199543+00:00",
++     "start_time": "2026-12-22T01:36:27.907900+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -552,7 +556,7 @@
+     "3. fait un **forward pass** → Q-values `(k, 2)` ;\n",
+     "4. choisit la variable de **Q maximale** et sa **polarité préférée** (`argmax` de Q pour cette variable).\n",
+     "\n",
+-    "La recherche reste **complète** : les deux polarités sont explorées, seul l'**ordre** de branchement change. Deux choix distincts à ne pas confondre : (1) la **variable** est guidée par le réseau (Q maximale) ; (2) la pile étant **LIFO**, la première polarité explorée est celle **opposée** à la préférée — `pref` est empilée en premier mais `pop()` dépile `not pref`, empilée en dernier. Le compteur de nœuds est celui de 02b, donc comparable. C'est un guidage, pas un solveur : si le réseau se trompe, la recherche explore tout quand même — elle peut juste être plus lente."
++    "La recherche reste **complète** : les deux valeurs sont explorées, seul l'**ordre** de branchement change. La **variable** est celle de Q maximale, et la **valeur** essayée en premier est celle que le réseau préfère pour elle (colonne 0 = `True`, colonne 1 = `False`, la convention de `MiniSATEnv.step` en amont) ; la pile étant LIFO, cette valeur est empilée en dernier. Le compteur de nœuds est celui de 02b, donc comparable. C'est un guidage, pas un solveur : si le réseau se trompe, la recherche explore tout quand même — elle peut juste être plus lente, ou épuiser son budget."
+    ]
+   },
+   {
+@@ -561,16 +565,16 @@
+    "id": "cell-013",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:00.212642Z",
+-     "iopub.status.busy": "2026-12-17T06:00:00.212086Z",
+-     "iopub.status.idle": "2026-12-17T06:00:00.222104Z",
+-     "shell.execute_reply": "2026-12-17T06:00:00.221096Z"
++     "iopub.execute_input": "2026-12-22T01:36:27.932503Z",
++     "iopub.status.busy": "2026-12-22T01:36:27.932133Z",
++     "iopub.status.idle": "2026-12-22T01:36:27.939508Z",
++     "shell.execute_reply": "2026-12-22T01:36:27.938565Z"
+     },
+     "papermill": {
+-     "duration": 0.017105,
+-     "end_time": "2026-12-17T06:00:00.223688+00:00",
++     "duration": 0.017159,
++     "end_time": "2026-12-22T01:36:27.939909+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.206583+00:00",
++     "start_time": "2026-12-22T01:36:27.922750+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -581,11 +585,12 @@
+     "# la variable de Q maximale ; la recherche reste complète (les deux polarités).\n",
+     "def choisir_variable_gnn(reduites, affectation, net, n_var_total):\n",
+     "    \"\"\"Branchement par Q-values : encode l'etat courant et choisit la variable\n",
+-    "    de Q maximale ; polarite preferee = argmax de Q pour cette variable.\n",
++    "    de Q maximale ; valeur preferee = argmax de Q pour cette variable\n",
++    "    (colonne 0 = True, colonne 1 = False, convention de MiniSATEnv.step).\n",
+     "\n",
+     "    Le simplifier garantit que tout litteral de `reduites` porte une variable\n",
+     "    non affectee ; on les reindexe vers 0..k-1 (1-based pour encode_graph).\n",
+-    "    Rend (variable_originale, polarie_preferee).\n",
++    "    Rend (variable_originale, valeur_preferee).\n",
+     "    \"\"\"\n",
+     "    non_affectees = [v for v in range(1, n_var_total + 1) if v not in affectation]\n",
+     "    idx = {v: i for i, v in enumerate(non_affectees)}\n",
+@@ -599,13 +604,13 @@
+     "        i = idx[v]\n",
+     "        if q[i].max() > meilleur_q:\n",
+     "            meilleur_q, meilleur_v = q[i].max(), v\n",
+-    "    pref = bool(q[idx[meilleur_v]].argmax() == 1)\n",
++    "    pref = bool(q[idx[meilleur_v]].argmax() == 0)\n",
+     "    return meilleur_v, pref\n",
+     "\n",
+     "\n",
+-    "def dpll_gnn(clauses, net, n_var_total, budget=2000):\n",
++    "def dpll_gnn(clauses, net, n_var_total, budget=2000, modele=None):\n",
+     "    \"\"\"DPLL iteratif (structure 02b) avec branchement guide par le GNN.\n",
+-    "    La polarite preferee est empilee en premier ; l'autre reste exploree.\n",
++    "    La valeur preferee est empilee en dernier, donc exploree en premier.\n",
+     "    Rend (satisfaisable, noeuds) ; None = budget depasse.\"\"\"\n",
+     "    affectation = {}\n",
+     "    noeuds = 0\n",
+@@ -615,14 +620,17 @@
+     "        noeuds += 1\n",
+     "        if noeuds > budget:\n",
+     "            return None, noeuds\n",
+-    "        ok, reduites = simplifier(clauses, dict(affectation))\n",
++    "        etat = dict(affectation)  # recoit aussi les valeurs propagees\n",
++    "        ok, reduites = simplifier(clauses, etat)\n",
+     "        if not ok:\n",
+     "            continue\n",
+     "        if not reduites:\n",
++    "            if modele is not None:\n",
++    "                modele.update(etat)\n",
+     "            return True, noeuds\n",
+-    "        variable, pref = choisir_variable_gnn(reduites, affectation, net, n_var_total)\n",
+-    "        for valeur in (pref, not pref):\n",
+-    "            suite = dict(affectation)\n",
++    "        variable, pref = choisir_variable_gnn(reduites, etat, net, n_var_total)\n",
++    "        for valeur in (not pref, pref):  # pile LIFO : pref est depilee d'abord\n",
++    "            suite = dict(etat)\n",
+     "            suite[variable] = valeur\n",
+     "            pile.append((reduites, suite))\n",
+     "    return False, noeuds"
+@@ -633,10 +641,10 @@
+    "id": "cell-014",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003359,
+-     "end_time": "2026-12-17T06:00:00.230412+00:00",
++     "duration": 0.00418,
++     "end_time": "2026-12-22T01:36:27.946818+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.227053+00:00",
++     "start_time": "2026-12-22T01:36:27.942638+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -650,7 +658,7 @@
+     "- **mcv** — la variable la plus contrainte (degré maximal) de 02b ;\n",
+     "- **gnn** — le branchement guidé par le modèle pré-entraîné.\n",
+     "\n",
+-    "Instances : deux familles SATLIB structurées et insatisfaisables (**pigeonhole** `hole6`, **dubois** `dubois20`), une instance de **coloration de graphes** (`flat50-1`, in-distribution), et du **3-SAT aléatoire** de 02b (transfert). La colonne « Q racine » donne la dispersion des Q-values à la racine — un indice de la capacité du modèle à discriminer."
++    "Instances : deux familles SATLIB structurées et insatisfaisables (**pigeonhole** `hole6`, **dubois** `dubois20`), quatre instances de **coloration de graphes** (`flat50-1`, tirée du jeu d'entraînement du modèle, et `flat50-10`, `flat50-107`, `flat50-114`, tirées du jeu `test` du dépôt amont, qui n'a pas servi à l'apprentissage), et du **3-SAT aléatoire** de 02b (transfert). La colonne `spread` donne la dispersion des Q-values à la racine — un indice de la capacité du modèle à discriminer. Chaque réponse SAT est ensuite **vérifiée** : l'affectation rendue doit satisfaire toutes les clauses de la formule d'origine."
+    ]
+   },
+   {
+@@ -659,16 +667,16 @@
+    "id": "cell-015",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:00.237950Z",
+-     "iopub.status.busy": "2026-12-17T06:00:00.237950Z",
+-     "iopub.status.idle": "2026-12-17T06:00:00.251388Z",
+-     "shell.execute_reply": "2026-12-17T06:00:00.250369Z"
++     "iopub.execute_input": "2026-12-22T01:36:27.964680Z",
++     "iopub.status.busy": "2026-12-22T01:36:27.963886Z",
++     "iopub.status.idle": "2026-12-22T01:36:27.974919Z",
++     "shell.execute_reply": "2026-12-22T01:36:27.973316Z"
+     },
+     "papermill": {
+-     "duration": 0.019241,
+-     "end_time": "2026-12-17T06:00:00.253046+00:00",
++     "duration": 0.020665,
++     "end_time": "2026-12-22T01:36:27.975408+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.233805+00:00",
++     "start_time": "2026-12-22T01:36:27.954743+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -678,7 +686,7 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "6 instances, budget = 2000 noeuds\n"
++      "9 instances, budget = 2000 noeuds\n"
+      ]
+     }
+    ],
+@@ -692,7 +700,11 @@
+     "for nom, rel in [\n",
+     "    (\"hole6 (pigeonhole, UNSAT)\", os.path.join(\"data\", \"satlib\", \"pigeon-hole\", \"hole6.cnf\")),\n",
+     "    (\"dubois20 (UNSAT)\", os.path.join(\"data\", \"satlib\", \"dubois\", \"dubois20.cnf\")),\n",
+-    "    (\"flat50-1 (graph-coloring, SAT attendu)\", os.path.join(\"data\", \"graph-coloring\", \"train\", \"flat50-115\", \"flat50-1.cnf\")),\n",
++    "    (\"flat50-1 (coloration, entrainement)\", os.path.join(\"data\", \"graph-coloring\", \"train\", \"flat50-115\", \"flat50-1.cnf\")),\n",
++    "    # Jeu \"test\" du depot amont : ces instances n'ont pas servi a l'entrainement.\n",
++    "    (\"flat50-10 (coloration, test)\", os.path.join(\"data\", \"graph-coloring\", \"test\", \"flat50-115\", \"flat50-10.cnf\")),\n",
++    "    (\"flat50-107 (coloration, test)\", os.path.join(\"data\", \"graph-coloring\", \"test\", \"flat50-115\", \"flat50-107.cnf\")),\n",
++    "    (\"flat50-114 (coloration, test)\", os.path.join(\"data\", \"graph-coloring\", \"test\", \"flat50-115\", \"flat50-114.cnf\")),\n",
+     "]:\n",
+     "    cl, nv, nc = parse_cnf(os.path.join(GATQSAT_ROOT, rel))\n",
+     "    instances.append((nom, cl, nv))\n",
+@@ -710,16 +722,16 @@
+    "id": "cell-016",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:00.262066Z",
+-     "iopub.status.busy": "2026-12-17T06:00:00.261559Z",
+-     "iopub.status.idle": "2026-12-17T06:00:41.603636Z",
+-     "shell.execute_reply": "2026-12-17T06:00:41.602598Z"
++     "iopub.execute_input": "2026-12-22T01:36:27.992069Z",
++     "iopub.status.busy": "2026-12-22T01:36:27.991833Z",
++     "iopub.status.idle": "2026-12-22T01:36:47.442297Z",
++     "shell.execute_reply": "2026-12-22T01:36:47.440760Z"
+     },
+     "papermill": {
+-     "duration": 41.348505,
+-     "end_time": "2026-12-17T06:00:41.605378+00:00",
++     "duration": 19.460376,
++     "end_time": "2026-12-22T01:36:47.443272+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:00.256873+00:00",
++     "start_time": "2026-12-22T01:36:27.982896+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -729,42 +741,52 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "hole6 (pigeonhole, UNSAT)                  p=  42  spread=0.115  indice=budget 2001  mcv=UNSAT  1439  gnn=UNSAT  1443  (15.9s)\n"
++      "hole6 (pigeonhole, UNSAT)                  p=  42  spread=0.115  indice=budget 2001  mcv=UNSAT  1439  gnn=budget 2001  (8.0s)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "dubois20 (UNSAT)                           p=  60  spread=0.226  indice=budget 2001  mcv=budget 2001  gnn=budget 2001  (22.8s)\n"
++      "dubois20 (UNSAT)                           p=  60  spread=0.226  indice=budget 2001  mcv=budget 2001  gnn=budget 2001  (6.9s)\n",
++      "flat50-1 (coloration, entrainement)        p= 150  spread=0.279  indice=SAT      40  mcv=SAT      38  gnn=SAT      16  (0.1s)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "flat50-1 (graph-coloring, SAT attendu)     p= 150  spread=0.279  indice=SAT      40  mcv=SAT      38  gnn=SAT      11  (0.3s)\n"
++      "flat50-10 (coloration, test)               p= 150  spread=0.279  indice=SAT      40  mcv=SAT      68  gnn=SAT      41  (1.0s)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "3-SAT aleatoire n=25 graine=0              p=  25  spread=0.312  indice=SAT       5  mcv=SAT      17  gnn=SAT      20  (0.4s)\n"
++      "flat50-107 (coloration, test)              p= 150  spread=0.279  indice=SAT      44  mcv=SAT      94  gnn=SAT      24  (0.2s)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "3-SAT aleatoire n=25 graine=1              p=  25  spread=0.309  indice=UNSAT    93  mcv=UNSAT    23  gnn=UNSAT    27  (0.3s)\n"
++      "flat50-114 (coloration, test)              p= 150  spread=0.279  indice=SAT      41  mcv=SAT      31  gnn=SAT      13  (0.2s)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "3-SAT aleatoire n=25 graine=2              p=  25  spread=0.304  indice=SAT      11  mcv=SAT      28  gnn=SAT      37  (0.5s)\n"
++      "3-SAT aleatoire n=25 graine=0              p=  25  spread=0.312  indice=SAT       5  mcv=SAT      17  gnn=SAT      18  (0.4s)\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "3-SAT aleatoire n=25 graine=1              p=  25  spread=0.309  indice=UNSAT    93  mcv=UNSAT    23  gnn=UNSAT    27  (0.2s)\n",
++      "3-SAT aleatoire n=25 graine=2              p=  25  spread=0.304  indice=SAT      11  mcv=SAT      28  gnn=SAT      39  (0.2s)\n",
++      "affectations SAT verifiees : 18 / 18\n"
+      ]
+     }
+    ],
+@@ -783,20 +805,33 @@
+     "    return \"budget\"\n",
+     "\n",
+     "\n",
++    "def verifier_affectation(clauses, modele):\n",
++    "    \"\"\"Vrai si chaque clause contient un litteral rendu vrai par l'affectation.\n",
++    "    Une affectation partielle suffit : les variables absentes restent libres.\"\"\"\n",
++    "    return all(any(modele.get(abs(l)) == (l > 0) for l in c) for c in clauses)\n",
++    "\n",
++    "\n",
+     "resultats = []\n",
++    "n_sat, n_verifiees = 0, 0\n",
+     "for nom, cl, nv in instances:\n",
+     "    spread = stats_q_racine(net, cl, nv)\n",
+-    "    r_idx, n_idx = dpll(cl, mcv=False, budget=BUDGET)\n",
+-    "    r_mcv, n_mcv = dpll(cl, mcv=True, budget=BUDGET)\n",
++    "    m_idx, m_mcv, m_gnn = {}, {}, {}\n",
++    "    r_idx, n_idx = dpll(cl, mcv=False, budget=BUDGET, modele=m_idx)\n",
++    "    r_mcv, n_mcv = dpll(cl, mcv=True, budget=BUDGET, modele=m_mcv)\n",
+     "    t0 = time.perf_counter()\n",
+-    "    r_gnn, n_gnn = dpll_gnn(cl, net, nv, budget=BUDGET)\n",
++    "    r_gnn, n_gnn = dpll_gnn(cl, net, nv, budget=BUDGET, modele=m_gnn)\n",
+     "    t_gnn = time.perf_counter() - t0\n",
++    "    for r, modele in ((r_idx, m_idx), (r_mcv, m_mcv), (r_gnn, m_gnn)):\n",
++    "        if r is True:\n",
++    "            n_sat += 1\n",
++    "            n_verifiees += verifier_affectation(cl, modele)\n",
+     "    resultats.append({\"nom\": nom, \"nv\": nv, \"spread\": spread,\n",
+     "                      \"idx\": (r_idx, n_idx), \"mcv\": (r_mcv, n_mcv),\n",
+     "                      \"gnn\": (r_gnn, n_gnn), \"t_gnn\": t_gnn})\n",
+     "    print(f\"{nom:42s} p={nv:4d}  spread={spread:.3f}  \"\n",
+     "          f\"indice={fmt(r_idx):6s}{n_idx:5d}  mcv={fmt(r_mcv):6s}{n_mcv:5d}  \"\n",
+-    "          f\"gnn={fmt(r_gnn):6s}{n_gnn:5d}  ({t_gnn:.1f}s)\")"
++    "          f\"gnn={fmt(r_gnn):6s}{n_gnn:5d}  ({t_gnn:.1f}s)\")\n",
++    "print(f\"affectations SAT verifiees : {n_verifiees} / {n_sat}\")"
+    ]
+   },
+   {
+@@ -804,10 +839,10 @@
+    "id": "cell-017",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004059,
+-     "end_time": "2026-12-17T06:00:41.613401+00:00",
++     "duration": 0.002978,
++     "end_time": "2026-12-22T01:36:47.449707+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.609342+00:00",
++     "start_time": "2026-12-22T01:36:47.446729+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -815,15 +850,14 @@
+    "source": [
+     "## Interprétation\n",
+     "\n",
+-    "Lecture honnête des trois régimes (les chiffres exacts sont dans la cellule précédente) :\n",
+-    "\n",
+-    "- **In-distribution (coloration de graphes)** : le guidage est le **meilleur** — il trouve la solution avec beaucoup moins de nœuds que mcv ou indice. Le modèle discrimine là où il a été entraîné.\n",
+-    "- **Transfert SAT structuré (pigeonhole, dubois)** : le guidage est **comparable à mcv** et **loin devant indice** ; sur dubois20, les trois heuristiques **dépassent le budget** — le guidage ne fait pas de miracle sur un UNSAT difficile.\n",
+-    "- **Transfert 3-SAT aléatoire** : le guidage est **mixte** — parfois meilleur qu'indice, parfois plus lent. Le transfert n'est **pas systématique** : c'est un résultat négatif utile, pas un échec caché.\n",
++    "Lecture des régimes (les chiffres exacts sont dans la cellule précédente) :\n",
+     "\n",
+-    "**Protocole mesuré, à ne pas confondre** : la **variable** guidée est celle de Q maximale, mais la pile LIFO explore d'abord la polarité **opposée** à la préférée. Les mesures ci-dessus qualifient donc le guidage de la **variable** tel quel — pas celui d'une polarité préférée explorée en premier.\n",
++    "- **Coloration, instances jamais vues** : le guidage visite le moins de nœuds sur `flat50-107` et `flat50-114`, et il est au niveau de l'ordre des indices (un nœud de plus) sur `flat50-10`. Le gain existe, mais il varie d'une instance à l'autre. L'instance d'entraînement `flat50-1` ne sert que de point de comparaison : elle ne dit rien de la généralisation.\n",
++    "- **Pigeonhole `hole6`** : `mcv` prouve l'insatisfiabilité dans le budget, le guidage **ne conclut pas**. C'est un échec net du transfert.\n",
++    "- **Dubois `dubois20`** : les trois heuristiques **dépassent le budget**.\n",
++    "- **3-SAT aléatoire** : le guidage n'est le meilleur sur aucune des trois formules, et il est le plus lent sur deux d'entre elles. Résultat négatif.\n",
+     "\n",
+-    "**Ce que ça montre** : la Q-value est une *heuristique de branchement*, pas une preuve. Elle aide là où la distribution d'entraînement recouvre le problème, et se dégrade hors de cette distribution — sans jamais faire perdre la correction (la recherche reste complète)."
++    "**Ce que ça montre** : la Q-value est une *heuristique de branchement*, pas une preuve. Elle peut aider près de la distribution d'entraînement et nuire loin d'elle. Elle ne change pas les réponses conclusives, puisque les deux valeurs de chaque variable restent explorées ; sous un budget fini, un mauvais ordre peut en revanche empêcher de conclure."
+    ]
+   },
+   {
+@@ -831,10 +865,10 @@
+    "id": "cell-018",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003554,
+-     "end_time": "2026-12-17T06:00:41.620680+00:00",
++     "duration": 0.004207,
++     "end_time": "2026-12-22T01:36:47.456812+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.617126+00:00",
++     "start_time": "2026-12-22T01:36:47.452605+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -842,7 +876,7 @@
+    "source": [
+     "## Vérification d'indépendance : l'oracle sur de petites instances\n",
+     "\n",
+-    "Le guidage ne doit jamais changer le **résultat** (SAT/UNSAT), seulement le **coût**. On le vérifie contre l'oracle exhaustif de 02b sur des instances très petites (n=14, `2^14` affectations) : le guidé et l'indice doivent **tous deux** concorder avec l'oracle.\n"
++    "Le guidage ne doit jamais changer le **résultat** (SAT/UNSAT), seulement le **coût**. On confronte les trois heuristiques à l'oracle exhaustif de 02b sur des instances très petites (n=14, `2^14` affectations), à deux densités pour obtenir des formules satisfiables **et** insatisfiables. Chaque réponse SAT doit en plus fournir une affectation valide, et le vérificateur est lui-même éprouvé par un **témoin négatif** : une affectation volontairement faussée qu'il doit refuser."
+    ]
+   },
+   {
+@@ -851,16 +885,16 @@
+    "id": "cell-019",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:41.629504Z",
+-     "iopub.status.busy": "2026-12-17T06:00:41.628519Z",
+-     "iopub.status.idle": "2026-12-17T06:00:41.866089Z",
+-     "shell.execute_reply": "2026-12-17T06:00:41.865102Z"
++     "iopub.execute_input": "2026-12-22T01:36:47.464717Z",
++     "iopub.status.busy": "2026-12-22T01:36:47.464470Z",
++     "iopub.status.idle": "2026-12-22T01:36:48.512179Z",
++     "shell.execute_reply": "2026-12-22T01:36:48.511086Z"
+     },
+     "papermill": {
+-     "duration": 0.243614,
+-     "end_time": "2026-12-17T06:00:41.867797+00:00",
++     "duration": 1.052292,
++     "end_time": "2026-12-22T01:36:48.512700+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.624183+00:00",
++     "start_time": "2026-12-22T01:36:47.460408+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -870,34 +904,82 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "oracle n=14 (verification que le guidage ne change pas le resultat)\n",
+-      "  graine=0: oracle=True | gnn=True (12 noeuds) | indice=True (6 noeuds) | concordance=True\n"
++      "  m/n=4.26 graine=0: oracle=SAT   | indice=SAT   ( 6 noeuds) | mcv=SAT   ( 8 noeuds) | gnn=SAT   (12 noeuds)\n",
++      "  m/n=4.26 graine=1: oracle=SAT   | indice=SAT   ( 7 noeuds) | mcv=SAT   ( 4 noeuds) | gnn=SAT   ( 6 noeuds)\n",
++      "  m/n=4.26 graine=2: oracle=SAT   | indice=SAT   (19 noeuds) | mcv=SAT   (11 noeuds) | gnn=SAT   (12 noeuds)\n",
++      "  m/n=4.26 graine=3: oracle=SAT   | indice=SAT   (16 noeuds) | mcv=SAT   (10 noeuds) | gnn=SAT   (14 noeuds)\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  m/n=4.26 graine=4: oracle=SAT   | indice=SAT   ( 8 noeuds) | mcv=SAT   (13 noeuds) | gnn=SAT   (13 noeuds)\n",
++      "  m/n=6.00 graine=0: oracle=UNSAT | indice=UNSAT (11 noeuds) | mcv=UNSAT (13 noeuds) | gnn=UNSAT ( 9 noeuds)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "  graine=1: oracle=True | gnn=True (6 noeuds) | indice=True (7 noeuds) | concordance=True\n",
+-      "desaccords guidage-vs-oracle : 0 / 2\n"
++      "  m/n=6.00 graine=1: oracle=UNSAT | indice=UNSAT (21 noeuds) | mcv=UNSAT (13 noeuds) | gnn=UNSAT ( 9 noeuds)\n",
++      "  m/n=6.00 graine=2: oracle=UNSAT | indice=UNSAT (15 noeuds) | mcv=UNSAT (13 noeuds) | gnn=UNSAT ( 9 noeuds)\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "  m/n=6.00 graine=3: oracle=UNSAT | indice=UNSAT (21 noeuds) | mcv=UNSAT ( 9 noeuds) | gnn=UNSAT ( 7 noeuds)\n",
++      "  m/n=6.00 graine=4: oracle=UNSAT | indice=UNSAT (11 noeuds) | mcv=UNSAT (15 noeuds) | gnn=UNSAT ( 9 noeuds)\n",
++      "instances : 5 SAT, 5 UNSAT\n",
++      "desaccords avec l'oracle : 0 / 30\n",
++      "affectations SAT rejetees : 0\n",
++      "temoin negatif, affectation faussee acceptee : False\n"
+      ]
+     }
+    ],
+    "source": [
+-    "# Vérification d'indépendance : le guidage ne change jamais le résultat\n",
+-    "# (SAT/UNSAT), seulement le coût. On confronte guidé + indice à l'oracle (n=14).\n",
+-    "print(\"oracle n=14 (verification que le guidage ne change pas le resultat)\")\n",
+-    "desaccords = 0\n",
+-    "for graine in range(2):\n",
+-    "    cl = generer_instance(14, round(4.26 * 14), 3, GRAINE_BASE + 500 + graine)\n",
++    "# Confrontation a l'oracle exhaustif (n=14) : les trois heuristiques doivent\n",
++    "# rendre la meme reponse que lui, et chaque reponse SAT doit fournir une\n",
++    "# affectation qui satisfait la formule.\n",
++    "moteurs = {\n",
++    "    \"indice\": lambda cl, m: dpll(cl, mcv=False, budget=5000, modele=m),\n",
++    "    \"mcv\": lambda cl, m: dpll(cl, mcv=True, budget=5000, modele=m),\n",
++    "    \"gnn\": lambda cl, m: dpll_gnn(cl, net, 14, budget=5000, modele=m),\n",
++    "}\n",
++    "desaccords, rejetees, bilan = 0, 0, {True: 0, False: 0}\n",
++    "temoin = None\n",
++    "# Deux densites de clauses : autour du seuil (4.26), puis bien au-dela (6.0),\n",
++    "# pour que l'oracle rencontre des formules satisfiables et insatisfiables.\n",
++    "essais = [(densite, graine) for densite in (4.26, 6.0) for graine in range(5)]\n",
++    "for densite, graine in essais:\n",
++    "    cl = generer_instance(14, round(densite * 14), 3, GRAINE_BASE + 500 + graine)\n",
+     "    oracle = oracle_brut(cl, 14)\n",
+-    "    r_gnn, n_gnn = dpll_gnn(cl, net, 14, budget=5000)\n",
+-    "    r_idx, n_idx = dpll(cl, mcv=False, budget=5000)\n",
+-    "    concordance = (r_gnn == oracle) and (r_idx == oracle)\n",
+-    "    desaccords += (not concordance)\n",
+-    "    print(f\"  graine={graine}: oracle={oracle} | gnn={r_gnn} ({n_gnn} noeuds) | \"\n",
+-    "          f\"indice={r_idx} ({n_idx} noeuds) | concordance={concordance}\")\n",
+-    "print(f\"desaccords guidage-vs-oracle : {desaccords} / 2\")"
++    "    bilan[oracle] += 1\n",
++    "    cases = []\n",
++    "    for nom, moteur in moteurs.items():\n",
++    "        modele = {}\n",
++    "        r, noeuds = moteur(cl, modele)\n",
++    "        desaccords += (r != oracle)\n",
++    "        if r is True:\n",
++    "            if verifier_affectation(cl, modele):\n",
++    "                temoin = (cl, modele)\n",
++    "            else:\n",
++    "                rejetees += 1\n",
++    "        cases.append(f\"{nom}={fmt(r):5s} ({noeuds:2d} noeuds)\")\n",
++    "    print(f\"  m/n={densite:.2f} graine={graine}: oracle={fmt(oracle):5s} | \" + \" | \".join(cases))\n",
++    "print(f\"instances : {bilan[True]} SAT, {bilan[False]} UNSAT\")\n",
++    "print(f\"desaccords avec l'oracle : {desaccords} / {len(essais) * len(moteurs)}\")\n",
++    "print(f\"affectations SAT rejetees : {rejetees}\")\n",
++    "\n",
++    "# Temoin negatif du verificateur : une affectation qui falsifie une clause\n",
++    "# doit etre refusee.\n",
++    "cl, modele = temoin\n",
++    "faux = dict(modele)\n",
++    "for l in cl[0]:\n",
++    "    faux[abs(l)] = l < 0\n",
++    "print(\"temoin negatif, affectation faussee acceptee :\", verifier_affectation(cl, faux))"
+    ]
+   },
+   {
+@@ -905,10 +987,10 @@
+    "id": "cell-020",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003632,
+-     "end_time": "2026-12-17T06:00:41.875980+00:00",
++     "duration": 0.006199,
++     "end_time": "2026-12-22T01:36:48.522619+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.872348+00:00",
++     "start_time": "2026-12-22T01:36:48.516420+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -920,10 +1002,10 @@
+     "\n",
+     "1. **Pas de boucle CDCL MiniSat.** Le wrapper SWIG (`minisat/`) n'est pas construit ; le forward pass est autonome. Le guidage intervient dans un **DPLL pédagogique**, pas dans le CDCL de MiniSat avec apprentissage de clauses.\n",
+     "2. **Pas d'apprentissage de clauses.** L'état ré-encodé à chaque nœud est le CNF **réduit par propagation** (02b), pas la base de clauses apprise de MiniSat. La représentation du graphe diffère donc de celle vue par le modèle en évaluation réelle.\n",
+-    "3. **Transfert non systématique.** Le modèle est entraîné sur la coloration de graphes ; sur le 3-SAT aléatoire, le guidage est mixte. Aucun gain n'est revendiqué sur ce régime.\n",
+-    "4. **Budget, pas certification.** Un résultat « budget » n'est **ni** un UNSAT **ni** un échec du solveur : c'est un dépassement de budget, explicitement distingué (colonne `fmt`). Pas de certificat non plus : le DPLL pédagogique ne produit pas de preuve vérifiable (contrairement à un certifieur de solutions).\n",
++    "3. **Transfert non systématique.** Le modèle est entraîné sur la coloration de graphes ; sur le 3-SAT aléatoire, le guidage est mixte. Aucun gain n'est revendiqué sur ce régime, et `hole6` épuise le budget avec le guidage alors que `mcv` conclut.\n",
++    "4. **Budget, pas certification.** Un résultat « budget » n'est **ni** un UNSAT **ni** un échec du solveur : c'est un dépassement de budget, explicitement distingué (colonne `fmt`). Une réponse SAT est vérifiée par son affectation ; une réponse UNSAT ne l'est **pas** par certificat (le DPLL pédagogique ne produit pas de preuve). Les UNSAT ne sont recoupés avec l'oracle exhaustif qu'à n=14.\n",
+     "5. **Pas de métrique MRIR.** La métrique de l'article (Median Relative Iteration Reduction) requiert la boucle MiniSat ; elle n'est pas reproduite. On mesure le **nombre de nœuds DPLL**, comparable entre heuristiques.\n",
+-    "6. **Un seul checkpoint, une seule graine d'instances.** Pas de multi-seed sur le modèle ni sur les instances aléatoires (au-delà des 3 graines de 02b). Les chiffres sont **reproductibles** (graine fixée, commit épinglé) mais pas inférés statistiquement.\n"
++    "6. **Un seul checkpoint, peu d'instances.** Un seul modèle, quatre instances de coloration, trois formules aléatoires. Les nombres de nœuds sont mesurés sur CPU ; une autre version de PyTorch ou un GPU peut départager autrement des Q-values proches. Aucune inférence statistique n'en est tirée."
+    ]
+   },
+   {
+@@ -931,10 +1013,10 @@
+    "id": "cell-021",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00368,
+-     "end_time": "2026-12-17T06:00:41.883246+00:00",
++     "duration": 0.007372,
++     "end_time": "2026-12-22T01:36:48.532822+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.879566+00:00",
++     "start_time": "2026-12-22T01:36:48.525450+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -951,16 +1033,16 @@
+    "id": "cell-022",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:41.892437Z",
+-     "iopub.status.busy": "2026-12-17T06:00:41.892437Z",
+-     "iopub.status.idle": "2026-12-17T06:00:41.897785Z",
+-     "shell.execute_reply": "2026-12-17T06:00:41.896735Z"
++     "iopub.execute_input": "2026-12-22T01:36:48.540085Z",
++     "iopub.status.busy": "2026-12-22T01:36:48.539828Z",
++     "iopub.status.idle": "2026-12-22T01:36:48.550976Z",
++     "shell.execute_reply": "2026-12-22T01:36:48.548481Z"
+     },
+     "papermill": {
+-     "duration": 0.012038,
+-     "end_time": "2026-12-17T06:00:41.899347+00:00",
++     "duration": 0.016543,
++     "end_time": "2026-12-22T01:36:48.552131+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.887309+00:00",
++     "start_time": "2026-12-22T01:36:48.535588+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -976,7 +1058,7 @@
+    ],
+    "source": [
+     "# Exercice 1 : mesurer le guidage in-distribution sur plusieurs instances\n",
+-    "# TODO etudiant : boucler sur les instances de data/graph-coloring/train/flat50-115\n",
++    "# TODO etudiant : boucler sur les instances de data/graph-coloring/test/flat50-115\n",
+     "#                 (au moins 5), comparer indice / mcv / gnn, et tracer le nombre\n",
+     "#                 de noeuds par instance. Le guidage tient-il au-delà d'une instance ?\n",
+     "print(\"Exercice 1 a completer : balayage graph-coloring, indice vs mcv vs gnn\")"
+@@ -988,16 +1070,16 @@
+    "id": "cell-023",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:41.909064Z",
+-     "iopub.status.busy": "2026-12-17T06:00:41.909064Z",
+-     "iopub.status.idle": "2026-12-17T06:00:41.915514Z",
+-     "shell.execute_reply": "2026-12-17T06:00:41.913985Z"
++     "iopub.execute_input": "2026-12-22T01:36:48.563762Z",
++     "iopub.status.busy": "2026-12-22T01:36:48.563484Z",
++     "iopub.status.idle": "2026-12-22T01:36:48.570337Z",
++     "shell.execute_reply": "2026-12-22T01:36:48.568220Z"
+     },
+     "papermill": {
+-     "duration": 0.013414,
+-     "end_time": "2026-12-17T06:00:41.917254+00:00",
++     "duration": 0.015818,
++     "end_time": "2026-12-22T01:36:48.571357+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.903840+00:00",
++     "start_time": "2026-12-22T01:36:48.555539+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1025,16 +1107,16 @@
+    "id": "cell-024",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-17T06:00:41.926608Z",
+-     "iopub.status.busy": "2026-12-17T06:00:41.926608Z",
+-     "iopub.status.idle": "2026-12-17T06:00:41.933132Z",
+-     "shell.execute_reply": "2026-12-17T06:00:41.931602Z"
++     "iopub.execute_input": "2026-12-22T01:36:48.588232Z",
++     "iopub.status.busy": "2026-12-22T01:36:48.588025Z",
++     "iopub.status.idle": "2026-12-22T01:36:48.593225Z",
++     "shell.execute_reply": "2026-12-22T01:36:48.592288Z"
+     },
+     "papermill": {
+-     "duration": 0.013361,
+-     "end_time": "2026-12-17T06:00:41.934812+00:00",
++     "duration": 0.014888,
++     "end_time": "2026-12-22T01:36:48.593708+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.921451+00:00",
++     "start_time": "2026-12-22T01:36:48.578820+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1061,10 +1143,10 @@
+    "id": "cell-025",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003989,
+-     "end_time": "2026-12-17T06:00:41.942718+00:00",
++     "duration": 0.003538,
++     "end_time": "2026-12-22T01:36:48.600469+00:00",
+      "exception": false,
+-     "start_time": "2026-12-17T06:00:41.938729+00:00",
++     "start_time": "2026-12-22T01:36:48.596931+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1072,9 +1154,9 @@
+    "source": [
+     "## Conclusion\n",
+     "\n",
+-    "Un GNN pré-entraîné peut **guider** le branchement d'une recherche SAT : in-distribution, il réduit nettement le nombre de nœuds ; en transfert, il reste au niveau d'une heuristique classique (mcv) et loin d'un mauvais branchement (indice). Mais il ne fait **pas** de miracle sur les instances difficiles, et son transfert au 3-SAT aléatoire n'est pas systématique.\n",
++    "Un GNN pré-entraîné peut **guider** le branchement d'une recherche SAT : sur des colorations qu'il n'a jamais vues, il économise souvent des nœuds. Loin de sa distribution d'entraînement, il ne fait pas mieux que les heuristiques manuelles et peut faire nettement pire, jusqu'à épuiser le budget sur `hole6`.\n",
+     "\n",
+-    "C'est exactement la leçon que demandait l'issue #30950 : une heuristique neuronale est un **outil de guidage**, pas un solveur. La correction vient du DPLL (recherche complète) ; le réseau ne fait que proposer un ordre. Quand il se trompe, on paie en nœuds — jamais en justesse.\n",
++    "Une heuristique neuronale est un **outil de guidage**, pas un solveur. La correction des réponses vient du DPLL (recherche complète) et se contrôle : affectations vérifiées, accord avec l'oracle sur de petites formules. Le réseau ne fait que proposer un ordre ; quand il se trompe, on paie en nœuds.\n",
+     "\n",
+     "**Voir aussi** : [02b — Le seuil du 3-SAT](Complexity-02b-SAT-PhaseTransition-Python.ipynb) (le harnais), [02c — seuil sans mur](Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb), et l'inventaire des organes SAT/SMT de la série dans [README](README.md).\n"
+    ]
+@@ -1099,18 +1181,18 @@
+    "name": "python",
+    "nbconvert_exporter": "python",
+    "pygments_lexer": "ipython3",
+-   "version": "3.12.15"
++   "version": "3.12.3"
+   },
+   "papermill": {
+    "default_parameters": {},
+-   "duration": 56.528962,
+-   "end_time": "2026-12-17T06:00:42.950636+00:00",
++   "duration": 26.180059,
++   "end_time": "2026-12-22T01:36:49.631223+00:00",
+    "environment_variables": {},
+    "exception": null,
+    "input_path": "Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb",
+    "output_path": "Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb",
+    "parameters": {},
+-   "start_time": "2026-12-17T05:59:46.421674+00:00",
++   "start_time": "2026-12-22T01:36:23.451164+00:00",
+    "version": "2.7.0"
+   }
+  },
+diff --git a/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.md b/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.md
+index 7ceed52d3..1aae0a524 100644
+--- a/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.md
++++ b/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.md
+@@ -42,7 +42,7 @@ Trois vitesses, trois entrées — la série se lit de haut en bas et chaque pos
+ | [`Complexity-02-P-NP-Reduction-Python.ipynb`](Complexity-02-P-NP-Reduction-Python.ipynb) | Découverte | — | — (socle) | Vérifier contre trouver sur le Sudoku (324 lectures contre des centaines de milliers d'appels) et sur subset-sum ; programmation dynamique **pseudo-polynomiale** mesurée ; définitions de P et NP ; réduction subset-sum → Partition **exécutée de bout en bout** (transformer, résoudre, retraduire le certificat) et testée sur 400 instances ; le mur exponentiel face à une machine mille fois plus rapide | Français |
+ | [`Complexity-02b-SAT-PhaseTransition-Python.ipynb`](Complexity-02b-SAT-PhaseTransition-Python.ipynb) | Recherche | accrétion de **02 — Vérifier ou trouver** : l'axe que 03c ne prend pas — la densité, à $n$ fixe | Cheeseman, Kanefsky & Taylor (*Where the really hard problems are*, IJCAI-91) ; Mitchell, Selman & Levesque (*Hard and easy distributions of SAT problems*, AAAI-92) | Un DPLL confronté à l'énumération exhaustive (0 désaccord sur 30 instances, dont 3 insatisfaisables) ; la fraction satisfaisable et le coût en nœuds tracés **contre $m/n$** à $n = 50$ — trois régimes, dont la **redescente** au-delà de la bande (« difficile » n'est pas « sans solution ») ; médiane et maximum ne culminent pas au même endroit, la difficulté se lit donc comme une **bande** et non comme un point ; **contrôle discriminant** — le 2-SAT, balayé par le même générateur et le même solveur, a un seuil de satisfaisabilité lui aussi et **pas** de ventre de coût (111 nœuds au pire, contre 1059 pour le 3-SAT) : ce n'est pas le seuil qui coûte, c'est la NP-complétude ; affûtage de la bande avec $n$, résolution de l'échantillon déclarée ($\pm 0{,}14$) ; la valeur $4{,}267n$ classée **Cité**, compatible avec la mesure mais non confirmée par elle ; trois exercices exécutables | Français |
+ | [`Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb`](Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb) · [jumeau C#](Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb) | Recherche | accrétion de **02 — Vérifier ou trouver : P, NP** | Mezard, Zecchina & Weisz (le seuil des systèmes d'équations aléatoires sur GF(2)) | Le **contre-exemple propre** d'une transition de satisfaisabilité **sans mur** : système d'équations linéaires aléatoire **dense** sur GF(2), élimination de Gauss confrontée à l'énumération exhaustive (0 désaccord), $P(\text{sat})$ basculant net à $m/n = 1$ (théorème, **Cité**), le rang montant puis **s'aplatissant à $n$** (un genou, pas une explosion, $O(n^3)$ lisse au-delà), **contrôle discriminant** sur le même balayage face au 3-SAT de 02b (coût DPLL qui **décolle** en traversant **son** seuil 4,267 — le mur vient de la NP-complétude, pas du seuil), affûtage $P(\text{sat}) = 2^{-(m-n)}$ avec $n$, trois exercices exécutables | Français |
+-| [`Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb`](Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb) | Recherche | accrétion de **02 — Vérifier ou trouver : P, NP** : une heuristique de branchement **apprise** (GNN) guidant le DPLL de 02b, confrontée aux deux heuristiques manuelles | Kurin *et al.* (*Graph-Q-SAT*, NeurIPS 2020). Le carnet utilise le modèle de [GATQSAT](https://github.com/dmeoli/GATQSAT) référencé par [NeuroSAT](https://github.com/dmeoli/NeuroSAT). | Le même programme compare trois ordres de branchement. Le guidage appris visite moins de nœuds sur la coloration, mais ce gain ne se retrouve pas sur les trois formules aléatoires testées. [Inventaire SAT/SMT et apprentissage](#inventaire-satsmt-et-apprentissage) et [lecture des résultats](#lire-les-résultats-de-02d). Le carnet donne les révisions et licences, dont Apache-2.0 pour GATQSAT. Poids et données restent chez les auteurs. Trois exercices. | Français |
++| [`Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb`](Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb) | Recherche | accrétion de **02 — Vérifier ou trouver : P, NP** : une heuristique de branchement **apprise** (GNN) guidant le DPLL de 02b, confrontée aux deux heuristiques manuelles | Kurin *et al.* (*Graph-Q-SAT*, NeurIPS 2020). Le carnet utilise le modèle de [GATQSAT](https://github.com/dmeoli/GATQSAT) référencé par [NeuroSAT](https://github.com/dmeoli/NeuroSAT). | Le même programme compare trois ordres de branchement. Le guidage appris visite moins de nœuds sur deux des trois colorations absentes de l'entraînement, mais ce gain ne se retrouve ni sur les trois formules aléatoires ni sur `hole6`. [Inventaire SAT/SMT et apprentissage](#inventaire-satsmt-et-apprentissage) et [lecture des résultats](#lire-les-résultats-de-02d). Le carnet donne les révisions et licences, dont Apache-2.0 pour GATQSAT. Poids et données restent chez les auteurs. Trois exercices. | Français |
+ | [`Complexity-03-HierarchieTemporelle-Python.ipynb`](Complexity-03-HierarchieTemporelle-Python.ipynb) · [jumeau Rust](Complexity-03-HierarchieTemporelle-Rust.ipynb) | Licence | — | — (socle) | Budgets imbriqués, inclusion contre séparation stricte, diagonale finie et limites d'une simulation bornée ; trois exercices exécutables | Français |
+ | [`Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb`](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) | Recherche | approfondissement de **03 — Plus de temps, plus de problèmes** | Juris Hartmanis & Richard E. Stearns (prix Turing 1993, « On the Computational Complexity of Algorithms », 1965) | Machines de Turing multi-rubans simulées avec comptage exact des pas ; trois croissances mesurées ($n \log n$, $n^2$, $2^n$) ; subset-sum comme séparatrice honnête (force brute vs programmation dynamique, compteurs déterministes) ; diagonalisation budgétée sur une famille finie ; théorème de hiérarchie en temps $\mathrm{TIME}(f) \subsetneq \mathrm{TIME}(f \log f)$ ; encart sur le **gap Mathlib** (aucune couche `Computability/Complexity` : pas de $\mathrm{TIME}(f)$, pas de machine universelle avec overhead temporel, pas de théorème de hiérarchie) | Français |
+ | [`Complexity-03c-ComplexityZoo-Navigation-Python.ipynb`](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) | Recherche | approfondissement de **03 — Plus de temps, plus de problèmes** | Scott Aaronson (fondateur du Complexity Zoo, 2004 — plus de 500 classes répertoriées) ; Theodore Baker, John Gill, Robert Solovay (*Relativizations of the P=?NP Question*, 1975) | La chaîne $L \subseteq NL \subseteq P \subseteq NP$ **tournée sur instances** : atteignabilité décidée deux fois — vérificateur à 2 mots de mémoire (certificat lu une fois, accord sur 4 tailles, faux témoin amputé refusé) contre DFS dont la pile explore ~$n/3$ sommets ; 2-SAT (Kosaraju, linéaire, $n=800$) contre 3-SAT (DPLL, densité-seuil $4{,}267n$) : facteurs de croissance **mesurés** par variable (~1,10× en noeuds, ~1,16× en temps), 20 certificats sur 20 vérifiés en polynomial ; **Baker–Gill–Solovay exécuté** — monde A : oracle diagonal, 4 machines vaincues par basculement d'un seul témoin, le côté NP exhaustif confirme $L_O$ sur chaque stade ; monde B : l'oracle QBF donne $P^B = NP^B$ en une requête — la barrière de relativisation vue du jouet ; carte du Zoo à 8 arêtes classées Mesuré/Cité/Ouvert (+ carte mermaid) ; encart **gap Mathlib** : `Computability/` couvre la calculabilité, mais aucune classe à bornage — le Zoo est absent | Français |
+@@ -110,9 +110,11 @@ Le Sudoku sert de fil conducteur pour distinguer la grille à produire, les cont
+ 
+ ### Lire les résultats de 02d
+ 
+-Sur `flat50-1`, les trois recherches trouvent une solution. Le compteur affiche 11 nœuds avec le réseau (`gnn`), 38 avec la variable la plus fréquente dans les clauses restantes (`mcv`, degré maximal) et 40 avec l'ordre des indices (`indice`). Sur `hole6`, les deux premiers ordres concluent à l'insatisfiabilité en 1 443 et 1 439 nœuds respectivement. L'ordre des indices s'arrête au budget. Le classement change donc avec l'instance.
++Le modèle a appris sur des colorations de graphes. 02d le mesure sur `flat50-1`, tirée de son jeu d'entraînement, et sur trois instances du jeu `test` du dépôt amont. Sur ces trois dernières, le compteur affiche avec le réseau (`gnn`) 41, 24 et 13 nœuds, contre 40, 44 et 41 avec l'ordre des indices (`indice`) et 68, 94 et 31 avec la variable la plus fréquente dans les clauses restantes (`mcv`, degré maximal). Sur `hole6`, `mcv` conclut à l'insatisfiabilité en 1 439 nœuds alors que les deux autres ordres s'arrêtent au budget. Le classement change donc avec l'instance.
+ 
+-Sur `dubois20`, les trois colonnes affichent `budget 2001`. Le budget fixé est de 2 000 nœuds et le compteur signale son dépassement. Même si la ligne donne le statut connu de l'instance, **les trois essais restent sans conclusion**. Le contrôle exhaustif présenté ensuite porte sur deux petites instances satisfiables à 14 variables. Il confirme les réponses de `gnn` et `indice` sur ces deux cas. Cette vérification exclut `mcv`. Le carnet ne produit ni affectation vérifiée pour les autres cas SAT, ni certificat vérifié pour les cas UNSAT.
++Sur `dubois20`, les trois colonnes affichent `budget 2001`. Le budget fixé est de 2 000 nœuds et le compteur signale son dépassement. Même si la ligne donne le statut connu de l'instance, **les trois essais restent sans conclusion**.
++
++Deux contrôles accompagnent ces mesures. Chaque réponse SAT fournit une affectation, vérifiée clause par clause sur la formule d'origine. L'oracle exhaustif recoupe ensuite les trois ordres sur dix petites formules à 14 variables, cinq satisfiables et cinq insatisfiables, sans désaccord. Une affectation volontairement faussée est refusée par le vérificateur. Le carnet ne produit en revanche aucun certificat d'insatisfiabilité, et l'oracle ne couvre pas les instances plus grandes.
+ 
+ ## Jumeau Python/C# — compter des pas
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,71 @@
+diff --git a/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb b/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+index 306bb6038..d00c852b3 100644
+--- a/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
++++ b/MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+@@ -2305,7 +2305,7 @@
+     "\n",
+     "Deux lectures du tableau :\n",
+     "\n",
+-    "1. **Le renversement n'arrive que sur les grilles réellement dures.** Sur les trois grilles nommées de référence, l'ordre s'inverse par rapport aux grilles du générateur : `platinum_blonde` et `norvig_hard1` portent un rapport `MRV/naïf` très en dessous de l'unité — elles sont résolues beaucoup plus vite par MRV — tandis que `golden_nugget` est l'exception honnête du trio, où le naïf reste devant. Sur les quatre densités du générateur, le rapport n'est pas monotone : enlever des indices ne fait pas glisser l'ordre des solveurs d'une façon régulière.\n",
++    "1. **Le renversement ne se limite pas aux grilles nommées.** Sur les quatre densités du générateur, le backtracking naïf ne reste en tête qu'à 37 indices : à 31, 27 puis 23 indices, le rapport `MRV/naïf` passe sous l'unité et MRV est devant. Parmi les trois grilles de référence, `platinum_blonde` et `norvig_hard1` sont elles aussi résolues plus vite par MRV, tandis que `golden_nugget` laisse le naïf devant. Le rapport n'est pas monotone : enlever des indices ne fait pas glisser l'ordre des solveurs d'une façon régulière.\n",
+     "2. **Le nombre d'indices est un mauvais proxy de difficulté.** Les deux grilles à 21 indices du trio s'opposent sur le signe du rapport `MRV/naïf` affiché par la cellule précédente.\n",
+     "\n",
+     "**Écart assumé avec le jumeau Python** : le mélange des cases vient de ChaCha8, donc les quatre grilles du générateur d'ici ne sont pas celles du jumeau Python, et le classement par régime y diffère (de ce côté-là, les quatre densités laissaient le naïf devant). C'est la démonstration même de la leçon : à positions d'indices différentes, une même densité produit un autre ordre des solveurs. Le protocole, lui, est identique des deux côtés."
+diff --git a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
+index 6d849cdbf..a0b3aeb68 100644
+--- a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
++++ b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
+@@ -1348,7 +1348,7 @@
+    "source": [
+     "## Synthèse\n",
+     "\n",
+-    "- **Six corpus, sept axes, un seul organe versionné** (`scripts/sudoku/core/symmetry.py`) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, grilles symétriques — §1, §3 ;\n",
++    "- **Six corpus, huit axes, un seul organe versionné** (`scripts/sudoku/core/symmetry.py`) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, solution unique, grilles symétriques — §1, §3 ;\n",
+     "- **La seule redondance du corpus est localisée** : un doublon exact dans `Easy51`, lignes 10 et 42, confirmé par une **voie mécaniquement indépendante** (empreinte `sha256` des lignes brutes) — §4 ;\n",
+     "- **Aucune redondance par symétrie** : pour les cinq autres corpus, autant de classes que de grilles — §3 ;\n",
+     "- **Le « biais du générateur » est une question mal posée** : aucune grille complète valide n'est symétrique (chaque symétrie non triviale possède une paire de cases distinctes dans une même boîte 3×3), donc aucun puzzle à solution unique ne l'est — §6, §7 ;\n",
+diff --git a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb
+index 775cfda96..dcfad6f62 100644
+--- a/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb
++++ b/MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb
+@@ -2646,7 +2646,7 @@
+    "source": [
+     "## Synthèse\n",
+     "\n",
+-    "- **Six corpus, sept axes, une seule implémentation versionnée** (le groupe `D4` et les mesures de distribution rejoués en Rust `std` seul) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, grilles symétriques — §1, §3 ;\n",
++    "- **Six corpus, huit axes, une seule implémentation versionnée** (le groupe `D4` et les mesures de distribution rejoués en Rust `std` seul) : effectif, nombre d'indices (min / médiane / max), classes d'équivalence, plus grande classe, doublons exacts, grilles distinctes, solution unique, grilles symétriques — §1, §3 ;\n",
+     "- **La seule redondance du corpus est localisée** : un doublon exact dans `Easy51`, lignes 10 et 42, confirmé par une **voie mécaniquement indépendante** (empreinte `sha256` des lignes brutes) — §4 ;\n",
+     "- **Aucune redondance par symétrie** : pour les cinq autres corpus, autant de classes que de grilles — §3 ;\n",
+     "- **Le « biais du générateur » est une question mal posée** : aucune grille complète valide n'est symétrique (chaque symétrie non triviale possède une paire de cases distinctes dans une même boîte 3×3), donc aucun puzzle à solution unique ne l'est — §6, §7 ;\n",
+diff --git a/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison/0018-2026-12-22-hors-flotte-cloud.yaml b/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison/0018-2026-12-22-hors-flotte-cloud.yaml
+new file mode 100644
+index 000000000..48088e27b
+--- /dev/null
++++ b/scripts/notebook_tools/twin_pairs.d/sudoku-18b-statistical-comparison/0018-2026-12-22-hors-flotte-cloud.yaml
+@@ -0,0 +1,11 @@
++date: '2026-12-22'
++by: hors-flotte:cloud
++python_sha: 94cf3b7acf1131775794f16362a3d90361048bc1
++csharp_sha: 65a0a81e42541ba679e2b51065e203fd8862f6dd
++content_python_sha: f99d9a48f45f4ca82aef7ddffe30e566a221379bc5a59a8470f284af84faff5a
++content_csharp_sha: 9603cccd19c44859ac73c3a569ca2b405bcd1d1dfa42560b8ac2ab26ce20d5ab
++rust_sha: d00c852b3902f7128915d21b4cd4c686680d5c95
++content_rust_sha: 681e166fc8a2a0802f5393c4885bd8f9c361a95a806b4448b46f5a8049c78d42
++reason: 'Prose markdown du carnet Rust alignee sur sa sortie : MRV devant des 31 indices.
++  Code et sorties inchanges ; Python et C# justes avec leurs propres sorties.'
++audit_kind: manual
+diff --git a/scripts/notebook_tools/twin_pairs.d/sudoku-22-symmetry-distribution/0009-2026-12-22-hors-flotte-cloud.yaml b/scripts/notebook_tools/twin_pairs.d/sudoku-22-symmetry-distribution/0009-2026-12-22-hors-flotte-cloud.yaml
+new file mode 100644
+index 000000000..e8c257e49
+--- /dev/null
++++ b/scripts/notebook_tools/twin_pairs.d/sudoku-22-symmetry-distribution/0009-2026-12-22-hors-flotte-cloud.yaml
+@@ -0,0 +1,9 @@
++date: '2026-12-22'
++by: hors-flotte:cloud
++python_sha: a0b3aeb6814779df3efd09adbf38e034fcd6f10f
++csharp_sha: bdd2b0ed95f754c8ba0a21ffd817df81c20c5b29
++content_python_sha: 7fb759ec8b1280ce840b9625bc7dc2f4320222941c93898879d0fb24a1211f66
++content_csharp_sha: c04e5d86fdd1f175fa0e93835cb130c2504ed83c0136f3377863a6bdb7a9e75d
++reason: 'Synthese Python alignee sur son tableau : huit axes, solution unique comprise
++  ; le C# disait deja huit. Code et sorties inchanges.'
++audit_kind: manual
