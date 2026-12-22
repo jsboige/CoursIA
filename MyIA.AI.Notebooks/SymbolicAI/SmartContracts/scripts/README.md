@@ -80,14 +80,14 @@ cd D:\CoursIA\MyIA.AI.Notebooks\SymbolicAI\SmartContracts\scripts
 ## Dépendances installées
 
 - **Foundry** : `forge` (compilation), `cast` (interaction RPC), `anvil` (local node)
-- **Python** : voir `requirements.txt` au niveau de la série SmartContracts (`web3`, `slither-analyzer`, `mythril` sous Linux)
-- **JDK 17+** : requis pour certains outils d'analyse symbolique JVM-based
+- **Python** : voir `requirements.txt` au niveau de la série SmartContracts
+- **Bibliothèques Solidity** : forge-std, OpenZeppelin et account-abstraction, installées dans `foundry-lib/lib/` par `setup.sh` (nécessite un accès à GitHub) ; les carnets 07 et 10 en dépendent
 
 ## Troubleshooting
 
 - **Kernel ne démarre pas (Windows)** : vérifier `wsl -d Ubuntu -- cat /tmp/smartcontracts-kernel-wrapper.log` pour les erreurs de conversion de chemin.
 - **`forge` introuvable** : le PATH peut ne pas être chargé ; lancer `source ~/.bashrc` dans WSL avant de démarrer Jupyter.
-- **Erreur d'installation `mythril` sur Mac** : `mythril` est Linux-only ; l'installation échoue silencieusement sur Mac, c'est attendu.
+- **`Bibliotheques Foundry absentes` dans le carnet 07 ou 10** : lancer `bash scripts/setup.sh` depuis le dossier de la série.
 
 ## Voir aussi
 

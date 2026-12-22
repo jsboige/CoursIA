@@ -49,23 +49,39 @@ if (-not $SkipDotnetInteractive) {
         }
     }
 
+    # A global tool is only found once its directory is on the PATH of this
+    # session: the installer changes the user PATH, not the current one.
+    $dotnetHome = if ($env:DOTNET_CLI_HOME) { $env:DOTNET_CLI_HOME } else { $HOME }
+    $toolsDir = Join-Path (Join-Path $dotnetHome ".dotnet") "tools"
+    $separator = [System.IO.Path]::PathSeparator
+    if (($env:PATH -split $separator) -notcontains $toolsDir) {
+        $env:PATH = "$env:PATH$separator$toolsDir"
+        Write-Status "  $toolsDir was not on the PATH: added for this run" "Yellow"
+    }
+
     # Register Jupyter kernels
     Write-Status "Registering .NET Interactive Jupyter kernels..."
     dotnet interactive jupyter install
     if ($LASTEXITCODE -eq 0) {
         Write-Status "  Kernels registered successfully" "Green"
     } else {
-        Write-Status "  Warning: Could not register kernels (may already exist)" "Yellow"
+        Write-Status "  Failed to register the .NET kernels" "Red"
+        exit 1
     }
 }
 
 # Check Python and pip
 Write-Status "Checking Python..."
+$pythonOk = $false
 if (Test-Command "python") {
+    python -c "import sys; sys.exit(sys.version_info < (3, 10))" 2>$null
+    $pythonOk = ($LASTEXITCODE -eq 0)
+}
+if ($pythonOk) {
     $pythonVersion = python --version
     Write-Status "  Python found: $pythonVersion" "Green"
 } else {
-    Write-Status "  Python not found. Please install Python 3.8+" "Red"
+    Write-Status "  Python 3.10 or later not found. Please install it first." "Red"
     exit 1
 }
 
@@ -77,7 +93,7 @@ if (-not $SkipPapermill) {
         Write-Status "  papermill already installed" "Green"
     } else {
         Write-Status "  Installing papermill..."
-        pip install papermill jupyter
+        python -m pip install papermill jupyter
         if ($LASTEXITCODE -eq 0) {
             Write-Status "  papermill installed successfully" "Green"
         } else {
@@ -89,7 +105,12 @@ if (-not $SkipPapermill) {
 
 # List available Jupyter kernels
 Write-Status "Available Jupyter kernels:"
-jupyter kernelspec list
+python -c "import jupyter_client" 2>$null
+if ($LASTEXITCODE -eq 0) {
+    python -m jupyter_client.kernelspecapp list
+} else {
+    Write-Status "  Jupyter is not installed for this Python (option -SkipPapermill)" "Yellow"
+}
 
 Write-Status ""
 Write-Status "=== Setup Complete ===" "Green"
@@ -97,4 +118,4 @@ Write-Status "You can now run the Infer.NET notebooks in:"
 Write-Status "  MyIA.AI.Notebooks/Probas/Infer/"
 Write-Status ""
 Write-Status "To test notebooks with papermill:"
-Write-Status "  python scripts/infer-notebooks/test_notebooks.py"
+Write-Status "  python MyIA.AI.Notebooks/Probas/Infer/scripts/test_notebooks.py"
