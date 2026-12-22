@@ -217,6 +217,16 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
                  "readme/MANIFEST.md")},
     "scripts/notebook_tools/README.md": {
         "tail": ("assets/readme/MANIFEST.md",)},
+    # #31804 (PR #32085, renommage au canon de la serie GenAI/Texte) :
+    # `MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb` est
+    # deplace. Le self-test du garde d'index duplique cite ce NOM comme un
+    # carnet JOUET : le scenario epingle la FORME a index nu (`22`), forme que
+    # le nom canonique ne peut pas porter (l'INDEX_RE exige un chiffre en
+    # tete). La citation ne designe donc pas le fichier deplace -- elle est
+    # neutralisee au jeton exact, le fichier reste un consommateur vivant et
+    # les autres formes restent signalees.
+    "scripts/notebook_tools/check_duplicate_notebook_index.py": {
+        "tail": ("g/Texte/22_Evaluating_Generated_Text.ipynb",)},
     # #17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement
     # retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue
     # `gateway/...` est aussi portee par des mentions generiques :
