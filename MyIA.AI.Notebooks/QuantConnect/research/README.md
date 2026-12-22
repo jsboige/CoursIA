@@ -63,9 +63,9 @@ Les carnets sont en Python. La dernière colonne indique la provenance des donn�
 
 ### Repères de verdict et de provenance
 
-Ces repères complètent le parcours sans remplacer les diagnostics de chaque carnet. `NO BEATS` signifie que le témoin n'est pas battu selon le protocole étudié ; `INCONCLUSIVE` ne prouve ni gain ni absence générale d'effet. Les nombres d'inventaire actuels appartiennent au catalogue généré ; l'ancien README indiquait historiquement 16 carnets standalone sur 20, et non le décompte de la série actuelle.
+Ces repères complètent le parcours sans remplacer les diagnostics de chaque carnet. `NO BEATS` signifie que le témoin n'est pas battu selon le protocole étudié ; `INCONCLUSIVE` ne prouve ni gain ni absence générale d'effet. Les nombres d'inventaire actuels appartiennent au catalogue généré.
 
-| Carnets | Type et données | Résultat ou statut indiqué dans le parcours antérieur |
+| Carnets | Type et données | Résultat ou statut dans les carnets |
 |---|---|---|
 | 01 | Local, simulation NumPy | Illustration synthétique, sans verdict de marché. |
 | 02 à 05 | Local, cours téléchargés avec `yfinance` | Effets calendaires 02–04 et sommet à 52 semaines 05 : `NO BEATS` net de coûts. |
@@ -74,7 +74,7 @@ Ces repères complètent le parcours sans remplacer les diagnostics de chaque ca
 | 11 | Local, cours téléchargés | Paires et régimes : `INCONCLUSIVE` net de 10 points de base. |
 | 13 | Local, VIX/SPY et résultats QuantConnect rapportés | Facteurs étudiés : `NO BEATS`. |
 | 14 | Local | Voir les cinq fenêtres et les frais dans le carnet. |
-| 15, 16, 19, 20 | QuantBook, données crypto QuantConnect | 16 présente des cellules de calcul sans sortie ; les autres disposent de sorties enregistrées. |
+| 15, 16, 19, 20 | QuantBook, données crypto QuantConnect | 15 : `NO BEATS` ; 16 présente des cellules de calcul sans sortie ; 20 : `NO BEATS` à 50 points de base. |
 | 17, 18 | Local, historiques bitcoin possédés | Comparaison minute/horaire et test des erreurs : lire aussi les limites de cible ci-dessous. |
 | 21 à 26 | Local, panier ou téléchargement selon le carnet | Prototypes RL ; le verdict dépend du modèle et du protocole de chaque expérience. |
 | 27 | Local, cours téléchargés | États de corrélation : `NO BEATS` net de coûts pour l'allocation étudiée. |
@@ -87,13 +87,13 @@ Dans **02**, le mardi arrive en tête sur chacune des cinq périodes d'apprentis
 
 Dans **06**, le portefeuille qui achète un groupe et vend l'autre affiche bien un ratio net positif de 0,183. Reste à savoir si le classement des titres y est pour quelque chose. Sur 132 mois, l'ancien parcours rapportait un test de Newey-West à p = 0,45 ; le test de randomisation donne une valeur p de 0,158 sur cent permutations. Cette étude de volatilité idiosyncratique (IVOL) reste `INCONCLUSIVE`. Dans **14**, aucune des cinq fenêtres de test ne place la règle devant son témoin après frais. La mention `NO BEATS` se lit toujours avec le témoin et les critères du carnet.
 
-Les effets calendaires de **02–04** se lisent brut et net de coûts de transaction, en *walk-forward* avec un test de significativité, notamment Diebold-Mariano (DM) pour **04**. En **05**, l'étude porte sur le plus-haut à 52 semaines, thème de George et Hwang, *The 52-Week High and Momentum Investing* (2004). En **11**, 49 grandes capitalisations du S&P 500 servent à comparer hors échantillon un modèle de Vasicek à deux régimes et filtre de Hamilton à un z-score classique ; le résultat rapporté reste `INCONCLUSIVE` après 10 points de base de coûts (voir [#21678](https://github.com/jsboige/CoursIA/issues/21678)). En **13**, les résultats rapportés sur IV-Rank et disponibilité des prix d'exercice renvoient à [#18766](https://github.com/jsboige/CoursIA/issues/18766).
+Les effets calendaires de **02–04** se lisent brut et net de coûts de transaction, en *walk-forward* avec un test de significativité, notamment Diebold-Mariano (DM) pour **04**. En **05**, l'étude porte sur le plus-haut à 52 semaines, thème de George et Hwang, *The 52-Week High and Momentum Investing* (2004). En **11**, 55 grandes capitalisations liquides hors Mag7 servent à comparer hors échantillon un modèle de Vasicek à deux régimes et filtre de Hamilton à un z-score classique ; le résultat rapporté reste `INCONCLUSIVE` après 10 points de base de coûts (voir l'[article QuantConnect Research 21678](https://www.quantconnect.com/research/21678/)). En **13**, les résultats rapportés sur IV-Rank et disponibilité des prix d'exercice renvoient à l'[article QuantConnect Research 18766](https://www.quantconnect.com/research/18766/).
 
 ### La cible de la prévision
 
 Le modèle de **15** résume les fluctuations passées sur plusieurs durées. Faut-il en extraire les mouvements brusques ? Sur les données horaires de QuantBook, la variante avec sauts devance le modèle simple dans sept comparaisons sur vingt et une. Pour la version minute, **16** signale un incident de transfert. On peut en étudier le code. Pour lire une comparaison effectivement calculée, passez au bitcoin de **17**.
 
-En passant de l'heure à la minute, soit de 24 à 1 440 barres par jour, l'écart médian de Sharpe vaut +0,5477 avec les sauts et +0,5496 sans eux. Le parcours antérieur arrondissait le premier à +0,548 et rapportait pour Diebold-Mariano une p-valeur HAC d'environ 0,000 ; ce zéro arrondi ne signifie pas une probabilité exactement nulle. La proximité des deux écarts invite à regarder comment on mesure la variance. Les historiques commencent à des dates différentes. **18** retient les jours communs et demande aux deux modèles de prévoir la même cible, la variance réalisée calculée à la minute. À l'horizon d'un jour, les erreurs quadratiques moyennes valent respectivement 0,409 et 0,867 pour les prévisions minute et horaire. Le test sur les écarts de perte et le rééchantillonnage par blocs concordent. Cette cible peut favoriser le modèle qui utilise la même fréquence. Si l'on compte plutôt les victoires sur cinq fenêtres successives, cinq succès sur cinq ne donnent encore qu'une valeur p de 0,0625 au test bilatéral des signes. Que donnerait la comparaison avec une troisième fréquence de référence ?
+En passant de l'heure à la minute, soit de 24 à 1 440 barres par jour, l'écart médian de Sharpe vaut +0,5477 avec les sauts et +0,5496 sans eux. Le parcours antérieur arrondissait le premier à +0,548. La proximité des deux écarts invite à regarder comment on mesure la variance. Les historiques commencent à des dates différentes. **18** retient les jours communs et demande aux deux modèles de prévoir la même cible, la variance réalisée calculée à la minute. À l'horizon d'un jour, les erreurs quadratiques moyennes valent respectivement 0,409 et 0,867 pour les prévisions minute et horaire. Dans **18**, le test de Diebold-Mariano avec variance HAC affiche une p-valeur arrondie à 0,0000 ; cet affichage ne signifie pas une probabilité exactement nulle. Le test sur les écarts de perte et le rééchantillonnage par blocs concordent. Cette cible peut favoriser le modèle qui utilise la même fréquence. Si l'on compte plutôt les victoires sur cinq fenêtres successives, cinq succès sur cinq ne donnent encore qu'une valeur p de 0,0625 au test bilatéral des signes. Que donnerait la comparaison avec une troisième fréquence de référence ?
 
 ### Quand la table est vide
 
@@ -111,7 +111,7 @@ La leçon d'intégrité [#3360](https://github.com/jsboige/CoursIA/issues/3360),
 
 Dans **27**, les corrélations entre secteurs changent autour de certaines crises. Le [module de calcul](correlation_states.py) permet de retrouver ces périodes dans des groupes de matrices construits sur l'échantillon entier. Une alerte en temps réel demanderait de former les groupes avec le seul passé. Pour utiliser les groupes, il faut encore améliorer la prévision de la covariance, puis transformer cette prévision en poids de portefeuille. Ici, le test sur les erreurs de prévision reste indécis (p = 0,416). Après frais, le ratio de Sharpe de l'allocation hiérarchique conditionnée par l'état atteint 0,8094, contre 0,8187 à parts égales.
 
-Dans **27**, le parcours antérieur rapproche l'étude de Münnix et al., *Identifying States of a Financial Market* (2012) : on groupe les matrices par k-means, confronte les états à un modèle de Markov caché (HMM), puis utilise la covariance conditionnée pour une allocation hiérarchique de parité du risque (HRP). La question de l'indépendance des informations et des experts importe : moyenner des experts corrélés ne garantit pas une diversification.
+Dans **27**, l'étude reprend la méthode de Münnix et al., *Identifying States of a Financial Market* (2012) : on groupe les matrices par k-means, confronte les états à un modèle de Markov caché (HMM), puis utilise la covariance conditionnée pour une allocation hiérarchique de parité du risque (HRP). L'indice de Rand ajusté entre les partitions vaut +0,0069 pour le HMM à deux états et −0,0018 pour celui à trois états : leur accord est proche de zéro, sans que cela démontre leur indépendance.
 
 Pour prolonger l'enquête, reprenez les mélanges de **09** (FamaFrench + AllWeather) et **10** (Momentum + régime). Plusieurs initialisations produisent des résultats identiques et la colonne `Edge` affiche `nan`. Quelle information gagnerait-on en déplaçant la date de départ ? La [validité des simulations historiques](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) donne un autre moyen d'étudier l'effet de la sélection du meilleur résultat.
 
@@ -136,13 +136,13 @@ Cette commande ne fournit ni les fichiers locaux, ni QuantBook, ni toutes les d�
 | 21 à 26 | NumPy pour 21 et 22. Les suivants utilisent PyTorch, avec CUDA dans les sorties enregistrées. Le 23 télécharge ses propres cours. |
 | 27 | Noyau `coursia-ml-training`, cours téléchargés par `yfinance` et modules de recherche et de détection des régimes du dépôt. |
 
-Les historiques crypto natifs de **19** comprennent BTCUSDT sur Binance ; **20** utilise les données QuantBook Bitstamp et Coinbase. La majorité des sujets permettent une idéation locale indépendante de la plateforme ; cette indépendance ne dispense ni des données spécifiques ni de QuantBook pour les carnets qui l'emploient.
+Les historiques crypto natifs de **19** comprennent BTCUSDT sur Binance ; **20** utilise les données QuantBook Coinbase et Bitfinex. La majorité des sujets permettent une idéation locale indépendante de la plateforme ; cette indépendance ne dispense ni des données spécifiques ni de QuantBook pour les carnets qui l'emploient.
 
 ## Conclusion / Prochaines étapes
 
 ### Ce que vous avez appris
 
-Avant de transporter une idée dans une autre période, écrivez la phrase qui pourrait la réfuter. Précisez les données dont vous disposeriez ce jour-là, la décision de référence et le coût du changement. L'ancien parcours classait **15**, HAR-RV-J, parmi quatre `KEEPER` du curriculum `ML-V2` : c'est un repère historique, non un nouveau verdict de robustesse.
+Avant de transporter une idée dans une autre période, écrivez la phrase qui pourrait la réfuter. Précisez les données dont vous disposeriez ce jour-là, la décision de référence et le coût du changement. L'ancien parcours classait **15**, HAR-RV-J, parmi quatre `KEEPER` du curriculum `ML-V2` : ce classement historique n'a pas tenu. Le carnet conclut `NO BEATS` sur QC Cloud et rapporte le même verdict pour la revalidation locale du 13 septembre 2026 ([détail](../ML-Training-Pipeline/docs/M12_HAR_RV_J.md)).
 
 ### Prochaines étapes
 
