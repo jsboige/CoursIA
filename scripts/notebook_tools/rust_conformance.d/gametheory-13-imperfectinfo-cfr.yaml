@@ -16,6 +16,7 @@
 # Rust (71 cellules) est inchange.
 #
 # Cellules non mesurées (motif relevé à la génération) :
+#   - c8_text: l'extension Python-only « regret contrefactuel » (PR #33856) ajoute à la cellule 8 trois lignes `beta=...` et la figure (repr `<Figure size 1350x400 with 3 Axes>`) ; ces lignes sont déclarées absentes du côté Rust (le jumeau Rust ne porte pas la notion), la valeur comparée reste le bloc commun de cinq lignes
 #   - c2_text: lignes déclarées par la spec (#32644, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « OpenSpiel disponible: True » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « OpenSpiel non requis : implementations locales » (1 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absente côté Rust** (témoin négatif `c02_l02_ref`) ; propre à Rust (mesure `c02_r01`), exacte au motif Rust, tolérance 0 -- 1 mesure de séquence
 #   - c13_text: séquence de 5 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 25 barre(s) de progression, 3 ligne(s) vide(s)
 #   - c17: sortie riche côté Python (figure/HTML), non mesurée
@@ -28,6 +29,10 @@
 #   - c47_text: séquence de 3 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 6 barre(s) de progression, 2 ligne(s) vide(s)
 #   - c57_text: séquence de 2 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 13 barre(s) de progression, 2 ligne(s) vide(s)
 #
+#   - c8_text : les lignes `beta=...` et la repr de la figure, ajoutées par l'extension
+#     « regret contrefactuel » côté Python (PR #33856), sont déclarées absentes du côté
+#     Rust ; le motif Python ne capture que le bloc commun (cinq lignes), le reste du
+#     motif attestant la présence des lignes masquées
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
 # nommée seule est masquée) :
@@ -71,13 +76,13 @@
         csharp:
           absent: "La cellule C# 5 diffère du texte Python (ligne 1 : « Regret Matching vs adversaire 'toujours Pierre' (1000 iter) … » contre « Test Kuhn Poker: » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c8_text
-      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      description: "Sortie de la cellule 8 : texte identique au jumeau Python sur les lignes communes ; l'extension Python-only « regret contrefactuel » (PR #33856) est declaree absente du cote Rust"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 9
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A(Demo\\ Regret\\ Matching\\ sur\\ Pierre\\-Feuille\\-Ciseaux\\n==================================================\\nStrategie\\ moyenne\\ apres\\ 1000\\ iterations:\\n\\ \\ Rock:\\ 0\\.000,\\ Paper:\\ 0\\.999,\\ Scissors:\\ 0\\.000\\n\\ \\ \\->\\ Converge\\ vers\\ Paper\\ \\(meilleure\\ reponse\\ a\\ Rock\\))[ \\t]*(?:\\r\\n|\\r|\\n)beta=1\\.00\\ :\\ R\\(se\\ coucher\\)=\\-34\\.500\\ \\ R\\(suivre\\)=\\+1\\.500\\ \\ sigma\\(suivre\\)=1\\.000[ \\t]*(?:\\r\\n|\\r|\\n)beta=0\\.50\\ :\\ R\\(se\\ coucher\\)=\\-17\\.250\\ \\ R\\(suivre\\)=\\+0\\.750\\ \\ sigma\\(suivre\\)=1\\.000[ \\t]*(?:\\r\\n|\\r|\\n)beta=0\\.00\\ :\\ R\\(se\\ coucher\\)=\\+0\\.000\\ \\ R\\(suivre\\)=\\+0\\.000\\ \\ sigma\\(suivre\\)=0\\.500[ \\t]*(?:\\r\\n|\\r|\\n)<Figure\\ size\\ 1350x400\\ with\\ 3\\ Axes>"
           transform: text
         rust:
           cell: 8
