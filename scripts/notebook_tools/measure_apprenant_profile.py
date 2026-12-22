@@ -15,23 +15,31 @@ Mesures par etape (groupe de carnets numerotes) :
   code sans cellule d'interpretation entre deux -- c'est la mesure directe du
   « ressources de concentration » (la longueur d'une suite de cellules sans
   explication au-dela de laquelle l'apprenant decroche) ;
-- ``prerequis_declares`` : nombre de carnets dont la premiere cellule markdown
-  declare un socle (une mention « Prerequis ») ;
-- ``navigation`` : nombre de carnets dont la premiere cellule markdown porte un
-  lien de navigation (« Suivant » ou « Precedent »).
+- ``prerequis_declares`` : nombre de carnets dont l'en-tete declare un socle
+  (une mention « Prerequis » ou « Socle ») ;
+- ``navigation`` : nombre de carnets dont l'en-tete porte une ligne de
+  navigation (« Navigation », « Suivant » ou « Precedent ») munie d'un lien.
+
+L'**en-tete** d'un carnet est l'ensemble des cellules markdown qui precedent la
+premiere cellule de code -- pas la seule premiere cellule : beaucoup de carnets
+separent le titre, les objectifs et les prerequis. Si le carnet s'ouvre sur du
+code (cellule de parametres, import), l'en-tete est le premier bloc markdown
+qui suit.
 
 Mesures globales :
 
 - ``max_cellules_code_carnet`` : le carnet le plus long (une seance) ;
 - ``max_serie_code`` : la plus longue suite de code sans interpretation ;
-- ``max_duree_declaree`` : la plus longue duree de seance declaree (en minutes) ;
+- ``max_duree_declaree`` : la plus longue duree de seance declaree (en minutes ;
+  la borne haute d'un intervalle fait foi) ;
 - ``declarations`` : carnets declarant un prerequis, une duree, des objectifs ;
 - ``etapes_sans_prerequis`` : les etapes dont aucun carnet ne declare de socle.
 
-Le regroupement par etape se fait sur le numero porte par le nom de fichier
-(``GameTheory-07-...`` -> etape ``07`` ; les sous-etapes ``07b`` sont comptees
-a part). Les carnets qui ne portent pas de numero sont comptes dans l'etape
-``(sans numero)``.
+Le regroupement par etape se fait sur la **famille** et le numero portes par le
+nom de fichier (``GameTheory-07-...`` -> ``GameTheory-07`` ; les sous-etapes
+``07b`` sont comptees a part ; ``Coalitions-07-...`` est une autre etape). Un nom
+qui ne suit pas cette forme tombe dans la famille ``(sans famille)``, avec le
+numero qu'il porte ou ``(sans numero)``.
 
 Usage :
 
@@ -39,31 +47,62 @@ Usage :
         --series MyIA.AI.Notebooks/GameTheory [--json] [--profile <fichier>]
 
 ``--profile`` compare les mesures aux plafonds declares dans le document de
-profil (lignes ``cle = valeur``) et signale les depassements ; la sortie est
-alors non nulle.
+profil (lignes ``cle = valeur``) et signale les depassements.
+
+Codes de sortie :
+
+- ``0`` : tout a ete mesure, aucun plafond declare n'est depasse ;
+- ``1`` : au moins un plafond est depasse (constat certain, meme si une partie
+  de la serie n'a pas pu etre lue) ;
+- ``2`` : mesure non concluante -- un carnet illisible, un plafond mesurable
+  absent du profil ou dont la valeur n'est pas un nombre fini, un plafond de
+  duree sans aucune duree declaree a lui comparer, une serie sans carnet ou un
+  chemin introuvable. « Je n'ai pas pu mesurer » n'est jamais rendu comme
+  « aucun depassement ».
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
 #: Suffixes des carnets jumeaux (le parcours de l'apprenant est le cote Python).
 GEMELOTS = ("-CSharp", "-Rust", "-Lean")
 
-#: Motifs qui marquent une declaration de socle dans la premiere cellule.
+#: Motifs qui marquent une declaration de socle dans l'en-tete.
 MOTIF_PREREQUIS = re.compile(r"pr[ée]requis|socle", re.IGNORECASE)
 
-#: Motifs qui marquent un lien de navigation dans la premiere cellule.
-MOTIF_NAVIGATION = re.compile(r"suivant|pr[ée]c[ée]dent", re.IGNORECASE)
+#: Ligne de navigation : elle nomme la navigation **et** porte un lien markdown.
+MOTIF_NAVIGATION = re.compile(
+    r"^(?=.*\]\()(?=.*(?:navigation|suivant|pr[ée]c[ée]dent))", re.IGNORECASE | re.MULTILINE
+)
 
-#: Motifs qui marquent une duree de seance declaree.
-#: ``duree`` et ``duree de seance`` sont tolerees : le nombre peut etre
-#: precede d'un intitule court (« Duree estimee : 45 min »).
+#: Objectifs d'apprentissage : un intitule en tete de ligne (« ### Objectifs »,
+#: « **Objectif** : ») ou « L'objectif est de ... ». Une fonction objectif citee
+#: dans une phrase n'en est pas un.
+MOTIF_OBJECTIFS = re.compile(
+    r"^\W*(?:\d+\W+)?objectifs?\b|\bobjectif(?: p[ée]dagogique)? est de\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+#: Un laps de temps : « 45 min », « 1 h », « 1 h 30 », « 1,5 h », ou « 45 » seul.
+_LAPS = (
+    r"(?P<{0}_nombre>\d+(?:[.,]\d+)?)"
+    r"(?:\s*(?P<{0}_heure>h(?:eures?)?)(?![a-z])(?:\s*(?P<{0}_reste>[0-5]\d)(?!\d))?"
+    r"|\s*(?P<{0}_minute>min(?:ute)?s?|mn)(?![a-z]))?"
+)
+
+#: Duree de seance declaree : un intitule court (« Duree estimee : »), un laps
+#: de temps, et la borne haute s'il s'agit d'un intervalle (« 60-90 minutes »).
 MOTIF_DUREE = re.compile(
-    r"dur[ée]e\b[^0-9\n]{0,30}?([0-9]+)\s*(h|heure|heures|min|mins|minute|minutes)?",
+    r"dur[ée]e\b[^0-9\n]{0,30}?"
+    + _LAPS.format("bas")
+    + r"(?:\s*(?:[-\u2013\u2014]|\bà\b|\ba\b)\s*"
+    + _LAPS.format("haut")
+    + r")?",
     re.IGNORECASE,
 )
 
@@ -82,6 +121,23 @@ PLAFONDS = (
     "duree_seance_max",
     "notions_neuves_par_etape",
 )
+
+#: Plafonds que l'organe sait comparer a une mesure (cle du profil -> mesure).
+#: ``notions_neuves_par_etape`` n'y est pas : il se verifie a la lecture.
+MESURABLES = {
+    "cellules_code_par_carnet": "max_cellules_code_carnet",
+    "plus_longue_serie_code": "max_serie_code",
+    "duree_seance_max": "max_duree_declaree",
+}
+
+#: Codes de sortie du point d'entree.
+CONFORME = 0
+DEPASSEMENT = 1
+NON_CONCLUANT = 2
+
+
+class CarnetIllisible(ValueError):
+    """Un carnet present sur disque dont les cellules ne peuvent pas etre lues."""
 
 
 def _est_gemellot(nom: str) -> bool:
@@ -111,12 +167,19 @@ def _famille_etape(nom: str) -> tuple[str, str]:
 
 
 def _cellules(notebook: Path) -> list[dict]:
-    """Retourne les cellules d'un carnet, dans l'ordre d'origine."""
+    """Retourne les cellules d'un carnet, dans l'ordre d'origine.
+
+    Leve ``CarnetIllisible`` plutot que de rendre une liste vide : un carnet
+    illisible compte comme zero cellule passerait sous tous les plafonds.
+    """
     try:
         donnees = json.loads(notebook.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    return list(donnees.get("cells", []))
+    except (OSError, ValueError) as erreur:  # JSON ou encodage invalide
+        raise CarnetIllisible(f"{type(erreur).__name__}: {erreur}") from erreur
+    cellules = donnees.get("cells") if isinstance(donnees, dict) else None
+    if not isinstance(cellules, list) or not all(isinstance(c, dict) for c in cellules):
+        raise CarnetIllisible("aucune liste de cellules (cle ``cells``)")
+    return cellules
 
 
 def _texte(cellule: dict) -> str:
@@ -140,30 +203,60 @@ def _plus_longue_serie_code(cellules: list[dict]) -> int:
     return meilleure
 
 
+def _entete(cellules: list[dict]) -> str:
+    """Texte des cellules markdown placees avant la premiere cellule de code.
+
+    Un carnet qui s'ouvre sur du code (parametres, import) a pour en-tete le
+    premier bloc markdown qui suit.
+    """
+    textes: list[str] = []
+    for cellule in cellules:
+        if cellule.get("cell_type") == "code" and textes:
+            break
+        if cellule.get("cell_type") == "markdown":
+            textes.append(_texte(cellule))
+    return "\n\n".join(textes)
+
+
+def _en_minutes(trouve: re.Match[str], borne: str) -> int | None:
+    """Minutes d'une borne (``bas`` ou ``haut``) lue par ``MOTIF_DUREE``."""
+    nombre = trouve.group(f"{borne}_nombre")
+    if nombre is None:
+        return None
+    valeur = float(nombre.replace(",", "."))
+    if trouve.group(f"{borne}_heure"):
+        valeur = valeur * 60 + int(trouve.group(f"{borne}_reste") or 0)
+    return round(valeur)
+
+
 def _duree_declaree(texte: str) -> int | None:
-    """Duree de seance declaree, en minutes, ou ``None``."""
+    """Duree de seance declaree, en minutes (borne haute), ou ``None``."""
     trouve = MOTIF_DUREE.search(texte)
     if trouve is None:
         return None
-    minutes = int(trouve.group(1))
-    unite = (trouve.group(2) or "").lower()
-    return minutes * 60 if unite.startswith("h") else minutes
+    bas = _en_minutes(trouve, "bas")
+    haut = _en_minutes(trouve, "haut")
+    # « 45 min - 3 exercices » : un second nombre sans unite n'est pas une borne.
+    if haut is None or (
+        (trouve.group("bas_heure") or trouve.group("bas_minute"))
+        and not (trouve.group("haut_heure") or trouve.group("haut_minute"))
+    ):
+        return bas
+    return max(bas, haut)
 
 
 def _mesure_carnet(notebook: Path) -> dict:
     """Mesures d'un carnet seul."""
     cellules = _cellules(notebook)
-    markdown = [c for c in cellules if c.get("cell_type") == "markdown"]
-    code = [c for c in cellules if c.get("cell_type") == "code"]
-    premiere = _texte(markdown[0]) if markdown else ""
+    entete = _entete(cellules)
     return {
         "chemin": notebook.as_posix(),
-        "cellules_code": len(code),
+        "cellules_code": sum(1 for c in cellules if c.get("cell_type") == "code"),
         "plus_longue_serie_code": _plus_longue_serie_code(cellules),
-        "premiere": premiere,
-        "prerequis_declares": bool(MOTIF_PREREQUIS.search(premiere)),
-        "navigation": bool(MOTIF_NAVIGATION.search(premiere)),
-        "duree_declaree": _duree_declaree(premiere),
+        "prerequis_declares": bool(MOTIF_PREREQUIS.search(entete)),
+        "objectifs": bool(MOTIF_OBJECTIFS.search(entete)),
+        "navigation": bool(MOTIF_NAVIGATION.search(entete)),
+        "duree_declaree": _duree_declaree(entete),
     }
 
 
@@ -176,10 +269,14 @@ def mesurer(serie: Path) -> dict:
     max_suite = 0
     max_suite_carnets: list[str] = []
     durees: list[tuple[int, str]] = []
+    illisibles: list[dict] = []
     declarations = {"prerequis": 0, "duree": 0, "objectifs": 0, "navigation": 0}
     for carnet in carnets:
-        mesure = _mesure_carnet(carnet)
-        premiere = mesure["premiere"]
+        try:
+            mesure = _mesure_carnet(carnet)
+        except CarnetIllisible as erreur:
+            illisibles.append({"chemin": carnet.as_posix(), "raison": str(erreur)})
+            continue
         famille, numero = _famille_etape(carnet.name)
         cle = f"{famille}-{numero}"
         etape = etapes.setdefault(
@@ -212,8 +309,7 @@ def mesurer(serie: Path) -> dict:
         if mesure["duree_declaree"] is not None:
             declarations["duree"] += 1
             durees.append((mesure["duree_declaree"], carnet.stem))
-        if re.search(r"objectif", premiere, re.IGNORECASE):
-            declarations["objectifs"] += 1
+        declarations["objectifs"] += 1 if mesure["objectifs"] else 0
         if mesure["cellules_code"] > max_code:
             max_code = mesure["cellules_code"]
             max_code_carnets = [carnet.stem]
@@ -231,6 +327,7 @@ def mesurer(serie: Path) -> dict:
     return {
         "serie": serie.as_posix(),
         "carnets": len(carnets),
+        "carnets_illisibles": illisibles,
         "familles": sorted({e["famille"] for e in etapes.values()}),
         "etapes": [etapes[k] for k in sorted(etapes, key=lambda k: (etapes[k]["famille"], etapes[k]["etape"]))],
         "max_cellules_code_carnet": {"valeur": max_code, "carnets": sorted(max_code_carnets)},
@@ -249,9 +346,14 @@ def mesurer(serie: Path) -> dict:
     }
 
 
-def _lire_plafonds(fichier: Path) -> dict:
-    """Lit les plafonds declares d'un document de profil (``cle = valeur``)."""
+def _analyser_plafonds(fichier: Path) -> tuple[dict[str, float], list[str]]:
+    """Plafonds declares d'un profil, et lignes de plafond qui n'en donnent pas.
+
+    La seconde liste porte les lignes dont la cle est un plafond connu mais dont
+    la valeur n'est pas un nombre fini (``abc``, ``nan``, ``inf``, vide).
+    """
     plafonds: dict[str, float] = {}
+    illisibles: list[str] = []
     for ligne in fichier.read_text(encoding="utf-8").splitlines():
         ligne = ligne.strip()
         if not ligne or ligne.startswith("#") or "=" not in ligne:
@@ -261,54 +363,52 @@ def _lire_plafonds(fichier: Path) -> dict:
         if cle not in PLAFONDS:
             continue
         try:
-            plafonds[cle] = float(valeur.strip())
+            nombre = float(valeur.strip())
         except ValueError:
-            continue
-    return plafonds
+            nombre = math.nan
+        if math.isfinite(nombre):
+            plafonds[cle] = nombre
+        else:
+            illisibles.append(ligne)
+    return plafonds, illisibles
+
+
+def _lire_plafonds(fichier: Path) -> dict[str, float]:
+    """Lit les plafonds declares d'un document de profil (``cle = valeur``)."""
+    return _analyser_plafonds(fichier)[0]
+
+
+def _lacunes(mesures: dict, plafonds: dict | None, plafonds_illisibles: list[str]) -> list[str]:
+    """Ce qui empeche de conclure ; ``plafonds`` vaut ``None`` sans ``--profile``."""
+    lacunes = [
+        f"carnet illisible : {item['chemin']} ({item['raison']})"
+        for item in mesures["carnets_illisibles"]
+    ]
+    if mesures["carnets"] == 0:
+        lacunes.append("aucun carnet dans la serie")
+    lacunes.extend(f"plafond illisible : {ligne}" for ligne in plafonds_illisibles)
+    if plafonds is None:
+        return lacunes
+    ecrits = set(plafonds) | {ligne.partition("=")[0].strip() for ligne in plafonds_illisibles}
+    lacunes.extend(f"plafond absent du profil : {cle}" for cle in MESURABLES if cle not in ecrits)
+    if "duree_seance_max" in plafonds and mesures["carnets"] and not mesures["durees_declarees"]:
+        lacunes.append("duree_seance_max sans mesure : aucun carnet ne declare de duree")
+    return lacunes
 
 
 def _verifier(mesures: dict, plafonds: dict) -> list[dict]:
     """Compare les mesures aux plafonds declares ; rend la liste des depassements."""
-    depassements: list[dict] = []
-    if not plafonds:
-        return depassements
-    if "cellules_code_par_carnet" in plafonds:
-        limite = plafonds["cellules_code_par_carnet"]
-        if mesures["max_cellules_code_carnet"]["valeur"] > limite:
-            depassements.append(
-                {
-                    "portee": "carnet",
-                    "plafond": "cellules_code_par_carnet",
-                    "mesure": mesures["max_cellules_code_carnet"]["valeur"],
-                    "valeur": limite,
-                    "carnets": mesures["max_cellules_code_carnet"]["carnets"],
-                }
-            )
-    if "plus_longue_serie_code" in plafonds:
-        limite = plafonds["plus_longue_serie_code"]
-        if mesures["max_serie_code"]["valeur"] > limite:
-            depassements.append(
-                {
-                    "portee": "carnet",
-                    "plafond": "plus_longue_serie_code",
-                    "mesure": mesures["max_serie_code"]["valeur"],
-                    "valeur": limite,
-                    "carnets": mesures["max_serie_code"]["carnets"],
-                }
-            )
-    if "duree_seance_max" in plafonds:
-        limite = plafonds["duree_seance_max"]
-        if mesures["max_duree_declaree"]["valeur"] > limite:
-            depassements.append(
-                {
-                    "portee": "carnet",
-                    "plafond": "duree_seance_max",
-                    "mesure": mesures["max_duree_declaree"]["valeur"],
-                    "valeur": limite,
-                    "carnets": mesures["max_duree_declaree"]["carnets"],
-                }
-            )
-    return depassements
+    return [
+        {
+            "portee": "carnet",
+            "plafond": cle,
+            "mesure": mesures[mesure]["valeur"],
+            "valeur": plafonds[cle],
+            "carnets": mesures[mesure]["carnets"],
+        }
+        for cle, mesure in MESURABLES.items()
+        if cle in plafonds and mesures[mesure]["valeur"] > plafonds[cle]
+    ]
 
 
 def _tableau(mesures: dict) -> str:
@@ -337,25 +437,32 @@ def main(argv: list[str] | None = None) -> int:
     args = parseur.parse_args(argv)
 
     if not args.series.is_dir():
-        raise SystemExit(f"serie introuvable : {args.series}")
+        parseur.error(f"serie introuvable : {args.series}")
+    if args.profile and not args.profile.is_file():
+        parseur.error(f"profil introuvable : {args.profile}")
     mesures = mesurer(args.series)
-    depassements = _verifier(mesures, _lire_plafonds(args.profile)) if args.profile else []
+    plafonds, plafonds_illisibles = (
+        _analyser_plafonds(args.profile) if args.profile else (None, [])
+    )
+    depassements = _verifier(mesures, plafonds) if plafonds else []
+    lacunes = _lacunes(mesures, plafonds, plafonds_illisibles)
+    code = DEPASSEMENT if depassements else NON_CONCLUANT if lacunes else CONFORME
 
     if args.json:
         print(
             json.dumps(
-                {"mesures": mesures, "depassements": depassements},
+                {"mesures": mesures, "depassements": depassements, "lacunes": lacunes},
                 ensure_ascii=False,
                 indent=2,
             )
         )
-        return 1 if depassements else 0
+        return code
 
     print(f"Serie : {mesures['serie']} -- {mesures['carnets']} carnets")
     print(_tableau(mesures))
     declarations = mesures["declarations"]
     print(
-        f"\nDeclarations en premiere cellule : prerequis {declarations['prerequis']}, "
+        f"\nDeclarations en en-tete : prerequis {declarations['prerequis']}, "
         f"duree {declarations['duree']}, objectifs {declarations['objectifs']}, "
         f"navigation {declarations['navigation']}"
     )
@@ -376,9 +483,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"  {item['plafond']} : {item['mesure']} > {item['valeur']} "
                     f"({', '.join(item['carnets'][:5])})"
                 )
-        else:
+        elif not lacunes:
             print("\nAucun depassement des plafonds declares.")
-    return 1 if depassements else 0
+    if lacunes:
+        print(f"\nMesure non concluante, {len(lacunes)} lacune(s) :")
+        for lacune in lacunes:
+            print(f"  {lacune}")
+    return code
 
 
 if __name__ == "__main__":

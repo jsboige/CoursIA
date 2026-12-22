@@ -1,6 +1,6 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-21
 
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
@@ -331,7 +331,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | `scripts/environment/setup_environment.ps1` | Setup environnement (alignement machine) |
 | `scripts/environment/audit_environment.ps1` | Audit de l'environnement local |
 | `scripts/environment/install-ffmpeg.{ps1,sh}` | Installer ffmpeg (audio/vidéo) |
-| `scripts/bibliography/scan_video_overlays.py` | **Repérer les incrustations d'une vidéo par ses coupures** (#30486, réponse au Concern de #28772) : `ffmpeg` + `select='gt(scene,SEUIL)'` + `metadata=print` rend, pour chaque coupure du flux, son horodatage et son score ; une frame juste après et une juste avant sont extraites, des planches de vignettes étiquetées (index, horodatage) sont composées, et un manifeste JSON fait l'index (index -> fichier, horodatage, score). `--from`/`--to` bornent la fenêtre, `--interval S` échantillonne régulièrement (incrustations en fondu, que le mode coupures ne voit pas), `--select 3,7,12` agrandit les frames retenues. Genre `tooling` : exit 0 même sans coupure (c'est un résultat, le contre-témoin l'exige), exit 2 sur erreur. Tests : `scripts/tests/test_scan_video_overlays.py` |
+| `scripts/bibliography/scan_video_overlays.py` | **Repérer les incrustations d'une vidéo par ses coupures** (#30486, réponse au Concern de #28772) : `ffmpeg` + `select='gt(scene,SEUIL)'` + `metadata=print` rend, pour chaque coupure du flux, son horodatage et son score ; une frame juste après et une juste avant sont extraites, des planches de vignettes étiquetées (index, horodatage) sont composées, et un manifeste JSON fait l'index (index -> fichier, horodatage, score). `--from`/`--to` bornent la fenêtre, `--interval S` échantillonne régulièrement (incrustations en fondu, que le mode coupures ne voit pas), `--select 3,7,12` agrandit les frames retenues. Deux modes lisent le manifeste déjà écrit sans rappeler ffmpeg : `--toc` imprime la table index -> horodatage -> score (une ligne par frame non dédoublonnée, bornable par `--from`/`--to`), et `--select` réemploie le manifeste de `--out` quand il existe (`--rescan` force un nouveau passage complet ; les options de passage sont refusées sur un réemploi). Genre `tooling` : exit 0 même sans coupure (c'est un résultat, le contre-témoin l'exige), exit 2 sur erreur. Tests : `scripts/tests/test_scan_video_overlays.py` |
 | `scripts/kernels/lean4-wsl/` | Kernel Lean 4 WSL |
 | `scripts/kernels/validate_lean11.py` | Validation Lean-11 |
 | `scripts/lean/setup_lean4_all.py` | **Point d'entrée unique** setup kernel Lean 4 : `--wsl-only` / `--register` / `--validate` / `--check-wrapper` (orchestre WSL install + registration Windows + validation) — cf [docs/wsl-kernels-detail.md](wsl-kernels-detail.md) |
@@ -393,7 +393,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | `scripts/notebook_tools/fix_robust_dotenv.py` | Robustesse chargement `.env` |
 | `scripts/scan_student_forks.py` | Scan des forks étudiants |
 | `scripts/series_progress_manager.py` | Suivi de progression des séries |
-| `scripts/validate_qc_projects.py` | Validation projets QuantConnect |
+| `scripts/quantconnect/validate_qc_projects.py` | Validation projets QuantConnect |
 | `scripts/qc-mcp-lite/qc_measure.py` | **Mesure générique de stratégies QC Cloud** : CLI `plan`/`run`/`status`/`read` — plan de passes nommées, exécution idempotente et reprenable (projet retrouvé par nom, backtest adopté par son nom, `state.json` écrit à chaque étape), lecture refusée tant que le backtest n'est pas terminé (champ `completed`), normalisation des clés de statistiques (`statistics`/`runtimeStatistics`/camelCase), tableau Markdown ou `--json` ; cadenceur 6 appels/min (plafond flotte 10), sondage ≥ 20 s ; réutilise le client REST de `scripts/qc-mcp-lite/server.py` par import — usage : [README qc-mcp-lite](../../scripts/qc-mcp-lite/README.md) |
 | `scripts/update_navigation.py` | Mise à jour navigation README |
 | `scripts/notebook_tools/extract_pptx_titles.py`, `scripts/slides/extract_slidev_titles.py` | Extraction titres slides (PPTX / Slidev) |
@@ -419,7 +419,8 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | **extract-titles (top-level)** | 3 | extract_pptx_titles.py, extract_titles.py, extract_readme_figures.py |
 | **slides/** | 2 | slides/post_bake_slides.py, slides/check_slidev_structure.py |
 | **ml/** | 1 | garch_baseline |
-| **autres (top-level + misc)** | 22 | check_docs_links, render_envs (secrets), scan_student_forks, series_progress_manager, update_navigation, validate_qc_projects, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
+| **quantconnect/** | 3 | validate_qc_projects, check_quantconnect_notebook_freshness, relabel_qc_exercises |
+| **autres (top-level + misc)** | 21 | check_docs_links, render_envs (secrets), scan_student_forks, series_progress_manager, update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
 
 Lancer la suite : `python -m pytest scripts/tests/ -v` (depuis la racine du repo).
 
