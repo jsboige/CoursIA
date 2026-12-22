@@ -11442,9 +11442,6 @@ Dans le notebook suivant (**SW-3-GraphOperations**), nous apprendrons a :
 **Navigation** :  [<< 1-Setup](SW-01-Setup-CSharp.ipynb) | [Index](README.md) | [3-GraphOperations >>](SW-03-GraphOperations-CSharp.ipynb) | [Version Python >>](SW-02-RDFBasics-Python.ipynb)",,,,,,,,e76109a3847d9a14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,40a1f526dc0b,code,fr,948dfd69d63b0c63,"# Dependances pre-provisionnees (rdflib) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
 ",,,,,,,,948dfd69d63b0c63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,cc0b384e4c46,markdown,fr,993ed569d2295e37,"### Interpretation
-
-L'option `-q` (quiet) reduit la verbosite de pip. Une fois installe, rdflib expose une API pythonique (tuples Python, iterateurs) pour toutes les opérations RDF.",,,,,,,,993ed569d2295e37,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a58b5323c865,code,fr,85ff78d3036c7fcc,"from rdflib import Graph, URIRef, Literal, BNode, Namespace
 from rdflib.namespace import RDF, RDFS, XSD
 from rdflib.collection import Collection
@@ -11689,17 +11686,6 @@ if RDFLIB_AVAILABLE:
     print(f""Apres del '3'   : {fmt(col2)}"")
 else:
     print(""rdflib non disponible : ajout/suppression ignores."")",,,,,,,,1d69d1f056fb3749,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,0713ec95d6ea,markdown,fr,c26716fd5a485a54,"#### Interpretation : API des listes
-
-| Opération | dotNetRDF | rdflib |
-|-----------|-----------|--------|
-| **Créer** | `g.AssertList(éléments)` | `Collection(g, head, éléments)` |
-| **Lire** | `g.GetListItems(root)` | `list(Collection(g, head))` |
-| **Ajouter** | `g.AddToList(root, éléments)` | `col.append(item)` |
-| **Retirer par valeur** | `g.RemoveFromList(root, éléments)` | `del col[col.index(item)]` |
-| **Supprimer tout** | `g.RetractList(root)` | `col.clear()` |
-
-**Différence notable** : `RemoveFromList` (dotNetRDF) retire par **valeur** directement ; rdflib exige de trouver l'**index** puis `del col[index]`. API legerement moins ergonomique pour ce cas, mais conforme a l'idiome Python `del list[i]`.",,,,,,,,c26716fd5a485a54,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,f3f4b27e7ef5,code,fr,ce3cdd390f7a53d2,"# 5.3 Cycle complet : creation, ajout, suppression, destruction
 if RDFLIB_AVAILABLE:
     g3 = Graph()
@@ -18153,31 +18139,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-2-code,
     print(f""Interstellar : {[c.name for c in interstellar.is_a]}"")
 else:
     print(""OWLReady2 non disponible : exemple guide 2 ignore."")",,,,,,,,76ed013f2b49273f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,summary-title,markdown,fr,6672a290f433a1ad,"---
-
-## Resume
-
-Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec **OWLReady2**.
-
-### Concepts cles
-
-| Concept | Ce que vous avez appris |
-|---------|------------------------|
-| **OWLReady2** | Manipuler des ontologies OWL en Python |
-| **Classes/Proprietes** | Définir la structure d'une ontologie |
-| **Restrictions** | some (some), all (only), cardinalites |
-| **HermiT** | Raisonneur OWL 2 DL complet |
-| **Correspondance** | Equivalences dotNetRDF / OWLReady2 |
-
-### Prochaines étapes
-
-- **SW-08-SHACL-Python** : Validation de données avec pySHACL
-- **SW-09-JSONLD-Python** : Données structurees pour le web
-- **SW-11-KnowledgeGraphs-Python** : Graphes de connaissances avec kglab
-
----
-
-**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,6672a290f433a1ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,5045fbe7,markdown,fr,6401e841913fd344,"## Resume et perspectives
 
 Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere la différence de philosophie avec dotNetRDF. Alors que dotNetRDF travaille au niveau des triples (bas niveau), OWLReady2 offre une API orientee classes (haut niveau) ou les ontologies sont définies comme des classes Python heritant de `Thing`, les proprietes comme des sous-classes d'`ObjectProperty` ou `DataProperty`, et les restrictions OWL s'expriment naturellement (`manages.some(Department)` pour `someValuesFrom`).

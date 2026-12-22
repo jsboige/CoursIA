@@ -40845,50 +40845,6 @@ C'est une question d'**algèbre des polynômes** : la conclusion doit appartenir
 | Sur quelles figures dégénérées échoue-t-il ? | au hasard des tirages | **listées explicitement** (non-dégénérescences) |
 
 La série poursuit : le 03 reprendra le même théorème par la **méthode de Wu** — une autre algèbre exacte, plus proche de ce que les systèmes géométriques automatisés utilisent réellement — et le 05 posera la question du pont vers les preuves **formelles** Lean : que garantit exactement « prouvé par Gröbner » ?",,,,,,,,ba6c458277cb8d57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c74ef1cc,markdown,fr,47e49789ca82c35e,"## 8. Exercices
-
-Trois exercices pour vous approprier la machinerie. Les cellules sont des **stubs non bloquants** : le notebook s'exécute de bout en bout même non complété (les vôtres, une fois remplis, doivent s'exécuter sans erreur).",,,,,,,,47e49789ca82c35e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,b1a268e8,markdown,fr,058e0b970a669f9c,"### Exercice 1 — Pythagore par la même méthode
-
-Le théorème de Pythagore est un autre habitué des triangles rectangles. Traduisez-le en polynôme et testez-le sur les figures de la section 3 :
-
-> **Énoncé.** Dans un triangle rectangle en $A$ : $AB^2 + AC^2 = BC^2$.
-
-**Étapes suggérées.**
-1. Écrire le polynôme $P \equiv AB^2 + AC^2 - BC^2$ avec `sympy` (aucun besoin du milieu).
-2. L'évaluer sur les tirages `xA_, yA_, xB_, yB_, xC_, yC_` de la section 3 avec `lambdify`.
-3. Vérifier que `max |P|` est exactement nul (coordonnées entières : aucune erreur d'arrondi), et interpréter : ce test *confirme* Pythagore sur 10 000 figures.",,,,,,,,058e0b970a669f9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,39a8f034,code,fr,303fa329b9c4e0ce,"# Exercice 1 : Pythagore comme identite polynomiale sur les memes figures
-# TODO etudiant : definir P = AB^2 + AC^2 - BC^2 avec sympy, puis l'evaluer sur les tirages.
-# Indice : AB2 = (xB - xA)**2 + (yB - yA)**2 ; reutiliser le pattern lambdify de la section 3.
-print(""Exercice a completer"")",,,,,,,,303fa329b9c4e0ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,4508da7b,markdown,fr,10a3c2e5f9008702,"### Exercice 2 — Un énoncé « parfois vrai »
-
-La section 4 a laissé entrevoir des énoncés ni toujours ni jamais vrais. Étudiez-en un proprement :
-
-> **Énoncé.** Dans un triangle $ABC$ rectangle en $A$, le milieu $M$ de $[BC]$ est équidistant du milieu $M'$ de $[AB]$ et du milieu $M''$ de $[AC]$.
-
-**Étapes suggérées.**
-1. Écrire le polynôme $Q \equiv MM'^2 - MM''^2$ en substituant les trois milieux (une ligne par milieu, comme en section 2).
-2. L'évaluer sur les tirages ; compter la fraction de figures où $Q = 0$ exactement (coordonnées entières).
-3. Caractériser quelques figures qui « valident » : que partagent-elles ? (Piste : comparer les longueurs $AB$ et $AC$ ; la fraction attendue avoisine 5 % — réfléchissez à pourquoi ce chiffre, et pas un autre.)",,,,,,,,10a3c2e5f9008702,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,c1d843da,code,fr,234dbdebccd98aa7,"# Exercice 2 : taux de validation d'un enonce parfois vrai
-# TODO etudiant : construire Q = MM'^2 - MM''^2 (trois milieux substitues), l'evaluer,
-# compter la fraction de figures ou Q == 0 exactement.
-# Indice : comparer |AB| et |AC| sur les figures validantes ; afficher 2-3 de ces figures.
-print(""Exercice a completer"")",,,,,,,,234dbdebccd98aa7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,253dbfc0,markdown,fr,aa86abf9ee6da6db,"### Exercice 3 — Schwartz–Zippel sous contrainte
-
-La borne du lemme suppose un tirage **uniforme**. Que se passe-t-il quand on la viole ?
-
-**Étapes suggérées.**
-1. Pour $q(x, y) = x^2 + y^2 - 25$, mesurer le taux de zéros sur la grille entière $[-10, 10]^2$ — il doit rester sous la borne $2/21$.
-2. Mesurer de nouveau, mais en ne tirant **que des points du cercle** : les triplets pythagoriciens $(3,4)$, $(4,3)$, $(0,5)$, $(5,0)$ et leurs signes suffisent.
-3. Comparer les deux taux et conclure : que devient la borne quand le tirage n'est plus uniforme ? Relisez la section 5 : c'est exactement le biais qui séparait le test numérique d'une preuve.",,,,,,,,aa86abf9ee6da6db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,cc00e0dd,code,fr,12315d7c75868899,"# Exercice 3 : taux d'annulation uniforme vs biaise pour q = x^2 + y^2 - 25
-# TODO etudiant : deux taux a mesurer, un comparatif a ecrire.
-# Indice : grille -> np.meshgrid(np.arange(-10, 11), ...) ; cercle -> liste explicite de triplets.
-print(""Exercice a completer"")",,,,,,,,12315d7c75868899,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,46740910,markdown,fr,038a8d0bb9d3401c,"## À retenir
 
 - **Traduction** : hypothèse et conclusion d'un théorème de géométrie s'écrivent comme des **polynômes** sur les coordonnées — ici **deux polynômes actifs** de degré 2 pour le fil rouge (la troisième composante, $MB = MC$, est la médiatrice : identiquement nulle).
@@ -41216,26 +41172,6 @@ if reste_part1 is None or reste_part2 is None:
 else:
     print(""reste avec z*x_B - 1 :"", reste_part1, ""| nul ?"", reste_part1 == 0)
     print(""reste avec z*y_B - 1 :"", reste_part2, ""| nul ?"", reste_part2 == 0)",,,,,,,,2e942fc4ba672282,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-39,markdown,fr,680f9548ed48f8aa,"## Conclusion
-
-| Question | Outil | Verdict mesuré |
-|---|---|---|
-| $C_1$ payée par $H$ ? | division, base de Gröbner | oui — certificat $C_1 = 1 \cdot H$, reste $0$ |
-| cercle circonscrit ? | appartenance de $C_p$, $C_3$ | oui — $C_p = 1 \cdot H$, $C_3 \equiv 0$ |
-| rectangle $\Rightarrow$ isocèle ? | reste canonique + $3$-$4$-$5$ | **non** — reste non nul, contre-exemple |
-| deux perpendiculaires $\Rightarrow$ alignement ? | Gröbner de $\langle H_{2a}, H_{2b} \rangle$ | **faux** tel quel ($B = A$), base contenant $y_B \cdot C$ |
-| …avec $B \neq A$ ? | saturation $z \cdot g - 1$ | **démontré** — reste $0$ |
-
-Ce que vous emportez :
-
-- l'**idéal** des hypothèses et sa propriété de transfert — l'appartenance est un *certificat* ;
-- la **base de Gröbner** comme décideur d'appartenance (restes canoniques, coefficients du certificat) ;
-- les **non-dégénérescences** : les énoncés géométriques sont faux sans elles, et la **saturation** $z \cdot g - 1$ les rend algébriques ;
-- le sens des deux limites : coût doublement exponentiel au pire cas, et subtilité réelle vs complexe.
-
-L'étape suivante, *Geometry-03 — la méthode de Wu*, remplace la base de Gröbner par la **pseudo-division** et les **ensembles caractéristiques**, la voie que les systèmes réels de preuve géométrique ont préférée — appliquée au même fil rouge.
-
-**Série Geometry** : [Geometry-03 — La méthode de Wu →](Geometry-03-Wu-Method-Python.ipynb)",,,,,,,,680f9548ed48f8aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb,c154a181,markdown,fr,78b418b71e46074e,"# Geometry 03 — La méthode de Wu
 
 **Public : Licence** — troisième notebook de la série [Geometry](README.md), le programme gradué de la preuve automatique en géométrie ; il suppose la lecture de 01 (*De la figure à l'équation*) et 02 (*From Equation to Proof*).

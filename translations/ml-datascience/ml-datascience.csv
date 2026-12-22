@@ -1,51 +1,4 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,4923354c,markdown,fr,dd42809d6cb46822,"# 1.2 - Manipulation de Données avec NumPy
-
-**Navigation** : [Index](../../README.md) | [>> 1.3 Pandas](1.3-Analyse_de_Donnees_avec_Pandas.ipynb)
-
-## Objectifs d'apprentissage
-
-À la fin de ce notebook, vous saurez :
-1. Créer des tableaux NumPy (`ndarray`) à partir de listes Python
-2. Effectuer des opérations vectorisées sans boucles explicites
-3. Utiliser les fonctions d'agrégation (`sum`, `mean`, etc.)
-4. Comprendre l'avantage de performance de NumPy
-
-### Prérequis
-- Python 3.10+
-- Connaissance de base des listes Python
-- Aucune expérience préalable en calcul scientifique requise
-
-### Durée estimée : 20-25 minutes
-
----
-
-Bienvenue dans ce notebook dédié à NumPy, la bibliothèque fondamentale pour le calcul scientifique en Python.",,,,,,,,dd42809d6cb46822,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,4d2754f1,markdown,fr,1973751266ab8ead,"## Création d'un tableau (Array)
-
-L'objet principal de NumPy est le `ndarray` (n-dimensional array). Créons-en un à partir d'une simple liste Python.",,,,,,,,1973751266ab8ead,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,3ba57b3a,code,fr,6219e8e2de02a05b,"import numpy as np
-
-# Création d'un array à partir d'une liste
-ma_liste = [1, 2, 3, 4, 5]
-mon_array = np.array(ma_liste)
-
-print(mon_array)
-print(type(mon_array))",,,,,,,,6219e8e2de02a05b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,333b6497,markdown,fr,318406a3f58e7861,"## Opérations de base et Vectorisation
-
-L'un des plus grands avantages de NumPy est sa capacité à effectuer des opérations ""vectorisées"". Cela signifie que vous pouvez appliquer une opération à un tableau entier sans avoir besoin d'écrire une boucle `for`.
-
-Par exemple, pour additionner tous les éléments d'un tableau, nous pouvons utiliser `np.sum()`. La vectorisation repose sur des implémentations pré-compilées (C/Fortran via BLAS/LAPACK) qui contournent l'interpréteur Python — c'est ce qui confère à NumPy son avantage de performance (Harris et al., *Array programming with NumPy*, Nature 585, 2020). C'est cette fonction qui est validée par nos tests.",,,,,,,,318406a3f58e7861,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,8fafc194,code,fr,10f8fbb0797792ee,"# Créons un tableau simple pour le test
-array_test = np.array([1, 2, 3])
-
-# Utilisons np.sum() pour calculer la somme
-somme_totale = np.sum(array_test)
-
-print(f""Le tableau : {array_test}"")
-print(f""La somme des éléments : {somme_totale}"")",,,,,,,,10f8fbb0797792ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,f8526f14,markdown,fr,cc81d16ebcb0f4dd,Essayez de multiplier le tableau par 2 ci-dessous pour voir la vectorisation en action.,,,,,,,,cc81d16ebcb0f4dd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,01bc785a,markdown,fr,25b7f333e4e3a255,"### Exercice 4 : opérations élémentaires sur un tableau 1D
 
 Créez un tableau NumPy de 10 éléments allant de 0 a 9, puis calculez :
@@ -196,19 +149,6 @@ if matrice is not None:
     print(f""\nSous-matrice 2x2 :\n{sous_matrice}"")
 else:
     print(""Exercice 6 a completer : opérations sur les matrices 2D"")",,,,,,,,469d067d6c12a8cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,np12concl,markdown,fr,4ffff9c17aa1d4b7,"## Conclusion
-
-Ce notebook a posé les **fondations NumPy** indispensables à toute la data science Python — le socle sur lequel s'appuient Pandas (notebook [1.3](1.3-Analyse_de_Donnees_avec_Pandas.ipynb)), scikit-learn et les frameworks de deep learning.
-
-**Ce qu'il faut retenir** :
-
-- **L'objet `ndarray`** (section Création) est un tableau N-dimensionnel **typé et contigu en mémoire** : contrairement aux listes Python (tableaux de pointeurs vers des objets dispersés), il stocke des données homogènes dans un bloc compact — d'où des gains de vitesse et de mémoire souvent d'un ordre de grandeur.
-- **La vectorisation** (section Opérations) remplace les boucles `for` explicites : `a + b`, `a * 2`, `a.mean()` s'appliquent élément par élément via du code C natif sous le capot. C'est le **déplacement sémantique clé** — penser « tableau entier » plutôt que « élément par élément ».
-- **Les opérations 2D** (Exercice 3 : transposition, produit matriciel, extraction de sous-matrices) ouvrent l'algèbre linéaire : NumPy traite matrices et vecteurs comme des citoyens de première classe, ce que les exercices de statistiques (somme, moyenne, carré) ont commencé à exploiter.
-
-**Le pont vers Pandas** : NumPy manipule des **tableaux numériques nus** ; Pandas (1.3) ajoute par-dessus l'**indexation par étiquettes** (lignes et colonnes nommées) et le **typage hétérogène** (colonnes de types différents) — mais tout `DataFrame` Pandas enveloppe un `ndarray` NumPy. Maîtriser la vectorisation ici, c'est comprendre pourquoi une opération Pandas vectorisée bat toujours une boucle `iterrows`.
-
-**Pour aller plus loin** : le **broadcasting** (diffusion automatique entre formes compatibles, ex. `tableau_2D + vecteur_1D`), les fonctions d'algèbre linéaire de `np.linalg` (inverse, déterminant, valeurs propres) et la génération aléatoire reproductible (`np.random.default_rng(seed)`) sont les prochaines capacités à explorer.",,,,,,,,4ffff9c17aa1d4b7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,cell-a4c4a43f,markdown,fr,cbcb9e23ad4a72e0,"## Références
 
 1. C. R. Harris et al., *Array programming with NumPy*, Nature, 585(7825):357-362,
@@ -386,11 +326,6 @@ En pratique, les données necessitent souvent des transformations avant analyse 
 - `df.rename(columns={'ancien': 'nouveau'})` pour renommer
 - `df['col'].astype(float)` ou `pd.to_numeric()` pour convertir des types
 - `df.drop(columns=['col'])` pour supprimer une colonne",,,,,,,,e0226b1e1f38d40f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.3-Analyse_de_Donnees_avec_Pandas.ipynb,cell-ced13a1a,markdown,fr,189b6ee8fa684245,"## Conclusion
-
-Ce notebook a fait vivre le `DataFrame` de bout en bout : création depuis un dictionnaire, sélection de colonnes, filtre booléen (`col1 > 1` ne laisse passer que Bob et Charles), puis les deux décisions qui structurent toute analyse réelle. La **jointure** d'abord, où le `how` choisit les survivants : sur nos deux tables, `inner` ne rend que les 2 appariements (clients 1 et 3), `outer` en rend 4 — la commande sans client connu et le client sans commande ne disparaissent que si on le décide. Les **valeurs manquantes** ensuite, diagnostiquées avant traitement (`isna().sum()` : 2 trous dans `note`, 1 dans `age`), puis arbitrées : `dropna` ne garde que les 3 notes observées et tire la moyenne à 17,33 ; `fillna` bouche les trous avec la médiane (12,0) et abaisse la moyenne à 15,20. Le geste durable : **chaque choix — `how`, `dropna` ou `fillna` — se juge sur la statistique aval**, pas sur la seule syntaxe. Le temps et le fichier réel relèvent de la même discipline : `to_datetime` puis `resample` mensuel agrège les cinq transactions en 200, 200 puis 240, et `read_csv` ne rend `Date` en `datetime64` qu'avec ses deux arguments décisifs, `sep` et `parse_dates`.
-
-**Suite logique** : [1.4 Visualisation](1.4-Visualisation_Matplotlib_Seaborn.ipynb) — donner à voir ces tables : histogrammes, boîtes à moustaches et nuages de points, avec Matplotlib puis Seaborn, sur les données des manchots de Palmer. La voie des prérequis se poursuit jusqu'en 1.6, puis débouche sur le [Lab 1](../../06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../../02-ML-Cours/README.md) (le socle scikit-learn).",,,,,,,,189b6ee8fa684245,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,cell-042df0dd,markdown,fr,db821d39ab335c88,"## Références
 
 1. W. McKinney, *Data Structures for Statistical Computing in Python*, Proceedings of the 9th Python in Science Conference (SciPy 2010), pp. 51-56, 2010. Article fondateur de Pandas : structures `Series` et `DataFrame`, conçues pour le calcul statistique sur données étiquetées.
@@ -11050,14 +10985,6 @@ relus = None  # TODO: boucle de lecture + split("","")
 # assert relus == effectifs, ""le round-trip a modifie les donnees""
 print(""Exercice a completer : round-trip CSV"")
 ",,,,,,,,8390a28822798339,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.1-Python_pour_la_Data_Science.ipynb,7861af88,markdown,fr,31ec8bc0eda161f4,"## Conclusion
-
-Ce notebook a posé les six réflexes du Python de data science : les types et leurs conversions (le `float()` d'import), les quatre structures et leur choix, la fonction qui rend plutôt qu'affiche, la compréhension de liste, le fichier ouvert en `with` avec encodage explicite, et le traceback lu de bas en haut. Tout cela ressert immédiatement : 1.2 indexe des tableaux comme les listes (tranches, masques), 1.3 construit ses tables depuis des dictionnaires et son `read_csv` généralise le parseur minimal écrit ici.
-
-**Suite logique** : [1.2 NumPy](1.2-Manipulation_de_Donnees_avec_NumPy.ipynb) — la vectorisation ; puis [1.3 Pandas](1.3-Analyse_de_Donnees_avec_Pandas.ipynb) ; le grand tour des données réelles arrive en [1.5 Exploration et nettoyage](1.5-Exploration_Nettoyage_Donnees_Reelles.ipynb).
-
-Un dernier réflexe transversal, acquis sur les six sections : chaque sortie de ce carnet a été **lue**, pas seulement produite — la tranche qui exclut sa borne, le filtre strict qui rend une liste vide, le `None` du `print`, le `""8
-""` qu'il faut `strip()` avant de convertir. C'est cette seconde moitié du geste (exécuter, puis interpréter la sortie) que 1.2 généralisera à des tableaux de mille lignes, où plus personne ne peut lire la sortie d'un coup d'œil — d'où l'importance de l'avoir appris sur des sorties de cinq lignes.",,,,,,,,31ec8bc0eda161f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,c13e2337,markdown,fr,b2cac6ce9cea32b6,"## Références
 
 1. G. Rossum, *The Python Tutorial* — chapitres 3 (structures) et 5 (structures de données), docs.python.org.
@@ -11737,55 +11664,6 @@ produit matriciel, extraction de sous-matrices. C'est le point d'entrée vers
 `np.linalg` (algèbre linéaire).
 
 **Coût total** : < 1 seconde par exercice (10 + 100 + 9 éléments manipulés).",,,,,,,,0a89bec125a9720e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,6274e1bb,markdown,fr,a346ea168eb513f9,"## Conclusion
-
-Ce notebook a posé les **fondations NumPy** indispensables à toute la data science
-Python — le socle sur lequel s'appuient Pandas (notebook [1.3](1.3-Analyse_de_Donnees_avec_Pandas.ipynb)),
-scikit-learn et les frameworks de deep learning.
-
-**Ce qu'il faut retenir** :
-
-- **L'objet `ndarray`** est un tableau N-dimensionnel **typé et contigu en mémoire** :
-  `shape` et `dtype` se lisent avant toute opération, et le stockage compact
-  (`nbytes`) explique pourquoi NumPy bat les listes Python en vitesse et en mémoire.
-- **La vectorisation** remplace les boucles `for` : `a + b`, `a * 2`, `a.sum()`
-  s'appliquent élément par élément via du code C natif — mesuré ici à un facteur
-  **x50** sur un million d'éléments (dépend de la machine). C'est le déplacement
-  sémantique clé.
-- **Le broadcasting** diffuse une forme sur une autre quand les dimensions sont
-  compatibles (scalaire, ligne, colonne) ; le **message d'erreur** de NumPy
-  (ValueError) est fait pour être lu, pas deviné.
-- **L'indexation** — tranches (`X[:, 0]`), indexation avancée, **masques booléens**
-  (`a[a > x]`, `(a > 5) & (a < 20)`) — est l'idiome le plus courant : lire
-  `X[:, 0]` et `X[X > seuil]` est le prérequis de toute la suite.
-- **`axis`** dit quelle dimension une réduction écrase : `axis=0` les lignes,
-  `axis=1` les colonnes.
-- **`np.random.default_rng(seed)`** rend un tirage reproductible — même graine,
-  mêmes tirages — indispensable en ML.
-
-**Le pont vers Pandas** : NumPy manipule des tableaux numériques nus ; Pandas (1.3)
-ajoute l'indexation par étiquettes et le typage hétérogène — mais tout `DataFrame`
-Pandas enveloppe un `ndarray`. Maîtriser la vectorisation, le broadcasting et les
-masques ici, c'est comprendre pourquoi une opération Pandas vectorisée bat toujours
-une boucle `iterrows`.
-
-**Pour aller plus loin** : les fonctions d'algèbre linéaire de `np.linalg` (inverse,
-déterminant, valeurs propres) et l'indexation par tableau d'indices 2D.
-Les exercices avancés ci-dessus (transposition, produit matriciel, sous-matrices)
-servent de point d'entrée vers `np.linalg`.
-
-**Trois concepts transversaux à retenir** :
-
-1. **Le contrat de performance** : un `ndarray` est typé, contigu, et vectorisable.
-   Quand on a un million de nombres, on utilise NumPy. Quand on en a 10, on peut
-   encore utiliser une liste Python — mais l'idiome est le même.
-2. **Le contrat de forme** : `shape` est le *type* d'un `ndarray`. Broadcasting,
-   indexation, réductions — toutes les opérations reposent sur la compatibilité
-   des formes. Le message d'erreur `ValueError: operands could not be broadcast`
-   est l'indice n°1 d'un bug de forme.
-3. **Le contrat de reproductibilité** : un tirage aléatoire est *toujours* paramétré
-   par une graine. Sans graine, pas de ML sérieux (impossible de comparer deux
-   hyperparamètres sans bruit de graine).",,,,,,,,a346ea168eb513f9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,cell-jd-intro,markdown,fr,a9721081daf038c1,"## Jointure de deux tables : `merge` / `join`
 
 Une table rarement se suffit à elle-même : les données d'une commande vivent dans une
@@ -12199,12 +12077,6 @@ pass  # TODO
 plt.show()
 print(""Exercice a completer"")
 ",,,,,,,,42e67f3bace08c44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.4-Visualisation_Matplotlib_Seaborn.ipynb,db7a6730,markdown,fr,c3c263a43182f6d8,"## Conclusion
-
-La visualisation est l'organe de perception de la data science : l'histogramme répond « comment ça se distribue », la boîte « ces groupes diffèrent-ils », le nuage « sont-elles liées », les barres « combien » — et chaque figure porte titres et unités. Les deux erreurs à ne plus jamais commettre ont été commises ici une fois volontairement : l'axe tronqué qui fabrique un pic, la surcharge qui noie le message. Seaborn fait tout cela en une ligne depuis un DataFrame ; la `pairplot` et la heatmap de corrélation sont les deux gestes de première rencontre avec un jeu inconnu.
-
-**Suite logique** : [1.5 Exploration et nettoyage](1.5-Exploration_Nettoyage_Donnees_Reelles.ipynb) — le jeu *brut* de terrain de ces manchots, ses cases vides et ses catégories bavardes, et le journal des décisions de nettoyage.
-",,,,,,,,c3c263a43182f6d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,590e548f,markdown,fr,de4605ee5df0cd10,"## Références
 
 1. J. D. Hunter, « Matplotlib: A 2D Graphics Environment », *Computing in Science & Engineering* 9(3), 2007.
@@ -12488,13 +12360,6 @@ avec = None  # TODO: gentoo[""body_mass_g""].mean()
 sans = None  # TODO: gentoo[""body_mass_g""].dropna().mean()
 print(""Exercice a completer : comparez et expliquez"")
 ",,,,,,,,0c9d21fd3b6b9487,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.5-Exploration_Nettoyage_Donnees_Reelles.ipynb,2e9bec3c,markdown,fr,2a1032bf3fed9c9e,"## Conclusion
-
-Ce notebook a mené l'audit complet d'un jeu réel : dimensions, types, manquants **à trois statuts** (structurel, incertitude, donnée perdue), doublons **à trois niveaux** (exact, de clé, quasi), catégories à normaliser, dates à convertir, extrêmes à examiner avant toute purge. Le fil conducteur : **chaque décision consignée**, jusqu'au constat « rien à retirer » qui se prouve comme les autres. La table propre rejoint la référence des auteurs — et elle a gardé ses valeurs manquantes, parce que nettoyer n'est pas supprimer.
-
-**Ce qu'on emporte.** La méthode est transférable à n'importe quel jeu, et elle tient en quatre verbes : **auditer** (les cinq sondes — dimensions, types, manquants, doublons, plages — forment une check-list complète, et chaque décision à venir s'y rattache), **statuer** (le **statut** de chaque anomalie commande la réponse, jamais un `dropna` global), **consigner** (le journal rend le nettoyage auditable et reproductible), et **comparer** (rejoindre une référence **indépendante** est la preuve la plus forte qu'on n'a ni perdu ni inventé). C'est cet enchaînement — pas les lignes de code — qui fait de vous un agent capable d'orchestrer un nettoyage honnête. Et parce que chaque étape est **consignée** au journal, le lecteur — ou l'agent que vous orchestrerez — peut **rejouer** le nettoyage de bout en bout, décision par décision, et y arriver au même résultat : c'est la **reproductibilité au sens fort** qu'un journal bien tenu procure, au-delà du simple « le code tourne ». C'est ce qui fait passer le carnet du statut de **démonstration** à celui d'**outil** : un nettoyage qu'on ne peut pas rejouer n'est qu'une anecdote, un nettoyage qu'on rejoue et qui reproduit la référence est une méthode.
-
-**Suite logique** : [1.6 Statistiques descriptives](1.6-Statistiques_Descriptives.ipynb) — résumer ces données par des chiffres : tendance centrale, dispersion, distributions, corrélation.",,,,,,,,2a1032bf3fed9c9e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,675b9ebd,markdown,fr,8a14a933a24debc1,"## Références
 
 1. H. Wickham, « Tidy Data », *Journal of Statistical Software* 59(10), 2014 — la forme propre d'une table.
@@ -12681,12 +12546,6 @@ globale = None  # TODO
 pass  # TODO
 print(""Exercice a completer"")
 ",,,,,,,,b591cc897dc31a0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.6-Statistiques_Descriptives.ipynb,2e44c4e7,markdown,fr,9cd12b5d490bc3a7,"## Conclusion
-
-Ce notebook a mesuré ce que 1.4 faisait voir : tendance centrale (4202 g de moyenne contre 4050 g de médiane), dispersion (écart-type d'échantillon 802 g, CV 19,1 %), asymétrie (+0,47 dans le mélange, +0,07 à +0,29 par espèce), et renversement de corrélation (−0,235 dans le mélange, +0,391 à +0,654 par espèce). Comparer l'ensemble et les sous-groupes aide à choisir la statistique pertinente ; décrire ne suffit pas à établir une causalité. Pour la suite (tests, échantillonnage, modèles probabilistes) : la série [`Probas/`](../../../../Probas/README.md).
-
-**Fin de la voie des prérequis** : 1.1 (Python) → 1.2 (NumPy) → 1.3 (Pandas) → 1.4 (Visualisation) → 1.5 (Exploration et nettoyage) → 1.6 (ce notebook) débouche sur [Lab 1](../../06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../../02-ML-Cours/README.md) (le socle scikit-learn).
-",,,,,,,,9cd12b5d490bc3a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb,d74029d9,markdown,fr,435e8e096cd18f35,"## Références
 
 1. W. McKinney, *Python for Data Analysis* (3ᵉ éd.) — chapitre 9 (statistiques descriptives avec pandas).

@@ -36349,9 +36349,6 @@ print(""Configuration OK : SocialChoice 01 - Arrow"")
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb,99fe4e1e,markdown,fr,454adeef88b633ed,"### Transition : Vers la verification empirique
 
 Après avoir défini le cadre experimental, nous allons maintenant implementer les tests Python pour verifier empiriquement les axiomes d'Arrow sur un ensemble fini de profils.",,,,,,,,454adeef88b633ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/01-Arrow-Impossibility-Theorem.ipynb,54ec2acb,markdown,fr,07165f40f426e673,"### Interpretation : Structure de la preuve Lean
-
-La preuve formelle en Lean decompose le theoreme d'impossibilite en lemmes intermediaires, chacun validant une etape du raisonnement. Cette structure modulaire facilite la verification automatique et la comprehension de la preuve.",,,,,,,,07165f40f426e673,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb,d3e4f5a6,markdown,fr,caf6e050d9a00d1b,"### 1.1 Pareto Faible (Unanimite)
 
 **Definition Lean** (Framework.lean) :
@@ -37655,20 +37652,6 @@ Construisez la dictature en Lean et prouvez ces deux proprietes.
 d'un individu fixe . Pour Pareto, utilisez le fait que si tout le monde prefere
  a , alors  aussi. Pour IIA, montrez que la restriction a une paire ne change
 pas la préférence du dictateur.",,,,,,,,eaec9004d2b2f876,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/01b-Lean-SocialChoice-Formal.ipynb,2860356c,markdown,fr,322de5b600d92d1d,"---
-
-## 7. Exemples guides
-
-### Exemple guide 1 : Dictature et axiomes
-
-Montrez qu'une dictature (ou un individu copie les préférences d'un electeur designe)
-satisfait les axoimes de Pareto faible et IIA.
-Construisez la dictature en Lean et prouvez ces deux proprietes.
-
-**Indice** : Definissez  comme une SWF qui retourne les préférences
-d'un individu fixe . Pour Pareto, utilisez le fait que si tout le monde prefere
- a , alors  aussi. Pour IIA, montrez que la restriction a une paire ne change
-pas la préférence du dictateur.",,,,,,,,322de5b600d92d1d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb,2d49266e,code,fr,45230fccafc303db,"-- TODO etudiant : Definir dictatorship (SWF qui copie les preferences de d)
 -- def dictatorship {I A : Type} (d : I) : SocialWelfareFunction I A := ...
 
@@ -37864,45 +37847,6 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Form
 | **Non-manipulabilite** | Aucun electeur ne peut ameliorer le résultat en mentant | Equilibre stratégique |
 
 Ces trois axiomes semblent naturels et faibles. Pourtant, le theoreme de Gibbard-Satterthwaite montre qu'ils sont **incompatibles** avec la non-dictature pour >= 3 candidats.",,,,,,,,ef058ab129607a2f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/01b-Lean-SocialChoice-Formal.ipynb,bc62119b,code,fr,ebf6ca4bcda41de1,"-- Dictatorial (for resolute rules): one voter's preference determines the winner
-def IsDictatorialRule {V A : Type} (f : VotingRule V A) : Prop :=
-  ∃ d : V, ∀ P c, f P c → ∀ d' : A, d' ≠ c → (P d).lt c d'
-
-/-- **Gibbard-Satterthwaite (1973/1975)**
-    Toute regle resolutive, unanime et non-manipulable (>= 3 candidats)
-    est dictatoriale.
-
-    Preuve par induction forte sur le nombre d'electeurs :
-    - Base (1 electeur) : trivialement dictatorial
-    - Induction : clonage d'un electeur, application de l'hypothese de recurrence
-    - Full proof: SocialChoice.Impossibilities.GibbardSatterthwaite -/
-theorem gibbard_satterthwaite_sketch
-    {V A : Type} [DecidableEq A] [Inhabited V] [Inhabited A]
-    (f : VotingRule V A)
-    (hf_res : IsResolute f)
-    (hf_unan : SatisfiesUnanimity f)
-    (hf_sp : IsStrategyproof f)
-    (h_three : ∃ a b c : A, a ≠ b ∧ b ≠ c ∧ a ≠ c) :
-    IsDictatorialRule f := by
-  sorry
-
-#check @gibbard_satterthwaite_sketch",,,,,,,,ebf6ca4bcda41de1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/01b-Lean-SocialChoice-Formal.ipynb,7a1aa6ba,markdown,fr,d42dceb4d00f7a66,"#### Interpretation
-
-Le theoreme de Gibbard-Satterthwaite a des implications profondes :
-
-1. **Toute election est manipulable** : si la règle n'est pas une dictature, il existe toujours une situation ou un electeur a intérêt a mentir sur ses préférences
-2. **La non-manipulabilite est une chimere** : même les règles les plus sophistiquees (IRV, Borda, Copeland...) sont manipulables
-3. **Le choix du système de vote est un compromis** : on choisit quelles proprietes sacrifier
-
-#### Structure de la preuve (Peters)
-
-La preuve formelle suit l'approche classique par contraposition :
-1. On suppose la règle resolutive, unanime, non-manipulable et non-dictatoriale
-2. On montre l'existence d'un ""pivot"" (electeur dont le vote est critique)
-3. Par induction sur le nombre d'electeurs, on construit une contradiction
-
-> **Preuve complete** : `SocialChoice.Impossibilities.GibbardSatterthwaite.Main` dans `social_choice_lean_peters/`",,,,,,,,d42dceb4d00f7a66,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb,f78bd320,markdown,fr,201afe69ea123fc6,"***
 
 ### 5. Impossibilites de Condorcet
@@ -38873,15 +38817,6 @@ print(f""Borda:     {' > '.join(borda_rule(condorcet_profile))}"")
 print(f""Copeland:  {' > '.join(copeland_rule(condorcet_profile))}"")
 
 print(""\n=> Avec un profil cyclique, les resultats peuvent varier!"")",,,,,,,,b3d756186b3d0ad1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/03-Voting-Methods.ipynb,8d31eeb8,markdown,fr,b8f4f4fa3eccde8a,"### Analyse : que nous apprend ce profil cyclique ?
-
-Le cycle de Condorcet illustre le coeur du **théorème d'Arrow** : il n'existe pas de règle d'agrégation qui satisfasse simultanément tous les critères de rationalité collective. Ici, aucune des trois règles ne peut désigner un vainqueur légitime — elles aboutissent toutes à une **égalité** (voir le tableau ci-dessus) que seul un départage conventionnel (ici l'ordre alphabétique) tranche.
-
-- Le profil est **cyclique en duels** (A bat B, B bat C, C bat A) : il n'y a **pas de gagnant de Condorcet**.
-- Chaque règle « casse » ce cycle à sa manière, mais aucune ne le fait sur un fondement objectif.
-- C'est précisément l'**arbitraire inhérent** que la preuve du théorème d'Arrow rend inévitable pour toute règle d'agrégation portant sur au moins trois alternatives.
-
-> **Note** : Le choix de la règle de vote n'est pas neutre — sur des préférences divisées (profil suivant), il peut déterminer le vainqueur.",,,,,,,,b8f4f4fa3eccde8a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb,1c0d4f99,code,fr,86b9626c6ef2fd73,"# Exemple ou les regles donnent des resultats differents
 divergent_profile = [
     ['A', 'B', 'C'],
@@ -39200,22 +39135,6 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.i
 > **Note théorique** : Ce résultat (Black, 1948; Downs, 1957) est un cas particulier important où le vote majoritaire est cohérent et stable, contrairement au cas général de Condorcet.
 
 Le mécanisme général du théorème : avec des préférences **unimodales**, chaque électeur ordonne les alternatives par distance croissante à son pic ; l'électeur médian divise l'électorat en deux moitiés égales, et toute alternative plus proche du médian bat toute alternative plus éloignée à la majorité — d'où le gagnant de Condorcet systématiquement au pic médian.",,,,,,,,32c1f030199d1bd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/03-Voting-Methods.ipynb,bbd9eb1f,markdown,fr,420fbafe7ad923da,"### Interpretation des résultats
-
-Le theoreme de l'electeur median est verifie empiriquement : l'alternative **4** (la plus proche du pic median 5) est bien le **gagnant de Condorcet**.
-
-**Mécanisme** :
-- Avec des préférences unimodales, chaque electeur ordonne les alternatives par **distance croissante** a son pic
-- L'electeur median (pic=5) divise l'electorat en deux moities
-- Toute alternative plus proche du median bat toute alternative plus eloignee par majorite
-
-| Electeur | Pic | Premier choix |
-|----------|-----|---------------|
-| 1-3 | 1, 3, 4 | Alternatives basses (0, 2, 4) |
-| 4 (median) | **5** | **4** |
-| 5-7 | 7, 8, 9 | Alternatives hautes (6, 8) |
-
-> **Consequence pratique** : Lorsque les préférences sont unimodales (enjeu gauche-droite typique), le vote majoritaire est **stable** et evite le paradoxe de Condorcet.",,,,,,,,420fbafe7ad923da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb,f5d88bde,code,fr,8ebb4f4e1118f230,"# Visualisation du theoreme de l'electeur median
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
@@ -40704,12 +40623,6 @@ Cet exemple illustre le fonctionnement d'un solveur SAT : il cherche une affecta
 
 
 **Pourquoi verifier les modèles a la main ?** Le solveur retourne UN modèle (`[-1, 2, -3]`, soit x1=False, x2=True, x3=False), mais la boucle de vérification enumere deux affectations satisfaisantes. Cette distinction distingue **satisfiable** de **tautologie** : la formule admet plusieurs modèles, elle n'est donc pas valide pour toute affectation. C'est exactement le type de raisonnement qu'on automatisera pour Arrow — chercher un modèle de la negation du théorème, et constater qu'il n'y en a aucun (UNSAT).",,,,,,,,8f8bf97104aa7954,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb,6ffc4800,markdown,fr,bfef1626cfd59a02,"### Interpretation
-
-Le solveur a trouve un modele (affectation satisfaisant toutes les clauses).
-Pour les theoremes d'impossibilite, nous chercherons au contraire **UNSAT** :
-l'absence de modele prouve qu'aucune fonction d'agregation ne peut satisfaire
-toutes les contraintes simultanement.",,,,,,,,bfef1626cfd59a02,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,4584a8fa,markdown,fr,1b2686bbce452ab0,"***
 
 ## 2. Encodage SAT du Théorème d'Arrow
@@ -40903,15 +40816,6 @@ L'explosion du nombre de clauses s'explique par IIA et la non-dictature qui doiv
 
 
 Concretement, chaque variable booleenne encode une decision locale de la SWF candidate (« pour le profil pi, la social préférence place a avant b »), et chaque clause interdit une violation locale d'un axiome. La transitivity, Pareto et IIA ne sont pas des formules separees : elles sont **compilees** dans la même conjonction de clauses, de sorte qu'un modèle de la formule complete serait une SWF contredisant le théorème d'Arrow. C'est cette compilation qui rend la vérification mécanique possible.",,,,,,,,512edc5035d30e73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb,45a7b414,markdown,fr,f4c70ed7e2405ec3,"### Interpretation de l'encodage
-
-L'encodage genere :
-- **Variables** : une variable booleenne par (profil, paire d'alternatives)
-- **Clauses** : contraintes traduisant totalite, asymetrie, transitivite,
-  Pareto, IIA et non-dictature
-
-Si le solveur retourne **UNSAT**, cela prouve qu'aucune affectation ne satisfait
-toutes les contraintes : le theoreme d'Arrow est verifie.",,,,,,,,f4c70ed7e2405ec3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,49250c74,markdown,fr,5f35e1a6676546da,"***
 
 ## 3. Vérification UNSAT : Le Théorème d'Arrow Prouve par SAT
@@ -41114,22 +41018,6 @@ L'encodeur SAT et l'encodeur SMT (Z3, partie 2) donnent desormais le même verdi
 
 **En complément — complexité combinatoire** : avec 4 alternatives et 3 électeurs, l'encodage implique $(4!)^3 = 13\,824$ profils et des milliers de clauses.
 ",,,,,,,,9671ea92b57e0987,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb,cee91c62,markdown,fr,647efbf437d907b0,"### Interpretation
-
-| Alternatives | Electeurs | Resultat | Explication |
-|---|---|---|---|
-| 2 | 2+ | UNSAT | Encodage trop contraint (Pareto + non-dictature deja incompatibles) |
-| 3 | 2+ | UNSAT | Arrow verifie : impossibilite |
-| 4+ | 2+ | UNSAT | Arrow verifie (explosion combinatoire) |
-
-**Point subtil** : le theoreme d'Arrow classique suppose $|A| \geq 3$.
-Avec 2 alternatives, la regle majoritaire satisfait les conditions originales d'Arrow,
-mais notre encodage SAT est plus restrictif car il impose simultanement
-Pareto + IIA + non-dictature sur **tous** les profils, ce qui est deja impossible
-avec 2 alternatives dans ce cadre formel.
-
-La complexite croit tres vite : avec 4 alternatives et 3 electeurs,
-l'encodage implique $(4!)^3 = 13\,824$ profils et des milliers de clauses.",,,,,,,,647efbf437d907b0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,66da2c08,markdown,fr,126f002c86e22f67,"***
 
 ## 5. Encodage du Théorème de Sen
@@ -41253,14 +41141,6 @@ Le résultat UNSAT confirme le théorème de Sen : on ne peut pas avoir simultan
 
 
 Ce rapport de taille (558 contre 2216 clauses) est structurant : le théorème de Sen est une impossibilité **locale** (deux paires de liberté quelconques peuvent être incompatibles), il n'a besoin ni d'IIA ni d'une condition globale sur tout l'ordre social. Moins d'axiomes a compiler = moins de clauses, donc des instances plus grandes solubles. C'est un avant-gout du compromis que la partie 2 (z3) generalisera en changeant de formalisme.",,,,,,,,bb1a59b5eebbada0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb,41d917a7,markdown,fr,1aacb790977c74cb,"### Interpretation du theoreme de Sen
-
-Le resultat UNSAT confirme le theoreme de Sen : on ne peut pas avoir simultanement
-- le respect des droits individuels minimaux (liberte)
-- l'efficacite collective (Pareto)
-- la coherence du classement social (transitivite)
-
-C'est un resultat plus fort qu'Arrow dans un sens : il ne necessite pas l'axiome IIA.",,,,,,,,1aacb790977c74cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,4eb6591c,markdown,fr,737f2101bebf824e,"***
 
 ## 6. Benchmark : Comparaison des Solveurs SAT

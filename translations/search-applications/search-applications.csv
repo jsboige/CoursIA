@@ -34910,9 +34910,6 @@ CSP devient-il plus déterminant sur les grands plateaux ?
 - Twin Python : [App-06-Minesweeper-Python.ipynb](App-06-Minesweeper-Python.ipynb).
 - Marathon parité : #4956.
 ",,,,,,,,405d732b8dfb4a7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,deb2baa1,code,fr,d8cfd07b7b0f3965,"# Parameters
-BATCH_MODE = ""true""
-",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-01,markdown,fr,a8fd74884e0029b1,"***
 
 ## 1. Introduction : le Demineur comme problème de contraintes (~5 min)
