@@ -9,8 +9,8 @@
       "id": "reproduire-un-mecanisme",
       "description": "Reconstruire de zero le coeur d'un mecanisme publie, avant de le croire : embeddings et tokenisation recodees from-scratch, mecanique d'inference (KV-cache) instrumentee a la main, metriques d'evaluation (BLEU/ROUGE, juge LLM) reimplementees puis confrontees a leur comportement reel. C'est le geste de reproductibilite qui ouvre tout travail de recherche : mesurer l'ecart entre ce que dit le papier et ce que fait le code.",
       "notebooks": [
-        "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
         "GenAI/Texte/10b_Inference_Mechanics.ipynb",
         "GenAI/Texte/22_Evaluating_Generated_Text.ipynb"
       ]
