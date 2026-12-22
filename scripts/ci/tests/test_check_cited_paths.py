@@ -412,6 +412,78 @@ def test_lexique_relatif_explicite_sans_modifier_le_scan_historique():
     assert not C.EXPLICIT_CITED_PATH_PATTERN.search('x../direct.cs')
 
 
+def test_chemins_racine_par_segments_python():
+    motif = C.CITED_PATH_PATTERN
+    source = (
+        'COMPRESSION = RACINE / "MyIA.AI.Notebooks" / "Compression"'
+        ' / "symbol_codec_bridge.py"\n'
+        'AUTRE = Path.cwd() / "docs" / "reference" / "guide.md"\n'
+        'QUATRIEME = Path(repo, "scripts", "ci", "organ.py")\n'
+        'NOUVEAU = RACINE / "MyIA.AI.Notebooks" / "SciencesCalcul"'
+        ' / "Informatique" / "Compression" / "symbol_codec_bridge.py"\n'
+    )
+    cites = [c for par_ligne in C.citations_cellule_code(source, motif, "python")
+             for c in par_ligne]
+    assert [cible for _, cible in cites] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py",
+        "docs/reference/guide.md",
+        "scripts/ci/organ.py",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
+    ]
+
+
+def test_chemins_racine_par_segments_csharp():
+    motif = C.CITED_PATH_PATTERN
+    source = (
+        'var p = Path.Combine(cwd, "MyIA.AI.Notebooks", "Compression",'
+        ' "symbol_codec_bridge.py");\n'
+        'var q = System.IO.Path.Combine(Path.GetFullPath("."),'
+        ' "docs", "reference", "guide.md");\n'
+        'var r = Path.Combine("..", "data", "livre.txt");\n'
+    )
+    cites = [c for par_ligne in C.citations_cellule_code(source, motif, "c#")
+             for c in par_ligne]
+    assert [cible for _, cible in cites] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py",
+        "docs/reference/guide.md",
+        "../data/livre.txt",
+    ]
+
+
+def test_chemins_racine_ignores_tiers_et_noms_nus():
+    motif = C.CITED_PATH_PATTERN
+    source = (
+        'TIERS = RACINE / "thirdparty" / "lib" / "foo.py"\n'
+        'NU = RACINE / "juste-un-nom"\n'
+        'COURT = Path(repo, "docs")\n'
+        'var p = Path.Combine(cwd, "thirdparty", "foo.py");\n'
+    )
+    cites = [c for par_ligne in C.citations_cellule_code(source, motif, "python")
+             for c in par_ligne]
+    assert cites == []
+    cites_cs = [c for par_ligne in C.citations_cellule_code(source, motif, "c#")
+                for c in par_ligne]
+    assert cites_cs == []
+
+
+def test_chemin_racine_mort_signale_dans_un_carnet(depot):
+    _ecrire(depot, "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py", "x = 1\n")
+    code = ('COMPRESSION = RACINE / "MyIA.AI.Notebooks" / "Compression"'
+            ' / "symbol_codec_bridge.py"')
+    _ecrire(depot, "cours/book.ipynb", _carnet([code]))
+    resultat = C.scan(depot)
+    assert [j.target for j in resultat.jetons] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py"]
+    assert resultat.non_resolus == []
+    # Deplace : la meme ligne devient un jeton non resolu, car le jeton
+    # racine ne se resout qu'a la racine du depot.
+    (depot / "MyIA.AI.Notebooks" / "Compression").rename(
+        depot / "MyIA.AI.Notebooks" / "Compression2")
+    resultat = C.scan(depot)
+    assert [j.target for j in resultat.non_resolus] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py"]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
 
