@@ -73,6 +73,9 @@ INTERVALLE_S = 90 * 60
 #: tempete, la derniere jambe a attendu 2 h 15 avant de partir, pour 44 min au plus
 #: de tests. Un abandon jette le travail fait et remet les memes PRs en file.
 ABANDON_S = 6 * 3600
+#: Un lancement accepte cree son execution dans la seconde. Au-dela de ce delai, il n'a
+#: jamais eu lieu (refus, ou poste coupe entre l'ecriture de l'etat et l'appel).
+SANS_RUN_S = 10 * 60
 
 ETAT = (
     Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "state")))
@@ -231,7 +234,7 @@ def porte_de_merge(lire: Callable[[list[str]], tuple[int, str]], tete: str) -> s
         return "lot:illisible"
     if suite_lourde(jambes) not in A_JUGER:
         return None
-    code, sortie = lire(["gh", "api", f"{depot}/status", "--jq",
+    code, sortie = lire(["gh", "api", f"{depot}/status?per_page=100", "--jq",
                          f'.statuses[] | select(.context == "{CONTEXTE}") | .state'])
     return "lot:illisible" if code != 0 else motif_attente(jambes, sortie.strip() or None)
 
@@ -293,23 +296,25 @@ def ecrire_etat(etat: dict) -> None:
 def decider(lot: dict, run: dict, rapport: dict | None) -> dict:
     """Ce qu'un lot termine entraine. Pure : aucune lecture, aucune ecriture.
 
-    Rend `verts`, `rouges` ({pr: tests}), `relancer`, et `scinder` (deux moities).
+    Rend `verts`, `rouges` ({pr: tests}), `sans_verdict` ({pr: motif}, quand aucun
+    test n'est nomme), `relancer`, et `scinder` (deux moities).
     """
     numeros = [p["pr"] for p in lot["prs"]]
+    rapport = rapport or {}
+    suite: dict = {"verts": [], "rouges": {}, "sans_verdict": {}, "relancer": False, "scinder": []}
     if run["conclusion"] == "success":
-        return {"verts": numeros, "rouges": {}, "relancer": False, "scinder": []}
-    if rapport and rapport["verdict"] == "attribue":
+        return {**suite, "verts": numeros}
+    if rapport.get("verdict") == "attribue":
         rouges = {int(n): t for n, t in rapport["coupables"].items()}
-        return {"verts": [n for n in numeros if n not in rouges], "rouges": rouges,
-                "relancer": False, "scinder": []}
+        return {**suite, "verts": [n for n in numeros if n not in rouges], "rouges": rouges}
     if run["run_attempt"] < 2:
-        return {"verts": [], "rouges": {}, "relancer": True, "scinder": []}
+        return {**suite, "relancer": True}
     if len(numeros) == 1:
-        motif = (rapport or {}).get("inexpliques") or [(rapport or {}).get("motif", "voir le run")]
-        return {"verts": [], "rouges": {numeros[0]: motif}, "relancer": False, "scinder": []}
+        if rapport.get("inexpliques"):
+            return {**suite, "rouges": {numeros[0]: rapport["inexpliques"]}}
+        return {**suite, "sans_verdict": {numeros[0]: rapport.get("motif", "voir le run")}}
     milieu = len(numeros) // 2
-    return {"verts": [], "rouges": {}, "relancer": False,
-            "scinder": [numeros[:milieu], numeros[milieu:]]}
+    return {**suite, "scinder": [numeros[:milieu], numeros[milieu:]]}
 
 
 def commentaire(tete: str, tests: list[str], url: str) -> str:
@@ -323,6 +328,25 @@ def commentaire(tete: str, tests: list[str], url: str) -> str:
         "A faire : corriger et pousser. Le lot suivant reprend la nouvelle tete, "
         "il n'y a rien a relancer.\n"
     )
+
+
+def commentaire_sans_verdict(tete: str, motif: str, url: str) -> str:
+    """Aucun test n'est nomme : la PR n'est pas accusee, mais elle n'est pas jugee."""
+    return (
+        f"[ACTION] Les tests mutualises n'ont pas pu juger cette PR, a la tete `{tete[:10]}`.\n\n"
+        f"Motif, deux fois de suite : {motif}\n\n"
+        "Aucun test en echec n'est nomme. La cause peut etre la machine, ou une suite "
+        f"que le lot ne detaille pas : le run le dit. Detail : {url}\n\n"
+        "A faire : lire le run. Si la PR est en cause, corriger et pousser. Sinon, un "
+        "`update-branch` suffit : le lot suivant reprend la nouvelle tete.\n"
+    )
+
+
+def description_verte(taille: int, rapport: dict | None) -> str:
+    """Le run peut etre rouge sans qu'aucune PR y soit pour quelque chose : le dire."""
+    sur_main = len((rapport or {}).get("rouges_sur_main", []))
+    reserve = f" ; run rouge : {sur_main} echec(s) deja sur main" if sur_main else ""
+    return f"verte dans un lot de {taille} PRs{reserve}"
 
 
 def conclure(forge: Forge, etat: dict, run: dict) -> str:
@@ -339,17 +363,22 @@ def conclure(forge: Forge, etat: dict, run: dict) -> str:
     tetes = {p["pr"]: p["tete"] for p in lot["prs"]}
     url = run["html_url"]
     for numero in suite["verts"]:
-        forge.statut(tetes[numero], True, f"verte dans un lot de {len(tetes)} PRs", url)
+        forge.statut(tetes[numero], True, description_verte(len(tetes), rapport), url)
     for numero, tests in suite["rouges"].items():
         forge.statut(tetes[numero], False, f"{len(tests)} echec(s) : {tests[0]}", url)
         forge.api(f"issues/{numero}/comments",
                   entree={"body": commentaire(tetes[numero], tests, url)})
+    for numero, motif in suite["sans_verdict"].items():
+        forge.statut(tetes[numero], False, f"pas de verdict : {motif}", url)
+        forge.api(f"issues/{numero}/comments",
+                  entree={"body": commentaire_sans_verdict(tetes[numero], motif, url)})
     rejouees = rejouer_les_portes(forge, [tetes[n] for n in suite["verts"]])
     etat["a_scinder"] = suite["scinder"] + etat["a_scinder"]
     etat["en_cours"] = None
     supprimer_branche(lot["branche"])
     return (f"lot {lot['branche']} : {len(suite['verts'])} verte(s), "
             f"rouges {sorted(suite['rouges']) or 'aucune'}, "
+            f"sans verdict {sorted(suite['sans_verdict']) or 'aucune'}, "
             f"{len(suite['scinder'])} moitie(s) a rejouer, {rejouees} porte(s) relancee(s) -- {url}")
 
 
@@ -384,6 +413,20 @@ def supprimer_branche(branche: str) -> None:
     pousser("--delete", f"refs/heads/{branche}", ok=(0, 1))
 
 
+def liberer_sans_execution(etat: dict) -> None:
+    """Rend la place d'un lot que GitHub n'a jamais execute.
+
+    Tant que `en_cours` est rempli, aucun lot ne part et `merge_ready` attend. Rien
+    n'a ete mesure : les memes PRs repartent des le tour suivant, sans l'intervalle.
+    L'etat est ecrit avant le retrait de la branche, qui peut echouer lui aussi.
+    """
+    lot = etat["en_cours"]
+    etat["a_scinder"].insert(0, [p["pr"] for p in lot["prs"]])
+    etat["en_cours"] = None
+    ecrire_etat(etat)
+    supprimer_branche(lot["branche"])
+
+
 def partir(forge: Forge, etat: dict, prs: list[dict], a_blanc: bool) -> str:
     """Construit, pousse et lance un lot."""
     refs = [f"+refs/pull/{p['pr']}/head:refs/lot/{p['pr']}" for p in prs]
@@ -401,12 +444,16 @@ def partir(forge: Forge, etat: dict, prs: list[dict], a_blanc: bool) -> str:
         return f"a blanc : {len(numeros)} PR(s) {numeros}{dehors}"
     branche = f"lot/{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
     pousser(f"{lot['bout']}:refs/heads/{branche}")
-    # L'etat est ecrit AVANT le lancement : un lancement refuse laisse une trace,
-    # et la branche est retiree au delai d'abandon.
+    # L'etat est ecrit AVANT le lancement : si le poste est coupe entre les deux, le
+    # tour suivant voit un lot sans execution et le libere (`SANS_RUN_S`).
     etat["en_cours"] = {"branche": branche, "prs": lot["prs"], "depart": time.time()}
     etat["dernier_depart"] = time.time()
     ecrire_etat(etat)
-    forge.lancer(branche)
+    try:
+        forge.lancer(branche)
+    except RuntimeError as exc:
+        liberer_sans_execution(etat)
+        raise RuntimeError(f"lancement refuse, place liberee : {exc}") from exc
     return f"lot {branche} parti avec {len(numeros)} PR(s) {numeros}{dehors}"
 
 
@@ -423,9 +470,11 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
                 return f"a blanc : lot {lot['branche']} termine, {run['conclusion']}"
             dit.append(conclure(forge, etat, run))
             ecrire_etat(etat)
+        elif run is None and time.time() - lot["depart"] > SANS_RUN_S and not a_blanc:
+            liberer_sans_execution(etat)
+            dit.append(f"lot {lot['branche']} sans execution apres {SANS_RUN_S // 60} min, abandonne")
         elif time.time() - lot["depart"] > ABANDON_S and not a_blanc:
-            if run:
-                forge.api(f"actions/runs/{run['id']}/cancel", "--method", "POST")
+            forge.api(f"actions/runs/{run['id']}/cancel", "--method", "POST")
             supprimer_branche(lot["branche"])
             etat["en_cours"] = None
             ecrire_etat(etat)

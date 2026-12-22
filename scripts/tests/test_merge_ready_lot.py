@@ -25,7 +25,7 @@ class RunnerDeLot(base.ScriptedRunner):
         self.statut = statut
 
     def run(self, cmd, *args, **kw):
-        if cmd[:2] == ["gh", "api"] and cmd[2].endswith("/status"):
+        if cmd[:2] == ["gh", "api"] and cmd[2].split("?")[0].endswith("/status"):
             return base.mr.RunResult(0, self.statut, "")
         return super().run(cmd, *args, **kw)
 

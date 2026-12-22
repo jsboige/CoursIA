@@ -231,6 +231,23 @@ def test_une_erreur_de_collecte_est_attribuee(depot: Path, tmp_path: Path, monke
     assert rapport["coupables"] == {"2": ["tests/test_valeur.py"]}, rapport
 
 
+@pytest.mark.parametrize("version, assez", [
+    ("git version 2.39.5", False),
+    ("git version 2.40.0", True),
+    ("git version 2.50.1.windows.1", True),
+    ("git version 3.0.0", True),
+    ("inconnue", False),
+])
+def test_un_git_trop_ancien_est_le_motif_du_rapport(tmp_path, monkeypatch, version, assez) -> None:
+    monkeypatch.setattr(lot_arbre, "git", lambda *a, **k: (0, version + "\n"))
+    monkeypatch.setattr(lot_arbre, "lire_lot", lambda _d: (_ for _ in ()).throw(lot_arbre.Illisible("suite")))
+    sortie = tmp_path / "attribution.json"
+    assert lot_arbre.main(["attribuer", "--echecs", str(tmp_path), "--jambes", "3",
+                           "--sortie", str(sortie)]) == 0
+    motif = json.loads(sortie.read_text(encoding="utf-8"))["motif"]
+    assert motif == ("suite" if assez else f"{version} : il faut git 2.40 ou plus")
+
+
 def test_une_autre_suite_rouge_rend_le_lot_illisible(depot: Path, tmp_path: Path, monkeypatch) -> None:
     _poser_le_lot(depot, [(1, _pr(depot, "un", {"un.txt": "1\n"}))])
     _jambe(tmp_path / "e", 1, "failure", ["tests/test_valeur.py::test_valeur"])

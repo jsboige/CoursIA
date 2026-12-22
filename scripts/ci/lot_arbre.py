@@ -6,7 +6,9 @@ UN seul parent. C'est la forme exacte de ce qui atterrit (le depot fusionne en
 squash), donc un test qui lit l'historique y voit ce qu'il verra sur `main`.
 
 Tout se fait par `git merge-tree` et `git commit-tree` : aucun worktree, aucun
-fichier touche. Vingt-cinq PRs se posent en quelques secondes.
+fichier touche. Vingt-cinq PRs se posent en quelques secondes. La recherche du
+coupable demande git 2.40 (`merge-tree --merge-base=`) : elle le verifie avant de
+commencer, et un git plus ancien est le motif ecrit au rapport.
 
 Deux usages :
 
@@ -25,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -42,6 +45,9 @@ IDENTITE = {
     "GIT_COMMITTER_NAME": "lot-coursia",
     "GIT_COMMITTER_EMAIL": "lot@localhost",
 }
+
+#: `merge-tree --merge-base=` n'existe pas avant.
+GIT_MINIMUM = (2, 40)
 
 #: Au-dela, l'echec n'est pas celui d'une PR : l'environnement est casse, et
 #: rejouer des centaines de tests par PR ne nommerait personne.
@@ -84,6 +90,14 @@ def git(depot: Path, *args: str, ok: tuple[int, ...] = (0,),
             f"git {args[0]} rc={res.returncode} : {(res.stderr or res.stdout).strip()[:300]}"
         )
     return res.returncode, res.stdout
+
+
+def exiger_git(depot: Path) -> None:
+    """Leve si git est trop ancien pour `composer`."""
+    version = git(depot, "--version")[1].strip()
+    lue = re.search(r"(\d+)\.(\d+)", version)
+    if not lue or (int(lue[1]), int(lue[2])) < GIT_MINIMUM:
+        raise Illisible(f"{version} : il faut git {GIT_MINIMUM[0]}.{GIT_MINIMUM[1]} ou plus")
 
 
 def fusionner(depot: Path, nous: str, eux: str, base: str | None = None) -> str | None:
@@ -284,6 +298,7 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
     depot = Path.cwd()
     rapport: dict
     try:
+        exiger_git(depot)
         lot = lire_lot(depot)
         verifs = lire_echecs(Path(args.echecs), args.jambes)
         mortes = [s for s in args.autre_suite if not s.endswith("=success")]

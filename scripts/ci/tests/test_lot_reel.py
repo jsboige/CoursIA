@@ -79,6 +79,8 @@ def test_la_porte_lit_le_statut_seulement_si_la_suite_est_sautee() -> None:
     assert lot_reel.porte_de_merge(lire, "abc") is None and len(appels) == 1
     lire, appels = _lecteur(SAUTEE, "success\n")
     assert lot_reel.porte_de_merge(lire, "abc") is None and len(appels) == 2
+    # Sans `per_page`, GitHub rend 30 statuts : celui du lot peut manquer.
+    assert appels[1].endswith("/status?per_page=100")
     lire, _ = _lecteur(SAUTEE)
     assert lot_reel.porte_de_merge(lire, "abc") == "lot:en-attente"
 
@@ -142,6 +144,8 @@ class Forge:
     def __init__(self, prs=(), jambes=SAUTEE, run=None, rapport=None):
         self._prs, self._jambes, self._run, self._rapport = list(prs), jambes, run, rapport
         self.statuts: dict[str, bool] = {}
+        self.descriptions: dict[str, str] = {}
+        self.refus: str | None = None
         self.commentaires: list[str] = []
         self.gestes: list[str] = []
 
@@ -149,7 +153,11 @@ class Forge:
     def jambes(self, tete): return self._jambes[tete] if isinstance(self._jambes, dict) else self._jambes
     def run_du_lot(self, branche): return self._run
     def attribution(self, run_id): return self._rapport
-    def lancer(self, branche): self.gestes.append(f"lancer {branche}")
+
+    def lancer(self, branche):
+        self.gestes.append(f"lancer {branche}")
+        if self.refus:
+            raise RuntimeError(self.refus)
 
     def rejouer_porte(self, tete):
         self.gestes.append(f"porte {tete}")
@@ -160,7 +168,7 @@ class Forge:
     def gh(self, *args): self.gestes.append(" ".join(args[:2]))
 
     def statut(self, tete, vert, description, url):
-        self.statuts[tete] = vert
+        self.statuts[tete], self.descriptions[tete] = vert, description
 
     def api(self, chemin, *args, entree=None):
         self.gestes.append(chemin)
@@ -212,9 +220,35 @@ def test_un_lot_rouge_sans_coupable_est_relance_puis_coupe() -> None:
 
 
 def test_une_pr_seule_et_rouge_deux_fois_est_la_coupable() -> None:
-    muet = {"verdict": "non-attribue", "motif": "suite hors jambes en echec", "coupables": {}}
-    suite = lot_reel.decider(_lot(5), _run("failure", 2), muet)
-    assert suite["rouges"] == {5: ["suite hors jambes en echec"]}
+    nomme = {"verdict": "non-attribue", "inexpliques": ["t"], "coupables": {}}
+    suite = lot_reel.decider(_lot(5), _run("failure", 2), nomme)
+    assert suite["rouges"] == {5: ["t"]} and suite["sans_verdict"] == {}
+
+
+@pytest.mark.parametrize("rapport, motif", [
+    ({"verdict": "non-attribue", "motif": "2 jambe(s) sur 3", "coupables": {}}, "2 jambe(s) sur 3"),
+    (None, "voir le run"),  # le job de recherche n'a rien publie
+])
+def test_une_panne_sans_test_nomme_n_accuse_pas_la_pr(poste, rapport, motif) -> None:
+    forge = Forge(run=_run("failure", 2), rapport=rapport)
+    poste(forge, _etat(en_cours=_lot(5), dernier_depart=time.time()))
+    dit = lot_reel.tour()
+    # Pas verte pour autant : personne ne l'a testee.
+    assert forge.statuts == {"t5": False} and "rouges aucune, sans verdict [5]" in dit
+    assert forge.descriptions["t5"] == f"pas de verdict : {motif}"
+    (texte,) = forge.commentaires
+    assert motif in texte and "Aucun test en echec n'est nomme" in texte
+    assert "fait echouer" not in texte and "passent sur `main`" not in texte
+
+
+def test_un_rouge_de_main_se_lit_sur_les_prs_vertes(poste) -> None:
+    rapport = {"verdict": "attribue", "coupables": {}, "rouges_sur_main": ["a", "b"]}
+    forge = Forge(run=_run("failure"), rapport=rapport)
+    poste(forge, _etat(en_cours=_lot(1, 2), dernier_depart=time.time()))
+    lot_reel.tour()
+    assert forge.statuts == {"t1": True, "t2": True} and forge.commentaires == []
+    assert forge.descriptions["t1"].endswith("run rouge : 2 echec(s) deja sur main")
+    assert lot_reel.description_verte(2, None) == "verte dans un lot de 2 PRs"
 
 
 @pytest.fixture()
@@ -332,6 +366,62 @@ def test_un_lot_muet_est_abandonne_au_bout_du_delai(poste) -> None:
     lot_reel.tour()
     assert "actions/runs/7/cancel" in forge.gestes and branches == ["lot/x"]
     assert lot_reel.lire_etat()["en_cours"] is None and forge.statuts == {}
+
+
+@pytest.fixture()
+def depart(monkeypatch):
+    """Un lot se construit et se pousse sans git ; rend les branches poussees."""
+    poussees: list[str] = []
+    monkeypatch.setattr(lot_reel.lot_arbre, "git", lambda *a, **k: (0, "base"))
+    monkeypatch.setattr(lot_reel.lot_arbre, "construire_lot", lambda _r, base, prs: {
+        "base": base, "bout": "bout", "conflits": [],
+        "prs": [{"pr": n, "tete": t, "commit": f"c{n}"} for n, t in prs]})
+    monkeypatch.setattr(lot_reel, "pousser", lambda ref, **k: poussees.append(ref.split("heads/")[1]))
+    return poussees
+
+
+def test_un_lancement_refuse_libere_la_place(poste, depart) -> None:
+    """#33729 : l'etat gardait un lot sans execution, et `merge_ready` attendait 6 h."""
+    forge = Forge([_pr(1), _pr(2), _pr(3)])
+    branches = poste(forge, _etat(a_scinder=[[2, 3]]))
+    forge.refus = "HTTP 502"
+    with pytest.raises(RuntimeError, match="lancement refuse, place liberee : HTTP 502"):
+        lot_reel.tour()
+    assert lot_reel.lire_etat()["en_cours"] is None and branches == depart
+    # Les memes PRs repartent au tour suivant, sans attendre l'intervalle.
+    forge.refus = None
+    assert "[2, 3]" in lot_reel.tour() and len(depart) == 2
+    assert [p["pr"] for p in lot_reel.lire_etat()["en_cours"]["prs"]] == [2, 3]
+
+
+@pytest.mark.parametrize("age, run, libere", [
+    (lot_reel.SANS_RUN_S + 1, None, True),
+    (lot_reel.SANS_RUN_S - 60, None, False),
+    # Une execution en file n'est pas un lot perdu : elle garde ses 6 h.
+    (lot_reel.SANS_RUN_S + 1, {**_run(""), "status": "queued"}, False),
+])
+def test_un_lot_sans_execution_est_abandonne_au_bout_de_dix_minutes(poste, depart, age, run, libere) -> None:
+    perdu = {**_lot(1), "depart": time.time() - age}
+    forge = Forge([_pr(1)], run=run)
+    branches = poste(forge, _etat(en_cours=perdu, dernier_depart=time.time() - age))
+    dit = lot_reel.tour()
+    assert branches == (["lot/x"] if libere else [])
+    assert ("sans execution apres 10 min" in dit) is libere and len(depart) == libere
+    en_cours = lot_reel.lire_etat()["en_cours"]["branche"]
+    assert (en_cours == depart[0]) if libere else (en_cours == "lot/x")
+
+
+def test_une_branche_impossible_a_retirer_ne_garde_pas_la_place(poste, depart, monkeypatch) -> None:
+    forge = Forge([_pr(1)])
+    poste(forge, _etat())
+    forge.refus = "HTTP 502"
+
+    def retrait(_branche: str) -> None:
+        raise RuntimeError("git push rc=128")
+    monkeypatch.setattr(lot_reel, "supprimer_branche", retrait)
+    with pytest.raises(RuntimeError):
+        lot_reel.tour()
+    assert lot_reel.lire_etat()["en_cours"] is None
 
 
 def test_pas_de_nouveau_lot_avant_l_intervalle(poste) -> None:
