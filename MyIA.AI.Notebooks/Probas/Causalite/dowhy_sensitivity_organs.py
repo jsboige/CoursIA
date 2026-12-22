@@ -183,9 +183,10 @@ def generer_donnees_continues(
     ``cacher_u=False`` rend la vue ORACLE (avec U), pour la verite terrain
     (R2 partiels reels, estime ajuste C+U). ``coef_u_*``, ``tau`` et
     ``bruit_y`` permettent d'explorer : renforcer U renforce l'association
-    OBSERVEE autant que l'attaque (le RV monte avec) ; affaiblir l'effet
-    vrai sous bruit eleve fait baisser le RV sous la force de U --
-    l'association devient annulable (mesure : exercice 1 du notebook).
+    OBSERVEE autant que l'attaque (le RV monte avec) ; augmenter
+    ``bruit_y`` dilue le R2 partiel de X avec Y et fait passer le RV sous
+    la force de U -- l'association devient annulable. Baisser ``tau`` a 0.2
+    seul ne suffit pas (mesure : exercice 1 du notebook).
     """
     rng = np.random.RandomState(seed)
     u = rng.normal(0, 1, n)
