@@ -723,22 +723,22 @@ def distance_appariement(
 ) -> dict[str, Any]:
     """Distance normalisee au meilleur appariement signe.
 
-    La correlation de rang **recompense** ce qu'elle ne mesure pas : la
-    recherche de la meilleure permutation gonfle les correlations d'une
-    base qui n'a rien a voir avec la verite — a trois facteurs, une
-    rotation tiree au hasard atteint une correlation moyenne de 0.83, et
-    sa meilleure permutation frôle 1. Aucun seuil sur la correlation
-    moyenne ne peut donc separer le vrai d'une base aleatoire.
+    La correlation de rang est gonflee par la recherche de la meilleure
+    permutation : une base tiree au hasard peut atteindre une correlation
+    moyenne elevee. Aucun seuil brut ne separe donc le vrai du hasard.
 
-    La distance ne paie pas de ce biais : pour chaque appariement
-    (permutation, signe, echelle), elle ajuste **le facteur vrai le plus
-    proche** de chaque latente apprise par moindres carres — le modele
-    factoriel est lineaire, c'est donc l'ajustement naturel — puis elle
-    mesure l'ecart restant, normalise par la norme des latentes
-    apprises. La distance vaut 0 quand la latente apprise est, au signe
-    pres et a l'echelle pres, le facteur vrai ; elle vaut 1 quand rien ne
-    se ressemble. Une base qui melange deux facteurs ne peut pas
-    s'approcher d'un facteur : elle reste a distance.
+    Pour chaque appariement (permutation, signe, echelle), la distance
+    ajuste **le facteur vrai le plus proche** de chaque latente apprise
+    par moindres carres -- le modele factoriel est lineaire, c'est donc
+    l'ajustement naturel -- puis mesure l'ecart restant, normalise par la
+    norme des latentes apprises. Elle vaut 0 quand la latente apprise est,
+    au signe pres et a l'echelle pres, le facteur vrai ; elle vaut 1 quand
+    rien ne se ressemble.
+
+    Elle porte la meme information que la correlation : pour des latentes
+    blanchies, elle vaut sqrt(1 - moyenne des r**2), r etant la correlation
+    de Pearson. Seule l'echelle change, etiree pres de 1. Une distance ne
+    se lit que comparee aux bases tirees au hasard et au plancher.
 
     Retours
     -------
