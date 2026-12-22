@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: b52548106a18702defccf02769d4bf36efa1be30
+csharp_sha: 865ed04007b625f128b470d8df6d29ac9f10b073
+content_python_sha: d2d17fb791fcc903123322b5503b7b52dc4362386ba14212d9a10120397c72ec
+content_csharp_sha: 7ce6079ac609a16d241396c5366b7cbf450d338210fd9d8de47e13ad6e0050f2
+rust_sha: 43ccc6ae2abcd4cf39460d41c8d6cb72b3c8840d
+content_rust_sha: 8565cc11350e77bd78b963aecccc538d930d414bb71a427ba7c1db1c7cbda44c
+reason: 'Python et C#, markdown des cellules 14, 18 et 25 : « explose » ; théorème
+  de Novikov–Boone (1955–1958), problème posé par Dehn en 1911 ; langage géodésique
+  régulier distingué de l''automaticité ; même texte que le carnet Rust. Python cellule
+  13 : commentaire seul, carnet ré-exécuté, sorties identiques. Rust inchangé, relu
+  : il porte déjà ces textes. Conformité Rust rejouée (rc 0).'
+audit_kind: manual

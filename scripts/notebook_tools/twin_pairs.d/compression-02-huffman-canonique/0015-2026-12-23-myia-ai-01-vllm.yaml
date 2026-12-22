@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 7472528e185a4a4c66b9a63acf79b1695e0c8459
+csharp_sha: eb2db71ea205d45b7c650194961c872e5fa91691
+content_python_sha: 3c41f24b5000a610646f70f5c6e35ddc55c7f205ab6eb2e84876fe5a755de2aa
+content_csharp_sha: a9e19b17e45dc335310dc7286c85d92f7e29967f3fdd7c557a0891d1c2b44351
+rust_sha: 13f7e1cdbaba3fb469428489777644d1b5d913fe
+content_rust_sha: 5bb9fc7bfd092e12a6f604cf159f792a3a9d676160454b8d0e6d21f95392c432
+reason: 'Python : cellules 4, 7, 9, 12, 13, 24 et 32 (markdown) accordées aux sorties
+  du carnet ; cellule 23, débits divisés par 1e6 sous l''étiquette Mo/s, comme en
+  Rust ; carnet ré-exécuté, seuls les deux débits changent. La différence connue sur
+  le diviseur est retirée. C# relu, inchangé : il affiche 76275 octets et des Mio/s
+  calculés en 2^20, donc justes. Rust inchangé. Conformité Rust rejouée (rc 0).'
+audit_kind: manual
