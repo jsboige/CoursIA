@@ -5,5 +5,5 @@ csharp_sha: de00b879356bd78012c0c2706f989ef0d1c0ca5d
 content_python_sha: c13d05bf4504947eaad2bce4dd07a09d53f60ab550d028d61a6a882adcac26a3
 content_csharp_sha: 2139094b3607874ecd6a24724e776b450160272361a06791b93c567adf0cd073
 reason: 'Memes corrections des deux cotes : position du saut dans sa cellule, enonces
-  de Lax-Wendroff, Crandall-Majda et Godunov ; Markdown seul'
+  de Lax-Wendroff, de Godunov et sur la convergence des schemas monotones ; Markdown seul'
 audit_kind: manual
