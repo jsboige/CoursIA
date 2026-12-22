@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 296581fcc44f6741cf8d5df3f783d573a59ea6bc
+csharp_sha: 2b5ed1f5724216685f5fe12ba1b9ae7dc7af21aa
+content_python_sha: 235cac42def8e18ad7bbc4a13322b46125f6ac0d16dcd34c6f70c6f7cda25664
+content_csharp_sha: bb5ab87f949af6a7a96f6509bdb0798465d7439024a2e378cc132298e791da26
+reason: 'Reprise des points optionnels de la revue du 22/12 sur la cellule [0] des
+  deux faces du 15g (markdown seul) : ''les fait dialoguer'', ''jeux cooperatifs,
+  indices de pouvoir (Shapley-Shubik, Banzhaf), coeur'', et la puce Coalitions ''n''est
+  pas a lire avant : les noyaux de Coalitions-01, 03 et 04 sont repris dans le carnet''.
+  0 cellule de code touchee, sorties inchangees ; les deux cotes ont bouge de facon
+  equivalente (variation symetrique non structurelle).'
+audit_kind: manual
