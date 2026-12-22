@@ -946,6 +946,9 @@ jobs:
           # 174 items), pas en silence. Retour en arriere = revert de cette
           # PR.
           SHARD_BY_COST: '1'
+          # Secondes par fichier de test, mesurees ici et publiees plus bas :
+          # dans un lot seulement (une PR ne joue souvent qu'une partie).
+          DUREES_SORTIE: ${{ startsWith(github.ref, 'refs/heads/lot/') && format('{0}/durees/{1}.txt', runner.temp, matrix.shard) || '' }}
           PYTHONPATH: ${{ github.workspace }}/scripts/ci
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
@@ -1011,7 +1014,7 @@ jobs:
           # explicitement, plutot que de tolerer rc=5 partout.
           rc=0
           if [ "$SCOPE_MODE" = "restricted" ]; then
-            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
+            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths -p durees_par_fichier || rc=$?
           else
             python scripts/ci/xdist_watchdog.py --idle-limit 480 -- \
             pytest \
@@ -1075,7 +1078,7 @@ jobs:
             scripts/smartcontracts/tests \
             scripts/sudoku/tests \
             scripts/validation/tests \
-            -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
+            -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths -p durees_par_fichier || rc=$?
           fi
           if [ "$rc" -eq 5 ] && [ "$SCOPE_MODE" = "restricted" ]; then
             echo "portee restreinte : aucun test collecte dans cette jambe (rc=5) -- tolere"
@@ -1326,6 +1329,16 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 7
+
+      - name: Lot -- publier les durees par fichier de test
+        if: always() && startsWith(github.ref, 'refs/heads/lot/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: durees-${{ matrix.shard }}
+          path: ${{ runner.temp }}/durees/${{ matrix.shard }}.txt
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 14
 
   qc-mcp-lite-tests:
     name: qc-mcp-lite suite (113)
