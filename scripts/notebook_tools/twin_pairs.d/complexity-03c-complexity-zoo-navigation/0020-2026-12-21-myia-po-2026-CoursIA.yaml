@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: afc3c48a130aac148c8a1a3017aea7562e70aa2b
+csharp_sha: 2ed08f94cec786f1a9899daf5ff36821a98fbcc4
+content_python_sha: 0ce72c67090d775505d3673230603612472dd2ba51a9adfa1ab7361098326482
+content_csharp_sha: f3708aad544972c3b54a1398f6219af375c39a7987b5a8879db5461a28482b2b
+reason: 'jalon 4 volet C de #28430 : puce « Les deux autres barrieres » ajoutee a
+  la cellule 32 du jumeau C# (pont entrant vers Complexity-03g, jumeau C#). Cote C#
+  seul : les jumeaux Python et Rust portent deja leur pont vers 03g sur main. Markdown
+  seul, 0 cellule code, 0 sortie, 0 execution_count. Les trois carnets de la serie
+  (Python, C#, Rust) lus par la lane.'
+audit_kind: manual
