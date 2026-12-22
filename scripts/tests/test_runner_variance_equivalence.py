@@ -34,6 +34,20 @@ cle de job) et son empreinte est re-epinglee. Ce n'est pas un accident :
 c'est la decision de changer le calcul que le fichier documente, et le
 temoin neuf porte la preuve que le calcul respecte l'arbitrage.
 
+LA COPIE FIGEE A ETE RE-ELEVEE LE 2026-12-22 (#33777)
+------------------------------------------------------
+Le perimetre du comparatif a change : la cle `PR gate :: PR gate` en est
+exclue. Son job attend que les jambes constitutives se terminent -- sa
+duree est une attente de file, pas un temps de calcul (arbitrage du
+coordinateur sur #33777, 2026-12-22T19:42Z). Mesure : la cle est lente sur
+CINQ runners de DEUX hotes, du 16,45 min au 33,1 min, toutes en
+`cancelled`, et le signal qu'elle produisait classait des runners par
+nombre de tirages.
+
+La copie porte donc desormais cette exclusion, et un scenario `PR gate`
+est compare des deux cotes. Le seuil, lui, n'a pas bouge : ni 3x, ni 2
+hits, ni 24 h, ni pool >= 4, ni mediane >= 30 s.
+
 CE QUI N'EST PAS COMPARABLE
 ----------------------------
 Une entree de log dont l'horodatage est illisible : l'ancien code levait
@@ -67,16 +81,22 @@ DEFAULT_MIN_POOL = 4
 DEFAULT_MEDIAN_FLOOR_MINUTES = 0.5
 LOG_WINDOW_HOURS = 24.0
 
+# Les cles de job que le comparatif NE RETIENT PAS (re-elevee #33777).
+EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
+
 # Empreinte de la copie figee ci-dessous. Toute retouche du temoin doit
 # passer par une decision de changer le calcul, jamais par un accident.
 # Re-epinglee le 2026-12-20 : la copie conforme au contrat (#33193).
-EMPREINTE_FIGEE = "b2bb3f4cae1c6ccc4293137944645610ef0bfe747287ab42a1b9473d847003fe"
+# Re-epinglee le 2026-12-22 : la copie porte l'exclusion de `PR gate` (#33777).
+EMPREINTE_FIGEE = "892bfb84bb2c9566c262a140ee0e34705c5159c1cbc7c37a96bcfc34501f249b"
 
-# --- COPIE FIGEE DU CALCUL DE REFERENCE (0f245c44dd, re-elevee #33193) ----
+# --- COPIE FIGEE DU CALCUL DE REFERENCE (0f245c44dd, re-elevee #33193, -----
+# --- puis #33777) -----------------------------------------------------------
 # Ce bloc est l'IMPLEMENTATION DE REFERENCE : il ne doit plus changer. Il est
 # ecrit tel quel, extrait de l'organe avant la migration du log -- puis
 # re-eleve le 2026-12-20 pour compter les instances par cle de job, comme
-# l'arbitrage c.5916600342 (point 4) l'ecrit.
+# l'arbitrage c.5916600342 (point 4) l'ecrit ; puis re-eleve le 2026-12-22
+# pour exclure du comparatif la cle `PR gate :: PR gate` (#33777).
 # >>> DEBUT COPIE FIGEE
 def _duration_minutes(job: dict) -> float | None:
     started = job.get("started_at")
@@ -119,10 +139,13 @@ def find_slow_instances(
         for job in run.get("jobs", []):
             if job.get("status") != "completed" or not job.get("runner_name"):
                 continue
+            key = job_key(run, job)
+            if key in EXCLUDED_JOB_KEYS:
+                continue
             minutes = _duration_minutes(job)
             if minutes is None:
                 continue
-            pools.setdefault(job_key(run, job), []).append((minutes, run, job))
+            pools.setdefault(key, []).append((minutes, run, job))
 
     slow: dict[str, list[dict]] = {}
     for key, instances in pools.items():
@@ -217,6 +240,8 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
             })
             for instance in payload.get("slow", []):
                 job = str(instance.get("job") or "?")
+                if job in EXCLUDED_JOB_KEYS:
+                    continue
                 record["by_job"].setdefault(job, []).append(
                     {"ts": entry.get("ts"), **instance})
 
@@ -290,6 +315,23 @@ def _job(name: str, runner: str | None, minutes: float) -> dict:
 
 def _run(jobs: list[dict]) -> dict:
     return {"name": "CI", "jobs": jobs}
+
+
+def _pr_gate_run(runner: str, minutes: float) -> dict:
+    """Un run `PR gate` et son job `PR gate` : la cle `PR gate :: PR gate`."""
+    started = BASE
+    return {
+        "name": "PR gate",
+        "jobs": [{
+            "name": "PR gate",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "started_at": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "completed_at": (started + timedelta(minutes=minutes)).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"),
+            "runner_name": runner,
+        }],
+    }
 
 
 def _fenetre(lent: str | None = None, minutes_lent: float = 7.0,
@@ -369,6 +411,18 @@ def _scenarios() -> list[tuple[str, str, list[dict], datetime]]:
          NOW),
         ("compte croissant", vide,
          [_fenetre("pool-1"), _fenetre("pool-1"), _fenetre("pool-1")], NOW),
+        # `PR gate` : la cle exclue du comparatif (#33777). Les deux instances
+        # lentes sont sur le meme runner et depassent 3x la mediane du pool --
+        # sans l'exclusion, elles seraient un signal.
+        ("pr gate hors du comparatif", vide,
+         [_pr_gate_run("waiter-1", 1.9), _pr_gate_run("waiter-2", 2.2),
+          _pr_gate_run("waiter-3", 2.5), _pr_gate_run("waiter-4", 3.0),
+          _pr_gate_run("waiter-8", 20.3), _pr_gate_run("waiter-8", 31.8)],
+         NOW),
+        ("pr gate et job calcule melanges", vide,
+         [_pr_gate_run("waiter-8", 20.3), _pr_gate_run("waiter-8", 31.8),
+          _fenetre("pool-1")],
+         NOW),
     ]
 
 
@@ -409,6 +463,8 @@ def test_le_seuil_est_inchange():
     assert decision.DEFAULT_MIN_POOL == DEFAULT_MIN_POOL
     assert decision.DEFAULT_MEDIAN_FLOOR_MINUTES == DEFAULT_MEDIAN_FLOOR_MINUTES
     assert decision.LOG_WINDOW_HOURS == LOG_WINDOW_HOURS
+    # Le perimetre du comparatif (#33777) : meme cle exclue des deux cotes.
+    assert decision.EXCLUDED_JOB_KEYS == EXCLUDED_JOB_KEYS
 
 
 def test_les_scenarios_d_equivalence_sont_compares_sans_ecart():
