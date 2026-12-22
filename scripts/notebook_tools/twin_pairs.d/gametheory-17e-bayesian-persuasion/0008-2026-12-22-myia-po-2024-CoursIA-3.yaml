@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-3
+python_sha: e3cdb3efc0d1414c9232e4e10b4bbca890904e40
+csharp_sha: a77708b322470822de07394947bebb57c5e61a1e
+content_python_sha: 8d1f2b7e2f4554fe5f2892bf74bdff2f68b025e532ec2fbffc45798f952e38db
+content_csharp_sha: 200e2003245b4a491fa2c736b1b6bfd28f2f36885b969fa8dcf3ec7f072510fc
+rust_sha: 3971c35d1fc35dc9dffcfa415f3de55ac9180fca
+content_rust_sha: 6f85e21914899416bd5b00d7485bcec878d3ff3c07695d397fad38ae3bf0d19f
+reason: 'Directive #nullable enable annotations ajoutée en tête des cellules C# qui
+  annotent des références nullables (CS8632, #14122), puis réexécution complète du
+  seul carnet C#. Textes imprimés comparés cellule à cellule à la base : identiques
+  hors avertissements retirés, version d''exécution .NET et durées. Le jumeau Python
+  est inchangé.'
+audit_kind: manual
