@@ -202,8 +202,176 @@ def test_la_cli_fusionne_plusieurs_rapports_sans_compter_deux_fois(tmp_path):
 
 
 def test_weights_ne_depend_pas_de_l_ordre_des_fichiers(tmp_path):
-    (tmp_path / "a.py").write_bytes(b"x" * 100)
-    mod.write_table(tmp_path, {"a.py": 3.0}, source="rapport X", relpath="table.json")
-    assert mod.weights(["a.py"], tmp_path, "table.json") == mod.weights(
-        ["a.py"], tmp_path, "table.json"
+    """Deux fichiers, un mesure et un non mesure : l'ordre ne doit rien changer.
+
+    Un seul fichier ne permettait pas de permuter quoi que ce soit : le test
+    ne verifiait qu'un determinisme trivial, pas ce que son nom annonce.
+    """
+    (tmp_path / "mesure.py").write_bytes(b"x" * 100)
+    (tmp_path / "autre.py").write_bytes(b"x" * 400)
+    mod.write_table(
+        tmp_path,
+        {"mesure.py": 3.0},
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=10.0,
+        corpus_files=2,
     )
+    assert mod.weights(["mesure.py", "autre.py"], tmp_path, "table.json") == mod.weights(
+        ["autre.py", "mesure.py"], tmp_path, "table.json"
+    )
+
+
+def test_le_budget_residuel_reproduit_le_total_mesure_du_corpus(tmp_path):
+    """La somme des poids vaut le total mesure du run source.
+
+    C'est le contrat de l'ancre : la repartition compare des durees de CI
+    reelles, pas des estimations croissantes. Le modele lineaire, lui,
+    surestimait d'environ 30 fois (revue du 22/12 sur #33593).
+    """
+    (tmp_path / "lent.py").write_bytes(b"x" * 100)
+    (tmp_path / "a.py").write_bytes(b"x" * 100)
+    (tmp_path / "b.py").write_bytes(b"x" * 300)
+    mod.write_table(
+        tmp_path,
+        {"lent.py": 60.0},
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=100.0,
+        corpus_files=3,
+    )
+    poids = mod.weights(["lent.py", "a.py", "b.py"], tmp_path, "table.json")
+    assert poids["lent.py"] == 60.0
+    # Le residuel (40 s) se repartit au prorata des octets : 100 et 300.
+    assert abs(poids["a.py"] - 10.0) < 1e-6
+    assert abs(poids["b.py"] - 30.0) < 1e-6
+    assert abs(sum(poids.values()) - 100.0) < 1e-6
+
+
+def test_sans_ancre_le_repli_par_modele_s_applique(tmp_path):
+    """Table sans ancre : le modele lineaire reste le repli (et il est biaise)."""
+    (tmp_path / "mesure.py").write_bytes(b"x" * 100)
+    (tmp_path / "autre.py").write_bytes(b"x" * 200)
+    mod.write_table(tmp_path, {"mesure.py": 1.0}, source="rapport X", relpath="table.json")
+    poids = mod.weights(["mesure.py", "autre.py"], tmp_path, "table.json")
+    assert poids["mesure.py"] == 1.0
+    # Repli sur le ratio agrege : 1 s pour 100 octets -> 200 octets valent 2 s.
+    assert abs(poids["autre.py"] - 2.0) < 1e-6
+
+
+def test_l_ancre_absente_est_signalee(tmp_path):
+    (tmp_path / "a.py").write_bytes(b"x" * 100)
+    mod.write_table(tmp_path, {"a.py": 1.0}, source="rapport X", relpath="table.json")
+    assert mod.ancre_manquante(tmp_path, "table.json") is True
+    mod.write_table(
+        tmp_path,
+        {"a.py": 1.0},
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=5.0,
+        corpus_files=2,
+    )
+    assert mod.ancre_manquante(tmp_path, "table.json") is False
+
+
+def test_le_fondement_des_poids_est_dit_en_clair(tmp_path):
+    (tmp_path / "a.py").write_bytes(b"x" * 100)
+    assert mod.fondement(tmp_path, "absent.json") == "taille"
+    mod.write_table(tmp_path, {"a.py": 1.0}, source="rapport X", relpath="table.json")
+    assert mod.fondement(tmp_path, "table.json") == "modele"
+    mod.write_table(
+        tmp_path,
+        {"a.py": 1.0},
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=5.0,
+        corpus_files=2,
+    )
+    assert mod.fondement(tmp_path, "table.json") == "budget_residuel"
+
+
+def test_une_charge_utile_non_objet_est_refusee(tmp_path):
+    """Une table qui est une liste n'est pas une table : elle est lue vide."""
+    (tmp_path / "table.json").write_text("[]", encoding="utf-8")
+    assert mod.load_table(tmp_path, "table.json") == {}
+    assert mod.load_measure(tmp_path, "table.json") == {}
+
+
+def test_une_ancre_non_numerique_est_ignoree(tmp_path):
+    (tmp_path / "a.py").write_bytes(b"x" * 100)
+    (tmp_path / "table.json").write_text(
+        json.dumps({"files": {"a.py": 1.0}, "corpus_total_seconds": "beaucoup"}),
+        encoding="utf-8",
+    )
+    assert mod.ancre_manquante(tmp_path, "table.json") is True
+
+
+def test_est_ambiant_detecte_un_test_qui_appelle_l_api_github(tmp_path):
+    (tmp_path / "ambiant.py").write_text(
+        "def test_x():\n    assert 'api.github.com' in URL\n", encoding="utf-8"
+    )
+    (tmp_path / "pur.py").write_text("def test_y():\n    assert 1 == 1\n", encoding="utf-8")
+    assert mod.est_ambiant(tmp_path, "ambiant.py") is True
+    assert mod.est_ambiant(tmp_path, "pur.py") is False
+    assert mod.est_ambiant(tmp_path, "absent.py") is False
+
+
+def test_la_cli_inscrit_l_ancre_et_le_seuil_de_table(tmp_path):
+    """Le rapport alimente l'ancre en TOTAL ; la table ne garde que les lents."""
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "0.10s call scripts/tests/test_rapide.py::test_a\n"
+        "12.00s call scripts/tests/test_lent.py::test_b\n"
+        "2.50s call scripts/tests/test_moyen.py::test_c\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
+    # Seuls les fichiers au-dessus du seuil (1 s) sont tabules.
+    assert set(donnees["files"]) == {"scripts/tests/test_lent.py", "scripts/tests/test_moyen.py"}
+    # L'ancre, elle, compte TOUT le run mesure.
+    assert donnees["corpus_total_seconds"] == 14.6
+    assert donnees["corpus_files"] == 3
+
+
+def test_la_cli_ecarte_les_fichiers_ambiants_de_l_ancre(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_ambiant.py").write_text(
+        "def test_x():\n    assert 'api.github.com' in URL\n", encoding="utf-8"
+    )
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "5.00s call scripts/tests/test_ambiant.py::test_x\n"
+        "3.00s call scripts/tests/test_pur.py::test_y\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+            "--exclude-ambiant",
+        ]
+    )
+    assert code == 0
+    donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
+    assert "scripts/tests/test_ambiant.py" not in donnees["files"]
+    assert donnees["excluded_files"] == ["scripts/tests/test_ambiant.py"]
+    # L'ancre ne compte pas le fichier ecarte : sa duree locale ne vaut pas
+    # celle d'un runner CI neuf.
+    assert donnees["corpus_total_seconds"] == 3.0
+    assert donnees["corpus_files"] == 1

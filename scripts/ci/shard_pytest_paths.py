@@ -38,8 +38,13 @@ des fichiers. Le cout est :
 Le proxy par taille borne le nombre d'items collectes mais ignore le temps :
 la mesure du 2026-12-20 (run 50608688518) montre une jambe a 44,85 min
 contre 14,8 et 15,0 min sur les deux autres. La table de durees remplace ce
-proxy par une **mesure** ; son repli (taille convertie par calibration) garde
-la main quand un fichier n'a pas ete mesure.
+proxy par une **mesure** : la duree reelle quand le fichier y est, et sinon
+une part du **budget residuel** du corpus -- le total mesure du run source
+moins la somme des durees tabulees, reparti au prorata de la taille. La
+somme des poids reproduit ainsi exactement le total mesure du corpus.
+Le repli (modele lineaire ajuste sur les fichiers tabules) ne s'applique que
+si la table ne porte pas d'ancre : il surestime les fichiers non mesures
+d'environ trente fois (revue du 22/12 sur #33593).
 
 **Pourquoi le plugin plutot qu'une liste de fichiers en ligne de commande.**
 La liste des suites collectees doit rester LITERALEMENT dans le workflow :
@@ -253,10 +258,19 @@ def cost_weights(
     """Poids de repartition d'un fichier de test, en SECONDES.
 
     Avec une table de durees mesurees (`scripts/ci/test_cost_table.json`) :
-    la duree reelle du fichier, et pour un fichier non mesure la taille
-    convertie par la calibration de la table.
+    la duree reelle du fichier quand il y figure, et sinon une **part du
+    budget residuel** du corpus (le total mesure du run source moins la
+    somme des durees tabulees, reparti au prorata de la taille). La somme
+    des poids reproduit alors exactement le total mesure du corpus.
 
     Sans table : la TAILLE en octets — le comportement historique, inchange.
+
+    Avec une table mais SANS ancre (`corpus_total_seconds` absent), le repli
+    est le modele lineaire `secondes = intercept + pente x octets` ajuste sur
+    les fichiers tabules, puis le ratio agrege si l'ajustement est degenere.
+    Ce repli est un ordre de grandeur, pas une mesure : il applique aux
+    fichiers rapides le cout fixe observe sur les fichiers lents
+    (revue du 22/12 sur #33593).
 
     Le choix est fait a chaque appel : une table ajoutee ou retiree change
     la repartition sans toucher au code.
@@ -512,6 +526,13 @@ def main(argv: list[str] | None = None) -> int:
     module = _measured_costs_module()
     table = module.load_table(REPO_ROOT) if module is not None else {}
     unite = "secondes" if table else "octets"
+    fondement = module.fondement(REPO_ROOT) if module is not None else "taille"
+    ancre = None
+    if module is not None:
+        mesure = module.load_measure(REPO_ROOT)
+        valeur = mesure.get("corpus_total_seconds")
+        if isinstance(valeur, (int, float)) and not isinstance(valeur, bool):
+            ancre = round(float(valeur), 3)
     legs = (
         partition_by_cost(files, args.total, weights)
         if args.by_cost
@@ -531,6 +552,8 @@ def main(argv: list[str] | None = None) -> int:
         "files": len(files),
         "by_cost": bool(args.by_cost),
         "cost_unit": unite,
+        "cost_basis": fondement,
+        "cost_anchor_seconds": ancre,
         "measured_files": len(table),
         "legs": [
             {

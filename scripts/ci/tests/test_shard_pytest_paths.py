@@ -373,19 +373,43 @@ def test_the_measured_table_exists_and_covers_the_real_corpus():
     assert donnees.get("unit") == "seconds"
     fichiers = donnees.get("files") or {}
     assert len(fichiers) >= 20, len(fichiers)
+    # L'ancre : sans elle, la repartition retombe sur le modele ajuste sur les
+    # seuls fichiers lents, qui surestime d'environ trente fois les fichiers
+    # non mesures (revue du 22/12 sur #33593).
+    assert donnees.get("corpus_total_seconds"), "table sans ancre de corpus"
+    assert donnees.get("corpus_files"), "table sans effectif de corpus"
+    assert (
+        float(donnees["corpus_total_seconds"]) > sum(fichiers.values())
+    ), "l'ancre ne couvre pas les durees tabulees"
     roots = mod._default_roots(REPO_ROOT)
     reels = set(mod.enumerate_test_files(roots, REPO_ROOT))
     couverts = reels & set(fichiers)
     assert len(couverts) >= 20, len(couverts)
 
 
+def test_le_rapport_json_nomme_le_fondement_des_poids(capsys):
+    """Le rapport dit d'ou viennent les poids : mesure, modele ou taille."""
+    code = mod.main(["--total", "3", "--json"])
+    rapport = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert rapport["cost_basis"] in {"taille", "budget_residuel", "modele"}
+    assert "cost_anchor_seconds" in rapport
+    assert rapport["cost_unit"] in {"secondes", "octets"}
+
+
 def test_the_measured_partition_is_at_least_as_balanced_as_the_size_one():
-    """Temoin REEL : la mesure balance mieux que le proxy (#25510).
+    """Temoin REEL : la mesure balance mieux que le proxy de TAILLE (#25510).
 
     La comparaison porte sur les fichiers MESURES : c'est la seule population
-    ou les deux pondérations different. Partout ailleurs, les deux
+    ou les deux ponderations different. Partout ailleurs, les deux
     repartitions sont identiques (repli par la taille), et les comparer
     n'aurait aucun sens.
+
+    Les deux repartitions sont evaluees dans la **meme metrique** -- le cout
+    reel mesure : c'est la seule qui dise si une jambe va etre decoupee.
+    Comparer la partition mesuree a une repartition de HACHAGE (le regime
+    par defaut) ne demontraitait rien du proxy de taille que le nom du test
+    annonce.
     """
     roots = mod._default_roots(REPO_ROOT)
     files = mod.enumerate_test_files(roots, REPO_ROOT)
@@ -397,6 +421,7 @@ def test_the_measured_partition_is_at_least_as_balanced_as_the_size_one():
     assert len(mesures) >= 20, len(mesures)
 
     poids_mesures = {rel: float(table[rel]) for rel in mesures}
+    poids_taille = {rel: float(mod.estimate_cost(rel, REPO_ROOT)) for rel in mesures}
 
     def imbalance(legs: list[list[str]], poids: dict[str, float]) -> float:
         charges = [sum(poids.get(rel, 0) for rel in leg) for leg in legs]
@@ -404,9 +429,11 @@ def test_the_measured_partition_is_at_least_as_balanced_as_the_size_one():
         return max(charges) / moyenne
 
     par_mesure = mod.partition_by_cost(mesures, 3, poids_mesures)
+    par_taille = mod.partition_by_cost(mesures, 3, poids_taille)
     par_hachage = mod.partition(mesures, 3)
-    # La partition mesuree doit battre le HACHAGE (le regime par defaut) sur
+    # La partition mesuree doit battre le PROXY DE TAILLE et le HACHAGE sur
     # la population mesuree, et rester equilibree.
+    assert imbalance(par_mesure, poids_mesures) <= imbalance(par_taille, poids_mesures)
     assert imbalance(par_mesure, poids_mesures) <= imbalance(
         par_hachage, poids_mesures
     )
