@@ -9,7 +9,7 @@ paths: "{MyIA.AI.Notebooks/GameTheory/**/*,MyIA.AI.Notebooks/SymbolicAI/Lean/**/
 ## Regles HARD
 
 - **GameTheory/Lean Python notebooks** : utiliser `scripts/notebook_tools/wsl_papermill.py` (papermill execute INSIDE WSL, evite la frontiere cross-OS).
-- **.NET Interactive notebooks** : cell-by-cell via MCP Jupyter (Windows-side). Pas de Papermill (non supporte).
+- **.NET Interactive notebooks** : Papermill avec kernel `.net-csharp` prefere (verifie SW-3, 50/50 cells, cf [notebook-conventions.md](notebook-conventions.md)) ; MCP Jupyter cell-by-cell (Windows-side) en fallback pour les cellules `#!import` uniquement. MCP et script Papermill offrent les memes capacites : converger sur Papermill, pas de double prescription.
 - **Cold start .NET Interactive** : premier demarrage peut timeout (30-60s) — retry une fois avant d'escalader.
 - **Lean 4 kernel (lean4-wsl)** : utiliser `--kernel lean4-wsl` avec papermill. Le wrapper Python `~/.lean4-kernel-wrapper.py` (v7) gere la conversion Windows→WSL paths, les permissions NTFS et la resolution du lake depuis le cwd d'execution. Pour un companion hors lake, passer `--cwd <lake-root>` ; sans lake resolvable, le lancement echoue visiblement. L'ancien wrapper bash `~/lean4-jupyter-wrapper.sh` est **OBSOLETE** — ne pas l'utiliser.
 
