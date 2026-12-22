@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: cfb9d6d4b0353d5817e0eb5b16474f9fa7d118ca
+csharp_sha: d15aaea5aa1da16e567126f44a8b979e1302af57
+content_python_sha: a61c7a70fda14613bdf70d1a2ad01498ae830a0d1f9ecf72aa684c9b8fe7508a
+content_csharp_sha: cc53535dd7776e758a11dc7a7dcbaf7913c48f0070994c6b8b1d747c6fd5e18b
+reason: Meme plan de 3 actions des deux cotes ; le Python l'imprime sans le dire optimal,
+  et le C#, rejoue, recopie cette ligne. Le Python corrige ses temps d'exploration
+  estimes (environ 36 ans pour 50 predicats), que le C# ne donne pas.
+audit_kind: manual

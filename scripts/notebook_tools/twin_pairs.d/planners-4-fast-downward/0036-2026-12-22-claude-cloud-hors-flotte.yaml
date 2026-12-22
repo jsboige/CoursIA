@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: ad1fa6f5f853fbdbc4eeca848125c16e60c810d5
+csharp_sha: 004b05a77dd46e6a648e413df774d70b50018a93
+content_python_sha: 6074a19edb2a1dee374639b56772a3c57bf7b786d607c74af2f9a82e7e3c598f
+content_csharp_sha: 6db757f33c12ae3e552c7222d7dbd800f690fedc202e53b6429a1e69d3fedde4
+reason: Les deux cotes decrivent Fast Downward en deux etapes, translator puis search.
+  Les corrections sur LM-cut, les effets conditionnels et le tableau unified-planning
+  ne portent que sur des passages du Python absents du C#, qui disait deja h^FF non
+  admissible.
+audit_kind: manual

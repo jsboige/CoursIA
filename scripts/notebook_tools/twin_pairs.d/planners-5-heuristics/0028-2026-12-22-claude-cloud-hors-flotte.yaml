@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 6fea233e1d8768936ae9d6ad5b7fa3cc75ce42ca
+csharp_sha: d44839ee1d778e67d7868632c1f15d6c6b20b120
+content_python_sha: dc85882d044cbe7aeafbbe8bf760c69ca3a9681d0450e67bc1b3c4e8af571e9a
+content_csharp_sha: a3bf7c20161c7dc6d53fc5739df364de1fd4b39b81932dddd3d2f5c0b8af6b3d
+reason: Actions utiles limitees aux actions applicables des deux cotes et h^add et
+  h^FF dits non admissibles. Le C# compte les actions pour h^FF, ce qui egale la somme
+  des couts car ses actions coutent 1, et il n'a pas l'exemple Logistics ni le h*
+  de Pyperplan du Python.
+audit_kind: manual
