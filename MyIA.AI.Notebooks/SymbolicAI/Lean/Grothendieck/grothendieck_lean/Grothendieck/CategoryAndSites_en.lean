@@ -30,6 +30,15 @@ fundamental concepts of the theory of Grothendieck sites (SGA 4 II §1-3):
     **bottom** ⊥ and the discrete topology is the **top** ⊤ of the complete
     lattice of Grothendieck topologies on C
 
+For an introduction to categories and functors before studying sites, see
+Senia Sheydvasser, “Thinking Categorically”:
+https://derangedmathematician.substack.com/p/thinking-categorically
+“Is Category Theory Practical?” offers examples of composition and of
+interpretation by functors:
+https://derangedmathematician.substack.com/p/is-category-theory-practical
+These readings introduce categorical language; they do not present the
+Grothendieck topology axioms below.
+
 The key intuition (Grothendieck's "categorical turn"): replacing
 **topological spaces** (in the sense of Bourbaki) by **categories equipped with
 a topology** defined by covering sieves. This generalization revolutionized

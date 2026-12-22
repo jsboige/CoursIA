@@ -1,7 +1,7 @@
 - name: ML DataScience 2.5c fairness
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les métriques, bootstraps appariés, bins quantiles, poids, seuils et intervalles Wilson sont natifs C# ; Python.NET conserve les vrais LogisticRegression et CalibratedClassifierCV avec FrozenEstimator, ainsi que les données et indices NumPy/sklearn identiques.

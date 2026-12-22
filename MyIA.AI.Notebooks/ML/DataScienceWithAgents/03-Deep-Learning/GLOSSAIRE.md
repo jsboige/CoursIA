@@ -303,7 +303,7 @@ mini-batch bruité.
 ### Biais / Variance (décomposition)
 Décomposition classique de l'erreur de généralisation : `erreur = biais² +
 variance + bruit irréductible`. **Source** : `3.3` cellule 25 (lien vers
-[2.5](../02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb) qui établit la
+[2.5](../02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb) qui établit la
 décomposition sur arbres de profondeur croissante). Le carnet 3.3
 *transpose* la décomposition aux réseaux profonds en la lisant
 directement dans les courbes train/val.
