@@ -178,7 +178,7 @@ def test_an_endpoint_refusing_both_names_is_not_retried_forever():
     assert len(seen) == 2
 
 
-# -- the one declared adaptation (#20135) -------------------------------------
+# -- the one adaptation that changes code (#20135) -------------------------------------
 
 
 @pytest.mark.parametrize("model, sent", [("gpt-5.6-luna", True), ("gpt-4o", False)])
@@ -213,7 +213,7 @@ def test_the_tool_calls_name_a_reasoning_effort_for_the_56_family(
 # -- the copies are what their headers say ------------------------------------
 
 _END_OF_HEADER = {
-    "_exploration_plugin.py": None,
+    "_exploration_plugin.py": "upstream source (LF line ends).\n",
     "_identification_models.py": None,
     "_plaintext_destination.py": None,
     "_quote_fidelity.py": None,
@@ -226,8 +226,8 @@ _END_OF_HEADER = {
 }
 _VERBATIM_END = "(LF line ends). No CoursIA modification.\n"
 
-#: The two sites of the one adaptation, as they stand in the copy, and what the
-#: upstream has in their place.
+#: The declared adaptations by copy: each site as it stands here, and what the
+#: upstream has in its place.
 _ADAPTATION_20135 = (
     (
         "from argumentation_lib._llm_settings import (  # CoursIA #20135\n"
@@ -244,6 +244,17 @@ _ADAPTATION_20135 = (
         "",
     ),
 )
+#: One docstring line: the upstream names a script by a path of its own tree.
+_ADAPTATION_33678 = (
+    (
+        "        ``census_confidence_readings_3776.py``, dans le dépôt EPITA (#3776,\n",
+        "        ``scripts/" "diagnostics/census_confidence_readings_3776.py`` (#3776,\n",
+    ),
+)
+_ADAPTATIONS = {
+    "_exploration_plugin.py": _ADAPTATION_33678,
+    "_fallacy_workflow_plugin.py": _ADAPTATION_20135,
+}
 
 
 @pytest.mark.parametrize("name", sorted(_END_OF_HEADER))
@@ -252,9 +263,8 @@ def test_each_copy_hashes_to_the_upstream_blob_it_names(name):
     header, marker, body = source.partition(_END_OF_HEADER[name] or _VERBATIM_END)
     assert marker, "the provenance header is not where it is expected"
     stated = header.split("# Upstream git blob: ", 1)[1].split(".", 1)[0]
-    if name == "_fallacy_workflow_plugin.py":
-        for ours, theirs in _ADAPTATION_20135:
-            assert body.count(ours) == 1
-            body = body.replace(ours, theirs)
+    for ours, theirs in _ADAPTATIONS.get(name, ()):
+        assert body.count(ours) == 1
+        body = body.replace(ours, theirs)
     data = body.encode("utf-8")
     assert hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == stated

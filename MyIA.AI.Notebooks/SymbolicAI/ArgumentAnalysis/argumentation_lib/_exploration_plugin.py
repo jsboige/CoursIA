@@ -11,8 +11,10 @@
 # Import rationale: the literal `argumentation_analysis.*` imports resolve
 # through `_epita_vendor_shim.py` -- see NOTICE-EPITA in this directory.
 #
-# Verbatim integrity: file content below this header is identical to the
-# upstream source at the cited commit (LF line ends). No CoursIA modification.
+# NOT-VERBATIM, one declared adaptation (#33678): one docstring line of
+# `confirm_fallacy` names an EPITA script by a path this repository does not
+# have; the copy names the file and the repository that carries it. No code
+# line changes. Everything else is the upstream source (LF line ends).
 """ExplorationPlugin — constrained kernel functions for taxonomy navigation.
 
 This plugin provides the ONLY tools available to the 'slave' LLM during
@@ -229,7 +231,7 @@ class ExplorationPlugin:
         un appel sans confiance est non mesuré (``None`` + note), jamais un
         0.7 « medium » fabriqué. Ce que les cassettes commitées portent
         comme lectures de confiance, et combien, se mesure avec
-        ``scripts/diagnostics/census_confidence_readings_3776.py`` (#3776,
+        ``census_confidence_readings_3776.py``, dans le dépôt EPITA (#3776,
         #3790) : cet instrument relève les appels ``confirm_fallacy``
         enregistrés sans rien recopier d'un texte de réponse.
         """
