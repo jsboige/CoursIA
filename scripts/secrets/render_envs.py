@@ -793,9 +793,16 @@ def sync(check_only: bool, strict: bool = False) -> int:
         for r in not_provisioned:
             print(r)
     if required_gaps:
-        print(f"[!] {len(required_gaps)} REQUIRED-key gap(s) "
-              f"(fix: run sync without --check; keys absent from master.env "
-              f"need a master.env edit):")
+        if master_source == "master.env":
+            conseil = ("fix: run sync without --check; keys absent from "
+                       "master.env need a master.env edit")
+        else:
+            # Topologie coffre : ni le resync ni le master.env n'existent.
+            # Un conseil qui cite l'un des deux est FAUX ici.
+            conseil = ("fix: la cle doit figurer dans la reference du coffre ; "
+                       "le .env local en est une projection, propagee par le "
+                       "proprietaire (render_envs n'ecrit rien depuis le coffre)")
+        print(f"[!] {len(required_gaps)} REQUIRED-key gap(s) ({conseil}):")
         for g in required_gaps:
             print(g)
 
@@ -813,7 +820,7 @@ def sync(check_only: bool, strict: bool = False) -> int:
                 for d in required_drift:
                     print(d)
                 print("    Cette valeur peut etre celle que le service accepte "
-                      "reellement : validee cote service avant toute ecriture.")
+                      "reellement : a valider cote service avant toute ecriture.")
             if master_source == "master.env":
                 print("\n    Run `python scripts/secrets/render_envs.py` to resync.")
             else:
@@ -831,9 +838,13 @@ def sync(check_only: bool, strict: bool = False) -> int:
                       "recreerait un master.env par machine (la topologie que "
                       "cette phase retire) en important des valeurs eparses, "
                       "pas celles du coffre.")
-                print("    [i] Corriger l'entree du coffre (la source unique) "
-                      "puis relancer --check : la reference doit etre celle que "
-                      "le service accepte.")
+                print("    [i] La derive ne dit pas quelle valeur est la bonne : "
+                      "tester LES DEUX valeurs cote service avant toute ecriture.")
+                print("        - si le service REFUSE la valeur du coffre : le "
+                      "proprietaire du coffre corrige l'entree (la source "
+                      "unique), puis relancer --check.")
+                print("        - si le service REFUSE la valeur du .env local : "
+                      "mettre le .env a jour et NE PAS toucher au coffre.")
             return 1
         print(f"[+] Resynced {len(drift)} value(s) across: {', '.join(written)}")
         for d in drift:
