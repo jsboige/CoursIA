@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import subprocess
 import sys
 import time
+import types
 from pathlib import Path
 
 import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "coordination"))
+import install_merge_ready_task as tache  # noqa: E402
 import lot_reel  # noqa: E402
 import matrix_legs  # noqa: E402
 
@@ -49,45 +55,53 @@ def test_etat_de_la_suite_lourde(jambes: list[dict], attendu: str) -> None:
     assert lot_reel.suite_lourde(jambes) == attendu
 
 
-@pytest.mark.parametrize("jambes, statut, attendu", [
-    (SAUTEE, None, "lot:en-attente"),
-    (SAUTEE, "pending", "lot:en-attente"),
-    (SAUTEE, "failure", "lot:rouge"),
-    (SAUTEE, "success", None),
-    (ANNULEE, None, "lot:en-attente"),
-    (ANNULEE, "success", None),
-    (JOUEE, None, None),
-    ([_jambe("PR gate", "success")], None, None),
-])
-def test_motif_d_attente_de_merge_ready(jambes, statut, attendu) -> None:
-    assert lot_reel.motif_attente(jambes, statut) == attendu
-
-
-def _lecteur(jambes: list[dict], statut: str = "", code: int = 0):
+def _lecteur(jambes: list[dict], statut: str = "", code: int = 0, code_statut: int = 0):
     appels: list[str] = []
 
     def lire(cmd: list[str]) -> tuple[int, str]:
         appels.append(cmd[2])
         if "check-runs" in cmd[2]:
             return code, "\n".join(json.dumps(j) for j in jambes)
-        return 0, statut
+        return code_statut, statut
     return lire, appels
 
 
-def test_la_porte_lit_le_statut_seulement_si_la_suite_est_sautee() -> None:
-    lire, appels = _lecteur(JOUEE)
-    assert lot_reel.porte_de_merge(lire, "abc") is None and len(appels) == 1
-    lire, appels = _lecteur(SAUTEE, "success\n")
-    assert lot_reel.porte_de_merge(lire, "abc") is None and len(appels) == 2
+@pytest.mark.parametrize("statut, attendu", [
+    ("", "lot:en-attente"), ("pending\n", "lot:en-attente"),
+    ("failure\n", "lot:rouge"), ("error\n", "lot:rouge"), ("success\n", None),
+])
+def test_une_suite_sautee_attend_son_lot(statut, attendu) -> None:
+    lire, appels = _lecteur(SAUTEE, statut)
+    assert lot_reel.porte_de_merge(lire, "abc") == attendu
     # Sans `per_page`, GitHub rend 30 statuts : celui du lot peut manquer.
     assert appels[1].endswith("/status?per_page=100")
-    lire, _ = _lecteur(SAUTEE)
-    assert lot_reel.porte_de_merge(lire, "abc") == "lot:en-attente"
 
 
-def test_une_lecture_impossible_ne_laisse_rien_passer() -> None:
-    lire, _ = _lecteur([], code=1)
+@pytest.mark.parametrize("jambes", [JOUEE, ANNULEE, [_jambe("PR gate", "success")]])
+def test_une_suite_qui_a_tourne_ne_depend_pas_du_statut_du_lot(jambes) -> None:
+    """Le statut n'est pas lu : illisible, il ne peut pas refuser cette PR."""
+    lire, appels = _lecteur(jambes, code_statut=1)
+    assert lot_reel.porte_de_merge(lire, "abc") is None and len(appels) == 1
+
+
+@pytest.mark.parametrize("codes", [{"code": 1}, {"code_statut": 1}])
+def test_une_lecture_impossible_ne_laisse_rien_passer(codes) -> None:
+    lire, _ = _lecteur(SAUTEE, **codes)
     assert lot_reel.porte_de_merge(lire, "abc") == "lot:illisible"
+
+
+@pytest.mark.parametrize("code, sortie, attendu", [
+    (0, "true\n", True), (0, "", False), (0, "false\n", False), (1, "", None),
+])
+def test_l_interrupteur_distingue_absent_et_illisible(code, sortie, attendu) -> None:
+    vues: list[list[str]] = []
+
+    def lire(cmd: list[str]) -> tuple[int, str]:
+        vues.append(cmd)
+        return code, sortie
+    assert lot_reel.interrupteur(lire) is attendu
+    # Une liste coupee a sa premiere page rendrait la variable absente.
+    assert "--paginate" in vues[0] and "vars." + lot_reel.INTERRUPTEUR in WORKFLOW.read_text("utf-8")
 
 
 def test_les_noms_lus_sont_ceux_du_workflow() -> None:
@@ -146,9 +160,11 @@ class Forge:
         self.statuts: dict[str, bool] = {}
         self.descriptions: dict[str, str] = {}
         self.refus: str | None = None
+        self.service: bool | None = True
         self.commentaires: list[str] = []
         self.gestes: list[str] = []
 
+    def en_service(self): return self.service
     def prs_ouvertes(self): return self._prs
     def jambes(self, tete): return self._jambes[tete] if isinstance(self._jambes, dict) else self._jambes
     def run_du_lot(self, branche): return self._run
@@ -233,12 +249,28 @@ def test_une_panne_sans_test_nomme_n_accuse_pas_la_pr(poste, rapport, motif) -> 
     forge = Forge(run=_run("failure", 2), rapport=rapport)
     poste(forge, _etat(en_cours=_lot(5), dernier_depart=time.time()))
     dit = lot_reel.tour()
-    # Pas verte pour autant : personne ne l'a testee.
-    assert forge.statuts == {"t5": False} and "rouges aucune, sans verdict [5]" in dit
-    assert forge.descriptions["t5"] == f"pas de verdict : {motif}"
+    # Aucun statut : ni verte, personne ne l'a testee, ni rouge, `PR gate` l'accuserait.
+    assert forge.statuts == {} and "rouges aucune, sans verdict [5]" in dit
     (texte,) = forge.commentaires
     assert motif in texte and "Aucun test en echec n'est nomme" in texte
     assert "fait echouer" not in texte and "passent sur `main`" not in texte
+
+
+def test_une_tete_sans_verdict_ne_repart_pas_toute_seule(poste) -> None:
+    poste(Forge(run=_run("failure", 2)), _etat(en_cours=_lot(5), dernier_depart=time.time()))
+    lot_reel.tour()
+    etat = lot_reel.lire_etat()
+    ouvertes = Forge([_pr(5), _pr(6)])
+    assert [p["pr"] for p in lot_reel.choisir(ouvertes, etat, [])] == [6]
+    assert [p["pr"] for p in lot_reel.choisir(ouvertes, etat, [5])] == [5]
+    # Un push la remet en jeu, et sa marque s'efface.
+    poussee = Forge([_pr(5, headRefOid="neuve")])
+    assert [p["pr"] for p in lot_reel.choisir(poussee, etat, [])] == [5]
+    assert etat["sans_verdict"] == {}
+
+
+def test_un_nom_de_test_ne_casse_pas_la_mise_en_forme() -> None:
+    assert "- `test_a[x'y]`\n" in lot_reel.commentaire("t1", ["test_a[x`y]"], "url")
 
 
 def test_un_rouge_de_main_se_lit_sur_les_prs_vertes(poste) -> None:
@@ -422,6 +454,112 @@ def test_une_branche_impossible_a_retirer_ne_garde_pas_la_place(poste, depart, m
     with pytest.raises(RuntimeError):
         lot_reel.tour()
     assert lot_reel.lire_etat()["en_cours"] is None
+
+
+# --- l'interrupteur -----------------------------------------------------------------------
+
+
+@pytest.fixture()
+def boucle(tmp_path, monkeypatch):
+    """Le pas de lot de la tache planifiee, tel qu'elle le lance ; rend son journal."""
+    def lancer(cmd: list[str], **kw):
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            code = lot_reel.main(cmd[cmd.index("tour"):])
+        if kw.get("stdout"):
+            kw["stdout"].write(sortie.getvalue())
+        return subprocess.CompletedProcess(cmd, code, sortie.getvalue(), "")
+
+    monkeypatch.setattr(tache, "subprocess", types.SimpleNamespace(
+        run=lancer, STDOUT=subprocess.STDOUT, TimeoutExpired=subprocess.TimeoutExpired))
+
+    def passe() -> str:
+        journal = io.StringIO()
+        tache.tour_de_lot(tmp_path, journal)
+        return journal.getvalue()
+    return passe
+
+
+@pytest.mark.parametrize("service, motif", [
+    (False, "CI_HEAVY_IN_LOT ne vaut pas true"), (None, "CI_HEAVY_IN_LOT illisible"),
+])
+def test_eteint_la_boucle_ne_lance_rien(poste, depart, boucle, service, motif) -> None:
+    """Des PRs a tester, une moitie en attente, l'intervalle passe : tout est la pour partir."""
+    forge = Forge([_pr(1), _pr(2)])
+    forge.service = service
+    poste(forge, _etat(a_scinder=[[2]]))
+    dit = boucle()
+    assert forge.gestes == [] and depart == [] and forge.statuts == {}
+    assert dit == f"[lot] eteint, aucun lot ne part : {motif}\n"
+    assert lot_reel.lire_etat() == _etat(a_scinder=[[2]])
+
+
+def test_eteint_la_boucle_conclut_le_lot_parti_a_la_main(poste, depart, boucle) -> None:
+    forge = Forge([_pr(1), _pr(2), _pr(3)], run=_run("success"))
+    forge.service = False
+    branches = poste(forge, _etat(en_cours=_lot(1, 2)))
+    dit = boucle()
+    assert forge.statuts == {"t1": True, "t2": True} and branches == ["lot/x"]
+    assert depart == [] and "2 verte(s)" in dit and "aucun lot ne part" in dit
+    assert lot_reel.lire_etat()["en_cours"] is None
+
+
+def test_eteint_la_boucle_libere_un_lot_sans_execution_sans_en_lancer(poste, depart, boucle) -> None:
+    forge = Forge([_pr(1)])
+    forge.service = False
+    branches = poste(forge, _etat(en_cours={**_lot(1), "depart": time.time() - lot_reel.SANS_RUN_S - 1}))
+    boucle()
+    assert branches == ["lot/x"] and depart == [] and forge.gestes == []
+    assert lot_reel.lire_etat()["en_cours"] is None
+
+
+def test_eteint_la_boucle_ne_rejoue_pas_un_lot_rouge(poste, boucle) -> None:
+    """Le rejeu rend du travail aux machines : il attend la main."""
+    forge = Forge(run=_run("failure"), rapport={"verdict": "non-attribue", "coupables": {}})
+    forge.service = False
+    poste(forge, _etat(en_cours=_lot(1, 2)))
+    assert "a rejouer a la main" in boucle() and forge.gestes == [] and forge.statuts == {}
+    assert lot_reel.lire_etat()["en_cours"]["branche"] == "lot/x"
+    lot_reel.tour()
+    assert forge.gestes == ["run rerun"]
+
+
+def test_allume_la_boucle_lance(poste, depart, boucle) -> None:
+    forge = Forge([_pr(1)])
+    poste(forge, _etat())
+    assert "parti avec 1 PR(s) [1]" in boucle() and len(depart) == 1
+
+
+def test_eteint_le_geste_a_la_main_lance(poste, depart) -> None:
+    forge = Forge([_pr(1)])
+    forge.service = False
+    poste(forge, _etat())
+    assert "parti avec 1 PR(s) [1]" in lot_reel.tour() and len(depart) == 1
+
+
+def test_un_seul_tour_a_la_fois(poste, depart, capsys) -> None:
+    """Sans quoi la boucle efface de `etat.json` le lot qu'une main vient de lancer."""
+    forge = Forge([_pr(1)])
+    poste(forge, _etat())
+    with lot_reel.un_seul_tour():
+        assert lot_reel.main(["tour"]) == 1
+        assert depart == [] and "un autre tour est en cours" in capsys.readouterr().out
+        # Un tour tue ne rend pas son verrou : trop vieux, il ne compte plus.
+        verrou = lot_reel.ETAT.with_name("tour.verrou")
+        vieux = time.time() - lot_reel.VERROU_S - 1
+        lot_reel.os.utime(verrou, (vieux, vieux))
+        assert lot_reel.main(["tour"]) == 0 and len(depart) == 1
+
+
+def test_un_gh_muet_est_une_panne_pas_une_attente(monkeypatch) -> None:
+    def muet(cmd, **kw):
+        raise subprocess.TimeoutExpired(cmd, kw["timeout"])
+    monkeypatch.setattr(lot_reel.subprocess, "run", muet)
+    forge = lot_reel.Forge.__new__(lot_reel.Forge)
+    forge.env = {}
+    with pytest.raises(RuntimeError, match="muet depuis"):
+        forge.gh("api", "x")
+    assert forge.en_service() is None
 
 
 def test_pas_de_nouveau_lot_avant_l_intervalle(poste) -> None:

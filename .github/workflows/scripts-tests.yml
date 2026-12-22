@@ -1368,10 +1368,7 @@ jobs:
     # Mesure d'hermetisme (2026-10-27, venv Python 3.11 vide) : avec
     # `mcp==1.30.0` + `pytest>=8` + `requests>=2.31`, la suite passe --
     # c'est le triplet exact du `pip install` ci-dessous.
-    # #25510 : parc local en dur. Le verdict de `main` et celui d'un lot
-    # attendaient ces deux minutes de tests derriere la file hebergee (70 min
-    # d'attente mediane le 21/12).
-    runs-on: ["self-hosted", "coursia-ephemeral", "coursia-linux"]
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && (github.event_name != 'pull_request' || vars.CI_HEAVY_IN_LOT != 'true')
     timeout-minutes: 15
 
@@ -1424,10 +1421,7 @@ jobs:
     # Retour arriere = variable `false` ou supprimee, sans toucher ce fichier.
     # Seul ce job est concerne : `scripts-tests` reste sur la jambe locale
     # STATIQUE (sa suite est couplee a la forme du runner, #22820).
-    # #25510 : parc local en dur. Le verdict de `main` et celui d'un lot
-    # attendaient ces deux minutes de tests derriere la file hebergee (70 min
-    # d'attente mediane le 21/12).
-    runs-on: ["self-hosted", "coursia-ephemeral", "coursia-linux"]
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && (github.event_name != 'pull_request' || vars.CI_HEAVY_IN_LOT != 'true')
     timeout-minutes: 15
 

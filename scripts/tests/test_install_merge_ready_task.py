@@ -345,11 +345,14 @@ def test_le_journal_avance_pendant_la_passe(tmp_path, monkeypatch):
 ])
 def test_le_pas_de_lot_ecrit_au_journal_et_ne_bloque_pas(tmp_path, monkeypatch, scenario, attendu):
     def fake_run(cmd, **kw):
-        assert cmd[1:] == [str(tmp_path / "scripts" / "ci" / "lot_reel.py"), "tour"]
+        # `--auto` : c'est la variable de depot qui decide, pas la tache.
+        assert cmd[2:] == [str(tmp_path / "scripts" / "ci" / "lot_reel.py"), "tour", "--auto"]
         assert kw["cwd"] == str(tmp_path)
         if scenario == "bloque":
             raise subprocess.TimeoutExpired(cmd=cmd, timeout=kw["timeout"])
-        return _Res(out="[lot] lot/x parti")
+        # Pas de tube : un `gh` survivant au processus coupe retiendrait la passe.
+        kw["stdout"].write("[lot] lot/x parti\n")
+        return _Res()
 
     monkeypatch.setattr(imod.subprocess, "run", fake_run)
     journal = tmp_path / "tache.log"

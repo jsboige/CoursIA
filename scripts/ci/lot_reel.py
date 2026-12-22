@@ -20,15 +20,23 @@ Une PR dont la suite lourde a ete annulee avant de conclure entre aussi dans le
 lot : `PR gate` lit son statut a la place des jambes annulees, et l'organe
 rejoue cette porte des que le lot est vert. Aucune branche n'est modifiee.
 
-`merge_ready.py` ne fusionne une PR dont la suite lourde a ete sautee ou annulee
-que si ce statut est vert a sa tete (`motif_attente`).
+`merge_ready.py` ne fusionne une PR dont la suite lourde a ete SAUTEE que si ce
+statut est vert a sa tete (`porte_de_merge`). Une suite annulee reste l'affaire du
+`PR gate`, qui est rouge tant que le lot ne l'a pas jugee.
 
-L'organe tourne sur ai-01, avant chaque passe de `merge_ready`. Il ne peut pas
-tourner dans GitHub Actions : le jeton d'un job n'a pas le droit de pousser une
-branche qui modifie `.github/workflows/`.
+L'organe tourne sur ai-01, avant chaque passe de `merge_ready` (`tour --auto`). Il
+ne peut pas tourner dans GitHub Actions : le jeton d'un job n'a pas le droit de
+pousser une branche qui modifie `.github/workflows/`.
+
+L'interrupteur est la variable de depot. Tant qu'elle ne vaut pas `true`, `tour
+--auto` ne lance rien : il conclut seulement un lot deja parti. `tour` sans
+`--auto` est un geste de l'operateur, et marche variable eteinte. Eteindre rend a
+chaque PR sa suite lourde au prochain push ; celles deja sautees veulent un
+`update-branch`, car `merge_ready` ne les retient plus.
 
 Usage :
-    python scripts/ci/lot_reel.py tour                # un pas ; ne bloque pas
+    python scripts/ci/lot_reel.py tour --auto         # la boucle : obeit a l'interrupteur
+    python scripts/ci/lot_reel.py tour                # a la main : un pas ; ne bloque pas
     python scripts/ci/lot_reel.py tour --maintenant   # sans attendre l'intervalle
     python scripts/ci/lot_reel.py tour --pr 123 --maintenant   # un lot d'une PR
     python scripts/ci/lot_reel.py tour --a-blanc      # dit ce qu'il ferait
@@ -43,8 +51,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -57,6 +66,8 @@ RACINE = Path(__file__).resolve().parents[2]
 COORDINATEUR = "myia-ai-01"
 WORKFLOW = "scripts-tests.yml"
 PORTE = "pr-gate.yml"
+#: Variable de depot qui met le lot en service. Absente = eteint.
+INTERRUPTEUR = "CI_HEAVY_IN_LOT"
 JOB_LOURD = "Scripts Tests (CPU)"
 CONTEXTE = matrix_legs.CONTEXTE_DU_LOT
 ARTEFACT = "lot-attribution"
@@ -76,6 +87,11 @@ ABANDON_S = 6 * 3600
 #: Un lancement accepte cree son execution dans la seconde. Au-dela de ce delai, il n'a
 #: jamais eu lieu (refus, ou poste coupe entre l'ecriture de l'etat et l'appel).
 SANS_RUN_S = 10 * 60
+#: Un appel `gh` muet au-dela de ce delai est une panne : sans borne, il retiendrait
+#: la passe de `merge_ready` qui attend ce tour.
+DELAI_GH_S = 120
+#: Un verrou plus vieux vient d'un tour tue : le lanceur coupe le sien a 10 min.
+VERROU_S = 15 * 60
 
 ETAT = (
     Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "state")))
@@ -84,6 +100,21 @@ ETAT = (
 
 
 # --- gh --------------------------------------------------------------------------
+
+#: Lance une commande `gh` et rend (code, sortie) : le runner de l'appelant, avec son
+#: identite et son delai.
+Lecteur = Callable[[list[str]], tuple[int, str]]
+
+
+def interrupteur(lire: Lecteur) -> bool | None:
+    """Le lot est-il en service ? None quand la variable de depot ne se lit pas.
+
+    La liste est lue, pas la variable seule : GitHub rend le meme 404 pour une
+    variable absente et pour un jeton sans droit.
+    """
+    code, sortie = lire(["gh", "api", f"repos/{DEPOT}/actions/variables?per_page=30", "--paginate",
+                         "--jq", f'.variables[] | select(.name == "{INTERRUPTEUR}") | .value'])
+    return sortie.strip() == "true" if code == 0 else None
 
 
 def _env_gh() -> dict[str, str]:
@@ -104,10 +135,14 @@ class Forge:
         self.env = _env_gh()
 
     def gh(self, *args: str, entree: dict | None = None) -> str:
-        res = subprocess.run(
-            ["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
-            env=self.env, input=json.dumps(entree) if entree is not None else None,
-        )
+        try:
+            res = subprocess.run(
+                ["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                env=self.env, input=json.dumps(entree) if entree is not None else None,
+                timeout=DELAI_GH_S,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"gh {' '.join(args[:3])} : muet depuis {DELAI_GH_S} s") from exc
         if res.returncode != 0:
             raise RuntimeError(f"gh {' '.join(args[:3])} : {res.stderr.strip()[:300]}")
         return res.stdout
@@ -117,6 +152,14 @@ class Forge:
             args = (*args, "--input", "-")
         sortie = self.gh("api", f"repos/{DEPOT}/{chemin}", *args, entree=entree)
         return json.loads(sortie) if sortie.strip() else None
+
+    def en_service(self) -> bool | None:
+        def lire(cmd: list[str]) -> tuple[int, str]:
+            try:
+                return 0, self.gh(*cmd[1:])
+            except RuntimeError:
+                return 1, ""
+        return interrupteur(lire)
 
     def prs_ouvertes(self) -> list[dict]:
         """Les PRs ouvertes, avec le statut de lot a leur tete et ma derniere voix."""
@@ -206,37 +249,37 @@ def suite_lourde(jambes: list[dict]) -> str:
     return "interrompue" if restantes == {"cancelled"} else "autre"
 
 
-def motif_attente(jambes: list[dict], statut_du_lot: str | None) -> str | None:
-    """Pourquoi `merge_ready` ne fusionne pas encore, ou None.
+def statut_du_lot(lire: Lecteur, tete: str) -> str | None:
+    """L'etat pose par un lot a cette tete, "" s'il n'y en a pas, None s'il ne se lit pas."""
+    code, sortie = lire(["gh", "api", f"repos/{DEPOT}/commits/{tete}/status?per_page=100", "--jq",
+                         f'.statuses[] | select(.context == "{CONTEXTE}") | .state'])
+    return sortie.strip() if code == 0 else None
 
-    Seule la PR dont la suite lourde a ete sautee ou annulee depend du lot : une
-    suite jouee sur la PR, ou que la PR ne declenche pas, reste jugee par le `PR gate`.
+
+def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
+    """Pourquoi `merge_ready` ne fusionne pas encore cette tete, ou None.
+
+    A n'appeler que lot en service. Seule une suite SAUTEE depend du lot : jouee, ou
+    jamais declenchee, elle est jugee par le `PR gate`, comme une suite annulee, qui
+    le laisse rouge. Le statut n'est donc lu, et ne peut manquer, que pour une PR
+    dont les tests lourds n'ont pas tourne.
     """
-    if suite_lourde(jambes) not in A_JUGER or statut_du_lot == "success":
-        return None
-    return "lot:rouge" if statut_du_lot in ("failure", "error") else "lot:en-attente"
-
-
-def porte_de_merge(lire: Callable[[list[str]], tuple[int, str]], tete: str) -> str | None:
-    """Le motif de `merge_ready`, lu a la tete. Lecture impossible = attente.
-
-    `lire` lance une commande `gh` et rend (code, sortie) : c'est le runner de
-    l'appelant, avec son identite et son delai.
-    """
-    depot = f"repos/{DEPOT}/commits/{tete}"
-    code, sortie = lire(["gh", "api", f"{depot}/check-runs?per_page=100", "--paginate", "--jq",
-                         ".check_runs[] | {name, conclusion, status, started_at, id} | tojson"])
+    code, sortie = lire(["gh", "api", f"repos/{DEPOT}/commits/{tete}/check-runs?per_page=100",
+                         "--paginate", "--jq", ".check_runs[] | {name, conclusion} | tojson"])
     try:
         jambes = [json.loads(ligne) for ligne in sortie.splitlines() if ligne.strip()]
     except ValueError:
         code = 1
     if code != 0:
         return "lot:illisible"
-    if suite_lourde(jambes) not in A_JUGER:
+    if suite_lourde(jambes) != "sautee":
         return None
-    code, sortie = lire(["gh", "api", f"{depot}/status?per_page=100", "--jq",
-                         f'.statuses[] | select(.context == "{CONTEXTE}") | .state'])
-    return "lot:illisible" if code != 0 else motif_attente(jambes, sortie.strip() or None)
+    statut = statut_du_lot(lire, tete)
+    if statut is None:
+        return "lot:illisible"
+    if statut == "success":
+        return None
+    return "lot:rouge" if statut in ("failure", "error") else "lot:en-attente"
 
 
 # --- choix des PRs ---------------------------------------------------------------------
@@ -267,6 +310,12 @@ def choisir(forge: Forge, etat: dict, seules: list[int]) -> list[dict]:
     candidates = eligibles(forge.prs_ouvertes())
     if seules:
         return [p for p in candidates if p["pr"] in seules]
+    # Deux pannes de suite a cette tete : une troisieme n'apprendrait rien. Un push,
+    # ou `--pr`, la remet en jeu.
+    deja = etat.get("sans_verdict", {})
+    etat["sans_verdict"] = {str(p["pr"]): p["tete"] for p in candidates
+                            if deja.get(str(p["pr"])) == p["tete"]}
+    candidates = [p for p in candidates if str(p["pr"]) not in etat["sans_verdict"]]
     while etat["a_scinder"]:
         moitie = set(etat["a_scinder"].pop(0))
         restantes = [p for p in candidates if p["pr"] in moitie]
@@ -318,7 +367,8 @@ def decider(lot: dict, run: dict, rapport: dict | None) -> dict:
 
 
 def commentaire(tete: str, tests: list[str], url: str) -> str:
-    liste = "\n".join(f"- `{t}`" for t in tests[:15])
+    # Une apostrophe inversee dans un nom de test fermerait la mise en forme.
+    liste = "\n".join("- `{}`".format(t.replace("`", "'")) for t in tests[:15])
     reste = f"\n- et {len(tests) - 15} autre(s)" if len(tests) > 15 else ""
     return (
         f"[ACTION] Cette PR fait echouer les tests mutualises, a la tete `{tete[:10]}`.\n\n"
@@ -331,12 +381,12 @@ def commentaire(tete: str, tests: list[str], url: str) -> str:
 
 
 def commentaire_sans_verdict(tete: str, motif: str, url: str) -> str:
-    """Aucun test n'est nomme : la PR n'est pas accusee, mais elle n'est pas jugee."""
+    """Aucun test n'est nomme : la PR n'est ni accusee ni jugee, et rien ne la rougit."""
     return (
         f"[ACTION] Les tests mutualises n'ont pas pu juger cette PR, a la tete `{tete[:10]}`.\n\n"
         f"Motif, deux fois de suite : {motif}\n\n"
-        "Aucun test en echec n'est nomme. La cause peut etre la machine, ou une suite "
-        f"que le lot ne detaille pas : le run le dit. Detail : {url}\n\n"
+        "Aucun test en echec n'est nomme et aucun statut n'est pose. La cause peut etre la "
+        f"machine, ou une suite que le lot ne detaille pas : le run le dit. Detail : {url}\n\n"
         "A faire : lire le run. Si la PR est en cause, corriger et pousser. Sinon, un "
         "`update-branch` suffit : le lot suivant reprend la nouvelle tete.\n"
     )
@@ -349,12 +399,18 @@ def description_verte(taille: int, rapport: dict | None) -> str:
     return f"verte dans un lot de {taille} PRs{reserve}"
 
 
-def conclure(forge: Forge, etat: dict, run: dict) -> str:
-    """Pose les verdicts d'un lot termine et libere la place."""
+def conclure(forge: Forge, etat: dict, run: dict, relance: bool = True) -> str:
+    """Pose les verdicts d'un lot termine et libere la place.
+
+    Sans `relance` (interrupteur eteint), un lot a rejouer garde sa place : le
+    prochain `tour` lance a la main le rejoue.
+    """
     lot = etat["en_cours"]
     rouge = run["conclusion"] != "success"
     rapport = forge.attribution(run["id"]) if rouge else None
     suite = decider(lot, run, rapport)
+    if suite["relancer"] and not relance:
+        return f"lot {lot['branche']} : rouge sans coupable nomme, a rejouer a la main (`tour`)"
     if suite["relancer"]:
         forge.gh("run", "rerun", str(run["id"]), "--repo", DEPOT, "--failed")
         # La relance reprend la file a zero : son delai d'abandon aussi.
@@ -369,7 +425,8 @@ def conclure(forge: Forge, etat: dict, run: dict) -> str:
         forge.api(f"issues/{numero}/comments",
                   entree={"body": commentaire(tetes[numero], tests, url)})
     for numero, motif in suite["sans_verdict"].items():
-        forge.statut(tetes[numero], False, f"pas de verdict : {motif}", url)
+        # Pas de statut : un rouge ferait echouer `PR gate` pour une panne de machine.
+        etat.setdefault("sans_verdict", {})[str(numero)] = tetes[numero]
         forge.api(f"issues/{numero}/comments",
                   entree={"body": commentaire_sans_verdict(tetes[numero], motif, url)})
     rejouees = rejouer_les_portes(forge, [tetes[n] for n in suite["verts"]])
@@ -457,18 +514,49 @@ def partir(forge: Forge, etat: dict, prs: list[dict], a_blanc: bool) -> str:
     return f"lot {branche} parti avec {len(numeros)} PR(s) {numeros}{dehors}"
 
 
-def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | None = None) -> str:
-    """Un pas : conclure le lot termine, puis lancer le suivant s'il est temps."""
+@contextmanager
+def un_seul_tour() -> Iterator[None]:
+    """La boucle et un `tour` a la main partagent `etat.json` : le second passe son tour.
+
+    Sans quoi celui qui finit le dernier efface le lot que l'autre vient de lancer.
+    """
+    verrou = ETAT.with_name("tour.verrou")
+    verrou.parent.mkdir(parents=True, exist_ok=True)
+    if verrou.exists() and time.time() - verrou.stat().st_mtime > VERROU_S:
+        verrou.unlink(missing_ok=True)
+    try:
+        os.close(os.open(verrou, os.O_CREAT | os.O_EXCL))
+    except FileExistsError:
+        raise RuntimeError(f"un autre tour est en cours ({verrou})") from None
+    try:
+        yield
+    finally:
+        verrou.unlink(missing_ok=True)
+
+
+def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | None = None,
+         auto: bool = False) -> str:
+    """Un pas : conclure le lot termine, puis lancer le suivant s'il est temps.
+
+    `auto` obeit a l'interrupteur. Eteint ou illisible, rien ne part : ni lot, ni
+    relance. Un lot deja parti est conclu, sinon ses PRs attendraient sans verdict.
+    """
     etat = lire_etat()
     forge = Forge()
     dit: list[str] = []
     lot = etat["en_cours"]
+    service = forge.en_service() if auto else True
+    eteint = "" if service else (
+        f"eteint, aucun lot ne part : {INTERRUPTEUR} "
+        + ("illisible" if service is None else "ne vaut pas true"))
+    if eteint and not lot:
+        return eteint
     if lot:
         run = forge.run_du_lot(lot["branche"])
         if run and run["status"] == "completed":
             if a_blanc:
                 return f"a blanc : lot {lot['branche']} termine, {run['conclusion']}"
-            dit.append(conclure(forge, etat, run))
+            dit.append(conclure(forge, etat, run, relance=not eteint))
             ecrire_etat(etat)
         elif run is None and time.time() - lot["depart"] > SANS_RUN_S and not a_blanc:
             liberer_sans_execution(etat)
@@ -481,6 +569,8 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
             dit.append(f"lot {lot['branche']} abandonne apres {ABANDON_S // 3600} h")
     if etat["en_cours"]:
         return " | ".join([*dit, f"lot {etat['en_cours']['branche']} en cours"])
+    if eteint:
+        return " | ".join([*dit, eteint])
     attente = INTERVALLE_S - (time.time() - etat["dernier_depart"])
     if attente > 0 and not maintenant and not etat["a_scinder"]:
         return " | ".join([*dit, f"prochain lot dans {int(attente // 60)} min"])
@@ -493,12 +583,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="commande", required=True)
     p = sub.add_parser("tour", help="conclure le lot termine, lancer le suivant")
+    p.add_argument("--auto", action="store_true",
+                   help=f"obeir a la variable {INTERRUPTEUR} : eteinte, ne rien lancer")
     p.add_argument("--maintenant", action="store_true", help="sans attendre l'intervalle")
     p.add_argument("--a-blanc", action="store_true", help="ne rien pousser, ne rien poster")
     p.add_argument("--pr", type=int, action="append", default=[], help="limiter le lot a ces PRs")
     args = parser.parse_args(argv)
     try:
-        print(f"[lot] {tour(args.maintenant, args.a_blanc, args.pr)}")
+        with un_seul_tour():
+            print(f"[lot] {tour(args.maintenant, args.a_blanc, args.pr, args.auto)}")
     except RuntimeError as exc:
         print(f"[lot] ERREUR : {exc}")
         return 1

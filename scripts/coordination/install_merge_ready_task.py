@@ -577,22 +577,26 @@ def append_pass_timing(repo: Path, journal: Path, log_fh) -> str:
 def tour_de_lot(repo: Path, log_fh) -> str:
     """Un pas de `lot_reel.py` (#25510) avant la passe : conclure, puis lancer.
 
-    Un lot en panne ne retient pas les fusions deja vertes : l'echec s'ecrit
-    au journal et la passe continue.
+    `--auto` : la variable de depot `CI_HEAVY_IN_LOT` decide. Eteinte, absente
+    ou illisible, aucun lot ne part et une ligne du journal le dit. Un lot en
+    panne ne retient pas les fusions deja vertes : la passe continue.
+
+    La sortie va droit au journal. Par un tube, un `gh` survivant au processus
+    coupe garderait la passe au-dela de `LOT_TIMEOUT_S`.
     """
     organ = repo / "scripts" / "ci" / "lot_reel.py"
+    log_fh.flush()
     try:
         res = subprocess.run(
-            [sys.executable, str(organ), "tour"],
-            capture_output=True, check=False, text=True, encoding="utf-8",
-            errors="replace", cwd=str(repo), timeout=LOT_TIMEOUT_S,
+            [sys.executable, "-u", str(organ), "tour", "--auto"],
+            stdout=log_fh, stderr=subprocess.STDOUT, check=False, cwd=str(repo),
+            timeout=LOT_TIMEOUT_S,
         )
-        sortie = ((res.stdout or "") + (res.stderr or "")).strip()
+        return f"rc={res.returncode}"
     except subprocess.TimeoutExpired:
-        sortie = f"[lot] ERREUR : plus de {LOT_TIMEOUT_S} s"
-    log_fh.write(f"{sortie}\n")
-    log_fh.flush()
-    return sortie
+        log_fh.write(f"[lot] ERREUR : plus de {LOT_TIMEOUT_S} s\n")
+        log_fh.flush()
+        return "timeout"
 
 
 def cmd_run(repo: Path) -> int:

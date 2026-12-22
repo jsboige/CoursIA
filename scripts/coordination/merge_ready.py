@@ -301,7 +301,7 @@ import combined_tree_replay  # noqa: E402 -- rejeu isole des tests rouges, a la 
 # (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
 # ne retiendrait plus rien. Resolution importee, jamais recopiee.
-from matrix_legs import leg_matches  # noqa: E402
+from matrix_legs import est_du_lot, leg_matches  # noqa: E402
 import lot_reel  # noqa: E402 -- verdict du lot quand la suite lourde est sautee (#25510)
 # #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
 # est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
@@ -3079,6 +3079,46 @@ def reset_open_claims_cache() -> None:
     _OPEN_CLAIMS_CACHE = None
 
 
+#: Interrupteur du lot (#25510), lu UNE fois par passe ; `None` = pas encore lu.
+_LOT_EN_SERVICE: bool | None = None
+LOT_SWITCH_TIMEOUT_S = 30.0
+
+
+def reset_lot_switch_cache() -> None:
+    """Ouvre une nouvelle passe : l'interrupteur du lot est relu."""
+    global _LOT_EN_SERVICE
+    _LOT_EN_SERVICE = None
+
+
+def _lot_reader(runner: Runner, gh_env: dict[str, str]) -> lot_reel.Lecteur:
+    """Le runner de la passe, sous la forme que `lot_reel` attend."""
+    def lire(cmd: list[str]) -> tuple[int, str]:
+        res = runner.run(cmd, env=gh_env)
+        return res.returncode, res.stdout or ""
+    return lire
+
+
+def lot_reason(runner: Runner, head: str, gh_env: dict[str, str]) -> str | None:
+    """Etape 3ter (#25510) : une suite lourde SAUTEE attend le verdict du lot.
+
+    Interrupteur eteint : rien n'est lu a la tete, l'evaluation est celle
+    d'avant le lot. Interrupteur illisible : les jambes tranchent -- celles qui
+    ont tourne passent, une suite sautee attend. Seule une lecture reussie est
+    memorisee.
+    """
+    global _LOT_EN_SERVICE
+    lire = _lot_reader(runner, gh_env)
+    if _LOT_EN_SERVICE is None:
+        _set_cmd_timeout(runner, LOT_SWITCH_TIMEOUT_S)
+        try:
+            _LOT_EN_SERVICE = lot_reel.interrupteur(lire)
+        finally:
+            _set_cmd_timeout(runner, None)
+    if _LOT_EN_SERVICE is False:
+        return None
+    return lot_reel.porte_de_merge(lire, head)
+
+
 def _read_open_claims(runner: Runner) -> tuple[int, str]:
     """Lit les revendications d'ordinal des PRs ouvertes -- UNE fois par passe.
 
@@ -4008,6 +4048,17 @@ def unstable_state_reason(
                  or "no-verdict")
         return (f"mergeable-state:unstable:{GATE_CHECK_NAME}:{state}", "")
 
+    # #25510 : une jambe lourde annulee n'a rien mesure. Quand un lot a joue la
+    # meme suite a cette tete, son verdict la remplace, comme dans le `PR gate`
+    # (`matrix_legs.sans_jambes_jugees_par_le_lot`). Le statut n'est lu que
+    # pour une PR que cette annulation ferait refuser.
+    par_le_lot = {
+        name for name, leg in latest_done.items()
+        if est_du_lot(name) and leg["conclusion"] in pr_gate.CONCLUSION_UNCONCLUDED
+    }
+    if par_le_lot and lot_reel.statut_du_lot(_lot_reader(runner, gh_env), head) != "success":
+        par_le_lot = set()
+
     jobs = advisory_jobs()
     advisory_count = 0
     # #28131 (voie L1) : le garde de perimetre heberge est en file, le merge
@@ -4033,7 +4084,7 @@ def unstable_state_reason(
                     verdict.detail,
                 )
             return (f"mergeable-state:unstable:{name}:no-completed-leg", "")
-        if done.get("conclusion") not in CHECK_GREEN:
+        if done.get("conclusion") not in CHECK_GREEN and name not in par_le_lot:
             return (
                 f"mergeable-state:unstable:{name}:{done.get('conclusion')}",
                 "",
@@ -4054,7 +4105,8 @@ def unstable_state_reason(
     return (
         None,
         f"unstable-accepted:{advisory_count + superseded} advisory/cancelled-superseded"
-        + (f"+{local_perimeter} perimeter-local" if local_perimeter else ""),
+        + (f"+{local_perimeter} perimeter-local" if local_perimeter else "")
+        + (f"+{len(par_le_lot)} par-le-lot" if par_le_lot else ""),
     )
 
 
@@ -4452,10 +4504,7 @@ def evaluate_pr(
         if pre_live_head != view_head:
             return skip("head-moved", stack_state, stack_inc)
         # 3ter. suite lourde sautee sur la PR : le verdict du lot la remplace.
-        reason = lot_reel.porte_de_merge(
-            lambda cmd: ((res := runner.run(cmd, env=gh_env)).returncode, res.stdout or ""),
-            view_head,
-        )
+        reason = lot_reason(runner, view_head, gh_env)
         if reason is not None:
             return skip(reason, stack_state, stack_inc)
     # 4. organe B.0 (re-verification reelle).
@@ -4954,6 +5003,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # precedente : l'etat des PRs ouvertes a pu changer entre les deux
     # (#29987).
     reset_open_claims_cache()
+    reset_lot_switch_cache()
     journal_path = (
         args.journal if args.journal is not None else default_journal_path()
     )
