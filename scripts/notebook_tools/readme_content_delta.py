@@ -312,7 +312,8 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
                 newline="\n") as handle:
             pattern_file = Path(handle.name)
             handle.write("\n".join(patterns) + "\n")
-        args = ["git", "-C", str(repo), "grep", "-n", "-F", "-i",
+        args = ["git", "-c", "core.quotePath=false", "-C", str(repo), "grep",
+                "-n", "-F", "-i",
                 "-f", str(pattern_file), head_ref, "--", ".",
                 f":(exclude){source_path}"]
         try:
@@ -441,16 +442,31 @@ def _first_parent(repo: Path, ref: str) -> str:
     return parts[1]
 
 
+def _sha_of(repo: Path, ref: str) -> str:
+    """SHA mesure de `ref` (revision de commit), ou InputError."""
+    out = _git(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    sha = out.stdout.strip()
+    if out.returncode != 0 or not sha:
+        raise InputError(f"revision de {ref} illisible")
+    return sha
+
+
 def resolve_revisions(repo: Path, *, pr: int | None, commit: str | None,
                       base: str | None, head: str | None) -> tuple[str, str]:
     """(base, head) a comparer, ou InputError."""
     if pr is not None:
         head_ref = f"refs/pull/{pr}/head"
-        if not _ref_resolves(repo, head_ref):
-            fetched = _git(repo, "fetch", "--quiet", "origin",
-                           f"+pull/{pr}/head:{head_ref}")
-            if fetched.returncode != 0 or not _ref_resolves(repo, head_ref):
+        # Le fetch est TOUJOURS refait : la ref locale peut dater du passage
+        # precedent, et le push de l'auteur ne l'a pas mise a jour. On ne
+        # rabat sur la ref locale qu'en cas d'echec du fetch, en le disant.
+        fetched = _git(repo, "fetch", "--quiet", "origin",
+                       f"+pull/{pr}/head:{head_ref}")
+        if fetched.returncode != 0 or not _ref_resolves(repo, head_ref):
+            if not _ref_resolves(repo, head_ref):
                 raise InputError(f"tete de PR #{pr} introuvable (fetch echoue)")
+            print(f"[AVERTISSEMENT] fetch de pull/{pr}/head en echec "
+                  f"(code {fetched.returncode}) : mesure sur la ref locale "
+                  f"{head_ref}, qui peut etre perimee", file=sys.stderr)
         if _ref_resolves(repo, "origin/main"):
             mb = _git(repo, "merge-base", head_ref, "origin/main")
             if mb.returncode == 0 and mb.stdout.strip():
@@ -575,14 +591,18 @@ def main(argv: list[str] | None = None) -> int:
         base, head = resolve_revisions(
             repo, pr=args.pr, commit=args.commit, base=args.base, head=args.head)
         result = analyze(repo, base, head)
+        # Le SHA mesure est affiche : la ref seule ne dit pas quel commit a
+        # ete lu (la ref locale peut dater du passage precedent).
+        result["base_sha"] = _sha_of(repo, base)
+        result["head_sha"] = _sha_of(repo, head)
     except InputError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"[BASE] {result['base']}")
-        print(f"[HEAD] {result['head']}")
+        print(f"[BASE] {result['base']} ({result['base_sha'][:12]})")
+        print(f"[HEAD] {result['head']} ({result['head_sha'][:12]})")
         for readme in result["readmes"]:
             print(f"\n[README] {readme['chemin']} "
                   f"(retires: {len(readme['elements_retires'])}, "

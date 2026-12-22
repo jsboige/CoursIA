@@ -380,3 +380,35 @@ def test_search_items_leve_input_error_si_git_grep_echoue(tmp_path):
     item = mod.Item("titre", "Doc", "1:doc", "doc")
     with pytest.raises(mod.InputError):
         mod.search_items(repo, "refs/inconnue/head", [item], "README.md")
+
+
+def test_e2e_pr_refraichit_la_ref_apres_un_second_push(tmp_path):
+    """Un second push de l'auteur doit etre vu : la ref locale est
+    refaite a chaque passage (relecture myia-ai-01 du 2026-12-22)."""
+    source = _init_repo(tmp_path)
+    _commit(source, {"README.md": _read("perte_exercices_base.md")}, "base")
+    remote = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)],
+                   check=True)
+    _git(source, "remote", "add", "origin", str(remote))
+    _git(source, "push", "-q", "origin", "main:refs/heads/main")
+    _commit(source, {"README.md": _read("perte_exercices_head.md")}, "reecriture")
+    _git(source, "push", "-q", "origin", "HEAD:refs/pull/42/head")
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(remote), str(clone)], check=True)
+
+    premier = _run_organ(clone, "--pr", "42")
+    assert premier.returncode == 1, premier.stdout + premier.stderr
+    assert "PERDU [titre_exercice] Exercice 1" in premier.stdout
+
+    # L'auteur restaure le titre et pousse ; le passage suivant doit lire la
+    # NOUVELLE tete, pas l'ancienne ref locale.
+    _commit(source, {"README.md": _read("perte_exercices_base.md")}, "restauration")
+    _git(source, "push", "-q", "origin", "HEAD:refs/pull/42/head")
+    nouveau = _git(source, "rev-parse", "HEAD")
+
+    second = _run_organ(clone, "--pr", "42")
+    assert second.returncode == 0, second.stdout + second.stderr
+    assert "PERDU [titre_exercice]" not in second.stdout
+    # Le SHA mesure est affiche : on sait quel commit a ete lu.
+    assert nouveau[:12] in second.stdout
