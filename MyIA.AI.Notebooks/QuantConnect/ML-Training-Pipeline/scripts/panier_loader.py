@@ -369,12 +369,17 @@ def load_panier_returns(
     end: str | None = None,
     panier_dir: Path | None = None,
     auto_fetch: bool = False,
+    calendar: str = "union",
 ) -> pd.DataFrame:
     """Load aligned daily returns for panier symbols.
 
-    Returns DataFrame of pct_change() values, dropping the first row.
+    The last known close is carried forward before computing returns: an asset
+    that is not quoted on a given day has a zero return that day, and its move
+    since the last quote lands on the next quoted day. Without it, pandas 3
+    leaves a NaN after each closing and every Monday is dropped. Rows before the
+    first return of the youngest asset are dropped.
 
-    auto_fetch: propagated to load_panier_closes().
+    auto_fetch, calendar: propagated to load_panier_closes().
     """
     closes = load_panier_closes(
         group=group,
@@ -382,8 +387,9 @@ def load_panier_returns(
         end=end,
         panier_dir=panier_dir,
         auto_fetch=auto_fetch,
+        calendar=calendar,
     )
-    return closes.pct_change().dropna()
+    return closes.ffill().pct_change().dropna()
 
 
 def validate_panier_integrity(panier_dir: Path | None = None) -> dict:
@@ -447,7 +453,9 @@ def compute_cross_asset_features(
     Parameters
     ----------
     closes : DataFrame
-        Aligned close prices from load_panier_closes().
+        Aligned close prices from load_panier_closes(calendar="trading"). A
+        panel with calendar gaps is refused: its windows would all be undefined
+        and the result silently empty.
     lookback : int
         Rolling window for feature computation.
 
@@ -455,6 +463,7 @@ def compute_cross_asset_features(
     -------
     DataFrame with cross-asset features, indexed by Date.
     """
+    require_gapless_window(closes, lookback)
     features = pd.DataFrame(index=closes.index)
 
     # Returns

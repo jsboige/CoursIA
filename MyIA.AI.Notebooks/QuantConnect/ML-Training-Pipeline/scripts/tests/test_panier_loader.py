@@ -218,3 +218,23 @@ class TestTradingCalendar:
             run_tsmom_single_lookback(closes, 63, [0])
         with pytest.raises(ValueError, match="calendar='trading'"):
             run_cross_sectional(closes, 63, 2, [0])
+
+    def test_returns_keep_every_date(self, panier_dir):
+        closes = load_panier_closes(panier_dir=panier_dir)
+        returns = load_panier_returns(panier_dir=panier_dir)
+        youngest = max(closes[s].first_valid_index() for s in closes.columns)
+        assert returns.index.equals(closes.index[closes.index > youngest])
+        assert (returns.index.dayofweek == 0).any()
+        # The compounded returns give back the last price.
+        last = closes.loc[youngest:].ffill()
+        np.testing.assert_allclose((1 + returns).prod(), last.iloc[-1] / last.iloc[0])
+
+    def test_returns_accept_trading_calendar(self, panier_dir):
+        returns = load_panier_returns(panier_dir=panier_dir, calendar="trading")
+        assert (returns.index.dayofweek < 5).all()
+
+    def test_cross_asset_features_need_trading_calendar(self, panier_dir):
+        with pytest.raises(ValueError, match="calendar='trading'"):
+            compute_cross_asset_features(load_panier_closes(panier_dir=panier_dir))
+        closes = load_panier_closes(panier_dir=panier_dir, calendar="trading")
+        assert len(compute_cross_asset_features(closes)) > 200
