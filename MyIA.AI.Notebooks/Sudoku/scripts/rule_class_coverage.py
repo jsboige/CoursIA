@@ -50,8 +50,10 @@ Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze reg
 gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
 justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
 les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
-cinq chaines et deux rectangles d'unicite ; ils restent hors de ce compte par
-perimetre, pas par preuve.
+cinq chaines d'avant la fusion de main et deux rectangles d'unicite ; ils
+restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring``,
+declaree ``chaine`` par #33355 sur main, n'a aucun theoreme de lac : elle sort
+du compte par absence de preuve, ce qui porte les chaines hors lac a six.
 ``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
 regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
 partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
@@ -168,11 +170,13 @@ CUMS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 # qui la justifie. Les deux singles : ``Sudoku/Singles.lean`` ; les cinq fournees de
 # T5 : ensembles nus (``NakedSets.lean``), ensembles caches (``HiddenSets.lean``),
 # candidats verrouilles (``LockedCandidates.lean``), poissons (``Fish.lean``), ailes
-# (``Wings.lean``). Le lac prouve aussi les cinq chaines (``Chains.lean``) et deux
-# rectangles d'unicite (``Rectangles.lean``) : ils restent hors de ce compte par
-# perimetre, pas par preuve. Les tests verifient que chaque theoreme nomme existe
-# bien dans les sources du lac : une regle du solveur qui perd sa preuve fait
-# echouer le test.
+# (``Wings.lean``). Le lac prouve aussi cinq chaines (``Chains.lean``) et deux
+# rectangles d'unicite (``Rectangles.lean``) : elles restent hors de ce compte par
+# perimetre, pas par preuve. La sixieme chaine du solveur, ``xor_coloring``
+# (declaree ``chaine`` par #33355), n'a aucun theoreme dans le lac : elle est hors
+# du compte par absence de preuve, ce que le test d'ecart d'ensemble verifie. Les
+# tests verifient aussi que chaque theoreme nomme existe bien dans les sources du
+# lac : une regle du solveur qui perd sa preuve fait echouer le test.
 LAKE_THEOREMS: Dict[str, str] = {
     "naked_single": "naked_single_justified",
     "hidden_single": "hidden_single_justified",
