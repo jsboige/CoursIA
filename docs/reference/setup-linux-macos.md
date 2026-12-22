@@ -35,6 +35,32 @@ jupyter kernelspec list | grep ".net"   # .net-csharp, .net-fsharp
 
 La version canon **1.0.712001** s'applique cross-OS ([décision #18766](https://github.com/jsboige/CoursIA/issues/18766), [kernels-runtime.md](kernels-runtime.md)). Ce build tourne sur .NET 10 (`tools/net10.0` dans le paquet de l'outil) : le canal 10.0 installé ci-dessus est donc nécessaire, pas seulement pour `dotnet restore`. La casse de `#!import` autrefois constatée sur une machine sous ce build n'a été reproduite nulle part ailleurs, ni sous Linux (Ubuntu 24.04, `#!import` exécuté sous les deux versions, [#17654](https://github.com/jsboige/CoursIA/issues/17654)).
 
+**Bibliothèques natives des paquets NuGet.** Une partie des paquets appelle du code compilé, livré par système et par processeur. Pour la plupart des carnets C#, rien n'est à installer : le paquet apporte ce qu'il faut, ou un chargeur du dépôt retrouve la bibliothèque dans un Python de la machine (`Z3NativeLoader.cs`, `PythonNetLoader.cs`). Restent ceux-ci :
+
+| Carnet | Paquet | Linux x64 (Ubuntu 24.04) | macOS |
+|---|---|---|---|
+| ML-05 | `Microsoft.ML.TimeSeries` (`ForecastBySsa`) | `sudo apt install libomp-dev` | Apple Silicon : pas pris en charge, suivre le jumeau Python ; Intel : non vérifié |
+| ML-03, exercice 5 de ML-10 | `LightGBM`, amené par `Microsoft.ML.AutoML` | `sudo apt install libgomp1` | Apple Silicon : pas de version, suivre le jumeau Python ; Intel : `brew install libomp` |
+| App-09 | `Emgu.CV` | commande ci-dessous | macOS 15 au moins ; Intel : `brew install libavif` en plus |
+| ceux qui appellent Python (`PythonNetLoader.cs`) | `pythonnet` | avec le Python du système : `sudo apt install libpython3.12` ; avec Conda ou uv : rien | rien |
+| ceux qui chargent `TorchSharp-cpu` 0.107.0 | `TorchSharp` | rien | Apple Silicon : macOS 15 au moins ; Intel : pas de version |
+
+Pour App-09, la bibliothèque d'Emgu CV est compilée pour Ubuntu 24.04 et s'appuie sur FFmpeg, GStreamer, GTK et GeoTIFF :
+
+```bash
+sudo apt install libgeotiff5 liblapack3 libopenjp2-7 libgstreamer-plugins-base1.0-0 libavformat60 libswscale7 libgtk-3-0t64
+```
+
+Quand il manque une dépendance, .NET annonce `Unable to load shared library` et désigne la bibliothèque du paquet, qui est pourtant bien là. `ldd` nomme la vraie absente :
+
+```bash
+ldd ~/.nuget/packages/emgu.cv.runtime.mini.ubuntu-x64/4.12.0.5764/runtimes/ubuntu-x64/native/libcvextern.so | grep 'not found'
+```
+
+Sous Linux ARM64, les deux paquets ML.NET et `TorchSharp` n'ont pas de version ; Emgu CV en a une (`Emgu.CV.runtime.mini.debian-arm64`), que le carnet ne charge pas. La colonne Linux a été mesurée sous Ubuntu 24.04 en exécutant ces carnets ; la colonne macOS se lit dans les bibliothèques des paquets (processeur, version minimale, dépendances), aucun Mac n'a servi à la vérifier.
+
+Le Python d'Ubuntu et de Debian fonctionne sans sa bibliothèque partagée : ni `python3` ni `python3-venv` ne l'installent, un environnement virtuel non plus. Le numéro de `libpython3.12` est celui que donne `python3 --version`.
+
 ## Python 3.10+ + Conda
 
 ```bash
@@ -60,8 +86,8 @@ Le noyau est **evcxr**, version épinglée 0.22.0 ; il s'enregistre sous le nom 
 sudo apt install build-essential      # Linux (Debian/Ubuntu)
 xcode-select --install                # macOS
 
-# Toolchain Rust, puis le composant dont evcxr a besoin
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+# Toolchain Rust (version de la flotte), puis le composant dont evcxr a besoin
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.100.0
 . "$HOME/.cargo/env"
 rustup component add rust-src
 
@@ -88,6 +114,7 @@ evcxr_jupyter --install
 | `highs` | `sudo apt install cmake libclang-dev` ; la première compilation prend environ 4 minutes |
 | `cp_sat` | OR-Tools C++ 9.15 et deux variables, voir ci-dessous |
 | `plotters` sans `default-features = false` | `sudo apt install pkg-config libfontconfig1-dev` |
+| `j4rs` (Tweety en Rust) | `sudo apt install openjdk-21-jdk`, puis `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` : `java` dans le `PATH` ne suffit pas. Les archives de Tweety se posent par `python MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/download_tweety_tools.py --jars`, depuis la racine du dépôt |
 
 Sans la bibliothèque Z3, evcxr n'affiche que `linking with cc failed`, sans la nommer. Le paquet `libz3-dev` d'Ubuntu 24.04 fournit Z3 4.8.12, plus ancien que le minimum annoncé par la crate (4.13.3) : les carnets s'exécutent, mais certains rendent une autre solution que celle qui est publiée. L'archive de Z3 5.3.3, la version de la plupart des sorties publiées, évite cet écart. Lancer Jupyter ou l'outil d'exécution depuis le terminal où ces variables sont posées :
 
@@ -106,7 +133,7 @@ export ORTOOLS_PREFIX="$HOME/.local/opt/ortools"
 export LD_LIBRARY_PATH="$ORTOOLS_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
 
-Mesuré sous Ubuntu 24.04 : installation du noyau par les deux voies, les huit carnets qui utilisent Z3 sans option, un carnet HiGHS, deux carnets OR-Tools. Le téléchargement de `gh-release` n'a pas pu être vérifié (l'accès réseau de la machine de mesure le refusait), et rien n'a été mesuré sur Mac, où `brew install z3` et `brew install or-tools` fournissent les bibliothèques.
+Mesuré sous Ubuntu 24.04 : installation du noyau par les deux voies, les huit carnets qui utilisent Z3 sans option, un carnet HiGHS, deux carnets OR-Tools, le carnet `j4rs`. Le téléchargement de `gh-release` n'a pas pu être vérifié (l'accès réseau de la machine de mesure le refusait), et rien n'a été mesuré sur Mac, où `brew install z3` et `brew install or-tools` fournissent les bibliothèques.
 
 Papermill ne sait pas passer de paramètres à un carnet Rust ; le détail (commandes `:dep`, `:cache`, `:sccache`, pièges d'evcxr) est dans [kernels-runtime.md](kernels-runtime.md#rust-notebooks-rust-via-evcxr).
 
@@ -179,8 +206,10 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook.ipynb> --kerne
 # 2. Créer un environnement et l'enregistrer sous le nom que le carnet déclare.
 python3 -m venv ~/venvs/<nom>
 ~/venvs/<nom>/bin/python -m pip install ipykernel -r <requirements.txt de la série>
-~/venvs/<nom>/bin/python -m ipykernel install --user --name <nom>
+python scripts/notebook_tools/register_python_kernelspec.py <nom> ~/venvs/<nom>/bin/python
 ```
+
+L'enregistrement refuse un interpréteur placé dans un dossier temporaire et sauvegarde la définition qu'il remplace.
 
 **Noyaux Lean d'une machine** (`lean4-wsl-perc`, `lean4-wsl-linear`, `lean4-wsl-conway`, `lean4-wsl-groth16200`) : ils désignent le noyau `lean4-wsl` attaché à un projet Lean. Ailleurs, nommer les deux dans la commande ; le projet se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) :
 
