@@ -4319,7 +4319,7 @@ La troisième section aborde ce que la théorie de l'information a de plus incon
 la complexité de Kolmogorov n'est **pas calculable**. On ne peut donc pas la mesurer ; on
 mesure ce qui en tient lieu, l'écart entre compresseurs, et on regarde honnêtement ce que cet
 écart vaut.",,,,,,,,c41736e939dedba6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_01,code,fr,9ae0c243ae5747ac,"import bz2
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_01,code,fr,df5dc7e8744bea90,"import bz2
 import hashlib
 import lzma
 import math
@@ -4331,7 +4331,7 @@ import matplotlib.pyplot as plt
 
 plt.rcParams[""figure.figsize""] = (9, 3.6)
 
-CORPUS = Path(""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
+CORPUS = Path(""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
 EXTRAIT = CORPUS.read_bytes()[:131072]   # 128 Kio, le même extrait déterministe que 01/02/03
 TRANCHE = EXTRAIT[:16384]                # 16 Kio, le banc de ce carnet
 
@@ -4340,7 +4340,7 @@ print(f""Extrait : {len(EXTRAIT)} octets - SHA-256 {hashlib.sha256(EXTRAIT).hexd
 print(f""Tranche : {len(TRANCHE)} octets"")
 compte = Counter(TRANCHE)
 print(f""Alphabet observe : {len(compte)} symboles distincts, entropie H0 = ""
-      f""{-sum(c/len(TRANCHE)*math.log2(c/len(TRANCHE)) for c in compte.values()):.3f} bits/octet"")",,,,,,,,9ae0c243ae5747ac,,,,,,,,,,,,,,,
+      f""{-sum(c/len(TRANCHE)*math.log2(c/len(TRANCHE)) for c in compte.values()):.3f} bits/octet"")",,,,,,,,df5dc7e8744bea90,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_02,markdown,fr,0775caf9e569fbc8,"### Lecture.
 
 Le corpus est en français : l'alphabet observé est bien plus petit que 256, et l'entropie
@@ -4367,36 +4367,52 @@ probabilité est un multiple de $2^{-b}$. Alors :
 - $L(D\mid H) = -\sum_i c_i \log_2 p_i$ bits, où les $c_i$ sont les effectifs observés.
 
 Le paramètre `b` est un vrai choix de conception, et c'est lui que le MDL arbitre.",,,,,,,,a10d4b6a9c839bda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_04,code,fr,4b0da49e6a09b4cb,"def cout_modele(k, b):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_04,code,fr,5a54a8e194109711,"# Coût de description (L(H)) et coût d'encodage des données (L(D|H)) pour un
+# modèle de probabilités quantifié sur b bits : le critère MDL retient le b
+# qui minimise le total des deux termes.
+def cout_modele(k, b):
     """"""Longueur de la description du modèle quantifié : k, puis k-1 probabilités à b bits.""""""
+    # k est codé sur 8 bits, puis chacune des k-1 probabilités sur b bits.
     return 8 + (k - 1) * b
 
 
 def cout_donnees(compte, b):
     """"""Longueur d'encodage des données sous le modèle quantifié à b bits.""""""
+    # Fréquences observées, puis version quantifiée sur b bits de chaque fréquence.
     n = sum(compte.values())
     p = {s: c / n for s, c in compte.items()}
     q = {s: max(2 ** -b, round(v * 2 ** b) / 2 ** b) for s, v in p.items()}
+    # Les fréquences quantifiées sont renormalisées pour sommer à 1.
     total = sum(q.values())
     q = {s: v / total for s, v in q.items()}
+    # Longueur codée = -sum c log2 q(s) : chaque symbole coûte -log2 q(s) bits.
     return -sum(c * math.log2(q[s]) for s, c in compte.items())
 
 
+# Balayage de b sur 20 valeurs : on retient (b, L(H), L(D|H), total).
 LIGNES = []
 for b in range(1, 21):
     lh = cout_modele(len(compte), b)
     ld = cout_donnees(compte, b)
     LIGNES.append((b, lh, ld, lh + ld))
 
+# Tableau comparatif : le total minimal est marqué par ""<- minimum"".
 print(f""{'b (bits)':>8} {'L(H)':>9} {'L(D|H)':>10} {'total':>10}"")
 for b, lh, ld, tot in LIGNES:
     marque = ""  <- minimum"" if tot == min(x[3] for x in LIGNES) else """"
     print(f""{b:>8} {lh:>9.1f} {ld:>10.1f} {tot:>10.1f}{marque}"")
 
+# Le critère MDL choisit le b qui minimise le total (ligne marquée ci-dessus).
 b_opt, _, _, l_min = min(LIGNES, key=lambda x: x[3])
 print(f""\nPrecision optimale au sens MDL : b* = {b_opt} bits, total {l_min:.1f} bits ""
-      f""= {l_min / 8:.1f} octets pour {len(TRANCHE)} octets de donnees"")",,,,,,,,4b0da49e6a09b4cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_05,markdown,fr,3e21f754d7645b39,"### Lecture.
+      f""= {l_min / 8:.1f} octets pour {len(TRANCHE)} octets de donnees"")
+# Comparaison marginale entre b = 11 et b = 12 : un bit de plus coûte 80 bits
+# de description mais ne fait gagner qu'environ 71 bits sur les données.
+lh11, ld11 = LIGNES[10][1], LIGNES[10][2]
+lh12, ld12 = LIGNES[11][1], LIGNES[11][2]
+print(f""Comparaison marginale 11 -> 12 : L(H) {lh12 - lh11:+.1f} bits, ""
+      f""L(D|H) {ld12 - ld11:+.2f} bits, total {(lh12 + ld12) - (lh11 + ld11):+.2f} bits"")",,,,,,,,5a54a8e194109711,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_05,markdown,fr,a8b51f0266cc76f0,"### Lecture.
 
 La colonne `L(D|H)` ne décroît pas régulièrement : elle **plafonne** d'abord, puis chute. Le
 plateau des petites précisions a une cause précise et vérifiable : le plancher de
@@ -4411,9 +4427,20 @@ un **minimum intérieur** — et c'est tout le principe MDL : ni la vraisemblanc
 (`b` infini, modèle qu'on ne peut pas transmettre) ni la simplicité maximale (`b = 1`,
 modèle grossier) ne sont le bon choix.
 
+Deux notions voisines se lisent sur ce tableau et répondent à des questions différentes. Le
+**minimum global sur la grille** (`b` de 1 à 20) est le plus petit total de la colonne
+`total` : il tombe à `b* = 11`, avec 75 865,1 bits. La **comparaison marginale** confronte
+deux précisions voisines, `b` et `b+1` : de 11 à 12, `L(D|H)` économise 70,84 bits
+(74 977,1 → 74 906,2) pendant que `L(H)` coûte 80 bits de plus (888 → 968), si bien que le
+total monte de 9,16 bits (75 865,1 → 75 874,2). C'est ce bilan marginal qui arrête le
+minimum à `b = 11` : le gain sur les données devient plus petit que les `k-1 = 80` bits que
+coûte un cran de précision. Le **gel** de `L(D|H)` est un troisième fait, distinct des deux
+autres : le coût des données se stabilise à `b = 14` (74 881,4), quand la quantification
+devient exacte — soit après le minimum, qu'il ne décide donc pas.
+
 Notez l'échelle : le modèle coûte quelques centaines de bits, l'encodage des données en coûte
 des dizaines de milliers. La conclusion dépend donc fortement de `n` — c'est l'objet de la
-section suivante.",,,,,,,,3e21f754d7645b39,,,,,,,,,,,,,,,
+section suivante.",,,,,,,,a8b51f0266cc76f0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_06,markdown,fr,9a1131aee7bff5b1,"## 2. Le coût du modèle se paie d'autant moins que les données sont longues
 
 Si `b*` minimise $L(H) + L(D\mid H)$ et que $L(H)$ croît de $(k-1)$ par bit de précision,
@@ -4602,25 +4629,35 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kol
 
 # TODO etudiant : calculer b* pour k = 8, 32, 128, 256 et afficher k -> b*.
 resultat_exercice_1 = None",,,,,,,,4d4ac41fe28f6abb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_14,markdown,fr,ecca70d09477efe2,"## Exercice 2 — Le MDL contre la vraisemblance
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_14,markdown,fr,7062ae52bcee7efb,"## Exercice 2 — Le MDL contre la vraisemblance
 
-La vraisemblance d'un modèle ne croît pas indéfiniment : à partir de la précision
-`b = log2(n)`, la quantification devient exacte et le coût d'encodage des données **gèle** —
-sur `n = 8192`, un modèle à `b = 20` bits n'explique donc pas mieux les données
-d'entraînement qu'un modèle à `b = 13` bits, alors qu'il coûte davantage à décrire. C'est ce
-gel, et non une préférence pour le modèle simple, qui rend le meilleur `b` intérieur.
-Montrez ensuite le phénomène de **sur-apprentissage MDL** : tirez un second échantillon
-du même alphabet (`tirage_zipf`, graine différente), et calculez pour chaque `b` le coût
-d'encodage de l'échantillon **de test** sous le modèle quantifié appris sur l'échantillon
-**d'entraînement**. Tracez les deux courbes (entraînement, test) et repérez le `b` où elles
-divergent.",,,,,,,,ecca70d09477efe2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_15,code,fr,fc0bf807e0b025ca,"rng_ex = random.Random(7)
+La cellule de code suivante tire **deux échantillons successifs** de `n = 8192` valeurs sur
+`k = 64` symboles (loi de Zipf) avec un seul générateur initialisé à la graine `7`
+(`rng_ex = random.Random(7)`, puis deux appels à `tirage_zipf`) : `train` d'abord, `test`
+ensuite. Les deux tirages diffèrent, mais ils ne sont pas de graines différentes.
+
+Distinguez deux coûts qui répondent à des questions différentes : la **vraisemblance** des
+données sous un modèle quantifié à `b` bits, `L(D|H)`, et le **coût de description** de ce
+modèle, `L(H) = 8 + (k-1) * b`. Sur `n = 8192`, la quantification devient exacte à
+`b = log2(8192) = 13` et `L(D|H)` **gèle** : un modèle à `b = 20` n'explique pas mieux les
+données d'entraînement qu'un modèle à `b = 13`, alors qu'il coûte davantage à décrire. Ce gel
+n'est pas ce qui fixe le meilleur `b` : sur la grille `b = 1` à `20`, le
+**minimum global sur la grille** est le `b` qui minimise le total `L(H) + L(D|H)`, et la
+**comparaison marginale** de `b` à `b+1` dit si un cran de précision se paie — un cran coûte `k-1 = 63` bits de modèle
+et n'est rentable que si `L(D|H)` baisse de plus de 63 bits.
+
+Pour chaque `b` de la grille 1 à 20, apprenez le modèle quantifié sur `train` et calculez le
+coût d'encodage de `test` sous ce même modèle ; tracez les deux courbes (entraînement, test)
+et repérez le `b` où elles divergent. C'est le comportement **hors échantillon** : le coût de
+test se mesure sous le modèle appris sur l'entraînement. La grille va jusqu'à 20 pour couvrir
+le gel du coût des données entre 13 et 20.",,,,,,,,7062ae52bcee7efb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_15,code,fr,762f35447c193086,"rng_ex = random.Random(7)
 train = tirage_zipf(8192, 64, rng_ex)
 test = tirage_zipf(8192, 64, rng_ex)
 
-# TODO etudiant : pour b de 1 a 12, apprendre le modele quantifie sur `train`,
+# TODO etudiant : pour b de 1 a 20, apprendre le modele quantifie sur `train`,
 # puis encoder `test` sous ce modele ; tracer les deux courbes et conclure.
-resultat_exercice_2 = None",,,,,,,,fc0bf807e0b025ca,,,,,,,,,,,,,,,
+resultat_exercice_2 = None",,,,,,,,762f35447c193086,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_16,markdown,fr,b2923d13e83b0d98,"## Exercice 3 — Ce que l'accord des compresseurs ne prouve pas
 
 La troisième section établit que `pi` et des chiffres tirés uniformément sortent à la même
@@ -4634,11 +4671,11 @@ complexité de la chaîne, ou seulement la difficulté que **ce** compresseur a 
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_17,code,fr,c1c0d4689a141ec7,"# TODO etudiant : construire la chaine transformee, mesurer avec `longueurs`,
 # comparer aux cas de la section 3, et repondre avec les chiffres.
 resultat_exercice_3 = None",,,,,,,,c1c0d4689a141ec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,7731d56c79985e67,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,cb638fcb76ff6295,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
-| Le MDL arbitre par la **somme** | `b*` intérieur, `L(H)` croissant, `L(D\|H)` en plateau puis en chute |
+| Le MDL arbitre par la **somme** | minimum global sur la grille 1–20 à `b* = 11` ; comparaison marginale de 11 à 12 : `L(H)` +80 bits pour `L(D\|H)` −70,84 bits, total +9,16 bits |
 | Le coût du modèle s'amortit avec `n` | `b*` croît avec la taille du bloc ; pente mesurée comparée à `0,5 log2(n)` |
 | `K(x)` n'est pas calculable | `pi` et des chiffres uniformes sortent à la même taille, à `K` radicalement différent |
 
@@ -4657,9 +4694,11 @@ compresseurs pour une mesure.
 
 Parce que la somme $L(H) + L(D|H)$ oppose deux termes : $L(H)$ croît
 linéairement avec $b$ (80 bits par cran de précision ici — soit $k-1$ sur les 81 symboles
-du corpus) pendant que
-$L(D|H)$ chute — le minimum est entre les deux (section 1 ; à
-$n = 16\,384$, $b^* = 11$).
+du corpus) pendant que $L(D|H)$ chute de moins en moins vite. Le
+**minimum global sur la grille** 1–20 est à $b^* = 11$ (total 75 865,1 bits, à $n = 16\,384$) ;
+la **comparaison marginale** de 11 à 12 le montre : $L(D|H)$ économise 70,84 bits pendant que $L(H)$ coûte
+80 bits de plus, soit 9,16 bits de plus au total. Le gel de $L(D|H)$ à $b = 14$ vient après
+le minimum et ne le décide pas (section 1, exercice 2).
 
 </details>
 
@@ -4702,8 +4741,7 @@ comme prérequis. Pour prolonger :
   où apprendre se lit comme compresser (pli de Thom, norme ‖w‖²) — le pont
   annoncé en tête de ce carnet.
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
-  (1978), citée en tête — le principe des deux parties posé à l'origine.
-",,,,,,,,7731d56c79985e67,,,,,,,,,,,,,,,
+  (1978), citée en tête — le principe des deux parties posé à l'origine.",,,,,,,,cb638fcb76ff6295,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,9d7d55e6,markdown,fr,ed26120de94004c5,"# Compression-01b — Kraft et McMillan en Lean 4 : le carnet compagnon du lake
 
 Ce carnet est le **compagnon exécutable** du lake `Compression_lean` (EPIC #18706, décision D4) : il importe les modules `PrefixCodes`, `Decode` et `McMillan` **réels** du lake et les fait travailler — aucune définition n'est recopiée, ce que vous voyez exécuter est le livrable formel lui-même.
@@ -12669,14 +12707,14 @@ la complexité de Kolmogorov n'est **pas calculable**. On ne peut donc pas la me
 mesure ce qui en tient lieu, l'écart entre compresseurs, et on regarde honnêtement ce que cet
 écart vaut.
 ",,,,,,,,31c6280889ba9230,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-001,code,fr,04f9be83a155efd4,"using System;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-001,code,fr,898232a11a65a81e,"using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Globalization;
 
-string CORPUS = ""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"";
+string CORPUS = ""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"";
 byte[] EXTRAIT = File.ReadAllBytes(CORPUS).Take(131072).ToArray();   // 128 Kio, le même extrait déterministe que 01/02/03
 byte[] TRANCHE = EXTRAIT.Take(16384).ToArray();                    // 16 Kio, le banc de ce carnet
 string shaExtrait = Convert.ToHexString(SHA256.HashData(EXTRAIT)).ToLowerInvariant();
@@ -12690,7 +12728,7 @@ Console.WriteLine($""Corpus  : {Path.GetFileName(CORPUS)}"");
 Console.WriteLine($""Extrait : {EXTRAIT.Length} octets - SHA-256 {shaExtrait.Substring(0,16)}"");
 Console.WriteLine($""Tranche : {TRANCHE.Length} octets"");
 Console.WriteLine($""Alphabet observe : {compte.Count} symboles distincts, entropie H0 = {H0.ToString(""F3"",CultureInfo.InvariantCulture)} bits/octet"");
-",,,,,,,,04f9be83a155efd4,,,,,,,,,,,,,,,
+",,,,,,,,898232a11a65a81e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-002,markdown,fr,0775caf9e569fbc8,"### Lecture.
 
 Le corpus est en français : l'alphabet observé est bien plus petit que 256, et l'entropie
@@ -12719,7 +12757,7 @@ probabilité est un multiple de $2^{-b}$. Alors :
 
 Le paramètre `b` est un vrai choix de conception, et c'est lui que le MDL arbitre.
 ",,,,,,,,a10d4b6a9c839bda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-004,code,fr,15adcdefcb8106b2,"public static class Mdl
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-004,code,fr,9fea7028502ad461,"public static class Mdl
 {
     public static double CoutModele(int k, int b) => 8 + (k - 1) * b;
 
@@ -12775,8 +12813,10 @@ foreach (var l in LIGNES)
 var optimum = LIGNES.OrderBy(x => x.total).First();
 Console.WriteLine();
 Console.WriteLine($""Precision optimale au sens MDL : b* = {optimum.b} bits, total {optimum.total.ToString(""F1"",CultureInfo.InvariantCulture)} bits = {(optimum.total/8).ToString(""F1"",CultureInfo.InvariantCulture)} octets pour {TRANCHE.Length} octets de donnees"");
-",,,,,,,,15adcdefcb8106b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-005,markdown,fr,61e7ae5083dcbf68,"### Lecture.
+var l11 = LIGNES.First(x => x.b == 11);
+var l12 = LIGNES.First(x => x.b == 12);
+Console.WriteLine($""Comparaison marginale 11 -> 12 : L(H) {(l12.lh - l11.lh).ToString(""+0.0;-0.0"",CultureInfo.InvariantCulture)} bits, L(D|H) {(l12.ld - l11.ld).ToString(""+0.00;-0.00"",CultureInfo.InvariantCulture)} bits, total {(l12.total - l11.total).ToString(""+0.00;-0.00"",CultureInfo.InvariantCulture)} bits"");",,,,,,,,9fea7028502ad461,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-005,markdown,fr,f24c020a13028eb7,"### Lecture.
 
 La colonne `L(D|H)` ne décroît pas régulièrement : elle **plafonne** d'abord, puis chute. Le
 plateau des petites précisions a une cause précise et vérifiable : le plancher de
@@ -12791,10 +12831,20 @@ un **minimum intérieur** — et c'est tout le principe MDL : ni la vraisemblanc
 (`b` infini, modèle qu'on ne peut pas transmettre) ni la simplicité maximale (`b = 1`,
 modèle grossier) ne sont le bon choix.
 
+Deux notions voisines se lisent sur ce tableau et répondent à des questions différentes. Le
+**minimum global sur la grille** (`b` de 1 à 20) est le plus petit total de la colonne
+`total` : il tombe à `b* = 11`, avec 75 865,1 bits. La **comparaison marginale** confronte
+deux précisions voisines, `b` et `b+1` : de 11 à 12, `L(D|H)` économise 70,84 bits
+(74 977,1 → 74 906,2) pendant que `L(H)` coûte 80 bits de plus (888 → 968), si bien que le
+total monte de 9,16 bits (75 865,1 → 75 874,2). C'est ce bilan marginal qui arrête le
+minimum à `b = 11` : le gain sur les données devient plus petit que les `k-1 = 80` bits que
+coûte un cran de précision. Le **gel** de `L(D|H)` est un troisième fait, distinct des deux
+autres : le coût des données se stabilise à `b = 14` (74 881,4), quand la quantification
+devient exacte — soit après le minimum, qu'il ne décide donc pas.
+
 Notez l'échelle : le modèle coûte quelques centaines de bits, l'encodage des données en coûte
 des dizaines de milliers. La conclusion dépend donc fortement de `n` — c'est l'objet de la
-section suivante.
-",,,,,,,,61e7ae5083dcbf68,,,,,,,,,,,,,,,
+section suivante.",,,,,,,,f24c020a13028eb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-006,markdown,fr,9a1131aee7bff5b1,"## 2. Le coût du modèle se paie d'autant moins que les données sont longues
 
 Si `b*` minimise $L(H) + L(D\mid H)$ et que $L(H)$ croît de $(k-1)$ par bit de précision,
@@ -13104,26 +13154,35 @@ var ex1 = BParAlphabet(16384, new[]{8, 32, 128, 256});
 if (ex1 == null) Console.WriteLine(""Exercice 1 à compléter"");
 else foreach (var kv in ex1) Console.WriteLine($""k={kv.Key} -> b*={kv.Value}"");
 ",,,,,,,,30acbd88fe3b2025,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-014,markdown,fr,731d8be1e31dbcf0,"## Exercice 2 — Le MDL contre la vraisemblance
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-014,markdown,fr,470beb9b7f757232,"## Exercice 2 — Le MDL contre la vraisemblance
 
-La vraisemblance d'un modèle ne croît pas indéfiniment : à partir de la précision
-`b = log2(n)`, la quantification devient exacte et le coût d'encodage des données **gèle** —
-sur `n = 8192`, un modèle à `b = 20` bits n'explique donc pas mieux les données
-d'entraînement qu'un modèle à `b = 13` bits, alors qu'il coûte davantage à décrire. C'est ce
-gel, et non une préférence pour le modèle simple, qui rend le meilleur `b` intérieur.
-Montrez ensuite le phénomène de **sur-apprentissage MDL** : tirez un second échantillon
-du même alphabet (`Zipf.Tirage`, graine différente), et calculez pour chaque `b` le coût
-d'encodage de l'échantillon **de test** sous le modèle quantifié appris sur l'échantillon
-**d'entraînement**. Tracez les deux courbes (entraînement, test) et repérez le `b` où elles
-divergent.
-",,,,,,,,731d8be1e31dbcf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-015,code,fr,3d3c6474c14b8037,"var rngEx = new Random(7);
+La cellule de code suivante tire **deux échantillons successifs** de `n = 8192` valeurs sur
+`k = 64` symboles (loi de Zipf) avec un seul générateur initialisé à la graine `7`
+(`var rngEx = new Random(7)`, puis deux appels à `Zipf.Tirage`) : `train` d'abord, `test`
+ensuite. Les deux tirages diffèrent, mais ils ne sont pas de graines différentes.
+
+Distinguez deux coûts qui répondent à des questions différentes : la **vraisemblance** des
+données sous un modèle quantifié à `b` bits, `L(D|H)`, et le **coût de description** de ce
+modèle, `L(H) = 8 + (k-1) * b`. Sur `n = 8192`, la quantification devient exacte à
+`b = log2(8192) = 13` et `L(D|H)` **gèle** : un modèle à `b = 20` n'explique pas mieux les
+données d'entraînement qu'un modèle à `b = 13`, alors qu'il coûte davantage à décrire. Ce gel
+n'est pas ce qui fixe le meilleur `b` : sur la grille `b = 1` à `20`, le
+**minimum global sur la grille** est le `b` qui minimise le total `L(H) + L(D|H)`, et la
+**comparaison marginale** de `b` à `b+1` dit si un cran de précision se paie — un cran coûte `k-1 = 63` bits de modèle
+et n'est rentable que si `L(D|H)` baisse de plus de 63 bits.
+
+Pour chaque `b` de la grille 1 à 20, apprenez le modèle quantifié sur `train` et calculez le
+coût d'encodage de `test` sous ce même modèle ; tracez les deux courbes (entraînement, test)
+et repérez le `b` où elles divergent. C'est le comportement **hors échantillon** : le coût de
+test se mesure sous le modèle appris sur l'entraînement. La grille va jusqu'à 20 pour couvrir
+le gel du coût des données entre 13 et 20.",,,,,,,,470beb9b7f757232,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-015,code,fr,88870777d64e4dc0,"var rngEx = new Random(7);
 byte[] train = Zipf.Tirage(8192, 64, rngEx);
 byte[] test = Zipf.Tirage(8192, 64, rngEx);
 
-// TODO etudiant : pour b de 1 a 12, apprendre le modele quantifie sur `train`,
+// TODO etudiant : pour b de 1 a 20, apprendre le modele quantifie sur `train`,
 // puis encoder `test` sous ce modele ; tracer les deux courbes et conclure.
-Dictionary<int,double> CourbesSurapprentissage(byte[] tr, byte[] te)
+Dictionary<int,(double entrainement,double test)> CourbesSurapprentissage(byte[] tr, byte[] te)
 {
     // TODO etudiant : renvoyer b -> (cout d'encodage de `tr`, cout d'encodage de `te` sous le modele quantifie appris sur `tr`)
     return null;
@@ -13131,8 +13190,7 @@ Dictionary<int,double> CourbesSurapprentissage(byte[] tr, byte[] te)
 
 var ex2 = CourbesSurapprentissage(train, test);
 if (ex2 == null) Console.WriteLine(""Exercice 2 à compléter"");
-else foreach (var kv in ex2) Console.WriteLine($""b={kv.Key} : {kv.Value.ToString(""F2"", CultureInfo.InvariantCulture)}"");
-",,,,,,,,3d3c6474c14b8037,,,,,,,,,,,,,,,
+else foreach (var kv in ex2.OrderBy(x => x.Key)) Console.WriteLine($""b={kv.Key} : entrainement {kv.Value.entrainement.ToString(""F2"", CultureInfo.InvariantCulture)} bits, test {kv.Value.test.ToString(""F2"", CultureInfo.InvariantCulture)} bits"");",,,,,,,,88870777d64e4dc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-016,markdown,fr,b2923d13e83b0d98,"## Exercice 3 — Ce que l'accord des compresseurs ne prouve pas
 
 La troisième section établit que `pi` et des chiffres tirés uniformément sortent à la même
@@ -13157,11 +13215,11 @@ var ex3 = MesurerChaineTransformee(System.Text.Encoding.ASCII.GetBytes(Machin.De
 if (ex3 == null) Console.WriteLine(""Exercice 3 à compléter"");
 else foreach (var kv in ex3) Console.WriteLine($""{kv.Key} : {kv.Value} octets"");
 ",,,,,,,,b0a9d81ed65b67a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,4ca953312debeedb,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,9d9610eee531b3b6,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
-| Le MDL arbitre par la **somme** | `b*` intérieur, `L(H)` croissant, `L(D\|H)` en plateau puis en chute |
+| Le MDL arbitre par la **somme** | minimum global sur la grille 1–20 à `b* = 11` ; comparaison marginale de 11 à 12 : `L(H)` +80 bits pour `L(D\|H)` −70,84 bits, total +9,16 bits |
 | Le coût du modèle s'amortit avec `n` | `b*` croît avec la taille du bloc ; pente mesurée comparée à `0,5 log2(n)` |
 | `K(x)` n'est pas calculable | `pi` et des chiffres uniformes sortent à la même taille, à `K` radicalement différent |
 
@@ -13180,9 +13238,11 @@ compresseurs pour une mesure.
 
 Parce que la somme $L(H) + L(D|H)$ oppose deux termes : $L(H)$ croît
 linéairement avec $b$ (80 bits par cran de précision ici — soit $k-1$ sur les 81 symboles
-du corpus) pendant que
-$L(D|H)$ chute — le minimum est entre les deux (section 1 ; à
-$n = 16\,384$, $b^* = 11$).
+du corpus) pendant que $L(D|H)$ chute de moins en moins vite. Le
+**minimum global sur la grille** 1–20 est à $b^* = 11$ (total 75 865,1 bits, à $n = 16\,384$) ;
+la **comparaison marginale** de 11 à 12 le montre : $L(D|H)$ économise 70,84 bits pendant que $L(H)$ coûte
+80 bits de plus, soit 9,16 bits de plus au total. Le gel de $L(D|H)$ à $b = 14$ vient après
+le minimum et ne le décide pas (section 1, exercice 2).
 
 </details>
 
@@ -13227,8 +13287,7 @@ comme prérequis. Pour prolonger :
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
   (1978), citée en tête — le principe des deux parties posé à l'origine.
 
-> Carnet issu de l'EPIC #26534.
-",,,,,,,,4ca953312debeedb,,,,,,,,,,,,,,,
+> Carnet issu de l'EPIC #26534.",,,,,,,,9d9610eee531b3b6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,a23644f6,markdown,fr,c522ff3178d77aea,"# Compression-07 — Le triage par le LLM : recettes inversables d'opérations réelles
 
 **Navigation** : [Index de la série](README.md) | [Compression-06 — MDL et complexité de Kolmogorov](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Version Python](Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb) | [07b — Triage sous Semantic Kernel](Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)

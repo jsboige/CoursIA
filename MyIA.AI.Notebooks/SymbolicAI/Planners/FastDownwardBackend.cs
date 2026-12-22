@@ -13,7 +13,8 @@
 //      (pip install up-fast-downward), lance dans un dossier temporaire. Le paquet publie
 //      des wheels compilees pour Linux, macOS et Windows : Docker n'est donc pas requis.
 // Les candidats Python sont python3 puis python (python puis python3 sous Windows) ; le
-// premier qui importe up_fast_downward est retenu.
+// premier ou up_fast_downward est installe est retenu. Le paquet est localise sans etre importe :
+// son __init__ importe unified_planning, dont le pilote n'a pas besoin.
 //
 // Sans service ni paquet, PlanJson leve InvalidOperationException avec la commande d'installation :
 // pas de sortie de substitution.
@@ -130,8 +131,10 @@ public static class FastDownwardBackend
     static string? LocateDriver(string candidate)
     {
         const string script =
-            "import os, up_fast_downward\n" +
-            "print(os.path.join(os.path.dirname(up_fast_downward.__file__), 'downward', 'fast-downward.py'))\n";
+            "import importlib.util, os\n" +
+            "spec = importlib.util.find_spec('up_fast_downward')\n" +
+            "for base in (spec.submodule_search_locations or []) if spec else []:\n" +
+            "    print(os.path.join(base, 'downward', 'fast-downward.py'))\n";
         var (code, stdout, _) = Run(candidate, new[] { "-c", script }, null, 60);
         if (code != 0) return null;
         var lines = stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries);
