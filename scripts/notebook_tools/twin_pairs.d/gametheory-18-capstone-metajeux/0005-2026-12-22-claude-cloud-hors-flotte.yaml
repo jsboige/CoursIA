@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 86510a5a1cb4650772d4beff12d86c0a1addf6b5
+csharp_sha: d293d119e89a6931a2fc059b13fb7dbeecd92aad
+content_python_sha: d003b9c0732f86f369d7bf748410075dbac0b2d2f98637345e7e13640af8eaaa
+content_csharp_sha: b0bfa29afb4eb200350657669ef048df061dfbc65cb3278adee3e0cdf5046758
+reason: Relu cellule par cellule, le contre-fait a reponse univoque (r = 0,3 puis
+  r = 2), le critere parfait en sous-jeux, la valeur abstraite ponderee par la taille
+  des blocs et le gain a devier sont corriges des deux cotes avec les memes nombres
+  ; restent propres a chaque langage le tirage numpy (donnees citees en C#) et les
+  noms de fonctions des exercices.
+audit_kind: manual
