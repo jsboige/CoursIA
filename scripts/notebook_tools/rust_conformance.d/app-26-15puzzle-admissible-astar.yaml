@@ -7,32 +7,19 @@
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
 #
 # Cellules non mesurées (motif relevé à la génération) :
-#   - c16: sortie riche côté Python (figure/HTML), non mesurée
+#   - c1: bannière d'environnement (versions) côté Python, non mesurée
+#   - c16: figure côté Python, aucune ligne chiffrée à comparer
 - name: "App-26-15Puzzle-Admissible-Astar"
   family: "Search/Part3-Cas-pratiques"
   python: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Rust.ipynb
   measures:
-    - id: c1_text
-      description: "Sortie de la cellule 1, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 1
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 1
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "La cellule C# 1 diffère du texte Python (ligne 1 : « Setup OK. Seed=42, grille 4x4 : 16 cases (15 tuiles + 1 case… » contre « Imports OK — numpy 2.5.5 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"
       tolerance: 0
