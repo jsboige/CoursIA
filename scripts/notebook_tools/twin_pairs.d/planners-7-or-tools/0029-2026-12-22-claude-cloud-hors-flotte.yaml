@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 739c3ddabcdf526d22dd8f416e6b64688be558bf
+csharp_sha: 584a1da7264d07596e506f08cb3e920a38a4f3b6
+content_python_sha: b80029fe5b57f5f4fb23db0dc11ddcc3cf3fc78e45771e493d91ef7df75c08c8
+content_csharp_sha: 72ace4b72e1954215213f6c896c76f8856cb11165c7be6726717036839938120
+reason: Les deux cotes disent que ces problemes sont NP-difficiles et que l'optimum
+  n'est pas garanti a l'echelle industrielle. Le modele SAT de Blocks World corrige
+  en Python n'existe pas en C#.
+audit_kind: manual
