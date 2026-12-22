@@ -9,7 +9,7 @@ Il ne rend aucun verdict, ne joue aucun bras et refuse toute graine d'etude :
 une sonde sert a **choisir une grille avant de la sceller**, jamais a lire une
 hypothese. Il importe le sujet de `sleep_weights_toy.py` sans le modifier.
 
-Deux sondes :
+Trois sondes :
 
   * `pre`  : pre-entrainement sur la tache 0, precision relevee tous les
     `--every` pas. `--per-pair` est le nombre d'enonces d'apprentissage par
@@ -17,10 +17,15 @@ Deux sondes :
     enonces ajoutes au-dela de 8 sont tires par un flux separe et excluent
     ceux de la validation et du test, qui restent donc **les memes** ;
   * `wake` : a partir d'une base enregistree, la sequence de veilles du bras
-    `seq` (adaptateurs rapides seuls), meme releve.
+    `seq` (adaptateurs rapides seuls), meme releve ;
+  * `tokens` : a partir d'une base enregistree, ce qui separe encore les
+    jetons des taches 1 a 3, que le pre-entrainement n'a jamais montres. Le
+    softmax de sortie partage ses poids avec les plongements : il repousse
+    tous les jetons absents dans la meme direction.
 
 `--d-model` et `--layers` sondent la capacite du sujet (FFN de deux fois la
-largeur, comme le sujet scelle) ; sans eux, le sujet est celui du protocole.
+largeur, comme le sujet scelle), `--entities` le nombre d'entites de la tache
+0 (un multiple de 8) ; sans eux, le sujet est celui du protocole.
 Une base se relit avec les memes valeurs que celles qui l'ont produite.
 
 Une courbe vaut toute une grille : le tirage des lots ne depend que de la
@@ -33,6 +38,7 @@ Usage :
         --out <fichier.json> --save-base <base.pt>
     python scripts/research/sleep_weights_probe.py wake --base <base.pt> \\
         --steps 400 --every 25 --out <fichier.json>
+    python scripts/research/sleep_weights_probe.py tokens --base <base.pt> --out <fichier.json>
 
 Codes de retour : 0 sonde ecrite ; 2 usage ou graine refusee.
 """
@@ -48,8 +54,10 @@ import time
 
 # Le frere de dossier vide `CUDA_VISIBLE_DEVICES` avant d'importer torch.
 from sleep_weights_toy import (  # noqa: E402
+    ENTITE0,
     GABARITS_TENUS,
     GABARITS_VUS,
+    VALEUR0,
     Config,
     Items,
     ModeleTroisNiveaux,
@@ -66,14 +74,17 @@ from sleep_weights_toy import (  # noqa: E402
 )
 
 import torch  # noqa: E402
+from torch.nn import functional as F  # noqa: E402
 
 GRAINE_PILOTE = 1000
 PAR_COUPLE_SCELLE = 8
 
 
 def sujet(args: argparse.Namespace) -> Config:
-    """Configuration scellee, sauf la largeur et le nombre de couches quand la sonde les change."""
-    return Config(d_model=args.d_model, n_layers=args.layers, d_ff=2 * args.d_model)
+    """Configuration scellee, sauf la largeur, les couches et les entites que la sonde change."""
+    return Config(
+        d_model=args.d_model, n_layers=args.layers, d_ff=2 * args.d_model, entities_pre=args.entities
+    )
 
 
 def etendre_apprentissage(t0: Tache, graine: int, par_couple: int) -> Items:
@@ -185,6 +196,39 @@ def sonder_veille(args: argparse.Namespace) -> dict:
     return rapport
 
 
+def separation(vecteurs: torch.Tensor) -> dict:
+    """Cosinus moyen entre jetons distincts, et norme de ce qui reste sans leur moyenne."""
+    unites = F.normalize(vecteurs, dim=1)
+    k = vecteurs.shape[0]
+    return {
+        "cosinus_moyen": arrondi(float(((unites @ unites.T).sum() - k) / (k * (k - 1)))),
+        "part_propre": arrondi(float((vecteurs - vecteurs.mean(0)).norm(dim=1).mean())),
+    }
+
+
+def sonder_jetons(args: argparse.Namespace) -> dict:
+    """Separation des jetons vus et jamais vus, tels que l'entree du premier bloc les recoit."""
+    cfg = sujet(args)
+    modele = ModeleTroisNiveaux(cfg)
+    modele.remettre_a_zero(torch.load(args.base, weights_only=True))
+    n = VALEUR0 + 8
+    plages = {
+        "entites_vues": (ENTITE0, ENTITE0 + cfg.entities_pre),
+        "entites_jamais_vues": (ENTITE0 + cfg.entities_pre, ENTITE0 + cfg.entities_pre + cfg.n_tasks * cfg.entities_task),
+        "valeurs_vues": (VALEUR0, n),
+        "valeurs_jamais_vues": (n, n + 8 * cfg.n_tasks),
+    }
+    rapport = _entete(args)
+    del rapport["points"]
+    with torch.no_grad():
+        for nom, (a, b) in plages.items():
+            # Une seule position pour tous : seul le jeton change. 6 est un rang d'entite usuel.
+            rapport[nom] = separation(modele.blocs[0].ln0(modele.emb.weight[a:b] + modele.pos[6]))
+    _ecrire(args.out, rapport)
+    print(json.dumps(rapport), flush=True)
+    return rapport
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="commande", required=True)
@@ -193,11 +237,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--save-base", type=pathlib.Path)
     w = sub.add_parser("wake")
     w.add_argument("--base", type=pathlib.Path, required=True)
+    j = sub.add_parser("tokens")
+    j.add_argument("--base", type=pathlib.Path, required=True)
     for s, lot, every in ((p, 128, 500), (w, 32, 25)):
         s.add_argument("--steps", type=int, required=True)
         s.add_argument("--batch", type=int, default=lot)
         s.add_argument("--every", type=int, default=every)
         s.add_argument("--lr", type=float, default=3e-3)
+    for s in (p, w, j):
+        s.add_argument("--entities", type=int, default=Config().entities_pre)
         s.add_argument("--d-model", type=int, default=Config().d_model)
         s.add_argument("--layers", type=int, default=Config().n_layers)
         s.add_argument("--threads", type=int, default=4)
@@ -206,8 +254,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.seed != GRAINE_PILOTE:
         parser.error(f"seule la graine pilote {GRAINE_PILOTE} est admise pour une sonde")
+    if args.entities < 8 or args.entities % 8:
+        parser.error("--entities doit etre un multiple de 8 (autant d'entites par valeur)")
     torch.set_num_threads(args.threads)
-    (sonder_pre if args.commande == "pre" else sonder_veille)(args)
+    {"pre": sonder_pre, "wake": sonder_veille, "tokens": sonder_jetons}[args.commande](args)
     return 0
 
 

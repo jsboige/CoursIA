@@ -19,6 +19,7 @@ import argparse
 import ast
 import hashlib
 import importlib.util
+import json
 import pathlib
 import re
 import sys
@@ -489,9 +490,28 @@ class TestSondes:
 
     def test_sans_option_le_sujet_est_celui_du_protocole(self, sonde, toy) -> None:
         scelle = toy.Config()
-        assert sonde.sujet(argparse.Namespace(d_model=64, layers=2)) == scelle
-        elargi = sonde.sujet(argparse.Namespace(d_model=128, layers=4))
-        assert (elargi.d_model, elargi.n_layers, elargi.d_ff) == (128, 4, 256)
+        assert sonde.sujet(argparse.Namespace(d_model=64, layers=2, entities=48)) == scelle
+        elargi = sonde.sujet(argparse.Namespace(d_model=128, layers=4, entities=16))
+        assert (elargi.d_model, elargi.n_layers, elargi.d_ff, elargi.entities_pre) == (128, 4, 256, 16)
+
+    def test_separation_distingue_jetons_confondus_et_jetons_propres(self, sonde) -> None:
+        orthogonaux = sonde.separation(torch.eye(4))
+        assert orthogonaux["cosinus_moyen"] == 0.0
+        # Meme direction pour tous, plus un ecart mille fois plus petit : jetons confondus.
+        confondus = sonde.separation(torch.ones(4, 4) + 1e-3 * torch.eye(4))
+        assert confondus["cosinus_moyen"] > 0.999
+        assert confondus["part_propre"] < 1e-2 * orthogonaux["part_propre"]
+
+    def test_sonde_jetons_lit_une_base_enregistree(self, sonde, toy, tmp_path) -> None:
+        torch.manual_seed(3)
+        modele = toy.ModeleTroisNiveaux(toy.Config())
+        torch.save([p.detach().clone() for p in modele.params_base()], tmp_path / "base.pt")
+        out = tmp_path / "jetons.json"
+        assert sonde.main(["tokens", "--base", str(tmp_path / "base.pt"), "--out", str(out)]) == 0
+        rapport = json.loads(out.read_text(encoding="utf-8"))
+        # A l'initialisation, un jeton jamais vu est aussi separable qu'un jeton vu.
+        vus, neufs = (rapport[k]["part_propre"] for k in ("entites_vues", "entites_jamais_vues"))
+        assert 0.8 < neufs / vus < 1.25
 
     def test_un_point_de_courbe_vaut_un_entrainement_de_meme_longueur(self, sonde, toy) -> None:
         cfg = toy.Config()
