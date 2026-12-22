@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 659a0a2c8d6a8a71eb3d8bb3ce7a323cdd39575e
+csharp_sha: ad748c13213bc0b2c949b5f076bd9b5ae35b0fdb
+content_python_sha: 74c2fa4cff82cc2b095eae7bd9613053bd1987b9459e59a6639f40f06692455c
+content_csharp_sha: 17af2de81c8dca11353c4da14951ac7a45316df426eda04b55aeda647c891e9b
+reason: Corrections cote PyMC (exemple des huit ecoles en entonnoir, divergences NUTS,
+  modele de l exercice final, argument draws) ; le carnet C# debogue avec EP et VMP,
+  son modele hierarchique sert au graphe de facteurs et son exercice 3 contient deja
+  le modele a trois erreurs.
+audit_kind: manual

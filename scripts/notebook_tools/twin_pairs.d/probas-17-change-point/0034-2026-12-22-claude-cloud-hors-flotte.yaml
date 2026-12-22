@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 6d89da154ca87f1b57d205032887887eade7033e
+csharp_sha: aef105843f7417bb1f8c0a7f351d3f9c350c4ad0
+content_python_sha: e71c42a3d6cede843a6b8e53e09d593617a627e068766ce80a7cb93d4e3d248a
+content_csharp_sha: 129983368a75001da1bd09863939a05a9705f033b4ea05177e434313e95e1943
+reason: Les deux cotes disent que l entropie basse obtenue par EP sur le bruit pur
+  vient de l approximation, que le posterieur exact y est presque plat, et que la
+  comparaison au modele sans rupture (BIC ou Bayes factor) tranche. Entropies differentes
+  entre MCMC et EP, sur des tirages de bruit propres a chaque langage.
+audit_kind: manual
