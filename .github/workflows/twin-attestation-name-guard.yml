@@ -29,9 +29,12 @@ name: Twin attestation name guard
 # a materialiser le composant long, `git ls-files` le montrerait absent).
 
 on:
-  pull_request:
-    paths:
-      - 'scripts/notebook_tools/twin_pairs.d/**'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 permissions:
@@ -70,50 +73,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .github/workflows/twin-attestation-name-guard.yml
+            scripts/ci/run_absorbed_gate.py
             scripts/notebook_tools/twin_pairs.d/
 
       - name: Gate twin_pairs.d component lengths
-        run: |
-          set -uo pipefail
-          # Composants >150 chars sous twin_pairs.d, depuis l'arbre committe.
-          # `git ls-tree` independant de la materialisation (un checkout Windows
-          # echoue silencieusement a materialiser un composant long, `git ls-files`
-          # le montrerait absent).
-          python3 - <<'PY'
-          import subprocess
-          import sys
-
-          LIMIT = 150
-          out = subprocess.run(
-              ["git", "ls-tree", "-r", "--name-only", "HEAD", "--", "scripts/notebook_tools/twin_pairs.d/"],
-              capture_output=True, text=True, check=True,
-          ).stdout
-
-          bad = []
-          seen = set()
-          for p in out.splitlines():
-              for comp in p.split("/"):
-                  if len(comp) > LIMIT and comp not in seen:
-                      seen.add(comp)
-                      bad.append((len(comp), comp))
-
-          if not bad:
-              print("::notice title=Twin attestation name guard::twin_pairs.d clean - no component exceeds %d chars." % LIMIT)
-              sys.exit(0)
-
-          print("::error title=twin_pairs.d component >%d chars::" % LIMIT)
-          for n, c in sorted(bad, reverse=True):
-              print("%4d chars  %s" % (n, c))
-          print("A Windows checkout/clone/worktree-add casse (MAX_PATH) sur un composant pres de la limite NTFS 255 et un chemin complet > 260 (#15112).")
-          sys.exit(1)
-          PY
-          rc=$?
-          if [ "$rc" -ne 0 ]; then
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "## Twin attestation name guard" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "Le(s) composant(s) ci-dessus depassent 150 caracteres sous \`twin_pairs.d/\`. Ce plafond est la ligne de defense contre le defect MAX_PATH Windows (#15112) : par etudiant un clone frais du depot public echoue au checkout, et toutes les lanes Windows (\`po-2023..po-2027\`) cassent en worktree frais." >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "**Correctif** : \`git mv\` vers un nom court deterministe (prefixe semantique + recit tronque + \`-<sha8>-\` hash du nom complet, contenu inchange). Le RECIT complet vit deja dans le YAML de l'attestation." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+        run: python3 scripts/ci/run_absorbed_gate.py twin-attestation-name

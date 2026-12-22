@@ -16,8 +16,13 @@ from payoff_rules import (  # noqa: E402
     investment_phase,
     is_capex_cut,
     is_payoff,
+    is_payoff_wide,
     median,
+    momentum_12_1,
+    overlap,
     select_arm,
+    sleeve_weights,
+    top_n,
 )
 
 
@@ -83,7 +88,8 @@ def test_classify_splits_heavy_investors_into_signal_and_heavy():
     # Investissement maintenu : ni signal, ni contrôle.
     no_payoff = years(rec(2023, revenue=90, capex=-30), rec(2022, revenue=95, capex=-30),
                       rec(2021, revenue=100, capex=-30), rec(2020, capex=-30))
-    assert classify(payoff, 0.10) == {"peers", "signal"}
+    # Un titre du signal appartient aussi au bras élargi (suite 4, #32901).
+    assert classify(payoff, 0.10) == {"peers", "signal", "wide"}
     assert classify(no_payoff, 0.10) == {"peers", "heavy"}
     # Sous la médiane, ni signal ni lourd, même avec des ventes en hausse.
     assert classify(payoff, 0.50) == {"peers"}
@@ -106,8 +112,81 @@ def test_select_arm_uses_median_of_the_same_candidates():
     assert select_arm(candidates, "peers") == ["A", "B", "C", "D"]
     assert select_arm(candidates, "signal") == ["B"]
     assert select_arm(candidates, "heavy") == ["C"]
+    assert select_arm(candidates, "wide") == ["B"]
     with pytest.raises(ValueError):
         select_arm(candidates, "autre")
+    # Les jumeaux factoriels se classent par score dans main.py, pas par select_arm.
+    with pytest.raises(ValueError):
+        select_arm(candidates, "value")
+
+
+def test_wide_drops_only_the_middle_year():
+    # A1 sous A2 pour les ventes et le flux : hors du signal, dans le bras élargi.
+    dip = years(rec(2023, revenue=130, ocf=16), rec(2022, revenue=95, ocf=8),
+                rec(2021, revenue=100, ocf=10, capex=-30), rec(2020, capex=-30))
+    assert not is_payoff(dip)
+    assert is_payoff_wide(dip)
+    assert classify(dip, 0.10) == {"peers", "heavy", "wide"}
+    # Le levier reste exigé : plus de dette en A0 qu'en A2, hors du bras élargi.
+    dip_debt = years(rec(2023, revenue=130, ocf=16, debt=40), rec(2022, revenue=95, ocf=8),
+                     rec(2021, revenue=100, ocf=10, debt=20), rec(2020))
+    assert not is_payoff_wide(dip_debt)
+    # Ventes en hausse mais flux plus bas qu'en A2 : hors du bras élargi.
+    flow_down = years(rec(2023, revenue=130, ocf=9), rec(2022, revenue=115, ocf=13),
+                      rec(2021, revenue=100, ocf=10), rec(2020))
+    assert not is_payoff_wide(flow_down)
+    # La phase d'investissement reste exigée : sous la médiane, pas de bras élargi.
+    assert "wide" not in classify(dip, 0.50)
+
+
+def test_momentum_12_1_skips_the_last_month():
+    # 252 clôtures : la plus ancienne vaut 50, celle de 21 séances avant la fin vaut 60.
+    closes = [50.0] + [55.0] * 230 + [60.0] + [80.0] * 20
+    assert len(closes) == 252
+    assert momentum_12_1(closes) == pytest.approx(60.0 / 50.0 - 1.0)
+    # Le dernier mois (80) n'entre pas dans la mesure.
+    assert momentum_12_1(closes[:-1] + [500.0]) == pytest.approx(0.2)
+
+
+def test_momentum_12_1_needs_a_full_year_of_positive_prices():
+    assert momentum_12_1([10.0] * 251) is None
+    assert momentum_12_1([0.0] + [10.0] * 251) is None
+    assert momentum_12_1([10.0] * 231 + [math.nan] + [10.0] * 20) is None
+
+
+def test_top_n_ranks_by_score_then_key_and_skips_unclassable():
+    scores = {"A": 0.10, "B": 0.30, "C": None, "D": math.nan, "E": 0.30, "F": -0.05}
+    # B et E à égalité : départage par clé.
+    assert top_n(scores, 2) == ["B", "E"]
+    assert top_n(scores, 10) == ["B", "E", "A", "F"]
+    # Rendement du flux libre : une valeur négative ou nulle n'est pas classée.
+    assert top_n(scores, 10, positive_only=True) == ["B", "E", "A"]
+    assert top_n(scores, 0) == []
+
+
+def test_overlap_is_share_of_signal_found_in_twin():
+    assert overlap(["A", "B", "C", "D"], ["B", "D", "X"]) == pytest.approx(0.5)
+    assert overlap(["A"], []) == 0.0
+    assert overlap([], ["A"]) is None
+
+
+def test_sleeve_weights_splits_equally_between_sleeves_then_titles():
+    w = sleeve_weights([["A", "B"], ["C", "D", "E", "F"]], invested=0.99)
+    assert w["A"] == pytest.approx(0.2475) and w["B"] == pytest.approx(0.2475)
+    assert w["C"] == pytest.approx(0.12375)
+    assert sum(w.values()) == pytest.approx(0.99)
+
+
+def test_sleeve_weights_cumulates_a_title_held_by_both_sleeves():
+    w = sleeve_weights([["A", "B"], ["B", "C"]], invested=1.0)
+    assert w == pytest.approx({"A": 0.25, "B": 0.5, "C": 0.25})
+
+
+def test_sleeve_weights_gives_an_empty_sleeve_share_to_the_other():
+    assert sleeve_weights([["A", "B"], []], invested=0.99) == pytest.approx({"A": 0.495, "B": 0.495})
+    assert sleeve_weights([[], []]) == {}
+    # Un doublon dans une poche ne double pas son poids.
+    assert sleeve_weights([["A", "A", "B"]], invested=1.0) == pytest.approx({"A": 0.5, "B": 0.5})
 
 
 def test_history_keeps_last_four_years_and_respects_publication_lag():

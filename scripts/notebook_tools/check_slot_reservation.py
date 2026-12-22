@@ -374,7 +374,7 @@ def _git(args):
     pour attraper.
     """
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = run_with_fork_retry(["git"] + args, capture_output=True, text=True,
+    r = run_with_fork_retry(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                             encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
@@ -875,7 +875,7 @@ def self_test():
                               "a/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"],
                              SOURCE_BASE)), set(), ["free"]),
         ("FAUX POSITIF  prefixe de serie pose sur un carnet : meme position",
-         ["a/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"],
+         ["a/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb"],
          merge(group_by_slot(["a/02-2-XTTS-Voice-Cloning.ipynb"], SOURCE_BASE)),
          {"a/02-2-XTTS-Voice-Cloning.ipynb"}, ["free"]),
         ("FAUX POSITIF  jumeau i18n d'un carnet a index a deux niveaux",

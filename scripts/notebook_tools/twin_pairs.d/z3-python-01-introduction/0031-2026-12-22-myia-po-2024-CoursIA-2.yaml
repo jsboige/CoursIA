@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: 3d952389a3055d9aaebcb1d3ffc733b87ca72148
+csharp_sha: eed89f6917b557fdfb157cd3eb8f3dd4e4fe20f5
+content_python_sha: deaaa063d3149dac6d30170c524a6ab175e91501ea14e788f44bd6e3e1adfc72
+content_csharp_sha: f8f625837bc6317e298d210c5ad9e7f465712f9c70c6552e2c4bd65cc7818501
+reason: 'Tranche C audit #32488 cote Python seul (G6 connecteurs executes + G7 variante
+  Optimize) : un seul cote bouge, asymetrie unilaterale assumee par contenu, conformement
+  aux precedents A/B de la meme serie.'
+audit_kind: manual

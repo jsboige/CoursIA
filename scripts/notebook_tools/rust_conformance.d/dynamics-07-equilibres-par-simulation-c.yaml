@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 3
           pattern: "(Environnement prêt : PD canonique)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "always_cooperate\\s+(C|D)\\s+[CD]"
           transform: "text"
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "always_cooperate\\s+[CD]\\s+(C|D)"
           transform: "text"
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "cooperative_alias\\s+(C|D)\\s+[CD]"
           transform: "text"
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "cooperative_alias\\s+[CD]\\s+(C|D)"
           transform: "text"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "always_defect\\s+(C|D)\\s+[CD]"
           transform: "text"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "always_defect\\s+[CD]\\s+(C|D)"
           transform: "text"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Profondeur moyenne observée : ([0-9.]+)"
           transform: "float"
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Terminaisons par grounding avant la borne : ([0-9.]+)%"
           transform: "float"
         rust:
@@ -139,7 +139,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Coopération face au programme simulé : ([0-9.]+)%"
           transform: "float"
         rust:
@@ -152,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Profondeur maximale observée : ([0-9]+)"
           transform: "int"
         rust:
@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "coopération inconditionnelle\\s+(CC|DD)"
           transform: "text"
         rust:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "coopération inconditionnelle\\s+(?:CC|DD)\\s+(-?\\d+)"
           transform: "int"
         rust:
@@ -191,7 +191,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "défection inconditionnelle\\s+(CC|DD)"
           transform: "text"
         rust:
@@ -204,7 +204,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "défection inconditionnelle\\s+(?:CC|DD)\\s+(-?\\d+)"
           transform: "int"
         rust:
@@ -217,7 +217,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "simulation \\+ punition\\s+(CC|DD)"
           transform: "text"
         rust:
@@ -230,7 +230,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "simulation \\+ punition\\s+(?:CC|DD)\\s+(-?\\d+)"
           transform: "int"
         rust:
@@ -243,7 +243,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "(?m)^\\s*0\\s+(False)\\s*$"
           transform: "text"
         rust:
@@ -256,7 +256,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "(?m)^\\s*1\\s+(True)\\s*$"
           transform: "text"
         rust:
@@ -269,7 +269,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "(?m)^\\s*2\\s+(True)\\s*$"
           transform: "text"
         rust:
@@ -282,7 +282,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -295,7 +295,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Meilleurs paramètres privés sur la grille : \\((?:np\\.float64\\([\\d.]+\\), ){0}np\\.float64\\(([\\d.]+)\\)"
           transform: "float"
         rust:
@@ -308,7 +308,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Meilleurs paramètres privés sur la grille : \\((?:np\\.float64\\([\\d.]+\\), ){1}np\\.float64\\(([\\d.]+)\\)"
           transform: "float"
         rust:
@@ -321,7 +321,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Meilleurs paramètres privés sur la grille : \\((?:np\\.float64\\([\\d.]+\\), ){2}np\\.float64\\(([\\d.]+)\\)"
           transform: "float"
         rust:
@@ -334,7 +334,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "meilleur produit sur la grille\\s+([\\d.]+)"
           transform: "float"
         rust:
@@ -347,7 +347,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "aléa partagé \\(simulation\\)\\s*\\|?\\s+([\\d.]+)"
           transform: "float"
         rust:
@@ -360,7 +360,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:

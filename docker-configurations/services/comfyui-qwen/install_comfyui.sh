@@ -124,7 +124,7 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 3. ComfyUI-GGUF (Support modèles GGUF - optionnel)
+# 3. ComfyUI-GGUF (chargeur GGUF, requis par l'édition Qwen-Image-Edit-2511)
 # -----------------------------------------------------------------------------
 echo "3/3 Installation ComfyUI-GGUF (optionnel)..."
 if [ ! -d "ComfyUI-GGUF" ]; then
@@ -155,11 +155,11 @@ echo "============================================================"
 echo "INSTALLATION TERMINÉE - MODÈLES À TÉLÉCHARGER"
 echo "============================================================"
 echo ""
-echo "Les modèles Qwen FP8 doivent être téléchargés manuellement:"
+echo "Modèles d'édition Qwen-Image-Edit-2511 à télécharger:"
 echo ""
-echo "1. Diffusion Model (20GB):"
-echo "   URL: https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI"
-echo "   Fichier: split_files/diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors"
+echo "1. Diffusion Model (12.3GB, révision 0d33d969):"
+echo "   URL: https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF"
+echo "   Fichier: qwen-image-edit-2511-Q4_K_M.gguf"
 echo "   Dest: /workspace/ComfyUI/models/diffusion_models/"
 echo ""
 echo "2. Text Encoder (8.8GB):"
@@ -172,7 +172,13 @@ echo "   URL: https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI"
 echo "   Fichier: split_files/vae/qwen_image_vae.safetensors"
 echo "   Dest: /workspace/ComfyUI/models/vae/"
 echo ""
-echo "Script de téléchargement: scripts/genai-stack/download_qwen_models.py"
+echo "4. LoRA Lightning 4 étapes (850MB):"
+echo "   URL: https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning"
+echo "   Fichier: Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+echo "   Dest: /workspace/ComfyUI/models/loras/"
+echo ""
+echo "Téléchargement automatique: python scripts/genai-stack/genai.py models download-qwen-edit-2511 --docker"
+echo "Génération texte vers image (2509): python scripts/genai-stack/genai.py models download-qwen --docker"
 echo "============================================================"
 echo ""
 echo "Installation terminée avec succès!"

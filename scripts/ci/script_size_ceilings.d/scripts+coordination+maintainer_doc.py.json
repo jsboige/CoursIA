@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/maintainer_doc.py",
+  "lines": 991,
+  "note": "Releve du 21/12 dans cette PR (garde de publication du registre mainteneur) : publier un registre legitimement vide (le mainteneur a repondu a tout) exige la preuve de la recolte du Doc courant -- la commande `harvest` inscrit desormais cette preuve dans l'etat local et `publish` la transmet a la garde ; la logique pure reste dans `maintainer_doc_core.py` (472 -> 568 lignes dans la meme PR). 973 -> 991 lignes mesurees (convention splitlines) sur l'arbre de la branche."
+}

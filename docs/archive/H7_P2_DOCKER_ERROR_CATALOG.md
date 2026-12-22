@@ -28,7 +28,7 @@
 **Root cause**: `qb.History()` returns Lean Symbol IDs (e.g., `SPY R735QTJ8XC9X`) as column names, not simple tickers. Code expects `df['close']` but columns are multi-level.
 
 **Affected notebooks** (sample):
-- `partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb` (multiple cells)
+- `partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` (multiple cells)
 - `partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb` (cells 5, 8, 9)
 - `partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb` (cells 6, 14, 15)
 - `partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb` (cells 4, 8, 10)
@@ -61,7 +61,7 @@ KeyError: "No key found for either mapped or original key.
 **Affected notebooks**:
 - `projects/Multi-Layer-EMA/research.ipynb` (BTCUSD KeyError)
 - `partner-course-quant-trading/kit-transitoire/*` (ValueError: zero-size array)
-- `projects/Framework_Composite_*/quantbook_composite_research.ipynb` (GOOGL KeyError in one case)
+- `projects/Framework_Composite_*/QCProjet-01-Quantbook-Composite-Research-Python.ipynb` (GOOGL KeyError in one case)
 - `projects/Crypto-MultiCanal/research.ipynb` (IndexError: empty DataFrame)
 
 **Example error**:
@@ -82,7 +82,7 @@ ValueError: zero-size array to reduction operation maximum which has no identity
 
 **Affected notebooks**:
 - `projects/DL-LSTM/quantbook.ipynb` (cell 3: `'tuple' object has no attribute 'date'`)
-- `projects/CSharp-CTG-Momentum/research_robustness.ipynb` (cell 1: MultiIndex str accessor)
+- `projects/CSharp-CTG-Momentum/QCProjet-01-Research-Robustness-Python.ipynb` (cell 1: MultiIndex str accessor)
 - `projects/BTC-ML/research.ipynb` (cell 6: cannot remove 1 levels from 1-level index)
 
 **Example error**:
@@ -122,7 +122,7 @@ DirectoryNotFoundException: Could not find a part of the path
 **Root cause**: Docker image missing Python modules expected by notebooks.
 
 **Affected notebooks**:
-- `ML-Training-Pipeline/ML-Research-Template.ipynb` (cells 3, 9, 10: `train_classification`, `train_lstm`)
+- `ML-Training-Pipeline/QCPipeline-01-ML-Research-Template-Python.ipynb` (cells 3, 9, 10: `train_classification`, `train_lstm`)
 
 **Example error**:
 ```
@@ -149,7 +149,7 @@ ModuleNotFoundError: No module named 'train_classification'
 ### High Error Count (>10 errors)
 | Notebook | Errors | Root cause category |
 |----------|--------|-------------------|
-| `partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb` | 33 | Column naming + empty data |
+| `partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | 33 | Column naming + empty data |
 | `Python/QC-Py-04-Research-Workflow-Python.ipynb` | 25 | Column naming + cascade |
 | `Python/research/QC-Py-Research-01-Classification-Python.ipynb` | 17 | Column naming + cascade |
 | `Python/research/QC-Py-Research-02-LSTM-Python.ipynb` | 17 | Column naming + cascade |

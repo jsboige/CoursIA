@@ -1,8 +1,8 @@
 """Comparaison reproductible DlxLib / moteur DLX du depot / temoins independants.
 
-Ce pilote construit le banc .NET Framework qui execute reellement DlxLib
-(la bibliotheque C# de couverture exacte, MIT, NuGet), puis le compare au
-moteur Dancing Lines ecrit en Python dans le depot
+Ce pilote construit le banc C# (net48 sous Windows, net10.0 ailleurs) qui
+execute reellement DlxLib (la bibliotheque de couverture exacte, MIT, NuGet),
+puis le compare au moteur Dancing Links ecrit en Python dans le depot
 (``MyIA.AI.Notebooks/Sudoku/dlx_certificates.py``) sur des instances
 communes.
 
@@ -53,15 +53,15 @@ RESULTS_DIR = BENCH_DIR / "results"
 sys.path.insert(0, str(SUDOKU_DIR))
 import dlx_certificates as organ  # noqa: E402  (import apres ajustement de sys.path)
 
-#: Matrice de reference de Knuth (6 lignes, 4 colonnes) : les trois
-#: coverings exacts sont {lignes 0, 3, 4}, {lignes 1, 2} et {lignes 2, 4, 5}.
+#: Meme matrice de reference que ``dlxRef`` dans Search-08 (6 x 4).
+#: Ses couvertures exactes sont {0, 3, 4}, {1, 2} et {2, 4, 5}.
 KNUTH_MATRIX = [
-    "1 0 0 1",
+    "1 0 0 0",
     "0 1 1 0",
-    "0 1 0 1",
-    "1 0 1 0",
-    "1 1 0 0",
+    "1 0 0 1",
     "0 0 1 1",
+    "0 1 0 0",
+    "0 0 1 0",
 ]
 
 #: Grilles 4x4 retenues : une unique, une a plusieurs solutions, une
@@ -279,12 +279,12 @@ def run_python_engine(instance: Instance, repeats: int, warmup: int, limit: int)
 
 
 # ---------------------------------------------------------------------------
-# 4. Banc DlxLib (processus .NET Framework separe)
+# 4. Banc DlxLib (processus .NET separe)
 # ---------------------------------------------------------------------------
 
 
-def build_harness() -> Path:
-    """Compile le banc net48 et rend le chemin de l'executable."""
+def build_harness() -> List[str]:
+    """Compile le banc et rend la commande qui le lance."""
     if shutil.which("dotnet") is None:
         raise RuntimeError("dotnet introuvable : le SDK .NET est requis pour compiler le banc")
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
@@ -292,15 +292,21 @@ def build_harness() -> Path:
         "dotnet", "build", str(BENCH_DIR / "DlxBenchmark.csproj"),
         "-c", "Release", "-o", str(BUILD_DIR), "--nologo", "-v", "quiet",
     ]
-    completed = subprocess.run(command, capture_output=True, text=True)
+    completed = subprocess.run(
+        command, capture_output=True, text=True, encoding="utf-8", errors="replace"
+    )
     if completed.returncode != 0:
         raise RuntimeError(
             "echec de la compilation du banc:\n" + completed.stdout + completed.stderr
         )
-    executable = BUILD_DIR / "DlxBenchmark.exe"
-    if not executable.exists():
-        raise RuntimeError("banc compile mais executable absent : " + str(executable))
-    return executable
+    # net48 (Windows) produit un executable. Ailleurs, la DLL net10.0 est lancee
+    # par `dotnet` : l'executable natif genere ne trouve pas le runtime quand le
+    # SDK est installe hors des emplacements standard (~/.dotnet par exemple).
+    windows = sys.platform == "win32"
+    binary = BUILD_DIR / ("DlxBenchmark.exe" if windows else "DlxBenchmark.dll")
+    if not binary.exists():
+        raise RuntimeError("banc compile mais binaire absent : " + str(binary))
+    return [str(binary)] if windows else ["dotnet", str(binary)]
 
 
 def harness_protocol(instances: Sequence[Instance], repeats: int, warmup: int, limit: int) -> str:
@@ -317,14 +323,16 @@ def harness_protocol(instances: Sequence[Instance], repeats: int, warmup: int, l
 
 
 def run_harness(
-    executable: Path, instances: Sequence[Instance], repeats: int, warmup: int, limit: int
+    command: List[str], instances: Sequence[Instance], repeats: int, warmup: int, limit: int
 ) -> Tuple[Dict[str, EngineResult], Dict[str, str]]:
     """Execute le banc et parse sa sortie."""
     completed = subprocess.run(
-        [str(executable)],
+        command,
         input=harness_protocol(instances, repeats, warmup, limit),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     if completed.returncode != 0:
         raise RuntimeError("le banc a echoue:\n" + completed.stdout + completed.stderr)
@@ -497,8 +505,8 @@ def main() -> int:
     args = parser.parse_args()
 
     instances = build_instances()
-    executable = build_harness()
-    dlxlib_results, meta = run_harness(executable, instances, args.repeats, args.warmup, args.limit)
+    command = build_harness()
+    dlxlib_results, meta = run_harness(command, instances, args.repeats, args.warmup, args.limit)
 
     rows: List[Dict[str, object]] = []
     for instance in instances:

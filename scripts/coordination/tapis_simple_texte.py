@@ -15,6 +15,13 @@ try:
 except ImportError:  # importe en paquet : coordination.tapis_simple_texte
     from coordination import tapis_couverture
 
+try:
+    # Les files d'actions par role (D.5, #29540 T4-a) : rendu par le frere pur,
+    # sur le bloc ``files_actions`` que ``tapis_simple.main`` a pose (T4-b).
+    import tapis_files
+except ImportError:  # importe en paquet : coordination.tapis_simple_texte
+    from coordination import tapis_files
+
 
 def texte(r: dict) -> str:
     """Le tirage en lignes : etat, ordre, historique, couverture, monoculture,
@@ -62,6 +69,12 @@ def texte(r: dict) -> str:
     for j in (r.get("tampons") or {}).get("journal") or ():
         lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "
                       f"{j['quand'] or '?'}) : {j['motif']}")
+    # Les files d'actions par role (D.5, #29540 T4-b) : avant les grains, pour
+    # que la tete bloquee ait son action avant sa ligne de detail.
+    fa = r.get("files_actions")
+    if fa:
+        lignes.append(tapis_files.texte(fa))
+        lignes.append("")
     for titre, liste in (("Grains (files des workers)", r["grains"]),
                          ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
         lignes.append(titre + " :")

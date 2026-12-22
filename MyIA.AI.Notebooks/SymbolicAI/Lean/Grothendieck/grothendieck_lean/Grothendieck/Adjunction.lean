@@ -18,6 +18,15 @@ duaux : « résoudre à gauche » (L construit les objets libres) et
 « oublier à droite » (R ramène dans la catégorie de base). Toute construction
 universelle (limites, colimites, objets libres) s'exprime comme une adjonction.
 
+Pour préparer cette lecture, Senia Sheydvasser introduit les foncteurs,
+les objets universels et le foncteur d'oubli dans « Thinking Categorically » :
+https://derangedmathematician.substack.com/p/thinking-categorically
+Son article « Is Category Theory Practical? » illustre aussi la composition
+et l'interprétation de structures par des foncteurs :
+https://derangedmathematician.substack.com/p/is-category-theory-practical
+Ces introductions motivent le langage employé ici, sans démontrer les
+adjonctions formalisées dans ce module.
+
 Mathlib 4 formalise toute cette infrastructure dans `Mathlib.CategoryTheory.Adjunction` :
   - `CategoryTheory.Adjunction : C ⥤ D → Type*` — la structure d'adjonction L ⊣ R
   - `CategoryTheory.Adjunction.homEquiv` — l'équivalence Hom naturelle

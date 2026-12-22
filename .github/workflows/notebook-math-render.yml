@@ -24,12 +24,12 @@ name: Notebook Math Render
 #   - runs its unit tests (positive AND negative controls).
 
 on:
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-    paths:
-      - '**.ipynb'
-      - 'scripts/notebook_tools/check_math_render.py'
-      - '.github/workflows/notebook-math-render.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : `push` a `main`.
   push:
     branches: [main]
     paths:

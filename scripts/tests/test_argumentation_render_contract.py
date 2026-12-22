@@ -324,3 +324,138 @@ def test_no_movements_means_nothing_to_count(count):
     assert reading.movements_total == count
     assert reading.movements_treated == 0
     assert reading.movements_count_missing_or_wrong is (count > 0)
+
+
+# --- #3560, the count line's « sur M » (EPITA-IS de9e80da2) ---------------------
+#
+# Carried from the upstream witness ``test_render_contract_total_3560.py``, on
+# its own data. One upstream case is not carried: the end-to-end one drives
+# the Act II builder (``build_act2_narrative``), which is not vendored here.
+
+
+def _total_evidence() -> SimpleNamespace:
+    """Three movements a beat treats by its theme alone."""
+    return SimpleNamespace(
+        movements=[
+            SimpleNamespace(theme="alpha", arguments=[]),
+            SimpleNamespace(theme="beta", arguments=[]),
+            SimpleNamespace(theme="gamma", arguments=[]),
+        ]
+    )
+
+
+#: One review item no beat of these fixtures can treat.
+_ONE_ITEM_STATE = {
+    "coverage_review": {
+        "status": "ok",
+        "items": [{"quote": "one two three four", "offset": 0}],
+    }
+}
+
+
+def _total_read(prose: str, state=None):
+    return contract.read_render_contract(prose, _total_evidence(), state or {})
+
+
+class TestTheStatedTotal:
+    def test_the_reading_captures_the_stated_total_when_the_line_carries_one(self):
+        reading = _total_read(
+            "alpha. 2 mouvements non traités sur 9 ; 1 constat de couverture non "
+            "repris sur 7",
+            _ONE_ITEM_STATE,
+        )
+        assert reading.stated_movement_drops == 2
+        assert reading.stated_movement_total == 9
+        assert reading.stated_item_drops == 1
+        assert reading.stated_item_total == 7
+
+    def test_the_stated_total_stays_absent_when_the_line_carries_none(self):
+        reading = _total_read("alpha. 2 mouvements non traités ; 1 constat de couverture.")
+        assert reading.stated_movement_drops == 2
+        assert reading.stated_movement_total is None
+        assert reading.stated_item_total is None
+
+    def test_n_and_m_come_from_the_same_line(self):
+        reading = _total_read(
+            "alpha. 2 mouvements non traités sur 9 (puis 1 mouvement non traité sur 3)"
+        )
+        assert (reading.stated_movement_drops, reading.stated_movement_total) == (2, 9)
+
+    def test_a_right_count_over_a_wrong_total_fails_and_names_both_totals(self):
+        reading = _total_read("alpha. 2 mouvements non traités sur 9")
+        assert reading.movements_total == 3
+        assert reading.movements_untreated == 2
+        assert reading.stated_movement_drops == 2
+        verdict = contract.check_render_contract(reading)
+        assert verdict.band == "FAIL"
+        assert verdict.reasons == ["total du rédacteur : 9, 3 mouvements remis (#3560)"]
+
+    def test_a_wrong_total_fails_even_when_nothing_was_dropped(self):
+        reading = _total_read("alpha beta gamma. 0 mouvement non traité sur 9")
+        assert reading.movements_untreated == 0
+        verdict = contract.check_render_contract(reading)
+        assert verdict.band == "FAIL"
+        assert verdict.reasons == ["total du rédacteur : 9, 3 mouvements remis (#3560)"]
+
+    def test_a_wrong_count_and_a_wrong_total_name_each_defect(self):
+        verdict = contract.check_render_contract(
+            _total_read("alpha. 1 mouvement non traité sur 9")
+        )
+        assert verdict.band == "FAIL"
+        assert verdict.reasons == [
+            "2 mouvements absents du récit sur 3 remis, compte du rédacteur : 1 (#3560)",
+            "total du rédacteur : 9, 3 mouvements remis (#3560)",
+        ]
+
+    @pytest.mark.parametrize("tail", ["", " sur 3"])
+    def test_a_line_without_total_or_with_the_right_one_keeps_the_reading(self, tail):
+        reading = _total_read("alpha. 2 mouvements non traités" + tail)
+        assert contract.check_render_contract(reading).band == "PASS"
+        assert contract.render_count_line(reading) == ""
+        assert "total du rédacteur" not in contract.render_contract_motif(reading)
+
+    def test_the_producer_states_the_true_total_beside_the_wrong_one(self):
+        narrative, motif = contract.apply_render_contract(
+            "alpha. 2 mouvements non traités sur 9", _total_evidence(), {}
+        )
+        assert narrative == (
+            "alpha. 2 mouvements non traités sur 9\n"
+            "(Compte du récit : 3 mouvements remis au rédacteur, 1 traité ici.)"
+        )
+        assert motif == "Acte II : total du rédacteur : 9 pour 3 mouvements remis (#3560)"
+
+    def test_a_line_with_the_right_total_and_count_stays_byte_identical(self):
+        narrative, motif = contract.apply_render_contract(
+            "alpha. 2 mouvements non traités sur 3", _total_evidence(), {}
+        )
+        assert narrative == "alpha. 2 mouvements non traités sur 3"
+        assert motif == ""
+
+    def test_a_wrong_item_total_fails_the_verdict_and_is_recorded_not_told(self):
+        reading = _total_read(
+            "alpha beta gamma. 1 constat de couverture non repris sur 9", _ONE_ITEM_STATE
+        )
+        assert reading.items_measured is False
+        assert (reading.items_total, reading.stated_item_drops, reading.stated_item_total) == (1, 1, 9)
+        verdict = contract.check_render_contract(reading)
+        assert verdict.band == "FAIL"
+        assert verdict.reasons == [
+            "total du rédacteur : 9, 1 constat de couverture remis (#3560)"
+        ]
+        assert contract.render_count_line(reading) == ""
+        assert "total du rédacteur : 9 pour 1 constat de couverture remis" in (
+            contract.render_contract_motif(reading)
+        )
+
+    def test_a_wrong_item_total_also_states_the_line_once_the_measure_is_proven(
+        self, monkeypatch
+    ):
+        monkeypatch.setattr(contract, "COVERAGE_ITEM_MEASURE_PROVEN", True)
+        reading = _total_read(
+            "alpha beta gamma. 1 constat de couverture non repris sur 9", _ONE_ITEM_STATE
+        )
+        assert reading.items_measured is True
+        assert contract.render_count_line(reading) == (
+            "(Compte du récit : 1 constat de couverture remis au rédacteur, "
+            "0 repris ici.)"
+        )

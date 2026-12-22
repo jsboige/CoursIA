@@ -1,0 +1,734 @@
+- name: "SocialChoice-7 Committees-Core"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb
+  measures:
+    - id: cell_2
+      description: "Cellule 2 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 2
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_4
+      description: "Cellule 4 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_7
+      description: "Cellule 7 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_10
+      description: "Cellule 10 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_12
+      description: "Cellule 12 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_20
+      description: "Cellule 20 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 20
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_24
+      description: "Cellule 24 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_28
+      description: "Cellule 28 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_14_figure
+      description: "Cellule 14 : annonce de la figure, hors le nom du fichier"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 14
+          pattern: "(Figure sauvegardee : assets/waterfilling_phi_)csharp\\.svg"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "(Figure sauvegardee : assets/waterfilling_phi_)rust\\.svg"
+          transform: "text_lf"
+    - id: cell_17_debut
+      description: "Cellule 17 : sortie entière jusqu'aux comités cités, identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\{ab\\} : "
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\{ab\\} : "
+          transform: "text_lf"
+    - id: cell_17_ab
+      description: "Cellule 17 : {ab} comparé aux valeurs citées, hors le libellé du langage"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "\\{ab\\} : C# (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\{ab\\} : Rust (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: cell_17_ac
+      description: "Cellule 17 : {ac} comparé aux valeurs citées, hors le libellé du langage"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "\\{ac\\} : C# (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\{ac\\} : Rust (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: cell_17_ad
+      description: "Cellule 17 : {ad} comparé aux valeurs citées, hors le libellé du langage"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "\\{ad\\} : C# (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\{ad\\} : Rust (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: cell_17_bc
+      description: "Cellule 17 : {bc} comparé aux valeurs citées, hors le libellé du langage"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "\\{bc\\} : C# (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\{bc\\} : Rust (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: cell_17_bd
+      description: "Cellule 17 : {bd} comparé aux valeurs citées, hors le libellé du langage"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "\\{bd\\} : C# (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\{bd\\} : Rust (3.0000 vs cite 3.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: cell_17_cd
+      description: "Cellule 17 : {cd} comparé aux valeurs citées, hors le libellé du langage"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "\\{cd\\} : C# (2.0000 vs cite 2.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\{cd\\} : Rust (2.0000 vs cite 2.0000 \\| ecart 0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: cell_17_fin
+      description: "Cellule 17 : écart max, verdicts et saturation, identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "(?s)(Ecart max aux valeurs citees.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "(?s)(Ecart max aux valeurs citees.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_26_ex2
+      description: "Cellule 26 : annonce de l'exercice 2, hors le nom de la fonction et le booléen"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 26
+          pattern: "Exercice 2 : a completer -- VioleJR(\\(fil rouge, 2, \\{c, d\\}\\)) = False"
+          transform: "text_lf"
+        rust:
+          cell: 26
+          pattern: "Exercice 2 : a completer -- viole_jr(\\(fil rouge, 2, \\{c, d\\}\\)) = false"
+          transform: "text_lf"
+    - id: core_py4_cd
+      description: "Python 4 contre Rust 4 : verdict du core pour {c, d}"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "W = \\{c, d\\} dans le core : (False)"
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "W = \\{c, d\\} dans le core : (False)"
+          transform: "text_lf"
+    - id: core_py4_ab
+      description: "Python 4 contre Rust 4 : verdict du core pour {a, b}"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "W = \\{a, b\\} dans le core : (True)"
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "W = \\{a, b\\} dans le core : (True)"
+          transform: "text_lf"
+    - id: certificat_py7
+      description: "Python 7 contre Rust 7 : certificat de paiement, sortie entière"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: entropie_py10_uniforme
+      description: "Python 10 contre Rust 10 : F sur l'uniforme 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "F\\(uniforme_5\\) = (2\\.083333 = H_4 = 2\\.083333)"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "F\\(uniforme_5\\) = (2\\.083333 = H_4 = 2\\.083333)"
+          transform: "text_lf"
+    - id: entropie_py10_ponctuelle
+      description: "Python 10 contre Rust 10 : F sur la masse ponctuelle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "F\\(masse ponctuelle\\) = (0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "F\\(masse ponctuelle\\) = (0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: entropie_py10_f1
+      description: "Python 10 contre Rust 10 : niveau f_1 sur Fig. 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "f_1\\(Fig\\.1 \\(1/2, 2/5, 1/10\\)\\) = (0\\.30 \\(papier : 3/10\\))"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "f_1\\(Fig\\.1 \\(1/2, 2/5, 1/10\\)\\) = (0\\.30 \\(papier : 3/10\\))"
+          transform: "text_lf"
+    - id: entropie_py10_decalage
+      description: "Python 10 contre Rust 10 : identité de décalage sur Fig. 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "Identite de decalage sur Fig\\.1 : F\\(Phi\\(x\\)\\) - F\\(x\\) = (0\\.5000 = max x = 0\\.5000)"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "Identite de decalage sur Fig\\.1 : F\\(Phi\\(x\\)\\) - F\\(x\\) = (0\\.5000 = max x = 0\\.5000)"
+          transform: "text_lf"
+    - id: entropie_py10_dirichlet
+      description: "Python 10 contre Rust 10 : écart max de l'identité sur 200 tirages"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "Identite sur 200 Dirichlet : ecart max = (3\\.55e-15)"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "Identite sur 200 Dirichlet : ecart max = (3\\.55e-15)"
+          transform: "text_lf"
+    - id: prop41_py12_l0
+      description: "Python 12 contre Rust 12 : niveau l=0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "l=0 : f_l\\(Fig\\.1\\) = (0\\.500000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "l=0 : f_l\\(Fig\\.1\\) = (0\\.500000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
+          transform: "text_lf"
+    - id: prop41_py12_l1
+      description: "Python 12 contre Rust 12 : niveau l=1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "l=1 : f_l\\(Fig\\.1\\) = (0\\.300000) \\| E_x\\(f_l\\) - l\\*f_l = \\+5\\.55e-17"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "l=1 : f_l\\(Fig\\.1\\) = (0\\.300000) \\| E_x\\(f_l\\) - l\\*f_l = \\+5\\.55e-17"
+          transform: "text_lf"
+    - id: prop41_py12_l2
+      description: "Python 12 contre Rust 12 : niveau l=2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "l=2 : f_l\\(Fig\\.1\\) = (0\\.225000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "l=2 : f_l\\(Fig\\.1\\) = (0\\.225000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
+          transform: "text_lf"
+    - id: prop41_py12_l3
+      description: "Python 12 contre Rust 12 : niveau l=3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "l=3 : f_l\\(Fig\\.1\\) = (0\\.180000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "l=3 : f_l\\(Fig\\.1\\) = (0\\.180000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
+          transform: "text_lf"
+    - id: prop41_py12_racine
+      description: "Python 12 contre Rust 12 : écart dichotomie contre f_l"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Racine de E_x\\(tau\\) = l\\*tau vs f_l\\(Fig\\.1\\) : ecart max = (5\\.55e-17)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "Racine de E_x\\(tau\\) = l\\*tau vs f_l\\(Fig\\.1\\) : ecart max = (5\\.55e-17)"
+          transform: "text_lf"
+    - id: prop41_py12_signes
+      description: "Python 12 contre Rust 12 : changement de signe de g"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "g\\(0\\) > 0 > g\\(max x\\) sur \\[0, max x\\] : (True)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "g\\(0\\) > 0 > g\\(max x\\) sur \\[0, max x\\] : (True)"
+          transform: "text_lf"
+    - id: prop41_py12_niveaux
+      description: "Python 12 contre Rust 12 : niveaux de la page 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Niveaux f_0\\.\\.f_3 sur Fig\\.1 \\(p\\. 9\\) : ecart max = (0\\.00e\\+00)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "Niveaux f_0\\.\\.f_3 sur Fig\\.1 \\(p\\. 9\\) : ecart max = (0\\.00e\\+00)"
+          transform: "text_lf"
+    - id: prop41_py12_identite
+      description: "Python 12 contre Rust 12 : identité sur 200 tirages"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\|E_x\\(f_l\\) - l\\*f_l\\| max = (1\\.11e-16)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "\\|E_x\\(f_l\\) - l\\*f_l\\| max = (1\\.11e-16)"
+          transform: "text_lf"
+    - id: prop41_py12_pas
+      description: "Python 12 contre Rust 12 : pas minimal de g sur 200 tirages"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "pas de g \\(strictement > 0\\) min = (\\+7\\.83e-02)"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "pas de g \\(strictement > 0\\) min = (\\+7\\.83e-02)"
+          transform: "text_lf"
+    - id: v_py16_ab
+      description: "Python 16 contre Rust 17 : V({ab}) et verdict du core"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "V\\(\\{ab\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "V\\(\\{ab\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+    - id: v_py16_ac
+      description: "Python 16 contre Rust 17 : V({ac}) et verdict du core"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "V\\(\\{ac\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "V\\(\\{ac\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+    - id: v_py16_ad
+      description: "Python 16 contre Rust 17 : V({ad}) et verdict du core"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "V\\(\\{ad\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "V\\(\\{ad\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+    - id: v_py16_bc
+      description: "Python 16 contre Rust 17 : V({bc}) et verdict du core"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "V\\(\\{bc\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "V\\(\\{bc\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+    - id: v_py16_bd
+      description: "Python 16 contre Rust 17 : V({bd}) et verdict du core"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "V\\(\\{bd\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "V\\(\\{bd\\}\\) = (3.0000)   core : True"
+          transform: "text_lf"
+    - id: v_py16_cd
+      description: "Python 16 contre Rust 17 : V({cd}) et verdict du core"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "V\\(\\{cd\\}\\) = (2.0000)   core : False"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "V\\(\\{cd\\}\\) = (2.0000)   core : False"
+          transform: "text_lf"
+    - id: v_py16_argmax
+      description: "Python 16 contre Rust 17 : comité retenu par la règle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Regle \\(argmax\\) : (\\{ab\\})"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "Regle \\(argmax\\) : (\\{ab\\})"
+          transform: "text_lf"
+    - id: v_py16_exaequo
+      description: "Python 16 contre Rust 17 : ensemble des ex aequo à 1e-6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\((5 comites ex aequo a 1e-6 : \\{ab\\}, \\{ac\\}, \\{ad\\}, \\{bc\\}, \\{bd\\})\\)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "\\((5 comites ex aequo a 1e-6 : \\{ab\\}, \\{ac\\}, \\{ad\\}, \\{bc\\}, \\{bd\\})\\)"
+          transform: "text_lf"
+    - id: table_py19_0
+      description: "Python 19 contre Rust 20 : instance 0 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(0)\\s+02\\s+True\\s+02\\s+True\\s+02\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(0)\\s+02\\s+True\\s+02\\s+True\\s+02\\s+True"
+          transform: "text_lf"
+    - id: table_py19_4
+      description: "Python 19 contre Rust 20 : instance 4 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(4)\\s+013\\s+True\\s+013\\s+True\\s+013\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(4)\\s+013\\s+True\\s+013\\s+True\\s+013\\s+True"
+          transform: "text_lf"
+    - id: table_py19_5
+      description: "Python 19 contre Rust 20 : instance 5 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(5)\\s+03\\s+True\\s+01\\s+True\\s+01\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(5)\\s+03\\s+True\\s+01\\s+True\\s+01\\s+True"
+          transform: "text_lf"
+    - id: table_py19_6
+      description: "Python 19 contre Rust 20 : instance 6 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(6)\\s+025\\s+True\\s+025\\s+True\\s+025\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(6)\\s+025\\s+True\\s+025\\s+True\\s+025\\s+True"
+          transform: "text_lf"
+    - id: table_py19_7
+      description: "Python 19 contre Rust 20 : instance 7 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(7)\\s+034\\s+True\\s+034\\s+True\\s+034\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(7)\\s+034\\s+True\\s+034\\s+True\\s+034\\s+True"
+          transform: "text_lf"
+    - id: table_py19_8
+      description: "Python 19 contre Rust 20 : instance 8 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(8)\\s+013\\s+True\\s+013\\s+True\\s+013\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(8)\\s+013\\s+True\\s+013\\s+True\\s+013\\s+True"
+          transform: "text_lf"
+    - id: table_py19_9
+      description: "Python 19 contre Rust 20 : instance 9 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(9)\\s+03\\s+True\\s+03\\s+True\\s+03\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(9)\\s+03\\s+True\\s+03\\s+True\\s+03\\s+True"
+          transform: "text_lf"
+    - id: table_py19_10
+      description: "Python 19 contre Rust 20 : instance 10 de la table (comités AV, PAV, entropique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*(10)\\s+023\\s+True\\s+024\\s+True\\s+024\\s+True"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?m)^\\s*(10)\\s+023\\s+True\\s+024\\s+True\\s+024\\s+True"
+          transform: "text_lf"
+    - id: table_py19_total
+      description: "Python 19 contre Rust 20 : total du balayage"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Sur 25 instances : comite retourne DANS le core -> AV (25/25) · PAV 25/25 · Entropique 25/25"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "Sur 25 instances : comite retourne DANS le core -> AV (25/25) · PAV 25/25 · Entropique 25/25"
+          transform: "text_lf"
+    - id: blocs_py19_enonce
+      description: "Python 19 contre Rust 20 : énoncé de l'instance à deux blocs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(Deux blocs : 3x\\{a,b\\} \\+ 3x\\{c,d\\} \\(n=6, k=2, q=3\\))"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(Deux blocs : 3x\\{a,b\\} \\+ 3x\\{c,d\\} \\(n=6, k=2, q=3\\))"
+          transform: "text_lf"
+    - id: blocs_py19_av
+      description: "Python 19 contre Rust 20 : AV hors du core sur l'instance à deux blocs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(AV -> \\['a', 'b'\\]  core : False  \\(bloque par N' = votants \\[3, 4, 5\\], T = \\['c'\\]\\))"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(AV -> \\['a', 'b'\\]  core : False  \\(bloque par N' = votants \\[3, 4, 5\\], T = \\['c'\\]\\))"
+          transform: "text_lf"
+    - id: blocs_py19_pav
+      description: "Python 19 contre Rust 20 : PAV dans le core sur l'instance à deux blocs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(PAV -> \\['a', 'c'\\]  core : True)"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(PAV -> \\['a', 'c'\\]  core : True)"
+          transform: "text_lf"
+    - id: blocs_py19_entropique
+      description: "Python 19 contre Rust 20 : règle entropique dans le core sur l'instance à deux blocs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(Entropique -> \\['a', 'c'\\]  core : True)"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(Entropique -> \\['a', 'c'\\]  core : True)"
+          transform: "text_lf"

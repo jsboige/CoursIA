@@ -447,6 +447,33 @@ def test_positive_control_still_reddens(git_tree: Path) -> None:
     assert report["date_checked"] == 1
 
 
+def test_merge_ref_checkout_needs_the_head_option(git_tree: Path) -> None:
+    """The fast lane runs this organ on the MERGE ref (#25510). There, the
+    first-parent chain of ``HEAD`` follows the base and holds none of the PR's
+    commits: without ``--head`` the check is vacuously green. With the PR head
+    named, the same stale header reddens.
+    """
+    doc = "docs/reference/doc.md"
+    _write(git_tree, doc, f"{_header('2026-10-25')}\n# Reference\n")
+    _commit(git_tree)
+    _git(git_tree, "tag", "base1")
+    _git(git_tree, "checkout", "-q", "-b", "pr")
+    _write(git_tree, doc, f"{_header('2026-10-25')}\n# Reference\n\nrevu\n")
+    _commit(git_tree, when="2026-10-27 12:00:00 +0000")
+    _git(git_tree, "tag", "pr-head")
+    _git(git_tree, "checkout", "-q", "main")
+    _git(git_tree, "merge", "-q", "--no-ff", "-m", "merge ref", "pr")
+
+    blind = ref.run(root=git_tree, baseline=1, base="base1")
+    assert blind["verdict"] == "CONFORME"
+    assert blind["date_checked"] == 0
+
+    report = ref.run(root=git_tree, baseline=1, base="base1", head="pr-head")
+    assert report["verdict"] == "VIOLATION"
+    assert _reasons(report) == ["STALE_DATE"]
+    assert report["date_checked"] == 1
+
+
 # ---------------------------------------------------------------------------
 # Coverage (both modes)
 # ---------------------------------------------------------------------------
