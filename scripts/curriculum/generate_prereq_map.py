@@ -123,7 +123,7 @@ def chapter_of(repo_path: str) -> str:
     (`01_Linq2Z3_Intro.ipynb`), et celle du canon #16231, où le préfixe de
     série précède le rang (`Linq2Z3-01-Intro-CSharp.ipynb`). Le rang est donc
     cherché comme le PREMIER jeton entier du nom, quel que soit le séparateur :
-    lire le début du nom neonnait plus qu'un jeton entier (le nom canonique
+    lire le début du nom ne reconnaît plus qu'un jeton entier (le nom canonique
     commence par le préfixe de série), et les carnets renommés disparaissaient
     alors de la carte -- ils n'étaient ni dans une plage ni dans un nœud.
     Règle valable pour le seul pilote z3-linq2z3 : tout autre pilote doit

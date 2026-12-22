@@ -38,7 +38,7 @@ class TestChapterOf:
     Deux formes coexistent : l'ancienne, ou le rang prefixe le nom
     (`01_Titre_Ancien.ipynb`), et celle du canon #16231, ou le prefixe de
     serie precede le rang (`Linq2Z3-01-Intro-CSharp.ipynb`). Lire le debut du
-    nom neonnait plus qu'un jeton entier : les carnets renommes n'etaient
+    nom ne reconnait plus qu'un jeton entier : les carnets renommes n'etaient
     dans aucune plage, donc absents de la carte (#31812).
 
     Les temoins citent un chemin ILLUSTRATIF : la lecture ne depend que du nom
