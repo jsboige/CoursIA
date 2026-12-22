@@ -60,6 +60,9 @@ python-dotenv==1.2.4           # .env file loading
 nest-asyncio==1.6.0            # Async in Jupyter
 requests==2.34.2               # HTTP calls
 pandas==3.0.6                  # TaxonomySophismDetector and its tests
+matplotlib==3.10.9             # figures de 02b, 11 et Onto-01 a Onto-03
+networkx==3.7                  # graphes de Obs-04 et du groupe I2
+rdflib==7.6.0                  # graphes RDF de Obs-01, Obs-04 et Onto-03
 
 # Outillage de l'env dedie (kernel + witnesses de la serie).
 # Mêmes pins que le lock de l'image d'apprentissage.
