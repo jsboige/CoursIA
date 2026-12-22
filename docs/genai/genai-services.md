@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # GenAI Services - ComfyUI Image Generation
 
