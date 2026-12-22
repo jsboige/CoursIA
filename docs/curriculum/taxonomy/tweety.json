@@ -506,8 +506,8 @@
       "depth": 0,
       "label_fr": "Fonction d’incision",
       "label_en": "Incision function",
-      "definition_fr": "Fonction qui choisit au moins une formule dans chaque sous-ensemble inconsistant minimal afin de les retirer lors d’une contraction de croyances.",
-      "definition_en": "A function that selects at least one formula from each minimal inconsistent subset for removal during belief contraction.",
+      "definition_fr": "Fonction qui choisit au moins une formule dans chaque noyau de K relativement à A — un sous-ensemble minimal de K qui, uni à A, devient incohérent — puis retire les formules choisies lors de la contraction.",
+      "definition_en": "A function that selects at least one formula from each K-kernel relative to A—a minimal subset of K that becomes inconsistent when combined with A—and removes the selected formulas during contraction.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
@@ -545,8 +545,8 @@
       "depth": 0,
       "label_fr": "Argumentation déductive quantitative",
       "label_en": "Quantitative deductive argumentation",
-      "definition_fr": "Méthode qui construit des arguments à partir de supports minimaux cohérents et évalue les conclusions impliquées par ces supports.",
-      "definition_en": "A method that builds arguments from minimal consistent supports and evaluates the conclusions entailed by those supports.",
+      "definition_fr": "Méthode qui construit des arguments à partir de supports minimaux cohérents, attribue à chaque argument une force par catégorisation, puis agrège les forces des arguments pour et contre afin d’obtenir un score numérique par conclusion.",
+      "definition_en": "A method that builds arguments from minimal consistent supports, assigns each argument a strength by categorization, then aggregates the strengths of arguments for and against to obtain a numerical score for each conclusion.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
