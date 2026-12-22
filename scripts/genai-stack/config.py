@@ -343,8 +343,9 @@ NOTEBOOK_SEARCH_DIRS = {
 # Les cartes nommees ci-dessous suivent l'arbitrage du 2026-12-21 sur #28423
 # (choix (a)) : comfyui-qwen reste sur la 3090 ; la 3080 Ti porte tts-api,
 # forge-turbo et le serveur d'embeddings vLLM.
-# comfyui-qwen (6-8 Go au repos, pic ~23,6 Go) et comfyui-video (18-20 Go) sont
-# exclusifs sur la 3090 : ils ne tiennent pas ensemble dans 24 576 Mio.
+# comfyui-qwen (6-8 Go au repos, pic mesure 20 755 Mio) et comfyui-video
+# (18-20 Go) sont exclusifs sur la 3090 : ils ne tiennent pas ensemble dans
+# 24 576 Mio.
 # Sur la 3080 Ti, forge-turbo (6-10 Go) demarre sur une carte libre : releve du
 # 2026-12-21, il ne restait que 4 683 Mio avec le serveur d'embeddings.
 GPU_PROFILES: Dict[str, Dict[str, Any]] = {
