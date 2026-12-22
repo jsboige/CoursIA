@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: 94cf3b7acf1131775794f16362a3d90361048bc1
+csharp_sha: 65a0a81e42541ba679e2b51065e203fd8862f6dd
+content_python_sha: f99d9a48f45f4ca82aef7ddffe30e566a221379bc5a59a8470f284af84faff5a
+content_csharp_sha: 9603cccd19c44859ac73c3a569ca2b405bcd1d1dfa42560b8ac2ab26ce20d5ab
+rust_sha: 306bb603863e5b50875ad04b5cda7a7e17280e58
+content_rust_sha: fab2a674811e5cbb08ba49f633f0280882a2985adff678f1465169c6bc853801
+reason: 'Manual review of the edited C# prose against its Python twin: corrected only
+  the recorded pool interval width (27% to 28%) based on the saved C# output and removed
+  an exactly duplicated explanation. Code, outputs, and cross-language statistical
+  interpretation remain unchanged.'
+audit_kind: manual
