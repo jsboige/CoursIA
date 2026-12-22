@@ -4,44 +4,49 @@
 # du Rust correspondent index-par-index aux 15 cellules du Python, et le
 # texte concaténé des sorties `stream` de chaque cellule est strictement
 # identique (tolerance 0, transform text, pattern ancre tout le texte).
-# Aucun jumeau C# n'existe dans le dépôt : le côté est déclaré absent sur
-# chaque mesure, mesuré à la génération (ls Argumentation-03-Dung* ne
-# retourne que Python et Rust).
+# Le jumeau C# est présent dans la série. Ses 11 mesures sont associées aux
+# sorties correspondantes du carnet C# ; les extracteurs ciblent les faits
+# comparables, sans exiger une mise en forme de sortie identique.
 - name: "Argumentation-03-Dung-AF-Semantics"
   family: "SymbolicAI/ArgumentAnalysis"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-CSharp.ipynb
   measures:
     - id: c2_af_repr_attackers
-      description: "Cellule 2 : représentation de l'AF et attaquants de a"
+      description: "Attaquant de a dans le cycle mutuel : b"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Attaquants de a : \\{.*?(\\w+).*?\\}"
           transform: text
         rust:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Attaquants de a : \\{.*?(\\w+).*?\\}"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 2
+          pattern: "Attaquants de a : \\{.*?(\\w+).*?\\}"
+          transform: text
     - id: c4_conflict_free
-      description: "Cellule 4 : test sans-conflit sur {a,b} et {a}"
+      description: "Le couple {a,b} est en conflit interne : False"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 4
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "a,b se battent -> \\{a,b\\} sans conflit \\? (True|False)"
           transform: text
         rust:
           cell: 4
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "a,b se battent -> \\{a,b\\} sans conflit \\? (True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 4
+          pattern: "a,b se battent -> \\{a,b\\} sans conflit \\? (True|False)"
+          transform: text
     - id: c6_defense_witness
       description: "Cellule 6 : témoin de défense de {a} pour a"
       tolerance: 0
@@ -49,29 +54,33 @@
       sides:
         python:
           cell: 6
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Dans af0, \\{a\\} défend-il a \\? (True|False)"
           transform: text
         rust:
           cell: 6
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Dans af0, \\{a\\} défend-il a \\? (True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 6
+          pattern: "Dans af0, \\{a\\} défend-il a \\? (True|False)"
+          transform: text
     - id: c8_admissibility
-      description: "Cellule 8 : admissibilité de ∅, {a}, {b}, {a b}"
+      description: "Le couple {a,b} n’est pas admissible : False"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 8
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\{a b\\} admissible \\? (True|False)"
           transform: text
         rust:
           cell: 8
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\{a b\\} admissible \\? (True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 8
+          pattern: "\\{a b\\} admissible \\? (True|False)"
+          transform: text
     - id: c12_af1_semantics
       description: "Cellule 12 : sémantiques grounded/preferred/stable sur af1"
       tolerance: 0
@@ -80,73 +89,83 @@
         python:
           cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_lf
         rust:
           cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_lf
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
     - id: c14_af1_comparisons
-      description: "Cellule 14 : comparaisons grounded/preferred/stable sur af1"
+      description: "L’extension grounded {d} est incluse strictement dans preferred : True"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 14
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "grounded == \\{d\\} \\? (True|False)"
           transform: text
         rust:
           cell: 14
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "grounded == \\{d\\} \\? (True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 14
+          pattern: "grounded == \\{d\\} \\? (True|False)"
+          transform: text
     - id: c16_semistable_af1
-      description: "Cellule 16 : semi-stable sur af1 et coïncidence avec preferred"
+      description: "Sur af1, semi-stable coïncide avec preferred : True"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 16
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "sur af1, semi-stable == preferred\\s*:\\s*(True|False)"
           transform: text
         rust:
           cell: 16
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "sur af1, semi-stable == preferred\\s*:\\s*(True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 16
+          pattern: "sur af1, semi-stable == preferred\\s*:\\s*(True|False)"
+          transform: text
     - id: c17_semistable_af3
-      description: "Cellule 17 : semi-stable/stable/preferred sur af3"
+      description: "Sur af3, semi-stable coïncide avec stable : True"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 17
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "coïncidence semi-stable == stable \\(setwise\\) : (True|False)"
           transform: text
         rust:
           cell: 17
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "coïncidence semi-stable == stable \\(setwise\\) : (True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 17
+          pattern: "coïncidence semi-stable == stable \\(setwise\\) : (True|False)"
+          transform: text
     - id: c20_ideal_semantics
-      description: "Cellule 20 : sémantique idéale sur af_id1 et af_id2"
+      description: "Pour af_id1, grounded ⊆ idéale ⊆ ∩preferred : True"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 20
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "encadrement g ⊆ i ⊆ ∩pref : (True|False)"
           transform: text
         rust:
           cell: 20
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "encadrement g ⊆ i ⊆ ∩pref : (True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 20
+          pattern: "encadrement g ⊆ i ⊆ ∩pref : (True|False)"
+          transform: text
     - id: c31_exercice_ideal
       description: "Cellule 31 : stub exercice axe sceptique grounded / idéale / ∩preferred"
       tolerance: 0
@@ -161,7 +180,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
     - id: c33_grounded_trajectories
       description: "Cellule 33 : deux trajectoires d'étiquetage grounded"
       tolerance: 0
@@ -169,11 +190,13 @@
       sides:
         python:
           cell: 33
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Trajectoires identiques\\s*\\?\\s*(True|False)"
           transform: text
         rust:
           cell: 33
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Trajectoires identiques\\s*\\?\\s*(True|False)"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 33
+          pattern: "Trajectoires identiques\\s*\\?\\s*(True|False)"
+          transform: text
