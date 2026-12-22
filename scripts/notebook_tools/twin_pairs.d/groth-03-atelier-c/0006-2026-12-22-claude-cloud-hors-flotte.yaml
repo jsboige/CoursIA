@@ -1,9 +1,0 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
-python_sha: c50a7d14eca44f215d986712416b5c33a67e8712
-csharp_sha: f5eb07bee7d1846317c0f110325ae4e3d8340129
-content_python_sha: fa45763cc00a804da21cb540bca74d1215285a2c2dfd38e7bd1951b3961ce481
-content_csharp_sha: c44df2faad26b14b2f8e7edfd012059d7158973f26a06c7ac38c82f26ba0b309
-reason: Lancement de Lean par bash dans les deux jumeaux, prefixe wsl reserve a Windows
-  ; meme contenu, memes sections
-audit_kind: manual
