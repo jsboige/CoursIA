@@ -112,7 +112,7 @@ Pour mettre une identification à l'épreuve, reprendre le palier 01 avec un che
 
 1. **Ajouter une visite `t=2`** — étendre `simulate_lbp` à une troisième visite (`L2`, `A2`), la douleur de cette visite dépendant de `L1` et `A1` et l'outcome dépendant aussi de `A2` et `L2` ; relancer le benchmark à `gamma=1.2` : le biais des estimateurs naïfs augmente-t-il ?
 2. **Changer le mécanisme de censuration** — faire dépendre `C` aussi de `A0`, à signe opposé, puis mesurer le biais de l'IPTW sans poids de censuration (retirer `w_cens`) et avec : que se passe-t-il quand la censuration devient très informative ?
-3. **IPTW avec poids non stabilisés** — passer `stabilized=False`, exposer les poids et comparer leurs distributions (maximum, somme, histogramme) ; vérifier que le contraste, lui, ne bouge pas à la précision machine — sur des stratégies pures, le numérateur de stabilisation est constant dans chaque strate et se simplifie dans la moyenne pondérée — et conclure sur l'écart-type inter-répliques et la couverture.
+3. **IPTW avec poids non stabilisés** — passer `stabilized=False`, exposer les poids et comparer leurs distributions (maximum, somme, histogramme) ; vérifier que le contraste, lui, ne bouge pas à la précision machine — sur des stratégies pures, le numérateur de stabilisation est constant dans chaque strate et se simplifie dans la moyenne pondérée — et conclure sur l'écart-type inter-répliques.
 4. **Double robustesse** — combiner un modèle d'outcome (g-formula) et les poids IPTW : si l'un des deux est bien spécifié, l'estimateur est sans biais ; le vérifier en mal-spécifiant volontairement le modèle d'outcome (retirer `A0:L1`).
 5. **L'analyse par sous-groupe naïve** — restreindre aux patients switchers à `t=0` (`A0 == 1`) et comparer les switchers de `t=1` aux non-switchers de ce sous-groupe : ce contraste conditionnel répond à une autre question que l'essai, l'effet de `A1` parmi les switchers ; son yardstick est l'effet structurel de `A1` (bascule de `A1` seul dans l'équation de `Y`), non la vérité de l'essai ; mesurer son biais contre ce yardstick conditionnel.
 
@@ -128,7 +128,7 @@ Pour mettre une identification à l'épreuve, reprendre le palier 01 avec un che
 2. **Ablation du tronc partagé** — définir un T-Learner neuronal (deux réseaux indépendants, un par bras, sans représentation commune) et mesurer sa PEHE contre TARNet sur les 5 graines.
 3. **GANITE from scratch** — générateur de contrefactuels + discriminateur ; comparer sa PEHE à TARNet sur 3 graines.
 4. **CEVAE simplifié** — VAE à facteur latent z portant confondeur et hétérogénéité ; ITE par différence de décodages à z échantillonné.
-5. **Dragonnet** — tronc partagé + tête outcome + tête propension, régularisation ciblée ε ∈ {0, 0.1, 1} ; mesurer la PEHE par strate de propension.
+5. **Dragonnet** — tronc partagé + tête outcome + tête propension, régularisation ciblée de poids β ∈ {0, 0.1, 1} ; mesurer la PEHE par strate de propension.
 
 ## Installation — pratique
 
