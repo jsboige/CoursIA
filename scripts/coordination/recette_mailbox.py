@@ -16,8 +16,10 @@ repondre, jamais modifier un drapeau), avec un client injectable : la
 decision est une fonction pure testable sur boite synthetique, le transport
 IMAP n'est qu'une implementation.
 
-Lecture seule : `FETCH (RFC822.PEEK HEADER)` — aucun `SEEN` pose, aucun
-envoi, aucune modification de boite. Seuls les en-tetes sont lus.
+Lecture seule : la commande FETCH est
+`(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM SUBJECT DATE REFERENCES IN-REPLY-TO)])`
+(construite depuis `_HEADERS`) — aucun `SEEN` pose, aucun envoi, aucune
+modification de boite. Seuls les en-tetes sont lus, jamais le corps.
 
 Regle de decision : un fil est « reponse due » si son dernier message vient
 d'un destinataire externe (adresse hors de la liste flotte) et qu'aucun
@@ -25,9 +27,16 @@ message de la flotte ne le suit. Un message envoye par la flotte ne compte
 jamais comme message entrant. Une boite illisible rend rc 2 et n'est jamais
 comptee comme vide.
 
+Seul le dossier lu (`RECETTE_MAILBOX_FOLDER`, defaut INBOX) est consulte :
+une reponse de la flotte qui arrive ailleurs (dossier Envoyes d'un autre
+compte, sans copie ni filtre vers la boite) est invisible et le fil reste
+« reponse due ». Les reponses de la flotte doivent donc arriver dans le
+dossier lu.
+
 Diagnostic : seuls les etats, les compteurs et des references opaques de fil
-(premier bloc du hachage du cle de fil) sont rendus ; aucun corps, aucun
-sujet, aucune adresse, aucun identifiant d'authentification.
+(les 12 premiers caracteres hexadecimaux du SHA-256 de la cle de fil) sont
+rendus ; aucun corps, aucun sujet, aucune adresse, aucun identifiant
+d'authentification.
 
 Configuration (environnement uniquement, sans defaut pour les secrets) :
   RECETTE_MAILBOX_HOST      hote IMAP (requis)
@@ -59,12 +68,25 @@ from email.utils import parseaddr, parsedate_to_datetime
 from typing import Protocol, Sequence
 
 # En-tetes lus uniquement ; le corps n'est jamais demande au serveur.
+# Source unique : `_FETCH_COMMAND` est construite depuis cette liste (noms en
+# majuscules) et `_parse_headers` lit les memes champs.
 _HEADERS = "Message-ID From Subject Date References In-Reply-To"
+_FETCH_COMMAND = (
+    "(BODY.PEEK[HEADER.FIELDS ("
+    + " ".join(name.upper() for name in _HEADERS.split())
+    + ")])"
+)
 
 
 @dataclass(frozen=True)
 class Message:
-    """En-tetes d'un message. `body` n'existe pas ici par construction."""
+    """En-tetes d'un message. `body` n'existe pas ici par construction.
+
+    `date` est aware ou `None` quand l'en-tete `Date` manque ou est illisible
+    (`_parse_headers` lit une date naive, fuseau `-0000` ou absent, comme
+    UTC) : les dates d'un meme fil restent comparables au tri de `evaluate`,
+    ou une naive et une aware leveraient `TypeError`.
+    """
 
     message_id: str
     from_addr: str
@@ -75,8 +97,17 @@ class Message:
 
     @property
     def thread_key(self) -> str:
-        """Cle de fil : premier Reference, sinon In-Reply-To, sinon Message-ID
-        (racine du fil), sinon sujet normalise."""
+        """Cle de fil : premier element de `References`, sinon `In-Reply-To`,
+        sinon `Message-ID` (racine du fil), sinon sujet en minuscules, espaces
+        reduits (prefixe `Re:` conserve). Chaque cle est normalisee
+        (`strip().lower()`).
+
+        Limite : `In-Reply-To` est pris tel quel ; la chaine n'est pas
+        remontee jusqu'a la racine connue de la boite. Un message sans
+        `References` prend donc son parent direct pour cle, qui peut differer
+        de la cle racine du fil (un fil dont les reponses ne portent que
+        `In-Reply-To` ouvre un fil distinct a chaque niveau).
+        """
         if self.references:
             return self.references[0].strip().lower()
         if self.in_reply_to:
@@ -129,6 +160,14 @@ def evaluate(messages: Sequence[Message], fleet_addresses: set[str]) -> MailboxR
     message compte : externe -> reponse due ; flotte -> fil traite. Un fil
     dont tous les messages viennent de la flotte n'est jamais un message
     entrant.
+
+    Les messages sont tries par `date` : les dates naives (fuseau `-0000` ou
+    absent) sont lues en UTC par `_parse_headers`, donc comparables aux dates
+    avec fuseau. Un message sans `Date` est trie en premier (date minimale,
+    comme s'il etait le plus ancien) : residu assume du tri sur `Date` seule,
+    ou une reponse de la flotte sans `Date` passe avant le message externe
+    qu'elle repond ; le correctif fidele passe par l'`INTERNALDATE` du
+    serveur, que `Message` ne porte pas.
     """
     fleet = {_sender_address(a) for a in fleet_addresses if a.strip()}
     threads: dict[str, list[Message]] = {}
@@ -191,6 +230,11 @@ def _parse_headers(raw: bytes) -> Message:
             date = parsedate_to_datetime(msg["Date"])
         except (TypeError, ValueError):
             date = None
+    if date is not None and date.tzinfo is None:
+        # Fuseau `-0000` ou absent : parsedate_to_datetime rend une datetime
+        # naive, que comparer a une date aware ferait lever TypeError au tri
+        # de `evaluate`. On la fixe en UTC (convention de `-0000`).
+        date = date.replace(tzinfo=timezone.utc)
     refs = tuple(msg.get_all("References", [])[0].split()) if msg.get("References") else ()
     return Message(
         message_id=msg.get("Message-ID", ""),
@@ -235,6 +279,27 @@ class ImapMailboxClient:
         )
 
     def list_messages(self) -> list[Message]:
+        """En-tetes des messages du dossier lu (`self._folder`), en lecture seule.
+
+        Commandes emises : `LOGIN`, ouverture du dossier en `EXAMINE`
+        (`select(..., readonly=True)` : aucun droit d'ecriture), `SEARCH ALL`,
+        puis pour chaque message renvoye une commande `FETCH` de la forme
+        exacte `(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM SUBJECT DATE REFERENCES IN-REPLY-TO)])`
+        (construite depuis `_HEADERS`), enfin `LOGOUT`. `BODY.PEEK` ne pose
+        pas le drapeau `SEEN` ; `HEADER.FIELDS` ne telecharge que ces six
+        en-tetes, jamais le corps. La forme `RFC822.PEEK HEADER` n'existe pas
+        dans la grammaire FETCH de la RFC 3501 : elle admet `RFC822`,
+        `RFC822.HEADER`, `RFC822.SIZE`, `RFC822.TEXT`, `BODY[...]` et
+        `BODY.PEEK[...]`, mais ni `RFC822.PEEK` ni `HEADER` seul ; un serveur
+        conforme repondrait `BAD`.
+
+        Le dossier lu est celui passe au constructeur (`folder`, defaut
+        `INBOX`, valeur de `RECETTE_MAILBOX_FOLDER` via `from_env`) et aucun
+        autre : une reponse de la flotte rangee ailleurs (dossier Envoyes
+        d'un autre compte, sans copie vers la boite) n'est pas vue, et le
+        fil reste « reponse due ». Les reponses de la flotte doivent donc
+        arriver dans le dossier lu.
+        """
         import imaplib
 
         try:
@@ -249,7 +314,7 @@ class ImapMailboxClient:
                     raise MailboxUnreadable("recherche des messages impossible")
                 messages: list[Message] = []
                 for msg_id in ids[0].split():
-                    status, data = client.fetch(msg_id, f"(RFC822.PEEK HEADER)")
+                    status, data = client.fetch(msg_id, _FETCH_COMMAND)
                     if status != "OK" or not data or not data[0]:
                         raise MailboxUnreadable("lecture d'un message incomplete")
                     messages.append(_parse_headers(data[0][1]))
