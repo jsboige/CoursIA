@@ -44,7 +44,7 @@ américains (2015-01-02 au 2026-05-01).
 |---|---|---|
 | Sharpe net | 0,38 | 0,82 |
 | Buy-and-hold de la même exécution | 1,13 | 1,14 |
-| Positions | achat ou vente, ajustées à la volatilité | achat seul, 5 lignes à parts égales |
+| Positions | achat ou vente, ajustées à la volatilité | achat seul, 5 actifs à parts égales |
 | Rééquilibrage | quotidien | mensuel |
 | Coûts | montant réellement échangé | un coût unitaire sur tout le portefeuille par rééquilibrage |
 | Seeds | sous-panier et décalage tirés au hasard | 4 calculs identiques, rien n'est tiré |

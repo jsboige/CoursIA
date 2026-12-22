@@ -30,7 +30,7 @@ sans FAANG ni Mag7. **Aucun horizon ne bat le buy-and-hold équipondéré.**
 ## Résultats
 
 Exécution du 2026-12-22, `python scripts/L1_tsmom.py --stress` (seeds 0, 1, 7 et 42).
-Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 lignes.
+Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 actifs.
 
 | Horizon | Sharpe brut | Sharpe net | Net, ancienne convention | Buy-and-hold | Écart | Rotation par jour | Verdict |
 |---------|-------------|------------|--------------------------|--------------|-------|-------------------|---------|
@@ -46,7 +46,7 @@ Moyennes sur les 4 seeds. La rotation est `sum |Δposition|` par jour, sur 20 li
    un t-stat de -8,2 à -22,0. Aucune seed ne dépasse le buy-and-hold.
 2. **Les coûts pèsent avec un rééquilibrage quotidien.** Entre brut et net, le Sharpe perd 0,59
    à 21 jours, 0,34 à 63 jours, 0,24 à 126 jours et 0,17 à 252 jours. La rotation va de 1,1 à
-   3,9 lignes par jour, soit 5 % à 19 % du capital.
+   3,9 positions par jour, soit 5 % à 19 % du capital.
 3. **L'unité de coût change l'ordre de grandeur.** Facturer un aller-retour par ligne qui bouge
    donne -5,1 à -5,3 avec les mêmes positions : cette convention surestime le coût.
 4. **L'horizon le plus long fait le mieux sur cet historique** (252 jours : 0,38 net). Seed par

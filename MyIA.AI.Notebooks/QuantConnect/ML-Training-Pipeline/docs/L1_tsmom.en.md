@@ -29,7 +29,7 @@ Time-Series Momentum (Moskowitz-Ooi-Pedersen 2012) on 25-symbol anti-bias panier
 ## Results
 
 Rerun of 2026-12-22, `python scripts/L1_tsmom.py --stress` (lookbacks 21/63/126/252, seeds
-0/1/7/42). Means over the 4 seeds. Turnover is `sum |Δposition|` over the 20 lines per day.
+0/1/7/42). Means over the 4 seeds. Turnover is `sum |Δposition|` over the 20 assets per day.
 
 | Lookback | Gross Sharpe | Net Sharpe | Net Sharpe (L1 conv.) | B&H Sharpe | Delta | Avg daily turnover | Verdict |
 |----------|-------------|-----------|----------------------|-----------|-------|--------------------|---------|
@@ -45,7 +45,7 @@ Rerun of 2026-12-22, `python scripts/L1_tsmom.py --stress` (lookbacks 21/63/126/
    (t-stats -8.2 to -22.0). No seed exceeds buy-and-hold.
 
 2. **Costs weigh a lot with daily rebalancing**. From gross to net, 21d loses 0.59 Sharpe,
-   63d 0.34, 126d 0.24 and 252d 0.17. Daily turnover is 1.1 to 3.9 line units, i.e. 5% to 19%
+   63d 0.34, 126d 0.24 and 252d 0.17. Daily turnover is 1.1 to 3.9 positions, i.e. 5% to 19%
    of capital per day.
 
 3. **The cost unit changes the story**. Billing one round-trip per moving line gives -5.1

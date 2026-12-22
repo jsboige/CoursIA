@@ -41,7 +41,7 @@ leviers porte l'effet. D'où l'ablation :
   25 symboles à OHLC complet, 2015-01-02 → 2026-05-01.
 - **Calendrier** : les 2 849 jours de bourse américains (ceux où SPY a un cours).
   Signaux, volatilités et rendements se calculent sur ces jours, pour tous les
-  actifs : 252 lignes valent douze mois et l'annualisation par √252 s'applique
+  actifs : 252 séances valent douze mois et l'annualisation par √252 s'applique
   aussi aux cryptos. Le mouvement d'un week-end entre dans le rendement du jour de
   bourse suivant.
 - **Évaluation** : rien n'est appris. Toutes les dates qui suivent les douze mois
