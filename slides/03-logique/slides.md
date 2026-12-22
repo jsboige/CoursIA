@@ -2494,7 +2494,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 <template #visual>
 <div class="fig-grid">
 <img src="./images/img_039.png" alt="Pile du Web sémantique : URI/IRI, Unicode, Namespaces, XML, XML Schema, XML Query, RDF Model &amp; Syntax, Ontology, Rules/Query, Logic, Proof, Trust, avec les colonnes Signature et Encryption — schéma du W3C (w3.org)" />
-<img src="./images/img_040.png" alt="Schéma d'interprétation d'un triplet RDF (s p o) : réification I, IR, IP et IEXT — schéma du W3C (RDF 1.0, w3.org), reprise du PPTX source" />
+<img src="./images/img_040.png" alt="Schéma d'interprétation d'un triplet RDF (s p o) : les trois flèches d'interprétation I, la ressource IR (s^I, o^I), la propriété IP (p^I) et l'extension IEXT — sémantique RDF du W3C (RDF 1.0, w3.org), reprise du PPTX source" />
 <img src="./images/img_043.png" alt="LOD cloud : nuage des données liées interconnectées — nuage LOD (lod-cloud.net, CC BY-SA), lien présent dans le PPTX source" />
 <img src="./images/img_042.jpg" alt="dotNetRDF — bandeau du projet dotNetRDF (dotnetrdf.org), lien présent dans le PPTX source" />
 <img src="./images/img_041.png" alt="BrightstarDB, base de données RDF native pour la plateforme .NET — logo du projet BrightstarDB (brightstardb.com), lien présent dans le PPTX source" />

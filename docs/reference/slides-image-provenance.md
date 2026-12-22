@@ -205,7 +205,7 @@ carnet est souvent la seule voie, et la déclaration doit le dire.
 - `images/img_037.png` (diapo Slidev 93) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : systemes vainqueurs de l'International Planning Competition, figure 10.11, reprise du PPTX
 - `images/img_038.png` (diapo Slidev 97) — figure de l'ouvrage de reference (Russell et Norvig, AIMA, 3e edition) : ontologie superieure du monde, figure 12.1, reprise du PPTX
 - `images/img_039.png` (diapo Slidev 98) — schema de la pile du Web semantique publie par le W3C (w3.org) : URI/IRI, Unicode, Namespaces, XML, XML Schema, XML Query, RDF Model & Syntax, ontologie, Rules/Query, logique, preuve, confiance, avec les colonnes Signature et Encryption
-- `images/img_040.png` (diapo Slidev 98) — schema de reification d'un triplet RDF publie par le W3C (RDF 1.0, w3.org) : sujet, predicat, objet et noeuds de reification (I, IR, IP, IEXT)
+- `images/img_040.png` (diapo Slidev 98) — schema d'interpretation d'un triplet RDF publie par le W3C (RDF 1.0, w3.org) : triplet (s p o), interpretation I, ressource IR, propriete IP, extension IEXT
 - `images/img_041.png` (diapo Slidev 98) — logo du projet BrightstarDB (brightstardb.com)
 - `images/img_042.jpg` (diapo Slidev 98) — bandeau du projet dotNetRDF (dotnetrdf.org)
 - `images/img_043.png` (diapo Slidev 98) — nuage des donnees liees (LOD cloud) publie sur lod-cloud.net, licence CC BY-SA
