@@ -71,7 +71,7 @@ Imaginez un anneau 4-régulier où chaque sommet rejoint ses deux voisins de par
 
 Dans le troisième carnet, le temps avance par générations. Le produit de deux formes linéaires donne pour deux hétérozygotes les proportions 0,25, 0,50 et 0,25. Une énumération des quatre issues équiprobables retrouve cette règle de Mendel et le rapport rouges/blancs de 3,0 ; le contrôle de distributivité mesure un écart maximal de 0,0. Le même calcul permet de chercher les populations qui restent inchangées.
 
-À partir des proportions 0,50, 0,20 et 0,30, la première génération donne 0,36, 0,48 et 0,16. La suivante reproduit exactement cette dernière distribution. C'est un point fixe de Hardy-Weinberg. Attention à la convention de la matrice symétrique du carnet. Les trois proportions s'écrivent $p,2q,r$. Pour vérifier $q^2=pr$, il faut donc prendre **la moitié** de la proportion centrale. Sur l'exemple mesuré par le carnet, les deux membres valent 0,0441.
+À partir des proportions 0,50, 0,20 et 0,30, la première génération donne 0,36, 0,48 et 0,16. La suivante reproduit exactement cette dernière distribution. C'est un point fixe de Hardy-Weinberg. Attention à la convention de la matrice symétrique du carnet. Les trois proportions s'écrivent $p,2q,r$. Pour vérifier $q^2=pr$, il faut donc prendre **la moitié** de la proportion centrale. Pour 0,36 : 0,48 : 0,16, $q^2=pr=0,0576$ ; le carnet vérifie aussi la population d'équilibre 0,49 : 0,42 : 0,09, où les deux membres valent 0,0441.
 
 ### Quand des positions restent liées
 
