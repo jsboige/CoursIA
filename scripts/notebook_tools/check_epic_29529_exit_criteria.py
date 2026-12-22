@@ -24,7 +24,7 @@ Criteres mesures (verbatim du body de #29529)
    La reecriture des liens entrants n'est pas mesuree ici : si les repertoires
    sont presents, le critere complet reste ``NON_MESURABLE``.
 3. Aucune famille de un ou deux carnets n'est sans plan ni date de reprise.
-   Mesure : repertoires feuilles portant 1 ou 2 carnets (hors ``_archive/``,
+   Mesure : repertoires portant 1 ou 2 carnets directs (hors ``_archive/``,
    projets QuantConnect, ``CaseStudies`` et utilitaires, comme dans la
    premiere mesure du body) ; un plan est constate si le repertoire porte un
    ``PLAN*.md`` ou un ``README.md`` portant un titre « Plan » / « Date de reprise »
@@ -281,7 +281,7 @@ def _measure_criterion_3(
             "(proxy par repertoire, carnets suivis uniquement si Git est disponible ; "
             "pas classification de famille ; PLAN*.md ou titre/champ Plan/Date de reprise dans README)"
         ),
-        "sans_plan": petites[:25],
+        "sans_plan": petites,
         "sans_plan_total": len(petites),
     }
 
@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         for critere in rapport["criteres"]:
             print(f"[{critere['statut']}] critere {critere['numero']} : {critere['critere']}")
             print(f"    mesure : {critere['mesure']}")
-            repertoires = critere.get("sans_plan", [])
+            repertoires = critere.get("sans_plan", [])[:25]
             for repertoire in repertoires:
                 print(
                     f"    - {repertoire['repertoire']} "

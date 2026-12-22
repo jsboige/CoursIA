@@ -186,6 +186,25 @@ def test_main_annonce_les_repertoires_omis(tmp_path: Path, capsys) -> None:
     assert "... et 2 autre(s) ; total : 27" in capsys.readouterr().out
 
 
+def test_json_sans_plan_liste_complete_au_dela_de_25(tmp_path: Path) -> None:
+    _make_tree(tmp_path)
+    for index in range(27):
+        _make_notebook(tmp_path / "MyIA.AI.Notebooks" / f"Mini-{index:02d}")
+
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(tmp_path), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert result.returncode == 1
+    rapport = json.loads(result.stdout)
+    critere_3 = next(c for c in rapport["criteres"] if c["numero"] == 3)
+    assert critere_3["sans_plan_total"] == 27
+    assert len(critere_3["sans_plan"]) == 27
+
+
 def test_main_exit_2_hors_depot(tmp_path: Path) -> None:
     assert organ.main(["--root", str(tmp_path)]) == 2
 
