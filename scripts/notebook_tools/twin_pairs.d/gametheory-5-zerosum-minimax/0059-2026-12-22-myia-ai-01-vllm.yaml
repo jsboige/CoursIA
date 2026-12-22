@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 9ec66c25cd6ff2293a2a6db6f86d6d78823dba1b
+csharp_sha: b457b0a5683f9f2eadfc5e0bf9bd22e0090e071f
+content_python_sha: 0e950eb130d67d83f1cd3eeedffb55f4d52879c281c16e5863af0534d7c1cb05
+content_csharp_sha: f1701829d98fe12479c6eccfcdac2bd1c49da2101ae2ca94ca55545691b19bc1
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [GameTheory-05-ZeroSum-Minimax-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,47) ; comparée exactement au blob attesté f157bc6c2745
+  / contenu 9319676a9451 (attestation scripts/notebook_tools/twin_pairs.d/gametheory-5-zerosum-minimax/0057-2026-12-03-astra-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
