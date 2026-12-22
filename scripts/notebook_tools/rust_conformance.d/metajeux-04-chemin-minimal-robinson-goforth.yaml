@@ -366,17 +366,17 @@
           pattern: "\\(connexe : (True )\\)"
           transform: text
     - id: univers_diametre
-      description: "Diametre de l'univers complet (12, comme le permutaedre seul)"
+      description: "Distance maximale depuis l'identite dans l'univers complet (12, comme le permutaedre seul)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 25
-          pattern: "Diametre de l'univers complet : (\\d+)"
+          pattern: "Distance maximale depuis l'identite : (\\d+)"
           transform: int
         rust:
           cell: 25
-          pattern: "Diametre de l'univers complet : (\\d+)"
+          pattern: "Distance maximale depuis l'identite : (\\d+)"
           transform: int
     - id: univers_repartition
       description: "Distribution des distances dans l'univers complet"
@@ -565,17 +565,17 @@
           pattern: "valeur SPE : \\(4, 4\\)"
           transform: text
     - id: cerf_promesse_autoexecutoire
-      description: "Au Cerf, la promesse est AUTO-EXECUTOIRE (mur poreux)"
+      description: "Au Cerf, la promesse observable est AUTO-EXECUTOIRE"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 34
-          pattern: "la promesse y est (AUTO-EXECUTOIRE)"
+          pattern: "elle est (AUTO-EXECUTOIRE)"
           transform: text
         rust:
           cell: 34
-          pattern: "la promesse y est (AUTO-EXECUTOIRE)"
+          pattern: "elle est (AUTO-EXECUTOIRE)"
           transform: text
     # --- cellules d'exercice : les stubs restent des stubs -------------------
     - id: exercice_1_stub
