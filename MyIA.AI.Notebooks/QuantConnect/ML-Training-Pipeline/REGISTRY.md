@@ -12,7 +12,7 @@ Updated: 2026-10-04 — M13 Markov-Switching HAR revalidation cluster 7 actifs a
 
 Updated: 2026-10-03 — M18 TimesFM 2.5 revalidation cluster 7 actifs (Epic #1454, défrichage 3070) : **NO BEATS cluster vs log_har** (3/7 actifs BEATS — BTC, ETH, SOL — p=0,7734, les deux vues {1,5,10}/{1,5,22}) ; le « 5/6 BEATS » #14778 se reproduit exactement sur BTC/ETH mais ne généralise pas aux cinq actifs yfinance courts (~721 j) — aucun horizon NO BEATS, perte de puissance (profil M4). vs har_rv INCONCLUSIVE 5/7 (p=0,2266). Fix harnais au passage : manifeste vide en exit 0 depuis la refonte M16 de `_load_panel` (tuple non unpacké)
 
-Updated: 2026-12-22 — Panier RF / XGBoost rejoué (#33800) : **0 BEATS, 1 PERD, 51 INDÉCIS** sur 52 cellules et cinq fenêtres de test ; remplace « 18 BEATS, 32 FAILS » du 2026-05-06. Sur les quatre cryptos réunies, RF gagne 2,7 points sur la classe majoritaire, sans dépasser une règle de retournement d'un jour. Détail dans la section « Stage -1 ».
+Updated: 2026-12-22 — Panier RF / XGBoost rejoué (#33800) : **0 BEATS, 1 PERD, 51 INDÉCIS** sur les 52 couples actif × modèle et cinq fenêtres de test ; remplace « 18 BEATS, 32 FAILS » du 2026-05-06. Sur les quatre cryptos réunies, RF gagne 2,7 points sur la classe majoritaire, sans dépasser une règle de retournement d'un jour. Détail dans la section « Stage -1 ».
 
 Updated: 2026-06-12 — Ladder #1409 verdicts consolidated; legacy SPY-single checkpoints marked ARCHIVED
 
@@ -1209,7 +1209,7 @@ Future trainings MUST use anti-bias panier (26 symbols, 7 asset classes) per Iss
 
 ## Stage -1: Panier Baselines POST-FIX (2026-05-06)
 
-**Verdict rejoué le 2026-12-22 (#33800)** : sur 52 cellules (26 actifs × 2 modèles) et cinq fenêtres de test,
+**Verdict rejoué le 2026-12-22 (#33800)** : sur 52 couples (26 actifs × 2 modèles) et cinq fenêtres de test,
 **0 BEATS, 1 PERD, 51 INDÉCIS**. Le verdict du 06/05/2026 (« 18 BEATS, 32 FAILS ») est remplacé.
 
 Une seule nuance, au niveau du groupe : sur les quatre cryptos réunies, la forêt aléatoire prévoit mieux que la
@@ -1298,7 +1298,7 @@ ensemble, ce qui vaut moins que quatre preuves séparées.
 
 - Comparer un modèle à une **règle simple**, pas seulement à la classe majoritaire : ici, c'est elle qui explique le gain.
 - Un écart positif n'est pas un résultat : il faut plusieurs graines, un test, et une correction quand on compare
-  52 cellules.
+  52 couples.
 - La phrase de mai, « XGBoost > RF for crypto », ne tient pas : c'est RF qui se distingue, et XGBoost reste indécis.
 - IEF avec XGBoost est la seule cellule tranchée, et elle perd (−4,7 points). SHY monte trop rarement de plus de 0,1 % :
   prévoir « non » tous les jours y est déjà juste neuf fois sur dix.
