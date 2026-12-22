@@ -54,6 +54,19 @@ class FakeLean:
             for tag, name in enumerate(names)), ""
 
 
+@pytest.fixture(autouse=True)
+def no_real_lean(monkeypatch):
+    """This file runs on a machine without Lean: a test that forgets its
+    ``FakeLean`` fails here, at the call, instead of waiting for Lake. The
+    tests of the real runner replace this organ with their own."""
+    import lean_server
+
+    def refuse(project, cmd_args, timeout, stdin_file=None):
+        pytest.fail(f"this test launches the real Lean: {cmd_args}")
+
+    monkeypatch.setattr(lean_server, "_organ_run", refuse)
+
+
 def decide(original, current, runner=None):
     return p4._verdict_integrity_decision(
         "Example.lean", original, current_content=current, run_probes=runner)
@@ -1062,11 +1075,14 @@ def test_an_unnamed_declaration_is_not_covered_by_a_proved_neighbour():
                 "theorem t : True := by\n  sorry\n")
     current = ("example : 1 = 1 := by\n  rfl\n\n"
                "theorem t : True := by\n  trivial\n")
-    result = decide(original, current)
+    # The line rewritten above ``t`` makes the gate compare its two types.
+    runner = FakeLean({original: {"t": "t : True"}, current: {"t": "t : True"}})
+    result = decide(original, current, runner)
     assert (result["status"], result["reason"], result["restore"]) == (
         "REFUSED", "unnamed_declaration", False)
     assert result["controlled"] == 1
     assert [check["status"] for check in result["checks"]] == ["PROVED"]
+    assert runner.calls == [(original, ["t"]), (current, ["t"])]
 
 
 def test_an_unnamed_declaration_below_the_target_refuses_the_verdict():
