@@ -195,9 +195,6 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #25360 : test_setup_native_lean4_import.py relit le script
         # d'install WSL de GameTheory via une ancre __file__
         "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh",
-        # arete #24913 : le meme test relit la version de Lean de la serie, pour
-        # verifier que le REPL correspondant est installe
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/lean-toolchain",
         # arete #26269 : test_socialchoice_08.py relit le carnet ChoixSocial
         # 08 via une ancre __file__ (parents[2])
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",

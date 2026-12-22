@@ -1,6 +1,6 @@
 # Scripts GameTheory
 
-Ce répertoire contient les scripts de configuration et de validation des kernels utilisés par la série GameTheory : kernel Python WSL pour les notebooks OpenSpiel/CFR (`GameTheory-13`, `GameTheory-17`), et kernel Lean 4 (WSL) pour les notebooks Lean natifs (`-02b`, `-04b`, `-08b`, `-11b`, `-15b`, `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean`).
+Ce répertoire contient les scripts de configuration et de validation des kernels utilisés par la série GameTheory : kernel Python WSL pour les notebooks OpenSpiel/CFR (`GameTheory-13`, `GameTheory-17`), et kernel Lean 4 (WSL) pour les notebooks Lean natifs (`-02b`, `-04b`, `-05b`, `-08b`, `-11b`, `-15b`, `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean`).
 
 ## Scripts disponibles
 
@@ -143,11 +143,13 @@ Jupyter affiche seulement `Kernel died before replying to kernel_info`. La cause
   python scripts/lean/setup_native_lean4_import.py build-repl v4.35.0
   ```
 
-- **`no lean-toolchain found from execution directory`** : le notebook est rangé dans un dossier où rien n'indique la version de Lean. Les notebooks `b` de ce dossier s'exécutent depuis le lake `lean_game_defs`, qui n'a aucune dépendance à télécharger :
+- **`no lean-toolchain found from execution directory`** : le notebook est rangé dans un dossier où rien n'indique la version de Lean. Les notebooks `b` de ce dossier qui n'importent aucun lake (`02b`, `04b`, `08b`, `11b`, `15b`) s'exécutent depuis le lake `lean_game_defs`, qui n'a aucune dépendance à télécharger :
 
   ```bash
   python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb --cwd MyIA.AI.Notebooks/GameTheory/lean_game_defs
   ```
+
+  `05b` importe le lake `minimax_lean`, qui dépend de Mathlib : compiler ce lake d'abord (`lake exe cache get`, puis `lake build`) et le passer à `--cwd`. La [table des notebooks et des lakes](../../../docs/reference/lean-notebook-lake-map.md) donne le lake de chaque notebook.
 
 ### lean4_jupyter non installé
 
