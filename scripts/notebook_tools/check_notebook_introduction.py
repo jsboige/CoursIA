@@ -39,9 +39,31 @@ PURPOSE_PATTERNS = (
 )
 OBJECTIVES_HEADING = re.compile(
     r"^\s*(?:#{1,6}\s*)?(?:\*\*)?objectifs?(?: d['’]apprentissage)?"
-    r"(?:\*\*)?\s*:?[ \t]*(?P<inline>.*?)\s*$",
+    r"(?:\*\*)?(?P<rest>.*)$",
     re.IGNORECASE,
 )
+# Un `inline` n'est un enonce que s'il est suivi d'un deux-points, ou s'il
+# n'est pas sur une ligne commencant par `#` : un titre nu (`# Objectifs`)
+# ne prouve rien, et `## Objectifs pédagogiques du carnet :` non plus.
+INLINE_ON_HEADING = re.compile(r"^\s*#{1,6}\s")
+
+
+def _inline_statement(rest: str, line: str) -> str:
+    """Retourne la partie de l'`inline` qui constitue un enonce (vide sinon).
+
+    Un `inline` n'est un enonce que s'il suit un deux-points, ou s'il n'est
+    pas sur une ligne commencant par `#` : un titre nu (`# Objectifs`) ne
+    prouve rien, et `## Objectifs pedagogiques du carnet :` non plus.
+    """
+    text = rest.strip()
+    if not text:
+        return ""
+    if ":" in text:
+        _, _, after = text.partition(":")
+        return after.strip()
+    if INLINE_ON_HEADING.match(line):
+        return ""
+    return text
 
 
 def cell_source(cell: dict) -> str:
@@ -58,8 +80,9 @@ def has_purpose_statement(markdown: str) -> bool:
         heading = OBJECTIVES_HEADING.match(line)
         if not heading:
             continue
-        inline = heading.group("inline").strip()
-        if inline and len(re.findall(r"\w+", inline, flags=re.UNICODE)) >= 3:
+        inline = heading.group("rest").strip()
+        statement = _inline_statement(inline, line)
+        if len(re.findall(r"\w+", statement, flags=re.UNICODE)) >= 3:
             return True
         for following in lines[index + 1 :]:
             candidate = following.strip()
@@ -104,6 +127,47 @@ def analyze(head_cells: list[dict], base_cells: list[dict] | None = None) -> lis
     if base_cells is not None and _findings(base_cells):
         return []
     return head_findings
+
+
+def merge_base(base: str, head: str) -> str:
+    """Retourne le commit de fusion de `base` et `head`.
+
+    La comparaison base/head doit se faire au MERGE-BASE : la branche de
+    base peut avancer sur le carnet APRES la divergence, et lire ses
+    cellules a la tete de `base` ferait porter a la PR un defaut deja
+    corrige en amont. C'est la meme borne que le diff a trois points
+    `base...head` utilise par `changed_notebooks`.
+    """
+    result = subprocess.run(
+        ["git", "merge-base", base, head],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    commit = result.stdout.strip()
+    if result.returncode or not commit:
+        raise RuntimeError(
+            f"base de comparaison illisible {base}...{head}: "
+            f"{result.stderr.strip() or 'aucun merge-base'}"
+        )
+    return commit
+
+
+def base_ref_for(base: str, head: str) -> str:
+    """Retourne la ref a lire pour la base de la comparaison.
+
+    Le merge-base est la borne correcte (cf `merge_base`). Si aucun
+    merge-base n'est lisible, on retombe sur `base` : c'est alors
+    `load_cells` qui rend le message « reference de base illisible », et
+    non une erreur de merge-base qui masquerait la cause reelle.
+    """
+    try:
+        return merge_base(base, head)
+    except RuntimeError:
+        return base
 
 
 def changed_notebooks(base: str, head: str) -> list[tuple[str, str | None]]:
@@ -206,20 +270,32 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         paths = changed_notebooks(args.base, args.head)
+        # La base de comparaison se lit au MERGE-BASE : la branche de base
+        # peut avancer sur le carnet apres la divergence, et ses cellules
+        # lues a la tete de `base` feraient porter a la PR un defaut deja
+        # corrige en amont.
+        base_ref = base_ref_for(args.base, args.head)
         findings = {}
         for path, old_path in paths:
             base_path = old_path if old_path is not None else path
-            base_cells = load_cells(args.base, base_path, allow_missing=True)
-            head_cells = load_cells(args.head, path)
+            base_cells = load_cells(base_ref, base_path, allow_missing=True)
+            # `allow_missing=True` sur la tete aussi : le message « carnet
+            # absent de la tete » doit etre EMIS, pas leve par une exception
+            # de lecture qui dirait autre chose.
+            head_cells = load_cells(args.head, path, allow_missing=True)
             if head_cells is None:
                 raise RuntimeError(f"carnet absent de la tête {args.head}: {path}")
             findings[path] = analyze(head_cells, base_cells)
     except (RuntimeError, TypeError) as exc:
         print(f"Erreur de mesure : {exc}", file=sys.stderr)
         return 2
+    except subprocess.CalledProcessError as exc:  # pragma: no cover
+        print(f"Erreur de mesure : {exc}", file=sys.stderr)
+        return 2
     findings = {path: items for path, items in findings.items() if items}
     report = {
         "base": args.base,
+        "base_ref": base_ref,
         "head": args.head,
         "scanned": len(paths),
         "findings": findings,

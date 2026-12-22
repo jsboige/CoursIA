@@ -41,6 +41,17 @@ def test_objectifs_heading_requires_an_actual_statement() -> None:
     )
 
 
+def test_objectifs_heading_alone_is_not_a_statement() -> None:
+    # Un titre de section nu ne prouve rien, meme quand il porte un mot
+    # d'objectif : l'enonce doit suivre le deux-points, ou suivre le titre.
+    assert not checker.has_purpose_statement("## Objectifs pédagogiques du carnet")
+    assert not checker.has_purpose_statement("## Objectifs pédagogiques du carnet :")
+    assert not checker.has_purpose_statement("# Objectifs")
+    assert checker.has_purpose_statement(
+        "## Objectifs pédagogiques du carnet : comprendre les graphes."
+    )
+
+
 def test_inline_objectifs_statement_is_recognized() -> None:
     assert checker.has_purpose_statement(
         "**Objectifs** : comprendre les graphes et leurs contraintes."
@@ -102,6 +113,35 @@ def test_main_returns_two_for_unreadable_base(
     assert "Erreur de mesure" in capsys.readouterr().err
 
 
+def test_main_reports_unreadable_base_reference(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Le depot est vide : la reference de base n'existe pas. L'organe doit
+    # produire le message « reference de base illisible », pas une autre
+    # erreur qui masquerait la cause.
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(
+        checker, "changed_notebooks", lambda _base, _head: [("Carnet.ipynb", None)]
+    )
+
+    assert checker.main(["--base", "ref-inexistante", "--head", "HEAD"]) == 2
+    assert "référence de base illisible" in capsys.readouterr().err
+
+
 def test_load_cells_converts_invalid_utf8_to_measurement_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -153,11 +193,13 @@ def test_main_reports_non_list_cells_as_measurement_error(
     monkeypatch.setattr(
         checker, "changed_notebooks", lambda _base, _head: [("bad.ipynb", None)]
     )
+    # La base se lit au merge-base : la ref de base est distincte de la tete.
+    monkeypatch.setattr(checker, "base_ref_for", lambda _base, _head: "BASE_REF")
 
     def load_cells(
-        _ref: str, _path: str, *, allow_missing: bool = False
+        ref: str, _path: str, *, allow_missing: bool = False
     ) -> list[dict] | None:
-        if allow_missing:
+        if allow_missing and ref == "BASE_REF":
             return None
         raise TypeError("liste de cellules invalide: bad.ipynb")
 
@@ -256,6 +298,132 @@ def test_rename_uses_the_old_path_for_base_comparison(
     assert base_cells is not None
     assert head_cells is not None
     assert checker.analyze(head_cells, base_cells) == []
+
+
+def test_main_runs_end_to_end_on_a_temporary_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Le point d'entree complet sur un depot temporaire.
+
+    Un carnet renomme ET un carnet ajoute avec un defaut neuf : l'organe
+    doit rendre le code 0, `scanned` a 2 et un seul constat (le defaut
+    neuf), le carnet renomme heritant de son defaut de base n'etant pas
+    signale.
+    """
+
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    old_path = tmp_path / "Ancien" / "Leçon.ipynb"
+    old_path.parent.mkdir()
+    old_path.write_text(
+        json.dumps({"cells": [markdown("# Titre"), code()]}), encoding="utf-8"
+    )
+    git("add", "Ancien/Leçon.ipynb")
+    git("commit", "-m", "test: create inherited notebook")
+    base = git("rev-parse", "HEAD")
+
+    new_path = tmp_path / "Nouveau" / "Leçon.ipynb"
+    new_path.parent.mkdir()
+    git("mv", "Ancien/Leçon.ipynb", "Nouveau/Leçon.ipynb")
+    added = tmp_path / "Ajoute.ipynb"
+    added.write_text(
+        json.dumps(
+            {
+                "cells": [
+                    markdown(
+                        "# Nouveau carnet distinct\n\n"
+                        + "Notes de référence sans objectif pédagogique. " * 20
+                    ),
+                    {"cell_type": "code", "source": "print('a distinct new notebook')"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    git("add", "Nouveau/Leçon.ipynb", "Ajoute.ipynb")
+    git("commit", "-m", "test: rename and add")
+    head = git("rev-parse", "HEAD")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    assert checker.main(["--base", base, "--head", head, "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["scanned"] == 2
+    assert list(report["findings"]) == ["Ajoute.ipynb"]
+
+
+def test_main_uses_merge_base_when_base_advances_after_divergence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Base-side edits after the fork do not become PR-attributed findings."""
+
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            check=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Notebook guard test")
+    git("config", "user.email", "notebook-guard-test@example.invalid")
+    notebook = tmp_path / "Carnet.ipynb"
+    notebook.write_text(
+        json.dumps({"cells": [markdown("# Titre"), code()]}), encoding="utf-8"
+    )
+    git("add", "Carnet.ipynb")
+    git("commit", "-m", "test: create inherited notebook")
+    fork = git("rev-parse", "HEAD")
+    git("branch", "feature")
+
+    # La branche de PR ne touche qu'au titre, en conservant le défaut hérité.
+    git("checkout", "feature")
+    notebook.write_text(
+        json.dumps({"cells": [markdown("# Titre modifié"), code()]}), encoding="utf-8"
+    )
+    git("add", "Carnet.ipynb")
+    git("commit", "-m", "test: edit title on feature")
+    head = git("rev-parse", "HEAD")
+
+    # Après la divergence, la base corrige le défaut sur le même carnet.
+    git("checkout", "main")
+    notebook.write_text(
+        json.dumps(
+            {
+                "cells": [
+                    markdown("# Titre\n\nCe carnet présente les graphes."),
+                    code(),
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    git("add", "Carnet.ipynb")
+    git("commit", "-m", "test: fix purpose on base")
+    base = git("rev-parse", "HEAD")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+
+    assert checker.merge_base(base, head) == fork
+    assert checker.main(["--base", base, "--head", head, "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["base_ref"] == fork
+    assert report["scanned"] == 1
+    assert report["findings"] == {}
 
 
 def test_deleted_notebooks_are_not_returned(
