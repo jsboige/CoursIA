@@ -103,13 +103,21 @@ def test_diff_borne_au_merge_base(tmp_path):
     assert w.offending(changed) == ["scripts/tests/baseline_nb_nav_coverage.json"]
 
 
-def test_workflow_cable_sur_les_trois_geles():
-    """Structurelle : le workflow se declenche sur les trois geles et
-    invoque le temoin -- un temoin non cable dans son workflow est un
-    temoin absent."""
-    text = WORKFLOW.read_text(encoding="utf-8")
+def test_garde_cablee_sur_les_trois_geles():
+    """Structurelle : la garde de la voie rapide se declenche sur les trois
+    geles et invoque le temoin -- un temoin non cable est un temoin absent.
+    Sur les PR elle y tourne depuis la tranche 61 de #25510 ; le workflow
+    autonome garde la relance manuelle et doit invoquer le meme organe."""
+    yaml = pytest.importorskip("yaml")
+    registre = CI_DIR / "fast_lane_registry.d"
+    gardes = yaml.safe_load((registre / "tranche61.yaml").read_text(encoding="utf-8"))["guards"]
+    (garde,) = [g for g in gardes if g["name"] == "No writes to frozen aggregates (#30822)"]
     for frozen in w.FROZEN_AGGREGATES:
-        assert f"- '{frozen}'" in text, f"chemin gele absent du filtre: {frozen}"
+        assert frozen in garde["paths"], f"chemin gele absent des paths: {frozen}"
+    assert garde["blocking"] and not garde.get("warn_rc")
+    assert "scripts/ci/check_frozen_aggregates.py" in garde["argv"]
+    assert garde["argv"][garde["argv"].index("--base") + 1] == "{base_ref}"
+    text = WORKFLOW.read_text(encoding="utf-8")
     assert "check_frozen_aggregates.py" in text
     assert "origin/" in text and "--head HEAD" in text
 

@@ -290,44 +290,31 @@ Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`
 
 ### Compagnon C# des tokenisateurs comparés
 
-Le [carnet C# 04b](RAG-04b-Tokenisateurs-Compares-CSharp.ipynb) reprend les algorithmes pédagogiques, les exercices et les mesures du [carnet Python](RAG-04b-Tokenisateurs-Compares-Python.ipynb). La BCL réalise les jouets ; `Microsoft.ML.Tokenizers` 3.0.0 calcule Qwen, tandis que Python.NET 3.0.5 appelle les vrais entraîneurs Rust et le pipeline DistilBERT. Le SDK BERT .NET et la référence diffèrent pour certains caractères (par exemple `🙂`).
+Le [carnet C# 04b](RAG-04b-Tokenisateurs-Compares-CSharp.ipynb) reprend les algorithmes pédagogiques, les exercices et les mesures du [carnet Python](RAG-04b-Tokenisateurs-Compares-Python.ipynb). La BCL réalise les jouets ; `Microsoft.ML.Tokenizers` 3.0.0 calcule Qwen, tandis que Python.NET 3.1.0 appelle les vrais entraîneurs Rust et le pipeline DistilBERT. Le SDK BERT .NET et la référence diffèrent pour certains caractères (par exemple `🙂`).
 
-Préparer sous Linux un Python partagé 3.13 et un environnement isolé, puis **lancer Jupyter depuis le même terminal** après avoir positionné les variables suivantes :
+Les deux paquets Python s'installent dans un environnement virtuel ; Jupyter se lance ensuite **depuis le même terminal**. Sous Linux et macOS :
 
 ```bash
-python3.13 -m venv .venv-tokenizers
-.venv-tokenizers/bin/pip install tokenizers==0.23.3 huggingface-hub==2.4.0
-TOKEN_VENV="$PWD/.venv-tokenizers"
-TOKEN_BASE="$("$TOKEN_VENV/bin/python" -c 'import sys; print(sys.base_prefix)')"
-TOKEN_PYDLL="$("$TOKEN_VENV/bin/python" - <<'PYLIB'
-import sys
-import sysconfig
-from pathlib import Path
-
-library = sysconfig.get_config_var("LDLIBRARY")
-if not library or not sysconfig.get_config_var("Py_ENABLE_SHARED"):
-    raise SystemExit("Une distribution CPython 3.13 partagée est requise.")
-base_lib = Path(sys.base_prefix) / "lib"
-folders = [base_lib, Path(sysconfig.get_config_var("LIBDIR") or base_lib)]
-if sysconfig.get_config_var("MULTIARCH"):
-    folders.append(base_lib / sysconfig.get_config_var("MULTIARCH"))
-for folder in folders:
-    candidate = folder / library
-    if candidate.is_file():
-        print(candidate.resolve())
-        break
-else:
-    raise SystemExit("libpython introuvable dans les chemins de cette installation.")
-PYLIB
-)" || exit 1
-TOKEN_SITE="$("$TOKEN_VENV/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
-export PYTHONHOME="$TOKEN_BASE"
-export PYTHONNET_PYDLL="$TOKEN_PYDLL"
-export PYTHONPATH="$TOKEN_SITE"
+python3 -m venv .venv-tokenizers
+source .venv-tokenizers/bin/activate
+pip install tokenizers==0.23.3 huggingface-hub==2.4.0
 # Lancer ici Jupyter avec le noyau .NET Interactive.
 ```
 
-La bibliothèque `libpython` doit exister au chemin calculé ; installer une distribution Python partagée si nécessaire. Les paquets NuGet sont restaurés par le carnet. Au premier lancement, Hugging Face télécharge les petits fichiers de tokenisation publics (sans poids de modèle ni clé) ; les révisions sont épinglées et leurs empreintes vérifiées. Ensuite le cache peut être réutilisé. Aucun service GenAI ni GPU n'est requis.
+Sous Windows, dans PowerShell :
+
+```powershell
+py -m venv .venv-tokenizers
+.venv-tokenizers\Scripts\Activate.ps1
+pip install tokenizers==0.23.3 huggingface-hub==2.4.0
+```
+
+Il n'y a pas de variable à positionner : le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe `tokenizers`. Pour en imposer un autre, définir `PYTHONNET_PYDLL`, qui reste prioritaire. Deux précautions :
+
+- sous Debian et Ubuntu, la bibliothèque partagée de Python vient d'un paquet à part : `sudo apt install libpython3.12`, avec le numéro que donne `python3 --version` ;
+- rester sous `tokenizers` 1.0 : cette version n'a plus de module `trainers`, et l'encodage y passe par `Tokenizer.compile()`. Le carnet appelle l'ancienne interface.
+
+Les paquets NuGet sont restaurés par le carnet. Au premier lancement, Hugging Face télécharge les petits fichiers de tokenisation publics (sans poids de modèle ni clé) ; les révisions sont épinglées et leurs empreintes vérifiées. Ensuite le cache peut être réutilisé. Aucun service GenAI ni GPU n'est requis.
 
 ---
 

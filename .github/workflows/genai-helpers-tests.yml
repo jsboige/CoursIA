@@ -85,18 +85,21 @@ jobs:
           python-version: '3.11.18'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29919 : la restauration du cache pip partage est RETIREE de ce job.
+      #
+      # Mesure du 22/12 (trois runs recents, etapes lues via l'API) :
+      #   - 50962483273 (myia-po-2027-linux-docker-2) : `Restore pip cache`
+      #     275 s (4 min 35 s) pour 736 403 081 octets ; installation 4 s,
+      #     43 `Requirement already satisfied`, aucun telechargement ;
+      #   - 50957012806 (myia-ai-01-wsl-10) : restauration 225 s (3 min 45 s)
+      #     pour 736 403 081 octets ; installation 3 s, 43 `Requirement
+      #     already satisfied`, aucun telechargement ;
+      #   - 50878031804 (ubuntu-latest heberge) : restauration 9 s pour
+      #     736 403 081 octets ; installation 32 s, dont 34 wheels / 136,7 Mo
+      #     servis par le cache et 8 wheels / 2,4 Mo telecharges. A la vitesse
+      #     mesuree (~90 a 150 Mo/s), ces 136,7 Mo valent ~1 a 1,5 s de
+      #     telechargement, moins que les 9 s de restauration.
+      # Cout certain, gain nul : l'etape est retiree avec son enregistrement.
 
       # Deps réelles de la famille : numpy (audio/video), requests
       # (genai_service), python-dotenv (load_genai_config), pillow
@@ -107,12 +110,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy requests python-dotenv pillow librosa pytest nbformat
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29919 : l'enregistrement du cache pip disparait avec la restauration
+      # (cle primaire non rendue -> enregistrement sur une cle vide).
 
       - name: Run GenAI helpers tests
         run: |

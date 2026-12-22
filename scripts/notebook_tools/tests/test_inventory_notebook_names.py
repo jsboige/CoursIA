@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 
+import pytest
+
 REPO_ROOT = subprocess.check_output(
     ["git", "rev-parse", "--show-toplevel"],
     cwd=os.path.dirname(os.path.abspath(__file__)) + "/../..",
@@ -29,21 +31,40 @@ def run(cmd, **kw):
                          encoding="utf-8", errors="replace", **kw)
 
 
-def test_self_test_returns_zero():
+@pytest.fixture(scope="module")
+def self_test_result():
+    """Sortie du self-test, calcul indépendant et réutilisé par ses lecteurs."""
+    return run([sys.executable,
+                "scripts/notebook_tools/inventory_notebook_names.py",
+                "--self-test"])
+
+
+@pytest.fixture(scope="module")
+def origin_main_json():
+    """Mesure CLI unique de `origin/main`, partagée par la suite du module."""
+    return run([sys.executable,
+                "scripts/notebook_tools/inventory_notebook_names.py",
+                "--base", "origin/main", "--json"])
+
+
+@pytest.fixture(scope="module")
+def origin_main_inv(origin_main_json):
+    """Inventaire JSON de `origin/main`, immuable pendant la suite."""
+    assert origin_main_json.returncode == 0, origin_main_json.stderr
+    return json.loads(origin_main_json.stdout)
+
+
+def test_self_test_returns_zero(self_test_result):
     """Le --self-test interne rend 0 + tous les cas OK."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--self-test"])
+    r = self_test_result
     assert r.returncode == 0, "self-test failed: %s" % r.stdout
     assert "SUCCES" in r.stdout, "expected SUCCES, got: %s" % r.stdout
     assert "ECHEC" not in r.stdout, "unexpected ECHEC: %s" % r.stdout
 
 
-def test_self_test_covers_7_required_cases():
+def test_self_test_covers_7_required_cases(self_test_result):
     """Le self-test couvre les 7 cas exigés par le body #15488."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--self-test"])
+    r = self_test_result
     required = [
         "00_Introduction",            # 00
         "Foo.ipynb",                  # base implicite `a` (pas d'index)
@@ -57,25 +78,32 @@ def test_self_test_covers_7_required_cases():
         assert needle in r.stdout, "missing required case '%s' in self-test output" % needle
 
 
-def test_inventory_human_output_origin_main():
+def test_inventory_human_output_origin_main(origin_main_inv, monkeypatch, capsys):
     """L'inventaire sur origin/main imprime dénombrement réel + comptages."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main"])
-    assert r.returncode == 0
-    assert "denominator=" in r.stdout, "missing denominator line: %s" % r.stdout[:500]
-    assert "baseline=" in r.stdout
-    assert "conforme" in r.stdout
-    assert "rename_proposed" in r.stdout
-    assert "exception" in r.stdout
-    assert "ambigu" in r.stdout
+    mod = _load_inventory_module()
+    inv = origin_main_inv
+
+    def inventaire_memoise(base, baseline=None):
+        assert (base, baseline) == ("origin/main", None)
+        return inv
+
+    monkeypatch.setattr(mod, "build_inventory", inventaire_memoise)
+    monkeypatch.setattr(sys, "argv", [
+        "inventory_notebook_names.py", "--base", "origin/main"])
+    rc = mod.main()
+    sortie = capsys.readouterr().out
+    assert rc == 0
+    assert "denominator=" in sortie, "missing denominator line: %s" % sortie[:500]
+    assert "baseline=" in sortie
+    assert "conforme" in sortie
+    assert "rename_proposed" in sortie
+    assert "exception" in sortie
+    assert "ambigu" in sortie
 
 
-def test_inventory_json_origin_main():
+def test_inventory_json_origin_main(origin_main_json):
     """Sortie JSON parseable avec les 4 clés top-level attendues."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main", "--json"])
+    r = origin_main_json
     assert r.returncode == 0
     inv = json.loads(r.stdout)
     for key in ("ref", "denominator", "baseline", "by_classification", "entries",
@@ -92,23 +120,17 @@ def test_inventory_json_origin_main():
     )
 
 
-def test_inventory_excludes_output_artifacts():
+def test_inventory_excludes_output_artifacts(origin_main_inv):
     """Les artefacts `_output/` sont exclus (jamais source canonique)."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main", "--json"])
-    inv = json.loads(r.stdout)
+    inv = origin_main_inv
     for e in inv["entries"]:
         assert "/_output/" not in e["path"], \
             "_output artifact should be excluded: %s" % e["path"]
 
 
-def test_inventory_no_silent_absorption():
+def test_inventory_no_silent_absorption(origin_main_inv):
     """Vérifie qu'aucune entrée n'est classée comme « non conforme » silencieux."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main", "--json"])
-    inv = json.loads(r.stdout)
+    inv = origin_main_inv
     classes = {e["classification"] for e in inv["entries"]}
     # Les 4 classes canoniques doivent exister (au moins potentiellement).
     # Si une est vide sur origin/main, c'est un signal à documenter mais
@@ -122,12 +144,9 @@ def test_inventory_no_silent_absorption():
     )
 
 
-def test_inventory_classifies_qc_platform_as_exception():
+def test_inventory_classifies_qc_platform_as_exception(origin_main_inv):
     """Un notebook sous QuantConnect/projects/ est classifié `exception`."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main", "--json"])
-    inv = json.loads(r.stdout)
+    inv = origin_main_inv
     qc_entries = [e for e in inv["entries"]
                   if e["path"].startswith("MyIA.AI.Notebooks/QuantConnect/projects/")]
     if not qc_entries:
@@ -138,12 +157,9 @@ def test_inventory_classifies_qc_platform_as_exception():
             % (e["classification"], e["path"])
 
 
-def test_inventory_classifies_vendored_as_exception():
+def test_inventory_classifies_vendored_as_exception(origin_main_inv):
     """Les chemins vendored (foundry-lib / _peters / Z3.Linq) sont `exception`."""
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--base", "origin/main", "--json"])
-    inv = json.loads(r.stdout)
+    inv = origin_main_inv
     vendored = [e for e in inv["entries"]
                 if any(h in e["path"] for h in ("foundry-lib", "_peters", "Z3.Linq"))]
     if not vendored:
@@ -173,14 +189,12 @@ def test_grammar_shared_with_check_duplicate():
         "LANG_SUFFIXES must be imported, not redefined"
 
 
-def test_kernelspec_distinct_from_lang_suffix():
+def test_kernelspec_distinct_from_lang_suffix(self_test_result):
     """`kernel inconnu` est distinct de `suffixe absent` — exigence #15488."""
     # Le cas `MGS-26-Equilibrium.ipynb` = nom non parsé (idx=None),
     # kernelspec python3 (connu). Il doit être `ambigu` pour cause d'index,
     # pas pour cause de kernel/suffixe.
-    r = run([sys.executable,
-             "scripts/notebook_tools/inventory_notebook_names.py",
-             "--self-test"])
+    r = self_test_result
     # Le self-test doit explicitement montrer ce cas.
     assert "MGS-26-Equilibrium" in r.stdout, \
         "self-test missing MGS-26-Equilibrium case"
