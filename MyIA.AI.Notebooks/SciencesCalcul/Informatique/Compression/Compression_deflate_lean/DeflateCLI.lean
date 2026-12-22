@@ -161,9 +161,13 @@ def encodeWith (fmt : Fmt) (data : ByteArray) (level : UInt8) : ByteArray :=
   | .gzip => GzipEncode.compress data level
   | .raw => Deflate.deflateRaw data level
 
-/-- Décodage **de production**, celui que la bibliothèque livre. Pour un flux
-brut, les deux points d'entrée publics doivent rendre les mêmes octets :
-`Inflate.inflate` (sans arbres) et `InflateBuf.inflate` (tampon large). -/
+/-- Décodage **de production** : le décodeur général que la bibliothèque livre
+— `ZlibDecode.decompress` lit tout en-tête zlib, `GzipDecode.decompress` gère
+les membres concaténés et les drapeaux `FLG`. Ce n'est pas le décodeur des
+théorèmes d'aller-retour : c'est celui des contre-témoins (section 8) et de
+l'interopérabilité (section 9). Pour un flux brut, les deux points d'entrée
+publics doivent rendre les mêmes octets : `Inflate.inflate` (sans arbres) et
+`InflateBuf.inflate` (tampon large). -/
 def decodeWith (fmt : Fmt) (data : ByteArray) (cap : Nat) : Except String ByteArray :=
   match fmt with
   | .zlib => ZlibDecode.decompress data cap
@@ -175,18 +179,39 @@ def decodeWith (fmt : Fmt) (data : ByteArray) (cap : Nat) : Except String ByteAr
     | .error e, _ => .error e
     | _, .error e => .error e
 
-/-- Un aller-retour : le flux compressé et son décodage de production. -/
+/-- Décodage **de l'énoncé** : la fonction du membre de gauche des trois
+théorèmes d'aller-retour. Pour zlib et gzip, `ZlibDecode.decompressSingle` et
+`GzipDecode.decompressSingle` (décodeur de référence : un seul flux, sans
+dictionnaire prédéfini ni drapeau) ; pour un flux brut, `Inflate.inflate`,
+celle de `Deflate.inflate_deflateRaw`. C'est ce décodeur que mesurent la table
+d'aller-retour (section 4) et la table du plafond (section 7). -/
+def decodeProved (fmt : Fmt) (data : ByteArray) (cap : Nat) : Except String ByteArray :=
+  match fmt with
+  | .zlib => ZlibDecode.decompressSingle data cap
+  | .gzip => GzipDecode.decompressSingle data cap
+  | .raw => Inflate.inflate data cap
+
+/-- Un aller-retour : le flux compressé, son décodage par le décodeur de
+l'énoncé (`back`) et son décodage de production (`prod`). -/
 structure Round where
   out : ByteArray
   back : Except String ByteArray
+  prod : Except String ByteArray
 
 def roundTrip (fmt : Fmt) (data : ByteArray) (level : UInt8) (cap : Nat := capDefault) :
     Round :=
   let out := encodeWith fmt data level
-  ⟨out, decodeWith fmt out cap⟩
+  ⟨out, decodeProved fmt out cap, decodeWith fmt out cap⟩
 
+/-- Le décodeur de l'énoncé rend-il `data` ? -/
 def Round.identical (r : Round) (data : ByteArray) : Bool :=
   match r.back with
+  | .ok d => d == data
+  | .error _ => false
+
+/-- Le décodeur de production rend-il `data` ? -/
+def Round.prodIdentical (r : Round) (data : ByteArray) : Bool :=
+  match r.prod with
   | .ok d => d == data
   | .error _ => false
 
@@ -238,10 +263,11 @@ def cmdCorpus : IO Unit := do
     IO.println (pad s.name 13 ++ pad s.kind 50 ++ pad (toString s.data.size) 8
       ++ hex32 (Crc32.Native.crc32 0 s.data))
 
-/-- Les deux sommes de contrôle d'un mot, calculées par le code **compilé** (les
-primitives `@[extern]` de `lean-zip`). Le carnet compare ces valeurs à celles que
-l'interpréteur du noyau rend sur le même mot : l'interpréteur évalue le corps
-Lean de référence, l'exécutable appelle le C. -/
+/-- Les deux sommes de contrôle d'un mot, calculées par le code **compilé**. Ce
+sont des fonctions Lean pures : `Crc32.Native.crc32` et
+`Adler32.Native.adler32` ne portent aucune marque `@[extern]`, donc
+l'exécutable évalue le même corps Lean que l'interpréteur du noyau. Le carnet
+compare les deux exécutions sur le même mot (section 3). -/
 def cmdChecksums (word : String) : IO Unit := do
   let b := word.toUTF8
   IO.println s!"mot : {word} ({b.size} octets)"
@@ -251,26 +277,38 @@ def cmdChecksums (word : String) : IO Unit := do
 def cmdRoundtrip : IO Unit := do
   let (_, samples) ← buildSamples
   IO.println (pad "échantillon" 13 ++ pad "niv" 5 ++ pad "entrée" 8
-    ++ pad "brut" 10 ++ pad "zlib" 10 ++ pad "gzip" 10 ++ "identique brut/zlib/gzip")
+    ++ pad "brut" 10 ++ pad "zlib" 10 ++ pad "gzip" 10
+    ++ pad "énoncé brut/zlib/gzip" 25 ++ "production brut/zlib/gzip")
   for s in samples do
     for level in [1, 6] do
       let rs := allFmts.map (fun f => roundTrip f s.data level)
       let cells := rs.map (fun r => toString r.out.size)
       let oks := String.intercalate "/" (rs.map (fun r => oui (r.identical s.data)))
+      let prods := String.intercalate "/" (rs.map (fun r => oui (r.prodIdentical s.data)))
       IO.println (pad s.name 13 ++ pad (toString level) 5 ++ pad (toString s.data.size) 8
-        ++ cells.foldl (fun acc c => acc ++ pad c 10) "" ++ oks)
+        ++ cells.foldl (fun acc c => acc ++ pad c 10) "" ++ pad oks 25 ++ prods)
+
+/-- Table des tailles compressées d'un mot, une ligne par niveau. -/
+private def printSizes (name : String) (data : ByteArray) (levels : List UInt8) : IO Unit := do
+  IO.println s!"{name} : {data.size} octets — taille compressée (octets), ratio en %"
+  IO.println (pad "niveau" 7 ++ pad "brut" 18 ++ pad "zlib" 18 ++ "gzip")
+  for level in levels do
+    let rs := allFmts.map (fun f => roundTrip f data level)
+    let cells := rs.map (fun r =>
+      toString r.out.size ++ " (" ++ ratio data.size r.out.size ++ ")")
+    IO.println (pad (toString level) 7
+      ++ cells.foldl (fun acc c => acc ++ pad c 18) "")
 
 def cmdSizes (name : String) (levels : List UInt8) : IO Unit := do
   let (_, samples) ← buildSamples
   let s ← findSample samples name
-  IO.println s!"{s.name} : {s.data.size} octets — taille compressée (octets), ratio en %"
-  IO.println (pad "niveau" 7 ++ pad "brut" 18 ++ pad "zlib" 18 ++ "gzip")
-  for level in levels do
-    let rs := allFmts.map (fun f => roundTrip f s.data level)
-    let cells := rs.map (fun r =>
-      toString r.out.size ++ " (" ++ ratio s.data.size r.out.size ++ ")")
-    IO.println (pad (toString level) 7
-      ++ cells.foldl (fun acc c => acc ++ pad c 18) "")
+  printSizes s.name s.data levels
+
+/-- Exercice 2 du carnet : tailles d'un flux de niveau 0 pour `n` octets
+pseudo-aléatoires — une taille absente du banc de la section 4, pour que la
+réponse ne se lise pas dans une table déjà affichée. -/
+def cmdStocke (n : Nat) : IO Unit :=
+  printSizes s!"alea-{n}" (randomBytes n) [0]
 
 /-- En-tête et queue d'un flux : de quoi lire le cadrage RFC 1950 / 1952 à la main. -/
 def cmdHeader (fmt : Fmt) (level : UInt8) (s : Sample) : IO Unit := do
@@ -342,10 +380,10 @@ def cmdBound (s : Sample) (level : UInt8) : IO Unit := do
   let caps := [0, s.data.size / 2, s.data.size - 1, s.data.size, s.data.size + 1]
   for fmt in [Fmt.zlib, Fmt.gzip] do
     let c := encodeWith fmt s.data level
-    IO.println (pad fmt.label 6 ++ pad "plafond" 10 ++ pad "taille <= plafond" 20 ++ "décodage de production")
+    IO.println (pad fmt.label 6 ++ pad "plafond" 10 ++ pad "taille <= plafond" 20 ++ "décodeur de l'énoncé")
     for lim in caps do
       IO.println (pad "" 6 ++ pad (toString lim) 10 ++ pad (toString (decide (s.data.size ≤ lim))) 20
-        ++ verdict (decodeWith fmt c lim))
+        ++ verdict (decodeProved fmt c lim))
 
 private def interopNames : List String := ["horla-16k", "alea-16k"]
 private def interopLevels : List UInt8 := [1, 6]
@@ -400,6 +438,7 @@ private def usage : IO Unit := do
   IO.println "  checksums <mot>                 CRC-32 et Adler-32 d'un mot, par le code compilé"
   IO.println "  roundtrip                       brut, zlib, gzip : tailles et aller-retour, niveaux 1 et 6"
   IO.println "  sizes <échantillon> [niveaux]   tailles compressées par niveau (défaut : 0 1 6)"
+  IO.println "  stocke <octets>                 tailles du flux de niveau 0 de n octets pseudo-aléatoires (exercice 2)"
   IO.println "  header <zlib|gzip|brut> <niveau> <échantillon>"
   IO.println "                                  en-tête, queue et champs du cadrage"
   IO.println "  errors <échantillon> <niveau>   flux tronqués, altérés, plafond trop petit"
@@ -414,6 +453,13 @@ def run (args : List String) : IO UInt32 := do
   | ["roundtrip"] => cmdRoundtrip; return 0
   | ["sizes", name] => cmdSizes name [0, 1, 6]; return 0
   | "sizes" :: name :: levels => cmdSizes name (← levels.mapM parseLevel); return 0
+  | ["stocke", n] =>
+    match n.toNat? with
+    | some 0 => throw (IO.userError "le nombre d'octets est supérieur à 0")
+    | some m =>
+      cmdStocke m
+      return 0
+    | none => throw (IO.userError s!"nombre d'octets illisible : {n}")
   | ["header", fmt, level, name] =>
     let (_, samples) ← buildSamples
     cmdHeader (← parseFmt fmt) (← parseLevel level) (← findSample samples name)

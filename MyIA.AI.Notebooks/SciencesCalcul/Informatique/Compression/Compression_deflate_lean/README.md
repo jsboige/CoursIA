@@ -38,13 +38,14 @@ racine du lac par `./.lake/build/bin/deflate_cli <commande>` :
 
 | Commande | Ce qu'elle imprime |
 | --- | --- |
-| `corpus` | les échantillons (horla-16k, alea-16k) et leur CRC-32 |
+| `corpus` | les sept échantillons du banc et leur CRC-32 |
 | `checksums <mot>` | CRC-32 et Adler-32 d'un mot, par le code compilé |
-| `roundtrip` | brut, zlib, gzip : tailles et aller-retour, niveaux 1 et 6 |
+| `roundtrip` | brut, zlib, gzip : tailles, aller-retour par le décodeur de l'énoncé et par le décodeur de production, niveaux 1 et 6 |
 | `sizes <échantillon> [niveaux]` | tailles compressées par niveau (défaut : 0 1 6) |
+| `stocke <octets>` | tailles du flux de niveau 0 de n octets pseudo-aléatoires (exercice 2 du carnet) |
 | `header <zlib\|gzip\|brut> <niveau> <échantillon>` | en-tête, queue et champs du cadrage |
 | `errors <échantillon> <niveau>` | flux tronqués, altérés, plafond trop petit |
-| `bound <échantillon> <niveau>` | le plafond de sortie autour de la taille exacte |
+| `bound <échantillon> <niveau>` | le plafond de sortie autour de la taille exacte, mesuré par le décodeur de l'énoncé |
 | `interop-write <répertoire>` | échantillons et flux compressés par `lean-zip` |
 | `interop-verify <répertoire>` | décodage des flux compressés par Python |
 
@@ -107,7 +108,7 @@ interopérabilité avec le module `zlib` de Python.
   dépendance `lean-zip-common` (49 déclarations à l'origine de ces
   certificats pour `zlib_decompressSingle_compress`) — aucun `sorryAx`.
 - Le module `DeflateCLI` est passé à la porte d'axiomes de la CI
-  (`axiom-target-modules: "*"`) : 21 déclarations inspectées, aucun `sorryAx`,
+  (`axiom-target-modules: "*"`) : 24 déclarations inspectées, aucun `sorryAx`,
   et deux axiomes `bv_decide` **hérités** — `ByteArray.uint32_le_roundtrip`
   (`Zip/Native/TokenArray.lean` de `lean-zip`) et
   `Zip.Native.Deflate.codeIdx_packCode` (`Zip/Native/Deflate.lean`), tous deux
@@ -122,7 +123,7 @@ interopérabilité avec le module `zlib` de Python.
 ## Build
 
 ```bash
-lake build              # construit Zip (lean-zip) puis deflate_cli : 323 jobs dans le graphe de build
+lake build              # construit Zip (lean-zip) puis deflate_cli : 324 jobs dans le graphe de build
 lake build deflate_cli  # la cible du seul programme, après une modification de DeflateCLI.lean
 ```
 
