@@ -1132,6 +1132,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_fast_downward_local_driver.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/FastDownwardBackend.cs",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_downward_local_driver.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/fast_downward_backend.py",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_fast_lane.py",
       "path": "docs/reference/claude-code-config.md",
       "resolution": "racine"

@@ -96,7 +96,7 @@ concurrency:
 
 jobs:
   always-on-guards:
-    name: "Always-on guards -- 19 organes, 1 checkout"
+    name: "Always-on guards -- 20 organes, 1 checkout"
     # Routage #14283 : premier consommateur GitHub-hosted du depot une fois
     # secret-scan bascule -- 2650 runs same-repo en 5 jours (2026-08-28 ->
     # 2026-09-02), timeout 25 min, aucun filtre `paths:`. Le pool Linux
@@ -266,6 +266,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      # #32037 -- advisory d'introduction absorbe pour partager le checkout
+      # et le slot de runner avec les autres organes always-on.
+      - name: "Notebook introduction advisory"
+        id: notebook_introduction
+        if: github.event_name == 'pull_request'
+        # L'organe rend 2 sur une ERREUR DE MESURE (carnet de tete au JSON
+        # invalide, marqueurs de conflit, base illisible). Sans
+        # `continue-on-error`, Bash -e fait echouer le step et TOUS les steps
+        # suivants sont sautes -- body-live, advisories et les 13 organes
+        # bloquants, dont aucun n'a `if: always()`. L'agregat ignore `skipped`
+        # et affichait alors « Tous les organes always-on sont verts » dans un
+        # job rouge : le job rougit sur l'erreur de mesure, et les autres
+        # organes tournent encore. Le verdict est lu par l'agregat via
+        # `steps.notebook_introduction.outcome`.
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python scripts/notebook_tools/check_notebook_introduction.py \
+            --base "$BASE_SHA" --head "$HEAD_SHA" --json > /tmp/notebook_introduction.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("/tmp/notebook_introduction.json").read_text(encoding="utf-8"))
+          if report["scanned"] == 0:
+              raise SystemExit(0)
+          print("## Notebook introduction advisory")
+          print(f"Scanned: {report['scanned']} changed notebook(s).")
+          if report["findings"]:
+              print()
+              print("Findings (advisory; they do not fail this check):")
+              print(json.dumps(report["findings"], ensure_ascii=False, separators=(",", ":")))
+          else:
+              print()
+              print("No missing opening purpose statements found.")
+          PY
 
       # Dependances des detecteurs du fast-lane (pyyaml pour le scan de
       # closure markdown-rendering, Pillow pour scan_md_hierarchy) --
@@ -1707,7 +1746,10 @@ jobs:
       # AGREGAT : la couleur du job. Un organe bloquant echoue -> rouge.
       # Les organes advisory ne figurent pas ici (ils sortent toujours 0 ;
       # si l'un crashe, le step lui-meme rougit le job -- meme posture que
-      # les jobs d'origine).
+      # les jobs d'origine) -- SAUF l'advisory d'introduction, dont l'erreur
+      # de MESURE (rc 2) doit rougir le job sans masquer les autres organes :
+      # il est lu par son outcome, et son `continue-on-error` garantit que
+      # les steps suivants tournent.
       # -----------------------------------------------------------------
       - name: "Agregat des verdicts bloquants"
         if: always()
@@ -1742,6 +1784,12 @@ jobs:
           check execution_signature "${{ steps.execution_signature.outcome }}"
           check requirements_contract "${{ steps.requirements_contract.outcome }}"
           check axiom_gate_coverage "${{ steps.axiom_gate_coverage.outcome }}"
+          # #32037 -- l'advisory d'introduction rend 2 sur une erreur de
+          # MESURE (pas sur un constat) : `continue-on-error` laisse le step
+          # rouge sans eteindre les organes suivants, et l'agregat doit lire
+          # son outcome, sinon un job rouge affiche « Tous les organes
+          # always-on sont verts ».
+          check notebook_introduction "${{ steps.notebook_introduction.outcome }}"
           if [ -n "$FAILED" ]; then
             echo "::error::Organes bloquants en echec :$FAILED (le detail est dans les steps correspondants ci-dessus)."
             exit 1

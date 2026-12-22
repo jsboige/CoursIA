@@ -131,6 +131,18 @@ def test_installer_deploys_versioned_wrapper():
     assert "bootstrap conserve" not in installer
 
 
+def test_installer_builds_a_paired_repl_for_the_series_anchor():
+    """#24913 : le REPL de l'ancre de serie (SymbolicAI/Lean) est construit en
+    plus de celui des lakes, sous le nom repl-<version> que le wrapper resout."""
+    installer = INSTALLER_PATH.read_text(encoding="utf-8")
+    assert '../../SymbolicAI/Lean/lean-toolchain' in installer
+    assert 'build_repl "$LEAN_TAG" "repl-${LEAN_TAG#v}"' in installer
+    assert 'build_repl "$SERIES_TAG" "repl-${SERIES_TAG#v}"' in installer
+    assert 'cp "$ELAN_HOME/bin/repl-${LEAN_TAG#v}" "$ELAN_HOME/bin/repl"' in installer
+    assert 'ELAN_TOOLCHAIN="$LEAN_TOOLCHAIN" "$ELAN_HOME/bin/repl-${LEAN_TAG#v}"' in installer
+    assert 'ELAN_TOOLCHAIN="$SERIES_TOOLCHAIN" "$ELAN_HOME/bin/repl-${SERIES_TAG#v}"' in installer
+
+
 @pytest.mark.parametrize(
     ("language", "argv", "returncode"),
     [

@@ -1,8 +1,8 @@
 """Fidelite J-lens par taille (sous-grain (c) #8236).
 
-Applique un lens fitte localement (``fit_jlens_local.py``, C:/dev/jlens_fits,
-JAMAIS commite) aux PROMPT_SETS de calibration SAE et mesure l'accord
-lens-vs-modele aux profondeurs de calibration (frac 0.25/0.5) :
+Applique un lens fitte localement (``fit_jlens_local.py``, JAMAIS commite ;
+dossier : ``JLENS_FITS_DIR``, cf. ``jlens_dirs.py``) aux PROMPT_SETS de
+calibration SAE et mesure l'accord lens-vs-modele aux profondeurs de calibration (frac 0.25/0.5) :
 
   - ``overlap@10`` : |top10(lens) ∩ top10(modele)| / 10, moyen positions+prompts
   - ``rel_l2``     : ||lens - modele||_2 / ||modele||_2 (lignes positions)
@@ -52,8 +52,9 @@ if TYPE_CHECKING:
     import torch
 
 import numpy as np
+from jlens_dirs import jlens_fits_dir
 
-FITS_DIR = Path("C:/dev/jlens_fits")
+FITS_DIR = jlens_fits_dir()
 TRACES_DIR = Path(__file__).resolve().parent.parent / "traces"
 EVAL_MAX_SEQ_LEN = 128
 SKIP_FIRST = 16
