@@ -7,34 +7,21 @@
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
 #
 # Cellules non mesurées (motif relevé à la génération) :
-#   - c33: sortie riche côté Python (figure/HTML), non mesurée
-#   - c35: sortie riche côté Python (figure/HTML), non mesurée
-#   - c40: sortie riche côté Python (figure/HTML), non mesurée
+#   - c2: bannière d'environnement (versions) côté Python, non mesurée
+#   - c33: figure côté Python, aucune ligne chiffrée à comparer
+#   - c35: figure côté Python, aucune ligne chiffrée à comparer
+#   - c40: figure côté Python, aucune ligne chiffrée à comparer
 - name: "GameTheory-03-Topology2x2"
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-CSharp.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Rust.ipynb
   measures:
-    - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 2 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c6_text
       description: "Sortie de la cellule 6, texte identique au jumeau Python"
       tolerance: 0
