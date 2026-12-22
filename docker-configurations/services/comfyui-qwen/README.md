@@ -1,6 +1,6 @@
 # ComfyUI + Qwen Image-Edit Docker Configuration
 
-Configuration Docker pour ComfyUI avec le modèle Qwen-Image-Edit-2509-FP8 sur GPU RTX 3080 Ti (GPU 0 du banc, index `nvidia-smi`).
+Configuration Docker pour ComfyUI avec Qwen-Image-Edit-2511 (édition d'images) et Qwen-Image-Edit-2509 FP8 (génération texte→image des carnets). La carte se choisit par `GPU_PCI_INDEX` ; sa valeur par défaut est la RTX 3080 Ti (GPU 0 du banc, index `nvidia-smi`).
 
 ## Architecture
 
@@ -38,10 +38,13 @@ ComfyUI doit être installé et configuré dans WSL Ubuntu:
 # Structure requise:
 ComfyUI/
 ├── venv/                              # Virtual environment Python
-├── models/
-│   └── checkpoints/
-│       └── Qwen-Image-Edit-2509-FP8/  # Modèle Qwen (54GB)
+├── models/                            # Monté depuis ../../shared/models
+│   ├── diffusion_models/              # Édition 2511 (GGUF), génération 2509
+│   ├── loras/                         # LoRA Lightning 4 étapes
+│   ├── text_encoders/                 # Qwen2.5-VL 7B
+│   └── vae/                           # VAE Qwen-Image, 16 canaux
 ├── custom_nodes/
+│   ├── ComfyUI-GGUF/                  # Chargeur UnetLoaderGGUF
 │   └── ComfyUI-QwenImageWanBridge/    # Custom node Qwen
 └── main.py                            # Point d'entrée ComfyUI
 
@@ -50,9 +53,22 @@ ComfyUI/
 
 ### 2. Modèle Qwen Image-Edit
 
-- **Nom**: Qwen-Image-Edit-2509-FP8
-- **Taille**: ~54GB (quantifié FP8)
-- **Emplacement**: `models/checkpoints/Qwen-Image-Edit-2509-FP8/`
+| Rôle | Fichier | Dossier sous `models/` | Taille |
+|---|---|---|---|
+| Édition | `qwen-image-edit-2511-Q4_K_M.gguf` | `diffusion_models/` | 12,34 Gio |
+| LoRA 4 étapes | `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` | `loras/` | 0,79 Gio |
+| Encodeur, commun | `qwen_2.5_vl_7b_fp8_scaled.safetensors` | `text_encoders/` | 8,74 Gio |
+| VAE, commun | `qwen_image_vae.safetensors` | `vae/` | 0,24 Gio |
+| Génération des carnets | `qwen_image_edit_2509_fp8_e4m3fn.safetensors` | `diffusion_models/` | 19,03 Gio |
+
+Depuis la racine du dépôt :
+
+```bash
+python scripts/genai-stack/genai.py models download-qwen-edit-2511   # édition : quatre premiers fichiers
+python scripts/genai-stack/genai.py models download-qwen             # génération : 2509, encodeur et VAE
+```
+
+Graphe, réglages et différences entre les deux usages : [genai-services.md](../../../docs/genai/genai-services.md#architecture-dédition-qwen-image-edit-2511).
 
 ### 3. Modèle Z-Image Turbo (Lumina-Next)
 
@@ -360,7 +376,7 @@ docker-compose restart
 ### Documentation
 
 - [ComfyUI Official](https://github.com/comfyanonymous/ComfyUI)
-- [Qwen Image-Edit](https://huggingface.co/Qwen/Qwen-Image-Edit-2509)
+- [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) (édition) et [Qwen-Image-Edit-2509](https://huggingface.co/Qwen/Qwen-Image-Edit-2509) (génération des carnets)
 
 ### Scripts Utiles
 
