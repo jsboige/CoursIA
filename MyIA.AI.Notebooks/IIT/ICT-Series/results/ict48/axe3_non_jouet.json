@@ -1,0 +1,588 @@
+{
+  "date_analyse": "2026-12-22",
+  "numpy": "2.5.2",
+  "taille_fenetre": 500,
+  "limites": "Rendements financiers, non densités d'automate ; sigma est une propriété du modèle de Markov estimé, pas une mesure de dissipation physique. Fenêtres exploratoires, sans test de significativité ni généralisation causale.",
+  "sources": [
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/datasets/yfinance/crypto_panier/BTC-USD_2018-01-01_2026-05-01.csv",
+      "sha256": "6032978dff64f8fca3b55b0f17e40ec7146f1de48b4e1332dcec50aff06ff07c",
+      "clotures": 3042,
+      "fenetres": [
+        {
+          "debut": "2018-01-02",
+          "fin": "2019-05-16",
+          "original": {
+            "sigma_real": 0.04740428822434523,
+            "sigma_reversibilized": 1.6128173115348652e-17,
+            "dist_real_vs_reversed": 0.6965974542210192,
+            "dist_real_vs_reversibilized": 0.34829872716041693
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.055858252913310355,
+              "sigma_reversibilized": 1.9311981779023053e-17,
+              "dist_real_vs_reversed": 0.6781041188597243,
+              "dist_real_vs_reversibilized": 0.33905205941015976
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.03258360282245694,
+              "sigma_reversibilized": 2.2015175014349695e-17,
+              "dist_real_vs_reversed": 0.5961800086458652,
+              "dist_real_vs_reversibilized": 0.2980900042887182
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.050364082702349586,
+              "sigma_reversibilized": 1.2579906024870522e-17,
+              "dist_real_vs_reversed": 0.6506408955875214,
+              "dist_real_vs_reversibilized": 0.325320447636146
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.0183849915749035,
+              "sigma_reversibilized": 1.0234857242751387e-17,
+              "dist_real_vs_reversed": 0.4300429110015021,
+              "dist_real_vs_reversibilized": 0.21502145553229424
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.04842043719227061,
+              "sigma_reversibilized": 5.229976609019917e-18,
+              "dist_real_vs_reversed": 0.6857108969635132,
+              "dist_real_vs_reversibilized": 0.3428554485255372
+            }
+          ]
+        },
+        {
+          "debut": "2019-05-17",
+          "fin": "2020-09-27",
+          "original": {
+            "sigma_real": 0.05985595881636707,
+            "sigma_reversibilized": 1.7072384047155165e-17,
+            "dist_real_vs_reversed": 0.6858414167855786,
+            "dist_real_vs_reversibilized": 0.34292070847266815
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.06816063172118833,
+              "sigma_reversibilized": 1.33225922092805e-17,
+              "dist_real_vs_reversed": 0.6500151950133408,
+              "dist_real_vs_reversibilized": 0.32500759757617176
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.038806947498787804,
+              "sigma_reversibilized": 1.3765232172318723e-17,
+              "dist_real_vs_reversed": 0.6875584074586675,
+              "dist_real_vs_reversibilized": 0.3437792036954028
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.024499274635001383,
+              "sigma_reversibilized": 1.789733384089157e-17,
+              "dist_real_vs_reversed": 0.5003805146815654,
+              "dist_real_vs_reversibilized": 0.25019025738570505
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.041286633231592214,
+              "sigma_reversibilized": 1.7429119533512178e-17,
+              "dist_real_vs_reversed": 0.5721943441521621,
+              "dist_real_vs_reversibilized": 0.2860971721791271
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.049417258042712534,
+              "sigma_reversibilized": 2.455668745972234e-17,
+              "dist_real_vs_reversed": 0.6658417792797553,
+              "dist_real_vs_reversibilized": 0.3329208895474077
+            }
+          ]
+        },
+        {
+          "debut": "2020-09-28",
+          "fin": "2022-02-09",
+          "original": {
+            "sigma_real": 0.04157756971689189,
+            "sigma_reversibilized": 1.295160417833759e-17,
+            "dist_real_vs_reversed": 0.5282583070074893,
+            "dist_real_vs_reversibilized": 0.26412915372455587
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.013024620804779424,
+              "sigma_reversibilized": 1.2410723977353559e-17,
+              "dist_real_vs_reversed": 0.3463552071391691,
+              "dist_real_vs_reversibilized": 0.1731776035875473
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.03222078216995543,
+              "sigma_reversibilized": 2.1366964702658816e-17,
+              "dist_real_vs_reversed": 0.5523767569432335,
+              "dist_real_vs_reversibilized": 0.27618837853380585
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.02888959792625806,
+              "sigma_reversibilized": 1.460831730505216e-17,
+              "dist_real_vs_reversed": 0.537762389503929,
+              "dist_real_vs_reversibilized": 0.26888119469852256
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.047949897998940484,
+              "sigma_reversibilized": 7.694971700002593e-18,
+              "dist_real_vs_reversed": 0.7198849260012419,
+              "dist_real_vs_reversibilized": 0.3599424629643232
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.032321223429000644,
+              "sigma_reversibilized": 2.363058578748849e-17,
+              "dist_real_vs_reversed": 0.5034675702732144,
+              "dist_real_vs_reversibilized": 0.2517337850763123
+            }
+          ]
+        },
+        {
+          "debut": "2022-02-10",
+          "fin": "2023-06-24",
+          "original": {
+            "sigma_real": 0.05419066276997036,
+            "sigma_reversibilized": 2.0236663947241897e-17,
+            "dist_real_vs_reversed": 0.7145408397719912,
+            "dist_real_vs_reversibilized": 0.3572704198940858
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.03948387168911265,
+              "sigma_reversibilized": 1.362818952352331e-17,
+              "dist_real_vs_reversed": 0.5648525224664924,
+              "dist_real_vs_reversibilized": 0.282426261142593
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.030177462563011733,
+              "sigma_reversibilized": 2.2022820444447672e-17,
+              "dist_real_vs_reversed": 0.594403191821024,
+              "dist_real_vs_reversibilized": 0.2972015959797926
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.01976149113399779,
+              "sigma_reversibilized": 6.734064971708765e-18,
+              "dist_real_vs_reversed": 0.4537994197823985,
+              "dist_real_vs_reversibilized": 0.22689970992872327
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.020784910304384684,
+              "sigma_reversibilized": 1.980618934610103e-17,
+              "dist_real_vs_reversed": 0.47167655725272745,
+              "dist_real_vs_reversibilized": 0.23583827863201012
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.03886524897548107,
+              "sigma_reversibilized": 2.959764622703553e-17,
+              "dist_real_vs_reversed": 0.5874208349508522,
+              "dist_real_vs_reversibilized": 0.2937104174867919
+            }
+          ]
+        },
+        {
+          "debut": "2023-06-25",
+          "fin": "2024-11-05",
+          "original": {
+            "sigma_real": 0.048301334401509174,
+            "sigma_reversibilized": 2.2250076157705502e-17,
+            "dist_real_vs_reversed": 0.7173247521460742,
+            "dist_real_vs_reversibilized": 0.35866237605635864
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.027873408537168746,
+              "sigma_reversibilized": 1.4872093031312652e-17,
+              "dist_real_vs_reversed": 0.541639277770769,
+              "dist_real_vs_reversibilized": 0.2708196389825934
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.059541931516885506,
+              "sigma_reversibilized": 1.3487129920209489e-17,
+              "dist_real_vs_reversed": 0.7954959638986266,
+              "dist_real_vs_reversibilized": 0.39774798186687416
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.014849618726045403,
+              "sigma_reversibilized": 1.3008633931993248e-17,
+              "dist_real_vs_reversed": 0.28858290714061585,
+              "dist_real_vs_reversibilized": 0.14429145359245452
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.02695779828954527,
+              "sigma_reversibilized": 1.4526332332670972e-17,
+              "dist_real_vs_reversed": 0.5308905784240052,
+              "dist_real_vs_reversibilized": 0.265445289258767
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.09106418436970756,
+              "sigma_reversibilized": 1.2286778172167067e-17,
+              "dist_real_vs_reversed": 1.0060450469306899,
+              "dist_real_vs_reversibilized": 0.5030225233067432
+            }
+          ]
+        },
+        {
+          "debut": "2024-11-06",
+          "fin": "2026-03-20",
+          "original": {
+            "sigma_real": 0.024881724064916802,
+            "sigma_reversibilized": 1.5008402512365232e-17,
+            "dist_real_vs_reversed": 0.4348827525038875,
+            "dist_real_vs_reversibilized": 0.21744137618740778
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.021508035564414853,
+              "sigma_reversibilized": 2.539060023003906e-17,
+              "dist_real_vs_reversed": 0.4327554145625062,
+              "dist_real_vs_reversibilized": 0.21637770734985745
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.06975208485986605,
+              "sigma_reversibilized": 1.366201325698545e-17,
+              "dist_real_vs_reversed": 0.888883059910703,
+              "dist_real_vs_reversibilized": 0.4444415299523158
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.03617556462807405,
+              "sigma_reversibilized": 1.2367247319781536e-17,
+              "dist_real_vs_reversed": 0.6247848563561527,
+              "dist_real_vs_reversibilized": 0.3123924282922894
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.08711238049043248,
+              "sigma_reversibilized": 9.313727175006104e-18,
+              "dist_real_vs_reversed": 0.9613051514477603,
+              "dist_real_vs_reversibilized": 0.4806525756896126
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.050082575077676744,
+              "sigma_reversibilized": 7.121601322499478e-18,
+              "dist_real_vs_reversed": 0.6832920098398844,
+              "dist_real_vs_reversibilized": 0.3416460048744498
+            }
+          ]
+        }
+      ],
+      "rendements_residuels": 41
+    },
+    {
+      "source": "MyIA.AI.Notebooks/QuantConnect/datasets/yfinance/crypto_panier/ETH-USD_2018-01-01_2026-05-01.csv",
+      "sha256": "eaa1884725864727744feb05b1b90b2c0f8d76a81f124f00b89a6dc6287bd6b4",
+      "clotures": 3042,
+      "fenetres": [
+        {
+          "debut": "2018-01-02",
+          "fin": "2019-05-16",
+          "original": {
+            "sigma_real": 0.07355843875246837,
+            "sigma_reversibilized": 1.479265842391092e-17,
+            "dist_real_vs_reversed": 0.8417957571008442,
+            "dist_real_vs_reversibilized": 0.4208978786011537
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.02438730371960326,
+              "sigma_reversibilized": 2.4362484647425492e-17,
+              "dist_real_vs_reversed": 0.43453539791533874,
+              "dist_real_vs_reversibilized": 0.21726769895252435
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.018801347362730605,
+              "sigma_reversibilized": 1.4501067332357696e-17,
+              "dist_real_vs_reversed": 0.4208541509269894,
+              "dist_real_vs_reversibilized": 0.2104270753930798
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.0188660052668391,
+              "sigma_reversibilized": 1.531556752004558e-17,
+              "dist_real_vs_reversed": 0.44459109596645,
+              "dist_real_vs_reversibilized": 0.22229554795770018
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.02272452477190616,
+              "sigma_reversibilized": 1.2857664612232907e-17,
+              "dist_real_vs_reversed": 0.4446356884260164,
+              "dist_real_vs_reversibilized": 0.22231784422428372
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.047648992381696585,
+              "sigma_reversibilized": 9.824083216043018e-18,
+              "dist_real_vs_reversed": 0.6853804044107359,
+              "dist_real_vs_reversibilized": 0.34269020212465773
+            }
+          ]
+        },
+        {
+          "debut": "2019-05-17",
+          "fin": "2020-09-27",
+          "original": {
+            "sigma_real": 0.06116327601177505,
+            "sigma_reversibilized": 1.2046902177699092e-17,
+            "dist_real_vs_reversed": 0.7507265170892635,
+            "dist_real_vs_reversibilized": 0.3753632586417486
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.05154952064013938,
+              "sigma_reversibilized": 7.512329168187266e-18,
+              "dist_real_vs_reversed": 0.7510562743436708,
+              "dist_real_vs_reversibilized": 0.3755281371376703
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.08461482467242955,
+              "sigma_reversibilized": 2.599504361790963e-17,
+              "dist_real_vs_reversed": 0.9201761974210604,
+              "dist_real_vs_reversibilized": 0.4600880987531537
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.053360640251637226,
+              "sigma_reversibilized": 7.853139816517125e-18,
+              "dist_real_vs_reversed": 0.7335334404788318,
+              "dist_real_vs_reversibilized": 0.36676672025969353
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.047821397151714934,
+              "sigma_reversibilized": 1.2653562833612066e-17,
+              "dist_real_vs_reversed": 0.622027515624284,
+              "dist_real_vs_reversibilized": 0.3110137577772369
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.0810089942212169,
+              "sigma_reversibilized": 1.1277828472080633e-17,
+              "dist_real_vs_reversed": 0.9206246974217531,
+              "dist_real_vs_reversibilized": 0.46031234861601567
+            }
+          ]
+        },
+        {
+          "debut": "2020-09-28",
+          "fin": "2022-02-09",
+          "original": {
+            "sigma_real": 0.03613930419601985,
+            "sigma_reversibilized": 1.5151047529594012e-17,
+            "dist_real_vs_reversed": 0.6238627140060496,
+            "dist_real_vs_reversibilized": 0.311931356926864
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.0870677820832303,
+              "sigma_reversibilized": 1.048178496132726e-17,
+              "dist_real_vs_reversed": 0.867113053800405,
+              "dist_real_vs_reversibilized": 0.4335565267916722
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.015710986591114307,
+              "sigma_reversibilized": 1.4701563122985964e-17,
+              "dist_real_vs_reversed": 0.42258301468035603,
+              "dist_real_vs_reversibilized": 0.21129150728794655
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.058994675199125116,
+              "sigma_reversibilized": 1.6732524894196368e-17,
+              "dist_real_vs_reversed": 0.7355059677611847,
+              "dist_real_vs_reversibilized": 0.3677529838444098
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.08187304863059817,
+              "sigma_reversibilized": 1.480454268520798e-17,
+              "dist_real_vs_reversed": 0.8586617449140341,
+              "dist_real_vs_reversibilized": 0.42933087245052276
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.00816132553301085,
+              "sigma_reversibilized": 1.6281624854539053e-17,
+              "dist_real_vs_reversed": 0.29594039925456034,
+              "dist_real_vs_reversibilized": 0.14797019961029423
+            }
+          ]
+        },
+        {
+          "debut": "2022-02-10",
+          "fin": "2023-06-24",
+          "original": {
+            "sigma_real": 0.043710963260684334,
+            "sigma_reversibilized": 1.225361337490732e-17,
+            "dist_real_vs_reversed": 0.649153736037858,
+            "dist_real_vs_reversibilized": 0.3245768680530401
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.04244310417187638,
+              "sigma_reversibilized": 1.992956523134225e-17,
+              "dist_real_vs_reversed": 0.6058177139682039,
+              "dist_real_vs_reversibilized": 0.30290885703594467
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.05618910315175269,
+              "sigma_reversibilized": 1.0388847326988866e-17,
+              "dist_real_vs_reversed": 0.7813042825111508,
+              "dist_real_vs_reversibilized": 0.39065214132516246
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.05223557077649606,
+              "sigma_reversibilized": 1.0510027720401642e-17,
+              "dist_real_vs_reversed": 0.7294272272516682,
+              "dist_real_vs_reversibilized": 0.364713613538889
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.034395428920325294,
+              "sigma_reversibilized": 1.0963069052360208e-17,
+              "dist_real_vs_reversed": 0.5331254853450842,
+              "dist_real_vs_reversibilized": 0.2665627426754851
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.07230045105562952,
+              "sigma_reversibilized": 1.964825201498668e-17,
+              "dist_real_vs_reversed": 0.8036289106520439,
+              "dist_real_vs_reversibilized": 0.40181445523583814
+            }
+          ]
+        },
+        {
+          "debut": "2023-06-25",
+          "fin": "2024-11-05",
+          "original": {
+            "sigma_real": 0.030128896905828897,
+            "sigma_reversibilized": 1.8386237252080364e-17,
+            "dist_real_vs_reversed": 0.5652925307073839,
+            "dist_real_vs_reversibilized": 0.2826462654305226
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.04834162694256667,
+              "sigma_reversibilized": 2.805246991563199e-17,
+              "dist_real_vs_reversed": 0.7100696946964159,
+              "dist_real_vs_reversibilized": 0.35503484738655494
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.025228955202811345,
+              "sigma_reversibilized": 1.0484463417160621e-17,
+              "dist_real_vs_reversed": 0.5394407310679734,
+              "dist_real_vs_reversibilized": 0.26972036554077117
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.011716613190934071,
+              "sigma_reversibilized": 2.7656716754594652e-17,
+              "dist_real_vs_reversed": 0.3608720615275748,
+              "dist_real_vs_reversibilized": 0.18043603076331288
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.04313900968130102,
+              "sigma_reversibilized": 1.778089549028928e-17,
+              "dist_real_vs_reversed": 0.6532668444977991,
+              "dist_real_vs_reversibilized": 0.3266334222594897
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.1106513483417124,
+              "sigma_reversibilized": 8.485491655273876e-18,
+              "dist_real_vs_reversed": 1.137574680840033,
+              "dist_real_vs_reversibilized": 0.5687873404230688
+            }
+          ]
+        },
+        {
+          "debut": "2024-11-06",
+          "fin": "2026-03-20",
+          "original": {
+            "sigma_real": 0.017080735672786986,
+            "sigma_reversibilized": 1.795140204502418e-17,
+            "dist_real_vs_reversed": 0.4268178539787352,
+            "dist_real_vs_reversibilized": 0.2134089270059682
+          },
+          "permutations": [
+            {
+              "graine": 0,
+              "sigma_real": 0.025864503020458944,
+              "sigma_reversibilized": 6.493907300682756e-18,
+              "dist_real_vs_reversed": 0.4550340507190432,
+              "dist_real_vs_reversibilized": 0.227517025315423
+            },
+            {
+              "graine": 1,
+              "sigma_real": 0.03350057984167871,
+              "sigma_reversibilized": 1.5061840584161056e-17,
+              "dist_real_vs_reversed": 0.564134587028933,
+              "dist_real_vs_reversibilized": 0.28206729354317683
+            },
+            {
+              "graine": 2,
+              "sigma_real": 0.04730854486310953,
+              "sigma_reversibilized": 2.0865903040252142e-17,
+              "dist_real_vs_reversed": 0.6009858856059793,
+              "dist_real_vs_reversibilized": 0.3004929428702813
+            },
+            {
+              "graine": 3,
+              "sigma_real": 0.11290646418671035,
+              "sigma_reversibilized": 1.4449121646094715e-17,
+              "dist_real_vs_reversed": 0.9214584831376349,
+              "dist_real_vs_reversibilized": 0.4607292415883141
+            },
+            {
+              "graine": 4,
+              "sigma_real": 0.04771416407195829,
+              "sigma_reversibilized": 9.634215272304581e-18,
+              "dist_real_vs_reversed": 0.6809966503483789,
+              "dist_real_vs_reversibilized": 0.34049832518327516
+            }
+          ]
+        }
+      ],
+      "rendements_residuels": 41
+    }
+  ]
+}
