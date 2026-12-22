@@ -328,6 +328,17 @@ def test_audit_target_mentions_normalises_accents_and_word_boundaries():
         P.audit_target_mentions(rows[2:], texts)
 
 
+@pytest.mark.parametrize("title,text", [
+    ("Appel à l’assurance", "un appel à l'assurance"),
+    ("Appel à l'assurance", "un appel à l’assurance"),
+])
+def test_audit_target_mentions_normalises_apostrophes(title, text):
+    texts = {"nodes": {"F1": {"fr": (title, "", [])}}}
+    rows = [{"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+             "lang": "fr", "text": text}]
+    assert P.audit_target_mentions(rows, texts)["matched"] == 1
+
+
 def test_audit_published_does_not_call_teacher_or_write(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(P.G, "HubTeacher", lambda **_kwargs: (_ for _ in ()).throw(
         AssertionError("l'audit ne doit pas construire de maitre")))

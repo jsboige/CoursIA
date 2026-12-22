@@ -102,9 +102,9 @@ def load_corpus(path: Path = DEFAULT_CORPUS) -> list[dict]:
 
 
 def _normalise_mention(value: str) -> str:
-    """Normalise casse et accents, sans modifier les frontieres de mots."""
+    """Normalise casse, accents et apostrophes, sans modifier les frontières de mots."""
     return "".join(
-        char for char in unicodedata.normalize("NFKD", value.casefold())
+        char for char in unicodedata.normalize("NFKD", value.casefold().replace("’", "'"))
         if not unicodedata.combining(char)
     )
 
@@ -598,7 +598,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         rows = load_corpus(args.audit_published)
         result = audit_target_mentions(rows, B.load_texts())
         result["corpus_sha256"] = sha256_file(args.audit_published)
-        result["scope"] = "titre cible exact, casse et accents normalises ; pas une mesure semantique"
+        result["scope"] = "titre cible exact, casse, accents et apostrophes normalises ; pas une mesure semantique"
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     records = select_positive_pairs(load_corpus(args.corpus), args.limit, args.seed)
