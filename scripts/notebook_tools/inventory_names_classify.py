@@ -280,8 +280,8 @@ def index_zero_padded(stem: str) -> bool | None:
     La LETTRE D'ACCRETION fait partie de l'index (`03b_`, `09e_`, `01b-`) :
     la tete reste zero-padee. L'ancien motif exigeait un separateur
     immediatement apres les chiffres et rendait donc `None` -- classe
-    `ambigu` -- sur 14 carnets reels de `main` (`Texte-03b-Typed_Decisions_System1-Python`,
-    `Texte-09e-Production_Exploitation-Python`, ...).
+    `ambigu` -- sur 14 carnets reels de `main` (`03b_Typed_Decisions_System1`,
+    `09e_Production_Exploitation`, ...).
     Mesure du 2026-11-05 (#24678) : le bucket `ambigu` passe de 40 a 26,
     sans qu'un seul nom du depot change.
 
@@ -635,8 +635,8 @@ CASES = (
     ("Freeform-Notes.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", None),
     # Lettre d'accretion : la tete `03` / `09` EST zero-padee. L'ancien motif
     # rendait None => ambigu sur 14 carnets reels (#24678).
-    ("Texte-03b-Typed_Decisions_System1-Python.ipynb", CLASSIF_CONFORME, "python3", "3b"),
-    ("Texte-09e-Production_Exploitation-Python.ipynb", CLASSIF_CONFORME, "python3", "9e"),
+    ("03b_Typed_Decisions_System1.ipynb", CLASSIF_CONFORME, "python3", "3b"),
+    ("09e_Production_Exploitation.ipynb", CLASSIF_CONFORME, "python3", "9e"),
     # Serie a prefixe + lettre d'accretion : le numero+lettre EST l'index
     # (#20316) -- suffixe de noyau `-Lean` / `-Lean-Python` en derniere
     # position, zero-pad lu sur le numero ecrit. idx appris, conforme.

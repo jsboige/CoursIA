@@ -225,7 +225,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 - **RAG-et-Memoire-Semantique 02+** : Qdrant en conteneur, retrieval
   avancé, Kernel Memory (cf [README RAG](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/README.md) §
   parcours par niveau).
-- **Texte Texte-05-RAG_Modern-Python et 09_Production** : le RAG moderne côté LLM, puis
+- **Texte-05-RAG_Modern-Python et Texte-09-Production_Patterns-Python** : le RAG moderne côté LLM, puis
   la mise en production (cf [README Texte](../../MyIA.AI.Notebooks/GenAI/Texte/README.md)).
 - Selon l'objectif : [FineTuning](../../MyIA.AI.Notebooks/GenAI/FineTuning/README.md)
   (parcours Découverte ~1 h), Video, Vibe-Coding.
