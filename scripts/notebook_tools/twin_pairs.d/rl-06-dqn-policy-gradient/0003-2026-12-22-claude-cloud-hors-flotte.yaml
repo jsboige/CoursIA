@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 4969b56425847faaab86d52189363616a084c751
+csharp_sha: d837a23d995c56b17c293d1f932595a68d022c4b
+content_python_sha: cbca7ce86fe8a95d8a5b0acc4671bfb39575ae2d0b91e6a5e9c54c9764e5e539
+content_csharp_sha: ef66b92bfe09cd6cf4e0d63c89391d5d79ce891ceb9fba03e3958fbf4172761e
+reason: 'Les deux cotes lisent l''ablation comme une indication et non comme un classement
+  : trois graines et 300 episodes en Python, une graine et 30 episodes en C#. Les
+  deux cotes disent qu''une baseline ne reste sans biais que si elle ne depend pas
+  des actions ; la normalisation des retours n''existe qu''en Python.'
+audit_kind: manual

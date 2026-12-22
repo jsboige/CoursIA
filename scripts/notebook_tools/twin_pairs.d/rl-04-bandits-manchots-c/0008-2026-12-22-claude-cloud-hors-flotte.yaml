@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 70f9c4dbf56dcc09eb71f25b37b2ae109c49b16b
+csharp_sha: dfa100e562703f560158463e9d80b179dc25510d
+content_python_sha: c264b11806600046d6944f96fb18b6c8cc0f296bdf8b4ef9a85ab99d5b3633e5
+content_csharp_sha: d29c1aebd1b22cc47a5fea8eb0a5568dc84ff0e2950b51d7857a44836ec5f433
+reason: Meme consigne epsilon = c/t a l exercice 2, memes etiquettes de regret lineaire
+  pour le glouton et epsilon fixe (tableau et texte), memes 100 tirages de warmup
+  (10 bras x 10). Les regrets chiffres different par les tirages propres a chaque
+  langage et seul le Python porte la table comparative des strategies en c47.
+audit_kind: manual

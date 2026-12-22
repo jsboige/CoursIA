@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 46b1a7643fc4f5ed05a7f3daeda4f3a10aa32ab7
+csharp_sha: a0ab51da786f1904a2336919e610dbfb861ce52f
+content_python_sha: a47b778af56383f17e522543ccde450f27008d238d21e66fe9c475977ae5745d
+content_csharp_sha: a56cf253a40452ad56b6d94b57b57b8642c4978770439a99924ba639abbf2db8
+reason: Des deux cotes les agents ont leur propre graine (+1000), l essaim et MCL
+  font jeu egal par la meme revision, l exercice MCL demande un petit pas, et le collectif
+  finit derriere UCB et Greedy sur les terrains changeants. Regrets et ecarts en sigma
+  different selon les tirages de chaque langage.
+audit_kind: manual
