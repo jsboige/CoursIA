@@ -4,8 +4,8 @@ python_sha: 450f382d1c544f0349eec5c763ed029e4a090bc1
 csharp_sha: 6631185b88855735108a212d4484a440c14620c7
 content_python_sha: 9da803e5f968abd6daa5c0f75bf353c3cef572cedead262cff44affd9dbd95da
 content_csharp_sha: 52528b3918060b7848acabb358cc2fe606dbe4f700baf2c826dc2fcaecc3be32
-rust_sha: 7c17ed340e9ed1afcac6b7f6fe5e1cfd66ee8884
-content_rust_sha: 71dc2e0de64b6fdb2144902678aea590089193680257f13eaa1bc682afbe86d0
+rust_sha: 088a13c0733bcb505eff7e7ba224e0b3b1210b2d
+content_rust_sha: e44bd79cfa55a7a311edcbeb3c61e1fa139f7e89d461c7c898fe2f3d7fb2067f
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
   de [MGS-20-Langage-de-Composition-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition.ipynb
   (libellé « jumeau Rust », cellules 0,32) ; comparée exactement au jumeau du commit
