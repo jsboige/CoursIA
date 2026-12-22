@@ -30,11 +30,11 @@ def _make_tree(root: Path) -> Path:
     for subserie, directory in organ.FOUR_SUBSERIES.items():
         _make_notebook(base / "SciencesCalcul" / directory)
         (base / "SciencesCalcul" / directory / "README.md").write_text(
-            "# Plan de la serie\n", encoding="utf-8"
+            "# Plan\n", encoding="utf-8"
         )
     _make_notebook(base / "SymbolicAI" / "Lean")
     (base / "SymbolicAI" / "Lean" / "README.md").write_text(
-        "# Plan Lean\n", encoding="utf-8"
+        "# Plan\n", encoding="utf-8"
     )
     return base
 
@@ -76,18 +76,22 @@ def test_critere_3_plan_par_readme_reprise(tmp_path: Path) -> None:
     petite = tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite"
     _make_notebook(petite)
     (petite / "README.md").write_text(
-        "# Reprise prevue le 2027-01-09.\n", encoding="utf-8"
+        "**Date de reprise :** 2027-01-09.\n", encoding="utf-8"
     )
     critere = organ._measure_criterion_3(tmp_path)
     assert critere["sans_plan_total"] == 0
 
 
-def test_critere_3_ne_confond_pas_entreprise_ou_planification(tmp_path: Path) -> None:
+def test_critere_3_les_mentions_dans_la_prose_ne_suffisent_pas(tmp_path: Path) -> None:
     _make_tree(tmp_path)
     petite = tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite"
     _make_notebook(petite)
     (petite / "README.md").write_text(
-        "Une entreprise applique une planification annuelle.\n", encoding="utf-8"
+        "il n'annonce pas de plan de la grille.\n"
+        "Les deux carnets disposent du plan de la grille.\n"
+        "Du premier mot a la reprise d'une conversation.\n"
+        "Une entreprise applique une planification annuelle.\n",
+        encoding="utf-8",
     )
     critere = organ._measure_criterion_3(tmp_path)
     assert critere["statut"] == "NON_SATISFAIT"
@@ -101,7 +105,7 @@ def test_critere_3_detecte_plan_en_titre(tmp_path: Path) -> None:
     _make_tree(tmp_path)
     petite = tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite"
     _make_notebook(petite)
-    (petite / "README.md").write_text("# Plan de reprise\n", encoding="utf-8")
+    (petite / "README.md").write_text("# Plan\n", encoding="utf-8")
     critere = organ._measure_criterion_3(tmp_path)
     assert not any(
         Path(item["repertoire"]).parts[-2:] == ("Mini", "Petite")

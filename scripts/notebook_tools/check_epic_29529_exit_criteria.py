@@ -27,7 +27,8 @@ Criteres mesures (verbatim du body de #29529)
    Mesure : repertoires feuilles portant 1 ou 2 carnets (hors ``_archive/``,
    projets QuantConnect, ``CaseStudies`` et utilitaires, comme dans la
    premiere mesure du body) ; un plan est constate si le repertoire porte un
-   ``PLAN*.md`` ou un ``README.md`` mentionnant « plan » ou « reprise ».
+   ``PLAN*.md`` ou un ``README.md`` portant un titre « Plan » / « Date de reprise »
+   ou un champ « Plan : » / « Date de reprise : ».
    Les repertoires sans marqueur sont nommes : le critere est
    ``NON_SATISFAIT``.
 4. Ces trois points sont mesures par une commande publiee dans le body.
@@ -65,7 +66,12 @@ FOUR_SUBSERIES = {
 }
 EXCLUDED_DIR_NAMES = {"_archive", "CaseStudies", "ext_tools", "libs", "scripts"}
 EXCLUDED_PREFIXES = ("QuantConnect",)
-PLAN_MARKER_PATTERN = re.compile(r"\b(?:plan|reprise)\b", re.IGNORECASE)
+PLAN_HEADING_PATTERN = re.compile(
+    r"^#{1,6}\s+(?:plan|date\s+de\s+reprise)\s*[:\-–—]?\s*$", re.IGNORECASE
+)
+PLAN_FIELD_PATTERN = re.compile(
+    r"^(?:[-*+]\s*)?(?:plan|date\s+de\s+reprise)\s*:\s*\S", re.IGNORECASE
+)
 
 
 def _tracked_notebook_paths(root: Path) -> set[Path] | None:
@@ -229,7 +235,13 @@ def _has_plan_marker(directory: Path) -> bool:
             texte = readme.read_text(encoding="utf-8", errors="replace").lower()
         except OSError:
             return False
-        return PLAN_MARKER_PATTERN.search(texte) is not None
+        for line in texte.splitlines():
+            normalized = line.replace("**", "").replace("__", "").strip()
+            if PLAN_HEADING_PATTERN.fullmatch(normalized):
+                return True
+            if PLAN_FIELD_PATTERN.match(normalized):
+                return True
+        return False
     return False
 
 
@@ -267,7 +279,7 @@ def _measure_criterion_3(
         "mesure": (
             f"{len(petites)} repertoire(s) de 1-2 carnets directs sans marqueur de plan "
             "(proxy par repertoire, carnets suivis uniquement si Git est disponible ; "
-            "pas classification de famille ; PLAN*.md ou README mentionnant plan/reprise)"
+            "pas classification de famille ; PLAN*.md ou titre/champ Plan/Date de reprise dans README)"
         ),
         "sans_plan": petites[:25],
         "sans_plan_total": len(petites),
