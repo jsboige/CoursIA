@@ -35,9 +35,12 @@ pettingzoo>=1.24.0
 gymnasium>=0.29
 # Optional: stable-baselines3>=2.0.0
 
-# Reseaux de neurones et classifieurs (GameTheory-09d, 13f et 18c)
-torch>=2.0.0
+# Classifieurs (GameTheory-18c)
 scikit-learn>=1.2
+
+# PyTorch, a installer a part pour GameTheory-09d et 13f (le CPU suffit).
+# En commentaire : le declarer ici retirerait toute la serie de l'image Docker CPU.
+#   pip install "torch>=2.0.0"
 
 # SAT/SMT Solvers (SocialChoice/04, GameTheory-1 setup check)
 python-sat>=0.1.8             # PySAT — SAT solving (Glucose3, Minisat22, Cadical103)

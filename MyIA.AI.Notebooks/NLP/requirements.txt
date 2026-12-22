@@ -10,12 +10,12 @@ pandas>=2.0
 matplotlib>=3.7
 
 # Linguistique
-spacy>=3.8                   # pipeline francais (01)
+spacy>=3.7.0                 # pipeline francais (01)
 nltk>=3.9                    # n-grammes, grammaires, WordNet (02, 03, 04, 12)
-hmmlearn>=0.3.3              # temoin HMM (03)
+hmmlearn>=0.3                # temoin HMM (03)
 
 # Classification et etiquetage
-scikit-learn>=1.6            # 05, 10, 11
+scikit-learn>=1.2            # 05, 10, 11
 sklearn-crfsuite>=0.5        # CRF (05)
 seqeval>=1.2.2               # mesures par entite (05)
 

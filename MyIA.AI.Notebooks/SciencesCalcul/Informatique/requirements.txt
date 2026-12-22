@@ -22,8 +22,9 @@ openai>=1.0                  # endpoint compatible OpenAI (Compression-07b, 09)
 semantic-kernel>=1.39        # agents (Compression-07b, 09)
 # (avec uv, ajouter --prerelease=allow : semantic-kernel depend d'une version beta d'azure-ai-agents)
 
-# Apprentissage (Compression-05, Complexity-02d) ; le CPU suffit
-torch>=2.8
+# PyTorch, a installer a part pour Compression-05 et Complexity-02d (le CPU suffit).
+# En commentaire : le declarer ici retirerait toute la serie de l'image Docker CPU.
+#   pip install "torch>=2.8"
 
 # Complexity-02d charge un modele d'un depot a cloner (voir le carnet) et demande en plus :
 #   pip install torch-geometric>=2.8

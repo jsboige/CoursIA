@@ -8,7 +8,7 @@ scipy>=1.13
 matplotlib>=3.7
 
 # Modeles
-scikit-learn>=1.6
+scikit-learn>=1.2
 statsmodels>=0.14            # series temporelles (ML-05, 05b)
 xgboost>=3.0                 # Tree SHAP (ML-04)
 shap>=0.44                   # explications (ML-04)

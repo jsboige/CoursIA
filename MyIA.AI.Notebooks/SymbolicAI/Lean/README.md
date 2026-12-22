@@ -448,7 +448,7 @@ jupyter kernelspec list
 
 ### 4. Dépendances Python et configuration des notebooks LLM
 
-La commande `pip` installe les paquets des carnets Python. La configuration du fichier `.env` n'est utile que pour les carnets qui appellent un LLM.
+La commande `pip` installe les paquets des carnets Python. Lean-11b demande en plus PyTorch : `pip install "torch>=2.0"`. La configuration du fichier `.env` n'est utile que pour les carnets qui appellent un LLM.
 
 ```bash
 cd MyIA.AI.Notebooks/SymbolicAI/Lean
