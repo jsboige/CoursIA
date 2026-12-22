@@ -7,7 +7,8 @@ Arms differ only in the loss composition (upstream lines 169-173):
   rl_ce  -> loss = loss_rl + 1.0 * loss_ce   (the published recipe)
 
 Usage: python pt18_train.py <arm> <seed> [--epochs N] [--max-items N] [--max-steps N] [--tag S]
-Writes D:/dev/pt18_runs/<arm>_seed<seed><tag>/{model.safetensors, metrics.json, train_log.txt}
+Writes <RUNS_DIR>/<arm>_seed<seed><tag>/{model.safetensors, metrics.json, train_log.txt}
+RUNS_DIR: see pt_runs_dirs.py (env PT18_RUNS_DIR).
 """
 import argparse
 import json
@@ -23,9 +24,11 @@ from laya.common import QTYPES, build_model, ece_score, proper_reward
 from safetensors.torch import load_file, save_file
 from transformers import AutoTokenizer
 
+from pt_runs_dirs import pt18_runs_dir
+
 MODEL_ID = "convaiinnovations/laya-multilingual"
 REVISION = "e4e9ddf21a7b1903b7acffd8814ad4307bf63a67"
-RUNS_DIR = "D:/dev/pt18_runs"
+RUNS_DIR = pt18_runs_dir()
 
 
 def collate_train_batch(items, pad_id):

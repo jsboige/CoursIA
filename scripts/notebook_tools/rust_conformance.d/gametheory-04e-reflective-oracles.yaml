@@ -10,6 +10,10 @@
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
 #
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c14: sortie riche côté Python (figure/HTML), non mesurée
 - name: "GameTheory-04e-Reflective-Oracles"
@@ -24,7 +28,7 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 3
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -39,7 +43,7 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 3
           pattern: "(?m:^bornes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -56,7 +60,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -71,7 +75,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -86,7 +90,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -101,7 +105,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -116,7 +120,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -131,7 +135,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m:^suite\\ x_0\\ \\.\\.\\ x_9\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -148,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m:^indices\\ ou\\ x_k\\ ==\\ x_\\(k\\+1\\)\\ \\(point\\ fixe\\ rencontre\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -165,7 +169,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m:^periode\\ observee\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -182,7 +186,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -197,7 +201,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -214,7 +218,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "(?m:^SE\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -231,7 +235,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "(?m:^intervalle\\ 3\\-sigma\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -248,7 +252,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -263,7 +267,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -278,7 +282,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -293,7 +297,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -308,7 +312,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -323,7 +327,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -338,7 +342,7 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 31
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -353,7 +357,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -368,7 +372,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -383,7 +387,7 @@
       reference: python
       sides:
         python:
-          cell: 36
+          cell: 37
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
