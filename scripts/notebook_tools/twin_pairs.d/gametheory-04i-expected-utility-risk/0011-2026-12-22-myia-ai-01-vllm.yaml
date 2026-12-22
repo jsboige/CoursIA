@@ -4,8 +4,8 @@ python_sha: d3ee3e2a067ed283cabdd5348a0f6a390d2144de
 csharp_sha: 164c17a0593a4fd8fa6f028e6a6827e784a1c74b
 content_python_sha: e85c846ee53fe671da238871ee06536af712fa3474ae76a0f7aff989dd105bac
 content_csharp_sha: 3f5d5fa7e47c0dcaad7aae365923933a6dbbffa8697c8b7d0082dcd669609e53
-rust_sha: f6bc656ffce684c329b19fe7a8f5b27a4e3f808c
-content_rust_sha: 64dddacdb68f9e911c53bed1e9864cfb122dd9e3999e3c1d595eff14b1645354
+rust_sha: 7739438b7988be125f27820be31942b38361bf60
+content_rust_sha: 2e12490093f93aa5aa68ddb3a1d125ba1dd93c0b1b3d9f3cd73c9642e127894a
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
   de [GameTheory-04i-Utilite-Esperee-Risque-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb
   (libellé « Rust », cellules 0,37) ; comparée exactement au blob attesté b2131efabe75
