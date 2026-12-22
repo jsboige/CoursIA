@@ -41,7 +41,7 @@ Les cellules doivent suivre un **ordre canonique** sans glissement ni oubli. Fri
 ## Execution
 
 - **Python notebooks** : Papermill pour batch (`notebook_tools.py execute <path>`)
-- **.NET notebooks** : Papermill avec kernel `.net-csharp` fonctionne (verifie SW-3, 50/50 cells). Sauf `#!import` (MCP Jupyter cell-by-cell en fallback). Prefere Papermill quand possible.
+- **.NET notebooks** : Papermill avec kernel `.net-csharp` fonctionne (verifie SW-3, 50/50 cells), **cellules `#!import` comprises** (re-mesure 2026-12-22 : 14 cellules `#!import` sur 745 carnets `.net-csharp`, aucune en erreur, 3 portant `papermill.status = completed` avec des sorties reelles). Le MCP Jupyter cell-by-cell est reserve a la mise au point interactive : il n'est jamais le chemin de re-execution d'un carnet .NET.
 - **.NET figures** (Prong-A #3801) : `#r "nuget:"` charting est bloque headless (c.547-L1) → utiliser la technique **C548-L2 « zero-restore »** = **SVG inline** emis en `text/html` (`record PlotSvg` + `Formatter.Register`, ou `display(HTML(...))` direct), zero NuGet — jamais un workaround ASCII. **La variante Plotly.js-par-CDN est RETIREE** (#6927/#6946) : GitHub sandboxe les `<script>`, donc elle rend **blanc** partout ou le notebook est consulte plutot qu'execute — 8 notebooks mesures. Templates canoniques verifies + gate de merge : [docs/reference/dotnet-plotly-zero-restore.md](../../docs/reference/dotnet-plotly-zero-restore.md).
 - **WSL notebooks** (GameTheory/Lean) : `wsl_papermill.py` (cf [.claude/rules/wsl-kernels.md](wsl-kernels.md))
 - Working directory explicite pour notebooks avec paths relatifs

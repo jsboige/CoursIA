@@ -105,7 +105,7 @@ Lignes 9-13 d'origine, verbatim :
 - Toute formulation qui donne a l'etudiant un **avantage indu** en lisant le comment avant l'oral
 ```
 
-Ligne 19 d'origine, verbatim (renvois de forme, conservés ici) :
+Ligne 19 d'origine, **reformulée** (le jeton épinglé par commande remplace l'ancien `gh auth switch` ; renvoi de forme, pas une citation) :
 
 ```text
 Template vide + CI rouges = OK. Merge admin : `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash`. Format public + bypass + workflow : cf [detail](../../docs/reference/student-pr-reviews-detail.md).
