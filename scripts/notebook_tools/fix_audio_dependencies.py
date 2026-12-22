@@ -30,21 +30,21 @@ GPU_DEPENDENCIES = {
         'optional': True,
         'description': 'Chatterbox TTS (expressive speech, ~8 GB VRAM)',
     },
-    'Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb': {
         'packages': ['TTS'],
         'primary': 'TTS',
         'install': 'pip install TTS',
         'optional': True,
         'description': 'Coqui TTS (XTTS v2 voice cloning, ~6 GB VRAM)',
     },
-    'Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb': {
         'packages': ['audiocraft'],
         'primary': 'audiocraft',
         'install': 'pip install audiocraft',
         'optional': True,
         'description': 'AudioCraft (MusicGen, ~10 GB VRAM)',
     },
-    'Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb': {
         'packages': ['demucs', 'torchaudio'],
         'primary': 'demucs',
         'secondary': ['torchaudio'],

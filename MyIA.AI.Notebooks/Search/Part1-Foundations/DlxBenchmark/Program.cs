@@ -15,10 +15,10 @@ namespace DlxBenchmark
     /// transmises sur l'entree standard, et rend le cout d'encodage separe
     /// du cout de resolution.
     ///
-    /// DlxLib (MIT, NuGet) ne cible que .NET Framework 4.0 : il ne peut pas
-    /// etre charge dans un kernel .NET moderne. Ce banc est donc compile en
-    /// net48 et execute dans un processus .NET Framework separe ; le pilote
-    /// Python (run_comparison.py) l'appelle en sous-processus.
+    /// DlxLib (MIT, NuGet) ne publie qu'un assemblage .NET Framework 4.0, que
+    /// le runtime .NET moderne sait aussi executer. Ce banc est compile en
+    /// net48 sous Windows et en net10.0 ailleurs ; le pilote Python
+    /// (run_comparison.py) l'appelle en sous-processus.
     ///
     /// Protocole d'entree (une instance par bloc) :
     ///   OPTIONS &lt;repeats&gt; &lt;warmup&gt; &lt;limit&gt;
@@ -61,7 +61,8 @@ namespace DlxBenchmark
                 System.Diagnostics.Process.GetCurrentProcess().ProcessName);
             Console.WriteLine("META machine " + Environment.OSVersion.Version +
                 " | " + Environment.ProcessorCount + " cpu logiques" +
-                " | " + (Environment.Is64BitProcess ? "x64" : "x86"));
+                " | " + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+                    .ToString().ToLowerInvariant());
 
             var repeats = 3;
             var warmup = 1;

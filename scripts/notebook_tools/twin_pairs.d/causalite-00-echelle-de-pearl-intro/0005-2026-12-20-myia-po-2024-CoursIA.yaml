@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: d4d1a8a332ecbe0c146db3a885e620f9109b10ce
+csharp_sha: 3ffc2469803316c828aff0986d76ca9a03e07f62
+content_python_sha: 41889b190e7183dcbdc57f5502743f1e05e5ff4baa6209750c09b4016e790ab3
+content_csharp_sha: cdc5599ce1747045d01778ebeb07281a16bcb9e0cdd0e65675fea9018d1fe666
+reason: 'Markdown seul (#28772) : paragraphe de l''entretien ajoute en fin de section
+  6 (exercice 4, paradoxe de Simpson) et puce L''entretien en Pour aller plus loin,
+  sur les deux jumeaux, source identique des deux cotes ; aucune cellule code ni sortie
+  modifiee'
+audit_kind: manual
