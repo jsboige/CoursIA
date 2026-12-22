@@ -766,6 +766,14 @@ def _load_pr_body(path):
 
 
 def main(argv=None):
+    # stdout/stderr en UTF-8 : sous Windows la console par defaut est cp1252
+    # et les findings --history contiennent des caracteres grecs (Delta) et
+    # accentues ; sans reconfiguration, le premier print plantait
+    # (UnicodeEncodeError, ligne ~811, constate sur #21424).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(
         description="Advisory ratchet: no silent per-cell collapse of output"
                     " volume between the merge base and HEAD (mirror of"
