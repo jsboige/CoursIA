@@ -110,7 +110,11 @@ MODELS: dict[str, dict[str, str]] = {
         # ai-01 a arbitre le 2026-12-22 (commentaire 7960032895 sur #15293)
         # que c'est `Qwen/Qwen3.5-9B` -- meme famille que le bras 0.8B du
         # probe, taille 9,65 B dans la bande 8-14B, licence Apache 2.0. Le
-        # 14B reste mesure a 537 s/step, ce qui le rend trop lent pour le
+        # 14B reste mesure a 1 061 s/step -- le wallclock de l'artefact
+        # `qwen3_14b_seed0_smoke.json` (3 183 s pour 3 steps, evaluations
+        # pre/post incluses) ; le seul `train_runtime` (1 611,9 s) vaut
+        # 537 s/step, perimetre plus etroit qui exclut les evaluations.
+        # Le wallclock est la mesure publiee : il rend le 14B trop lent pour le
         # budget de l'etage ; il n'est donc pas joue. L'entree reste dans le
         # tableau pour que la mesure deja acquise reste lisible (et pour qu'un
         # rejeu eventuel soit possible sans reecrire le probe).
@@ -816,6 +820,17 @@ def text_only_load_report(model_path: Path) -> dict[str, Any]:
     # Un `lm_head` lie aux embeddings n'est pas dans le checkpoint : c'est un
     # lien de poids, pas un tenseur manquant.
     lies = set(getattr(model, "_tied_weights_keys", None) or ())
+    # Les tenseurs IGNORES par design sont ceux que la conversion texte seul
+    # ecarte : la tour de vision et le MTP. Le decompte se fait sur les cles
+    # REECRITES (`cles_ckpt_texte`), comme les manquants : comparer les cles
+    # brutes aux cles du modele compte en plus chaque `model.language_model.*`
+    # comme un ignore (774 au lieu de 348 sur le 9B-Base local), parce que la
+    # reecriture n'a pas ete appliquee.
+    ignores = sorted(n for n in cles_ckpt_texte if n not in cles_model)
+    ignores_visual = [n for n in ignores if "visual" in n]
+    ignores_mtp = [n for n in ignores if n.startswith("mtp.")]
+    ignores_autres = [n for n in ignores
+                       if "visual" not in n and not n.startswith("mtp.")]
     return {
         # `poids_absents` : le snapshot n'a que la config / le tokenizer (le
         # bras 0.8B du cache local) -- il n'y a rien a verifier, ce n'est pas
@@ -833,7 +848,13 @@ def text_only_load_report(model_path: Path) -> dict[str, Any]:
         # conversion texte seul), ce n'est pas un manque.
         "manquants": sorted(n for n in cles_model
                             if n not in cles_ckpt_texte and n not in lies),
-        "ignores": len(cles_ckpt - cles_model),
+        "ignores": len(ignores),
+        "ignores_visual": len(ignores_visual),
+        "ignores_mtp": len(ignores_mtp),
+        # Un ignore qui n'est ni vision ni mtp n'a pas d'explication connue :
+        # il ne doit pas apparaitre, sinon le compte n'est pas le prix de la
+        # conversion mais une difference de nomenclature.
+        "ignores_autres": ignores_autres,
     }
 
 
@@ -1284,6 +1305,18 @@ def mode_selftest() -> int:
             texte_fails.append(f"{glob_pattern}:manquants")
             print(f"FAIL: {glob_pattern} : tenseurs attendus absents du checkpoint "
                   f"({rep['manquants'][:5]})")
+        # Les ignores doivent etre EXACTEMENT le prix de la conversion texte
+        # seul (vision + mtp). Un ignore d'une autre nature signalerait une
+        # difference de nomenclature : le compte ne serait plus le prix de la
+        # conversion mais un artefact de comparaison.
+        if rep.get("ignores_autres"):
+            texte_fails.append(f"{glob_pattern}:ignores")
+            print(f"FAIL: {glob_pattern} : {len(rep['ignores_autres'])} tenseurs "
+                  f"ignores hors vision/mtp ({rep['ignores_autres'][:3]})")
+        print(f"texte-seul: {glob_pattern} : {rep['ignores']} ignores par design "
+              f"({rep['ignores_visual']} vision, {rep['ignores_mtp']} mtp), "
+              f"{rep['n_tenseurs']} tenseurs charges, "
+              f"{len(rep['manquants'])} manquant(s)")
 
     total_ok = n_match + n_xlam + n_guard + (2 - len(hub_fails))
     total = len(cases) + len(xlam_cases) + len(guard_cases) + 2

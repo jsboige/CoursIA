@@ -259,7 +259,10 @@ Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 Décision ai-01 du 2026-12-22 (commentaire 7960032895 sur #15293) : le second
 backbone de l'étage 8-14B est `Qwen/Qwen3.5-9B` (9,65 B, Apache 2.0), **pas**
-`Qwen3-14B` (mesuré à 537 s/step, donc non joué). Le harnais porte donc une
+`Qwen3-14B` (mesuré à **1 061 s/step** — wallclock de l'artefact
+`qwen3_14b_seed0_smoke.json` : 3 183 s pour 3 steps, évaluations pré/post
+incluses ; le seul `train_runtime` (1 611,9 s) vaut 537 s/step, périmètre plus
+étroit qui exclut les évaluations — donc non joué). Le harnais porte donc une
 entrée `qwen35_9b` (glob `models--Qwen--Qwen3.5-9B/snapshots/*`, étage
 `8-14B`) ; l'entrée `qwen3_14b` reste au tableau, avec la raison de son non
 jeu écrite à côté.
@@ -271,7 +274,10 @@ vision doit être écartée. Mesuré sur le `Qwen3.5-9B-Base` du cache local
 `AutoModelForCausalLM` résout `qwen3_5` → `Qwen3_5ForCausalLM`, config
 `Qwen3_5TextConfig`, 427 tenseurs, **0** paramètre visuel, **0** tenseur attendu
 absent du checkpoint ; les 348 tenseurs `model.visual.*` / `mtp.*` du
-checkpoint sont ignorés par design (conversion `qwen3_5_text`).
+checkpoint sont ignorés par design (conversion `qwen3_5_text`) — 333 vision et
+15 mtp, décomptés par `text_only_load_report` sur les clés **réécrites** (le
+décompte sur les clés brutes en donnait 774 : chaque `model.language_model.*`
+y était compté comme un ignore faute d'application de la réécriture).
 
 Le dépôt distant `Qwen/Qwen3.5-9B` a la même structure (775 clés : 426
 `model.language_model.*`, 333 `model.visual.*`, 15 `mtp.*`, 1 `lm_head`) : la
@@ -279,7 +285,9 @@ voie de conversion mesurée sur le `-Base` s'y applique à l'identique.
 
 Contrôle permanent : le mode `selftest` vérifie le chargement « texte seul »
 (checkpoint par checkpoint présent en cache, pseudo-dispositif `meta`) et
-l'absence de tour de vision. Il est **tolérant à l'absence de cache** : sans
+l'absence de tour de vision. Il contrôle aussi la **nature** des tenseurs
+ignorés : hors vision et mtp, un ignore est un échec (le compte ne serait plus
+le prix de la conversion). Il est **tolérant à l'absence de cache** : sans
 poids en cache (CI), il est sauté, jamais échoué.
 
 Tranche 2 (avec GPU, carte 2 d'ai-01) : graine 42 de `qwen3_8b`, essai 3 pas
