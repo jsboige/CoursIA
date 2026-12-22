@@ -7,7 +7,7 @@ Il ne lit que les mesures brutes ecrites par `sleep_weights_pilot.py` et le prot
 scelle `docs/genai/pt16-sleep-poids-protocole.md` (section 8), dont il reprend les
 portes, les seuils et la regle de verdict ; il ne relit aucun texte de verdict.
 
-Lecture tri-etat, ecrite avant toute graine d'etude (correction v1.2 du protocole) :
+Lecture tri-etat, ecrite avant toute graine d'etude (derniere correction : v1.3) :
 
 * **CONFIRME** : les portes passent, la moyenne des cinq graines atteint le seuil dans
   le sens predit, et **les cinq graines sont strictement dans ce sens** (test du signe
@@ -19,12 +19,13 @@ Lecture tri-etat, ecrite avant toute graine d'etude (correction v1.2 du protocol
 Portes et graines ecartees (section 8) : G0 est evaluee sur chaque graine et exclut
 celle qui sort de la bande ; G1 exclut une graine dont une veille de `seq` descend
 sous 0,80, et rend tout non interpretable si la moyenne reste sous 0,90 ; G2 exclut
-la graine dont (i) ou (ii) echoue et rend tout non interpretable si elle echoue.
+la graine dont (i) echoue ou dont (ii) depasse 0,25, et rend tout non interpretable si
+(i), (ii) ou la moyenne de (ii) sur les cinq graines echoue.
 Le rapport publie la liste des graines ecartees pour chaque porte.
 
 Usage :
 
-    python scripts/research/sleep_weights_report.py --dir scripts/results/pt16-sleep-poids-2026-12-08
+    python scripts/research/sleep_weights_report.py --dir scripts/results/pt16-sleep-poids-2026-12-22
 
 Codes de retour : 0 rapport ecrit ; 1 artefact absent ou incoherent ; 2 usage.
 """
@@ -51,6 +52,7 @@ PORTE_G1_MOYENNE = 0.90
 PLANCHER_G1_GRAINE = 0.80
 PORTE_G2_I = 0.80
 PORTE_G2_II = 0.20
+PLAFOND_G2_II_GRAINE = 0.25
 SEUIL_H1 = 0.20
 SEUIL_H2_RETENTION = 0.10
 SEUIL_H2_CONTRE = 0.20
@@ -96,12 +98,13 @@ def moyenne_finale(runs: dict, graine: int, bras: str, champ: str = "test_id") -
 
 
 def porte_g0(runs: dict) -> dict:
-    """`initial` reste dans la bande sur le test en distribution des taches 1 a 3, chaque graine."""
+    """`initial` : moyenne des taches 1 a 3 dans la bande, test en distribution, chaque graine (v1.3)."""
     bas, haut = BANDE_G0
     details = {}
     for graine in GRAINES:
         valeurs = mesures(runs, graine, "initial", "T0", "test_id")
-        details[graine] = {"valeurs": valeurs, "ok": all(bas <= v <= haut for v in valeurs) if valeurs else False}
+        moy = moyenne(valeurs)
+        details[graine] = {"valeurs": valeurs, "moyenne": moy, "ok": moy is not None and bas <= moy <= haut}
     return {"ok": all(d["ok"] for d in details.values()), "graines_ecartees": [g for g, d in details.items() if not d["ok"]], "detail": details}
 
 
@@ -119,7 +122,14 @@ def porte_g1(runs: dict) -> dict:
 
 
 def porte_g2(runs: dict) -> dict:
-    """Temoin `controle_permute` : (i) validation notee avec la cle permutee >= 0,80 ; (ii) vraie cle <= 0,20."""
+    """Temoin `controle_permute` (v1.3) : il a appris sa cle, et la mesure suit cette cle.
+
+    (i) validation notee avec la cle permutee >= 0,80 a l'issue de chaque veille, chaque
+    graine. (ii) test en distribution note avec la **vraie** cle sur la tache qui vient
+    d'etre apprise, moyenne sur les trois taches : <= 0,20 en moyenne sur les graines, et
+    aucune graine au-dessus de 0,25. A `S3`, une tache oubliee revient au hasard sous toute
+    cle : ces valeurs-la sont publiees sans seuil (`final`).
+    """
     ecartees = set()
     i_detail = {}
     for t, soeur in enumerate(TACHES, start=1):
@@ -128,15 +138,23 @@ def porte_g2(runs: dict) -> dict:
         ecartees |= {g for g, v in i_detail[f"W{t}_{soeur}"].items() if v < PORTE_G2_I}
     ii_detail = {}
     for graine in GRAINES:
-        valeurs = mesures(runs, graine, "controle_permute", POINT_FINAL, "test_id_vraie")
-        ii_detail[graine] = {"valeurs": valeurs, "moyenne": moyenne(valeurs)}
-        if valeurs and moyenne(valeurs) > PORTE_G2_II:
+        valeurs = [
+            v
+            for t, soeur in enumerate(TACHES, start=1)
+            for v in mesures(runs, graine, "controle_permute", f"W{t}", "test_id_vraie", (soeur,))
+        ]
+        final = mesures(runs, graine, "controle_permute", POINT_FINAL, "test_id_vraie")
+        ii_detail[graine] = {"valeurs": valeurs, "moyenne": moyenne(valeurs), "final": final}
+        if valeurs and moyenne(valeurs) > PLAFOND_G2_II_GRAINE:
             ecartees.add(graine)
+    par_graine = [d["moyenne"] for d in ii_detail.values()]
+    ii_moyenne = moyenne([m for m in par_graine if m is not None])
+    ii_ok = None not in par_graine and max(par_graine) <= PLAFOND_G2_II_GRAINE and ii_moyenne <= PORTE_G2_II
     return {
-        "ok": not ecartees,
+        "ok": not ecartees and ii_ok,
         "graines_ecartees": sorted(ecartees),
         "i": {"detail": i_detail, "ok": all(v >= PORTE_G2_I for d in i_detail.values() for v in d.values())},
-        "ii": {"detail": ii_detail, "ok": all(d["moyenne"] is not None and d["moyenne"] <= PORTE_G2_II for d in ii_detail.values())},
+        "ii": {"detail": ii_detail, "moyenne": ii_moyenne, "ok": ii_ok},
     }
 
 
@@ -346,9 +364,9 @@ def table_portes(rapport: dict) -> str:
         [
             "| porte | verdict | graines ecartees |",
             "|---|---|---|",
-            f"| G0 (`initial` en [0,15 ; 0,35]) | {'ok' if p['G0']['ok'] else 'ECHEC'} | {p['G0']['graines_ecartees']} |",
+            f"| G0 (`initial`, moyenne en [0,15 ; 0,35]) | {'ok' if p['G0']['ok'] else 'ECHEC'} | {p['G0']['graines_ecartees']} |",
             f"| G1 (`seq` >= 0,90 moyenne, 0,80 plancher) | {'ok' if p['G1']['ok'] else 'ECHEC'} | {p['G1']['graines_ecartees']} |",
-            f"| G2 (temoin permute) | {'ok' if p['G2']['ok'] else 'ECHEC'} | {p['G2']['graines_ecartees']} |",
+            f"| G2 (temoin permute : cle apprise >= 0,80, vraie cle <= 0,20) | {'ok' if p['G2']['ok'] else 'ECHEC'} | {p['G2']['graines_ecartees']} |",
         ]
     )
 

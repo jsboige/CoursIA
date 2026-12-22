@@ -2,7 +2,7 @@
 """Sujet jouet du volet A de PT-16 (#27376) : taches, modele et primitives d'entrainement.
 
 Ce module porte le **sujet** du protocole scelle
-`docs/genai/pt16-sleep-poids-protocole.md` (v1.2, empreinte portee par
+`docs/genai/pt16-sleep-poids-protocole.md` (v1.3, empreinte portee par
 l'executeur) : vocabulaire et gabarits de la section 4, modele a trois
 niveaux de memoire de la section 3, et les primitives que l'executeur
 enchaine — entrainement de veille, evaluation, Knowledge Seeding et
@@ -26,7 +26,7 @@ import hashlib
 import math
 import os
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
@@ -71,6 +71,7 @@ GABARITS = (
 )
 GABARITS_VUS = (0, 1, 2, 3)
 GABARITS_TENUS = (4, 5)
+PAR_COUPLE_TACHE0 = 8  # enonces d'apprentissage par (gabarit, entite) de la v1.2, completes en v1.3
 
 # Enonce puis lettre de reponse : BOS + prefixe + entite + suffixe, 4 x 3, 2, puis 1.
 LARGEUR = 1 + max(len(p) + 1 + len(s) for p, s in GABARITS) + 12 + 2 + 1
@@ -91,11 +92,14 @@ class Config:
     n_tasks: int = 3
     entities_pre: int = 48
     entities_task: int = 24
-    lr_pre: float = 3e-3
+    train_pre: int = 64
+    train_wake: int = 96
+    identity: int = 8
+    lr_pre: float = 1e-3
     lr_wake: float = 3e-3
-    batch_pre: int = 64
-    batch_wake: int = 32
-    batch_sleep: int = 32
+    batch_pre: int = 128
+    batch_wake: int = 64
+    batch_sleep: int = 64
     alpha: float = 0.5
     lam: float = 0.5
     dreams: int = 16
@@ -206,11 +210,15 @@ def tache(
 
 
 def generer_taches(graine: int, cfg: Config = Config()) -> list[Tache]:
-    """Tache 0 de pre-entrainement, puis la sequence ; entites et valeurs disjointes."""
+    """Tache 0 de pre-entrainement, puis la sequence ; entites et valeurs disjointes.
+
+    La validation et les tests viennent d'ici, et sont ceux de la v1.2. Le jeu
+    d'apprentissage tire ici est celui de la v1.2 ; `etendre` le porte aux tailles de la v1.3.
+    """
     rng = random.Random(graine_de(f"taches/{graine}"))
     valeurs = [VALEUR0 + 8 * i + j for i in range(cfg.n_tasks + 1) for j in range(8)]
     entites = [ENTITE0 + i for i in range(cfg.entities_pre + cfg.n_tasks * cfg.entities_task)]
-    out = [tache(rng, "tache0", valeurs[:8], entites[: cfg.entities_pre], par_couple=8)]
+    out = [tache(rng, "tache0", valeurs[:8], entites[: cfg.entities_pre], par_couple=PAR_COUPLE_TACHE0)]
     for i in range(cfg.n_tasks):
         debut = cfg.entities_pre + i * cfg.entities_task
         out.append(
@@ -223,6 +231,63 @@ def generer_taches(graine: int, cfg: Config = Config()) -> list[Tache]:
             )
         )
     return out
+
+
+def _triplets(*decoupes: Decoupe) -> set[tuple[int, ...]]:
+    return {(g, e, *o) for decoupe in decoupes for g, e, o in decoupe}
+
+
+def etendre(taches: list[Tache], graine: int, cfg: Config, suffixe: str = "") -> list[Tache]:
+    """Jeux d'apprentissage aux tailles de la v1.3 (section 4) ; validation et tests inchanges.
+
+    La tache 0 garde ses enonces de la v1.2, completes a `train_pre` par couple (gabarit,
+    entite). Les taches de la sequence sont tirees a `train_wake` par couple. Aucun enonce
+    d'apprentissage ne reprend un triplet de validation ou de test. `suffixe` separe le flux
+    du temoin permute, dont les enonces se tirent sous une autre cle.
+    """
+    if cfg.train_pre < PAR_COUPLE_TACHE0:
+        raise ValueError(f"train_pre doit valoir au moins {PAR_COUPLE_TACHE0}")
+    t0 = taches[0]
+    rng = random.Random(graine_de(f"taches/{graine}/extension"))
+    ajout = _decoupe(
+        rng,
+        GABARITS_VUS + GABARITS_TENUS,
+        t0.valeurs,
+        t0.correspondance,
+        cfg.train_pre - PAR_COUPLE_TACHE0,
+        _triplets(t0.train, t0.val, t0.test_id),
+    )
+    out = [replace(t0, train=t0.train + ajout)]
+    for i, t in enumerate(taches[1:], start=1):
+        rng = random.Random(graine_de(f"taches/{graine}/veille/{i}{suffixe}"))
+        vus = _triplets(t.val, t.test_id, t.test_ood)
+        out.append(
+            replace(t, train=_decoupe(rng, GABARITS_VUS, t.valeurs, t.correspondance, cfg.train_wake, vus))
+        )
+    return out
+
+
+def exercice_identite(graine: int, cfg: Config) -> tuple[Items, Items, Items]:
+    """Exercice d'identite du pre-entrainement (section 4) : retrouver un jeton parmi quatre.
+
+    L'enonce porte un jeton au rang de l'entite, et ce meme jeton figure parmi les quatre
+    options. Entites et valeurs s'exercent chacune entre elles : l'exercice montre tous les
+    jetons des taches 1 a 3 et n'associe jamais une entite a une valeur. Rend
+    l'apprentissage, puis la validation des entites et celle des valeurs.
+    """
+    rng = random.Random(graine_de(f"taches/{graine}/identite"))
+    familles = (
+        [ENTITE0 + i for i in range(cfg.entities_pre + cfg.n_tasks * cfg.entities_task)],
+        [VALEUR0 + i for i in range(8 * (cfg.n_tasks + 1))],
+    )
+    vus: list[set[tuple[int, ...]]] = [set(), set()]
+
+    def tirer(k: int, par_couple: int) -> Items:
+        cle = {jeton: jeton for jeton in familles[k]}
+        return encoder(_decoupe(rng, GABARITS_VUS + GABARITS_TENUS, familles[k], cle, par_couple, vus[k]), cle)
+
+    apprentissage = fusionner([tirer(0, cfg.identity), tirer(1, cfg.identity)])
+    return apprentissage, tirer(0, 1), tirer(1, 1)
 
 
 def encoder(decoupe: Decoupe, correspondance: dict[int, int]) -> Items:
@@ -290,6 +355,27 @@ def preparer(taches: list[Tache]) -> list[Encodees]:
 
 def fusionner(items: list[Items]) -> Items:
     return Items(*(torch.cat([getattr(it, c) for it in items]) for c in ("ids", "length", "letter")))
+
+
+@dataclass(frozen=True)
+class Donnees:
+    """Tout ce qu'une graine donne a jouer (section 4) : taches, temoin permute, pre-entrainement."""
+
+    encodees: list[Encodees]
+    permutees: list[Encodees]
+    pre: Items
+    identite: dict[str, Items]
+
+
+def donnees_de(graine: int, cfg: Config) -> Donnees:
+    """Taches aux tailles de la v1.3 ; pre-entrainement = tache 0 et exercice d'identite reunis."""
+    taches = generer_taches(graine, cfg)
+    encodees = preparer(etendre(taches, graine, cfg))
+    permutees = preparer(etendre(taches_permutees(taches, graine), graine, cfg, "/permute"))
+    exercice, entites, valeurs = exercice_identite(graine, cfg)
+    return Donnees(
+        encodees, permutees, fusionner([encodees[0].train, exercice]), {"entites": entites, "valeurs": valeurs}
+    )
 
 
 # --- Modele a trois niveaux (section 3) ---------------------------------------------

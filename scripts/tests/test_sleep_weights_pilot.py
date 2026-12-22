@@ -84,10 +84,10 @@ def test_empreinte_du_protocole_scelle() -> None:
 
 
 def test_scellements_versionnes() -> None:
-    """Les trois scellements sont enregistres : v1, v1.1 et v1.2, dans l'ordre."""
+    """Les quatre scellements sont enregistres, de v1 a v1.3, dans l'ordre."""
     scellements = _constante("sleep_weights_pilot.py", "SCELLEMENTS")
-    assert list(scellements) == ["v1", "v1.1", "v1.2"]
-    assert len({v for v in scellements.values()}) == 3
+    assert list(scellements) == ["v1", "v1.1", "v1.2", "v1.3"]
+    assert len({v for v in scellements.values()}) == 4
 
 
 SCRIPTS = [
@@ -216,8 +216,8 @@ def test_porte_g2_echouee_rend_tout_non_interpretable() -> None:
     rapport = _rapport()
     ecrase = _temoin_permute_tenu(rapport)
     for g in rapport.GRAINES:
-        for t in ("tache1", "tache2", "tache3"):
-            ecrase[(g, "controle_permute", "S3", t, "test_id_vraie")] = 0.90
+        for n, t in enumerate(("tache1", "tache2", "tache3"), start=1):
+            ecrase[(g, "controle_permute", f"W{n}", t, "test_id_vraie")] = 0.90
     resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
     assert not resultat["portes"]["G2"]["ok"]
     assert all(
@@ -236,6 +236,43 @@ def test_porte_g0_hors_bande() -> None:
     resultat = rapport.construire(_runs(SAIN | {"initial": 0.25, "sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
     assert not resultat["portes"]["G0"]["ok"]
     assert resultat["portes"]["G0"]["graines_ecartees"] == [0]
+
+
+def test_porte_g0_se_lit_sur_la_moyenne_de_la_graine() -> None:
+    """v1.3 : une tache a 0,10 ne suffit plus si la moyenne des trois taches reste dans la bande."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport) | {(0, "initial", "T0", "tache1", "test_id"): 0.10}
+    porte = rapport.construire(_runs(SAIN, ecrase), {})["portes"]["G0"]
+    assert porte["ok"] and porte["graines_ecartees"] == []
+    assert porte["detail"][0]["valeurs"][0] == 0.10
+    assert porte["detail"][0]["moyenne"] == pytest.approx(0.20)
+
+
+def _g2_vraie_cle(par_graine: dict, point: str | None = None) -> dict:
+    """Porte G2 quand la vraie cle note `par_graine[g]`, a l'issue des veilles ou au point donne."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport) | {
+        (g, "controle_permute", point or f"W{n}", f"tache{n}", "test_id_vraie"): v
+        for g, v in par_graine.items()
+        for n in (1, 2, 3)
+    }
+    return rapport.construire(_runs(SAIN, ecrase), {})["portes"]["G2"]
+
+
+def test_porte_g2_ne_confond_pas_l_oubli_et_l_echec() -> None:
+    """v1.3 : une tache oubliee revient au hasard a S3 sous toute cle ; la porte ne la compte pas."""
+    porte = _g2_vraie_cle({g: 0.25 for g in (0, 1, 7, 42, 99)}, "S3")
+    assert porte["ok"] and porte["graines_ecartees"] == []
+    assert porte["ii"]["detail"][0]["final"] == [0.25, 0.25, 0.25]
+
+
+def test_porte_g2_plafonne_la_moyenne_et_chaque_graine() -> None:
+    """v1.3 : une graine a 0,22 passe si la moyenne tient ; au-dessus de 0,25, ou toutes a 0,22, non."""
+    assert _g2_vraie_cle({0: 0.22})["ok"]
+    seule = _g2_vraie_cle({7: 0.26})
+    assert not seule["ok"] and seule["graines_ecartees"] == [7]
+    toutes = _g2_vraie_cle({g: 0.22 for g in (0, 1, 7, 42, 99)})
+    assert not toutes["ok"] and toutes["ii"]["moyenne"] == pytest.approx(0.22)
 
 
 def test_h8_est_une_tolerance() -> None:
@@ -318,6 +355,52 @@ class TestSujetJouet:
             assert len(set(decoupe)) == len(decoupe)
         assert not set(t1.train) & (set(t1.val) | set(t1.test_id) | set(t1.test_ood))
         assert not set(t1.train) & set(t1.test_ood)
+
+    @SANS_TORCH
+    def test_extension_v13_tailles_et_decoupes_inchangees(self, toy) -> None:
+        """Tailles de la v1.3 ; validation et tests au triplet pres ceux de la v1.2, sans fuite."""
+        cfg = toy.Config()
+        avant = toy.generer_taches(1000, cfg)
+        apres = toy.etendre(avant, 1000, cfg)
+        assert [len(t.train) for t in apres] == [18432, 9216, 9216, 9216]
+        assert apres[0].train[: len(avant[0].train)] == avant[0].train
+        for a, b in zip(avant, apres):
+            assert (a.val, a.test_id, a.test_ood, a.correspondance) == (b.val, b.test_id, b.test_ood, b.correspondance)
+            vus = toy._triplets(b.train)
+            assert len(vus) == len(b.train)
+            assert not vus & toy._triplets(b.val, b.test_id, b.test_ood)
+        with pytest.raises(ValueError):
+            toy.etendre(avant, 1000, dataclasses.replace(cfg, train_pre=4))
+
+    @SANS_TORCH
+    def test_identite_n_associe_jamais_entite_et_valeur(self, toy) -> None:
+        """L'exercice montre tous les jetons des taches 1 a 3 et aucune de leurs correspondances."""
+        train, val_ent, val_val = toy.exercice_identite(1000, toy.Config())
+        assert [x.ids.shape[0] for x in (train, val_ent, val_val)] == [5760 + 1536, 720, 192]
+        entites = set(range(toy.ENTITE0, toy.ENTITE0 + 120))
+        valeurs = set(range(toy.VALEUR0, toy.VALEUR0 + 32))
+        montres: set[int] = set()
+        for ligne, lg, lettre in zip(train.ids.tolist(), train.length.tolist(), train.letter.tolist()):
+            jetons = [j for j in ligne[:lg] if j in entites or j in valeurs]
+            assert set(jetons) <= entites or set(jetons) <= valeurs  # jamais les deux familles
+            demande, options = jetons[0], jetons[1:]
+            assert len(set(options)) == 4 and options[lettre] == demande
+            montres.add(demande)
+        assert montres == entites | valeurs
+        vus = {tuple(x) for x in train.ids.tolist()}
+        assert not vus & {tuple(x) for x in val_ent.ids.tolist() + val_val.ids.tolist()}
+
+    @SANS_TORCH
+    def test_donnees_d_une_graine(self, toy) -> None:
+        """Le pre-entrainement reunit tache 0 et identite ; le temoin s'elargit sous sa propre cle."""
+        cfg = toy.Config()
+        d = toy.donnees_de(1000, cfg)
+        assert d.pre.ids.shape[0] == 18432 + 5760 + 1536
+        assert [e.train.ids.shape[0] for e in d.encodees] == [18432, 9216, 9216, 9216]
+        assert [e.train.ids.shape[0] for e in d.permutees[1:]] == [9216, 9216, 9216]
+        # Memes entites, autre cle : les enonces du temoin ne sont pas ceux de la sequence.
+        assert not torch.equal(d.permutees[1].train.ids, d.encodees[1].train.ids)
+        assert not torch.equal(d.permutees[1].val.ids, d.encodees[1].val.ids)
 
     @SANS_TORCH
     def test_options_distinctes_et_correspondance_uniforme(self, toy, petit) -> None:
