@@ -116,7 +116,7 @@ Le protocole est fixé dans #23563 avant toute lecture de résultat. Il reprend 
 - trois références : BTC détenu, ETH détenu et 50/50 rééquilibré chaque mois ;
 - la règle retenue exige un avantage de Sharpe significatif après correction pour les deux comparaisons, contre BTC et contre le portefeuille partagé à parts égales, pour chaque graine.
 
-Les deux fenêtres exécutent le même `main.py` (sha256 `c6aa416e237a…`). Il ne diffère de celui de ce dossier que par un mot de docstring, corrigé après la mesure (« deuxième passage »).
+Les deux fenêtres exécutent le même `main.py` (sha256 `c6aa416e237a…`). Après la mesure, #23569 n'a modifié `main.py` que par un mot de docstring (`f8138cfe2ff`, docstring seule) : dans `InitializeLegacy`, « temoin des trois verrous de #23563 » devient « temoin des quatre verrous de #23563 ». Le `main.py` du dossier porte sha256 `86612243…`.
 
 Le Sharpe « taux nul » se calcule sur la valeur du portefeuille relevée chaque jour, annualisé par √365. Le Sharpe QC est celui des statistiques du backtest. Les colonnes profit net, drawdown et ordres sont lues dans les statistiques QC. Les frais sont rapportés à la valeur moyenne du portefeuille, par an. La significativité de l'écart de Sharpe vient de `Paradox46Benchmarks/significance.py` : Ledoit-Wolf, bootstrap stationnaire, puis correction de Holm sur les deux références. Aucun paramètre n'a été réglé après lecture.
 
@@ -193,13 +193,13 @@ Prévoyez PyTorch. Commencez par `fix=on`, `mode=strategy`, `model=dlinear` et `
 
 - **Paper** : « Are Transformers Effective for Time Series Forecasting? » (AAAI 2023)
 - **Livre** : Hands-On AI Trading (chapitre Deep Learning)
-- **Notebook associé** : QC-Py-22-Deep-Learning-LSTM-Python.ipynb
+- **Notebook associé** : [QC-Py-22-Deep-Learning-LSTM-Python.ipynb](../../Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb)
 
 Pour approfondir la décomposition, voir *Are Transformers Effective for Time Series Forecasting?* (AAAI, 2023) et le [carnet sur les réseaux récurrents](../../Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb). Le projet s’inscrit dans le parcours d’apprentissage profond de *Hands-On AI Trading*.
 
 ## Statut
 
-Projet de recherche. Le classement BTC/ETH porté depuis `research.ipynb` est mesuré sur QC Cloud (section « [Mesure sur QC Cloud](#mesure-sur-qc-cloud-23563) ») : NO BEATS sur 2021-2026, INCONCLUSIVE sur la fenêtre récente.
+Projet de recherche. Le classement BTC/ETH porté depuis `research.ipynb` est mesuré sur QC Cloud (section « [Mesure sur QC Cloud](#mesure-sur-qc-cloud-23563) ») : NO BEATS face à BTC détenu sur 2021-2026, INCONCLUSIVE sur mars-octobre 2026.
 
 ---
 

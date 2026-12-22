@@ -3,7 +3,7 @@
 Ce projet QuantConnect prévoit des rendements quotidiens d'ETF avec un réseau LSTM. Un carnet QuantBook en TensorFlow/Keras étudie SPY, puis QQQ, IWM et TLT ; l'algorithme LEAN entraîne en PyTorch un modèle par fonds pour SPY, QQQ et IWM et rééquilibre chaque lundi. Dans le carnet, le LSTM trouve le signe du rendement de SPY dans 51,52 % des cas sur un découpage en deux blocs et 52,42 % en fenêtres glissantes ; le relevé du backtest LEAN 2018-2025 donne un Sharpe de −0,028.
 
 **Classe d'actifs :** actions US (SPY, QQQ, IWM — TLT s'ajoute dans le quantbook)
-**Cloud project ID :** aucun dans `config.json` (le relevé de simulations rattache un essai au projet `35167247`, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds))
+**Cloud project ID :** `null` dans `config.json` ; un essai Cloud existe au projet `35167247` (Sharpe −0,028, 707 ordres, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds))
 
 ## Quatre fonds, une seule prévision
 
@@ -29,9 +29,9 @@ Le carnet sépare ensuite les séquences dans l'ordre temporel pour une validati
 
 ### Prérequis et limites du carnet
 
-Le carnet attend un environnement QuantConnect Research fournissant `QuantBook` et l'accès aux historiques, ainsi que Python avec TensorFlow/Keras, scikit-learn, pandas, NumPy et matplotlib. Le chemin indiqué ci-dessous concerne Lean CLI ; l'identifiant de projet Cloud est absent et aucun déploiement QC Cloud n'est déclaré.
+Le carnet attend un environnement QuantConnect Research fournissant `QuantBook` et l'accès aux historiques, ainsi que Python avec TensorFlow/Keras, scikit-learn, pandas, NumPy et matplotlib. Le chemin indiqué ci-dessous concerne Lean CLI ; `config.json` ne porte pas d'identifiant Cloud, mais un essai Cloud existe au projet `35167247` (Sharpe −0,028, 707 ordres, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds)).
 
-La validation présentée reste pédagogique : le découpage principal ajuste le `StandardScaler` avant le split train/test, ce qui fait entrer des statistiques de la période de test dans la normalisation. La simulation réutilise également un modèle entraîné sur SPY pour classer plusieurs ETF et ne modélise pas les coûts de transaction. Les résultats ne démontrent donc pas une performance exploitable en trading. Le carnet documente une fenêtre d'historique ancrée à `qb.Time` (initialisé à `StartDate`) ; ses contrôles d'intégrité signalent des historiques incomplets ou une fin de série plate, mais ne certifient ni la fraîcheur des données ni la validité hors échantillon.
+La validation présentée reste pédagogique : le découpage principal ajuste le `StandardScaler` avant le split train/test, ce qui fait entrer des statistiques de la période de test dans la normalisation. Dans la simulation, le même modèle entraîné sur SPY est appliqué aux quatre fonds : les quatre scores sont à égalité et le tri conserve l'ordre de la liste de départ ; aucun fonds n'est donc classé (voir [Mesures — Un test pour distinguer prévision et classement](#mesures--un-test-pour-distinguer-prévision-et-classement)). Elle ne modélise pas les coûts de transaction. Les résultats ne démontrent donc pas une performance exploitable en trading. Le carnet documente une fenêtre d'historique ancrée à `qb.Time` (initialisé à `StartDate`) ; ses contrôles d'intégrité signalent des historiques incomplets ou une fin de série plate, mais ne certifient ni la fraîcheur des données ni la validité hors échantillon.
 
 ## Objectif — Prévoir le rendement suivant
 
@@ -92,7 +92,7 @@ Ouvrez [quantbook.ipynb](quantbook.ipynb) pour comparer les prévisions aux obse
 ## Exécution
 
 **Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-DeepLearning"`
-**QC Cloud :** aucun déploiement déclaré ; copier les fichiers dans un nouveau projet QC Cloud pour lancer l’algorithme.
+**QC Cloud :** `config.json` ne porte pas d'identifiant Cloud ; un essai existe au projet `35167247` (Sharpe −0,028, 707 ordres, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds)). Pour lancer l'algorithme dans un nouveau projet QC Cloud, copier les fichiers.
 
 Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la commande suivante.
 
