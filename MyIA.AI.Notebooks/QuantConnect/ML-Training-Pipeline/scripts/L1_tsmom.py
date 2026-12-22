@@ -9,6 +9,9 @@ Compares TSMOM portfolio (equal-weight across assets) vs equal-weight
 buy-and-hold benchmark. Transaction costs: 5bps equity, 10bps crypto,
 50bps stress test.
 
+Data are aligned on US trading days (``calendar="trading"``): on the union
+calendar, week-end gaps left every equity volatility window undefined.
+
 Seeds are LIVE (#14470): each seed draws a sub-basket (80% of symbols,
 without replacement) and an origin offset (0-40 business days). The same
 view feeds the model and its buy-and-hold baseline, so the comparison
@@ -40,6 +43,7 @@ from panier_loader import (
     PANIER_GROUPS,
     load_panier_closes,
     get_panier_symbols,
+    require_gapless_window,
 )
 from walk_forward import WalkForwardSplitter
 from transaction_costs import TransactionCostModel, compare_gross_vs_net
@@ -124,6 +128,7 @@ def run_tsmom_single_lookback(
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
     if not symbols:
         return {"lookback": lookback, "error": "no valid symbols"}
+    require_gapless_window(closes[symbols], VOL_LOOKBACK)
 
     # Build TSMOM signals + vol scales for each asset
     signals = {}
@@ -277,6 +282,7 @@ def run_buyhold_baseline(
 ) -> dict:
     """Equal-weight buy-and-hold baseline for comparison."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], VOL_LOOKBACK)
     returns = closes[symbols].pct_change().shift(-1).dropna(how="all")
 
     all_seed_results = []
@@ -430,7 +436,8 @@ def main():
         )
     else:
         print("\nLoading panier data...")
-        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch)
+        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch,
+                                    calendar="trading")
         closes = closes.dropna(how="all")
         print(f"  Loaded {len(closes.columns)} symbols, {len(closes)} rows "
               f"({closes.index.min().date()} -> {closes.index.max().date()})")

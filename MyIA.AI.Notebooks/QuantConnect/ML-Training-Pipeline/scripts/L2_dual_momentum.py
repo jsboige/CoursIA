@@ -37,6 +37,7 @@ from panier_loader import (
     PANIER_GROUPS,
     load_panier_closes,
     get_panier_symbols,
+    require_gapless_window,
 )
 from walk_forward import WalkForwardSplitter
 from transaction_costs import TransactionCostModel
@@ -70,6 +71,7 @@ def run_cross_sectional(
 ) -> dict:
     """Cross-sectional momentum: rank by past return, long top-N."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], lookback)
     returns = closes[symbols].pct_change().shift(-1)
     mom = closes[symbols].pct_change(lookback)
 
@@ -178,6 +180,7 @@ def run_dual_momentum(
     momentum (past return) is positive. Otherwise allocate to cash proxy.
     """
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], lookback)
     returns = closes[symbols].pct_change().shift(-1)
     mom = closes[symbols].pct_change(lookback)
 
@@ -307,6 +310,7 @@ def run_outlier_selection(
     canon L1/L2 de ce pipeline, pas quotidien).
     """
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], lookback)
     returns = closes[symbols].pct_change().shift(-1)
     mom = closes[symbols].pct_change(lookback)
 
@@ -444,6 +448,7 @@ def run_buyhold_baseline(closes: pd.DataFrame, seeds: list[int],
                          n_splits: int = 5, gap: int = 21) -> dict:
     """Equal-weight B&H baseline (same as L1)."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], min(LOOKBACKS))
     returns = closes[symbols].pct_change().shift(-1).dropna(how="all")
 
     all_results = []
@@ -538,7 +543,8 @@ def main():
             index=dates, columns=["SPY", "TLT", "GLD", "BTC-USD", "EFA", "SHY", "XLF", "EEM"],
         )
     else:
-        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch).dropna(how="all")
+        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch,
+                                    calendar="trading").dropna(how="all")
         forbidden = set(closes.columns) & {"AAPL", "MSFT", "GOOG", "AMZN", "NVDA", "TSLA", "META"}
         if forbidden:
             closes = closes.drop(columns=list(forbidden))

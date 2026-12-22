@@ -49,6 +49,10 @@ FORBIDDEN_SYMBOLS = {"AAPL", "MSFT", "GOOG", "AMZN", "NVDA", "TSLA", "META"}
 
 TICKER_MAP = {"VIX": "^VIX"}
 
+CALENDARS = ("union", "trading")
+# Actif dont les jours cotes definissent le calendrier "trading".
+CALENDAR_REFERENCE = "SPY"
+
 STAGE_3A_SYMBOLS = list(dict.fromkeys(
     PANIER_GROUPS["us_equity_sectors"]  # 10 sectors
     + PANIER_GROUPS["us_bonds"]  # 3 bonds
@@ -204,12 +208,57 @@ def load_panier(
     return result
 
 
+def align_trading_calendar(
+    closes: pd.DataFrame,
+    reference: str = CALENDAR_REFERENCE,
+) -> pd.DataFrame:
+    """Align a mixed panel on the trading days of ``reference``.
+
+    Keeps the rows where ``reference`` has a close, then carries the last known
+    close of each asset forward. Nothing is filled before an asset's first
+    quote. Crypto moves over a week-end end up in the next trading day return.
+    """
+    if reference not in closes.columns or closes[reference].isna().all():
+        raise ValueError(
+            f"calendar='trading' needs the reference asset {reference!r} in the "
+            "panel. Rebuild the data with "
+            "scripts/datasets/build_panier_anti_bias.py, or use calendar='union'."
+        )
+    # Forward-fill before dropping rows: a quote from a dropped day still counts.
+    return closes.ffill().loc[closes[reference].notna()]
+
+
+def require_gapless_window(closes: pd.DataFrame, window: int) -> None:
+    """Refuse a panel where a quoted asset never has ``window`` complete returns.
+
+    With pandas 3, ``pct_change`` no longer forward-fills, and a rolling window
+    that contains a gap returns NaN. On a union calendar (crypto quoted 7 days a
+    week, equities 5) the equity windows are therefore never defined, and those
+    assets silently never get a position.
+    """
+    broken = []
+    for symbol in closes.columns:
+        quoted = closes[symbol].notna()
+        if quoted.sum() <= window:
+            continue
+        longest_run = quoted.astype(int).groupby((~quoted).cumsum()).sum().max()
+        if longest_run <= window:  # window returns need window + 1 prices
+            broken.append(symbol)
+    if broken:
+        raise ValueError(
+            f"{len(broken)} quoted assets never have {window} consecutive returns "
+            f"(calendar gaps): {', '.join(broken)}. Load the panel with "
+            "load_panier_closes(calendar='trading')."
+        )
+
+
 def load_panier_closes(
     group: str | None = None,
     start: str | None = None,
     end: str | None = None,
     panier_dir: Path | None = None,
     auto_fetch: bool = False,
+    calendar: str = "union",
 ) -> pd.DataFrame:
     """Load aligned close prices for panier symbols.
 
@@ -218,7 +267,16 @@ def load_panier_closes(
     auto_fetch: when True, missing per-symbol CSVs are fetched via yfinance
     (lazy import) before assembly. The pre-computed summary path always
     bypasses fetch — delete panier_close_all.csv to force per-symbol rebuild.
+
+    calendar: "union" (default) keeps every date quoted by any asset, so
+    equities have NaN on week-ends when crypto is in the panel. Beware:
+    ``pct_change`` no longer forward-fills since pandas 3, and any rolling
+    window containing a gap returns NaN. "trading" keeps the days where SPY is
+    quoted and carries the last known close forward (see
+    ``align_trading_calendar``); use it for daily windows and sqrt(252).
     """
+    if calendar not in CALENDARS:
+        raise ValueError(f"Unknown calendar: {calendar!r}. Valid: {list(CALENDARS)}")
     panier_dir = panier_dir or PANIER_DIR
 
     # Try pre-computed summary first
@@ -229,7 +287,7 @@ def load_panier_closes(
             df = df[df.index >= start]
         if end:
             df = df[df.index <= end]
-        return df
+        return align_trading_calendar(df) if calendar == "trading" else df
 
     # Build from individual files
     data = load_panier(
@@ -258,7 +316,7 @@ def load_panier_closes(
             f"reproducibility path). Alternatively call "
             f"load_panier_closes(auto_fetch=True) to fetch via yfinance."
         )
-    return panel
+    return align_trading_calendar(panel) if calendar == "trading" else panel
 
 
 def load_panier_returns(
