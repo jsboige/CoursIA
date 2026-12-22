@@ -204,12 +204,67 @@ PIP_PIN_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Préfiltres de CELLULE (#25510) : conditions nécessaires, jamais suffisantes.
+# Une ligne qui satisfait un lecteur est une sous-chaîne du texte de sa
+# cellule ; chercher dans le texte entier un motif que toute ligne
+# satisfaisante contient nécessairement (`#r "nuget:` pour NuGet, `pip` et
+# `install` pour pip) dit, quand il est absent, qu'aucune ligne de la cellule
+# ne peut produire d'épinglage. Les recherches se font au niveau C, une fois
+# par cellule, au lieu de dérouler les lecteurs sur chacune de ses lignes.
+_NUGET_HINT_RE = re.compile(r'#r\s*"nuget:', re.IGNORECASE)
+_PIP_HINT_RE = re.compile(r"pip", re.IGNORECASE)
+_INSTALL_HINT_RE = re.compile(r"install", re.IGNORECASE)
+# Un motif de provisionnement du manifeste n'a droit au préfiltre sur le
+# texte entier que s'il ne porte AUCUNE assertion de position : `^`, `$`,
+# `\A`, `\Z` et les regards (`(?<`, `(?!`) ont un sens qui dépend de la
+# place dans la chaîne, et une ligne peut les satisfaire là où le texte
+# entier ne les satisfait pas. Pour un tel motif, la recherche reste ligne
+# par ligne, comme avant.
+_POSITIONAL_ASSERTION_RE = re.compile(r"[\^$]|\\[AZ]|\(\?[<!]")
+# Trois caractères dont la minuscule Python ne suit PAS la règle de `re`
+# sous IGNORECASE (U+0130 dont `lower` rend `i` + U+0307, U+0131, U+017F),
+# et que `lower` garde visibles : leur présence dans le texte fait
+# abandonner les préfiltres par minuscules au profit du lecteur exact. (La
+# quatrième exception de `re`, le signe Kelvin U+212A, s'accorde avec
+# `str.lower`.)
+_LOWER_DIVERGENCE_MARKERS = ("\N{COMBINING DOT ABOVE}", "\N{LATIN SMALL LETTER DOTLESS I}", "\N{LATIN SMALL LETTER LONG S}")
+
+
+def _literal_pattern(source: str) -> str | None:
+    """Retourne la minuscule du texte littéral si `source` n'est que lui.
+
+    Un motif dont l'échappement complet redonne la source (`re.escape`)
+    reconnaît exactement une chaîne littérale, sans métacaractère ni ancre :
+    `tweetyproject\\.org/builds/` -> `tweetyproject.org/builds/`. La chaîne
+    rendue est en minuscules, prête pour un préfiltre par sous-chaîne ; un
+    motif non littéral ou non ASCII rend `None` (lecteur exact ou recherche
+    sur le texte entier).
+    """
+    literal = re.sub(r"\\(.)", r"\1", source)
+    if literal.isascii() and re.escape(literal) == source:
+        return literal.lower()
+    return None
+
 
 def _cell_text(cell: dict) -> str:
     source = cell.get("source", "")
     if isinstance(source, list):
         return "".join(source)
     return str(source)
+
+
+def _declaration_cells(payload: dict):
+    """Yield (index de cellule, type de cellule, texte) des cellules lues.
+
+    Les cellules **code** et **markdown** sont les seules lues (#23104) ; la
+    règle du markdown (lignes-commandes seulement) est appliquée en aval,
+    identiquement, par `_declaration_lines` et par `pins_from_payload`.
+    """
+    for index, cell in enumerate(payload.get("cells", [])):
+        cell_type = cell.get("cell_type") or ""
+        if cell_type not in ("code", "markdown"):
+            continue
+        yield index, cell_type, _cell_text(cell)
 
 
 def _declaration_lines(payload: dict):
@@ -225,11 +280,7 @@ def _declaration_lines(payload: dict):
       *est* la commande que le lecteur exécute, alors qu'une phrase qui la
       cite ne l'est pas.
     """
-    for index, cell in enumerate(payload.get("cells", [])):
-        cell_type = cell.get("cell_type") or ""
-        if cell_type not in ("code", "markdown"):
-            continue
-        text = _cell_text(cell)
+    for index, cell_type, text in _declaration_cells(payload):
         for line_number, line in enumerate(text.splitlines(), start=1):
             if cell_type == "markdown" and not PIP_COMMAND_RE.match(line):
                 continue
@@ -237,7 +288,21 @@ def _declaration_lines(payload: dict):
 
 
 def pins_from_payload(payload: dict, manifest: ManifestVue) -> list[Pin]:
-    """Relève les épinglages dans un carnet déjà chargé en mémoire."""
+    """Relève les épinglages dans un carnet déjà chargé en mémoire.
+
+    Les quatre lecteurs (symbole local, NuGet, pip, provisionnement étranger)
+    lisent chaque ligne déclarée et rendent leurs `Pin` dans le même ordre
+    qu'avant. Sur le corpus (2 751 carnets, ~1,4 M de lignes), la lecture
+    coûtait 7 s par recensement, l'essentiel en compilations répétées : le
+    motif de chaque symbole et de chaque provisionnement était reconstruit
+    puis recompilé à CHAQUE ligne (#25510). Deux corrections, sans toucher
+    aux motifs ni à ce qu'ils reconnaissent :
+
+    - les motifs sont compilés une fois par appel ;
+    - une cellule ne déroule ses lignes que si son texte porte un candidat
+      d'au moins un lecteur (condition nécessaire, jamais suffisante) ;
+      markdown sans `pip` ni `install` : aucune ligne-commande possible.
+    """
     nuget_ids = {
         lib.id.lower(): lib.id
         for lib in manifest.libraries.values()
@@ -258,66 +323,123 @@ def pins_from_payload(payload: dict, manifest: ManifestVue) -> list[Pin]:
     symbol_owners = {
         lib.local_symbol: lib for lib in manifest.libraries.values() if lib.local_symbol
     }
+    symbol_patterns = [
+        (
+            symbol,
+            re.compile(rf"^\s*{re.escape(symbol)}\s*=\s*[\"']([^\"']+)[\"']"),
+            lib,
+        )
+        for symbol, lib in symbol_owners.items()
+    ]
+    provisioning_patterns = []
+    for lib in provisioning_libs:
+        for pattern in lib.foreign_provisioning:
+            source = pattern["pattern"]
+            literal = _literal_pattern(source)
+            if literal is not None:
+                # Préfiltre par sous-chaîne dans le texte minuscule.
+                mode = "literal"
+            elif _POSITIONAL_ASSERTION_RE.search(source) is None:
+                # Préfiltre par le motif lui-même sur le texte entier.
+                mode = "regex"
+            else:
+                # Assertion de position : aucun préfiltre, lecture ligne à ligne.
+                mode = "line"
+            provisioning_patterns.append(
+                (re.compile(source, re.IGNORECASE), lib.id, mode, literal)
+            )
     pins: list[Pin] = []
-    for cell_index, line_number, line, cell_type in _declaration_lines(payload):
-        # Redéclaration locale d'un symbole que l'organe de série possède.
-        for symbol, lib in symbol_owners.items():
-            match = re.match(
-                rf"^\s*{re.escape(symbol)}\s*=\s*[\"']([^\"']+)[\"']", line
+    for cell_index, cell_type, text in _declaration_cells(payload):
+        lower = text.lower()
+        if any(marker in lower for marker in _LOWER_DIVERGENCE_MARKERS):
+            # Cas rare : les préfiltres par minuscules ne sont plus sûrs,
+            # les lecteurs exacts décident.
+            lower = None
+            pip_candidate = (
+                _PIP_HINT_RE.search(text) is not None
+                and _INSTALL_HINT_RE.search(text) is not None
             )
-            if match:
-                pins.append(
-                    Pin(
-                        lib.id,
-                        _norm_version(match.group(1)),
-                        "local_const",
-                        cell_index,
-                        line.strip(),
-                        line_no=line_number,
+            nuget_here = _NUGET_HINT_RE.search(text) is not None
+        else:
+            pip_candidate = "pip" in lower and "install" in lower
+            nuget_here = "#r" in lower and "nuget:" in lower
+        # Cellule markdown : seules ses lignes-commandes (`PIP_COMMAND_RE`)
+        # sont déclarées ; sans `pip` ni `install`, il n'y en a aucune.
+        if cell_type == "markdown" and not pip_candidate:
+            continue
+        symbols_here = [item for item in symbol_patterns if item[0] in text]
+        provisioning_here = []
+        for regex, lib_id, mode, literal in provisioning_patterns:
+            if mode == "literal" and lower is not None:
+                candidate = literal in lower
+            elif mode == "line":
+                candidate = True
+            else:
+                candidate = regex.search(text) is not None
+            if candidate:
+                provisioning_here.append((regex, lib_id))
+        if not (symbols_here or nuget_here or pip_candidate or provisioning_here):
+            continue
+        for line_number, line in enumerate(text.splitlines(), start=1):
+            if cell_type == "markdown" and not PIP_COMMAND_RE.match(line):
+                continue
+            # Redéclaration locale d'un symbole que l'organe de série possède.
+            for _symbol, regex, lib in symbols_here:
+                match = regex.match(line)
+                if match:
+                    pins.append(
+                        Pin(
+                            lib.id,
+                            _norm_version(match.group(1)),
+                            "local_const",
+                            cell_index,
+                            line.strip(),
+                            line_no=line_number,
+                        )
                     )
-                )
-        for match in NUGET_PIN_RE.finditer(line):
-            lib_id = nuget_ids.get(match.group(1).lower())
-            if lib_id is None:
-                continue
-            # Version absente : épinglage flottant. Il est signalé, pas jeté.
-            version = _norm_version(match.group(2)) if match.group(2) else ""
-            pins.append(
-                Pin(
-                    lib_id,
-                    version,
-                    "nuget",
-                    cell_index,
-                    line.strip(),
-                    line_no=line_number,
-                )
-            )
-        for match in PIP_PIN_RE.finditer(line):
-            lib_id = pip_ids.get(match.group(1).lower())
-            if lib_id is None:
-                continue
-            # Version absente : épinglage flottant (`pip install mealpy`),
-            # signalé comme tel -- cf #23086 et la relecture #23079.
-            version = _norm_version(match.group(2) or "")
-            pins.append(
-                Pin(
-                    lib_id,
-                    version,
-                    "pip",
-                    cell_index,
-                    line.strip(),
-                    line_no=line_number,
-                    cell_type=cell_type,
-                )
-            )
-        for lib in provisioning_libs:
-            for pattern in lib.foreign_provisioning:
-                match = re.search(pattern["pattern"], line, re.IGNORECASE)
+            if nuget_here:
+                for match in NUGET_PIN_RE.finditer(line):
+                    lib_id = nuget_ids.get(match.group(1).lower())
+                    if lib_id is None:
+                        continue
+                    # Version absente : épinglage flottant. Il est signalé, pas jeté.
+                    version = _norm_version(match.group(2)) if match.group(2) else ""
+                    pins.append(
+                        Pin(
+                            lib_id,
+                            version,
+                            "nuget",
+                            cell_index,
+                            line.strip(),
+                            line_no=line_number,
+                        )
+                    )
+            if pip_candidate:
+                for match in PIP_PIN_RE.finditer(line):
+                    lib_id = pip_ids.get(match.group(1).lower())
+                    if lib_id is None:
+                        continue
+                    # Version absente : épinglage flottant (`pip install mealpy`),
+                    # signalé comme tel -- cf #23086 et la relecture #23079.
+                    version = _norm_version(match.group(2) or "")
+                    pins.append(
+                        Pin(
+                            lib_id,
+                            version,
+                            "pip",
+                            cell_index,
+                            line.strip(),
+                            line_no=line_number,
+                            cell_type=cell_type,
+                        )
+                    )
+            for regex, lib_id in provisioning_here:
+                match = regex.search(line)
                 if match:
                     version = match.group(1) if match.groups() else ""
                     pins.append(
                         Pin(
-                            lib.id,
+                            lib_id,
                             _norm_version(version),
                             "provisioning",
                             cell_index,
