@@ -248,7 +248,7 @@ Le texte ne suffit pas à décrire une intention : il faut l'associer à une pro
 - Le timbre survit-il à une phrase plus longue ?
 - Que se passe-t-il sur une voix chantée (cf. 02-12, qui répond par la conversion plutôt que par le clonage) ?
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb` — local GPU, ~6 Go
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb` — local GPU, ~6 Go
 
 ---
 
@@ -268,7 +268,7 @@ Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-
 
 # 02-03 — Générer de la musique : MusicGen
 
-- De la **musique** au chant : MusicGen (Meta) génère un morceau à partir d'une description
+- Générer de la **musique** à partir d'une description : MusicGen (Meta)
 - Modèle autoregressif sur des tokens audio compressés (codec EnCodec)
 - Le carnet compare les variantes (`small` ~4 Go, `medium` ~10 Go, `large` ~20 Go) et le coût en temps de génération
 
@@ -276,7 +276,7 @@ Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-
 
 `MusicGen.generate(...)` renvoie de l'audio sans rien montrer du mécanisme. C'est précisément ce que le bloc 05 réécrit à la main (cf. IX).
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb` — local GPU, de ~4 Go (`small`) à ~20 Go (`large`)
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb` — local GPU, de ~4 Go (`small`) à ~20 Go (`large`)
 
 ---
 
@@ -308,7 +308,7 @@ Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-
 
 ## Ce que la série assume
 
-Le carnet documente la contrainte d'installation et la façon de le contourner proprement (`--no-deps` + dépendances explicites, `xformers` obligatoire à l'import), plutôt que de masquer l'échec.
+Le carnet documente la contrainte d'installation et la façon d'y répondre proprement (`--no-deps` + dépendances explicites, `xformers` obligatoire à l'import), plutôt que de masquer l'échec.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` — local GPU, ~6 Go
 
@@ -332,7 +332,7 @@ Une piste MIDI ne contient aucun son : elle contient des notes, des durées, des
 
 - Générer une chanson **complète** : zero-shot, reprise (cover), édition agentique
 - Le carnet exige **24 Go de VRAM** en BF16 sous Linux (pic mesuré ~11,2 GiB sur RTX 4090) : le routage est documenté, pas subi
-- Ce n'est **pas** le plus gros modèle de la série : Qwen3-Omni-30B-A3B (02-15) expose 17,85 Md de paramètres après quantification NF4 et pèse 65,68 Gio en `bfloat16`, là où YuE2-3B en expose 3,59 Md
+- Ce n'est **pas** le plus gros modèle de la série : Qwen3-Omni-30B-A3B (02-15) expose 35,26 Md de paramètres et pèse 65,68 Gio en `bfloat16`, là où YuE2-3B en expose 3,59 Md
 - Le carnet montre l'édition *agentique* : un LLM qui modifie un morceau déjà généré
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb` — GPU 24 Go (routage Linux)
@@ -350,7 +350,7 @@ flowchart LR
     M["Mix stéréo"] --> D["Demucs v4"] --> S["DRUMS · BASS · OTHER · VOCALS"]
 ```
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb` — local GPU, ~4 Go
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb` — local GPU, ~4 Go
 
 ---
 
@@ -603,7 +603,7 @@ Le pipeline est **ordonné** : chaque étape consomme la précédente. Le carnet
 
 - Produire les **tags prosodiques** que le TTS expressif consommera (FishAudio S2-Pro)
 - Le carnet va plus loin que l'annotation : il **mesure** la prosodie par partition syllabique — notes effectives, fraction des syllabes sur les trois notes les plus fréquentes, motifs de trois notes répétés, avec un seuil d'abstention à 60 syllabes (en dessous, l'instrument s'abstient plutôt que de rendre un zéro qui se lirait « propre »)
-- **Portée de la mesure** : toutes les démonstrations du carnet tournent sur des **signaux synthétiques au grain syllabique**, construits par l'instrument lui-même. L'effet des annotations sur une voix TTS réelle n'y est pas encore mesuré : c'est une démonstration, pas un instrument appliqué à un signal réel
+- **Portée de la mesure** : les démonstrations de mesure du carnet tournent sur des **signaux synthétiques au grain syllabique**, construits par l'instrument lui-même. L'effet des annotations sur une voix TTS réelle n'y est pas encore mesuré : c'est une démonstration, pas un instrument appliqué à un signal réel
 
 ## Mesurer ce qu'un tag promet
 
@@ -651,7 +651,7 @@ Un tag est une promesse ; la mesure la confronte au signal. C'est la même exige
 
 ## Ce que la validation WER apporte
 
-Le retour mesuré est net : sur l'échantillon commité, **3 segments, WER moyen 36,90 %, 0 % de conformité** au seuil de 15 %. Le carnet avance un mécanisme plausible — une direction de jeu libre vocalisée mot à mot — sans pouvoir l'attribuer quantitativement. Un tag hors liste n'est pas une nuance de style, c'est du texte parasite dans la piste.
+Le retour mesuré est net : sur l'échantillon commité, **3 segments, WER moyen 36,90 %, 0 % de conformité** au seuil de 15 %. Le carnet avance un mécanisme plausible — une direction de jeu libre vocalisée mot à mot — sans pouvoir l'attribuer quantitativement. Un tag hors liste n'est pas une nuance de style : il *serait* du texte parasite dans la piste, si le lien était établi.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb` — local GPU
 
@@ -725,7 +725,7 @@ Un modèle appris n'est pas supérieur par défaut : il est supérieur **sur une
 # 04-18 — Transcription note à note : basic-pitch
 
 - Transformer un signal audio en **notes** (MIDI) : du son à la partition
-- Le carnet compare le résultat à la partition de référence, note à note : le **taux de transcription** est mesuré
+- Le carnet compare le résultat à la partition de référence, note à note : rappel de 100 %, précision de 79 %, écart d'onset moyen de 5,5 ms
 - Complète la famille symbolique : 02-06 génère, 04-16 reconstruit, 04-18 transcrit
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb`
@@ -746,7 +746,7 @@ Un modèle appris n'est pas supérieur par défaut : il est supérieur **sur une
 # 04-21 — Contre-épreuve de la métrique SI-SDR
 
 - La **SI-SDR** est-elle une métrique fiable ? Le carnet **teste la métrique** elle-même : on injecte des perturbations contrôlées et on vérifie que le score réagit comme il le doit
-- **Invariance d'échelle** : multiplier l'estimation par 3,7 ou par 0,001 laisse le score au-delà de 100 dB ; un bruit de 10 % d'amplitude le coûte **exactement 20 dB** — la métrique voit une erreur de direction, pas de niveau
+- **Invariance d'échelle** : multiplier l'estimation par 3,7 ou par 0,001 laisse le score au-delà de 100 dB ; un bruit de 10 % d'amplitude le fait chuter à **20 dB** — la métrique voit une erreur de direction, pas de niveau
 - **Lot de contrôle et moteurs** : le mélange non séparé comme estimation vaut +1,14 dB sur la voix et −1,13 dB sur l'accompagnement (le zéro parcourt ~24 dB quand on balance le ratio d'énergie) ; htdemucs 21,49 dB, MDX23C-8KFFT 24,54 dB, BS-RoFormer-1297 27,29 dB
 - Une mesure non testée est une convention ; une mesure testée est un instrument
 
