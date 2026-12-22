@@ -134,6 +134,23 @@
           cell: 4
           pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
+    - id: c4_comparaison_marginale
+      description: "« Comparaison marginale 11 -> 12 : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
     - id: c7_fig1
       description: "Ligne 1 du texte imprimé avec la figure de la cellule 7"
       tolerance: 0

@@ -322,7 +322,7 @@
       reference: csharp
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "2\\s+2\\s+4\\s+8\\s+(SAT)"
           transform: "text_lf"
         csharp:
@@ -339,7 +339,7 @@
       reference: csharp
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "2\\s+3\\s+8\\s+16\\s+(SAT)"
           transform: "text_lf"
         csharp:
@@ -356,7 +356,7 @@
       reference: csharp
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "3\\s+2\\s+36\\s+108\\s+(UNSAT)"
           transform: "text_lf"
         csharp:
@@ -373,7 +373,7 @@
       reference: csharp
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "3\\s+3\\s+216\\s+648\\s+(UNSAT)"
           transform: "text_lf"
         csharp:
@@ -390,7 +390,7 @@
       reference: csharp
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "4\\s+2\\s+576\\s+2304\\s+(UNSAT)"
           transform: "text_lf"
         csharp:
@@ -407,7 +407,7 @@
       reference: csharp
       sides:
         python:
-          cell: 52
+          cell: 53
           pattern: "4\\s+3\\s+(13,824)"
           transform: "digits"
         csharp:
@@ -437,7 +437,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(216 variables, 2216 clauses), 36 profils"
           transform: "text_lf"
         csharp:
@@ -454,7 +454,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "Glucose3\\s+: (UNSAT \\(Arrow verifie\\))"
           transform: "text_lf"
         csharp:
@@ -471,7 +471,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "MiniSat22\\s+: (UNSAT \\(Arrow verifie\\))"
           transform: "text_lf"
         csharp:
@@ -540,7 +540,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: ", (576) profils"
           transform: "digits"
         csharp:
@@ -557,7 +557,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(6,912) variables"
           transform: "digits"
         csharp:
@@ -574,7 +574,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(1,010,882) clauses"
           transform: "digits"
         csharp:
@@ -617,7 +617,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(VERIFICATION DU THEOREME D'ARROW) PAR"
           transform: "text_lf"
         csharp:
@@ -634,7 +634,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(216 variables, 2216 clauses, 36 profils)"
           transform: "text_lf"
         csharp:
@@ -651,7 +651,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "Resultat : (UNSAT)"
           transform: "text_lf"
         csharp:
@@ -668,7 +668,7 @@
       reference: csharp
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "(=> Aucune SWF ne peut satisfaire Pareto \\+ IIA \\+ non-dictature)"
           transform: "text_lf"
         csharp:
@@ -685,7 +685,7 @@
       reference: csharp
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Variables\\s*:\\s*(8)"
           transform: "text_lf"
         csharp:
@@ -702,7 +702,7 @@
       reference: csharp
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Clauses\\s*:\\s*(12)"
           transform: "text_lf"
         csharp:
@@ -719,7 +719,7 @@
       reference: csharp
       sides:
         python:
-          cell: 46
+          cell: 47
           pattern: "Resultat : (sat)"
           transform: "text_lf"
         csharp:
@@ -736,7 +736,7 @@
       reference: csharp
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "(?i:sen) \\((3 alt, 2 voters)\\)"
           transform: "text_lf"
         csharp:
@@ -753,7 +753,7 @@
       reference: csharp
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "Variables\\s*:\\s*(216)"
           transform: "text_lf"
         csharp:
@@ -770,7 +770,7 @@
       reference: csharp
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "Clauses\\s*:\\s*(558)"
           transform: "text_lf"
         csharp:
@@ -787,7 +787,7 @@
       reference: csharp
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "Resultat.*?: (UNSAT \\(Sen verifie\\))"
           transform: "text_lf"
         csharp:
@@ -804,7 +804,7 @@
       reference: csharp
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "=> Liberte minimale \\+ Pareto \\+ transitivite = (IMPOSSIBLE)"
           transform: "text_lf"
         csharp:
@@ -821,7 +821,7 @@
       reference: csharp
       sides:
         python:
-          cell: 43
+          cell: 44
           pattern: "(VERIFICATION DU THEOREME D'ARROW PAR z3)"
           transform: "text_lf"
         csharp:
@@ -838,7 +838,7 @@
       reference: csharp
       sides:
         python:
-          cell: 43
+          cell: 44
           pattern: "Profils\\s*:\\s*(36)"
           transform: "text_lf"
         csharp:
@@ -855,7 +855,7 @@
       reference: csharp
       sides:
         python:
-          cell: 43
+          cell: 44
           pattern: "Variables entieres\\s*:\\s*(108)"
           transform: "text_lf"
         csharp:
@@ -872,7 +872,7 @@
       reference: csharp
       sides:
         python:
-          cell: 43
+          cell: 44
           pattern: "Resultat\\s*:\\s*(uns)"
           transform: "text_lf"
         csharp:
@@ -889,7 +889,7 @@
       reference: csharp
       sides:
         python:
-          cell: 49
+          cell: 50
           pattern: "(RELAXATION DES AXIOMES D'ARROW)"
           transform: "text_lf"
         csharp:
@@ -906,7 +906,7 @@
       reference: csharp
       sides:
         python:
-          cell: 49
+          cell: 50
           pattern: "=> SAT : une (dictature)"
           transform: "text_lf"
         csharp:
@@ -923,7 +923,7 @@
       reference: csharp
       sides:
         python:
-          cell: 49
+          cell: 50
           pattern: "=> SAT : la regle de (Borda)"
           transform: "text_lf"
         csharp:
@@ -940,7 +940,7 @@
       reference: csharp
       sides:
         python:
-          cell: 49
+          cell: 50
           pattern: "(SWF triviale)"
           transform: "text_lf"
         csharp:
