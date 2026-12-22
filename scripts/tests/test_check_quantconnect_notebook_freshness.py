@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests pour scripts/check_quantconnect_notebook_freshness.py.
+"""Tests pour scripts/quantconnect/check_quantconnect_notebook_freshness.py.
 
 Le guard distingue 3 cas (OK / GITIGNORED / MISSING). Ces tests fabriquent un
 mini-notebook dans un sous-dossier repo-like et assertent la classification
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "quantconnect"))
 import check_quantconnect_notebook_freshness as g  # noqa: E402
 
 
