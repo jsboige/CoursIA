@@ -45,7 +45,7 @@ COMPARER = """async ([naif, assemble]) => {
 
 
 async def verifier_rendu(naif: str, assemble: str) -> int:
-    """Renvoie le nombre de pixels non blancs communs, ou refuse le rendu."""
+    """Renvoie le nombre de pixels non blancs du rendu naïf, identique au rendu assemblé, ou refuse le rendu."""
     chromium = shutil.which("chromium") or shutil.which("chromium-browser")
     async with async_playwright() as playwright:
         navigateur = await playwright.chromium.launch(executable_path=chromium)
