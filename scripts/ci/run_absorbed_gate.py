@@ -83,7 +83,8 @@ def long_components(paths: list[str], limit: int = ATTESTATION_LIMIT) -> list[st
 def gate_twin_attestation_name(_args: argparse.Namespace) -> int:
     # `git ls-tree` et non l'arbre de travail : un checkout Windows echoue en
     # silence a materialiser un composant long, et le montrerait absent.
-    listing = run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", ATTESTATION_DIR])
+    listing = run(["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", "HEAD",
+                   "--", ATTESTATION_DIR])
     if listing.returncode != 0:
         say(f"::error::git ls-tree illisible (rc={listing.returncode}) : {listing.stderr.strip()}")
         return 1
@@ -214,7 +215,8 @@ def report_twin_orphans(rc: int, stdout: str, stderr: str) -> int:
 # new-notebook-ids
 # ---------------------------------------------------------------------------
 def gate_new_notebook_ids(args: argparse.Namespace) -> int:
-    diff = run(["git", "diff", "--name-status", "-M", f"{args.base}...HEAD", "--", NOTEBOOK_GLOB])
+    diff = run(["git", "-c", "core.quotePath=false", "diff", "--name-status", "-M",
+                f"{args.base}...HEAD", "--", NOTEBOOK_GLOB])
     if diff.returncode != 0:
         # Le workflow d'origine avalait cet echec (`|| true`) et rendait vert.
         say(f"::error title=Notebook-ids gate::diff illisible (rc={diff.returncode}) : "
@@ -294,7 +296,7 @@ def check_structure(base: str, root: Path) -> int:
     import changed_notebooks
 
     def diff_reader(_ref: str) -> list[str]:
-        listing = run(["git", "-c", "core.quotepath=off", "diff", "--name-only", f"{base}...HEAD"])
+        listing = run(["git", "-c", "core.quotePath=false", "diff", "--name-only", f"{base}...HEAD"])
         if listing.returncode != 0:
             raise RuntimeError(listing.stderr.strip() or f"git diff rc={listing.returncode}")
         return listing.stdout.splitlines()
