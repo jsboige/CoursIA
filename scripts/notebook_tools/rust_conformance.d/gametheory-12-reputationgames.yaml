@@ -2,7 +2,8 @@
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
-# structure de cellules du jumeau Python à la génération), une
+# structure de cellules du jumeau Python à une unité près depuis la vignette
+# #27750, scellée par twin-parity), une
 # mesure par cellule qui imprime côté Python, égalité stricte du texte ;
 # les lignes de durée murale sont des ancres en présence seule. Le côté
 # C# est comparé où sa cellule alignée imprime le même texte, sinon
@@ -30,7 +31,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -45,7 +46,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -60,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -75,7 +76,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -90,7 +91,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -105,7 +106,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -120,7 +121,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -135,7 +136,7 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 31
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -150,7 +151,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

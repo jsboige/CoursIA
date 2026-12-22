@@ -17,7 +17,7 @@
 # this folder, DLLs under bin/Release/net8.0/ of each csproj.
 #
 # NOTE: clear the IKVM MSBuild cache before rebuilding a csproj after any jar change:
-#   rm -rf "$TMP/ikvm/cache/1/"
+#   rm -rf "$TMP/ikvm/cache/1/"   (Linux et macOS : "${TMPDIR:-/tmp}/ikvm/cache/1/")
 # (the cache is keyed on the jar hash and silently serves stale DLLs).
 #
 # Prereqs: JDK 17 (JAVA_HOME), Maven 3.9+ on PATH, .NET SDK 8.0+, git.
@@ -26,9 +26,12 @@ set -e
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
+# shellcheck source=outils_systeme.sh
+source "$SCRIPT_DIR/outils_systeme.sh"
 JAVA_HOME=$(coursia_resolve_java_home) || exit 1
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
+PYTHON=$(coursia_resolve_python) || exit 1
 command -v mvn >/dev/null 2>&1 || { echo "mvn (Maven 3.9+) introuvable sur PATH"; exit 1; }
 
 cd "$SCRIPT_DIR"
@@ -46,7 +49,7 @@ fi
 
 echo ""
 echo "=== Step 2: patchs Java 8 (parent pom + sources, idempotents) ==="
-python - "$CLONE" <<'PYEOF'
+"$PYTHON" - "$CLONE" <<'PYEOF'
 import pathlib, re, shutil, os, sys
 clone = pathlib.Path(sys.argv[1])
 MARK = '[familyA-java8 patch]'
@@ -290,7 +293,7 @@ done
 
 echo ""
 echo "=== Step 5: dotnet build (DLL 8.15) ==="
-rm -rf "$TMP/ikvm/cache/1/" 2>/dev/null || true
+rm -rf "$(coursia_ikvm_cache)" 2>/dev/null || true
 for cs in build-TweetyShade.csproj build-TweetyAspicShade.csproj \
           build-TweetyBeliefDynamicsShade.csproj build-TweetyDungShade.csproj; do
   echo "  dotnet build: $cs"
@@ -301,8 +304,8 @@ echo ""
 echo "=== Step 6: bytecode audit des fat-jars (major <= 52) ==="
 for j in tweety-pl-full-1.30.jar tweety-aspic-full-1.30.jar tweety-beliefdynamics-full-1.30.jar tweety-dung-full-1.30.jar; do
   [ -f "$j" ] || { echo "  MANQUANT: $j"; exit 1; }
-  WIN_JAR="$(cygpath -w "$WORK/$j")"
-  python -c "
+  WIN_JAR="$(coursia_native_path "$WORK/$j")"
+  "$PYTHON" -c "
 import zipfile
 from collections import Counter
 with zipfile.ZipFile(r'$WIN_JAR') as z:
