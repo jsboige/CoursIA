@@ -1,4 +1,11 @@
-# ML-FeatureEngineering — Trois noms pour un seul rendement
+# ML-FeatureEngineering — Construire et trier des variables pour sélectionner des actions
+
+Ce dossier réunit un carnet de recherche et un projet LEAN. Le [carnet](quantbook.ipynb) compare 45 variables calculées sur SPY par information mutuelle, corrélation et analyse en composantes principales. Le projet LEAN classe dix grandes capitalisations américaines avec une forêt aléatoire et un gradient boosting nourris de 18 variables techniques. Le carnet ne mesure pas la performance d'une stratégie ; le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) enregistre pour le projet `35168129` un Sharpe de 0,482 sur 2018–2025.
+
+**Classe d'actifs :** Actions US (dix grandes capitalisations dans LEAN) ; le carnet étudie l'ETF SPY
+**ID projet Cloud :** `35168129` d'après le relevé Cloud
+
+## Trois noms pour un seul rendement
 
 Les trois premières places du classement reviennent à `Return_20`, `Momentum_20` et `CumReturn_20`. Les trois scores sont identiques jusqu’à la sixième décimale. Avant de les confier à un modèle, prenez un crayon et deux cours de clôture. Combien d’informations différentes ces trois colonnes apportent-elles ?
 
@@ -29,6 +36,22 @@ Le carnet calcule ses diagnostics sur l’ensemble de la fenêtre. Réutiliser t
 
 </details>
 
+## Description — Des expériences sur les variables
+
+Expériences de construction de variables pour des stratégies de trading ML. Le carnet évalue plusieurs ensembles de variables par leur dépendance avec le rendement du lendemain et par leur redondance, et non par l'exactitude d'une prévision. Le programme LEAN ajoute six variables aux douze de la référence ML-RandomForest v3. Sa présentation annonce 23 variables, dont quatre ratios fondamentaux ; `calculate_features` en renvoie 18.
+
+## Paramètres de l'algorithme LEAN
+
+| Paramètre | Valeur |
+|-----------|--------|
+| Univers | AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA, JPM, V, WMT, données journalières |
+| Variables | 18 : les 12 de la référence ML-RandomForest v3, plus 6 ajoutées |
+| Modèles | Forêt aléatoire (200 arbres, profondeur 5) et gradient boosting (150 arbres, profondeur 4, taux 0,08) |
+| Cible | Hausse à 5 séances (`prediction_horizon`) |
+| Réentraînement | Début de chaque mois, sur 252 séances par titre |
+| Rééquilibrage | Un lundi sur deux ; au plus 5 titres au-dessus de 0,57, 90 % du capital |
+| Période et capital | Du 1er janvier 2018 au 1er janvier 2025, 100 000 dollars sur marge, 210 séances de préchauffage |
+
 ## Fichiers — Trois ensembles de variables
 
 | Étape | Entrées obtenues | Usage |
@@ -40,6 +63,10 @@ Le carnet calcule ses diagnostics sur l’ensemble de la fenêtre. Réutiliser t
 Le [carnet](quantbook.ipynb) se termine par une fonction réutilisable qui produit 17 colonnes, dont le jour de la semaine et le mois. Ce dernier exemple permet de comparer directement `Return_20` et `Momentum_20` sur les dernières dates de décembre.
 
 Dans [main.py](main.py), `calculate_features` construit **18 variables techniques** pour chacune de dix actions. Aux douze indicateurs de départ s’ajoutent la tendance du volume, l’intensité de la tendance mesurée par l’ADX, la largeur relative des bandes de prix, l’amplitude normalisée, le rendement et la volatilité sur soixante séances. Les ratios fondamentaux évoqués dans la présentation du programme ne figurent pas dans le tableau renvoyé.
+
+- `main.py` — Cadre d'expérimentation des variables (`MLFeatureEngineeringAlgorithm`)
+- `quantbook.ipynb` — QuantBook de référence : construction et analyse des features de trading
+- `feature_correlation.png`, `pca_analysis.png` — figures du carnet
 
 ### Du score au poids
 
@@ -61,6 +88,8 @@ Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depu
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-FeatureEngineering"
 ```
 
-Le projet est fourni pour une exécution locale. Pour prolonger l’expérience, [la classification](../ML-Classification/README.md) suit une probabilité jusqu’à une décision et [la régression](../ML-Regression/README.md) examine l’effet des coûts sur le rendement prévu.
+Pour prolonger l’expérience, [la classification](../ML-Classification/README.md) suit une probabilité jusqu’à une décision et [la régression](../ML-Regression/README.md) examine l’effet des coûts sur le rendement prévu.
+
+**QC Cloud :** le projet `35168129` cité plus haut ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
 
 [Retrouver les projets](../README.md)

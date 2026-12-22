@@ -1,6 +1,6 @@
 # Parcours d'apprentissage CoursIA
 
-Six parcours narratifs — objectif, public, durée et sortie concrète — sont
+Sept parcours narratifs — objectif, public, durée et sortie concrète — sont
 livrés par l'équipe `docs/curriculum/`, rejoints par quatre **parcours verticaux**
 organisés par métier (section suivante). Cinq autres pages listent les notebooks
 par domaine thématique ; ce sont des **vues du catalogue**, pas des parcours
@@ -39,8 +39,9 @@ fichiers ou à engager une dépense.
 | 4 | [IA hybride : LLM + solveurs + vérificateurs](docs/curriculum/ia-hybride.md) | Développeur qui sait prompter un LLM et veut apprendre à le fiabiliser avec des moteurs formels | ~5-7 h | Pipeline argumentatif LLM→Tweety orchestré SK, théorème d'impossibilité prouvé par SAT-Z3, verdict trois bras LLM vs évolution |
 | 5 | [IA, société et responsabilité](docs/curriculum/ia-societe-responsabilite.md) | Étudiant ou praticien qui veut interroger ce qu'un système fait **aux personnes**, pas seulement ce qu'il prédit | 16 étapes, durée publiée à l'étape | Équité mesurée par sous-groupes, donnée-responsabilité (attaque d'appartenance, confidentialité différentielle), théorèmes d'impossibilité du choix social, argumentation de Dung, oversight chiffré |
 | 6 | [Le décideur face à un système d'IA](docs/curriculum/decideur.md) | Manager, élu ou direction qui arbitre un projet d'IA — acheter une étude, valider un modèle, autoriser un déploiement — sans en écrire le code | 16 étapes, durée publiée aux étapes 10, 11 et 13 | Prix de l'information (EVPI, EVSI), coût attendu de l'erreur, prime et spirale d'antisélection, probabilité de ruine, prix en accuracy de l'équité, comité dans le core, axiome d'Arrow abandonné, signal de persuasion, coût local par million de jetons, dérive au déploiement, refus expliqué |
+| 7 | [Matching RH équitable](docs/curriculum/matching-rh.md) | Recruteur, responsable RH, ou toute personne qui confie un tri de candidatures à un outil d'appariement | 5 étapes, ~1 h | Taux de sélection mesurés par seniorité et par localisation, intervalles de Clopper-Pearson, deux rapports de disparité (0,636 et 0,865) et leurs limites |
 
-Les six parcours suivent le modèle « Parcours alternatifs » du
+Les sept parcours suivent le modèle « Parcours alternatifs » du
 [README GameTheory](MyIA.AI.Notebooks/GameTheory/README.md) : durée annoncée,
 liste numérotée, clause de prérequis qui dit ce qui est supposé **et ce qui ne
 l'est pas**. La matière première est l'inventaire des embryons de parcours
@@ -49,7 +50,7 @@ l'est pas**. La matière première est l'inventaire des embryons de parcours
 
 ### Parcours verticaux (par métier)
 
-Cinq parcours **verticaux** complètent les six parcours narratifs : là où ceux-ci
+Cinq parcours **verticaux** complètent les sept parcours narratifs : là où ceux-ci
 traversent le dépôt en suivant un fil, les verticaux le traversent en suivant un
 **métier**. Ils sont déclarés en JSON — chaque branche énumère des carnets **existants**,
 exécutés avec leurs sorties, et ne crée aucun carnet nouveau :
@@ -91,7 +92,7 @@ matériel puis-je avancer ? »*. Trois profils y sont documentés :
 2. **ML.NET + symbolique** — ajout de .NET Interactive pour C# et Lean 4.
 3. **GenAI complet** — Docker (ComfyUI, Qwen), GPU RTX 3090, services cloud.
 
-C'est un axe orthogonal : les six parcours narratifs ci-dessus sont chacun
+C'est un axe orthogonal : les sept parcours narratifs ci-dessus sont chacun
 réalisables dans le profil *Local sobre*, à l'exception de `genai-rush.md` qui
 exige une clé OpenAI directe pour les étapes image et voix (deux endpoints non
 relayés par les tiers), de `ia-hybride.md` dont deux étapes (la section 5 de
@@ -106,7 +107,8 @@ python scripts/notebook_tools/learner_preflight.py --parcours <local|dotnet|gena
 ```
 
 Le script vérifie la présence (jamais la valeur) de Python, Jupyter, des
-noyaux attendus, de .NET SDK, de Lean 4 sous WSL, du GPU NVIDIA et de
+noyaux attendus, de .NET SDK, de Lean 4 (natif sous Linux et macOS, via WSL
+sous Windows), du GPU NVIDIA et de
 Docker selon le profil, et liste pour chaque manque la commande de
 remédiation. Sortie humaine par défaut, JSON via `--json`. Code retour
 `0` = prêt, `1` = au moins un manque, `2` = profil inconnu.
