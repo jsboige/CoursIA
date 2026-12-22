@@ -2933,7 +2933,7 @@ Organe de référence pour Kuhn : `pyspiel` / OpenSpiel (CFR). Non invoqué ici 
 | Kernel | `evcxr` |
 | Owner-lane | `myia-po-2026:CoursIA-2` |
 | Date | 2026-12-22 |
-| PR | À ouvrir pour l'issue #32244 |
+| PR | #33736 — issue #32244 |
 | Verdict agrégé | **SOTA-OK** — Pumpkin `pumpkin-solver` 0.5.0 exécuté réellement, sans backend de substitution |
 
 ### Synthèse
@@ -2986,6 +2986,6 @@ Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Tout
 | 031 | GameTheory/13f-Ataraxos-Patron-Python (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (copie pédagogique déclarée) | #20435 |
 | 032 | GameTheory/13g-Ataraxos-Organe-Natif (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (organe natif invoqué, limite PerfectDou documentée) | #20446 |
 | 033 | GameTheory/13h-Ataraxos-DynamicDamping (1 nb) | po-2027 | 2026-10-21 | SOTA-OK 1/1 (instrument exact, résultat négatif mesuré) | #21824 — branche `feature/20408-13h-dynamic-damping` |
-| 034 | Sudoku-11 Pumpkin Rust (1 nb) | po-2026 | 2026-12-22 | SOTA-OK 1/1 (Pumpkin réel, corpus résolu) | #32244 — PR en préparation |
+| 034 | Sudoku-11 Pumpkin Rust (1 nb) | po-2026 | 2026-12-22 | SOTA-OK 1/1 (Pumpkin réel, corpus résolu) | #33736 — #32244 |
 
 **Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **34** (vérifié le 2026-12-22 ; l'entrée #034 documente le nouveau jumeau Sudoku-11 Rust). Ce tableau unique remplace les deux tableaux dupliqués (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimés par #14562.
