@@ -21,9 +21,8 @@ Criteres mesures (verbatim du body de #29529)
 2. ``SciencesCalcul/`` porte les quatre sous-series (Mathematiques, Physique,
    Biologie, InformationCalcul), et les liens entrants sont reecrits.
    Mesure : presence des quatre repertoires et au moins un carnet chacun.
-   La reecriture des liens entrants releve des organes de liens
-   (``check_link_*``) et n'est pas mesuree ici : elle est signalee en
-   avertissement, pas en verdict.
+   La reecriture des liens entrants n'est pas mesuree ici : si les repertoires
+   sont presents, le critere complet reste ``NON_MESURABLE``.
 3. Aucune famille de un ou deux carnets n'est sans plan ni date de reprise.
    Mesure : repertoires feuilles portant 1 ou 2 carnets (hors ``_archive/``,
    projets QuantConnect, ``CaseStudies`` et utilitaires, comme dans la
@@ -32,9 +31,8 @@ Criteres mesures (verbatim du body de #29529)
    Les repertoires sans marqueur sont nommes : le critere est
    ``NON_SATISFAIT``.
 4. Ces trois points sont mesures par une commande publiee dans le body.
-   Mesure : la presence de cet organe dans ``scripts/notebook_tools/``. Le
-   depot de la sortie dans l'EPIC est un geste de lane, non decidable par
-   machine.
+   La presence de cet organe ne prouve pas sa publication dans le body : ce
+   geste n'est pas mesurable par l'organe lui-meme.
 
 Sortie
 ------
@@ -52,15 +50,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 NOTEBOOK_SUFFIXES = (".ipynb",)
-FOUR_SUBSERIES = ("Mathematiques", "Physique", "Biologie", "InformationCalcul")
+FOUR_SUBSERIES = {
+    "Mathematiques": "Mathematiques",
+    "Physique": "Physique",
+    "Biologie": "Biologie",
+    "InformationCalcul": "Informatique",
+}
 EXCLUDED_DIR_NAMES = {"_archive", "CaseStudies"}
 EXCLUDED_PREFIXES = ("QuantConnect",)
-PLAN_MARKERS = ("plan", "reprise")
+PLAN_MARKER_PATTERN = re.compile(r"\b(?:plan|reprise)\b", re.IGNORECASE)
 
 
 def _is_notebook(path: Path) -> bool:
@@ -132,25 +136,22 @@ def _measure_criterion_2(root: Path) -> dict:
             "sous_series": {},
         }
     found: dict[str, int] = {}
-    for entry in hub.iterdir():
-        if not entry.is_dir():
-            continue
-        for wanted in FOUR_SUBSERIES:
-            if entry.name.lower().startswith(wanted.lower()):
-                found[wanted] = len(_notebooks_in(entry)) + len(
-                    list(entry.rglob("*.ipynb"))
-                )
+    directories = {entry.name: entry for entry in hub.iterdir() if entry.is_dir()}
+    for wanted, actual in FOUR_SUBSERIES.items():
+        directory = directories.get(actual)
+        if directory is not None:
+            found[wanted] = sum(1 for _ in directory.rglob("*.ipynb"))
     manquantes = [name for name in FOUR_SUBSERIES if name not in found]
     vides = [name for name, count in found.items() if count == 0]
-    statut = "SATISFAIT" if not manquantes and not vides else "NON_SATISFAIT"
+    repertoire_statut = "SATISFAIT" if not manquantes and not vides else "NON_SATISFAIT"
     return {
         "numero": 2,
         "critere": "SciencesCalcul/ porte les quatre sous-series, et les liens entrants sont reecrits.",
-        "statut": statut,
+        "statut": "NON_MESURABLE" if repertoire_statut == "SATISFAIT" else "NON_SATISFAIT",
         "mesure": (
             f"sous-series presentes : {found} ; manquantes : {manquantes or 'aucune'} ; "
-            f"vides : {vides or 'aucune'} ; reecriture des liens entrants non mesuree "
-            "(organes check_link_*)"
+            f"vides : {vides or 'aucune'} ; liens entrants non mesures : "
+            "le critere complet reste NON_MESURABLE"
         ),
         "sous_series": found,
     }
@@ -165,7 +166,7 @@ def _has_plan_marker(directory: Path) -> bool:
             texte = readme.read_text(encoding="utf-8", errors="replace").lower()
         except OSError:
             return False
-        return any(marker in texte for marker in PLAN_MARKERS)
+        return PLAN_MARKER_PATTERN.search(texte) is not None
     return False
 
 
@@ -206,13 +207,13 @@ def _measure_criterion_3(root: Path) -> dict:
 
 
 def _measure_criterion_4() -> dict:
-    present = Path(__file__).is_file()
     return {
         "numero": 4,
         "critere": "Ces trois points sont mesures par une commande publiee dans le body.",
-        "statut": "SATISFAIT" if present else "NON_SATISFAIT",
+        "statut": "NON_MESURABLE",
         "mesure": (
-            f"organe present : {Path(__file__).name}" if present else "organe absent"
+            f"organe present : {Path(__file__).name} ; publication de la commande "
+            "dans le body non mesurable par cet organe"
         ),
     }
 

@@ -27,9 +27,9 @@ def _make_notebook(directory: Path, name: str = "X-01-Python.ipynb") -> Path:
 
 def _make_tree(root: Path) -> Path:
     base = root / "MyIA.AI.Notebooks"
-    for subserie in ("Mathematiques", "Physique", "Biologie", "InformationCalcul"):
-        _make_notebook(base / "SciencesCalcul" / subserie)
-        (base / "SciencesCalcul" / subserie / "README.md").write_text(
+    for subserie, directory in organ.FOUR_SUBSERIES.items():
+        _make_notebook(base / "SciencesCalcul" / directory)
+        (base / "SciencesCalcul" / directory / "README.md").write_text(
             "# Plan de la serie\n", encoding="utf-8"
         )
     _make_notebook(base / "SymbolicAI" / "Lean")
@@ -41,14 +41,21 @@ def _make_tree(root: Path) -> Path:
 
 def test_critere_2_satisfait_quatre_sous_series(tmp_path: Path) -> None:
     _make_tree(tmp_path)
+    math = tmp_path / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques"
+    _make_notebook(math / "Sous-serie")
     critere = organ._measure_criterion_2(tmp_path)
-    assert critere["statut"] == "SATISFAIT"
+    assert critere["statut"] == "NON_MESURABLE"
+    assert critere["sous_series"]["Mathematiques"] == 2
+    assert critere["sous_series"]["InformationCalcul"] == 1
     assert set(critere["sous_series"]) == set(organ.FOUR_SUBSERIES)
+    assert "liens entrants non mesures" in critere["mesure"]
 
 
 def test_critere_2_rompu_sous_serie_manquante(tmp_path: Path) -> None:
     _make_tree(tmp_path)
-    shutil.rmtree(tmp_path / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Biologie")
+    shutil.rmtree(
+        tmp_path / "MyIA.AI.Notebooks" / "SciencesCalcul" / organ.FOUR_SUBSERIES["Biologie"]
+    )
     critere = organ._measure_criterion_2(tmp_path)
     assert critere["statut"] == "NON_SATISFAIT"
     assert "Biologie" in critere["mesure"]
@@ -66,9 +73,44 @@ def test_critere_3_plan_par_readme_reprise(tmp_path: Path) -> None:
     _make_tree(tmp_path)
     petite = tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite"
     _make_notebook(petite)
-    (petite / "README.md").write_text("Reprise prevue le 2027-01-09.\n", encoding="utf-8")
+    (petite / "README.md").write_text(
+        "# Reprise prevue le 2027-01-09.\n", encoding="utf-8"
+    )
     critere = organ._measure_criterion_3(tmp_path)
     assert critere["sans_plan_total"] == 0
+
+
+def test_critere_3_ne_confond_pas_entreprise_ou_planification(tmp_path: Path) -> None:
+    _make_tree(tmp_path)
+    petite = tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite"
+    _make_notebook(petite)
+    (petite / "README.md").write_text(
+        "Une entreprise applique une planification annuelle.\n", encoding="utf-8"
+    )
+    critere = organ._measure_criterion_3(tmp_path)
+    assert critere["statut"] == "NON_SATISFAIT"
+    assert any(
+        Path(item["repertoire"]).parts[-2:] == ("Mini", "Petite")
+        for item in critere["sans_plan"]
+    )
+
+
+def test_critere_3_detecte_plan_en_titre(tmp_path: Path) -> None:
+    _make_tree(tmp_path)
+    petite = tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite"
+    _make_notebook(petite)
+    (petite / "README.md").write_text("# Plan de reprise\n", encoding="utf-8")
+    critere = organ._measure_criterion_3(tmp_path)
+    assert not any(
+        Path(item["repertoire"]).parts[-2:] == ("Mini", "Petite")
+        for item in critere["sans_plan"]
+    )
+
+
+def test_critere_4_non_mesurable_par_presence_de_fichier(tmp_path: Path) -> None:
+    _make_tree(tmp_path)
+    assert organ._measure_criterion_4()["statut"] == "NON_MESURABLE"
+    assert organ.main(["--root", str(tmp_path)]) == 1
 
 
 def test_critere_1_non_mesurable_meme_avec_readme(tmp_path: Path) -> None:
@@ -78,9 +120,19 @@ def test_critere_1_non_mesurable_meme_avec_readme(tmp_path: Path) -> None:
     assert critere["series"][0]["readme"] is True
 
 
-def test_main_exit_1_sur_arbre_rompu(tmp_path: Path) -> None:
+def test_main_exit_1_quand_un_critere_est_non_mesurable(tmp_path: Path) -> None:
     _make_tree(tmp_path)
     _make_notebook(tmp_path / "MyIA.AI.Notebooks" / "Mini" / "Petite")
+    rapport = organ.measure(tmp_path)
+    critere_3 = next(c for c in rapport["criteres"] if c["numero"] == 3)
+    assert critere_3["statut"] == "NON_SATISFAIT"
+    assert critere_3["sans_plan_total"] == 1
+    assert all(
+        c["statut"] != "SATISFAIT"
+        for c in rapport["criteres"]
+        if c["numero"] in (1, 2, 4)
+    )
+    # Le code 0 reste inaccessible tant que les criteres 1 et 4 sont non mesurables.
     assert organ.main(["--root", str(tmp_path)]) == 1
 
 
