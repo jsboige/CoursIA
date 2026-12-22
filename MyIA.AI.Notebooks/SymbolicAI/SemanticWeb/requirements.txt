@@ -18,6 +18,7 @@ pyvis>=0.3.0
 
 # Data processing
 pandas>=2.0
+scikit-learn>=1.2             # reference TF-IDF (SW-12c)
 
 # LLM integration (SW-13 only, optional)
 openai>=1.0.0
@@ -25,4 +26,5 @@ anthropic>=0.25.0
 
 # Utilities
 requests>=2.31
+python-dotenv>=1.0.0          # lecture du fichier .env (SW-12b a SW-12d)
 tqdm>=4.65

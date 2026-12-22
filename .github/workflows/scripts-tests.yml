@@ -119,6 +119,9 @@ on:
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
+      # #32352 : temoins des lectures ancrees des sorties d'amont de la serie
+      # 04-Vision (module partage dswa_amont.py).
+      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GameTheory/gateway/**'
@@ -170,11 +173,40 @@ on:
       - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb'
+      # #32054 : le renommage canon de la serie RAG a deplace la reference de
+      # trois tests (test_check_issue_concerns, test_check_lane_claim,
+      # test_rag02_sona_protocol) vers ces carnets, creant autant d'angles
+      # morts neufs pour le cliquet. Meme traitement que les quatre ci-dessus.
+      - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb'
+      - 'MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb'
       # #32525 (revue Hermes) : la suite pytest de PCA-StatArbitrage/tests
       # (cablee l.1011) n'avait aucun declencheur sur ses propres sources --
       # aucun motif paths: ne matchait le dossier, si bien qu'une PR qui ne
       # touche que lui n'executait jamais la suite (le motif #10416).
       - 'MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/**'
+      # #32554 : ces cibles du bloc pytest partagé n'avaient aucun motif
+      # `paths:` ; une PR qui ne touchait que leurs fichiers ne déclenchait
+      # jamais la jambe `Scripts Tests (CPU)`, et le défaut n'était vu
+      # qu'après la fusion. La cible 4 (#32525, PCA-StatArbitrage) est déjà
+      # couverte par sa PR et n'est pas reprise ici. Pour les suites par
+      # dossier, un motif `/**` sur le projet couvre le test et les sources
+      # qu'il relit ; pour les cibles par fichier, le dossier `gateway/`
+      # plutôt que le seul fichier de test.
+      - 'MyIA.AI.Notebooks/IIT/ICT-Series/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
+      - 'MyIA.AI.Notebooks/Probas/Causalite/**'
+      # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
+      # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
+      - 'MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/**'
+      - 'MyIA.AI.Notebooks/Probas/Infer/gateway/**'
+      # Cible dossier ArgumentAnalysis : seul son fichier de test racine
+      # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
+      - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py'
   workflow_dispatch:
 
 permissions:
@@ -927,6 +959,23 @@ jobs:
         env:
           SHARD_INDEX: ${{ matrix.shard }}
           SHARD_TOTAL: '3'
+          # #29389 : la partition est PONDÉRÉE par le coût (taille des
+          # fichiers de test) au lieu d'être un hachage de chemin. Le
+          # hachage repartit les FICHIERS, pas les ITEMS : quelques fichiers
+          # portent l'essentiel des tests, et une jambe peut alors recevoir
+          # l'essentiel du temps. Mesure du 2026-12-20, run 50608688518 :
+          # `Scripts Tests (CPU) (2)` coupee a 44,85 min pour 14,8 et
+          # 15,0 min sur les deux autres jambes (portee restreinte a 10
+          # suites). Le desequilibre du cout estime sur le corpus du depot
+          # passe de 1,095 a 1,000 (portee restreinte) et de 1,061 a 1,000
+          # (corpus complet).
+          #
+          # Repli : toute erreur de lecture du cout laisse la partition par
+          # hachage (le plugin decide lui-meme). Une jambe qui raterait un
+          # fichier se voit sur les planchers de collecte (455 / 148 / 15 /
+          # 174 items), pas en silence. Retour en arriere = revert de cette
+          # PR.
+          SHARD_BY_COST: '1'
           PYTHONPATH: ${{ github.workspace }}/scripts/ci
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
@@ -1015,6 +1064,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
@@ -1022,8 +1072,8 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
-            MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py \
-            MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py \
+            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py \
+            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \
@@ -1036,6 +1086,7 @@ jobs:
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
             MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests \
+            MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \

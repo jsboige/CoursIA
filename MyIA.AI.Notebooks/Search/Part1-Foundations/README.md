@@ -116,7 +116,7 @@ Le fil relaxation / arrondi / convexité, cinq accrétions de Search-9 :
 
 ### Autour de 13
 
-- **[13a Traverser-Murs-Certifies](Search-13a-Traverser-Murs-Certifies.ipynb)** — **Traverser un mur**. Le palier prend le problème du plus court chemin là où le socle le laisse : un pavage hexagonal de 61 salles coupé par une double chaîne de murs, et un chemin minimal **certifié** par quatre organes indépendants — Dijkstra, un audit de potentiels, un 0-1 BFS et un flot maximal d'Edmonds-Karp sur nœuds fendus. Les quatre doivent rendre le même optimum ; c'est la concordance qui certifie, pas l'un des quatre pris seul. Le carnet sépare deux grandeurs que le vocabulaire courant confond : l'**épaisseur** (le nombre de murs posés sur un chemin) et la **largeur** (le nombre de murs à démolir, que le théorème de Menger borne par un flot). Il ajoute un **test négatif** du percement : faire baisser la coupe de Δ = −2 doit faire échouer la certification, et le carnet le mesure. Op 13 du chantier ICT ([#12204](https://github.com/jsboige/CoursIA/issues/12204)). Suppose Search-2 (BFS, espaces d'états).
+- **[13a Traverser-Murs-Certifies](Search-13a-Traverser-Murs-Certifies.ipynb) · [jumeau Rust](Search-13a-Traverser-Murs-Certifies-Rust.ipynb)** — **Traverser un mur**. Le palier prend le problème du plus court chemin là où le socle le laisse : un pavage hexagonal de 61 salles coupé par une double chaîne de murs, et un chemin minimal **certifié** par quatre organes indépendants — Dijkstra, un audit de potentiels, un 0-1 BFS et un flot maximal d'Edmonds-Karp sur nœuds fendus. Les quatre doivent rendre le même optimum ; c'est la concordance qui certifie, pas l'un des quatre pris seul. Le carnet sépare deux grandeurs que le vocabulaire courant confond : l'**épaisseur** (le nombre de murs posés sur un chemin) et la **largeur** (le nombre de murs à démolir, que le théorème de Menger borne par un flot). Il ajoute un **test négatif** du percement : faire baisser la coupe de Δ = −2 doit faire échouer la certification, et le carnet le mesure. Op 13 du chantier ICT ([#12204](https://github.com/jsboige/CoursIA/issues/12204)). Suppose Search-2 (BFS, espaces d'états).
 
 ### Paysage SDP factorisé en deux langages
 
@@ -180,7 +180,7 @@ La règle pratique : **QuikGraph 2.5.0** (fork KeRNeLith, NuGet) couvre les algo
 
 ## Ponts vers les autres séries
 
-Cette partie irrigue le reste du dépôt : les Dancing Links de Search-8 sont à l'œuvre dans la série [Sudoku](../../Sudoku/README.md), Minimax et MCTS (Search-6/7) se prolongent dans [GameTheory](../../GameTheory/README.md) avec OpenSpiel puis dans [RL](../../RL/README.md) côté politiques apprises, et les prédicats Z3 de Search-10 ouvrent sur [SymbolicAI](../../SymbolicAI/README.md).
+Cette partie irrigue le reste du dépôt : les Dancing Links de Search-8 sont à l'œuvre dans la série [Sudoku](../../Sudoku/README.md), Minimax et MCTS (Search-6/7) se prolongent dans [GameTheory](../../GameTheory/README.md) avec OpenSpiel puis dans [RL](../../ML/ApprentissageParRenforcement/README.md) côté politiques apprises, et les prédicats Z3 de Search-10 ouvrent sur [SymbolicAI](../../SymbolicAI/README.md).
 
 ### Composer les regards en Python et C#
 
@@ -246,7 +246,7 @@ Le véritable enseignement, au-delà du catalogue d'algorithmes, est un **réfle
 
 - **La programmation par contraintes** : la suite naturelle est la [Partie 2 (CSP)](../Part2-CSP/README.md), qui réutilise le backtracking et les heuristiques de cette partie pour propager des contraintes plutôt que d'énumérer — la réduction de l'espace de recherche y devient systématique plutôt qu'heuristique.
 - **Les applications** : les [notebooks d'application](../Part3-Cas-pratiques/README.md) (détection de contours, TSP, VRP, optimisation de portefeuille, hyperparameter tuning) mobilisent directement les métaheuristiques et la recherche locale vues ici sur des problèmes réels.
-- **Les ponts vers les autres séries** : les Dancing Links irriguent [Sudoku](../../Sudoku/README.md), Minimax et MCTS se prolongent dans [GameTheory](../../GameTheory/README.md) (OpenSpiel) puis [RL](../../RL/README.md) (politiques apprises), et les prédicats Z3 de Search-10 ouvrent sur [SymbolicAI](../../SymbolicAI/README.md). Reprendre un de ces ponts après avoir posé les fondations de la recherche donne aux primitives une nouvelle profondeur.
+- **Les ponts vers les autres séries** : les Dancing Links irriguent [Sudoku](../../Sudoku/README.md), Minimax et MCTS se prolongent dans [GameTheory](../../GameTheory/README.md) (OpenSpiel) puis [RL](../../ML/ApprentissageParRenforcement/README.md) (politiques apprises), et les prédicats Z3 de Search-10 ouvrent sur [SymbolicAI](../../SymbolicAI/README.md). Reprendre un de ces ponts après avoir posé les fondations de la recherche donne aux primitives une nouvelle profondeur.
 - **La série dans son ensemble** : le [sommaire Search](../README.md) cartographie les quatre parties et les applications — celle-ci est le socle commun.
 
 ### Le fil rouge
