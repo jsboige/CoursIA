@@ -1325,3 +1325,140 @@ class TestRequiredKeys15145:
         text = targets[0].read_text(encoding="utf-8")
         assert "CLAUDISH_PROXY_KEY=proxy-1234" in text
         assert "***1234" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- #
+# Topologie coffre : la reference est le coffre MyIA-Keys, plus master.env
+# --------------------------------------------------------------------------- #
+class TestVaultTopologyDrift:
+    """#17558 phase 6 : quand master.env est ABSENT, le coffre tient la
+    reference.
+
+    Le conseil de remediation etait FAUX dans cette topologie :
+    ``render_envs.py`` sans ``--check`` sort 1 ("master.env absent"), et le
+    seul remede possible (``--bootstrap``) recreait un master.env par
+    machine -- la topologie que cette phase retire -- en important des
+    valeurs eparses au lieu de celles du coffre. Mesure du 22/12 sur ai-01 :
+    la reference coffre pour ``VLLM_API_KEY`` etait REFUSEE (401) par le
+    service, la valeur portee par le .env etait ACCEPTEE -- un resync
+    aveugle aurait casse les neuf carnets GenAI qui lisent cette cle.
+    """
+
+    def _vault_setup(self, tmp_path, monkeypatch, env_body):
+        monkeypatch.setattr(render_envs, "MASTER_ENV", tmp_path / "absent.env")
+        target = tmp_path / "notebooks" / ".env"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(env_body, encoding="utf-8")
+        monkeypatch.setattr(render_envs, "TARGET_ENVS", [target])
+        monkeypatch.setattr(render_envs, "SECRET_KEYS", frozenset({"HF_TOKEN"}))
+        monkeypatch.setattr(render_envs, "_vault_values",
+                            lambda: ({"HF_TOKEN": "valeur-du-coffre"}, None))
+        label = render_envs.env_label(target)
+        monkeypatch.setattr(render_envs, "REQUIRED_KEYS",
+                            {label: frozenset({"HF_TOKEN"})})
+        return target
+
+    def test_le_conseil_resync_est_absent_en_topologie_coffre(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        target = self._vault_setup(tmp_path, monkeypatch,
+                                   "HF_TOKEN=valeur-en-service\n")
+        assert render_envs.sync(check_only=True) == 1
+        out = capsys.readouterr().out
+        assert "to resync" not in out
+        assert "--bootstrap` n'est PAS le remede" in out
+        assert "coffre reference" in out
+        # aucune ecriture : --check ne touche pas la cible
+        assert target.read_text(encoding="utf-8") == "HF_TOKEN=valeur-en-service\n"
+
+    def test_la_derive_sur_une_cle_requise_est_nommee(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        self._vault_setup(tmp_path, monkeypatch, "HF_TOKEN=valeur-en-service\n")
+        assert render_envs.sync(check_only=True) == 1
+        out = capsys.readouterr().out
+        assert "Derive sur une cle REQUISE" in out
+        assert "HF_TOKEN" in out
+        assert "a valider cote service" in out
+
+    def test_le_conseil_resync_reste_present_en_topologie_master(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Controle de non-regression : la topologie master.env garde son
+        conseil de resync (le resync y est possible)."""
+        master = tmp_path / "master.env"
+        master.write_text("HF_TOKEN=valeur-du-master\n", encoding="utf-8")
+        target = tmp_path / "notebooks" / ".env"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("HF_TOKEN=valeur-en-service\n", encoding="utf-8")
+        monkeypatch.setattr(render_envs, "MASTER_ENV", master)
+        monkeypatch.setattr(render_envs, "TARGET_ENVS", [target])
+        monkeypatch.setattr(render_envs, "SECRET_KEYS", frozenset({"HF_TOKEN"}))
+        assert render_envs.sync(check_only=True) == 1
+        out = capsys.readouterr().out
+        assert "to resync" in out
+        assert "differ from master" in out
+
+    def test_le_conseil_de_derive_en_topologie_coffre_donne_les_deux_suites(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """#17558 (reserve du 22/12) : la derive ne dit pas quelle valeur est
+        la bonne. Le conseil ne tranche plus a la place du proprietaire : il
+        demande de tester LES DEUX valeurs cote service, puis donne les
+        deux suites -- coffre refuse -> corriger le coffre ; .env refuse ->
+        mettre le .env a jour sans toucher au coffre.
+
+        Rejoue apres une rotation ou le coffre est juste et le .env local
+        perime : l'ancien conseil (« Corriger l'entree du coffre ») aurait
+        fait ecrire l'ancienne valeur dans le coffre partage.
+        """
+        self._vault_setup(tmp_path, monkeypatch, "HF_TOKEN=valeur-en-service\n")
+        assert render_envs.sync(check_only=True) == 1
+        out = capsys.readouterr().out
+        assert "Corriger l'entree du coffre" not in out
+        assert "tester LES DEUX valeurs cote service" in out
+        assert "REFUSE la valeur du coffre" in out
+        assert "REFUSE la valeur du .env local" in out
+        assert "NE PAS toucher au coffre" in out
+
+    def test_le_conseil_des_cles_requises_manquantes_suit_la_topologie(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """#17558 (remarque du 22/12) : « run sync without --check » et
+        « master.env edit » ne s'appliquent pas en topologie coffre -- le
+        .env y est une projection de la reference."""
+        target = tmp_path / "notebooks" / ".env"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        monkeypatch.setattr(render_envs, "MASTER_ENV", tmp_path / "absent.env")
+        monkeypatch.setattr(render_envs, "TARGET_ENVS", [target])
+        monkeypatch.setattr(render_envs, "SECRET_KEYS", frozenset({"HF_TOKEN"}))
+        monkeypatch.setattr(render_envs, "_vault_values",
+                            lambda: ({"HF_TOKEN": "valeur-du-coffre"}, None))
+        label = render_envs.env_label(target)
+        monkeypatch.setattr(render_envs, "REQUIRED_KEYS",
+                            {label: frozenset({"HF_TOKEN"})})
+        render_envs.sync(check_only=True)
+        out = capsys.readouterr().out
+        assert "run sync without --check" not in out
+        assert "master.env edit" not in out
+        assert "reference du coffre" in out
+
+    def test_le_conseil_des_cles_requises_manquantes_garde_le_resync_en_master(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Controle de non-regression : en topologie master.env, le resync
+        existe -- le conseil doit y rester."""
+        master = tmp_path / "master.env"
+        master.write_text("HF_TOKEN=valeur-du-master\n", encoding="utf-8")
+        target = tmp_path / "notebooks" / ".env"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        monkeypatch.setattr(render_envs, "MASTER_ENV", master)
+        monkeypatch.setattr(render_envs, "TARGET_ENVS", [target])
+        monkeypatch.setattr(render_envs, "SECRET_KEYS", frozenset({"HF_TOKEN"}))
+        label = render_envs.env_label(target)
+        monkeypatch.setattr(render_envs, "REQUIRED_KEYS",
+                            {label: frozenset({"HF_TOKEN"})})
+        render_envs.sync(check_only=True)
+        out = capsys.readouterr().out
+        assert "run sync without --check" in out
+        assert "master.env edit" in out

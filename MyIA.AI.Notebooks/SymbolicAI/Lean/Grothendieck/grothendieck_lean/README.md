@@ -240,7 +240,7 @@ autant.*
 ## Build & état
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` (cf. `lean-toolchain` du lake ; migration v4.32.1 → v4.33.0 survenue post-#11294, attestée par `git log -- lean-toolchain`)
-- **Build** : `lake build` (WSL requis). La cible défaut (`globs := #[`Grothendieck.*]` du `lakefile.lean`) compile **tous** les modules FR et `_en` (1 umbrella + les leaf FR, plus les modules `_en` ; les comptes exacts sont mesurés par `git ls-tree -r HEAD`). Dernier build vérifié sur la branche de cette PR : `lake build Grothendieck` SUCCESS local (cf. §Validation du body PR — preuve jointe). Le compte disque (leaf FR, leaf `_en`, umbrella) est mesuré par le checker anti-récidive `scripts/lean/check_grothendieck_readme.py` (sortie JSON, exit code non-zéro sur dérive).
+- **Build** : `lake build` (sous Windows : dans WSL). La cible défaut (`globs := #[`Grothendieck.*]` du `lakefile.lean`) compile **tous** les modules FR et `_en` (1 umbrella + les leaf FR, plus les modules `_en` ; les comptes exacts sont mesurés par `git ls-tree -r HEAD`). Dernier build vérifié sur la branche de cette PR : `lake build Grothendieck` SUCCESS local (cf. §Validation du body PR — preuve jointe). Le compte disque (leaf FR, leaf `_en`, umbrella) est mesuré par le checker anti-récidive `scripts/lean/check_grothendieck_readme.py` (sortie JSON, exit code non-zéro sur dérive).
 - **Preuves** : **0 `sorry`, 0 axiome ajouté** — tous les modules sont complets à la création. (Un `grep sorry` naïf matche des mentions en prose dans les docstrings bilingues, notamment deux dans `ExceptionalDirect.lean` ; la CI compte en mode `real` — après strip des commentaires — et vaut 0.)
 - **Dépendances** : Mathlib 4 (via `lakefile.lean`)
 

@@ -7,10 +7,10 @@ import Sudoku.Singles
 /-!
 # Sudoku.Rectangles — le rectangle d'unicité
 
-Tranche T5h de #31021, issue fille #31896 — premier pas : `unique_rectangle` type 1
-(le type canonique) ; les types 2-6, `hidden_rectangle` et `avoidable_rectangle`
-(qui exige l'unicité de l'état **initial**, pas de l'état courant) suivent dans le
-même module.
+Tranche T5h de #31021, issue fille #31896 — `unique_rectangle` type 1 (le type
+canonique), `hidden_rectangle` et `avoidable_rectangle` type 1 (qui exige l'unicité
+de l'état **initial**, pas de l'état courant) sont formalisés ici. Les types 2-6
+suivent dans le même module.
 
 Trois coins libres n'ont que deux candidats communs. Si le quatrième prenait
 l'une de ces valeurs, l'échange sur les quatre coins donnerait une seconde
@@ -130,11 +130,12 @@ private theorem rectangleSwap_involutive [DecidableEq V] {a b : V} (hab : a ≠ 
     s'en servent toutes — le type 1, mais aussi le rectangle d'unicité caché, dont
     les prémisses sont différentes sans que l'argument d'échange change. -/
 theorem RectangleGeometry.exists_swapped [DecidableEq ι] [DecidableEq V]
-    {scopes : Scopes ι} {st : State ι V} (G : RectangleGeometry scopes) (a b : V) (hab : a ≠ b)
-    (σ : Solution ι V) (hσ : State.Compatible scopes st σ)
-    (hfree : ∀ x ∈ rectangleCorners G.corner, st x = none)
+    {scopes : Scopes ι} {initial current : State ι V} (G : RectangleGeometry scopes)
+    (a b : V) (hab : a ≠ b) (σ : Solution ι V)
+    (hσ : State.Compatible scopes current σ) (hext : State.Extends initial current)
+    (hfree : ∀ x ∈ rectangleCorners G.corner, initial x = none)
     (hvals : ∀ x ∈ rectangleCorners G.corner, σ x = a ∨ σ x = b) :
-    ∃ τ, State.Compatible scopes st τ ∧ τ ≠ σ := by
+    ∃ τ, State.Compatible scopes initial τ ∧ τ ≠ σ := by
   let corners := rectangleCorners G.corner
   let τ : Solution ι V := fun x =>
     if x ∈ corners then rectangleSwap a b (σ x) else σ x
@@ -168,7 +169,7 @@ theorem RectangleGeometry.exists_swapped [DecidableEq ι] [DecidableEq V]
     by_cases hx : x ∈ corners
     · rw [hfree x hx] at hv
       cases hv
-    · simpa only [τ, if_neg hx] using hσ.2 x v hv
+    · simpa only [τ, if_neg hx] using hσ.2 x v (hext x v hv)
   · intro heq
     have hmem : G.corner 3 ∈ corners := by simp [corners, rectangleCorners]
     have h := congrArg (fun f : Solution ι V => f (G.corner 3)) heq
@@ -186,7 +187,8 @@ theorem UniqueRectangle.exists_swapped [DecidableEq ι] [DecidableEq V]
     (σ : Solution ι V) (hσ : State.Compatible scopes st σ)
     (hvals : ∀ x ∈ rectangleCorners R.geometry.corner, σ x = R.a ∨ σ x = R.b) :
     ∃ τ, State.Compatible scopes st τ ∧ τ ≠ σ :=
-  RectangleGeometry.exists_swapped R.geometry R.a R.b R.values_ne σ hσ R.free hvals
+  RectangleGeometry.exists_swapped R.geometry R.a R.b R.values_ne σ hσ
+    (fun _ _ h => h) R.free hvals
 
 /-- **Type 1.** Sous l'hypothèse d'unicité, le quatrième coin ne prend aucune des
     deux valeurs partagées. Appliquer le théorème une fois par valeur. -/
@@ -685,7 +687,7 @@ theorem hidden_rectangle_elim_justified [DecidableEq ι] [DecidableEq V] [Fintyp
     · exact Or.inl hσ2
     · exact Or.inr hval'
   obtain ⟨τ, hτ, hne⟩ :=
-    R.geometry.exists_swapped R.a R.b R.values_ne σ hstate R.free hvals
+    R.geometry.exists_swapped R.a R.b R.values_ne σ hstate (fun _ _ h => h) R.free hvals
   obtain ⟨σ₀, _, hunique⟩ := State.hasUniqueSolution_iff.mp hUniq
   exact hne ((hunique τ hτ).trans (hunique σ hstate).symm)
 
@@ -1027,5 +1029,172 @@ theorem counterexample_hidden_rectangle_without_uniqueness :
       hiddenRectangleCounterSolutionOne).mpr (Or.inr rfl)
     exact hf hiddenRectangleCounterSolutionOne
       ((compatible_candidateBoard_iff _ _ _).mpr hσ) rfl
+
+/-- Prémisses du rectangle évitable de type 1. Les quatre coins sont libres dans
+    l'état initial, mais trois sont déjà résolus dans l'état courant : le coin `0`
+    porte `b`, les coins `1` et `2` portent `a`, et la cible `3` est vide. -/
+structure AvoidableRectangle [DecidableEq ι] (scopes : Scopes ι)
+    (initial current : State ι V) where
+  /-- Géométrie du rectangle à deux blocs. -/
+  geometry : RectangleGeometry scopes
+  /-- Première valeur du motif. -/
+  a : V
+  /-- Seconde valeur du motif, à éliminer en cible. -/
+  b : V
+  /-- Les deux valeurs sont distinctes. -/
+  values_ne : a ≠ b
+  /-- L'état courant prolonge l'état initial. -/
+  current_extends_initial : State.Extends initial current
+  /-- Aucun coin n'est un indice initial. -/
+  initial_free : ∀ x ∈ rectangleCorners geometry.corner, initial x = none
+  /-- Le coin `0` porte la seconde valeur. -/
+  corner0 : current (geometry.corner 0) = some b
+  /-- Le coin `1` porte la première valeur. -/
+  corner1 : current (geometry.corner 1) = some a
+  /-- Le coin opposé `2` porte la même valeur. -/
+  corner2 : current (geometry.corner 2) = some a
+  /-- La seconde valeur reste candidate à la cible vide `3`. -/
+  target_candidate : State.Candidate scopes current (geometry.corner 3) b
+
+/-- **Rectangle évitable type 1.** L'unicité de l'état initial interdit `b` dans
+    la cible : si elle prenait cette valeur, les quatre coins formeraient le motif
+    mortel, et l'échange produirait une seconde solution de l'état initial. -/
+theorem avoidable_rectangle_elim_justified [DecidableEq ι] [DecidableEq V]
+    {scopes : Scopes ι} {initial current : State ι V}
+    (R : AvoidableRectangle scopes initial current)
+    (hUniq : State.HasUniqueSolution scopes initial) :
+    Justified scopes (candidateBoard scopes current)
+      (Effect.elim (R.geometry.corner 3) R.b) := by
+  apply Justified.elim
+  intro σ hσ hval
+  have hstate : State.Compatible scopes current σ := hσ.1
+  have h0 : σ (R.geometry.corner 0) = R.b := hstate.2 _ R.b R.corner0
+  have h1 : σ (R.geometry.corner 1) = R.a := hstate.2 _ R.a R.corner1
+  have h2 : σ (R.geometry.corner 2) = R.a := hstate.2 _ R.a R.corner2
+  have hvals : ∀ x ∈ rectangleCorners R.geometry.corner,
+      σ x = R.a ∨ σ x = R.b := by
+    intro x hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl
+    · exact Or.inr h0
+    · exact Or.inl h1
+    · exact Or.inl h2
+    · exact Or.inr hval
+  obtain ⟨τ, hτ, hne⟩ := R.geometry.exists_swapped R.a R.b R.values_ne σ hstate
+    R.current_extends_initial R.initial_free hvals
+  obtain ⟨σ₀, _, hunique⟩ := State.hasUniqueSolution_iff.mp hUniq
+  exact hne ((hunique τ hτ).trans (hunique σ (State.compatible_of_extends R.current_extends_initial hstate)).symm)
+
+/-- Une élimination évitable justifiée préserve exactement les solutions compatibles
+    avec l'état courant. -/
+theorem avoidable_rectangle_preserves [DecidableEq ι] [DecidableEq V]
+    [Fintype ι] [Fintype V] {scopes : Scopes ι} {initial current : State ι V}
+    (R : AvoidableRectangle scopes initial current)
+    (hUniq : State.HasUniqueSolution scopes initial) :
+    Board.CompatibleSolutions scopes
+      (Effect.apply (candidateBoard scopes current)
+        (Effect.elim (R.geometry.corner 3) R.b))
+      = Board.CompatibleSolutions scopes (candidateBoard scopes current) :=
+  justified_preserves (avoidable_rectangle_elim_justified R hUniq)
+
+/-! ## Témoin évitable et contre-témoin
+
+Le témoin reprend le modèle fini du rectangle d'unicité : l'état initial a une
+solution unique, tandis que trois coins sont résolus dans l'état courant. La cible
+vaut `2` dans l'unique solution, mais `0` reste un candidat et est éliminé.
+-/
+
+def avoidableRectangleCurrentState : State (Fin 8) (Fin 3) := fun x =>
+  if x = 0 then some 0 else if x = 1 then some 1 else if x = 2 then some 1
+    else rectangleExampleState 2 x
+
+local instance avoidableRectangleCandidateDecidable (st : State (Fin 8) (Fin 3))
+    (x : Fin 8) (v : Fin 3) :
+    Decidable (State.Candidate rectangleExampleScopes st x v) := by
+  unfold State.Candidate
+  infer_instance
+
+def avoidableRectangleWitness :
+    AvoidableRectangle rectangleExampleScopes (rectangleExampleState 2)
+      avoidableRectangleCurrentState where
+  geometry := rectangleExampleGeometry
+  a := 1
+  b := 0
+  values_ne := by decide
+  current_extends_initial := by
+    intro x v hx
+    by_cases h0 : x = 0
+    · subst x
+      simp [rectangleExampleState] at hx
+    · by_cases h1 : x = 1
+      · subst x
+        simp [rectangleExampleState] at hx
+      · by_cases h2 : x = 2
+        · subst x
+          simp [rectangleExampleState] at hx
+        · simpa [avoidableRectangleCurrentState, h0, h1, h2] using hx
+  initial_free := by
+    intro x hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with h | h | h | h <;> subst x <;>
+      simp [rectangleExampleState, rectangleExampleGeometry, rectangleExampleCorner]
+  corner0 := by rfl
+  corner1 := by rfl
+  corner2 := by rfl
+  target_candidate := by decide
+
+theorem avoidable_rectangle_witness_fires :
+    Justified rectangleExampleScopes (candidateBoard rectangleExampleScopes avoidableRectangleCurrentState)
+      (Effect.elim 3 0) :=
+  avoidable_rectangle_elim_justified avoidableRectangleWitness rectangleWitness_unique
+
+def avoidableRectangleCounterState : State (Fin 8) (Fin 3) := fun x =>
+  if x = 0 then some 1 else if x = 1 then some 0 else if x = 2 then some 0
+    else rectangleExampleState 0 x
+
+def avoidableRectangleCounterexample :
+    AvoidableRectangle rectangleExampleScopes (rectangleExampleState 0)
+      avoidableRectangleCounterState where
+  geometry := rectangleExampleGeometry
+  a := 0
+  b := 1
+  values_ne := by decide
+  current_extends_initial := by
+    intro x v hx
+    by_cases h0 : x = 0
+    · subst x
+      simp [rectangleExampleState] at hx
+    · by_cases h1 : x = 1
+      · subst x
+        simp [rectangleExampleState] at hx
+      · by_cases h2 : x = 2
+        · subst x
+          simp [rectangleExampleState] at hx
+        · simpa [avoidableRectangleCounterState, h0, h1, h2] using hx
+  initial_free := by
+    intro x hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with h | h | h | h <;> subst x <;>
+      simp [rectangleExampleState, rectangleExampleGeometry, rectangleExampleCorner]
+  corner0 := by rfl
+  corner1 := by rfl
+  corner2 := by rfl
+  target_candidate := by decide
+
+theorem avoidable_rectangle_counterexample_not_justified :
+    ¬ Justified rectangleExampleScopes (candidateBoard rectangleExampleScopes avoidableRectangleCounterState)
+      (Effect.elim 3 1) := by
+  intro h
+  cases h with
+  | elim hElim =>
+      have hstate : State.Compatible rectangleExampleScopes avoidableRectangleCounterState
+          rectangleSolutionOne := by
+        constructor
+        · exact ((rectangle_exactly_two_solutions.2 rectangleSolutionOne).mpr (Or.inr rfl)).1
+        · intro x v hx
+          fin_cases x <;> simp_all [avoidableRectangleCounterState, rectangleExampleState,
+            rectangleSolutionOne, rectangleExampleSolution]
+      exact hElim rectangleSolutionOne
+        ((compatible_candidateBoard_iff _ _ _).mpr hstate) rfl
 
 end Sudoku

@@ -182,6 +182,9 @@ def win_to_wsl(win_path: Path) -> str:
             f"{win_path!r}"
         )
     p = Path(win_path).resolve()
+    if is_native_platform():
+        # Pas de montage WSL ici : le chemin POSIX est deja le bon.
+        return p.as_posix()
     drive_letter = p.drive
 
     if not drive_letter or len(drive_letter) < 2:

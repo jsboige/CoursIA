@@ -20,10 +20,13 @@ l'allowlist (une entree sans motif ecrit est refusee).
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -591,7 +594,31 @@ def test_allowlist_suppresses_the_finding_for_the_named_notebook(tmp_path):
 # --------------------------------------------------------------------------
 # Recensement
 # --------------------------------------------------------------------------
-def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path):
+@pytest.fixture(scope="module")
+def recensement_livre():
+    """Recensement unique du corpus livre, partage par ses lecteurs.
+
+    Le CLI est execute une fois avec ses arguments d'origine. La fonction
+    relle reste celle de l'organe ; l'enrobage transparent capture seulement
+    son rapport pour eviter quatre nouveaux parcours du corpus.
+    """
+    original = clv.run_census
+    capturé = {}
+
+    def capturer(repo_root, manifest):
+        rapport = original(repo_root, manifest)
+        capturé["rapport"] = rapport
+        return rapport
+
+    sortie = io.StringIO()
+    with mock.patch.object(clv, "run_census", capturer), \
+            contextlib.redirect_stdout(sortie), \
+            contextlib.redirect_stderr(io.StringIO()):
+        rc = clv.main(["--census", "--repo-root", str(REPO_ROOT)])
+    return rc, capturé["rapport"]
+
+
+def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path, recensement_livre):
     """Le recensement range chaque version epinglee sous son classement.
 
     Deux invariants distincts, donc deux assertions distinctes.
@@ -612,7 +639,7 @@ def test_census_returns_rc_zero_and_reports_the_dispersion(tmp_path):
     cours d'une bibliotheque.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
-    report = clv.run_census(REPO_ROOT, manifest)
+    _rc, report = recensement_livre
     assert report["mode"] == "census"
     assert not report["errors"]
     # Le manifeste livre ne declare que des divergences reellement presentes.
@@ -721,8 +748,8 @@ def test_le_recensement_ne_classe_pas_un_ecart_justifie_comme_a_converger(
     assert _liste_a_converger(manifest, "CsvHelper") == []
 
 
-def test_census_cli_exits_zero():
-    assert clv.main(["--census", "--repo-root", str(REPO_ROOT)]) == 0
+def test_census_cli_exits_zero(recensement_livre):
+    assert recensement_livre[0] == 0
 
 
 def test_le_recensement_nomme_un_carnet_illisible(tmp_path, monkeypatch):
@@ -743,7 +770,9 @@ def test_le_recensement_nomme_un_carnet_illisible(tmp_path, monkeypatch):
     assert "Carnets illisibles" in rendered
 
 
-def test_divergence_declaree_pour_une_version_absente_est_signalee(tmp_path):
+def test_divergence_declaree_pour_une_version_absente_est_signalee(
+    tmp_path, recensement_livre
+):
     """Point 9 -- un fantome declare se lit comme un ecart reel.
 
     Cas fondeur : le manifeste livrait « dotNetRDF 3.2.0 » au classement,
@@ -785,7 +814,7 @@ def test_divergence_declaree_pour_une_version_absente_est_signalee(tmp_path):
     assert "Divergences declarees mais absentes" in clv.render_census(report)
 
     # Et le carnet livre ne porte plus de fantome.
-    shipped = clv.run_census(REPO_ROOT, clv.load_manifest(MANIFEST_PATH))
+    _rc, shipped = recensement_livre
     assert shipped["phantom_divergences"] == []
 
 
@@ -1269,7 +1298,7 @@ def test_un_epinglage_pip_est_releve_et_compare_a_la_canonique():
     assert findings == [], "le pin pip est a la version canonique"
 
 
-def test_le_pin_pip_du_corpus_est_vraiment_relu():
+def test_le_pin_pip_du_corpus_est_vraiment_relu(recensement_livre):
     """Etat honnete du corpus pip apres #23104.
 
     Avant #23104 l'organe ne lisait que les cellules code : il rendait un
@@ -1280,7 +1309,7 @@ def test_le_pin_pip_du_corpus_est_vraiment_relu():
     declarations flottantes.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
-    report = clv.run_census(REPO_ROOT, manifest)
+    _rc, report = recensement_livre
     pip_libs = [
         lib for lib in report["libraries"] if lib["ecosystem"] == "pip"
     ]
@@ -1519,11 +1548,10 @@ def test_la_sortie_json_annonce_le_mode_etat_en_mode_chemins_explicites(
     assert payload["checked"] == 1
 
 
-def test_le_recensement_compte_les_epinglages_flottants():
+def test_le_recensement_compte_les_epinglages_flottants(recensement_livre):
     """Point 8 : le recensement expose les pins flottants (ils ne sont pas
     « aucune version pour cette bibliotheque »)."""
-    manifest = clv.load_manifest(MANIFEST_PATH)
-    report = clv.run_census(REPO_ROOT, manifest)
+    _rc, report = recensement_livre
     by_library = {lib["library"]: lib for lib in report["libraries"]}
     assert by_library["Google.OrTools"]["floating_notebooks"], (
         "le corpus contient des epinglages OrTools sans version"

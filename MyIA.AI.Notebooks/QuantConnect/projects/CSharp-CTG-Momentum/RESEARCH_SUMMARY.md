@@ -39,7 +39,7 @@
 |--------|---------|--------|------|-------|------|
 | Proxy Python (script `research_robustness_simple.py`) | données 2015-01-02 → 2025-12-31, série 2015-01-08 → 2025-12-18 | 0,727 | 13,46 % | 25,94 % | indicateurs des classes C#, 30 grandes capitalisations, sans frais |
 | SPY sur la même série hebdomadaire | idem | 0,876 | 13,46 % | 28,64 % | référence calculée par le script |
-| Proxy Python (carnet `research_robustness.ipynb`) | données 2015-01-02 → 2025-12-31, série 2015-01-08 → 2025-12-18 | 1,106 | 25,33 % | 29,93 % | 30 grandes capitalisations, sans frais |
+| Proxy Python (carnet `QCProjet-01-Research-Robustness-Python.ipynb`) | données 2015-01-02 → 2025-12-31, série 2015-01-08 → 2025-12-18 | 1,106 | 25,33 % | 29,93 % | 30 grandes capitalisations, sans frais |
 | Backtest C# QC Cloud, univers OEF | 2015-01-01 → 2025-12-31 | **0,438** | **14,0 %** | **42,4 %** | S&P 100, frais IB, 888 ordres |
 
 Le Sharpe du script et celui du carnet sont calculés sur des rendements hebdomadaires sans taux sans risque ; celui de QC en retranche un.
@@ -70,7 +70,7 @@ Le proxy tient en moyenne 1,9 position (au plus 3) : avec la règle de taille de
 
 Les frais IB du backtest C# pèsent environ 2,5 % du capital initial sur onze ans : ils n'expliquent pas l'écart à eux seuls. Identifiants des backtests et sous-périodes : section « Retest QC500 » du README.
 
-**Mesures du carnet `research_robustness.ipynb`** : ré-exécuté sur la fenêtre figée (données yfinance du 2015-01-02 au 2025-12-31 ; la série de rendements du proxy court du 2015-01-08 au 2025-12-18, bornes effectives imprimées par le carnet), il donne : CAGR 25,33 %, Sharpe 1,106, drawdown max 29,93 %, 1,9 position en moyenne ; 12 semestres positifs sur 18 (2017-2025), Sharpe moyen par semestre 0,86. Les tableaux des sections suivantes viennent du script (`research_results.txt`), pas du carnet.
+**Mesures du carnet `QCProjet-01-Research-Robustness-Python.ipynb`** : ré-exécuté sur la fenêtre figée (données yfinance du 2015-01-02 au 2025-12-31 ; la série de rendements du proxy court du 2015-01-08 au 2025-12-18, bornes effectives imprimées par le carnet), il donne : CAGR 25,33 %, Sharpe 1,106, drawdown max 29,93 %, 1,9 position en moyenne ; 12 semestres positifs sur 18 (2017-2025), Sharpe moyen par semestre 0,86. Les tableaux des sections suivantes viennent du script (`research_results.txt`), pas du carnet.
 
 ---
 
@@ -235,7 +235,7 @@ Les paramètres de `Main.cs` (SMA 200, pente sur 90 séances, gap 15 %, risque 1
 - `research_robustness_simple.py`: Script Python standalone (yfinance), indicateurs des classes C#, fenêtre figée 2015-2025
 - `research_results.txt`: Output complet du backtest
 - `RESEARCH_SUMMARY.md`: Ce document
-- `research_robustness.ipynb`: Notebook Jupyter exécuté (yfinance, données 2015-01-02 → 2025-12-31, série du proxy 2015-01-08 → 2025-12-18)
+- `QCProjet-01-Research-Robustness-Python.ipynb`: Notebook Jupyter exécuté (yfinance, données 2015-01-02 → 2025-12-31, série du proxy 2015-01-08 → 2025-12-18)
 
 ---
 
