@@ -80,7 +80,6 @@ layout: cover
 - Ce deck donne le **parcours** ; le détail est dans les 51 carnets
 
 ---
-
 layout: section
 ---
 
@@ -97,7 +96,7 @@ flowchart LR
     S["Signal<br/>échantillonné à 44,1 kHz"] --> F["Fenêtrage<br/>2048 échantillons"]
     F --> W["Spectrogramme<br/>temps x fréquence"]
     W --> M["MFCC<br/>13 coefficients"]
-    M --> C["Caractères<br/>MFCC, deltas, delta-deltas"]
+    M --> C["Vecteur de coefficients<br/>MFCC, deltas, delta-deltas"]
 ```
 
 ## Ce que l'analyse du signal doit répondre
@@ -132,7 +131,6 @@ flowchart LR
 > **Notebooks** : `Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` (TTS cloud) · `Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` (STT cloud) · `Audio-01-4-Whisper-Local-Python.ipynb` (STT local)
 
 ---
-
 layout: section
 ---
 
@@ -164,7 +162,7 @@ layout: section
 
 ## Erreur classique à éviter
 
-Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du texte plausible. La parade est en amont (normaliser le volume, couper les silences avec `pydub`, cf. 01-3) et en paramètre (`condition_on_previous_text=False`).
+Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du texte plausible. La parade est en amont (normaliser le volume, couper les silences avec `pydub`, cf. 01-3) et en paramètre (`condition_on_previous_text=False`, réglage du Whisper local présenté en 01-4).
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` — service `OpenAI API`, VRAM 0
 
@@ -172,7 +170,7 @@ Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du 
 
 # 01-4 — Whisper local : autonomie et lots
 
-- `large-v3-turbo` tourne **localement** pour ~10 Go de VRAM (~4 Go en `medium`)
+- `large-v3-turbo` tourne **localement** pour ~6 Go de VRAM (~5 Go en `medium`, ~10 Go en `large-v3`)
 - Le carnet traite le **batch** : transcrire un corpus entier, pas un fichier isolé
 - Le passage local/cloud change trois choses : le coût, la confidentialité, la latence
 
@@ -182,7 +180,7 @@ Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du 
 - Le débit doit rester stable sur un lot long
 - Le modèle doit être ajusté (fine-tuning) plutôt que prompted
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb` — local GPU, ~10 Go
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb` — local GPU, ~6 Go (`large-v3-turbo`)
 
 ---
 
@@ -194,7 +192,7 @@ Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du 
 
 ## Ce qu'on en retient
 
-Le choix d'un moteur n'est pas « le meilleur », c'est « le plus petit qui tienne dans ton budget » : Kokoro (2 Go) → Whisper `medium` (4 Go) → XTTS (6 Go) → MusicGen `large` (10 Go) → YuE2 (24 Go).
+Le choix d'un moteur n'est pas « le meilleur », c'est « le plus petit qui tienne dans ton budget » : Kokoro (2 Go) → Whisper `medium` (5 Go) → XTTS (6 Go) → MusicGen `large` (20 Go) → YuE2 (24 Go).
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb` — local GPU, ~2 Go
 
@@ -217,7 +215,6 @@ Les modèles audio saturent vite la VRAM : vider le cache entre deux cellules lo
 > **Notebooks** : 01-1, 01-5, 02-1, 02-2, 02-8, 04-13 — le comparatif de référence est tenu par 04-07
 
 ---
-
 layout: section
 ---
 
@@ -233,7 +230,7 @@ layout: section
 
 ## Ce que le carnet mesure
 
-Le texte ne suffit pas à décrire une intention : il faut l associer à une prosodie explicite, et c'est ce que les tags expressifs formalisent (cf. 02-8).
+Le texte ne suffit pas à décrire une intention : il faut l'associer à une prosodie explicite, et c'est ce que les tags expressifs formalisent (cf. 02-8).
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb` — local GPU, ~8 Go
 
@@ -263,7 +260,7 @@ Le texte ne suffit pas à décrire une intention : il faut l associer à une pro
 
 ## Tags et mesure
 
-Un tag ne se « ressent » pas, il se **mesure** : le carnet 04-10 mesure la prosodie produite (notes effectives par syllabe, recouvrement, motifs répétés) plutôt que de se fier à l'oreille.
+Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-08 ne rapporte que des grandeurs objectives : durée de synthèse et RTF (Fish S2 Pro quantifié, RTF 8,19 sur 5 échantillons ; Dia TTS local, RTF 3,66 sur 3 échantillons). La qualité perçue des tags est **documentée, pas mesurée**. La mesure de la prosodie fait l'objet du carnet 04-10 — et même là elle porte sur des signaux synthétiques, pas sur une voix générée.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb` — local GPU, 6 à 18 Go
 
@@ -271,15 +268,15 @@ Un tag ne se « ressent » pas, il se **mesure** : le carnet 04-10 mesure la pro
 
 # 02-03 — Générer de la musique : MusicGen
 
-- De la **musicienne** au chant : MusicGen (Meta) génère un morceau à partir d'une description
+- De la **musique** au chant : MusicGen (Meta) génère un morceau à partir d'une description
 - Modèle autoregressif sur des tokens audio compressés (codec EnCodec)
-- Le carnet compare les variantes (`small` ~4 Go, `large` ~10 Go) et le coût en temps de génération
+- Le carnet compare les variantes (`small` ~4 Go, `medium` ~10 Go, `large` ~20 Go) et le coût en temps de génération
 
 ## Ce que le carnet expose
 
 `MusicGen.generate(...)` renvoie de l'audio sans rien montrer du mécanisme. C'est précisément ce que le bloc 05 réécrit à la main (cf. IX).
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb` — local GPU, ~10 Go
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb` — local GPU, de ~4 Go (`small`) à ~20 Go (`large`)
 
 ---
 
@@ -311,7 +308,7 @@ Un tag ne se « ressent » pas, il se **mesure** : le carnet 04-10 mesure la pro
 
 ## Ce que la série assume
 
-Le carnet documente la contrainte d'installation et la façon de l contourner proprement (`--no-deps` + dépendances explicites, `xformers` obligatoire à l'import), plutôt que de masquer l'échec.
+Le carnet documente la contrainte d'installation et la façon de le contourner proprement (`--no-deps` + dépendances explicites, `xformers` obligatoire à l'import), plutôt que de masquer l'échec.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` — local GPU, ~6 Go
 
@@ -323,7 +320,7 @@ Le carnet documente la contrainte d'installation et la façon de l contourner pr
 - `midi-model` (SkyTNT) génère la partition ; `FluidSynth` la rend
 - Le carnet montre pourquoi la génération symbolique est plus petite et plus contrôlable qu'une génération de waveforms
 
-## Deux-PS (la piste ≠ le rendu)
+## Deux phases (la piste ≠ le rendu)
 
 Une piste MIDI ne contient aucun son : elle contient des notes, des durées, des vélocités. Le rendu (FluidSynth, puis un vocodeur) est une étape séparée — la même séparation qui structure la série.
 
@@ -334,7 +331,8 @@ Une piste MIDI ne contient aucun son : elle contient des notes, des durées, des
 # 02-07 — Chanson complète : YuE2
 
 - Générer une chanson **complète** : zero-shot, reprise (cover), édition agentique
-- YuE2-3B est le plus gros modèle de la série audio : ~24 Go de VRAM, routé sur une machine Linux dédiée
+- Le carnet exige **24 Go de VRAM** en BF16 sous Linux (pic mesuré ~11,2 GiB sur RTX 4090) : le routage est documenté, pas subi
+- Ce n'est **pas** le plus gros modèle de la série : Qwen3-Omni-30B-A3B (02-15) expose 17,85 Md de paramètres après quantification NF4 et pèse 65,68 Gio en `bfloat16`, là où YuE2-3B en expose 3,59 Md
 - Le carnet montre l'édition *agentique* : un LLM qui modifie un morceau déjà généré
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb` — GPU 24 Go (routage Linux)
@@ -383,7 +381,6 @@ flowchart LR
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb` — service `tts-api.myia.io`
 
 ---
-
 layout: section
 ---
 
@@ -431,7 +428,6 @@ Comprendre un enregistrement n'est pas transcrire : c'est le traiter comme une e
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb` — local GPU 4 bits, ~17,6 Go
 
 ---
-
 layout: section
 ---
 
@@ -486,7 +482,7 @@ flowchart LR
 
 ## Ce que le carnet corrige
 
-Un TTS rapide enRTF peut rester insupportable si le TTFA est long : l'utilisateur attend le début, pas la fin.
+Un TTS rapide en RTF peut rester insupportable si le TTFA est long : l'utilisateur attend le début, pas la fin.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb` — local (Kokoro ONNX), CPU
 
@@ -501,7 +497,6 @@ Un TTS rapide enRTF peut rester insupportable si le TTFA est long : l'utilisateu
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb` — local (CPU)
 
 ---
-
 layout: section
 ---
 
@@ -553,12 +548,11 @@ layout: section
 
 - Écrire de la musique **en direct** : `Strudel.cc` pour l'exécution, un LLM pour la proposition
 - Latence interactive : la boucle doit rester jouable, donc few-shot court, sortie contrainte, rejeu immédiat
-- Le carnet montre le régime=live coding : le code est la partition, et il est modifié sous les yeux du public
+- Le carnet montre le régime « live coding » : le code est la partition, et il est modifié sous les yeux du public
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb` — service `OpenAI API`, VRAM 0
 
 ---
-
 layout: section
 ---
 
@@ -599,22 +593,23 @@ Le pipeline est **ordonné** : chaque étape consomme la précédente. Le carnet
 
 - Le casting est une **affectation** : chaque personnage reçoit une voix, cohérente d'un bout à l'autre de l'ouvrage
 - Contrainte : la palette de voix disponible est limitée (Kokoro en a quelques-unes) — le casting arbitre entre contrainte de production et intention de jeu
-- L'audiobook compel le narrateur et les personnages à coexister sur la même piste
+- L'audiobook **contraint** le narrateur et les personnages à coexister sur la même piste
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb` — service `OpenAI API`, VRAM 0
 
 ---
 
-# 04-10 — Annotation prosodique
+# 04-10 — Annotation prosodique et mesure
 
 - Produire les **tags prosodiques** que le TTS expressif consommera (FishAudio S2-Pro)
-- Le carnet va plus loin que la génération : il **mesure** la prosodie obtenue, par partition syllabique — notes effectives, recouvrement sur les trois premières, motifs répétés, avec un seuil de 60 syllabes pour statuer (bourdon ou mélodie)
+- Le carnet va plus loin que l'annotation : il **mesure** la prosodie par partition syllabique — notes effectives, fraction des syllabes sur les trois notes les plus fréquentes, motifs de trois notes répétés, avec un seuil d'abstention à 60 syllabes (en dessous, l'instrument s'abstient plutôt que de rendre un zéro qui se lirait « propre »)
+- **Portée de la mesure** : toutes les démonstrations du carnet tournent sur des **signaux synthétiques au grain syllabique**, construits par l'instrument lui-même. L'effet des annotations sur une voix TTS réelle n'y est pas encore mesuré : c'est une démonstration, pas un instrument appliqué à un signal réel
 
 ## Mesurer ce qu'un tag promet
 
 Un tag est une promesse ; la mesure la confronte au signal. C'est la même exigence que pour les métriques de séparation (04-20) et de transcription (04-18).
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb` — service `OpenAI API` + local
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb` — FishAudio via OpenRouter ou serveur local, `faster-whisper` (CPU)
 
 ---
 
@@ -650,18 +645,17 @@ Un tag est une promesse ; la mesure la confronte au signal. C'est la même exige
 
 # 04-13 — Audiobook agentique : 8 phases et 29 balises
 
-- Un pipeline audiobook **agentique** en 8 phases (P0 recherche narrative → P7 validation WER), chacune dans son module : recherche, clonage vocal, segmentation, contexte dramatique, annotation, TTS, contrôle
+- Un pipeline audiobook **agentique** en 8 phases (P0 recherche narrative → P7 validation WER), plus une phase P1,5 de catalogue des locuteurs, chacune dans un module dédié (recherche, clonage vocal, segmentation, contexte dramatique, annotation, TTS, compilation, contrôle WER)
 - Les **29 balises** de prosodie officielles de FishAudio S2-Pro (respiration, sons vocaux, rythme, style vocal, émotion) s'écrivent entre crochets ; max 3 par segment
 - La phase P7 **mesure** : Whisper large-v3-turbo retranscrit le TTS, le WER est comparé mot à mot au texte de référence, seuil de conformité 15 %
 
 ## Ce que la validation WER apporte
 
-Le retour mesuré est net : sur l'échantillon commité, **3 segments, WER moyen 36,90 %, 0 % de conformité** au seuil de 15 %. La cause est identifiée dans le carnet — une direction de jeu libre est vocalisée mot à mot au lieu d'être interprétée. Un tag hors liste n'est pas une nuance de style, c'est du texte parasite dans la piste.
+Le retour mesuré est net : sur l'échantillon commité, **3 segments, WER moyen 36,90 %, 0 % de conformité** au seuil de 15 %. Le carnet avance un mécanisme plausible — une direction de jeu libre vocalisée mot à mot — sans pouvoir l'attribuer quantitativement. Un tag hors liste n'est pas une nuance de style, c'est du texte parasite dans la piste.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb` — local GPU
 
 ---
-
 layout: section
 ---
 
@@ -692,7 +686,7 @@ Une métrique objective ne remplace pas le MOS : elle répond à une autre quest
 
 # 04-15 — Comprendre la musique : MERT2
 
-- Un modèle d'**embedding** audio-trained (375 Mo) qui produit un vecteur de représentation de 1024 dimensions
+- Un modèle d'**embedding** entraîné sur de l'audio (~2,5 Go de checkpoint, 632 M de paramètres en fp32) qui produit un vecteur de représentation de 1024 dimensions
 - Le carnet explore la structure de cet espace : ce qui est proche est-ce ce qui est de même genre ?
 - Outil de mesure objective, dans la lignée de 04-19 mais à l'opposé du MOS
 
@@ -700,7 +694,7 @@ Une métrique objective ne remplace pas le MOS : elle répond à une autre quest
 
 Un embedding audio sert de **descripteur** : pour classer, pour comparer, pour chercher dans un fonds. Il ne dit pas ce que la musique est — il dit à quoi elle ressemble.
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb` — ~1 Go
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb` — ~4 Go de VRAM (2,36 Go alloués mesurés)
 
 ---
 
@@ -717,7 +711,7 @@ Un embedding audio sert de **descripteur** : pour classer, pour comparer, pour c
 # 04-17 — MIR classique : le socle théorique
 
 - Music Information Retrieval : les descripteurs de base (tempo, tonalité, chroma, MFCC)
-- Ce que la **chroma** apporte : la structure harmonique, indépendamment de la hauteur absolue
+- Ce que la **chroma** apporte : l'énergie par classe de hauteur (12 classes), **indépendamment de l'octave** — un chromagramme se lit comme une partition réduite à douze lignes
 - Le carnet sert de référence : tout modèle appris se juge contre ces descripteurs classiques
 
 ## Pourquoi commencer par le classique
@@ -731,7 +725,7 @@ Un modèle appris n'est pas supérieur par défaut : il est supérieur **sur une
 # 04-18 — Transcription note à note : basic-pitch
 
 - Transformer un signal audio en **notes** (MIDI) : du son à la partition
-- L logarithme est plus court, le rate de transcription est mesuré : le carnet compare le résultat à la partition de référence, note à note
+- Le carnet compare le résultat à la partition de référence, note à note : le **taux de transcription** est mesuré
 - Complète la famille symbolique : 02-06 génère, 04-16 reconstruit, 04-18 transcrit
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb`
@@ -740,8 +734,9 @@ Un modèle appris n'est pas supérieur par défaut : il est supérieur **sur une
 
 # 04-20 — Séparation avancée et mesurée
 
-- Séparation de sources avec mesure : SDR (Signal-to-Distortion Ratio), SIR, SAR — l'**IS-SDR** comme métrique de référence (cf. 04-21)
-- Le carnet compare plusieurs méthodes sur le même mix et le même jeu de mesures
+- Séparation de sources avec mesure : le carnet calcule un **SDR par énergie** (forme `bss_eval`, 10·log10(‖t‖²/‖t − s_opt‖²), l'estimation projetée sur la référence) — il ne calcule **ni SIR ni SAR**
+- Il compare plusieurs méthodes sur le même mix et le même jeu de mesures, et publie une **cohérence de remix** (10·log10 du rapport RMS résiduel/mélange)
+- La métrique d'étalonnage, **SI-SDR**, est l'objet du carnet 04-21 (cf. ci-dessous)
 - Sans métrique, « la séparation marche » n'est pas une information
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb` — local GPU
@@ -750,7 +745,9 @@ Un modèle appris n'est pas supérieur par défaut : il est supérieur **sur une
 
 # 04-21 — Contre-épreuve de la métrique SI-SDR
 
-- L'IS-SDR est-il une métrique fiable ? Le carnet **teste la métrique** elle-même : on injecte des perturbations contrôlées et on vérifie que le score réagit comme il le doit
+- La **SI-SDR** est-elle une métrique fiable ? Le carnet **teste la métrique** elle-même : on injecte des perturbations contrôlées et on vérifie que le score réagit comme il le doit
+- **Invariance d'échelle** : multiplier l'estimation par 3,7 ou par 0,001 laisse le score au-delà de 100 dB ; un bruit de 10 % d'amplitude le coûte **exactement 20 dB** — la métrique voit une erreur de direction, pas de niveau
+- **Lot de contrôle et moteurs** : le mélange non séparé comme estimation vaut +1,14 dB sur la voix et −1,13 dB sur l'accompagnement (le zéro parcourt ~24 dB quand on balance le ratio d'énergie) ; htdemucs 21,49 dB, MDX23C-8KFFT 24,54 dB, BS-RoFormer-1297 27,29 dB
 - Une mesure non testée est une convention ; une mesure testée est un instrument
 
 ## Ce que l'EPIC gagne
@@ -770,7 +767,6 @@ La famille mesure est complète : séparation (04-20), transcription (04-18), é
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb`
 
 ---
-
 layout: section
 ---
 
@@ -780,7 +776,7 @@ layout: section
 
 # 05-1 — Réécrire la chaîne, de la main
 
-- Reprendre l'architecture audio **depuis zéro** : encodeur, representation latent, U-Net, débruitage par diffusion (DDPM)
+- Reprendre l'architecture audio **depuis zéro** : encodeur, représentation latente, U-Net, débruitage par diffusion (DDPM)
 - Le carnet implémente chaque brique en NumPy/PyTorch, avec les équations dans le texte
 - But pédagogique : voir ce qu'un modèle pré-entraîné **cache** — ici, rien n'est caché
 
@@ -797,7 +793,7 @@ flowchart LR
 
 # 05-2 — Le vocodeur : du mel à l'onde
 
-- Le maillon final : de la représentation mel-spectrogram (compression, ~50x) à l'onde échantillonnée
+- Le maillon final : de la représentation mel-spectrogram à l'onde échantillonnée — la compression est **temporelle** (66 150 échantillons deviennent 259 trames, soit **255,4 échantillons par trame**) mais ne vaut que **3,19** en nombre de valeurs (20 720 contre 66 150)
 - Le carnet implémente un vocodeur (HiFi-GAN) et mesure ce que la compression coûte
 - C'est l'étape que les API cloud cachent le mieux — et celle qui explique la latence
 
@@ -817,8 +813,11 @@ flowchart LR
 
 # 06-2 — HiFi-GAN
 
-- Un générateur GAN : un discriminateur et un générateur adverses
-- Le carnet compare GAN et diffusion sur le même objectif — donc la **qualité** n'est pas le seul critère, le **temps de génération** l'est aussi (GAN : un passage ; diffusion : dozens)
+- Le carnet ne compare pas GAN et diffusion : il oppose le **vocodeur HiFi-GAN pré-entraîné** à celui du 05-2 (from scratch), sur les mêmes témoins et la même métrique (MCD)
+- **Griffin-Lim** (64 itérations) est le plancher non neuronal, recalculé sur place : 32,32 dB de MCD, 0,14 s par clip
+- Le pré-entraîné, entraîné sur les ~24 h de LJ Speech, atteint **8,93 dB** de MCD ; le from scratch du 05-2 plafonne à 15,05 dB
+- La décision tient à la donnée, pas à l'architecture : le pré-entraîné a **moins** de paramètres (13,94 M contre 30,76 M) et fait deux fois mieux en MCD
+- En régime établi : 25 ms par inférence (122,3x le temps réel), 0,11 GiB de VRAM
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb` — local GPU
 
@@ -826,17 +825,18 @@ flowchart LR
 
 # 06-3 — A contre B : le verdict mesuré
 
-- Le carnet oppose les deux approches et publie un **tableau comparatif** : qualité, vitesse, VRAM, faithfulness
+- Le carnet oppose le **bloc A (réécriture à la main)** au **bloc B (SOTA pré-entraîné)** et publie un tableau comparatif : lignes de code cœur, paramètres, MCD, latence, VRAM, dépendances — pour deux chaînes (texte → audio, puis mel → waveform)
+- Sur la qualité pure, **le Bloc B gagne partout où la mesure est comparable** : MCD du vocodeur pré-entraîné 8,93 dB contre 71,58 dB pour le générateur from scratch non entraîné
+- La latence du bloc B est mesurée (25 ms par inférence, 122,3x le temps réel, 0,11 GiB de VRAM) ; celle du bloc A ne l'est pas : une cellule non mesurée ne vaut pas une mesure
 - Un A/B n'est pas un avis : c'est un protocole, avec des mesures et un verdict écrit
 
 ## Ce que le deck défend
 
-Un modèle pré-entraîné n'est pas « mieux » qu'une réécriture : il est **plus cher à charger** et **plus rapide à utiliser**. Le tableau de 06-3 rend ce compromis lisible, ce qui est la seule façon utile de choisir.
+Le bloc A mesure la **compréhension** (chaque couche lisible et modifiable), le bloc B la **production** (qualité native, latence, déterminisme industriel). Le passage de A à B est un **progrès de productivité**, pas un progrès de compréhension : on cache du code qu'on ne comprend plus forcément, mais on gagne en qualité et en rapidité.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb` — local GPU
 
 ---
-
 layout: section
 ---
 
@@ -867,7 +867,7 @@ flowchart LR
 | **entendre** de la synthèse tout de suite | 01-1, 01-5 | API ou Kokoro local | 0 à 2 Go |
 | **transcrire** un fonds | 01-2, 01-4, 02-14 | API ou Whisper local | 0 à 10 Go |
 | **cloner une voix** | 02-2, puis 04-09 | local | ~6 Go |
-| **composer une musique** | 02-03, 04-03, 02-09 | local | 4 à 14 Go |
+| **composer une musique** | 02-03, 04-03, 02-09 | local | 4 à 20 Go |
 | **créer un effet sonore** | 02-10, 02-11 | local | 3 à 6 Go |
 | **mesurer** une qualité | 04-19, 04-20, 04-21 | CPU | faible |
 | **comprendre** l'architecture | 05-1, 05-2, 06-3 | local GPU | moyen à élevé |
@@ -880,8 +880,8 @@ flowchart LR
 - **Hallucination** : sur un audio silencieux ou bruité, Whisper invente du texte plausible — parade : normaliser, couper les silences, `condition_on_previous_text=False`
 - **Installation** : `audiocraft` exige un `torch==2.1.0` sans roue pour Python 3.13 — le contournement est documenté dans 02-11, pas caché
 - **Latence** : un TTS peut avoir un bon RTF et un TTFA insupportable (03-4)
-- **Durée** : YuE2 (24 Go) et MusicGen `large` (10 Go) ne tiennent pas sur une petite GPU — l'alternative est la **passerelle multi-TTS** (02-05), pas l'absence de sortie
-- **Comparaison** : un modèle SOTA downloadable sans GPU local passe par une API ou un service interne
+- **Durée** : YuE2 (24 Go) et MusicGen `large` (20 Go) ne tiennent pas sur une petite GPU — l'alternative est la **passerelle multi-TTS** (02-05), pas l'absence de sortie
+- **Comparaison** : un modèle SOTA téléchargeable sans GPU local passe par une API ou un service interne
 
 ---
 
