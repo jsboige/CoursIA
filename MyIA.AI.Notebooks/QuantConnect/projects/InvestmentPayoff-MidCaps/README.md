@@ -267,17 +267,18 @@ La suite **tient** si A et B tiennent, elle est **fragile** si une seule tient, 
 
 **Verdict de la suite 5 : TOMBE.** Le verdict ne dépend pas du choix du Sharpe : sans taux sans risque, le combo fait 0,131 en F0, le momentum 0,169 et les pairs 0,384.
 
-Trois lectures, hors verdict :
+Quatre lectures, hors verdict :
 
 - **Sur la fenêtre neuve, le signal seul ne devance pas ses pairs.** Il perd 2,2 % par an quand les pairs gagnent 7,3 %. L'avance mesurée en F1 et en F2 ne se retrouve pas sur 2005-2011, une période qui contient la crise de 2008. Tous les bras y perdent plus de la moitié de leur valeur au pire moment, les pairs compris (57,4 %).
-- **Des titres différents, mais des rendements qui bougent ensemble.** Le signal et le momentum ne partagent que 7 à 8,5 % de leurs titres selon la fenêtre. Pourtant, la corrélation de leurs rendements quotidiens vaut 0,83 en F0, 0,76 en F1 et 0,71 en F2. Les deux poches sont faites des mêmes industrielles moyennes et suivent le même mouvement d'ensemble. Les combiner ne lisse presque rien.
-- **La combinaison aide là où la corrélation est la plus basse.** En F1, le combo se range entre ses deux poches : Sharpe 0,511, entre le momentum (0,336) et le signal (0,666). En F2, où la corrélation descend à 0,71, il fait le meilleur Sharpe des trois : 0,758, contre 0,693 pour le signal et 0,728 pour le momentum. Son CAGR (28,1 %) reste entre les deux, mais son drawdown maximal (45,5 %) est plus faible que celui du momentum (48,1 %). Ce gain d'une fenêtre ne rattrape pas F0, où le combo ne fait rien.
+- **Des titres différents, mais des rendements qui bougent ensemble.** Le signal et le momentum ne partagent que 7 à 8,5 % de leurs titres selon la fenêtre. Pourtant, la corrélation de leurs rendements quotidiens vaut 0,83 en F0, 0,76 en F1 et 0,71 en F2. Les deux poches sont tirées du même univers d'industrielles moyennes et suivent le même mouvement d'ensemble. Les combiner ne lisse presque rien.
+- **En F2, le combo a le meilleur Sharpe des trois.** En F1, le combo se range entre ses deux poches : Sharpe 0,511, entre le momentum (0,336) et le signal (0,666), et son drawdown maximal (28,4 %) est plus faible que celui des deux poches (33,1 % pour le signal, 31,0 % pour le momentum). En F2, où la corrélation descend à 0,71, il fait le meilleur Sharpe des trois : 0,758, contre 0,693 pour le signal et 0,728 pour le momentum. Son CAGR (28,1 %) reste entre les deux, et son drawdown maximal (45,5 %) est plus faible que celui du momentum (48,1 %) mais dépasse celui du signal (43,8 %). Ce gain d'une fenêtre ne rattrape pas F0, où le combo ne fait rien.
+- **Le combo est le bras le moins régulier sur les trois fenêtres.** L'écart entre son meilleur et son plus faible Sharpe vaut 0,757 (0,758 en F2, 0,001 en F0), le plus grand des quatre bras : 0,747 pour le signal (0,693 en F2, −0,054 en F0), 0,679 pour le momentum (0,728 en F2, 0,049 en F0) et 0,356 pour les pairs (0,572 en F2, 0,216 en F0). Sur cette mesure, le combo est donc le bras le moins régulier.
 
 | Suite | Question | Verdict |
 | --- | --- | --- |
 | 5 | Combiner le signal et le momentum donne-t-il un portefeuille plus régulier, y compris sur une fenêtre neuve ? | TOMBE |
 
-La suite 5 confirme et durcit le bilan des quatre premières : le signal ne devance pas ses pairs sur une fenêtre qui n'a servi à rien, et l'associer au momentum n'y change rien.
+La suite 5 confirme et durcit le bilan des quatre premières : le signal ne devance pas ses pairs sur une fenêtre qui n'avait servi à aucun choix du projet, et l'associer au momentum n'y change rien.
 
 ## Écart au protocole
 
@@ -287,5 +288,5 @@ Le protocole prévoyait des ordres à l'ouverture suivant la sélection. L'algor
 
 - **Données américaines seulement.** L'idée vise des industrielles moyennes du monde entier. Les fondamentaux de QuantConnect ne couvrent que les actions américaines : ce projet est un **témoin**, pas la version mondiale.
 - **Trois fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires ; il ne prouve pas que la stratégie bat le marché. Les cinq suites sont faites. Le signal tient aux coûts, mais pas sans ses gagnants. Il devance la valorisation, mais pas le momentum dans les deux fenêtres. L'élargir ne rend pas son avance plus solide. Sur la fenêtre neuve F0, il ne devance plus ses pairs, et l'associer au momentum n'y change rien.
-- **Seuils nominaux.** Les bornes de capitalisation sont en dollars courants : la population « moyenne » glisse un peu avec l'inflation sur les vingt ans qui séparent le début de F0 de la fin de F2.
+- **Seuils nominaux.** Les bornes de capitalisation sont en dollars courants : la population « moyenne » glisse un peu avec l'inflation sur près de vingt-deux ans.
 - **Champs non renseignés.** Une dette, une variation de besoin en fonds de roulement ou des investissements non renseignés valent zéro, ce qui peut flatter un titre mal couvert par Morningstar.
