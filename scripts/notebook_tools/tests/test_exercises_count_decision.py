@@ -605,6 +605,33 @@ def test_le_numero_d_exercice_est_normalise():
     assert ecd.exercise_number("### Exercice : sans numero") is None
 
 
+def test_le_numero_compose_n_est_pas_tronque():
+    """Un numero compose (``1.1``, ``7.2``) garde sa partie decimale : les
+    deux formes ne doivent pas etre confondues sous le meme numero (#33822)."""
+    assert ecd.exercise_number("### Exercice 1.1 : le sujet") == "1.1"
+    assert ecd.exercise_number("### Exercice 7.2 : le sujet") == "7.2"
+    assert ecd.exercise_number("### Exercice 2, paragraphe 5") == "2"
+
+
+def test_les_hits_portent_le_numero_de_leur_instance():
+    """Les hits d'une cellule d'en-tete groupee ne sont plus indiscernables :
+    chacun porte le numero de l'instance qu'il compte, et le hit de code
+    porte celui de son commentaire (#33822)."""
+    cells = [
+        _md("## 6. Exercices" + chr(10) + chr(10)
+            + "### Exercice 1 : premier" + chr(10)
+            + "### Exercice 2 : second" + chr(10)
+            + "### Exercice 3 : troisieme" + chr(10)),
+        _code("# Exercice 1 : premier" + chr(10) + "# TODO" + chr(10)),
+        _code("# Exercice 2 : second" + chr(10) + "# TODO" + chr(10)),
+        _code("# Exercice 3 : troisieme" + chr(10) + "# TODO" + chr(10)),
+    ]
+    decision = ecd.decide_exercises(cells, set())
+    assert len(decision.exercises) == 3
+    assert [hit.number for hit in decision.exercises] == ["1", "2", "3"]
+    assert [hit.cell_index for hit in decision.exercises] == [0, 0, 0]
+
+
 def test_le_titre_de_section_ignore_les_separateurs():
     """Une ligne vide ou un séparateur horizontal ne masque pas le titre
     qui suit."""
