@@ -13,7 +13,7 @@
 #   pip install -r requirements.txt
 #
 # Note: setup_pyphi_env.ps1 installe sa propre liste
-# (pyphi/numpy/scipy/ipykernel/matplotlib) et ignore ce fichier ; ce requirements.txt
+# (pyphi/numpy/scipy/ipykernel/matplotlib/pandas) et ignore ce fichier ; ce requirements.txt
 # est la source de verite complete pour un install manuel ou `pip install -e .`
 # (cf. ICT-Series/pyproject.toml).
 #

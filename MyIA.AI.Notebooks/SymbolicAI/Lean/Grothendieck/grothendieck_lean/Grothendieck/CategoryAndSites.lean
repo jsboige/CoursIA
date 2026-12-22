@@ -32,6 +32,15 @@ fondamentaux de la théorie des sites de Grothendieck (SGA 4 II §1-3) :
     **bottom** ⊥ et la topologie discrète est le **top** ⊤ du treillis
     complet des topologies de Grothendieck sur C
 
+Pour une introduction aux catégories et aux foncteurs avant les sites, voir
+Senia Sheydvasser, « Thinking Categorically » :
+https://derangedmathematician.substack.com/p/thinking-categorically
+« Is Category Theory Practical? » présente quant à lui des exemples de
+composition et d'interprétation par foncteur :
+https://derangedmathematician.substack.com/p/is-category-theory-practical
+Ces lectures sont une introduction au langage catégorique, non un exposé
+des axiomes des topologies de Grothendieck ci-dessous.
+
 L'intuition clé (le « basculement catégoriel » de Grothendieck) :
 remplacer les **espaces topologiques** (au sens de Bourbaki) par des
 **catégories équipées d'une topologie** définie par des cribles
