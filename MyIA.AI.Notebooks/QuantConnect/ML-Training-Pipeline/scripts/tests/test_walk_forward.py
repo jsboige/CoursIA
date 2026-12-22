@@ -100,6 +100,28 @@ class TestWalkForwardSplitter:
         assert len(splits) < 100
         assert len(splits) > 0
 
+    @pytest.mark.parametrize("n_samples", [2500, 2503, 4000])
+    @pytest.mark.parametrize("n_splits,gap", [(3, 5), (5, 0), (5, 1), (5, 5), (5, 21)])
+    def test_expanding_window_keeps_last_split_with_gap(self, n_samples, n_splits, gap):
+        """Fenetre croissante : un gap non nul ne fait perdre aucune fenetre (#33563)."""
+        splits = list(WalkForwardSplitter(n_splits=n_splits, gap=gap).split(np.arange(n_samples)))
+        assert len(splits) == n_splits
+        for train, test in splits:
+            assert test[0] - train[-1] - 1 == gap
+        # Il reste au plus l'arrondi du pas entre la derniere date jugee et la fin des donnees.
+        assert 0 <= n_samples - 1 - splits[-1][1][-1] < n_splits
+
+    def test_expanding_window_without_gap_is_unchanged(self):
+        """gap=0 : memes bornes qu'avant le correctif."""
+        splits = list(WalkForwardSplitter(n_splits=5).split(np.arange(2500)))
+        assert [(int(tr[-1]) + 1, int(te[0]), int(te[-1]) + 1) for tr, te in splits] == [
+            (450, 450, 700),
+            (900, 900, 1150),
+            (1350, 1350, 1600),
+            (1800, 1800, 2050),
+            (2250, 2250, 2500),
+        ]
+
     def test_get_n_splits(self):
         wf = WalkForwardSplitter(n_splits=7)
         assert wf.get_n_splits() == 7

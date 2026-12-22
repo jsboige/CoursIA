@@ -1174,6 +1174,24 @@ overlays or vol conditioning on risk-based allocation. Vol-targeting achieves it
 risk target at ~zero Sharpe cost — keep as a *risk* overlay on production candidates
 (S3 HMM + S4 v2 Ridge KEEPERS), not as an alpha source.
 
+## Fenêtre de test perdue avec un `gap` : verdicts concernés (2026-12-22, #33563)
+
+`WalkForwardSplitter` sans `train_size` rendait une fenêtre de test de moins que demandé dès que le
+`gap` dépassait l'arrondi du pas (toujours pour `gap >= n_splits`), et la fenêtre perdue était la plus
+récente. Le découpeur est corrigé ; les verdicts ci-dessous datent d'avant et n'ont pas été rejoués.
+`gap=0` et `train_size` fixé donnaient déjà toutes les fenêtres : L4, Track B et les runs `train=500` ne
+sont pas concernés.
+
+| Verdict | Script | Réglage | Matériel | À rejouer |
+|---|---|---|---|---|
+| Panier POST-FIX, 18 BEATS / 32 FAILS | `train_classification.py`, lancé par `run_panier_baselines.py` | `n_splits=5, gap=5` | CPU | **Oui, en premier** : seul verdict de cette table qui annonce des BEATS, avec des écarts de 0,2 à 4 points |
+| L1 TSMOM, NO BEATS | `L1_tsmom.py` | `n_splits=5, gap=21` | CPU | Non au titre de ce défaut : rien n'est appris, et la branche `claude/qcpipeline-l1b-calendrier` porte leur nouveau découpage |
+| L2 dual momentum, NO BEATS | `L2_dual_momentum.py` | `n_splits=5, gap=21` | CPU | Non, même raison |
+| POST-FIX Verdict, lignes LSTM et Transformer, FAILS | script et `gap` non écrits dans le registre (`train_lstm.py` et `train_transformer.py` passent `gap=5` par défaut) | non écrit | GPU | Non en priorité : retrouver d'abord la commande ; le verdict est déjà négatif |
+
+Le lien entre le panier et `run_panier_baselines.py` vient de la docstring du script, pas du registre.
+Après un rejeu, remplacer le verdict et noter le nombre de fenêtres jugées.
+
 ## Anti-Bias Audit (2026-05-04)
 
 **WARNING: All checkpoints trained on SPY single-asset.** This creates bias toward US equity momentum.

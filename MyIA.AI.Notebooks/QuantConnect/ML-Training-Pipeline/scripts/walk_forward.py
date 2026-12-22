@@ -95,7 +95,10 @@ class WalkForwardSplitter(BaseCrossValidator):
         if self.train_size is not None:
             step = max(1, (n_samples - total_needed) // max(1, self.n_splits - 1)) if self.n_splits > 1 else 1
         else:
-            step = max(1, (n_samples - test_size) // max(1, self.n_splits))
+            # Le gap se retranche ici : sinon la derniere fenetre depasse la fin des
+            # donnees et se perd (#33563).
+            last_train_end = n_samples - self.gap - test_size
+            step = max(1, last_train_end // max(1, self.n_splits))
 
         splits_yielded = 0
         for i in range(self.n_splits):
@@ -105,7 +108,7 @@ class WalkForwardSplitter(BaseCrossValidator):
                 train_start = i * step
             else:
                 # Expanding window
-                train_end = min((i + 1) * step, n_samples - test_size)
+                train_end = min((i + 1) * step, last_train_end)
                 train_start = 0
 
             test_start = train_end + self.gap
