@@ -1,6 +1,6 @@
 # Règles validation H.1-H.7 — pas de complaisance sur notebooks (detail)
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Résumé opérationnel : CLAUDE.md section H.
 
@@ -131,7 +131,7 @@ Cf [docs/archive/STABLE_SNAPSHOT.md](../archive/STABLE_SNAPSHOT.md).
 
 ## Ratchet exec-sequence (#11112 tier 2) — échecs fail-by-design assumés (#11577, ack #21273)
 
-Le gate `notebook-exec-sequence-ratchet.yml` échoue **par design** sur toute séquence CLEAN → non-CLEAN. Il existe un cas légitime où l'échec est inévitable : une PR RECOVERABLE-MACHINE qui re-exécute **une cellule unique** (ex. fix d'un loader, #11420) sans pouvoir re-exécuter les cellules aval — l'artefact `scripts/results/**` est gitignored et son runtime (GPU, 10 h+) est hors scope de la PR. La cellule re-exécutée bump son `execution_count` → verdict aval DUPLICATE / NOT_FROM_1.
+Le gate `Exec-sequence ratchet (base vs PR)` échoue **par design** sur toute séquence CLEAN → non-CLEAN. Il existe un cas légitime où l'échec est inévitable : une PR RECOVERABLE-MACHINE qui re-exécute **une cellule unique** (ex. fix d'un loader, #11420) sans pouvoir re-exécuter les cellules aval — l'artefact `scripts/results/**` est gitignored et son runtime (GPU, 10 h+) est hors scope de la PR. La cellule re-exécutée bump son `execution_count` → verdict aval DUPLICATE / NOT_FROM_1.
 
 **Critères (les 3 requis simultanément)** :
 
@@ -146,7 +146,7 @@ Le gate `notebook-exec-sequence-ratchet.yml` échoue **par design** sur toute s�
 1. Le label `exec-sequence-ack` posé sur la PR.
 2. Un commentaire ou une review sur la PR portant le marker `[EXEC-SEQ-ACK] head=<sha40>` sur sa propre ligne, depuis le **seul login autorisé `myia-ai-01`** (la lane coordinatrice ; `jsboige` ou `clusterManager-Myia` sont des findings, pas des acks).
 3. **Les deux requis** à la tête exacte — un push après l'ack perime le marker et le gate reste rouge (cliquet non désarmé).
-4. **Le geste de sortie** : une fois l'ack posé, **rejouer le job de la garde** (`gh run rerun <run_id> --job <job_id>`) et **ne pas pousser**. Le workflow écoute `labeled` (#21332) : poser le label **après** le commentaire relance la garde d'elle-même, qui lit l'ack en direct — un push, lui, re-perimerait le marker et re-armerait le cliquet.
+4. **Le geste de sortie** : une fois l'ack posé, **rejouer le job « Always-on guards »** (`gh run rerun <run_id> --job <job_id>`) et **ne pas pousser**. La garde y tourne depuis la tranche 61 de #25510, sous le même nom de check-run, et lit l'ack en direct ; un push, lui, re-perimerait le marker et re-armerait le cliquet. Poser le label ne relance plus rien : le déclencheur `labeled` a disparu avec le `pull_request` du workflow autonome (il n'avait été suivi d'aucun run mesuré, `scripts/ci/advisory_sticky.py`).
 
 L'override est **auditable sans être facile** : le marker est journalisé dans le log du job, le verdict ACK est explicite, et un faux ack (label sans marker, marker sans label, marker d'un autre auteur, marker à une tête périmée) échoue toujours.
 
@@ -173,10 +173,9 @@ complète est hors scope. Séquence dégradée documentée ici.
 Le gate consomme la double clé (label + marker à la tête exacte, #21273) ;
 un push après l'ack perime le marker.
 
-**Geste de sortie** : après l'ack, **rejouer le job de la garde**
-(`gh run rerun <run_id> --job <job_id>`) et **ne pas pousser**. Le workflow
-écoute `labeled` (#21332) : le label posé après le commentaire relance la
-garde, qui lit l'ack en direct.
+**Geste de sortie** : après l'ack, **rejouer le job « Always-on guards »**
+(`gh run rerun <run_id> --job <job_id>`) et **ne pas pousser**. La garde y
+lit l'ack en direct ; poser le label ne la relance pas.
 ```
 
 ***

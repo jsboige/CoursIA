@@ -32,7 +32,11 @@ Cas couverts :
 13. un interpreteur qui ne repond pas a la sonde `ipykernel` est un incident ;
 14. la sonde reussit sur l'interpreteur du test, quand il porte `ipykernel` ;
 15. `--json` porte verdict, action, raison et chemin ;
-16. une variable d'environnement de l'interpreteur est resolue avant ecriture.
+16. une variable d'environnement de l'interpreteur est resolue avant ecriture ;
+17. sans `--kernelspec-dir`, la definition va dans le dossier que Jupyter lit :
+    `JUPYTER_DATA_DIR/kernels`, `~/Library/Jupyter/kernels` sous macOS,
+    `$XDG_DATA_HOME/jupyter/kernels` ou `~/.local/share/jupyter/kernels` sous
+    Linux.
 
 Non rejoue par la ligne de commande, dit ici : la post-condition (definition
 relue que le detecteur refuserait, alors restauree) -- le meme predicat est
@@ -327,3 +331,35 @@ def test_interpreter_environment_variable_is_resolved_before_writing(tmp_path):
     done = _register(tmp_path, written, env=env)
     assert done.returncode == 0, done.stdout + done.stderr
     assert json.loads(_kernel_json(tmp_path).read_text(encoding="utf-8"))["argv"][0] == interpreter
+
+
+# Joue l'organe en se declarant sur une autre plateforme POSIX : la branche
+# macOS se mesure ainsi sur un runner Linux.
+_AS_PLATFORM = ("import runpy, sys; sys.platform = sys.argv[1]; "
+                "sys.argv = sys.argv[2:]; sys.path.insert(0, sys.argv[0].rsplit('/', 1)[0]); "
+                "runpy.run_path(sys.argv[0], run_name='__main__')")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="dossiers Jupyter des systemes POSIX")
+@pytest.mark.parametrize("platform, variables, expected", [
+    ("linux", {}, ".local/share/jupyter/kernels"),
+    ("linux", {"XDG_DATA_HOME": "xdg"}, "xdg/jupyter/kernels"),
+    ("linux", {"JUPYTER_DATA_DIR": "jdd", "XDG_DATA_HOME": "xdg"}, "jdd/kernels"),
+    ("darwin", {}, "Library/Jupyter/kernels"),
+    ("darwin", {"XDG_DATA_HOME": "xdg"}, "Library/Jupyter/kernels"),
+    ("darwin", {"JUPYTER_DATA_DIR": "jdd"}, "jdd/kernels"),
+])
+def test_default_directory_is_the_one_jupyter_reads(tmp_path, platform, variables, expected):
+    interpreter = _durable_interpreter(tmp_path)
+    home = tmp_path / "home"
+    home.mkdir()
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("JUPYTER_DATA_DIR", "XDG_DATA_HOME")}
+    env.update(HOME=str(home), **{k: str(home / v) for k, v in variables.items()})
+    done = subprocess.run([sys.executable, "-c", _AS_PLATFORM, platform, str(TOOL),
+                           "essai-dossier", interpreter, "--skip-kernel-check"],
+                          cwd=str(REPO_ROOT), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env, timeout=120)
+    assert done.returncode == 0, done.stdout + done.stderr
+    written = sorted(p.relative_to(home).as_posix() for p in home.rglob("kernel.json"))
+    assert written == [f"{expected}/essai-dossier/kernel.json"]

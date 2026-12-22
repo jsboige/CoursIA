@@ -17267,7 +17267,7 @@ for name in REWARDS:
     print(f'  {name:10s} ({REWARD_KIND[name]:8s})')",,,,,,,,db1b49e033664a45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb,bf1e5f8e,markdown,fr,c45f2e6f9dccbef0,"## 3. Métriques de calibration
 
-On importe les fonctions de `2.5b-Calibration-Probabilites.ipynb` (cellule 7), étendues au multi-classes :
+On importe les fonctions de `MLC-05b-Calibration-Probabilites-Python.ipynb` (cellule 7), étendues au multi-classes :
 
 - `ece_top_label(y_true, q_proba)` : somme pondérée par bin des écarts |confiance − fréquence|, sur la confiance **top-label** (argmax). C'est la définition standard.
 - `brier_multiclass(y_true, q_proba)` : moyenne empirique de **Σ_k (y_k − q_k)²**, **sans division par K**. C'est la convention scikit-learn (`log_loss` / `brier_score_loss`) et Murphy §8.1 : la borne uniforme vaut `(K−1)/K`. La convention *normalisée par K* divise en plus par K et borne à `(K−1)/K²` ; elle est **distincte** — l'écart ~K entre les deux n'est pas un résultat, c'est un changement de convention.
