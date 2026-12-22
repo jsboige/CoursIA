@@ -92,9 +92,9 @@ Les résultats cités proviennent des sorties enregistrées. Les prix disponible
 | Point de départ | À prévoir |
 |---|---|
 | 01, puis les études sur cours téléchargés | Python avec NumPy pour la simulation. Les études de marché mobilisent selon le cas `pandas`, `yfinance`, `matplotlib`, `scipy` et `scikit-learn`. |
-| 06, 07, 21, 22 et 24 à 26 | Fichier local `../datasets/panier/panier_close_all.csv` à fournir. Adaptez le chemin absolu dans 07. Les carnets 09 et 10 prévoient un téléchargement de secours. |
+| 06, 07, 21, 22 et 24 à 26 | Fichier local `../datasets/panier/panier_close_all.csv`, non versionné. À construire en quelques secondes, depuis la racine du dépôt : `python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01 --end 2026-05-04`. La date de fin est exclue ; pour 21 et 22, mettez `2026-05-06`. La commande écrase le fichier précédent. Les carnets 09 et 10 prévoient un téléchargement de secours. |
 | 15, 16, 19 et 20 | Environnement de recherche QuantConnect avec `QuantBook` et accès aux historiques demandés. |
-| 17 et 18 | Historiques locaux de transactions et de cours horaires du bitcoin, avec les modules du [pipeline d'entraînement](../ML-Training-Pipeline/README.md). |
+| 17 et 18 | Cours horaires du bitcoin versionnés dans `../datasets/crypto/`, transactions minute à fournir (`bitstampUSD.csv.gz`, absent du dépôt, dossier désigné par `TRADING_DATA_ROOT`) et modules du [pipeline d'entraînement](../ML-Training-Pipeline/README.md). |
 | 21 à 26 | NumPy pour 21 et 22. Les suivants utilisent PyTorch, avec CUDA dans les sorties enregistrées. Le 23 télécharge ses propres cours. |
 | 27 | Noyau `coursia-ml-training`, cours téléchargés par `yfinance` et modules de recherche et de détection des régimes du dépôt. |
 

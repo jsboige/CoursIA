@@ -60,7 +60,9 @@ Le banc d'essai fournit les mêmes données synthétiques à une règle détermi
 
 Les trois passages restituent les fichiers à l'identique. Pour expliquer le volume plus élevé de la stratégie hybride, suivez la première décision qu'elle réutilise à mauvais escient. Elle a appris à conserver tel quel un segment binaire aléatoire avec l'opération `store`. Sa clé de catalogue range ensuite un fichier mixte sous la même étiquette. L'agent économise une consultation et perd l'occasion de compresser des données qui s'y prêtaient.
 
-Le modèle de langue économise 807 octets par rapport aux règles. Pour décider si ces octets valent huit appels, il faudrait chiffrer le calcul lui-même. Le compteur suit les consultations de haut niveau pendant le banc. La sonde de démarrage et les éventuels échanges internes du connecteur restent hors de ce total.
+Le modèle de langue économise 807 octets par rapport aux règles. Ce classement ne vaut qu'entre ces trois décideurs. Sur le même corpus, [Compression-07b](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb) compresse les huit fichiers d'un seul bloc avec `lzma` en 64 888 octets, soit moins que les trois passages et sans aucun appel. Ce total ne contient pas la table des noms et des longueurs qu'il faudrait pour séparer à nouveau les fichiers, mais elle est trop petite pour combler l'écart de 311 octets avec le modèle de langue.
+
+Pour décider si ces octets valent huit appels, il faudrait chiffrer le calcul lui-même. Le compteur suit les consultations de haut niveau pendant le banc. La sonde de démarrage et les éventuels échanges internes du connecteur restent hors de ce total.
 
 ### Autour de 04 — Les limites d'une reprise
 
