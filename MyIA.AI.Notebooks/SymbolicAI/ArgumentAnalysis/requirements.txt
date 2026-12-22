@@ -42,7 +42,9 @@ semantic-kernel==1.47.0         # Microsoft Semantic Kernel (agents, chat)
 openai==2.54.0                  # OpenAI API client
 
 # Java bridge (for Tweety integration)
-jpype1==1.8.0
+# 1.8.1 : la 1.8.0 est retiree de PyPI (yanked), elle provoque un segfault avec
+# Python 3.10/3.11. Le lock de l'image d'apprentissage porte encore 1.8.0.
+jpype1==1.8.1
 
 # SAT industriel (argumentation_lib/sat_handler.py -> SymbolicAI/ext_tools/
 # sat_solver.py). Sans PySAT, l'entailement propositionnel leve
