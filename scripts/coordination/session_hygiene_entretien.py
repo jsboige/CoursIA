@@ -14,9 +14,10 @@ from session_hygiene_checks import AMBER, GREEN, Check
 
 # Mesure du 2026-12-22 sur le clone principal d'ai-01 : un `maintenance.lock`
 # vide, date du 19 aout, etait encore la (sans doute un entretien tue en route :
-# sous Windows git le fait au premier plan). Tant qu'il existe, `git maintenance run --auto` (lance apres chaque fetch) sort en
-# rc 0 SANS RIEN DIRE. Quatre mois plus tard : 34 700 packs, 36 Go, un push de
-# 18 minutes. Rien ne rougissait, puisque chaque geste rendait 0.
+# sous Windows git le fait au premier plan). Tant qu'il existe, l'entretien que
+# git lance apres chaque fetch (`git maintenance run --auto`) sort en rc 0 SANS
+# RIEN DIRE. Quatre mois plus tard : 34 700 packs, 36 Go, 18 minutes par push.
+# Rien ne rougissait, puisque chaque geste rendait 0.
 #
 # Un entretien reel dure des minutes ; un verrou d'un jour est un residu.
 VERROU_ENTRETIEN_PERIME_H = 24.0
