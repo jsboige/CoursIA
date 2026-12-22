@@ -67,7 +67,7 @@ Claude Code utilise une architecture multi-agents :
 ```
 "Génère la documentation pour tous les modules"
 → Agent principal liste les modules
-→ 10 sous-agents documentent 10 modules en parallèle
+→ les sous-agents documentent chacun un module en parallèle
 → Agent principal assemble le tout
 ```
 
