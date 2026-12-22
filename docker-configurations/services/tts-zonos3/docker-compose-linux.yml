@@ -1,0 +1,15 @@
+# Surcharge pour Docker Engine (Linux), a ajouter a docker-compose.yml.
+#
+# Docker Engine ne relaie pas vers le 127.0.0.1 de l'hote ce qu'un conteneur
+# envoie a host.docker.internal (Docker Desktop le fait). La passerelle tts-multi
+# a donc besoin d'une publication sur l'adresse du pont Docker ; Compose
+# l'ajoute a celle de la boucle locale. Adresse du pont :
+#   docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}'
+#
+# Le service devient alors joignable par tous les conteneurs de l'hote : definir
+# ZONOS3_ACCESS_TOKEN si besoin.
+
+services:
+  tts-zonos3:
+    ports:
+      - "${ZONOS3_BRIDGE_IP:-172.17.0.1}:${ZONOS3_PORT:-1919}:1919"
