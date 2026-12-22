@@ -46,8 +46,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 33,
-            "prose_chars": 20816,
-            "densite": 1486,
+            "prose_chars": 21078,
+            "densite": 1505,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19233,
-            "densite": 1602,
+            "prose_chars": 19502,
+            "densite": 1625,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -566,8 +566,8 @@
             "exercices": 3,
             "cellules_code": 15,
             "cellules_md": 27,
-            "prose_chars": 31444,
-            "densite": 2096,
+            "prose_chars": 31762,
+            "densite": 2117,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
