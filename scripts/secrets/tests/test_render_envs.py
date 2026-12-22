@@ -913,7 +913,7 @@ class TestNotebookTargetEnvs:
         # with the .env path; we match by suffix to be tolerant of any
         # future restructuring of parents above the notebook series).
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/AgenticDataScience/.env",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/.env",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents/.env",
         "MyIA.AI.Notebooks/SemanticKernel/.env",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/.env",
         "MyIA.AI.Notebooks/QuantConnect/.env",

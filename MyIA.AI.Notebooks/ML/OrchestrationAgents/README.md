@@ -1,6 +1,6 @@
 # 07-Orchestration-d-Agents - Agents IA pour Data Science avec Google ADK
 
-[← DataScienceWithAgents (parent)](../README.md) | [ML.NET (C#) →](../../ML.Net/README.md)
+[← DataScienceWithAgents (parent)](../DataScienceWithAgents/README.md) | [ML.NET (C#) →](../ML.Net/README.md)
 
 Formation avancée sur les agents IA pour la Data Science, intégrant les frameworks Google ADK (DS-STAR, MLE-STAR) avec support multi-provider.
 
@@ -164,7 +164,7 @@ venv\Scripts\activate  # Windows
 source venv/bin/activate  # Linux/Mac
 
 # Toutes les dépendances (depuis la racine du repo)
-pip install -r MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/requirements.txt
+pip install -r MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt
 ```
 
 ### Exigence de runtime (Python 3.13)
@@ -383,7 +383,7 @@ Le paquet PyPI `google-adk` et la documentation `adk.dev/2.0` sont la **même li
 
 Ce que la série installe réellement aujourd'hui : `google-adk==2.8.0`, épinglé dans `requirements.txt` (l. 33). `2.9.0` n'apporte rien que ce runtime consomme, donc aucun bump n'est justifié à ce stade.
 
-L'audit complet de la lignée 2.0.0 → 2.9.0 (changelog analysé motif par motif, **daté du 2026-09-10**) vit dans la lane transiente : [`docs/transients/2026-09-13-adk-migration-2-eval.md`](../../../../docs/transients/2026-09-13-adk-migration-2-eval.md) (audit #14498, verdict « pas de migration immédiate », historique). C'est une **photo datée** : ses entrées décrivent le changelog tel qu'il se lisait ce jour-là et ne sont pas re-vérifiées à chaque lecture. La décision de ne pas bumper ne s'appuie pas sur ce tableau mais sur la construction du service de session dans `utils/adk_runtime.py` (l. 213 et 219), lue à la source.
+L'audit complet de la lignée 2.0.0 → 2.9.0 (changelog analysé motif par motif, **daté du 2026-09-10**) vit dans la lane transiente : [`docs/transients/2026-09-13-adk-migration-2-eval.md`](../../../docs/transients/2026-09-13-adk-migration-2-eval.md) (audit #14498, verdict « pas de migration immédiate », historique). C'est une **photo datée** : ses entrées décrivent le changelog tel qu'il se lisait ce jour-là et ne sont pas re-vérifiées à chaque lecture. La décision de ne pas bumper ne s'appuie pas sur ce tableau mais sur la construction du service de session dans `utils/adk_runtime.py` (l. 213 et 219), lue à la source.
 
 ### Les Labs 16-17 (GCP) échouent sans projet Google Cloud
 
@@ -405,14 +405,14 @@ Vous avez parcouru l'intégralité du track agentique avancé : du premier agent
 
 ### Prochaines étapes
 
-- **Croiser l'agentique et le raisonnement formel** : la série [SymbolicAI](../../../SymbolicAI/) couple ces patterns d'orchestration avec des solveurs (CSP/SAT, planificateurs), et [GameTheory](../../../GameTheory/) introduit l'agent stratégique face à d'autres décideurs.
-- **Approfondir l'hebergement de LLM** : les notebooks [GenAI](../../../GenAI/) détaillent l'auto-hebergement de modèles (Qwen, ComfyUI, vLLM) et le routage multi-modèle — la suite naturelle de votre couche LiteLLM quand vous voudrez quitter les APIs commerciales.
-- **Décider sous incertitude** : la série [Probas/PyMC](../../../Probas/PyMC/) formalise la prise de décision bayésienne (théorie de l'utilité, valeur espérée de l'information) qu'un agent data science mature doit intégrer pour agir, pas seulement analyser.
+- **Croiser l'agentique et le raisonnement formel** : la série [SymbolicAI](../../SymbolicAI/) couple ces patterns d'orchestration avec des solveurs (CSP/SAT, planificateurs), et [GameTheory](../../GameTheory/) introduit l'agent stratégique face à d'autres décideurs.
+- **Approfondir l'hebergement de LLM** : les notebooks [GenAI](../../GenAI/) détaillent l'auto-hebergement de modèles (Qwen, ComfyUI, vLLM) et le routage multi-modèle — la suite naturelle de votre couche LiteLLM quand vous voudrez quitter les APIs commerciales.
+- **Décider sous incertitude** : la série [Probas/PyMC](../../Probas/PyMC/) formalise la prise de décision bayésienne (théorie de l'utilité, valeur espérée de l'information) qu'un agent data science mature doit intégrer pour agir, pas seulement analyser.
 - **Vous exercer en autonomie** : reprenez un problème Kaggle récent (Lab 15), traitez-le de bout en bout avec votre provider local, puis confrontez votre démarche à celle qu'a suivie l'agent MLE-STAR.
 
 ### Le fil rouge
 
-La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3 (06-Agents-de-Donnees)](../../AgentsDonnees/) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre.
+La trame de cette série est la **réduction progressive de l'intervention humaine**. Les [Days 1-3 (06-Agents-de-Donnees)](../AgentsDonnees/) vous ont appris à *piloter* un agent ; DS-STAR lui a confié une analyse de bout en bout ; MLE-STAR lui a donné l'initiative de la recherche et de l'optimisation ; les Labs de production l'ont exposé à des contraintes réelles. La frontière entre « outil que l'on dirige » et « collègue que l'on encadre » est précisément ce que ces patterns d'orchestration déplacent — et c'est la compétence que cette série cherche à transmettre.
 
 ## Ressources
 

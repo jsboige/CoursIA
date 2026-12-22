@@ -31,8 +31,8 @@ Les exercices font formuler ses propres questions (filtrage, analyse temporelle,
 
 ## Suite et transition
 
-Le Lab 7 termine la sous-série [06-Agents-de-Donnees](../../../README.md). La suite logique est la sous-série [07-Orchestration-d-Agents](../../../../DataScienceWithAgents/07-Orchestration-d-Agents/README.md), qui passe à **Google ADK** (Agent Development Kit). Son Lab 9 confie une analyse de ventes à un agent ADK muni de fonctions Pandas typées, plutôt que d'un exécuteur de code libre, et compare explicitement les deux surfaces d'action : bornée aux outils déclarés d'un côté, exécution Python à encadrer de l'autre.
+Le Lab 7 termine la sous-série [06-Agents-de-Donnees](../../../README.md). La suite logique est la sous-série [07-Orchestration-d-Agents](../../../../OrchestrationAgents/README.md), qui passe à **Google ADK** (Agent Development Kit). Son Lab 9 confie une analyse de ventes à un agent ADK muni de fonctions Pandas typées, plutôt que d'un exécuteur de code libre, et compare explicitement les deux surfaces d'action : bornée aux outils déclarés d'un côté, exécution Python à encadrer de l'autre.
 
 ## Navigation
 
-[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 6 <<](../Lab6-First-Agent/README.md) | [>> 07-Orchestration-d-Agents](../../../../DataScienceWithAgents/07-Orchestration-d-Agents/README.md)
+[<- Index 06-Agents-de-Donnees](../../../README.md) | [Lab 6 <<](../Lab6-First-Agent/README.md) | [>> 07-Orchestration-d-Agents](../../../../OrchestrationAgents/README.md)

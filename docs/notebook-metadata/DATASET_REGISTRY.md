@@ -78,7 +78,7 @@ Chaque ligne du registre respecte le schéma :
 |--------|----------:|-----------------|---------|-----------|-------|------|
 | `MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/sales_data.csv` | 163 | `fdfddb0640d83ef1…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Track1 LangChain Day 1 foundations | — |
 | `MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/transactions.csv` | 280 | `ac49b1635d071a89…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Track1 LangChain Lab4 DataWrangling | — |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/sales_data.csv` | 4 466 | `727a7ff0eface02…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Google ADK Day 4 foundations | — |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/sales_data.csv` | 4 466 | `727a7ff0eface02…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Google ADK Day 4 foundations | — |
 
 ### Probas / Infer.NET (5)
 

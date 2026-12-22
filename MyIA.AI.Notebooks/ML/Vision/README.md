@@ -1,6 +1,6 @@
 # 04-Vision — Vision par ordinateur : du neurone convolutif au transfer learning
 
-[← DataScienceWithAgents (série parente)](../DataScienceWithAgents/README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [07-Orchestration-d-Agents (autre série)](../DataScienceWithAgents/07-Orchestration-d-Agents/README.md)
+[← DataScienceWithAgents (série parente)](../DataScienceWithAgents/README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [07-Orchestration-d-Agents (autre série)](../OrchestrationAgents/README.md)
 
 **Kernel** : Python 3 (`coursia-ml-training` compatible ; le jumeau C# du 4.1 tourne sous `.net-csharp`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
 

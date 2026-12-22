@@ -1,6 +1,6 @@
 # Journée 3 — Data wrangling & premiers agents autonomes
 
-[← 06-Agents-de-Donnees (track)](../README.md) | [← Journée 2](../Day2-Document-Agents/README.md) | [07-Orchestration-d-Agents (Google ADK) →](../../DataScienceWithAgents/07-Orchestration-d-Agents/README.md)
+[← 06-Agents-de-Donnees (track)](../README.md) | [← Journée 2](../Day2-Document-Agents/README.md) | [07-Orchestration-d-Agents (Google ADK) →](../../OrchestrationAgents/README.md)
 
 La **Journée 3** clôt le track LangChain en deux temps. D'abord les données, à la main : nettoyer un jeu de transactions sales (Lab 4), l'explorer visuellement et entraîner un premier classifieur (Lab 5). Ensuite l'agent : en assembler les composants autour d'un outil minimal (Lab 6), puis lui confier un DataFrame qu'il interroge en écrivant son propre code Pandas (Lab 7). L'ordre est voulu : on ne juge la réponse d'un agent d'analyse que si l'on sait faire soi-même l'analyse qu'on lui délègue.
 
@@ -30,4 +30,4 @@ Les labs de la journée se suivent, et chacun part de ce que le précédent a co
 
 ## Suite
 
-Le workshop se poursuit avec le track **Google ADK** dans [`07-Orchestration-d-Agents`](../../DataScienceWithAgents/07-Orchestration-d-Agents/README.md) : fondations ADK et premier agent à outils typés (Labs 8 et 9), système multi-agents DS-STAR, recherche de solutions MLE-STAR, puis mise en production.
+Le workshop se poursuit avec le track **Google ADK** dans [`07-Orchestration-d-Agents`](../../OrchestrationAgents/README.md) : fondations ADK et premier agent à outils typés (Labs 8 et 9), système multi-agents DS-STAR, recherche de solutions MLE-STAR, puis mise en production.
