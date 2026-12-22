@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 41fa35a3e933ca2f530d5d1ed2c8b515dfc1c2f0
+csharp_sha: 56429b95ca4c9138c74601c38e501a7b8188703e
+content_python_sha: d87744bb94334f016e261cbb8eaa02ee826f27c1e60ccb196a2db6b88a56e3a6
+content_csharp_sha: 0a97cb6dc04535afcc0b5e4756e02c42100002657d025dba3cd46e32342b72e8
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Droit-01-Successions-CDD-Recherche-Bornee-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté cd6ca8c82caf
+  / contenu 006211dc19f5 (attestation scripts/notebook_tools/twin_pairs.d/droit-01-successions-cdd-recherche-bornee-c/0001-2026-12-06-myia-ai-01-vllm.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
