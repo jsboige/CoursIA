@@ -1619,7 +1619,7 @@ Cette section a compare les deux familles de modèles STT disponibles dans l'API
 
 **Transition** : Après avoir explore toutes les fonctionnalites de l'API Whisper, nous allons maintenant examiner les bonnes pratiques, les coûts et les prochaines étapes pour approfondir vos connaissances en reconnaissance vocale.
 ",,,,,,,,537e67264672bb7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-stats,code,fr,97fe85c20e53c775,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,cell-stats,code,fr,8b411de93684bba3,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -1637,12 +1637,12 @@ if save_results:
 
 print(f""\nPROCHAINES ETAPES"")
 print(f""1. Decouvrir les operations audio de base (Audio-01-3-Basic-Audio-Operations-Python)"")
-print(f""2. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
+print(f""2. Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)"")
 print(f""3. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
 print(f""4. Explorer la comparaison multi-modeles (Audio-03-1-Multi-Model-Audio-Comparison-Python)"")
 
 print(f""\nNotebook Whisper STT termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,97fe85c20e53c775,,,,,,,,,,,,,,,
+",,,,,,,,8b411de93684bba3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb,dd2e18ba,markdown,fr,21a3c414c37c587e,"### Exemple guidé 3 : Pipeline de traduction et comparaison multilingue
 
 *Contribution étudiante de @pierre-ingrachen (PR #18569), intégrée comme exemple guidé.*
@@ -2650,7 +2650,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Py
 | Mel Spectrogram | Entree Whisper, classification | (128, T) |
 | MFCC | Classification traditionnelle | (13-20, T) |
 | Raw waveform | WaveNet, modèles end-to-end | (N,) |",,,,,,,,058640f2f0eb9bb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,c3c35708d79a054e,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,9f19ebaaeda82595,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -2671,13 +2671,13 @@ print(f""  4. Manipulations pydub (trim, concat, volume, conversion)"")
 print(f""  5. Extraction de caracteristiques (tempo, centroid, etc.)"")
 
 print(f""\nPROCHAINES ETAPES"")
-print(f""1. Tester Whisper en local avec GPU (Audio-01-4-Whisper-Local-Python)"")
+print(f""1. Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)"")
 print(f""2. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
 print(f""3. Explorer le voice cloning (Audio-02-02-XTTS-Voice-Cloning-Python)"")
 print(f""4. Decouvrir la separation de sources (02-4-Demucs)"")
 
 print(f""\nNotebook Operations Audio termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,c3c35708d79a054e,,,,,,,,,,,,,,,
+",,,,,,,,9f19ebaaeda82595,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,1128bb37,markdown,fr,881aff4beb15be53,"### Exemple guidé 3 : Pipeline de prétraitement audio pour le ML
 
 *Contribution étudiante (PR #31552, github.com/cliph94), intégrée comme exemple guidé.*
