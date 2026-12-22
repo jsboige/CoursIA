@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: d40520e418305afde964e5ef7cc0ff551df09878
+csharp_sha: 36b9c8c8356fcf5e05c0e77518814b4d3390cd18
+content_python_sha: bc592d2c8a34133e6e8402009604811c2ba7f984815e2d04eed333476caf16c4
+content_csharp_sha: 4410780af6dd38149928c700a036fd2464102ed27adfbe2bc54b5f1091fc9a02
+reason: Meme seuil de 38 % sur P(Recession), meme rappel qu'il tombe a 1/6 si tout
+  le reste va au scenario Stable. Le balayage de prior, la matrice de confusion et
+  les percentiles corriges en Python n'existent pas en C#.
+audit_kind: manual

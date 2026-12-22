@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 3337b0e391568f1ae6111d8f570da421f6a6f86d
+csharp_sha: 78dd5c1df9371d0cf99f27394746b2a80632b0cc
+content_python_sha: dda4bd0f3cd9ff5428fe805ad1936cde5fe5187642782296671f7143f2f5a0e9
+content_csharp_sha: f6f0e2136321beec288e40616a6929823c5e5e50cfae082980ffa6e824a429bd
+reason: Meme correction des deux cotes, la conclusion sur le cout par point de gain
+  est calculee depuis les valeurs lues dans les carnets sources ; les deux sorties
+  donnent 0,012 d exactitude, 0,58 sigma, 39 secondes et les memes largeurs d encadrement
+  0,25 et 1,5e-08.
+audit_kind: manual
