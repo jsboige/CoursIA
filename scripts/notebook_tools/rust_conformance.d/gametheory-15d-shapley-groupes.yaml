@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: '\(4, 5\)\s+(\d+/\d+)'
           transform: text
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: '\(4, 5\)\s+139/360\s+1/56\s+(\d+/\d+)'
           transform: text
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: '(\d+) sur 105'
           transform: int
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: 'Medici\s+(0\.\d{4})'
           transform: text
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: 'Albizzi \+ Medici\s+(0\.\d{4})'
           transform: text
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: 'Salviati\s+(0\.\d{4})'
           transform: text
         rust:

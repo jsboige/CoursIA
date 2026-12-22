@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -38,6 +39,17 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 BENCH_PATH = SCRIPT_DIR / "probe_15099_bench.json"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
+# Interpreteur du venv vLLM sur le poste Windows d'origine.
+VENV_PYTHON_WINDOWS = Path("D:/Dev/venvs/vllm-probe/Scripts/python.exe")
+
+
+def default_venv_python() -> Path:
+    """Le venv du poste d'origine s'il existe, sinon l'interpreteur courant."""
+    if VENV_PYTHON_WINDOWS.is_file():
+        return VENV_PYTHON_WINDOWS
+    return Path(sys.executable)
+
+
 # master.env est gitignore : selon l'arbre (worktree vs arbre partage) il peut
 # manquer — candidats dans l'ordre, puis os.environ en dernier recours
 MASTER_ENV_CANDIDATES = (
@@ -52,6 +64,20 @@ WIN_RATIO = 0.30
 ENV_KEYS_NEEDED = ("CLAUDISH_PROXY_KEY", "OPENROUTER_API_KEY")
 
 
+def main_tree_master_env() -> tuple[Path, ...]:
+    """`.secrets/master.env` de l'arbre principal, retrouve par git (worktree)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(_REPO_ROOT), "rev-parse", "--path-format=absolute",
+             "--git-common-dir"],
+            capture_output=True, text=True, encoding="utf-8", timeout=30, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ()
+    common = Path(out)
+    return (common.parent / ".secrets" / "master.env",) if common.name == ".git" else ()
+
+
 # ---------------------------------------------------------------- utilitaires
 
 def load_master_env(keys: tuple[str, ...]) -> dict[str, str]:
@@ -60,7 +86,8 @@ def load_master_env(keys: tuple[str, ...]) -> dict[str, str]:
     l'ecran ; l'appelant les met dans os.environ.
     """
     found = {k: os.environ[k] for k in keys if os.environ.get(k)}
-    for cand in MASTER_ENV_CANDIDATES:
+    tree_env, *machine_envs = MASTER_ENV_CANDIDATES
+    for cand in (tree_env, *main_tree_master_env(), *machine_envs):
         if not cand.is_file():
             continue
         for line in cand.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -614,7 +641,8 @@ def main() -> int:
     ap.add_argument("--model-qwen", type=Path, required=True,
                     help="snapshot local Qwen3-4B")
     ap.add_argument("--serve-mode", choices=("auto", "venv", "docker"), default="auto")
-    ap.add_argument("--venv-python", type=Path, default=Path("D:/Dev/venvs/vllm-probe/Scripts/python.exe"))
+    ap.add_argument("--venv-python", type=Path, default=default_venv_python(),
+                    help="interpreteur qui porte vLLM (modes auto et venv) ; defaut : %(default)s")
     ap.add_argument("--gpu", type=int, default=DEFAULT_GPU)
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--max-model-len", type=int, default=8192)
@@ -627,6 +655,12 @@ def main() -> int:
     ap.add_argument("--corrector-fallback-model", default="google/gemini-2.5-flash")
     ap.add_argument("--report", type=Path, required=True, help="chemin du rapport JSON de sortie")
     args = ap.parse_args()
+
+    if args.serve_mode != "docker" and shutil.which(str(args.venv_python)) is None:
+        print(f"ERREUR : interpreteur introuvable ou non executable : {args.venv_python}. "
+              f"Donner --venv-python <python qui porte vllm>, ou --serve-mode docker.",
+              file=sys.stderr)
+        return 2
 
     bench = json.loads(BENCH_PATH.read_text(encoding="utf-8"))
     print(f"Banc : {sum(len(bench[a]) for a in ('qa','math','code'))} items, "

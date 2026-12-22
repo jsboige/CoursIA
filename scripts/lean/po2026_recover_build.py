@@ -241,7 +241,7 @@ def _safe_path_env() -> str:
         if p.exists() and str(p) not in base:
             extras.append(str(p))
     if extras:
-        return ";".join(extras) + ";" + base
+        return os.pathsep.join(extras) + os.pathsep + base
     return base
 
 

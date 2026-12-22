@@ -2,7 +2,9 @@
 #
 # Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties COMMITÉES
 # des trois carnets. Le portage Rust garde la structure de cellules du jumeau Python
-# (29 cellules dont 10 de code, mêmes index) ; le jumeau C# a la sienne (27 cellules
+# (29 cellules dont 10 de code) ; depuis la vignette (#27750) en tete du jumeau Python,
+# celui-ci en compte 30 dont 10 de code, ses index bruts decales d'une unite ;
+# le jumeau C# a la sienne (27 cellules
 # dont 9 de code), d'où les rangs propres de ses mesures. Tolérance 0 sur les 47
 # mesures, toutes de référence Python.
 #
@@ -57,7 +59,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: '(seuil BNE c\*\(sigma\),  m = 1\.0)'
         rust:
           cell: 7
@@ -72,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=1\.0\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -89,7 +91,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=0\.5\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -106,7 +108,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=0\.3\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -123,7 +125,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=0\.1\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -140,7 +142,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=0\.05\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -157,7 +159,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=0\.01\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -174,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'sigma=0\.001\s+c\*=([0-9.]+)'
           transform: float
         rust:
@@ -191,7 +193,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: 'seuil c\*=([0-9.]+)'
           transform: float
         rust:
@@ -208,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: 'gain d.entrer = (-[0-9.]+)'
           transform: float
         rust:
@@ -225,7 +227,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: 'gain d.entrer = (\+[0-9.]+)'
           transform: float
         rust:
@@ -242,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: 'au seuil = (\+[0-9.]+)'
           transform: float
         rust:
@@ -259,7 +261,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: '(-> les deux inégalités de meilleure réponse tiennent : le seuil est bien un BNE\.)'
         rust:
           cell: 8
@@ -275,7 +277,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: 'sigma=0\.10   H''\(0\)=([+-][0-9.]+)'
           transform: float
         rust:
@@ -292,7 +294,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: 'sigma=0\.10.*?zeros de H: (\d+)'
           transform: int
         rust:
@@ -309,7 +311,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: 'sigma=1\.00   H''\(0\)=([+-][0-9.]+)'
           transform: float
         rust:
@@ -326,7 +328,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: 'sigma=1\.00.*?zeros de H: (\d+)'
           transform: int
         rust:
@@ -343,7 +345,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: 'sigma=2\.00   H''\(0\)=([+-][0-9.]+)'
           transform: float
         rust:
@@ -360,7 +362,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: 'sigma=2\.00.*?zeros de H: (\d+)'
           transform: int
         rust:
@@ -377,7 +379,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: '(-> l''equilibre est UNIQUE tant que H''\(0\) > 0 ; au-dela du tremble critique, la multiplicite revient\.)'
         rust:
           cell: 14
@@ -392,7 +394,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(tremble critique, forme close       : sigma\* = [0-9.]+)'
         rust:
           cell: 17
@@ -407,7 +409,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(tremble critique, recherche numerique : sigma\* = [0-9.]+)'
         rust:
           cell: 17
@@ -422,7 +424,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=  0\.10000  \|H\(0\)\| = 0\.0e\+00)'
         rust:
           cell: 17
@@ -437,7 +439,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=  1\.00000  \|H\(0\)\| = 0\.0e\+00)'
         rust:
           cell: 17
@@ -452,7 +454,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=  1\.44246  \|H\(0\)\| = 0\.0e\+00)'
         rust:
           cell: 17
@@ -467,7 +469,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=  2\.00000  \|H\(0\)\| = 0\.0e\+00)'
         rust:
           cell: 17
@@ -482,7 +484,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 0\.500000  H''\(0\)=\+5\.6212e-01  seuils = \+0\.000000)'
         rust:
           cell: 17
@@ -497,7 +499,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 1\.000000  H''\(0\)=\+1\.7426e-01  seuils = \+0\.000000)'
         rust:
           cell: 17
@@ -512,7 +514,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 1\.441015  H''\(0\)=\+3\.7882e-04  seuils = \+0\.000000)'
         rust:
           cell: 17
@@ -527,7 +529,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 1\.442457  H''\(0\)=\+0\.0000e\+00  seuils = \+0\.000000)'
         rust:
           cell: 17
@@ -542,7 +544,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 1\.443899  H''\(0\)=-3\.7784e-04  seuils = -0\.205584, \+0\.000000, \+0\.205584)'
         rust:
           cell: 17
@@ -557,7 +559,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 2\.000000  H''\(0\)=-9\.1346e-02  seuils = -4\.497201, \+0\.000000, \+4\.497201)'
         rust:
           cell: 17
@@ -572,7 +574,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 3\.000000  H''\(0\)=-1\.2823e-01  seuils = -9\.955977, \+0\.000000, \+9\.955977)'
         rust:
           cell: 17
@@ -587,7 +589,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(coefficient cubique attendu A = m\*phi\(0\)\*k\^3/3 = \+0\.00895422)'
         rust:
           cell: 17
@@ -602,7 +604,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(  H\(1e-02\) / c\^3 = \+0\.00895420)'
         rust:
           cell: 17
@@ -617,7 +619,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(  H\(1e-03\) / c\^3 = \+0\.00895417)'
         rust:
           cell: 17
@@ -632,7 +634,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma\* \(forme close     \) : H''\(0\) = \+0\.000e\+00  -> verdict du carnet : multiplicite \(3 seuils\))'
         rust:
           cell: 17
@@ -647,7 +649,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(au point critique, le census trouve 1 seuil : la racine 0 est TRIPLE, pas trois seuils distincts\.)'
         rust:
           cell: 17
@@ -662,7 +664,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: 'sigma=\ \ 1\.000000  solve_cutoff = [0-9.]+e[-+][0-9]+   (seuils = \+0\.000000)'
         rust:
           cell: 17
@@ -677,7 +679,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: 'sigma=\ \ 1\.442457  solve_cutoff = [0-9.]+e[-+][0-9]+   (seuils = \+0\.000000)'
         rust:
           cell: 17
@@ -692,7 +694,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 1\.443899  solve_cutoff = 2\.055835e-01   seuils = -0\.205584, \+0\.000000, \+0\.205584)'
         rust:
           cell: 17
@@ -707,7 +709,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 2\.000000  solve_cutoff = 4\.497201e\+00   seuils = -4\.497201, \+0\.000000, \+4\.497201)'
         rust:
           cell: 17
@@ -722,7 +724,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(sigma=\ \ 3\.000000  solve_cutoff = 8\.000000e\+00   seuils = -9\.955977, \+0\.000000, \+9\.955977)'
         rust:
           cell: 17
@@ -737,7 +739,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: '(la plus grande racine sort de la fenetre \[-8, 8\] a sigma = 2\.665678 ; au-dela, solve_cutoff rend le BORD de la fenetre, qui n''est pas une racine \(H\(8, 3\.0\) = -0\.177881\)\.)'
         rust:
           cell: 17
@@ -752,7 +754,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: '(Exercice à compléter : None)'
         rust:
           cell: 21
@@ -767,7 +769,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: '(Exercice à compléter : None)'
         rust:
           cell: 23
@@ -782,7 +784,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: '(Exercice à compléter : None)'
         rust:
           cell: 25

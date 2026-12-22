@@ -1,4 +1,8 @@
-# ML-Classification — Quand la forêt manque les jours de hausse
+# ML-Classification — Prévoir le sens de SPY avec une forêt chargée depuis l'Object Store
+
+Ce projet LEAN charge depuis l'Object Store de QuantConnect une forêt aléatoire entraînée dans un carnet de recherche, puis l'applique chaque jour à SPY : position acheteuse au-dessus d'une probabilité de hausse de 0,55, liquidation sous 0,45. Sans modèle enregistré, l'algorithme ne prend aucune décision. Sur la période de test du [carnet](quantbook.ipynb), la forêt reconnaît 13 des 324 séances de hausse, et le carnet conclut `NO BEATS`.
+
+## Quand la forêt manque les jours de hausse
 
 Sur les 324 séances de hausse du test, le classifieur en reconnaît treize. Pourtant, il a raison plus de quatre fois sur dix. Pour réconcilier ces deux observations, il faut compter les baisses qu’il a su reconnaître, puis regarder combien de fois ses prévisions l’auraient réellement conduit à détenir SPY.
 
@@ -47,6 +51,30 @@ Sur les cinq graines, l’exactitude moyenne vaut 50,9 %, contre 55,0 % pour la 
 
 </details>
 
+## Logique de la stratégie — Deux seuils sur SPY
+
+- Prédit la direction du marché (hausse/baisse) à T+1 via un classifieur RandomForest chargé depuis l'Object Store
+- Prend position long lorsque la probabilité prédite dépasse 0,55
+- Liquide la position lorsque la probabilité prédite passe sous 0,45
+- Entre les deux seuils, conserve la décision précédente
+- Trade SPY en quotidien, du 1er janvier 2018 au 1er janvier 2025, avec 100 000 dollars de capital initial sur marge et 50 séances de préchauffage
+
+## Prérequis — Un modèle enregistré avant le backtest
+
+Cette stratégie **nécessite un modèle pré-entraîné** stocké dans l'Object Store de QuantConnect. Sans l'artefact, `load_model` journalise l'erreur et laisse le modèle vide : le backtest se déroule, mais `OnData` s'arrête avant toute décision et aucun ordre n'est passé. Le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) de la tranche 25 a enregistré sur le projet `35167230` une erreur d'exécution, `joblib.loads` n'existant pas ; [main.py](main.py) lit désormais les octets avec `joblib.load`.
+
+### Étapes de configuration
+
+1. Ouvrir l'environnement de recherche QC
+2. Exécuter le [carnet local](quantbook.ipynb) ou [`QC-Py-Research-01-Classification-Python.ipynb`](../../Python/research/QC-Py-Research-01-Classification-Python.ipynb) pour entraîner le modèle
+3. Sauvegarder le modèle dans l'Object Store via `qb.object_store.save_bytes()` : la cellule de sauvegarde écrit les deux clés ci-dessous
+4. Puis lancer cet algorithme en backtest
+
+### Clés de l'Object Store
+
+- `classification_model` — classifieur sklearn sérialisé avec `pickle.dumps` dans le carnet, relu par `joblib.load`
+- `classification_config` — configuration JSON du modèle (colonnes de features, seuils, périodes et résultats)
+
 ## Fichiers — Ce que le modèle emporte
 
 Le [carnet local](quantbook.ipynb) illustre la transmission d’un modèle par le stockage partagé de QuantConnect. Le [carnet du cours](../../Python/research/QC-Py-Research-01-Classification-Python.ipynb) reprend le thème. Le fichier [config.json](config.json) décrit le projet LEAN. La configuration produite à l’entraînement se trouve ailleurs, dans l’Object Store.
@@ -61,6 +89,10 @@ Le [carnet local](quantbook.ipynb) illustre la transmission d’un modèle par l
 Le programme construit son vecteur à la main. Comparez une même date dans les deux environnements, en commençant par `volatility_20d`. Le carnet calcule l’écart-type glissant de vingt rendements. Dans `build_features`, même lorsque la fenêtre contient soixante prix, la boucle extrait au plus dix-neuf rendements. La condition qui en exige vingt échoue donc toujours et cette entrée vaut zéro.
 
 Le contrôle le plus simple consiste à choisir une suite de prix dont les variations changent d’un jour à l’autre. Avant de comparer les probabilités dans les deux environnements, exigez que leurs variables aient le même ordre, la même définition et la même valeur à l’arrondi près.
+
+## Conventions de nommage — PEP 8 et API LEAN
+
+Les méthodes propres au projet (`load_model`, `setup_indicators`, `build_features`, `execute_trading_logic`) utilisent le naming `snake_case` selon les conventions PEP 8. Les méthodes appelées par le moteur (`Initialize`, `OnData`, `OnEndOfAlgorithm`) conservent leur naming PascalCase comme l'exige l'API.
 
 ## Exécution — Du carnet à LEAN
 
