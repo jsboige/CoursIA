@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: a59da2e7bafc6c0f2ec54f785d465a53c4c5ac4c
+csharp_sha: 35a7f0bfed4ecd8fce21b0648cd2b11d3763df77
+content_python_sha: 64a41b5b59ae25457603f9d7a261cada68b5cacada720525d87c5d3ae94a3bec
+content_csharp_sha: 29df24d79aa052dd2bf37d7a464dce5f0324f0c5f7bb32fda50d1b523b50f096
+reason: 'Relecture des deux carnets et de leurs sorties. Cote Python, le chemin d''ecriture
+  de la figure devient relatif au dossier du carnet ; re-execution sous une version
+  plus recente de torch, moyenne REINFORCE 0.884 au lieu de 0.883, prose alignee.
+  Le jumeau C# integre ses courbes et n''ecrit pas ce fichier. Memes conclusions des
+  deux cotes : les deux lambda donnent des trajectoires identiques en une etape, et
+  le banc multi-etape reste au niveau du hasard.'
+audit_kind: manual
