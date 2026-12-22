@@ -240,7 +240,7 @@ def main():
         print("Set GITHUB_ACCESS_TOKEN in .env or use 'gh auth login'")
         sys.exit(1)
 
-    print(f"GitHub token: OK ({os.environ['GITHUB_ACCESS_TOKEN'][:10]}...)")
+    print("GitHub token: OK")
     print(f"Python: {sys.version.split()[0]}")
 
     # Parse command line arguments

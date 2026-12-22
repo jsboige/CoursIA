@@ -17,6 +17,7 @@ Usage:
 
 Sous pytest, les controles sont sautes quand le paquet lean-dojo est absent.
 """
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -158,19 +159,26 @@ def check_github_api():
         return False
 
 
+def require_lean_dojo():
+    """Saute si lean-dojo est absent ; une installation cassee, elle, echoue."""
+    if importlib.util.find_spec("lean_dojo") is None:
+        pytest.skip("paquet lean-dojo non installe")
+    # Le jeton n'est lu que si le paquet est la : lean_dojo le lit a l'import.
+    load_github_token()
+    import lean_dojo  # noqa: F401  (une dependance manquante doit se voir)
+
+
 @pytest.fixture(scope="module")
 def repo():
     """Depot d'exemple, cree une seule fois ; saute si lean-dojo est absent."""
-    load_github_token()
-    pytest.importorskip("lean_dojo")
+    require_lean_dojo()
     created = check_repo_creation()
     assert created is not None
     return created
 
 
 def test_imports():
-    load_github_token()
-    pytest.importorskip("lean_dojo")
+    require_lean_dojo()
     assert check_imports()
 
 
@@ -183,8 +191,7 @@ def test_cache_status(repo):
 
 
 def test_github_api():
-    load_github_token()
-    pytest.importorskip("lean_dojo")
+    require_lean_dojo()
     assert check_github_api()
 
 
