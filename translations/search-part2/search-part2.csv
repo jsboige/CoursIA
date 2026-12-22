@@ -1039,20 +1039,14 @@ for v, n in australia_neighbors.items():
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,aa57c0af,markdown,fr,00f080e8fcef481e,"### Visualisation du graphe de contraintes
 
 Le graphe de contraintes montre les relations d'adjacence entre les états. Chaque arête représente une contrainte binaire ""les couleurs doivent être différentes"".",,,,,,,,00f080e8fcef481e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,8067dd64,code,fr,863ec5f515492730,"# Visualisation avec le helper de la serie Search
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,8067dd64,code,fr,a4409ab157a9b807,"# Visualisation avec le helper de la serie Search
 # Positions geographiques (AIMA-compatible) : nord en haut, sud en bas,
 # ouest a gauche, est a droite. Sans `pos=`, nx.spring_layout produit un
 # layout force-directed qui ne reflete pas la geographic reelle et apparait
-# a l'envers par rapport a la carte de l'Australie.
-australia_pos = {
-    'WA':  (-1.5,  0.5),  # ouest, mi-latitude
-    'NT':  ( 0.0,  1.5),  # nord (territoire du nord)
-    'SA':  ( 0.0,  0.0),  # centre (hub de contraintes, degre 5)
-    'Q':   ( 1.0,  1.5),  # nord-est (Queensland)
-    'NSW': ( 1.0, -0.5),  # est, mi-sud (New South Wales)
-    'V':   ( 0.5, -1.3),  # sud-est, plus bas (Victoria)
-    'T':   ( 1.0, -2.3),  # ile isolee au sud (Tasmanie, degre 0)
-}
+# a l'envers par rapport a la carte de l'Australie. La source unique de ces
+# positions est `AUSTRALIA_POS` dans search_helpers.py (partagee avec
+# CSP-02-Consistency, #30636).
+australia_pos = AUSTRALIA_POS
 constraints_list = australia_csp.get_constraints_list()
 draw_csp_graph(
     australia_vars,
@@ -1062,7 +1056,7 @@ draw_csp_graph(
     figsize=(10, 7),
     pos=australia_pos
 )
-plt.show()",,,,,,,,863ec5f515492730,,,,,,,,,,,,,,,
+plt.show()",,,,,,,,a4409ab157a9b807,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,26ebe55c,markdown,fr,2b43b9b1c93a0743,"### Interprétation : graphe de contraintes
 
 **Sortie obtenue** : le graphe montre les 7 états australiens reliés par 9 contraintes binaires.
@@ -2004,7 +1998,7 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,f2794796e864
 result = None  # TODO etudiant : remplacer par votre implementation
 print(""Exercice a completer : Propagation de contraintes sur un CSP lineaire"")
 ",,,,,,,,2224f04783cbfe7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,conclusion-restored,markdown,fr,401ab0d27fde27a4,"***
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,conclusion-restored,markdown,fr,d608d68d6c0e0d63,"***
 
 ## Conclusion
 
@@ -2039,8 +2033,8 @@ Ce notebook a introduit les **problèmes de satisfaction de contraintes (CSP)**,
 5. Les **applications** sont nombreuses : sudoku, emploi du temps, configuration
 
 **Voir aussi** :
-- [CSP-2-Consistency.ipynb](CSP-2-Consistency.ipynb) pour les algorithmes de consistance (AC-3, forward checking)
-- [App-1-NQueens.ipynb](../Part3-Cas-pratiques/App-1-NQueens.ipynb) - Application classique",,,,,,,,401ab0d27fde27a4,,,,,,,,,,,,,,,
+- [CSP-02-Consistency-Python.ipynb](CSP-02-Consistency-Python.ipynb) pour les algorithmes de consistance (AC-3, forward checking)
+- [App-01-NQueens-Python.ipynb](../Part3-Cas-pratiques/App-01-NQueens-Python.ipynb) - Application classique",,,,,,,,d608d68d6c0e0d63,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,ff8c1476,markdown,fr,fd0dc40e7092b47b,"# CSP-2 : Propagation de Contraintes et Consistance - Version .NET
 
 **Navigation** : [<< CSP-1-Fundamentals](CSP-1-Fundamentals.ipynb) | [Index](../README.md) | [CSP-3-Advanced >>](CSP-3-Advanced.ipynb) | [Version Python](CSP-2-Consistency.ipynb)
@@ -5049,7 +5043,7 @@ if HAS_CONSTRAINT:
                 print(f""  --+--"")
 else:
     print(""python-constraint requis pour cette cellule."")",,,,,,,,6853731e3a37901c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-interp,markdown,fr,8e5b5f065263d075,"### Interpretation : AllDifferent sur le Mini-Sudoku
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-interp,markdown,fr,e7c12ae2dc50c5cc,"### Interpretation : AllDifferent sur le Mini-Sudoku
 
 **Sortie obtenue** : le mini-Sudoku 4x4 est resolu avec les contraintes AllDifferent.
 
@@ -5059,10 +5053,10 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-interp,m
 | Contraintes binaires equivalentes | 72 | $12 \times \binom{4}{2} = 72$ paires |
 | Solutions | Variable | Depend des indices donnes |
 
-**Points cles** :
-1. La modelisation AllDifferent est **concise** : 12 contraintes au lieu de 72 binaires
-2. Le propagateur AllDifferent est **plus fort** que la decomposition binaire
-3. Pour un Sudoku 9x9, la différence est encore plus marquee : 27 AllDifferent vs 810 binaires",,,,,,,,8e5b5f065263d075,,,,,,,,,,,,,,,
+**Points clés** :
+1. La modélisation AllDifferent est **concise** : 12 contraintes au lieu de 72 binaires
+2. Le propagateur AllDifferent est **plus fort** que la décomposition binaire
+3. Pour un Sudoku 9x9, la différence est encore plus marquee : 27 AllDifferent vs 810 binaires",,,,,,,,e7c12ae2dc50c5cc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,cumulative-demo,code,fr,169005e59d5cc9ad,"# Demonstration Cumulative : ordonnancement de 4 taches sur 2 machines
 
 # Taches : (nom, duree, ressource_requise)
@@ -5510,9 +5504,9 @@ for assignment in test_cases:
 print(""Affichage des solutions avec Arc Consistency"")
 ",,,,,,,,d94ad818843d46bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,2e60a2a9,markdown,fr,9b265ff7a5b6a770,Implementation des Set Variables,,,,,,,,9b265ff7a5b6a770,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,wr0rxz0hj6l,markdown,fr,1431f1d5382347d7,"### 3.4 Reification et Set Variables
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,wr0rxz0hj6l,markdown,fr,ea67c8703b52e21b,"### 3.4 Reification et Set Variables
 
-Deux techniques avancees pour etendre la modelisation CSP :
+Deux techniques avancees pour etendre la modélisation CSP :
 
 #### Reification
 
@@ -5522,10 +5516,10 @@ Formellement : $b \\Leftrightarrow (x < y)$ ou $b$ est une variable booleenne.
 
 #### Set Variables
 
-Les **set variables** permettent de modeliser des variables dont la valeur est un ensemble plutot qu'un scalaire.
+Les **set variables** permettent de modéliser des variables dont la valeur est un ensemble plutot qu'un scalaire.
 
 Exemple : $S = \\{1, 3, 5\\}$ avec contraintes sur la cardinalite, l'appartenance, etc.
-",,,,,,,,1431f1d5382347d7,,,,,,,,,,,,,,,
+",,,,,,,,ea67c8703b52e21b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-demo,code,fr,fb113ed28f1b5087,"def solve_nqueens_with_symmetry_breaking(n, find_all=True):
     """"""N-Reines avec cassage de symetries.""""""
     if not HAS_ORTOOLS:
@@ -6060,48 +6054,53 @@ test_distances = [
 # print(f""Tour optimal : {result}"")
 print(""Exercice a completer"")
 ",,,,,,,,ecc5d1c5277c8353,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,39e38657,markdown,fr,8bf29ad21ca12ec5,"***
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,39e38657,markdown,fr,0996e00bfbfe6b39,"***
 
-## 7. Resume et exercices
+## 8. Resume et exercices
 
 ### Tableau recapitulatif : contraintes globales
 
-| Contrainte | Sémantique | Force de propagation | Complexite propagation | Cas d'usage |
+| Contrainte | Sémantique | Force de propagation | Complexité propagation | Cas d'usage |
 |------------|-----------|---------------------|----------------------|--------------|
 | AllDifferent | Valeurs distinctes | Domain consistency | $O(n^{1.5} d)$ (Regin, matching biparti) | Affectation, Sudoku |
 | Cumulative | Ressources limitees | Timetable + Edge-finding | $O(n \log n)$ (balayage) | Ordonnancement |
 | Circuit | Cycle hamiltonien | Domain consistency | $O(n\,\alpha(n))$ (union-find, detection de sous-tours) | TSP, routage |
-| Table | Tuples autorises | Arc consistency | $O(\vert T\vert \cdot k)$ | Regles metier |
+| Table | Tuples autorises | Arc consistency | $O(\vert T\vert \cdot k)$ | Règles metier |
 
 ### Tableau recapitulatif : techniques avancees
 
 | Technique | But | Quand l'utiliser |
 |-----------|-----|-----------------|
-| CP-SAT (OR-Tools) | Solveur industriel | Problemes de taille reelle |
+| CP-SAT (OR-Tools) | Solveur industriel | Problèmes de taille reelle |
 | Cassage de symetries | Reduire l'espace de recherche | Solutions symetriques |
-| LNS | Grande echelle | Problemes a milliers de variables |
+| LNS | Grande echelle | Problèmes a milliers de variables |
 | Reification | Contraintes conditionnelles | Préférences, meta-contraintes |
+| Backjumping (CBJ) | Remonter vers la variable en conflit | Un échec causé par peu de variables, placées tôt |
+| Coupe-cycle | Conditionner sur un petit ensemble qui supprime les cycles | Peu de cycles, graphe proche d'un arbre |
+| Décomposition arborescente | Résoudre des sacs de variables reliés en arbre | Graphe de faible largeur, même très grand |
 
 ### Bilan CSP
 
-| Concept | Notebook | Points cles |
+| Concept | Notebook | Points clés |
 |---------|----------|-------------|
 | Fondements CSP | CSP-1 | Variables, domaines, contraintes, backtracking |
 | Heuristiques | CSP-1 | MRV, LCV, Forward Checking |
 | Consistance | CSP-2 | AC-3, MAC, forward checking |
 | Contraintes globales | **Ce notebook** | AllDifferent, Cumulative, Circuit, Table |
 | Solveur industriel | **Ce notebook** | CP-SAT, LNS, symetries |
+| Structure du problème | **Ce notebook** (section 6) | Backjumping, coupe-cycle, décomposition arborescente |
 
 ### References
 
 - **OR-Tools CP-SAT** : [OR-Tools Documentation](https://developers.google.com/optimization/cp)
 - **Global Constraints Catalogue** : [http://sofdem.github.io/gccat/](http://sofdem.github.io/gccat/)
 - **Handbook of Constraint Programming** (Rossi, van Beek, Walsh, 2006) : Ch. 7 *Global Constraints* (Willem-Jan van Hoeve, Irit Katriel, p. 205) couvre AllDifferent/Cumulative/Circuit/Table ; Ch. 4 *Backtracking Search Algorithms* (Peter van Beek, p. 83) couvre le socle de recherche utilise dans ce carnet.
+- **Rina Dechter**, *Constraint Processing* (Morgan Kaufmann, 2003) : chapitre 4 (inférence directionnelle et arbres, théorème 4.4), chapitre 6 (backjumping, section 6.2.3), chapitre 9 (décomposition arborescente, section 9.2 et théorème 9.6) et chapitre 10 (conditionnement, section 10.1.1 et théorème 10.1) — la source des trois techniques de la section 6.
 
 ### Exercices
 
-Les exercices 4 a 6 (sections precedentes) vous ont fait mettre en pratique ces techniques sur SEND+MORE=MONEY, le cassage de symetries et un mini-VRP.
-",,,,,,,,8bf29ad21ca12ec5,,,,,,,,,,,,,,,
+Les exercices 4 a 6 (sections précédentes) vous ont fait mettre en pratique ces techniques sur SEND+MORE=MONEY, le cassage de symetries et un mini-VRP.
+",,,,,,,,0996e00bfbfe6b39,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-CSharp.ipynb,3c32e742,markdown,fr,1a5f8c8dae305d91,"## Choix du solveur : OR-Tools CP-SAT natif .NET (design option b)
 
 ### Approche : binding officiel NuGet, sans bridge

@@ -38513,11 +38513,11 @@ Trois exercices en C# (stubs `TODO etudiant`, règle C.1 — aucune erreur volon
 3. **VerifierIiaBorda** : vérifier algorithmiquement la violation de IIA pour Borda sur deux profils A-vs-B identiques.
 
 Ces exercices prolongent directement les concepts des sections 2, 3 et 6 : ils demandent de **réimplémenter** une règle plutôt que de la lire, ce qui est le meilleur moyen d'en comprendre la logique d'agrégation.",,,,,,,,96f62371a240bdb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb,9f14711e,markdown,fr,3fd654d7e1ed3be3,"# SocialChoice 03 - Méthodes de Vote et Paradoxes
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb,9f14711e,markdown,fr,1af271ccbd5bd750,"# SocialChoice 03 - Méthodes de Vote et Paradoxes
 
-**Navigation** : [<< 02-Stable-Marriage-Gale-Shapley.ipynb](02-Stable-Marriage-Gale-Shapley.ipynb) | [04-Computational-Aggregation-SAT-Z3.ipynb >>](04-Computational-Aggregation-SAT-Z3.ipynb) | [Index](../README.md)
+**Navigation** : [<< ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb](ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb) | [ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb >>](ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb) | [Index](../README.md)
 
-**Autres notebooks** : [01-Arrow-Impossibility-Theorem.ipynb](01-Arrow-Impossibility-Theorem.ipynb)
+**Autres notebooks** : [ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb](ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb)
 
 **Kernel** : Python 3
 
@@ -38537,7 +38537,7 @@ Le notebook 20 Lean contient les **formalisations mathematiques**, celui-ci les 
 ### Duree estimee : 35 minutes
 
 
-> *Ancres savantes -- Condorcet, Marquis de (1785), Essai sur l'application de l'analyse a la probabilite des decisions rendues a la pluralite des voix, Imprimerie Royale, Paris (paradoxe de Condorcet : les préférences individuelles transitives peuvent produire un cycle collectif, illustre ici par check_condorcet_cycle) ; Borda, J.-C. de (1781), Memoire sur les elections au scrutin, Histoire de l'Academie Royale des Sciences, Paris (compte de Borda, règle de vote ponderee implementee dans borda_rule) ; Black, D. (1948), On the Rationale of Group Decision-making, Journal of Political Economy 56(1):23-34 (theoreme de l'electeur median et préférences unimodales / single-peaked, condition de coherentise du vote) ; Sen, A.K. (1970), The Impossibility of a Paretian Liberal, Journal of Political Economy 78(1):152-157 (theoreme de Sen, exemple Lady Chatterley : liberte minimale et Pareto sont incompatibles) ; Downs, A. (1957), An Economic Theory of Political Action in a Democracy, Journal of Political Economy 65(2):135-150 (modèle de Downs : competition a deux partis convergeant vers l'electeur median, simulate_two_party_competition) ; Copeland, A.H. (1951), A 'Reasonable' Social Welfare Function, Seminar on Applications of Mathematics to the Social Sciences, University of Michigan, mimeographie (méthode de Copeland, implementee dans copeland_rule : score = victoires moins defaites en duels).*",,,,,,,,3fd654d7e1ed3be3,,,,,,,,,,,,,,,
+> *Ancres savantes -- Condorcet, Marquis de (1785), Essai sur l'application de l'analyse a la probabilite des decisions rendues a la pluralite des voix, Imprimerie Royale, Paris (paradoxe de Condorcet : les préférences individuelles transitives peuvent produire un cycle collectif, illustre ici par check_condorcet_cycle) ; Borda, J.-C. de (1781), Memoire sur les elections au scrutin, Histoire de l'Academie Royale des Sciences, Paris (compte de Borda, règle de vote ponderee implementee dans borda_rule) ; Black, D. (1948), On the Rationale of Group Decision-making, Journal of Political Economy 56(1):23-34 (theoreme de l'electeur median et préférences unimodales / single-peaked, condition de coherentise du vote) ; Sen, A.K. (1970), The Impossibility of a Paretian Liberal, Journal of Political Economy 78(1):152-157 (theoreme de Sen, exemple Lady Chatterley : liberte minimale et Pareto sont incompatibles) ; Downs, A. (1957), An Economic Theory of Political Action in a Democracy, Journal of Political Economy 65(2):135-150 (modèle de Downs : competition a deux partis convergeant vers l'electeur median, simulate_two_party_competition) ; Copeland, A.H. (1951), A 'Reasonable' Social Welfare Function, Seminar on Applications of Mathematics to the Social Sciences, University of Michigan, mimeographie (méthode de Copeland, implementee dans copeland_rule : score = victoires moins defaites en duels).*",,,,,,,,1af271ccbd5bd750,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb,6c2e095e,code,fr,8f07a4b6a68ec421,"# Configuration
 import numpy as np
 import matplotlib.pyplot as plt
@@ -40508,11 +40508,11 @@ DPLL *from-scratch* sans clause-learning scale mal au-dela de 3-4 alternatives. 
 - Sen, A. K. (1970). *The Impossibility of a Paretian Liberal*. Journal of Political Economy.
 - Davis, M., Logemann, G., Loveland, D. (1962). *A machine program for theorem-proving*. CACM.
 - [Documentation QuantConnect](https://www.quantconnect.com/docs/) (serie parente)",,,,,,,,e4e912d862ae6a17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,a20536ce,markdown,fr,02adaf00619ae868,"# SocialChoice 04 - Agrégation Computationnelle : SAT et Z3
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,a20536ce,markdown,fr,2d5702081761f2b1,"# SocialChoice 04 - Agrégation Computationnelle : SAT et Z3
 
-**Navigation** : [<< 03-Voting-Methods.ipynb](03-Voting-Methods.ipynb) | [Index](../README.md)
+**Navigation** : [<< ChoixSocial-03-Voting-Methods-Python.ipynb](ChoixSocial-03-Voting-Methods-Python.ipynb) | [Index](../README.md)
 
-**Autres notebooks** : [01-Arrow-Impossibility-Theorem.ipynb](01-Arrow-Impossibility-Theorem.ipynb) | [01b-Lean-SocialChoice-Formal.ipynb](01b-Lean-SocialChoice-Formal.ipynb)
+**Autres notebooks** : [ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb](ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) | [ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb](ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb)
 
 **Kernel** : Python 3
 
@@ -40534,13 +40534,13 @@ Si le solveur retourne **UNSAT**, le théorème est vérifié : aucune fonction 
 ne peut satisfaire toutes les conditions.
 
 ### Prerequis
-- Notebook [SC-03 Méthodes de vote](03-Voting-Methods.ipynb) (concepts du choix social)
+- Notebook [SC-03 Méthodes de vote](ChoixSocial-03-Voting-Methods-Python.ipynb) (concepts du choix social)
 - Notions de logique propositionnelle (variables booléennes, clauses, CNF)
 
 ### Durée estimee : 45 minutes
 
 
-> *Ancres savantes -- Arrow, K.J. (1951), Social Choice and Individual Values, Cowles Commission Monograph 12, Wiley (théorème d'impossibilité d'Arrow, encode ici en clauses CNF et vérifié UNSAT par le solveur SAT) ; Sen, A.K. (1970), The Impossibility of a Paretian Liberal, Journal of Political Economy 78(1):152-157 (théorème de Sen : liberté minimale + Pareto + transitivité incompatibles, encode en SMT) ; Muller, E. & Satterthwaite, M.A. (1977), The Equivalence of Strong Positive Association and Strategy-proofness, Journal of Economic Theory 14(2):412-418 (théorème de Muller-Satterthwaite : monotonicite + unaninite + non-dictature incompatibles) ; Tseitin, G.S. (1968), On the Complexity of Derivations in the Propositional Calculus, in Slisenko (ed.), Structures in Constructive Mathematics and Mathematical Logic, Part II, pp. 115-125, Nauka, Leningrad (transformation de Tseitin : conversion equivalente en forme normale conjonctive, fondement de l'encodage SAT des axiomes) ; de Moura, L. & Bjorner, N. (2008), Z3: An Efficient SMT Solver, in TACAS 2008, Lecture Notes in Computer Science 4963:337-340 (solveur SMT Z3 utilise pour l'encodage compact a variables entières) ; Ignatiev, A., Morgado, A. & Marques-Silva, J. (2018), PySAT: A Python Toolkit for Prototyping with SAT Oracles, in SAT 2018, Lecture Notes in Computer Science 10929:428-437 (boite a outils PySAT pour l'encodage booléen des axiomes d'Arrow).*",,,,,,,,02adaf00619ae868,,,,,,,,,,,,,,,
+> *Ancres savantes -- Arrow, K.J. (1951), Social Choice and Individual Values, Cowles Commission Monograph 12, Wiley (théorème d'impossibilité d'Arrow, encode ici en clauses CNF et vérifié UNSAT par le solveur SAT) ; Sen, A.K. (1970), The Impossibility of a Paretian Liberal, Journal of Political Economy 78(1):152-157 (théorème de Sen : liberté minimale + Pareto + transitivité incompatibles, encode en SMT) ; Muller, E. & Satterthwaite, M.A. (1977), The Equivalence of Strong Positive Association and Strategy-proofness, Journal of Economic Theory 14(2):412-418 (théorème de Muller-Satterthwaite : monotonicite + unaninite + non-dictature incompatibles) ; Tseitin, G.S. (1968), On the Complexity of Derivations in the Propositional Calculus, in Slisenko (ed.), Structures in Constructive Mathematics and Mathematical Logic, Part II, pp. 115-125, Nauka, Leningrad (transformation de Tseitin : conversion equivalente en forme normale conjonctive, fondement de l'encodage SAT des axiomes) ; de Moura, L. & Bjorner, N. (2008), Z3: An Efficient SMT Solver, in TACAS 2008, Lecture Notes in Computer Science 4963:337-340 (solveur SMT Z3 utilise pour l'encodage compact a variables entières) ; Ignatiev, A., Morgado, A. & Marques-Silva, J. (2018), PySAT: A Python Toolkit for Prototyping with SAT Oracles, in SAT 2018, Lecture Notes in Computer Science 10929:428-437 (boite a outils PySAT pour l'encodage booléen des axiomes d'Arrow).*",,,,,,,,2d5702081761f2b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb,403a2952,markdown,fr,75a7f20025e00eca,"***
 
 ## 1. Rappels : Logique Propositionnelle et SAT

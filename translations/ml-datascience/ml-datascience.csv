@@ -10694,12 +10694,12 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Produc
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production/OA-16-Data-Science-Agent-Python.ipynb,a5a4150d,markdown,fr,feb5c97e7628043d,"**Lecture du résultat NL2Py** — la question « Calcule la moyenne des revenus par mois » a été traduite en mode **`python`** (désignation explicite, `[AGENT] Mode: python`). L'explication générée identifie les deux colonnes pertinentes — `date` et `revenue`, 2 colonnes sur 13, toutes deux dans `sales` — et annonce l'agrégation mensuelle. Le code suit : il suppose le dataframe déjà chargé (les `read_csv` restent en commentaire — le traducteur livre une transformation, pas un pipeline), nomme sa sortie `sales_monthly_revenue`, et l'affichage de la cellule de test le coupe à 300 caractères. Le tour ADK rend sa trace : **1 événement, agent final `nl2py_agent`**.
 
 **Ce que cet output démontre sur le routing** : cette question aurait pu se traduire en SQL (`AVG(revenue)` avec `EXTRACT(MONTH FROM date)`), mais la traduction pandas (indexation temporelle, agrégat mensuel) est plus lisible — et le mode `auto` de la section suivante confirmera ce choix sur une question procédurale plus marquée (moyenne mobile). Noter la glotte du modèle local : « résigner la table » n'est pas un verbe français correct — le qwen local sert parfois un mot impropre ; la sortie est committée telle quelle (sortie réelle, jamais retouchée à la main).",,,,,,,,feb5c97e7628043d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,c9eef342,markdown,fr,25615325f030b442,"# 1.1 - Python pour la Data Science
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,c9eef342,markdown,fr,f65326f12606028f,"# 1.1 - Python pour la Data Science
 
-**Navigation** : [Index](../README.md) | [>> 1.2 NumPy](1.2-Manipulation_de_Donnees_avec_NumPy.ipynb)
+**Navigation** : [Index](../README.md) | [>> 1.2 NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
 
 **Durée indicative** : ~60-75 min.
-",,,,,,,,25615325f030b442,,,,,,,,,,,,,,,
+",,,,,,,,f65326f12606028f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,0a5b8b21,markdown,fr,69ccd39a8f9111b8,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
@@ -11023,9 +11023,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/
 2. Official docs, « Reading and Writing Files », docs.python.org — le gestionnaire `with`.
 3. T. Peters, *The Zen of Python* (`import this` — « Readability counts »).
 ",,,,,,,,b2cac6ce9cea32b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,68765ddf,markdown,fr,77d418208eb28f18,"# 1.2 - Manipulation de Données avec NumPy
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,68765ddf,markdown,fr,a2a9972d47f978bd,"# 1.2 - Manipulation de Données avec NumPy
 
-**Navigation** : [<< 1.1 Python](1.1-Python_pour_la_Data_Science.ipynb) | [Index](../../README.md) | [>> 1.3 Pandas](1.3-Analyse_de_Donnees_avec_Pandas.ipynb)
+**Navigation** : [<< 1.1 Python](PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | [Index](../../README.md) | [>> 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -11061,7 +11061,7 @@ qui durera dans toute la suite de la data science.
 |---|---------|-------------|-------------------|
 | 1 | Qu'est-ce que NumPy ? | écosystème + `ndarray` | ""Pourquoi cette lib domine la data science Python ?"" |
 | 2 | Création et inspection | `shape`, `dtype`, `nbytes` | ""Comment créer un tableau et vérifier son type ?"" |
-| 3 | Liste Python vs ndarray | mémoire contiguë vs pointeurs | ""Pourquoi NumPy est-il ~50× plus rapide ?"" |
+| 3 | Liste Python vs ndarray | mémoire contiguë vs pointeurs | ""Pourquoi NumPy est-il des dizaines de fois plus rapide ?"" |
 | 4 | Vectorisation | opérations C natives | ""Comment éviter la boucle Python ?"" |
 | 5 | Broadcasting | diffusion de formes | ""Comment ajouter un bonus à chaque ligne ?"" |
 | 6 | Indexation | tranches, avancée, masques | ""Comment filtrer un tableau proprement ?"" |
@@ -11075,7 +11075,7 @@ qui durera dans toute la suite de la data science.
 masques booléens, sémantique de `axis`, reproductibilité.
 
 **Référence canonique** : C. R. Harris et al., *Array programming with NumPy*,
-Nature 585:357-362, 2020.",,,,,,,,77d418208eb28f18,,,,,,,,,,,,,,,
+Nature 585:357-362, 2020.",,,,,,,,a2a9972d47f978bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,b30ff5eb,markdown,fr,98b929c46fa6b783,"## Création et inspection d'un tableau
 
 L'objet principal de NumPy est le `ndarray` (n-dimensional array). On le crée à partir
@@ -12115,14 +12115,14 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/
 2. M. Waskom, *seaborn: statistical data visualization*, seaborn.pydata.org.
 3. Station Palmer LTER / K. Gorman — données Penguin size clutches (2007-2009), voir `data/PROVENANCE.md`.
 ",,,,,,,,de4605ee5df0cd10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,fe155fd4,markdown,fr,a902752550e0e070,"# 1.5 - Exploration et nettoyage de données réelles
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,fe155fd4,markdown,fr,6a79c6fb1dea039b,"# 1.5 - Exploration et nettoyage de données réelles
 
-**Navigation** : [<< 1.4 Visualisation](1.4-Visualisation_Matplotlib_Seaborn.ipynb) | [Index](../README.md) | [>> 1.6 Statistiques](1.6-Statistiques_Descriptives.ipynb)
+**Navigation** : [<< 1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [Index](../README.md) | [>> 1.6 Statistiques](PyDS-06-Statistiques_Descriptives-Python.ipynb)
 
 **Durée indicative** : ~75 min.
 
 **Jeu de données** : `data/penguins_raw.csv` — l'export **brut** de terrain des manchots de la station Palmer (vraies cases vides, vraies catégories bavardes ; dimensions mesurées dans l'audit ci-dessous). Provenance et licence : `data/PROVENANCE.md`.
-",,,,,,,,a902752550e0e070,,,,,,,,,,,,,,,
+",,,,,,,,6a79c6fb1dea039b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,52410a1f,markdown,fr,6e87a53fa0a2c83f,"## Objectifs d'apprentissage
 
 1. Mener l'**audit de première rencontre** : dimensions, types, valeurs manquantes, doublons, plages de valeurs.
@@ -58212,7 +58212,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOT
 - **Élagage** : `torchao.pruning` (la migration annoncée de `torch.nn.utils.prune`), movement pruning (élagage appris pendant l'entraînement), SparseGPT/Wanda pour les LLM — et côté main, la loterie à budget complet (3.9b).",,,,,,,,c216f71b2cd28bbe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,e3a8c196,markdown,fr,91875ffb93f9e71e,"**Interprétation :** les formes (2,3) et (2,) ne sont pas compatibles pour l'élément le plus à droite. Il faut une forme (3,) (ligne) ou (2,1) (colonne) pour que le broadcasting fonctionne.",,,,,,,,91875ffb93f9e71e,,,,,,,,,,,,,,,
 ",,,,,,,,fb413398956f025d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,e3a8c196,markdown,fr,91875ffb93f9e71e,"**Interprétation :** les formes (2,3) et (2,) ne sont pas compatibles pour l'élément le plus à droite. Il faut une forme (3,) (ligne) ou (2,1) (colonne) pour que le broadcasting fonctionne.",,,,,,,,91875ffb93f9e71e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,e3a8c196,markdown,fr,91875ffb93f9e71e,**Interprétation :** les formes (2",3) et (2,) ne sont pas compatibles pour l'élément le plus à droite. Il faut une forme (3,) (ligne) ou (2,"1) (colonne) pour que le broadcasting fonctionne.""",,,,,,,,91875ffb93f9e71e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb,lect21-nuage,markdown,fr,f705cc56b529592b,"### Lecture du nuage : des classes qui se chevauchent, et un plafond qui en découle
 
 La figure ne montre **pas** deux blocs bien séparés : dans le plan des deux premières caractéristiques (sur 8), les deux nuages colorés s'imbriquent largement. C'est un choix du générateur : `flip_y=0.10` retourne aléatoirement 10 % des étiquettes, et ce bruit est **irréductible** — aucun modèle ne peut le « deviner », puisqu'il contredit l'information disponible.
@@ -60123,7 +60123,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/
 **Fin de la voie des prérequis** : 1.1 (Python) → 1.2 (NumPy) → 1.3 (Pandas) → 1.4 (Visualisation) → 1.5 (Exploration et nettoyage) → 1.6 (ce carnet) débouche sur le [Lab 1](../../06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../../02-ML-Cours/README.md) (le socle scikit-learn). Pour la suite statistique (tests, échantillonnage, modèles probabilistes) : la série [`Probas/`](../../../../Probas/README.md).
 ",,,,,,,,0d590107647c3c74,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb,fin-verif,markdown,fr,2e573b6b2bc1f33b,"## Vérifiez votre compréhension
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb,d74029d9,markdown,fr,435e8e096cd18f35,"## Références
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb,d74029d9,markdown,fr,435e8e096cd18f35,## Références"
 
 1. W. McKinney, *Python for Data Analysis* (3ᵉ éd.) — chapitre 9 (statistiques descriptives avec pandas).
 2. Pearson K., « Notes on the History of Correlation », *Biometrika* 13, 1920 — corrélation et ses limites.
