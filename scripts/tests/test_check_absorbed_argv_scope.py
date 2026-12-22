@@ -303,14 +303,24 @@ def _base_lisible():
     return result.returncode == 0
 
 
+@pytest.fixture(scope="module")
+def corpus_reel():
+    """Mesure du corpus reel partagee par les deux tests de non-regression.
+
+    Le depot n'est pas mute entre ces deux tests : le resultat est immuable
+    pendant la session et les assertions restent toutes executees.
+    """
+    return cas.findings("origin/main")
+
+
 @pytest.mark.skipif(not _base_lisible(), reason="origin/main illisible")
-def test_corpus_reel_sans_portede_perdue():
+def test_corpus_reel_sans_portede_perdue(corpus_reel):
     """NEGATIF : le registre reel ne perd aucune portee (mesure du jour).
 
     C'est le controle continu : un garde absorbé qui perd sa portee fait
     rougir ce test, sur chaque PR ou le registre change.
     """
-    problems, _skipped, stats, _evidence = cas.findings("origin/main")
+    problems, _skipped, stats, _evidence = corpus_reel
     assert problems == [], problems
     # Plancher de non-vacuite : le corpus mesure doit etre un corpus, pas
     # zero garde. 10 (et non 29) : une consolidation future du registre peut
@@ -319,13 +329,13 @@ def test_corpus_reel_sans_portede_perdue():
 
 
 @pytest.mark.skipif(not _base_lisible(), reason="origin/main illisible")
-def test_les_deux_cas_connus_ont_retrouve_leur_portee():
+def test_les_deux_cas_connus_ont_retrouve_leur_portee(corpus_reel):
     """Les deux reparations mesurees (#20582, #21023) sont en place.
 
     C'est le temoin du correctif : si une porte disparait, ce test rougit
     AVANT que l'organe ne trouve un garde reellement borne.
     """
-    evidence = {row["name"]: row for row in cas.findings("origin/main")[3]}
+    evidence = {row["name"]: row for row in corpus_reel[3]}
     presents = [nom for nom in ("check-nav-chain", "check-navlinks")
                 if nom in evidence]
     assert presents, "aucun des deux cas connus n'est dans le corpus mesure"
