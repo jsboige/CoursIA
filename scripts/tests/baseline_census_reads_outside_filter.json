@@ -173,11 +173,6 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/QuantConnect/projects/PairsTrading/research.ipynb",
       "resolution": "racine"
     },
