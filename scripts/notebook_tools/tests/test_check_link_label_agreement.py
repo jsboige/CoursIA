@@ -502,11 +502,11 @@ def test_old_numbering_label_fires_and_product_witnesses_stay_silent():
     """#33251: the widening fires on the old decimal label and leaves the
     #31857 product-name witnesses silent -- both acceptance cases in one test.
 
-    Sur `main` (7d99b871), les libelles decimaux anciens de `02-ML-Cours`
-    pointent vers des cibles anciennes, sauf les trois `2.3d-Modele-Gaussien`
-    du trio MLC-03c : ils pointent deja vers MLC-03d et sont signales.
-    La borne `<n>.<n><lettre ?>-<Mot>-<Mot>` exclut notamment les versions,
-    dates et titres d'un seul mot.
+    Sur `main` (7d99b871), parmi les libelles de forme
+    `<n>.<n><lettre ?>-<Mot>-<Mot>`, seuls les trois `2.3d-Modele-Gaussien`
+    du trio MLC-03c visent une cible renommee. Les formes a espace ou a tiret
+    long (`2.3b Naive Bayes`, `2.3 — …`) restent hors de portee. La borne
+    exclut aussi les versions, dates et titres d'un seul mot.
     """
     # (1) flag: an old decimal label naming a renamed target must fire.
     src = "[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)"

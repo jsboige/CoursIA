@@ -49,10 +49,11 @@ Troisieme chemin, depuis #33251 : l'**ancienne numeration decimale** (`2.5b-`,
 libelle qui cite un carnet sous son ancien nom (`2.5b-Calibration-Probabilites`
 vers `MLC-05b-...`) etait invisible. Borne au motif de l'issue
 `<n>.<n><lettre ?>-<Mot>-<Mot>` (majuscule apres le tiret) pour ne pas rouvrir
-les faux positifs de #31857. Sur `main` (7d99b871), cette voie signale 3
-libelles `2.3d-Modele-Gaussien` du trio MLC-03c, dont la correction attend
-#32071/#32112 ; les autres libelles anciens pointent des cibles anciennes
-(`target_id` rend None).
+les faux positifs de #31857. Sur `main` (7d99b871), parmi les libelles de forme
+`<n>.<n><lettre ?>-<Mot>-<Mot>`, seuls les trois `2.3d-Modele-Gaussien` du trio
+MLC-03c visent une cible renommee ; leur correction attend #32071/#32112. Les
+formes a espace ou a tiret long (`2.3b Naive Bayes`, `2.3 — …`) restent hors
+de portee. Les deux mots du motif n'acceptent que des lettres ASCII, sans accents.
 
 La population mesuree au 2026-11-06 sur `origin/main` est de **84** findings
 (contre 1 avant l'elargissement) : la classe dominante est celle du reclass
