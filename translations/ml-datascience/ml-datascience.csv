@@ -45910,11 +45910,11 @@ opération ; la main donne le contrôle — masques persistants, chirurgie de
 graphe, protocoles itératifs. En production, l'élagage non structuré ne paie
 que combiné (sparsité puis quantification, ou export au format épars) : seul,
 il économise des valeurs, pas de la mémoire ni du temps.",,,,,,,,0f6c95f690d75f51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,46bb76bb,markdown,fr,4d096814e3b1918d,"# 3.9g — Comparatif compression : from scratch (Bloc A) vs écosystème (Bloc B)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,46bb76bb,markdown,fr,19e91af30bbfb00e,"# 3.9g — Comparatif compression : from scratch (Bloc A) vs écosystème (Bloc B)
 
 **Navigation** : [<< 3.9e — Compression SOTA](3.9e-Compression-SOTA.ipynb) · [Feuille de route de la série](README.md) · [3.10 — Diffusion SOTA (diffusers) >>](3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb)
 
-Ce notebook est le **capstone** de la série compression (issue #16060, bloc 7). Les cinq notebooks
+Ce notebook est le **capstone** de la série compression (issue #16060, bloc 7). Les six notebooks
 précédents ont construit chaque méthode isolée :
 
 - **3.9** : quantization FP16/BF16 (partie I) · **3.9d** : INT8 dynamique (partie II) **à la main** (numpy, scale + zéro-point)
@@ -45929,7 +45929,8 @@ rétropropagation -> 3.2 optimiseurs) : **pourquoi** le from scratch (comprendre
 et **quand** le SOTA (deployer : noyaux int8, graph capture, edge).
 
 Plan : baseline FP32 entraîne une fois, puis INT8 dynamique (A manuel vs B `torch.ao`),
-pruning magnitude 50 % (A manuel vs B `prune.global_unstructured`), FP16, tableau, exercices.",,,,,,,,4d096814e3b1918d,,,,,,,,,,,,,,,
+pruning magnitude 50 % (A manuel vs B `prune.global_unstructured`), FP16, tableau, exercices.
+",,,,,,,,19e91af30bbfb00e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,a7b885b6,code,fr,cba338a1573b15c0,"import copy
 import inspect
 import os
@@ -45957,15 +45958,15 @@ EPOCHS = 40 if DEV == ""cuda"" else 6   # recette complete sur GPU, reduite sur 
 # ne quantifie que les Linear (0,2 % des poids ici) - le gain INT8 des CNN vit dans
 # la voie statique FX de 3.9e.
 print(f""device_entrainement={DEV}  torch={torch.__version__}  epochs={EPOCHS}"")",,,,,,,,cba338a1573b15c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,3e2588e3,markdown,fr,1df072bdae7b4dd1,"## Données et modèle — la recette de 3.9d (partie II), au pas de learning rate et à la version de torch près
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,3e2588e3,markdown,fr,5eff5187d1a01a0e,"## Données et modèle — la recette de 3.9d (partie II), au pas de learning rate et à la version de torch près
 
 CIFAR-10, normalisation standard, augmentation légère à l'entraînement (crop + flip).
 Le modèle est le ResNet-20 de la série (BasicBlock, 3 stages). Reutiliser
 la même recette que 3.9d (partie II) — mêmes données, même modèle, même graine, même nombre d'époques
 (la recette est complète sur GPU et réduite sur CPU, **des deux côtés** : 40 époques dans les runs
-committés de 3.9 et de ce carnet), au pas de learning rate près (0,08 côté 3.9d, 0,1 ici) et à la version
+committés de 3.9d et de ce carnet), au pas de learning rate près (0,08 côté 3.9d, 0,1 ici) et à la version
 de torch près (2.11 côté 3.9d, 2.8 ici) — rend les lignes du tableau comparables entre notebooks.
-",,,,,,,,1df072bdae7b4dd1,,,,,,,,,,,,,,,
+",,,,,,,,5eff5187d1a01a0e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,89f95f9a,code,fr,9a983c69c1948a41,"DATA = os.path.join(os.path.expanduser(""~""), "".cache"", ""int8_39g"")
 norm = transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616))
 tfm = transforms.Compose([transforms.ToTensor(), norm])
@@ -45977,8 +45978,9 @@ test_set = datasets.CIFAR10(DATA, train=False, download=True, transform=tfm)
 train_loader = torch.utils.data.DataLoader(train_set, batch_size=256, shuffle=True)
 test_loader = torch.utils.data.DataLoader(test_set, batch_size=256)
 print(f""train={len(train_set)}  test={len(test_set)}"")",,,,,,,,9a983c69c1948a41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,2c80ac81,markdown,fr,73ce04c1328117e8,"Le ResNet-20 de la série (identique à 3.9/3.9b/3.9e) : 3 stages de BasicBlocks,
-inchannels 16 -> 32 -> 64, une tête Linear. ~270 k paramètres, soit ~1,1 Mo en FP32.",,,,,,,,73ce04c1328117e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,2c80ac81,markdown,fr,57e92ba17b766557,"Le ResNet-20 de la série (identique à 3.9d/3.9b/3.9e) : 3 stages de BasicBlocks,
+inchannels 16 -> 32 -> 64, une tête Linear. ~270 k paramètres, soit ~1,1 Mo en FP32.
+",,,,,,,,57e92ba17b766557,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb,8fea320f,code,fr,36fc87e5f4c6bbf3,"class BasicBlock(nn.Module):
     def __init__(self, cin, cout, stride=1):
         super().__init__()
@@ -58191,14 +58193,14 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOT
 
 acc_fp32 = evaluate(model, test_loader)
 print(f""[FP32] exactitude test = {acc_fp32:.4f}"")",,,,,,,,45793a2a44815ada,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,e4f21c78,markdown,fr,62e93b47859432f1,"**Lecture.** Exactitude FP32 de référence de *ce* run : `acc_fp32` ci-dessus (recette CPU 6 epochs). Le run de référence de 3.9d (GPU, 40 epochs) affiche **0.8984** dans ses outputs committés — l'écart entre les deux vient de la longueur d'entraînement et du matériel, pas de la quantification ; chaque écart de ce notebook se mesure donc **contre son propre témoin FP32**, et les valeurs de 3.9 ne servent que de repères labellisés.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,e4f21c78,markdown,fr,25b14fa60507ee5e,"**Lecture.** Exactitude FP32 de référence de *ce* run : `acc_fp32` ci-dessus (recette CPU 6 epochs). Le run de référence de 3.9d (GPU, 40 epochs) affiche **0.8984** dans ses outputs committés — l'écart entre les deux vient de la longueur d'entraînement et du matériel, pas de la quantification ; chaque écart de ce notebook se mesure donc **contre son propre témoin FP32**, et les valeurs de 3.9d ne servent que de repères labellisés.
 
 Note sur les écarts entre runs : la recette CPU 6 époques a une variance de
 l'ordre du demi-point d'exactitude entre exécutions (initialisation, ordre des
 lots). Les comparaisons de ce notebook sont toutes **internes au même run** —
 le témoin est mesuré juste avant d'être élagué, pas importé d'un run précédent.
 C'est la discipline de la série : chaque notebook porte son propre témoin.
-",,,,,,,,62e93b47859432f1,,,,,,,,,,,,,,,
+",,,,,,,,25b14fa60507ee5e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,d7f87269,markdown,fr,ab4537998bfc78b7,"## Part A — Quantization par l'écosystème torch.ao
 
 La première moitié mesure la quantization INT8 par l'API officielle `torch.ao.quantization` — le même ResNet-20, le même témoin FP32 (celui de **ce** run), seul change l'auteur du mécanisme : la main (3.9d, mesurée sur GPU) ou la bibliothèque (mesurée ici sur CPU).
@@ -58269,7 +58271,8 @@ print(f""[FX statique MinMax] exactitude = {acc_fx_minmax:.4f}  ({acc_fx_minmax 
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,8a4247df,code,fr,05a393d4e2002f30,"q_hist = fx_static(HistogramObserver)
 acc_fx_hist = evaluate(q_hist, test_loader)
 print(f""[FX statique Histogramme] exactitude = {acc_fx_hist:.4f}  ({acc_fx_hist - acc_fp32:+.4f})"")",,,,,,,,05a393d4e2002f30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,58a9ae79,markdown,fr,d0f2d56d36c7d405,"**Lecture.** Quatre appels, et l'écosystème a refait le chemin de 3.9d : fusion des trios conv-bn-relu, échelles per-channel sur les poids, observateurs calibrés sur 8 batchs, poids réemballés. Les repères de 3.9d (run GPU, 40 epochs) : `static min/max w-channel 0.8974`, `static KL w-channel 0.8982` — des écarts de l'ordre du millième de point sur son témoin 0.8984. Sur notre témoin CPU 6 epochs, les écarts mesurés ci-dessus jouent dans le même registre : la chaîne FX livre la qualité de la main, sans écrire la main. L'histogramme ne domine pas le MinMax ici (écart 0,0001) — 3.9 faisait le même constat (KL ≈ min/max, écart 0,0002 « dans le bruit ») : sur un CNN aux activations bien behaving, le choix d'observateur n'est pas le levier décisif.",,,,,,,,d0f2d56d36c7d405,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,58a9ae79,markdown,fr,f1eb606eabce2b4f,"**Lecture.** Quatre appels, et l'écosystème a refait le chemin de 3.9d : fusion des trios conv-bn-relu, échelles per-channel sur les poids, observateurs calibrés sur 8 batchs, poids réemballés. Les repères de 3.9d (run GPU, 40 epochs) : `static min/max w-channel 0.8974`, `static KL w-channel 0.8982` — des écarts de l'ordre du millième de point sur son témoin 0.8984. Sur notre témoin CPU 6 epochs, les écarts mesurés ci-dessus jouent dans le même registre : la chaîne FX livre la qualité de la main, sans écrire la main. L'histogramme ne domine pas le MinMax ici (écart 0,0001) — 3.9d faisait un constat voisin (KL 0,8982 contre min/max 0,8974, écart 0,0008) : sur un CNN aux activations bien behaving, le choix d'observateur n'est pas le levier décisif.
+",,,,,,,,f1eb606eabce2b4f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,f7f5f499,markdown,fr,19065656c279bde8,"## 5. Taille et vitesse : ce que INT8 achète réellement ici
 
 Deux mesures, les mêmes que 3.9d : la **taille** des poids (FP32 contre le packing INT8 de la chaîne FX) et la **latence** d'inférence sur batch — médiane sur plusieurs passes, témoin FP32 et modèle FX MinMax. Le moteur de ce run est `onednn` (build CPU Windows) : la mesure dit ce que *ce* moteur donne, pas ce qu'un profil embarqué donnerait.",,,,,,,,19065656c279bde8,,,,,,,,,,,,,,,
@@ -58301,19 +58304,20 @@ l_fp32, l_int8 = latence(model), latence(q_minmax)
 print(f""latence mediane batch 64 : FP32 {l_fp32:.1f} ms   FX INT8 {l_int8:.1f} ms   ({l_fp32/l_int8:.2f}x)"")",,,,,,,,eefecb8cd391911a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,d73527c6,markdown,fr,aab8c5c785a34e29,"**Lecture honnête.** Sur ce run : taille **4,0× plus petite** (1071 → 267 Ko) exactitude intacte (§4 : écarts ≤ 0,0005), et latence mesurée plus rapide au batch 64 (médiane ci-dessus) — les kernels INT8 du moteur `onednn` s'amortissent sur les 22 couches. Deux garde-fous : le rapport de latence dépend du moteur et du profil (un CPU desktop n'est pas le 10× d'un DSP embarqué ; un modèle encore plus petit verrait l'overhead par couche dominer le gain arithmétique) ; et **3.9d ne pouvait pas mesurer cela** — sa quantification simulait les arrondis en flottants, sans kernels INT8. C'est la ligne de partage exacte entre les deux notebooks : la main explique la grille, l'écosystème l'exécute.
 ",,,,,,,,aab8c5c785a34e29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,09c2c485,markdown,fr,eb30b5f4f1857992,"## 6. Récapitulatif : l'écosystème contre la main
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,09c2c485,markdown,fr,7dcab2a0e4ce9dde,"## 6. Récapitulatif : l'écosystème contre la main
 
 | configuration | exactitude (ce run, témoin FP32 ci-dessus) | repère 3.9d committé (GPU, 40 ep, témoin 0.8984) |
 |---|---:|---:|
 | FP32 | témoin | 0.8984 |
-| `quantize_dynamic` (fc seul) | mesurée §3 | — (3.9 visait les convs : 0.8975) |
+| `quantize_dynamic` (fc seul) | mesurée §3 | — (3.9d visait les convs : 0.8975) |
 | FX statique MinMax | mesurée §4 | 0.8974 |
 | FX statique Histogramme | mesurée §4 | 0.8982 (KL) |
-| 3.9 à la main (per-channel, static) | — | 0.8974 / 0.8982 |
+| 3.9d à la main (per-channel, static) | — | 0.8974 / 0.8982 |
 
 Les deux colonnes ne sont pas l'une le témoin de l'autre : celle de droite vient d'un run GPU à recette complète, celle de gauche d'un run CPU à recette réduite. C'est la discipline de la série — chaque carnet porte son propre témoin, et un repère n'est jamais un témoin.
 
-Ce que l'écosystème donne : la fusion, les stubs, le packing, les kernels, la portabilité. Ce que la main donne en plus : le **contrôle** — percentile custom, INT4 et sa falaise (3.9d §19), sensibilité couche par couche, le pourquoi de chaque échelle. Les deux leçons de la série se complètent : on apprend le mécanisme à la main (3.9d), on le déploie avec l'écosystème (ce notebook).",,,,,,,,eb30b5f4f1857992,,,,,,,,,,,,,,,
+Ce que l'écosystème donne : la fusion, les stubs, le packing, les kernels, la portabilité. Ce que la main donne en plus : le **contrôle** — percentile custom, INT4 et sa falaise (3.9d §19), sensibilité couche par couche, le pourquoi de chaque échelle. Les deux leçons de la série se complètent : on apprend le mécanisme à la main (3.9d), on le déploie avec l'écosystème (ce notebook).
+",,,,,,,,7dcab2a0e4ce9dde,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,fd7e6fc1,markdown,fr,572d6de61e6150db,"## Exercice 1 — Quantification aware de l'entraînement (QAT)
 La quantification post-entraînement part d'un réseau entraîné FP32. La voie *aware* (`prepare_qat_fx`) insère les faux-quantifieurs **pendant** l'entraînement : le réseau apprend à vivre dans la grille INT8. Reprenez la chaîne FX de la section 4 avec `prepare_qat_fx`, ré-entraînez **1 epoch**, convertissez, mesurez : l'écart au témoin FP32 se resserre-t-il par rapport au post-entraînement du §4 ?
 
@@ -58586,13 +58590,13 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOT
 
 
 print(""Exercice 6 à compléter : réinitialisation initiale vs aléatoire des poids survivants."")",,,,,,,,8cf35cb91fe4df1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,21593865,markdown,fr,58c3021fcc786fd6,"## À retenir
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb,21593865,markdown,fr,fb413398956f025d,"## À retenir
 
 **Part A — Quantization.**
 
 1. **`quantize_dynamic` ne couvre que `Linear`** : sur un CNN, une couche sur vingt-deux — l'API vise les transformeurs, la mesure le montre (économie dérisoire, exactitude intacte).
 2. **La chaîne FX refait le chemin de 3.9d en quatre appels** : fusion conv-bn-relu, échelles per-channel, observateurs, packing — même qualité d'exactitude que la main.
-3. **MinMax ≈ Histogramme** sur ce CNN — comme KL ≈ min/max chez 3.9 : le choix d'observateur n'est pas le levier décisif sur des activations sages.
+3. **MinMax ≈ Histogramme** sur ce CNN — comme KL ≈ min/max chez 3.9d : le choix d'observateur n'est pas le levier décisif sur des activations sages.
 4. **Taille 4,0×** sous `onednn` (1071 → 267 Ko), latence mesurée plus rapide au batch 64 (médiane ci-dessus) — un gain réel, mais dépendant du moteur et du profil : 3.9d, qui simulait les arrondis sans kernels INT8, ne pouvait pas le mesurer.
 
 **Part B — Élagage.**
@@ -58612,9 +58616,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOT
 
 <details><summary>Réponse</summary>Que le périmètre est la seule chose qui compte : l'API ne quantifie que les couches Linear, ici la tête fc et ses 640 poids sur 272 474. Le résultat est exact au bruit mais dérisoire en taille. Avant de célébrer une « quantification INT8 », on mesure combien de poids elle atteint.</details>
 
-**2. La chaîne FX statique obtient 0,7900 (MinMax) et 0,7901 (Histogramme), 1071 → 267 Ko (4,0×) et 19,2 → 11,1 ms (1,74×). Pourquoi 3.9 ne pouvait-il pas mesurer ces deux gains ?**
+**2. La chaîne FX statique obtient 0,7900 (MinMax) et 0,7901 (Histogramme), 1071 → 267 Ko (4,0×) et 19,2 → 11,1 ms (1,74×). Pourquoi 3.9d ne pouvait-il pas mesurer ces deux gains ?**
 
-<details><summary>Réponse</summary>Parce que 3.9 simule les arrondis en FP32 (fake quantification) : il mesure la perte d'exactitude, pas la taille réelle ni la vitesse, qui viennent des noyaux entiers. La chaîne FX fusionne les convolutions, les quantifie avec des échelles par canal et produit un modèle packé : c'est là que le gain devient mesurable. Il reste dépendant du moteur (onednn) et du profil mesuré.</details>
+<details><summary>Réponse</summary>Parce que 3.9d simule les arrondis en FP32 (fake quantification) : il mesure la perte d'exactitude, pas la taille réelle ni la vitesse, qui viennent des noyaux entiers. La chaîne FX fusionne les convolutions, les quantifie avec des échelles par canal et produit un modèle packé : c'est là que le gain devient mesurable. Il reste dépendant du moteur (onednn) et du profil mesuré.</details>
 
 **3. Le pruner de l'API à 50 % rend 0,5791 contre 0,5775 pour le masque manuel, avec 1152 zéros sur 2304. Que faut-il attribuer à l'outil, et que faut-il attribuer au critère ?**
 
@@ -58635,7 +58639,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOT
 - [3.7 — Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) — l'autre famille de compression : le savoir plutôt que les nombres
 - [FT-02 — QLoRA](../../../GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb) — la quantification 4 bits au service du fine-tuning de LLM
 - **Migration torchao** : sous torch 2.14, `torch.ao.quantization` est déprécié — les modes eager et PT2E migrent vers le paquet `torchao` ([pytorch/ao](https://github.com/pytorch/ao)). Ce carnet mesure l'API FX stable sous laquelle la partie manuelle a été écrite ; un déploiement neuf sur torch ≥ 2.14 choisira `torchao`.
-- **Élagage** : `torchao.pruning` (la migration annoncée de `torch.nn.utils.prune`), movement pruning (élagage appris pendant l'entraînement), SparseGPT/Wanda pour les LLM — et côté main, la loterie à budget complet (3.9b).",,,,,,,,58c3021fcc786fd6,,,,,,,,,,,,,,,
+- **Élagage** : `torchao.pruning` (la migration annoncée de `torch.nn.utils.prune`), movement pruning (élagage appris pendant l'entraînement), SparseGPT/Wanda pour les LLM — et côté main, la loterie à budget complet (3.9b).
+",,,,,,,,fb413398956f025d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/1.2-Manipulation_de_Donnees_avec_NumPy.ipynb,e3a8c196,markdown,fr,91875ffb93f9e71e,"**Interprétation :** les formes (2,3) et (2,) ne sont pas compatibles pour l'élément le plus à droite. Il faut une forme (3,) (ligne) ou (2,1) (colonne) pour que le broadcasting fonctionne.",,,,,,,,91875ffb93f9e71e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb,lect21-nuage,markdown,fr,f705cc56b529592b,"### Lecture du nuage : des classes qui se chevauchent, et un plafond qui en découle
 
@@ -92178,7 +92183,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quan
 ",,,,,,,,32907348df826b45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb,2dd145ae,markdown,fr,08995ed1f95e2eaf,"**Lecture du résultat.** torch refuse d'abord de comparer deux dtypes différents (une exception, pas un False), renvoie ensuite False avec ses tolérances par défaut, trop serrées pour du FP16, puis True avec des tolérances adaptées au FP16 : la conversion n'a pas changé entre les deux derniers tests, seul le critère de comparaison a changé.
 ",,,,,,,,08995ed1f95e2eaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb,3fcf9288,markdown,fr,9aef0d7ae56fb3d0,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb,3fcf9288,markdown,fr,b0b8b534b1767a9b,"## Vérifiez votre compréhension
 
 1. Pourquoi la troncature coûte-t-elle un facteur 2 en erreur face à l’arrondi, et que signifie son biais de signe ?
 <details><summary>Réponse</summary>Tronquer jette les bits de poids faible, donc la valeur convertie est toujours plus petite en magnitude que l’original — l’erreur a un signe systématique, et 19 997 valeurs sur 20 000 la portent du côté opposé à x. L’arrondi au plus proche répartit l’erreur des deux côtés et divise la borne par deux : 4,852e-04 contre 9,661e-04 en erreur relative maximale.</details>
@@ -92186,8 +92191,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quan
 2. FP16 et BF16 ne cassent pas au même endroit. Où chacun cède-t-il, et quel arbitrage cela traduit-il ?
 <details><summary>Réponse</summary>FP16 s’effondre sous son plus petit normal, 6,104e-05, descend jusqu’au dénormal 5,960e-08 et déborde à 65504 ; BF16 garde les huit bits d’exposant de FP32, donc un plafond de 3,38953e+38, au prix de trois bits de mantisse. C’est un arbitrage portée contre précision, dicté par la distribution des valeurs que le réseau manipule.</details>
 
-3. Sur le même produit scalaire, la boucle FP16 séquentielle donne 2,545e-03 d’erreur, numpy 3,255e-04, et l’accumulation FP32 2,975e-07. Pourquoi l’accumulation est-elle un axe distinct du choix de format ?
-<details><summary>Réponse</summary>Le format de stockage fixe la précision des nombres rangés, l’accumulateur fixe celle des sommes — et plusieurs ordres de grandeur séparent les trois résultats. Le cas 1,0 plus 4096 fois 0,0005 le montre à la main : 2,0000 au lieu de 3,0480, parce que 0,0005 dépasse la moitié de l’ulp de 1,0 (4,883e-04), si bien que chaque addition monte d’un ulp, puis que l’incrément est absorbé dès que l’accumulateur atteint 2,0. En virgule flottante, l’ordre des opérations change le résultat.</details>",,,,,,,,9aef0d7ae56fb3d0,,,,,,,,,,,,,,,
+3. Sur le même produit scalaire, la boucle FP16 séquentielle donne 2,545e-03 d’erreur, numpy 3,255e-04, et l’accumulation FP32 2,700e-07. Pourquoi l’accumulation est-elle un axe distinct du choix de format ?
+<details><summary>Réponse</summary>Le format de stockage fixe la précision des nombres rangés, l’accumulateur fixe celle des sommes — et plusieurs ordres de grandeur séparent les trois résultats. Le cas 1,0 plus 4096 fois 0,0005 le montre à la main : 2,0000 au lieu de 3,0480, parce que 0,0005 dépasse la moitié de l’ulp de 1,0 (4,883e-04), si bien que chaque addition monte d’un ulp, puis que l’incrément est absorbé dès que l’accumulateur atteint 2,0. En virgule flottante, l’ordre des opérations change le résultat.</details>
+",,,,,,,,b0b8b534b1767a9b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb,2bc891c4,markdown,fr,be427f0e03436d2e,"## Vérifiez votre compréhension
 
 **1. À 10 % de poids annulés / 90 % conservés (27 090 sur 270 896), la sortie compte 243 806 poids non nuls sur 270 896 stockés (90,0 %), mais annonce 1058,2 Kio et 40,81 M MACs « inchangés ». Qu'est-ce que l'élagage change, et qu'est-ce qu'il ne change pas ?**
@@ -92278,7 +92284,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Com
 - [3.9b — Élagage from scratch](3.9b-Compression-Pruning-from-scratch.ipynb) et [3.9c — LTH et `torch.nn.utils.prune`](3.9c-Pruning-From-Scratch.ipynb) : les mécanismes d'élagage mesurés en détail.
 - [3.9e — Compression SOTA](3.9e-Compression-SOTA.ipynb) : l'écosystème `torch.ao` mesuré seul — FX statique (×4,0), élagage `torch.prune`, honnêteté des gains.
 - [3.7 — Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) : l'axe orthogonal, le savoir plutôt que les nombres.
-- Hors scope, assumé par l'issue #16060 (section « Scope disjoint ») : la quantification 4 bits des LLM de 7B et plus, GPTQ et AWQ compris (couverte par [FT-02 — QLoRA](../../../GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb)), la recherche d'architecture (NAS) et la distillation multi-teacher.",,,,,,,,e369bf7e60749212,,,,,,,,,,,,,,,
+- Hors scope, assumé par l'issue #16060 (section « Scope disjoint ») : la quantification 4 bits des LLM de 7B et plus, GPTQ et AWQ compris (couverte par [FT-02 — QLoRA](../../../GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb)), la recherche d'architecture (NAS) et la distillation multi-teacher.",,,,,,,,e1cd5b4197e9d87f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb,bb13ed10,markdown,fr,a90f1153fd279bed,"# 4.1 — Le neurone convolutif from scratch : kernel C#, puis Conv2d TorchSharp, parité numérique
 
 **Navigation** : [← DataScienceWithAgents (série parente)](../README.md) | [03-Deep-Learning (prérequis)](../03-Deep-Learning/README.md) | [4.2 — ConvNet profonde : pourquoi les résiduelles →](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb)
@@ -94624,11 +94630,11 @@ for ep in range(EPOCHS):
 # Journalise la premiere epoch, puis une epoch sur dix.
     if ep == 0 or (ep + 1) % 10 == 0:
         print(f""  ep {ep+1:2d}/{EPOCHS}  loss={loss.item():.4f}  ({time.perf_counter()-t0:.1f}s)"")",,,,,,,,a84f53b4b2c9b2df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,f021fcd2,markdown,fr,d45159da5ab6aac4,"**Lecture du résultat.** Chaque jalon affiche la perte du dernier batch de l'époque : elle baisse nettement du premier au dernier jalon, avec un quasi-palier entre les époques 10 et 20 sur ce run. Une perte d'un seul batch ne mesure pas le témoin : c'est l'exactitude ci-dessous qui le fait.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,f021fcd2,markdown,fr,a9733274a1a3e427,"**Lecture du résultat.** Chaque jalon affiche la perte du dernier batch de l'époque : elle baisse à chaque jalon, de 1,27 au premier à 0,12 au dernier — 0,4131 à l'époque 10, 0,3383 à l'époque 20 et 0,2465 à l'époque 30, soit des baisses de 18 % puis de 27 %. Une perte d'un seul batch ne mesure pas le témoin : c'est l'exactitude ci-dessous qui le fait.
 
 Le témoin se mesure sur les 10 000 images de test. La fonction `evaluate` ci-dessous servira telle quelle à toutes les configurations quantifiées — seule la version du réseau change.
-",,,,,,,,d45159da5ab6aac4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,a11ef19a,code,fr,617e98906a7e4ded,"# Exactitude top-1 : mode inference, sans gradient.
+",,,,,,,,a9733274a1a3e427,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,a11ef19a,code,fr,78c07592aa5c1f60,"# Exactitude top-1 : mode inference, sans gradient.
 def evaluate(m, loader):
 # eval() fige les statistiques du batch-norm.
     m.eval()
@@ -94643,15 +94649,18 @@ def evaluate(m, loader):
 
 # Reference FP32 : toute la suite se lit en ecart a cette mesure.
 acc_fp32 = evaluate(model, test_loader)
-# Cette exactitude est la borne haute des variantes quantifiees.
-print(f""[FP32] exactitude test = {acc_fp32:.4f}"")",,,,,,,,617e98906a7e4ded,,,,,,,,,,,,,,,
+# Cette exactitude est la reference des variantes quantifiees, non une borne haute :
+# une variante peut la depasser (bruit de decision sur 10 000 exemples).
+print(f""[FP32] exactitude test = {acc_fp32:.4f}"")
+",,,,,,,,78c07592aa5c1f60,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,aba3d69c,markdown,fr,b1680f017fd3100c,"**Lecture du résultat.** Le témoin FP32 classe correctement près de neuf images de test sur dix sur ce run : c'est contre cette exactitude, toujours sur les mêmes 10 000 images, que chaque configuration quantifiée sera comparée.
 ",,,,,,,,b1680f017fd3100c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,c9f61b09,markdown,fr,c94b59aa62037bdc,"## 15. Les poids seuls en INT8
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,c9f61b09,markdown,fr,cbe9c929d13f4d9f,"## 15. Les poids seuls en INT8
 
-Premier étage : les poids quantifiés, les activations laissées en float. La **question de la granularité** se pose immédiatement. Un noyau 3×3 de 64 canaux compte 576 valeurs ; en *per-tensor*, une seule échelle couvre l'amplitude du plus grand filtre — les filtes modestes n'occupent alors que quelques dizaines des 255 codes. En *per-channel*, chaque filtre a la sienne.
+Premier étage : les poids quantifiés, les activations laissées en float. La **question de la granularité** se pose immédiatement. Un noyau 3×3 de 64 canaux compte 576 valeurs ; en *per-tensor*, une seule échelle couvre l'amplitude du plus grand filtre — les filtres modestes n'occupent alors que quelques dizaines des 255 codes. En *per-channel*, chaque filtre a la sienne.
 
-L'outil de mesure : l'**erreur relative** $\|w - \hat{w}\| / \|w\|$ sur un noyau réel (ici `s3.1.conv1`, au cœur du dernier étage), puis l'exactitude du réseau complet aux poids remplacés par leurs versions quantifiées.",,,,,,,,c94b59aa62037bdc,,,,,,,,,,,,,,,
+L'outil de mesure : l'**erreur relative** $\|w - \hat{w}\| / \|w\|$ sur un noyau réel (ici `s3.1.conv1`, au cœur du dernier étage), puis l'exactitude du réseau complet aux poids remplacés par leurs versions quantifiées.
+",,,,,,,,cbe9c929d13f4d9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,3de51975,code,fr,85c7ae1466fc2f9a,"def fakeq_channel(w):
     # symetrique, un scale par canal de sortie (dim 0 des poids conv/linear)
     scale = w.reshape(w.shape[0], -1).abs().amax(dim=1).clamp(min=1e-12) / 127.0
@@ -94685,12 +94694,13 @@ acc_wpc = evaluate(quantize_weights(model, ""channel""), test_loader)
 print(f""[poids INT8 seuls]"")
 print(f""  per-tensor  : {acc_wpt:.4f}  ({acc_fp32-acc_wpt:+.4f})"")
 print(f""  per-channel : {acc_wpc:.4f}  ({acc_fp32-acc_wpc:+.4f})"")",,,,,,,,a0f1f02ea6e45e15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,c1df8623,markdown,fr,8c06d736e8a11631,"**Lecture.** L'erreur relative baisse en passant au *per-channel* (1.020e-02 → 7.667e-03 sur `s3.1.conv1`) ; l'exactitude reste très proche : 0.8983 dans les deux granularités. C'est la première leçon honnête de ce notebook : **sur un CNN bien entraîné, la quantification INT8 des poids est essentiellement gratuite**. La littérature industrielle le confirme à grande échelle ; ce n'est pas un artefact de notre mini-terrain. La discrimination entre les deux granularités existe bel et bien — mais au niveau de l'**erreur numérique**, pas de l'exactitude. Le réseau est robuste ; l'ingénieur qui veut une marge de sécurité prend quand même le *per-channel*.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,c1df8623,markdown,fr,66c63a977674f6aa,"**Lecture.** L'erreur relative baisse en passant au *per-channel* (1.020e-02 → 7.667e-03 sur `s3.1.conv1`) ; l'exactitude reste très proche : 0.8983 dans les deux granularités. C'est la première leçon honnête de ce notebook : **sur un CNN bien entraîné, la quantification INT8 des poids est essentiellement gratuite**. La littérature industrielle le confirme à grande échelle ; ce n'est pas un artefact de notre mini-terrain. La discrimination entre les deux granularités existe bel et bien — mais au niveau de l'**erreur numérique**, pas de l'exactitude. Le réseau est robuste ; l'ingénieur qui veut une marge de sécurité prend quand même le *per-channel*.
 
 
-Les poids sont figés après l'entraînement — les quantifier est un calcul une fois pour toutes. Les activations, elles, varient à chaque exemple. La solution la plus simple, dite **dynamique** : calculer le pas *au moment du forward*, tension par tension, comme `max|t| / 127`. Pas de calibration, mais un calcul de maximum à chaque couche et chaque exemple — c'est le mode par défaut de la quantification dynamique de PyTorch.
+Les poids sont figés après l'entraînement — les quantifier est un calcul une fois pour toutes. Les activations, elles, varient à chaque exemple. La solution la plus simple, dite **dynamique** : calculer le pas *au moment du forward*, tenseur par tenseur, comme `max|t| / 127`. Pas de calibration, mais un calcul de maximum à chaque couche et chaque exemple — c'est le mode par défaut de la quantification dynamique de PyTorch.
 
-L'implémentation utilise un *forward pre-hook* : une fonction appelée avant chaque couche ciblée, qui remplace sur place le tenseur d'entrée par sa version fake-quantifiée.",,,,,,,,8c06d736e8a11631,,,,,,,,,,,,,,,
+L'implémentation utilise un *forward pre-hook* : une fonction appelée avant chaque couche ciblée, qui remplace sur place le tenseur d'entrée par sa version fake-quantifiée.
+",,,,,,,,66c63a977674f6aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,79ee0eeb,markdown,fr,8af0d1cd9c9c1f78,"## 16. Les activations dynamiques : le pas calculé au vol
 
 Les poids se quantifient une fois ; les **activations** changent à chaque entrée. Le premier remède ne demande aucune donnée de calibration : calculer le pas **au runtime**, sur le tenseur qui se présente, par un `forward_pre_hook`. L'échelle est exacte par construction — et c'est précisément ce que les accélérateurs INT8 refusent, comme la section suivante le montre.",,,,,,,,8af0d1cd9c9c1f78,,,,,,,,,,,,,,,
@@ -94720,13 +94730,14 @@ print(f""  w per-tensor  : {acc_dyn_t:.4f}  ({acc_fp32-acc_dyn_t:+.4f})"")
 print(f""  w per-channel : {acc_dyn_c:.4f}  ({acc_fp32-acc_dyn_c:+.4f})"")",,,,,,,,77a9a265200ed56c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,e7c54710,markdown,fr,45b9a5a2f5d85466,"**Lecture du résultat.** Poids et activations en INT8 dynamique, sans aucune calibration : l'exactitude reste à moins de deux dixièmes de point du témoin FP32 sur ce run, en per-tensor comme en per-channel, le pas des activations étant recalculé sur chaque tenseur au moment du forward.
 ",,,,,,,,45b9a5a2f5d85466,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,23a1c05d,markdown,fr,594aac13c6978347,"## 17. Calibration statique : figer les pas à l'avance
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,23a1c05d,markdown,fr,f4707ebc7f3dbb0c,"## 17. Calibration statique : figer les pas à l'avance
 
-Les accélérateurs INT8 (et les kernels de convolution entiers en général) veulent des pas **connus avant l'inférence** — pas de maximum à calculer au vol. La **calibration statique** consiste à observer le réseau sur quelques centaines d'exemples non étiquetés, à mesurer la plage de chaque activation, puis à fixer les pas une fois pour toutes.
+Les accélérateurs INT8 (et les kernels de convolution entiers en général) veulent des pas **connus avant l'inférence** — pas de maximum à calculer au vol. La **calibration statique** consiste à observer le réseau sur environ deux mille exemples non étiquetés (8 lots de 256), à mesurer la plage de chaque activation, puis à fixer les pas une fois pour toutes.
 
 L'algorithme **min/max** est le plus simple : le pas couvre le maximum absolu observé. Rien n'est écrêté sur les données de calibration — mais un seul pixel exceptionnel dilate la plage et **appauvrit la résolution** de toute la couche. C'est ce défaut que la section suivante corrige.
 
-Un détail de méthode : la calibration se fait **sans augmentation** (les crops et miroirs aléatoires n'existent pas à l'inférence) et en **deux passes** — la première mesure les maxima, la seconde construit les histogrammes sur une grille fixe, nécessaire pour la section KL.",,,,,,,,594aac13c6978347,,,,,,,,,,,,,,,
+Un détail de méthode : la calibration se fait **sans augmentation** (les crops et miroirs aléatoires n'existent pas à l'inférence) et en **deux passes** — la première mesure les maxima, la seconde construit les histogrammes sur une grille fixe, nécessaire pour la section KL.
+",,,,,,,,f4707ebc7f3dbb0c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,bfaae137,code,fr,d315bab690bf4fc1,"NBINS, CAL_BATCHES = 2048, 8
 
 
@@ -94855,9 +94866,9 @@ for n, r, m in rows[:4] + rows[-2:]:
     print(f""  {n:<14} seuil {r:5.0%} du range   masse coupee {m:6.3%}"")",,,,,,,,9ef48ddbd3eb218d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,5eb958d1,markdown,fr,2bdda8ae7019c27d,"**Lecture du résultat.** Les seuils retenus par KL se placent à l'intérieur du range min/max (médiane 77 %, de 57 à 100 %), et sur les couches affichées la masse coupée ne dépasse pas 0,002 % ; seule l'entrée du réseau (`stem`) garde le range complet.
 ",,,,,,,,2bdda8ae7019c27d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,aca943bd,code,fr,b8fb4635cf10e458,"import matplotlib.pyplot as plt
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,aca943bd,code,fr,547c96112f4781b5,"import matplotlib.pyplot as plt
 
-# Une couche a titre d'exemple : la premiere convolution de l'etage s3.
+# Une couche a titre d'exemple : la premiere convolution du deuxieme bloc de l'etage s3 (s3.1.conv1).
 name = ""s3.1.conv1""
 # Histogramme observe sur les lots de calibration, et borne min/max observee.
 hist, amax = hists[name], totals[name]
@@ -94891,7 +94902,8 @@ fig.tight_layout()
 plt.show()
 
 print(f""{name} : seuil KL = {i_star/NBINS:.0%} du range min/max, ""
-      f""masse coupee = {hist[i_star:].sum()/hist.sum():.4%}"")",,,,,,,,b8fb4635cf10e458,,,,,,,,,,,,,,,
+      f""masse coupee = {hist[i_star:].sum()/hist.sum():.4%}"")
+",,,,,,,,547c96112f4781b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,d1c80101,markdown,fr,4012cee76e38210c,"**Lecture du résultat.** Sur `s3.1.conv1`, le minimum de la divergence place la coupe à 76 % du range min/max ; la queue écrêtée ne porte que 0,0003 % de la masse, et les 128 niveaux se consacrent au corps de la distribution, là où vivent presque toutes les activations.
 ",,,,,,,,4012cee76e38210c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,10bce09c,code,fr,5775bb69d7b64598,"acc_st_kl = eval_static(model, test_loader, scales_kl, ""channel"")
@@ -94930,7 +94942,7 @@ print(f""[INT4 poids seuls, per-channel sym] {acc_w4:.4f}  ({acc_fp32-acc_w4:+.4
 print(f""[erreur relative poids s3.1.conv1] INT4 : {relerr(w4, fakeq4_channel(w4)):.3e} ""
       f""(vs INT8 per-channel : {relerr(w, fakeq_channel(w)):.3e})"")",,,,,,,,a114cb80f7eea6c9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,3ceaf31c,markdown,fr,0ffcfe05730376e0,"**Lecture.** Voilà la falaise : avec 15 codes non nuls, la sortie mesure un écart d'exactitude de +0,0298 face au témoin FP32, quand 255 codes n'en coûtent qu'une fraction. L'erreur relative de quantification des poids monte d'un facteur ~18. La réponse industrielle à cette falaise n'est pas « plus de bits » mais **l'entraînement conscient de la quantification** (*quantization-aware training*, QAT) : quelques époques de fine-tuning où le forward passe par le fake-quant — le réseau apprend à vivre dans la grille. C'est le pont naturel vers la série PostTraining.",,,,,,,,0ffcfe05730376e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,92e3421c,code,fr,af898306be8ad573,"# Taille des poids conv+fc : le gain de memoire se lit sur ce total.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,92e3421c,code,fr,bfe8b642ceb754bb,"# Taille des poids conv+fc : le gain de memoire se lit sur ce total.
 w_tot = sum(p.numel() for mod in model.modules()
             if isinstance(mod, (nn.Conv2d, nn.Linear)) for p in mod.parameters())
 # Comparaison FP32 / INT8 / INT4 : 4 octets, 1 octet, 0,5 octet par poids.
@@ -94940,7 +94952,7 @@ print(f""  FP32 : {w_tot*4/1e6:.2f} Mo   INT8 : {w_tot/1e6:.2f} Mo   ""
 print()
 # Recapitulatif : exactitude de chaque variante, et ecart a la reference FP32.
 print(""=== RECAPITULATIF ==="")
-# La liste va du plus fidele au plus degrade.
+# Temoin FP32, puis INT4 (la falaise), puis les variantes INT8 dans l'ordre du carnet.
 for lab, a in [(""FP32"", acc_fp32),
                (""w4 per-channel"", acc_w4),
                (""w8 per-tensor"", acc_wpt),
@@ -94949,7 +94961,8 @@ for lab, a in [(""FP32"", acc_fp32),
                (""dynamic w-channel"", acc_dyn_c),
                (""static min/max w-channel"", acc_st_mm),
                (""static KL w-channel"", acc_st_kl)]:
-    print(f""  {lab:<26} {a:.4f}  ({acc_fp32-a:+.4f})"")",,,,,,,,af898306be8ad573,,,,,,,,,,,,,,,
+    print(f""  {lab:<26} {a:.4f}  ({acc_fp32-a:+.4f})"")
+",,,,,,,,bfe8b642ceb754bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,b99c5f5c,markdown,fr,fc75cca82808ee67,"**Lecture du résultat.** Face au témoin FP32, les six variantes INT8 restent à moins de deux dixièmes de point sur ce run, et seule l'INT4 s'en écarte nettement (écart mesuré +0,0298). Les tailles affichées sont calculées : les poids conv/fc passeraient à un quart en INT8 et à un huitième en INT4, ce que le fake-quant ne délivre pas en mémoire.
 ",,,,,,,,fc75cca82808ee67,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,fde62333,markdown,fr,e01080dfb691999f,"## 20. Ce que la partie II a établi
@@ -95043,13 +95056,16 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-IN
 5. **La falaise est à INT4** : la perte mesurée en post-training pur est nette pour une compression des poids de 8× ; le remède industriel est le fine-tuning conscient de la quantification (QAT), pas davantage de bits.
 
 **Limites honnêtes.** Le fake-quant simule l'arithmétique mais ne délivre ni mémoire divisée par 4 (les tenseurs restent des float32 dont les valeurs vivent dans la grille INT8), ni accélération (les convolutions restent en float). Ces gains viennent des backends entiers (`torch.quantization`, TensorRT, ONNX Runtime), qui consomment les $(s, z)$ calibrés ici. La calibration est mesurée sur un réseau et un échantillon de huit batchs ; les réseaux à sorties à queue lourde sont le terrain où KL peut se distinguer davantage de min/max.",,,,,,,,54aa4a06ddf48d01,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,e1f9e37f,markdown,fr,ac0afb398634d245,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,e1f9e37f,markdown,fr,ea163ab07895ab44,"## Vérifiez votre compréhension
+
+Les questions ci-dessous prolongent les questions 1 à 3 de [3.9](3.9-Compression-Quantization-FP.ipynb) : la numérotation continue la partie I.
 
 4. Le per-channel réduit l’erreur relative des poids de `s3.1.conv1` de 1,020e-02 à 7,667e-03, et pourtant les deux configurations affichent des scores très proches : 0,8983 et 0,8983, pour un témoin FP32 à 0,8984. Comment lire cet écart entre le nombre et le score ?
 <details><summary>Réponse</summary>Le gain numérique est réel — les sorties affichent 1,020e-02 en per-tensor et 7,667e-03 en per-channel — alors que les scores des deux configurations restent très proches du témoin : 0,8983 et 0,8983, pour 0,8984 en FP32. La discrimination existe dans les nombres et reste presque invisible dans l’accuracy : c’est précisément ce que le carnet appelle la marge de l’ingénieur, et ce qui distingue une mesure numérique d’une mesure de bout en bout.</details>
 
 5. La calibration KL coupe 0,0003 % de la masse sur `s3.1.conv1` et atteint 0,8982 sur le réseau. Que gagne-t-elle face au min/max, et où se situe la falaise ?
-<details><summary>Réponse</summary>Sur `s3.1.conv1`, elle place le seuil à 76 % du range min/max et échange un écrêtage minime contre une résolution plus fine sur le corps de la distribution. Sur le réseau, KL atteint 0,8982 contre 0,8974 pour min/max ; la sortie récapitulative affiche +0,0002 pour KL contre +0,0010 pour min/max. La falaise est à INT4 : 0,8686, soit 0,0298 sous le FP32, avec une erreur relative de poids de 1,393e-01 contre 7,667e-03 en INT8, pour des poids théoriques de 0,14 Mo contre 1,08 Mo. C’est ce point que l’entraînement conscient de la quantification adresse, pas des bits supplémentaires.</details>",,,,,,,,ac0afb398634d245,,,,,,,,,,,,,,,
+<details><summary>Réponse</summary>Sur `s3.1.conv1`, elle place le seuil à 76 % du range min/max et échange un écrêtage minime contre une résolution plus fine sur le corps de la distribution. Sur le réseau, KL atteint 0,8982 contre 0,8974 pour min/max ; la sortie récapitulative affiche +0,0002 pour KL contre +0,0010 pour min/max. La falaise est à INT4 : 0,8686, soit 0,0298 sous le FP32, avec une erreur relative de poids de 1,393e-01 contre 7,667e-03 en INT8, pour des poids théoriques de 0,14 Mo contre 1,08 Mo. C’est ce point que l’entraînement conscient de la quantification adresse, pas des bits supplémentaires.</details>
+",,,,,,,,ea163ab07895ab44,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb,132cfebb,markdown,fr,1d57c9d9663614ff,"## Pour aller plus loin
 
 - [← 3.9 — Formats flottants from scratch](3.9-Compression-Quantization-FP.ipynb) : la première tranche, sur FP16 et BF16.
