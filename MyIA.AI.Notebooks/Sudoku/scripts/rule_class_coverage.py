@@ -47,14 +47,18 @@ Le critere de classement est celui que les docstrings du module nomment deja :
   - les trois rectangles : supposent la grille a solution unique.
 
 Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze regles
-que le lac prouve (T4 et T5 de #29197), chacune nommee avec son theoreme de
+gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
 justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
-les treize regles de ``denombrement`` et les deux ailes, sans les cinq chaines.
+les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
+cinq chaines et deux rectangles d'unicite ; ils restent hors de ce compte par
+perimetre, pas par preuve.
 ``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
-regles s'arretent et le nombre de solutions de cet etat (recherche exacte epuisee,
-limite 2). C'est la matiere de la grille temoin de T7 : un etat arrete qui garde une
-solution unique dit que les regles du lac ne decident pas la solvabilite ; le temoin
-Lean a prouver est pris parmi les etats les plus simples que rend la mesure.
+regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
+partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
+nombre vaut 1 par construction pour une trace acceptee, et la recherche reste
+comme garde. Un etat arrete qui garde une solution unique dit que les regles du lac
+ne decident pas la solvabilite ; le temoin Lean a prouver est pris parmi les etats
+les plus simples que rend la mesure.
 
 Usage :
 
@@ -159,14 +163,15 @@ CUMS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("c", ("denombrement", "chaine", "cas_borne", "unicite")),
 )
 
-# Les quinze regles que le lac ``sudoku_lean`` prouve, chacune reliee au theoreme qui
-# la justifie (T4 et T5 de #29197). Les deux singles : ``Sudoku/Singles.lean`` ; les
-# cinq fournees de T5 : ensembles nus (``NakedSets.lean``), ensembles caches
-# (``HiddenSets.lean``), candidats verrouilles (``LockedCandidates.lean``), poissons
-# (``Fish.lean``), ailes (``Wings.lean``). Une regle du solveur sans theoreme dans le
-# lac n'entre pas ici : les chaines, les rectangles d'unicite, les cas bornes autres
-# que les deux ailes. Les tests verifient que chaque theoreme nomme existe bien dans
-# les sources du lac : une regle du solveur qui perd sa preuve quitte ce compte.
+# Les quinze regles gelees comme cible de T7 de #29197, chacune reliee au theoreme
+# qui la justifie. Les deux singles : ``Sudoku/Singles.lean`` ; les cinq fournees de
+# T5 : ensembles nus (``NakedSets.lean``), ensembles caches (``HiddenSets.lean``),
+# candidats verrouilles (``LockedCandidates.lean``), poissons (``Fish.lean``), ailes
+# (``Wings.lean``). Le lac prouve aussi les cinq chaines (``Chains.lean``) et deux
+# rectangles d'unicite (``Rectangles.lean``) : ils restent hors de ce compte par
+# perimetre, pas par preuve. Les tests verifient que chaque theoreme nomme existe
+# bien dans les sources du lac : une regle du solveur qui perd sa preuve fait
+# echouer le test.
 LAKE_THEOREMS: Dict[str, str] = {
     "naked_single": "naked_single_justified",
     "hidden_single": "hidden_single_justified",
@@ -249,7 +254,7 @@ def lake_errors(rule_order: Optional[Sequence[str]] = None) -> List[str]:
 
 
 def lake_rules(rule_order: Optional[Sequence[str]] = None) -> List[str]:
-    """Les quinze regles que le lac prouve, dans l'ordre ``RULE_ORDER``.
+    """Les quinze regles gelees comme cible de T7, dans l'ordre ``RULE_ORDER``.
 
     Leve ``ValueError`` si l'une d'elles a quitte ``RULE_ORDER`` : aucun compte du
     lac n'est rendu sur un sous-ensemble ampute.
@@ -271,8 +276,10 @@ def lake_frontier(puzzles: Sequence[str], origin: Dict[str, str],
     partiellement remplie, ses cases vides et ses candidats -- et le nombre de
     solutions de cet etat, compte par l'organe exact ``dlx_certificates``
     (recherche epuisee, limite 2) : 1 = solution unique, 2 = au moins deux, 0 =
-    etat sans solution. Une trace refusee ne donne aucun etat : l'etat releve
-    n'est pas celui que les regles atteignent legitiment.
+    etat sans solution. Ce nombre porte sur la grille partielle sans ses candidats
+    et vaut 1 par construction pour une trace acceptee d'une grille a solution
+    unique : la recherche exacte reste comme garde. Une trace refusee ne donne
+    aucun etat : l'etat releve n'est pas celui que les regles atteignent legitiment.
 
     ``etats`` est triee du plus simple au plus complexe (cases vides, puis
     candidats) : le temoin Lean de T7 se prend en tete.
@@ -390,7 +397,7 @@ def render_markdown(result: Dict[str, object], n_temoins: int = 3) -> str:
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     lines.append("")
     n_unique = lake["solutions_des_etats_arretes"].get("1", 0)
-    lines.append("### Compte du lac Lean (les quinze regles prouvees)")
+    lines.append("### Compte du lac Lean (les quinze regles visees par T7)")
     lines.append("")
     lines.append("| Compte | Regles | Grilles resolues | Traces refusees | "
                  "Etats arretes | Dont a solution unique |")
@@ -399,10 +406,14 @@ def render_markdown(result: Dict[str, object], n_temoins: int = 3) -> str:
                  f"{grids['distinctes']} | {lake['traces_refusees']} | "
                  f"{lake['etats_arretes']} | {n_unique} |")
     lines.append("")
-    lines.append("Un etat arrete garde une solution unique : les regles du lac ne "
-                 "decident pas la solvabilite. Le nombre de solutions vient d'une "
-                 "recherche exacte epuisee sous limite 2.")
-    lines.append("")
+    if n_unique > 0:
+        lines.append(f"{n_unique} etat(s) arrete(s) sur {lake['etats_arretes']} "
+                     "garde(nt) une solution unique : les regles du lac ne decident "
+                     "pas la solvabilite. Le compte porte sur la grille partielle "
+                     "sans ses candidats et vaut 1 par construction pour une trace "
+                     "acceptee ; la recherche exacte epuisee sous limite 2 reste "
+                     "comme garde.")
+        lines.append("")
     lines.append(f"Etats arretes les plus simples ({n_temoins} premiers sur "
                  f"{lake['etats_arretes']}) :")
     lines.append("")

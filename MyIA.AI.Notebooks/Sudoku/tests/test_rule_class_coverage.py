@@ -16,9 +16,10 @@ mesure, il ne se fixe pas par un test.
      suppose la solution unique est dans ``unicite``.
   5. Bout en bout : une grille facile du pilote est resolue par le seul compte
      (a), trace acceptee par l'oracle.
-  6. Le compte du lac (T7 de #29197) prend exactement les quinze regles que le
-     lac ``sudoku_lean`` prouve, dans l'ordre de balayage, et chacune nomme un
-     theoreme qui existe dans les sources du lac.
+  6. Le compte du lac (T7 de #29197) prend exactement les quinze regles gelees
+     comme cible de T7, dans l'ordre de balayage, et chacune nomme un theoreme
+     qui existe dans les sources du lac. Le lac prouve aussi les cinq chaines et
+     deux rectangles d'unicite, hors de ce compte par perimetre.
   7. Bout en bout sur un temoin litteral : une grille ou ces regles s'arretent
      en un etat a solution unique, et une grille qu'elles ferment.
 """
@@ -125,8 +126,9 @@ def test_lake_rule_missing_from_the_solver_fails_closed() -> None:
 
 
 def test_lake_frontier_reports_the_stalled_states() -> None:
-    # Temoin litteral, pas une ligne du pilote : le corpus peut etre regenere, le
-    # temoin reste. Les quinze regles s'y arretent sur un etat a solution unique.
+    # Temoin recopie en litteral de Sudoku_gen_moyen.txt:9, pour survivre a une
+    # regeneration du corpus. Les quinze regles s'y arretent sur un etat a
+    # solution unique.
     stalled = rcc._key(
         "807090004430870009000000830000000000060002001920308000000006090200700103308010400")
     rows, _skipped = rcc.load_puzzles(_SUDOKU / "Puzzles" / "Sudoku_gen_facile.txt")
