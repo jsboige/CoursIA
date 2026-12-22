@@ -118,6 +118,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/tapis-historique.md](reference/tapis-historique.md) | Tapis — tout l'historique (vingt versions), les modes d'échec et le mécanisme consolidé sur l'échéance (#29540) ; à lire avant toute retouche du tapis |
 | [reference/prevalidation-dossier-order-detail.md](reference/prevalidation-dossier-order-detail.md) | Prévalidation — pourquoi l'ordre compte, et ce que la tête vient périmer |
 | [reference/sota-verdicts-detail.md](reference/sota-verdicts-detail.md) | SOTA — détail : mandat verbatim, incidents d'axes, mesures anti-fabrication |
+| [reference/coordinate-adjoint-detail.md](reference/coordinate-adjoint-detail.md) | Skill coordinate-adjoint — détail : mesures, incidents et raisons des garde-fous déportés du SKILL.md (tranche 5d de #29600) |
 | [reference/submodule-maintenance-detail.md](reference/submodule-maintenance-detail.md) | Sous-modules — détail : état vérifié, incidents et mesures datées |
 | [reference/coordinate-skill-detail.md](reference/coordinate-skill-detail.md) | Skill coordinate — détail : récits, verbatims de mandats et mesures déportés du SKILL.md (tranche 5a de #29600) |
 | [reference/coordinator-discipline-detail.md](reference/coordinator-discipline-detail.md) | Coordinator discipline — détail de la règle : pointeur d'origine et index condensé (tranche 5a de #29600) |
