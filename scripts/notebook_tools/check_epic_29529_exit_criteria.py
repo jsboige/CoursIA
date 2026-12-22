@@ -326,8 +326,15 @@ def main(argv: list[str] | None = None) -> int:
         for critere in rapport["criteres"]:
             print(f"[{critere['statut']}] critere {critere['numero']} : {critere['critere']}")
             print(f"    mesure : {critere['mesure']}")
-            for repertoire in critere.get("sans_plan", []):
-                print(f"    - {repertoire['repertoire']} ({repertoire['carnets']} carnet(s))")
+            repertoires = critere.get("sans_plan", [])
+            for repertoire in repertoires:
+                print(
+                    f"    - {repertoire['repertoire']} "
+                    f"({repertoire['carnets']} carnet(s))"
+                )
+            restants = critere.get("sans_plan_total", 0) - len(repertoires)
+            if restants > 0:
+                print(f"    ... et {restants} autre(s) ; total : {critere['sans_plan_total']}")
     return 0 if all(c["statut"] == "SATISFAIT" for c in rapport["criteres"]) else 1
 
 

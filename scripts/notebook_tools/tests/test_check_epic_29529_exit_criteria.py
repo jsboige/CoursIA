@@ -173,6 +173,15 @@ def test_main_detecte_la_casse_et_le_code_0_reste_inaccessible(tmp_path: Path) -
     assert organ.main(["--root", str(tmp_path)]) == 1
 
 
+def test_main_annonce_les_repertoires_omis(tmp_path: Path, capsys) -> None:
+    _make_tree(tmp_path)
+    for index in range(27):
+        _make_notebook(tmp_path / "MyIA.AI.Notebooks" / f"Mini-{index:02d}")
+
+    assert organ.main(["--root", str(tmp_path)]) == 1
+    assert "... et 2 autre(s) ; total : 27" in capsys.readouterr().out
+
+
 def test_main_exit_2_hors_depot(tmp_path: Path) -> None:
     assert organ.main(["--root", str(tmp_path)]) == 2
 
