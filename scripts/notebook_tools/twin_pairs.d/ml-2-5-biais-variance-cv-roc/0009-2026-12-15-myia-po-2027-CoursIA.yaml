@@ -1,0 +1,12 @@
+date: '2026-12-15'
+by: myia-po-2027:CoursIA
+python_sha: 49abc072e5bfae4b376039ddab1f0f2b15082908
+csharp_sha: 5872a95d26a6cfdd8010372549dcee57dc16d8aa
+content_python_sha: c179a0f87bebbb002b1c8419b5eb625d2ae35a27dd64ddc7ca24fa8e16216120
+content_csharp_sha: 7df11ba79f35a83f21092c989b08f4a7d9590a0e1c14929e8db98245424024c7
+reason: 'Correction du libelle de navigation de la cellule 0 (markdown) de MLC-05-Biais-Variance-CV-ROC-Python
+  : ''2.5b-Calibration-Probabilites'' devient ''MLC-05b-Calibration-Probabilites-Python'',
+  la cible du lien est inchangee. Asymetrie par construction : le jumeau C# porte
+  un lien neutre (''Calibration'') et n''a pas d''ancien libelle. Diff relu : aucune
+  cellule de code, sortie, execution_count ni nombre de cellules modifie.'
+audit_kind: manual
