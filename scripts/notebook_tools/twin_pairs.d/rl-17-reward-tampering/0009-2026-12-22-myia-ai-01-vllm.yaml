@@ -4,8 +4,8 @@ python_sha: 183e7171ba61746e78d4f954b03041652722401f
 csharp_sha: 412419092d89ee5eb875bf7683dfc1cabba23a0b
 content_python_sha: abf772e34464c8b84ca3db904dad6c71f450c96895ebe7f49018692fd6c8da21
 content_csharp_sha: addf7c33f1cfa965552ceaed53e65dfd4b1aa2f17819b154fcce794d4d44b001
-rust_sha: d45f0f3839e53cbc8db6ddb2909ff91cf9373ec7
-content_rust_sha: 20c0775fd5b16ad8508b041fb927512959fe96904fb4b76694b00d1c31b125ac
+rust_sha: 93f61ac22bb9e4aac03feeb8c35584e1a1de2e93
+content_rust_sha: 52cbce75e5bcae1091c9497b4b7d087f543ee2593ddf032e1cf06cfe9fb44f85
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [RL-17-Reward-Tampering-Rust.ipynb]
   dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Python.ipynb
   (libellé « Version Rust », cellules 0,29) ; comparée exactement au blob attesté
