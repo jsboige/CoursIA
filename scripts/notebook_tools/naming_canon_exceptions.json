@@ -75,7 +75,7 @@
     },
     {
       "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/*",
-      "note": "Convention de serie documentee : les 18 carnets de la serie Riemann200 portent le nom nu NN-slug.ipynb sans suffixe de noyau (preuve : tableau MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md, lignes 01 a 18). Renommer un seul carnet briserait la forme commune de la serie ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#32476, carnet 18)."
+      "note": "Convention de serie documentee : les 19 carnets (01 à 18 et 12b) de la serie Riemann200 portent le nom nu NN-slug.ipynb sans suffixe de noyau (preuve : tableau MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md, lignes 01 à 18 et 12b). Renommer un seul carnet briserait la forme commune de la serie ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#32476, carnet 18)."
     }
   ]
 }
