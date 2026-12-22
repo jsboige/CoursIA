@@ -119,22 +119,54 @@ def write_table(
     return chemin
 
 
-def calibrate(table: dict[str, float], repo_root: Path) -> float:
-    """Secondes par octet, deduites des fichiers MESURES.
+def calibrate(table: dict[str, float], repo_root: Path) -> tuple[float, float]:
+    """Le modele de cout des fichiers NON mesures : (intercept, pente).
 
-    C'est le seul lien entre les deux unites : sans lui, un poids en
-    secondes et un poids en octets ne seraient pas comparables.
+    Un fichier de test ne coute pas proportionnellement a sa taille : il y a
+    un cout FIXE par fichier (imports, fixtures, collecte) et une part
+    proportionnelle a sa taille. Le modele ajuste est donc
+
+        secondes ~= intercept + pente x octets
+
+    ajuste par moindres carres sur les fichiers MESURES. C'est le seul lien
+    entre les deux unites : sans lui, un poids en secondes et un poids en
+    octets ne seraient pas comparables.
+
+    Repli : si l'ajustement est degenere (moins de deux points, ou pente
+    nulle ou negative -- une taille qui ne predit pas le temps), on revient
+    au ratio agrege secondes/octets, qui est au moins une borne superieure
+    du cout total mesure.
     """
     duree_totale = sum(table.values())
     taille_totale = 0
-    for rel in table:
+    points: list[tuple[int, float]] = []
+    for rel, duree in table.items():
         try:
-            taille_totale += (repo_root / rel).stat().st_size
+            taille = (repo_root / rel).stat().st_size
         except OSError:
             continue
+        taille_totale += taille
+        points.append((taille, duree))
     if duree_totale <= 0 or taille_totale <= 0:
-        return 0.0
-    return duree_totale / taille_totale
+        return 0.0, 0.0
+    ratio = duree_totale / taille_totale
+    if len(points) < 2:
+        return 0.0, ratio
+    n = len(points)
+    sx = sum(x for x, _ in points)
+    sy = sum(y for _, y in points)
+    sxx = sum(x * x for x, _ in points)
+    sxy = sum(x * y for x, y in points)
+    denominateur = n * sxx - sx * sx
+    if denominateur == 0:
+        return 0.0, ratio
+    pente = (n * sxy - sx * sy) / denominateur
+    if pente <= 0:
+        return 0.0, ratio
+    intercept = (sy - pente * sx) / n
+    if intercept < 0:
+        intercept = 0.0
+    return intercept, pente
 
 
 def _taille(repo_root: Path, rel: str) -> int:
@@ -150,19 +182,19 @@ def weights(
     """Poids de repartition, en secondes.
 
     Sans table : la taille en octets (comportement historique). Avec table :
-    la duree mesuree quand elle existe, sinon la taille convertie par la
-    calibration de la table.
+    la duree mesuree quand elle existe, sinon le cout ESTIME par le modele
+    calibre sur les fichiers mesures.
     """
     table = load_table(repo_root, relpath)
     if not table:
         return {rel: float(_taille(repo_root, rel)) for rel in files}
-    ratio = calibrate(table, repo_root)
+    intercept, pente = calibrate(table, repo_root)
     poids: dict[str, float] = {}
     for rel in files:
         if rel in table:
             poids[rel] = table[rel]
         else:
-            poids[rel] = _taille(repo_root, rel) * ratio
+            poids[rel] = intercept + pente * _taille(repo_root, rel)
     return poids
 
 

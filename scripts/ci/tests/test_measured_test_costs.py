@@ -103,14 +103,27 @@ def test_table_ecrite_puis_relu_rote_identique(tmp_path):
 
 
 def test_calibrate_convertit_les_octets_en_secondes(tmp_path):
+    """Moins de deux points distincts : repli sur le ratio agrege."""
     (tmp_path / "a.py").write_bytes(b"x" * 100)
     (tmp_path / "b.py").write_bytes(b"x" * 100)
     table = {"a.py": 1.0, "b.py": 1.0}
-    assert mod.calibrate(table, tmp_path) == 2.0 / 200
+    assert mod.calibrate(table, tmp_path) == (0.0, 2.0 / 200)
 
 
 def test_calibrate_sur_table_vide_vaut_zero(tmp_path):
-    assert mod.calibrate({}, tmp_path) == 0.0
+    assert mod.calibrate({}, tmp_path) == (0.0, 0.0)
+
+
+def test_calibrate_ajuste_un_modele_lineaire(tmp_path):
+    """Le cout d'un fichier a une part fixe et une part proportionnelle."""
+    table = {}
+    for taille, duree in ((100, 2.0), (200, 3.0), (300, 4.0)):
+        rel = f"f{taille}.py"
+        (tmp_path / rel).write_bytes(b"x" * taille)
+        table[rel] = duree
+    intercept, pente = mod.calibrate(table, tmp_path)
+    assert abs(intercept - 1.0) < 1e-6
+    assert abs(pente - 0.01) < 1e-9
 
 
 def test_weights_sans_table_retombe_sur_la_taille(tmp_path):
@@ -134,6 +147,20 @@ def test_weights_pour_un_fichier_non_mesure_emploie_la_calibration(tmp_path):
     assert poids["a.py"] == 1.0
     # 1 s mesure pour 100 octets -> 200 octets valent 2 s.
     assert poids["b.py"] == 2.0
+
+
+def test_weights_pour_un_fichier_non_mesure_emploie_le_modele_lineaire(tmp_path):
+    table = {}
+    for taille, duree in ((100, 2.0), (200, 3.0), (300, 4.0)):
+        rel = f"mesure{taille}.py"
+        (tmp_path / rel).write_bytes(b"x" * taille)
+        table[rel] = duree
+    hors = "hors.py"
+    (tmp_path / hors).write_bytes(b"x" * 500)
+    mod.write_table(tmp_path, table, source="rapport X", relpath="table.json")
+    poids = mod.weights([hors], tmp_path, "table.json")
+    # 1 s fixe + 0,01 s par octet -> 500 octets valent 6 s.
+    assert abs(poids[hors] - 6.0) < 1e-6
 
 
 def test_weights_ne_depend_pas_de_l_ordre_des_fichiers(tmp_path):
