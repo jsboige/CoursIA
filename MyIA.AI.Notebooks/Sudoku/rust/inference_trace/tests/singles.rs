@@ -108,6 +108,46 @@ fn trois_cases_identiques_ne_forment_pas_une_paire() {
 }
 
 #[test]
+fn paire_cachee_restreint_les_deux_cases() {
+    let mut state = empty();
+    let pair = (1 << 2) | (1 << 7);
+    for c in 2..9 {
+        state.candidates[0][c] &= !pair;
+    }
+    let step = state.hidden_pair().expect("paire cachee attendue");
+    assert_eq!(step.rule, "hidden_pair");
+    assert_eq!(step.eliminations.len(), 14);
+    assert_eq!(state.candidates[0][0], pair);
+    assert_eq!(state.candidates[0][1], pair);
+    assert!(step.placements.is_empty());
+    assert_eq!(step.grid_after, "0".repeat(81));
+}
+
+#[test]
+fn paire_cachee_non_confinee_ne_change_rien() {
+    let mut state = empty();
+    let before = state.clone();
+    assert_eq!(state.hidden_pair(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn paire_cachee_sans_elimination_ne_change_rien() {
+    let mut state = empty();
+    let pair = (1 << 2) | (1 << 7);
+    state.candidates[0][0] = pair;
+    state.candidates[0][4] = pair;
+    for c in 1..9 {
+        if c != 4 {
+            state.candidates[0][c] &= !pair;
+        }
+    }
+    let before = state.clone();
+    assert_eq!(state.hidden_pair(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());

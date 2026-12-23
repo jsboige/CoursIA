@@ -1,6 +1,6 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
-//! Ce module couvre les singles et les paires nues : les autres règles,
+//! Ce module couvre les singles et les paires nues et cachées : les autres règles,
 //! le rejeu de trace et l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;
@@ -161,6 +161,56 @@ impl State {
                             placements: Vec::new(),
                             eliminations,
                             grid_after,
+                        });
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// Restreint deux cases aux deux valeurs confinées dans une unité.
+    pub fn hidden_pair(&mut self) -> Option<Step> {
+        for unit in 0..27 {
+            for first in 1..=8 {
+                for second in first + 1..=9 {
+                    let pair = (1 << first) | (1 << second);
+                    let mut spots = Vec::new();
+                    let mut found = 0;
+                    for i in 0..9 {
+                        let (r, c) = unit_cell(unit, i);
+                        if self.grid[r][c] == 0 && self.candidates[r][c] & pair != 0 {
+                            found |= self.candidates[r][c] & pair;
+                            spots.push((r, c));
+                        }
+                    }
+                    if spots.len() != 2 || found != pair {
+                        continue;
+                    }
+                    spots.sort_unstable();
+                    let mut eliminations = Vec::new();
+                    for &(r, c) in &spots {
+                        for value in 1..=9 {
+                            let bit = 1 << value;
+                            if pair & bit == 0 && self.candidates[r][c] & bit != 0 {
+                                self.candidates[r][c] &= !bit;
+                                eliminations.push((r, c, value));
+                            }
+                        }
+                    }
+                    if !eliminations.is_empty() {
+                        return Some(Step {
+                            index: 0,
+                            rule: "hidden_pair",
+                            premises: format!("valeurs {first} et {second} confinees a {spots:?}"),
+                            placements: Vec::new(),
+                            eliminations,
+                            grid_after: self
+                                .grid
+                                .iter()
+                                .flatten()
+                                .map(|v| char::from(b'0' + *v))
+                                .collect(),
                         });
                     }
                 }
