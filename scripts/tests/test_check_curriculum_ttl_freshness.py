@@ -104,6 +104,31 @@ class TestCompareStale:
         assert result["intersection"] == 1       # a,p,1
 
 
+class TestRegenerateUsesCronInventory:
+    """La generation fraiche utilise le meme inventaire d'interfaces que
+    le cron (#33679) : sinon le verdict STALE mesurerait un decalage
+    d'option, pas une derive."""
+
+    def test_regenerate_ttl_passes_interfaces(self, tmp_path, monkeypatch):
+        captured: dict = {}
+
+        class _FakeProc:
+            returncode = 0
+            stderr = ""
+
+        def fake_run(argv, **kwargs):
+            captured["argv"] = argv
+            return _FakeProc()
+
+        monkeypatch.setattr(mod.subprocess, "run", fake_run)
+        rc, stderr = mod.regenerate_ttl(str(tmp_path / "fresh.ttl"))
+        assert rc == 0
+        argv = captured["argv"]
+        assert "--interfaces" in argv
+        assert argv[argv.index("--interfaces") + 1] == mod.INTERFACES
+        assert argv[argv.index("--taxonomy-dir") + 1] == mod.TAXONOMY_DIR
+
+
 class TestUnmeasurable:
     """Le verdict UNMEASURABLE (exit 2) quand la mesure est impossible."""
 

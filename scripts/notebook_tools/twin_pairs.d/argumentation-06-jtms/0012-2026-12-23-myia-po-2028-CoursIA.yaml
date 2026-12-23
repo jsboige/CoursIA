@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA
+python_sha: dd8b03f627b2d50f4ee691898b249ba428cb3b19
+csharp_sha: f67caf0322e98bf03702f6013143d269a1fa1d04
+content_python_sha: fc08915411902385e59ab7c7e8d8c72465d70d466cb75f45921c1a286e92036d
+content_csharp_sha: 44dab16fc17c3bb15dfaa6c4977efe0100eeee184a1219c7f7aad6565f3b6ace
+rust_sha: 7ec818ab29b66d5d1741450c057394a134a41a4c
+content_rust_sha: cc8fcbff723794fbf7db7f7630d0288331c97789fd9ce602242a5a18dc9464a4
+reason: 'Ajout du lien Version Rust en cellule Markdown 0 du C# : diff Git limite
+  a cette ligne ; code, sorties et autres cellules inchanges. Les empreintes Python
+  et Rust sont conservees ; aucune nouvelle evaluation de la parite semantique.'
+audit_kind: measured

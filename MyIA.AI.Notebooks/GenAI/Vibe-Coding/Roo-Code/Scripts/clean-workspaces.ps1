@@ -3,7 +3,8 @@ param (
     [string]$Workshop
 )
 
-$baseDemosPath = Join-Path $PSScriptRoot -ChildPath "."
+# Racine des ateliers : le script vit dans Scripts/, les demos sont un niveau au-dessus
+$baseDemosPath = Split-Path -Parent $PSScriptRoot
 $userWorkspacesBase = Join-Path $baseDemosPath -ChildPath "workspaces"
 
 if ($UserName) {

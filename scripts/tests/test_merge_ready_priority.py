@@ -449,6 +449,8 @@ def test_lecture_mesuree_trois_pages_sous_le_nom_de_curseur_de_la_requete():
     assert resultat == {
         "lecture": ORG.PRIORITE_LUE,
         "approuvees": {101, 103, 104},
+        # Noeuds sans `reviewDecision` : personne n'est ecarte (#25510).
+        "ecartees": {},
         "tronquees": [],
         "pages": 3,
         "lues": 4,

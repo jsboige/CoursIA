@@ -17,7 +17,7 @@ COURSIA_ROOT (fallback D:\\CoursIA) :
 
     import sys, os
     from pathlib import Path
-    sys.path.insert(0, str(Path(os.environ.get("COURSIA_ROOT", r"D:\\CoursIA")) / "GradeBookApp"))
+    sys.path.insert(0, str(Path(os.environ.get("COURSIA_ROOT", r"D:\\CoursIA")) / "dotnet" / "GradeBookApp"))
     from gradebook import run_pipeline
 
 Exemple d'execution (depuis le dossier grading sur GDrive) :

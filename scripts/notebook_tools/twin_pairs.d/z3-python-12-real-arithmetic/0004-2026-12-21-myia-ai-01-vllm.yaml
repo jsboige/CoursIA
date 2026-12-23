@@ -1,0 +1,16 @@
+date: '2026-12-21'
+by: myia-ai-01:vllm
+python_sha: 848d77bd08ba090115f54dceb87d49e773002c0f
+csharp_sha: 35ff0693ebbd43d3583583227cb9670ac6c23968
+content_python_sha: da56261395db43cf75b65be8db3c297a4077fe66d789aaf89ffffeb8602f5f17
+content_csharp_sha: 9a4927e8284a596781e22ff00a7f972a476b03e8e69d1a95fc40774592f2e97f
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-12-Real-Arithmetic-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob 899214698d12, contenu identique au content_python_sha attesté f2bbf25943d5
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 3696019a41ad
+  non relu) / contenu f2bbf25943d5 (attestation scripts/notebook_tools/twin_pairs.d/z3-python-12-real-arithmetic/0002-2026-12-12-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

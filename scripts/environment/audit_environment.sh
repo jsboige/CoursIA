@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 # CI-CHECK:
-#   ^ Read-only audit: no installer, and no file is written without
-#     --export-json, so the CI advisory guard executes it as-is (#10643).
+#   ^ Read-only audit: no installer, so the CI advisory guard executes it
+#     as-is (#10643). It writes one audit_<date>.log in the current directory,
+#     plus audit_results.json with --export-json.
 # =============================================================================
 # AUDIT TECHNIQUE ENVIRONNEMENT NOTEBOOKS - CoursIA (Linux / macOS)
 # =============================================================================
 # Cross-platform twin of audit_environment.ps1. Full environment audit before
 # running the notebooks: Python/Conda, Jupyter kernels, .NET Interactive,
-# 18 critical Python packages, system resources (disk, memory, processes),
+# 18 Python packages (9 required), system resources (disk, memory, processes),
 # plus a summary with repair-time estimate and optional JSON export.
+#
+# Conda n'est pas exigé : un environnement virtuel (venv) suffit. Son absence
+# est donc une information, pas une erreur.
 #
 # Usage: ./scripts/environment/audit_environment.sh [--detailed] [--export-json]
 #   --detailed     Show every package (default: only warnings/errors + counts)
@@ -36,7 +40,7 @@ for arg in "$@"; do
   case "$arg" in
     --detailed|-d)   DETAILED=1 ;;
     --export-json|-j) EXPORT_JSON=1 ;;
-    --help|-h) sed -n '2,18p' "$0"; exit 0 ;;
+    --help|-h) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"; exit 0 ;;   # l'en-tête
     *) echo "[WARN] Unknown argument: $arg" ;;
   esac
 done
@@ -92,9 +96,7 @@ if command -v conda >/dev/null 2>&1; then
   write_check "Environnements conda" "OK" "$conda_envs environnement(s) trouvé(s)"
   [[ "$active_env" != "<none>" ]] && write_check "Environnement actif" "OK" "$active_env"
 else
-  ISSUES+=("Conda non disponible dans le PATH")
-  TOTAL_ISSUES=$((TOTAL_ISSUES + 1))
-  write_check "Conda" "ERROR" "Non trouvé dans le PATH"
+  write_check "Conda" "INFO" "Absent du PATH (facultatif : un venv suffit)"
 fi
 
 # Python (cross-platform)
@@ -104,7 +106,25 @@ else PYBIN=""; fi
 if [[ -n "$PYBIN" ]]; then
   py_version="$($PYBIN --version 2>&1)"
   py_path="$(command -v "$PYBIN")"
-  write_check "Python" "OK" "$py_version - $py_path"
+  if "$PYBIN" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+    write_check "Python" "OK" "$py_version - $py_path"
+  else
+    ISSUES+=("Python trop ancien ($py_version, 3.10 requis)")
+    TOTAL_ISSUES=$((TOTAL_ISSUES + 1))
+    write_check "Python" "ERROR" "$py_version - $py_path (3.10 ou plus requis)"
+  fi
+  # PEP 668 : hors d'un venv, le pip de Debian, d'Ubuntu ou de Homebrew refuse
+  # toute installation. Le conseil « pip install » seul y serait inutile.
+  managed="$("$PYBIN" -c '
+import os, sys, sysconfig
+marqueur = os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")
+print("oui" if sys.prefix == sys.base_prefix and os.path.exists(marqueur) else "non")
+' 2>/dev/null)"
+  if [[ "$managed" == oui ]]; then
+    write_check "Environnement virtuel" "WARNING" "Aucun actif, et ce Python géré par le système refuse pip (PEP 668)"
+    RECOMMENDATIONS+=("Créer et activer un venv avant toute installation: $PYBIN -m venv venv && source venv/bin/activate")
+    TOTAL_WARNINGS=$((TOTAL_WARNINGS + 1))
+  fi
 else
   ISSUES+=("Python non disponible")
   TOTAL_ISSUES=$((TOTAL_ISSUES + 1))
@@ -117,8 +137,8 @@ fi
 section "KERNELS JUPYTER"
 
 if command -v jupyter >/dev/null 2>&1; then
-  jupyter_version="$(jupyter --version 2>&1 | head -1)"
-  write_check "Jupyter installé" "OK" "$jupyter_version"
+  jupyter_version="$(jupyter --version 2>/dev/null | awk '/jupyter_core/ {print $NF}')"
+  write_check "Jupyter installé" "OK" "jupyter_core ${jupyter_version:-version inconnue}"
   # Jupyter Lab version (background subshell; mirrors the Start-Job test)
   lab_version="$(jupyter lab --version 2>/dev/null)"
   if [[ -n "$lab_version" ]]; then
@@ -132,6 +152,18 @@ if command -v jupyter >/dev/null 2>&1; then
     write_check "Kernelspecs" "OK" ""
     jupyter kernelspec list 2>/dev/null | sed 's/^/      /'
   fi
+  # Les deux noyaux que déclarent la plupart des carnets Python et C#.
+  kernels="$(jupyter kernelspec list 2>/dev/null)"
+  for spec in "python3|$PYBIN -m ipykernel install --user" ".net-csharp|dotnet interactive jupyter install"; do
+    IFS='|' read -r kernel_name kernel_cmd <<<"$spec"
+    if printf '%s\n' "$kernels" | awk -v k="$kernel_name" '$1 == k { found = 1 } END { exit !found }'; then
+      write_check "Kernel $kernel_name" "OK" "Enregistré"
+    else
+      write_check "Kernel $kernel_name" "WARNING" "Non enregistré"
+      RECOMMENDATIONS+=("Enregistrer le kernel $kernel_name: $kernel_cmd")
+      TOTAL_WARNINGS=$((TOTAL_WARNINGS + 1))
+    fi
+  done
 else
   ISSUES+=("Jupyter non disponible")
   TOTAL_ISSUES=$((TOTAL_ISSUES + 1))
@@ -146,8 +178,21 @@ section ".NET INTERACTIVE"
 if command -v dotnet >/dev/null 2>&1; then
   sdk_count="$(dotnet --list-sdks 2>/dev/null | grep -c .)"
   write_check ".NET SDK" "OK" "$sdk_count SDK(s) installé(s)"
+  # .NET Interactive 1.0.712001 est un outil net10.0 : son installation échoue
+  # sans le SDK 10.
+  if ! dotnet --list-sdks 2>/dev/null | grep -qE '^[1-9][0-9]\.'; then
+    write_check ".NET SDK 10" "WARNING" "Absent, .NET Interactive 1.0.712001 en a besoin"
+    RECOMMENDATIONS+=("Installer le SDK .NET 10: https://dotnet.microsoft.com/download")
+    TOTAL_WARNINGS=$((TOTAL_WARNINGS + 1))
+  fi
   if dotnet tool list -g 2>/dev/null | grep -q "microsoft.dotnet-interactive"; then
     write_check ".NET Interactive" "OK" "Installé globalement"
+    if ! command -v dotnet-interactive >/dev/null 2>&1; then
+      tools_dir="${DOTNET_CLI_HOME:-$HOME}/.dotnet/tools"
+      write_check "Outils .NET" "WARNING" "$tools_dir absent du PATH : les kernels .NET ne démarreront pas"
+      RECOMMENDATIONS+=("Ajouter les outils .NET au PATH (~/.bashrc ou ~/.zshrc): export PATH=\"\$PATH:$tools_dir\"")
+      TOTAL_WARNINGS=$((TOTAL_WARNINGS + 1))
+    fi
   else
     write_check ".NET Interactive" "WARNING" "Non installé globalement"
     RECOMMENDATIONS+=("Installer .NET Interactive: dotnet tool install -g Microsoft.dotnet-interactive --version 1.0.712001")

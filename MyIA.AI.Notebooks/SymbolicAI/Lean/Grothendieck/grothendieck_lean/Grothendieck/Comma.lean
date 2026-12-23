@@ -23,6 +23,15 @@ La catégorie comma est aussi le cadre naturel où vivent les adjonctions
 les constructions universelles s'expriment comme des objets initiaux/
 terminaux d'une catégorie comma.
 
+Pour relier cette construction à l'intuition des objets universels, voir
+Senia Sheydvasser, « Thinking Categorically » :
+https://derangedmathematician.substack.com/p/thinking-categorically
+L'article introduit objets initiaux et terminaux ; ici, ils s'appliquent à
+une catégorie dont les objets sont eux-mêmes des flèches structurées.
+Pour une discussion de la composition comme outil de modélisation, voir
+« Is Category Theory Practical? » :
+https://derangedmathematician.substack.com/p/is-category-theory-practical
+
 Mathlib 4 formalise les catégories comma dans `Mathlib.CategoryTheory.Comma` :
   - `structure Comma (L : A ⥤ T) (R : B ⥤ T)` — la catégorie comma
   - `CommaMorphism` — les morphismes (carrés commutatifs)

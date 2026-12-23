@@ -264,7 +264,7 @@ def test_pr_body_modele():
     nb = executed_nb()
     counts = [1]
     body = analyse.pr_body(MOD, "DEEP/notebook-python #100", nb, counts, "0001-x.yaml", opts())
-    assert "Grain: DEEP/notebook-python — lane " + LANE in body
+    assert "Grain: DEEP/notebook-rust — lane " + LANE in body
     assert "See #999" in body
     assert "check_twin_parity.py" in body and "0 erreur, 3.2 s" in body
     assert "Co-Authored-By" not in body  # aucun litteral de credit
@@ -476,7 +476,7 @@ def test_pr_from_deliver_et_chain_prev():
     assert analyse.pr_from_deliver('{"pr": "u421"}') == "u421"
     assert analyse.pr_from_deliver('{"pr": null}') is None
     assert analyse.pr_from_deliver(None) is None
-    assert analyse.chain_prev("DEEP", "https://example.test/foo/bar/pull/421") == "DEEP/notebook-python #421"
+    assert analyse.chain_prev("DEEP", "https://example.test/foo/bar/pull/421") == "DEEP/notebook-rust #421"
 
 
 # ------------------------------------------------------------------ commandes d'organes

@@ -120,7 +120,7 @@ comme le jalon naturel suivant (non requis par les critères de sortie de #4046)
 ## Build
 
 ```bash
-# Depuis ce répertoire (WSL requis)
+# Depuis ce répertoire (sous Windows : dans WSL)
 lake build Argumentation
 # Dépend de Mathlib4 — le premier build est lourd, les builds suivants utilisent le cache
 ```
