@@ -114,6 +114,9 @@ class TestFinders:
 
     def test_find_libs_dir_none(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
+        # Isoler aussi le repli ancré sur le module : sur un poste installé,
+        # Tweety/libs existe.
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         assert t._find_libs_dir() is None
 
 
@@ -159,6 +162,8 @@ class TestDetectTools:
         # Linux : le provisionneur extrait spass35pclinux*.tgz dans ext_tools/spass/
         # -> le binaire 3.5 vit au premier niveau (spass/SPASS), PAS dans SPASS-3.0/.
         monkeypatch.chdir(tmp_path)
+        # Ignorer le SPASS installé à côté du module sur un poste déjà équipé.
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         exe = tmp_path / "ext_tools" / "spass" / ("SPASS" + (".exe" if sys.platform == "win32" else ""))
         exe.parent.mkdir(parents=True, exist_ok=True)
         exe.write_text("# fake SPASS 3.5")
@@ -171,6 +176,8 @@ class TestDetectTools:
         # Windows : installation manuelle dans le dossier versionne spass/SPASS-3.0/.
         # La branch Windows 3.0 reste probee (non supprimee par l'ajout Linux).
         monkeypatch.chdir(tmp_path)
+        # Ignorer le SPASS installé à côté du module sur un poste déjà équipé.
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         exe = (tmp_path / "ext_tools" / "spass" / "SPASS-3.0"
                / ("SPASS" + (".exe" if sys.platform == "win32" else "")))
         exe.parent.mkdir(parents=True, exist_ok=True)
@@ -262,6 +269,7 @@ class TestInitTweety:
     def test_no_libs_dir_returns_false(self, fake_jpype, tmp_path, monkeypatch):
         # JAVA_HOME set (via env) mais aucun dossier libs -> False.
         monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         monkeypatch.setenv("JAVA_HOME", str(tmp_path))
         assert t.init_tweety(verbose=False) is False
 

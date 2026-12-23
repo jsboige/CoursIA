@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "(Assistance Games 2026)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "10 seeds = ([\\d.]+)"
           transform: "float"
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "Oracle cumulé = ([\\d.]+)"
           transform: "float"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "regret empirique = ([\\d.]+)"
           transform: "float"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "T=\\s*10 \\| regret empirique = ([\\d.]+)"
           transform: "float"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "T=\\s*20 \\| regret empirique = ([\\d.]+)"
           transform: "float"
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "T=\\s*40 \\| regret empirique = ([\\d.]+)"
           transform: "float"
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "T=\\s*80 \\| regret empirique = ([\\d.]+)"
           transform: "float"
         rust:

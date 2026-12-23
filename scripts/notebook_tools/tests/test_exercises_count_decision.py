@@ -393,6 +393,82 @@ def test_un_todo_au_dessus_d_un_corps_qui_calcule_n_est_pas_un_stub():
         + "    return total / len(xs)") is False
 
 
+def test_un_stub_rust_avec_fn_utilitaire_est_un_stub():
+    """Le `return` d'une fonction utilitaire recopiee ne fait pas de la
+    cellule un corps qui calcule (#33259, GameTheory-11d c33) : le stub
+    porte `// TODO etudiant` et une liaison vide typee."""
+    assert ecd.is_stub_code(
+        "// TODO etudiant : calculer la solution" + chr(10)
+        + "fn tup_hist(h: &str) -> String {" + chr(10)
+        + "    return \"()\".to_string();" + chr(10)
+        + "}" + chr(10)
+        + "let wse_purs_gamma: Option<Vec<(String, Mu)>> = None;") is True
+
+
+def test_un_return_de_niveau_superieur_rust_apres_fn_n_est_pas_un_stub():
+    """Un `return tup_hist(...)` derive au niveau de la cellule, apres la
+    fermeture de la `fn` utilitaire, compte toujours comme un corps qui
+    calcule (#33259, temoin negatif : la pile d'accolades est depilee)."""
+    assert ecd.is_stub_code(
+        "// TODO etudiant : commentaire residuel" + chr(10)
+        + "fn tup_hist(h: &str) -> String {" + chr(10)
+        + "    return \"()\".to_string();" + chr(10)
+        + "}" + chr(10)
+        + "let histo = tup_hist(\"aabb\");" + chr(10)
+        + "return tup_hist(\"aabb\");") is False
+
+
+def test_un_return_dans_fn_externe_apres_fn_interieur_est_un_stub():
+    """Un `return` dans une `fn` externe, apres la fermeture d'une `fn`
+    interieure, appartient toujours a la `fn` externe (#33259) : c'est la
+    boucle `while ... fn_depths.pop()` qui depile l'entree de la `fn`
+    interieure et garde celle de l'externe ; sans elle, le `return` serait
+    credite au corps de la cellule."""
+    assert ecd.is_stub_code(
+        "// TODO etudiant : completer la fonction" + chr(10)
+        + "fn externe() {" + chr(10)
+        + "    fn interieure() {" + chr(10)
+        + "        return 1;" + chr(10)
+        + "    }" + chr(10)
+        + "    let v = interieure();" + chr(10)
+        + "    let w = v + 1;" + chr(10)
+        + "    return interieure();" + chr(10)
+        + "}") is True
+
+
+def test_une_cellule_rust_complete_sans_todo_nest_pas_un_stub():
+    """Sans ``// TODO``, les ``return`` d'une ``fn`` principale comptent
+    comme un corps qui calcule (#33259 rework) : le calcul de profondeur
+    de ``fn`` ne se limite qu'au cas ``// TODO``. Un ``// Indice``
+    residuel au-dessus d'une solution complete ne fait pas de la cellule
+    un stub."""
+    assert ecd.is_stub_code(
+        "// Indice : cumuler les valeurs" + chr(10)
+        + "fn solution(xs: &[i32]) -> i32 {" + chr(10)
+        + "    let mut total = 0;" + chr(10)
+        + "    for x in xs {" + chr(10)
+        + "        total += x;" + chr(10)
+        + "    }" + chr(10)
+        + "    return total;" + chr(10)
+        + "}") is False
+
+
+def test_le_credit_return_none_nest_pas_mange_par_la_profondeur_fn():
+    """Le ``return None`` incidentel d'un corps qui calcule garde son
+    credit (#33259 rework) : la profondeur de ``fn`` ne s'applique qu'au
+    cas ``// TODO``, jamais au marqueur executable. Les ``return`` d'une
+    ``fn`` interne comptent donc pour le gate ``return None``."""
+    assert ecd.is_stub_code(
+        "fn solution(xs: &[i32]) -> i32 {" + chr(10)
+        + "    let mut total = 0;" + chr(10)
+        + "    for x in xs {" + chr(10)
+        + "        total += x;" + chr(10)
+        + "    }" + chr(10)
+        + "    return total;" + chr(10)
+        + "}" + chr(10)
+        + "return None") is False
+
+
 def test_un_placeholder_none_est_un_stub():
     """`resultat = None` rendu par la suite est le trou laissé à l'étudiant."""
     assert ecd.is_stub_code(
@@ -603,6 +679,33 @@ def test_le_numero_d_exercice_est_normalise():
     assert ecd.exercise_number("### Exercice 3 : le sujet") == "3"
     assert ecd.exercise_number("### Exercice 3b : le sujet") == "3b"
     assert ecd.exercise_number("### Exercice : sans numero") is None
+
+
+def test_le_numero_compose_n_est_pas_tronque():
+    """Un numero compose (``1.1``, ``7.2``) garde sa partie decimale : les
+    deux formes ne doivent pas etre confondues sous le meme numero (#33822)."""
+    assert ecd.exercise_number("### Exercice 1.1 : le sujet") == "1.1"
+    assert ecd.exercise_number("### Exercice 7.2 : le sujet") == "7.2"
+    assert ecd.exercise_number("### Exercice 2, paragraphe 5") == "2"
+
+
+def test_les_hits_portent_le_numero_de_leur_instance():
+    """Les hits d'une cellule d'en-tete groupee ne sont plus indiscernables :
+    chacun porte le numero de l'instance qu'il compte, et le hit de code
+    porte celui de son commentaire (#33822)."""
+    cells = [
+        _md("## 6. Exercices" + chr(10) + chr(10)
+            + "### Exercice 1 : premier" + chr(10)
+            + "### Exercice 2 : second" + chr(10)
+            + "### Exercice 3 : troisieme" + chr(10)),
+        _code("# Exercice 1 : premier" + chr(10) + "# TODO" + chr(10)),
+        _code("# Exercice 2 : second" + chr(10) + "# TODO" + chr(10)),
+        _code("# Exercice 3 : troisieme" + chr(10) + "# TODO" + chr(10)),
+    ]
+    decision = ecd.decide_exercises(cells, set())
+    assert len(decision.exercises) == 3
+    assert [hit.number for hit in decision.exercises] == ["1", "2", "3"]
+    assert [hit.cell_index for hit in decision.exercises] == [0, 0, 0]
 
 
 def test_le_titre_de_section_ignore_les_separateurs():

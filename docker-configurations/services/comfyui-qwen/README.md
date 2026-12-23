@@ -1,13 +1,15 @@
 # ComfyUI + Qwen Image-Edit Docker Configuration
 
-Configuration Docker pour ComfyUI avec le modèle Qwen-Image-Edit-2509-FP8 sur GPU RTX 3080 Ti (GPU 0 du banc, index `nvidia-smi`).
+Configuration Docker pour ComfyUI avec Qwen-Image-Edit-2511 (édition d'images) et Qwen-Image-Edit-2509 FP8 (génération texte→image des carnets). La carte se choisit par `GPU_PCI_INDEX` ; sa valeur par défaut est la RTX 3090 (GPU 1 du banc, index `nvidia-smi`) — décision d'arbitrage du 2026-12-21 sur #28423, choix (a).
 
 ## Architecture
 
 ```text
-GPU 0 (RTX 3080 Ti 16GB): ComfyUI + Qwen Image-Edit (port 8188), tts-api, serveur d'embeddings
-GPU 1 (RTX 3090 24GB):    comfyui-video, whisper-webui, whisper-api, demucs-api, tts-*, Forge
+GPU 0 (RTX 3080 Ti 16GB): tts-api, serveur d'embeddings
+GPU 1 (RTX 3090 24GB):    ComfyUI + Qwen Image-Edit (port 8188), comfyui-video, whisper-webui, whisper-api, demucs-api, tts-*, Forge
 ```
+
+**Exclusivité sur la 3090.** `comfyui-video` (18-20 Go) et `comfyui-qwen` (6-8 Go au repos) ne tiennent pas ensemble dans 24 576 Mio : les deux services sont **exclusifs** l'un de l'autre sur la 3090. La levée du 2026-11-24 valait parce qu'ils étaient sur deux cartes différentes ; l'arbitrage du 2026-12-21 les a réunis sur la 3090 et l'exclusivité redevient effective.
 
 ### Mapping GPU
 
@@ -16,14 +18,14 @@ l'index CUDA est celui de `nvidia-smi` — GPU0 = RTX 3080 Ti (16 Go),
 GPU1 = RTX 3090 (24 Go).
 
 ```text
-GPU 0 (nvidia-smi) = PyTorch GPU 0 = RTX 3080 Ti 16GB  <- utilisé par ComfyUI
-GPU 1 (nvidia-smi) = PyTorch GPU 1 = RTX 3090 24GB
+GPU 0 (nvidia-smi) = PyTorch GPU 0 = RTX 3080 Ti 16GB  <- tts-api, serveur d'embeddings
+GPU 1 (nvidia-smi) = PyTorch GPU 1 = RTX 3090 24GB  <- utilisé par ComfyUI
 ```
 
 Sans `CUDA_DEVICE_ORDER=PCI_BUS_ID`, l'index CUDA est l'inverse de `nvidia-smi`
 sur ce banc : un masque `0` désignerait la 3090. Le compose fixe cet ordre et
 dérive `device_ids`, `CUDA_VISIBLE_DEVICES` et `NVIDIA_VISIBLE_DEVICES` de
-`GPU_PCI_INDEX` (défaut `0`).
+`GPU_PCI_INDEX` (défaut `1`).
 
 ## Prérequis
 
@@ -38,10 +40,13 @@ ComfyUI doit être installé et configuré dans WSL Ubuntu:
 # Structure requise:
 ComfyUI/
 ├── venv/                              # Virtual environment Python
-├── models/
-│   └── checkpoints/
-│       └── Qwen-Image-Edit-2509-FP8/  # Modèle Qwen (54GB)
+├── models/                            # Monté depuis ../../shared/models
+│   ├── diffusion_models/              # Édition 2511 (GGUF), génération 2509
+│   ├── loras/                         # LoRA Lightning 4 étapes
+│   ├── text_encoders/                 # Qwen2.5-VL 7B
+│   └── vae/                           # VAE Qwen-Image, 16 canaux
 ├── custom_nodes/
+│   ├── ComfyUI-GGUF/                  # Chargeur UnetLoaderGGUF
 │   └── ComfyUI-QwenImageWanBridge/    # Custom node Qwen
 └── main.py                            # Point d'entrée ComfyUI
 
@@ -50,9 +55,22 @@ ComfyUI/
 
 ### 2. Modèle Qwen Image-Edit
 
-- **Nom**: Qwen-Image-Edit-2509-FP8
-- **Taille**: ~54GB (quantifié FP8)
-- **Emplacement**: `models/checkpoints/Qwen-Image-Edit-2509-FP8/`
+| Rôle | Fichier | Dossier sous `models/` | Taille |
+|---|---|---|---|
+| Édition | `qwen-image-edit-2511-Q4_K_M.gguf` | `diffusion_models/` | 12,34 Gio |
+| LoRA 4 étapes | `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` | `loras/` | 0,79 Gio |
+| Encodeur, commun | `qwen_2.5_vl_7b_fp8_scaled.safetensors` | `text_encoders/` | 8,74 Gio |
+| VAE, commun | `qwen_image_vae.safetensors` | `vae/` | 0,24 Gio |
+| Génération des carnets | `qwen_image_edit_2509_fp8_e4m3fn.safetensors` | `diffusion_models/` | 19,03 Gio |
+
+Depuis la racine du dépôt :
+
+```bash
+python scripts/genai-stack/genai.py models download-qwen-edit-2511   # édition : quatre premiers fichiers
+python scripts/genai-stack/genai.py models download-qwen             # génération : 2509, encodeur et VAE
+```
+
+Graphe, réglages et différences entre les deux usages : [genai-services.md](../../../docs/genai/genai-services.md#architecture-dédition-qwen-image-edit-2511).
 
 ### 3. Modèle Z-Image Turbo (Lumina-Next)
 
@@ -96,9 +114,9 @@ cp .env.example .env
 
 ```bash
 # GPU Configuration
-# Index nvidia-smi sous CUDA_DEVICE_ORDER=PCI_BUS_ID : 0 = RTX 3080 Ti (cible), 1 = RTX 3090.
+# Index nvidia-smi sous CUDA_DEVICE_ORDER=PCI_BUS_ID : 0 = RTX 3080 Ti, 1 = RTX 3090 (cible).
 # Le compose en derive device_ids, CUDA_VISIBLE_DEVICES et NVIDIA_VISIBLE_DEVICES.
-GPU_PCI_INDEX=0
+GPU_PCI_INDEX=1
 
 # Port ComfyUI
 COMFYUI_PORT=8188
@@ -138,16 +156,16 @@ Activating virtual environment...
 Verifying PyTorch and CUDA...
 PyTorch: 2.6.0+cu124
 CUDA: True
-GPU: NVIDIA GeForce RTX 3080 Ti Laptop GPU
+GPU: NVIDIA GeForce RTX 3090
 Verifying Qwen model...
 Qwen model found: models/checkpoints/Qwen-Image-Edit-2509-FP8
 Verifying custom node...
 Qwen custom node found: custom_nodes/ComfyUI-QwenImageWanBridge
 === Starting ComfyUI on port 8188 ===
-GPU: RTX 3080 Ti (GPU_PCI_INDEX=0, CUDA_DEVICE_ORDER=PCI_BUS_ID)
+GPU: RTX 3090 (GPU_PCI_INDEX=1, CUDA_DEVICE_ORDER=PCI_BUS_ID)
 URL: http://localhost:8188
 ======================================
-Total VRAM 16384 MB, total RAM 31943 MB
+Total VRAM 24576 MB, total RAM 31943 MB
 To see the GUI go to: http://0.0.0.0:8188
 ```
 
@@ -223,7 +241,7 @@ docker-compose logs
 1. **Vérifier le mapping GPU**:
 ```bash
 docker exec comfyui-qwen nvidia-smi
-# Attendu sous la convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=0
+# Attendu sous la convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=1
 docker exec comfyui-qwen printenv | grep -E 'CUDA_DEVICE_ORDER|CUDA_VISIBLE_DEVICES'
 ```
 
@@ -360,7 +378,7 @@ docker-compose restart
 ### Documentation
 
 - [ComfyUI Official](https://github.com/comfyanonymous/ComfyUI)
-- [Qwen Image-Edit](https://huggingface.co/Qwen/Qwen-Image-Edit-2509)
+- [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) (édition) et [Qwen-Image-Edit-2509](https://huggingface.co/Qwen/Qwen-Image-Edit-2509) (génération des carnets)
 
 ### Scripts Utiles
 

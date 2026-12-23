@@ -172,3 +172,82 @@ def test_subdirectory_cannot_supply_a_namesake_pivot_for_the_root(repo):
     nested_result = cli(repo / "autre", *args)
     assert nested_result.returncode == 2
     assert "racine du dépôt" in nested_result.stderr and not nested_result.stdout
+
+
+HEADER = """Périmètre mesuré : `nb`
+
+| Pivot | Série | Carnets de la série | Carnets du pivot | Références périmées |
+|---|---|---|---|---|
+"""
+OVERLAPS = """
+| Pivot A | Pivot B | Carnets communs | Cellules communes |
+|---|---|---|---|
+"""
+ROWS = ["| `a.csv` | `nb/s` | 2 | 2 | 1 |",
+        "| `b.csv` | `nb/s` | 2 | 1 | 0 |",
+        "| `(aucun)` | `nb/z` | 1 | 1 | 0 |"]
+SHARED = "| `a.csv` | `b.csv` | 1 | 1 |"
+
+
+def declare(repo, rows=ROWS, shared=(SHARED,)):
+    text = HEADER + "\n".join(rows) + "\n" + OVERLAPS + "\n".join(shared) + "\n"
+    (repo / "translations/PERIMETER.md").write_text(text, encoding="utf-8")
+
+
+@pytest.fixture
+def declared(repo):
+    for nb in ("nb/s/1.ipynb", "nb/s/2.ipynb", "nb/z/3.ipynb"):
+        add_notebook(repo, nb)
+    add_pivot(repo, "translations/a.csv", ["nb/s/1.ipynb", "nb/s/2.ipynb", "nb/s/parti.ipynb"])
+    add_pivot(repo, "translations/b.csv", ["nb/s/1.ipynb"])
+    add_pivot(repo, "translations/ailleurs.csv", ["autre/x.ipynb"])
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "Carnets")
+    declare(repo)
+    return repo
+
+
+def test_matching_declaration_accepts_declared_overlap_and_gaps(declared):
+    result = cli(declared, "--json")
+    assert result.returncode == 0, result.stdout + result.stderr
+    data = json.loads(result.stdout)
+    assert data["divergences"] == []
+    assert data["multiple"] == ["nb/s/1.ipynb"] and data["missing"] == ["nb/z/3.ipynb"]
+
+
+@pytest.mark.parametrize("rows, shared, expected", [
+    ([ROWS[0].replace("| 2 | 2 |", "| 3 | 2 |"), *ROWS[1:]], [SHARED], "3 carnet(s) déclaré(s)"),
+    ([ROWS[0].replace("| 2 | 1 |", "| 1 | 1 |"), *ROWS[1:]], [SHARED], "a.csv : 1 carnet(s)"),
+    ([ROWS[0].replace("| 1 |", "| 0 |"), *ROWS[1:]], [SHARED], "périmée(s) déclarée(s)"),
+    (ROWS[:2], [SHARED], "carnet hors des séries déclarées"),
+    ([ROWS[0], ROWS[2]], [], "pivot non déclaré : b.csv"),
+    (ROWS, [], "non déclaré, mesuré 1 carnet(s) / 1 cellule(s)"),
+    (ROWS, [SHARED.replace("| 1 | 1 |", "| 1 | 9 |")], "déclaré 1/9"),
+])
+def test_diverging_declaration_fails(declared, rows, shared, expected):
+    declare(declared, rows, shared)
+    result = cli(declared)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert expected in result.stdout
+
+
+@pytest.mark.parametrize("content", [None, "# Périmètre\n", HEADER + OVERLAPS])
+def test_absent_declaration_fails(declared, content):
+    path = declared / "translations/PERIMETER.md"
+    if content is None:
+        path.unlink()
+    else:
+        path.write_text(content, encoding="utf-8")
+    result = cli(declared, "--json")
+    assert result.returncode == 2 and result.stderr and not result.stdout
+
+
+def test_repository_declaration_leaves_the_language_matrix_alone():
+    sys.path.insert(0, str(TRANSLATION))
+    from check_perimeter import parse_perimeter
+    from check_pivot_coverage import parse_declaration
+    path = TRANSLATION.parents[1] / "translations/PERIMETER.md"
+    root, affectations, _ = parse_declaration(path)
+    assert root == "MyIA.AI.Notebooks/Search" and affectations
+    assert all(key.startswith("translations/") for key in parse_perimeter(path))
+    assert not any("search" in key for key in parse_perimeter(path))

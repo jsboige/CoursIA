@@ -668,6 +668,7 @@ def sync(check_only: bool, strict: bool = False) -> int:
               f"{sorted(missing_in_master)}")
 
     drift: list[str] = []
+    required_drift: list[str] = []
     written: list[str] = []
     absent_targets: list[str] = []
     not_provisioned: list[str] = []
@@ -681,6 +682,14 @@ def sync(check_only: bool, strict: bool = False) -> int:
             continue
         label = env_label(env)
         target_keys = set(read_env(env).keys())
+        # Les cles REQUISES de cette cible sont calculees AVANT la boucle des
+        # lignes : une derive sur une cle requise est un credential de
+        # consommateur, pas une ligne de .env comme les autres (#17558 phase 6,
+        # 22/12 : sur ai-01 la reference coffre etait REFUSEE par le service
+        # alors que la valeur portee par le .env etait acceptee).
+        required_static = REQUIRED_KEYS.get(label, frozenset())
+        required_derived = derived_required(env, target_keys)
+        required = required_static | required_derived
         original = env.read_text(encoding="utf-8").splitlines()
         changed = False
         out_lines: list[str] = []
@@ -700,6 +709,10 @@ def sync(check_only: bool, strict: bool = False) -> int:
                                      f"reference coffre (valeurs non affichees)")
                     out_lines.append(f"{key}={new_val}")
                     changed = True
+                    if key in required:
+                        required_drift.append(f"  {label}: {key} (cle requise "
+                                             f"par les consommateurs de la "
+                                             f"cible)")
                 else:
                     out_lines.append(line)
             else:
@@ -720,9 +733,8 @@ def sync(check_only: bool, strict: bool = False) -> int:
         # .env (presence de OPENAI_BASE_URL -> models.myia.io) pour declarer
         # CLAUDISH_PROXY_KEY comme requise. Le couplage reste une regle, pas
         # une liste de cibles, ce qui reagit aux ajouts de TARGET_ENVS.
-        required_static = REQUIRED_KEYS.get(label, frozenset())
-        required_derived = derived_required(env, target_keys)
-        required = required_static | required_derived
+        # (`required` est calcule plus haut : la derive doit savoir si la
+        # cle qui diverge est requise par les consommateurs de la cible.)
         if required:
             missing_req = sorted(k for k in required
                                  if k not in target_keys
@@ -781,18 +793,58 @@ def sync(check_only: bool, strict: bool = False) -> int:
         for r in not_provisioned:
             print(r)
     if required_gaps:
-        print(f"[!] {len(required_gaps)} REQUIRED-key gap(s) "
-              f"(fix: run sync without --check; keys absent from master.env "
-              f"need a master.env edit):")
+        if master_source == "master.env":
+            conseil = ("fix: run sync without --check; keys absent from "
+                       "master.env need a master.env edit")
+        else:
+            # Topologie coffre : ni le resync ni le master.env n'existent.
+            # Un conseil qui cite l'un des deux est FAUX ici.
+            conseil = ("fix: la cle doit figurer dans la reference du coffre ; "
+                       "le .env local en est une projection, propagee par le "
+                       "proprietaire (render_envs n'ecrit rien depuis le coffre)")
+        print(f"[!] {len(required_gaps)} REQUIRED-key gap(s) ({conseil}):")
         for g in required_gaps:
             print(g)
 
     if drift:
         if check_only:
-            print(f"[X] DRIFT detected ({len(drift)} key(s) differ from master):")
+            if master_source == "master.env":
+                print(f"[X] DRIFT detected ({len(drift)} key(s) differ from master):")
+            else:
+                print(f"[X] DRIFT detected ({len(drift)} key(s) differ from the "
+                      f"coffre reference):")
             for d in drift:
                 print(d)
-            print("\n    Run `python scripts/secrets/render_envs.py` to resync.")
+            if required_drift:
+                print("[!] Derive sur une cle REQUISE par les consommateurs :")
+                for d in required_drift:
+                    print(d)
+                print("    Cette valeur peut etre celle que le service accepte "
+                      "reellement : a valider cote service avant toute ecriture.")
+            if master_source == "master.env":
+                print("\n    Run `python scripts/secrets/render_envs.py` to resync.")
+            else:
+                # Reference = coffre MyIA-Keys : render_envs n'ecrit JAMAIS un
+                # .env depuis le coffre (topologie a ecrivain unique, phase 6).
+                # Le conseil "resync" etait donc FAUX : la commande sortait 1
+                # ("master.env absent") et le seul remede possible
+                # (--bootstrap) recreait le master.env par machine que cette
+                # phase retire, en important des valeurs eparses.
+                print("\n    [i] Reference = coffre MyIA-Keys : render_envs "
+                      "n'ecrit jamais un .env depuis le coffre (regle de "
+                      "l'ecrivain unique, #17558 phase 6). La propagation est "
+                      "le geste du proprietaire du coffre.")
+                print("    [X] `--bootstrap` n'est PAS le remede : il "
+                      "recreerait un master.env par machine (la topologie que "
+                      "cette phase retire) en important des valeurs eparses, "
+                      "pas celles du coffre.")
+                print("    [i] La derive ne dit pas quelle valeur est la bonne : "
+                      "tester LES DEUX valeurs cote service avant toute ecriture.")
+                print("        - si le service REFUSE la valeur du coffre : le "
+                      "proprietaire du coffre corrige l'entree (la source "
+                      "unique), puis relancer --check.")
+                print("        - si le service REFUSE la valeur du .env local : "
+                      "mettre le .env a jour et NE PAS toucher au coffre.")
             return 1
         print(f"[+] Resynced {len(drift)} value(s) across: {', '.join(written)}")
         for d in drift:

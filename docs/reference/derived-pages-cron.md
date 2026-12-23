@@ -1,6 +1,6 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 ## De quoi parle ce document
 
@@ -9,12 +9,13 @@ leur générateur. Un carnet ou une preuve Lean entre dans l'arbre, le
 générateur change, la page ne change pas : la page est alors périmée, et la
 jambe de fraîcheur rougit.
 
-Il y a deux familles :
+Il y a trois familles (la troisième sans jambe de cron) :
 
 | Famille | Artefacts | Générateur | Garde (détecteur) |
 | --- | --- | --- | --- |
 | Census Pyodide | `docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv` | `scripts/notebook_tools/pyodide_eligibility.py` | `scripts/ci/check_pyodide_census_fresh.py` |
 | Pages Lean dérivées | `docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`, `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md` | `scripts/lean/lean_theorem_duplicates.py`, `scripts/lean/lean_material_map.py`, `scripts/lean/lean_series_maturity.py`, `scripts/lean/notebook_lake_map.py` | `scripts/lean/check_lean_derived_pages.py` |
+| CSV de synchro SymbolicAI/Lean | `translations/symbolicai-lean/symbolicai-lean.csv` | `scripts/translation/extract_cells_to_csv.py` | `scripts/translation/check_translation_sync.py --check` (détecteur advisory par PR, `#30822` tranche 1 ; pas encore de jambe dans ce cron, ni d'attribution `--base`) |
 
 Les gardes ci-dessus ne **détectent** que : elles lisent la tête de la PR et
 ne voient jamais la fusion. Elles peuvent donc dire *« cette PR a rendu la page
