@@ -218,8 +218,8 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
     "scripts/notebook_tools/README.md": {
         "tail": ("assets/readme/MANIFEST.md",)},
     # #31804 (PR #32085, renommage au canon de la serie GenAI/Texte) :
-    # `MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb` est
-    # deplace. Le self-test du garde d'index duplique cite ce NOM comme un
+    # `MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb`
+    # est le nom canonique. Le self-test du garde d'index duplique cite l'ANCIEN nom comme un
     # carnet JOUET : le scenario epingle la FORME a index nu (`22`), forme que
     # le nom canonique ne peut pas porter (l'INDEX_RE exige un chiffre en
     # tete). La citation ne designe donc pas le fichier deplace -- elle est
