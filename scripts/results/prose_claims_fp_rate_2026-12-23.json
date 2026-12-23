@@ -1,0 +1,5018 @@
+{
+  "schema": 1,
+  "kind": "prose_claims_fp_rate_measurement",
+  "issue": "33843",
+  "date": "2026-12-23",
+  "base_commit": "33035151e0b2232c1dd47c413aa563de86196b57",
+  "measured_at_commit": "c28a5e0f4c7c27799935ab0f8cf8be0e3f004756",
+  "sample_file": "scripts/results/prose_claims_fp_rate_sample_2026-12-22.json",
+  "sample_digest": "eb60be9802bc77314ab6f38fdbac2c3746a2389dfc4c694004e1b2f79cdf75e8",
+  "sample_size": 63,
+  "families": {
+    "GameTheory": 8,
+    "GenAI/Texte": 8,
+    "Complexity": 8,
+    "InformationTheory": 7,
+    "Physique": 8,
+    "Lean": 8,
+    "RAG": 8,
+    "ML": 8
+  },
+  "measurement": {
+    "schema": 1,
+    "kind": "prose_claims_fp_rate_measurement",
+    "date": "2026-12-22",
+    "base_commit": "33035151e0b2232c1dd47c413aa563de86196b57",
+    "sample_digest": "eb60be9802bc77314ab6f38fdbac2c3746a2389dfc4c694004e1b2f79cdf75e8",
+    "sample_size": 63,
+    "families": {
+      "GameTheory": 8,
+      "GenAI/Texte": 8,
+      "Complexity": 8,
+      "InformationTheory": 7,
+      "Physique": 8,
+      "Lean": 8,
+      "RAG": 8,
+      "ML": 8
+    },
+    "markdown": {
+      "script": "scripts/check_markdown_claims_output.py",
+      "returncode": 1,
+      "results": [
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\Dynamics\\Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 28,
+              "code_cell": 26,
+              "window": [
+                26,
+                25,
+                23
+              ],
+              "raw": "0.025",
+              "normalized": "0.025",
+              "context": "le vaut `0.005 * (3 - (-2)) = 0.025` — la préférence existe mais est **sous"
+            },
+            {
+              "markdown_cell": 28,
+              "code_cell": 26,
+              "window": [
+                26,
+                25,
+                23
+              ],
+              "raw": "0.016",
+              "normalized": "0.016",
+              "context": "e porte un bruit binomial de ~0.016). Sur cette réalisation, vérifier si l'"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 4,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\GameTheory-02c-Travelers-Dilemma-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 7,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 8,
+              "code_cell": 6,
+              "window": [
+                6,
+                4,
+                2
+              ],
+              "raw": "0.25",
+              "normalized": "0.25",
+              "context": "usan préfère $A = (o_2, o_3;\\ 0.25, 0.75)$ à $B = (o_1, o_3;\\ 0.2, 0.8)$, "
+            },
+            {
+              "markdown_cell": 24,
+              "code_cell": 23,
+              "window": [
+                23,
+                20,
+                17
+              ],
+              "raw": "1.5",
+              "normalized": "1.5",
+              "context": "$ et risque-aimant $U(m) = m^{1.5}$."
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 4,
+              "code_cell": 3,
+              "window": [
+                3,
+                1
+              ],
+              "raw": "1.5 ",
+              "normalized": "1.5",
+              "context": "`V_D[T2] + COVER_BONUS = -4 + 1.5 = -2.5` (perte réduite si couvert). Pour"
+            },
+            {
+              "markdown_cell": 22,
+              "code_cell": 21,
+              "window": [
+                21,
+                18,
+                16
+              ],
+              "raw": "4,50",
+              "normalized": "4.50",
+              "context": "faveur du leader » vaut ici **4,50 d'utilité défenseur** — c'est la part d"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 12,
+              "code_cell": 11,
+              "window": [
+                11,
+                10,
+                8
+              ],
+              "raw": "1,22",
+              "normalized": "1.22",
+              "context": "ement de la directe (KL moyen 1,22 nat ; l'action dominante se renverse su"
+            },
+            {
+              "markdown_cell": 12,
+              "code_cell": 11,
+              "window": [
+                11,
+                10,
+                8
+              ],
+              "raw": "0,36 s",
+              "normalized": "0.36",
+              "context": "onnes). Le cout reste borne : 0,36 s a 1,34 s par requete, contre 8 ms pour "
+            },
+            {
+              "markdown_cell": 12,
+              "code_cell": 11,
+              "window": [
+                11,
+                10,
+                8
+              ],
+              "raw": "1,51 ",
+              "normalized": "1.51",
+              "context": "elle culmine a B=16 (KL moyen 1,51 ; jusque 4,04 nat sur la donne 5) puis r"
+            },
+            {
+              "markdown_cell": 12,
+              "code_cell": 11,
+              "window": [
+                11,
+                10,
+                8
+              ],
+              "raw": "0,44",
+              "normalized": "0.44",
+              "context": "donne 5) puis retombe a B=64 (0,44). Trois donnes sur six decroissent avec"
+            },
+            {
+              "markdown_cell": 17,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "1,22",
+              "normalized": "1.22",
+              "context": "e et politique directe vaut **1,22** nats en B=4, **1,51** en B=16 et **0,"
+            },
+            {
+              "markdown_cell": 17,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "1,51",
+              "normalized": "1.51",
+              "context": " vaut **1,22** nats en B=4, **1,51** en B=16 et **0,44** en B=64 : la moye"
+            },
+            {
+              "markdown_cell": 17,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "0,44",
+              "normalized": "0.44",
+              "context": "en B=4, **1,51** en B=16 et **0,44** en B=64 : la moyenne n'est pas monoto"
+            },
+            {
+              "markdown_cell": 18,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "0,360 s",
+              "normalized": "0.360",
+              "context": " temps relevés croissent de **0,360 s** (B=4) à **0,503 s** (B=16) puis **1,3"
+            },
+            {
+              "markdown_cell": 18,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "0,503 s",
+              "normalized": "0.503",
+              "context": "sent de **0,360 s** (B=4) à **0,503 s** (B=16) puis **1,343 s** (B=64), alors"
+            },
+            {
+              "markdown_cell": 18,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "1,343 s",
+              "normalized": "1.343",
+              "context": ") à **0,503 s** (B=16) puis **1,343 s** (B=64), alors que le budget est multi"
+            },
+            {
+              "markdown_cell": 18,
+              "code_cell": 16,
+              "window": [
+                16,
+                15,
+                14
+              ],
+              "raw": "0,090 ",
+              "normalized": "0.090",
+              "context": "le rapport au budget tombe de 0,090 à 0,031 puis 0,021. Une part du coût est"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\GameTheory-16j-Screening-Loyer-Information-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\Metajeux\\Metajeux-04-Chemin-Minimal-Robinson-Goforth-CSharp.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 23,
+              "code_cell": 22,
+              "window": [
+                22,
+                19,
+                16
+              ],
+              "raw": "12,6",
+              "normalized": "12.6",
+              "context": "par côté multipliés par les C(12,6) = 924 entrelacements des deux séquence"
+            },
+            {
+              "markdown_cell": 46,
+              "code_cell": 45,
+              "window": [
+                45,
+                43,
+                41
+              ],
+              "raw": "12,6",
+              "normalized": "12.6",
+              "context": "éduits entrelacées par les `C(12,6) = 924` ordres de pas. 3. Parce que l'u"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GameTheory\\SocialChoice\\ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 26,
+              "code_cell": 24,
+              "window": [
+                24,
+                23,
+                22
+              ],
+              "raw": "21,2",
+              "normalized": "21.2",
+              "context": "** des six systèmes mesurés (−21,2 points de v1 à v2, contre −1,7 pour lay"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 29,
+              "window": [
+                29,
+                28,
+                27
+              ],
+              "raw": "21,2",
+              "normalized": "21.2",
+              "context": "au changement    de domaine (−21,2 points de v1 à v2, contre −1,7 pour lay"
+            },
+            {
+              "markdown_cell": 44,
+              "code_cell": 43,
+              "window": [
+                43,
+                40,
+                38
+              ],
+              "raw": "2,351 ",
+              "normalized": "2.351",
+              "context": "ue déjà une    température de 2,351 (§8) : la grille du §9 trouve T = 0,70 s"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 0,
+            "skipped_no_output": 1,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\07_Code_Interpreter.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 8,
+              "code_cell": 7,
+              "window": [
+                7,
+                1
+              ],
+              "raw": "13,8 ",
+              "normalized": "13.8",
+              "context": "n(10⁶), soit environ 10 000 / 13,8 ≈ 724 premiers sur l'intervalle. La répo"
+            },
+            {
+              "markdown_cell": 27,
+              "code_cell": 26,
+              "window": [
+                26,
+                22,
+                19
+              ],
+              "raw": "104,37",
+              "normalized": "104.37",
+              "context": "calculer le total général (32 104,37).  Tous les chiffres du résumé concorde"
+            },
+            {
+              "markdown_cell": 44,
+              "code_cell": 43,
+              "window": [
+                43,
+                40,
+                37
+              ],
+              "raw": "2,1",
+              "normalized": "2.1",
+              "context": " avec un écart-type d'environ 2,1. Sept valeurs restent dans les fluctuat"
+            },
+            {
+              "markdown_cell": 44,
+              "code_cell": 43,
+              "window": [
+                43,
+                40,
+                37
+              ],
+              "raw": "1,73",
+              "normalized": "1.73",
+              "context": " la moyenne de plus de √3·σ ≈ 1,73σ : la règle des 2σ ne peut **jamais** r"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\10_LocalLlama.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 55,
+              "code_cell": 53,
+              "window": [
+                53,
+                50,
+                48
+              ],
+              "raw": "26,280h",
+              "normalized": "26.280",
+              "context": "* - Amortissement GPU : (7h / 26,280h) × $1500 = **$0.40** - **Total local : "
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 0,
+            "skipped_no_output": 2,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\10h_Roofline_Memory_Bandwidth.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 4,
+              "code_cell": 2,
+              "window": [
+                2
+              ],
+              "raw": "0,1 ",
+              "normalized": "0.1",
+              "context": "figure parcourt 200 points de 0,1 à 1000 FLOP/octet en échelle logarithmiq"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\13c_Agent_Gouvernance-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 29,
+              "code_cell": 27,
+              "window": [
+                27,
+                24,
+                22
+              ],
+              "raw": "120.0",
+              "normalized": "120.0",
+              "context": "ur, cout, t, pas=1.0, horizon=120.0)`, qui renvoie le plus petit instant `t"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\18_Semantic_Kernel_Plugins.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\24_Generative_Agents_MiniMonde.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 29,
+              "code_cell": 28,
+              "window": [
+                28,
+                27,
+                26
+              ],
+              "raw": "0,995",
+              "normalized": "0.995",
+              "context": "qui compte — fraîcheur (decay 0,995/h), importance (le LLM juge à la créati"
+            },
+            {
+              "markdown_cell": 29,
+              "code_cell": 28,
+              "window": [
+                28,
+                27,
+                26
+              ],
+              "raw": "26,88",
+              "normalized": "26.88",
+              "context": "esurée chute   ($\\mu$ 29,89 → 26,88) et, à l'échelle de Smallville, l'infor"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\Texte\\TransformerVariants\\TV-03-Internalisation-CoT-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 23,
+              "code_cell": 22,
+              "window": [
+                22,
+                19,
+                16
+              ],
+              "raw": "0.0637",
+              "normalized": "0.0637",
+              "context": "de finale est plus basse** de 0.0637.  Le rapport 0.910 résume l'écart, mais"
+            },
+            {
+              "markdown_cell": 23,
+              "code_cell": 22,
+              "window": [
+                22,
+                19,
+                16
+              ],
+              "raw": "0.0694",
+              "normalized": "0.0694",
+              "context": " sur les **quatre** graines (-0.0694, -0.0303, -0.0694, -0.0859). L'écart n'"
+            },
+            {
+              "markdown_cell": 23,
+              "code_cell": 22,
+              "window": [
+                22,
+                19,
+                16
+              ],
+              "raw": "0.0694",
+              "normalized": "0.0694",
+              "context": " sur les **quatre** graines (-0.0694, -0.0303, -0.0694, -0.0859). L'écart n'"
+            },
+            {
+              "markdown_cell": 23,
+              "code_cell": 22,
+              "window": [
+                22,
+                19,
+                16
+              ],
+              "raw": "0.0859",
+              "normalized": "0.0859",
+              "context": " (-0.0694, -0.0303, -0.0694, -0.0859). L'écart n'est donc pas du bruit de gr"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 29,
+              "window": [
+                29,
+                25,
+                22
+              ],
+              "raw": "5.6",
+              "normalized": "5.6",
+              "context": "** le hasard (0.1250), contre 5.6 fois pour l'indirection et 6.6 fois pou"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 29,
+              "window": [
+                29,
+                25,
+                22
+              ],
+              "raw": "6.6",
+              "normalized": "6.6",
+              "context": ".6 fois pour l'indirection et 6.6 fois pour la double indirection. Un nul"
+            }
+          ],
+          "derived_claims": [
+            {
+              "markdown_cell": 26,
+              "code_cell": 25,
+              "window": [
+                25,
+                22,
+                19
+              ],
+              "raw": "0.1236",
+              "normalized": "0.1236",
+              "context": "23** |  L'answer-only **gagne 0.1236** quand la tâche gagne une lecture de p",
+              "status": "UNPROVEN_DERIVATION"
+            },
+            {
+              "markdown_cell": 26,
+              "code_cell": 25,
+              "window": [
+                25,
+                22,
+                19
+              ],
+              "raw": "0.0288",
+              "normalized": "0.0288",
+              "context": "lus ; la CoT n'en gagne que **0.0288**. Le rapport se dégrade donc (0.910 → ",
+              "status": "UNPROVEN_DERIVATION"
+            },
+            {
+              "markdown_cell": 26,
+              "code_cell": 25,
+              "window": [
+                25,
+                22,
+                19
+              ],
+              "raw": "0.0637 ",
+              "normalized": "0.0637",
+              "context": "entre les deux, lui, passe de 0.0637 à 0.1585.  Le point dur est `pas w = 0.9",
+              "status": "UNPROVEN_DERIVATION"
+            },
+            {
+              "markdown_cell": 26,
+              "code_cell": 25,
+              "window": [
+                25,
+                22,
+                19
+              ],
+              "raw": "0.1585",
+              "normalized": "0.1585",
+              "context": " deux, lui, passe de 0.0637 à 0.1585.  Le point dur est `pas w = 0.9023` : l",
+              "status": "UNPROVEN_DERIVATION"
+            }
+          ],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 4
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 20,
+              "code_cell": 19,
+              "window": [
+                19,
+                16,
+                13
+              ],
+              "raw": "7,4",
+              "normalized": "7.4",
+              "context": "rdre de grandeur du ventre — ×7,4 pour `k = 2` (15 → 111 nœuds), ×35 pour"
+            },
+            {
+              "markdown_cell": 22,
+              "code_cell": 21,
+              "window": [
+                21,
+                19,
+                16
+              ],
+              "raw": "7,4",
+              "normalized": "7.4",
+              "context": "2-SAT garde un relief étroit (7,4 fois son plateau) puis s'effondre *sous"
+            },
+            {
+              "markdown_cell": 25,
+              "code_cell": 24,
+              "window": [
+                24,
+                21,
+                19
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "t pas de confirmer la valeur `4,267`. "
+            },
+            {
+              "markdown_cell": 29,
+              "code_cell": 27,
+              "window": [
+                27,
+                24,
+                21
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "de `m/n` de large. La valeur `4,267` tombe **dans** cette bande, mais aucun"
+            },
+            {
+              "markdown_cell": 29,
+              "code_cell": 27,
+              "window": [
+                27,
+                24,
+                21
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "de `m/n` de large. La valeur `4,267` tombe **dans** cette bande, mais aucun"
+            },
+            {
+              "markdown_cell": 29,
+              "code_cell": 27,
+              "window": [
+                27,
+                24,
+                21
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "de `m/n` de large. La valeur `4,267` tombe **dans** cette bande, mais aucun"
+            },
+            {
+              "markdown_cell": 38,
+              "code_cell": 36,
+              "window": [
+                36,
+                34,
+                32
+              ],
+              "raw": "4,267 ",
+              "normalized": "4.267",
+              "context": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPLL"
+            },
+            {
+              "markdown_cell": 38,
+              "code_cell": 36,
+              "window": [
+                36,
+                34,
+                32
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPL"
+            },
+            {
+              "markdown_cell": 38,
+              "code_cell": 36,
+              "window": [
+                36,
+                34,
+                32
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPL"
+            },
+            {
+              "markdown_cell": 38,
+              "code_cell": 36,
+              "window": [
+                36,
+                34,
+                32
+              ],
+              "raw": "4,267",
+              "normalized": "4.267",
+              "context": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPL"
+            }
+          ],
+          "derived_claims": [
+            {
+              "markdown_cell": 25,
+              "code_cell": 24,
+              "window": [
+                24,
+                21,
+                19
+              ],
+              "raw": "0,14",
+              "normalized": "0.14",
+              "context": "oche de 0,5 est de l'ordre de 0,14. Les mêmes graines servent aux différen",
+              "status": "UNPROVEN_DERIVATION"
+            }
+          ],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 0,
+            "skipped_no_output": 3,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 1
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-03c-ComplexityZoo-Navigation-Rust.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 0,
+            "skipped_no_output": 5,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 0,
+            "skipped_no_output": 2,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-04d-Secretaire-Matroidal-CSharp.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 26,
+              "code_cell": 25,
+              "window": [
+                25,
+                23,
+                21
+              ],
+              "raw": "0,008",
+              "normalized": "0.008",
+              "context": " erreur type de    l'ordre de 0,008 sur une probabilite proche de 1/4. La m"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-06c-ClassicalAtHeart-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 7,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-07c-LeBilanMathocalypse-Rust.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 8,
+              "code_cell": 7,
+              "window": [
+                7,
+                5,
+                2
+              ],
+              "raw": "1.9992",
+              "normalized": "1.9992",
+              "context": "nt qui résout **3SUM en $O(n^{1.9992})$** et **All-Pairs Shortest Paths en $"
+            },
+            {
+              "markdown_cell": 15,
+              "code_cell": 14,
+              "window": [
+                14,
+                9,
+                7
+              ],
+              "raw": "2.25",
+              "normalized": "2.25",
+              "context": ": le nouvel algorithme en $n^{2.25}$ ne gagne que si sa constante n'est pa"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 3,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Rust.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-01-Entropie-Et-Information-Mutuelle-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 1,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 1,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-01b-Cout-En-Bits-De-L-Anglais-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 10,
+              "code_cell": 9,
+              "window": [
+                9,
+                6,
+                3
+              ],
+              "raw": "4,14 bits",
+              "normalized": "4.14",
+              "context": " bits.  Shannon rapporte F₁ = 4,14 bits pour 26 lettres, sans l'espace. Pour un"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 1,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 1,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Chaines\\Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 24,
+              "code_cell": 23,
+              "window": [
+                23,
+                21,
+                19
+              ],
+              "raw": "18.5",
+              "normalized": "18.5",
+              "context": "munauté** : prémices ouvertes 18.5, 18.6,    28.3, 28.4 en amont, étoile r"
+            },
+            {
+              "markdown_cell": 24,
+              "code_cell": 23,
+              "window": [
+                23,
+                21,
+                19
+              ],
+              "raw": "18.6",
+              "normalized": "18.6",
+              "context": "é** : prémices ouvertes 18.5, 18.6,    28.3, 28.4 en amont, étoile refusée"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Chaines\\Chaines-07-Fonction-Wigner-Signe-N-Corps-Rust.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 4,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Chaines\\Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 25,
+              "code_cell": 24,
+              "window": [
+                24,
+                22,
+                19
+              ],
+              "raw": "55.1",
+              "normalized": "55.1",
+              "context": "tat de boost ouvert** dont le 55.1 transcrit les cellules : ses prémisses "
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Chaines\\Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 38,
+              "code_cell": 37,
+              "window": [
+                37,
+                35,
+                33
+              ],
+              "raw": "0.1288",
+              "normalized": "0.1288",
+              "context": "(cellule 8 de la source) est `0.1288`, tandis que celui du présent carnet, m"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Echelles\\Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 36,
+              "code_cell": 35,
+              "window": [
+                35,
+                33,
+                30
+              ],
+              "raw": "2.775",
+              "normalized": "2.775",
+              "context": "tique de l'univers, `ρ_crit = 2.775 366 27e11 h² M_sun Mpc⁻³` (p. 138) ; - "
+            },
+            {
+              "markdown_cell": 36,
+              "code_cell": 35,
+              "window": [
+                35,
+                33,
+                30
+              ],
+              "raw": "0.925",
+              "normalized": "0.925",
+              "context": "longueur de Hubble, `c / H₀ = 0.925 0629e26 h⁻¹ m` (p. 138) ; - l'échelle d"
+            },
+            {
+              "markdown_cell": 36,
+              "code_cell": 35,
+              "window": [
+                35,
+                33,
+                30
+              ],
+              "raw": "8.178 ",
+              "normalized": "8.178",
+              "context": " l'univers observable, `R_0 = 8.178 ± 0.013 (stat.) ± 0.022 (sys.) kpc` (p. "
+            },
+            {
+              "markdown_cell": 36,
+              "code_cell": 35,
+              "window": [
+                35,
+                33,
+                30
+              ],
+              "raw": "0.013 ",
+              "normalized": "0.013",
+              "context": "rs observable, `R_0 = 8.178 ± 0.013 (stat.) ± 0.022 (sys.) kpc` (p. 138).  C"
+            },
+            {
+              "markdown_cell": 36,
+              "code_cell": 35,
+              "window": [
+                35,
+                33,
+                30
+              ],
+              "raw": "0.022 ",
+              "normalized": "0.022",
+              "context": "R_0 = 8.178 ± 0.013 (stat.) ± 0.022 (sys.) kpc` (p. 138).  Citez la page, do"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Integrales\\Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Jauge\\Jauge-03b-Transition-U1-Compact-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Physique\\Numerique\\Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Analyse\\ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 4,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Analyse\\ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 20,
+              "code_cell": 19,
+              "window": [
+                19,
+                15,
+                12
+              ],
+              "raw": "0,85084",
+              "normalized": "0.85084",
+              "context": "`v4.35.0`. » 4. « On a `M_n < 0,85084` pour tout `n ≥ 1`. »  **Objectif** : é"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 5,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\JeuDeLaVie\\GOL-06-Translateur-Life.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Lean-11b-TorchLean-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Lean-19-Detection-MIMO-Index-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 5,
+              "code_cell": 3,
+              "window": [
+                3,
+                1
+              ],
+              "raw": "0.05",
+              "normalized": "0.05",
+              "context": "g(2/eps) / (2N))` avec `eps = 0.05`. Doubler `n_runs` divise la borne par "
+            },
+            {
+              "markdown_cell": 5,
+              "code_cell": 3,
+              "window": [
+                3,
+                1
+              ],
+              "raw": "0,707",
+              "normalized": "0.707",
+              "context": " borne par `sqrt(2)` (environ 0,707) : c'est pourquoi les bornes affichées "
+            },
+            {
+              "markdown_cell": 7,
+              "code_cell": 6,
+              "window": [
+                6,
+                3,
+                1
+              ],
+              "raw": "1,63",
+              "normalized": "1.63",
+              "context": "`, facteur `sqrt(8000/3000) ≈ 1,63`), et l'invariant tient malgré tout sur"
+            },
+            {
+              "markdown_cell": 13,
+              "code_cell": 12,
+              "window": [
+                12,
+                9,
+                6
+              ],
+              "raw": "0.05",
+              "normalized": "0.05",
+              "context": "s ce carnet ? Pourquoi `eps = 0.05` plutot que `eps = 0.01` ? "
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Lean-46-Conjecture-De-Vaught-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Serre100\\04-lemme-yoneda-categories-finies.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 2,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\SymbolicAI\\Lean\\Serre100\\28-inversion-mobius-phi-euler.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 4,
+              "code_cell": 3,
+              "window": [
+                3
+              ],
+              "raw": "0.608",
+              "normalized": "0.608",
+              "context": "ers libres de carrés, `6/π² ≈ 0.608`. C'est cette double structure — oscill"
+            },
+            {
+              "markdown_cell": 11,
+              "code_cell": 9,
+              "window": [
+                9,
+                6,
+                3
+              ],
+              "raw": "0.608",
+              "normalized": "0.608",
+              "context": "s de carrés tend vers `6/π² ≈ 0.608`, donc le compte pour `n = 100` doit re"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-02-Retrieval-Avance-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 8,
+              "code_cell": 7,
+              "window": [
+                7,
+                4,
+                1
+              ],
+              "raw": "0,6309 ",
+              "normalized": "0.6309",
+              "context": " `1/log2(2) + 1/log2(3) = 1 + 0,6309 = 1,6309`. Le DCG réel, avec `x` en tête"
+            },
+            {
+              "markdown_cell": 8,
+              "code_cell": 7,
+              "window": [
+                7,
+                4,
+                1
+              ],
+              "raw": "0,6309 ",
+              "normalized": "0.6309",
+              "context": " `1/log2(2) + 1/log2(3) = 1 + 0,6309 = 1,6309`. Le DCG réel, avec `x` en tête"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 28,
+              "window": [
+                28,
+                25,
+                23
+              ],
+              "raw": "4,53 %",
+              "normalized": "4.53",
+              "context": " sur la surface My Vibe) : **+4,53 % d'utilisateurs actifs, +6,30 % de temps"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 28,
+              "window": [
+                28,
+                25,
+                23
+              ],
+              "raw": "6,30 %",
+              "normalized": "6.30",
+              "context": ",53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes**,"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 28,
+              "window": [
+                28,
+                25,
+                23
+              ],
+              "raw": "11,42 %",
+              "normalized": "11.42",
+              "context": ", +6,30 % de temps d'écoute, +11,42 % de likes**, rapportées significatives p"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 28,
+              "window": [
+                28,
+                25,
+                23
+              ],
+              "raw": "2,35",
+              "normalized": "2.35",
+              "context": " (l'uplift Active Users est **2,35×** celui qu'Argus — le plus fort modèle"
+            },
+            {
+              "markdown_cell": 30,
+              "code_cell": 28,
+              "window": [
+                28,
+                25,
+                23
+              ],
+              "raw": "2,45",
+              "normalized": "2.45",
+              "context": "tistique DM d'un facteur √6 ≈ 2,45 sans aucune information nouvelle. On me"
+            },
+            {
+              "markdown_cell": 35,
+              "code_cell": 34,
+              "window": [
+                34,
+                33,
+                32
+              ],
+              "raw": "2.78",
+              "normalized": "2.78",
+              "context": "= 2.03 < t_crit(0.05, df=4) = 2.78`    et `p = 0.112 > 0.05`. Pour tranche"
+            },
+            {
+              "markdown_cell": 35,
+              "code_cell": 34,
+              "window": [
+                34,
+                33,
+                32
+              ],
+              "raw": "4,53 %",
+              "normalized": "4.53",
+              "context": "ux** à l'échelle production (+4,53 % d'utilisateurs actifs, +6,30 % de temps"
+            },
+            {
+              "markdown_cell": 35,
+              "code_cell": 34,
+              "window": [
+                34,
+                33,
+                32
+              ],
+              "raw": "6,30 %",
+              "normalized": "6.30",
+              "context": ",53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes) ;"
+            },
+            {
+              "markdown_cell": 35,
+              "code_cell": 34,
+              "window": [
+                34,
+                33,
+                32
+              ],
+              "raw": "11,42 %",
+              "normalized": "11.42",
+              "context": ", +6,30 % de temps d'écoute, +11,42 % de likes) ; sur un catalogue de 6 chans"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-03b-Espace-Embeddings-Visualisation-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 30,
+              "code_cell": 29,
+              "window": [
+                29,
+                26,
+                23
+              ],
+              "raw": "0,014",
+              "normalized": "0.014",
+              "context": "SNE. La PCA perd donc un peu (0,014) — deux axes linéaires ne portent pas t"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 16,
+              "code_cell": 15,
+              "window": [
+                15,
+                12,
+                9
+              ],
+              "raw": "0,113 token",
+              "normalized": "0.113",
+              "context": "nomisent en moyenne environ **0,113 token par mot et par fusion**, contre **0,012"
+            },
+            {
+              "markdown_cell": 16,
+              "code_cell": 15,
+              "window": [
+                15,
+                12,
+                9
+              ],
+              "raw": "0,0129 token",
+              "normalized": "0.0129",
+              "context": "mot et par fusion**, contre **0,0129 token par mot et par fusion** pour les vingt "
+            },
+            {
+              "markdown_cell": 16,
+              "code_cell": 15,
+              "window": [
+                15,
+                12,
+                9
+              ],
+              "raw": "8,75",
+              "normalized": "8.75",
+              "context": "ngt dernières, soit environ **8,75 fois** plus par fusion sur ces interval"
+            },
+            {
+              "markdown_cell": 16,
+              "code_cell": 15,
+              "window": [
+                15,
+                12,
+                9
+              ],
+              "raw": "4,391",
+              "normalized": "4.391",
+              "context": "e compté. Les **1 313 / 299 = 4,391** caractères seuls utilisent donc une c"
+            },
+            {
+              "markdown_cell": 44,
+              "code_cell": 43,
+              "window": [
+                43,
+                40,
+                38
+              ],
+              "raw": "8,75",
+              "normalized": "8.75",
+              "context": "remières fusions économisent ~8,75 fois plus que les vingt dernières (0.11"
+            },
+            {
+              "markdown_cell": 44,
+              "code_cell": 43,
+              "window": [
+                43,
+                40,
+                38
+              ],
+              "raw": "0.0129 token",
+              "normalized": "0.0129",
+              "context": "vingt dernières (0.113 contre 0.0129 token par mot et par fusion) : rendement décr"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-04b-Tokenisateurs-Compares-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 4,
+              "code_cell": 3,
+              "window": [
+                3
+              ],
+              "raw": "2,997 tokens",
+              "normalized": "2.997",
+              "context": "t de celui du 04 (896 tokens, 2,997 tokens/mot) : l'encodeur retire ici un marqueu"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-07-KernelMemory-Quickstart-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 31,
+              "code_cell": 30,
+              "window": [
+                30,
+                28,
+                25
+              ],
+              "raw": "0,75",
+              "normalized": "0.75",
+              "context": "ne prouve rien ; un recall de 0,75 avec des échecs expliqués est plus inst"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-09-KernelMemory-Multimodal-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 25,
+              "code_cell": 23,
+              "window": [
+                23,
+                21,
+                19
+              ],
+              "raw": "0,007\n",
+              "normalized": "0.007",
+              "context": "openrouter, lui, se facture (~0,007 \\$/exécution au tarif mesuré lors de la "
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 30,
+              "code_cell": 28,
+              "window": [
+                28,
+                26,
+                24
+              ],
+              "raw": "0,014 ",
+              "normalized": "0.014",
+              "context": " formes synthétiques sont à **0,014 = 1/N**, le niveau du hasard, et brouill"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\ApprentissageParRenforcement\\RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 31,
+              "code_cell": 30,
+              "window": [
+                30,
+                27,
+                24
+              ],
+              "raw": "0,4",
+              "normalized": "0.4",
+              "context": "igne, colonne)** dans un `Box(0,4,(2,),int32)`, et l'action de `Discrete("
+            },
+            {
+              "markdown_cell": 31,
+              "code_cell": 30,
+              "window": [
+                30,
+                27,
+                24
+              ],
+              "raw": "0.04",
+              "normalized": "0.04",
+              "context": "ison : une penalite par pas (-0.04) qui incite a l'efficacite, distincte d"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\ApprentissageParRenforcement\\RL-13-Curiosite-RND-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 5,
+              "code_cell": 4,
+              "window": [
+                4,
+                3
+              ],
+              "raw": "0.5",
+              "normalized": "0.5",
+              "context": "points 2D centré autour de $(-0.5, -0.5)$. On entraîne le prédicteur **un"
+            },
+            {
+              "markdown_cell": 5,
+              "code_cell": 4,
+              "window": [
+                4,
+                3
+              ],
+              "raw": "0.5",
+              "normalized": "0.5",
+              "context": "points 2D centré autour de $(-0.5, -0.5)$. On entraîne le prédicteur **un"
+            },
+            {
+              "markdown_cell": 5,
+              "code_cell": 4,
+              "window": [
+                4,
+                3
+              ],
+              "raw": "0.6",
+              "normalized": "0.6",
+              "context": "ion **inconnue** centrée en $(0.6, 0.6)$.  Attendu : l'erreur de prédicti"
+            },
+            {
+              "markdown_cell": 5,
+              "code_cell": 4,
+              "window": [
+                4,
+                3
+              ],
+              "raw": "0.6",
+              "normalized": "0.6",
+              "context": "ion **inconnue** centrée en $(0.6, 0.6)$.  Attendu : l'erreur de prédicti"
+            },
+            {
+              "markdown_cell": 13,
+              "code_cell": 12,
+              "window": [
+                12,
+                11,
+                8
+              ],
+              "raw": "0.04",
+              "normalized": "0.04",
+              "context": " 4 % a 0.1, soit 0.96 x 1.0 + 0.04 x 0.1 = **0.964** au millieme pres — la"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 3,
+            "skipped_no_output": 1,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\ApprentissageSymbolique\\SL-10-ActiveAutomataLearning-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\DataScienceWithAgents\\02-ML-Cours\\2.13-Analyse-Erreurs.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 20,
+              "code_cell": 18,
+              "window": [
+                18,
+                16,
+                13
+              ],
+              "raw": "0.52 ",
+              "normalized": "0.52",
+              "context": "alent pas. Une erreur à proba 0.52 (le modèle hésite) est une erreur de mar"
+            },
+            {
+              "markdown_cell": 20,
+              "code_cell": 18,
+              "window": [
+                18,
+                16,
+                13
+              ],
+              "raw": "0.95 ",
+              "normalized": "0.95",
+              "context": "de marge ; une erreur à proba 0.95 (le modèle affirme) est une erreur **sys"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\DataScienceWithAgents\\02-ML-Cours\\MLC-02-Descente-de-gradient-CSharp.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\DataScienceWithAgents\\03-Deep-Learning\\3.6-Modeles-Generatifs.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\DataScienceWithAgents\\06-Agents-de-Donnees\\Day1-Foundations\\Labs\\AgD-01-PythonForDataScience-Python.ipynb",
+          "verdict": "CLEAN",
+          "window_size": 3,
+          "findings": [],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 1,
+            "skipped_no_prev_code": 2,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks\\ML\\ML.Net\\ML-05b-Series-Temporelles-Classiques-Python.ipynb",
+          "verdict": "FABRICATION_DETECTED",
+          "window_size": 3,
+          "findings": [
+            {
+              "markdown_cell": 13,
+              "code_cell": 12,
+              "window": [
+                12,
+                10,
+                7
+              ],
+              "raw": "0,6",
+              "normalized": "0.6",
+              "context": "observations et la récurrence 0,6 y[t−1] − 0,3 y[t−2] + bruit. Les retard"
+            }
+          ],
+          "derived_claims": [],
+          "relational_claims": [],
+          "stats": {
+            "skipped_literature": 0,
+            "skipped_no_prev_code": 1,
+            "skipped_no_output": 0,
+            "relational_claims": {
+              "SUPPORTED": 0,
+              "CONTRADICTED": 0,
+              "UNPROVEN": 0
+            },
+            "derived_claims_unproven": 0
+          }
+        }
+      ],
+      "failures": [],
+      "errors_count": 0,
+      "findings_count": 99,
+      "derived_claims_count": 5,
+      "relational_claims_count": 0,
+      "stderr_tail": ""
+    },
+    "stale": {
+      "script": "scripts/check_stale_claims.py",
+      "returncode": 1,
+      "result": {
+        "anomaly_count": 24,
+        "findings": [
+          {
+            "file": "MyIA.AI.Notebooks\\GameTheory\\GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
+            "cell_index": 21,
+            "heading": "### Interprétation : le risque se paie, et se paie de plus en plus",
+            "verdict": "STALE_CLAIM",
+            "claimed": "52",
+            "context": "La loterie de paiement de l'équilibre mixte du Battle of the Sexes a une espérance de **1,2** (le gain que le carnet 04 affiche) ; un joueur d'utilité   n'y acc",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\07_Code_Interpreter.ipynb",
+            "cell_index": 8,
+            "heading": "### Lecture du résultat : sans outil, le modèle compte de travers",
+            "verdict": "STALE_CLAIM",
+            "claimed": "13,8",
+            "context": "D'où vient cette réponse ? Le théorème des nombres premiers estime la densité des premiers autour de 10⁶ à 1 / ln(10⁶), soit environ 10 000 / 13,8 ≈ 724 premier",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\07_Code_Interpreter.ipynb",
+            "cell_index": 8,
+            "heading": "### Lecture du résultat : sans outil, le modèle compte de travers",
+            "verdict": "STALE_CLAIM",
+            "claimed": "724",
+            "context": "D'où vient cette réponse ? Le théorème des nombres premiers estime la densité des premiers autour de 10⁶ à 1 / ln(10⁶), soit environ 10 000 / 13,8 ≈ 724 premier",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\07_Code_Interpreter.ipynb",
+            "cell_index": 44,
+            "heading": "### Lecture du résultat",
+            "verdict": "STALE_CLAIM",
+            "claimed": "2,1",
+            "context": "- pour une loi normale, une valeur sort de ± 2σ avec une probabilité de 4,6 % : sur 100 mesures, on en attend **environ 4,6**, avec un écart-type d'environ 2,1.",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\07_Code_Interpreter.ipynb",
+            "cell_index": 44,
+            "heading": "### Lecture du résultat",
+            "verdict": "STALE_CLAIM",
+            "claimed": "1,73",
+            "context": "- pour une loi uniforme, aucune valeur ne s'écarte de la moyenne de plus de √3·σ ≈ 1,73σ : la règle des 2σ ne peut **jamais** rien signaler sur  . Le 0 ne prouv",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\10_LocalLlama.ipynb",
+            "cell_index": 46,
+            "heading": "### Interprétation du benchmark séquentiel",
+            "verdict": "STALE_CLAIM",
+            "claimed": "8.3",
+            "context": "| **local-mini-v2** (Qwen2.5-0.5B, CPU) | Réponse bavarde, ~8.3x plus lent que cloud (ratio structurel) |",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\10_LocalLlama.ipynb",
+            "cell_index": 51,
+            "heading": "### Interprétation du test de batching",
+            "verdict": "STALE_CLAIM",
+            "claimed": "750",
+            "context": "et sur l'infra cloud (gpt-5.2) converge vers ~750-770 tok/s (valeurs live) —",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\10_LocalLlama.ipynb",
+            "cell_index": 54,
+            "heading": "### Interprétation du test de parallélisme global",
+            "verdict": "STALE_CLAIM",
+            "claimed": "750",
+            "context": "se resserre en batching (voir le test de batching) où les deux convergent (~750-770 tok/s).",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\TransformerVariants\\TV-03-Internalisation-CoT-Python.ipynb",
+            "cell_index": 26,
+            "heading": "### Lecture — les deux variantes se déplacent en sens opposés",
+            "verdict": "STALE_CLAIM",
+            "claimed": "90",
+            "context": "Le point dur est   : le second pointeur n'est appris qu'à 90 %, contre 99.95 % pour le premier. La chaîne récursive commence à perdre l'information dès la profo",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\TransformerVariants\\TV-03-Internalisation-CoT-Python.ipynb",
+            "cell_index": 26,
+            "heading": "### Lecture — les deux variantes se déplacent en sens opposés",
+            "verdict": "STALE_CLAIM",
+            "claimed": "99.95",
+            "context": "Le point dur est   : le second pointeur n'est appris qu'à 90 %, contre 99.95 % pour le premier. La chaîne récursive commence à perdre l'information dès la profo",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\Texte\\TransformerVariants\\TV-03-Internalisation-CoT-Python.ipynb",
+            "cell_index": 30,
+            "heading": "### Lecture — un résultat nul mesuré, pas un défaut d'apprentissage",
+            "verdict": "STALE_CLAIM",
+            "claimed": "30",
+            "context": "3. **Le nul est mesuré loin de la saturation** : les exactitudes tombent à 0.3052 et 0.2793, soit **2.4 fois et 2.2 fois** le hasard (0.1250), contre 5.6 fois p",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+            "cell_index": 22,
+            "heading": "### Lecture de la comparaison",
+            "verdict": "STALE_CLAIM",
+            "claimed": "35",
+            "context": "**forme**. Celle du 3-SAT a un large ventre — un pic à environ 35 fois son plateau — et redescend sans",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Complexity\\Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Rust.ipynb",
+            "cell_index": 7,
+            "heading": "### Lecture du résultat",
+            "verdict": "STALE_CLAIM",
+            "claimed": "16",
+            "context": "Le décompte est le ressort : 19 blocs ne fournissent que **2 incidences d'excès** sur les 264 requises — c'est *parce que* la marge est aussi étroite que le cas",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+            "cell_index": 18,
+            "heading": "## Lecture du résultat — Slepian-Wolf économise la corrélation",
+            "verdict": "STALE_CLAIM",
+            "claimed": "50",
+            "context": "La sortie affiche  ,  , puis   contre   : le décodeur conjoint ramène 2×100 bits de source à environ 150 bits. L'économie d'environ 50 bits sur les 200 du codag",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\InformationTheory\\InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb",
+            "cell_index": 18,
+            "heading": "## Lecture du résultat — Slepian-Wolf économise la corrélation",
+            "verdict": "STALE_CLAIM",
+            "claimed": "50",
+            "context": "La sortie affiche  ,  , puis   contre   : le décodeur conjoint ramène 2×100 bits de source à environ 150 bits. L'économie d'environ 50 bits sur les 200 du codag",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-02-Retrieval-Avance-Python.ipynb",
+            "cell_index": 2,
+            "heading": "### Lecture : l'environnement déclaré — trois modèles locaux, zéro appel réseau",
+            "verdict": "STALE_CLAIM",
+            "claimed": "77",
+            "context": "modèles sont **petits par construction** —   compte ~77 M de",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-02-Retrieval-Avance-Python.ipynb",
+            "cell_index": 35,
+            "heading": "### Lecture : estimation ponctuelle pour la cascade, mais panel trop petit — `INCONCLUSIVE",
+            "verdict": "STALE_CLAIM",
+            "claimed": "2,45",
+            "context": "t est gonflée d'un facteur √6 ≈ 2,45 sans information nouvelle. Le contrôle de la cellule ci-dessus",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-02-Retrieval-Avance-Python.ipynb",
+            "cell_index": 35,
+            "heading": "### Lecture : estimation ponctuelle pour la cascade, mais panel trop petit — `INCONCLUSIVE",
+            "verdict": "STALE_CLAIM",
+            "claimed": "4,53",
+            "context": "(+4,53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes) ; sur un catalogue de",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-02-Retrieval-Avance-Python.ipynb",
+            "cell_index": 35,
+            "heading": "### Lecture : estimation ponctuelle pour la cascade, mais panel trop petit — `INCONCLUSIVE",
+            "verdict": "STALE_CLAIM",
+            "claimed": "6,30",
+            "context": "(+4,53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes) ; sur un catalogue de",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-02-Retrieval-Avance-Python.ipynb",
+            "cell_index": 35,
+            "heading": "### Lecture : estimation ponctuelle pour la cascade, mais panel trop petit — `INCONCLUSIVE",
+            "verdict": "STALE_CLAIM",
+            "claimed": "11,42",
+            "context": "(+4,53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes) ; sur un catalogue de",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-09-KernelMemory-Multimodal-Python.ipynb",
+            "cell_index": 20,
+            "heading": "### Interprétation : [INTERP-DESC] ce que le modèle a réellement lu",
+            "verdict": "STALE_CLAIM",
+            "claimed": "1090",
+            "context": "raisonnement. La comparaison avec le secours OpenRouter du run précédent (~1090 / ~540",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-09-KernelMemory-Multimodal-Python.ipynb",
+            "cell_index": 20,
+            "heading": "### Interprétation : [INTERP-DESC] ce que le modèle a réellement lu",
+            "verdict": "STALE_CLAIM",
+            "claimed": "540",
+            "context": "raisonnement. La comparaison avec le secours OpenRouter du run précédent (~1090 / ~540",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-09-KernelMemory-Multimodal-Python.ipynb",
+            "cell_index": 20,
+            "heading": "### Interprétation : [INTERP-DESC] ce que le modèle a réellement lu",
+            "verdict": "STALE_CLAIM",
+            "claimed": "380",
+            "context": "dont ~380 de raisonnement, soit ~1631 jetons au total) est l'enseignement : la même",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          },
+          {
+            "file": "MyIA.AI.Notebooks\\GenAI\\RAG-et-Memoire-Semantique\\RAG-09-KernelMemory-Multimodal-Python.ipynb",
+            "cell_index": 20,
+            "heading": "### Interprétation : [INTERP-DESC] ce que le modèle a réellement lu",
+            "verdict": "STALE_CLAIM",
+            "claimed": "1631",
+            "context": "dont ~380 de raisonnement, soit ~1631 jetons au total) est l'enseignement : la même",
+            "hint": "nombre à marqueur de claim absent de TOUS les outputs committés du notebook -- probablement importé d'un twin ou d'un autre carnet (cf #18354)"
+          }
+        ]
+      },
+      "failures": [],
+      "errors_count": 0,
+      "findings_count": 24,
+      "stderr_tail": ""
+    },
+    "totals": {
+      "findings": 123,
+      "markdown_findings": 99,
+      "stale_findings": 24,
+      "derived_claims": 5,
+      "relational_claims": 0,
+      "detector_errors": 0
+    }
+  },
+  "measurement_method": {
+    "commande": "python scripts/ci/measure_prose_claims_fp_rate.py --out <sortie>",
+    "detector_markdown": "scripts/check_markdown_claims_output.py",
+    "detector_stale": "scripts/check_stale_claims.py",
+    "echantillon": "scripts/results/prose_claims_fp_rate_sample_2026-12-22.json (63 carnets, 8 familles)",
+    "note": "Les deux organes restent consultatifs ; l'artefact est un agregat falsifiable (le sample_digest identifie l'echantillon fige, la mesure se rejoue a l'identique)."
+  },
+  "class_definitions": {
+    "FP1": "fenetre trop etroite : valeur verifiablement imprimee par une cellule hors fenetre",
+    "FP2": "nombre extrait d'un identifiant (version, modele, outil, package)",
+    "FP3": "valeur derivee (ratio, difference, pourcentage, moyenne, arrondi) des sorties ou operandes ecrits",
+    "FP-autre": "autre faux positif avec cause decrite (constante, parametre, reference, citation, format, source aval)",
+    "VP": "vrai positif : la prose contredit les sorties committes",
+    "indetermine": "indecidable ; compte a part, exclu du denominateur principal, compte en FP dans la variante pessimiste"
+  },
+  "classification_method": {
+    "principe": "Chaque signalement est relu contre la SOURCE : la valeur annoncee dans la prose est cherchee dans les sorties committes et dans le code de la cellule.",
+    "reconduction": "Un signalement retrouve a l'identique (organe, carnet, cellule, valeur) reprend le classement de l'artefact du 2026-12-22 ; la cause et la preuve sont inchangees.",
+    "classement_neuf": "Un signalement absent de l'artefact precedent est classe a la main, avec la preuve (cellule source et sortie) ; aucun n'est classe par defaut.",
+    "reconduits": 112,
+    "classes_a_la_main": 11,
+    "note_vp": "Les 11 VP de l'artefact du 2026-12-22 (RAG-05b, RAG-09) ne sont plus signales sur main : la prose de ces carnets a ete corrigee (PR #33883)."
+  },
+  "classification": {
+    "entries": [
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 1,
+        "cell": 28,
+        "raw": "0.025",
+        "normalized": "0.025",
+        "class": "FP3",
+        "cause": "derivation 0.005 * (3 - (-2)) = 0.025 ecrite en prose",
+        "proof": {
+          "cell": 29,
+          "output": "beta=0.005 : taux0=0.513, taux10=0.500, pente=-0.0009 [-0.0022,0.0004], non identifiée",
+          "prose": "le vaut `0.005 * (3 - (-2)) = 0.025` — la préférence existe mais est **sous"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 2,
+        "cell": 28,
+        "raw": "0.016",
+        "normalized": "0.016",
+        "class": "FP-autre",
+        "cause": "bruit binomial theorique ~0.016",
+        "proof": {
+          "cell": 26,
+          "output": "Sujet 2 : taux0=1.000, taux10=1.000, pente=0.0000 [0.0000,0.0000] Révélation du constructeur : engagement par règle fixe.",
+          "prose": "e porte un bruit binomial de ~0.016). Sur cette réalisation, vérifier si l'"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 1,
+        "cell": 8,
+        "raw": "0.25",
+        "normalized": "0.25",
+        "class": "FP-autre",
+        "cause": "exemple pedagogique du chapitre (loterie de Susan)",
+        "proof": {
+          "cell": 6,
+          "output": "Ann (sqrt) EU(L3)=5.2915, EU(L4)=5.1167, U(30)=5.4772 ; L3 > L4 ; averse Bob (m - m²/1000) EU(L3)=27.2160, EU(L4)=28.7000, U(30)=29.1000 ; L4 > L3 ; …",
+          "prose": "usan préfère $A = (o_2, o_3;\\ 0.25, 0.75)$ à $B = (o_1, o_3;\\ 0.2, 0.8)$,"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 2,
+        "cell": 24,
+        "raw": "1.5",
+        "normalized": "1.5",
+        "class": "FP-autre",
+        "cause": "exposant U(m)=m^1.5 de l'enonce",
+        "proof": {
+          "cell": 23,
+          "output": "Exercice 2 à compléter",
+          "prose": "$ et risque-aimant $U(m) = m^{1.5}$."
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 1,
+        "cell": 4,
+        "raw": "1.5 ",
+        "normalized": "1.5",
+        "class": "FP-autre",
+        "cause": "constante du modele COVER_BONUS=1.5 (source cell[3]); prose -4+1.5=-2.5",
+        "proof": {
+          "cell": 3,
+          "output": "=== Instance === Cibles: ['T0', 'T1', 'T2'] Ressources defenseur: R=2 V_D: {'T0': -1.0, 'T1': -2.5, 'T2': -4.0} V_A: {'T0': 3.0, 'T1': 4.0, 'T2': 2.0…",
+          "prose": "`V_D[T2] + COVER_BONUS = -4 + 1.5 = -2.5` (perte réduite si couvert). Pour"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 2,
+        "cell": 22,
+        "raw": "4,50",
+        "normalized": "4.50",
+        "class": "FP3",
+        "cause": "difference +0.50 - (-4.00) = 4.50 ; +0.50 imprime cell[18]/[24], -4.00 enonce dans la prose cell[22]",
+        "proof": {
+          "cell": 18,
+          "output": "cell[18] U_D = +0.50 (DET-SDP/UNC-OPT) ; prose cell[22] : U_D = -4,00 si T2 frappee -> ecart 4,50",
+          "prose": "faveur du leader » vaut ici **4,50 d'utilité défenseur** — c'est la part d"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 1,
+        "cell": 12,
+        "raw": "1,22",
+        "normalized": "1.22",
+        "class": "FP3",
+        "cause": "moyenne des 6 KL_4 imprimes = 1,2187 (arrondi 1,22) ; valeur exacte 1,219 ecrite dans l'agregat `KL_moyen` de la cellule 11, non imprimee",
+        "proof": {
+          "cell": 11,
+          "output": "donne 0..5, colonne KL_4 : 1.606 1.586 1.348 1.387 1.080 0.305",
+          "prose": "ement de la directe (KL moyen 1,22 nat ; l'action dominante se renverse su"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 2,
+        "cell": 12,
+        "raw": "0,36 s",
+        "normalized": "0.36",
+        "class": "FP-autre",
+        "cause": "temps par requete ecrit dans l'agregat `s_par_requete` (0,360) de la cellule 11, jamais imprime ; le controle compare la prose aux sorties, pas au source",
+        "proof": {
+          "cell": 11,
+          "output": "Surcout temporel par requete vs direct : budget 4 45 / 16 63 / 64 168",
+          "prose": "onnes). Le cout reste borne : 0,36 s a 1,34 s par requete, contre 8 ms pour "
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 3,
+        "cell": 12,
+        "raw": "1,51 ",
+        "normalized": "1.51",
+        "class": "FP3",
+        "cause": "moyenne des 6 KL_16 imprimes = 1,5122 (arrondi 1,51) ; valeur exacte 1,512 ecrite dans l'agregat `KL_moyen` de la cellule 11, non imprimee",
+        "proof": {
+          "cell": 11,
+          "output": "colonne KL_16 : 0.921 0.704 1.158 1.015 1.236 4.039",
+          "prose": "elle culmine a B=16 (KL moyen 1,51 ; jusque 4,04 nat sur la donne 5) puis r"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 4,
+        "cell": 12,
+        "raw": "0,44",
+        "normalized": "0.44",
+        "class": "FP3",
+        "cause": "moyenne des 6 KL_64 imprimes = 0,4437 (arrondi 0,44) ; valeur exacte 0,444 ecrite dans l'agregat `KL_moyen` de la cellule 11, non imprimee",
+        "proof": {
+          "cell": 11,
+          "output": "colonne KL_64 : 0.167 0.403 1.502 0.292 0.116 0.182",
+          "prose": "donne 5) puis retombe a B=64 (0,44). Trois donnes sur six decroissent avec"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 5,
+        "cell": 17,
+        "raw": "1,22",
+        "normalized": "1.22",
+        "class": "FP3",
+        "cause": "moyenne des 6 KL_4 imprimes = 1,2187 (arrondi 1,22)",
+        "proof": {
+          "cell": 11,
+          "output": "colonne KL_4 : 1.606 1.586 1.348 1.387 1.080 0.305",
+          "prose": "e et politique directe vaut **1,22** nats en B=4, **1,51** en B=16 et **0,"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 6,
+        "cell": 17,
+        "raw": "1,51",
+        "normalized": "1.51",
+        "class": "FP3",
+        "cause": "moyenne des 6 KL_16 imprimes = 1,5122 (arrondi 1,51)",
+        "proof": {
+          "cell": 11,
+          "output": "colonne KL_16 : 0.921 0.704 1.158 1.015 1.236 4.039",
+          "prose": " vaut **1,22** nats en B=4, **1,51** en B=16 et **0,44** en B=64 : la moye"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 7,
+        "cell": 17,
+        "raw": "0,44",
+        "normalized": "0.44",
+        "class": "FP3",
+        "cause": "moyenne des 6 KL_64 imprimes = 0,4437 (arrondi 0,44)",
+        "proof": {
+          "cell": 11,
+          "output": "colonne KL_64 : 0.167 0.403 1.502 0.292 0.116 0.182",
+          "prose": "en B=4, **1,51** en B=16 et **0,44** en B=64 : la moyenne n'est pas monoto"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 8,
+        "cell": 18,
+        "raw": "0,360 s",
+        "normalized": "0.360",
+        "class": "FP-autre",
+        "cause": "temps par requete ecrit dans l'agregat `s_par_requete` (0,360) de la cellule 11, jamais imprime ; l'enonce de l'exercice 2 reprend la meme valeur",
+        "proof": {
+          "cell": 11,
+          "output": "Surcout temporel par requete vs direct : budget 4 45 / 16 63 / 64 168",
+          "prose": " temps relevés croissent de **0,360 s** (B=4) à **0,503 s** (B=16) puis **1,3"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 9,
+        "cell": 18,
+        "raw": "0,503 s",
+        "normalized": "0.503",
+        "class": "FP-autre",
+        "cause": "temps par requete ecrit dans l'agregat `s_par_requete` (0,503) de la cellule 11, jamais imprime",
+        "proof": {
+          "cell": 11,
+          "output": "Surcout temporel par requete vs direct : budget 4 45 / 16 63 / 64 168",
+          "prose": "sent de **0,360 s** (B=4) à **0,503 s** (B=16) puis **1,343 s** (B=64), alors"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 10,
+        "cell": 18,
+        "raw": "1,343 s",
+        "normalized": "1.343",
+        "class": "FP-autre",
+        "cause": "temps par requete ecrit dans l'agregat `s_par_requete` (1,343) de la cellule 11, jamais imprime",
+        "proof": {
+          "cell": 11,
+          "output": "Surcout temporel par requete vs direct : budget 4 45 / 16 63 / 64 168",
+          "prose": ") à **0,503 s** (B=16) puis **1,343 s** (B=64), alors que le budget est multi"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb",
+        "series": "GameTheory",
+        "ordinal": 11,
+        "cell": 18,
+        "raw": "0,090 ",
+        "normalized": "0.090",
+        "class": "FP3",
+        "cause": "rapport temps/budget derive de l'operande ecrit : 0,360 / 4 = 0,090",
+        "proof": {
+          "cell": 11,
+          "output": "Surcout temporel par requete vs direct : budget 4 45 / 16 63 / 64 168",
+          "prose": "le rapport au budget tombe de 0,090 à 0,031 puis 0,021. Une part du coût est"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 1,
+        "cell": 23,
+        "raw": "12,6",
+        "normalized": "12.6",
+        "class": "FP-autre",
+        "cause": "notation combinatoire C(12,6) lue comme decimal 12,6",
+        "proof": {
+          "cell": 22,
+          "output": "Geodesiques Identite -> Renversement (diametre 12) : 236544",
+          "prose": "par côté multipliés par les C(12,6) = 924 entrelacements des deux séquence"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 2,
+        "cell": 46,
+        "raw": "12,6",
+        "normalized": "12.6",
+        "class": "FP-autre",
+        "cause": "notation combinatoire C(12,6) lue comme decimal 12,6",
+        "proof": {
+          "cell": 22,
+          "output": "Geodesiques Identite -> Renversement (diametre 12) : 236544",
+          "prose": "éduits entrelacées par les `C(12,6) = 924` ordres de pas. 3. Parce que l'u"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 26,
+        "raw": "21,2",
+        "normalized": "21.2",
+        "class": "FP-autre",
+        "cause": "valeur citee d'un autre carnet (banc tiers section 11)",
+        "proof": {
+          "cell": 24,
+          "output": "Exactitude laya fine-tune (test) : 0.833 (zero-shot : 0.667) Controle contexte mele : 0.250 (hasard : 0.250) compte predit=compte p=0.3858 | Le lien …",
+          "prose": "** des six systèmes mesurés (−21,2 points de v1 à v2, contre −1,7 pour lay"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 30,
+        "raw": "21,2",
+        "normalized": "21.2",
+        "class": "FP-autre",
+        "cause": "valeur citee d'un autre carnet (banc tiers section 11)",
+        "proof": {
+          "cell": 29,
+          "output": "Downloading (incomplete total...): 0.00B [00:00, ?B/s] Fetching 12 files: 0%| | 0/12 [00:00<?, ?it/s] 12 labelled rows; replaying through <USER_PATH>…",
+          "prose": "au changement de domaine (−21,2 points de v1 à v2, contre −1,7 pour lay"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 3,
+        "cell": 44,
+        "raw": "2,351 ",
+        "normalized": "2.351",
+        "class": "FP1",
+        "cause": "valeur imprimee par code[33] 'Temperature embarquee du checkpoint : 2.351' hors fenetre",
+        "proof": {
+          "cell": 33,
+          "output": "Temperature embarquee du checkpoint : 2.351",
+          "prose": "ue déjà une température de 2,351 (§8) : la grille du §9 trouve T = 0,70 s"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 8,
+        "raw": "13,8 ",
+        "normalized": "13.8",
+        "class": "FP-autre",
+        "cause": "constante theorique ln(10^6) (theoreme des nombres premiers)",
+        "proof": {
+          "cell": 7,
+          "output": "=== Sans outil (Chat Completions : aucune execution) === Reponse du modele : 721 Tokens de raisonnement depenses : 2560 Valeur exacte (crible local) …",
+          "prose": "n(10⁶), soit environ 10 000 / 13,8 ≈ 724 premiers sur l'intervalle. La répo"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 27,
+        "raw": "104,37",
+        "normalized": "104.37",
+        "class": "FP3",
+        "cause": "somme des totaux regionaux imprimes cell[26] = 11217.27+8261.91+7342.53+5282.66 = 32104.37 ; le tokenizer coupe '32 104,37' en '104,37'",
+        "proof": {
+          "cell": 26,
+          "output": "Total par region : {'Est': 11217.27, 'Nord': 8261.91, 'Ouest': 7342.53, 'Sud': 5282.66}",
+          "prose": "calculer le total général (32 104,37). Tous les chiffres du résumé concorde"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 3,
+        "cell": 44,
+        "raw": "2,1",
+        "normalized": "2.1",
+        "class": "FP-autre",
+        "cause": "ecart-type theorique binomial (p=0.046, n=100)",
+        "proof": {
+          "cell": 43,
+          "output": "--- Etape 1 : appel de analyze_dataframe --- {\"dataset\": \"mesures\"} --- Resultat renvoye au modele --- {\"ventes\":{\"moyenne\":311.72,\"mediane\":315.0,\"e…",
+          "prose": "avec un écart-type d'environ 2,1. Sept valeurs restent dans les fluctuat"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 4,
+        "cell": 44,
+        "raw": "1,73",
+        "normalized": "1.73",
+        "class": "FP-autre",
+        "cause": "constante mathematique sqrt(3) ~ 1.732",
+        "proof": {
+          "cell": 43,
+          "output": "--- Etape 1 : appel de analyze_dataframe --- {\"dataset\": \"mesures\"} --- Resultat renvoye au modele --- {\"ventes\":{\"moyenne\":311.72,\"mediane\":315.0,\"e…",
+          "prose": "la moyenne de plus de √3·σ ≈ 1,73σ : la règle des 2σ ne peut **jamais** r"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 55,
+        "raw": "26,280h",
+        "normalized": "26.280",
+        "class": "FP-autre",
+        "cause": "hypothese de conversion 3 ans = 26 280 h",
+        "proof": {
+          "cell": 53,
+          "output": "=== c.939 resultats cell[54] (global_parallel) — 3 endpoints === { \"endpoint\": \"cloud-gpt5.2\", \"ok\": true, \"elapsed_s\": 2.434, \"completion_tokens\": 8…",
+          "prose": "* - Amortissement GPU : (7h / 26,280h) × $1500 = **$0.40** - **Total local :"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/10h_Roofline_Memory_Bandwidth.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 4,
+        "raw": "0,1 ",
+        "normalized": "0.1",
+        "class": "FP-autre",
+        "cause": "borne du domaine logspace(-1,3) = 0.1 a 1000",
+        "proof": {
+          "cell": 2,
+          "output": "NumPy 2.4.4, Matplotlib 3.10.9; CPU float32, 4 octets; threads OMP/MKL/OpenBLAS = 1/1/1 Somme 32000000 éléments × 10 : 16000388.000; B = 7.296 Go/s M…",
+          "prose": "figure parcourt 200 points de 0,1 à 1000 FLOP/octet en échelle logarithmiq"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 29,
+        "raw": "120.0",
+        "normalized": "120.0",
+        "class": "FP-autre",
+        "cause": "parametre de signature horizon=120.0 enonce dans l'exercice",
+        "proof": {
+          "cell": 27,
+          "output": "Plafond de session : 60 crédits tour 1 modele_lourd ÉCHEC décision=accepter coût=8.0 t=0.0 s tour 2 modele_lourd ok décision=accepter coût=8.0 t=3.0 …",
+          "prose": "ur, cout, t, pas=1.0, horizon=120.0)`, qui renvoie le plus petit instant `t"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 29,
+        "raw": "0,995",
+        "normalized": "0.995",
+        "class": "FP-autre",
+        "cause": "parametre du modele decay 0,995/h",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice a completer -- prediction : None",
+          "prose": "qui compte — fraîcheur (decay 0,995/h), importance (le LLM juge à la créati"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 29,
+        "raw": "26,88",
+        "normalized": "26.88",
+        "class": "FP-autre",
+        "cause": "valeur citee du papier, explicitee comme etrangere au carnet",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice a completer -- prediction : None",
+          "prose": "esurée chute ($\\mu$ 29,89 → 26,88) et, à l'échelle de Smallville, l'infor"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 23,
+        "raw": "0.0637",
+        "normalized": "0.0637",
+        "class": "FP3",
+        "cause": "difference 0.7043-0.6406 = 0.0637 (sortie cell[22])",
+        "proof": {
+          "cell": 22,
+          "output": "cell[22]: answer-only acc=0.7043 ; CoT acc=0.6406 -> ecart 0.0637",
+          "prose": "de finale est plus basse** de 0.0637. Le rapport 0.910 résume l'écart, mais"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 23,
+        "raw": "0.0694",
+        "normalized": "0.0694",
+        "class": "FP3",
+        "cause": "delta seed0 0.6885-0.6191 = 0.0694 (sortie cell[22])",
+        "proof": {
+          "cell": 22,
+          "output": "cell[22]: ao graine 0 acc=0.6885 ; cot graine 0 acc=0.6191 -> delta 0.0694",
+          "prose": "sur les **quatre** graines (-0.0694, -0.0303, -0.0694, -0.0859). L'écart n'"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 3,
+        "cell": 23,
+        "raw": "0.0694",
+        "normalized": "0.0694",
+        "class": "FP3",
+        "cause": "delta seed0 0.6885-0.6191 = 0.0694 (sortie cell[22])",
+        "proof": {
+          "cell": 22,
+          "output": "cell[22]: ao graine 0 acc=0.6885 ; cot graine 0 acc=0.6191 -> delta 0.0694",
+          "prose": "sur les **quatre** graines (-0.0694, -0.0303, -0.0694, -0.0859). L'écart n'"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 4,
+        "cell": 23,
+        "raw": "0.0859",
+        "normalized": "0.0859",
+        "class": "FP3",
+        "cause": "delta seed42 0.7070-0.6211 = 0.0859 (sortie cell[22])",
+        "proof": {
+          "cell": 22,
+          "output": "cell[22]: ao graine 42 acc=0.7070 ; cot graine 42 acc=0.6211 -> delta 0.0859",
+          "prose": "(-0.0694, -0.0303, -0.0694, -0.0859). L'écart n'est donc pas du bruit de gr"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 5,
+        "cell": 30,
+        "raw": "5.6",
+        "normalized": "5.6",
+        "class": "FP3",
+        "cause": "ratio 0.7043/0.1250 = 5.63 (cell[22]; hasard 0.1250 imprime cell[4])",
+        "proof": {
+          "cell": 4,
+          "output": "cell[22]: answer-only acc=0.7043 ; cell[4]: hasard 0.1250 -> ratio 5.63",
+          "prose": "** le hasard (0.1250), contre 5.6 fois pour l'indirection et 6.6 fois pou"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 6,
+        "cell": 30,
+        "raw": "6.6",
+        "normalized": "6.6",
+        "class": "FP3",
+        "cause": "ratio 0.8279/0.1250 = 6.62 (cell[25] 0.8279; hasard 0.1250 cell[4])",
+        "proof": {
+          "cell": 25,
+          "output": "cell[25]: answer-only acc=0.8279 ; cell[4]: hasard 0.1250 -> ratio 6.62",
+          "prose": ".6 fois pour l'indirection et 6.6 fois pour la double indirection. Un nul"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 1,
+        "cell": 20,
+        "raw": "7,4",
+        "normalized": "7.4",
+        "class": "FP3",
+        "cause": "ratio 111/15 = 7.4 (max noeuds imprimes cell[19])",
+        "proof": {
+          "cell": 19,
+          "output": "cell[19]: 1.00 max 15 ; 1.20 max 111 -> 111/15 = 7.4",
+          "prose": "rdre de grandeur du ventre — ×7,4 pour `k = 2` (15 → 111 nœuds), ×35 pour"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 2,
+        "cell": 22,
+        "raw": "7,4",
+        "normalized": "7.4",
+        "class": "FP3",
+        "cause": "ratio 111/15 = 7.4 (max noeuds imprimes cell[19])",
+        "proof": {
+          "cell": 19,
+          "output": "cell[19]: 1.00 max 15 ; 1.20 max 111 -> 111/15 = 7.4",
+          "prose": "2-SAT garde un relief étroit (7,4 fois son plateau) puis s'effondre *sous"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 3,
+        "cell": 25,
+        "raw": "4,267",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267 (sortie grille 4.26)",
+        "proof": {
+          "cell": 24,
+          "output": "n m/n=3.50 m/n=4.00 m/n=4.26 m/n=4.50 m/n=5.00 20 P=1.00 P=0.92 P=0.92 P=0.83 P=0.42 30 P=1.00 P=0.83 P=0.67 P=0.50 P=0.17 40 P=1.00 P=0.67 P=0.50 P=…",
+          "prose": "t pas de confirmer la valeur `4,267`."
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 4,
+        "cell": 29,
+        "raw": "4,267",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 27,
+          "output": "heuristique MCV vs oracle : 30 instances, desaccords : 0 3-SAT, n = 50, heuristique = plus petit indice m/n m P(sat) noeuds med noeuds max 3.50 175 1…",
+          "prose": "de `m/n` de large. La valeur `4,267` tombe **dans** cette bande, mais aucun"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 5,
+        "cell": 29,
+        "raw": "4,267",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 27,
+          "output": "heuristique MCV vs oracle : 30 instances, desaccords : 0 3-SAT, n = 50, heuristique = plus petit indice m/n m P(sat) noeuds med noeuds max 3.50 175 1…",
+          "prose": "de `m/n` de large. La valeur `4,267` tombe **dans** cette bande, mais aucun"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 6,
+        "cell": 29,
+        "raw": "4,267",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 27,
+          "output": "heuristique MCV vs oracle : 30 instances, desaccords : 0 3-SAT, n = 50, heuristique = plus petit indice m/n m P(sat) noeuds med noeuds max 3.50 175 1…",
+          "prose": "de `m/n` de large. La valeur `4,267` tombe **dans** cette bande, mais aucun"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 7,
+        "cell": 38,
+        "raw": "4,267 ",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 36,
+          "output": "Exercice 3 a completer : cout d'un certificat contre cout de la recherche",
+          "prose": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPLL"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 8,
+        "cell": 38,
+        "raw": "4,267 ",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 36,
+          "output": "Exercice 3 a completer : cout d'un certificat contre cout de la recherche",
+          "prose": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPLL"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 9,
+        "cell": 38,
+        "raw": "4,267 ",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 36,
+          "output": "Exercice 3 a completer : cout d'un certificat contre cout de la recherche",
+          "prose": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPLL"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 10,
+        "cell": 38,
+        "raw": "4,267 ",
+        "normalized": "4.267",
+        "class": "FP-autre",
+        "cause": "seuil theorique cite 4.267",
+        "proof": {
+          "cell": 36,
+          "output": "Exercice 3 a completer : cout d'un certificat contre cout de la recherche",
+          "prose": "le pas à « valider » le seuil 4,267 ? 2. Le 3-SAT culmine à 1 059 nœuds DPLL"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04d-Secretaire-Matroidal-CSharp.ipynb",
+        "series": "Complexity",
+        "ordinal": 1,
+        "cell": 26,
+        "raw": "0,008",
+        "normalized": "0.008",
+        "class": "FP-autre",
+        "cause": "ordre de grandeur theorique de l'erreur type binomiale (4000 tirages, p~1/4)",
+        "proof": {
+          "cell": 25,
+          "output": "Garde sur la reponse de l'etudiant : NON IMPLEMENTE : la garde s'arrete sur null Garde sur le mutant hors ligne : ECHEC sortie deterministe : un algo…",
+          "prose": "erreur type de l'ordre de 0,008 sur une probabilite proche de 1/4. La m"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb",
+        "series": "Complexity",
+        "ordinal": 1,
+        "cell": 8,
+        "raw": "1.9992",
+        "normalized": "1.9992",
+        "class": "FP-autre",
+        "cause": "exposant O(n^1.9992) cite d'un preprint arXiv",
+        "proof": {
+          "cell": 7,
+          "output": "matmul n=1e+06 : facteur asymptotique gagne = n^0.123 = 5x (Mesure) matmul n=1e+09 : facteur asymptotique gagne = n^0.123 = 13x (Mesure) matmul n=1e+…",
+          "prose": "nt qui résout **3SUM en $O(n^{1.9992})$** et **All-Pairs Shortest Paths en $"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb",
+        "series": "Complexity",
+        "ordinal": 2,
+        "cell": 15,
+        "raw": "2.25",
+        "normalized": "2.25",
+        "class": "FP-autre",
+        "cause": "exposant mathematique n^2.25 enonce",
+        "proof": {
+          "cell": 9,
+          "output": "3SUM n=1e+06 : facteur gagne = n^0.0008 = 1.0111x (Mesure) 3SUM n=1e+12 : facteur gagne = n^0.0008 = 1.0224x (Mesure) -> casser la barriere THEORIQUE…",
+          "prose": ": le nouvel algorithme en $n^{2.25}$ ne gagne que si sa constante n'est pa"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais-Python.ipynb",
+        "series": "InformationTheory",
+        "ordinal": 1,
+        "cell": 10,
+        "raw": "4,14 bits",
+        "normalized": "4.14",
+        "class": "FP-autre",
+        "cause": "valeur citee de Shannon (F1 = 4.14 bits pour 26 lettres)",
+        "proof": {
+          "cell": 9,
+          "output": "entropie d'ordre 0 (frequences mesurees) : 4.0452 bit/caractere alphabet uniforme de 27 symboles : 4.7549 bit/caractere symboles tries une fois sur d…",
+          "prose": "bits. Shannon rapporte F₁ = 4,14 bits pour 26 lettres, sans l'espace. Pour un"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 1,
+        "cell": 24,
+        "raw": "18.5",
+        "normalized": "18.5",
+        "class": "FP-autre",
+        "cause": "numero de resultat ouvert / theoreme (renvoi compendium)",
+        "proof": {
+          "cell": 23,
+          "output": "Exercice a completer",
+          "prose": "munauté** : prémices ouvertes 18.5, 18.6, 28.3, 28.4 en amont, étoile r"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 2,
+        "cell": 24,
+        "raw": "18.6",
+        "normalized": "18.6",
+        "class": "FP-autre",
+        "cause": "numero de resultat ouvert / theoreme (renvoi compendium)",
+        "proof": {
+          "cell": 23,
+          "output": "Exercice a completer",
+          "prose": "é** : prémices ouvertes 18.5, 18.6, 28.3, 28.4 en amont, étoile refusée"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+        "series": "Physique",
+        "ordinal": 1,
+        "cell": 25,
+        "raw": "55.1",
+        "normalized": "55.1",
+        "class": "FP-autre",
+        "cause": "numero de resultat ouvert / theoreme (renvoi compendium)",
+        "proof": {
+          "cell": 24,
+          "output": "etats de chaine parcourus : 34 / 36 (CITE) pas marches : 116 (CITE) liens (2,2) serie : 82 (CITE) un contre trois : 116 / 116 (defini a aucun, autre …",
+          "prose": "tat de boost ouvert** dont le 55.1 transcrit les cellules : ses prémisses"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb",
+        "series": "Physique",
+        "ordinal": 1,
+        "cell": 38,
+        "raw": "0.1288",
+        "normalized": "0.1288",
+        "class": "FP-autre",
+        "cause": "valeur citee du jumeau Python (note de parite; absente des sorties C#); le present carnet imprime 0.1085",
+        "proof": {
+          "cell": 8,
+          "output": "coefficients hors diagonale de P (max) : 0.1085",
+          "prose": "(cellule 8 de la source) est `0.1288`, tandis que celui du présent carnet, m"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 1,
+        "cell": 36,
+        "raw": "2.775",
+        "normalized": "2.775",
+        "class": "FP-autre",
+        "cause": "constante physique citee (rho_crit = 2.775e11, p.138)",
+        "proof": {
+          "cell": 35,
+          "output": "Exercice a completer : choisir un seuil de masse sur l'axe. seuil retenu : None",
+          "prose": "tique de l'univers, `ρ_crit = 2.775 366 27e11 h² M_sun Mpc⁻³` (p. 138) ; -"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 2,
+        "cell": 36,
+        "raw": "0.925",
+        "normalized": "0.925",
+        "class": "FP-autre",
+        "cause": "constante physique citee (c/H0 = 0.925e26, p.138)",
+        "proof": {
+          "cell": 35,
+          "output": "Exercice a completer : choisir un seuil de masse sur l'axe. seuil retenu : None",
+          "prose": "longueur de Hubble, `c / H₀ = 0.925 0629e26 h⁻¹ m` (p. 138) ; - l'échelle d"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 3,
+        "cell": 36,
+        "raw": "8.178 ",
+        "normalized": "8.178",
+        "class": "FP-autre",
+        "cause": "constante physique citee (R0 = 8.178 kpc, p.138)",
+        "proof": {
+          "cell": 35,
+          "output": "Exercice a completer : choisir un seuil de masse sur l'axe. seuil retenu : None",
+          "prose": "l'univers observable, `R_0 = 8.178 ± 0.013 (stat.) ± 0.022 (sys.) kpc` (p."
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 4,
+        "cell": 36,
+        "raw": "0.013 ",
+        "normalized": "0.013",
+        "class": "FP-autre",
+        "cause": "incertitude physique citee (+/- 0.013, p.138)",
+        "proof": {
+          "cell": 35,
+          "output": "Exercice a completer : choisir un seuil de masse sur l'axe. seuil retenu : None",
+          "prose": "rs observable, `R_0 = 8.178 ± 0.013 (stat.) ± 0.022 (sys.) kpc` (p. 138). C"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+        "series": "Physique",
+        "ordinal": 5,
+        "cell": 36,
+        "raw": "0.022 ",
+        "normalized": "0.022",
+        "class": "FP-autre",
+        "cause": "incertitude physique citee (+/- 0.022, p.138)",
+        "proof": {
+          "cell": 35,
+          "output": "Exercice a completer : choisir un seuil de masse sur l'axe. seuil retenu : None",
+          "prose": "R_0 = 8.178 ± 0.013 (stat.) ± 0.022 (sys.) kpc` (p. 138). Citez la page, do"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb",
+        "series": "Lean",
+        "ordinal": 1,
+        "cell": 20,
+        "raw": "0,85084",
+        "normalized": "0.85084",
+        "class": "FP-autre",
+        "cause": "affirmation citee du papier dans un enonce (M_n < 0.85084)",
+        "proof": {
+          "cell": 19,
+          "output": "Exercice a completer",
+          "prose": "`v4.35.0`. » 4. « On a `M_n < 0,85084` pour tout `n ≥ 1`. » **Objectif** : é"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb",
+        "series": "Lean",
+        "ordinal": 1,
+        "cell": 5,
+        "raw": "0.05",
+        "normalized": "0.05",
+        "class": "FP-autre",
+        "cause": "parametre eps=0.05 de la borne de Hoeffding",
+        "proof": {
+          "cell": 3,
+          "output": "=== Cellule 1 : 12 instances de reference (Monte-Carlo, n_runs=1000) === M t p N flips p_hat ecart borne OK 4 3 0.100 3000 302 0.1007 0.0007 0.0248 O…",
+          "prose": "g(2/eps) / (2N))` avec `eps = 0.05`. Doubler `n_runs` divise la borne par"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb",
+        "series": "Lean",
+        "ordinal": 2,
+        "cell": 5,
+        "raw": "0,707",
+        "normalized": "0.707",
+        "class": "FP-autre",
+        "cause": "constante mathematique 1/sqrt(2) ~ 0.707",
+        "proof": {
+          "cell": 3,
+          "output": "=== Cellule 1 : 12 instances de reference (Monte-Carlo, n_runs=1000) === M t p N flips p_hat ecart borne OK 4 3 0.100 3000 302 0.1007 0.0007 0.0248 O…",
+          "prose": "borne par `sqrt(2)` (environ 0,707) : c'est pourquoi les bornes affichées"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb",
+        "series": "Lean",
+        "ordinal": 3,
+        "cell": 7,
+        "raw": "1,63",
+        "normalized": "1.63",
+        "class": "FP3",
+        "cause": "facteur sqrt(8000/3000)=1.633 derive des effectifs N imprimes (3000 cell[3], 8000 cell[6])",
+        "proof": {
+          "cell": 6,
+          "output": "cell[3]: N=3000 ; cell[6]: N=8000 -> sqrt(8000/3000) = 1.633",
+          "prose": "`, facteur `sqrt(8000/3000) ≈ 1,63`), et l'invariant tient malgré tout sur"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb",
+        "series": "Lean",
+        "ordinal": 4,
+        "cell": 13,
+        "raw": "0.05",
+        "normalized": "0.05",
+        "class": "FP-autre",
+        "cause": "parametre eps=0.05 dans une question d'exercice",
+        "proof": {
+          "cell": 12,
+          "output": "Exercice 1 a completer",
+          "prose": "s ce carnet ? Pourquoi `eps = 0.05` plutot que `eps = 0.01` ?"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb",
+        "series": "Lean",
+        "ordinal": 1,
+        "cell": 4,
+        "raw": "0.608",
+        "normalized": "0.608",
+        "class": "FP-autre",
+        "cause": "constante theorique 6/pi^2 ~ 0.608 (densite des entiers sans carre)",
+        "proof": {
+          "cell": 3,
+          "output": "n : 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 mu(n) : 1 -1 -1 0 -1 1 -1 0 0 1 -1 0 -1 1 1 0 -1 0 -1 0 1 1 -1 0…",
+          "prose": "ers libres de carrés, `6/π² ≈ 0.608`. C'est cette double structure — oscill"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb",
+        "series": "Lean",
+        "ordinal": 2,
+        "cell": 11,
+        "raw": "0.608",
+        "normalized": "0.608",
+        "class": "FP-autre",
+        "cause": "constante theorique 6/pi^2 ~ 0.608 (densite des entiers sans carre)",
+        "proof": {
+          "cell": 9,
+          "output": "n phi(n) sum mu(d)*(n/d) 1 1 1 OK 2 1 1 OK 6 2 2 OK 12 4 4 OK 30 8 8 OK 60 16 16 OK 84 24 24 OK 100 40 40 OK 120 32 32 OK 1000 400 400 OK",
+          "prose": "s de carrés tend vers `6/π² ≈ 0.608`, donc le compte pour `n = 100` doit re"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 8,
+        "raw": "0,6309 ",
+        "normalized": "0.6309",
+        "class": "FP-autre",
+        "cause": "calcul theorique explicite dans la prose : 1/log2(3)=0.6309",
+        "proof": {
+          "cell": 7,
+          "output": "Tests métriques : PASS Exemple dégradé — Recall@3=1.00, nDCG@3=0.693",
+          "prose": "`1/log2(2) + 1/log2(3) = 1 + 0,6309 = 1,6309`. Le DCG réel, avec `x` en tête"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 2,
+        "cell": 8,
+        "raw": "0,6309 ",
+        "normalized": "0.6309",
+        "class": "FP-autre",
+        "cause": "calcul theorique explicite dans la prose : 1/log2(3)=0.6309",
+        "proof": {
+          "cell": 7,
+          "output": "Tests métriques : PASS Exemple dégradé — Recall@3=1.00, nDCG@3=0.693",
+          "prose": "`1/log2(2) + 1/log2(3) = 1 + 0,6309 = 1,6309`. Le DCG réel, avec `x` en tête"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 3,
+        "cell": 30,
+        "raw": "4,53 %",
+        "normalized": "4.53",
+        "class": "FP-autre",
+        "cause": "gain A/B de production cite d'une source externe (Sona)",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice 3 à compléter : calibrer l'abstention sur les questions hors corpus.",
+          "prose": "sur la surface My Vibe) : **+4,53 % d'utilisateurs actifs, +6,30 % de temps"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 4,
+        "cell": 30,
+        "raw": "6,30 %",
+        "normalized": "6.30",
+        "class": "FP-autre",
+        "cause": "gain A/B de production cite d'une source externe (Sona)",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice 3 à compléter : calibrer l'abstention sur les questions hors corpus.",
+          "prose": ",53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes**,"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 5,
+        "cell": 30,
+        "raw": "11,42 %",
+        "normalized": "11.42",
+        "class": "FP-autre",
+        "cause": "gain A/B de production cite d'une source externe (Sona)",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice 3 à compléter : calibrer l'abstention sur les questions hors corpus.",
+          "prose": ", +6,30 % de temps d'écoute, +11,42 % de likes**, rapportées significatives p"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 6,
+        "cell": 30,
+        "raw": "2,35",
+        "normalized": "2.35",
+        "class": "FP-autre",
+        "cause": "ratio Sona / Argus cite d'une source externe",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice 3 à compléter : calibrer l'abstention sur les questions hors corpus.",
+          "prose": "(l'uplift Active Users est **2,35×** celui qu'Argus — le plus fort modèle"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 7,
+        "cell": 30,
+        "raw": "2,45",
+        "normalized": "2.45",
+        "class": "FP-autre",
+        "cause": "constante mathematique sqrt(6) ~ 2.45",
+        "proof": {
+          "cell": 28,
+          "output": "Exercice 3 à compléter : calibrer l'abstention sur les questions hors corpus.",
+          "prose": "tistique DM d'un facteur √6 ≈ 2,45 sans aucune information nouvelle. On me"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 8,
+        "cell": 35,
+        "raw": "2.78",
+        "normalized": "2.78",
+        "class": "FP-autre",
+        "cause": "valeur critique t_crit(0.05, df=4)=2.78, table theorique non imprimee",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": "= 2.03 < t_crit(0.05, df=4) = 2.78` et `p = 0.112 > 0.05`. Pour tranche"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 9,
+        "cell": 35,
+        "raw": "4,53 %",
+        "normalized": "4.53",
+        "class": "FP-autre",
+        "cause": "gain A/B de production cite d'une source externe (Sona)",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": "ux** à l'échelle production (+4,53 % d'utilisateurs actifs, +6,30 % de temps"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 10,
+        "cell": 35,
+        "raw": "6,30 %",
+        "normalized": "6.30",
+        "class": "FP-autre",
+        "cause": "gain A/B de production cite d'une source externe (Sona)",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": ",53 % d'utilisateurs actifs, +6,30 % de temps d'écoute, +11,42 % de likes) ;"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 11,
+        "cell": 35,
+        "raw": "11,42 %",
+        "normalized": "11.42",
+        "class": "FP-autre",
+        "cause": "gain A/B de production cite d'une source externe (Sona)",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": ", +6,30 % de temps d'écoute, +11,42 % de likes) ; sur un catalogue de 6 chans"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03b-Espace-Embeddings-Visualisation-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 30,
+        "raw": "0,014",
+        "normalized": "0.014",
+        "class": "FP3",
+        "cause": "difference 0.121 - 0.107 = 0.014 des silhouettes imprimees cell[29]",
+        "proof": {
+          "cell": 29,
+          "output": "cell[29]: silhouette native 0.121 ; PCA 2d 0.107 -> ecart 0.014",
+          "prose": "SNE. La PCA perd donc un peu (0,014) — deux axes linéaires ne portent pas t"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 16,
+        "raw": "0,113 token",
+        "normalized": "0.113",
+        "class": "FP3",
+        "cause": "moyenne (5.391-4.264)/10 = 0.1127 ~ 0.113, table imprimee cell[15]",
+        "proof": {
+          "cell": 15,
+          "output": "cell[15]: 0 | 5.391 ; 10 | 4.264 -> (5.391-4.264)/10 = 0.1127 ~ 0.113",
+          "prose": "nomisent en moyenne environ **0,113 token par mot et par fusion**, contre **0,012"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 2,
+        "cell": 16,
+        "raw": "0,0129 token",
+        "normalized": "0.0129",
+        "class": "FP3",
+        "cause": "moyenne (2.997-2.739)/20 = 0.0129, table imprimee cell[15]",
+        "proof": {
+          "cell": 15,
+          "output": "cell[15]: 60 | 2.997 ; 80 | 2.739 -> (2.997-2.739)/20 = 0.0129",
+          "prose": "mot et par fusion**, contre **0,0129 token par mot et par fusion** pour les vingt"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 3,
+        "cell": 16,
+        "raw": "8,75",
+        "normalized": "8.75",
+        "class": "FP3",
+        "cause": "ratio 0.113/0.0129 ~ 8.75, derive de la table cell[15]",
+        "proof": {
+          "cell": 15,
+          "output": "cell[15]: 5.391, 4.264, 2.997, 2.739 -> 0.1127/0.0129 = 8.75",
+          "prose": "ngt dernières, soit environ **8,75 fois** plus par fusion sur ces interval"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 4,
+        "cell": 16,
+        "raw": "4,391",
+        "normalized": "4.391",
+        "class": "FP3",
+        "cause": "division 1313/299 = 4.391 ecrite en prose; table cell[15] imprime 5.391",
+        "proof": {
+          "cell": 15,
+          "output": "cell[15]: 0 | 5.391 = 1612/299 ; prose : 1313/299 = 4.391",
+          "prose": "e compté. Les **1 313 / 299 = 4,391** caractères seuls utilisent donc une c"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 5,
+        "cell": 44,
+        "raw": "8,75",
+        "normalized": "8.75",
+        "class": "FP3",
+        "cause": "ratio repete 0.113/0.0129 ~ 8.75 (table cell[15])",
+        "proof": {
+          "cell": 15,
+          "output": "cell[15]: 5.391, 4.264, 2.997, 2.739 -> 0.1127/0.0129 = 8.75",
+          "prose": "remières fusions économisent ~8,75 fois plus que les vingt dernières (0.11"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 6,
+        "cell": 44,
+        "raw": "0.0129 token",
+        "normalized": "0.0129",
+        "class": "FP3",
+        "cause": "moyenne repetee (2.997-2.739)/20 = 0.0129 (cell[15])",
+        "proof": {
+          "cell": 15,
+          "output": "cell[15]: 60 | 2.997 ; 80 | 2.739 -> (2.997-2.739)/20 = 0.0129",
+          "prose": "vingt dernières (0.113 contre 0.0129 token par mot et par fusion) : rendement décr"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 4,
+        "raw": "2,997 tokens",
+        "normalized": "2.997",
+        "class": "FP-autre",
+        "cause": "valeur citee du carnet 04 (896 tokens, 2.997 tokens/mot), comparaison inter-carnets explicite; reference locale 2.913 imprimee cell[3]",
+        "proof": {
+          "cell": 3,
+          "output": "BPE de référence (60 fusions) : 871 tokens, 2.913 tokens/mot, vocabulaire 94 symboles.",
+          "prose": "t de celui du 04 (896 tokens, 2,997 tokens/mot) : l'encodeur retire ici un marqueu"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 31,
+        "raw": "0,75",
+        "normalized": "0.75",
+        "class": "FP-autre",
+        "cause": "exemple illustratif hypothetique (recall 0,75); sortie cell[30] recall@3=1.00",
+        "proof": {
+          "cell": 30,
+          "output": "Recall@3 sur le gold-set : 1.00 (8/8)",
+          "prose": "ne prouve rien ; un recall de 0,75 avec des échecs expliqués est plus inst"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 25,
+        "raw": "0,007\n",
+        "normalized": "0.007",
+        "class": "FP-autre",
+        "cause": "tarif externe approximatif OpenRouter (~0.007 $/execution) cite de la livraison initiale",
+        "proof": {
+          "cell": 23,
+          "output": "req AVANT pont APRES pont attendu q1 pdf-cours pont-vision-schema conforme q2 s4-distracteur pont-vision-schema conforme q3 s1-partition s1-partition…",
+          "prose": "openrouter, lui, se facture (~0,007 \\$/exécution au tarif mesuré lors de la"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 30,
+        "raw": "0,014 ",
+        "normalized": "0.014",
+        "class": "FP1",
+        "cause": "valeur imprimee par code[8] 'VOISINS MUTUELS ... : 0.014' hors fenetre; ancre de section bloque le repli large",
+        "proof": {
+          "cell": 8,
+          "output": "VOISINS MUTUELS (score d'alignement) : 0.014",
+          "prose": "formes synthétiques sont à **0,014 = 1/N**, le niveau du hasard, et brouill"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb",
+        "series": "ML",
+        "ordinal": 1,
+        "cell": 31,
+        "raw": "0,4",
+        "normalized": "0.4",
+        "class": "FP-autre",
+        "cause": "borne Box(0,4,(2,),int32) de l'espace d'observation enonce",
+        "proof": {
+          "cell": 30,
+          "output": "Exercice a completer : environnement GridWorld personnalise 2D",
+          "prose": "igne, colonne)** dans un `Box(0,4,(2,),int32)`, et l'action de `Discrete("
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb",
+        "series": "ML",
+        "ordinal": 2,
+        "cell": 31,
+        "raw": "0.04",
+        "normalized": "0.04",
+        "class": "FP-autre",
+        "cause": "penalite par pas -0.04 de l'enonce",
+        "proof": {
+          "cell": 30,
+          "output": "Exercice a completer : environnement GridWorld personnalise 2D",
+          "prose": "ison : une penalite par pas (-0.04) qui incite a l'efficacite, distincte d"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb",
+        "series": "ML",
+        "ordinal": 1,
+        "cell": 5,
+        "raw": "0.5",
+        "normalized": "0.5",
+        "class": "FP-autre",
+        "cause": "coordonnee du centre (-0.5,-0.5) de l'enonce",
+        "proof": {
+          "cell": 3,
+          "output": "Environnement prêt - torch 2.13.0+cu126",
+          "prose": "points 2D centré autour de $(-0.5, -0.5)$. On entraîne le prédicteur **un"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb",
+        "series": "ML",
+        "ordinal": 2,
+        "cell": 5,
+        "raw": "0.5",
+        "normalized": "0.5",
+        "class": "FP-autre",
+        "cause": "coordonnee du centre (-0.5,-0.5) de l'enonce",
+        "proof": {
+          "cell": 3,
+          "output": "Environnement prêt - torch 2.13.0+cu126",
+          "prose": "points 2D centré autour de $(-0.5, -0.5)$. On entraîne le prédicteur **un"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb",
+        "series": "ML",
+        "ordinal": 3,
+        "cell": 5,
+        "raw": "0.6",
+        "normalized": "0.6",
+        "class": "FP-autre",
+        "cause": "coordonnee du centre (0.6,0.6) de l'enonce",
+        "proof": {
+          "cell": 3,
+          "output": "Environnement prêt - torch 2.13.0+cu126",
+          "prose": "ion **inconnue** centrée en $(0.6, 0.6)$. Attendu : l'erreur de prédicti"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb",
+        "series": "ML",
+        "ordinal": 4,
+        "cell": 5,
+        "raw": "0.6",
+        "normalized": "0.6",
+        "class": "FP-autre",
+        "cause": "coordonnee du centre (0.6,0.6) de l'enonce",
+        "proof": {
+          "cell": 3,
+          "output": "Environnement prêt - torch 2.13.0+cu126",
+          "prose": "ion **inconnue** centrée en $(0.6, 0.6)$. Attendu : l'erreur de prédicti"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb",
+        "series": "ML",
+        "ordinal": 5,
+        "cell": 13,
+        "raw": "0.04",
+        "normalized": "0.04",
+        "class": "FP3",
+        "cause": "fraction derivee (1.0-0.964)/(1.0-0.100)=0.04 des sorties cell[12]",
+        "proof": {
+          "cell": 12,
+          "output": "cell[12]: epsilon-greedy recompense moyenne 0.100 ; RND 0.964 -> (1.0-0.964)/(1.0-0.100)=0.04",
+          "prose": "4 % a 0.1, soit 0.96 x 1.0 + 0.04 x 0.1 = **0.964** au millieme pres — la"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
+        "series": "ML",
+        "ordinal": 1,
+        "cell": 20,
+        "raw": "0.52 ",
+        "normalized": "0.52",
+        "class": "FP-autre",
+        "cause": "exemple illustratif du texte (proba 0.52 sans lien avec une mesure)",
+        "proof": {
+          "cell": 18,
+          "output": "=== Les 5 resiliations ratees les plus affirmees (faux negatifs) === age region revenue_eur usage_h_mois anciennete_mois \\ 0 71.656 Ouest 2948.370 51…",
+          "prose": "alent pas. Une erreur à proba 0.52 (le modèle hésite) est une erreur de mar"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
+        "series": "ML",
+        "ordinal": 2,
+        "cell": 20,
+        "raw": "0.95 ",
+        "normalized": "0.95",
+        "class": "FP-autre",
+        "cause": "exemple illustratif du texte (proba 0.95 sans lien avec une mesure)",
+        "proof": {
+          "cell": 18,
+          "output": "=== Les 5 resiliations ratees les plus affirmees (faux negatifs) === age region revenue_eur usage_h_mois anciennete_mois \\ 0 71.656 Ouest 2948.370 51…",
+          "prose": "de marge ; une erreur à proba 0.95 (le modèle affirme) est une erreur **sys"
+        }
+      },
+      {
+        "detector": "markdown",
+        "notebook": "MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-Python.ipynb",
+        "series": "ML",
+        "ordinal": 1,
+        "cell": 13,
+        "raw": "0,6",
+        "normalized": "0.6",
+        "class": "FP-autre",
+        "cause": "coefficient AR(2) 0.6 de la recurrence enoncee",
+        "proof": {
+          "cell": 12,
+          "output": "Exercice 1 à compléter",
+          "prose": "observations et la récurrence 0,6 y[t−1] − 0,3 y[t−2] + bruit. Les retard"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
+        "series": "GameTheory",
+        "ordinal": 1,
+        "cell": 21,
+        "raw": "52",
+        "normalized": "52",
+        "class": "FP3",
+        "cause": "52 % derive de L_mix = $0 @ 0.52 imprime cell[20]",
+        "proof": {
+          "cell": 20,
+          "output": "L_mix = ($3 @ 0.24, $2 @ 0.24, $0 @ 0.52) E[L_mix] = $1.20",
+          "prose": "…tain calculé ci-dessus — la différence est le prix qu'il accorde au risque de méscoordination (52 % des tirages tombent sur un rendez-vous manqué). Sur la famille à espérance constante 50, la prime de risque croît avec l'étalement $k$ : à espérance é…"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 8,
+        "raw": "13,8",
+        "normalized": "13,8",
+        "class": "FP-autre",
+        "cause": "constante theorique ln(10^6) (theoreme des nombres premiers)",
+        "proof": {
+          "cell": 7,
+          "output": "Reponse du modele : 721",
+          "prose": "…res premiers estime la densité des premiers autour de 10⁶ à 1 / ln(10⁶), soit environ 10 000 / 13,8 ≈ 724 premier"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 8,
+        "raw": "13,8",
+        "normalized": "13,8",
+        "class": "FP-autre",
+        "cause": "constante theorique ln(10^6) (theoreme des nombres premiers)",
+        "proof": {
+          "cell": 7,
+          "output": "Reponse du modele : 721",
+          "prose": "…res premiers estime la densité des premiers autour de 10⁶ à 1 / ln(10⁶), soit environ 10 000 / 13,8 ≈ 724 premier"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 3,
+        "cell": 44,
+        "raw": "2,1",
+        "normalized": "2,1",
+        "class": "FP-autre",
+        "cause": "ecart-type theorique binomial (p=0.046, n=100)",
+        "proof": {
+          "cell": 43,
+          "output": "--- Etape 1 : appel de analyze_dataframe --- {\"dataset\": \"mesures\"} --- Resultat renvoye au modele --- {\"ventes\":{\"moyenne\":311.72,\"mediane\":315.0,\"e…",
+          "prose": "…abilité de 4,6 % : sur 100 mesures, on en attend **environ 4,6**, avec un écart-type d'environ 2,1."
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 4,
+        "cell": 44,
+        "raw": "2,1",
+        "normalized": "2,1",
+        "class": "FP-autre",
+        "cause": "ecart-type theorique binomial (p=0.046, n=100)",
+        "proof": {
+          "cell": 43,
+          "output": "--- Etape 1 : appel de analyze_dataframe --- {\"dataset\": \"mesures\"} --- Resultat renvoye au modele --- {\"ventes\":{\"moyenne\":311.72,\"mediane\":315.0,\"e…",
+          "prose": "…abilité de 4,6 % : sur 100 mesures, on en attend **environ 4,6**, avec un écart-type d'environ 2,1."
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 46,
+        "raw": "8.3",
+        "normalized": "8.3",
+        "class": "FP3",
+        "cause": "ratio 19.993/2.404 ~ 8.3 (sorties cell[45] elapsed_s cloud 2.404 et local 19.993)",
+        "proof": {
+          "cell": 45,
+          "output": "cell[45]: cloud elapsed_s=2.404 ; local elapsed_s=19.993 -> 19.993/2.404 = 8.31 ~ 8.3",
+          "prose": "| **local-mini-v2** (Qwen2.5-0.5B, CPU) | Réponse bavarde, ~8.3x plus lent que cloud (ratio structurel) |"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 51,
+        "raw": "750",
+        "normalized": "750",
+        "class": "FP-autre",
+        "cause": "borne arrondie de la plage ~750-770 encadrant les sorties cell[50] 754.59/767.51",
+        "proof": {
+          "cell": 50,
+          "output": "\"throughput_tok_per_s\": 754.59",
+          "prose": "et sur l'infra cloud (gpt-5.2) converge vers ~750-770 tok/s (valeurs live) —"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 3,
+        "cell": 54,
+        "raw": "750",
+        "normalized": "750",
+        "class": "FP-autre",
+        "cause": "borne arrondie de la plage ~750-770 (renvoi au test de batching)",
+        "proof": {
+          "cell": 50,
+          "output": "\"throughput_tok_per_s\": 754.59",
+          "prose": "se resserre en batching (voir le test de batching) où les deux convergent (~750-770 tok/s)."
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 1,
+        "cell": 26,
+        "raw": "90",
+        "normalized": "90",
+        "class": "FP3",
+        "cause": "pourcentage arrondi 0.9023 -> 90 % (cell[25] pas w = 0.9023)",
+        "proof": {
+          "cell": 25,
+          "output": "CoT [v, w, cible] : acc = 0.6694 +/- 0.0367 (pas v = 0.9995, pas w = 0.9023, 25.0 s)",
+          "prose": "Le point dur est : le second pointeur n'est appris qu'à 90 %, contre 99.95 % pour le premier. La chaîne récursive commence à perdre l'information dès la profo"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 2,
+        "cell": 26,
+        "raw": "90",
+        "normalized": "90",
+        "class": "FP3",
+        "cause": "pourcentage arrondi 0.9023 -> 90 % (cell[25] pas w = 0.9023)",
+        "proof": {
+          "cell": 25,
+          "output": "CoT [v, w, cible] : acc = 0.6694 +/- 0.0367 (pas v = 0.9995, pas w = 0.9023, 25.0 s)",
+          "prose": "Le point dur est : le second pointeur n'est appris qu'à 90 %, contre 99.95 % pour le premier. La chaîne récursive commence à perdre l'information dès la profo"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb",
+        "series": "GenAI/Texte",
+        "ordinal": 3,
+        "cell": 30,
+        "raw": "30",
+        "normalized": "30",
+        "class": "FP3",
+        "cause": "pourcentage arrondi de accuracy 0.3052 (~30 %) imprime cell[29]",
+        "proof": {
+          "cell": 29,
+          "output": "answer-only : acc = 0.3052 +/- 0.0216 (ppl 5.153, 38.1 s)",
+          "prose": "3. **Le nul est mesuré loin de la saturation** : les exactitudes tombent à 0.3052 et 0.2793, soit **2.4 fois et 2.2 fois** le hasard (0.1250), contre 5.6 fois p"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+        "series": "Complexity",
+        "ordinal": 1,
+        "cell": 22,
+        "raw": "35",
+        "normalized": "35",
+        "class": "FP3",
+        "cause": "ratio ~1059/31 ~ 34.2 arrondi 35 ('environ 35 fois son plateau'); max 31 et 1059 imprimes cell[13]",
+        "proof": {
+          "cell": 13,
+          "output": "cell[13]: 3.00 max 31 ; 4.26 max 1059 -> 1059/31 = 34.2 ~ 35",
+          "prose": "**forme**. Celle du 3-SAT a un large ventre — un pic à environ 35 fois son plateau — et redescend sans"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Rust.ipynb",
+        "series": "Complexity",
+        "ordinal": 1,
+        "cell": 7,
+        "raw": "16",
+        "normalized": "16",
+        "class": "FP-autre",
+        "cause": "borne mathematique <= 16 points du theoreme cite",
+        "proof": {
+          "cell": 6,
+          "output": "Comptage local : ceil(C(23,3) / C(13,3)) = ceil(1771 / 286) = 7. Ce comptage seul ne donne pas le degre 11. Resultat importe de Chang : C(23,13,3) = …",
+          "prose": "…une **identité somme-de-carrés** force à se répartir en groupes disjoints « équilibrés » sur ≤ 16 points. Le reste de la preuve exclut ces groupes par rigidité (le théorème 2.1 : onze blocs de taille 12 couvrant les triples de 22 points partitionnent…"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+        "series": "InformationTheory",
+        "ordinal": 1,
+        "cell": 18,
+        "raw": "50",
+        "normalized": "50",
+        "class": "FP3",
+        "cause": "difference 200 - 149.99 ~ 50 bits ('Codage independant : 200,00 bits', 'Slepian-Wolf : 149,99 bits')",
+        "proof": {
+          "cell": 17,
+          "output": "cell[17]: Codage independant : 200,00 bits ; Slepian-Wolf : 149,99 bits (~150) -> ecart 200 - 149,99 ~ 50 bits",
+          "prose": "…ie affiche , , puis contre : le décodeur conjoint ramène 2×100 bits de source à environ 150 bits. L'économie d'environ 50 bits sur les 200 du codag"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb",
+        "series": "InformationTheory",
+        "ordinal": 1,
+        "cell": 18,
+        "raw": "50",
+        "normalized": "50",
+        "class": "FP3",
+        "cause": "difference 200 - 149.99 ~ 50 bits ('Codage independant : 200.00 bits', 'Slepian-Wolf : 149.99 bits')",
+        "proof": {
+          "cell": 17,
+          "output": "Slepian-Wolf : 149.99 bits (≈ 150)",
+          "prose": "…ie affiche , , puis contre : le décodeur conjoint ramène 2×100 bits de source à environ 150 bits. L'économie d'environ 50 bits sur les 200 du codag"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 2,
+        "raw": "77",
+        "normalized": "77",
+        "class": "FP-autre",
+        "cause": "taille ~77 M parametres de FLAN-T5-small, caracteristique du modele cite",
+        "proof": {
+          "cell": 1,
+          "output": "PyTorch : 2.11.0+cpu | device : CPU Seed : 42 | threads PyTorch : 4 Modèles locaux : bi-encoder multilingue, FLAN-T5-small, cross-encoder mMARCO",
+          "prose": "modèles sont **petits par construction** — compte ~77 M de"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 2,
+        "cell": 35,
+        "raw": "2,45",
+        "normalized": "2,45",
+        "class": "FP-autre",
+        "cause": "constante mathematique sqrt(6) ~ 2.45",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": "t est gonflée d'un facteur √6 ≈ 2,45 sans information nouvelle. Le contrôle de la cellule ci-dessus"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 3,
+        "cell": 35,
+        "raw": "2,45",
+        "normalized": "2,45",
+        "class": "FP-autre",
+        "cause": "constante mathematique sqrt(6) ~ 2.45",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": "t est gonflée d'un facteur √6 ≈ 2,45 sans information nouvelle. Le contrôle de la cellule ci-dessus"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 4,
+        "cell": 35,
+        "raw": "2,45",
+        "normalized": "2,45",
+        "class": "FP-autre",
+        "cause": "constante mathematique sqrt(6) ~ 2.45",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": "t est gonflée d'un facteur √6 ≈ 2,45 sans information nouvelle. Le contrôle de la cellule ci-dessus"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 5,
+        "cell": 35,
+        "raw": "2,45",
+        "normalized": "2,45",
+        "class": "FP-autre",
+        "cause": "constante mathematique sqrt(6) ~ 2.45",
+        "proof": {
+          "cell": 34,
+          "output": "=== 5-config benchmark NDCG@5 sur catalogue musical (6 chansons, 5 utilisateurs, 1 passe deterministe) === config n mean median std_inter_users Basel…",
+          "prose": "t est gonflée d'un facteur √6 ≈ 2,45 sans information nouvelle. Le contrôle de la cellule ci-dessus"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 1,
+        "cell": 20,
+        "raw": "1090",
+        "normalized": "1090",
+        "class": "FP-autre",
+        "cause": "jetons du run precedent OpenRouter cites pour comparaison (explicitement 'run precedent'); sortie courante 73 jetons",
+        "proof": {
+          "cell": 19,
+          "output": "Usage : {\"prompt_tokens\": 14, \"completion_tokens\": 59, \"total_tokens\": 73}",
+          "prose": "raisonnement. La comparaison avec le secours OpenRouter du run précédent (~1090 / ~540"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 2,
+        "cell": 20,
+        "raw": "1090",
+        "normalized": "1090",
+        "class": "FP-autre",
+        "cause": "jetons du run precedent OpenRouter cites pour comparaison (explicitement 'run precedent'); sortie courante 73 jetons",
+        "proof": {
+          "cell": 19,
+          "output": "Usage : {\"prompt_tokens\": 14, \"completion_tokens\": 59, \"total_tokens\": 73}",
+          "prose": "raisonnement. La comparaison avec le secours OpenRouter du run précédent (~1090 / ~540"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 3,
+        "cell": 20,
+        "raw": "1090",
+        "normalized": "1090",
+        "class": "FP-autre",
+        "cause": "jetons du run precedent OpenRouter cites pour comparaison (explicitement 'run precedent'); sortie courante 73 jetons",
+        "proof": {
+          "cell": 19,
+          "output": "Usage : {\"prompt_tokens\": 14, \"completion_tokens\": 59, \"total_tokens\": 73}",
+          "prose": "raisonnement. La comparaison avec le secours OpenRouter du run précédent (~1090 / ~540"
+        }
+      },
+      {
+        "detector": "stale",
+        "notebook": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb",
+        "series": "RAG",
+        "ordinal": 4,
+        "cell": 20,
+        "raw": "1090",
+        "normalized": "1090",
+        "class": "FP-autre",
+        "cause": "jetons du run precedent OpenRouter cites pour comparaison (explicitement 'run precedent'); sortie courante 73 jetons",
+        "proof": {
+          "cell": 19,
+          "output": "Usage : {\"prompt_tokens\": 14, \"completion_tokens\": 59, \"total_tokens\": 73}",
+          "prose": "raisonnement. La comparaison avec le secours OpenRouter du run précédent (~1090 / ~540"
+        }
+      }
+    ],
+    "aggregates": {
+      "by_detector": {
+        "markdown": {
+          "findings_total": 99,
+          "fp_total": 99,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 99,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "stale": {
+          "findings_total": 24,
+          "fp_total": 24,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 24,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        }
+      },
+      "by_family": {
+        "GameTheory": {
+          "findings_total": 20,
+          "fp_total": 20,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 20,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "GenAI/Texte": {
+          "findings_total": 28,
+          "fp_total": 28,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 28,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "Complexity": {
+          "findings_total": 15,
+          "fp_total": 15,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 15,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "InformationTheory": {
+          "findings_total": 3,
+          "fp_total": 3,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 3,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "Physique": {
+          "findings_total": 9,
+          "fp_total": 9,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 9,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "Lean": {
+          "findings_total": 7,
+          "fp_total": 7,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 7,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "RAG": {
+          "findings_total": 31,
+          "fp_total": 31,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 31,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        },
+        "ML": {
+          "findings_total": 10,
+          "fp_total": 10,
+          "vp": 0,
+          "indetermine": 0,
+          "denominateur_principal": 10,
+          "taux_fp_principal": 1.0,
+          "taux_fp_pessimiste": 1.0
+        }
+      }
+    }
+  },
+  "summary": {
+    "sample_size": 63,
+    "sample_families": {
+      "GameTheory": 8,
+      "GenAI/Texte": 8,
+      "Complexity": 8,
+      "InformationTheory": 7,
+      "Physique": 8,
+      "Lean": 8,
+      "RAG": 8,
+      "ML": 8
+    },
+    "notebooks_with_findings": 37,
+    "findings_total": 123,
+    "findings_markdown": 99,
+    "findings_stale": 24,
+    "derived_claims_exclus": 5,
+    "relational_claims": 0,
+    "detector_errors": 0,
+    "indetermines": 0,
+    "taux_fp_definition": "FP/(FP+VP), indetermines exclus ; variante pessimiste : (FP+indetermines)/(FP+VP+indetermines)",
+    "overall": {
+      "findings_total": 123,
+      "fp_total": 123,
+      "vp": 0,
+      "indetermine": 0,
+      "denominateur_principal": 123,
+      "taux_fp_principal": 1.0,
+      "taux_fp_pessimiste": 1.0
+    },
+    "by_detector": {
+      "markdown": {
+        "findings_total": 99,
+        "fp_total": 99,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 99,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "stale": {
+        "findings_total": 24,
+        "fp_total": 24,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 24,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      }
+    },
+    "by_family": {
+      "GameTheory": {
+        "findings_total": 20,
+        "fp_total": 20,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 20,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "GenAI/Texte": {
+        "findings_total": 28,
+        "fp_total": 28,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 28,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "Complexity": {
+        "findings_total": 15,
+        "fp_total": 15,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 15,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "InformationTheory": {
+        "findings_total": 3,
+        "fp_total": 3,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 3,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "Physique": {
+        "findings_total": 9,
+        "fp_total": 9,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 9,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "Lean": {
+        "findings_total": 7,
+        "fp_total": 7,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 7,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "RAG": {
+        "findings_total": 31,
+        "fp_total": 31,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 31,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      },
+      "ML": {
+        "findings_total": 10,
+        "fp_total": 10,
+        "vp": 0,
+        "indetermine": 0,
+        "denominateur_principal": 10,
+        "taux_fp_principal": 1.0,
+        "taux_fp_pessimiste": 1.0
+      }
+    },
+    "markdown_families_signalees": {
+      "MyIA.AI.Notebooks/GameTheory/Dynamics": 2,
+      "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb": 2,
+      "MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb": 2,
+      "MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb": 11,
+      "MyIA.AI.Notebooks/GameTheory/Metajeux": 2,
+      "MyIA.AI.Notebooks/GenAI/Texte": 18,
+      "MyIA.AI.Notebooks/SciencesCalcul/Informatique": 14,
+      "MyIA.AI.Notebooks/SciencesCalcul/Physique": 9,
+      "MyIA.AI.Notebooks/SymbolicAI/Lean": 7,
+      "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique": 22,
+      "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement": 7,
+      "MyIA.AI.Notebooks/ML/DataScienceWithAgents": 2,
+      "MyIA.AI.Notebooks/ML/ML.Net": 1
+    },
+    "criterion_33843": {
+      "point_1_retrait_stale_des_pr": {
+        "etat": "FAIT",
+        "preuve": "grep check_stale_claims .github/workflows : plus aucune etape de PR (seuls les commentaires explicatifs des lignes 25 et 30 subsistent) ; scripts/ci/fast_lane_registry.d/tranche33.yaml : aucune occurrence. PR #33879 (merge eb807e0c7c)."
+      },
+      "point_2_les_11_vp_ne_sont_plus_signales": {
+        "etat": "FAIT",
+        "preuve": "Recherche des 11 VP de l'artefact du 2026-12-22 dans la mesure du 2026-12-23 : 0 correspondance (RAG-05b cellules 14/37/40/53, RAG-09 cellules 24/34). Prose corrigee par PR #33883 (merge 6d0c75d3d0)."
+      },
+      "point_3_taux_fp_markdown_inferieur_a_94_1_pourcent": {
+        "etat": "FAIT",
+        "mesure_avant_correction_des_carnets": {
+          "taux_fp_principal": 0.9009,
+          "findings_markdown": 111,
+          "fp": 100,
+          "vp": 11,
+          "contexte": "etat d'avant la PR #33883 (carnets d'origine de l'artefact) : les 11 VP sont encore detectes, le taux de faux positifs de l'organe markdown tombe de 0,9411 a 0,9009 (PR #33874, merge 325c18e3a4)."
+        },
+        "mesure_sur_main_apres_correction": {
+          "taux_fp_principal": 1.0,
+          "findings_markdown": 99,
+          "fp": 99,
+          "vp": 0,
+          "commentaire": "Le taux monte a 1,0 parce que les 11 vrais positifs ont ete corriges : il ne reste que des faux positifs. Les 11 signalements nouveaux (GameTheory-13g) sont des faux positifs, classes a la main avec preuve."
+        }
+      }
+    }
+  }
+}

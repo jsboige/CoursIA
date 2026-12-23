@@ -1016,8 +1016,8 @@ def delta_findings(
 # numeriques. La notation scientifique (`2.22e-16`) et les metriques (`0.4014`)
 # ne sont pas des versions : exiger trois composantes les ecarte, la ou un
 # motif plus permissif les aurait confondues avec des versions -- cas mesure
-# sur `3.2-Optimisateurs.ipynb` (`ecart max apres 1 pas NumPy vs torch =
-# 2.22e-16`) et `3.3-Regularisation.ipynb` (`numpy=0.4014 | torch=0.4007`).
+# sur `DL-02-Optimisateurs-Python.ipynb` (`ecart max apres 1 pas NumPy vs torch =
+# 2.22e-16`) et `DL-03-Regularisation-Python.ipynb` (`numpy=0.4014 | torch=0.4007`).
 _OBSERVED_VERSION = r"(\d+\.\d+\.\d+(?:\.\d+)*(?:\+[0-9A-Za-z][0-9A-Za-z.+-]*)?)"
 
 
