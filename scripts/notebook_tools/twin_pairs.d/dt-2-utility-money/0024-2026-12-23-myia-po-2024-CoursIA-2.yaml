@@ -1,9 +1,0 @@
-date: '2026-12-23'
-by: myia-po-2024:CoursIA-2
-python_sha: d7a78eb183d269b9c3bd43e6e10acacc91bfd8ad
-csharp_sha: f3951bf32fa482c086ac8d466fc6e06eef8e275f
-content_python_sha: 5b6c4cba8b30ebf38e7708adddf98029bc7e621b98e506197bfd9d00609e2098
-content_csharp_sha: 94ac089cb3c79e69a6eb64d1da57d40906388a8a6ae034723acbdf063c4eae23
-reason: 'Regroupement #33951 : titre Exemple guide repositionne avant la cellule de
-  demonstration (markdown seul, organe G7 vert)'
-audit_kind: manual

@@ -1,9 +1,0 @@
-date: '2026-12-23'
-by: myia-po-2024:CoursIA-2
-python_sha: 9971dd8cadaa419392e38ef364ed678f50297559
-csharp_sha: 5d41d87bdae8ee4f0faecf0eb56e9a70195a34c1
-content_python_sha: d67df37f1a9b508529d928787dd4c92999790e724dc2f82e9f800bed88b92816
-content_csharp_sha: 42d5707052da3c5cfdfbb7ec6848e19aa8676f20394cc8c444361ed90e1bbe94
-reason: 'Absorption de #33962 dans #33951 : titre Exemple guide repositionne avant
-  la cellule de demonstration (markdown seul, organe G7 vert)'
-audit_kind: manual
