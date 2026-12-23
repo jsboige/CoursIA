@@ -18,7 +18,7 @@ Pas de capstone au niveau de la sous-série : chaque carnet est autonome et se t
 
 | # | Carnet | Contenu | Durée |
 |---|---|---|---|
-| 19 | [Intégrales complexes et résidus](ANALYSE-19-Integrales-Complexes-Residus-Python.ipynb) | Le théorème des résidus et son calcul symbolique avec SymPy ; le témoin du cercle unité où le trapèze périodique à 64 points donne 2,108 (pôle 0,99) et −1,122 (pôle 1,01) au lieu de 1 et 0, la formule exacte $\frac{1}{1-a^N}$ et l'erreur sous $2\times10^{-9}$ à 2 048 points ; $a=1$ rejeté ; les intégrales réelles par résidus ($\int_0^{2\pi}\frac{d\theta}{5+4\cos\theta}=\frac{2\pi}{3}$, $\int_{-\infty}^{\infty}\frac{dx}{1+x^2}=\pi$) ; le principe de l'argument mesuré sur $z^3-1$ ; 3 exercices. Prérequis : nombres complexes, séries de Laurent. Outil : Python 3, `sympy`, `mpmath`. | 60 min |
+| 19 | [Intégrales complexes et résidus](ANALYSE-19-Integrales-Complexes-Residus-Python.ipynb) | Le théorème des résidus et son calcul symbolique avec SymPy ; le témoin du cercle unité où le trapèze périodique à 64 points donne 2,108 (pôle 0,99) et −1,123 (pôle 1,01) au lieu de 1 et 0, la formule exacte $\frac{1}{1-a^N}$ et l'erreur sous $2\times10^{-9}$ à 2 048 points ; $a=1$ rejeté ; les intégrales réelles par résidus ($\int_0^{2\pi}\frac{d\theta}{5+4\cos\theta}=\frac{2\pi}{3}$, $\int_{-\infty}^{\infty}\frac{dx}{1+x^2}=\pi$) ; le principe de l'argument mesuré sur $z^3-1$ ; 3 exercices. Prérequis : nombres complexes, séries de Laurent. Outil : Python 3, `sympy`, `mpmath`. | 60 min |
 
 ## Suite de la sous-série
 
