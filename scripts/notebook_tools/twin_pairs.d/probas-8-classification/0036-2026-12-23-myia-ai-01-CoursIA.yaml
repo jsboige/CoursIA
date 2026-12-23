@@ -1,10 +1,11 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
 python_sha: e392801ecc5f982b2e269a09000b75991b8e2706
 csharp_sha: bfd7853160ab96ef5c2c4082dfe0c9a046f40414
 content_python_sha: 177674405355a38d79bc6673161bd9296b7dbe11c8a8f279b891e357254f46d4
 content_csharp_sha: 297fafc4d40d340e0080ba53e46c682e9c2df32f1df8b016493eaca34a26bf1b
 reason: Les deux cotes disent que les bins extremes sont les plus peuples et qu'un
   ecart sur un seul bin ne porte pas de conclusion forte. Les effectifs different,
-  car chaque moteur simule ses propres donnees.
+  car chaque moteur simule ses propres donnees. Attestation refaite apres fusion de
+  main, sur les deux carnets fusionnes.
 audit_kind: manual

@@ -1,5 +1,5 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
 python_sha: f4a854096b46f725a4ae9adf7e0745225e733592
 csharp_sha: adf61c6b841e3fbcbff7bbc63c0756a3f0a91c99
 content_python_sha: 17e1d9fec77f31ed70f446c882d659bb08e259b0aa732346bfb644d118004976
@@ -8,5 +8,6 @@ reason: Corrections cote PyMC (etiquettes moyennees sans tri, conjugaison jointe
   role de la troncature, fourchette de probabilite) ; le carnet C# aligne deja les
   etiquettes entre VMP et EP et n annonce pas de posterieur joint analytique. Memes
   priors independants sur moyenne et precision, inference par messages d un cote et
-  NUTS de l autre, donnees et nombres propres a chaque exemple.
+  NUTS de l autre, donnees et nombres propres a chaque exemple. Attestation refaite
+  apres fusion de main, sur les deux carnets fusionnes.
 audit_kind: manual

@@ -1,5 +1,5 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
 python_sha: c9c69c63711e8e85ee8ff78f60009a867091ba66
 csharp_sha: b56c1b96b107bbe74f77c02a8f26761cc8736e46
 content_python_sha: c0b4905eaa391766b829648556232430428b3e395fc7d33e49ec2e32967c633f
@@ -8,4 +8,5 @@ reason: Corrections cote PyMC (definition de l AUC par paires, slip et guess dom
   par le prior du modele 1PL, noms de fonctions ArviZ) ; le carnet C# ne donne pas
   la definition par paires, n utilise pas ArviZ et presente ses priors informatifs
   comme une regularisation. Memes notions de capacite, difficulte, slip et guess.
+  Attestation refaite apres fusion de main, sur les deux carnets fusionnes.
 audit_kind: manual

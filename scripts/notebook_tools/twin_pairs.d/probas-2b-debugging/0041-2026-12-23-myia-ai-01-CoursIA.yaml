@@ -1,5 +1,5 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
 python_sha: b84bafdf1a1879948bcfb53e165cc3c428d580e4
 csharp_sha: ad748c13213bc0b2c949b5f076bd9b5ae35b0fdb
 content_python_sha: 4907aba4fe427777212563f0ec351a6b3b9fa2d6c938f307eb38fe6fc1cc1eae
@@ -7,5 +7,6 @@ content_csharp_sha: 17af2de81c8dca11353c4da14951ac7a45316df426eda04b55aeda647c89
 reason: Corrections cote PyMC (exemple des huit ecoles en entonnoir, divergences NUTS,
   modele de l exercice final, argument draws) ; le carnet C# debogue avec EP et VMP,
   son modele hierarchique sert au graphe de facteurs et son exercice 3 contient deja
-  le modele a trois erreurs.
+  le modele a trois erreurs. Attestation refaite apres fusion de main, sur les deux
+  carnets fusionnes.
 audit_kind: manual

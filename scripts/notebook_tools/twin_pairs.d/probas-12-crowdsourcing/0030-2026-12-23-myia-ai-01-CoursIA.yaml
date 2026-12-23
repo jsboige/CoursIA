@@ -1,5 +1,5 @@
-date: '2026-12-22'
-by: claude-cloud:hors-flotte
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
 python_sha: 18189ba85ad3f811e43bb5f6712870e024bc89cf
 csharp_sha: 9bb5b00441179e08120899c0f3f3222715be92c9
 content_python_sha: 9ab1d57df08e69a34c4efd0f6a152cc1eb8e269149d90c46a5a45e0937ffa6b3
@@ -7,5 +7,5 @@ content_csharp_sha: 0d6ede1fbabc271d1fa0b3a396abd1f37278b9215499fba49e6a3d151aa0
 reason: Les deux cotes disent que l'entropie des votes mesure le desaccord des annotateurs
   et non l'incertitude du modele. PyMC calcule l'entropie posterieure ; Infer en cite
   les valeurs sans les recalculer. Les corrections sur W4 et le HDI a 94 % sont propres
-  a PyMC.
+  a PyMC. Attestation refaite apres fusion de main, sur les deux carnets fusionnes.
 audit_kind: manual
