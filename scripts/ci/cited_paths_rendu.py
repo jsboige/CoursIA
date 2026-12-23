@@ -22,6 +22,11 @@ def formater(resultat: Any, nouveaux: list[Any], attendus: int | None) -> str:
         f"jetons cites : {resultat.occurrences} occurrences dans "
         f"{resultat.fichiers} fichiers",
     ]
+    if resultat.preselection:
+        p = resultat.preselection
+        lignes.append(f"preselection : {p['noms']} noms retires cherches en une lecture, "
+                      f"dont {p['sans_suffixe']} sans extension par git grep ; "
+                      f"{p['hors_alphabet']} hors alphabet, non cherches")
     if resultat.excuses:
         detail = ", ".join(f"{nom}={n}" for nom, n in sorted(resultat.excuses.items()))
         lignes.append(f"exclus par famille : {detail}")
