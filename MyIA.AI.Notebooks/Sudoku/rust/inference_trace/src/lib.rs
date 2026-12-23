@@ -1,7 +1,8 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
-//! Ce module couvre les singles et les paires nues et cachées : les autres règles,
-//! le rejeu de trace et l'oracle de solution unique restent à implémenter.
+//! Ce module couvre les singles, les tuples nus jusqu'à quatre valeurs, la paire
+//! cachée, le pointing pair et le X-Wing. Les autres règles, le rejeu de trace et
+//! l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;
 
@@ -163,6 +164,81 @@ impl State {
                             grid_after,
                         });
                     }
+                }
+            }
+        }
+        None
+    }
+
+    /// Élimine les candidats d'un triplet nu.
+    pub fn naked_triple(&mut self) -> Option<Step> {
+        self.naked_tuple(3, "naked_triple")
+    }
+
+    /// Élimine les candidats d'un quadruplet nu.
+    pub fn naked_quad(&mut self) -> Option<Step> {
+        self.naked_tuple(4, "naked_quad")
+    }
+
+    fn naked_tuple(&mut self, n: usize, rule: &'static str) -> Option<Step> {
+        for unit in 0..27 {
+            let empty: Vec<_> = (0..9)
+                .map(|i| unit_cell(unit, i))
+                .filter(|&(r, c)| self.grid[r][c] == 0)
+                .collect();
+            let eligible: Vec<_> = empty
+                .iter()
+                .copied()
+                .filter(|&(r, c)| {
+                    let mask = self.candidates[r][c];
+                    mask & ALL == mask && (2..=n as u32).contains(&mask.count_ones())
+                })
+                .collect();
+            if eligible.len() < n {
+                continue;
+            }
+            let mut indices: Vec<usize> = (0..n).collect();
+            loop {
+                let selected: Vec<_> = indices.iter().map(|&i| eligible[i]).collect();
+                let mask = selected
+                    .iter()
+                    .fold(0, |acc, &(r, c)| acc | self.candidates[r][c]);
+                if mask.count_ones() == n as u32 {
+                    let mut eliminations = Vec::new();
+                    for &(r, c) in &empty {
+                        if selected.contains(&(r, c)) {
+                            continue;
+                        }
+                        for value in 1..=9 {
+                            let bit = 1 << value;
+                            if mask & bit != 0 && self.candidates[r][c] & bit != 0 {
+                                self.candidates[r][c] &= !bit;
+                                eliminations.push((r, c, value));
+                            }
+                        }
+                    }
+                    if !eliminations.is_empty() {
+                        return Some(Step {
+                            index: 0,
+                            rule,
+                            premises: format!("cases {selected:?}, tuple nu d'ordre {n}"),
+                            placements: Vec::new(),
+                            eliminations,
+                            grid_after: self
+                                .grid
+                                .iter()
+                                .flatten()
+                                .map(|v| char::from(b'0' + *v))
+                                .collect(),
+                        });
+                    }
+                }
+                let Some(pos) = (0..n).rev().find(|&i| indices[i] < eligible.len() - n + i) else {
+                    break;
+                };
+                indices[pos] += 1;
+                for i in pos + 1..n {
+                    indices[i] = indices[i - 1] + 1;
                 }
             }
         }

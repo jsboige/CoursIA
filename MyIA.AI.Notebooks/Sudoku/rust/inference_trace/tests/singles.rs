@@ -228,6 +228,87 @@ fn x_wing_sans_motif_ne_change_rien() {
     assert_eq!(state, before);
 }
 
+fn mask(values: &[u8]) -> u16 {
+    values.iter().fold(0, |acc, &v| acc | (1 << v))
+}
+
+#[test]
+fn triplet_nu_elimine_son_union() {
+    let mut state = empty();
+    state.candidates[0][0] = mask(&[1, 2, 3]);
+    state.candidates[0][1] = mask(&[1, 2]);
+    state.candidates[0][2] = mask(&[2, 3]);
+    state.candidates[0][4] = mask(&[1, 9]);
+    let step = state.naked_triple().expect("triplet attendu");
+    assert_eq!(step.rule, "naked_triple");
+    assert!(step.eliminations.contains(&(0, 4, 1)));
+    assert!(!step.eliminations.contains(&(0, 4, 9)));
+    assert_eq!(state.candidates[0][4], mask(&[9]));
+}
+
+#[test]
+fn triplet_nu_union_trop_grande_ne_change_rien() {
+    let mut state = empty();
+    state.candidates[0][0] = mask(&[1, 2, 3]);
+    state.candidates[0][1] = mask(&[1, 2]);
+    state.candidates[0][2] = mask(&[3, 4]);
+    let before = state.clone();
+    assert_eq!(state.naked_triple(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn quadruplet_nu_elimine_son_union() {
+    let mut state = empty();
+    state.candidates[0][0] = mask(&[1, 2, 3, 4]);
+    state.candidates[0][1] = mask(&[1, 2]);
+    state.candidates[0][2] = mask(&[3, 4]);
+    state.candidates[0][3] = mask(&[2, 3]);
+    state.candidates[0][5] = mask(&[4, 9]);
+    let step = state.naked_quad().expect("quadruplet attendu");
+    assert_eq!(step.rule, "naked_quad");
+    assert!(step.eliminations.contains(&(0, 5, 4)));
+    assert_eq!(state.candidates[0][5], mask(&[9]));
+}
+
+#[test]
+fn quadruplet_nu_union_trop_grande_ne_change_rien() {
+    let mut state = empty();
+    state.candidates[0][0] = mask(&[1, 2, 3, 4]);
+    state.candidates[0][1] = mask(&[1, 2]);
+    state.candidates[0][2] = mask(&[3, 4]);
+    state.candidates[0][3] = mask(&[2, 5]);
+    state.candidates[0][5] = mask(&[4, 9]);
+    let before = state.clone();
+    assert_eq!(state.naked_quad(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn triplet_nu_colonne_preserve_les_autres_unites() {
+    let mut state = empty();
+    state.candidates[0][0] = mask(&[1, 2, 3]);
+    state.candidates[1][0] = mask(&[1, 2]);
+    state.candidates[3][0] = mask(&[2, 3]);
+    let step = state.naked_triple().expect("triplet en colonne attendu");
+    assert!(step.eliminations.contains(&(4, 0, 1)));
+    assert!(!step.eliminations.contains(&(4, 1, 1)));
+    assert_eq!(state.candidates[4][1] & (1 << 1), 1 << 1);
+}
+
+#[test]
+fn triplet_nu_exclut_les_singles_de_la_combinaison() {
+    let mut state = empty();
+    state.candidates[0][0] = mask(&[5]);
+    state.candidates[0][1] = mask(&[1, 2, 3]);
+    state.candidates[0][2] = mask(&[1, 2]);
+    state.candidates[0][3] = mask(&[2, 3]);
+    state.candidates[0][4] = mask(&[1, 9]);
+    let step = state.naked_triple().expect("triplet attendu");
+    assert!(step.eliminations.contains(&(0, 4, 1)));
+    assert_eq!(state.candidates[0][0], mask(&[5]));
+}
+
 #[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
