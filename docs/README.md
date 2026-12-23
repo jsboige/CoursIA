@@ -590,6 +590,7 @@ Lane des comptes rendus et audits **datés** : un transient y naît, s'y conserv
 | Fichier | Description |
 |---------|-------------|
 | [transients/README.md](transients/README.md) | Convention de la lane : nom daté `<YYYY-MM-DD>-<slug>.md`, en-tête gelé `> RAPPORT — <date> — <périmètre> — figé`, règle « née ici, sort par distillation », **critère de sortie de `docs/archive/`** (trois voies + interdiction d'entrée des rapports datés neufs, organe `--base`), périmètre et hors-périmètre. Lane **vide à dessein** à l'ouverture : la re-vérification des fichiers listés par #14623 a mesuré que la majorité n'est pas transiente |
+| [transients/2026-12-22-resorption-archive-lot-a.md](transients/2026-12-22-resorption-archive-lot-a.md) | Résorption de `docs/archive/`, lot A (procédures et catalogues d'infrastructure) : `submodule-lfs-bypass.md` distillé au § 6 de `reference/submodule-maintenance-detail.md`, `po2026-local-build-troubleshooting.md` absorbé par `scripts/lean/po2026_recover_build.py` (3 référents périmés recâblés, baseline régénérée), `H7_P2_DOCKER_ERROR_CATALOG.md` et `REVERSE_PROXY_CIRCUIT.md` morts (mesures datées dépassées) ; aucune suppression dans l'archive. Chantier #14623. |
 
 ## Archive (docs/archive/)
 
