@@ -3,7 +3,7 @@
 # SETUP ENVIRONNEMENT NOTEBOOKS - CoursIA
 # =============================================================================
 # Description: Script de configuration et réparation automatique de l'environnement
-# Usage: .\scripts\setup_environment.ps1 [-AutoFix] [-InstallOptional]
+# Usage: .\scripts\environment\setup_environment.ps1 [-AutoFix] [-InstallOptional] [-Force] [-Resume]
 # =============================================================================
 
 param(
@@ -45,6 +45,27 @@ function Write-Action {
     param($Action, $Status = "INFO") 
     $Color = switch($Status) { "SUCCESS" {"Green"} "WARNING" {"Yellow"} "ERROR" {"Red"} default {"Cyan"} }
     Write-Host "[$Status] $Action" -ForegroundColor $Color
+}
+
+# Affiche la cause d'un échec : la dernière ligne d'erreur, sans le journal entier.
+function Write-Cause {
+    param($Output)
+    $lines = @($Output | ForEach-Object { "$_" } | Where-Object { $_.Trim() })
+    $cause = $lines | Where-Object { $_ -match '^(error|erreur)|: error' } | Select-Object -Last 1
+    if (-not $cause) { $cause = $lines | Select-Object -Last 1 }
+    if ($cause) { Write-Host "    cause : $cause" -ForegroundColor Gray }
+}
+
+# Un outil .NET global installé à l'instant reste introuvable tant que son
+# répertoire n'est pas dans le PATH de la session.
+function Use-DotNetToolsDirectory {
+    $base = if ($env:DOTNET_CLI_HOME) { $env:DOTNET_CLI_HOME } else { $HOME }
+    $toolsDir = Join-Path (Join-Path $base ".dotnet") "tools"
+    $separator = [System.IO.Path]::PathSeparator
+    if ((Test-Path $toolsDir) -and (($env:PATH -split $separator) -notcontains $toolsDir)) {
+        $env:PATH = "$env:PATH$separator$toolsDir"
+        Write-Action "$toolsDir absent du PATH : ajouté pour cette exécution, à rendre permanent" "WARNING"
+    }
 }
 
 function Test-Administrator {
@@ -93,13 +114,14 @@ function Setup-DotNetNuGet {
         Write-Action "Configuration des sources NuGet..." "INFO"
         $nugetSources = dotnet nuget list source 2>$null
         if (-not ($nugetSources -match "nuget.org")) {
-            dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org 2>&1 | Out-Null
+            $output = dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org 2>&1
             if ($LASTEXITCODE -eq 0) {
                 Write-Action "Source NuGet ajoutée avec succès" "SUCCESS"
                 Save-Checkpoint "dotnet_nuget_config"
                 return $true
             } else {
                 Write-Action "Échec de la configuration NuGet" "ERROR"
+                Write-Cause $output
                 return $false
             }
         } else {
@@ -140,13 +162,14 @@ function Install-PythonKernel {
     
     try {
         Write-Action "Installation du kernel Python..." "INFO"
-        python -m ipykernel install --user 2>&1 | Out-Null
+        $output = python -m ipykernel install --user 2>&1
         if ($LASTEXITCODE -eq 0) {
             Write-Action "Kernel Python installé avec succès" "SUCCESS"
             Save-Checkpoint "python_kernel_install"
             return $true
         } else {
             Write-Action "Échec de l'installation du kernel Python" "ERROR"
+            Write-Cause $output
             return $false
         }
     } catch {
@@ -166,13 +189,14 @@ function Install-DotNetKernels {
         }
         
         Write-Action "Installation des kernels .NET Interactive..." "INFO"
-        dotnet interactive jupyter install 2>&1 | Out-Null
+        $output = dotnet interactive jupyter install 2>&1
         if ($LASTEXITCODE -eq 0) {
             Write-Action "Kernels .NET installés avec succès" "SUCCESS"
             Save-Checkpoint "dotnet_kernel_install"
             return $true
         } else {
             Write-Action "Échec de l'installation des kernels .NET" "ERROR"
+            Write-Cause $output
             return $false
         }
     } catch {
@@ -192,6 +216,7 @@ function Install-PipPackage {
             return $true
         } else {
             Write-Action "Échec de l'installation de $PackageName" $(if($Optional){"WARNING"}else{"ERROR"})
+            Write-Cause $result
             return $false
         }
     } catch {
@@ -380,6 +405,7 @@ Write-Section "CONFIGURATION .NET INTERACTIVE"
 
 # Installation .NET Interactive avec checkpoint
 if ($AutoFix) {
+    Use-DotNetToolsDirectory
     if (-not (Skip-If-Done "dotnet_interactive_install" ".NET Interactive")) {
         try {
             $dotnetVersion = dotnet --version 2>$null
@@ -392,12 +418,18 @@ if ($AutoFix) {
                 Save-Checkpoint "dotnet_interactive_install"
             } else {
                 Write-Action "Installation de .NET Interactive..." "INFO"
-                dotnet tool install -g Microsoft.dotnet-interactive --version 1.0.712001 2>&1 | Out-Null
+                $output = dotnet tool install -g Microsoft.dotnet-interactive --version 1.0.712001 2>&1
                 if ($LASTEXITCODE -eq 0) {
                     Write-Action ".NET Interactive installé avec succès" "SUCCESS"
                     Save-Checkpoint "dotnet_interactive_install"
+                    Use-DotNetToolsDirectory
                 } else {
                     Write-Action "Échec de l'installation .NET Interactive" "ERROR"
+                    Write-Cause $output
+                    $sdks = @(dotnet --list-sdks 2>$null | ForEach-Object { $_.Split(' ')[0] })
+                    if (-not ($sdks -match '^[1-9][0-9]\.')) {
+                        Write-Host "    cette version demande le SDK .NET 10 ; installés : $($sdks -join ' ')" -ForegroundColor Gray
+                    }
                 }
             }
         } catch {
@@ -493,16 +525,16 @@ if ($FailedRequired.Count -gt 0) {
     }
     
     Write-Host "`nCOMMANDE DE RÉCUPÉRATION:" -ForegroundColor Yellow
-    Write-Host "  python -m pip install " + ($FailedRequired -join " ") -ForegroundColor Gray
+    Write-Host "  python -m pip install $($FailedRequired -join ' ')" -ForegroundColor Gray
 }
 
 # Recommandations finales
 Write-Host "`nRECOMMANDATIONS:" -ForegroundColor Cyan
 if ($SuccessRate -lt 90) {
-    Write-Host "  1. Réexécuter: .\scripts\setup_environment.ps1 -AutoFix -Force" -ForegroundColor Gray
+    Write-Host "  1. Réexécuter: .\scripts\environment\setup_environment.ps1 -AutoFix -Force" -ForegroundColor Gray
 }
-Write-Host "  2. Tester l'environnement: .\scripts\audit_environment.ps1" -ForegroundColor Gray
-Write-Host "  3. Pour les packages optionnels: .\scripts\setup_environment.ps1 -InstallOptional" -ForegroundColor Gray
+Write-Host "  2. Tester l'environnement: .\scripts\environment\audit_environment.ps1" -ForegroundColor Gray
+Write-Host "  3. Pour les packages optionnels: .\scripts\environment\setup_environment.ps1 -InstallOptional" -ForegroundColor Gray
 
 # Log final
 $LogContent = @"

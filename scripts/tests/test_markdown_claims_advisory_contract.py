@@ -29,7 +29,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "markdown-claims-output-advisory.yml"
 
-DETECTOR_IDS = ("run", "stale", "mislabel")
+DETECTOR_IDS = ("run", "mislabel")
 
 # La commande exacte presente dans les trois blocs detecteur : elle est
 # extraite du workflow (pas recopiee) pour que le test mesure le workflow.

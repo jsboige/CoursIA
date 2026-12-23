@@ -32,8 +32,8 @@
 # point 1 de #27098 : declaree ici, pas reimplementee.
 - name: "ML 2.6 Clustering (KMeans) et ACP"
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb
-  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA-Rust.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb
   measures:
     - id: banniere_configuration
       description: "Bannière de configuration du carnet (identique des deux côtés)"

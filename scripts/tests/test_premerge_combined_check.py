@@ -6,6 +6,7 @@ deux changements verts chacun de leur cote, rouges une fois fusionnes.
 """
 
 import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -24,6 +25,12 @@ BASE = "b" * 40
 HEAD = "h" * 40
 TREE = "a" * 40
 MERGE = "c" * 40
+
+
+@pytest.fixture(autouse=True)
+def _sans_porte_memoire(tmp_path, monkeypatch):
+    """Les tests ne lisent jamais la vraie porte memoire de la machine."""
+    monkeypatch.setattr(pc, "MEMORY_GATE", tmp_path / "porte-absente.json")
 
 
 class FakeRunner:
@@ -435,3 +442,53 @@ def test_le_nombre_de_workers_par_defaut_est_borne_par_la_machine(monkeypatch):
     assert pc._default_workers() == 4
     monkeypatch.setattr(pc.os, "cpu_count", lambda: None)
     assert pc._default_workers() == 4
+
+
+# ---------------------------------------------------------------------------
+# Porte memoire de la machine (22/12/2026) : une passe a lance huit processus
+# pytest pendant un lot local, et la memoire libre est descendue a 13,25 Go.
+
+
+def _porte(tmp_path, monkeypatch, **champs):
+    chemin = tmp_path / "porte.json"
+    etat = {"level": "ORANGE", "availableGB": 25.0, "staleAfterMinutes": 15}
+    chemin.write_text(json.dumps({**etat, **champs}), encoding="utf-8")
+    monkeypatch.setattr(pc, "MEMORY_GATE", chemin)
+    return chemin
+
+
+def test_sous_le_plancher_memoire_rien_n_est_lance(tmp_path, monkeypatch):
+    _porte(tmp_path, monkeypatch, availableGB=15.4)
+    runner = FakeRunner()
+    v = _check(runner, tmp_path, pr=42)
+    assert v.verdict == "UNREADABLE" and v.exit_code == 2
+    assert v.reason == "memoire-15.4Go-sous-19"
+    assert runner.calls == []
+
+
+def test_au_dessus_du_plancher_la_porte_orange_borne_les_workers(
+        tmp_path, monkeypatch):
+    _porte(tmp_path, monkeypatch, availableGB=19.0)
+    wt = _worktree_with(tmp_path, "t/test_a.py")
+    v = pc.check(FakeRunner(), tmp_path, base="base", head="head", worktree=wt,
+                 tests=("t/test_a.py",), workers=8, timeout_s=5)
+    assert v.verdict == "GREEN" and v.workers == pc.WORKERS_SOUS_TENSION
+
+
+def test_la_porte_verte_ne_borne_rien(tmp_path, monkeypatch):
+    _porte(tmp_path, monkeypatch, level="VERT", availableGB=60.0)
+    assert pc.memory_bound() == (None, None)
+
+
+def test_une_porte_perimee_ou_illisible_laisse_jouer_au_plafond_bas(
+        tmp_path, monkeypatch):
+    chemin = _porte(tmp_path, monkeypatch, availableGB=5.0)
+    age = chemin.stat().st_mtime + 16 * 60
+    assert pc.memory_bound(now=age) == (None, pc.WORKERS_SOUS_TENSION)
+    chemin.write_text("{", encoding="utf-8")
+    assert pc.memory_bound() == (None, pc.WORKERS_SOUS_TENSION)
+
+
+def test_un_mode_sequentiel_reste_sequentiel(tmp_path, monkeypatch):
+    _porte(tmp_path, monkeypatch)
+    assert _check(FakeRunner(), tmp_path).workers == 0
