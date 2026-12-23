@@ -41,8 +41,7 @@ ou un tiret bas. La forme est celle de l'organe des liens, dont elle étend
 seulement l'ensemble des extensions.
 
 **Mesure sur `main` (`5b11ab3812`, 23/12, après le rebase de #33901) :
-27 173 occurrences dans 10 735 fichiers** — 16 066 excusées par famille
-et **391 non résolues**
+16 066 excusées par famille et **391 non résolues**
 (la baseline est réécrite à cette mesure, § La baseline).
 
 ## L'ancrage : deux politiques, pas une
