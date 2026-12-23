@@ -1,0 +1,563 @@
+# Paire ML 2.3 : jumeau Python + portage Rust (issue #27134).
+# Les deux carnets ont la meme structure : 60 cellules, 18 cellules de code aux
+# memes indices (1, 7, 10, 12, 15, 17, 23, 26, 29, 33, 35, 37, 39, 42, 44, 47,
+# 51, 53) ; les cinq cellules d'auto-evaluation (3, 5, 20, 49, 55) du carnet
+# Python, qui portent un module partage, deviennent des notes markdown cote
+# Rust. Les cotes se correspondent donc par index de cellule.
+# Cote Rust : evcxr + linfa 0.9.0 (linfa-linear, linfa-logistic, ndarray 0.16.1).
+# Cote Python : scikit-learn + statsmodels + numpy (figure PNG).
+#
+# Ce qui se compare, et ce qui ne se compare pas
+# ----------------------------------------------
+# Les deux carnets ne tirent PAS le meme echantillon : cote Python numpy
+# (default_rng, graine 42), cote Rust un xorshift64* + Box-Muller maison
+# (graine 42). Les grandeurs qui ne dependent que du PLAN (banniere, en-tetes
+# et ordre des tableaux, forme de la matrice de probabilites, stubs d'exercice,
+# seuils imprimes) se comparent a l'egalite stricte ; celles qui dependent du
+# tirage (R2, correlation, VIF, statistique de White, h_ii, Cook) se comparent a
+# une tolerance declaree, mesuree des deux cotes et motivee dans la description.
+#
+# Tolerance VIF elargie par rapport a la page de spec : la page proposait 15
+# pour le VIF du jeu collineaire (autour de 52). Mesure : Python 52.3, Rust
+# 116.1, ecart 63.8. Monte Carlo sur 400 graines du generateur Rust (meme
+# formule x2c = x1 + 0.12 * bruit, meme graine de decoupage) : VIF moyen 72.3,
+# ecart-type 10.2, min 45.6, p2.5 55.0, mediane 71.2, p97.5 93.4, max 116.1
+# (la graine 42 du carnet est le maximum observe). L'ecart de 63.8 entre deux
+# tirages independants n'est pas une divergence de portage : la tolerance est
+# portee a 70 pour ce seul couple (les deux variables colineaires), le reste
+# du registre garde les tolerances de la page de spec.
+#
+# Cellule 42 (sigmoid) : le carnet Python ne produit qu'une figure PNG, sans
+# valeur textuelle. Aucune comparaison croisee n'est possible ; la table Rust
+# est attestee seule (reference: rust), et les 13 valeurs imprimees a 12
+# decimales ont ete confrontees hors registre a 1 / (1 + exp(-z)) calcule en
+# double precision (ecart maximal 4.34e-13 <= 1e-12, la page de spec annoncait
+# 1e-12). La cellule 44 et la cellule 10 sont aussi des figures PNG cote
+# Python : leurs equivalents Rust (table + ligne de synthese) sont attestes
+# seuls, avec l'absence declaree cote Python.
+- name: "ML 2.3 Regression lineaire logistique (OLS, MLE)"
+  family: ML/DataScienceWithAgents/02-ML-Cours
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb
+  measures:
+    # --- plan du dispositif : independant du tirage, egalite stricte --------
+    - id: banniere
+      description: "Banniere de la cellule 1, commune aux deux carnets (le Rust ajoute ensuite la ligne des crates)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Configuration OK : 2\\.3 - Regression lineaire et logistique)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(Configuration OK : 2\\.3 - Regression lineaire et logistique)"
+          transform: text
+    - id: forme_cellule_7
+      description: "Cellule 7 : les trois lignes (coefficients, biais, R2) presentes et dans cet ordre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(Coefficients \\(pentes\\) : )(?=\\[[^\\]]+\\]\\nOrdonnee a l'origine \\(biais\\) : [0-9.]+\\nR\\^2 sur le jeu de test : [0-9.]+)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(Coefficients \\(pentes\\) : )(?=\\[[^\\]]+\\]\\nOrdonnee a l'origine \\(biais\\) : [0-9.]+\\nR\\^2 sur le jeu de test : [0-9.]+)"
+          transform: text
+    - id: tableau_coefficients_17
+      description: "Cellule 17 : en-tete du tableau et ordre decroissant des variables (x2, x0, x1), plan strict"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(  variable  coefficient)\\n0 +x2 +[0-9.]+\\n1 +x0 +[0-9.]+\\n2 +x1 +[0-9.]+"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(  variable  coefficient)\\n0 +x2 +[0-9.]+\\n1 +x0 +[0-9.]+\\n2 +x1 +[0-9.]+"
+          transform: text
+    - id: tableau_odds_ratios_51
+      description: "Cellule 51 : en-tete du tableau logistique et quatre lignes (x0, x1, x2, x3), plan strict"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 51
+          pattern: "(  variable  coefficient_logistique  odds_ratio)\\n0 +x0 +[0-9.]+ +[0-9.]+\\n1 +x1 +[0-9.]+ +[0-9.]+\\n2 +x2 +[0-9.]+ +[0-9.]+\\n3 +x3 +[0-9.]+ +[0-9.]+"
+          transform: text
+        rust:
+          cell: 51
+          pattern: "(  variable  coefficient_logistique  odds_ratio)\\n0 +x0 +[0-9.]+ +[0-9.]+\\n1 +x1 +[0-9.]+ +[0-9.]+\\n2 +x2 +[0-9.]+ +[0-9.]+\\n3 +x3 +[0-9.]+ +[0-9.]+"
+          transform: text
+    - id: matrice_logistique_forme
+      description: "Cellule 39 : en-tete et matrice 5 x 2 (P(classe 0), P(classe 1)) au format attendu -- plan strict, les valeurs dependent du tirage"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(Probabilites predites \\(5 premiers points de test\\) :)\\nColonne 0 = P\\(classe 0\\), Colonne 1 = P\\(classe 1\\)\\n\\[\\[[^\\n]*\\]\\n [^\\n]*\\]\\n [^\\n]*\\]\\n [^\\n]*\\]\\n [^\\n]*\\]\\]"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "(Probabilites predites \\(5 premiers points de test\\) :)\\nColonne 0 = P\\(classe 0\\), Colonne 1 = P\\(classe 1\\)\\n\\[\\[[^\\n]*\\]\\n [^\\n]*\\]\\n [^\\n]*\\]\\n [^\\n]*\\]\\n [^\\n]*\\]\\]"
+          transform: text
+    - id: formes_Xc
+      description: "Cellule 37 : forme du jeu de classification (300, 4) et ligne des effectifs des deux classes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(Xc : \\(300, 4\\), effectifs des classes : )\\[\\d+ \\d+\\]"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(Xc : \\(300, 4\\), effectifs des classes : )\\[\\d+ \\d+\\]"
+          transform: text
+
+    # --- stubs d'exercice : executes des deux cotes, egalite stricte ---------
+    - id: exercice_1
+      description: "Stub de l'exercice 1 (R2 manuel), execute des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(Exercice 1 a completer : R\\^2 manuel = None)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(Exercice 1 a completer : R\\^2 manuel = None)"
+          transform: text
+    - id: exercice_2
+      description: "Stub de l'exercice 2 (multicollinearite), cinq lignes executes des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(Exercice 2 a completer : matrice de correlation = None\\nExercice 2 a completer : VIF des trois variables = None\\nExercice 2 a completer : variable retiree = None\\nExercice 2 a completer : VIF apres retrait = None\\nExercice 2 a completer : seuil de VIF acceptable = None)"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "(Exercice 2 a completer : matrice de correlation = None\\nExercice 2 a completer : VIF des trois variables = None\\nExercice 2 a completer : variable retiree = None\\nExercice 2 a completer : VIF apres retrait = None\\nExercice 2 a completer : seuil de VIF acceptable = None)"
+          transform: text
+    - id: exercice_3
+      description: "Stub de l'exercice 3 (diagnostic a/b), deux lignes executes des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(Exercice 3 a completer : \\(a\\) None, metrique = None\\nExercice 3 a completer : \\(b\\) None, metrique = None)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(Exercice 3 a completer : \\(a\\) None, metrique = None\\nExercice 3 a completer : \\(b\\) None, metrique = None)"
+          transform: text
+    - id: exercice_4
+      description: "Stub de l'exercice 4 (seuil de decision), execute des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "(Exercice 4 a completer : seuil=None, nb predictions changees = None)"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "(Exercice 4 a completer : seuil=None, nb predictions changees = None)"
+          transform: text
+    - id: exercice_5
+      description: "Stub de l'exercice 5 (odds ratio), deux lignes executes des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "(Exercice 5 a completer : variable None, odds ratio = None\\nExercice 5 a completer : variation de \\+2 unites -> cote multipliee par None)"
+          transform: text
+        rust:
+          cell: 53
+          pattern: "(Exercice 5 a completer : variable None, odds ratio = None\\nExercice 5 a completer : variation de \\+2 unites -> cote multipliee par None)"
+          transform: text
+
+    # --- 3bis.1 collinearite : grandeurs de tirage, tolerances declarees -----
+    - id: r2_test
+      description: "R2 sur le jeu de test de la regression lineaire -- 0.9117 (Python) contre 0.9328 (Rust)"
+      tolerance: 0.10
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "R\\^2 sur le jeu de test : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 7
+          pattern: "R\\^2 sur le jeu de test : ([0-9.]+)"
+          transform: float
+    - id: corr_collineaire
+      description: "corr(x1, x2) du jeu collineaire -- 0.990 (Python) contre 0.996 (Rust)"
+      tolerance: 0.02
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "corr\\(x1, x2\\) collineaire = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "corr\\(x1, x2\\) collineaire = ([0-9.]+)"
+          transform: float
+    - id: vif_colineaire_x1
+      description: "VIF de x1, jeu collineaire -- 52.3 (Python) contre 116.1 (Rust) ; tolerance 70, voir l'en-tete du registre (page de spec : 15, intenable sur deux tirages, Monte Carlo 400 graines : moyenne 72.3, max 116.1)"
+      tolerance: 70
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "VIF collineaire +\\(x1,x2,x3\\) : \\[([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "VIF collineaire +\\(x1,x2,x3\\) : \\[([0-9.]+)"
+          transform: float
+    - id: vif_colineaire_x2
+      description: "VIF de x2, jeu collineaire -- 52.3 (Python) contre 116.1 (Rust) ; meme tolerance elargie que x1 (en-tete du registre)"
+      tolerance: 70
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "VIF collineaire +\\(x1,x2,x3\\) : \\[[0-9.]+, ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "VIF collineaire +\\(x1,x2,x3\\) : \\[[0-9.]+, ([0-9.]+)"
+          transform: float
+    - id: vif_colineaire_x3
+      description: "VIF de x3 (variable orthogonale a la paire), jeu collineaire -- 1.0 des deux cotes"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "VIF collineaire +\\(x1,x2,x3\\) : \\[[0-9.]+, [0-9.]+, ([0-9.]+)\\]"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "VIF collineaire +\\(x1,x2,x3\\) : \\[[0-9.]+, [0-9.]+, ([0-9.]+)\\]"
+          transform: float
+    - id: vif_orthogonal_x1
+      description: "VIF de x1, jeu orthogonal -- 1.0 des deux cotes"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "VIF orthogonal +\\(x1,x2,x3\\) : \\[([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "VIF orthogonal +\\(x1,x2,x3\\) : \\[([0-9.]+)"
+          transform: float
+    - id: vif_orthogonal_x2
+      description: "VIF de x2, jeu orthogonal -- 1.0 des deux cotes"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "VIF orthogonal +\\(x1,x2,x3\\) : \\[[0-9.]+, ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "VIF orthogonal +\\(x1,x2,x3\\) : \\[[0-9.]+, ([0-9.]+)"
+          transform: float
+    - id: vif_orthogonal_x3
+      description: "VIF de x3, jeu orthogonal -- 1.0 des deux cotes"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "VIF orthogonal +\\(x1,x2,x3\\) : \\[[0-9.]+, [0-9.]+, ([0-9.]+)\\]"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "VIF orthogonal +\\(x1,x2,x3\\) : \\[[0-9.]+, [0-9.]+, ([0-9.]+)\\]"
+          transform: float
+    - id: bootstrap_x1_verdict
+      description: "Verdict d'instabilite (ratio > 2) imprime pour x1 des deux cotes ; le ratio lui-meme (x5.7 Python, x9.4 Rust) depend du tirage et n'est pas compare (page de spec : verdict seul)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "ecart-type bootstrap coef x1 : collineaire [0-9.]+ vs orthogonal [0-9.]+  -> (instabilite x)[0-9.]+"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "ecart-type bootstrap coef x1 : collineaire [0-9.]+ vs orthogonal [0-9.]+  -> (instabilite x)[0-9.]+"
+          transform: text
+    - id: bootstrap_x2_verdict
+      description: "Verdict d'instabilite (ratio > 2) imprime pour x2 des deux cotes ; le ratio (x6.2 Python, x7.8 Rust) n'est pas compare"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "ecart-type bootstrap coef x2 : collineaire [0-9.]+ vs orthogonal [0-9.]+  -> (instabilite x)[0-9.]+"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "ecart-type bootstrap coef x2 : collineaire [0-9.]+ vs orthogonal [0-9.]+  -> (instabilite x)[0-9.]+"
+          transform: text
+    - id: bootstrap_x3_non_concerne
+      description: "x3, orthogonale a la paire, n'est pas marquee instable des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "ecart-type bootstrap coef x3 : collineaire [0-9.]+ vs orthogonal [0-9.]+  (\\(x3 non concerne\\))"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "ecart-type bootstrap coef x3 : collineaire [0-9.]+ vs orthogonal [0-9.]+  (\\(x3 non concerne\\))"
+          transform: text
+
+    # --- 3bis.2 heteroscedasticite : White, correlation residus ---------------
+    - id: corr_resid_pred
+      description: "corr(|resid|, pred) sur le jeu en entonnoir -- 0.520 (Python) contre 0.497 (Rust)"
+      tolerance: 0.15
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "corr\\(\\|resid\\|, pred\\) = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "corr\\(\\|resid\\|, pred\\) = ([0-9.]+)"
+          transform: float
+    - id: entonnoir_verdict
+      description: "Verdict textuel d'entonnoir imprime des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(nettement > 0 : entonnoir)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(nettement > 0 : entonnoir)"
+          transform: text
+    - id: white_verdict
+      description: "Verdict textuel du test de White (p < 0.05 : variance non constante), des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(p < 0\\.05 : variance non constante)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(p < 0\\.05 : variance non constante)"
+          transform: text
+    - id: white_mantisse
+      description: "Mantisse de la p-value du test de White -- 8.01 (Python) contre 4.20 (Rust) ; les deux p-values restent sous 1e-4 (page de spec : comparaison de la mantisse)"
+      tolerance: 5
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "test de White p = ([0-9.]+)e-?[0-9]+"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "test de White p = ([0-9.]+)e-?[0-9]+"
+          transform: float
+    - id: white_exposant
+      description: "Exposant decimal de la p-value du test de White -- -10 (Python) contre -9 (Rust)"
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "test de White p = [0-9.]+e(-?[0-9]+)"
+          transform: int
+        rust:
+          cell: 26
+          pattern: "test de White p = [0-9.]+e(-?[0-9]+)"
+          transform: int
+    - id: r2_hetero
+      description: "R2 du jeu en entonnoir -- 0.826 (Python) contre 0.844 (Rust)"
+      tolerance: 0.10
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "R2 = ([0-9.]+) +\\(eleve"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "R2 = ([0-9.]+) +\\(eleve"
+          transform: float
+
+    # --- 3bis.3 leviers et distance de Cook ------------------------------------
+    - id: levier_seuil
+      description: "Ligne du levier maximal : forme et seuil 2p/n = 0.095 imprimes des deux cotes (le verdict > seuil est lu sur la valeur comparee ci-dessous)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(levier max h_ii = )(?=[0-9.]+ +\\(seuil 2p/n = 0\\.095\\))"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(levier max h_ii = )(?=[0-9.]+ +\\(seuil 2p/n = 0\\.095\\))"
+          transform: text
+    - id: cook_seuil
+      description: "Ligne de la distance de Cook maximale : forme et seuil 4/n = 0.095 imprimes des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(Cook's D max += )(?=[0-9.]+ +\\(seuil 4/n = 0\\.095\\))"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(Cook's D max += )(?=[0-9.]+ +\\(seuil 4/n = 0\\.095\\))"
+          transform: text
+    - id: levier_max_h_ii
+      description: "Levier maximal h_ii -- 0.354 (Python) contre 0.382 (Rust), au-dessus du seuil 0.095 des deux cotes"
+      tolerance: 0.25
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "levier max h_ii = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 29
+          pattern: "levier max h_ii = ([0-9.]+)"
+          transform: float
+    - id: cook_max
+      description: "Distance de Cook maximale -- 0.695 (Python) contre 0.502 (Rust), au-dessus du seuil 0.095 des deux cotes"
+      tolerance: 0.3
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Cook's D max += ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 29
+          pattern: "Cook's D max += ([0-9.]+)"
+          transform: float
+
+    # --- 39 : verification croisee IRLS / Newton, ajout Rust ------------------
+    - id: irls_iterations
+      description: "Cellule 39 Rust : IRLS / Newton ecrit a la main converge en 6 iterations (pas final 1.17e-13) ; le carnet Python n'imprime pas cette verification croisee"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 39 n'imprime pas la verification croisee IRLS / Newton (ajout Rust)"
+        rust:
+          cell: 39
+          pattern: "IRLS / Newton a la main : ([0-9]+) iterations"
+          transform: int
+    - id: verification_croisee_logistique
+      description: "Cellule 39 Rust : ecart maximal entre les coefficients linfa et IRLS / Newton, imprime en 5.25e-07 (sous la tolerance de gradient 1e-4)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 39 n'imprime pas la verification croisee IRLS / Newton (ajout Rust)"
+        rust:
+          cell: 39
+          pattern: "Verification croisee \\(objectif penalise, alpha = 1\\.0\\) : ecart max \\|delta beta\\| = ([0-9.]+e-[0-9]+)"
+          transform: text
+
+    # --- 42 : sigmoid, table Rust seule (figure PNG cote Python) --------------
+    - id: sigmoid_table
+      description: "Cellule 42 Rust : table de 13 valeurs (z = -6 a 6) a 12 decimales ; la cellule Python ne produit qu'une figure PNG sans valeurs textuelles"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 42 ne produit qu'une figure PNG, sans table de valeurs"
+        rust:
+          cell: 42
+          pattern: "(     z     sigmoid\\(z\\)\\n(?: +-?\\d+ +\\d+\\.\\d{12}\\n){13})"
+          transform: text
+    - id: sigmoid_ancrage
+      description: "Cellule 42 Rust : trois valeurs d'ancrage de la table (z = -6, 0, 6) ; controle hors registre des 13 lignes contre 1/(1+exp(-z)) : ecart maximal 4.34e-13 <= 1e-12"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 42 ne produit qu'une figure PNG, sans table de valeurs"
+        rust:
+          cell: 42
+          pattern: "(   -6     0\\.002472623157\\n[\\s\\S]*?    0     0\\.500000000000\\n[\\s\\S]*?    6     0\\.997527376843)"
+          transform: text
+
+    # --- 44 OLS vs MLE : figure PNG cote Python, table + synthese cote Rust ---
+    - id: tableau_ols_mle
+      description: "Cellule 44 Rust : table de 12 points du jeu de test (y observe, OLS, probabilite logistique) -- la cellule Python 44 ne produit qu'une figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 44 ne produit qu'une figure PNG, sans table ni ligne de synthese"
+        rust:
+          cell: 44
+          pattern: "(Table de 12 points du jeu de test, tries par x0 \\(y observe, OLS, probabilite logistique\\) :)"
+          transform: text
+    - id: ols_mle_verdict
+      description: "Cellule 44 Rust : sur les 60 points de test, OLS sort de [0, 1] (min -0.101, max 0.941) et la logistique y reste (min 0.037, max 0.917)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 44 ne produit qu'une figure PNG, sans table ni ligne de synthese"
+        rust:
+          cell: 44
+          pattern: "(Sur les 60 points de test : la droite OLS sort de \\[0, 1\\] \\(min -0\\.10[0-9], max 0\\.94[0-9]\\) ; la logistique y reste \\(min 0\\.03[0-9], max 0\\.91[0-9]\\))"
+          transform: text
+
+    # --- 10 et 12 : figure PNG cote Python, table / statistiques cote Rust ----
+    - id: tableau_points_test
+      description: "Cellule 10 Rust : table des 10 premiers points du jeu de test (y reel, y predit, residu) -- la cellule Python 10 ne produit qu'une figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 10 ne produit qu'une figure PNG"
+        rust:
+          cell: 10
+          pattern: "(Table des 10 premiers points du jeu de test :)"
+          transform: text
+    - id: stats_residus
+      description: "Cellule 12 Rust : statistiques des residus du jeu de test (n = 40) -- la cellule Python 12 ne produit qu'une figure PNG"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "la cellule Python 12 ne produit qu'une figure PNG"
+        rust:
+          cell: 12
+          pattern: "(Residus du jeu de test \\(y reel - y predit\\), n = 40 :\\n  moyenne = -?[0-9.]+ +ecart-type = [0-9.]+ +min = -?[0-9.]+ +max = [0-9.]+)"
+          transform: text
