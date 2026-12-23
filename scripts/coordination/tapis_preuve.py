@@ -9,6 +9,12 @@ PR (revue du 19/11, DM `night-27242-unknown-scope-stays-in-rotation`).
 Un etat **inconnu** rend la preuve **incomplete** : fail-CLOSED, elle
 n'atteste pas une livraison complete.
 
+**La sonde se paie** : une qualification qui applique la preuve doit rester
+dans son budget, sinon des grains sortent de la fenetre par **echeance** et
+rien ne les a ecarte. La preuve est donc lue en **un appel par PR**
+(`gh pr view --json state,mergedAt,files`) et **memoisee** par numero --
+mesure du 23/12 : dix appels pour trois PR avant, trois apres.
+
 Ce module est extrait de `coordination.tapis_diff` (le verdict) pour tenir
 le plafond de lignes de la serie.
 """
@@ -63,27 +69,32 @@ def comme_preuve(preuve) -> Preuve:
     return Preuve(tuple(preuve or ()))
 
 
-def diff_pr(depot: str, numero: int, run) -> list[str] | None:
-    """Les fichiers modifies par la PR ; None si la lecture echoue (fail-CLOSED)."""
-    argv = ["gh", "api", f"repos/{depot}/pulls/{numero}/files?per_page=100"]
-    try:
-        texte = gh_bulk._appel(run, argv, "diff_pr", numero)
-        donnees = json.loads(texte or "[]")
-        return [f.get("filename") for f in donnees if f.get("filename")]
-    except Exception:  # noqa: BLE001 - une preuve absente ne vaut jamais exclusion
-        return None
+def _pr_une_lecture(depot: str, numero: int, run) -> Preuve | None:
+    """L'etat ET les fichiers d'une PR, en **un seul** appel.
 
+    La sonde coutait DEUX appels REST par PR (`/pulls/N/files` puis
+    `/pulls/N`). Mesure du 23/12, sur un tirage leger reel : **dix appels
+    pour trois PR**, soit 7,6 s -- de quoi faire sortir des grains de la
+    fenetre par **echeance** (le mur de qualification), alors que rien ne
+    les avait ecarte. `gh pr view --json state,mergedAt,files` rend les deux
+    en un appel (motif de la maison : `scripts/audit/check_orphan_merged_pr.py`).
 
-def etat_pr(depot: str, numero: int, run) -> tuple[str, bool] | None:
-    """(etat, fusionne) de la PR ; None si la lecture echoue (fail-CLOSED)."""
-    argv = ["gh", "api", f"repos/{depot}/pulls/{numero}"]
+    None quand la lecture echoue : une preuve absente ne vaut jamais
+    exclusion, l'issue reste dans la rotation.
+    """
+    argv = ["gh", "pr", "view", str(numero), "--repo", depot,
+            "--json", "state,mergedAt,files"]
     try:
-        texte = gh_bulk._appel(run, argv, "etat_pr", numero)
+        texte = gh_bulk._appel(run, argv, "pr_view", numero)
         donnees = json.loads(texte or "{}")
-        return (str(donnees.get("state") or "").upper(),
-                bool(donnees.get("merged_at")))
     except Exception:  # noqa: BLE001 - une preuve absente ne vaut jamais exclusion
         return None
+    if not isinstance(donnees, dict):
+        return None
+    fichiers = tuple(f.get("path") for f in (donnees.get("files") or [])
+                     if isinstance(f, dict) and f.get("path"))
+    etat = str(donnees.get("state") or "").upper()
+    return Preuve(fichiers, etat, bool(donnees.get("mergedAt")))
 
 
 def preuve_gh(run, depot: str = gh_bulk.DEPOT_GH):
@@ -91,15 +102,18 @@ def preuve_gh(run, depot: str = gh_bulk.DEPOT_GH):
 
     Rend `None` quand la lecture echoue (preuve absente) : fail-CLOSED vers
     l'exclusion, l'issue reste alors dans la rotation.
+
+    **Une PR designee est lue UNE fois** (memoisation par numero) : la meme
+    qualification relit le fil d'un grain deux fois (fenetre, puis fil
+    complet), et la meme PR peut etre designee par plusieurs grains. Sans
+    memo, la mesure du 23/12 comptait dix appels pour trois PR.
     """
+    cache: dict[int, Preuve | None] = {}
+
     def preuve(numero: int | None) -> Preuve | None:
         if not numero:
             return None
-        fichiers = diff_pr(depot, numero, run)
-        if fichiers is None:
-            return None
-        etat = etat_pr(depot, numero, run)
-        if etat is None:
-            return Preuve(tuple(fichiers))    # etat inconnu -> fail-CLOSED
-        return Preuve(tuple(fichiers), etat[0], etat[1])
+        if numero not in cache:
+            cache[numero] = _pr_une_lecture(depot, numero, run)
+        return cache[numero]
     return preuve

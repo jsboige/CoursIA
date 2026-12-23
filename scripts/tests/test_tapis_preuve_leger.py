@@ -60,6 +60,12 @@ def _run_faux(etat: str = "MERGED", fichiers=(CHEMIN,), appels: list | None = No
         if appels is not None:
             appels.append(list(argv))
         requete = " ".join(argv)
+        if "pr" in argv and "view" in argv:
+            # La forme de la sonde : `gh pr view N --repo R --json
+            # state,mergedAt,files` rend l'etat ET les fichiers en UN appel.
+            return json.dumps({"state": etat,
+                               "mergedAt": "2026-12-23T06:30:00Z" if etat == "MERGED" else None,
+                               "files": [{"path": f} for f in fichiers]})
         if "/files" in requete:
             return json.dumps([{"filename": f} for f in fichiers])
         if "/pulls/" in requete:
@@ -129,6 +135,39 @@ def test_la_fenetre_legere_converge_avec_la_voie_lourde(monkeypatch):
     assert ecartees[NUMERO]["code"] == "LIVREE"
     assert qualif["ecartees"][0]["code"] == ecartees[NUMERO]["code"], \
         "les deux voies doivent converger"
+
+
+def test_la_sonde_coute_un_appel_par_pr(monkeypatch):
+    """La sonde est **un appel par PR** : l'etat ET les fichiers en meme lecture.
+
+    Mesure du 23/12 sur un tirage leger reel : dix appels pour trois PR
+    (`/pulls/N/files` puis `/pulls/N`), soit 7,6 s -- de quoi faire sortir
+    des grains de la fenetre par echeance, alors que rien ne les avait
+    ecarte. Une preuve qui se paie trop cher affame la rotation."""
+    appels: list[list[str]] = []
+    _fil(monkeypatch)
+    grain = SimpleNamespace(numero=NUMERO, notes=[])
+    fenetre.qualifier([grain], LANE, MAINTENANT, 45, [],
+                       _run_faux(appels=appels))
+    sondes = [a for a in appels if "view" in a and "pr" in a]
+    assert len(sondes) == 1, \
+        f"une PR designee doit couter UN appel, pas deux : {sondes}"
+
+
+def test_la_meme_pr_nest_sondee_quune_seule_fois(monkeypatch):
+    """Deux grains qui designent la **meme** PR : une seule sonde.
+
+    La qualification relit le fil d'un grain deux fois (fenetre, puis fil
+    complet) : sans memoisation, la meme PR etait relue autant de fois."""
+    appels: list[list[str]] = []
+    _fil(monkeypatch)
+    grains = [SimpleNamespace(numero=NUMERO, notes=[]),
+              SimpleNamespace(numero=NUMERO + 1, notes=[])]
+    fenetre.qualifier(grains, LANE, MAINTENANT, 45, [],
+                       _run_faux(appels=appels))
+    sondes = [a for a in appels if "view" in a and "pr" in a]
+    assert len(sondes) == 1, \
+        f"la meme PR ne doit etre sondee qu'une fois : {sondes}"
 
 
 def test_une_pr_fermee_sans_fusion_laisse_l_issue_dans_la_rotation(monkeypatch):
