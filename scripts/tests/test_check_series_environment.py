@@ -174,3 +174,59 @@ def test_est_local_cherche_dans_le_depot():
     # `notebook_ids` est un module du depot ; `numpy` ne l'est pas.
     assert cse.est_local("notebook_ids", [], REPO)
     assert not cse.est_local("numpy", [], REPO)
+
+
+# ---------- Lean selon la plateforme ----------------------------------------
+
+
+def _rapport_lean(monkeypatch, tmp_path, systeme, trouves, code=0):
+    """`controler` sur un perimetre reduit aux noyaux Lean et WSL."""
+    mod = cse
+    monkeypatch.setattr("platform.system", lambda: systeme)
+    monkeypatch.setattr(mod.Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setattr(mod, "resoudre_perimetre", lambda serie, part: REPO)
+    monkeypatch.setattr(mod, "carnets", lambda perimetre: [])
+    monkeypatch.setattr(mod, "kernelspecs_des", lambda c: {"lean4-wsl": 1, "python3-wsl": 1})
+    monkeypatch.setattr(mod, "kernels_installes", lambda: {})
+    monkeypatch.setattr(mod, "requirements_du_perimetre", lambda perimetre: {})
+    monkeypatch.setattr(mod, "conda_envs", lambda: [])
+    monkeypatch.setattr(mod.shutil, "which", lambda nom, path=None: trouves.get((nom, path is not None)))
+    monkeypatch.setattr(mod.subprocess, "run", lambda args, **kw: mod.subprocess.CompletedProcess(
+        args=args, returncode=code, stdout="Lake version 5.0.0\n", stderr=""))
+    return mod.controler("SymbolicAI", "Lean")
+
+
+@pytest.mark.parametrize("trouves,hors_path", [
+    ({("lake", False): "/usr/bin/lake"}, False),
+    ({("lake", True): "/faux/.elan/bin/lake"}, True),
+])
+def test_lean_natif_present(monkeypatch, tmp_path, trouves, hors_path):
+    rapport = _rapport_lean(monkeypatch, tmp_path, "Linux", trouves)
+    lean = next(v for v in rapport.verdaicts if v.sujet == "Lean (elan)")
+    assert lean.etat == "OK"
+    assert "Lake version 5.0.0" in lean.detail
+    assert ("hors du PATH" in lean.detail) is hors_path
+    assert not any("wsl --install" in v.remede for v in rapport.verdaicts)
+
+
+def test_lean_natif_absent(monkeypatch, tmp_path):
+    rapport = _rapport_lean(monkeypatch, tmp_path, "Linux", {})
+    lean = next(v for v in rapport.verdaicts if v.sujet == "Lean (elan)")
+    assert lean.etat == "MANQUE" and "elan" in lean.remede
+    assert not any(v.sujet == "WSL" for v in rapport.verdaicts)
+    assert all("wsl --install" not in v.remede and "wsl -e" not in v.remede
+               and "+ WSL" not in v.remede for v in rapport.verdaicts)
+
+
+def test_lean_natif_code_retour_non_nul(monkeypatch, tmp_path):
+    rapport = _rapport_lean(monkeypatch, tmp_path, "Darwin", {("lake", False): "/usr/bin/lake"}, code=1)
+    lean = next(v for v in rapport.verdaicts if v.sujet == "Lean (elan)")
+    assert lean.etat == "MANQUE" and "rc=1" in lean.detail
+
+
+def test_lean_windows_exige_toujours_wsl(monkeypatch, tmp_path):
+    rapport = _rapport_lean(monkeypatch, tmp_path, "Windows", {})
+    wsl = next(v for v in rapport.verdaicts if v.sujet == "WSL")
+    assert wsl.etat == "MANQUE" and wsl.remede == "wsl --install -d Ubuntu"
+    noyau = next(v for v in rapport.verdaicts if v.sujet == "Noyau python3-wsl")
+    assert "wsl -e python -m ipykernel install" in noyau.remede

@@ -12,7 +12,7 @@ l'agregat committe de PT-18 (`pt18_dm_paired.jsonl`) via `--validate-pt18`, qui
 rejoue la paire rl_ce - ce depuis `pt18_dm_exercise_losses.jsonl`.
 
 Usage :
-  python pt23_dm.py --runs-root D:/dev/pt23_runs --model ml-base \
+  python pt23_dm.py --runs-root <RUNS_ROOT> --model ml-base \
       --a rl_ce_seed0-sub1200 --b rl_ce_seed0-sub4800 --out dm.jsonl
   python pt23_dm.py --validate-pt18          # controle de l'instrument, sans GPU
 """
@@ -22,6 +22,8 @@ import os
 
 import numpy as np
 from scipy import stats
+
+from pt23_common import RUNS_ROOT
 
 
 def dm_test(loss_a, loss_b):
@@ -108,7 +110,7 @@ def validate_pt18(measurements_dir):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs-root", default="D:/dev/pt23_runs")
+    ap.add_argument("--runs-root", default=RUNS_ROOT)
     ap.add_argument("--model", help="cle de modele (sous-dossier de --runs-root)")
     ap.add_argument("--a", help="nom du dossier d'execution du bras a")
     ap.add_argument("--b", help="nom du dossier d'execution du bras b")

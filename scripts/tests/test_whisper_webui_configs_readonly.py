@@ -28,12 +28,18 @@ Le temoin rejoue le routage des montages dans un bac a sable et y applique
 l'ecriture de l'amont : le fichier du depot doit rester intact. Sans Docker ni
 GPU.
 
+Les derniers temoins executent `entrypoint.sh` sur des dossiers temporaires :
+au redemarrage, `max_new_tokens` reprend la valeur de la reference et les
+autres reglages du volume sont conserves.
+
 Run:
     python -m pytest scripts/tests/test_whisper_webui_configs_readonly.py
 """
 from __future__ import annotations
 
+import os
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -177,3 +183,82 @@ def test_the_upstream_write_cannot_reach_the_tracked_file(tmp_path: Path) -> Non
 def test_the_tracked_configs_are_present(name: str) -> None:
     """La reference existe : l'amorcage n'a rien a inventer."""
     assert (TRACKED_CONFIGS / name).is_file(), name
+
+
+needs_bash = pytest.mark.skipif(
+    os.name == "nt" or shutil.which("bash") is None,
+    reason="entrypoint.sh s'execute dans le conteneur Linux",
+)
+
+
+def _start(reference: Path, runtime: Path) -> None:
+    """Execute le script d'entree, avec `true` a la place de l'application."""
+    env = {
+        **os.environ,
+        "WHISPER_REFERENCE_DIR": str(reference),
+        "WHISPER_RUNTIME_DIR": str(runtime),
+    }
+    result = subprocess.run(
+        ["bash", str(ENTRYPOINT), "true"],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
+def test_a_restart_resets_max_new_tokens_and_keeps_the_rest(
+    tmp_path: Path, newline: str
+) -> None:
+    """Apres une execution limitee a 3 jetons, le redemarrage retire la limite."""
+    reference = tmp_path / "reference"
+    runtime = tmp_path / "runtime"
+    reference.mkdir()
+    for source in TRACKED_CONFIGS.iterdir():
+        text = source.read_text(encoding="utf-8")
+        (reference / source.name).write_text(text, encoding="utf-8", newline=newline)
+
+    _start(reference, runtime)
+    state = runtime / APP_CONFIG_FILE
+    seeded = yaml.safe_load(state.read_text(encoding="utf-8"))
+    assert seeded == yaml.safe_load((TRACKED_CONFIGS / APP_CONFIG_FILE).read_bytes())
+
+    # L'etat apres une execution : la limite, et des reglages voulus.
+    seeded["whisper"]["max_new_tokens"] = 3
+    seeded["whisper"]["model_size"] = "small"
+    seeded["translation"]["nllb"]["max_length"] = 123
+    state.write_text(yaml.safe_dump(seeded, sort_keys=False), encoding="utf-8")
+
+    _start(reference, runtime)
+
+    expected = seeded
+    expected["whisper"]["max_new_tokens"] = None
+    assert yaml.safe_load(state.read_text(encoding="utf-8")) == expected
+
+
+@needs_bash
+def test_the_reset_value_comes_from_the_reference(tmp_path: Path) -> None:
+    """La valeur remise est celle de la reference, dans la seule section visee."""
+    reference = tmp_path / "reference"
+    runtime = tmp_path / "runtime"
+    reference.mkdir()
+    (reference / "translation.yaml").write_text("{}\n", encoding="utf-8")
+    (reference / APP_CONFIG_FILE).write_text(
+        "whisper:\n  max_new_tokens: 448\nother:\n  max_new_tokens: 1\n",
+        encoding="utf-8",
+    )
+    _start(reference, runtime)
+    state = runtime / APP_CONFIG_FILE
+    state.write_text(
+        "whisper:\n  max_new_tokens: 3\nother:\n  max_new_tokens: 7\n",
+        encoding="utf-8",
+    )
+
+    _start(reference, runtime)
+
+    assert state.read_text(encoding="utf-8") == (
+        "whisper:\n  max_new_tokens: 448\nother:\n  max_new_tokens: 7\n"
+    )

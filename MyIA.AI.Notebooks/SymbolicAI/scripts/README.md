@@ -6,19 +6,17 @@ Ce répertoire contient les scripts Python utilitaires de la série SymbolicAI :
 
 ### install_clingo.py
 
-Script d'installation automatique de Clingo (solveur ASP - Answer Set Programming, suite Potassco) pour Windows et Linux. Utilisé par les notebooks Tweety qui font appel à ASP via `ClingoSolver`.
+Installe Clingo (solveur ASP - Answer Set Programming, suite Potassco) sous Windows ; sous Linux et macOS, affiche les commandes du gestionnaire de paquets. Utilisé par les notebooks Tweety qui font appel à ASP via `ClingoSolver`, et par les carnets C# 04 et 06 d'[ApprentissageSymbolique](../../ML/ApprentissageSymbolique/README.md), qui lancent `clingo` en ligne de commande.
 
 **Usage:**
 ```bash
-python install_clingo.py [--target-dir ext_tools/clingo] [--force]
+python install_clingo.py [--target-dir DOSSIER] [--force]
 ```
 
 **Fonctionnalités:**
 
-- Téléchargement automatique de Clingo 5.7.1 depuis GitHub
-- Extraction et installation dans `ext_tools/clingo/`
-- Support Windows (ZIP) et Linux (tar.gz)
-- Vérification de l'installation existante (skip si déjà présent, sauf `--force`)
+- Windows : téléchargement de Clingo 5.4.0 depuis GitHub, puis extraction de `clingo.exe` dans `SymbolicAI/ext_tools/clingo/`, quel que soit le dossier de lancement ; rien n'est refait si le binaire est déjà présent, sauf avec `--force`
+- Linux et macOS : rien n'est téléchargé, le script affiche les commandes `conda`, `pip`, `apt-get install gringo`, `dnf` et `brew` ; clingo est alors dans le `PATH`, où les notebooks le cherchent (`pip` n'installe que le module Python, qui se lance par `python -m clingo`)
 
 **Note technique:** Dans Clingo 5.0+, `gringo` a été fusionné dans `clingo`. `GringoGrounder` de TweetyProject ne fonctionne donc pas directement, mais `ClingoSolver` reste pleinement opérationnel.
 

@@ -200,10 +200,10 @@ try:
     # qui n'est plus celui du job declare dans le YAML. `matrix_legs` resout
     # l'observation vers son job declare, pour que l'annotation « a atteint
     # son plafond declare » reste exacte sur une jambe de matrice.
-    from matrix_legs import base_leg_name
+    from matrix_legs import base_leg_name, sans_jambes_jugees_par_le_lot
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
-    from matrix_legs import base_leg_name
+    from matrix_legs import base_leg_name, sans_jambes_jugees_par_le_lot
 try:
     # #26364 (T7) : la COUCHE DE DECISION de l'attente est un module voisin,
     # `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
@@ -1677,7 +1677,7 @@ def fetch_checks(repo: str, sha: str) -> list[dict]:
     ):
         mark_inflight_successors(checks, _fetch_workflow_runs(repo, sha))
 
-    return checks
+    return sans_jambes_jugees_par_le_lot(checks, CONCLUSION_UNCONCLUDED)
 
 
 def _fetch_workflow_runs(repo: str, sha: str) -> list[dict]:

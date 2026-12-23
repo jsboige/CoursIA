@@ -372,6 +372,16 @@ else
   else
     action "Python non disponible" "ERROR"; exit 1
   fi
+  if [[ $EXTERNALLY_MANAGED -eq 1 ]]; then
+    action "Ce Python est géré par le système (PEP 668) : pip y refuse toute installation" \
+      "$( [[ $CHECK_ONLY -eq 1 ]] && echo WARNING || echo ERROR )"
+    if [[ $CHECK_ONLY -eq 0 ]]; then
+      printf '  Créez un environnement virtuel, activez-le, puis relancez ce script :\n'
+      venv_recipe
+      printf '\n%s[FAIL] SETUP ARRÊTÉ : rien installé, environnement virtuel requis%s\n' "$C_RED" "$C_RESET"
+      exit 2
+    fi
+  fi
   save_checkpoint "preliminaries"
 fi
 

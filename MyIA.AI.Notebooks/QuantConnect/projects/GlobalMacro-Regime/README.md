@@ -62,7 +62,7 @@ Règle de verdict, écrite avant la mesure :
 - 376 ordres sur 376, sans écart de date, de symbole ni de quantité ;
 - 27 statistiques QC sur 27, et 8 statistiques d'exécution sur 8.
 
-Ces statistiques diffèrent peu de l'ancienne ligne du registre `docs/qc/qc-strategies-status.md` (Sharpe QC 0,454, CAGR 9,80 %, pire baisse 22,8 %), sauf la PSR de QC : 3,5 % ici, 16,7 % au registre. L'origine de cet écart n'a pas été recherchée.
+Ces statistiques diffèrent peu de l'ancienne ligne du registre `docs/qc/qc-strategies-status.md` (Sharpe QC 0,454, CAGR 9,80 %, pire baisse 22,8 %), sauf la PSR de QC : 3,5 % ici, 16,7 % au registre. L'origine de cet écart n'a pas été recherchée. LEAN soustrait le taux sans risque dans le PSR depuis juillet 2026, ce qui peut en expliquer une partie ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 
 | Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|

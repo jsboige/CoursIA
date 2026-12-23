@@ -7,7 +7,9 @@
 #
 # Creates:
 #   - conda env 'pyphi' with Python 3.9
-#   - Jupyter kernel 'pyphi' (Python 3 - PyPhi/IIT)
+#   - Jupyter kernel 'pyphi' (Python 3 (PyPhi/IIT)) : carnets IIT
+#   - Jupyter kernel 'pyphi-iit' (Python 3.9 (PyPhi/IIT)) : carnets ICT de la
+#     strate Phi ; meme interpreteur
 #
 # Prerequisites: conda (miniforge3, miniconda3 or anaconda)
 #
@@ -69,12 +71,14 @@ echo "[3/4] Installing packages..."
 
 "$CONDA_EXE" install -n "$ENV_NAME" -c conda-forge --override-channels \
     "pyemd=0.5.1" -y
-"$CONDA_EXE" run -n "$ENV_NAME" pip install --quiet "pyphi==1.2.0" "numpy<2" scipy ipykernel matplotlib
+"$CONDA_EXE" run -n "$ENV_NAME" pip install --quiet "pyphi==1.2.0" "numpy<2" scipy ipykernel matplotlib pandas
 
 # 4. Register Jupyter kernel
-echo "[4/4] Registering Jupyter kernel..."
+echo "[4/4] Registering Jupyter kernels..."
 "$CONDA_EXE" run -n "$ENV_NAME" python -m ipykernel install --user \
     --name pyphi --display-name "Python 3 (PyPhi/IIT)"
+"$CONDA_EXE" run -n "$ENV_NAME" python -m ipykernel install --user \
+    --name pyphi-iit --display-name "Python 3.9 (PyPhi/IIT)"
 
 # 5. Verify
 echo ""
@@ -88,12 +92,16 @@ else
     exit 1
 fi
 
-if jupyter kernelspec list 2>/dev/null | grep -q "pyphi"; then
-    echo "  Kernel 'pyphi': registered"
-else
-    echo "  Kernel 'pyphi': NOT FOUND" >&2
-fi
+# Jupyter de l'environnement : aucun 'jupyter' n'est requis sur le PATH.
+KERNELS="$("$CONDA_EXE" run -n "$ENV_NAME" python -m jupyter kernelspec list 2>/dev/null || true)"
+for k in pyphi pyphi-iit; do
+    if grep -qE "^[[:space:]]*${k}[[:space:]]" <<<"$KERNELS"; then
+        echo "  Kernel '$k': registered"
+    else
+        echo "  Kernel '$k': NOT FOUND" >&2
+    fi
+done
 
 echo ""
 echo "Setup complete. Activate with: conda activate $ENV_NAME"
-echo "Use kernel 'Python 3 (PyPhi/IIT)' in Jupyter notebooks."
+echo "Use kernel 'pyphi' (IIT) or 'pyphi-iit' (ICT, Phi stratum) in Jupyter notebooks."

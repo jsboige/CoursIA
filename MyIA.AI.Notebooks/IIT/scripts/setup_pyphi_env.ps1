@@ -5,7 +5,9 @@
 #
 # Creates:
 #   - conda env 'pyphi' with Python 3.9
-#   - Jupyter kernel 'pyphi' (Python 3 - PyPhi/IIT)
+#   - Jupyter kernel 'pyphi' (Python 3 (PyPhi/IIT)) : carnets IIT
+#   - Jupyter kernel 'pyphi-iit' (Python 3.9 (PyPhi/IIT)) : carnets ICT de la
+#     strate Phi ; meme interpreteur
 #
 # Prerequisites: conda (miniforge3, miniconda3 or anaconda)
 #
@@ -80,11 +82,12 @@ if (-not $envPython) {
 # a l'import ("numpy.dtype size changed") tout en exigeant MSVC. Le binaire
 # conda-forge 0.5.1 (lie numpy 1.x) + numpy<2 = combo known-good.
 & $condaExe install -n $EnvName -c conda-forge --override-channels "pyemd=0.5.1" -y
-& $condaExe run -n $EnvName pip install --quiet "pyphi==1.2.0" "numpy<2" scipy ipykernel matplotlib
+& $condaExe run -n $EnvName pip install --quiet "pyphi==1.2.0" "numpy<2" scipy ipykernel matplotlib pandas
 
 # 4. Register Jupyter kernel
-Write-Host "[4/4] Registering Jupyter kernel..." -ForegroundColor Cyan
+Write-Host "[4/4] Registering Jupyter kernels..." -ForegroundColor Cyan
 & $condaExe run -n $EnvName python -m ipykernel install --user --name pyphi --display-name "Python 3 (PyPhi/IIT)"
+& $condaExe run -n $EnvName python -m ipykernel install --user --name pyphi-iit --display-name "Python 3.9 (PyPhi/IIT)"
 
 # 5. Verify
 Write-Host ""
@@ -98,13 +101,16 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "  Error: $pyphiVer"
 }
 
-$kernelList = jupyter kernelspec list 2>$null
-if ($kernelList -match "pyphi") {
-    Write-Host "  Kernel 'pyphi': registered" -ForegroundColor Green
-} else {
-    Write-Host "  Kernel 'pyphi': NOT FOUND" -ForegroundColor Red
+# Jupyter de l'environnement : aucun 'jupyter' n'est requis sur le PATH.
+$kernelList = & $condaExe run -n $EnvName python -m jupyter kernelspec list 2>$null
+foreach ($k in "pyphi", "pyphi-iit") {
+    if ($kernelList -match "^\s*$k\s") {
+        Write-Host "  Kernel '$k': registered" -ForegroundColor Green
+    } else {
+        Write-Host "  Kernel '$k': NOT FOUND" -ForegroundColor Red
+    }
 }
 
 Write-Host ""
 Write-Host "Setup complete. Activate with: conda activate $EnvName" -ForegroundColor Green
-Write-Host "Use kernel 'Python 3 (PyPhi/IIT)' in Jupyter notebooks." -ForegroundColor Green
+Write-Host "Use kernel 'pyphi' (IIT) or 'pyphi-iit' (ICT, Phi stratum) in Jupyter notebooks." -ForegroundColor Green

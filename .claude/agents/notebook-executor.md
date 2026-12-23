@@ -301,9 +301,10 @@ print(report)
 
 ### Notebooks .NET avec `#!import`
 
-Les notebooks Sudoku et autres utilisant `#!import` **ne fonctionnent PAS avec Papermill**.
+Les notebooks `.net-csharp` utilisant `#!import` **s'exécutent avec Papermill** (mesure 2026-12-22 : 14 cellules `#!import` sur 745 carnets `.net-csharp`, aucune en erreur, 3 portant `papermill.status = completed` avec des sorties reelles).
 
-**Solution** : Exécution cellule par cellule
+**Chemin de re-execution** : Papermill avec le kernel `.net-csharp`, cellules `#!import` comprises.
+**Le MCP Jupyter cellule par cellule sert a la mise au point interactive** (kernel deja chaud, execution pas a pas) — il n'est jamais le chemin de re-execution d'un carnet .NET.
 
 ```python
 # 1. Démarrer kernel .NET
@@ -714,7 +715,7 @@ ZIMAGE_API_URL=https://z-image.myia.io
 
 | Limitation | Workaround |
 |------------|------------|
-| Papermill bloque avec `#!import` | Exécution cellule par cellule |
+| Kernel `.net-csharp` absent ou `#!import` non résolu | Installer le kernel (`dotnet tool install --global Microsoft.dotnet-interactive`) puis ré-exécuter ; le MCP cellule par cellule sert seulement à la mise au point interactive |
 | Kernel .NET timeout au premier démarrage | Relancer après timeout initial |
 | Widgets bloquent en mode batch | Définir BATCH_MODE, skip UI cells |
 | PyGad long runtime (>300s) | Augmenter timeout ou réduire générations |
@@ -726,5 +727,5 @@ ZIMAGE_API_URL=https://z-image.myia.io
 - Ne pas exécuter sans timeout (risque de blocage infini)
 - Ne pas ignorer les erreurs sans les analyser
 - Ne pas modifier le notebook pendant l'exécution
-- Ne pas exécuter avec Papermill si `#!import` présent
+- Ne pas contourner l'exécution d'un carnet `.net-csharp` : la re-exécution passe par Papermill (cellules `#!import` comprises), le MCP cellule par cellule est réservé à la mise au point interactive
 - Ne pas oublier de stopper le kernel après usage

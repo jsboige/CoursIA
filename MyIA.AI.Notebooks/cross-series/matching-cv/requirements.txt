@@ -10,9 +10,12 @@ scikit-learn
 Werkzeug
 matching
 chromadb
+# tokenizers 1.0 a retiré enable_truncation, que chromadb 1.5.9 appelle encore
+tokenizers<1
 
 # --- Tests ---
 pytest
+pytest-asyncio
 playwright
 pytest-playwright
 pytest-html

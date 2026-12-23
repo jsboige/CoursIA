@@ -16,6 +16,7 @@ PURETÉ du module, qui est la promesse de cette tranche.
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 
@@ -195,6 +196,128 @@ def test_pins_from_payload_releve_le_provisionnement_etranger():
     assert [(p.library, p.version, p.ecosystem) for p in pins] == [
         ("tweety", "1.28", "provisioning")
     ]
+
+
+# --------------------------------------------------------------------------
+# Le préfiltre sur le texte entier : il ne doit pas RATER un épinglage
+# --------------------------------------------------------------------------
+def _epinglages_provisionnement_de_reference(payload, manifest):
+    """Le lecteur d'avant #25510 : motif par motif, ligne par ligne.
+
+    Il sert de RÉFÉRENTIEL : le préfiltre sur le texte entier doit rendre
+    le même verdict que cette lecture exhaustive.
+    """
+    lus = []
+    lignes = list(lvf._declaration_lines(payload))
+    for lib in manifest.libraries.values():
+        for motif in lib.foreign_provisioning:
+            for index, line_no, line, _type in lignes:
+                match = re.search(motif["pattern"], line, re.IGNORECASE)
+                if match:
+                    version = match.group(1) if match.groups() else ""
+                    lus.append((lib.id, version, index, line_no))
+    return sorted(lus)
+
+
+def test_le_prefiltre_refuse_les_ancres_de_texte_et_de_ligne():
+    r"""Une ancre de texte satisfait une ligne, pas le texte entier.
+
+    `\z` est acceptée par `re` depuis Python 3.14 : une énumération
+    d'interdits qui ne la connaissait pas laissait passer un motif qui
+    pouvait être écarté du verdict.
+    """
+    refuses = (
+        r"foo\A",
+        r"foo\Z",
+        r"foo\z",
+        r"^foo",
+        r"foo$",
+        r"foo(?=x)",
+        r"foo(?!x)",
+        r"foo(?<=x)",
+        r"foo(?<!x)",
+        r"foo\q",
+    )
+    for source in refuses:
+        assert lvf._whole_text_eligible(source) is False, source
+
+
+def test_le_prefiltre_admet_les_formes_sans_effet_de_place():
+    for source in (
+        r"foo\.bar",
+        r"foo\d+",
+        r"(?:foo|bar)",
+        r"foo[abc]",
+        r"foo(?P<x>bar)",
+        r"foo\b",
+        r"tweetyproject\.org/builds/([0-9.]+)/",
+    ):
+        assert lvf._whole_text_eligible(source) is True, source
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 14),
+    reason="`re` n'accepte `\\z` qu'a partir de Python 3.14",
+)
+def test_epinglage_provisionnement_avec_ancre_z_multi_lignes():
+    """`foo\\z` satisfait la première ligne d'une cellule a deux lignes.
+
+    Sur le texte entier, `\\z` exige la FIN de la cellule : le préfiltre
+    écartait la cellule et l'épinglage disparait. La lecture ligne a ligne
+    le trouve -- le verdict doit rester celui du lecteur de référence.
+    """
+    manifest = _manifest(
+        {
+            "tweety": {
+                "ecosystem": "nuget",
+                "canonical": "1.28",
+                "foreign_provisioning": [{"pattern": r"foo\z"}],
+            }
+        }
+    )
+    payload = _notebook(["foo\nbar"])
+    pins = lvf.pins_from_payload(payload, manifest)
+    assert [(p.library, p.version, p.ecosystem, p.cell, p.line_no) for p in pins] == [
+        ("tweety", "", "provisioning", 0, 1)
+    ]
+
+
+def test_le_prefiltre_rend_le_verdict_du_lecteur_de_reference():
+    """Sur un jeu de cellules, le préfiltre ne change aucun verdict."""
+    motifs = [
+        r"tweetyproject\.org/builds/([0-9.]+)/",
+        r"foo\d+bar",
+        r"(?:alpha|beta)",
+        r"^gamma",
+        r"delta\Z",
+        r"epsilon(?=x)",
+    ]
+    manifest = _manifest(
+        {
+            "tweety": {
+                "ecosystem": "nuget",
+                "canonical": "1.28",
+                "foreign_provisioning": [{"pattern": motif} for motif in motifs],
+            }
+        }
+    )
+    cellules = [
+        "foo\nbar",
+        "tweetyproject.org/builds/1.28/lib.jar",
+        "delta",
+        "epsilon x",
+        "gamma ici",
+        "",
+    ]
+    for texte in cellules:
+        payload = _notebook([texte])
+        pins = lvf.pins_from_payload(payload, manifest)
+        obtenus = sorted(
+            (p.library, p.version, p.cell, p.line_no)
+            for p in pins
+            if p.ecosystem == "provisioning"
+        )
+        assert obtenus == _epinglages_provisionnement_de_reference(payload, manifest), texte
 
 
 def test_pins_from_payload_accepte_plusieurs_pins_dans_la_meme_cellule():

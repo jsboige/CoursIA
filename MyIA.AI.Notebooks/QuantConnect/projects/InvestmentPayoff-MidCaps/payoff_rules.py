@@ -150,6 +150,9 @@ ARMS = ("peers", "signal", "heavy", "control", "wide")
 # `main.py`, `n` étant l'effectif du bras `signal` à la même date. Ils ne passent pas par
 # `classify`.
 TWIN_ARMS = ("value", "momentum", "quality")
+# Bras de la suite 5 (#33344) : deux poches de même poids, le `signal` et le jumeau `momentum`
+# de même effectif. Il ne passe pas par `classify`, ses poids viennent de `sleeve_weights`.
+COMBO_ARM = "combo"
 MOMENTUM_SKIP = 21        # le dernier mois est exclu du momentum
 MOMENTUM_LOOKBACK = 252   # douze mois de séances
 
@@ -210,3 +213,20 @@ def overlap(reference: Iterable, other: Iterable) -> Optional[float]:
     if not ref:
         return None
     return len(ref & set(other)) / len(ref)
+
+
+def sleeve_weights(sleeves: Sequence[Iterable], invested: float = 0.99) -> dict:
+    """Bras `combo` de la suite 5 (#33344) : chaque poche non vide reçoit la même part de
+    `invested`, répartie à poids égaux entre ses titres ; un titre présent dans plusieurs poches
+    cumule ses poids. Une poche vide laisse sa part aux autres. Rend un dictionnaire vide si
+    toutes les poches sont vides."""
+    filled = [list(dict.fromkeys(sleeve)) for sleeve in sleeves]
+    filled = [sleeve for sleeve in filled if sleeve]
+    if not filled:
+        return {}
+    share = invested / len(filled)
+    weights: dict = {}
+    for sleeve in filled:
+        for key in sleeve:
+            weights[key] = weights.get(key, 0.0) + share / len(sleeve)
+    return weights

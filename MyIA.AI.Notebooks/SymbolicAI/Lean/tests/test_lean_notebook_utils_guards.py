@@ -87,6 +87,14 @@ def test_win_to_wsl_accepts_path_and_str():
     assert isinstance(u.win_to_wsl("D:/proj"), str)
 
 
+def test_win_to_wsl_native_returns_posix_path_as_is(monkeypatch, tmp_path):
+    """Sous Linux/macOS, le chemin est rendu tel quel : aucun lecteur n'est invente."""
+    monkeypatch.setattr(u, "is_native_platform", lambda: True)
+    target = tmp_path.resolve() / "lake"
+    assert u.win_to_wsl(target) == target.as_posix()
+    assert u.win_to_wsl(str(target)) == target.as_posix()
+
+
 # --- run_lake ---------------------------------------------------------------
 
 def test_run_lake_args_none_raises_typeerror():
