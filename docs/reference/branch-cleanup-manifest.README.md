@@ -1,6 +1,6 @@
 # Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 9)
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-16
 
 > **Statut v11 (2026-12-15, lane `myia-po-2025:CoursIA`) : tranche 9 — 54 branches `superseded`/`delivered` des tranches 7 et 8 SUPPRIMÉES du remote, sous bundle publié avant le geste ; 30 autres rendues à l'arbitrage.** Étape 3 du GO `c0208` d'ai-01. Les **85** entrées `superseded`/`delivered` des tranches 7 (classe E) et 8 (classe C) ont été **re-mesurées avant le geste** contre `main` `c2ee8648` : 84 encore sur le remote au même sha (1 déjà absente). **54** confirment leur jeton (50 `superseded`, 4 `delivered`) et sont supprimées, 0 échec, **2 154 → 2 100** têtes distantes. Les **30** autres **ne confirment plus** : leur contenu était sur `main` au 05/12 (ratio ≥ 0,99), `main` l'a réécrit ou retiré depuis (ratio 0 à 0,99 aujourd'hui). Elles ne sont pas touchées et portent `arbitration_pending_2026-12-15_tranche9`. Bundle `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8d…6de89e`, `git bundle verify` rc=0. Détail en [« v11 — la tranche 9 »](#v11--la-tranche-9--54-suppressions-sous-re-mesure-30-rendues-à-larbitrage-2026-12-15).
 
@@ -118,7 +118,7 @@ Chacune porte dans le manifeste la preuve qui l'établit ; la colonne de droite 
 | `pr-13601` | aucune cellule neuve ; résidu = tables de statut README |
 | `pr13724` | les cellules ajoutées et leurs lignes README sont sur `main` |
 | `feature/14466-c233-prongb` | même carnet que `Frontieres-02`, historique `--follow` commun |
-| `fix/13797-update-branch` | carnet `Search-02c-QuikGraph` au même chemin ; contenu de la branche inclus dans celui de `main` |
+| `fix/13797-update-branch` | carnet `Search-02c-QuikGraph-CSharp` au même chemin ; contenu de la branche inclus dans celui de `main` |
 | `fix/13932-fold-individaux-rebase` | `main` remplace le `SKIP` par des budgets `signal.alarm` |
 | `fix/c699-narrow-sustained` | aucune cellule ni ligne absente de `main` |
 

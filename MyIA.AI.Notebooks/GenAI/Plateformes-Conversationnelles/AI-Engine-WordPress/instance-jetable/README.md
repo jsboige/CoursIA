@@ -25,7 +25,8 @@ carnets y créent eux-mêmes — et elle se détruit d'une commande
 
 ## Prérequis
 
-- Docker (Desktop sous Windows et macOS, ou daemon natif sous Linux) ;
+- Docker 20.10 ou plus récent (Desktop sous Windows et macOS, ou daemon natif
+  sous Linux) ;
 - un **moteur de langage local compatible OpenAI** (`/v1/chat/completions`) :
   Ollama (`http://localhost:11434/v1`), vLLM, LM Studio… — la variable
   `VALMONT_LLM_BASE_URL` donne son adresse ;
@@ -39,23 +40,49 @@ carnets y créent eux-mêmes — et elle se détruit d'une commande
 
 ## Montage en 5 étapes
 
+Les blocs `powershell` sont pour Windows, les blocs `bash` pour Linux et macOS
+(bash ou zsh). Aux étapes 2 et 4, et dans les sections qui suivent, les
+commandes `docker`, `curl` et `ollama` se tapent telles quelles dans les deux
+cas.
+
 ### 1. Configurer `.env`
 
 ```powershell
 Copy-Item .env.example .env
-# puis éditer .env : port, admin, URL du LLM local (host.docker.internal pour Docker Desktop)
+# puis éditer .env : port, admin, URL du LLM local
 ```
 
-> Sur Linux natif, `host.docker.internal` n'existe pas : utiliser l'IP de la
-> passerelle Docker, par exemple `http://172.17.0.1:11434/v1`.
+```bash
+cp .env.example .env
+# puis éditer .env : port, admin, URL du LLM local
+```
 
-Docker Compose lit ce fichier de lui-même ; la session PowerShell, non. Les
-commandes des étapes 3 et 5 utilisent `$env:VALMONT_ADMIN_USER` et ses
-voisines : il faut donc charger le fichier dans la session avant de les lancer.
+Pour un moteur qui tourne sur la machine hôte, garder `host.docker.internal`
+dans l'URL : le fichier compose déclare ce nom (`extra_hosts`), y compris sous
+Linux natif.
+
+> Sous Linux natif, un moteur qui n'écoute que sur `127.0.0.1` (Ollama par
+> défaut) reste injoignable depuis un conteneur : lancer
+> `OLLAMA_HOST=0.0.0.0 ollama serve`, ou, pour le service systemd, ajouter
+> `Environment="OLLAMA_HOST=0.0.0.0"` sous `[Service]` avec
+> `sudo systemctl edit ollama.service` puis
+> `sudo systemctl restart ollama`. Le port est alors ouvert aussi au réseau
+> local.
+
+Docker Compose lit ce fichier de lui-même ; la session du terminal, non. Les
+commandes des étapes 3 et 5 utilisent `VALMONT_ADMIN_USER` et ses voisines : il
+faut donc charger le fichier dans la session avant de les lancer.
 
 ```powershell
 foreach ($l in Get-Content .env) { if ($l -match '^([A-Z_]+)=(.*)$') { Set-Item "env:$($Matches[1])" $Matches[2] } }
 ```
+
+```bash
+while IFS= read -r l || [ -n "$l" ]; do case $l in VALMONT_*=*) export "$l" ;; esac; done < .env
+```
+
+Ne pas remplacer cette boucle par `. ./.env` : le gabarit contient des valeurs
+avec des espaces et des chevrons, que le shell interpréterait.
 
 ### 2. Lancer la pile
 
@@ -71,6 +98,14 @@ docker compose -f docker-compose.jetable.example.yml up -d
 docker exec valmont-wordpress_cli-1 sh -c "wp core install --url=http://localhost:8093 --title='Maison Valmont' --admin_user=$env:VALMONT_ADMIN_USER --admin_password=$env:VALMONT_ADMIN_PASSWORD --admin_email=$env:VALMONT_ADMIN_EMAIL --skip-email --allow-root"
 
 # AI Engine 3.7.0 — version gratuite, téléchargée depuis wordpress.org (reproductible)
+docker exec valmont-wordpress_cli-1 sh -c "curl -sL -o /tmp/ai-engine.zip https://downloads.wordpress.org/plugin/ai-engine.3.7.0.zip && wp plugin install /tmp/ai-engine.zip --activate --allow-root"
+```
+
+```bash
+# wp est appelé sans `sh -c` : un mot de passe avec espace ou `$` passe intact
+docker exec valmont-wordpress_cli-1 wp core install --url="http://localhost:${VALMONT_PORT:-8093}" --title='Maison Valmont' --admin_user="$VALMONT_ADMIN_USER" --admin_password="$VALMONT_ADMIN_PASSWORD" --admin_email="$VALMONT_ADMIN_EMAIL" --skip-email --allow-root
+
+# AI Engine 3.7.0
 docker exec valmont-wordpress_cli-1 sh -c "curl -sL -o /tmp/ai-engine.zip https://downloads.wordpress.org/plugin/ai-engine.3.7.0.zip && wp plugin install /tmp/ai-engine.zip --activate --allow-root"
 ```
 
@@ -90,6 +125,11 @@ passe d'application.
 
 ```powershell
 docker exec valmont-wordpress_cli-1 sh -c "wp user application-password create $env:VALMONT_ADMIN_USER notebooks --porcelain --allow-root"
+# -> copier la clé dans .env, variable VALMONT_APP_PASSWORD
+```
+
+```bash
+docker exec valmont-wordpress_cli-1 wp user application-password create "$VALMONT_ADMIN_USER" notebooks --porcelain --allow-root
 # -> copier la clé dans .env, variable VALMONT_APP_PASSWORD
 ```
 

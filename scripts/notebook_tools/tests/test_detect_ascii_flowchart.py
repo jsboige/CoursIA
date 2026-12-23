@@ -664,7 +664,7 @@ class TestCorpusBaseline:
         if not notebooks_dir.exists():
             pytest.skip(f"Notebooks dir not found at {notebooks_dir}")
         proc = subprocess.run(
-            ["python", "scripts/notebook_tools/detect_ascii_flowchart.py",
+            [sys.executable, "scripts/notebook_tools/detect_ascii_flowchart.py",
              str(notebooks_dir), "--json"],
             capture_output=True, text=True, cwd=repo_root,
             encoding="utf-8", errors="replace",  # #12811 : encode explicite, sinon cp1252 crash

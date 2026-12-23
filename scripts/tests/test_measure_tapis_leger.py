@@ -17,6 +17,7 @@ n'appelle pas gh que quand l'instrument est muet).
 from __future__ import annotations
 
 import importlib.util
+import os
 import pathlib
 import shutil
 import subprocess
@@ -123,6 +124,10 @@ def _child_env(tmp_path: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path, dict
         "MESURE_GH_LOG": str(log),
         "PYTHONPATH": str(child_dir),
         "PATH": "/usr/bin:/bin",
+        # Lue par le chargeur avant toute instruction Python : sans elle, un
+        # interpreteur construit avec une libpython partagee, sans rpath (cas du
+        # tool-cache des runners), rend 127 avant d'atteindre l'instrument.
+        "LD_LIBRARY_PATH": os.environ.get("LD_LIBRARY_PATH", ""),
         "SYSTEMROOT": "C:\\Windows",
     }
     return child_dir, log, env

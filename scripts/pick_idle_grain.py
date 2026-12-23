@@ -1005,8 +1005,8 @@ def _diff_bounded_check_names() -> set[str]:
 # Enumeration CLOSE de variation-protocol.md, partitionnee CONTENU / META.
 CONTENU = {
     "lean", "qc", "training", "genai",
-    "notebook-python", "notebook-dotnet", "notebook-lean", "slides",
-    "research-code",
+    "notebook-python", "notebook-dotnet", "notebook-lean", "notebook-rust",
+    "slides", "research-code",
 }
 META = {"guard", "tooling", "ledger", "docs", "readme", "test", "refactor"}
 
@@ -1020,6 +1020,9 @@ GENRE_RULES: list[tuple[str, str]] = [
     # Lean" en premier et le genre notebook-lean serait inatteignable.
     # `[.]ipynb` == `\.ipynb` sans backslash a transporter.
     (r"(?=.*(?:notebook|[.]ipynb|companion))(?=.*lean)", "notebook-lean"),
+    # Idem pour un carnet a noyau Rust (Q46) : avant la regle `.ipynb|notebook`
+    # generique, qui l'infererait `notebook-python`.
+    (r"(?=.*(?:notebook|[.]ipynb|companion))(?=.*\brust\b)", "notebook-rust"),
     (r"\.lean\b|\blean[-_ ]|\blake\b|sorry|mathlib|grothendieck|knot|hashlife|tao\b", "lean"),
     (r"quantconnect|\bqc[-_ (]|backtest|quantbook|lean-cli|sharpe", "qc"),
     (r"training|post[- ]?training|\bppo\b|fine[- ]?tun|checkpoint|walk[- ]?forward", "training"),

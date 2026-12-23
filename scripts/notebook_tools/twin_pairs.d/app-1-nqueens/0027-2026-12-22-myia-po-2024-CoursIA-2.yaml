@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: efe860499c2978df18021fc82e4a107787fda28b
+csharp_sha: 8c3be915d47fdb03e49b3f684eb13447e1edce49
+content_python_sha: 60002068e39090cc07dff8cfc7675c869d0d1237c0cc36922e2cac9db78c8476
+content_csharp_sha: cbfed13c4a4ac839f71313e3f43d83054a8af337253bc13ad9084e2e3cce5ea1
+reason: 'revue ai-01 : correction attribution markdown cote Python (Historique, section
+  4, References) ; jumeau Rust corrige aussi (hors de cette paire) ; jumeau C# sans
+  tableau Historique ni mention Sosic, inchange'
+audit_kind: manual

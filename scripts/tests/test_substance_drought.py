@@ -129,7 +129,7 @@ def test_partition_is_exhaustive_and_disjoint():
     """CONTENU et META partitionnent l'enumeration close : aucun genre ne peut
     etre dans les deux, et le nombre total est celui de variation-protocol."""
     assert CONTENU & META == set()
-    assert len(CONTENU) == 9
+    assert len(CONTENU) == 10
     assert len(META) == 7
 
 
