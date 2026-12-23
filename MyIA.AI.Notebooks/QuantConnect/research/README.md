@@ -33,7 +33,7 @@ Les carnets sont en Python ; le premier existe aussi en Rust. La dernière colon
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
+| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) · [jumeau Rust](QCResearch-01-Intraday-Volume-Periodicity-Rust.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
 | 02 | [Le jour de la semaine](QCResearch-02-Day-Of-Week-Python.ipynb) | Choisir le jour sur le passé et comparer la règle à la détention continue après frais. | Initiation | [Le coût des allers-retours](#le-prix-dune-régularité) |
 | 03 | [Le mois de l'année](QCResearch-03-Month-Of-Year-Python.ipynb) | Déplacer la fenêtre d'apprentissage et voir le meilleur mois changer. | Initiation | Données téléchargées |
 | 04 | [Le changement de mois](QCResearch-04-Turn-Of-Month-Python.ipynb) | Délimiter les séances de fin et de début de mois, puis chiffrer le coût des entrées et sorties. | Licence | Données téléchargées |
