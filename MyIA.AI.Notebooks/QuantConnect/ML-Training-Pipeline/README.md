@@ -77,7 +77,7 @@ Les carnets de ce répertoire sont des **recherches indépendantes (c)** — ana
 | [hmm_alpha_dm_research](QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb) | HMM-alpha : validation rigoureuse (test de Diebold-Mariano) | Le stress 50 bps et le test DM face à l'heuristique du carnet d'origine | 2 BEATS, 7 INCONCLUSIVE / 9 |
 | [research_l1_tsmom](QCPipeline-04-L1-TSMOM-Python.ipynb) | L1 — TSMOM, baseline momentum temporelle | Le sweep des 4 lookbacks (21/63/126/252 j) et un stress à coûts plus élevés (60 bps) | 4/4 NO BEATS |
 | [research_l2_dual_momentum](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) | L2 — Cross-Sectional + Dual Momentum | Top-5 mensuel, filtre absolu (cash = SHY), sélection par outliers winsorisés | 0/6 NO BEATS |
-| [research_l3_trend](QCPipeline-06-L3-Trend-Python.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | NO BEATS (0/75) |
+| [research_l3_trend](QCPipeline-06-L3-Trend-Python.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | INCONCLUSIVE (1/75) |
 | [research_l4_decision_transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) | L4 — Decision Transformer (action-based) | Le protocole causal, l'imitation du teacher momentum | NO BEATS (0/25) |
 | [xrp_dt_foldwise_research](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) | XRP Decision Transformer : validation fold-wise §C | Pourquoi des modèles différents rendent le même Sharpe ; fresh vs aged | NO-BEATS (4 buckets) |
 | [research_what_dl_can_predict](QCPipeline-03-What-DL-Can-Predict-Python.ipynb) | Ce que le DL peut réellement prédire en finance | Cibles candidates, preuve académique, faiblesses méthodologiques de la littérature | (carnet de synthèse) |
@@ -574,7 +574,7 @@ L'hypothèse était qu'un classifieur d'action capte une **non-linéarité direc
 |------|-------|----------|---------|--------------|-----|
 | L1 | TSMOM | Momentum time-series | NO BEATS | Sharpe net -0.15 à 0.38 contre 1.13 au buy-and-hold ; les coûts pèsent (252j : 0.55 brut, 0.38 net) | `docs/L1_tsmom.md` |
 | L2 | CS+DM | Cross-sectionnel + momentum dual | NO BEATS | meilleur CS 252d delta -0.31 | `docs/L2_dual_momentum.md` |
-| L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, AUC médiane 0.509, 300 combos | `results/l3_trend_long_horizon/` |
+| L3 | Trend | Regime + trend long-horizon | INCONCLUSIVE | 1/75 signal, AUC médiane 0.509, 300 combos | `results/l3_trend_long_horizon/` |
 | L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, AUC médiane 0.496, 104 combos, protocole causal | `docs/L4_decision_transformer.md` |
 | L5 | Composite vol-targeted | Filtre trend + vol-targeting 10% sur composite S7 | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
 | (side) | PatchTST | Forecast-based (prédiction rendement) | NO BEATS | 0/26, AUC médiane 0.501 | `results/l5_patchtst/` |
