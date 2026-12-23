@@ -255,6 +255,44 @@ d'environnement à vérifier.
 
 Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
+## P15293 outillage — second backbone Qwen3.5-9B et chargement « texte seul » (2026-12-22) — issue #15293
+
+Décision ai-01 du 2026-12-22 (commentaire 7960032895 sur #15293) : le second
+backbone de l'étage 8-14B est `Qwen/Qwen3.5-9B` (9,65 B, Apache 2.0), **pas**
+`Qwen3-14B` (mesuré à **1 061 s/step** — wallclock de l'artefact
+`qwen3_14b_seed0_smoke.json` : 3 183 s pour 3 steps, évaluations pré/post
+incluses ; le seul `train_runtime` (1 611,9 s) vaut 537 s/step, périmètre plus
+étroit qui exclut les évaluations — donc non joué). Le harnais porte donc une
+entrée `qwen35_9b` (glob `models--Qwen--Qwen3.5-9B/snapshots/*`, étage
+`8-14B`) ; l'entrée `qwen3_14b` reste au tableau, avec la raison de son non
+jeu écrite à côté.
+
+Les poids Qwen3.5 sont **multimodaux** (`Qwen3_5ForConditionalGeneration` :
+`text_config` + `vision_config`). Le protocole est un GRPO texte : la tour de
+vision doit être écartée. Mesuré sur le `Qwen3.5-9B-Base` du cache local
+(chargement sur pseudo-dispositif `meta`, aucun octet de poids lu en RAM) :
+`AutoModelForCausalLM` résout `qwen3_5` → `Qwen3_5ForCausalLM`, config
+`Qwen3_5TextConfig`, 427 tenseurs, **0** paramètre visuel, **0** tenseur attendu
+absent du checkpoint ; les 348 tenseurs `model.visual.*` / `mtp.*` du
+checkpoint sont ignorés par design (conversion `qwen3_5_text`) — 333 vision et
+15 mtp, décomptés par `text_only_load_report` sur les clés **réécrites** (le
+décompte sur les clés brutes en donnait 774 : chaque `model.language_model.*`
+y était compté comme un ignore faute d'application de la réécriture).
+
+Le dépôt distant `Qwen/Qwen3.5-9B` a la même structure (775 clés : 426
+`model.language_model.*`, 333 `model.visual.*`, 15 `mtp.*`, 1 `lm_head`) : la
+voie de conversion mesurée sur le `-Base` s'y applique à l'identique.
+
+Contrôle permanent : le mode `selftest` vérifie le chargement « texte seul »
+(checkpoint par checkpoint présent en cache, pseudo-dispositif `meta`) et
+l'absence de tour de vision. Il contrôle aussi la **nature** des tenseurs
+ignorés : hors vision et mtp, un ignore est un échec (le compte ne serait plus
+le prix de la conversion). Il est **tolérant à l'absence de cache** : sans
+poids en cache (CI), il est sauté, jamais échoué.
+
+Tranche 2 (avec GPU, carte 2 d'ai-01) : graine 42 de `qwen3_8b`, essai 3 pas
+du 9B pour mesurer s/step, puis ses 4 graines (0, 1, 7, 42).
+
 ## M18 TimesFM 2.5 — revalidation cluster 7 actifs (2026-10-03) — Epic #1454
 
 Port du protocole de la famille #1454 (M16/M12/M17) au lead zero-shot de #14778 : 7
@@ -1173,6 +1211,29 @@ Conclusion: alpha on this universe comes from learned action policies (L4) — *
 overlays or vol conditioning on risk-based allocation. Vol-targeting achieves its 10%
 risk target at ~zero Sharpe cost — keep as a *risk* overlay on production candidates
 (S3 HMM + S4 v2 Ridge KEEPERS), not as an alpha source.
+
+## Fenêtre de test perdue avec un `gap` : verdicts concernés (2026-12-22, #33563)
+
+Jusqu'au 22/12/2026, `WalkForwardSplitter` sans `train_size` rendait une fenêtre de test de moins que
+demandé dès que le `gap` dépassait l'arrondi du pas (toujours quand `gap >= n_splits`). La fenêtre perdue
+était la plus récente. Le découpeur est corrigé et prévient désormais quand il manque des fenêtres ; les
+verdicts ci-dessous datent d'avant et n'ont pas été rejoués. `gap=0` et `train_size` fixé donnaient déjà
+toutes les fenêtres : L4, Track B et les runs `train=500` ne sont pas concernés.
+
+| Verdict publié | Script | Réglage | Matériel | À rejouer |
+|---|---|---|---|---|
+| Panier POST-FIX, 18 BEATS / 32 FAILS | `train_classification.py`, lancé par `run_panier_baselines.py` | `n_splits=5, gap=5` | CPU | **Oui, en premier** : seul verdict de cette table qui annonce des BEATS, avec des écarts de 0,2 à 4 points |
+| M9 TFT, 0/6 BEATS | `train_tft.py` | `n_splits=5` par défaut, `gap=10` ; `docs/M9_TFT_VOL.md` et QCPipeline-13 comptent bien 4 fenêtres | GPU | Non en priorité : le verdict est déjà négatif |
+| L1 TSMOM, L1b TSMOM-CF, L2 dual momentum, NO BEATS | `L1_tsmom.py`, `L1b_tsmom_cf.py`, `L2_dual_momentum.py` | `n_splits=5, gap=21` | CPU | Non au titre de ce défaut : rien n'est appris, un découpage qui couvre toutes les dates leur convient mieux |
+| POST-FIX Verdict, lignes LSTM et Transformer, FAILS | script et `gap` non écrits dans le registre (`train_lstm.py` et `train_transformer.py` passent `gap=5` par défaut) | non écrit | GPU | Non en priorité : retrouver d'abord la commande ; le verdict est déjà négatif |
+
+Le lien entre le panier et `run_panier_baselines.py` vient de la docstring du script, pas du registre.
+D'autres scripts appellent le découpeur de la même façon sans qu'un verdict de ce registre leur soit
+rattaché : `run_stage1_feature_eng.py`, `run_stage2_patchtst_itransformer.py`, `run_volatility_dm_verdict.py`,
+`train_baselines_crypto_panier.py`, `train_dqn_rl.py`, `train_ensemble.py`, `train_gnn.py`,
+`train_recursive_multistep.py`, `train_volatility_garch_dl.py`, `train_volatility_regime.py` et
+`wf_framework/backtest.py`. Leurs prochains runs auront une fenêtre de plus que les anciens : ne pas
+comparer les deux sans le dire. Après un rejeu, remplacer le verdict et noter le nombre de fenêtres jugées.
 
 ## Anti-Bias Audit (2026-05-04)
 

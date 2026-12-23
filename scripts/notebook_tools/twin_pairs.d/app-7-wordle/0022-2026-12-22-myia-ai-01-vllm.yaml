@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 21ac3484fafedfefbe45a77a956f7da787334d67
+csharp_sha: 22efff75d5ba117da93b8b5a0401237699560c95
+content_python_sha: 92d5da1d42e49b160977408e0f7684d1676b7b9758d0b49276d0cb93f69d7ad1
+content_csharp_sha: 2145937c970d4456548c397b020062d12394077d4c2abc6bc7ebb7e5194b7713
+rust_sha: 82083669b43b46980f6cb0e1c780140cf74865b7
+content_rust_sha: 1627734e00c9058223da7beaf874f237bff41bd8fc86b3a26fcebdf2e3ea0695
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [App-07-Wordle-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-Python.ipynb
+  (libellé « jumeau Rust », cellules 1,61) ; comparée exactement au blob attesté 6dc5850027b3
+  / contenu 8594cc87e5a1 (attestation scripts/notebook_tools/twin_pairs.d/app-7-wordle/0020-2026-11-30-myia-po-2026-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

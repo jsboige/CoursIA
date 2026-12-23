@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 599da1f998c66be9e8635b4ff363975e22094780
+csharp_sha: a39358299c692d68b63468f8247cd9babf52eb75
+content_python_sha: c6c548886f0fc52bb6c5cef594f04134453bc25d36b59d33af3f64e338e1faaa
+content_csharp_sha: c05e6bfbc594bf28da88158b5696c23d9dbebf85142732d642ceaad9b1b40343
+reason: Des deux cotes chaque coup est mis a jour quand la main revient au joueur,
+  sur le maximum des seules cases libres, puis le dernier coup recoit la recompense
+  finale, et l observation place les pions de l observateur dans le premier canal.
+  Les parts de nuls, taux contre l aleatoire et parties rejouees different selon les
+  generateurs.
+audit_kind: manual

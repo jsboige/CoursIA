@@ -36,7 +36,7 @@ lake **crée** l'objet formel, il n'en est pas une transcription.
 secondes, sans `lake exe cache get`.
 
 ```bash
-lake build   # WSL : leanprover/lean4:v4.33.0 (lean-toolchain)
+lake build   # sous Windows : dans WSL ; leanprover/lean4:v4.33.0 (lean-toolchain)
 ```
 
 ## Convention i18n (#4980)
