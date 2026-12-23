@@ -262,6 +262,9 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
     # Le fichier de temoins de la regle : ses fixtures citent la queue.
     "scripts/tests/test_extraction_orphans_mentions.py": {
         "tail": ("/assets/readme/MANIFEST.md", "assets/readme/MANIFEST.md")},
+    # Citation mot pour mot de la review de #13935 : elle garde l'ancien nom.
+    "scripts/tests/test_check_unaddressed_nits.py": {
+        "tail": ("_research/e2e_quant_validation.ipynb",)},
 }
 
 

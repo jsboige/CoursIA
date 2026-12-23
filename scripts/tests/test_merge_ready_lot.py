@@ -12,7 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_merge_ready as base  # noqa: E402
 
 JAMBES_DE_LA_TETE = f"commits/{base.HEAD}/check-runs"
-STATUTS = "/statuses?"
+# Les lectures du VERDICT (`lot_reel.statut_du_lot`, avec `--jq`). L'etape de l'arbre
+# combine lit le meme statut sans `--jq` (`lot_a_la_tete`, #33584) : elle ne compte pas ici.
+STATUTS = "/statuses?per_page=100 --jq"
 
 
 def _jambes(*lourdes: tuple[str, str]) -> str:
@@ -136,6 +138,14 @@ def test_un_lot_vert_du_coordinateur_remplace_une_jambe_annulee(tmp_path, variab
     # Une lecture, a la tete exacte ; aucun lot n'est lance.
     assert runner.lectures(f"commits/{base.HEAD}{STATUTS}") == runner.lectures(STATUTS) == 1
     assert runner.lectures("dispatches") == 0
+
+
+def test_le_lot_ne_juge_que_les_jobs_qu_il_joue(tmp_path):
+    """Une garde annulee hors du lot reste bloquante, lot vert ou pas."""
+    runner = _instable("", _statut("success"), _jambes(("Lean Build", "cancelled")))
+    assert _verdict(tmp_path, runner) == (
+        "skipped", "mergeable-state:unstable:Lean Build:cancelled")
+    assert runner.lectures(STATUTS) == 0
 
 
 @pytest.mark.parametrize("statut, tete", [

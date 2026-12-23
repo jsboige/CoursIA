@@ -113,11 +113,11 @@ fenêtre et un ticker fixés). Pas de stochastique non-seedée à signaler.
 
 ### Verdict
 
-**`CAUSE_DOCUMENTED_ONLY`** — aucun chiffre ré-aligné, pas d'output de cellule
-à modifier, pas de mesure de performance touchée. La doc-honesty arrive en
-l'état « déjà honnête » : seule la traduction FR-first + préservation EN est
-livrée. **Aucune issue fille n'est nécessaire** car il n'y a pas de cause
-sous-jacente à corriger — le code est cohérent avec sa documentation.
+Aucune dérive : les cinq causes (a) à (e) sont toutes non applicables, donc
+aucun verdict C.4 ne s'applique — aucun chiffre ré-aligné, pas d'output de
+cellule à modifier, pas de mesure de performance touchée. La doc-honesty
+arrive en l'état « déjà honnête » : seule la traduction FR-first + préservation
+EN est livrée. Le code est cohérent avec sa documentation.
 
 ## Fichiers
 

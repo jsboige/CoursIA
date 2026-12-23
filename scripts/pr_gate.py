@@ -200,10 +200,12 @@ try:
     # qui n'est plus celui du job declare dans le YAML. `matrix_legs` resout
     # l'observation vers son job declare, pour que l'annotation « a atteint
     # son plafond declare » reste exacte sur une jambe de matrice.
-    from matrix_legs import base_leg_name, sans_jambes_jugees_par_le_lot
+    from matrix_legs import (COORDINATEUR, CONTEXTE_DU_LOT, base_leg_name,
+                             sans_jambes_jugees_par_le_lot)
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
-    from matrix_legs import base_leg_name, sans_jambes_jugees_par_le_lot
+    from matrix_legs import (COORDINATEUR, CONTEXTE_DU_LOT, base_leg_name,
+                             sans_jambes_jugees_par_le_lot)
 try:
     # #26364 (T7) : la COUCHE DE DECISION de l'attente est un module voisin,
     # `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
@@ -1586,6 +1588,47 @@ def post_check_run(
     return response
 
 
+def _attribuer_le_statut_du_lot(checks: list[dict], repo: str, sha: str) -> None:
+    """Pose l'auteur du statut du lot sur les checks qui portent son contexte.
+
+    La liste `/statuses` est rendue du plus recent au plus ancien : le
+    PREMIER statut du contexte du lot pose par le COORDINATEUR est donc le
+    plus recent de ceux-la. Un statut du meme contexte pose par un AUTRE
+    jeton n'est pas celui du lot : il ne le masque pas, il est ecarte.
+
+    L'ETAT du lot est celui de CE statut-la -- c'est le meme controle que
+    `lot_reel.statut_du_lot` applique deja. La coherence est exigee : le
+    resume `/status` ne rend qu'un statut par contexte, le plus recent de
+    TOUS, et un tiers peut y poser le sien. Sans cette coherence, un tiers
+    ferait passer un lot ROUGE du coordinateur pour un lot VERT.
+
+    Fail-CLOSED : sans auteur attribuable (liste illisible, statut absent,
+    aucun statut du lot pose par le coordinateur, etat incoherent), le check
+    reste SANS auteur -- et `matrix_legs.lot_credible` ne le credite donc
+    pas : les jambes annulees restent bloquantes, ce qui est le sens d'une
+    porte (#33864, point 2).
+    """
+    statuts = _gh_api(f"repos/{repo}/commits/{sha}/statuses?per_page=100")
+    etat_du_lot = None
+    if isinstance(statuts, list):
+        for statut in statuts:
+            if not isinstance(statut, dict):
+                continue
+            if statut.get("context") != CONTEXTE_DU_LOT:
+                continue
+            createur = statut.get("creator")
+            if not isinstance(createur, dict):
+                continue
+            if createur.get("login") != COORDINATEUR:
+                continue
+            etat_du_lot = (statut.get("state") or "").lower()
+            break
+    for check in checks:
+        if check.get("name") == CONTEXTE_DU_LOT:
+            if etat_du_lot is not None and etat_du_lot == (check.get("conclusion") or "").lower():
+                check["auteur"] = COORDINATEUR
+
+
 def fetch_checks(repo: str, sha: str) -> list[dict]:
     """Union of check runs and legacy commit statuses for one SHA."""
     checks: list[dict] = []
@@ -1656,6 +1699,16 @@ def fetch_checks(repo: str, sha: str) -> list[dict]:
                     "id": status.get("id"),
                 }
             )
+
+    # #33864 (point 2) : la porte lisait le statut du lot SANS verifier qui
+    # l'avait pose. Tout jeton du depot peut poser un statut : un statut pose
+    # par un tiers blanchissait une jambe annulee, c'est-a-dire la porte
+    # acceptait qu'une suite lourde N'AVAIT PAS mesuree. Le resume `/status`
+    # ne nomme pas l'auteur -- la LISTE `/statuses` le nomme, c'est la surface
+    # que `lot_reel.statut_du_lot` lit deja. Cette lecture n'est payee que si
+    # un statut porte le contexte du lot : le chemin nominal ne paie rien.
+    if any(check.get("name") == CONTEXTE_DU_LOT for check in checks):
+        _attribuer_le_statut_du_lot(checks, repo, sha)
 
     # #17031: a `cancelled` conclusion is in CONCLUSION_BAD on the premise that
     # "after de-duplication it can no longer mean superseded". That premise has

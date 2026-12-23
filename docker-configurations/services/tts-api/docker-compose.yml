@@ -1,8 +1,9 @@
 # TTS API - Text-to-Speech with Kokoro
 # OpenAI-compatible TTS API
 #
-# GPU: RTX 3080 Ti (16GB) - GPU_PCI_INDEX 0, partagee avec comfyui-qwen et le
-#      serveur d'embeddings. Convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID,
+# GPU: RTX 3080 Ti (16GB) - GPU_PCI_INDEX 0, partagee avec le serveur
+#      d'embeddings (comfyui-qwen est sur la 3090 depuis l'arbitrage du
+#      2026-12-21 sur #28423). Convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID,
 #      index nvidia-smi (0 = 3080 Ti, 1 = 3090). Les cles GPU_DEVICE_ID et
 #      CUDA_VISIBLE_DEVICES du .env ne sont plus lues : elles portent l'ancienne
 #      convention d'index, ou 0 designe la 3090.
