@@ -41,7 +41,8 @@ def test_stratified_sample_est_determine():
     a = G.stratified_sample(PAIRS, 20, seed=0)
     b = G.stratified_sample(PAIRS, 20, seed=0)
     assert [p.pair_id for p in a] == [p.pair_id for p in b]
-    assert G.stratified_sample(PAIRS, 20, seed=1) != a or True  # grain different accepte
+    # Une graine differente doit changer le tirage : compare les identites.
+    assert [p.pair_id for p in G.stratified_sample(PAIRS, 20, seed=1)] != [p.pair_id for p in a]
 
 
 def test_stratified_sample_represente_chaque_strate_pro_rata():
