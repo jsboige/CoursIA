@@ -4,7 +4,7 @@
 
 Un témoin affirme avoir reconnu quelqu’un. On peut contester son récit, produire un alibi ou expliquer pourquoi, dans ces circonstances, une reconnaissance ne suffit pas à conclure. Les trois objections fragilisent la même accusation. **En quoi diffèrent-elles si l’on doit ensuite défendre un autre argument fondé sur le même témoignage ?**
 
-Cette production autonome du groupe I2 se lit hors du parcours principal d’[ArgumentAnalysis](../README.md). Le cas est fictif. Il sert à mettre en relation deux façons d’étudier un désaccord. ASPIC+ permet d’ouvrir un argument pour voir comment sa conclusion a été obtenue. Le graphe d’attaques permet ensuite de chercher quelles positions peuvent se défendre ensemble. Savoir lire une implication et suivre une flèche suffit pour entrer dans les figures. Un peu de Python permet de modifier le cas.
+Cette production autonome du groupe I2 se lit hors du parcours principal d’[ArgumentAnalysis](../README.md) : elle ne prolonge aucun de ses parcours et ne dépend d'aucune de ses sous-séries. Ce dossier n'annonce ni série de carnets ni numérotation. Le cas est fictif. Il sert à mettre en relation deux façons d’étudier un désaccord. ASPIC+ permet d’ouvrir un argument pour voir comment sa conclusion a été obtenue. Le graphe d’attaques permet ensuite de chercher quelles positions peuvent se défendre ensemble. Savoir lire une implication et suivre une flèche suffit pour entrer dans les figures. Un peu de Python permet de modifier le cas.
 
 ## Comment lire ce README — Découverte
 
@@ -63,4 +63,4 @@ Le dernier exemple construit à la main un graphe abstrait de sept arguments et 
 
 ## Ressources — tous niveaux
 
-Le [support de restitution](slides_groupe_I2.txt) renvoie à la présentation du groupe. Pour situer la construction des règles, voir *The ASPIC+ Framework for Structured Argumentation* et la bibliographie du [parcours d’analyse de l’argumentation](../README.md).
+Le [support de restitution](slides_groupe_I2.txt) renvoie à la présentation du groupe. Pour situer la construction des règles, voir Modgil et Prakken, *The ASPIC+ framework for structured argumentation: a tutorial* (2014), et la bibliographie du [parcours d’analyse de l’argumentation](../README.md).
