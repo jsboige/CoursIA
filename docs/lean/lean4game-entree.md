@@ -18,7 +18,7 @@ Sa fille 1.1 demande **d'installer et de lancer le jeu officiel en local**, puis
 Cette note livre la cartographie, **mesurée des deux côtés** :
 
 - côté jeu : les 9 mondes et les **79 niveaux publiés** du Natural Number Game version 4 (NNG4), extraits du clone local (fichiers de niveaux et énoncés de `Statement`) — **mesure datée, recalculée par la commande du §9** et jamais recopiée d'une note à l'autre ;
-- côté carnets : les sections de `Lean-01` → `Lean-06` (+ `Lean-03b`), extraites des carnets sur `origin/main` — au relevé du 2026-12-23, les 30 renvois distincts `Lean-0X §n` de cette note sont tous le numéro d'un titre du carnet cité.
+- côté carnets : les sections de `Lean-01` → `Lean-06` (+ `Lean-03b`), extraites des carnets sur `origin/main` — au relevé du 2026-12-23, les renvois `Lean-0X §n` de cette note (110 occurrences) sont tous le numéro d'un titre du carnet cité.
 
 Elle livre aussi l'**outillage** qui rend l'entrée possible : [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) installe et lance le jeu en une commande.
 
