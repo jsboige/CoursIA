@@ -1943,6 +1943,10 @@ def test_padding_meme_revision_sur_deux_worktrees(tmp_path, monkeypatch):
     for fichier in ("inventory_notebook_names.py", "inventory_names_classify.py",
                     "inventory_names_strict.py", "naming_canon.py", "check_kernel_suffix_canon.py"):
         shutil.copyfile(aer.RACINE / outils / fichier, principal / outils / fichier)
+    # `inventory_names_strict.py` lit la liste des langues dans ce module.
+    perimetre = pathlib.Path("scripts/translation/check_perimeter.py")
+    (principal / perimetre).parent.mkdir()
+    shutil.copyfile(aer.RACINE / perimetre, principal / perimetre)
     (principal / "scripts/__init__.py").touch()
     carnet = pathlib.Path("MyIA.AI.Notebooks/Exemple-01-Introduction-Python.ipynb")
     (principal / carnet).parent.mkdir()
