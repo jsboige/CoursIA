@@ -219,6 +219,67 @@ impl State {
         None
     }
 
+    /// Recherche un X-Wing, d'abord par lignes puis par colonnes.
+    pub fn x_wing(&mut self) -> Option<Step> {
+        for rows in [true, false] {
+            for value in 1..=9 {
+                let bit = 1 << value;
+                let mut units = Vec::new();
+                for base in 0..9 {
+                    let spots: Vec<usize> = (0..9)
+                        .filter(|&other| {
+                            let (r, c) = if rows { (base, other) } else { (other, base) };
+                            self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0
+                        })
+                        .collect();
+                    if spots.len() == 2 {
+                        units.push((base, spots));
+                    }
+                }
+                for i in 0..units.len() {
+                    for j in i + 1..units.len() {
+                        let (first, ref spots) = units[i];
+                        let (second, ref other_spots) = units[j];
+                        if spots != other_spots {
+                            continue;
+                        }
+                        let mut eliminations = Vec::new();
+                        for &cover in spots {
+                            for base in 0..9 {
+                                if base == first || base == second {
+                                    continue;
+                                }
+                                let (r, c) = if rows { (base, cover) } else { (cover, base) };
+                                if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0 {
+                                    self.candidates[r][c] &= !bit;
+                                    eliminations.push((r, c, value));
+                                }
+                            }
+                        }
+                        if !eliminations.is_empty() {
+                            return Some(Step {
+                                index: 0,
+                                rule: "x_wing",
+                                premises: format!(
+                                    "valeur {value}, bases {first},{second} : {spots:?}"
+                                ),
+                                placements: Vec::new(),
+                                eliminations,
+                                grid_after: self
+                                    .grid
+                                    .iter()
+                                    .flatten()
+                                    .map(|v| char::from(b'0' + *v))
+                                    .collect(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+
     /// Élimine une valeur alignée dans un bloc du reste de sa ligne ou colonne.
     pub fn pointing_pair(&mut self) -> Option<Step> {
         for br in 0..3 {

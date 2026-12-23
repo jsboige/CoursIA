@@ -188,6 +188,47 @@ fn sans_alignement_aucune_mutation() {
 }
 
 #[test]
+fn x_wing_lignes_elimine_dans_les_colonnes() {
+    let mut state = empty();
+    for r in [1, 4] {
+        for c in 0..9 {
+            if c != 2 && c != 7 {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let step = state.x_wing().expect("x-wing lignes attendu");
+    assert_eq!(step.rule, "x_wing");
+    assert_eq!(step.eliminations.len(), 14);
+    assert_eq!(step.eliminations[0], (0, 2, 5));
+    assert_ne!(state.candidates[1][2] & (1 << 5), 0);
+}
+
+#[test]
+fn x_wing_colonnes_elimine_dans_les_lignes() {
+    let mut state = empty();
+    for c in [1, 4] {
+        for r in 0..9 {
+            if r != 2 && r != 7 {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let step = state.x_wing().expect("x-wing colonnes attendu");
+    assert_eq!(step.eliminations.len(), 14);
+    assert_eq!(step.eliminations[0], (2, 0, 5));
+    assert_ne!(state.candidates[2][1] & (1 << 5), 0);
+}
+
+#[test]
+fn x_wing_sans_motif_ne_change_rien() {
+    let mut state = empty();
+    let before = state.clone();
+    assert_eq!(state.x_wing(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());
