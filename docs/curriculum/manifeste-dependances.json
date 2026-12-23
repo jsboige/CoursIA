@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "8ce92b3a7d10aa99e457a200453711e0dc472a01",
+  "generated_from": "e5e21dcf63534ec899d52c531752637924aad77d",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 25055,
-    "notebooks": 2816,
+    "tracked_files": 25360,
+    "notebooks": 2839,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
     "infra_dependency_files": 8,
@@ -558,9 +558,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 42
+        "rust": 48
       },
-      "notebook_count": 176,
+      "notebook_count": 182,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -8728,6 +8728,7 @@
         "dynamic_service_calls": 3,
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
+          "MyIA.AI.Notebooks/GameTheory/cooperative_games/french_politics.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/MayBistableBcl.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/PyPhiBcl.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/active_inference.py",
@@ -8735,8 +8736,7 @@
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/analog_waves.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentum_bridge.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/assembly_index.py",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/boundary_recollement.py",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/bridges/quasi_experimental.py"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/boundary_recollement.py"
         ]
       },
       "verdict": "exclu",
@@ -8922,9 +8922,9 @@
         "inconnu": 3,
         "ml313-cuda": 1,
         "py310-gpu": 1,
-        "python3": 22
+        "python3": 23
       },
-      "notebook_count": 38,
+      "notebook_count": 39,
       "dependency_files": [],
       "package_count": 14,
       "requires_python": "",
@@ -8992,6 +8992,382 @@
       ]
     },
     {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "herite",
+      "kernelspecs": {},
+      "notebook_count": 0,
+      "dependency_files": [
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt"
+      ],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+      "series": "ML",
+      "subseries": "AgentsDonnees",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 13,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "jupyter",
+        "langchain",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-openai",
+        "langgraph",
+        "matplotlib",
+        "numpy",
+        "pandas",
+        "scikit-learn",
+        "seaborn"
+      ]
+    },
+    {
       "group": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement",
       "series": "ML",
       "subseries": "ApprentissageParRenforcement",
@@ -9004,9 +9380,9 @@
       "kernelspecs": {
         ".net-csharp": 22,
         "python3": 29,
-        "rust": 6
+        "rust": 8
       },
-      "notebook_count": 57,
+      "notebook_count": 59,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt"
       ],
@@ -9390,41 +9766,6 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        ".NET",
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        ".net-csharp": 4,
-        "python3": 6
-      },
-      "notebook_count": 10,
-      "dependency_files": [],
-      "package_count": 0,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": []
-    },
-    {
       "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours",
       "series": "ML",
       "subseries": "DataScienceWithAgents",
@@ -9518,10 +9859,10 @@
       "kernelspecs": {
         ".net-csharp": 5,
         "coursia-ml-training": 6,
-        "python3": 22,
+        "python3": 23,
         "python3-coursia2": 1
       },
-      "notebook_count": 34,
+      "notebook_count": 35,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -9616,508 +9957,71 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision",
+      "group": "MyIA.AI.Notebooks/ML/ML.Net",
       "series": "ML",
-      "subseries": "DataScienceWithAgents",
+      "subseries": "ML.Net",
       "kernel_families": [
-        "autre",
-        "Python",
-        ".NET"
+        ".NET",
+        "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 1,
-        "coursia-ml-training": 2,
-        "lean4-wsl": 1,
-        "py310-gpu": 1,
-        "python3": 10
+        ".net-csharp": 16,
+        "coursia-ml-training": 1,
+        "python3": 14
       },
-      "notebook_count": 15,
+      "notebook_count": 31,
       "dependency_files": [
-        "MyIA.AI.Notebooks/ML/Vision/requirements.txt"
+        "MyIA.AI.Notebooks/ML/ML.Net/requirements.txt"
       ],
-      "package_count": 9,
+      "package_count": 13,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
       "needs": {
-        "gpu": true,
-        "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/Vision/4.4-Detection-Anchor-From-Scratch.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.5-Detection-SOTA-Torchvision.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.5b-Detection-SOTA-Ultralytics.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb"
-        ],
-        "api_key_count": 2,
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [],
-        "service_call_count": 1,
-        "dynamic_service_calls": 0,
+        "service_call_count": 4,
+        "dynamic_service_calls": 4,
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
-          "MyIA.AI.Notebooks/ML/Vision/dswa_amont.py"
+          "MyIA.AI.Notebooks/ML/ML.Net/ucr_anomaly_fetch.py",
+          "MyIA.AI.Notebooks/Probas/Infer/SvgChartHelper.cs"
         ]
       },
-      "verdict": "exclu",
+      "verdict": "inclus",
       "service_optionnel": false,
       "motifs": [
         {
           "origin": "mesure",
-          "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 12 carnet(s) de la serie"
-        },
-        {
-          "origin": "declaration",
-          "policy": "heavy_distributions",
-          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision)"
+          "policy": "dynamic_service_calls",
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
         }
       ],
-      "gaps": [
-        "python-dotenv"
-      ],
-      "packages": [
-        "libreyolo",
-        "matplotlib",
-        "numpy",
-        "opencv-python",
-        "pillow",
-        "requests",
-        "torch",
-        "torchvision",
-        "ultralytics"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/05-Wavelet-Scattering",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 7
-      },
-      "notebook_count": 7,
-      "dependency_files": [],
-      "package_count": 0,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": true,
-        "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb"
-        ],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "exclu",
-      "service_optionnel": false,
-      "motifs": [
-        {
-          "origin": "mesure",
-          "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 1 carnet(s) de la serie"
-        }
-      ],
-      "gaps": [
-        "scikit-learn",
-        "torch",
-        "torchvision"
-      ],
-      "packages": []
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "herite",
-      "kernelspecs": {},
-      "notebook_count": 0,
-      "dependency_files": [
-        "MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt"
-      ],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
       "gaps": [],
       "packages": [
         "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
         "matplotlib",
         "numpy",
+        "onnx",
+        "onnxruntime",
         "pandas",
         "scikit-learn",
-        "seaborn"
+        "scipy",
+        "shap",
+        "skl2onnx",
+        "statsmodels",
+        "stumpy",
+        "xgboost"
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
+      "group": "MyIA.AI.Notebooks/ML/OrchestrationAgents",
       "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
-      "kernel_families": [
-        "Python"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "python3": 1
-      },
-      "notebook_count": 1,
-      "dependency_files": [],
-      "package_count": 13,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "jupyter",
-        "langchain",
-        "langchain-community",
-        "langchain-core",
-        "langchain-experimental",
-        "langchain-openai",
-        "langgraph",
-        "matplotlib",
-        "numpy",
-        "pandas",
-        "scikit-learn",
-        "seaborn"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
-      "series": "ML",
-      "subseries": "DataScienceWithAgents",
+      "subseries": "OrchestrationAgents",
       "kernel_families": [
         "Python"
       ],
@@ -10182,9 +10086,9 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+      "group": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
       "series": "ML",
-      "subseries": "DataScienceWithAgents",
+      "subseries": "OrchestrationAgents",
       "kernel_families": [
         "Python"
       ],
@@ -10258,9 +10162,9 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star",
+      "group": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star",
       "series": "ML",
-      "subseries": "DataScienceWithAgents",
+      "subseries": "OrchestrationAgents",
       "kernel_families": [
         "Python"
       ],
@@ -10336,9 +10240,9 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star",
+      "group": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day6-MLE-Star",
       "series": "ML",
-      "subseries": "DataScienceWithAgents",
+      "subseries": "OrchestrationAgents",
       "kernel_families": [
         "Python"
       ],
@@ -10417,9 +10321,9 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production",
+      "group": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day7-Production",
       "series": "ML",
-      "subseries": "DataScienceWithAgents",
+      "subseries": "OrchestrationAgents",
       "kernel_families": [
         "Python"
       ],
@@ -10493,24 +10397,21 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/ML.Net",
+      "group": "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks",
       "series": "ML",
-      "subseries": "ML.Net",
+      "subseries": "PythonDonnees",
       "kernel_families": [
         ".NET",
         "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 16,
-        "coursia-ml-training": 1,
-        "python3": 14
+        ".net-csharp": 4,
+        "python3": 6
       },
-      "notebook_count": 31,
-      "dependency_files": [
-        "MyIA.AI.Notebooks/ML/ML.Net/requirements.txt"
-      ],
-      "package_count": 13,
+      "notebook_count": 10,
+      "dependency_files": [],
+      "package_count": 0,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10520,38 +10421,152 @@
         "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [],
-        "service_call_count": 4,
-        "dynamic_service_calls": 4,
-        "companion_files": [
-          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
-          "MyIA.AI.Notebooks/ML/ML.Net/ucr_anomaly_fetch.py",
-          "MyIA.AI.Notebooks/Probas/Infer/SvgChartHelper.cs"
-        ]
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
       },
       "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": []
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/Vision",
+      "series": "ML",
+      "subseries": "Vision",
+      "kernel_families": [
+        "autre",
+        "Python",
+        ".NET",
+        "Rust"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        ".net-csharp": 1,
+        "coursia-ml-training": 2,
+        "lean4-wsl": 1,
+        "py310-gpu": 1,
+        "python3": 10,
+        "rust": 1
+      },
+      "notebook_count": 16,
+      "dependency_files": [
+        "MyIA.AI.Notebooks/ML/Vision/requirements.txt"
+      ],
+      "package_count": 9,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": true,
+        "gpu_notebooks": [
+          "MyIA.AI.Notebooks/ML/Vision/4.4-Detection-Anchor-From-Scratch.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/4.5-Detection-SOTA-Torchvision.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/4.5b-Detection-SOTA-Ultralytics.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb"
+        ],
+        "api_key_count": 2,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 1,
+        "dynamic_service_calls": 0,
+        "companion_files": [
+          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
+          "MyIA.AI.Notebooks/ML/Vision/dswa_amont.py"
+        ]
+      },
+      "verdict": "exclu",
       "service_optionnel": false,
       "motifs": [
         {
           "origin": "mesure",
-          "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
+          "policy": "gpu",
+          "text": "GPU requis : marqueur mesure dans 12 carnet(s) de la serie"
+        },
+        {
+          "origin": "declaration",
+          "policy": "heavy_distributions",
+          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision)"
         }
       ],
-      "gaps": [],
+      "gaps": [
+        "python-dotenv"
+      ],
       "packages": [
-        "ipykernel",
+        "libreyolo",
         "matplotlib",
         "numpy",
-        "onnx",
-        "onnxruntime",
-        "pandas",
-        "scikit-learn",
-        "scipy",
-        "shap",
-        "skl2onnx",
-        "statsmodels",
-        "stumpy",
-        "xgboost"
+        "opencv-python",
+        "pillow",
+        "requests",
+        "torch",
+        "torchvision",
+        "ultralytics"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/ML/Vision/Scattering",
+      "series": "ML",
+      "subseries": "Vision",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 4
+      },
+      "notebook_count": 4,
+      "dependency_files": [],
+      "package_count": 9,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": true,
+        "gpu_notebooks": [
+          "MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb"
+        ],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "exclu",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "mesure",
+          "policy": "gpu",
+          "text": "GPU requis : marqueur mesure dans 1 carnet(s) de la serie"
+        },
+        {
+          "origin": "declaration",
+          "policy": "heavy_distributions",
+          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision)"
+        }
+      ],
+      "gaps": [
+        "scikit-learn"
+      ],
+      "packages": [
+        "libreyolo",
+        "matplotlib",
+        "numpy",
+        "opencv-python",
+        "pillow",
+        "requests",
+        "torch",
+        "torchvision",
+        "ultralytics"
       ]
     },
     {
@@ -20168,9 +20183,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 4
+        "python3": 5
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20191,7 +20206,10 @@
       "verdict": "inclus",
       "service_optionnel": false,
       "motifs": [],
-      "gaps": [],
+      "gaps": [
+        "scikit-learn",
+        "torch"
+      ],
       "packages": []
     },
     {
@@ -20276,14 +20294,16 @@
       "subseries": "Droit",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 3
+        "python3": 3,
+        "rust": 1
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20539,10 +20559,10 @@
       "kernelspecs": {
         ".net-csharp": 12,
         "lean4-wsl": 1,
-        "python3": 19,
-        "rust": 6
+        "python3": 20,
+        "rust": 10
       },
-      "notebook_count": 38,
+      "notebook_count": 43,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20765,10 +20785,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 6,
-        "python3": 6,
-        "rust": 2
+        "python3": 9,
+        "rust": 3
       },
-      "notebook_count": 14,
+      "notebook_count": 18,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21377,8 +21397,8 @@
       "subseries": "",
       "kernel_families": [
         ".NET",
-        "Rust",
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "herite",
@@ -21436,8 +21456,8 @@
       "subseries": "Part1-Foundations",
       "kernel_families": [
         ".NET",
-        "Rust",
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "direct",
@@ -21599,9 +21619,9 @@
       "kernelspecs": {
         ".net-csharp": 27,
         "python3": 31,
-        "rust": 8
+        "rust": 9
       },
-      "notebook_count": 66,
+      "notebook_count": 67,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -21658,14 +21678,16 @@
       "subseries": "Part4-Metaheuristics",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 26,
-        "python3": 2
+        "python3": 2,
+        "rust": 1
       },
-      "notebook_count": 28,
+      "notebook_count": 29,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt"
       ],
@@ -21929,9 +21951,9 @@
         ".net-csharp": 22,
         "lean4-wsl": 1,
         "python3": 24,
-        "rust": 15
+        "rust": 16
       },
-      "notebook_count": 62,
+      "notebook_count": 63,
       "dependency_files": [
         "MyIA.AI.Notebooks/Sudoku/requirements.txt"
       ],
@@ -21958,7 +21980,8 @@
           "MyIA.AI.Notebooks/Sudoku/scripts/recipe_kernel.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/recipe_language.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/recipe_search.py",
-          "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs"
+          "MyIA.AI.Notebooks/Sudoku/scripts/recipe_trace_bridge.py",
+          "MyIA.AI.Notebooks/Sudoku/scripts/trace_document.py"
         ]
       },
       "verdict": "exclu",
@@ -23664,9 +23687,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 4
+        "python3": 5
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -23678,8 +23701,7 @@
         "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [
-          "127.0.0.1:8545",
-          "127.0.0.1:8601"
+          "127.0.0.1:8545"
         ],
         "service_call_count": 0,
         "dynamic_service_calls": 0,
@@ -25251,7 +25273,7 @@
             ">=0.3.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
+          "series": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
           "occurrences": 13
         }
       ],
@@ -25284,7 +25306,7 @@
             ">=0.2.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
+          "series": "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
           "occurrences": 13
         }
       ],
@@ -25404,7 +25426,7 @@
             ">=1.6.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+          "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
           "occurrences": 14
         }
       ],
@@ -25551,7 +25573,7 @@
             "==2.54.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+          "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
           "occurrences": 9
         },
         {
@@ -25654,7 +25676,7 @@
             ">=3.5.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+          "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
           "occurrences": 5
         }
       ],
@@ -25789,7 +25811,7 @@
             "==2.12.5"
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+          "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
           "occurrences": 5
         },
         {
@@ -25831,7 +25853,7 @@
             ">=2.0.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+          "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
           "occurrences": 5
         },
         {
@@ -26412,8 +26434,8 @@
             "==2.14.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/Vision/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision",
-          "occurrences": 1
+          "series": "MyIA.AI.Notebooks/ML/Vision",
+          "occurrences": 2
         },
         {
           "spec": ">=2.0",
@@ -26482,8 +26504,8 @@
             "==0.29.0"
           ],
           "file": "MyIA.AI.Notebooks/ML/Vision/requirements.txt",
-          "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision",
-          "occurrences": 1
+          "series": "MyIA.AI.Notebooks/ML/Vision",
+          "occurrences": 2
         },
         {
           "spec": ">=0.15.0",
@@ -26915,7 +26937,7 @@
         ">=4.0.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27050,7 +27072,7 @@
         "==2.8.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27061,7 +27083,7 @@
         ">=1.40.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27072,7 +27094,7 @@
         ">=3.0.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27083,7 +27105,7 @@
         ">=0.8.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27165,13 +27187,13 @@
         "==7.4.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
         "MyIA.AI.Notebooks/ML/ML.Net",
         "MyIA.AI.Notebooks/NLP",
         "MyIA.AI.Notebooks/NLP/gateway",
@@ -27183,8 +27205,8 @@
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique"
       ],
       "conflict": true
@@ -27256,15 +27278,15 @@
         ">=1.0.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27289,7 +27311,7 @@
         ">=4.0.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27300,7 +27322,7 @@
         ">=1.6.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27322,15 +27344,15 @@
         ">=0.3.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": true
     },
@@ -27341,14 +27363,14 @@
         ">=0.3.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees"
       ],
       "conflict": false
     },
@@ -27359,14 +27381,14 @@
         ">=0.3.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees"
       ],
       "conflict": false
     },
@@ -27377,15 +27399,15 @@
         ">=0.3.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27396,15 +27418,15 @@
         ">=0.2.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": true
     },
@@ -27415,14 +27437,14 @@
         ">=0.2.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees"
       ],
       "conflict": false
     },
@@ -27446,12 +27468,12 @@
     },
     {
       "package": "litellm",
-      "version": "1.100.4",
+      "version": "1.109.0",
       "specs": [
-        "==1.100.4"
+        "==1.109.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27527,13 +27549,13 @@
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity",
         "MyIA.AI.Notebooks/IIT",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
         "MyIA.AI.Notebooks/ML/ML.Net",
         "MyIA.AI.Notebooks/NLP",
         "MyIA.AI.Notebooks/NLP/gateway",
@@ -27565,8 +27587,8 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/Search",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests",
@@ -27597,7 +27619,7 @@
         ">=2.10.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -27672,7 +27694,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": true
@@ -27742,13 +27764,13 @@
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity",
         "MyIA.AI.Notebooks/IIT",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
         "MyIA.AI.Notebooks/ML/ML.Net",
         "MyIA.AI.Notebooks/NLP",
         "MyIA.AI.Notebooks/NLP/gateway",
@@ -27778,8 +27800,8 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World",
         "MyIA.AI.Notebooks/cross-series/matching-cv",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/Search",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -27859,7 +27881,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/04-Privacy-Cryptography",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
@@ -27900,7 +27922,7 @@
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/Search"
       ],
       "conflict": true
@@ -27974,13 +27996,13 @@
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity",
         "MyIA.AI.Notebooks/IIT",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
         "MyIA.AI.Notebooks/ML/ML.Net",
         "MyIA.AI.Notebooks/NLP",
         "MyIA.AI.Notebooks/NLP/gateway",
@@ -28014,8 +28036,8 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World",
         "MyIA.AI.Notebooks/cross-series/matching-cv",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/Search",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -28220,7 +28242,7 @@
         "==2.12.5"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": true
     },
@@ -28231,7 +28253,7 @@
         ">=2.0.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": true
     },
@@ -28455,7 +28477,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World",
         "MyIA.AI.Notebooks/cross-series/matching-cv",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": true
@@ -28577,7 +28599,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": true
     },
@@ -28616,13 +28638,13 @@
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity",
         "MyIA.AI.Notebooks/IIT",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
         "MyIA.AI.Notebooks/ML/ML.Net",
         "MyIA.AI.Notebooks/NLP",
         "MyIA.AI.Notebooks/NLP/gateway",
@@ -28633,8 +28655,8 @@
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/cross-series/matching-cv",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/Search"
       ],
       "conflict": true
@@ -28698,15 +28720,15 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -28944,7 +28966,7 @@
         ">=0.3.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": false
     },
@@ -29069,7 +29091,7 @@
       ],
       "groups": [
         "MyIA.AI.Notebooks/ML/ML.Net",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents"
       ],
       "conflict": true
     },
