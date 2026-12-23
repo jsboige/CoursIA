@@ -4,6 +4,10 @@
 # partagent le meme trigger et le meme join markdown/output (#18354) :
 # c'est deja un job unique cote GitHub, on ne fait que lui rendre son
 # cout d'un checkout au lieu de trois.
+# #33843 : le detecteur `stale-claims` est RETIRE de ce groupe -- il
+# signalait 24 faux positifs et aucun vrai positif sur l'echantillon fige
+# de 63 carnets (scripts/results/prose_claims_fp_rate_2026-12-22.json).
+# Le script et ses tests restent dans le depot, utilisables a la main.
 group: TRANCHE33
 guards:
   # Le verdict de ces gardes est leur commentaire : `argv` reste vide et
@@ -12,7 +16,7 @@ guards:
     name: "Markdown claims anchored to previous output (#11435 advisory)"
     argv: []
     source: "markdown-claims-output-advisory.yml"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/check_markdown_claims_output.py", "scripts/tests/test_check_markdown_claims_output.py", "scripts/check_stale_claims.py", "scripts/tests/test_check_stale_claims.py", "scripts/check_factual_mislabel.py", "scripts/tests/test_check_factual_mislabel.py", "scripts/check_listing_coherence.py", "scripts/tests/test_check_listing_coherence.py", ".github/workflows/markdown-claims-output-advisory.yml"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/check_markdown_claims_output.py", "scripts/tests/test_check_markdown_claims_output.py", "scripts/check_factual_mislabel.py", "scripts/tests/test_check_factual_mislabel.py", "scripts/check_listing_coherence.py", "scripts/tests/test_check_listing_coherence.py", ".github/workflows/markdown-claims-output-advisory.yml"]
     blocking: false
     absorbed: true
     commenters:
@@ -22,14 +26,6 @@ guards:
         body: "claims_output"
         artifact_name: "markdown-claims-output-report"
         artifact_file: "claims-output.json"
-        paths: ["MyIA.AI.Notebooks/**/*.ipynb"]
-        max_paths: 50
-      -
-        header: "stale-claim-advisory"
-        argv: ["python", "scripts/check_stale_claims.py", "--json", "{changed_paths}"]
-        body: "stale_claim"
-        artifact_name: "stale-claim-report"
-        artifact_file: "stale-claim.json"
         paths: ["MyIA.AI.Notebooks/**/*.ipynb"]
         max_paths: 50
       -

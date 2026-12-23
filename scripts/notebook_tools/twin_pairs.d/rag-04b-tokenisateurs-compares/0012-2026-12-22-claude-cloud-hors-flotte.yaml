@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 66cf5fd7153af01669ffcb4517785e8dfb72a352
+csharp_sha: 497e36fab9c944ef9fc97ba1875165ea3164f4d3
+content_python_sha: b370bbafcbbc0979c33a93e0b189fd813e1b89dd4ebb7b1bf91b38e9ae890262
+content_csharp_sha: e74b0130f0b9b03f69ddb8d6dad8d1ccffd556a973c888f2dfd9edd0423431cc
+reason: 'Seul le côté C# bouge : l''amorce manuelle PYTHONNET_PYDLL est remplacée
+  par le chargeur commun PythonNetLoader.cs. Sorties identiques à celles de main,
+  hors versions de l''environnement.'
+audit_kind: manual

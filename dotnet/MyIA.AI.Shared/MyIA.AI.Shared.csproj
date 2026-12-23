@@ -59,6 +59,14 @@
           CopyToOutputDirectory="PreserveNewest"
           Link="libz3.dll"
           Visible="false" />
+    <!-- Linux et macOS : meme role pour libz3.so et libz3.dylib, que le fork ne livre
+         pas. scripts/environment/z3-build-deploy.sh les ajoute au .deploy ; sans elles,
+         la compilation passe et le premier appel au solveur leve DllNotFoundException. -->
+    <None Include="..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Z3.Linq\.deploy\libz3.*"
+          Exclude="..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Z3.Linq\.deploy\libz3.dll"
+          CopyToOutputDirectory="PreserveNewest"
+          Link="%(Filename)%(Extension)"
+          Visible="false" />
   </ItemGroup>
 
   <!-- References externes patrimoine Aricie (a recuperer via #7265) :
