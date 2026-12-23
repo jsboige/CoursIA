@@ -1972,7 +1972,7 @@ MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Pyth
 
 **Why several agents rather than a single « generate a recipe » prompt**: a single agent would have to handle simultaneously the **collection** of criteria, the **generation** of the recipe, and the **production** of the PDF deliverable — three cognitively different roles, each with its own prompt and reasoning system. Splitting into specialized agents (an empathetic collector that asks the right questions, a creative generator that proposes, a PDF producer that finalizes the deliverable) follows the **single responsibility** principle applied to LLMs: each agent has a clear role, a focused prompt, and a measurable success criterion. This is also what makes the system debuggable — if a recipe violates a constraint, you know to interrogate the prompt and the functions of the agent concerned (here, the generator).
 ",,,,,,,38b199ea1ca7d7d6,449502d8a0f15006,,,,,,,38b199ea1ca7d7d6,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,f6e42299,code,fr,42ebbacf4f3a01f8,"import os
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,f6e42299,code,fr,f313112351482375,"import os
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
 from semantic_kernel import Kernel
@@ -1982,7 +1982,7 @@ from semantic_kernel.connectors.ai.open_ai import OpenAIChatCompletion
 load_dotenv()
 
 OPENAI_API_KEY = os.getenv(""OPENAI_API_KEY"")
-CHAT_MODEL = os.getenv(""OPENAI_CHAT_MODEL"", ""gpt-5.4-mini"")
+CHAT_MODEL = os.getenv(""OPENAI_CHAT_MODEL"", ""gpt-5-mini"")
 
 
 def build_kernel(plugin, plugin_name: str) -> Kernel:
@@ -2053,7 +2053,8 @@ pdf_agent = ChatCompletionAgent(
       output_path='recette_generee.pdf'""""""
 )
 
-print(""Imports et configuration OK"")",,,,,,,,42ebbacf4f3a01f8,,,,,,,,,,,,,,,
+print(""Imports et configuration OK"")
+",,,,,,,,f313112351482375,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,da55fb35,markdown,fr,1db50c69fdcd34c0,"### Création de la conversation avec critères de terminaison et/ou de sélection
 
 **Pourquoi la conversation a besoin de critères de terminaison explicites** : sans règle d'arrêt, les agents pourraient boucler indéfiniment (un agent redemande une précision, l’autre répond, le premier redemande encore…). Les critères de terminaison définissent **quand la conversation s'arrête** — ici : dès que le livrable PDF est produit (la stratégie interroge l'état partagé), ou après un nombre maximal d'échanges. Les critères de sélection, eux, définissent **quel agent parle ensuite** — ce notebook n'en définit pas : la sélection par défaut donne la parole aux agents à tour de rôle, dans l'ordre de la liste, ce que la conversation exécutée montre (`InputCollector` puis `RecipeGenerator` puis `PDFGenerator`). Ces deux mécanismes transforment un flot potentiellement chaotique d'échanges LLM en un **protocole ordonné** avec un début, un milieu et une fin garantis.","### creating the conversation with termination and/or selection criteria
@@ -3189,60 +3190,6 @@ MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.
 
 `valider_contraintes` is defined without ever being called. We call it on two states: an **incoherent** one (an excluded ingredient that reappears in the recipe) and a **coherent** one. The function accumulates every incoherence instead of stopping at the first, and returns `True` only when the error list is empty.",,,,,,,c1db528e2a135c34,e9485f0c31c46606,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,d59dd06a,code,fr,35438314ceee1e7f,"# Démonstration : valider_contraintes sur un état incohérent puis cohérent
-_demo_bad = RecipeState()
-_demo_bad.guests = 6
-_demo_bad.cooking_time = 30
-_demo_bad.diet = ""vegetarien""
-_demo_bad.excluded_ingredients = [""champignons""]
-_demo_bad.ingredients = [""champignons sautés"", ""courgettes""]
-
-print(""État incohérent :"")
-_ok, _erreurs = valider_contraintes(_demo_bad)
-print(""  valide ="", _ok)
-for _e in _erreurs:
-    print(""  -"", _e)
-
-_demo_ok = RecipeState()
-_demo_ok.guests = 6
-_demo_ok.cooking_time = 30
-_demo_ok.diet = ""vegetarien""
-_demo_ok.excluded_ingredients = [""champignons""]
-_demo_ok.ingredients = [""courgettes"", ""poivrons""]
-
-print(""État cohérent :"")
-_ok, _erreurs = valider_contraintes(_demo_ok)
-print(""  valide ="", _ok, ""| erreurs ="", _erreurs)",,,,,,,,35438314ceee1e7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,45b14f7a,markdown,fr,12071d4c3e4cd7c8,"### Démonstration : enregistrer une préférence culinaire dans l'état
-
-L'exemple ci-dessus définit `ExtendedRecipeState` sans jamais l'appeler. On crée une instance et on y enregistre les trois nouveaux champs — un niveau de difficulté, un temps de préparation maximum et un **type de cuisine**. Chaque setter retourne son message de confirmation : on voit la valeur retenue après normalisation (`.strip()`), puis le refus d'un niveau hors de la liste, qui laisse l'état inchangé.",,,,,,,,12071d4c3e4cd7c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,e0547470,code,fr,7064f6ae2ab3da20,"# Démonstration : ExtendedRecipeState sur un cas réel
-_demo_ext = ExtendedRecipeState()
-print(_demo_ext.set_difficulty(""Debutant""))
-print(_demo_ext.set_max_prep_time(45))
-print(_demo_ext.set_cuisine(""  méditerranéenne  ""))
-# Un niveau hors de la liste est refusé sans modifier l'état
-print(_demo_ext.set_difficulty(""maitre""))
-print(""état final : cuisine ="", _demo_ext.cuisine_type,
-      ""| difficulty ="", _demo_ext.difficulty,
-      ""| max_prep_time ="", _demo_ext.max_prep_time)",,,,,,,,7064f6ae2ab3da20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,9f3f76fd,markdown,fr,afd5a418d81faacf,"### Démonstration : estimer les calories d'une liste d'ingrédients réelle
-
-Le `NutritionPlugin` ci-dessus est défini sans jamais être appelé. On l'utilise ici sur une vraie liste : chaque ligne porte une masse en grammes, le plugin en extrait la quantité par expression régulière, reconnaît l'ingrédient dans son référentiel `CALORIES_REF` (insensible à la casse et aux accents), somme les calories, puis divise par le nombre de convives de l'état.",,,,,,,,afd5a418d81faacf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,6165370a,code,fr,11d5d5d967c2118f,"# Démonstration : NutritionPlugin sur une liste réelle
-_demo_state = RecipeState()
-_demo_state.guests = 4
-_demo_ingredients = (
-    ""200 g de poulet\n""
-    ""300 g de riz\n""
-    ""100 g de carottes\n""
-    ""200 g de pois chiches\n""
-)
-_demo_nutrition = NutritionPlugin(_demo_state)
-print(_demo_nutrition.estimate_nutrition(_demo_ingredients))",,,,,,,,11d5d5d967c2118f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,0f4b6cea,markdown,fr,c1db528e2a135c34,"### Démonstration : valider les contraintes d'un état réel
-
-`valider_contraintes` est défini sans jamais être appelé. On l'appelle sur deux états : un **incohérent** (un ingrédient exclu qui réapparaît dans la recette) et un **cohérent**. La fonction accumule toutes les incohérences au lieu de s'arrêter à la première, et ne retourne `True` que quand la liste d'erreurs est vide.",,,,,,,,c1db528e2a135c34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,d59dd06a,code,fr,35438314ceee1e7f,"# Démonstration : valider_contraintes sur un état incohérent puis cohérent
 _demo_bad = RecipeState()
 _demo_bad.guests = 6
 _demo_bad.cooking_time = 30
