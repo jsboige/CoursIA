@@ -651,7 +651,7 @@ class TestAccretionEndToEnd(unittest.TestCase):
     def test_depth_is_reported_while_the_exit_code_stays_zero(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            base = _init_repo(repo, [SERIES + "/Search-03-Informed.ipynb",
+            base = _init_repo(repo, [SERIES + "/Search-03-Informed-Python.ipynb",
                                      SERIES + "/Search-03f-Reparer.ipynb"])
             _write(repo, SERIES + "/Search-03g-Neuf.ipynb")
             _commit(repo)
@@ -725,6 +725,9 @@ class TestSelfTestTable(unittest.TestCase):
 # SHA est celui du commit qui AJOUTE le carnet : la base est son parent, donc le
 # temoin ne depend pas de l'etat courant de `main` (un `main` qui avance ne peut
 # pas lui faire perdre son sens -- seulement un clone superficiel, qui se DIT).
+# Le chemin attendu est le NOM HISTORIQUE au commit du temoin, jamais le nom
+# courant apres renommage : aligner un temoin sur un renommage casse le temoin
+# (incident #32015, commit 9ba947d3cc).
 _HISTORY_CASES = [
     ("520539d70f05a824bed946ec46d6ce5ae5aab1ce", "DEPTH",
      "GameTheory-06g-Simulation-Based-Program-Equilibria.ipynb"),
