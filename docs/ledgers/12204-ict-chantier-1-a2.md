@@ -36,9 +36,9 @@ Plan factoriel **2 × 2** pré-enregistré — deux algorithmes (PSO à vélocit
 
 ## Attestation 2 — Sudoku-13, *le Sudoku comme regex symbolique* (empirique)
 
-`MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Csharp.ipynb` (**20/20 exécutées, 0 erreur**)
+`MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb` (**20/20 exécutées, 0 erreur**)
 `MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb` (**11/11 exécutées, 0 erreur**)
-Companion : `Sudoku-12-Z3-Csharp.ipynb` (**19/19 exécutées, 0 erreur**)
+Companion : `Sudoku-12-Z3-CSharp.ipynb` (**19/19 exécutées, 0 erreur**)
 
 C'est l'attestation la plus littérale de l'énoncé : **une même contrainte** — le Sudoku comme intersection de contraintes régulières — **trois formes d'émission**, **trois destins**, que le notebook tabule lui-même :
 
