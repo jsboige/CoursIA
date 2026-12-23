@@ -31,7 +31,7 @@ Lot A = quatre documents de la **racine** de `docs/archive/` qui décrivent des 
 
 **Ce que le fichier porte** : les 4 modes d'échec du `lake build` local sur po-2026 (juillet 2026) et la recette de récupération B (`http.postBuffer` + clone `--depth 1` + `lake exe cache get` + `lake build`).
 
-**Pourquoi absorbé** : la procédure est **codifiée** dans `scripts/lean/po2026_recover_build.py` (309 lignes, idempotent : cache-get + build), que `docs/reference/scripts-reference.md:342` cite déjà en renvoyant vers l'archive. Le contenu historique reste dans l'archive.
+**Pourquoi absorbé** : la procédure est **codifiée** dans `scripts/lean/po2026_recover_build.py` (idempotent : cache-get + build), que `docs/reference/scripts-reference.md:342` cite déjà en renvoyant vers l'archive. Le contenu historique reste dans l'archive.
 
 **Référents recâblés** : trois citations du script pointaient vers `docs/lean/` + `po2026-local-build-troubleshooting.md` (l'ancien emplacement, avant archivage), un chemin **absent de `main`** depuis le déplacement — `git show origin/main:` sur ce chemin rend exit 128 : en-tête du module (l. 5), `epilog` de l'argument parser (l. 251), message de succès (l. 302). Ils pointent maintenant vers `docs/archive/po2026-local-build-troubleshooting.md`. La baseline `scripts/tests/baseline_cited_paths.json` est régénérée par l'organe (`python scripts/ci/check_cited_paths.py --write-baseline` depuis un arbre complet — un worktree clairsemé rend une baseline tronquée, voir ci-dessous).
 
@@ -60,6 +60,6 @@ Lot A = quatre documents de la **racine** de `docs/archive/` qui décrivent des 
 
 ## Ce que la tranche ne fait pas
 
-Aucun fichier de `docs/archive/` n'est modifié ou supprimé. Reste du stock : le 22/12, `docs/archive/` porte 31 fichiers `.md` à sa racine et 327 fichiers au total — les lots suivants restent à désigner.
+Aucun fichier de `docs/archive/` n'est modifié ou supprimé. Reste du stock : `git ls-files docs/archive` en donne la liste à jour ; les lots suivants restent à désigner.
 
 See #14623.
