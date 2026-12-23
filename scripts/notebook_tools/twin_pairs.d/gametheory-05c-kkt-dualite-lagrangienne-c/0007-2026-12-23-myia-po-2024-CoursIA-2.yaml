@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 97a04dadf2a5c762c8e5df65397ed476304c5bf9
+csharp_sha: 082a49a8a04b5edef76a96b06e4f720e68ade909
+content_python_sha: 227116c7ddfbf9591f4734ffc74a410d5209f1486664093f31fcff1cacfe00d1
+content_csharp_sha: 1290e258e07c064f2cee512c2eed0039c03199fe7f28875cf2014417d2d92fa2
+rust_sha: b730735a720e722d9626c71671075fb3aae0bb66
+content_rust_sha: 54f8b8a5d0caa91236d46ceb93f0a11310b1ca10ad01909bb96760028ed5a5b3
+reason: '31679: retrait de l''echafaudage de verification (Verifier/throw, references
+  Python citees, SLSQP non execute), re-execution .net-csharp 9/9, motifs 6->0, throw
+  11->0'
+audit_kind: manual
