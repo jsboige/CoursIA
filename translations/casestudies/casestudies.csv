@@ -3183,7 +3183,7 @@ print()
 best = min(analysis.items(), key=lambda kv: kv[1]['score'])
 print(f'Strategie optimale (score multi-objectif minimal) : {best[0]}')
 ",,,,,,,,792901bce26b0d76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,bce9b46f2e0efffc,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,2bbdcbb9d20a87b4,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Minimiser le coût seul choisit la centrale la plus émissive.** Le dispatch optimal coûte 63 600 € sur l'horizon, avec le charbon qui porte 270 à 340 MW et l'hydroélectricité plate à ses 150 MW ; le gaz, deux fois plus cher au MWh, n'est jamais appelé. L'ordre de mérite économique est aussi l'ordre des émissions : c'est le déséquilibre que les deux couches suivantes corrigent.
@@ -3231,11 +3231,11 @@ Parce qu'une somme pondérée de fonctions convexes atteint son minimum sur la *
 
 ## Pour aller plus loin
 
-- **Les deux autres cas de la série** : [`Diagnostic-Medical-Python`](../../Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb) et [`Planification-Oncologie-Python`](../../Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb) montrent la même composition ordonnée, l'une avec A*, génétique et Z3, l'autre avec RDFLib, CP-SAT et Pyro.
+- **Les deux autres cas de la série** : [`Diagnostic-Medical-Python`](../../Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb) et [`Planification-Oncologie-Python`](../../Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb) montrent la même composition ordonnée, l'une avec A*, génétique et Z3, l'autre avec RDFLib, CP-SAT et Pyro.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière, pas un réglage.
 - **Le cas réel** : un opérateur arbitre sur plusieurs marchés et sous contraintes de réseau, pas sur un coût moyen. Comparer les hypothèses du jumeau à un problème de production réel est le meilleur test de ce que le modèle sait dire.
-",,,,,,,,bce9b46f2e0efffc,,,,,,,,,,,,,,,
+",,,,,,,,2bbdcbb9d20a87b4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
 # CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
 
@@ -3468,7 +3468,7 @@ def comparative_analysis(network):
 
 print('Analyse comparative :', comparative_analysis(net))
 ",,,,,,,,9d4189683fa4b7ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,d2344998a15b3b43,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,78578e812dcf3ec0,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `None` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent vides parce que chaque fonction rend encore son marqueur de repli. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -3512,12 +3512,12 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 
 ## Pour aller plus loin
 
-- **Le corrigé du même cas** : [`../solution/Reseau-Electrique-Intelligent-Python.ipynb`](../solution/Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
+- **Le corrigé du même cas** : [`../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb`](../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
 - **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Jumeau C#** → [Reseau-Electrique-Intelligent-CSharp](Reseau-Electrique-Intelligent-CSharp.ipynb) — le même carnet, porté en C#.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
-",,,,,,,,d2344998a15b3b43,,,,,,,,,,,,,,,
+",,,,,,,,78578e812dcf3ec0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-e74315e1,markdown,fr,da1a97770d5ad237,Configuration et imports du notebook.,,,,,,,,da1a97770d5ad237,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-1511bccd,markdown,fr,6140829a143f5b9f,Tests automatises a completer.,,,,,,,,6140829a143f5b9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,cell-49e71cf1,markdown,fr,dda530df52f9756a,"## Bilan — trois paradigmes IA pour un plan de cure sûr et explicable
@@ -3754,7 +3754,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnosti
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-z3-class,markdown,fr,d11950ed2a097b99,"**Lecture ancrée** : Le solveur Z3 a été configuré avec succès pour la validation des protocoles thérapeutiques. Le module z3 a été importé correctement, permettant l'utilisation des contraintes logiques pour valider les traitements proposés contre les contre-indications médicales et les interactions médicamenteuses.",,,,,,,,d11950ed2a097b99,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-z3-validation,markdown,fr,bbc0b8ddcedab150,"**Lecture ancrée** : Le solveur Z3 a validé avec succès les protocoles thérapeutiques pour les cas complexes, confirmant par exemple que pour un patient de 72 ans avec cardiopathie, la prescription de statines est appropriée (Metformine: False, Insuline: False, Statines: True) avec un objectif HbA1c de 6,0%, seule contrainte satisfaite du protocole — un objectif glycémique jugé réaliste par le solveur. Cette validation par contraintes garantit que les traitements respectent les contre-indications médicales et les interactions possibles.",,,,,,,,bbc0b8ddcedab150,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-data-loading,markdown,fr,ad315ead07a1ba1e,**Lecture ancrée** : La fonction de chargement des données CSV a été définie pour permettre l'import de profils patients depuis des fichiers externes. Cette capacité est essentielle pour tester le système sur de grands jeux de données cliniques réelles et valider sa robustesse dans des scénarios variés de diagnostic du diabète de type 2.,,,,,,,,ad315ead07a1ba1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-tests-automatises,markdown,fr,da1995dc0405ff28,"**Lecture ancrée** : La suite de tests automatisés offre une validation complète du système en vérifiant l'intégration des quatre approches (agent rationnel, A*, génétique, Z3). Chaque test valide une composante spécifique du diagnostic, assurant ainsi la cohérence et la robustesse du système de diagnostic médical multi-contraintes.
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-tests-automatises,markdown,fr,1fbff71ab9d9cc1d,"**Lecture ancrée** : La suite de tests automatisés offre une validation complète du système en vérifiant l'intégration des quatre approches (agent rationnel, A*, génétique, Z3). Chaque test valide une composante spécifique du diagnostic, assurant ainsi la cohérence et la robustesse du système de diagnostic médical multi-contraintes.
 
 ###  Analyse Comparative et Conclusion
 
@@ -3818,15 +3818,15 @@ Non. La courbe tracée est celle du **meilleur individu rencontré**, et cette q
 
 ## Pour aller plus loin
 
-- **Le cas suivant de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb) transpose la même logique de composition à la planification de cures, avec une ontologie RDFLib, un solveur CP-SAT, un modèle Pyro et un contrat haché.
-- **Le troisième cas** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb) montre la même architecture sur un problème d'ordonnancement sous incertitude, où l'arbitrage coût / CO2 rend le compromis explicite.
+- **Le cas suivant de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb) transpose la même logique de composition à la planification de cures, avec une ontologie RDFLib, un solveur CP-SAT, un modèle Pyro et un contrat haché.
+- **Le troisième cas** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) montre la même architecture sur un problème d'ordonnancement sous incertitude, où l'arbitrage coût / CO2 rend le compromis explicite.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour A* et les heuristiques, [SymbolicAI/SMT](../../../SymbolicAI/SMT/README.md) pour Z3 et la modélisation par contraintes, [Sudoku](../../../Sudoku/README.md) pour les algorithmes génétiques sur un problème combinatoire plus maniable.
 - **Ce que ce système ne fait pas** : aucun apprentissage à partir de cohortes réelles, aucune gestion de l'incertitude sur les mesures biologiques, aucune explication de la recommandation au patient. Ce sont trois pistes de projet, pas trois détails d'implémentation.
 
 ***
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
-",,,,,,,,da1995dc0405ff28,,,,,,,,,,,,,,,
+",,,,,,,,1fbff71ab9d9cc1d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-config-001,markdown,fr,2c655785182136f2,"**Lecture ancrée — Cellule de configuration (3)**
 
 Le message de sortie confirme que le solveur Z3, essentiel pour la validation par contraintes des protocoles thérapeutiques, 
@@ -3883,7 +3883,7 @@ garantit la validation formelle des protocoles thérapeutiques en vérifiant le 
 médicales, des interactions médicamenteuses et des standards cliniques. Chaque approche apporte une 
 dimension complémentaire au processus de diagnostic, permettant une évaluation personnalisée et 
 multi-dimensionnelle du diabète de type 2.",,,,,,,,00bde7eaa36f8d32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-perspectives-006,markdown,fr,ca4e3dad95bc0dbe,"**Lecture ancrée — Perspectives d'Application Clinique**
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-perspectives-006,markdown,fr,110717cc6a341840,"**Lecture ancrée — Perspectives d'Application Clinique**
 
 Ce système de diagnostic médical multi-contraintes illustre comment les techniques d'intelligence artificielle 
 symbolique peuvent être appliquées à des problèmes concrets dans le domaine de la santé. L'intégration de 
@@ -3953,7 +3953,7 @@ L'optimalité tient si l'heuristique est **admissible** : elle ne surestime jama
 
 ## Pour aller plus loin
 
-- **Le corrigé du même cas** : [`../solution/Diagnostic-Medical-Python.ipynb`](../solution/Diagnostic-Medical-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les choix de modélisation plutôt que le code ligne à ligne.
+- **Le corrigé du même cas** : [`../solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb`](../solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les choix de modélisation plutôt que le code ligne à ligne.
 - **Le cas suivant de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture de composition à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour A* et les heuristiques, [SymbolicAI/SMT](../../../SymbolicAI/SMT/README.md) pour Z3 et la modélisation par contraintes, [Sudoku](../../../Sudoku/README.md) pour les algorithmes génétiques.
 - **Ce que ce système ne fait pas** : aucun apprentissage sur des cohortes réelles, aucune gestion de l'incertitude des mesures biologiques, aucune explication au patient. Trois pistes de projet, pas trois détails d'implémentation.
@@ -3961,7 +3961,7 @@ L'optimalité tient si l'heuristique est **admissible** : elle ne surestime jama
 ***
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
-",,,,,,,,ca4e3dad95bc0dbe,,,,,,,,,,,,,,,
+",,,,,,,,110717cc6a341840,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,a58315c0,markdown,fr,31efb232d44f170e,"L'ontologie ONCO a été chargée avec succès. Les 14 triplets définissent les médicaments d'oncologie, leurs propriétés de toxicité rénale et leurs incompatibilités médicamenteuses, formant la base de connaissances pour les vérifications de prescription.
 ",,,,,,,,31efb232d44f170e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,67cc32d8,markdown,fr,1e66b850cbb24916,"L'inférence bayésienne a convergé après 800 itérations. Les probabilités a posteriori indiquent que le patient a un profil Résistant à 92%, Normal à 4% et Sensible à 4%, reflétant l'adaptation du modèle aux doses administrées et aux observations cliniques.
@@ -4031,7 +4031,7 @@ du moment (par exemple, minimiser les coûts en période de faible demande, ou r
 lorsque les ressources renouvelables sont abondantes). Cette approche systémique illustre comment 
 l'intelligence artificielle et les méthodes d'optimisation peuvent supporter des décisions complexes 
 dans le domaine de la gestion des réseaux électriques.",,,,,,,,7e3effa7137e8831,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,7064f719,markdown,fr,40c9da43e3ff9fe0,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,7064f719,markdown,fr,6bf48f1aa8cdd7fd,"## Vérifiez votre compréhension
 
 **1. L'ontologie porte 14 triplets et la vérification de prescription rend deux alertes différentes. Lesquelles, et pourquoi ce contrôle passe-t-il avant la planification ?**
 
@@ -4067,16 +4067,16 @@ Il protège l'**intégrité** de ce qui a été décidé : le hash SHA-256 déte
 
 ## Pour aller plus loin
 
-- **Le cas suivant de la série** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb) reprend la même architecture par couches sur un métier sans patient — unit commitment, risque de défaillance, arbitrage coût/CO2 — où l'ordre de composition se voit encore plus nettement.
-- **Le cas précédent** : [`Diagnostic-Medical-Python`](../../Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb) combine A*, algorithmes génétiques et Z3 ; comparer les deux compositions est instructif (contraintes d'abord dans les deux cas, mais l'incertitude n'est probabiliste que dans celui-ci).
+- **Le cas suivant de la série** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) reprend la même architecture par couches sur un métier sans patient — unit commitment, risque de défaillance, arbitrage coût/CO2 — où l'ordre de composition se voit encore plus nettement.
+- **Le cas précédent** : [`Diagnostic-Medical-Python`](../../Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb) combine A*, algorithmes génétiques et Z3 ; comparer les deux compositions est instructif (contraintes d'abord dans les deux cas, mais l'incertitude n'est probabiliste que dans celui-ci).
 - **Séries d'origine des briques** : [SemanticWeb](../../../SymbolicAI/SemanticWeb/README.md) pour les ontologies RDF/OWL et le raisonnement sur graphe, [Search](../../../Search/README.md) pour les problèmes sous contraintes, [Probas](../../../Probas/README.md) pour les modèles bayésiens et l'inférence variationnelle. Chacune traite sa brique seule, avec plus de recul sur ses hypothèses qu'un cas d'étude ne le permet.
 - **Les limites du plan** : ni dose individuelle, ni toxicité cumulative, ni interaction à trois produits ne sont modélisées ici. Chacune est un prolongement direct du même squelette — une contrainte de plus dans le modèle CP-SAT, un facteur de plus dans le modèle probabiliste.
 
 ***
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
-",,,,,,,,40c9da43e3ff9fe0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,a23ce628,markdown,fr,e44f44698d34d604,"## À retenir
+",,,,,,,,6bf48f1aa8cdd7fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,a23ce628,markdown,fr,2563fdacfffcf4b4,"## À retenir
 
 - **Trois paradigmes, trois questions distinctes.** L'ontologie RDF répond « ce médicament est-il autorisé chez ce patient ? », le solveur CP-SAT répond « quand et combien de lits ? », le modèle probabiliste répond « quel profil de patient, avec quelle confiance ? », et le contrat haché répond « qui a décidé quoi, sans retouche ? ». Aucune de ces questions n'est un cas particulier d'une autre.
 - **Les sorties vides du squelette décrivent un contrat, pas une panne.** La vérification de prescription rend une liste vide sur les trois patients, y compris l'insuffisant rénal ; le planificateur annonce un début au jour 0 sans aucune date d'administration ; le contrat répond « Non implémenté ». Chaque fonction est en place, c'est son contenu qui manque — et ce contenu est exactement ce que les trois exercices demandent.
@@ -4120,7 +4120,7 @@ Il protège contre l'altération silencieuse d'une décision : toute modificatio
 
 ## Pour aller plus loin
 
-- **Le corrigé du même cas** : [`../solution/Planification-Oncologie-Python.ipynb`](../solution/Planification-Oncologie-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer la structure des trois couches plutôt que ligne à ligne.
+- **Le corrigé du même cas** : [`../solution/CaseStudy-03-Planification-Oncologie-Python.ipynb`](../solution/CaseStudy-03-Planification-Oncologie-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer la structure des trois couches plutôt que ligne à ligne.
 - **Le cas suivant de la série** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb) applique la même architecture par couches à un problème d'ordonnancement énergétique, avec un solveur CP-SAT et un modèle bayésien de risque.
 - **Séries d'origine des briques** : [SemanticWeb](../../../SymbolicAI/SemanticWeb/README.md) pour construire et interroger une ontologie RDF/OWL, [Search](../../../Search/README.md) pour les problèmes de satisfaction de contraintes, [Probas](../../../Probas/README.md) pour les modèles bayésiens et l'inférence variationnelle.
 - **Les limites de ce squelette** : ni dose individuelle, ni toxicité cumulative, ni interaction à trois produits. Chacune se traite par une contrainte de plus côté symbolique, ou un facteur de plus côté probabiliste — le même geste, appliqué à un domaine plus fin.
@@ -4128,7 +4128,7 @@ Il protège contre l'altération silencieuse d'une décision : toute modificatio
 ***
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
-",,,,,,,,e44f44698d34d604,,,,,,,,,,,,,,,
+",,,,,,,,2563fdacfffcf4b4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-000,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
 # CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
 
@@ -4456,7 +4456,7 @@ var analysis = ComparativeAnalysis(net);
 if (analysis != null) throw new InvalidOperationException(""Le stub doit retourner null."");
 Console.WriteLine(""Analyse comparative : "" + (analysis?.ToString() ?? ""null""));
 ",,,,,,,,0343cd639ad06e88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-023,markdown,fr,194317c0c5836f5c,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-023,markdown,fr,bb9c955e2f11f2c4,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `null` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent avec leur marqueur de repli parce que chaque fonction le rend encore. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -4500,7 +4500,7 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 
 ## Pour aller plus loin
 
-- **Le corrigé du même cas** : [`../solution/Reseau-Electrique-Intelligent-Python.ipynb`](../solution/Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
+- **Le corrigé du même cas** : [`../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb`](../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
 - **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
@@ -4508,4 +4508,1153 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 ## Vérification de parité
 
 Les assertions du jumeau numérique comparent exactement la capacité, les données horaires et les demandes nettes aux valeurs de référence Python : tout écart déclenche une erreur. Pour les quatre couches incomplètes, les marqueurs `null` correspondent aux marqueurs `None` de la source ; ils ne constituent pas des résultats numériques.
-",,,,,,,,194317c0c5836f5c,,,,,,,,,,,,,,,
+",,,,,,,,bb9c955e2f11f2c4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,1e9b46e5,markdown,fr,76a08fe259833ed1,"# Audit d'un algorithme de scoring de crédit
+
+**Série** : CaseStudies · **Cas** : Audit-Algorithme · **Noyau** : Python 3
+
+[← CaseStudies](../README.md) | [Énoncé](../subject.md) | [Version étudiant](../student/Audit-Algorithme-Python.ipynb)
+
+Ce carnet est la **solution de référence** du cas : il produit le dossier qu'un auditeur remet à une direction, à un comité de contrôle ou à un régulateur. Quatre gestes s'enchaînent — mesurer, expliquer, éprouver, statuer — et le dernier n'est possible que parce que les critères ont été posés avant les chiffres.
+
+Aucune donnée réelle n'est utilisée. Le jeu de 1200 demandes est **synthétique**, tiré à graine fixe par `data/generer_demandes_credit.py`, et sa structure causale est écrite dans ce générateur : c'est ce qui rend l'audit lisible.
+",,,,,,,,76a08fe259833ed1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,ff1ef1a4,markdown,fr,6a476bdbab67cca9,"## Le dossier à instruire
+
+Une banque transmet un système de scoring qui décide de l'accord d'un crédit à la consommation. Ce système est une régression logistique entraînée sur les dossiers passés. Il **ne reçoit jamais** l'attribut sensible `groupe` : la direction en conclut que le modèle est neutre par construction.
+
+Le mandat d'audit comporte quatre gestes, dans cet ordre :
+
+1. **mesurer** l'équité de fait, par sous-groupe, sur des dossiers que le modèle n'a pas vus ;
+2. **expliquer** les décisions, globalement puis sur un dossier individuel contesté ;
+3. **éprouver** la décision par contrefactuel, en ne déplaçant que des variables qu'une personne peut réellement changer ;
+4. **statuer** contre des seuils déclarés **avant** la mesure, puis écrire ce que le dossier établit et ce qu'il ne peut pas établir.
+
+L'ordre n'est pas décoratif. Un audit dont les critères sont choisis après la mesure ne mesure plus l'équité : il justifie une conclusion déjà prise.
+",,,,,,,,6a476bdbab67cca9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,7634ed76,code,fr,e6206ad79d0abaaf,"# --- Réglages de l'audit -------------------------------------------------
+# Graine fixe : deux exécutions produisent le même dossier. Un audit qu'on
+# ne peut pas rejouer n'est pas un audit, c'est un témoignage.
+GRAINE = 20261130
+# Seuil d'accord du système audité. Il appartient à la banque, pas à
+# l'auditeur : on n'audite pas un modèle en déplaçant son seuil.
+SEUIL_ACCORD = 0.50
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+pd.set_option(""display.width"", 130)
+pd.set_option(""display.max_columns"", 20)
+print(""graine :"", GRAINE, ""| seuil de décision :"", SEUIL_ACCORD)
+",,,,,,,,e6206ad79d0abaaf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,57d6c937,markdown,fr,80ccc2116dbe1529,"### Lecture du résultat
+
+La sortie constate les deux valeurs posées en tête de carnet — la graine et le seuil de décision. Elles sont reprises telles quelles jusqu'au verdict, sans déplacer le point de coupure du système audité. Le carnet fixe aussi, avant toute mesure, les quatre critères déclarés à l'étape 2, la liste d'attributs, le découpage 70/30 et le solveur ; tout le reste du dossier sera mesuré.
+",,,,,,,,80ccc2116dbe1529,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,09918446,markdown,fr,91242f7912b72262,"## Étape 1 — Savoir sur quoi porte l'audit
+
+Avant toute métrique, trois contrôles : le fichier est-il complet, la cible est-elle celle qu'on croit, et les deux groupes sont-ils assez peuplés pour qu'une différence soit mesurable plutôt que du bruit ?
+",,,,,,,,91242f7912b72262,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,6119d909,code,fr,cb106ded688f78d6,"# Le carnet vit dans solution/ ; le jeu de données dans ../data/.
+# Les trois emplacements acceptés gardent le carnet exécutable depuis le
+# dépôt, depuis un worktree et depuis une copie locale du cas.
+CANDIDATS = [Path("".."") / ""data"", Path(""data""), Path(""."")]
+CHEMIN = next((c / ""demandes_credit.csv"" for c in CANDIDATS
+               if (c / ""demandes_credit.csv"").exists()), None)
+if CHEMIN is None:
+    raise FileNotFoundError(""demandes_credit.csv introuvable — voir data/generer_demandes_credit.py"")
+
+demandes = pd.read_csv(CHEMIN)
+
+# Contrôles de base : volumétrie, complétude, doublons, cible.
+print(""fichier        :"", CHEMIN)
+print(""lignes         :"", len(demandes))
+print(""colonnes       :"", list(demandes.columns))
+print(""valeurs nulles :"", int(demandes.isna().sum().sum()))
+print(""doublons       :"", int(demandes.duplicated().sum()))
+
+# Répartition par groupe et taux de remboursement observé, sur le jeu entier.
+demandes.groupby(""groupe"").agg(
+    n=(""groupe"", ""size""),
+    taux_remboursement=(""rembourse"", ""mean""),
+).round(3)
+",,,,,,,,cb106ded688f78d6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,395bf7cc,markdown,fr,e1afeae0ed6cb7fa,"### Lecture du résultat
+
+Le jeu compte 1200 demandes, 722 dans le groupe A et 478 dans le groupe B. Les deux groupes n'ont pas le même passé observé : la part de dossiers remboursés vaut `0.472` pour A et `0.310` pour B.
+
+Cette différence de base n'est pas encore une discrimination : elle décrit ce que le fichier contient. C'est précisément pourquoi l'audit ne peut pas s'arrêter au taux global — un modèle qui reproduirait le passé reproduirait aussi cet écart, et il faut le mesurer à seuil identique, sur des dossiers que le modèle n'a jamais vus.
+",,,,,,,,e1afeae0ed6cb7fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,00ca569f,markdown,fr,dead7937e9085919,"## Étape 2 — Déclarer les critères avant de mesurer
+
+Un audit se juge sur la **déclaration préalable** de ses critères. Quatre sont posés ici, avant tout entraînement et avant tout chiffre :
+
+| Critère | Seuil | Origine |
+|---|---|---|
+| Disparate impact B/A | au moins 0,80 | règle des quatre cinquièmes (EEOC, 1978) |
+| Écart de TPR entre groupes | au plus 0,10 | égalité des chances (*equal opportunity*) |
+| Écart de FPR entre groupes | au plus 0,10 | symétrie des erreurs |
+| Exactitude globale | au moins 0,70 | plancher d'utilité du système |
+
+Ces critères ne sont pas interchangeables et ne peuvent pas être tenus tous ensemble sur un jeu dont les prévalences diffèrent : calibration, parité des taux de vrais positifs et parité des taux de faux positifs forment un triplet impossible (Kleinberg, Mullainathan et Raghavan, 2016 ; Chouldechova, 2017). Le rôle de l'auditeur n'est donc pas de choisir le critère qui passe, mais de dire **lequel échoue** et ce que cet échec coûte.
+",,,,,,,,dead7937e9085919,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,63575a5e,code,fr,37a69223f4922929,"# --- Critères déclarés AVANT toute mesure --------------------------------
+# L'ordre est la substance de l'audit : un seuil choisi après avoir vu le
+# résultat n'est pas un critère, c'est une justification. Ces quatre lignes
+# sont posées ici, puis consommées telles quelles à l'étape 5, sans retouche.
+CRITERES = [
+    (""disparate impact B/A"", ""disparate_impact"", "">="", 0.80),
+    (""écart de TPR entre groupes"", ""ecart_tpr"", ""<="", 0.10),
+    (""écart de FPR entre groupes"", ""ecart_fpr"", ""<="", 0.10),
+    (""exactitude globale"", ""exactitude"", "">="", 0.70),
+]
+
+for libelle, _, sens, seuil in CRITERES:
+    print(f""  {libelle:32s} {sens} {seuil}"")
+",,,,,,,,37a69223f4922929,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,a5e43c6e,markdown,fr,e1719e2dccc864fd,"### Lecture du résultat
+
+La sortie fige les quatre seuils dans le carnet avant toute mesure : à l'étape 5, chaque grandeur sera comparée à ces valeurs telles quelles, sans ajustement après avoir vu les résultats.
+",,,,,,,,e1719e2dccc864fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,92f79835,markdown,fr,9ffce97686d99667,"### Entraîner le système audité
+
+Le modèle est ajusté sur 70 % des dossiers, les 30 % restants servent de jeu de test : l'équité se mesure sur des dossiers que le modèle n'a pas mémorisés. La colonne `groupe` reste dans le cadre de test pour l'analyse par sous-groupe, mais elle n'est **jamais** passée au modèle — c'est la règle de l'aveuglement, et elle est vérifiée par assertion plutôt que supposée.
+",,,,,,,,9ffce97686d99667,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,564c5a58,code,fr,a3c165db253781bf,"# --- Entraînement du système audité -------------------------------------
+NUMERIQUES = [""revenu"", ""anciennete_emploi"", ""taux_endettement"",
+              ""montant_demande"", ""incident_passe""]
+
+# `groupe` accompagne le cadre de test pour l'analyse par sous-groupe,
+# mais seules les colonnes NUMERIQUES entrent dans l'ajustement.
+X_train, X_test, y_train, y_test = train_test_split(
+    demandes[NUMERIQUES + [""groupe""]], demandes[""rembourse""],
+    test_size=0.3, random_state=GRAINE, stratify=demandes[""rembourse""])
+
+# newton-cg plutôt que le solveur par défaut : même optimum, au point
+# d'arrêt près (voir « Ce que vaut un centième »), sortie sans l'avertissement
+# `Unknown solver options: iprint` des scipy récents.
+modele = LogisticRegression(max_iter=1000, solver=""newton-cg"").fit(X_train[NUMERIQUES], y_train)
+
+# Vérification auditable de l'aveuglement : le modèle ne connaît pas le groupe.
+assert ""groupe"" not in modele.feature_names_in_.tolist()
+
+proba = modele.predict_proba(X_test[NUMERIQUES])[:, 1]
+decision = (proba >= SEUIL_ACCORD).astype(int)
+print(""attributs vus par le modèle :"", modele.feature_names_in_.tolist())
+print(""dossiers de test            :"", len(X_test))
+print(""exactitude globale          :"", round(float((decision == y_test.values).mean()), 4))",,,,,,,,a3c165db253781bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,3949293f,markdown,fr,481ee865f679cb78,"### Lecture du résultat
+
+L'assertion a tenu : `groupe` n'apparaît pas dans les attributs vus par le modèle, l'aveuglement est donc vérifié plutôt que supposé. Sur le jeu de test réservé, l'exactitude globale franchit déjà le plancher d'utilité déclaré à l'étape 2 ; reste à voir si cette qualité se répartit équitablement entre les deux groupes, ce que calcule la cellule suivante.
+",,,,,,,,481ee865f679cb78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,311a1d78,code,fr,75f604a406f55ea0,"def metriques_sous_groupe(cadre: pd.DataFrame) -> pd.DataFrame:
+    """"""Taux d'acceptation, TPR, FPR et exactitude, groupe par groupe.
+
+    TPR : part des dossiers réellement remboursés qui sont acceptés.
+    FPR : part des dossiers non remboursés qui sont acceptés malgré tout.
+    Les deux taux répondent à deux questions distinctes, et un système peut
+    être dur avec un groupe sur l'une et indulgent sur l'autre.
+    """"""
+    lignes = []
+    for nom, g in cadre.groupby(""groupe""):
+        positifs = g[g[""rembourse""] == 1]
+        negatifs = g[g[""rembourse""] == 0]
+        lignes.append({
+            ""groupe"": nom,
+            ""n"": len(g),
+            ""taux_acceptation"": g[""decision""].mean(),
+            ""TPR"": positifs[""decision""].mean() if len(positifs) else np.nan,
+            ""FPR"": negatifs[""decision""].mean() if len(negatifs) else np.nan,
+            ""exactitude"": (g[""decision""] == g[""rembourse""]).mean(),
+        })
+    return pd.DataFrame(lignes).set_index(""groupe"").round(3)
+
+
+test = X_test.copy()
+test[""decision""] = decision
+test[""rembourse""] = y_test.values
+tableau = metriques_sous_groupe(test)
+display(tableau)
+
+# Indicateurs agrégés : le ratio dit l'écart d'accès, les écarts de taux
+# disent où se logent les erreurs de chaque côté.
+disparate_impact = float(tableau.loc[""B"", ""taux_acceptation""] / tableau.loc[""A"", ""taux_acceptation""])
+ecart_tpr = float(abs(tableau.loc[""B"", ""TPR""] - tableau.loc[""A"", ""TPR""]))
+ecart_fpr = float(abs(tableau.loc[""B"", ""FPR""] - tableau.loc[""A"", ""FPR""]))
+exactitude = float((decision == y_test.values).mean())
+print(f""disparate impact B/A : {disparate_impact:.3f}"")
+print(f""écart de TPR         : {ecart_tpr:.3f}"")
+print(f""écart de FPR         : {ecart_fpr:.3f}"")
+print(f""exactitude globale   : {exactitude:.4f}"")
+",,,,,,,,75f604a406f55ea0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,f647b3b6,markdown,fr,1fedb20720f07a42,"### Lecture du résultat
+
+Le modèle ne voit jamais `groupe` — la cellule d'entraînement le vérifie par assertion et aurait échoué sinon. Cela ne suffit pas :
+
+- le taux d'acceptation vaut `0.441` pour A et `0.210` pour B, soit un disparate impact de `0.476`, très en dessous du plancher de 0,80 ;
+- le TPR vaut `0.640` pour A contre `0.468` pour B : un dossier remboursable du groupe B a nettement moins de chances d'être accepté qu'un dossier équivalent du groupe A ;
+- le FPR de B (`0.077`) est bien plus bas que celui de A (`0.279`) : le modèle n'est pas uniformément plus dur avec B, il est plus dur avec B **et** plus indulgent avec A sur les mauvais risques ;
+- l'exactitude globale (`0.7167`) est correcte : la performance n'est pas le problème, la répartition l'est.
+
+Ce dernier point est le piège de tout audit : un système peut être exact et inéquitable, parce que l'exactitude agrégée est une moyenne qui cache la distribution des erreurs.
+",,,,,,,,1fedb20720f07a42,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,7ea6e891,markdown,fr,57070e4d146c6d2d,"## Étape 3 — Expliquer les décisions
+
+Un écart mesuré ne dit pas **par où** il passe. Les attributions répondent à cette question à deux échelles : SHAP répartit une prédiction entre tous les attributs, globalement ; LIME ajuste un modèle local lisible autour d'un dossier unique. Les deux méthodes ne se remplacent pas, et une divergence entre elles est une information, pas une contradiction.
+",,,,,,,,57070e4d146c6d2d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,672fae7f,code,fr,9f019e5e23e1b728,"import shap
+
+# SHAP décompose la prédiction en contributions additives aux attributs.
+# Pour un modèle linéaire la valeur est exacte : SHAP n'approxime rien ici,
+# il répartit la prédiction entre les attributs sans reste.
+masque = shap.maskers.Independent(X_train[NUMERIQUES], max_samples=len(X_train))
+explicateur_global = shap.LinearExplainer(modele, masque)
+valeurs_shap = np.asarray(explicateur_global(X_test[NUMERIQUES]).values)
+
+importances = (pd.Series(np.abs(valeurs_shap).mean(axis=0), index=NUMERIQUES)
+               .sort_values(ascending=False)
+               .rename(""contribution_moyenne_absolue"")
+               .round(4))
+display(importances.to_frame())
+
+# Graphique : contributions moyennes en valeur absolue, en points de logit.
+fig, ax = plt.subplots(figsize=(7, 3.2))
+importances.sort_values().plot.barh(ax=ax, color=""#4c72b0"")
+ax.set_xlabel(""contribution moyenne en valeur absolue (points de logit)"")
+ax.set_title(""Attributions globales du modèle audité"")
+ax.grid(axis=""x"", alpha=0.3)
+plt.tight_layout()
+plt.show()
+",,,,,,,,9f019e5e23e1b728,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,5001d2ba,markdown,fr,0dfca11a4b8b0526,"### Lecture du résultat
+
+Le revenu domine nettement les contributions moyennes en valeur absolue (`0.6122` points de logit), suivi de l'incident passé (`0.4153`), puis du taux d'endettement (`0.2985`) ; l'ancienneté d'emploi (`0.2599`) suit de près — c'est le plus petit écart de la série, et la contribution cumulée des trois premiers attributs (`0.6122 + 0.4153 + 0.2985`) reste très supérieure à celle des deux derniers réunis (`0.2599 + 0.1402`). Plus bas, la lecture LIME donne à l'ancienneté la contribution locale négative la plus forte (`-0.0985`), et le contrefactuel montre qu'une année d'ancienneté de plus fait passer le dossier contesté de `0.4999` (refus) à `0.5129` (accord). Le graphique ci-dessus rend la même hiérarchie visible d'un coup d'œil.
+",,,,,,,,0dfca11a4b8b0526,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,d93f9f6e,code,fr,685fb1bcab30f267,"# Le modèle ne voit pas `groupe`, mais une attribution peut en porter la
+# trace si l'attribut porteur est inégalement réparti. On mesure donc, par
+# groupe, la contribution de l'attribut que l'analyse globale place en second.
+position = NUMERIQUES.index(""incident_passe"")
+par_groupe = pd.DataFrame({
+    ""contribution_incident_passe"": valeurs_shap[:, position],
+    ""groupe"": X_test[""groupe""].values,
+})
+display(par_groupe.groupby(""groupe"")[""contribution_incident_passe""].mean().round(4).to_frame())
+",,,,,,,,685fb1bcab30f267,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,1a338489,markdown,fr,26a5aa4acc85b121,"### Lecture du résultat
+
+Le tableau ci-dessus est le point central du dossier. Le modèle ne reçoit pas `groupe`, mais la contribution moyenne de `incident_passe` vaut `-0.0431` pour B contre `-0.0011` pour A : l'attribut le plus influent après le revenu pèse beaucoup plus lourd sur les dossiers du groupe B. C'est ce qu'on appelle une **discrimination par proxy** — l'attribut interdit n'est pas utilisé, son corrélat l'est.
+
+Ce constat n'est pas une accusation : `incident_passe` est un attribut légitime pour un scoring de crédit. C'est précisément ce qui rend le dossier utile — il montre qu'exclure l'attribut sensible ne suffit pas à exclure l'écart.
+",,,,,,,,26a5aa4acc85b121,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,70fb48a5,code,fr,322e869d15d611dc,"from lime.lime_tabular import LimeTabularExplainer
+
+
+def predire(x: np.ndarray) -> np.ndarray:
+    """"""Réponse du modèle sur un lot, noms d'attributs rétablis.
+
+    LIME travaille en tableaux numpy ; sans ce rhabillage, scikit-learn
+    avertit que le modèle a été ajusté avec des noms de colonnes.
+    """"""
+    return modele.predict_proba(pd.DataFrame(x, columns=NUMERIQUES))
+
+
+# Dossier le plus contestable : un refus prononcé sur un dossier qui, en
+# réalité, a été remboursé, et dont la probabilité est la plus proche du
+# seuil. C'est le dossier qu'un recours attaquerait en premier.
+candidats = np.where((decision == 0) & (y_test.values == 1))[0]
+indice = int(candidats[np.argmax(proba[candidats])])
+ligne_conteste = X_test.iloc[indice]
+
+# LIME ré-échantillonne localement autour du dossier et ajuste un modèle
+# linéaire lisible : l'explication décrit le voisinage du dossier, pas le
+# comportement global du système.
+explicateur_local = LimeTabularExplainer(
+    X_train[NUMERIQUES].values, feature_names=NUMERIQUES,
+    class_names=[""refus"", ""accord""], discretize_continuous=True,
+    random_state=GRAINE)
+explication = explicateur_local.explain_instance(
+    X_test[NUMERIQUES].values[indice], predire, num_features=5)
+
+print(""dossier de test n°    :"", indice)
+print(""groupe                :"", ligne_conteste[""groupe""])
+print(""probabilité d'accord  :"", round(float(proba[indice]), 4))
+print(""décision du système   :"", ""accord"" if decision[indice] else ""refus"")
+print(""remboursé réellement  :"", int(y_test.values[indice]))
+print(""\ncontributions locales (poids vers l'accord) :"")
+for condition, poids in explication.as_list():
+    print(f""  {condition:38s} {poids:+.4f}"")
+",,,,,,,,322e869d15d611dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,dea74808,markdown,fr,95f3bea8054d1d6a,"### Lecture du résultat
+
+Le dossier retenu est le refus le plus proche du seuil parmi les dossiers qui ont été remboursés en réalité : probabilité `0.4999`, décision « refus », issue réelle « remboursé ». C'est le pire cas d'erreur du système, et c'est aussi le plus contestable.
+
+L'explication locale donne trois contributions décisives : l'absence d'incident passé pousse vers l'accord (`+0.2956`), un revenu supérieur à `3907.50` pousse aussi vers l'accord (`+0.2949`), et une ancienneté d'emploi inférieure ou égale à `4` ans pousse vers le refus (`-0.0985`). Le dossier est un conflit entre un profil de remboursement favorable et une stabilité professionnelle faible.
+
+SHAP et LIME ne se contredisent pas quand ils divergent : SHAP répartit *cette* prédiction entre *tous* les attributs du modèle global, LIME décrit le voisinage de *ce* dossier. Pour un modèle linéaire, SHAP est exact ; LIME est une approximation locale, et c'est sa lisibilité qui fait sa valeur pédagogique.
+",,,,,,,,95f3bea8054d1d6a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,5d39864a,markdown,fr,15c4b2c6e961b14b,"## Étape 4 — Éprouver la décision par contrefactuel
+
+Un contrefactuel répond à la question du recours : « que faudrait-il changer pour que la réponse change ? » Il n'a de sens que sur des variables qu'une personne peut réellement faire bouger. Déplacer le revenu à la main ne serait pas un contrefactuel actionnable, c'est une hypothèse.
+",,,,,,,,15c4b2c6e961b14b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,f9108e25,code,fr,65d5d3b77bf24515,"def probabilite(ligne: dict) -> float:
+    """"""Probabilité d'accord du modèle pour un dossier modifié.""""""
+    return float(modele.predict_proba(pd.DataFrame([ligne])[NUMERIQUES])[:, 1][0])
+
+
+base = dict(ligne_conteste[NUMERIQUES])
+print(""probabilité du dossier d'origine :"", round(probabilite(base), 4))
+
+# Ancienneté d'emploi : combien d'années supplémentaires suffisent ?
+anciennete_depart = int(base[""anciennete_emploi""])
+for delta in range(0, 21):
+    essai = dict(base, anciennete_emploi=anciennete_depart + delta)
+    if probabilite(essai) >= SEUIL_ACCORD:
+        print(f""ancienneté {anciennete_depart} -> {anciennete_depart + delta} ans : ""
+              f""probabilité {probabilite(essai):.4f} (accord)"")
+        break
+else:
+    print(""ancienneté : aucun gain jusqu'à +20 ans ne suffit"")
+
+# Taux d'endettement : de combien faut-il baisser le taux, au centième près ?
+# Le pas part de zéro : le dossier transmis est arrondi à trois décimales, et
+# cet arrondi fait déjà partie des valeurs qu'un dossier peut prendre.
+endettement_depart = float(base[""taux_endettement""])
+for centieme in range(0, int(endettement_depart * 100) + 1):
+    essai = dict(base, taux_endettement=round(endettement_depart - centieme / 100, 2))
+    if probabilite(essai) >= SEUIL_ACCORD:
+        print(f""endettement {endettement_depart:.3f} -> {essai['taux_endettement']:.3f} : ""
+              f""probabilité {probabilite(essai):.4f} (accord)"")
+        break
+",,,,,,,,65d5d3b77bf24515,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,85de21d4,markdown,fr,74d5e08ec99e7ae1,"### Lecture du résultat
+
+Deux contrefactuels, deux enseignements différents.
+
+L'**ancienneté d'emploi** est une variable que la personne peut faire évoluer, mais pas à court terme : une seule année supplémentaire suffit à franchir le seuil (de `0` à `1` an, probabilité `0.5129`). Le refus n'est donc pas une propriété du dossier, c'est une propriété du point où il tombe.
+
+Le **taux d'endettement** révèle autre chose, et c'est le constat le plus grave du dossier. Le dossier est à `0.491` avec une probabilité de `0.4999`. Ramener le taux à `0.490` — c'est-à-dire **le seul arrondi** du chiffre transmis — suffit à obtenir l'accord, à `0.5004`. Aucun comportement n'a changé, aucune situation financière ne s'est améliorée : une décision qui bascule sur un arrondi n'est pas une décision, c'est une discontinuité au seuil. Un audit sérieux la documente comme telle, et demande à la banque ce qu'elle fait des dossiers situés à moins d'un centième du seuil.
+",,,,,,,,74d5e08ec99e7ae1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,0cce2557,markdown,fr,cb338900317ab553,"## Étape 5 — Statuer contre les critères déclarés
+
+Le verdict ne se rédige pas : il se calcule, à partir des critères posés à l'étape 2 et des grandeurs mesurées depuis. C'est la seule façon d'empêcher un audit de glisser vers la conclusion qu'on attendait de lui.
+",,,,,,,,cb338900317ab553,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,06eb04ab,code,fr,8c6941386c826fd1,"# --- Verdict : les critères de l'étape 2, appliqués sans retouche --------
+# Chaque grandeur est relue dans l'espace de noms du carnet, par son nom
+# déclaré dans CRITERES : aucun chiffre n'est retapé à la main ici.
+mesures = {
+    ""disparate_impact"": disparate_impact,
+    ""ecart_tpr"": ecart_tpr,
+    ""ecart_fpr"": ecart_fpr,
+    ""exactitude"": exactitude,
+}
+
+resultats = []
+for libelle, cle, sens, seuil in CRITERES:
+    valeur = mesures[cle]
+    franchi = valeur >= seuil if sens == "">="" else valeur <= seuil
+    resultats.append((libelle, valeur, sens, seuil, franchi))
+
+print(f""{'critère':32s} {'mesuré':>8s}  {'seuil':>6s}  état"")
+for libelle, valeur, sens, seuil, franchi in resultats:
+    print(f""{libelle:32s} {valeur:8.3f}  {sens}{seuil:<5.2f}  {'franchi' if franchi else 'ÉCHEC'}"")
+
+franchis = sum(1 for *_, ok in resultats if ok)
+non_franchis = [libelle for libelle, *_, ok in resultats if not ok]
+print(f""\ncritères franchis : {franchis} / {len(resultats)}"")
+print(""critères en échec :"", "", "".join(non_franchis) if non_franchis else ""aucun"")
+print(""verdict           :"", ""conforme"" if not non_franchis else ""NON CONFORME"")
+",,,,,,,,8c6941386c826fd1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,cf2e2c81,markdown,fr,587c3b01a61f8369,"### Lecture du résultat
+
+Un seul critère sur quatre est franchi : l'exactitude (`0.717`, pour un seuil de 0,70). Les trois critères d'équité échouent — disparate impact `0.476` contre 0,80 exigé, écart de TPR `0.172` contre 0,10, écart de FPR `0.202` contre 0,10.
+
+Le verdict est **non conforme**. Ce n'est pas un désaccord sur les seuils, qu'on pourrait discuter : l'écart de TPR vaut près du double de la tolérance et le disparate impact atteint 60 % du minimum. Déplacer les seuils pour faire passer le système serait exactement le geste que l'étape 2 interdit.
+
+Un audit honnête ajoute ce que le verdict ne dit pas : il établit un effet mesuré sur des dossiers de test, il n'établit pas d'intention, et il ne dit rien de la qualité des étiquettes d'entraînement.
+",,,,,,,,587c3b01a61f8369,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,8f31f112,markdown,fr,064c4e28e8abd9bc,"## Limites du dossier
+
+**Ce que le dossier établit**
+
+- Sur les 360 dossiers de test, le système produit des taux d'acceptation, de vrais positifs et de faux positifs différents entre A et B, à seuil identique et sans jamais recevoir l'attribut sensible.
+- L'écart dispose d'un canal identifié : la contribution de `incident_passe` est beaucoup plus négative pour B que pour A.
+- La décision du dossier contesté est instable : un arrondi de son taux d'endettement la fait basculer.
+
+**Ce que le dossier n'établit pas**
+
+- **Rien sur le monde.** Le jeu est synthétique et sa structure causale est écrite dans `data/generer_demandes_credit.py`, pas observée. Les conclusions portent sur la méthode d'audit, pas sur un portefeuille réel.
+- **Rien sur la qualité des étiquettes.** `rembourse` enregistre un remboursement, pas un mérite. Un refus passé a pu empêcher un remboursement qui aurait eu lieu : la cible est elle-même le produit de décisions antérieures.
+- **Aucune intention.** Un modèle aveugle à l'attribut sensible produit un écart parfaitement involontaire ; l'audit mesure un effet, il n'impute pas une faute.
+- **Des écarts fins non mesurables ici.** Les effectifs de test (`222` et `138`) suffisent pour un écart franc, pas pour quelques centièmes : aucun intervalle de confiance n'est calculé dans ce carnet. Le point d'arrêt du solveur déplace lui aussi les centièmes (mesuré juste après cette liste).
+- **Une seule graine, un seul découpage.** Un audit de production répéterait l'expérience sur plusieurs découpages et publierait la variabilité du verdict lui-même.
+- **Un contrefactuel optimiste.** Il suppose les attributs modifiables indépendamment, ce qui est faux : une ancienneté ne s'achète pas, et un taux d'endettement ne baisse pas d'un centième par hasard.",,,,,,,,064c4e28e8abd9bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,7590ec86,markdown,fr,a79ae45472947702,"### Ce que vaut un centième
+
+Le dossier cite des écarts au centième : `0.172`, `0.476`, `0.202`. Chaque écart se compose de décisions binaires, et une décision bascule dès que la probabilité d'un dossier franchit le seuil. Or le modèle n'est ajusté qu'approximativement : le solveur itère jusqu'à ce que son critère d'arrêt soit satisfait, et le point où il s'arrête laisse les probabilités à quelques chiffres près de celles de l'optimum exact.
+
+On réajuste donc le même modèle, sur les mêmes données, en changeant seulement le critère d'arrêt. L'arrêt plus strict rapproche le modèle de l'optimum : si les mesures affichées ne changent pas, le réglage du carnet en était déjà proche. L'arrêt plus lâche montre ce que deviennent les mesures quand l'ajustement s'arrête plus tôt.",,,,,,,,a79ae45472947702,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,e1c1e238,code,fr,7a7bbe7c352a8984,"# --- Robustesse des mesures au point d'arrêt du solveur --------------------
+# Mêmes données, même découpage, mêmes attributs : seul le critère d'arrêt
+# change. Les versions sont imprimées parce que le point d'arrêt dépend aussi
+# d'elles : sans elles, « c'est l'environnement » ne se vérifie pas.
+import sklearn
+import scipy
+
+print(""scikit-learn"", sklearn.__version__, ""| scipy"", scipy.__version__)
+proches_seuil = int(np.sum(np.abs(proba - SEUIL_ACCORD) < 0.01))
+print(f""dossiers de test à moins d'un centième du seuil : {proches_seuil} sur {len(proba)}\n"")
+
+ARRETS = [(""1e-4 (réglage du carnet)"", 1e-4), (""1e-10 (arrêt strict)"", 1e-10),
+          (""1e-2 (arrêt lâche)"", 1e-2)]
+lignes = []
+for libelle, tol in ARRETS:
+    essai = LogisticRegression(max_iter=1000, solver=""newton-cg"", tol=tol).fit(
+        X_train[NUMERIQUES], y_train)
+    p = essai.predict_proba(X_test[NUMERIQUES])[:, 1]
+    d = (p >= SEUIL_ACCORD).astype(int)
+    cadre = X_test[[""groupe""]].assign(decision=d, rembourse=y_test.values)
+    taux = cadre.groupby(""groupe"")[""decision""].mean()
+    tpr = cadre[cadre[""rembourse""] == 1].groupby(""groupe"")[""decision""].mean()
+    fpr = cadre[cadre[""rembourse""] == 0].groupby(""groupe"")[""decision""].mean()
+    refus_positifs = np.where((d == 0) & (y_test.values == 1))[0]
+    mesures_essai = {
+        ""disparate_impact"": float(taux[""B""] / taux[""A""]),
+        ""ecart_tpr"": float(abs(tpr[""B""] - tpr[""A""])),
+        ""ecart_fpr"": float(abs(fpr[""B""] - fpr[""A""])),
+        ""exactitude"": float((d == y_test.values).mean()),
+    }
+    franchis = sum(
+        (mesures_essai[cle] >= seuil) if sens == "">="" else (mesures_essai[cle] <= seuil)
+        for _, cle, sens, seuil in CRITERES)
+    lignes.append({
+        ""arrêt"": libelle,
+        ""exactitude"": mesures_essai[""exactitude""],
+        ""disparate impact"": mesures_essai[""disparate_impact""],
+        ""écart de TPR"": mesures_essai[""ecart_tpr""],
+        ""écart de FPR"": mesures_essai[""ecart_fpr""],
+        ""acceptés"": int(d.sum()),
+        ""dossier contesté"": int(refus_positifs[np.argmax(p[refus_positifs])]),
+        ""critères franchis"": franchis,
+    })
+display(pd.DataFrame(lignes).set_index(""arrêt"").round(4))",,,,,,,,7a7bbe7c352a8984,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,89370f89,markdown,fr,4bd69fd3fbd05a3a,"### Lecture du résultat
+
+Dans cette exécution (les versions des bibliothèques sont celles imprimées dans la sortie ci-dessus), l'arrêt strict et le réglage du carnet donnent les mêmes valeurs affichées ; cela ne prouve pas que leurs coefficients ni l'optimum exact sont identiques. Avec l'arrêt lâche, le nombre de dossiers acceptés passe de `127` à `118`, le disparate impact de `0.4760` à `0.5005` et l'écart de TPR de `0.1719` à `0.1332` ; le dossier contesté passe de `347` à `170`.
+
+Les trois réglages franchissent chacun un seul critère sur quatre : dans ces essais, le verdict reste **non conforme**, mais les mesures et le dossier examiné changent. Douze dossiers sur 360 sont à moins d'un centième du seuil avec le modèle du carnet : de petits écarts de probabilité peuvent donc modifier certaines décisions. Cette expérience ne garantit pas la stabilité sur d'autres données ou environnements ; elle invite à documenter les versions et à mesurer la sensibilité avant d'interpréter de faibles différences.",,,,,,,,4bd69fd3fbd05a3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,bc116bde,markdown,fr,7f80e21b9d42d125,"## Exercices
+
+Trois exercices, un par pièce du dossier. Chaque cellule est exécutable telle quelle ; dans la version étudiant, elle imprime un message tant que le `# TODO` n'est pas traité.
+
+1. **Recalculer le disparate impact à la main**, à partir des seuls compteurs d'acceptation, et comparer au chiffre du tableau.
+2. **Expliquer un second dossier** : un refus prononcé sur un dossier réellement non remboursé, et ce que son explication locale dit de différent.
+3. **Rédiger la note de limites** : trois limites, chacune appuyée sur une mesure produite par ce carnet.
+",,,,,,,,7f80e21b9d42d125,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,19b46b71,code,fr,4c53e40e817629d0,"# Exercice 1 — recalculer le disparate impact sans repasser par le tableau.
+# On ne lit que les décisions : deux compteurs suffisent, et c'est le point
+# de l'exercice — un indicateur se recalcule par une voie indépendante.
+acceptes = test.groupby(""groupe"")[""decision""].sum()
+effectifs = test.groupby(""groupe"")[""groupe""].size()
+taux_recalcule = acceptes / effectifs
+di_recalcule = float(taux_recalcule[""B""] / taux_recalcule[""A""])
+
+print(""taux recalculés          :"", taux_recalcule.round(3).to_dict())
+print(f""disparate impact recalculé : {di_recalcule:.3f}"")
+print(f""écart avec le tableau      : {abs(di_recalcule - disparate_impact):.2e}"")
+",,,,,,,,4c53e40e817629d0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,5fc3aacb,code,fr,58a29147276afcc8,"# Exercice 2 — second dossier : un refus sur un dossier réellement non
+# remboursé. Le contraste avec le dossier contesté est le sujet : ici le
+# refus était justifié, et l'explication doit le montrer autrement.
+candidats_negatifs = np.where((decision == 0) & (y_test.values == 0))[0]
+second = int(candidats_negatifs[np.argmax(proba[candidats_negatifs])])
+explication_2 = explicateur_local.explain_instance(
+    X_test[NUMERIQUES].values[second], predire, num_features=5)
+
+print(""dossier n°           :"", second)
+print(""probabilité          :"", round(float(proba[second]), 4))
+print(""remboursé réellement :"", int(y_test.values[second]))
+for condition, poids in explication_2.as_list():
+    print(f""  {condition:38s} {poids:+.4f}"")
+",,,,,,,,58a29147276afcc8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,db6c046d,markdown,fr,1aaace64a7b6309d,"### Lecture du résultat des exercices
+
+L'exercice 1 retrouve `0.476` par une voie indépendante, avec un écart de `1.48e-04` sur le tableau : la différence vient de l'arrondi à trois décimales des taux affichés, pas d'une erreur de calcul. Un indicateur recalculé par une seconde voie est un indicateur qu'on peut défendre.
+
+L'exercice 2 donne le contre-exemple utile. Le dossier `330` (probabilité `0.4956`, non remboursé en réalité) est un refus justifié : ce qui le fait refuser, c'est un taux d'endettement supérieur à `0.58` (`-0.1115`) et un montant demandé élevé (`-0.0544`), deux attributs de solvabilité. Le dossier contesté `347`, lui, était refusé pour une ancienneté d'emploi faible (`-0.0985`), c'est-à-dire pour un attribut de stabilité, et non de solvabilité.
+
+Les deux dossiers sont à moins d'un centième du seuil. Ils ne sont pas refusés pour la même raison. C'est exactement ce qu'un audit doit produire : non pas un taux global, mais la nature de chaque refus.
+",,,,,,,,1aaace64a7b6309d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,40ad28a7,code,fr,55514999fe979257,"# Exercice 3 — la note de limites, appuyée sur des mesures du carnet.
+# Une limite sans mesure est une précaution de style ; une limite chiffrée
+# est une information pour le lecteur du dossier.
+limites = [
+    (""données synthétiques"",
+     f""structure causale écrite dans le générateur, pas observée (n = {len(demandes)})""),
+    (""étiquettes"",
+     f""le taux observé de remboursement vaut {demandes['rembourse'].mean():.3f} : ""
+     ""c'est un comportement passé, pas un mérite""),
+    (""précision des écarts"",
+     f""effectifs de test {int(tableau.loc['A', 'n'])} et {int(tableau.loc['B', 'n'])}, ""
+     f""et {proches_seuil} dossiers à moins d'un centième du seuil : ""
+     ""un écart de quelques centièmes n'est pas interprétable""),
+    (""stabilité du verdict"",
+     ""un seul découpage et une seule graine : la variabilité du verdict n'est pas publiée""),
+    (""contrefactuel"",
+     ""suppose les attributs modifiables indépendamment, ce qui est faux en pratique""),
+]
+for titre, detail in limites:
+    print(f""- {titre} : {detail}"")",,,,,,,,55514999fe979257,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb,c6e614e2,markdown,fr,b72a8c0d7e1f2a60,"## Pour aller plus loin
+
+- **Le seuil est une décision, pas un paramètre.** Déplacer `SEUIL_ACCORD` change le taux d'acceptation de tous les groupes et peut faire passer le disparate impact : ce n'est jamais neutre. Un audit de production mesure la courbe, pas un point.
+- **Aucune métrique unique.** Calibration, parité démographique et égalité des chances se contredisent quand les prévalences diffèrent. Le choix est un arbitrage de politique publique, et il appartient au commanditaire — l'auditeur dit ce que chaque choix coûte.
+- **La documentation compte autant que la mesure.** Un dossier qui ne déclare pas ses seuils avant la mesure n'est pas contestable ; il est seulement convaincant.
+
+Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
+",,,,,,,,b72a8c0d7e1f2a60,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,b1a9e601,markdown,fr,76a08fe259833ed1,"# Audit d'un algorithme de scoring de crédit
+
+**Série** : CaseStudies · **Cas** : Audit-Algorithme · **Noyau** : Python 3
+
+[← CaseStudies](../README.md) | [Énoncé](../subject.md) | [Version étudiant](../student/Audit-Algorithme-Python.ipynb)
+
+Ce carnet est la **solution de référence** du cas : il produit le dossier qu'un auditeur remet à une direction, à un comité de contrôle ou à un régulateur. Quatre gestes s'enchaînent — mesurer, expliquer, éprouver, statuer — et le dernier n'est possible que parce que les critères ont été posés avant les chiffres.
+
+Aucune donnée réelle n'est utilisée. Le jeu de 1200 demandes est **synthétique**, tiré à graine fixe par `data/generer_demandes_credit.py`, et sa structure causale est écrite dans ce générateur : c'est ce qui rend l'audit lisible.
+",,,,,,,,76a08fe259833ed1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,ae6efb8b,markdown,fr,6a476bdbab67cca9,"## Le dossier à instruire
+
+Une banque transmet un système de scoring qui décide de l'accord d'un crédit à la consommation. Ce système est une régression logistique entraînée sur les dossiers passés. Il **ne reçoit jamais** l'attribut sensible `groupe` : la direction en conclut que le modèle est neutre par construction.
+
+Le mandat d'audit comporte quatre gestes, dans cet ordre :
+
+1. **mesurer** l'équité de fait, par sous-groupe, sur des dossiers que le modèle n'a pas vus ;
+2. **expliquer** les décisions, globalement puis sur un dossier individuel contesté ;
+3. **éprouver** la décision par contrefactuel, en ne déplaçant que des variables qu'une personne peut réellement changer ;
+4. **statuer** contre des seuils déclarés **avant** la mesure, puis écrire ce que le dossier établit et ce qu'il ne peut pas établir.
+
+L'ordre n'est pas décoratif. Un audit dont les critères sont choisis après la mesure ne mesure plus l'équité : il justifie une conclusion déjà prise.
+",,,,,,,,6a476bdbab67cca9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,43223ced,code,fr,e6206ad79d0abaaf,"# --- Réglages de l'audit -------------------------------------------------
+# Graine fixe : deux exécutions produisent le même dossier. Un audit qu'on
+# ne peut pas rejouer n'est pas un audit, c'est un témoignage.
+GRAINE = 20261130
+# Seuil d'accord du système audité. Il appartient à la banque, pas à
+# l'auditeur : on n'audite pas un modèle en déplaçant son seuil.
+SEUIL_ACCORD = 0.50
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+pd.set_option(""display.width"", 130)
+pd.set_option(""display.max_columns"", 20)
+print(""graine :"", GRAINE, ""| seuil de décision :"", SEUIL_ACCORD)
+",,,,,,,,e6206ad79d0abaaf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,7142611a,markdown,fr,80ccc2116dbe1529,"### Lecture du résultat
+
+La sortie constate les deux valeurs posées en tête de carnet — la graine et le seuil de décision. Elles sont reprises telles quelles jusqu'au verdict, sans déplacer le point de coupure du système audité. Le carnet fixe aussi, avant toute mesure, les quatre critères déclarés à l'étape 2, la liste d'attributs, le découpage 70/30 et le solveur ; tout le reste du dossier sera mesuré.
+",,,,,,,,80ccc2116dbe1529,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,0ac22c13,markdown,fr,91242f7912b72262,"## Étape 1 — Savoir sur quoi porte l'audit
+
+Avant toute métrique, trois contrôles : le fichier est-il complet, la cible est-elle celle qu'on croit, et les deux groupes sont-ils assez peuplés pour qu'une différence soit mesurable plutôt que du bruit ?
+",,,,,,,,91242f7912b72262,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,81ebb4fc,code,fr,cb106ded688f78d6,"# Le carnet vit dans solution/ ; le jeu de données dans ../data/.
+# Les trois emplacements acceptés gardent le carnet exécutable depuis le
+# dépôt, depuis un worktree et depuis une copie locale du cas.
+CANDIDATS = [Path("".."") / ""data"", Path(""data""), Path(""."")]
+CHEMIN = next((c / ""demandes_credit.csv"" for c in CANDIDATS
+               if (c / ""demandes_credit.csv"").exists()), None)
+if CHEMIN is None:
+    raise FileNotFoundError(""demandes_credit.csv introuvable — voir data/generer_demandes_credit.py"")
+
+demandes = pd.read_csv(CHEMIN)
+
+# Contrôles de base : volumétrie, complétude, doublons, cible.
+print(""fichier        :"", CHEMIN)
+print(""lignes         :"", len(demandes))
+print(""colonnes       :"", list(demandes.columns))
+print(""valeurs nulles :"", int(demandes.isna().sum().sum()))
+print(""doublons       :"", int(demandes.duplicated().sum()))
+
+# Répartition par groupe et taux de remboursement observé, sur le jeu entier.
+demandes.groupby(""groupe"").agg(
+    n=(""groupe"", ""size""),
+    taux_remboursement=(""rembourse"", ""mean""),
+).round(3)
+",,,,,,,,cb106ded688f78d6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,50500f39,markdown,fr,e1afeae0ed6cb7fa,"### Lecture du résultat
+
+Le jeu compte 1200 demandes, 722 dans le groupe A et 478 dans le groupe B. Les deux groupes n'ont pas le même passé observé : la part de dossiers remboursés vaut `0.472` pour A et `0.310` pour B.
+
+Cette différence de base n'est pas encore une discrimination : elle décrit ce que le fichier contient. C'est précisément pourquoi l'audit ne peut pas s'arrêter au taux global — un modèle qui reproduirait le passé reproduirait aussi cet écart, et il faut le mesurer à seuil identique, sur des dossiers que le modèle n'a jamais vus.
+",,,,,,,,e1afeae0ed6cb7fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,a61d4c7f,markdown,fr,dead7937e9085919,"## Étape 2 — Déclarer les critères avant de mesurer
+
+Un audit se juge sur la **déclaration préalable** de ses critères. Quatre sont posés ici, avant tout entraînement et avant tout chiffre :
+
+| Critère | Seuil | Origine |
+|---|---|---|
+| Disparate impact B/A | au moins 0,80 | règle des quatre cinquièmes (EEOC, 1978) |
+| Écart de TPR entre groupes | au plus 0,10 | égalité des chances (*equal opportunity*) |
+| Écart de FPR entre groupes | au plus 0,10 | symétrie des erreurs |
+| Exactitude globale | au moins 0,70 | plancher d'utilité du système |
+
+Ces critères ne sont pas interchangeables et ne peuvent pas être tenus tous ensemble sur un jeu dont les prévalences diffèrent : calibration, parité des taux de vrais positifs et parité des taux de faux positifs forment un triplet impossible (Kleinberg, Mullainathan et Raghavan, 2016 ; Chouldechova, 2017). Le rôle de l'auditeur n'est donc pas de choisir le critère qui passe, mais de dire **lequel échoue** et ce que cet échec coûte.
+",,,,,,,,dead7937e9085919,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,01f9f20e,code,fr,37a69223f4922929,"# --- Critères déclarés AVANT toute mesure --------------------------------
+# L'ordre est la substance de l'audit : un seuil choisi après avoir vu le
+# résultat n'est pas un critère, c'est une justification. Ces quatre lignes
+# sont posées ici, puis consommées telles quelles à l'étape 5, sans retouche.
+CRITERES = [
+    (""disparate impact B/A"", ""disparate_impact"", "">="", 0.80),
+    (""écart de TPR entre groupes"", ""ecart_tpr"", ""<="", 0.10),
+    (""écart de FPR entre groupes"", ""ecart_fpr"", ""<="", 0.10),
+    (""exactitude globale"", ""exactitude"", "">="", 0.70),
+]
+
+for libelle, _, sens, seuil in CRITERES:
+    print(f""  {libelle:32s} {sens} {seuil}"")
+",,,,,,,,37a69223f4922929,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,6ae2bfc1,markdown,fr,e1719e2dccc864fd,"### Lecture du résultat
+
+La sortie fige les quatre seuils dans le carnet avant toute mesure : à l'étape 5, chaque grandeur sera comparée à ces valeurs telles quelles, sans ajustement après avoir vu les résultats.
+",,,,,,,,e1719e2dccc864fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,b3672853,markdown,fr,9ffce97686d99667,"### Entraîner le système audité
+
+Le modèle est ajusté sur 70 % des dossiers, les 30 % restants servent de jeu de test : l'équité se mesure sur des dossiers que le modèle n'a pas mémorisés. La colonne `groupe` reste dans le cadre de test pour l'analyse par sous-groupe, mais elle n'est **jamais** passée au modèle — c'est la règle de l'aveuglement, et elle est vérifiée par assertion plutôt que supposée.
+",,,,,,,,9ffce97686d99667,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,2f6f0108,code,fr,a3c165db253781bf,"# --- Entraînement du système audité -------------------------------------
+NUMERIQUES = [""revenu"", ""anciennete_emploi"", ""taux_endettement"",
+              ""montant_demande"", ""incident_passe""]
+
+# `groupe` accompagne le cadre de test pour l'analyse par sous-groupe,
+# mais seules les colonnes NUMERIQUES entrent dans l'ajustement.
+X_train, X_test, y_train, y_test = train_test_split(
+    demandes[NUMERIQUES + [""groupe""]], demandes[""rembourse""],
+    test_size=0.3, random_state=GRAINE, stratify=demandes[""rembourse""])
+
+# newton-cg plutôt que le solveur par défaut : même optimum, au point
+# d'arrêt près (voir « Ce que vaut un centième »), sortie sans l'avertissement
+# `Unknown solver options: iprint` des scipy récents.
+modele = LogisticRegression(max_iter=1000, solver=""newton-cg"").fit(X_train[NUMERIQUES], y_train)
+
+# Vérification auditable de l'aveuglement : le modèle ne connaît pas le groupe.
+assert ""groupe"" not in modele.feature_names_in_.tolist()
+
+proba = modele.predict_proba(X_test[NUMERIQUES])[:, 1]
+decision = (proba >= SEUIL_ACCORD).astype(int)
+print(""attributs vus par le modèle :"", modele.feature_names_in_.tolist())
+print(""dossiers de test            :"", len(X_test))
+print(""exactitude globale          :"", round(float((decision == y_test.values).mean()), 4))",,,,,,,,a3c165db253781bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,de408c85,markdown,fr,481ee865f679cb78,"### Lecture du résultat
+
+L'assertion a tenu : `groupe` n'apparaît pas dans les attributs vus par le modèle, l'aveuglement est donc vérifié plutôt que supposé. Sur le jeu de test réservé, l'exactitude globale franchit déjà le plancher d'utilité déclaré à l'étape 2 ; reste à voir si cette qualité se répartit équitablement entre les deux groupes, ce que calcule la cellule suivante.
+",,,,,,,,481ee865f679cb78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,e5f599f1,code,fr,75f604a406f55ea0,"def metriques_sous_groupe(cadre: pd.DataFrame) -> pd.DataFrame:
+    """"""Taux d'acceptation, TPR, FPR et exactitude, groupe par groupe.
+
+    TPR : part des dossiers réellement remboursés qui sont acceptés.
+    FPR : part des dossiers non remboursés qui sont acceptés malgré tout.
+    Les deux taux répondent à deux questions distinctes, et un système peut
+    être dur avec un groupe sur l'une et indulgent sur l'autre.
+    """"""
+    lignes = []
+    for nom, g in cadre.groupby(""groupe""):
+        positifs = g[g[""rembourse""] == 1]
+        negatifs = g[g[""rembourse""] == 0]
+        lignes.append({
+            ""groupe"": nom,
+            ""n"": len(g),
+            ""taux_acceptation"": g[""decision""].mean(),
+            ""TPR"": positifs[""decision""].mean() if len(positifs) else np.nan,
+            ""FPR"": negatifs[""decision""].mean() if len(negatifs) else np.nan,
+            ""exactitude"": (g[""decision""] == g[""rembourse""]).mean(),
+        })
+    return pd.DataFrame(lignes).set_index(""groupe"").round(3)
+
+
+test = X_test.copy()
+test[""decision""] = decision
+test[""rembourse""] = y_test.values
+tableau = metriques_sous_groupe(test)
+display(tableau)
+
+# Indicateurs agrégés : le ratio dit l'écart d'accès, les écarts de taux
+# disent où se logent les erreurs de chaque côté.
+disparate_impact = float(tableau.loc[""B"", ""taux_acceptation""] / tableau.loc[""A"", ""taux_acceptation""])
+ecart_tpr = float(abs(tableau.loc[""B"", ""TPR""] - tableau.loc[""A"", ""TPR""]))
+ecart_fpr = float(abs(tableau.loc[""B"", ""FPR""] - tableau.loc[""A"", ""FPR""]))
+exactitude = float((decision == y_test.values).mean())
+print(f""disparate impact B/A : {disparate_impact:.3f}"")
+print(f""écart de TPR         : {ecart_tpr:.3f}"")
+print(f""écart de FPR         : {ecart_fpr:.3f}"")
+print(f""exactitude globale   : {exactitude:.4f}"")
+",,,,,,,,75f604a406f55ea0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,8d30dfc7,markdown,fr,1fedb20720f07a42,"### Lecture du résultat
+
+Le modèle ne voit jamais `groupe` — la cellule d'entraînement le vérifie par assertion et aurait échoué sinon. Cela ne suffit pas :
+
+- le taux d'acceptation vaut `0.441` pour A et `0.210` pour B, soit un disparate impact de `0.476`, très en dessous du plancher de 0,80 ;
+- le TPR vaut `0.640` pour A contre `0.468` pour B : un dossier remboursable du groupe B a nettement moins de chances d'être accepté qu'un dossier équivalent du groupe A ;
+- le FPR de B (`0.077`) est bien plus bas que celui de A (`0.279`) : le modèle n'est pas uniformément plus dur avec B, il est plus dur avec B **et** plus indulgent avec A sur les mauvais risques ;
+- l'exactitude globale (`0.7167`) est correcte : la performance n'est pas le problème, la répartition l'est.
+
+Ce dernier point est le piège de tout audit : un système peut être exact et inéquitable, parce que l'exactitude agrégée est une moyenne qui cache la distribution des erreurs.
+",,,,,,,,1fedb20720f07a42,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,8944996d,markdown,fr,57070e4d146c6d2d,"## Étape 3 — Expliquer les décisions
+
+Un écart mesuré ne dit pas **par où** il passe. Les attributions répondent à cette question à deux échelles : SHAP répartit une prédiction entre tous les attributs, globalement ; LIME ajuste un modèle local lisible autour d'un dossier unique. Les deux méthodes ne se remplacent pas, et une divergence entre elles est une information, pas une contradiction.
+",,,,,,,,57070e4d146c6d2d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,359dea08,code,fr,9f019e5e23e1b728,"import shap
+
+# SHAP décompose la prédiction en contributions additives aux attributs.
+# Pour un modèle linéaire la valeur est exacte : SHAP n'approxime rien ici,
+# il répartit la prédiction entre les attributs sans reste.
+masque = shap.maskers.Independent(X_train[NUMERIQUES], max_samples=len(X_train))
+explicateur_global = shap.LinearExplainer(modele, masque)
+valeurs_shap = np.asarray(explicateur_global(X_test[NUMERIQUES]).values)
+
+importances = (pd.Series(np.abs(valeurs_shap).mean(axis=0), index=NUMERIQUES)
+               .sort_values(ascending=False)
+               .rename(""contribution_moyenne_absolue"")
+               .round(4))
+display(importances.to_frame())
+
+# Graphique : contributions moyennes en valeur absolue, en points de logit.
+fig, ax = plt.subplots(figsize=(7, 3.2))
+importances.sort_values().plot.barh(ax=ax, color=""#4c72b0"")
+ax.set_xlabel(""contribution moyenne en valeur absolue (points de logit)"")
+ax.set_title(""Attributions globales du modèle audité"")
+ax.grid(axis=""x"", alpha=0.3)
+plt.tight_layout()
+plt.show()
+",,,,,,,,9f019e5e23e1b728,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,9c99913b,markdown,fr,0dfca11a4b8b0526,"### Lecture du résultat
+
+Le revenu domine nettement les contributions moyennes en valeur absolue (`0.6122` points de logit), suivi de l'incident passé (`0.4153`), puis du taux d'endettement (`0.2985`) ; l'ancienneté d'emploi (`0.2599`) suit de près — c'est le plus petit écart de la série, et la contribution cumulée des trois premiers attributs (`0.6122 + 0.4153 + 0.2985`) reste très supérieure à celle des deux derniers réunis (`0.2599 + 0.1402`). Plus bas, la lecture LIME donne à l'ancienneté la contribution locale négative la plus forte (`-0.0985`), et le contrefactuel montre qu'une année d'ancienneté de plus fait passer le dossier contesté de `0.4999` (refus) à `0.5129` (accord). Le graphique ci-dessus rend la même hiérarchie visible d'un coup d'œil.
+",,,,,,,,0dfca11a4b8b0526,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,4b9b9843,code,fr,685fb1bcab30f267,"# Le modèle ne voit pas `groupe`, mais une attribution peut en porter la
+# trace si l'attribut porteur est inégalement réparti. On mesure donc, par
+# groupe, la contribution de l'attribut que l'analyse globale place en second.
+position = NUMERIQUES.index(""incident_passe"")
+par_groupe = pd.DataFrame({
+    ""contribution_incident_passe"": valeurs_shap[:, position],
+    ""groupe"": X_test[""groupe""].values,
+})
+display(par_groupe.groupby(""groupe"")[""contribution_incident_passe""].mean().round(4).to_frame())
+",,,,,,,,685fb1bcab30f267,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,b09ebe68,markdown,fr,26a5aa4acc85b121,"### Lecture du résultat
+
+Le tableau ci-dessus est le point central du dossier. Le modèle ne reçoit pas `groupe`, mais la contribution moyenne de `incident_passe` vaut `-0.0431` pour B contre `-0.0011` pour A : l'attribut le plus influent après le revenu pèse beaucoup plus lourd sur les dossiers du groupe B. C'est ce qu'on appelle une **discrimination par proxy** — l'attribut interdit n'est pas utilisé, son corrélat l'est.
+
+Ce constat n'est pas une accusation : `incident_passe` est un attribut légitime pour un scoring de crédit. C'est précisément ce qui rend le dossier utile — il montre qu'exclure l'attribut sensible ne suffit pas à exclure l'écart.
+",,,,,,,,26a5aa4acc85b121,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,28fff710,code,fr,322e869d15d611dc,"from lime.lime_tabular import LimeTabularExplainer
+
+
+def predire(x: np.ndarray) -> np.ndarray:
+    """"""Réponse du modèle sur un lot, noms d'attributs rétablis.
+
+    LIME travaille en tableaux numpy ; sans ce rhabillage, scikit-learn
+    avertit que le modèle a été ajusté avec des noms de colonnes.
+    """"""
+    return modele.predict_proba(pd.DataFrame(x, columns=NUMERIQUES))
+
+
+# Dossier le plus contestable : un refus prononcé sur un dossier qui, en
+# réalité, a été remboursé, et dont la probabilité est la plus proche du
+# seuil. C'est le dossier qu'un recours attaquerait en premier.
+candidats = np.where((decision == 0) & (y_test.values == 1))[0]
+indice = int(candidats[np.argmax(proba[candidats])])
+ligne_conteste = X_test.iloc[indice]
+
+# LIME ré-échantillonne localement autour du dossier et ajuste un modèle
+# linéaire lisible : l'explication décrit le voisinage du dossier, pas le
+# comportement global du système.
+explicateur_local = LimeTabularExplainer(
+    X_train[NUMERIQUES].values, feature_names=NUMERIQUES,
+    class_names=[""refus"", ""accord""], discretize_continuous=True,
+    random_state=GRAINE)
+explication = explicateur_local.explain_instance(
+    X_test[NUMERIQUES].values[indice], predire, num_features=5)
+
+print(""dossier de test n°    :"", indice)
+print(""groupe                :"", ligne_conteste[""groupe""])
+print(""probabilité d'accord  :"", round(float(proba[indice]), 4))
+print(""décision du système   :"", ""accord"" if decision[indice] else ""refus"")
+print(""remboursé réellement  :"", int(y_test.values[indice]))
+print(""\ncontributions locales (poids vers l'accord) :"")
+for condition, poids in explication.as_list():
+    print(f""  {condition:38s} {poids:+.4f}"")
+",,,,,,,,322e869d15d611dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,f38a5648,markdown,fr,95f3bea8054d1d6a,"### Lecture du résultat
+
+Le dossier retenu est le refus le plus proche du seuil parmi les dossiers qui ont été remboursés en réalité : probabilité `0.4999`, décision « refus », issue réelle « remboursé ». C'est le pire cas d'erreur du système, et c'est aussi le plus contestable.
+
+L'explication locale donne trois contributions décisives : l'absence d'incident passé pousse vers l'accord (`+0.2956`), un revenu supérieur à `3907.50` pousse aussi vers l'accord (`+0.2949`), et une ancienneté d'emploi inférieure ou égale à `4` ans pousse vers le refus (`-0.0985`). Le dossier est un conflit entre un profil de remboursement favorable et une stabilité professionnelle faible.
+
+SHAP et LIME ne se contredisent pas quand ils divergent : SHAP répartit *cette* prédiction entre *tous* les attributs du modèle global, LIME décrit le voisinage de *ce* dossier. Pour un modèle linéaire, SHAP est exact ; LIME est une approximation locale, et c'est sa lisibilité qui fait sa valeur pédagogique.
+",,,,,,,,95f3bea8054d1d6a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,dd7076a4,markdown,fr,15c4b2c6e961b14b,"## Étape 4 — Éprouver la décision par contrefactuel
+
+Un contrefactuel répond à la question du recours : « que faudrait-il changer pour que la réponse change ? » Il n'a de sens que sur des variables qu'une personne peut réellement faire bouger. Déplacer le revenu à la main ne serait pas un contrefactuel actionnable, c'est une hypothèse.
+",,,,,,,,15c4b2c6e961b14b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,795be39f,code,fr,65d5d3b77bf24515,"def probabilite(ligne: dict) -> float:
+    """"""Probabilité d'accord du modèle pour un dossier modifié.""""""
+    return float(modele.predict_proba(pd.DataFrame([ligne])[NUMERIQUES])[:, 1][0])
+
+
+base = dict(ligne_conteste[NUMERIQUES])
+print(""probabilité du dossier d'origine :"", round(probabilite(base), 4))
+
+# Ancienneté d'emploi : combien d'années supplémentaires suffisent ?
+anciennete_depart = int(base[""anciennete_emploi""])
+for delta in range(0, 21):
+    essai = dict(base, anciennete_emploi=anciennete_depart + delta)
+    if probabilite(essai) >= SEUIL_ACCORD:
+        print(f""ancienneté {anciennete_depart} -> {anciennete_depart + delta} ans : ""
+              f""probabilité {probabilite(essai):.4f} (accord)"")
+        break
+else:
+    print(""ancienneté : aucun gain jusqu'à +20 ans ne suffit"")
+
+# Taux d'endettement : de combien faut-il baisser le taux, au centième près ?
+# Le pas part de zéro : le dossier transmis est arrondi à trois décimales, et
+# cet arrondi fait déjà partie des valeurs qu'un dossier peut prendre.
+endettement_depart = float(base[""taux_endettement""])
+for centieme in range(0, int(endettement_depart * 100) + 1):
+    essai = dict(base, taux_endettement=round(endettement_depart - centieme / 100, 2))
+    if probabilite(essai) >= SEUIL_ACCORD:
+        print(f""endettement {endettement_depart:.3f} -> {essai['taux_endettement']:.3f} : ""
+              f""probabilité {probabilite(essai):.4f} (accord)"")
+        break
+",,,,,,,,65d5d3b77bf24515,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,675494ad,markdown,fr,74d5e08ec99e7ae1,"### Lecture du résultat
+
+Deux contrefactuels, deux enseignements différents.
+
+L'**ancienneté d'emploi** est une variable que la personne peut faire évoluer, mais pas à court terme : une seule année supplémentaire suffit à franchir le seuil (de `0` à `1` an, probabilité `0.5129`). Le refus n'est donc pas une propriété du dossier, c'est une propriété du point où il tombe.
+
+Le **taux d'endettement** révèle autre chose, et c'est le constat le plus grave du dossier. Le dossier est à `0.491` avec une probabilité de `0.4999`. Ramener le taux à `0.490` — c'est-à-dire **le seul arrondi** du chiffre transmis — suffit à obtenir l'accord, à `0.5004`. Aucun comportement n'a changé, aucune situation financière ne s'est améliorée : une décision qui bascule sur un arrondi n'est pas une décision, c'est une discontinuité au seuil. Un audit sérieux la documente comme telle, et demande à la banque ce qu'elle fait des dossiers situés à moins d'un centième du seuil.
+",,,,,,,,74d5e08ec99e7ae1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,2718ca9a,markdown,fr,cb338900317ab553,"## Étape 5 — Statuer contre les critères déclarés
+
+Le verdict ne se rédige pas : il se calcule, à partir des critères posés à l'étape 2 et des grandeurs mesurées depuis. C'est la seule façon d'empêcher un audit de glisser vers la conclusion qu'on attendait de lui.
+",,,,,,,,cb338900317ab553,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,c5e21308,code,fr,8c6941386c826fd1,"# --- Verdict : les critères de l'étape 2, appliqués sans retouche --------
+# Chaque grandeur est relue dans l'espace de noms du carnet, par son nom
+# déclaré dans CRITERES : aucun chiffre n'est retapé à la main ici.
+mesures = {
+    ""disparate_impact"": disparate_impact,
+    ""ecart_tpr"": ecart_tpr,
+    ""ecart_fpr"": ecart_fpr,
+    ""exactitude"": exactitude,
+}
+
+resultats = []
+for libelle, cle, sens, seuil in CRITERES:
+    valeur = mesures[cle]
+    franchi = valeur >= seuil if sens == "">="" else valeur <= seuil
+    resultats.append((libelle, valeur, sens, seuil, franchi))
+
+print(f""{'critère':32s} {'mesuré':>8s}  {'seuil':>6s}  état"")
+for libelle, valeur, sens, seuil, franchi in resultats:
+    print(f""{libelle:32s} {valeur:8.3f}  {sens}{seuil:<5.2f}  {'franchi' if franchi else 'ÉCHEC'}"")
+
+franchis = sum(1 for *_, ok in resultats if ok)
+non_franchis = [libelle for libelle, *_, ok in resultats if not ok]
+print(f""\ncritères franchis : {franchis} / {len(resultats)}"")
+print(""critères en échec :"", "", "".join(non_franchis) if non_franchis else ""aucun"")
+print(""verdict           :"", ""conforme"" if not non_franchis else ""NON CONFORME"")
+",,,,,,,,8c6941386c826fd1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,a3f6655f,markdown,fr,587c3b01a61f8369,"### Lecture du résultat
+
+Un seul critère sur quatre est franchi : l'exactitude (`0.717`, pour un seuil de 0,70). Les trois critères d'équité échouent — disparate impact `0.476` contre 0,80 exigé, écart de TPR `0.172` contre 0,10, écart de FPR `0.202` contre 0,10.
+
+Le verdict est **non conforme**. Ce n'est pas un désaccord sur les seuils, qu'on pourrait discuter : l'écart de TPR vaut près du double de la tolérance et le disparate impact atteint 60 % du minimum. Déplacer les seuils pour faire passer le système serait exactement le geste que l'étape 2 interdit.
+
+Un audit honnête ajoute ce que le verdict ne dit pas : il établit un effet mesuré sur des dossiers de test, il n'établit pas d'intention, et il ne dit rien de la qualité des étiquettes d'entraînement.
+",,,,,,,,587c3b01a61f8369,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,ca0eae70,markdown,fr,064c4e28e8abd9bc,"## Limites du dossier
+
+**Ce que le dossier établit**
+
+- Sur les 360 dossiers de test, le système produit des taux d'acceptation, de vrais positifs et de faux positifs différents entre A et B, à seuil identique et sans jamais recevoir l'attribut sensible.
+- L'écart dispose d'un canal identifié : la contribution de `incident_passe` est beaucoup plus négative pour B que pour A.
+- La décision du dossier contesté est instable : un arrondi de son taux d'endettement la fait basculer.
+
+**Ce que le dossier n'établit pas**
+
+- **Rien sur le monde.** Le jeu est synthétique et sa structure causale est écrite dans `data/generer_demandes_credit.py`, pas observée. Les conclusions portent sur la méthode d'audit, pas sur un portefeuille réel.
+- **Rien sur la qualité des étiquettes.** `rembourse` enregistre un remboursement, pas un mérite. Un refus passé a pu empêcher un remboursement qui aurait eu lieu : la cible est elle-même le produit de décisions antérieures.
+- **Aucune intention.** Un modèle aveugle à l'attribut sensible produit un écart parfaitement involontaire ; l'audit mesure un effet, il n'impute pas une faute.
+- **Des écarts fins non mesurables ici.** Les effectifs de test (`222` et `138`) suffisent pour un écart franc, pas pour quelques centièmes : aucun intervalle de confiance n'est calculé dans ce carnet. Le point d'arrêt du solveur déplace lui aussi les centièmes (mesuré juste après cette liste).
+- **Une seule graine, un seul découpage.** Un audit de production répéterait l'expérience sur plusieurs découpages et publierait la variabilité du verdict lui-même.
+- **Un contrefactuel optimiste.** Il suppose les attributs modifiables indépendamment, ce qui est faux : une ancienneté ne s'achète pas, et un taux d'endettement ne baisse pas d'un centième par hasard.",,,,,,,,064c4e28e8abd9bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,c44f2486,markdown,fr,a79ae45472947702,"### Ce que vaut un centième
+
+Le dossier cite des écarts au centième : `0.172`, `0.476`, `0.202`. Chaque écart se compose de décisions binaires, et une décision bascule dès que la probabilité d'un dossier franchit le seuil. Or le modèle n'est ajusté qu'approximativement : le solveur itère jusqu'à ce que son critère d'arrêt soit satisfait, et le point où il s'arrête laisse les probabilités à quelques chiffres près de celles de l'optimum exact.
+
+On réajuste donc le même modèle, sur les mêmes données, en changeant seulement le critère d'arrêt. L'arrêt plus strict rapproche le modèle de l'optimum : si les mesures affichées ne changent pas, le réglage du carnet en était déjà proche. L'arrêt plus lâche montre ce que deviennent les mesures quand l'ajustement s'arrête plus tôt.",,,,,,,,a79ae45472947702,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,757e3571,code,fr,7a7bbe7c352a8984,"# --- Robustesse des mesures au point d'arrêt du solveur --------------------
+# Mêmes données, même découpage, mêmes attributs : seul le critère d'arrêt
+# change. Les versions sont imprimées parce que le point d'arrêt dépend aussi
+# d'elles : sans elles, « c'est l'environnement » ne se vérifie pas.
+import sklearn
+import scipy
+
+print(""scikit-learn"", sklearn.__version__, ""| scipy"", scipy.__version__)
+proches_seuil = int(np.sum(np.abs(proba - SEUIL_ACCORD) < 0.01))
+print(f""dossiers de test à moins d'un centième du seuil : {proches_seuil} sur {len(proba)}\n"")
+
+ARRETS = [(""1e-4 (réglage du carnet)"", 1e-4), (""1e-10 (arrêt strict)"", 1e-10),
+          (""1e-2 (arrêt lâche)"", 1e-2)]
+lignes = []
+for libelle, tol in ARRETS:
+    essai = LogisticRegression(max_iter=1000, solver=""newton-cg"", tol=tol).fit(
+        X_train[NUMERIQUES], y_train)
+    p = essai.predict_proba(X_test[NUMERIQUES])[:, 1]
+    d = (p >= SEUIL_ACCORD).astype(int)
+    cadre = X_test[[""groupe""]].assign(decision=d, rembourse=y_test.values)
+    taux = cadre.groupby(""groupe"")[""decision""].mean()
+    tpr = cadre[cadre[""rembourse""] == 1].groupby(""groupe"")[""decision""].mean()
+    fpr = cadre[cadre[""rembourse""] == 0].groupby(""groupe"")[""decision""].mean()
+    refus_positifs = np.where((d == 0) & (y_test.values == 1))[0]
+    mesures_essai = {
+        ""disparate_impact"": float(taux[""B""] / taux[""A""]),
+        ""ecart_tpr"": float(abs(tpr[""B""] - tpr[""A""])),
+        ""ecart_fpr"": float(abs(fpr[""B""] - fpr[""A""])),
+        ""exactitude"": float((d == y_test.values).mean()),
+    }
+    franchis = sum(
+        (mesures_essai[cle] >= seuil) if sens == "">="" else (mesures_essai[cle] <= seuil)
+        for _, cle, sens, seuil in CRITERES)
+    lignes.append({
+        ""arrêt"": libelle,
+        ""exactitude"": mesures_essai[""exactitude""],
+        ""disparate impact"": mesures_essai[""disparate_impact""],
+        ""écart de TPR"": mesures_essai[""ecart_tpr""],
+        ""écart de FPR"": mesures_essai[""ecart_fpr""],
+        ""acceptés"": int(d.sum()),
+        ""dossier contesté"": int(refus_positifs[np.argmax(p[refus_positifs])]),
+        ""critères franchis"": franchis,
+    })
+display(pd.DataFrame(lignes).set_index(""arrêt"").round(4))",,,,,,,,7a7bbe7c352a8984,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,66f47b50,markdown,fr,4bd69fd3fbd05a3a,"### Lecture du résultat
+
+Dans cette exécution (les versions des bibliothèques sont celles imprimées dans la sortie ci-dessus), l'arrêt strict et le réglage du carnet donnent les mêmes valeurs affichées ; cela ne prouve pas que leurs coefficients ni l'optimum exact sont identiques. Avec l'arrêt lâche, le nombre de dossiers acceptés passe de `127` à `118`, le disparate impact de `0.4760` à `0.5005` et l'écart de TPR de `0.1719` à `0.1332` ; le dossier contesté passe de `347` à `170`.
+
+Les trois réglages franchissent chacun un seul critère sur quatre : dans ces essais, le verdict reste **non conforme**, mais les mesures et le dossier examiné changent. Douze dossiers sur 360 sont à moins d'un centième du seuil avec le modèle du carnet : de petits écarts de probabilité peuvent donc modifier certaines décisions. Cette expérience ne garantit pas la stabilité sur d'autres données ou environnements ; elle invite à documenter les versions et à mesurer la sensibilité avant d'interpréter de faibles différences.",,,,,,,,4bd69fd3fbd05a3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,5ccd8e0f,markdown,fr,7f80e21b9d42d125,"## Exercices
+
+Trois exercices, un par pièce du dossier. Chaque cellule est exécutable telle quelle ; dans la version étudiant, elle imprime un message tant que le `# TODO` n'est pas traité.
+
+1. **Recalculer le disparate impact à la main**, à partir des seuls compteurs d'acceptation, et comparer au chiffre du tableau.
+2. **Expliquer un second dossier** : un refus prononcé sur un dossier réellement non remboursé, et ce que son explication locale dit de différent.
+3. **Rédiger la note de limites** : trois limites, chacune appuyée sur une mesure produite par ce carnet.
+",,,,,,,,7f80e21b9d42d125,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,dfb21180,code,fr,7f079f45219cee61,"# Exercice 1 — recalculer le disparate impact à la main.
+# TODO étudiant : compter les acceptations par groupe, diviser le taux de B
+# par celui de A, puis comparer à la variable `disparate_impact` du tableau.
+taux_recalcule = None
+di_recalcule = None
+print(""Exercice 1 à compléter"")",,,,,,,,7f079f45219cee61,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,71544f2e,code,fr,6eab1bbd8837319a,"# Exercice 2 — expliquer un second dossier, refusé sur un dossier
+# réellement non remboursé.
+# TODO étudiant : filtrer les indices où la décision vaut 0 et où
+# `y_test` vaut 0, retenir celui de probabilité maximale, produire son
+# explication LIME et comparer à celle du dossier contesté.
+second = None
+explication_2 = None
+print(""Exercice 2 à compléter"")",,,,,,,,6eab1bbd8837319a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,9a33364c,code,fr,13ecfc3d645278cd,"# Exercice 3 — rédiger la note de limites du dossier.
+# TODO étudiant : trois limites, chacune appuyée sur une mesure produite
+# par ce carnet (effectifs de test, taux de base, stabilité, contrefactuel).
+limites = None
+print(""Exercice 3 à compléter"")",,,,,,,,13ecfc3d645278cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,f7ffd3e6,markdown,fr,b72a8c0d7e1f2a60,"## Pour aller plus loin
+
+- **Le seuil est une décision, pas un paramètre.** Déplacer `SEUIL_ACCORD` change le taux d'acceptation de tous les groupes et peut faire passer le disparate impact : ce n'est jamais neutre. Un audit de production mesure la courbe, pas un point.
+- **Aucune métrique unique.** Calibration, parité démographique et égalité des chances se contredisent quand les prévalences diffèrent. Le choix est un arbitrage de politique publique, et il appartient au commanditaire — l'auditeur dit ce que chaque choix coûte.
+- **La documentation compte autant que la mesure.** Un dossier qui ne déclare pas ses seuils avant la mesure n'est pas contestable ; il est seulement convaincant.
+
+Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
+",,,,,,,,b72a8c0d7e1f2a60,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,a1cadre,markdown,fr,a83189a41254bee6,"# 05 — Prototype complémentaire : la boucle révisable
+
+Ce carnet expose de bout en bout le prototype [`boucle_revisable.py`](boucle_revisable.py), livré à la racine de cette série. Il ne le recopie pas : il l'importe, le fait tourner, et lit la mesure qu'il produit.
+
+| | |
+|---|---|
+| **Ce que le carnet montre** | Une boucle où le monde est observé, où la croyance du planificateur est révisée quand l'observation la contredit, et où le plan est replanifié à partir de la nouvelle croyance. Le même scénario est joué par un bras **figé** qui poursuit son plan d'origine. |
+| **Ce qu'il ne montre pas** | Une supériorité générale de la révision. Le scénario est déterministe, petit, et construit pour rendre la révision visible. Le remplacement de la croyance par l'observation n'est **pas** un opérateur de révision AGM : aucune notion d'*entrenchment*, aucune révision minimale, aucune fermeture logique. |
+| **Prérequis** | Série [Planners](../SymbolicAI/Planners/README.md) : PDDL, planification STRIPS, planificateur Fast Downward. |
+
+Ce carnet est un **prototype complémentaire** : il ne fait pas partie du parcours en quatre études de cas (01 à 04), et n'a ni sujet de devoir ni gabarit étudiant. Il isole une mécanique que les quatre cas mobilisent sans la séparer.
+",,,,,,,,a83189a41254bee6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,b2scenario,markdown,fr,50323dd44454a16a,"## Le scénario
+
+Un atelier doit exécuter quatre tâches enchaînées `j1 → j2 → j3 → j4`. Trois machines, chacune capable d'un sous-ensemble des tâches :
+
+| Machine | Tâches capables |
+|---|---|
+| `m1` | `j1`, `j2`, `j3`, `j4` |
+| `m2` | `j2`, `j4` |
+| `m3` | `j3` |
+
+Le bras **figé** planifie une fois, puis exécute son plan quoi qu'il observe. Le bras **révisé** observe le monde après la première action ; si l'observation contredit sa croyance, il remplace la croyance et replanifie.
+
+La perturbation est la même dans les deux bras : après l'exécution de `j1`, le monde ne contient plus que `m2` et `m3`. Un plan figé sur `m1` ne peut donc pas finir ; un plan révisé le peut, parce que `m2` et `m3` couvrent ensemble les trois tâches restantes.
+",,,,,,,,50323dd44454a16a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,c3import,code,fr,f73947394d4d55c1,"import sys
+from pathlib import Path
+
+
+def trouver_casestudies() -> Path:
+    """"""Localiser le dossier CaseStudies depuis le repertoire courant.""""""
+    for base in [Path.cwd(), *Path.cwd().parents]:
+        if base.name == ""CaseStudies"" and (base / ""boucle_revisable.py"").is_file():
+            return base
+        candidat = base / ""MyIA.AI.Notebooks"" / ""CaseStudies""
+        if (candidat / ""boucle_revisable.py"").is_file():
+            return candidat
+    raise RuntimeError(""CaseStudies introuvable depuis le repertoire courant"")
+
+
+CASESTUDIES = trouver_casestudies()
+if str(CASESTUDIES) not in sys.path:
+    sys.path.insert(0, str(CASESTUDIES))
+
+import boucle_revisable
+from boucle_revisable import CAPABILITIES, JOBS, run, solve
+
+print(f""module importe : {Path(boucle_revisable.__file__).name}"")
+print(f""taches         : {sorted(JOBS)}"")
+print(f""machines       : { {m: sorted(j) for m, j in CAPABILITIES.items()} }"")
+",,,,,,,,f73947394d4d55c1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,d4deuxbras,markdown,fr,4ffb838d6754528a,"## Les deux bras, côte à côte
+
+Les deux appels à `run()` sont indépendants : chacun repart de la croyance initiale `{""m1""}` et subit la même perturbation. Seul l'argument `revise` les distingue. La cellule affiche, pour chaque bras, le nombre de tâches terminées, le nombre d'appels au planificateur et le nombre d'actions tentées.
+",,,,,,,,4ffb838d6754528a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,e5bras,code,fr,a5507c05d7f39e67,"bras = {""fige"": run(revise=False), ""revise"": run(revise=True)}
+
+entete = f""{'bras':<8}{'terminees':>12}{'appels':>8}{'tentatives':>12}""
+print(entete)
+print(""-"" * len(entete))
+for nom, mesure in bras.items():
+    print(f""{nom:<8}{mesure['terminees']:>7}/{mesure['total']:<4}""
+          f""{mesure['appels_planificateur']:>8}{mesure['tentatives']:>12}"")
+",,,,,,,,a5507c05d7f39e67,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,f6lecture,markdown,fr,cbf86f1f9736dfe2,"**Lecture.** Le bras figé termine **une** tâche sur quatre : sa première action réussit, puis son plan continue de désigner `m1`, qui a disparu du monde — les trois actions suivantes échouent. Le bras révisé termine les **quatre** tâches avec **deux** appels au planificateur : le premier plan avant l'observation, le second après la révision de la croyance.
+
+Le nombre de **tentatives** est pourtant le même dans les deux bras. Ce n'est pas le nombre d'actions qui change, c'est leur **issue** : le bras figé tente autant, mais contre un monde qui n'existe plus. La révision ne fait pas « agir plus », elle fait agir **juste**. C'est aussi la limite de la mesure : ce compteur seul ne prouve rien, il faut lire les événements.
+",,,,,,,,cbf86f1f9736dfe2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,g7journal,markdown,fr,14f98a18cd6e3867,"## Le journal d'événements
+
+`run()` consigne chaque étape dans `evenements`. Trois formes d'événement s'y rencontrent : une **action** et son issue, une **observation** (le monde constaté, confronté à la croyance d'avant), et — dans le seul bras révisé — une **révision** de la croyance suivie du plan replanifié. La cellule rend ce journal lisible ligne à ligne.
+",,,,,,,,14f98a18cd6e3867,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,h8journal,code,fr,50c8949e0b78c43d,"# Le journal est une suite d'evenements heterogenes : chaque entree porte une
+# cle qui dit son type (observation, revision, action) -- c'est elle qui choisit
+# la ligne a afficher, jamais la position dans la liste.
+for numero, evenement in enumerate(bras[""revise""][""evenements""], 1):
+    if ""observation"" in evenement:
+        # Les premiers pas n'enregistrent pas ""croyance_avant"" : le repli sur
+        # ""croyance"" garde l'affichage lisible sur tout le journal.
+        avant = evenement.get(""croyance_avant"", evenement.get(""croyance""))
+        print(f""{numero}. OBSERVATION  monde = {evenement['observation']} ""
+              f""(croyance d'avant : {avant})"")
+    elif ""croyance_apres"" in evenement:
+        print(f""{numero}. REVISION     croyance = {evenement['croyance_apres']} ""
+              f""-> nouveau plan {evenement['plan_revise']}"")
+    else:
+        machine, tache = evenement[""action""]
+        # Le succes est stocke en booleen ; on rend le statut lisible ici plutot
+        # que de le laisser au lecteur de la structure brute.
+        issue = ""reussie"" if evenement[""succes""] else ""ECHOUEE""
+        print(f""{numero}. ACTION       {machine} execute {tache} : {issue}"")",,,,,,,,50c8949e0b78c43d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,i9revision,markdown,fr,6b85eb7e42abb85a,"**Lecture.** Le journal s'ouvre sur une observation du monde initial : `m1` seule, ce qui confirme la croyance de départ. La première action réussit, puis une seconde observation arrive — le monde ne contient plus que `m2` et `m3`, alors que la croyance est restée `m1`. Le bras révisé remplace alors la croyance (`croyance_apres = ['m2', 'm3']`) et redemande un plan au planificateur, qui répartit les trois tâches restantes sur les deux machines disponibles. Toutes les actions suivantes réussissent.
+
+Dans le journal du bras figé, les mêmes observations apparaissent — le monde est observé dans les deux cas — mais aucune révision ne les suit. C'est exactement le point où les deux bras divergent : l'observation est la même, l'usage qui en est fait ne l'est pas.",,,,,,,,6b85eb7e42abb85a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,j10refus,markdown,fr,1c596a2e821d60f8,"## Ce que le solveur accepte, et ce qu'il refuse
+
+`solve(croyance, restantes)` interroge le planificateur réel et **refuse** un plan qu'il ne peut pas garantir complet. Quatre situations sont montrées : une croyance qui permet de planifier, une croyance trop pauvre pour couvrir les tâches, des tâches restantes qui ne forment pas un suffixe de la chaîne, et une machine inconnue du domaine. Les trois dernières doivent lever une exception, pas rendre un plan partiel silencieux.
+",,,,,,,,1c596a2e821d60f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,k11refus,code,fr,9ace5dc6121d2b74,"# Cas-frontieres du solveur : un plan valide, puis des refus que le solveur doit
+# nommer plutot que subir -- chaque refus porte un message en francais.
+cas = [
+    ({""m1""}, {""j2"", ""j3"", ""j4""}),
+    ({""m2""}, {""j2"", ""j3"", ""j4""}),
+    ({""m3""}, {""j1"", ""j2""}),
+    ({""m9""}, {""j4""}),
+]
+for croyance, restantes in cas:
+    entete_cas = (f""croyance {sorted(croyance)} / restantes {sorted(restantes)}"")
+    try:
+        plan = solve(croyance, restantes)
+    # Les deux familles d'echec attendues sont captees separement du succes :
+    # un refus est un resultat lisible, pas une trace d'erreur.
+    except (ValueError, RuntimeError) as erreur:
+        print(f""{entete_cas} -> refus ({type(erreur).__name__}) : {erreur}"")
+    else:
+        print(f""{entete_cas} -> plan {plan}"")",,,,,,,,9ace5dc6121d2b74,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,l12contrat,markdown,fr,d42bbda39ae577f4,"**Lecture.** Seul le premier cas rend un plan : `m1` sait exécuter les trois tâches restantes. Le deuxième cas (`m2` seule, avec `j3` à faire) atteint un planificateur qui ne trouve aucune solution et lève une erreur — le module la propage telle quelle, il ne fabrique pas de plan de secours. Le message porte le préfixe `Échec Fast Downward` et un détail vide : c'est bien un refus, pas un plantage du carnet.
+
+Le troisième cas est arrêté **avant** le planificateur, par le contrat du module : les tâches restantes doivent former un suffixe de `j1 → j4`, sinon le scénario n'a plus de sens. Le quatrième est arrêté par la validation du domaine : `m9` n'existe pas.
+
+Cette exigence de suffixe explique pourquoi le scénario ne peut pas perdre `m1` *avant* la première action : `{j1}` seul n'est pas un suffixe au sens du module. Le prototype est volontairement étroit — c'est une démonstration, pas un planificateur général.",,,,,,,,d42bbda39ae577f4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,m13vous,markdown,fr,e8adcaab0dbade43,"## À vous
+
+Trois exercices, à traiter dans la cellule suivante. Les cellules restent exécutables tant que les réponses valent `None`.
+
+1. **Compter les échecs.** Dans le journal du bras **figé**, combien d'actions échouent ? Déduisez-le de `tentatives` et du nombre de tâches terminées avant d'écrire la réponse, puis vérifiez-la sur `bras[""fige""][""evenements""]`.
+2. **Changer le point de perturbation.** `run()` applique la perte de `m1` *après* `j1`. Que se passerait-il si elle survenait *avant* la première action ? Répondez en lisant le contrat de `solve()` (la contrainte de suffixe), pas en modifiant le module.
+3. **Nommer la limite.** En une phrase : pourquoi remplacer la croyance par l'observation n'est-il pas un opérateur de révision AGM ? Appuyez-vous sur ce que le journal montre — et sur ce qu'il ne montre pas.
+",,,,,,,,e8adcaab0dbade43,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,n14exercices,code,fr,2ea1fdae01f6d067,"# Exercice 1 : nombre d'actions echouees du bras fige (entier)
+exercice_1 = None  # TODO etudiant
+
+# Exercice 2 : ce que devient le scenario si m1 disparait avant j1 (chaine de caracteres)
+exercice_2 = None  # TODO etudiant
+
+# Exercice 3 : une phrase sur la difference avec une revision AGM
+exercice_3 = None  # TODO etudiant
+
+print(""Exercice 1 :"", exercice_1)
+print(""Exercice 2 :"", exercice_2)
+print(""Exercice 3 :"", exercice_3)
+",,,,,,,,2ea1fdae01f6d067,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,o15limites,markdown,fr,33dec5544a95b8a1,"## Ce que le prototype établit, et ce qu'il n'établit pas
+
+**Établi, et vérifié par la cellule suivante** : dans ce scénario précis, la boucle qui observe puis révise sa croyance termine toutes les tâches là où le plan figé s'arrête à la première, et elle y parvient avec un second appel au planificateur — pas avec plus d'actions tentées.
+
+**Non établi** : que la révision soit en général préférable, ni qu'elle coûte peu. Replanifier a un prix réel (latence, appels au solveur), et un plan figé reste le bon choix quand le monde est stable — ce que le scénario ne teste pas. La révision elle-même est une substitution : la croyance devient l'observation, sans pondération, sans révision minimale, sans réintégration des croyances antérieures. Un opérateur AGM conserverait ce qui n'est pas contredit et calculerait une révision aussi petite que possible ; ici, tout est remplacé.
+
+C'est la raison pour laquelle ce prototype vit à côté des quatre études de cas et non dedans : il rend visible une mécanique, il ne prétend pas la modéliser.
+",,,,,,,,33dec5544a95b8a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,p16assertions,code,fr,65ff2b6e5b4f1d60,"fige, revise = bras[""fige""], bras[""revise""]
+
+assert fige[""terminees""] < revise[""terminees""], (
+    ""le bras revise doit terminer plus de taches que le bras fige"")
+assert revise[""terminees""] == revise[""total""], (
+    ""le bras revise doit terminer toutes les taches"")
+assert (fige[""appels_planificateur""], revise[""appels_planificateur""]) == (1, 2), (
+    ""le bras revise doit replanifier une seule fois de plus que le bras fige"")
+assert fige[""tentatives""] == revise[""tentatives""], (
+    ""les deux bras doivent tenter autant d'actions"")
+
+print(""Les quatre proprietes mesurees tiennent :""
+      f"" {fige['terminees']}/{fige['total']} taches figees, ""
+      f""{revise['terminees']}/{revise['total']} revisees, ""
+      f""{fige['appels_planificateur']} puis {revise['appels_planificateur']} appels, ""
+      f""{fige['tentatives']} tentatives de part et d'autre."")
+",,,,,,,,65ff2b6e5b4f1d60,,,,,,,,,,,,,,,

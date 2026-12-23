@@ -8179,7 +8179,7 @@ reponse[i,j] ~ Probit(avantage[i,j])
 
 > **Fidélité à la source (Rasch 1960 ; Lord 1980).** Le modèle implémenté est le **1PL (one-parameter logistic) / modèle de Rasch** : un seul paramètre par item (la difficulté), la capacité étant scalée sur une échelle commune. C'est le modèle IRT le plus parcimonieux ; il impose la propriété forte de *specific objectivity* (les comparaisons entre personnes sont indépendantes de l'ensemble d'items, et réciproquement) que Rasch défendait comme une exigence de mesure, pas seulement une commodité. Le passage du logistique ($\sigma$) au **probit** utilisé en Infer.NET est une variante de lien équivalente pour l'inférence (cf. Infer-8, Bishop PRML §4.3.5/§4.5) mais ne change pas la structure fondamentale du modèle.
 ",,,,,,,,790e6f22fdf54fe7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,e468266b,code,fr,6f0fd822d4640521,"// Modele IRT Difficulty-Ability
+MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,e468266b,code,fr,b9e48c605c01c9c6,"// Modele IRT Difficulty-Ability
 
 int nEtudiants = 10;
 int nQuestions = 5;
@@ -8221,8 +8221,8 @@ using (Variable.ForEach(etudiant))
 {
     using (Variable.ForEach(question))
     {
-        Variable<double> avantage = capacite[etudiant] - difficulte[question];
-        Variable<double> avantageBruite = Variable.GaussianFromMeanAndPrecision(avantage, discrimination);
+        Variable<double> avantage = (capacite[etudiant] - difficulte[question]).Named(""avantage"");
+        Variable<double> avantageBruite = Variable.GaussianFromMeanAndPrecision(avantage, discrimination).Named(""avantageBruite"");
         reponseVar[etudiant, question] = (avantageBruite > 0);
     }
 }
@@ -8230,7 +8230,7 @@ using (Variable.ForEach(etudiant))
 // Observations
 reponseVar.ObservedValue = reponses;
 
-Console.WriteLine(""Modele IRT defini."");",,,,,,,,6f0fd822d4640521,,,,,,,,,,,,,,,
+Console.WriteLine(""Modele IRT defini."");",,,,,,,,b9e48c605c01c9c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,frj93ftqzui,markdown,fr,509d5d6e2bd70aeb,"### Structure des données
 
 Les données sont organisees en une **matrice de réponses** (10 etudiants x 5 questions) :
@@ -8589,7 +8589,7 @@ Pour illustrer le raisonnement DINA, nous implementons le modèle pour une seule
 3. **Estimer** les paramètres slip et guess a partir des données
 
 Le code utilise des **priors Beta(1,9)** pour slip et guess, centres sur des valeurs faibles (~0.1), ce qui correspond a l'hypothèse que les erreurs d'inattention et les réponses au hasard sont relativement rares.",,,,,,,,b86c0cf502eaef89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,b72eb4cf,code,fr,26987c2b05e9c02b,"// Version simplifiee : modele DINA pour une question specifique
+MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,b72eb4cf,code,fr,3d732a8679ebf70d,"// Version simplifiee : modele DINA pour une question specifique
 
 // Question Q4 necessite C1 ET C2
 Variable<bool> aC1 = Variable.Bernoulli(0.5).Named(""aC1"");
@@ -8603,7 +8603,8 @@ Variable<bool> reponseQ4 = Variable.New<bool>().Named(""reponse"");
 
 using (Variable.If(toutesCompQ4))
 {
-    reponseQ4.SetTo(!Variable.Bernoulli(slipQ4));
+    Variable<bool> reponseInverseeSiComp = Variable.Bernoulli(slipQ4).Named(""reponseInverseeSiComp"");
+    reponseQ4.SetTo(!reponseInverseeSiComp);
 }
 using (Variable.IfNot(toutesCompQ4))
 {
@@ -8625,7 +8626,7 @@ Console.WriteLine($""P(C1) = {mDINA.Infer<Bernoulli>(aC1).GetProbTrue():F3}"");
 Console.WriteLine($""P(C2) = {mDINA.Infer<Bernoulli>(aC2).GetProbTrue():F3}"");
 Console.WriteLine($""P(C1 ET C2) = {mDINA.Infer<Bernoulli>(toutesCompQ4).GetProbTrue():F3}"");
 Console.WriteLine($""\nSlip estime : {mDINA.Infer<Beta>(slipQ4).GetMean():F3}"");
-Console.WriteLine($""Guess estime : {mDINA.Infer<Beta>(guessQ4).GetMean():F3}"");",,,,,,,,26987c2b05e9c02b,,,,,,,,,,,,,,,
+Console.WriteLine($""Guess estime : {mDINA.Infer<Beta>(guessQ4).GetMean():F3}"");",,,,,,,,3d732a8679ebf70d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,6f09167c,markdown,fr,c1ed9b367e916ed4,Visualisation du graphe de facteurs du modèle DINA simplifie.,,,,,,,,c1ed9b367e916ed4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,rg8nejotm0r,code,fr,190a682819394939,"// Visualisation du graphe de facteurs DINA simplifie
 FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-06-Skills-IRT-mDINA"").Display();",,,,,,,,190a682819394939,,,,,,,,,,,,,,,
@@ -8814,7 +8815,7 @@ Pour evaluer la capacité du modèle a estimer slip et guess, nous :
 Cette approche permet de comparer les estimations aux vraies valeurs et d'evaluer le **biais** eventuel de l'inference.
 
 > **Defi** : L'estimation est difficile car les competences individuelles sont **non observees**. Le modèle doit les inferer en même temps que slip et guess.",,,,,,,,aa99d7e275a7ffaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,7a18e737,code,fr,3f43f0ea0b55aae7,"// Estimation de slip/guess avec donnees multiples
+MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,7a18e737,code,fr,3112adaf71dd1709,"// Estimation de slip/guess avec donnees multiples
 
 // Simuler des donnees ou on connait les vraies competences
 int nObs = 20;
@@ -8855,7 +8856,8 @@ using (Variable.ForEach(rObs))
 {
     using (Variable.If(comp[rObs]))
     {
-        rep[rObs] = !Variable.Bernoulli(slipEst);
+        Variable<bool> repSiCompetent = Variable.Bernoulli(slipEst).Named(""reponseInverseeSiCompetent"");
+        rep[rObs] = !repSiCompetent;
     }
     using (Variable.IfNot(comp[rObs]))
     {
@@ -8875,7 +8877,7 @@ Console.WriteLine($""Vraies valeurs : slip={vraiSlip}, guess={vraiGuess}\n"");
 Console.WriteLine($""Estimations :"");
 Console.WriteLine($""  Slip : {mSlipGuess.Infer<Beta>(slipEst)}"");
 Console.WriteLine($""  Guess : {mSlipGuess.Infer<Beta>(guessEst)}"");
-Console.WriteLine($""  P(competence) : {mSlipGuess.Infer<Beta>(pComp)}"");",,,,,,,,3f43f0ea0b55aae7,,,,,,,,,,,,,,,
+Console.WriteLine($""  P(competence) : {mSlipGuess.Infer<Beta>(pComp)}"");",,,,,,,,3112adaf71dd1709,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,v3r2vdr56k,markdown,fr,5f834f9973e8abe9,"### Analyse critique des estimations
 
 **Observation** : Les estimations divergent significativement des vraies valeurs :
@@ -8921,7 +8923,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,21617812,markdown,fr,ad
 ### Version amelioree avec priors informatifs
 
 Voici comment contraindre les estimations avec des priors realistes :",,,,,,,,ade2bdbaa43a3883,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,9d7o2300545,code,fr,29f61de2bbe61493,"// Version avec priors informatifs pour slip/guess
+MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,9d7o2300545,code,fr,4433bc6fbf992336,"// Version avec priors informatifs pour slip/guess
 
 // Memes donnees simulees
 Variable<double> slipInf = Variable.Beta(2, 18).Named(""slipInformatif"");  // Prior centre sur 0.1
@@ -8938,7 +8940,8 @@ using (Variable.ForEach(rObs2))
 {
     using (Variable.If(comp2[rObs2]))
     {
-        rep2[rObs2] = !Variable.Bernoulli(slipInf);
+        Variable<bool> rep2SiCompetent = Variable.Bernoulli(slipInf).Named(""reponseInverseeSiCompetent2"");
+        rep2[rObs2] = !rep2SiCompetent;
     }
     using (Variable.IfNot(comp2[rObs2]))
     {
@@ -8962,7 +8965,7 @@ var guessPost = mInf.Infer<Beta>(guessInf);
 var pCompPost = mInf.Infer<Beta>(pCompInf);
 Console.WriteLine($""  Slip : moyenne={slipPost.GetMean():F3} (vraie: {vraiSlip})"");
 Console.WriteLine($""  Guess : moyenne={guessPost.GetMean():F3} (vraie: {vraiGuess})"");
-Console.WriteLine($""  P(competence) : moyenne={pCompPost.GetMean():F3} (vraie: 0.6)"");",,,,,,,,29f61de2bbe61493,,,,,,,,,,,,,,,
+Console.WriteLine($""  P(competence) : moyenne={pCompPost.GetMean():F3} (vraie: 0.6)"");",,,,,,,,4433bc6fbf992336,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,754ff5d2,markdown,fr,66852d3b8ddd1e8e,Visualisation du graphe avec priors informatifs pour les paramètres slip et guess.,,,,,,,,66852d3b8ddd1e8e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,spbj44wip9,code,fr,390f57b63591d334,"// Visualisation du graphe avec priors informatifs
 FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-06-Skills-IRT-mInf"").Display();",,,,,,,,390f57b63591d334,,,,,,,,,,,,,,,
@@ -11477,7 +11480,7 @@ poids ~ Gaussian(0, 10)     seuil ~ Gaussian(0, 10)     bruitPrecision ~ Gamma(2
 ```
 
 Cette formulation permet d'utiliser l'Expectation Propagation pour inferer les posterieurs sur `poids` et `seuil`.",,,,,,,,71b2205edbb863bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,ec5c8e76,code,fr,955bc927bfefc5df,"// Donnees : classification binaire avec 1 feature
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,ec5c8e76,code,fr,313fbcecfce27ec5,"// Donnees : classification binaire avec 1 feature
 double[] features = { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0 };
 bool[] labels = { false, false, false, true, false, true, true, true };
 int n = features.Length;
@@ -11495,8 +11498,9 @@ VariableArray<bool> yObs = Variable.Array<bool>(dataRange).Named(""y"");
 
 using (Variable.ForEach(dataRange))
 {
-    Variable<double> score = poids * xObs[dataRange] - seuil;
-    Variable<double> scoreBruite = Variable.GaussianFromMeanAndPrecision(score, bruitPrecision);
+    Variable<double> produit = (poids * xObs[dataRange]).Named(""produit"");
+    Variable<double> score = (produit - seuil).Named(""score"");
+    Variable<double> scoreBruite = Variable.GaussianFromMeanAndPrecision(score, bruitPrecision).Named(""scoreBruite"");
     yObs[dataRange] = (scoreBruite > 0);
 }
 
@@ -11514,7 +11518,7 @@ Gaussian seuilPost = moteur.Infer<Gaussian>(seuil);
 Console.WriteLine(""=== Regression Logistique Bayesienne ==="");
 Console.WriteLine($""\nPoids : {poidsPost}"");
 Console.WriteLine($""Seuil : {seuilPost}"");
-Console.WriteLine($""\nInterpretation : classe 1 si feature > {seuilPost.GetMean() / poidsPost.GetMean():F2}"");",,,,,,,,955bc927bfefc5df,,,,,,,,,,,,,,,
+Console.WriteLine($""\nInterpretation : classe 1 si feature > {seuilPost.GetMean() / poidsPost.GetMean():F2}"");",,,,,,,,313fbcecfce27ec5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,u8lbgb6u8ei,markdown,fr,5a32834b014a48ba,"### Analyse du modèle de régression logistique
 
 **Résultats** :
@@ -11639,7 +11643,7 @@ Passer d'une seule feature a plusieurs features generalise le modèle :
 | Priors | 2 Gaussiennes | p+1 Gaussiennes |
 
 Le graphe de facteurs s'etend naturellement avec un **produit scalaire** entre le vecteur de poids et le vecteur de features.",,,,,,,,8ef8cd4ec1cb49ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,77037ea0,code,fr,1ebb05e6e05a7f1c,"// Donnees avec 2 features
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,77037ea0,code,fr,0d28f51b18312740,"// Donnees avec 2 features
 double[,] featuresMulti = {
     { 1.0, 2.0 },
     { 2.0, 1.5 },
@@ -11674,10 +11678,11 @@ using (Variable.ForEach(sampleRange))
         Variable.Array<double>(featureRange).Named(""produit""));
     
     // Alternative plus simple : calculer explicitement
-    Variable<double> score0 = poidsMulti[0] * xMulti[sampleRange, 0];
-    Variable<double> score1 = poidsMulti[1] * xMulti[sampleRange, 1];
-    Variable<double> scoreTot = score0 + score1 - seuilMulti;
-    Variable<double> scoreNoise = Variable.GaussianFromMeanAndVariance(scoreTot, 1);
+    Variable<double> score0 = (poidsMulti[0] * xMulti[sampleRange, 0]).Named(""score0"");
+    Variable<double> score1 = (poidsMulti[1] * xMulti[sampleRange, 1]).Named(""score1"");
+    Variable<double> somme01 = (score0 + score1).Named(""somme01"");
+    Variable<double> scoreTot = (somme01 - seuilMulti).Named(""scoreTot"");
+    Variable<double> scoreNoise = Variable.GaussianFromMeanAndVariance(scoreTot, 1).Named(""scoreNoise"");
     yMulti[sampleRange] = (scoreNoise > 0);
 }
 
@@ -11697,7 +11702,7 @@ for (int f = 0; f < nFeatures; f++)
 {
     Console.WriteLine($""Poids feature {f+1} : {poidsPostMulti[f]}"");
 }
-Console.WriteLine($""Seuil : {seuilPostMulti}"");",,,,,,,,1ebb05e6e05a7f1c,,,,,,,,,,,,,,,
+Console.WriteLine($""Seuil : {seuilPostMulti}"");",,,,,,,,0d28f51b18312740,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,uf82v4btvd,markdown,fr,11316806eb7f6875,"### Analyse des poids multi-features
 
 **résultats obtenus** (moyennes postérieures EP de la cellule ci-dessus) :
@@ -11775,7 +11780,7 @@ ou $\Phi$ est la fonction de repartition de la loi normale standard.
 
 > **Référence.** Bishop (2006), *PRML* §4.3.5 (Probit Regression) et §4.5 (Bayesian Logistic Regression, approximation de Laplace). Le choix du lien probit (bruit gaussien latent) plutôt que logit (bruit logistique) est précisément ce qui rend l'inférence par EP tractable en Infer.NET — le lien probit étant introduit au §4.3.5.
 ",,,,,,,,1a5abba0ba82c7f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,ad6bcf40,code,fr,19b2f9df79275d64,"// Bayes Point Machine simplifie
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,ad6bcf40,code,fr,c7c400ce24e9b124,"// Bayes Point Machine simplifie
 
 public class SimpleBPM
 {
@@ -11796,26 +11801,27 @@ public class SimpleBPM
     public void Entrainer(double[,] X, bool[] y)
     {
         int n = y.Length;
-        Range sampleRange = new Range(n);
-        Range featureRange = new Range(nFeatures);
+        Range sampleRange = new Range(n).Named(""sample"");
+        Range featureRange = new Range(nFeatures).Named(""feature"");
         
-        VariableArray<double> poids = Variable.Array<double>(featureRange);
+        VariableArray<double> poids = Variable.Array<double>(featureRange).Named(""poids"");
         poids[featureRange] = Variable.GaussianFromMeanAndVariance(0, 1).ForEach(featureRange);
         
-        Variable<double> seuil = Variable.GaussianFromMeanAndVariance(0, 1);
+        Variable<double> seuil = Variable.GaussianFromMeanAndVariance(0, 1).Named(""seuil"");
         
-        VariableArray2D<double> xVar = Variable.Array<double>(sampleRange, featureRange);
-        VariableArray<bool> yVar = Variable.Array<bool>(sampleRange);
+        VariableArray2D<double> xVar = Variable.Array<double>(sampleRange, featureRange).Named(""x"");
+        VariableArray<bool> yVar = Variable.Array<bool>(sampleRange).Named(""y"");
         
         using (Variable.ForEach(sampleRange))
         {
             Variable<double> score = Variable.Constant(0.0);
             for (int f = 0; f < nFeatures; f++)
             {
-                score = score + poids[f] * xVar[sampleRange, f];
+                Variable<double> terme = (poids[f] * xVar[sampleRange, f]).Named($""terme{f}"");
+                score = (score + terme).Named($""score{f}"");
             }
-            score = score - seuil;
-            Variable<double> scoreNoise = Variable.GaussianFromMeanAndVariance(score, 1);
+            score = (score - seuil).Named(""scoreBrut"");
+            Variable<double> scoreNoise = Variable.GaussianFromMeanAndVariance(score, 1).Named(""scoreNoise"");
             yVar[sampleRange] = (scoreNoise > 0);
         }
         
@@ -11845,7 +11851,7 @@ public class SimpleBPM
     }
 }
 
-Console.WriteLine(""Classe SimpleBPM definie (avec ShowFactorGraph active)."");",,,,,,,,19b2f9df79275d64,,,,,,,,,,,,,,,
+Console.WriteLine(""Classe SimpleBPM definie (avec ShowFactorGraph active)."");",,,,,,,,c7c400ce24e9b124,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,8iiyytzrwrs,markdown,fr,ceb29ed7ae00c9c5,"### Implementation du Bayes Point Machine
 
 La classe `SimpleBPM` encapsule le workflow complet :
@@ -12044,7 +12050,7 @@ Comparer l'efficacite d'un nouveau traitement vs placebo.
 - Prior sur l'efficacite de chaque traitement
 - Mise a jour avec les observations
 - Probabilité que le traitement soit meilleur",,,,,,,,6105bc1bf7372378,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,ad057266,code,fr,0ddd605e85915e61,"// Test clinique A/B bayesien
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,ad057266,code,fr,a03b4305122acc4a,"// Test clinique A/B bayesien
 
 // Donnees observees
 int nPlacebo = 100;
@@ -12058,14 +12064,17 @@ Variable<double> tauxPlacebo = Variable.Beta(1, 1).Named(""tauxPlacebo"");  // P
 Variable<double> tauxTraitement = Variable.Beta(1, 1).Named(""tauxTraitement"");
 
 // Observations (distribution binomiale)
-Variable<int> obsPlacebo = Variable.Binomial(nPlacebo, tauxPlacebo);
-Variable<int> obsTraitement = Variable.Binomial(nTraitement, tauxTraitement);
+Variable<int> obsPlacebo = Variable.New<int>().Named(""obsPlacebo"");
+obsPlacebo.SetTo(Variable.Binomial(nPlacebo, tauxPlacebo));
+Variable<int> obsTraitement = Variable.New<int>().Named(""obsTraitement"");
+obsTraitement.SetTo(Variable.Binomial(nTraitement, tauxTraitement));
 
 obsPlacebo.ObservedValue = guerisPlacebo;
 obsTraitement.ObservedValue = guerisTraitement;
 
 // Traitement est meilleur ?
-Variable<bool> traitementMeilleur = (tauxTraitement > tauxPlacebo);
+Variable<double> ecartTaux = (tauxTraitement - tauxPlacebo).Named(""ecartTaux"");
+Variable<bool> traitementMeilleur = Variable.IsPositive(ecartTaux).Named(""traitementMeilleur"");
 
 InferenceEngine moteurClinique = new InferenceEngine();
 FactorGraphHelper.ConfigureEngine(moteurClinique, ""Infer-08-Classification-moteurClinique"");
@@ -12087,7 +12096,7 @@ Console.WriteLine($""  IC 95% : [{tauxPlaceboPost.GetMean() - 2*Math.Sqrt(tauxPl
 Console.WriteLine($""\nTaux traitement : {tauxTraitementPost}"");
 Console.WriteLine($""  Moyenne : {tauxTraitementPost.GetMean():F3}"");
 
-Console.WriteLine($""\nP(traitement meilleur) = {traitementMeilleurPost.GetProbTrue():F3}"");",,,,,,,,0ddd605e85915e61,,,,,,,,,,,,,,,
+Console.WriteLine($""\nP(traitement meilleur) = {traitementMeilleurPost.GetProbTrue():F3}"");",,,,,,,,a03b4305122acc4a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,d26dff6a,markdown,fr,753ba071a0eeb186,"### Analyse du test clinique
 
 **Résultats** :
@@ -12142,7 +12151,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,4e52c9a4,markdown,f
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,g0lw2yo4b9t,markdown,fr,027cbfbd5235b4a6,"### Effet de la taille sur une comparaison bayésienne
 
 La cellule suivante compare des jeux de données hypothétiques, proches de 30 % contre 45 %, avec un prior uniforme dans chaque groupe. Ce sont des résultats conditionnels à ces données, pas une estimation de puissance : aucune répétition de l’essai n’est simulée.",,,,,,,,027cbfbd5235b4a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,254b6c38,code,fr,6ca21bb7f7eed333,"// Impact de la taille d'echantillon
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,254b6c38,code,fr,a7fb2b4fe7317913,"// Impact de la taille d'echantillon
 
 Console.WriteLine(""=== Impact de la taille d'echantillon ==="");
 Console.WriteLine(""\nMeme ratio (30% vs 45%), differentes tailles :\n"");
@@ -12154,13 +12163,18 @@ foreach (int n in tailles)
     int gP = (int)(n * 0.30);
     int gT = (int)(n * 0.45);
     
-    Variable<double> tP = Variable.Beta(1, 1);
-    Variable<double> tT = Variable.Beta(1, 1);
+    Variable<double> tP = Variable.Beta(1, 1).Named(""tP"");
+    Variable<double> tT = Variable.Beta(1, 1).Named(""tT"");
     
-    Variable.ConstrainEqual(Variable.Binomial(n, tP), gP);
-    Variable.ConstrainEqual(Variable.Binomial(n, tT), gT);
+    Variable<int> obsP = Variable.New<int>().Named(""obsP"");
+    obsP.SetTo(Variable.Binomial(n, tP));
+    Variable.ConstrainEqual(obsP, gP);
+    Variable<int> obsT = Variable.New<int>().Named(""obsT"");
+    obsT.SetTo(Variable.Binomial(n, tT));
+    Variable.ConstrainEqual(obsT, gT);
     
-    Variable<bool> meilleur = (tT > tP);
+    Variable<double> ecartTaux = (tT - tP).Named(""ecartTaux"");
+    Variable<bool> meilleur = Variable.IsPositive(ecartTaux).Named(""meilleur"");
     
     InferenceEngine m = new InferenceEngine();
     FactorGraphHelper.ConfigureEngine(m, ""Infer-08-Classification-m"");
@@ -12170,7 +12184,7 @@ foreach (int n in tailles)
     Console.WriteLine($""n = {n,4} : P(traitement meilleur) = {prob:F4}"");
 }
 
-Console.WriteLine(""\n=> Plus de donnees = plus de certitude"");",,,,,,,,6ca21bb7f7eed333,,,,,,,,,,,,,,,
+Console.WriteLine(""\n=> Plus de donnees = plus de certitude"");",,,,,,,,a7fb2b4fe7317913,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,my479h57vh,markdown,fr,ad137a277dad6d79,"### Lecture : taille, incertitude et proportions observées
 
 | n par groupe | Guérisons placebo | Guérisons traitement | P(traitement meilleur), sortie EP |
@@ -12816,7 +12830,7 @@ $$w_f \sim \mathcal{N}(0, \alpha_f^{-1})$$
 - Si $\alpha_f$ devient grand (ex: 10), la variance est petite, $w_f$ est ""pousse"" vers 0
 
 Les $\alpha_f$ sont eux-mêmes des variables aléatoires avec prior `Gamma(1, 1)`. L'inference determine simultanément les poids et leur pertinence.",,,,,,,,36ea697669882e4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb,f5337822,code,fr,4ca480de954200d2,"// Modèle ARD
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb,f5337822,code,fr,48c607a32b373d44,"// Modèle ARD
 Range sampleRange = new Range(nSamples).Named(""sample"");
 Range featureRange = new Range(nFeatures).Named(""feature"");
 
@@ -12843,7 +12857,8 @@ using (Variable.ForEach(sampleRange))
     Variable<double> prediction = Variable.Constant(0.0);
     for (int f = 0; f < nFeatures; f++)
     {
-        prediction = prediction + poids[f] * xVar[sampleRange, f];
+        Variable<double> terme = (poids[f] * xVar[sampleRange, f]).Named($""terme{f}"");
+        prediction = (prediction + terme).Named($""prediction{f}"");
     }
     yVar[sampleRange] = Variable.GaussianFromMeanAndPrecision(prediction, noisePrecision);
 }
@@ -12869,7 +12884,7 @@ for (int f = 0; f < nFeatures; f++)
     Console.WriteLine($""  Feature {f+1} : poids = {wMean:F2} +/- {wStd:F2}, alpha = {alphaMean:F2} (pertinence {relevance})"");
 }
 
-Console.WriteLine(""\n=> Les features avec alpha eleve sont considerees non pertinentes"");",,,,,,,,4ca480de954200d2,,,,,,,,,,,,,,,
+Console.WriteLine(""\n=> Les features avec alpha eleve sont considerees non pertinentes"");",,,,,,,,48c607a32b373d44,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb,xdkmdixf5b,markdown,fr,07ea08d83aa1cd0e,"### Analyse des résultats ARD
 
 **Comparaison vrais poids vs estimations** :
@@ -13176,7 +13191,7 @@ Les données sont generees selon $y = 2x + 1 + \epsilon$ (relation linéaire).
 Le modèle quadratique peut representer la relation linéaire (avec $a \approx 0$), mais paie un ""coût de complexité"" pour ce paramètre inutile.
 
 > **Hint** : Pour ajouter un modèle cubique, il suffirait d'ajouter un terme $d \times x^3$. Le même raisonnement s'applique : plus de paramètres = plus de penalite si ils ne sont pas necessaires.",,,,,,,,ce1756523a2a455e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb,2e5bf6cf,code,fr,006142611a9335ed,"// Exemple guide : Comparaison de modèles polynomiaux
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb,2e5bf6cf,code,fr,afc8e3fd1e3d0579,"// Exemple guide : Comparaison de modèles polynomiaux
 
 // Données lineaires : y = 2*x + 1 + bruit
 double[] xPoly = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
@@ -13218,7 +13233,11 @@ using (Variable.If(evQuad))
     
     for (int i = 0; i < nPoly; i++)
     {
-        Variable<double> pred = (a * xPoly[i] * xPoly[i] + b * xPoly[i] + c).Named($""pred_quad_{i}"");
+        Variable<double> ax = (a * xPoly[i]).Named($""ax_quad_{i}"");
+        Variable<double> ax2 = (ax * xPoly[i]).Named($""ax2_quad_{i}"");
+        Variable<double> bx = (b * xPoly[i]).Named($""bx_quad_{i}"");
+        Variable<double> ax2bx = (ax2 + bx).Named($""ax2bx_quad_{i}"");
+        Variable<double> pred = (ax2bx + c).Named($""pred_quad_{i}"");
         Variable<double> obs = Variable.GaussianFromMeanAndPrecision(pred, noise).Named($""obs_quad_{i}"");
         obs.ObservedValue = yPoly[i];
     }
@@ -13232,7 +13251,7 @@ Console.WriteLine($""Modele quadratique : log evidence = {logEvQuad:F2}"");
 
 // Meilleur modèle
 string meilleurMod = logEvLin > logEvQuad ? ""Lineaire"" : ""Quadratique"";
-Console.WriteLine($""\n=> Le modele {meilleurMod} est prefere (rasoir d'Occam)"");",,,,,,,,006142611a9335ed,,,,,,,,,,,,,,,
+Console.WriteLine($""\n=> Le modele {meilleurMod} est prefere (rasoir d'Occam)"");",,,,,,,,afc8e3fd1e3d0579,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb,h3advals0x,markdown,fr,f40f1596ff67b524,"### Analyse de l'exercice polynomes
 
 **Résultats** :
@@ -13623,7 +13642,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,xlhoqd285ii,markdown,
 | Doc 4, 5 | **Mixte** | Melange de deux topics |
 
 > **Note methodologique** : Ce corpus introduit **deliberement un mot polysemique** : ""match"" (indice 2) appartient au Sport (un match de foot) ET a la Politique (un match electoral). Le Doc 7 melange 3 occurrences de ""match"" avec ""vote"" et ""election"". Cette ambiguite est exactement ce que le **comptage naïf** (section 5) ne sait pas gerer, mais que l'**inference jointe LDA** (section 4bis) resout grace a la co-occurrence.",,,,,,,,9e82621dcf12071c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,a307d589,code,fr,2327ac3ff7fba141,"// Modele LDA simplifie (pour un seul document)
+MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,a307d589,code,fr,0fe68346062c3495,"// Modele LDA simplifie (pour un seul document)
 
 // Prior sur les topics (symetrique)
 double[] alphaPrior = Enumerable.Repeat(1.0, numTopics).ToArray();
@@ -13636,11 +13655,13 @@ Range topicRange = new Range(numTopics).Named(""topic"");
 Range vocabRange = new Range(vocabSize).Named(""vocab"");
 
 VariableArray<Vector> phi = Variable.Array<Vector>(topicRange).Named(""phi"");
-phi[topicRange] = Variable.Dirichlet(betaPrior).ForEach(topicRange);
+Variable<Dirichlet> phiPrior = Variable.New<Dirichlet>().Named(""phiPrior"");
+phiPrior.ObservedValue = new Dirichlet(betaPrior);
+phi[topicRange] = Variable<Vector>.Random(phiPrior).ForEach(topicRange);
 
 Console.WriteLine(""Variables LDA definies."");
 Console.WriteLine($""  Nombre de topics : {numTopics}"");
-Console.WriteLine($""  Taille vocabulaire : {vocabSize}"");",,,,,,,,2327ac3ff7fba141,,,,,,,,,,,,,,,
+Console.WriteLine($""  Taille vocabulaire : {vocabSize}"");",,,,,,,,0fe68346062c3495,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,csoow5q2v7,markdown,fr,c94c960f60ee7cfc,"### Structure du modèle LDA dans Infer.NET
 
 **Variables définies** :
@@ -13658,13 +13679,15 @@ Le prior `betaPrior = [1, 1, 1, 1, 1, 1, 1, 1, 1]` est un Dirichlet(1,...,1) qui
 $$\phi_k \sim \text{Dirichlet}(\beta) \quad \text{avec} \quad \beta = (1, 1, ..., 1)$$
 
 > **Attention** : Ce prior symetrique pose un problème d'identifiabilite que nous verrons dans la cellule suivante.",,,,,,,,c94c960f60ee7cfc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,c2f4c3c1,code,fr,f713dcae50e77152,"// Inference pour un document
+MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,c2f4c3c1,code,fr,e790e17b980be786,"// Inference pour un document
 int docIndex = 0;  // Premier document (sport)
 int[] docWords = documents[docIndex];
 int numWordsInDoc = docWords.Length;
 
 // Distribution de topics pour ce document
-Variable<Vector> theta = Variable.Dirichlet(alphaPrior).Named(""theta"");
+Variable<Dirichlet> thetaPrior = Variable.New<Dirichlet>().Named(""thetaPrior"");
+thetaPrior.ObservedValue = new Dirichlet(alphaPrior);
+Variable<Vector> theta = Variable<Vector>.Random(thetaPrior).Named(""theta"");
 
 Range wordRange = new Range(numWordsInDoc).Named(""word"");
 VariableArray<int> wordObs = Variable.Array<int>(wordRange).Named(""wordObs"");
@@ -13697,7 +13720,7 @@ Vector thetaMean = thetaPost.GetMean();
 for (int k = 0; k < numTopics; k++)
 {
     Console.WriteLine($""  Topic {k+1} : {thetaMean[k]:F3}"");
-}",,,,,,,,f713dcae50e77152,,,,,,,,,,,,,,,
+}",,,,,,,,e790e17b980be786,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,6svtmfrylba,markdown,fr,b58c19c71611c639,"### Analyse des résultats LDA (Document 1) - Problème de Symétrie
 
 **Résultats observés** : Distribution uniforme (0.333 par topic)
@@ -13772,7 +13795,7 @@ Ces priors ne sont pas arbitraires : ils encodent une **hypothèse structurelle*
 MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,3guhtb200iz,markdown,fr,445211e26c2cd81c,"### Exécution : Definition des priors asymetriques
 
 Le code suivant définit la matrice de priors asymetriques. Observez comment chaque topic recoit un prior qui favorise un groupe de mots spécifique :",,,,,,,,445211e26c2cd81c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,52jbbkuqdnp,code,fr,250cb6cfdcf66462,"// LDA avec priors asymétriques pour briser la symétrie
+MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,52jbbkuqdnp,code,fr,83c43c0d3f559c43,"// LDA avec priors asymétriques pour briser la symétrie
 
 // Priors asymétriques sur phi (mots par topic)
 // Chaque topic a une ""affinité"" pour un groupe de mots
@@ -13794,7 +13817,9 @@ VariableArray<Vector> phiAsym = Variable.Array<Vector>(topicRangeAsym).Named(""p
 // Assigner des priors differents a chaque topic
 for (int k = 0; k < numTopics; k++)
 {
-    phiAsym[k] = Variable.Dirichlet(betaAsym[k]);
+    Variable<Dirichlet> phiAsymPrior = Variable.New<Dirichlet>().Named($""phiAsymPrior_{k}"");
+    phiAsymPrior.ObservedValue = new Dirichlet(betaAsym[k]);
+    phiAsym[k] = Variable<Vector>.Random(phiAsymPrior);
 }
 
 Console.WriteLine(""=== LDA avec Priors Asymétriques ==="");
@@ -13806,7 +13831,7 @@ for (int k = 0; k < numTopics; k++)
         .Where(x => x.beta > 1)
         .ToList();
     Console.WriteLine($""  Topic {k} : {string.Join("", "", topMots.Select(x => x.mot))} (beta=10)"");}
-Console.WriteLine();",,,,,,,,250cb6cfdcf66462,,,,,,,,,,,,,,,
+Console.WriteLine();",,,,,,,,83c43c0d3f559c43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,57ted49ipac,markdown,fr,b0d10dbea675ee52,"### Exécution : Inference LDA sur plusieurs documents
 
 Maintenant que les priors asymetriques sont définis, nous allons tester l'inference sur 5 documents : 3 documents ""purs"" (un seul topic) et 2 documents ""mixtes"" (melange de topics).
@@ -13820,7 +13845,7 @@ Maintenant que les priors asymetriques sont définis, nous allons tester l'infer
 | Doc 3 | Musique | Pur |
 | Doc 4 | Sport + Politique | Mixte |
 | Doc 5 | Musique + Sport | Mixte |",,,,,,,,b0d10dbea675ee52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,r4m4ks1spuf,code,fr,0d16d2af8995aaaf,"// Inference LDA avec priors asymetriques sur plusieurs documents
+MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,r4m4ks1spuf,code,fr,b8ea617d5cd859aa,"// Inference LDA avec priors asymetriques sur plusieurs documents
 
 Console.WriteLine(""=== Inference LDA Corrigee ===\n"");
 
@@ -13833,7 +13858,9 @@ foreach (int docIdx in testDocs)
     int nWords = dWords.Length;
     
     // Nouveau modele pour ce document
-    Variable<Vector> thetaDoc = Variable.Dirichlet(alphaPrior).Named($""theta_{docIdx}"");
+    Variable<Dirichlet> thetaDocPrior = Variable.New<Dirichlet>().Named($""thetaPrior_{docIdx}"");
+    thetaDocPrior.ObservedValue = new Dirichlet(alphaPrior);
+    Variable<Vector> thetaDoc = Variable<Vector>.Random(thetaDocPrior).Named($""theta_{docIdx}"");
     
     Range wRange = new Range(nWords).Named($""word_{docIdx}"");
     VariableArray<int> wordsDoc = Variable.Array<int>(wRange).Named($""words_{docIdx}"");
@@ -13872,7 +13899,7 @@ foreach (int docIdx in testDocs)
     string[] topicLabels = { ""Sport"", ""Politique"", ""Musique"" };
     Console.WriteLine($""  Topic dominant : {topicLabels[topicDom]} ({thetaMeanAsym[topicDom]:P0})"");
     Console.WriteLine();
-}",,,,,,,,0d16d2af8995aaaf,,,,,,,,,,,,,,,
+}",,,,,,,,b8ea617d5cd859aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb,8k7gcy3r1fv,markdown,fr,760e293c2f72e063,"### Analyse : Résultats avec Priors Asymétriques
 
 **Amélioration observée** : Les topics sont maintenant correctement identifiés !
@@ -15394,7 +15421,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb,tasoq959b8s,markdown
 Nous allons maintenant estimer la matrice de confusion du Worker 4 (W4), qui semble avoir fait des erreurs systématiques. Contrairement a Honest Worker, ce modèle utilise un prior Dirichlet sur chaque ligne de la matrice de confusion.
 
 > **Note technique** : La méthode `SetValueRange()` est necessaire pour que `Variable.Switch()` fonctionne correctement avec les indices de la matrice.",,,,,,,,d4b98a362a2d9711,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb,ebf6207a,code,fr,0214bf0cc6adf6ce,"// Modele Biased Worker simplifie
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb,ebf6207a,code,fr,b7df2e87f1fadccc,"// Modele Biased Worker simplifie
 
 // Pour un worker specifique, estimer sa matrice de confusion
 // etant donne plusieurs annotations avec vrais labels connus
@@ -15411,10 +15438,13 @@ Range classRange = new Range(nClasses).Named(""class"");
 VariableArray<Vector> confusion = Variable.Array<Vector>(classRange).Named(""confusion"");
 double[] dirichletPrior = { 10, 1 };  // Prior : plus de chances de repondre correctement
 
+Variable<Dirichlet> confusionPrior = Variable.New<Dirichlet>().Named(""confusionPrior"");
+confusionPrior.ObservedValue = new Dirichlet(dirichletPrior);
+
 using (Variable.ForEach(classRange))
 {
     // Pour chaque vrai label, distribution sur les reponses possibles
-    confusion[classRange] = Variable.Dirichlet(dirichletPrior);
+    confusion[classRange] = Variable<Vector>.Random(confusionPrior);
 }
 
 // Observations
@@ -15450,7 +15480,7 @@ for (int c = 0; c < nClasses; c++)
 {
     Vector probs = confusionPost[c].GetMean();
     Console.WriteLine($""Vrai = {c} :   {probs[0]:F2}       {probs[1]:F2}"");
-}",,,,,,,,0214bf0cc6adf6ce,,,,,,,,,,,,,,,
+}",,,,,,,,b7df2e87f1fadccc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb,1ajq1wtiu91,markdown,fr,65c3337b43d3cda9,"### Analyse de la matrice de confusion (W4)
 
 **Données** : W4 labels = [0, 0, 1, 0, 1], Vrais = [1, 0, 1, 0, 1]
@@ -19901,7 +19931,7 @@ On assemble le modèle en suivant le même schelet probit qu'Infer-8, mais en re
 $$y_j = \mathbb{1}[f(\mathbf{x}_j) + \epsilon_j > 0], \qquad \epsilon_j \sim \mathcal{N}(0, 0.1)$$
 
 ou $f$ est un GP sparse (approxime sur un **basis set** de points induiseurs).",,,,,,,,f0e82ea0f6c8f210,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,d82138ea,code,fr,22cf86713728c636,"// Modele : classification GP probit sur le donut.
+MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,d82138ea,code,fr,663f5fc4ae8808a1,"// Modele : classification GP probit sur le donut.
 
 // 1. Prior sparse sur la fonction f.
 Variable<SparseGP> prior = Variable.New<SparseGP>().Named(""prior"");
@@ -19913,8 +19943,9 @@ Range j = x.Range.Named(""j"");
 VariableArray<bool> y = Variable.Observed(outputsDonut, j).Named(""y"");
 
 // 3. Modele probit : score = f(x_j), bruite gaussien, seuil a 0.
-Variable<double> score = Variable.FunctionEvaluate(f, x[j]);
-y[j] = (Variable.GaussianFromMeanAndVariance(score, 0.1) > 0);
+Variable<double> score = Variable.FunctionEvaluate(f, x[j]).Named(""score"");
+Variable<double> bruitProbit = Variable.GaussianFromMeanAndVariance(score, 0.1).Named(""bruitProbit"");
+y[j] = (bruitProbit > 0);
 
 // 4. Prior GP + basis (grille de points induiseurs couvrant le plan).
 GaussianProcess gp = new GaussianProcess(new ConstantFunction(0), new SquaredExponential(0));
@@ -19933,7 +19964,7 @@ FactorGraphHelper.ConfigureEngine(engine, ""Infer-15-Sparse-Gaussian-Process"");
 
 SparseGP sgp = engine.Infer<SparseGP>(f);
 Console.WriteLine(""Posterior SparseGP inferer."");
-Console.WriteLine($""  Basis set : {basis.Length} points induiseurs"");",,,,,,,,22cf86713728c636,,,,,,,,,,,,,,,
+Console.WriteLine($""  Basis set : {basis.Length} points induiseurs"");",,,,,,,,663f5fc4ae8808a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,72b6a51e,code,fr,bcd6f627f1bee828,"// Visualisation du graphe de facteurs du classifieur GP, dans la portee de ce carnet.
 FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-15-Sparse-Gaussian-Process"").Display();",,,,,,,,bcd6f627f1bee828,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb,a1377147,markdown,fr,e230161c0f6e0041,"### Lecture du graphe
@@ -22389,3 +22420,13 @@ classiques au-dela de ce notebook.
 - Relation a la serie : [Infer-11](Infer-11-Modeles-Hierarchiques.ipynb) (modèles hiérarchiques),
   [Infer-17](Infer-17-Change-Point.ipynb) (rupture — ou le taux change brusquement).
 ",,,,,,,,08fa02a1fb9258e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,91b2356d,markdown,fr,67fe509cc306b4ea,"La sortie confirme la génération de la trajectoire et affiche les cinq premières observations : elles oscillent largement autour de zéro, bien au-delà de la dérive de 0,3 par pas. C’est le bruit du capteur, grand devant le bruit de dynamique, qui domine ici — et c’est précisément contre lui que le filtre devra faire mieux que la mesure brute.",,,,,,,,67fe509cc306b4ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,567f4d95,markdown,fr,1ba0753cb3952408,"Le moteur EP a inféré toute la trajectoire sans lever la moindre exception, et sa variance postérieure finale reste nettement inférieure au bruit du capteur : le filtre a extrait de l’information de chaque observation bruitée. C’est exactement le résultat que l’oracle indépendant doit retrouver.",,,,,,,,1ba0753cb3952408,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,55382595,markdown,fr,204b1a92121758cf,"L’oracle en forme fermée, qui ne partage aucun code avec Infer.NET, aboutit aux mêmes variances postérieures que le moteur EP : premier indice que les deux moteurs coïncident sur ce modèle conjugué, avant la comparaison pas à pas du paragraphe suivant.",,,,,,,,204b1a92121758cf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,1c5cdae3,markdown,fr,dfe4117f7671a158,"Les écarts maximaux entre les deux moteurs sont à l’échelle de la précision machine, et les deux filtres divisent par près de quatre l’erreur quadratique de la mesure brute : sur un modèle exactement conjugué, EP et la forme fermée sont indiscernables, et le filtrage améliore nettement la trajectoire.",,,,,,,,dfe4117f7671a158,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,e4c0de2e,markdown,fr,fe981035b3b3e2ea,"Avec une dynamique volontairement fausse, l’erreur quadratique est multipliée par environ 2,6 par rapport au bon modèle : le modèle faux est nettement visible, ce qui valide le pouvoir discriminant du comparatif.",,,,,,,,fe981035b3b3e2ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,0f4c8bb7,markdown,fr,301dae2dc2bc7a55,"Les émissions du second bloc sont générées une seule fois, avec la même graine que le premier : là encore, tout écart lu entre les deux moteurs sera un écart de moteurs, jamais un écart de données.",,,,,,,,301dae2dc2bc7a55,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,0ae6f3f5,markdown,fr,30ee6a454625ca67,"EP a produit les postérieurs d’état sur toute la trajectoire ; comme toutes les émissions sont observées d’un seul bloc avant l’inférence, il s’agit du lisseur P(x_t | y_1:T) — la même quantité que l’oracle forward-backward calcule en forme fermée au paragraphe suivant.",,,,,,,,30ee6a454625ca67,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,8269c758,markdown,fr,dff591422659e0a1,"L’oracle a calculé les lisseurs d’état pas à pas, sans aucun moteur d’inférence : c’est la référence exacte à laquelle les marginales EP seront comparées au paragraphe suivant.",,,,,,,,dff591422659e0a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,5f9bdc85,markdown,fr,8ae8ebbda6cdb0c8,"L’écart entre EP et l’oracle exact reste de l’ordre de la précision machine à chaque pas, et l’état modal coïncide partout : avec des paramètres fixés aux vraies valeurs, EP retrouve exactement le forward-backward.",,,,,,,,8ae8ebbda6cdb0c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb,ca94d34f,markdown,fr,0a24ac1a00a5cf90,"Avec la matrice de transition faussée, la distance entre le lisseur faux et les marginales EP saute de plusieurs ordres de grandeur : le second contrôle négatif confirme que le dispositif distingue nettement un mauvais modèle.",,,,,,,,0a24ac1a00a5cf90,,,,,,,,,,,,,,,
