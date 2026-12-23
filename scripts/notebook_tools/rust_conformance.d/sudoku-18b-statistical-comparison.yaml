@@ -10,13 +10,14 @@
 #     timings pooles, 15 repetitions par puzzle, 5000 tirages de bootstrap,
 #     7 regimes de duree, 37 et 17 indices de masque) et les VERDICTS
 #     statistiques (p-value de Wilcoxon, p corrigee, taille d'effet) ;
+#   - coincident aussi : les GRILLES. Le carnet Rust reecrit le generateur de
+#     NumPy (SeedSequence, PCG64, tirage sans remise de Floyd) : a graine
+#     egale, il masque les memes cases que Python et que C# ;
 #   - ne coincident PAS : les temps mesures (millisecondes cote Python et
-#     C#, microsecondes cote Rust), les grilles reellement employees (NumPy
-#     d'un cote, RNG .NET de l'autre, ChaCha8 du troisieme : les huit
-#     puzzles et les quatre densites de generateurs sont differents), ni le
-#     classement par regime, qui depend des grilles. Ces ecarts sont
-#     declares dans la prose du carnet Rust (« Ce que le portage change ») ;
-#     ils ne sont PAS des grandeurs declarees ici, donc pas des divergences.
+#     C#, microsecondes cote Rust), donc les rapports MRV/naif et les p-values
+#     des paires qui impliquent le solveur inverse. Ils changent a chaque
+#     execution, du meme cote deja ; ils ne sont PAS des grandeurs declarees
+#     ici, donc pas des divergences.
 #
 # La p-value est comparee en DEUX morceaux : la mantisse et l'exposant.
 # Pourquoi : l'organe lit un seul nombre dans la region capturee et la
@@ -55,7 +56,7 @@
           transform: int
         rust:
           cell: 11
-          pattern: "n unites experimentales = (\\d+)"
+          pattern: "n unités expérimentales = (\\d+)"
           transform: int
     - id: n_timings_pooles
       description: "Nombre de chronometrages pools (8 puzzles x 15 repetitions)"
@@ -90,7 +91,7 @@
             le multiplicateur) : grandeur non localisable de ce cote.
         rust:
           cell: 11
-          pattern: "une mediane par puzzle, (\\d+) repetitions agregees"
+          pattern: "une médiane par puzzle, (\\d+) répétitions agrégées"
           transform: int
     - id: n_tirages_bootstrap
       description: "Nombre de tirages de bootstrap du percentile de l'intervalle du pool"
@@ -149,9 +150,10 @@
     - id: p_value_wilcoxon_mantisse
       description: >
         Mantisse de la p-value du test apparié de Wilcoxon (naif vs MRV) sur
-        les huit medianes par puzzle. Cote Python : SciPy asymptotique. Cote
-        Rust : loi exacte (enumeration des 2^n signatures). Les deux valent
-        7,81e-03 sur ce jeu de donnees. L'exposant est compare par la
+        les huit medianes par puzzle. Loi exacte des deux cotes (SciPy la choisit
+        pour huit differences sans ex aequo ; le carnet Rust enumere les 2^n
+        repartitions de signes). Les huit differences ont le meme signe : les
+        deux valent 2/256, soit 7,81e-03. L'exposant est compare par la
         grandeur suivante (l'organe ne lit pas la notation scientifique).
       tolerance: 0
       reference: python

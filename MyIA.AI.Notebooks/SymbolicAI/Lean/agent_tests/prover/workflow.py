@@ -1218,6 +1218,11 @@ class VerifyExecutor(Executor):
         # nor sorry reduction. >=3 -> force Director/yield.
         self._consecutive_noprogress = 0
         self._noprogress_threshold = 3
+        # #30707 (passe 29) : le Coordinateur a-t-il deja revise le plan
+        # d'attaque pour CE marche sans progres ? Une seule revision par
+        # episode ; le drapeau est remis a zero des qu'un progres reel
+        # survient (preuve trouvee ou reduction du nombre de sorry).
+        self._coordinator_consulted_for_no_progress = False
         self._original_sorry_count: Optional[int] = None
 
     @handler
@@ -1423,6 +1428,9 @@ class VerifyExecutor(Executor):
                     self._consecutive_build_fails = 0
                     self._consecutive_sorry_rejections = 0
                     self._consecutive_noprogress = 0
+                    # #30707 : un progres reel redonne au Coordinateur son
+                    # droit de revision pour l'episode suivant.
+                    self._coordinator_consulted_for_no_progress = False
                     # P1 (#1453 forensic): reset compile stagnation counter
                     if self._tactic_tools is not None:
                         self._tactic_tools.reset_stagnation()
@@ -1501,6 +1509,9 @@ class VerifyExecutor(Executor):
             self._consecutive_build_fails = 0
             self._consecutive_sorry_rejections = 0
             self._consecutive_noprogress = 0  # P1: real progress
+            # #30707 : un progres reel redonne au Coordinateur son droit de
+            # revision pour l'episode suivant.
+            self._coordinator_consulted_for_no_progress = False
             # P1 (#1453 forensic): reset compile stagnation counter
             if self._tactic_tools is not None:
                 self._tactic_tools.reset_stagnation()
@@ -1548,6 +1559,9 @@ class VerifyExecutor(Executor):
             # P1: decomposition with sorry reduction is structural progress
             if new_sorry_count < self._original_sorry_count:
                 self._consecutive_noprogress = 0
+                # #30707 : un progres reel redonne au Coordinateur son droit
+                # de revision pour l'episode suivant.
+                self._coordinator_consulted_for_no_progress = False
         else:
             msg.error = result.get("errors", "")[:500]
             msg.error_type = result.get("error_type", "unknown")
@@ -1646,11 +1660,11 @@ class VerifyExecutor(Executor):
                 # aren't reliable enough — when the same sorry_line has
                 # failed N times in a row, the attack plan is wrong, not
                 # the local tactic.
-                # F7 (2026-05-15): if the Director lane is wired and budget
-                # not spent, route DIRECTLY to Director (Opus 4.7). The
-                # Coordinator already ran once at session start and won't
-                # produce a new attack plan from another invocation — only
-                # the frontier model has a chance on stuck targets. C34-03
+                # F7 (2026-05-15): with a wired Director and budget left,
+                # route DIRECTLY to Director. Without a Director, P1 owns
+                # the one plan revision of the episode; once it has consulted
+                # the Coordinator, F1 keeps the Critic in charge instead of
+                # asking for a second revision. C34-03
                 # forensic: Director was wired but never invoked because
                 # Coordinator never set next_agent="director" itself.
                 if (self._has_director
@@ -1658,28 +1672,36 @@ class VerifyExecutor(Executor):
                     msg.next_agent = "director"
                     escalation_target = "Director"
                     escalation_role = "f1_escalation_director"
+                elif self._coordinator_consulted_for_no_progress:
+                    # #30707: P1 already gave the Coordinator its plan
+                    # revision for this no-progress episode. F1 must not
+                    # ask for a second one: keep the Critic in charge and
+                    # let P1 yield if the session stalls again.
+                    msg.next_agent = "critic"
+                    escalation_target = None
                 else:
                     msg.next_agent = "coordinator"
                     escalation_target = "Coordinator"
                     escalation_role = "f1_escalation_coordinator"
-                escalation_note = (
-                    f"[F1 escalation -> {escalation_target}] "
-                    f"{self._consecutive_build_fails} consecutive BUILD-FAIL "
-                    f"on sorry_line {self._sorry_ctx.sorry_line}. Local "
-                    f"tactics aren't converging. Last error: {msg.error}"
-                )
-                msg.error = escalation_note
-                if self._trace:
-                    self._trace.log(
-                        agent="VerifyExecutor", role=escalation_role,
-                        content=(f"consecutive_fails="
-                                 f"{self._consecutive_build_fails} >= "
-                                 f"threshold={self._escalation_threshold}, "
-                                 f"forcing route to {escalation_target} "
-                                 f"(director_calls={msg.director_calls}/"
-                                 f"{self._director_max_calls}, "
-                                 f"has_director={self._has_director})"),
+                if escalation_target is not None:
+                    escalation_note = (
+                        f"[F1 escalation -> {escalation_target}] "
+                        f"{self._consecutive_build_fails} consecutive BUILD-FAIL "
+                        f"on sorry_line {self._sorry_ctx.sorry_line}. Local "
+                        f"tactics aren't converging. Last error: {msg.error}"
                     )
+                    msg.error = escalation_note
+                    if self._trace:
+                        self._trace.log(
+                            agent="VerifyExecutor", role=escalation_role,
+                            content=(f"consecutive_fails="
+                                     f"{self._consecutive_build_fails} >= "
+                                     f"threshold={self._escalation_threshold}, "
+                                     f"forcing route to {escalation_target} "
+                                     f"(director_calls={msg.director_calls}/"
+                                     f"{self._director_max_calls}, "
+                                     f"has_director={self._has_director})"),
+                        )
                 # Reset so we don't immediately re-escalate on the next fail;
                 # give the new agent a fresh window of `threshold` attempts.
                 self._consecutive_build_fails = 0
@@ -1717,11 +1739,47 @@ class VerifyExecutor(Executor):
                     self._consecutive_build_fails = 0
                     self._consecutive_sorry_rejections = 0
                 elif self._consecutive_noprogress >= self._noprogress_threshold:
+                    # #30707 (passe 29) : sans Director, sur une suite
+                    # d'echecs de build, ce seuil (3) precede F1 (5) — les
+                    # deux compteurs montent de pair sur le meme echec de
+                    # verification. La session rendait donc la main sans
+                    # jamais reconsulter le Coordinateur, seul agent
+                    # capable de reviser le plan d'attaque (4 etapes prises
+                    # au demarrage, jamais revisees depuis). Trace passe 34
+                    # (multi_custom_Panel_L88_local_pass34) : trois echecs
+                    # ``unsolved_goals`` a +697.8 s, +1828.1 s et +2435.4 s,
+                    # puis ``p1_noprogress_yield`` a +2447.1 s — aucune
+                    # revision de plan entre les trois.
+                    # Route : une revision de plan, puis la main rendue.
+                    without_progress = self._consecutive_noprogress
+                    if not self._coordinator_consulted_for_no_progress:
+                        self._coordinator_consulted_for_no_progress = True
+                        self._consecutive_noprogress = 0
+                        msg.next_agent = "coordinator"
+                        msg.error = (
+                            f"\n[P1 no-progress -> Coordinator] {without_progress} "
+                            f"consecutive iterations without sorry reduction. "
+                            f"The attack plan has not been revised yet: the "
+                            f"Coordinator is asked for a new plan before the "
+                            f"session hands the budget back. Last error: {msg.error}"
+                        )
+                        if self._trace:
+                            self._trace.log(
+                                agent="VerifyExecutor",
+                                role="p1_noprogress_coordinator",
+                                content=(f"consecutive_noprogress={without_progress} "
+                                         f">= threshold={self._noprogress_threshold}, "
+                                         f"no Director available, routing to the "
+                                         f"Coordinator for a plan revision"),
+                            )
+                        self._log_verify(msg, no_build, yielded=False)
+                        self._mirror_error_to_state(msg)
+                        await ctx.send_message(msg)
+                        return
                     # No Director available or budget spent -> yield
                     # #32526: the count is read before the reset (the trace
                     # used to print 0), and the verification is written
                     # before the hand-back.
-                    without_progress = self._consecutive_noprogress
                     msg.error += (
                         f"\n[P1 no-progress] {without_progress} "
                         f"consecutive iterations without sorry reduction. "

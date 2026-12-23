@@ -2,7 +2,7 @@
 pagetitle: "RL - Reinforcement Learning"
 ---
 
-[← Notebooks](../../README.md) | [↑ ..](../../README.md) | [→ GameTheory](../../GameTheory/README.md)
+[← Notebooks](../../README.md) | [↑ ..](../README.md) | [→ GameTheory](../../GameTheory/README.md)
 
 <!-- CATALOG-STATUS
 series: RL
@@ -10,6 +10,8 @@ pedagogical_count: 65
 breakdown: root=51, PostTraining=12, gateway=2
 maturity: BETA=63, ALPHA=1, DRAFT=1
 -->
+
+# Apprentissage par renforcement — apprendre à agir au fil des conséquences
 
 Comment un agent apprend-il à décider quand personne ne lui donne la bonne réponse ? Le reinforcement learning (apprentissage par renforcement) répond par l'essai et l'erreur : l'agent agit, observe la conséquence de son action, et ajuste sa politique. C'est le paradigme derrière AlphaGo, le contrôle de robots, et l'alignement des modèles de langue par retour humain.
 
@@ -56,20 +58,20 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 | 01 | [RL-01-Premiers-Pas-Stable-Baselines3-Python](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | python3 / .net-csharp | Premier agent PPO sur CartPole avec Stable Baselines3 : boucle reset/step, évaluation avant/après, sauvegarde du modèle. L'usage avant la théorie ; le jumeau C# pilote le même moteur par un pont Python.NET et mesure la parité | 25-30 min | [Autour de 01](#autour-de-01) |
 | 02 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · [C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) | python3 / .net-csharp | Outils de production : wrappers Gym, sauvegarde et chargement de modèles, multiprocessing, callbacks de suivi, environnement personnalisé ; le jumeau C# pilote le même moteur Stable-Baselines3 par un pont Python.NET | 35-40 min | |
 | 03 | [RL-03-Experience-Replay-HER-Python](RL-03-Experience-Replay-HER-Python.ipynb) · [C#](RL-03-Experience-Replay-HER-CSharp.ipynb) | python3 / .net-csharp | Hindsight Experience Replay sur `parking-v0` : ré-étiqueter des échecs en succès par changement d'objectif, avec SAC et DDPG comme moteurs off-policy ; jumeau C# qui pilote le vrai moteur SB3 (SAC/DDPG) par le pont Python.NET | 40-45 min | |
-| 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) | python3 / .net-csharp | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice ; trois exercices non résolus côté Python, la suite (terrains non stationnaires, collectif d'imitateurs) dans 04b ; jumeau C# en BCL .NET, figures SVG composées à la main, découpé comme son homologue Python : il s'arrête au terrain stationnaire et renvoie à 04b | 25-30 min | [Autour de 04](#autour-de-04) |
+| 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) · [Rust](RL-04-Bandits-Manchots-Rust.ipynb) | python3 / .net-csharp | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice ; trois exercices non résolus côté Python, la suite (terrains non stationnaires, collectif d'imitateurs) dans 04b ; jumeau C# en BCL .NET, figures SVG composées à la main, découpé comme son homologue Python : il s'arrête au terrain stationnaire et renvoie à 04b | 25-30 min | [Autour de 04](#autour-de-04) |
 | 05 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | python3 / .net-csharp | Formalisation MDP, équation de Bellman, value et policy iteration exactes, puis Q-Learning tabulaire et ses variantes (SARSA, expected, n-step) sur FrozenLake et CliffWalking ; jumeau C# BCL .NET, sans Gymnasium | 45-50 min | |
 | 06 | [RL-06-DQN-Policy-Gradient-Python](RL-06-DQN-Policy-Gradient-Python.ipynb) · [C#](RL-06-DQN-Policy-Gradient-CSharp.ipynb) | python3 / .net-csharp | DQN complet en PyTorch pur (replay buffer, target network) et REINFORCE, sur le même environnement : la comparaison off-policy / on-policy ; jumeau C# en BCL .NET pur (aucun NuGet), réseau 17 410 paramètres et rétropropagation manuels vérifiés par gradient check, CartPole et figures SVG écrits à la main | 50-55 min | [Autour de 06](#autour-de-06) |
 | 07 | [RL-07-Apprentissage-Multi-Agent-Python](RL-07-Apprentissage-Multi-Agent-Python.ipynb) · [C#](RL-07-Apprentissage-Multi-Agent-CSharp.ipynb) | python3 / .net-csharp | Apprentissage multi-agent avec PettingZoo : API AEC, apprentissage indépendant (IQL) sur des jeux coopératifs, auto-jeu sur TicTacToe ; jumeau C# BCL .NET, sans PettingZoo | 45-50 min | [Autour de 07](#autour-de-07) |
-| 08 | [RL-08-Dyna-Q-Planification-Python](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) | python3 / .net-csharp | Model-based : modèle tabulaire, Q-Learning, Dyna-Q/Dyna-Q+, Blocking Maze et rollouts ; jumeau C# BCL .NET 9 | 45-50 min | |
-| 09 | [RL-09-RL-Offline-Behavior-Cloning-Python](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) | python3 | RL offline : behavior cloning, erreur d'extrapolation du Q-learning naïf, contrainte de support (BCQ-lite), pont vers RLHF et DPO | 50-55 min | |
-| 10 | [RL-10-Reward-Shaping-Curriculum-Python](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | python3 / .net-csharp | Récompense sparse : shaping potential-based (Ng et al. 1999) contre shaping naïf, curriculum par phases, et ce que le shaping enseigne du reward model appris | 45-50 min | |
+| 08 | [RL-08-Dyna-Q-Planification-Python](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) · [Rust](RL-08-Dyna-Q-Planification-Rust.ipynb) | python3 / .net-csharp | Model-based : modèle tabulaire, Q-Learning, Dyna-Q/Dyna-Q+, Blocking Maze et rollouts ; jumeau C# BCL .NET 9 | 45-50 min | |
+| 09 | [RL-09-RL-Offline-Behavior-Cloning-Python](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) · [jumeau Rust](RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb) | python3 | RL offline : behavior cloning, erreur d'extrapolation du Q-learning naïf, contrainte de support (BCQ-lite), pont vers RLHF et DPO | 50-55 min | |
+| 10 | [RL-10-Reward-Shaping-Curriculum-Python](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) · [Rust](RL-10-Reward-Shaping-Curriculum-Rust.ipynb) | python3 / .net-csharp | Récompense sparse : shaping potential-based (Ng et al. 1999) contre shaping naïf, curriculum par phases, et ce que le shaping enseigne du reward model appris | 45-50 min | |
 | 11 | [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) · [jumeau C#](RL-11-POMDP-Croyances-CSharp.ipynb) | python3 | Observabilité partielle : Tiger Problem, suivi de croyance par filtre bayésien, approximation Q-MDP, et les limites du tabulaire sur un état caché | 45-50 min | |
 | 12 | [RL-12-Distributional-RL-C51-Python](RL-12-Distributional-RL-C51-Python.ipynb) · [C#](RL-12-Distributional-RL-C51-CSharp.ipynb) | python3 / .net-csharp | RL distributionnel : C51 depuis zéro, distribution du retour sur support à atomes fixes, projection catégorielle de la cible de Bellman, politique sensible au risque (CVaR) ; jumeau C# BCL .NET, sans PyTorch | 50-55 min | |
 | 13 | [RL-13-Curiosite-RND-Python](RL-13-Curiosite-RND-Python.ipynb) · [C#](RL-13-Curiosite-RND-CSharp.ipynb) | python3 / .net-csharp | Exploration profonde par curiosité : Random Network Distillation, cible figée contre prédicteur, bonus de nouveauté, et le piège d'exploitation qu'elle fait sortir ; jumeau C# BCL .NET, sans paquet NuGet, contrôlé sur vingt graines | 35-40 min | |
-| 14 | [RL-14-RL-Hierarchique-Options-Python](RL-14-RL-Hierarchique-Options-Python.ipynb) | python3 | Abstraction temporelle : options `(I, π, β)` de Sutton, Precup et Singh, gridworld à quatre pièces, crédit sur longue horizon, formalisme semi-MDP enseigné sur place | 50 min | |
+| 14 | [RL-14-RL-Hierarchique-Options-Python](RL-14-RL-Hierarchique-Options-Python.ipynb) · [jumeau Rust](RL-14-RL-Hierarchique-Options-Rust.ipynb) | python3 | Abstraction temporelle : options `(I, π, β)` de Sutton, Precup et Singh, gridworld à quatre pièces, crédit sur longue horizon, formalisme semi-MDP enseigné sur place | 50 min | |
 | 15 | [RL-15-GRPO-Comparatif-Multi-Graines-Python](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | python3 | GRPO contre PPO sur CartPole-v1 : avantage relatif intra-groupe contre GAE bootstrappé, six graines appariées, verdict tri-conditionnel (seuil à deux écarts-types, Wilcoxon apparié, intervalle bootstrap des différences), rejoué sur deux cadrans du substrat (récompense dense, puis différée). **Deux verdicts du run committé** : dense → PPO devant GRPO (six graines sur six, p = 0,0312) ; différée → GRPO devant PPO (+5,50σ), GRPO identique graine par graine aux deux cadrans (invariance à la chronologie du signal) ; portée et limites documentées dans le carnet. Exige un GPU CUDA | 40-45 min | |
-| 16 | [RL-16-Dream-RSI-Python](RL-16-Dream-RSI-Python.ipynb) · [jumeau C#](RL-16-Dream-RSI-CSharp.ipynb) | python3 | Exploration explicite et programmable (la politique est du code), historique de découverte utilisé comme simulateur-replay, évaluation off-policy à coût nul, boucle d'auto-amélioration avec incumbent ; monde jouet circle-packing en bibliothèque standard, ablation replay brut contre guidance sémantique | 40-45 min | |
-| 17 | [RL-17-Reward-Tampering-Python](RL-17-Reward-Tampering-Python.ipynb) · [C#](RL-17-Reward-Tampering-CSharp.ipynb) | python3 / .net-csharp | Du specification gaming au reward tampering : *Rocks and Diamonds* à paramètre modifiable (Everitt et al. 2021), quatre agents résolus par induction arrière exacte, et la mesure qui compte — l'indifférence n'est pas la protection, le départage des égalités suffit à déclencher la manipulation | 35-40 min | |
+| 16 | [RL-16-Dream-RSI-Python](RL-16-Dream-RSI-Python.ipynb) · [jumeau C#](RL-16-Dream-RSI-CSharp.ipynb) · [jumeau Rust](RL-16-Dream-RSI-Rust.ipynb) | python3 | Exploration explicite et programmable (la politique est du code), historique de découverte utilisé comme simulateur-replay, évaluation off-policy à coût nul, boucle d'auto-amélioration avec incumbent ; monde jouet circle-packing en bibliothèque standard, ablation replay brut contre guidance sémantique | 40-45 min | |
+| 17 | [RL-17-Reward-Tampering-Python](RL-17-Reward-Tampering-Python.ipynb) · [C#](RL-17-Reward-Tampering-CSharp.ipynb) · [Rust](RL-17-Reward-Tampering-Rust.ipynb) | python3 / .net-csharp | Du specification gaming au reward tampering : *Rocks and Diamonds* à paramètre modifiable (Everitt et al. 2021), quatre agents résolus par induction arrière exacte, et la mesure qui compte — l'indifférence n'est pas la protection, le départage des égalités suffit à déclencher la manipulation | 35-40 min | |
 | 18 | [RL-18-Randomisation-Domaine-Sim-to-Real-Python](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | python3 | Du simulateur au réel : les paramètres physiques de `CartPole-v1` modifiés pour de vrai (`masscart`, `masspole`, `length`, `gravity`, `tau`), trois régimes de test — nominal, interpolation, extrapolation — et la question de transfert qu'ils posent | 40-45 min | |
 | 19 | [RL-19-Auto-Jeu-AlphaZero-Python](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | python3 | Auto-jeu à la AlphaZero sur CPU (Puissance 4 réduit) : MCTS guidé par réseau (PUCT, valeur du réseau au lieu de rollouts), cibles politiques prises sur les distributions de visites, deux têtes politique/valeur, tournoi round-robin à budget égal — la boucle fermée fonctionne ; à budget de simulations égal, aucune supériorité du guidage n'est établie sur quatre graines (verdict NO BEATS) | 40-50 min | |
 
@@ -104,7 +106,7 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 
 | # | Notebook | Kernel | Ce qu'on y apprend | Durée |
 |---|----------|--------|---------|-------|
-| 07b | [RL-07b-Sur-Generalisation-Climbing-Game-Python](RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) | python3 | Sur-généralisation relative dans le Climbing Game : même agent tabulaire, IQL contre Hysteretic Q-learning, protocole multi-graines, IQM et intervalle bootstrap, ablation du pessimisme | 40-45 min |
+| 07b | [RL-07b-Sur-Generalisation-Climbing-Game-Python](RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) · [jumeau Rust](RL-07b-Sur-Generalisation-Climbing-Game-Rust.ipynb) | python3 | Sur-généralisation relative dans le Climbing Game : même agent tabulaire, IQL contre Hysteretic Q-learning, protocole multi-graines, IQM et intervalle bootstrap, ablation du pessimisme | 40-45 min |
 
 ### Sous-série indépendante PostTraining
 
@@ -113,6 +115,16 @@ La sous-série conserve ses identifiants RLPT propres et son parcours de post-tr
 Le parcours se referme sur un carnet de synthèse qui appartient au socle, à la racine de la série : [RL-20-Capstone-PostTraining-Python](RL-20-Capstone-PostTraining-Python.ipynb) · [C#](RL-20-Capstone-PostTraining-CSharp.ipynb) relit les sorties committées des onze carnets, les tient côte à côte et calcule ce qu'elles autorisent à affirmer — la part du plafond de Bayes atteinte par chaque modèle, le seuil analytique du reward hacking et sa décomposition par canal, le coût par point de gain, et la résolution de chaque instrument de mesure. Il s'exécute sur CPU, sans GPU ni checkpoint, parce que sa matière première est déjà dans les fichiers.
 
 Les anciens carnets `RL-17` et `RL-18` — `k_server_wfa` et le secrétaire matroidal — ne sont plus dans cette série : ce sont désormais `Complexity-04c` et `Complexity-04d`, décrits plus haut. Les numéros `RL-17` et `RL-18` ont été réattribués le 2026-11-15 à `Reward-Tampering` et `Randomisation-Domaine-Sim-to-Real`, décrits dans la table ci-dessus.
+
+### Comment attribuer le mérite d’une réussite ?
+
+Dans [les bandits](RL-04-Bandits-Manchots-Python.ipynb), l’action choisie produit une observation et prive l’agent du résultat qu’auraient donné les autres bras. Dans un [processus de décision markovien](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb), elle modifie aussi les possibilités du tour suivant. La valeur d’un déplacement peut venir entièrement d’une récompense reçue bien plus tard.
+
+Sur une petite grille dont on connaît les transitions, calculez cette valeur par programmation dynamique. Puis masquez les transitions et apprenez à partir des déplacements observés. Le Q-learning met à jour la valeur d’un couple état-action à la fois. Avec [DQN et les gradients de politique](RL-06-DQN-Policy-Gradient-Python.ipynb), un même paramètre peut intervenir dans les réponses à de nombreux états. Une modification locale peut donc changer le comportement loin de l’expérience qui l’a déclenchée.
+
+La [passerelle de programmation dynamique](gateway/README.md) permet de s’arrêter à cette étape. Reprenez la grille incertaine avec l’[itération de la valeur](gateway/mdp-value-iteration-service.ipynb), puis avec l’[itération de la politique](gateway/mdp-policy-iteration-service.ipynb). La première améliore les valeurs avant de choisir une direction, la seconde évalue une conduite fixée avant de la modifier. Pour comparer les résultats, lisez `converged` et la tolérance d’évaluation. Un appel de service peut avoir réussi alors que le calcul a atteint son plafond d’itérations.
+
+Les implémentations de [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) et de [GRPO](RL-06e-GRPO-Depuis-Zero-Python.ipynb) mettent au premier plan la référence utilisée pour juger une action. Le [comparatif à graines appariées](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) sur CartPole donne l’avantage à PPO lorsque le signal est distribué au fil de l’épisode. Le classement s’inverse dans le protocole à récompense différée. Avant de transposer ce résultat aux modèles de langage, refaites le schéma temporel du signal. Que sait l’agent à chaque pas et avec quelles autres trajectoires compare-t-il la sienne ?
 
 ## Contenu détaillé du parcours principal
 
@@ -245,7 +257,7 @@ Le carnet s'arrête sur le terrain stationnaire, et le dit : ses bras largement 
 |---------|---------|
 | L'étage réel | SAC de Stable-Baselines3 sur `Pendulum-v1`, le même environnement que le jouet `RL-06d`, trois graines |
 | Protocole déclaré | 12 000 pas d'environnement, évaluation tous les 4 000 pas, politique déterministe sur 10 épisodes — l'évaluation n'est pas celle du jouet, qui lit la moyenne des derniers épisodes d'entraînement en politique stochastique |
-| Ce que la comparaison établit | 336 646 paramètres appris contre 13 636 pour le jouet, 230.1 s de temps mural au maximum par graine, 18.39 s / 1000 pas |
+| Ce que la comparaison établit | 201 988 paramètres appris contre 13 636 pour le jouet, 236.7 s de temps mural au maximum par graine, 17.06 s / 1000 pas |
 | Ce qu'elle n'établit pas | Le coût pour atteindre un niveau : les seuils sont franchis dès le premier point d'évaluation, la mesure est impossible et le carnet le dit. Le reward final ne sépare pas les deux étages |
 | Exercices | Température fixe contre température apprise, environnements vectorisés, récompense parcimonieuse avec `HerReplayBuffer` |
 | Ponts | `RL-02` (wrappers, callbacks), `RL-03` (HER), `RL-01` (premiers pas SB3), `RLPT-02`, `RL-15` |
@@ -293,12 +305,12 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | Potential-based shaping | Théorème Ng et al. 1999, $F(s,s') = \gamma\Phi(s') - \Phi(s)$, politique invariante |
 | Heuristic shaping | Bonus naïf pour se rapprocher du but, sans garantie théorique |
 | Curriculum learning | Phases de difficulté croissante, start de plus en plus éloigné |
-| Comparaison | Vitesse de convergence (potential : ep 50, curriculum : ep 122, baseline : ep 190) |
+| Comparaison | Vitesse de convergence, en épisodes (shaping : 50, baseline : 190, curriculum : 576) et en pas d'environnement (shaping : ~850, curriculum : ~11 050, baseline : ~11 400) |
 | Pont RLHF | Reward model appris, contrainte KL, DPO, inverse RL |
 | Exercices | Ablation potentiels, phases curriculum, biais du shaping naïf |
 
 <p align="center"><img src="assets/readme/rl10-reward-shaping.png" width="640" alt="Reward shaping : vitesse d'apprentissage comparée sur quatre variantes — baseline (récompense sparse), potential-based shaping (Ng 1999), shaping heuristique et curriculum learning. Return en moyenne mobile 50 par épisode, seuil de convergence à -30 en pointillés."></p>
-<p align="center"><em>Sortie d'exécution du notebook 10 — potential-based et heuristique atteignent le seuil MA-50 ≥ -30 dès l'épisode 50, le curriculum à l'épisode 122, la baseline à l'épisode 190 (cellule Comparaison du notebook) ; les quatre courbes rejoignent ensuite le même plateau (~-15).</em></p>
+<p align="center"><em>Sortie d'exécution du notebook 10 — potential-based et heuristique atteignent le seuil MA-50 ≥ -30 dès l'épisode 50, la baseline à l'épisode 190, le curriculum à l'épisode 576 (cellule Comparaison du notebook) ; les quatre courbes rejoignent ensuite le même plateau (~-15). Les épisodes du curriculum sont plus courts : compté en pas d'environnement, il consomme à peu près autant d'expérience que la baseline.</em></p>
 
 ### Notebook 11 - POMDP : Partial Observability et Belief Tracking
 
@@ -312,8 +324,8 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | Comparaison | 5 seeds, impact de la précision d'observation, pont DRQN/PPO+LSTM |
 | Exercices | Impact précision, nombre optimal d'écoutes, Tiger 3 portes |
 
-<p align="center"><img src="assets/readme/rl11-pomdp.png" width="640" alt="POMDP Tiger Problem : diagramme en barres comparant la récompense moyenne de six méthodes sur 5 seeds, avec barres d'erreur — Random (-46.0), Open immédiat (-6.2), Listen x1 (-7.8), Listen x2 (-8.3), Q-MDP (-11.8), Belief Q (-8.0)."></p>
-<p align="center"><em>Sortie d'exécution du notebook 11 — récompense moyenne par méthode sur le Tiger Problem (5 seeds) : agir au hasard est catastrophique (-46.0), toutes les politiques informées — ouverture immédiate, écoutes fixes, Q-MDP, Q-Learning sur croyance discrétisée — se tiennent entre -6.2 et -11.8.</em></p>
+<p align="center"><img src="assets/readme/rl11-pomdp.png" width="640" alt="POMDP Tiger Problem : diagramme en barres comparant la récompense moyenne de six méthodes sur 5 seeds, avec barres d'erreur — Random (-45.1), Open immédiat (-45.6), Listen x1 (-7.7), Listen x2 (-8.0), Q-MDP (-11.7), Belief Q (-10.6)."></p>
+<p align="center"><em>Sortie d'exécution du notebook 11 — récompense moyenne par méthode sur le Tiger Problem (5 seeds) : ouvrir sans écouter coûte aussi cher qu'agir au hasard (-45.6 et -45.1) ; les politiques qui écoutent — écoutes fixes, Q-MDP, Q-Learning sur croyance discrétisée — se tiennent entre -7.7 et -11.7. Q-MDP et Belief Q sont mesurés ici pendant l'apprentissage, avec 10 % d'actions au hasard ; rejoués sans exploration, ils passent en moyenne devant l'écoute fixe (section 6 du notebook).</em></p>
 
 ### Notebook 12 - RL distributionnel : C51 (Categorical DQN)
 
@@ -327,8 +339,8 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | C51 vs DQN | Tableau comparatif, lignée QR-DQN / IQN / Rainbow |
 | Exercices | QR-DQN (quantile regression), sensibilité du support, politique sensible au risque (CVaR) |
 
-<p align="center"><img src="assets/readme/rl12-distributional.png" width="640" alt="C51 sur CartPole-v1 : courbe d'apprentissage — retour par épisode (bleu clair), moyenne glissante sur 20 épisodes (rouge, culminant vers ~160), baseline aléatoire (~20) en pointillés, sur environ 300 épisodes."></p>
-<p align="center"><em>Sortie d'exécution du notebook 12 — l'agent C51 (Categorical DQN, 51 atomes) dépasse nettement la baseline aléatoire sur CartPole-v1 : la moyenne glissante monte jusqu'à ~160 sur cet entraînement court (~300 épisodes), sans atteindre le plafond de 500 de l'environnement.</em></p>
+<p align="center"><img src="assets/readme/rl12-distributional.png" width="640" alt="C51 sur CartPole-v1 : courbe d'apprentissage — retour par épisode (bleu clair), moyenne glissante sur 20 épisodes (rouge, culminant vers ~130), baseline aléatoire (~20) en pointillés, sur environ 300 épisodes."></p>
+<p align="center"><em>Sortie d'exécution du notebook 12 — l'agent C51 (Categorical DQN, 51 atomes) dépasse nettement la baseline aléatoire sur CartPole-v1 : la moyenne glissante monte jusqu'à ~130 vers l'épisode 220 sur cet entraînement court (~300 épisodes), puis redescend vers ~80, loin du plafond de 500 de l'environnement.</em></p>
 
 ### Notebook 13 - Exploration par curiosité : Random Network Distillation (RND)
 
@@ -397,6 +409,27 @@ L'installation détaillée, avec les versions épinglées, vit dans [`requiremen
 Chaque carnet se termine sur des exercices à compléter dans les cellules prévues : la correction n'est pas fournie, mais le carnet s'exécute de bout en bout même quand les exercices ne sont pas faits, et la sortie attendue de chaque cellule est visible dans la version committée. Les exercices demandent en général de modifier un hyperparamètre ou une fonction de récompense, puis de relire les courbes — l'objectif est de faire bouger une mesure, pas de recopier une réponse.
 
 Dans `RL-15`, les exercices prolongent le comparatif multi-graines : ils invitent à examiner l'avantage relatif au groupe, le choix du nombre de graines et l'effet de la taille du groupe.
+
+### De la récompense donnée à la préférence apprise
+
+Une personne choisit entre deux réponses au même problème. Le [modèle de Bradley et Terry](PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb) traduit ces comparaisons en différences de scores. En optimisant le score appris, on donne au générateur la possibilité de produire des réponses fort différentes de celles qui ont servi aux comparaisons. [Le détournement de la récompense](PostTraining/RLPT-03-Reward-Hacking-Python.ipynb) s’étudie alors en conservant une mesure indépendante de la réussite.
+
+Le [face-à-face entre DPO et GRPO](PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb) permet de suivre le rôle des données. D’un côté, on ajuste le modèle à partir de préférences déjà constituées. De l’autre, la politique courante produit de nouvelles propositions à évaluer. Ici, les préférences sont générées et l’épreuve porte sur de petites soustractions. Un succès supplémentaire change le taux de réussite de 1/48. Gardez cette résolution à l’esprit en comparant les scores. La [série de post-entraînement](../../GenAI/PostTraining/README.md) reprend les choix de données, de modèle et d’évaluateur à l’échelle d’une application générative.
+
+### Choisir une seconde expérience à partir d’un échec
+
+Une politique a réussi pendant l’entraînement et se comporte mal quand on lui rend la main. Le diagnostic dépend de ce qui a changé entre les deux situations. La suite du parcours permet d’isoler des causes différentes.
+
+| Observation | Ce qu'on y apprend | Expérience à reprendre |
+|---|---|---|
+| Le chemin emprunté hier est bloqué aujourd’hui. | Un modèle appris peut continuer à proposer des transitions devenues impossibles. | [Dyna-Q](RL-08-Dyna-Q-Planification-Python.ipynb) sur le labyrinthe qui change, en distinguant les pas réels des pas rejoués dans le modèle. |
+| Le journal ne contient aucune trace de l’action préférée par le nouvel agent. | L’estimation de cette action repose sur une extrapolation. | [Apprentissage hors ligne](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb), de l’imitation à la restriction aux actions représentées dans les données. |
+| Deux situations donnent la même observation et appellent des actions différentes. | L’historique des observations peut servir à maintenir une distribution sur les états possibles. | [Le problème du tigre](RL-11-POMDP-Croyances-Python.ipynb) et la [décision en information partielle](../../Probas/DecisionTheory/README.md). |
+| L’agent atteint un score élevé en négligeant la tâche. | Il faut distinguer l’aide donnée pendant l’apprentissage, la consigne évaluée et l’intégrité du signal. | [Façonnage de la récompense](RL-10-Reward-Shaping-Curriculum-Python.ipynb), puis [étude du mécanisme de récompense](RL-17-Reward-Tampering-Python.ipynb). |
+| Un réglage physique suffit à faire chuter le score. | On peut apprendre sur un ensemble de paramètres et réserver une plage à l’évaluation. | [Randomisation du domaine](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) dans CartPole. Le transfert est étudié entre simulations. |
+| La stratégie échoue contre un partenaire inédit. | S’entraîner contre soi-même donne accès à une population particulière d’adversaires. | [Auto-jeu et recherche arborescente](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) sur un Puissance 4 réduit, puis [apprentissage multi-agent](../../GameTheory/GameTheory-17-MultiAgent-RL/README.md). |
+
+Le [bilan du post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) reprend les résultats déjà produits. Commencez par le seuil où l’optimisation de la récompense s’écarte de la tâche. Retrouvez les exemples, les préférences et la mesure qui ont permis de le situer. Ouvrez ensuite [les expériences de GenAI](../../GenAI/PostTraining/README.md) si vous voulez étudier la tenue d’un résultat avec d’autres modèles, d’autres volumes de données et plusieurs graines. Cette progression explique le partage du cours. Les carnets RLPT étudient les mécanismes de décision au sein de ML. Les carnets PT les éprouvent sur des campagnes d’adaptation de modèles de langage.
 
 ## Reward model Bradley–Terry : Python et C#
 
@@ -615,9 +648,9 @@ Les trajectoires et retours mesurés diffèrent entre langages, car NumPy et .NE
 
 [RL-05 en Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) a maintenant un [jumeau C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb). Les deux carnets suivent le même plan — MDP, itération de valeur, itération de politique, Q-Learning tabulaire, CliffWalking, SARSA, Expected SARSA, n-step TD — mais le port C# **reconstruit FrozenLake et CliffWalking à la main**, sans Gymnasium et sans NuGet : il n'invoque que la BCL .NET.
 
-La reconstruction est fidèle sur un point mesurable : sur FrozenLake glissant à $\gamma = 0{,}99$, le carnet C# obtient $V^*(\text{départ}) = 0{,}542$, la même valeur que rend une itération de valeur sur la dynamique de `FrozenLake-v1` 4x4 `is_slippery=True`. Les deux implémentations partagent ensuite le même protocole sur CliffWalking (10 000 épisodes, $\alpha = 0{,}1$, $\gamma = 0{,}99$, $\varepsilon$ de $1{,}0$ à $0{,}01$, quatre graines) et les mêmes retours gloutons : Q-Learning $-13{,}0$, Expected SARSA $-15{,}0$, SARSA $-17{,}0$.
+La reconstruction est fidèle sur un point mesurable : sur FrozenLake glissant à $\gamma = 0{,}99$, le carnet C# obtient $V^*(\text{départ}) = 0{,}542$, la même valeur que rend une itération de valeur sur la dynamique de `FrozenLake-v1` 4x4 `is_slippery=True`. Les deux implémentations partagent ensuite le même protocole sur CliffWalking (10 000 épisodes, $\alpha = 0{,}1$, $\gamma = 0{,}99$, $\varepsilon$ de $1{,}0$ à $0{,}01$, quatre graines) et les mêmes retours gloutons : Q-Learning $-13{,}0$, Expected SARSA $-17{,}0$, SARSA $-17{,}0$.
 
-L'ablation n-step, elle, **diverge** entre les deux carnets, et le carnet C# nomme la divergence au lieu de la lisser : le `n_step_sarsa` du carnet Python amorce sur `argmax(Q[s'])`, donc il calcule ce que le port C# appelle « n-step Q ». Le port C# implémente les **deux** variantes derrière un même drapeau, ce qui donne deux contrôles exacts — à $n = 1$, l'amorçage sur l'action jouée reproduit SARSA ($-17{,}0$) et l'amorçage glouton reproduit Q-Learning ($-13{,}0$). L'écart résiduel du carnet Python (écart-type $0{,}87$ et une graine à $-19$ sur $n = 5$) n'est pas reproduit par la mesure C#, et **cette mesure n'établit pas la cause** de cet écart.
+L'ablation n-step se lit de la même façon dans les deux carnets pour la variante qui amorce sur l'action jouée : à $n = 1$, elle reproduit SARSA ($-17{,}0$), et sa dispersion entre graines apparaît à $n = 3$ et $n = 5$. Le port C# ajoute la variante qui amorce sur la meilleure action, qui reproduit Q-Learning ($-13{,}0$) à $n = 1$. Les valeurs graine par graine diffèrent d'un langage à l'autre : les générateurs aléatoires ne sont pas les mêmes.
 
 Les sept exercices du port C# restent volontairement non résolus — contrairement à ceux du carnet Python, dont deux squelettes livrent la solution.
 

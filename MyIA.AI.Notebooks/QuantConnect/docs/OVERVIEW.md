@@ -86,7 +86,7 @@ Forex                  -0.32   -0.32   1    ▏
 
 ```
 2025-02  ████ Début QuantConnect — 1er backtest (EMA-Cross-Crypto)
-2025-03  ██████ ECE 2025 cours QC — 15 strategies, 27 notebooks Python
+2025-03  ██████ ECE 2025 cours QC — 15 strategies, notebooks Python
 2025-05  ████████████ EPITA-IS + ESGF — expansion à 95+ projets
 2025-06  ████████ Hands-On AI Trading — 22 strategies ML (Ch06)
 2025-08  ██████████ Algorithm Framework — composites TrendWeather
@@ -95,7 +95,7 @@ Forex                  -0.32   -0.32   1    ▏
 2026-01  ████████████████ L4 Decision Transformer — seul BEATS du ladder (panel @10bps)
 2026-02  ████ QC Cloud MCP — automatisation backtests via API
 2026-03  ████████████████████████ Catalogue 116 projets — README + docs
-2026-04  ████████████████████████████████ SymbolicAI PROD — 116 notebooks
+2026-04  ████████████████████████████████ SymbolicAI PROD
 2026-05  ████ L6 Dual-Head DT — sweep 104 combos en cours
 ```
 
@@ -114,7 +114,7 @@ QuantConnect/
 │       ├── main.py / Main.cs    # Algorithme QC Cloud
 │       ├── research.ipynb       # Recherche locale
 │       └── quantbook.ipynb      # QuantBook QC Cloud
-├── Python/                      # 51 notebooks pédagogiques (8 phases)
+├── Python/                      # notebooks pédagogiques (8 phases)
 ├── datasets/                    # Panier anti-bias (gitignored)
 ├── ML-Training-Pipeline/        # Scripts training GPU
 ├── shared/                      # Utilitaires partagés

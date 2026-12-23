@@ -23,6 +23,13 @@ The comma category is also the natural setting where adjunctions live (see
 constructions are expressed as initial/terminal objects of a comma
 category.
 
+For intuition about universal objects, see Senia Sheydvasser, “Thinking
+Categorically”: https://derangedmathematician.substack.com/p/thinking-categorically
+The article introduces initial and terminal objects; here they apply to a
+category whose objects are themselves structured arrows. For a discussion of
+composition as a modelling tool, see “Is Category Theory Practical?”:
+https://derangedmathematician.substack.com/p/is-category-theory-practical
+
 Mathlib 4 formalizes comma categories in `Mathlib.CategoryTheory.Comma`:
   - `structure Comma (L : A ⥤ T) (R : B ⥤ T)` — the comma category
   - `CommaMorphism` — the morphisms (commutative squares)

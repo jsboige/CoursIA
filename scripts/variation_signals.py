@@ -411,7 +411,9 @@ GENRE_ALIASES = {
     # of 2026-08-29: declared LIGHT, canonicalised to an off-list word, so
     # it consumed NO light budget). Bare `notebook` is deliberately NOT
     # aliased: notebook-python/dotnet/lean all exist and guessing between
-    # them would launder a mis-tag -- it stays GENRE-UNKNOWN.
+    # them would launder a mis-tag -- it stays GENRE-UNKNOWN. Meme raison pour
+    # `rust` nu depuis que `notebook-rust` est canonique (Q46) : un mot nu ne
+    # dit pas si le travail est un carnet ou un outil.
     "documentation": "docs",
     "prose": "docs",
     # #13585 (reserve ai-01) -- `docs-lean` : both segments are valid genres,

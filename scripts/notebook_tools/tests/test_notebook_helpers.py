@@ -759,6 +759,146 @@ class TestNotebookExecutorDetectKernel:
         assert ex.detect_kernel(p) == ".net-csharp"
 
 
+def _fake_installed(monkeypatch, *names):
+    """Simule la liste des noyaux Jupyter installes sur la machine."""
+    from jupyter_client.kernelspec import KernelSpecManager
+    monkeypatch.setattr(
+        KernelSpecManager, "find_kernel_specs",
+        lambda self: {name: f"/kernels/{name}" for name in names},
+    )
+
+
+@pytest.fixture(autouse=True)
+def _no_installed_kernel(monkeypatch):
+    """Par defaut aucun noyau installe : la detection ne depend pas du poste."""
+    _fake_installed(monkeypatch)
+
+
+class TestNotebookExecutorDetectKernelInstalled:
+    """Noyau declare s'il est connu ou installe, sinon noyau du langage."""
+
+    def _detect(self, tmp_path, name, language):
+        meta = {"kernelspec": {"name": name, "language": language}}
+        p = _write_nb([_code_cell("x")], tmp_path, metadata=meta)
+        return NotebookExecutor().detect_kernel(p)
+
+    def test_rust_from_kernelspec(self, tmp_path):
+        assert self._detect(tmp_path, "rust", "rust") == "rust"
+
+    def test_rust_from_language(self, tmp_path):
+        assert self._detect(tmp_path, "evcxr-essai", "Rust") == "rust"
+
+    @pytest.mark.parametrize("name", ["gametheory-wsl", "python3-wsl", "pyphi"])
+    def test_installed_series_kernel_is_kept(self, tmp_path, monkeypatch, name):
+        _fake_installed(monkeypatch, "python3", name)
+        assert self._detect(tmp_path, name, "python") == name
+
+    def test_installed_name_keeps_declared_case(self, tmp_path, monkeypatch):
+        _fake_installed(monkeypatch, "coursia-ml-training")
+        assert self._detect(
+            tmp_path, "CoursIA-ML-Training", "python") == "CoursIA-ML-Training"
+
+    def test_installed_lean_series_kernel_is_kept(self, tmp_path, monkeypatch):
+        _fake_installed(monkeypatch, "lean4-wsl", "lean4-wsl-linear")
+        assert self._detect(
+            tmp_path, "lean4-wsl-linear", "lean4") == "lean4-wsl-linear"
+
+    def test_absent_series_kernel_falls_back_to_language(
+            self, tmp_path, monkeypatch):
+        _fake_installed(monkeypatch, "python3")
+        assert self._detect(tmp_path, "gametheory-wsl", "python") == "python3"
+
+    def test_lean_falls_back_to_lean4_wsl(self, tmp_path, monkeypatch):
+        _fake_installed(monkeypatch, "python3", "lean4-wsl")
+        assert self._detect(
+            tmp_path, "lean4-wsl-conway", "lean4") == "lean4-wsl"
+
+    def test_lean_prefers_lean4_when_installed(self, tmp_path, monkeypatch):
+        _fake_installed(monkeypatch, "lean4", "lean4-wsl")
+        assert self._detect(tmp_path, "lean4-wsl-perc", "lean4") == "lean4"
+
+    def test_lean_without_any_lean_kernel(self, tmp_path):
+        assert self._detect(tmp_path, "lean4-wsl-perc", "lean4") == "lean4"
+
+    def test_table_wins_over_installed(self, tmp_path, monkeypatch):
+        _fake_installed(monkeypatch, "python", "lean4-wsl")
+        assert self._detect(tmp_path, "python", "python") == "python3"
+        assert self._detect(tmp_path, "lean4", "lean4") == "lean4"
+
+    def test_unreadable_kernel_list(self, tmp_path, monkeypatch):
+        from jupyter_client.kernelspec import KernelSpecManager
+
+        def _boom(self):
+            raise OSError("liste illisible")
+
+        monkeypatch.setattr(KernelSpecManager, "find_kernel_specs", _boom)
+        assert self._detect(tmp_path, "evcxr-essai", "rust") == "rust"
+
+    def test_jupyter_client_missing(self, tmp_path, monkeypatch):
+        monkeypatch.setitem(sys.modules, "jupyter_client.kernelspec", None)
+        assert self._detect(tmp_path, "evcxr-essai", "rust") == "rust"
+
+
+class TestNotebookExecutorKernelLaunch:
+    """Changement de dossier et parametres selon le noyau lance."""
+
+    def _sent_code(self, tmp_path, monkeypatch, kernel, language, by_cell):
+        """Code envoye au noyau simule par l'un des deux chemins cell-by-cell."""
+        import jupyter_client
+
+        km = MagicMock()
+        km.kernel_spec.language = language
+        kc = km.client.return_value
+        kc.get_iopub_msg.return_value = {
+            "msg_type": "status", "content": {"execution_state": "idle"}}
+        monkeypatch.setattr(jupyter_client, "KernelManager", lambda **kwargs: km)
+        p = _write_nb([_code_cell("x = 1")], tmp_path)
+        executor = NotebookExecutor()
+        if by_cell:
+            executor.execute_notebook_cell_by_cell(p, kernel_name=kernel)
+        else:
+            executor.execute_cell(p, 0, kernel_name=kernel)
+        return [c.args[0] for c in kc.execute.call_args_list]
+
+    @pytest.mark.parametrize("by_cell", [False, True])
+    def test_chdir_for_series_python_kernel(
+            self, tmp_path, monkeypatch, by_cell):
+        sent = self._sent_code(
+            tmp_path, monkeypatch, "gametheory-wsl", "python", by_cell)
+        assert sent[0].startswith("import os; os.chdir(")
+        assert sent[1:] == ["x = 1"]
+
+    @pytest.mark.parametrize("by_cell", [False, True])
+    def test_no_chdir_for_rust_kernel(self, tmp_path, monkeypatch, by_cell):
+        sent = self._sent_code(tmp_path, monkeypatch, "rust", "rust", by_cell)
+        assert sent == ["x = 1"]
+
+    def _papermill_cmd(self, tmp_path, monkeypatch, kernel, verbose=False):
+        import subprocess
+
+        calls = []
+
+        def _run(cmd, **kwargs):
+            calls.append(cmd)
+            return MagicMock(returncode=1, stderr="stop")
+
+        monkeypatch.setattr(subprocess, "run", _run)
+        p = _write_nb([_code_cell("x")], tmp_path)
+        NotebookExecutor(verbose=verbose).execute_with_papermill(
+            p, parameters={"BATCH_MODE": "true"}, kernel_name=kernel)
+        return calls[0]
+
+    def test_no_parameters_for_rust(self, tmp_path, monkeypatch, capsys):
+        cmd = self._papermill_cmd(tmp_path, monkeypatch, "rust", verbose=True)
+        assert "-p" not in cmd
+        assert "Parameters not injected for kernel rust: BATCH_MODE" in (
+            capsys.readouterr().out)
+
+    def test_parameters_kept_for_python(self, tmp_path, monkeypatch):
+        cmd = self._papermill_cmd(tmp_path, monkeypatch, "python3")
+        assert cmd[-3:] == ["-p", "BATCH_MODE", "true"]
+
+
 # ===========================================================================
 # Mutation tests — Round 2: killing mutants in notebook_helpers.py
 # ===========================================================================
