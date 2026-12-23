@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 87deb41353e38a1792fc4faf6b788c68752de3e0
+csharp_sha: a9f7a289c05815585e24b9733b45da0dccf61280
+content_python_sha: 87ec9bc7ba1f6048453a170f9e5afec80921fd25d8252c586c3eb7640a4dbc67
+content_csharp_sha: d7419e4876a7ded81f4333471b6a3aeac3846e2afa28e5218f653b715586bdab
+rust_sha: af4da79848c1bf051f7bfadbf7bf4269dbd2dc2b
+content_rust_sha: f9bbd95fecb1115d2079b21f8e81c4164d1f448d296bd98a553bfe03d725c2f5
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Probas-01-CLT-Theoreme-Central-Limite-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb
+  (libellé « Suivant : version Rust », cellules 0) ; comparée exactement au blob attesté
+  89a18d5966cd / contenu 5c52841c6d5a (attestation scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite/0012-2026-12-19-myia-po-2026-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
