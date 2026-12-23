@@ -20,10 +20,10 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Étape | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Tour de la plateforme](00-Tour-Plateforme/README.md) | À quoi sert Open WebUI et comment on s'en sert, section par section : la connexion et la première vue, le chat avec ses modèles, son affichage en flux et ses pièces jointes, l'espace de travail où l'on crée des assistants, des prompts, des outils et des bases de connaissances, les canaux, les notes et les réglages, puis l'administration et le multi-tenant. Des exercices de manipulation jalonnent le parcours. | Toute personne qui découvre la plateforme ; la dernière section suppose un compte administrateur | [Architecture — administration et multi-tenant](00-Tour-Plateforme/architecture.md) |
-| 2 | [Tests de bout en bout avec Playwright](Playwright-OWUI/README.md) | Tester cette même plateforme : choisir des sélecteurs robustes, réutiliser une session authentifiée, attendre et vérifier une réponse générée, écrire des tests conditionnels pour des fonctions que l'instance n'a pas toujours, tester l'API sans navigateur et l'isolation entre instances, puis trancher pour ou contre une mise en production. | Étudiant, développeur, testeur | [Carnet chapeau de la mission](Playwright-OWUI/00-Parcours-QA-OWUI.ipynb) |
+| 1 | [Tour de la plateforme](00-Tour-Plateforme/README.md) | À quoi sert Open WebUI et comment on s'en sert, section par section : la connexion et la première vue, le chat avec ses modèles, son affichage en flux et ses pièces jointes, l'espace de travail où l'on crée des assistants, des prompts, des outils et des bases de connaissances, les canaux, les notes et les réglages, puis l'administration et le multi-tenant. Des exercices de manipulation jalonnent le parcours. | Toute personne qui découvre la plateforme ; l’administration s’étudie sur schéma, sans compte administrateur | [Architecture — administration et multi-tenant](00-Tour-Plateforme/architecture.md) |
+| 2 | [Tests de bout en bout avec Playwright](Playwright-OWUI/README.md) | Tester cette même plateforme : choisir des sélecteurs robustes, réutiliser une session authentifiée, attendre et vérifier une réponse générée, écrire des tests conditionnels pour des fonctions que l'instance n'a pas toujours, interroger l’API sans interaction avec l’interface et examiner l’isolation entre instances, puis trancher pour ou contre une mise en production. | Étudiant, développeur, testeur | [Carnet chapeau de la mission](Playwright-OWUI/00-Parcours-QA-OWUI.ipynb) |
 
-Les deux étapes se répondent : le tour montre comment se servir d'une fonction, la série de tests vérifie qu'elle marche.
+Les deux étapes se répondent : le tour montre comment se servir d’une fonction, puis la série de tests montre comment vérifier certains de ses comportements. Une réussite ne vaut que pour les assertions réellement exécutées.
 
 ## Approfondissements
 
@@ -42,6 +42,18 @@ Prérequis en plus : pour régénérer les captures, Node.js, une instance et un
 La série de tests s'accompagne de guides qui se lisent pour eux-mêmes. Le [guide de triage](Playwright-OWUI/TRIAGE-INFRA-VS-TEST.md) apprend à distinguer, devant un test qui échoue, une régression de l'application, une dérive du test et une panne d'infrastructure. Les notes de version — [v0.9.1](Playwright-OWUI/WHATS-NEW-v0.9.1.md), [v0.10](Playwright-OWUI/WHATS-NEW-v0.10.md), [v0.11](Playwright-OWUI/WHATS-NEW-v0.11.md) — disent pour chaque montée ce qui ne change pas, ce qui casse une suite de tests, et ce qu'on peut tester de nouveau.
 
 Prérequis en plus : aucun pour ces lectures.
+
+### Du geste utilisateur à la preuve dans le rapport
+
+| Geste du tour | Où lire le scénario | Ce que le résultat permet de conclure |
+|---|---|---|
+| Choisir un modèle et retrouver sa session | [01 · Prise en main](Playwright-OWUI/01-decouverte/README.md) et [02 · Navigation et authentification](Playwright-OWUI/02-navigation-authentification/README.md) | Vérifier le compte utilisé et distinguer l’accès au sélecteur de la disponibilité du modèle voulu. |
+| Lire une réponse en flux | [03 · Conversation](Playwright-OWUI/03-chat-streaming/README.md) et [fonctions de lecture](Playwright-OWUI/helpers/chat.ts) | Distinguer l’apparition du premier texte de la fin de la génération. Ni l’une ni l’autre ne prouve que le passage cité est consultable. |
+| Interroger une base de connaissances | [04 · Documents, outils et canaux](Playwright-OWUI/04-rag-tools-avances/04-rag-tools.spec.ts) | Si une base est disponible, le scénario vérifie que la réponse dépasse 50 caractères, pas que la citation justifie la réponse. |
+| Comparer deux instances | [05 · Comparaison par API](Playwright-OWUI/05-multi-tenant-ci/05-api-multi-tenant.spec.ts) | Le scénario exige deux listes de modèles non vides. Le résultat du contrôle d’accès entre instances est journalisé, pas évalué par une assertion : le scénario vert ne prouve pas l’isolation. |
+| Retrouver un souvenir ou un dossier | [06 · Mémoire et dossiers d’équipe](Playwright-OWUI/06-nouveautes-v0.10/README.md) | Distinguer la persistance d’un contenu du droit de l’ouvrir depuis un autre compte. |
+
+**Exercice sur les citations.** Préparez deux fiches fictives pour une sortie en mer : l’une indique « mardi », l’autre le matériel à emporter, et aucune ne donne l’heure. Demandez le jour, puis l’heure, en exigeant une source. Dans le premier cas, ouvrez la fiche et retrouvez le passage exact ; dans le second, vérifiez que le tuteur signale l’information manquante plutôt que d’inventer une heure. Dans les deux cas, une réponse de plus de 50 caractères peut satisfaire l’assertion du module 04 sans satisfaire le contrôle de citation. Dans le [projet de certification](Playwright-OWUI/00-Parcours-QA-OWUI.md), notez séparément ce qui a été vérifié, ce qui a été ignoré et ce qui reste à tester avant une décision de déploiement.
 
 ## Sous-séries
 
