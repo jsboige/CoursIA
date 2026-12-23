@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "MyIA.AI.Notebooks" / "Search" / "Part3-Cas-p
 from tuning_harness import (  # noqa: E402
     BenchResult,
     bench,
+    best_trace_of,
     best_value_of,
     compare,
     render_table,
@@ -61,6 +62,19 @@ def _study_scalar_values():
 
 
 class TestBestValueOf:
+    def test_best_trace_is_cumulative_maximum(self):
+        study = FakeStudy(
+            [FakeTrial([-700.0]), FakeTrial([-655.5]), FakeTrial([-680.2])]
+        )
+        assert best_trace_of(study) == (-700.0, -655.5, -655.5)
+
+    def test_best_trace_skips_failed_trials(self):
+        study = FakeStudy([FakeTrial(None), FakeTrial([-655.5]), FakeTrial(None)])
+        assert best_trace_of(study) == (-655.5,)
+
+    def test_empty_study_has_empty_best_trace(self):
+        assert best_trace_of(FakeStudy([])) == ()
+
     def test_list_valued_trials_optuna_shape(self):
         assert best_value_of(_study_list_values()) == -655.5
 
@@ -116,6 +130,7 @@ class TestBench:
         assert result.seed == 7
         assert result.n_trials == 2000
         assert result.best_value == -655.5
+        assert result.best_trace == (-700.0, -655.5, -655.5)
 
     def test_optimize_receives_objective_and_n_trials(self):
         study = _study_scalar_values()

@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA-2
+python_sha: b9aa25b9df6afcb65226f325fefffd8a4302f7ce
+csharp_sha: 09c5fe76b603558793b75c52374dcc829d87cf8c
+content_python_sha: 35839cf883aaa5ce0b8abd47553a437a587843511ac7e043a17df189519a1e85
+content_csharp_sha: ebc71d5958dbb4ec87e84facc10f5e475d4c0c768cc2c759c6f8b64f8b05fcea
+reason: 'Manual visual review after the fresh execution: both Python panels and all
+  bars are visible without the legend obscuring content; the registered C# twin has
+  no corresponding chart.'
+audit_kind: manual

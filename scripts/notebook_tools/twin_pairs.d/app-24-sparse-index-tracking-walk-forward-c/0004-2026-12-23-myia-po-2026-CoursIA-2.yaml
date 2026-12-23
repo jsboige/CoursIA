@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA-2
+python_sha: 3ae4c8c2e0632f0c4f5cfa58ac2f5bbe391fe965
+csharp_sha: 867b32a3de12335d2bc6663e28a9239ae332b52a
+content_python_sha: 83bc4fe23659cbda6a59b7fabf49c74bec3a1ba7f66d95ae9ba87e76a2277fdc
+content_csharp_sha: f0b06e48a7540f5b9b5bdbb66be2d3cc77c06dc8b8ca387321880b88de54bca4
+reason: 'Manual visual review after the fresh execution: the Python walk-forward figure
+  is legible; the registered C# twin reports its results as tables rather than a corresponding
+  plot.'
+audit_kind: manual
