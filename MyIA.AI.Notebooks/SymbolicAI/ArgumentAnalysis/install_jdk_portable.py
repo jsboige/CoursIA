@@ -12,6 +12,7 @@ import zipfile
 import urllib.request
 import logging
 import sys
+import sysconfig
 
 # Configuration JDK
 JDK_VERSION = "17.0.11"
@@ -24,6 +25,23 @@ JDK_URLS = {
     "Linux": f"https://cdn.azul.com/zulu/bin/{JDK_BUILD}-linux_x64.tar.gz",
     "Darwin": f"https://cdn.azul.com/zulu/bin/{JDK_BUILD}-macosx_x64.tar.gz"
 }
+
+def jdk_url(system: str) -> str:
+    """Rend l'archive du système, à l'architecture de l'interpréteur courant.
+
+    JPype charge la JVM dans le processus Python : le JDK doit avoir la même
+    architecture que Python. Celle de la machine peut différer (Python x64
+    émulé sur Windows ARM, ou sous Rosetta), d'où `sysconfig.get_platform()`.
+    """
+    arch = sysconfig.get_platform().rsplit("-", 1)[-1].lower()
+    if arch == "universal2":
+        # macOS : un binaire double ; la tranche active est celle que voit le processus.
+        arch = platform.machine().lower()
+    url = JDK_URLS[system]
+    if arch in ("arm64", "aarch64"):
+        url = url.replace("_x64", "_aarch64")
+    return url
+
 
 def setup_logging():
     """Configure le logging pour le script."""
@@ -88,12 +106,12 @@ def download_and_install_portable_jdk() -> pathlib.Path:
         logger.error(f"❌ Plateforme '{system}' non supportée pour JDK portable")
         return None
     
-    jdk_url = JDK_URLS[system]
+    archive_url = jdk_url(system)
     archive_name = f"jdk-portable.{('zip' if system == 'Windows' else 'tar.gz')}"
     archive_path = pathlib.Path(archive_name)
     
     try:
-        logger.info(f"📥 Téléchargement JDK {JDK_VERSION} depuis {jdk_url[:60]}...")
+        logger.info(f"📥 Téléchargement JDK {JDK_VERSION} depuis {archive_url[:60]}...")
         
         # Téléchargement avec barre de progression
         def progress_hook(block_num, block_size, total_size):
@@ -101,7 +119,7 @@ def download_and_install_portable_jdk() -> pathlib.Path:
                 percent = min(100, (block_num * block_size * 100) // total_size)
                 print(f"\r   📥 Téléchargement... {percent}%", end="", flush=True)
         
-        urllib.request.urlretrieve(jdk_url, archive_path, progress_hook)
+        urllib.request.urlretrieve(archive_url, archive_path, progress_hook)
         print()  # Nouvelle ligne après la barre de progression
         logger.info(f"✅ Téléchargement terminé: {archive_path}")
         

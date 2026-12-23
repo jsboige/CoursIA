@@ -51,7 +51,7 @@ For each valid PR:
    - Checkout PR branch locally
    - Execute the modified exercise cell(s) and all prerequisite cells
    - For Python notebooks: `python scripts/notebook_tools/notebook_helpers.py execute <path> --verbose`
-   - For .NET notebooks: use MCP cell-by-cell execution
+   - For .NET notebooks: Papermill with the `.net-csharp` kernel (`#!import` cells included) — the MCP cell-by-cell path is only for interactive debugging
    - Record execution results (pass/fail, output, errors)
    - **If cell fails to execute**: mark as PARTIAL, note the error
    - **If error is environment-only** (missing package on student machine but code is correct): accept with note
@@ -169,7 +169,7 @@ For each VALID exercise whose reservation check (Phase 1, step 5) returned OK, o
 
 | Series | Kernel | Execution Method |
 |--------|--------|-----------------|
-| Probas | .NET C# | MCP cell-by-cell |
+| Probas | .NET C# | papermill (`.net-csharp`) |
 | GameTheory | Python (WSL) | papermill or notebook_helpers |
 | ML | Mixed (.NET + Python) | Depends on notebook |
 

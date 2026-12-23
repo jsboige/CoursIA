@@ -11440,39 +11440,9 @@ Dans le notebook suivant (**SW-3-GraphOperations**), nous apprendrons a :
 ***
 
 **Navigation** :  [<< 1-Setup](SW-01-Setup-CSharp.ipynb) | [Index](README.md) | [3-GraphOperations >>](SW-03-GraphOperations-CSharp.ipynb) | [Version Python >>](SW-02-RDFBasics-Python.ipynb)",,,,,,,,e76109a3847d9a14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,cded4740e1d7,markdown,fr,0f053619497890ec,"# SW-03b-GraphOperations-Python
-
-**Navigation** : [Index](README.md) | [<< SW-3 C#](SW-03-GraphOperations-CSharp.ipynb) | [SW-4b Python >>](SW-04b-SPARQL-Python.ipynb)
-
-## Opérations sur les graphes RDF en Python avec rdflib
-
-> Ce notebook est le **twin Python** du notebook [SW-03-GraphOperations-CSharp](SW-03-GraphOperations-CSharp.ipynb) (dotNetRDF). Il manipule des **graphes RDF** au moyen de la bibliotheque **rdflib** (open-source, `rdflib.readthedocs.io`), qui implémente le modèle de données abstrait de **RDF 1.1** (Cyganiak, Wood, Lanthaler (eds.), *RDF 1.1 Concepts and Abstract Syntax*, Recommandation W3C, 25 fevrier 2014). Les formats de sérialisation couverts (Turtle, RDF/XML, N-Triples, Notation 3, JSON-LD, TriG, N-Quads) sont tous des sérialisations normalisées de ce modèle abstrait.
-
-### Duree estimee : 50 minutes
-
-A la fin de ce notebook, vous saurez :
-1. **Lire** des fichiers RDF dans différents formats (Turtle, RDF/XML, N-Triples) avec `rdflib`
-2. **Ecrire** des graphes RDF vers plusieurs formats via `g.serialize()`
-3. **Fusionner** des graphes RDF avec l'opérateur `+=` et `|` (sémantique d'ensemble)
-4. **Sélectionner** des triplets selon différents critères avec `g.triples()` et les accesseurs dedies
-5. **Manipuler** des listes RDF (créer, lire, modifier, supprimer) avec `rdflib.collection.Collection`
-
-### Prerequis
-- Python 3.10+
-- Avoir complete [SW-02b-RDFBasics-Python](SW-02b-RDFBasics-Python.ipynb)
-
-> **Note** : Ce notebook est le miroir Python de SW-3 (dotNetRDF). La comparaison API dotNetRDF vs rdflib est explicitement documentee dans la section 6.",,,,,,,,0f053619497890ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,0a93ca502e05,markdown,fr,4aa507dac2dd4520,"***
-
-## 0. Installation et Imports
-
-**rdflib** est l'equivalent Python direct de **dotNetRDF**. Elle fournit une API pythonique pour toutes les opérations RDF : parsing, serialization, sélection, listes.",,,,,,,,4aa507dac2dd4520,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,40a1f526dc0b,code,fr,948dfd69d63b0c63,"# Dependances pre-provisionnees (rdflib) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,40a1f526dc0b,code,fr,948dfd69d63b0c63,"# Dependances pre-provisionnees (rdflib) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
 ",,,,,,,,948dfd69d63b0c63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,cc0b384e4c46,markdown,fr,993ed569d2295e37,"### Interpretation
-
-L'option `-q` (quiet) reduit la verbosite de pip. Une fois installe, rdflib expose une API pythonique (tuples Python, iterateurs) pour toutes les opérations RDF.",,,,,,,,993ed569d2295e37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,a58b5323c865,code,fr,85ff78d3036c7fcc,"from rdflib import Graph, URIRef, Literal, BNode, Namespace
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a58b5323c865,code,fr,85ff78d3036c7fcc,"from rdflib import Graph, URIRef, Literal, BNode, Namespace
 from rdflib.namespace import RDF, RDFS, XSD
 from rdflib.collection import Collection
 import io
@@ -11489,24 +11459,14 @@ try:
 except ImportError:
     RDFLIB_AVAILABLE = False
     print(""rdflib non disponible. Installez avec : pip install rdflib"")",,,,,,,,85ff78d3036c7fcc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,a9cd33ef9a35,markdown,fr,70f086de4826aba5,"### Interpretation : imports
-
-| Module rdflib | Rôle | Equivalent dotNetRDF |
-|---------------|------|----------------------|
-| `Graph` | Conteneur de triplets (ensemble) | `VDS.RDF.Graph` |
-| `URIRef` / `BNode` / `Literal` | Types de noeuds | `IUriNode` / `IBlankNode` / `ILiteralNode` |
-| `RDF`, `RDFS`, `XSD` | Namespaces W3C pre-configures | `UriFactory` + `g.NamespaceMap` |
-| `Collection` | Listes RDF (`rdf:first` / `rdf:rest`) | `VDS.RDF.Extensions.GetListItems` |
-
-> Les noeuds rdflib sont **independants du graphe** (`URIRef(""..."")` est autonome), contrairement a dotNetRDF ou les noeuds sont créés via `g.CreateUriNode(...)` (lies au graphe).",,,,,,,,70f086de4826aba5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,538c3da5472e,markdown,fr,00f13ff591505e85,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,538c3da5472e,markdown,fr,00f13ff591505e85,"***
 
 ## 1. Lecture de fichiers RDF
 
 La méthode centrale de lecture est `Graph.parse()`, qui accepte un chemin de fichier, une URL, un fichier objet ou une chaîne. Formats supportes : `turtle`, `xml`, `nt`, `n3`, `json-ld`, `trig`, `nquads`. rdflib detecte automatiquement le format si l'extension du fichier est connue ou si un `format=` explicite est fourni.
 
 > Chaque format correspond a une Recommandation W3C distincte de la famille **RDF 1.1** : Turtle (Beckett, Berners-Lee, Prud'hommeaux, 2014), N-Triples (Ackaert, Sporny, Kellogg, 2014 - la forme canonique ligne-par-triplet), Notation 3 (Berners-Lee, 2006, note non normative), RDF/XML (Beckett, 2004), JSON-LD (Sporny et al., 2014). TriG et N-Quads etendent ces formats aux *datasets* (graphes nommes).",,,,,,,,00f13ff591505e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,607d03d6902f,code,fr,1f811869d8c052fa,"# 1.1 Chargement depuis un fichier Turtle
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,607d03d6902f,code,fr,1f811869d8c052fa,"# 1.1 Chargement depuis un fichier Turtle
 if RDFLIB_AVAILABLE:
     # Methode A : par chemin de fichier (le plus courant)
     g = Graph()
@@ -11523,8 +11483,7 @@ if RDFLIB_AVAILABLE:
     print(f""Identique: {len(g) == len(h)}"")
 else:
     print(""rdflib non disponible : lecture ignoree."")",,,,,,,,1f811869d8c052fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,36bde774aa1b,markdown,fr,92d73e9e99c1a0b8,"Les deux méthodes sont equivalents. `parse(data=...)` accepte des `bytes`, utile quand les données RDF proviennent d'une reponse HTTP ou d'un flux in-memory.",,,,,,,,92d73e9e99c1a0b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,98842ff2fcf2,code,fr,58ddaed33b657c43,"# 1.2 Parsing depuis une chaine : format explicite vs auto-detection
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,98842ff2fcf2,code,fr,58ddaed33b657c43,"# 1.2 Parsing depuis une chaine : format explicite vs auto-detection
 if RDFLIB_AVAILABLE:
     triple_nt = b""<http://example.org/a> <http://example.org/b> <http://example.org/c>.""
 
@@ -11539,7 +11498,7 @@ if RDFLIB_AVAILABLE:
     print(f""Format explicite (ttl) : {len(g2)} triplet"")
 else:
     print(""rdflib non disponible : parsing chaine ignore."")",,,,,,,,58ddaed33b657c43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,90c9744ccea6,code,fr,c1181769ea1300b6,"# 1.3 Comptage : rdflib charge puis len(g)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,90c9744ccea6,code,fr,c1181769ea1300b6,"# 1.3 Comptage : rdflib charge puis len(g)
 # Note API : contrairement a dotNetRDF qui offre des ""Handlers"" (CountHandler, PagingHandler...)
 # permettant de traiter un flux RDF SANS construire le graphe en memoire, rdflib construit
 # toujours le graphe. Le comptage memoire-econome natif n'existe pas.
@@ -11555,24 +11514,7 @@ if RDFLIB_AVAILABLE:
     print(""       Pour les tres gros fichiers, voir rdflib.parser.Parser + sink custom."")
 else:
     print(""rdflib non disponible : comptage ignore."")",,,,,,,,c1181769ea1300b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,1f5b923b30f4,markdown,fr,deb138d055d200a8,"### Interpretation : Méthodes de lecture
-
-| Méthode rdflib | Avantage | Equivalent dotNetRDF |
-|----------------|----------|----------------------|
-| `g.parse(""file.ttl"", format=""turtle"")` | Format explicite, fiable | `TurtleParser.Load(g, ""file.ttl"")` |
-| `g.parse(data=bytes, format=""nt"")` | En memoire, depuis HTTP | `NTriplesParser.Load(g, StringReader(...))` |
-| `g.parse(""file.ttl"")` (sans format) | Auto-detection par extension | `StringParser.Parse(g, str)` |
-| `len(g)` après `parse()` | Comptage simple | `CountHandler` (sans chargement) |
-
-**Différence notable** : dotNetRDF offre une API de **Handlers** (`CountHandler`, `PagingHandler`, `FilterHandler`) qui traitent les triplets en flux SANS construire le graphe en memoire - utile pour les très gros fichiers. rdflib construit systematiquement le graphe ; pour le streaming massif, il faut descendre a l'API `Parser` + `sink` bas-niveau.
-
-> Les `Graph` rdflib sont **reutilisables** et l'opération `parse()` peut etre appelee plusieurs fois (les triplets s'accumulent).",,,,,,,,deb138d055d200a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,ba88fba2619a,markdown,fr,b169cb8bb2f48d3d,"***
-
-## 2. Ecriture de graphes RDF
-
-La méthode centrale de serialization est `Graph.serialize(format=...)` qui retourne une chaîne. Pour ecrire directement dans un fichier, utiliser `g.serialize(destination=""file.ttl"", format=...)`. Formats : `turtle`, `nt`, `xml`, `json-ld`, `n3`, `trig`, `nquads`.",,,,,,,,b169cb8bb2f48d3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,1fcd12ade123,code,fr,c32db3bfeee30317,"# 2.1 Comparaison de formats de sortie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,1fcd12ade123,code,fr,c32db3bfeee30317,"# 2.1 Comparaison de formats de sortie
 if RDFLIB_AVAILABLE:
     g = Graph()
     g.parse(""data/Example.ttl"", format=""turtle"")
@@ -11586,14 +11528,7 @@ if RDFLIB_AVAILABLE:
     print(ttl_out)
 else:
     print(""rdflib non disponible : ecriture ignoree."")",,,,,,,,c32db3bfeee30317,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,dfed8669d0e8,markdown,fr,a45ad478a81ba290,"### Interpretation : Comparaison des formats de sortie
-
-**N-Triples** : format verbeux - chaque triplet occupe une ligne complete avec les URIs en entier. 4 triplets = 4 lignes. Pas de prefixe, pas de compression.
-
-**Turtle** : format compact - les prefixes sont définis une fois (`@prefix`), les noeuds blancs sont regroupes avec `;` (même sujet) et les proprietes sont imbriquees avec `[...]`. Le même graphe tient en moins de lignes.
-
-Le ratio de compression est ici d'environ 2:1 (N-Triples plus long que Turtle). Sur des graphes plus grands avec beaucoup de prefixes, le gain peut atteindre 5:1 ou plus.",,,,,,,,a45ad478a81ba290,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,127986a6116a,code,fr,000132e8e3438fe8,"# 2.2 RDF/XML : deux methodes pour obtenir une chaine
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,127986a6116a,code,fr,000132e8e3438fe8,"# 2.2 RDF/XML : deux methodes pour obtenir une chaine
 if RDFLIB_AVAILABLE:
     # Methode 1 : serialize() retourne directement la chaine
     xml_str = g.serialize(format=""xml"")
@@ -11611,8 +11546,7 @@ if RDFLIB_AVAILABLE:
     print(f""\n=== RDF/XML (extrait) ===\n{xml_str[:400]}..."")
 else:
     print(""rdflib non disponible : RDF/XML ignore."")",,,,,,,,000132e8e3438fe8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,ca6a78313c17,markdown,fr,a25d7fbe8924e203,"Les deux méthodes sont equivalents : `serialize()` sans `destination` retourne une chaîne, avec `destination=` ecrit dans un fichier. dotNetRDF proposait `StringWriter.Write(g, writer)` vs `writer.Save(g, sw)` - même distinction.",,,,,,,,a25d7fbe8924e203,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,7c746252ccbc,code,fr,02b18cba7eb7ddfb,"# 2.3 Configuration avancee des writers
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,7c746252ccbc,code,fr,02b18cba7eb7ddfb,"# 2.3 Configuration avancee des writers
 # rdflib expose moins d'options que dotNetRDF (pas de IPrettyPrintingWriter / ICompressingWriter
 # equivalents). Les options disponibles : indent (int) et sort_keys (booleen) sur certains formats.
 if RDFLIB_AVAILABLE:
@@ -11623,24 +11557,7 @@ if RDFLIB_AVAILABLE:
     print(g.serialize(format=""json-ld"", indent=2))
 else:
     print(""rdflib non disponible : configuration ignoree."")",,,,,,,,02b18cba7eb7ddfb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,93d5e203bba8,markdown,fr,b6d8c6f1a0ba3ab5,"### Interpretation : Writers et configuration
-
-| Format rdflib | Equivalent dotNetRDF | Lisibilite | Taille |
-|---------------|----------------------|------------|--------|
-| `g.serialize(format=""nt"")` | `NTriplesWriter` | Faible | Verbose |
-| `g.serialize(format=""turtle"")` | `CompressingTurtleWriter` | Elevee | Compact |
-| `g.serialize(format=""xml"")` | `RdfXmlWriter` | Moyenne | Moyenne |
-| `g.serialize(format=""json-ld"")` | `JsonLdWriter` | Bonne (dev web) | Moyenne |
-
-**Différence notable** : dotNetRDF expose des **interfaces de configuration** riches (`IPrettyPrintingWriter`, `ICompressingWriter` avec `CompressionLevel`, `IHighSpeedWriter`). rdflib est plus minimaliste : l'argument `indent` (JSON-LD) et la convention interne de compression Turtle sont les seuls leviers. Pour un contrôle fin equivalent, il faut descendre vers des sous-modules (ex : `rdflib.plugins.serializers.turtle`).
-
-> Tous les formats rdflib sont accessibles via la méthode unique `g.serialize(format=...)` - API uniforme, plus simple que dotNetRDF ou chaque writer a sa propre classe.",,,,,,,,b6d8c6f1a0ba3ab5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,c45c44fd8571,markdown,fr,7c6539974cac8509,"***
-
-## 3. Fusion de graphes
-
-rdflib implemente la **sémantique d'ensemble** des graphes RDF : l'union (opérateur `|` ou `+=`) combine deux graphes sans dupliquer les triplets identiques. Les blank nodes sont isoles par graphe (pas de collision).",,,,,,,,7c6539974cac8509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,859eddd7b275,code,fr,8bfd08fbd37d6984,"# 3.1 Fusion de deux graphes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,859eddd7b275,code,fr,8bfd08fbd37d6984,"# 3.1 Fusion de deux graphes
 if RDFLIB_AVAILABLE:
     g1 = Graph()
     g2 = Graph()
@@ -11663,26 +11580,7 @@ if RDFLIB_AVAILABLE:
     print(f""\nOperateur | (new graph): {len(g_union)} triplets (sources intactes: {len(g_a)}, {len(g_b)})"")
 else:
     print(""rdflib non disponible : fusion ignoree."")",,,,,,,,8bfd08fbd37d6984,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,2285ee73b077,markdown,fr,f9b29b64265444be,"### Interpretation : verification manuelle
-
-**Somme théorique** : 4 (Example.ttl) + 51 (animals.ttl) = **55**. Aucun triplet commun (les deux fichiers utilisent des namespaces disjoints : `http://example.org/stuff/1.0/` vs `http://example.org/animals#`), donc **0 doublon supprime**. Le résultat `55` confirme la sémantique d'ensemble.
-
-| Aspect | rdflib | dotNetRDF |
-|--------|--------|-----------|
-| Union en place | `g1 += g2` | `g1.Merge(g2)` |
-| Union non destructif | `g1 \| g2` (nouveau graphe) | `g1.Merge(g2)` copie explicite requise |
-| Dédoublonnage | Automatique (set semantics) | Automatique |
-| Blank nodes | Isolés par graphe | Renommés pour éviter collision |
-
-- Les triplets identiques ne sont **pas dupliques** (sémantique d'ensemble RDF)
-- Les blank nodes sont **isoles** par graphe d'origine (pas de collision)
-- `+=` modifie `g1` en place ; `|` retourne un nouveau graphe (API plus pythonique que `Merge`)",,,,,,,,f9b29b64265444be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,450ade0ea577,markdown,fr,dd3a744944fa576d,"***
-
-## 4. Sélection de triplets
-
-`Graph` propose la méthode generique `g.triples((s, p, o))` ou chaque composante peut etre `None` (joker). Des accesseurs dediees existent : `g.subjects(p, o)`, `g.predicates(s, o)`, `g.objects(s, p)`, `g.subject_instances`, `g.value()` (singleton). Les résultats sont des **générateurs** composables avec les comprehensions Python (equivalent LINQ).",,,,,,,,dd3a744944fa576d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,45f3ba93386b,code,fr,068f1922e79c55bf,"# 4.1 Selection par predicat et par sujet
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,45f3ba93386b,code,fr,068f1922e79c55bf,"# 4.1 Selection par predicat et par sujet
 if RDFLIB_AVAILABLE:
     g = Graph()
     g.parse(""data/animals.ttl"", format=""turtle"")
@@ -11703,14 +11601,7 @@ if RDFLIB_AVAILABLE:
         print(f""  {p.n3(g.namespace_manager)} -> {o.n3(g.namespace_manager)}"")
 else:
     print(""rdflib non disponible : selection ignoree."")",,,,,,,,068f1922e79c55bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,c08705b85987,markdown,fr,04d98d8d972e7c4e,"### Interpretation : Résultats de la sélection
-
-**Sélection par predicat** `rdf:type` : **14 triplets** trouves - 6 declarations de classes (Animal, Mammal, Bird, Dog, Cat, Parrot), 4 declarations de proprietes (name, age, sound, canFly) et 4 instances (rex/Dog, minou/Cat, coco/Parrot, buddy/Dog). Verification manuelle sur `animals.ttl` : 6 lignes `a rdfs:Class` + 4 lignes `a rdf:Property` + 4 lignes `a ex:<Classe>` = 14. Confirme.
-
-**Sélection par sujet** `ex:rex` : **4 proprietes** - type (Dog), name (Rex), age (5), sound (Woof). Rex est un chien de 5 ans qui fait ""Woof"".
-
-Ces résultats illustrent que `g.triples((None, RDF.type, None))` retourne tous les usages d'un predicat (types, instances), tandis que `g.triples((rex, None, None))` decrit un noeud complet.",,,,,,,,04d98d8d972e7c4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,0f089af95fd4,code,fr,cdb0e62bfcddaa31,"# 4.2 Selection combinee et comprehension Python (equivalent LINQ)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,0f089af95fd4,code,fr,cdb0e62bfcddaa31,"# 4.2 Selection combinee et comprehension Python (equivalent LINQ)
 if RDFLIB_AVAILABLE:
     EX = Namespace(""http://example.org/animals#"")
     name_prop = EX.name
@@ -11732,24 +11623,7 @@ if RDFLIB_AVAILABLE:
     print(f""  {oldest[0].n3(g.namespace_manager)} : {oldest[1]} ans"")
 else:
     print(""rdflib non disponible : selection combinee ignoree."")",,,,,,,,cdb0e62bfcddaa31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,4b75e0f8957b,markdown,fr,1de49983a2de44c9,"### Interpretation : Méthodes de sélection
-
-| Méthode rdflib | Pattern | Equivalent dotNetRDF | Equivalent SPARQL |
-|----------------|---------|----------------------|-------------------|
-| `g.triples((s, None, None))` | `s ? ?` | `GetTriplesWithSubject(s)` | `SELECT ?p ?o WHERE { s ?p ?o }` |
-| `g.triples((None, p, None))` | `? p ?` | `GetTriplesWithPredicate(p)` | `SELECT ?s ?o WHERE { ?s p ?o }` |
-| `g.triples((None, None, o))` | `? ? o` | `GetTriplesWithObject(o)` | `SELECT ?s ?p WHERE { ?s ?p o }` |
-| `g.triples((s, p, None))` | `s p ?` | `GetTriplesWithSubjectPredicate(s,p)` | `SELECT ?o WHERE { s p ?o }` |
-| `g.triples((None, p, o))` | `? p o` | `GetTriplesWithPredicateObject(p,o)` | `SELECT ?s WHERE { ?s p o }` |
-| `g.value(s, p)` | singleton | (via `GetTriplesWithSubjectPredicate`) | `SELECT ?o WHERE { s p ?o } LIMIT 1` |
-
-**Verification manuelle** : la sélection `rdf:type` renvoie **14** triplets (cf. cellule précédente), et le filtre ""age > 5"" doit retourner **coco (12)** et **buddy (7)** - ce que confirme la sortie. L'animal le plus age est **coco** a **12 ans**. Les résultats sont des **générateurs** (lazy evaluation), composables avec les comprehensions Python exactement comme `IEnumerable<Triple>` se compose avec LINQ.",,,,,,,,1de49983a2de44c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,f8381e8f3bd8,markdown,fr,5ebf55cc12d3103c,"***
-
-## 5. Listes RDF
-
-Les listes RDF (RDF collections) sont des structures chainees encodees avec `rdf:first` et `rdf:rest`, terminant par `rdf:nil`. rdflib fournit la classe `rdflib.collection.Collection` qui encapsule cette structure avec une API de liste Python standard (`append`, `index`, `len`, itération, `del`).",,,,,,,,5ebf55cc12d3103c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,5ea15528e65f,code,fr,4b4888c86c6cb34b,"# 5.1 Creer et lire une liste RDF
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,5ea15528e65f,code,fr,4b4888c86c6cb34b,"# 5.1 Creer et lire une liste RDF
 if RDFLIB_AVAILABLE:
     g = Graph()
     rdf_data = """"""
@@ -11788,20 +11662,7 @@ _:b3 rdf:first 3 . _:b3 rdf:rest rdf:nil .
     print(f""Total liste        : {len(first_triples) + len(rest_triples)} triplets"")
 else:
     print(""rdflib non disponible : listes RDF ignorees."")",,,,,,,,4b4888c86c6cb34b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,a3f2896257f9,markdown,fr,b50aa3f65d145b17,"### Interpretation : Structure interne
-
-```
-head -> [1 | rest] -> [2 | rest] -> [3 | rest] -> rdf:nil
-```
-
-| Élément | Méthode rdflib | Exemple |
-|---------|----------------|---------|
-| Valeurs (`rdf:first`) | `list(Collection(g, head))` | `[1, 2, 3]` |
-| Noeuds intermediaires | parcours manuel via `rdf:rest` | `_:b1, _:b2, _:b3` |
-| Tous les triplets | `g.triples((None, RDF.first, None))` + `rdf:rest` | 6 triplets (3 first + 3 rest) |
-
-**Verification manuelle** : une liste de 3 éléments produit **3** `rdf:first` + **3** `rdf:rest` (le dernier `rdf:rest` pointe vers `rdf:nil`) = **6 triplets**. Confirme par la sortie. Chaque élément coute 2 triplets (`rdf:first` + `rdf:rest`), sauf le dernier dont le `rdf:rest` pointe vers `rdf:nil`.",,,,,,,,b50aa3f65d145b17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,c13644e58443,code,fr,1d69d1f056fb3749,"# 5.2 Ajout et suppression d'elements : Collection.append + del col[index]
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,c13644e58443,code,fr,1d69d1f056fb3749,"# 5.2 Ajout et suppression d'elements : Collection.append + del col[index]
 if RDFLIB_AVAILABLE:
     # Repartons d'une liste fraiche [1, 2, 3]
     g2 = Graph()
@@ -11825,18 +11686,7 @@ if RDFLIB_AVAILABLE:
     print(f""Apres del '3'   : {fmt(col2)}"")
 else:
     print(""rdflib non disponible : ajout/suppression ignores."")",,,,,,,,1d69d1f056fb3749,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,0713ec95d6ea,markdown,fr,c26716fd5a485a54,"#### Interpretation : API des listes
-
-| Opération | dotNetRDF | rdflib |
-|-----------|-----------|--------|
-| **Créer** | `g.AssertList(éléments)` | `Collection(g, head, éléments)` |
-| **Lire** | `g.GetListItems(root)` | `list(Collection(g, head))` |
-| **Ajouter** | `g.AddToList(root, éléments)` | `col.append(item)` |
-| **Retirer par valeur** | `g.RemoveFromList(root, éléments)` | `del col[col.index(item)]` |
-| **Supprimer tout** | `g.RetractList(root)` | `col.clear()` |
-
-**Différence notable** : `RemoveFromList` (dotNetRDF) retire par **valeur** directement ; rdflib exige de trouver l'**index** puis `del col[index]`. API legerement moins ergonomique pour ce cas, mais conforme a l'idiome Python `del list[i]`.",,,,,,,,c26716fd5a485a54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,f3f4b27e7ef5,code,fr,ce3cdd390f7a53d2,"# 5.3 Cycle complet : creation, ajout, suppression, destruction
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,f3f4b27e7ef5,code,fr,ce3cdd390f7a53d2,"# 5.3 Cycle complet : creation, ajout, suppression, destruction
 if RDFLIB_AVAILABLE:
     g3 = Graph()
     head3 = BNode()
@@ -11862,21 +11712,7 @@ if RDFLIB_AVAILABLE:
     print(f""Apres clear()     : {fmt(col3)} | triplets {avant} -> {len(g3)}"")
 else:
     print(""rdflib non disponible : cycle complet ignore."")",,,,,,,,ce3cdd390f7a53d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,a00b9a22cc99,markdown,fr,c39a8a10a31dbea0,"### Interpretation : API des listes
-
-| Opération | Méthode rdflib | Comportement | Équivalent dotNetRDF |
-|-----------|----------------|--------------|----------------------|
-| **Créer** | `Collection(g, head, [items])` | Génère blank nodes + triplets `rdf:first`/`rdf:rest` | `g.AssertList(éléments)` |
-| **Lire** | `list(Collection(g, head))` | Itère les valeurs dans l'ordre | `g.GetListItems(root)` |
-| **Ajouter** | `col.append(item)` | Ajoute en fin de liste (gère le chaînage `rdf:rest`) | `g.AddToList(root, éléments)` |
-| **Retirer par valeur** | `del col[col.index(item)]` | Recherche d'index manuelle puis suppression | `g.RemoveFromList(root, éléments)` |
-| **Supprimer tout** | `col.clear()` | Supprime récursivement tous les triplets | `g.RetractList(root)` |
-
-**Différence notable** : `RemoveFromList` (dotNetRDF) retire par **valeur** directement ; rdflib exige de trouver l'**index** puis `del col[index]` — visible dans les sorties 5.2 (« Apres del '3' ») et 5.3 (« Apres del Bob »). API légèrement moins ergonomique pour ce cas, mais conforme à l'idiome Python `del list[i]`.
-
-> **Quand utiliser les listes RDF ?** : Collections ordonnées (séquences, étapes). Pour des ensembles non ordonnés, préférez des triplets individuels — la liste RDF est coûteuse (2 triplets par élément) et peu query-friendly (pas de `SELECT ?x WHERE { list ?p ?x }` direct).
-",,,,,,,,c39a8a10a31dbea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,5baf4038d2e2,markdown,fr,ec9b75ad7983b39c,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,5baf4038d2e2,markdown,fr,ec9b75ad7983b39c,"***
 
 ## 6. Comparaison cross-langage dotNetRDF vs rdflib
 
@@ -11899,15 +11735,10 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,5ba
 - **rdflib** privilegie l'**uniformite** : une seule méthode `parse` / `serialize` avec un argument `format`, tuples Python natifs pour les triples. Avantage : concision, courbe d'apprentissage faible. Inconvenient : moins d'options de configuration, pas de streaming memoire-econome natif.
 
 > **A retenir** : Les deux bibliotheques implementent fidelement les mêmes standards W3C (RDF 1.1, Turtle, N-Triples, RDF/XML, JSON-LD). Les fichiers produits par l'un sont consommables par l'autre. Le choix depend de l'ecosysteme : .NET pour l'integration C# typée, Python pour la data science et l'IA.",,,,,,,,ec9b75ad7983b39c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,52c28c63bbbd,markdown,fr,224ef6544e830a73,"***
-
-## 7. Exercices pratiques
-
-Mettez en pratique les concepts appris. Chaque **Exemple guide** est une solution complete commentee ; chaque **Exercice** est un squelette a completer.",,,,,,,,224ef6544e830a73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,0fdaf46d396a,markdown,fr,1f32ed4448b28d84,"### Exemple guide 1 : Charger et explorer
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,0fdaf46d396a,markdown,fr,1f32ed4448b28d84,"### Exemple guide 1 : Charger et explorer
 
 Chargez `data/animals.ttl` et affichez : le nombre total de triplets, les triplets `rdf:type`, et les proprietes de `ex:rex`.",,,,,,,,1f32ed4448b28d84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,107b87a9cfd2,code,fr,c8f4b0f710d5f6bd,"# Exemple guide 1 : Charger animals.ttl et explorer
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,107b87a9cfd2,code,fr,c8f4b0f710d5f6bd,"# Exemple guide 1 : Charger animals.ttl et explorer
 if RDFLIB_AVAILABLE:
     g = Graph()
     g.parse(""data/animals.ttl"", format=""turtle"")
@@ -11926,7 +11757,7 @@ if RDFLIB_AVAILABLE:
         print(f""  {p.n3(g.namespace_manager)} -> {o}"")
 else:
     print(""rdflib non disponible : exemple 1 ignore."")",,,,,,,,c8f4b0f710d5f6bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,3bfb1f02ecfa,markdown,fr,a43b7047254bec7d,"### Exercice 4 : Recherche avancee dans un graphe
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,3bfb1f02ecfa,markdown,fr,a43b7047254bec7d,"### Exercice 4 : Recherche avancee dans un graphe
 
 Chargez `data/animals.ttl` et trouvez :
 
@@ -11935,7 +11766,7 @@ Chargez `data/animals.ttl` et trouvez :
 3. L'animal le plus age (maximum de la valeur du predicat `ex:age`)
 
 **Indices** : utilisez `g.triples((None, RDF.type, URIRef(""...Dog"")))` pour la question 1, et une comprehension Python avec `max(..., key=lambda ...)` pour la question 3.",,,,,,,,a43b7047254bec7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,7932230323a5,code,fr,be0fb8b171faee5e,"# TODO etudiant : Chargez data/animals.ttl et trouvez :
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,7932230323a5,code,fr,be0fb8b171faee5e,"# TODO etudiant : Chargez data/animals.ttl et trouvez :
 # 1. Tous les animaux qui sont des chiens (rdf:type -> ex:Dog)
 # 2. Le nombre d'animaux qui peuvent voler (predicat ex:canFly avec valeur True)
 # 3. L'animal le plus age (maximum de ex:age)
@@ -11943,10 +11774,10 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,793
 # Indice : utilisez g.triples((None, RDF.type, URIRef(""http://example.org/animals#Dog""))) pour (1)
 # et max(..., key=lambda x: x[1]) sur la liste des (sujet, age) pour (3)
 print(""Exercice a completer"")",,,,,,,,be0fb8b171faee5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,674f61e43636,markdown,fr,9279b057f7d0d550,"### Exemple guide 2 : Fusionner et serialiser
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,674f61e43636,markdown,fr,9279b057f7d0d550,"### Exemple guide 2 : Fusionner et serialiser
 
 Chargez `data/Example.ttl` et `data/animals.ttl`, fusionnez-les, et ecrivez le résultat en Turtle compact.",,,,,,,,9279b057f7d0d550,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,13bef16eb13f,code,fr,b516a1a353539ef5,"# Exemple guide 2 : Fusion + serialization Turtle
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,13bef16eb13f,code,fr,b516a1a353539ef5,"# Exemple guide 2 : Fusion + serialization Turtle
 if RDFLIB_AVAILABLE:
     g1 = Graph()
     g2 = Graph()
@@ -11963,7 +11794,7 @@ if RDFLIB_AVAILABLE:
     print(result)
 else:
     print(""rdflib non disponible : exemple 2 ignore."")",,,,,,,,b516a1a353539ef5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,fff1da298eaa,markdown,fr,95993dfe566cbc6a,"### Exercice 5 : Fusion avec données en memoire
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,fff1da298eaa,markdown,fr,95993dfe566cbc6a,"### Exercice 5 : Fusion avec données en memoire
 
 Chargez `data/animals.ttl` dans un graphe et la chaîne N-Triples suivante dans un autre graphe avec `g.parse(data=..., format=""nt"")` :
 
@@ -11974,17 +11805,17 @@ Chargez `data/animals.ttl` dans un graphe et la chaîne N-Triples suivante dans 
 ```
 
 Fusionnez les deux graphes et serialisez le résultat en N-Triples (pas Turtle).",,,,,,,,95993dfe566cbc6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,e3a70bc1f4ca,code,fr,8457d1b13bb6395d,"# TODO etudiant : Chargez data/animals.ttl dans un graphe g1
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,e3a70bc1f4ca,code,fr,8457d1b13bb6395d,"# TODO etudiant : Chargez data/animals.ttl dans un graphe g1
 # Chargez la chaine N-Triples ci-dessus dans un graphe g2 avec g2.parse(data=..., format=""nt"")
 # Fusionnez g2 dans g1 (g1 += g2) et affichez le nombre total de triplets
 # Serialisez le resultat en N-Triples (pas Turtle) avec g1.serialize(format=""nt"")
 #
 # Indice : utilisez g.serialize(format=""nt"") pour la serialisation
 print(""Exercice a completer"")",,,,,,,,8457d1b13bb6395d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,748385520221,markdown,fr,ac5f185192538f53,"### Exemple guide 3 : Liste RDF
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,748385520221,markdown,fr,ac5f185192538f53,"### Exemple guide 3 : Liste RDF
 
 Créez une liste `[""Alice"", ""Bob"", ""Charlie""]` avec `Collection`, ajoutez `""Diana""`, supprimez `""Bob""`, affichez le résultat.",,,,,,,,ac5f185192538f53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,701cb45a086c,code,fr,3123ea3ec9467fd0,"# Exemple guide 3 : Liste RDF avec Collection
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,701cb45a086c,code,fr,3123ea3ec9467fd0,"# Exemple guide 3 : Liste RDF avec Collection
 if RDFLIB_AVAILABLE:
     g = Graph()
     head = BNode()
@@ -12008,40 +11839,21 @@ if RDFLIB_AVAILABLE:
     print(f""Apres suppression: {fmt(col)}"")
 else:
     print(""rdflib non disponible : exemple 3 ignore."")",,,,,,,,3123ea3ec9467fd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,01c61ed98956,markdown,fr,9aa95018c578ed20,"### Exercice 6 : Liste RDF personnalisee
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,01c61ed98956,markdown,fr,9aa95018c578ed20,"### Exercice 6 : Liste RDF personnalisee
 
 Créez une liste RDF `[""Paris"", ""Lyon"", ""Marseille""]` avec `Collection`, ajoutez `""Toulouse""` avec `col.append(...)`, supprimez `""Lyon""` (index lookup + `del`). Affichez la liste après chaque opération.",,,,,,,,9aa95018c578ed20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,cc59074a79e6,code,fr,3535d5bd30f44d96,"# TODO etudiant : Creez une liste RDF [""Paris"", ""Lyon"", ""Marseille""] avec Collection
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,cc59074a79e6,code,fr,3535d5bd30f44d96,"# TODO etudiant : Creez une liste RDF [""Paris"", ""Lyon"", ""Marseille""] avec Collection
 # Ajoutez ""Toulouse"" avec col.append(Literal(""Toulouse""))
 # Supprimez ""Lyon"" avec del col[list(col).index(Literal(""Lyon""))]
 # Affichez la liste apres chaque operation avec list(col)
 print(""Exercice a completer"")",,,,,,,,3535d5bd30f44d96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,2f527127a98e,markdown,fr,9d75888394021a2b,"## References savantes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,2f527127a98e,markdown,fr,9d75888394021a2b,"## References savantes
 
 - **RDF 1.1 Concepts and Abstract Syntax** - Cyganiak, Wood, Lanthaler (eds.), Recommandation W3C, 25 fevrier 2014. Modèle de données abstrait (triplets sujet-predicat-objet, IRIs, blank nodes, litteraux) dont derivent tous les formats manipules dans ce notebook.
 - **RDF 1.1 Turtle** - Beckett, Berners-Lee, Prud'hommeaux, Recommandation W3C, 25 fevrier 2014. Format de serialization compact lisible par l'humain, le plus utilise en pratique.
 - **RDF 1.1 N-Triples** - Ackaert, Sporny, Kellogg, Recommandation W3C, 25 fevrier 2014. Forme canonique ligne-par-triplet, base d'echange interoperaable.
 - **Notation 3 (N3)** - Berners-Lee, *A Rough Guide to Notation 3*, note non normative 2006. Sur-ensemble de Turtle ajoutant règles et citerables.
 - **rdflib** - bibliotheque open-source Python pour la manipulation de graphes RDF (`rdflib.readthedocs.io`), implemente les parsers/serializers uniformes `g.parse()` / `g.serialize()` utilises tout au long de ce notebook.",,,,,,,,9d75888394021a2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,b0baf31f0c5d,markdown,fr,420edf80c8bc65f7,"***
-
-## Resume
-
-| Section | Concepts cles | APIs rdflib principales | Equivalent dotNetRDF |
-|---------|---------------|-------------------------|----------------------|
-| **1. Lecture** | parse, formats, gap Handlers | `g.parse(format=...)`, `len(g)` | `TurtleParser`, `CountHandler` |
-| **2. Ecriture** | serialize, multi-formats | `g.serialize(format=...)` | `NTriplesWriter`, `CompressingTurtleWriter` |
-| **3. Fusion** | Union, deduplication | `g1 += g2`, `g1 \| g2` | `IGraph.Merge()` |
-| **4. Sélection** | triples pattern, comprehensions | `g.triples((s,p,o))`, `g.value()` | `GetTriplesWithSubject`, LINQ |
-| **5. Listes** | Collections ordonnees | `Collection(g, head, items)` | `AssertList`, `GetListItems`, `RetractList` |
-
-### Prochaine étape
-
-Dans **[SW-04b-SPARQL-Python](SW-04b-SPARQL-Python.ipynb)**, nous apprendrons a interroger les graphes RDF avec le langage SPARQL cote Python (equivalent de SW-4 C#).
-
-***
-
-**Navigation** : [Index](README.md) | [<< SW-3 C#](SW-03-GraphOperations-CSharp.ipynb) | [SW-4b Python >>](SW-04b-SPARQL-Python.ipynb)",,,,,,,,420edf80c8bc65f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb,28b116ab,markdown,fr,eb0fd1e2ceef5b06,"# SW-3-GraphOperations
 
 **Navigation** : [<< 2-RDFBasics](SW-02-RDFBasics-CSharp.ipynb) | [Index](README.md) | [Version Python](SW-03-GraphOperations-Python.ipynb) | [4-SPARQL >>](SW-04-SPARQL-CSharp.ipynb)
@@ -17774,37 +17586,7 @@ Pour ces fonctionnalites, il faut passer a **OWL** (notebook suivant).
 ***
 
 **Navigation** :  [<< 5-LinkedData](SW-05-LinkedData-CSharp.ipynb) | [Index](README.md) | [7-OWL >>](SW-07-OWL-CSharp.ipynb)",,,,,,,,4740a84f83a4bdf2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,header-navigation,markdown,fr,42a5529d1a63d43a,"# SW-07b-OWL-Python
-
-**Navigation** : [Index](README.md) | [<< SW-7 C#](SW-07-OWL-CSharp.ipynb) | [SW-8 SHACL >>](SW-08-SHACL-Python.ipynb)
-
-## Ontologies OWL en Python avec OWLReady2
-
-Ce notebook est un **sidetrack optionnel** qui presente l'equivalent Python des concepts OWL du notebook SW-7 (dotNetRDF). Vous y decouvrirez **OWLReady2**, une bibliotheque Python pour manipuler des ontologies OWL et effectuer du raisonnement.
-
-### Objectifs d'apprentissage
-
-A la fin de ce notebook, vous saurez :
-1. Créer et manipuler des ontologies OWL avec OWLReady2
-2. Définir des classes, proprietes et restrictions
-3. Utiliser un raisonneur (HermiT) pour deduire de nouvelles connaissances
-4. Faire la correspondance entre dotNetRDF et OWLReady2
-
-### Prerequis
-- SW-07-OWL-CSharp recommande (pour la comprehension conceptuelle)
-- Python 3.10+
-- Java requis pour le raisonneur HermiT (inclus dans OWLReady2)
-
-### Duree estimee : 30 minutes
-
-> **Note** : OWLReady2 inclut le raisonneur HermiT (Java) pour le raisonnement OWL 2 DL complet.
-
-
-### Raisonnement
-
-Au-delà de la syntaxe, ce notebook montre le **raisonnement** : un raisonneur (HermiT) déduit de nouveaux faits — ici le type de chaque individu — à partir des restrictions déclarées. C'est la différence essentielle avec une simple base de triples, où rien n'est inféré.
-",,,,,,,,42a5529d1a63d43a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-1-title,markdown,fr,14bed3fdcdba9357,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-1-title,markdown,fr,14bed3fdcdba9357,"***
 
 ## 1. Installation et Imports
 
@@ -17813,10 +17595,10 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-1-title
 
 OWLReady2 est pré-provisionné dans l'environnement `coursia-py313` (voir `SemanticWeb/requirements.txt`) : la première cellule ne fait que le charger. Si l'import échouait, chaque cellule suivante basculerait sur un message de repli grâce au drapeau `OWLREADY2_AVAILABLE`.
 ",,,,,,,,14bed3fdcdba9357,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,install-packages,code,fr,1b5d68b004ff2546,"# Dependances pre-provisionnees (owlready2) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,install-packages,code,fr,1b5d68b004ff2546,"# Dependances pre-provisionnees (owlready2) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
 ",,,,,,,,1b5d68b004ff2546,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,zyf8e47gkb,markdown,fr,f6321903cdfa6dd7,Importation de la bibliotheque OWLReady2 pour la manipulation d'ontologies OWL.,,,,,,,,f6321903cdfa6dd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,imports-owlready2,code,fr,7c821b88c5a75c97,"try:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,zyf8e47gkb,markdown,fr,f6321903cdfa6dd7,Importation de la bibliotheque OWLReady2 pour la manipulation d'ontologies OWL.,,,,,,,,f6321903cdfa6dd7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,imports-owlready2,code,fr,7c821b88c5a75c97,"try:
     from owlready2 import *
     import owlready2
 
@@ -17828,7 +17610,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,imports-owlread
 except ImportError:
     OWLREADY2_AVAILABLE = False
     print(""OWLReady2 non disponible. Installez avec : pip install owlready2"")",,,,,,,,7c821b88c5a75c97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-2-title,markdown,fr,794805b17501bcbf,"**Lecture de la sortie.** Une seule ligne : `OWLReady2 importe.` — l'import a réussi, `OWLREADY2_AVAILABLE` vaut `True`, et toutes les cellules suivantes exécuteront leur branche principale. La mémoire JVM du raisonneur a été fixée à 1000 Mo (`owlready2.reasoning.JAVA_MEMORY = 1000`) avant l'import.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-2-title,markdown,fr,794805b17501bcbf,"**Lecture de la sortie.** Une seule ligne : `OWLReady2 importe.` — l'import a réussi, `OWLREADY2_AVAILABLE` vaut `True`, et toutes les cellules suivantes exécuteront leur branche principale. La mémoire JVM du raisonneur a été fixée à 1000 Mo (`owlready2.reasoning.JAVA_MEMORY = 1000`) avant l'import.
 
 ***
 
@@ -17839,7 +17621,7 @@ Commencons par créer une ontologie pour une famille de personnes, avec des clas
 
 La définition d'une ontologie se fait **dans le code Python**, pas dans un fichier externe : `get_ontology(""http://example.org/family.owl#"")` crée l'ontologie, et le bloc `with onto:` déclare classes et propriétés dans son espace de noms.
 ",,,,,,,,794805b17501bcbf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,create-ontology,code,fr,8dbfb83ccbe7bb78,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,create-ontology,code,fr,8dbfb83ccbe7bb78,"if OWLREADY2_AVAILABLE:
     # Create a new ontology
     onto = get_ontology(""http://example.org/family.owl#"")
 
@@ -17885,7 +17667,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,create-ontology
     print(f""  age (DataProperty, integer)"")
 else:
     print(""OWLReady2 non disponible : creation d'ontologie ignoree."")",,,,,,,,8dbfb83ccbe7bb78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,create-ontology-interpretation,markdown,fr,d43078ac48d7cc7e,"### Interpretation : Creation d'ontologie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,create-ontology-interpretation,markdown,fr,d43078ac48d7cc7e,"### Interpretation : Creation d'ontologie
 
 **Syntaxe OWLReady2** :
 - `Thing` est la classe racine OWL (equivalent de `owl:Thing`)
@@ -17904,7 +17686,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,create-ontology
 
 Notez le changement de niveau d'abstraction : OWLReady2 manipule des **classes et propriétés nommées**, là où dotNetRDF manipule des nœuds et des arêtes explicites — la sémantique OWL sous-jacente reste la même.
 ",,,,,,,,d43078ac48d7cc7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-3-title,markdown,fr,002cb73224de6201,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-3-title,markdown,fr,002cb73224de6201,"***
 
 ## 3. Créer des Individus et Assertions
 
@@ -17913,7 +17695,7 @@ Ajoutons des individus (instances) a notre ontologie.
 
 Un individu est une instance de classe munie de valeurs de propriétés : `Man(""John"", has_name=""John Smith"", age=45)`. Les propriétés inverses (`has_child` / `has_parent`) sont déclarées une seule fois et maintenues automatiquement par OWLReady2.
 ",,,,,,,,002cb73224de6201,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,create-individuals,code,fr,8e61c631634c9c5a,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,create-individuals,code,fr,8e61c631634c9c5a,"if OWLREADY2_AVAILABLE:
     # Create individuals
     john = Man(""John"", has_name=""John Smith"", age=45)
     mary = Woman(""Mary"", has_name=""Mary Smith"", age=42)
@@ -17936,7 +17718,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,create-individu
     print(f""  {alice.name} -> has_parent -> {[p.name for p in alice.has_parent]}"")
 else:
     print(""OWLReady2 non disponible : creation d'individus ignoree."")",,,,,,,,8e61c631634c9c5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,individuals-interpretation,markdown,fr,1eaa115c29a200b4,"### Interpretation : Individus
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,individuals-interpretation,markdown,fr,1eaa115c29a200b4,"### Interpretation : Individus
 
 OWLReady2 utilise une syntaxe Python intuitive :
 - `Man(""John"", ...)` créé un individu de la classe `Man` avec l'IRI `#John`
@@ -17952,7 +17734,7 @@ OWLReady2 utilise une syntaxe Python intuitive :
 
 La maintenance des propriétés inverses est automatique : déclarer `has_child.inverse_property = has_parent` suffit, aucune assertion séparée n'est nécessaire pour `has_parent`.
 ",,,,,,,,1eaa115c29a200b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-4-title,markdown,fr,6cf5b1b86aa03ce3,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-4-title,markdown,fr,6cf5b1b86aa03ce3,"***
 
 ## 4. Restrictions OWL
 
@@ -17961,7 +17743,7 @@ OWL permet d'exprimer des restrictions sur les classes. Creons une nouvelle onto
 
 Une **restriction** définit une classe par une condition logique : ici `Manager` = `Person & manages.some(Department)`, à lire « une personne qui manage au moins un département ». C'est `equivalent_to` qui exprime cette définition nécessaire et suffisante.
 ",,,,,,,,6cf5b1b86aa03ce3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,restrictions,code,fr,1ad87d8236c98329,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,restrictions,code,fr,1ad87d8236c98329,"if OWLREADY2_AVAILABLE:
     # Create a new ontology with restrictions
     onto2 = get_ontology(""http://example.org/company.owl#"")
 
@@ -17997,7 +17779,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,restrictions,co
     print(f""  Person & manages.some(Department) = Person AND (exists manages . Department)"")
 else:
     print(""OWLReady2 non disponible : restrictions ignorees."")",,,,,,,,1ad87d8236c98329,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,restrictions-interpretation,markdown,fr,4f1610d00dfc0f1d,"### Interpretation : Restrictions OWL
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,restrictions-interpretation,markdown,fr,4f1610d00dfc0f1d,"### Interpretation : Restrictions OWL
 
 | Restriction OWLReady2 | OWL (Manchester) | Turtle | Signification |
 |----------------------|-------------------|--------|---------------|
@@ -18012,7 +17794,7 @@ Equivalent dotNetRDF : Restrictions avec `OntologyClass` et expressions OWL.
 
 La restriction `some` est **existentielle** (∃) : elle n'exige qu'au moins une valeur. Les variantes `only` (∀), `min`, `max` et `exactly` complètent le tableau et seront mises en pratique dans les exercices.
 ",,,,,,,,4f1610d00dfc0f1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-5-title,markdown,fr,3445d9a0fd4f7a29,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-5-title,markdown,fr,3445d9a0fd4f7a29,"***
 
 ## 5. Raisonnement avec HermiT
 
@@ -18021,7 +17803,7 @@ OWLReady2 inclut le raisonneur HermiT qui peut deduire de nouvelles connaissance
 
 Le raisonnement consiste à **classifier** : déduire le type de chaque individu à partir des restrictions déclarées. HermiT (Java, OWL 2 DL complet) est embarqué par OWLReady2 ; `sync_reasoner()` peuple les types inférés, lisibles via `.is_a`.
 ",,,,,,,,3445d9a0fd4f7a29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,reasoning,code,fr,ceadaf1d5280eed9,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,reasoning,code,fr,ceadaf1d5280eed9,"if OWLREADY2_AVAILABLE:
     # Create individuals and run reasoning
     import subprocess
 
@@ -18077,7 +17859,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,reasoning,code,
         print(""  Charlie -> Employee + Manager (car works_in ET manages)"")
 else:
     print(""OWLReady2 non disponible : raisonnement ignore."")",,,,,,,,ceadaf1d5280eed9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,reasoning-interpretation,markdown,fr,b1f8ce157a0d7249,"### Interpretation : Raisonnement
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,reasoning-interpretation,markdown,fr,b1f8ce157a0d7249,"### Interpretation : Raisonnement
 
 Le raisonneur HermiT a deduit :
 - Bob est Employee : il travaille dans un departement (IT)
@@ -18095,7 +17877,7 @@ Le raisonneur HermiT a deduit :
 
 Le reclassement est une **conséquence logique** des définitions : `Employee = Person & works_in.some(Department)`, donc tout individu possédant un `works_in` est `Employee` — le raisonneur n'ajoute aucune règle ad hoc.
 ",,,,,,,,b1f8ce157a0d7249,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-6-title,markdown,fr,3b9343a4c819ff91,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-6-title,markdown,fr,3b9343a4c819ff91,"***
 
 ## 6. Charger une Ontologie Existante
 
@@ -18104,7 +17886,7 @@ OWLReady2 peut charger des ontologies depuis des fichiers ou des URLs.
 
 Contrairement à dotNetRDF, qui charge des graphes de triples, OWLReady2 charge une ontologie entière et reconstruit classes, propriétés et individus en objets Python manipulables directement.
 ",,,,,,,,3b9343a4c819ff91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,load-ontology,code,fr,d61674b2c38694f8,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,load-ontology,code,fr,d61674b2c38694f8,"if OWLREADY2_AVAILABLE:
     # Load the university ontology (if available)
     import os
 
@@ -18134,7 +17916,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,load-ontology,c
             print(f""  {cls.name}"")
 else:
     print(""OWLReady2 non disponible : chargement d'ontologie ignore."")",,,,,,,,d61674b2c38694f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-7-title,markdown,fr,5d6bdcc358ed3d68,"**Lecture de la sortie.** Le fichier `data/university.owl` a été trouvé et chargé : la sortie annonce `Ontologie chargee : http://example.org/university#`, `Classes : 6`, `Individuals : 6`, puis liste six classes (`Student`, `Course`, `Professor`, `Person`, `Department`, `GraduateStudent`). Le chargement d'une ontologie externe par chemin de fichier est donc opérationnel.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-7-title,markdown,fr,5d6bdcc358ed3d68,"**Lecture de la sortie.** Le fichier `data/university.owl` a été trouvé et chargé : la sortie annonce `Ontologie chargee : http://example.org/university#`, `Classes : 6`, `Individuals : 6`, puis liste six classes (`Student`, `Course`, `Professor`, `Person`, `Department`, `GraduateStudent`). Le chargement d'une ontologie externe par chemin de fichier est donc opérationnel.
 
 ***
 
@@ -18145,7 +17927,7 @@ OWLReady2 peut exporter les ontologies dans différents formats.
 
 L'export produit des fichiers dans des formats standards (RDF/XML, Turtle/N-Triples) relisibles par n'importe quel outil du web sémantique — c'est le pont vers dotNetRDF et les autres notebooks de la série.
 ",,,,,,,,5d6bdcc358ed3d68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,export-ontology,code,fr,91d317a858188691,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,export-ontology,code,fr,91d317a858188691,"if OWLREADY2_AVAILABLE:
     # Export ontology to RDF/XML
     onto2.save(file=""data/temp_company.owl"", format=""rdfxml"")
     print(""Ontologie exportee : data/temp_company.owl"")
@@ -18165,7 +17947,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,export-ontology
             print(line.rstrip())
 else:
     print(""OWLReady2 non disponible : export ignore."")",,,,,,,,91d317a858188691,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,section-8-title,markdown,fr,c7800a8087b438d0,"**Lecture de la sortie.** Les deux exports réussissent (`data/temp_company.owl` en RDF/XML, `data/temp_company.ttl` en N-Triples), et l'aperçu montre la restriction `manages.some(Department)` sérialisée en nœud blank : `_:2` est de type `<http://www.w3.org/2002/07/owl#Restriction>` avec `<http://www.w3.org/2002/07/owl#onProperty>` = `<http://example.org/company.owl#manages>` et `<http://www.w3.org/2002/07/owl#someValuesFrom>` = `<http://example.org/company.owl#Department>`, et la classe `Manager` en est l'`<http://www.w3.org/2002/07/owl#intersectionOf>` avec `Person`.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-8-title,markdown,fr,c7800a8087b438d0,"**Lecture de la sortie.** Les deux exports réussissent (`data/temp_company.owl` en RDF/XML, `data/temp_company.ttl` en N-Triples), et l'aperçu montre la restriction `manages.some(Department)` sérialisée en nœud blank : `_:2` est de type `<http://www.w3.org/2002/07/owl#Restriction>` avec `<http://www.w3.org/2002/07/owl#onProperty>` = `<http://example.org/company.owl#manages>` et `<http://www.w3.org/2002/07/owl#someValuesFrom>` = `<http://example.org/company.owl#Department>`, et la classe `Manager` en est l'`<http://www.w3.org/2002/07/owl#intersectionOf>` avec `Person`.
 
 ***
 
@@ -18176,7 +17958,7 @@ Ce tableau recapitule les equivalences pour la manipulation d'ontologies.
 
 Ce tableau sert de feuille de route : chaque concept OWL manipulé en Python y est mis en regard de son équivalent dotNetRDF (C#, notebook SW-7).
 ",,,,,,,,c7800a8087b438d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,comparison-table,markdown,fr,195d315e206917aa,"| Opération | dotNetRDF (C#) | OWLReady2 (Python) |
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,comparison-table,markdown,fr,195d315e206917aa,"| Opération | dotNetRDF (C#) | OWLReady2 (Python) |
 |-----------|---------------|---------------------|
 | **Créer ontologie** | `new OntologyGraph()` | `get_ontology(""uri#"")` |
 | **Créer classe** | `new OntologyClass(""Person"")` | `class Person(Thing): pass` |
@@ -18205,7 +17987,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,comparison-tabl
 
 Comment lire ce tableau : chaque ligne part d'un besoin (créer, affirmer, restreindre) et donne la recette dans les deux mondes ; en Python, tout se déclare comme des classes Python.
 ",,,,,,,,195d315e206917aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercises-title,markdown,fr,4f361897ef711f47,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercises-title,markdown,fr,4f361897ef711f47,"***
 
 ## Exemples guides (issus de contributions etudiantes)
 
@@ -18214,7 +17996,7 @@ Les exercices ci-dessous ont ete resolus et valides a partir de contributions et
 
 Chaque exemple guide est accompagné de son ontologie et du résultat attendu ; les exercices 1 à 6 en fin de notebook vous demandent ensuite de reproduire ce geste sur de nouveaux domaines.
 ",,,,,,,,4f361897ef711f47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-1-intro,markdown,fr,0a2bf6a5f8a9d006,"### Exemple guide 1 : Famille avec restrictions
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-1-intro,markdown,fr,0a2bf6a5f8a9d006,"### Exemple guide 1 : Famille avec restrictions
 
 Ontologie de famille :
 - Classes : `Person`, `Parent`, `Child`
@@ -18226,7 +18008,7 @@ Ontologie de famille :
 
 Le point clé à observer dans la sortie : ce n'est pas le code qui classe, c'est le raisonneur — aucun individu n'est déclaré `Parent` ou `Child` directement.
 ",,,,,,,,0a2bf6a5f8a9d006,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-1-code,code,fr,eec13233c923fc0f,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-1-code,code,fr,eec13233c923fc0f,"if OWLREADY2_AVAILABLE:
     # Exemple guide 1 : famille avec restrictions OWL
     # Parent et Child sont definis par equivalent_to ; HermiT reclasse les individus
     from owlready2 import World
@@ -18278,7 +18060,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-1-code
     print(f""Lucie  : {[c.name for c in lucie.is_a]}"")
 else:
     print(""OWLReady2 non disponible : exemple guide 1 ignore."")",,,,,,,,eec13233c923fc0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-2-intro,markdown,fr,ca30bb452a97cfb8,"### Exemple guide 2 : Graphe de connaissances de films
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-2-intro,markdown,fr,ca30bb452a97cfb8,"### Exemple guide 2 : Graphe de connaissances de films
 
 Ontologie de films :
 - Classes : `Movie`, `Person` (acteur/realisateur), `Genre`
@@ -18290,7 +18072,7 @@ Ontologie de films :
 
 Le point clé : `ActionMovie` n'est jamais déclarée pour `DarkKnight`, elle est **déduite** de son genre par le raisonneur.
 ",,,,,,,,ca30bb452a97cfb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-2-code,code,fr,76ed013f2b49273f,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-2-code,code,fr,76ed013f2b49273f,"if OWLREADY2_AVAILABLE:
     # Exemple guide 2 : ontologie de films
     # ActionMovie = Movie & has_genre.some(Action) ; HermiT classe DarkKnight
     world_movies = World()
@@ -18357,32 +18139,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-2-code
     print(f""Interstellar : {[c.name for c in interstellar.is_a]}"")
 else:
     print(""OWLReady2 non disponible : exemple guide 2 ignore."")",,,,,,,,76ed013f2b49273f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,summary-title,markdown,fr,6672a290f433a1ad,"---
-
-## Resume
-
-Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec **OWLReady2**.
-
-### Concepts cles
-
-| Concept | Ce que vous avez appris |
-|---------|------------------------|
-| **OWLReady2** | Manipuler des ontologies OWL en Python |
-| **Classes/Proprietes** | Définir la structure d'une ontologie |
-| **Restrictions** | some (some), all (only), cardinalites |
-| **HermiT** | Raisonneur OWL 2 DL complet |
-| **Correspondance** | Equivalences dotNetRDF / OWLReady2 |
-
-### Prochaines étapes
-
-- **SW-08-SHACL-Python** : Validation de données avec pySHACL
-- **SW-09-JSONLD-Python** : Données structurees pour le web
-- **SW-11-KnowledgeGraphs-Python** : Graphes de connaissances avec kglab
-
----
-
-**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,6672a290f433a1ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,5045fbe7,markdown,fr,6401e841913fd344,"## Resume et perspectives
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,5045fbe7,markdown,fr,6401e841913fd344,"## Resume et perspectives
 
 Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere la différence de philosophie avec dotNetRDF. Alors que dotNetRDF travaille au niveau des triples (bas niveau), OWLReady2 offre une API orientee classes (haut niveau) ou les ontologies sont définies comme des classes Python heritant de `Thing`, les proprietes comme des sous-classes d'`ObjectProperty` ou `DataProperty`, et les restrictions OWL s'expriment naturellement (`manages.some(Department)` pour `someValuesFrom`).
 
@@ -18410,7 +18167,7 @@ Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation
 
 **Retour au sommaire** : [Index SemanticWeb](README.md)
 ",,,,,,,,6401e841913fd344,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,3b081608,markdown,fr,27dc7ca620b94b1c,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3b081608,markdown,fr,27dc7ca620b94b1c,"***
 
 ## Exemple guide de synthese : Ontologie avec raisonnement
 
@@ -18423,7 +18180,7 @@ Ontologie d'ecosysteme construite avec `owlready2`, raisonnee avec HermiT.
 
 Observez que `Carnivore` n'apparaît dans aucune assertion d'individu : cette classe est entièrement dérivée par le raisonneur.
 ",,,,,,,,27dc7ca620b94b1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,89008950,code,fr,f26b3c981b7d4b44,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,89008950,code,fr,f26b3c981b7d4b44,"if OWLREADY2_AVAILABLE:
     # Exemple guide de synthese : ontologie d'ecosystemes avec raisonnement
     # Carnivore = Animal & has_prey.some(Animal) ; HermiT classe Renard et Loup
     from owlready2 import get_ontology, Thing, ObjectProperty, sync_reasoner, World
@@ -18476,7 +18233,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,89008950,code,f
     print(""Ontologie exportee : data/temp_ecosystem.owl"")
 else:
     print(""OWLReady2 non disponible : exemple de synthese ignore."")",,,,,,,,f26b3c981b7d4b44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,b4046c95,markdown,fr,7cc8ad108c837c33,"### Exemple guide 3 : Ontologie de LLM
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,b4046c95,markdown,fr,7cc8ad108c837c33,"### Exemple guide 3 : Ontologie de LLM
 
 Ontologie de modèles d'intelligence artificielle :
 - Classes : `AIModel`, `LLM`, `Organization`, `Benchmark`, `Capability` (avec sous-classes `ImageUnderstanding`, `CodeGeneration`, `Reasoning`)
@@ -18490,7 +18247,7 @@ Ontologie de modèles d'intelligence artificielle :
 
 Ici, quatre classes définies par restrictions sont inférées pour quatre modèles à partir de leurs seules capacités déclarées.
 ",,,,,,,,7cc8ad108c837c33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,ad1cbb21,code,fr,0f57edccce29afbe,"if OWLREADY2_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,ad1cbb21,code,fr,0f57edccce29afbe,"if OWLREADY2_AVAILABLE:
     # Exemple guide 3 : ontologie de LLM avec raisonnement
     # Contribue par louisparmentiermichelet-hue (PR #1932, cohorte 2026)
     # MultimodalLLM / CodingLLM / ReasoningLLM definis par equivalent_to ; HermiT classe les modeles
@@ -18604,7 +18361,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,ad1cbb21,code,f
     print(""Ontologie exportee : data/temp_llm_ontology.owl"")
 else:
     print(""OWLReady2 non disponible : exemple guide 3 ignore."")",,,,,,,,0f57edccce29afbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,7cd240c4,markdown,fr,43cfacb1295bf3f6,"### Exercice 1 : Vehicules electriques (equivalent_to + raisonnement)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,7cd240c4,markdown,fr,43cfacb1295bf3f6,"### Exercice 1 : Vehicules electriques (equivalent_to + raisonnement)
 
 Construisez une ontologie de vehicules :
 - Classes : `Vehicle`, `Battery`, `ElectricVehicle`
@@ -18614,13 +18371,13 @@ Construisez une ontologie de vehicules :
 Créez un vehicule muni d'une batterie, lancez le raisonneur et verifiez qu'il est classe `ElectricVehicle`.
 
 **Indice** : sur le modèle de l'exemple guide 1, utilisez `equivalent_to = [Vehicle & has_battery.some(Battery)]` puis `sync_reasoner`.",,,,,,,,43cfacb1295bf3f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,115f4e6c,code,fr,85c4abde026a968c,"# Exercice 1 : vehicules electriques (equivalent_to + raisonnement)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,115f4e6c,code,fr,85c4abde026a968c,"# Exercice 1 : vehicules electriques (equivalent_to + raisonnement)
 # TODO etudiant : definir Vehicle, Battery, ElectricVehicle = Vehicle & has_battery.some(Battery)
 # Indice : creer un World(), une ontologie, puis sync_reasoner et verifier is_a
 
 print(""Exercice a completer"")
 ",,,,,,,,85c4abde026a968c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,f322477f,markdown,fr,3a0e8d03070338c8,"### Exemple guidé 4 — Classes disjointes (crédité #25502 — jay07-beep)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,f322477f,markdown,fr,3a0e8d03070338c8,"### Exemple guidé 4 — Classes disjointes (crédité #25502 — jay07-beep)
 
 > Résolution originale : **jay07-beep**, rendu de TP
 > [#25502](https://github.com/jsboige/CoursIA/pull/25502). Reprise telle quelle ;
@@ -18629,7 +18386,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,f322477f,markdo
 Dans une ontologie d'animaux, `Herbivore` et `Carnivore` sont déclarées **disjointes** (`AllDisjoint`) : aucun individu ne peut appartenir aux deux classes. Un individu est créé, puis le comportement du raisonneur est observé dans trois situations — un individu typé dans une seule des deux classes, le même individu typé dans les deux, puis le retour à la première situation.
 
 L'axiome se pose à l'intérieur du bloc `with onto:` par `AllDisjoint([Herbivore, Carnivore])`. L'ontologie vit dans son propre `World()`, si bien que ce test ne se mélange pas avec les ontologies des sections précédentes.",,,,,,,,3a0e8d03070338c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,c8c823ed,code,fr,3f1fe3109e10ce7d,"# Exercice 2 — EX-1152 : classes disjointes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,c8c823ed,code,fr,3f1fe3109e10ce7d,"# Exercice 2 — EX-1152 : classes disjointes
 from owlready2 import (
     AllDisjoint, OwlReadyInconsistentOntologyError, Thing, World, sync_reasoner
 )
@@ -18673,31 +18430,31 @@ finally:
 sync_reasoner(monde_animaux, debug=0)
 print(""Après retrait du type Carnivore — l'ontologie est de nouveau cohérente."")
 ",,,,,,,,3f1fe3109e10ce7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,a8786019,markdown,fr,14d2c0e489019ca6,"### Exercice 3 : Restrictions de cardinalite (`min`, `exactly`)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,a8786019,markdown,fr,14d2c0e489019ca6,"### Exercice 3 : Restrictions de cardinalite (`min`, `exactly`)
 
 Modelisez la classe `BigFamily` = Person qui `has_child` **au moins 3** Person. Créez ensuite la classe `Couple` = Person qui `has_partner` **exactement 1** Person.
 
 Créez un individu avec 3+ enfants, lancez le raisonneur et verifiez qu'il est classe `BigFamily`.
 
 **Indice** : `equivalent_to = [Person & has_child.min(3, Person)]` pour le minimum. Utilisez `.exactly(N, Class)` pour la cardinalite exacte.",,,,,,,,14d2c0e489019ca6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,3630d512,code,fr,17768954daf449e7,"# Exercice 3 : restrictions de cardinalite (min, exactly)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3630d512,code,fr,17768954daf449e7,"# Exercice 3 : restrictions de cardinalite (min, exactly)
 # TODO etudiant : definir BigFamily = Person & has_child.min(3, Person)
 # Indice : creer un parent avec 3 enfants ; sync_reasoner ; verifier is_a BigFamily
 
 print(""Exercice a completer"")",,,,,,,,17768954daf449e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,d738e83d,markdown,fr,97f48e348fa3b543,"### Exercice 4 : Restriction universelle `only` (`AllValuesFrom`)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,d738e83d,markdown,fr,97f48e348fa3b543,"### Exercice 4 : Restriction universelle `only` (`AllValuesFrom`)
 
 Modelisez la classe `Vegan` = Person qui `eats` **uniquement** des `Plant`. Attention : `some` (existentiel) signifie 'au moins un', tandis que `only` (universel) signifie 'tous'. Un Vegan n'est PAS forcement défini par 'mange au moins une plante' mais par 'tout ce qu'il mange est une plante'.
 
 Créez deux individus : Alice qui mange uniquement des plantes (Carrot, Apple), et Bob qui mange une plante et un animal (Carrot, Cow). Après raisonnement, seul Alice doit etre classe `Vegan`.
 
 **Indice** : `equivalent_to = [Person & eats.only(Plant)]`. Definissez `Plant` et `Animal` comme classes disjointes (`AllDisjoint`).",,,,,,,,97f48e348fa3b543,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,8c16ee8d,code,fr,cf04bf2b09e7bc8e,"# Exercice 4 : restriction universelle only (AllValuesFrom)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,8c16ee8d,code,fr,cf04bf2b09e7bc8e,"# Exercice 4 : restriction universelle only (AllValuesFrom)
 # TODO etudiant : Vegan = Person & eats.only(Plant)
 # Indice : 2 individus (Alice tout-plantes, Bob plante+animal) ; seul Alice doit etre Vegan
 
 print(""Exercice a completer"")",,,,,,,,cf04bf2b09e7bc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,92159084,markdown,fr,7b9ebdea4f60c11a,"### Exercice 5 : Propriete transitive (`TransitiveProperty`)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,92159084,markdown,fr,7b9ebdea4f60c11a,"### Exercice 5 : Propriete transitive (`TransitiveProperty`)
 
 Modelisez la propriete `is_part_of` comme **transitive** : si A `is_part_of` B et B `is_part_of` C, alors le raisonneur doit inferer A `is_part_of` C.
 
@@ -18709,12 +18466,12 @@ Créez les individus `Finger`, `Hand`, `Arm`, `Body` avec la chaîne :
 Après `sync_reasoner`, verifiez que Finger.is_part_of contient bien Body (via transitivite).
 
 **Indice** : declarer la classe `is_part_of(ObjectProperty, TransitiveProperty)`.",,,,,,,,7b9ebdea4f60c11a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,ae732ead,code,fr,c922162d90047473,"# Exercice 5 : propriete transitive
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,ae732ead,code,fr,c922162d90047473,"# Exercice 5 : propriete transitive
 # TODO etudiant : declarer is_part_of(ObjectProperty, TransitiveProperty)
 # Indice : chaine Finger -> Hand -> Arm -> Body ; sync_reasoner ; verifier Finger.is_part_of inclut Body
 
 print(""Exercice a completer"")",,,,,,,,c922162d90047473,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,b4f1d994,markdown,fr,5439d4ef3cc9b35d,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,b4f1d994,markdown,fr,5439d4ef3cc9b35d,"***
 
 ## Exercices
 
@@ -18723,7 +18480,7 @@ A votre tour. Completez les exercices ci-dessous (les solutions ne sont pas four
 
 Chaque exercice part d'un stub : le code affiché est un point de départ à compléter, pas une solution.
 ",,,,,,,,5439d4ef3cc9b35d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,16e42815,markdown,fr,27c9000f46003c72,"### Exercice 6 : Ontologie de domaine libre
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,16e42815,markdown,fr,27c9000f46003c72,"### Exercice 6 : Ontologie de domaine libre
 
 Choisissez un domaine de votre choix (musique, sport, cuisine, etc.) et créez une ontologie OWL complete :
 
@@ -18734,7 +18491,7 @@ Choisissez un domaine de votre choix (musique, sport, cuisine, etc.) et créez u
 - Utilisez `sync_reasoner()` pour verifier les inferences
 
 **Indice** : inspirez-vous des exemples guides 1-3. Definissez vos classes avec `equivalent_to = [ClasseParent & propriete.some(ClasseCible)]`, créez des individus, puis lancez `sync_reasoner` pour observer les classifications automatiques.",,,,,,,,27c9000f46003c72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,e21176a9,code,fr,bdcdab9e4a9abda9,"# Exercice 6 : Ontologie de domaine libre
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,e21176a9,code,fr,bdcdab9e4a9abda9,"# Exercice 6 : Ontologie de domaine libre
 # TODO etudiant : Choisissez un domaine (musique, sport, cuisine, etc.)
 # et creez une ontologie OWL avec au moins 5 classes, 3 proprietes,
 # des restrictions equivalent_to, et des individus.
@@ -18742,7 +18499,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,e21176a9,code,f
 
 result = None  # TODO etudiant : remplacer par votre ontologie
 print(""Exercice a completer : ontologie de domaine libre"")",,,,,,,,bdcdab9e4a9abda9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,7d2980d2,markdown,fr,8aa76893eda8bd85,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,7d2980d2,markdown,fr,8aa76893eda8bd85,"## Conclusion
 
 Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere son approche orientee classes (haut niveau) par rapport a l'approche triple-based de dotNetRDF. Vous avez appris a définir des classes, proprietes et restrictions OWL directement en syntaxe Python, a créer des individus et assertions, et a exploiter le raisonneur HermiT pour deduire automatiquement de nouvelles connaissances (classification en Employee/Manager, Parent/Child, Carnivore).
 
@@ -28464,21 +28221,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb,sw2-exo-sy
 **Indice** : reutilisez `UriFactory.Create`, `g.CreateLiteralNode(valeur, new Uri(...))` pour le type, `g.CreateLiteralNode(valeur, ""fr"")` pour la langue, `g.CreateBlankNode()`, `g.NamespaceMap.AddNamespace(...)` et `CompressingTurtleWriter`.
 
 Résultat attendu : un graphe de ~5-6 triplets serialise en Turtle lisible.",,,,,,,,b039dd16ba0a1117,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-GraphOperations-Python.ipynb,65a965f1,markdown,fr,7c1e9604396c4094,"### Lecture : une seule sémantique, deux syntaxes
-
-La même ligne — un sujet, un prédicat, un objet — est parsée deux fois, une
-fois comme N-Triples (`format=""nt""`), une fois comme Turtle
-(`format=""turtle""`), et les deux graphes contiennent exactement `1 triplet`.
-C'est la démonstration la plus courte du principe fondateur de RDF : le
-triplet est l'unité de sens, la syntaxe n'est qu'un habit. N-Triples est le
-sous-ensemble minimal de Turtle — une ligne par triplet, URI complètes, point
-final précédé d'une espace obligatoire ; Turtle ajoute préfixes,
-points-virgules et regroupements — mais une fois PARSÉ, tout retombe dans le
-même ensemble de triplets. Deux conséquences pratiques : un graphe chargé
-depuis `.nt` et le même chargé depuis `.ttl` sont indiscernables (même
-`len()`, même contenu), et choisir un format de sérialisation est un choix de
-lisibilité et de compaction — jamais de sémantique. Le format se discute à
-l'écriture ; à la lecture, seul l'ensemble de triplets compte.",,,,,,,,7c1e9604396c4094,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb,fuse-1,markdown,fr,71ae1a2a0dc92a64,"Notebook C# / .NET Interactive sur les **requêtes SPARQL** dans dotNetRDF.
 
 **Pourquoi ce notebook dans la série SemanticWeb** :
@@ -29580,15 +29322,15 @@ La sortie montre les deux formes du meme document -- compacte en entree, etendue
 - **La forme etendue en sortie re-liste tout** : `""@id"": ""https://example.org/conf/symbolicai2026""` avec `http://schema.org/endDate` typé `schema:Date` (`""2026-06-17""`) -- et le lieu devenu blank node `_:N0e240f...` en reference inline. La comparaison compact/etendu sur CE document concret donne la paire de formes la plus didactique du notebook : deux ecritures, un graphe.
 
 Ce dernier exemple guide boucle la serie des patrons : `@id` nomme, blank node pour l'emboite, multi-value pour les collections, types hierarchiques pour la precision -- tous les arbitrages de modelisation de la journee, dans un seul document.",,,,,,,,ae28ef7a489f938a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,lecture-guide1-famille,markdown,fr,b19eb9e23f038975,"**Lecture de la sortie.** Avant raisonnement, les trois individus sont de simples `['Person']` ; après `sync_reasoner`, la sortie affiche `Pierre : ['Parent']`, `Marie  : ['Parent']` et `Lucie  : ['Child']` — HermiT a reclassé chaque individu d'après les seules restrictions `equivalent_to` de l'ontologie.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide1-famille,markdown,fr,b19eb9e23f038975,"**Lecture de la sortie.** Avant raisonnement, les trois individus sont de simples `['Person']` ; après `sync_reasoner`, la sortie affiche `Pierre : ['Parent']`, `Marie  : ['Parent']` et `Lucie  : ['Child']` — HermiT a reclassé chaque individu d'après les seules restrictions `equivalent_to` de l'ontologie.
 ",,,,,,,,b19eb9e23f038975,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,lecture-guide2-films,markdown,fr,f2d4fc9b8b03f6b5,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `DarkKnight   : ['ActionMovie']` tandis qu'`Interstellar : ['Movie']` est inchangé : seul le film dont le genre est `Action` satisfait la restriction `ActionMovie = Movie & has_genre.some(Action)`.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide2-films,markdown,fr,f2d4fc9b8b03f6b5,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `DarkKnight   : ['ActionMovie']` tandis qu'`Interstellar : ['Movie']` est inchangé : seul le film dont le genre est `Action` satisfait la restriction `ActionMovie = Movie & has_genre.some(Action)`.
 ",,,,,,,,f2d4fc9b8b03f6b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,lecture-synthese-ecosysteme,markdown,fr,9598bf1a0e181623,"**Lecture de la sortie.** Lapin et Souris restent `['Mammifere']`, mais la sortie affiche `Renard : ['Mammifere', 'Carnivore']` et `Loup : ['Mammifere', 'Carnivore']` : la restriction `Carnivore = Animal & has_prey.some(Animal)` ne classe que les individus qui ont au moins une proie.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-synthese-ecosysteme,markdown,fr,9598bf1a0e181623,"**Lecture de la sortie.** Lapin et Souris restent `['Mammifere']`, mais la sortie affiche `Renard : ['Mammifere', 'Carnivore']` et `Loup : ['Mammifere', 'Carnivore']` : la restriction `Carnivore = Animal & has_prey.some(Animal)` ne classe que les individus qui ont au moins une proie.
 ",,,,,,,,9598bf1a0e181623,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,lecture-guide3-llm,markdown,fr,4e64baf4f1c569fe,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `Claude     types : ['MultimodalLLM', 'CodingLLM', 'ReasoningLLM']`, `GPT4       types : ['MultimodalLLM', 'CodingLLM']`, `Gemini     types : ['MultimodalLLM', 'ReasoningLLM']` et `Llama      types : ['CodingLLM']` : chaque modèle hérite exactement des classes définies correspondant à ses capacités déclarées.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide3-llm,markdown,fr,4e64baf4f1c569fe,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `Claude     types : ['MultimodalLLM', 'CodingLLM', 'ReasoningLLM']`, `GPT4       types : ['MultimodalLLM', 'CodingLLM']`, `Gemini     types : ['MultimodalLLM', 'ReasoningLLM']` et `Llama      types : ['CodingLLM']` : chaque modèle hérite exactement des classes définies correspondant à ses capacités déclarées.
 ",,,,,,,,4e64baf4f1c569fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,96fc143d,markdown,fr,612d1ec7bd60e8bc,"**Interprétation — EX-1152.** `AllDisjoint([Herbivore, Carnivore])` signifie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,96fc143d,markdown,fr,612d1ec7bd60e8bc,"**Interprétation — EX-1152.** `AllDisjoint([Herbivore, Carnivore])` signifie
 qu'aucun individu ne peut appartenir aux deux classes à la fois.
 
 - **Cas cohérent :** Biscotte est déclaré herbivore. Après raisonnement,
@@ -29601,7 +29343,7 @@ qu'aucun individu ne peut appartenir aux deux classes à la fois.
 La règle ne dit pas que chaque animal doit appartenir à l'une de ces deux
 classes. Si on sait seulement qu'un individu est un `Animal`, on ne peut pas
 en déduire son régime alimentaire.",,,,,,,,612d1ec7bd60e8bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,7cc449db,markdown,fr,4cc2579a6cb0da71,"### Exercice 7 : Partition — disjonction et couverture
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,7cc449db,markdown,fr,4cc2579a6cb0da71,"### Exercice 7 : Partition — disjonction et couverture
 
 L'Exemple guidé 4 s'arrête sur une limite : la disjonction interdit d'être dans deux classes à la fois, mais n'oblige à être dans aucune. Une **partition** exige les deux : des classes deux à deux disjointes, **et** une classe mère couverte par leur union.
 
@@ -29616,7 +29358,7 @@ Dans un `World()` séparé, déclarez `Animal` et trois sous-classes `Herbivore`
 **Question** : quel axiome, la disjonction ou la couverture, permet la déduction sur `Rex` ? Retirez-le et relancez pour vérifier votre réponse.
 
 **Indice** : la couverture s'écrit `Animal.equivalent_to.append(Herbivore | Carnivore | Omnivore)`, et un type négatif `rex.is_a.append(Not(Herbivore))`. L'incohérence se capture avec `OwlReadyInconsistentOntologyError`, comme dans l'Exemple guidé 4.",,,,,,,,4cc2579a6cb0da71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,3f2552a8,code,fr,2309ce171b797223,"# Exercice 7 : partition = disjonction + couverture
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3f2552a8,code,fr,2309ce171b797223,"# Exercice 7 : partition = disjonction + couverture
 # TODO etudiant : dans un World() separe, declarer Animal et ses trois sous-classes
 # Herbivore, Carnivore, Omnivore, deux a deux disjointes (AllDisjoint)
 # TODO etudiant : declarer la couverture Animal = Herbivore | Carnivore | Omnivore
@@ -29663,25 +29405,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,0a93
 Tous les exemples du carnet travaillent **hors ligne**, sur deux fichiers fournis avec la serie (`data/Example.ttl`, `data/animals.ttl`). Aucun endpoint SPARQL, aucune connexion : ce que le carnet montre est le comportement du moteur lui-meme, reproductible sans reseau.
 
 Chaque cellule de code commence par un test `if RDFLIB_AVAILABLE:`. Ce n'est pas une precaution decorative : si la dependance manque, la cellule affiche un message et le carnet continue, au lieu de s'arreter sur un `ImportError` des la troisieme cellule. Les sorties commitees montrent le cas nominal — `rdflib 7.6.0 pret.` — mais le squelette reste executable de bout en bout sur une machine non provisionnee.",,,,,,,,1a0efd23fd0404e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,40a1f526dc0b,code,fr,948dfd69d63b0c63,"# Dependances pre-provisionnees (rdflib) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
-",,,,,,,,948dfd69d63b0c63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a58b5323c865,code,fr,85ff78d3036c7fcc,"from rdflib import Graph, URIRef, Literal, BNode, Namespace
-from rdflib.namespace import RDF, RDFS, XSD
-from rdflib.collection import Collection
-import io
-
-try:
-    RDFLIB_AVAILABLE = True
-    import rdflib
-    print(f""rdflib {rdflib.__version__} pret."")
-    print()
-    print(""Modules charges :"")
-    print(f""  Graph, URIRef, Literal, BNode, Namespace  (noeuds RDF)"")
-    print(f""  RDF, RDFS, XSD                             (vocabulaires W3C)"")
-    print(f""  Collection                                (listes RDF)"")
-except ImportError:
-    RDFLIB_AVAILABLE = False
-    print(""rdflib non disponible. Installez avec : pip install rdflib"")",,,,,,,,85ff78d3036c7fcc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a9cd33ef9a35,markdown,fr,270026d2c5bbbc2a,"### Interpretation : imports
 
 | Module rdflib | Rôle | Equivalent dotNetRDF |
@@ -29694,30 +29417,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a9cd
 > Les noeuds rdflib sont **independants du graphe** (`URIRef(""..."")` est autonome), contrairement a dotNetRDF ou les noeuds sont créés via `g.CreateUriNode(...)` (lies au graphe).
 
 La sortie affiche en première ligne `rdflib 7.6.0 pret.` : c'est la version 7.6.0 de rdflib qui a répondu à l'import, suivie du bloc `Modules charges :` listant `Graph, URIRef, Literal, BNode, Namespace`, `RDF, RDFS, XSD` et `Collection`.",,,,,,,,270026d2c5bbbc2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,538c3da5472e,markdown,fr,00f13ff591505e85,"***
-
-## 1. Lecture de fichiers RDF
-
-La méthode centrale de lecture est `Graph.parse()`, qui accepte un chemin de fichier, une URL, un fichier objet ou une chaîne. Formats supportes : `turtle`, `xml`, `nt`, `n3`, `json-ld`, `trig`, `nquads`. rdflib detecte automatiquement le format si l'extension du fichier est connue ou si un `format=` explicite est fourni.
-
-> Chaque format correspond a une Recommandation W3C distincte de la famille **RDF 1.1** : Turtle (Beckett, Berners-Lee, Prud'hommeaux, 2014), N-Triples (Ackaert, Sporny, Kellogg, 2014 - la forme canonique ligne-par-triplet), Notation 3 (Berners-Lee, 2006, note non normative), RDF/XML (Beckett, 2004), JSON-LD (Sporny et al., 2014). TriG et N-Quads etendent ces formats aux *datasets* (graphes nommes).",,,,,,,,00f13ff591505e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,607d03d6902f,code,fr,1f811869d8c052fa,"# 1.1 Chargement depuis un fichier Turtle
-if RDFLIB_AVAILABLE:
-    # Methode A : par chemin de fichier (le plus courant)
-    g = Graph()
-    g.parse(""data/Example.ttl"", format=""turtle"")
-
-    # Methode B : par flux (objet fichier en memoire)
-    with open(""data/Example.ttl"", ""rb"") as f:
-        data_bytes = f.read()
-    h = Graph()
-    h.parse(data=data_bytes, format=""turtle"")
-
-    print(f""Fichier  : {len(g)} triplets"")
-    print(f""Flux     : {len(h)} triplets"")
-    print(f""Identique: {len(g) == len(h)}"")
-else:
-    print(""rdflib non disponible : lecture ignoree."")",,,,,,,,1f811869d8c052fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,36bde774aa1b,markdown,fr,48a806aec5b01af7,"### Lecture : les deux chemins de lecture donnent le meme graphe
 
 Les deux methodes comptent **4 triplets** et `Identique` vaut `True` : que l'on passe un chemin (`parse(""data/Example.ttl"", format=""turtle"")`) ou un flux d'octets deja lu (`parse(data=..., format=""turtle"")`), c'est le **meme parser Turtle** qui travaille et le **meme graphe** qui en sort.
@@ -29727,21 +29426,6 @@ Ce que la variante `bytes` achete n'est donc pas un resultat different, c'est un
 Le `format=` reste obligatoire dans les deux cas : sans extension de fichier, l'auto-detection de rdflib n'a plus rien sur quoi se rabattre et devine a partir du contenu, ce qui devient fragile des que le document melange plusieurs syntaxes. Le prix de l'agrement `bytes` est de nommer explicitement le format.
 
 La sortie affiche `Fichier  : 4 triplets`, `Flux     : 4 triplets` puis `Identique: True` : les deux appels à `parse()` produisent exactement le même graphe de 4 triplets en mémoire. Le chargement par flux `data=bytes` n'est donc pas une copie dégradée du chargement par chemin.",,,,,,,,48a806aec5b01af7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,98842ff2fcf2,code,fr,58ddaed33b657c43,"# 1.2 Parsing depuis une chaine : format explicite vs auto-detection
-if RDFLIB_AVAILABLE:
-    triple_nt = b""<http://example.org/a> <http://example.org/b> <http://example.org/c>.""
-
-    # Auto-detection : rdflib devine le format (ici nt explicite car URI complets)
-    g1 = Graph()
-    g1.parse(data=triple_nt, format=""nt"")
-    print(f""Format explicite (nt)  : {len(g1)} triplet"")
-
-    # Parsing Turtle depuis une chaine
-    g2 = Graph()
-    g2.parse(data=b'<http://example.org/a> <http://example.org/b> <http://example.org/c> .', format=""turtle"")
-    print(f""Format explicite (ttl) : {len(g2)} triplet"")
-else:
-    print(""rdflib non disponible : parsing chaine ignore."")",,,,,,,,58ddaed33b657c43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,65a965f1,markdown,fr,d7d045b00ca3aba7,"### Lecture : une seule sémantique, deux syntaxes
 
 La même ligne — un sujet, un prédicat, un objet — est parsée deux fois, une
@@ -29759,22 +29443,6 @@ lisibilité et de compaction — jamais de sémantique. Le format se discute à
 l'écriture ; à la lecture, seul l'ensemble de triplets compte.
 
 La sortie porte les deux lignes `Format explicite (nt)  : 1 triplet` et `Format explicite (ttl) : 1 triplet` : chaque graphe ne contient bien qu'un seul et même triplet. C'est la preuve concrète que N-Triples et Turtle ne diffèrent que par la syntaxe.",,,,,,,,d7d045b00ca3aba7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,90c9744ccea6,code,fr,c1181769ea1300b6,"# 1.3 Comptage : rdflib charge puis len(g)
-# Note API : contrairement a dotNetRDF qui offre des ""Handlers"" (CountHandler, PagingHandler...)
-# permettant de traiter un flux RDF SANS construire le graphe en memoire, rdflib construit
-# toujours le graphe. Le comptage memoire-econome natif n'existe pas.
-if RDFLIB_AVAILABLE:
-    g_animals = Graph()
-    g_animals.parse(""data/animals.ttl"", format=""turtle"")
-    print(f""animals.ttl : {len(g_animals)} triplets (comptes apres chargement en memoire)"")
-
-    # Equivalent ""flux sans graphe"" : on peut iterer sur un Parser brut avec un sink,
-    # mais l'API est bas-niveau et rarement utilisee en pratique.
-    from rdflib.parser import Parser
-    print(""Note : rdflib n'expose pas de Handler haut-niveau equivalent a CountHandler."")
-    print(""       Pour les tres gros fichiers, voir rdflib.parser.Parser + sink custom."")
-else:
-    print(""rdflib non disponible : comptage ignore."")",,,,,,,,c1181769ea1300b6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,1f5b923b30f4,markdown,fr,9fd6cb34461d1db5,"### Interpretation : Méthodes de lecture
 
 | Méthode rdflib | Avantage | Equivalent dotNetRDF |
@@ -29800,20 +29468,6 @@ Serialiser n'est pas copier : c'est **projeter un ensemble abstrait de triplets 
 Les formats ne different donc pas par ce qu'ils peuvent exprimer, mais par ce qu'ils **coutent a lire**. N-Triples est la forme canonique — un triplet par ligne, sans prefixe ni raccourci — celle que produisent les outils quand il faut diffuser ou comparer ; verbeuse a l'oeil, sans ambiguite pour une machine. Turtle porte la meme information avec les raccourcis d'ecriture (`@prefix`, `a`, virgules et points-virgules) : lisible, mais il faut un parser pour la relire. RDF/XML est le format historique de la specification, indispensable pour lire des jeux de donnees anciens.
 
 Un point qui piege : `format=` est **obligatoire** des que la destination n'est pas un chemin de fichier. Sans extension a consulter, rdflib doit deviner a partir du contenu, et cette heuristique ne tient que sur des documents simples.",,,,,,,,692b89eeeb394e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,1fcd12ade123,code,fr,c32db3bfeee30317,"# 2.1 Comparaison de formats de sortie
-if RDFLIB_AVAILABLE:
-    g = Graph()
-    g.parse(""data/Example.ttl"", format=""turtle"")
-
-    nt_out = g.serialize(format=""nt"")
-    ttl_out = g.serialize(format=""turtle"")
-
-    print(""=== N-Triples ==="")
-    print(nt_out)
-    print(""=== Turtle ==="")
-    print(ttl_out)
-else:
-    print(""rdflib non disponible : ecriture ignoree."")",,,,,,,,c32db3bfeee30317,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,dfed8669d0e8,markdown,fr,b7e8fce889c64ccc,"### Interpretation : Comparaison des formats de sortie
 
 **N-Triples** : format verbeux - chaque triplet occupe une ligne complete avec les URIs en entier. 4 triplets = 4 lignes. Pas de prefixe, pas de compression.
@@ -29823,24 +29477,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,dfed
 Le ratio de compression est ici d'environ 2:1 (N-Triples plus long que Turtle). Sur des graphes plus grands avec beaucoup de prefixes, le gain peut atteindre 5:1 ou plus.
 
 Dans la sortie, les 4 triplets tiennent chacun sur une ligne N-Triples aux URI entières, tandis que le Turtle les compacte en un seul sujet avec blank node imbriqué (`ex:fullname ""Dave Beckett""`, `ex:homePage <http://purl.org/net/dajobe/>`).",,,,,,,,b7e8fce889c64ccc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,127986a6116a,code,fr,000132e8e3438fe8,"# 2.2 RDF/XML : deux methodes pour obtenir une chaine
-if RDFLIB_AVAILABLE:
-    # Methode 1 : serialize() retourne directement la chaine
-    xml_str = g.serialize(format=""xml"")
-
-    # Methode 2 : serialize() avec destination = fichier, puis relecture
-    import tempfile, os
-    tmp = os.path.join(tempfile.gettempdir(), ""sw3b_example.rdf"")
-    g.serialize(destination=tmp, format=""xml"")
-    with open(tmp, ""r"", encoding=""utf-8"") as f:
-        xml_from_file = f.read()
-
-    print(f""Methode 1 (chaine)     : {len(xml_str)} car."")
-    print(f""Methode 2 (fichier)    : {len(xml_from_file)} car."")
-    print(f""Identiques             : {xml_str == xml_from_file}"")
-    print(f""\n=== RDF/XML (extrait) ===\n{xml_str[:400]}..."")
-else:
-    print(""rdflib non disponible : RDF/XML ignore."")",,,,,,,,000132e8e3438fe8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,ca6a78313c17,markdown,fr,c90b5da418fc7c02,"### Lecture : ecrire dans une chaine ou dans un fichier, meme document
 
 Les deux methodes produisent **630 caracteres** et `Identiques` vaut `True` : `serialize(format=""xml"")` sans `destination` rend la chaine, `serialize(destination=tmp, format=""xml"")` ecrit la meme chose dans un fichier. La seule difference est **ou va le resultat**, jamais ce qu'il contient — d'ou l'egalite stricte des longueurs.
@@ -29850,17 +29486,6 @@ L'extrait commite montre au passage une propriete du format : le noeud blanc de 
 En pratique, on choisit la forme **chaine** quand le document part vers un appel reseau, une reponse HTTP ou une comparaison ; la forme **fichier** quand il doit survivre a la cellule, parce qu'elle evite de garder tout le document en memoire et laisse le writer negocier l'encodage sur le disque.
 
 La sortie affiche `Methode 1 (chaine)     : 630 car.`, `Methode 2 (fichier)    : 630 car.` et `Identiques             : True` : les deux sérialisations RDF/XML font exactement 630 caractères. L'extrait `<?xml version=""1.0"" encoding=""utf-8""?>` en tête confirme qu'il s'agit bien de RDF/XML.",,,,,,,,c90b5da418fc7c02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,7c746252ccbc,code,fr,02b18cba7eb7ddfb,"# 2.3 Configuration avancee des writers
-# rdflib expose moins d'options que dotNetRDF (pas de IPrettyPrintingWriter / ICompressingWriter
-# equivalents). Les options disponibles : indent (int) et sort_keys (booleen) sur certains formats.
-if RDFLIB_AVAILABLE:
-    print(""=== Turtle standard ==="")
-    print(g.serialize(format=""turtle""))
-
-    print(""=== JSON-LD avec indentation 2 ==="")
-    print(g.serialize(format=""json-ld"", indent=2))
-else:
-    print(""rdflib non disponible : configuration ignoree."")",,,,,,,,02b18cba7eb7ddfb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,93d5e203bba8,markdown,fr,6a6c5a334605228e,"### Interpretation : Writers et configuration
 
 | Format rdflib | Equivalent dotNetRDF | Lisibilite | Taille |
@@ -29888,29 +29513,6 @@ La premiere est que l'union est **idempotente** : fusionner un graphe avec lui-m
 La seconde est que `+=` est une **union, pas une reconciliation**. RDF n'a pas d'identite au-dela de l'IRI : deux noeuds qui designent la meme chose restent deux noeuds dans le graphe fusionne tant que personne n'a ecrit le `owl:sameAs` qui les relie. De meme, un blank node de chaque source reste distinct — l'union ne cherche pas a reconnaitre que deux noeuds anonymes sont « le meme ». Fusionner, ici, c'est juxtaposer sans interpreter.
 
 D'ou le choix entre les deux formes : `+=` modifie le graphe en place ; `|` rend un nouveau graphe et laisse les sources intactes, ce qui est souvent ce qu'on veut quand la fusion n'est qu'une etape intermediaire.",,,,,,,,ec05a39d2982ae9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,859eddd7b275,code,fr,8bfd08fbd37d6984,"# 3.1 Fusion de deux graphes
-if RDFLIB_AVAILABLE:
-    g1 = Graph()
-    g2 = Graph()
-    g1.parse(""data/Example.ttl"", format=""turtle"")
-    g2.parse(""data/animals.ttl"", format=""turtle"")
-    somme = len(g1) + len(g2)
-
-    print(f""Graphe 1 (Example.ttl) : {len(g1)} triplets"")
-    print(f""Graphe 2 (animals.ttl) : {len(g2)} triplets"")
-
-    # Operateur += : union en place (equivalent de g1.Merge(g2) en dotNetRDF)
-    g1 += g2
-    print(f""Apres fusion (+=)      : {len(g1)} triplets (somme theorique: {somme})"")
-    print(f""Doublons supprimes     : {somme - len(g1)}"")
-
-    # Variante : operateur | retourne un NOUVEAU graphe (non destructif)
-    g_a = Graph(); g_a.parse(""data/Example.ttl"", format=""turtle"")
-    g_b = Graph(); g_b.parse(""data/animals.ttl"", format=""turtle"")
-    g_union = g_a | g_b
-    print(f""\nOperateur | (new graph): {len(g_union)} triplets (sources intactes: {len(g_a)}, {len(g_b)})"")
-else:
-    print(""rdflib non disponible : fusion ignoree."")",,,,,,,,8bfd08fbd37d6984,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,2285ee73b077,markdown,fr,0fc690dadacbe64e,"### Interpretation : verification manuelle
 
 **Somme théorique** : 4 (Example.ttl) + 51 (animals.ttl) = **55**. Aucun triplet commun (les deux fichiers utilisent des namespaces disjoints : `http://example.org/stuff/1.0/` vs `http://example.org/animals#`), donc **0 doublon supprime**. Le résultat `55` confirme la sémantique d'ensemble.
@@ -29938,27 +29540,6 @@ Le motif `(s, p, o)` avec jokers est **la** primitive de requete de RDF : tout l
 Deux proprietes de l'API se paient si on les ignore. D'abord, le resultat est un **generateur** : il se consomme une fois. Un `for` qui compte les triplets les consomme ; reutiliser le meme objet apres la boucle rend une sequence vide. Il faut le materialiser (`list(...)`) quand on veut le parcourir deux fois — c'est exactement pour cela que la cellule suivante compte dans la boucle plutot que d'appeler `len()` sur le resultat.
 
 Ensuite, le cout depend des composantes **liees**. Le store memoire de rdflib indexe les triplets selon les permutations sujet-predicat-objet : un motif qui fixe au moins une composante tombe sur un index, un motif entierement libre `(None, None, None)` parcourt tout le graphe. Sur les quelques dizaines de triplets de ce carnet la difference est invisible ; sur un graphe de production, c'est elle qui decide si la requete prend une seconde ou une minute.",,,,,,,,5136b4607be393ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,45f3ba93386b,code,fr,068f1922e79c55bf,"# 4.1 Selection par predicat et par sujet
-if RDFLIB_AVAILABLE:
-    g = Graph()
-    g.parse(""data/animals.ttl"", format=""turtle"")
-    EX = Namespace(""http://example.org/animals#"")
-
-    # Selection par predicat : tous les triplets rdf:type
-    print(""=== Triplets rdf:type ==="")
-    type_count = 0
-    for s, p, o in g.triples((None, RDF.type, None)):
-        print(f""  {s.n3(g.namespace_manager)} -> {o.n3(g.namespace_manager)}"")
-        type_count += 1
-    print(f""  ({type_count} triplets rdf:type)"")
-
-    # Selection par sujet : toutes les proprietes de ex:rex
-    rex = URIRef(""http://example.org/animals#rex"")
-    print(""\n=== Proprietes de ex:rex ==="")
-    for s, p, o in g.triples((rex, None, None)):
-        print(f""  {p.n3(g.namespace_manager)} -> {o.n3(g.namespace_manager)}"")
-else:
-    print(""rdflib non disponible : selection ignoree."")",,,,,,,,068f1922e79c55bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,c08705b85987,markdown,fr,51b82e12ce9191b4,"### Interpretation : Résultats de la sélection
 
 **Sélection par predicat** `rdf:type` : **14 triplets** trouves - 6 declarations de classes (Animal, Mammal, Bird, Dog, Cat, Parrot), 4 declarations de proprietes (name, age, sound, canFly) et 4 instances (rex/Dog, minou/Cat, coco/Parrot, buddy/Dog). Verification manuelle sur `animals.ttl` : 6 lignes `a rdfs:Class` + 4 lignes `a rdf:Property` + 4 lignes `a ex:<Classe>` = 14. Confirme.
@@ -29968,28 +29549,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,c087
 Ces résultats illustrent que `g.triples((None, RDF.type, None))` retourne tous les usages d'un predicat (types, instances), tandis que `g.triples((rex, None, None))` decrit un noeud complet.
 
 La sortie liste les 14 triplets `rdf:type` un à un, de `ex:Animal -> rdfs:Class` jusqu'à `ex:coco -> ex:Parrot`, puis les 4 propriétés de `ex:rex` dont `ex:age -> ""5""^^xsd:integer` — le littéral y est bien typé XSD.",,,,,,,,51b82e12ce9191b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,0f089af95fd4,code,fr,cdb0e62bfcddaa31,"# 4.2 Selection combinee et comprehension Python (equivalent LINQ)
-if RDFLIB_AVAILABLE:
-    EX = Namespace(""http://example.org/animals#"")
-    name_prop = EX.name
-    print(""=== Noms des animaux ==="")
-    for s, p, o in g.triples((None, name_prop, None)):
-        print(f""  {s.n3(g.namespace_manager)} -> {o}"")
-
-    # Comprehension Python : animaux de plus de 5 ans (equivalent du .Where(...) LINQ)
-    age_prop = EX.age
-    older = [(s, int(o)) for s, p, o in g.triples((None, age_prop, None)) if int(o) > 5]
-    print(""\n=== Animaux > 5 ans (comprehension) ==="")
-    for s, age in older:
-        print(f""  {s.n3(g.namespace_manager)} : {age}"")
-
-    # Animal le plus age (equivalent du .Max(...) LINQ)
-    all_ages = [(s, int(o)) for s, p, o in g.triples((None, age_prop, None))]
-    oldest = max(all_ages, key=lambda x: x[1])
-    print(f""\n=== Animal le plus age ==="")
-    print(f""  {oldest[0].n3(g.namespace_manager)} : {oldest[1]} ans"")
-else:
-    print(""rdflib non disponible : selection combinee ignoree."")",,,,,,,,cdb0e62bfcddaa31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,4b75e0f8957b,markdown,fr,680b54d63e02517c,"### Interpretation : Méthodes de sélection
 
 | Méthode rdflib | Pattern | Equivalent dotNetRDF | Equivalent SPARQL |
@@ -30015,45 +29574,6 @@ Il faut voir pourquoi cette structure existe : RDF ne connait que des triplets, 
 Ce cout a une consequence sur l'acces : il n'existe pas d'index. Lire le troisieme element demande de traverser trois `rdf:rest`, donc un acces en O(n). C'est la raison pour laquelle les listes RDF sont mal aimees des bases de triplets — une requete qui cherche un element doit derouler la chaine, alors qu'une requete sur des triplets individuels tombe directement sur un index.
 
 `Collection` ne change rien a ce qui est stocke : elle encapsule le parcours et rend l'objet utilisable comme une liste Python. C'est une commodite d'API, pas une representation alternative — apres un `col.append(...)`, ce sont bien de nouveaux triplets `rdf:first` et `rdf:rest` qui apparaissent dans le graphe.",,,,,,,,e7429ac7b034903d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,5ea15528e65f,code,fr,4b4888c86c6cb34b,"# 5.1 Creer et lire une liste RDF
-if RDFLIB_AVAILABLE:
-    g = Graph()
-    rdf_data = """"""
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix ex: <http://example.org/ns#> .
-ex:subj ex:pred _:b1 .
-_:b1 rdf:first 1 . _:b1 rdf:rest _:b2 .
-_:b2 rdf:first 2 . _:b2 rdf:rest _:b3 .
-_:b3 rdf:first 3 . _:b3 rdf:rest rdf:nil .
-""""""
-    g.parse(data=rdf_data, format=""turtle"")
-
-    # Le predicat ex:pred pointe vers la tete de liste
-    predicate = URIRef(""http://example.org/ns#pred"")
-    head = list(g.objects(subject=URIRef(""http://example.org/ns#subj""), predicate=predicate))[0]
-
-    # Collection encapsule l'acces haut-niveau
-    col = Collection(g, head)
-    print(f""Items (Collection) : [{', '.join(str(i) for i in col)}]"")
-    print(f""Longueur           : {len(col)}"")
-
-    # Noeuds intermediaires = cells de la liste chainee
-    list_nodes = []
-    current = head
-    while current != RDF.nil:
-        list_nodes.append(current)
-        rest = list(g.objects(current, RDF.rest))[0]
-        current = rest
-    print(f""Noeuds intermediaires : {len(list_nodes)}"")
-
-    # Comptage des triplets rdf:first + rdf:rest
-    first_triples = list(g.triples((None, RDF.first, None)))
-    rest_triples = list(g.triples((None, RDF.rest, None)))
-    print(f""rdf:first count    : {len(first_triples)}"")
-    print(f""rdf:rest count     : {len(rest_triples)}"")
-    print(f""Total liste        : {len(first_triples) + len(rest_triples)} triplets"")
-else:
-    print(""rdflib non disponible : listes RDF ignorees."")",,,,,,,,4b4888c86c6cb34b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a3f2896257f9,markdown,fr,9025674b46b47ce3,"### Interpretation : Structure interne
 
 ```
@@ -30069,59 +29589,9 @@ head -> [1 | rest] -> [2 | rest] -> [3 | rest] -> rdf:nil
 **Verification manuelle** : une liste de 3 éléments produit **3** `rdf:first` + **3** `rdf:rest` (le dernier `rdf:rest` pointe vers `rdf:nil`) = **6 triplets**. Confirme par la sortie. Chaque élément coute 2 triplets (`rdf:first` + `rdf:rest`), sauf le dernier dont le `rdf:rest` pointe vers `rdf:nil`.
 
 La sortie affiche `Items (Collection) : [1, 2, 3]` et `Longueur           : 3`, puis `rdf:first count    : 3` et `rdf:rest count     : 3` (`Total liste        : 6 triplets`) : les 3 éléments sont stockés comme 3 nœuds chaînés, soit 6 triplets.",,,,,,,,9025674b46b47ce3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,c13644e58443,code,fr,1d69d1f056fb3749,"# 5.2 Ajout et suppression d'elements : Collection.append + del col[index]
-if RDFLIB_AVAILABLE:
-    # Repartons d'une liste fraiche [1, 2, 3]
-    g2 = Graph()
-    head2 = BNode()
-    Collection(g2, head2, [Literal(1), Literal(2), Literal(3)])
-    col2 = Collection(g2, head2)
-    def fmt(c): return '[' + ', '.join(str(x) for x in c) + ']'
-
-    print(f""Avant           : {fmt(col2)}"")
-
-    # append = AddToList equivalent (ajoute en fin de liste)
-    col2.append(Literal(4))
-    col2.append(Literal(5))
-    print(f""Apres append    : {fmt(col2)}"")
-
-    # suppression par valeur : trouver l'index puis del (rdflib n'expose pas .remove(value))
-    target = Literal(3)
-    items = list(col2)
-    if target in items:
-        del col2[items.index(target)]
-    print(f""Apres del '3'   : {fmt(col2)}"")
-else:
-    print(""rdflib non disponible : ajout/suppression ignores."")",,,,,,,,1d69d1f056fb3749,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,318984a1,markdown,fr,2153a6626bd914ac,"### Lecture : append puis suppression par index
 
 La sortie montre la liste passer de `[1, 2, 3]` à `[1, 2, 3, 4, 5]` après les deux `append`, puis à `[1, 2, 4, 5]` après le `del` : `Collection.append` ajoute en fin de chaîne `rdf:rest`. Il n'existe pas de `remove(value)` côté rdflib — la suppression par valeur passe obligatoirement par `del col[col.index(valeur)]`.",,,,,,,,2153a6626bd914ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,f3f4b27e7ef5,code,fr,ce3cdd390f7a53d2,"# 5.3 Cycle complet : creation, ajout, suppression, destruction
-if RDFLIB_AVAILABLE:
-    g3 = Graph()
-    head3 = BNode()
-    # AssertList equivalent : creation depuis une liste de valeurs
-    Collection(g3, head3, [Literal(""Alice""), Literal(""Bob""), Literal(""Charlie"")])
-    col3 = Collection(g3, head3)
-    def fmt(c): return '[' + ', '.join(str(x) for x in c) + ']'
-
-    print(f""Initial           : {fmt(col3)}"")
-
-    # Ajout
-    col3.append(Literal(""Diana""))
-    print(f""Apres ajout Diana : {fmt(col3)}"")
-
-    # Suppression par valeur (index lookup)
-    items = list(col3)
-    del col3[items.index(Literal(""Bob""))]
-    print(f""Apres del Bob     : {fmt(col3)}"")
-
-    # RetractList equivalent : clear() detruit tous les triplets de la liste
-    avant = len(g3)
-    col3.clear()
-    print(f""Apres clear()     : {fmt(col3)} | triplets {avant} -> {len(g3)}"")
-else:
-    print(""rdflib non disponible : cycle complet ignore."")",,,,,,,,ce3cdd390f7a53d2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a00b9a22cc99,markdown,fr,7f46c83a498f33ec,"### Interpretation : API des listes
 
 | Opération | Méthode rdflib | Comportement | Équivalent dotNetRDF |
@@ -30137,29 +29607,6 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a00b
 > **Quand utiliser les listes RDF ?** : Collections ordonnées (séquences, étapes). Pour des ensembles non ordonnés, préférez des triplets individuels — la liste RDF est coûteuse (2 triplets par élément) et peu query-friendly (pas de `SELECT ?x WHERE { list ?p ?x }` direct).
 
 La sortie affiche `Apres del Bob     : [Alice, Charlie, Diana]` puis `Apres clear()     : [] | triplets 6 -> 0` : `clear()` retire récursivement tous les triplets de la liste et le graphe retombe à 0.",,,,,,,,7f46c83a498f33ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,5baf4038d2e2,markdown,fr,ec9b75ad7983b39c,"***
-
-## 6. Comparaison cross-langage dotNetRDF vs rdflib
-
-| Aspect | dotNetRDF (C#) | rdflib (Python) |
-|--------|----------------|-----------------|
-| **Style API** | OOP verbeux, typage fort, interfaces multiples | Pythonique, concis, tuples natifs |
-| **Noeuds** | Lies au graphe (`g.CreateUriNode(...)`) | Independants (`URIRef(...)`) |
-| **Triple** | Objet `new Triple(s, p, o)` | Tuple Python `(s, p, o)` |
-| **Lecture** | Classes par format (`TurtleParser`, `NTriplesParser`) + Handlers | API unique `g.parse(format=""..."")` |
-| **Ecriture** | Classes par format + interfaces (`IPrettyPrintingWriter`, `ICompressingWriter`) | API unique `g.serialize(format=""..."")` (options limitees) |
-| **Fusion** | `g1.Merge(g2)` (en place) | `g1 += g2` (en place) ou `g1 \| g2` (nouveau) |
-| **Sélection** | `GetTriplesWithXxx(...)` (5 méthodes) | `g.triples((s, p, o))` (une méthode, `None` = joker) |
-| **Listes RDF** | `Extensions.GetListItems`, `AssertList`, `AddToList`, `RetractList` | `rdflib.collection.Collection` (API liste Python) |
-| **Streaming massif** | Handlers (`CountHandler`, `PagingHandler`) - pas de graphe en memoire | Construit systematiquement le graphe (gap) |
-| **LINQ / comprehensions** | `IEnumerable<Triple>` + LINQ (`.Where`, `.Select`, `.Max`) | Générateurs + comprehensions Python (`[x for x in ...]`) |
-
-### Différences philosophiques
-
-- **dotNetRDF** privilegie l'**explicite** : un type distinct par parser/writer, interfaces de configuration fines, handlers pour le streaming. Avantage : contrôle précis, typage compile. Inconvenient : verbosite.
-- **rdflib** privilegie l'**uniformite** : une seule méthode `parse` / `serialize` avec un argument `format`, tuples Python natifs pour les triples. Avantage : concision, courbe d'apprentissage faible. Inconvenient : moins d'options de configuration, pas de streaming memoire-econome natif.
-
-> **A retenir** : Les deux bibliotheques implementent fidelement les mêmes standards W3C (RDF 1.1, Turtle, N-Triples, RDF/XML, JSON-LD). Les fichiers produits par l'un sont consommables par l'autre. Le choix depend de l'ecosysteme : .NET pour l'integration C# typée, Python pour la data science et l'IA.",,,,,,,,ec9b75ad7983b39c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,52c28c63bbbd,markdown,fr,ef826c100b9f2136,"***
 
 ## 7. Exercices pratiques
@@ -30169,134 +29616,15 @@ Mettez en pratique les concepts appris. Chaque **Exemple guide** est une solutio
 Les trois exemples guides couvrent les trois gestes du carnet : charger et explorer un graphe, fusionner puis serialiser, construire une liste RDF. Ils s'executent et affichent leur resultat — lisez la sortie avant de passer a l'exercice, c'est elle qui dit ce que la solution produit.
 
 Les exercices s'executent aussi : leur cellule n'echoue pas faute de reponse, elle se contente de n'afficher qu'un message tant que le `TODO` n'est pas traite. Completer un exercice consiste donc a ecrire le code entre les reperes, puis a relancer la cellule et a confronter la sortie a ce que l'enonce demande. Aucune erreur volontaire n'est posee dans les squelettes : le carnet reste executable de bout en bout, exercices non faits compris.",,,,,,,,ef826c100b9f2136,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,0fdaf46d396a,markdown,fr,1f32ed4448b28d84,"### Exemple guide 1 : Charger et explorer
-
-Chargez `data/animals.ttl` et affichez : le nombre total de triplets, les triplets `rdf:type`, et les proprietes de `ex:rex`.",,,,,,,,1f32ed4448b28d84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,107b87a9cfd2,code,fr,c8f4b0f710d5f6bd,"# Exemple guide 1 : Charger animals.ttl et explorer
-if RDFLIB_AVAILABLE:
-    g = Graph()
-    g.parse(""data/animals.ttl"", format=""turtle"")
-    print(f""Total triplets : {len(g)}"")
-
-    # Selection de tous les triplets dont le predicat est rdf:type
-    # rdf:type indique la classe d'appartenance d'une ressource (ex : rex est de type Dog)
-    print(""Triplets rdf.type :"")
-    for s, p, o in g.triples((None, RDF.type, None)):
-        print(f""  {s.n3(g.namespace_manager)} -> {o.n3(g.namespace_manager)}"")
-
-    # Toutes les proprietes de ex:rex
-    rex = URIRef(""http://example.org/animals#rex"")
-    print(""Proprietes de rex :"")
-    for s, p, o in g.triples((rex, None, None)):
-        print(f""  {p.n3(g.namespace_manager)} -> {o}"")
-else:
-    print(""rdflib non disponible : exemple 1 ignore."")",,,,,,,,c8f4b0f710d5f6bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,8736f668,markdown,fr,ba57989c53220ef4,"### Lecture : animals.ttl en chiffres
 
 La sortie affiche `Total triplets : 51`, puis les 14 triplets `rdf:type` listés un à un de `ex:Animal -> rdfs:Class` à `ex:coco -> ex:Parrot`, puis les 4 propriétés de `ex:rex` (`ex:name -> Rex`, `ex:age -> 5`, `ex:sound -> Woof`). Le fichier se lit ainsi comme un schéma — 6 classes et 4 propriétés déclarées — surmontant 4 instances d'animaux.",,,,,,,,ba57989c53220ef4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,3bfb1f02ecfa,markdown,fr,a43b7047254bec7d,"### Exercice 4 : Recherche avancee dans un graphe
-
-Chargez `data/animals.ttl` et trouvez :
-
-1. Tous les animaux qui sont des chiens (`rdf:type` -> `ex:Dog`) en utilisant `g.triples((None, RDF.type, ex:Dog))`
-2. Le nombre d'animaux qui peuvent voler (predicat `ex:canFly` avec valeur `True`)
-3. L'animal le plus age (maximum de la valeur du predicat `ex:age`)
-
-**Indices** : utilisez `g.triples((None, RDF.type, URIRef(""...Dog"")))` pour la question 1, et une comprehension Python avec `max(..., key=lambda ...)` pour la question 3.",,,,,,,,a43b7047254bec7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,7932230323a5,code,fr,be0fb8b171faee5e,"# TODO etudiant : Chargez data/animals.ttl et trouvez :
-# 1. Tous les animaux qui sont des chiens (rdf:type -> ex:Dog)
-# 2. Le nombre d'animaux qui peuvent voler (predicat ex:canFly avec valeur True)
-# 3. L'animal le plus age (maximum de ex:age)
-#
-# Indice : utilisez g.triples((None, RDF.type, URIRef(""http://example.org/animals#Dog""))) pour (1)
-# et max(..., key=lambda x: x[1]) sur la liste des (sujet, age) pour (3)
-print(""Exercice a completer"")",,,,,,,,be0fb8b171faee5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,674f61e43636,markdown,fr,9279b057f7d0d550,"### Exemple guide 2 : Fusionner et serialiser
-
-Chargez `data/Example.ttl` et `data/animals.ttl`, fusionnez-les, et ecrivez le résultat en Turtle compact.",,,,,,,,9279b057f7d0d550,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,13bef16eb13f,code,fr,b516a1a353539ef5,"# Exemple guide 2 : Fusion + serialization Turtle
-if RDFLIB_AVAILABLE:
-    g1 = Graph()
-    g2 = Graph()
-    g1.parse(""data/Example.ttl"", format=""turtle"")
-    g2.parse(""data/animals.ttl"", format=""turtle"")
-
-    print(f""Avant fusion - g1: {len(g1)}, g2: {len(g2)}"")
-    # Union : les triplets identiques ne sont pas dupliques (semantique d'ensemble RDF)
-    # Les blank nodes sont isoles par graphe (pas de collision)
-    g1 += g2
-    print(f""Apres fusion : {len(g1)} triplets"")
-
-    result = g1.serialize(format=""turtle"")
-    print(result)
-else:
-    print(""rdflib non disponible : exemple 2 ignore."")",,,,,,,,b516a1a353539ef5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,a2f5878e,markdown,fr,fca2186edf8d326f,"### Lecture : la fusion sérialisée
 
 La sortie affiche `Avant fusion - g1: 4, g2: 51` puis `Apres fusion : 55 triplets` : `g1 += g2` cumule les deux graphes sans aucun doublon (4 + 51 = 55). Le Turtle imprimé ensuite énumère bien ces 55 triplets, ceux d'`animals.ttl` (préfixe `ns1:`) apparaissant avant le triplet de `Example.ttl`.",,,,,,,,fca2186edf8d326f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,fff1da298eaa,markdown,fr,95993dfe566cbc6a,"### Exercice 5 : Fusion avec données en memoire
-
-Chargez `data/animals.ttl` dans un graphe et la chaîne N-Triples suivante dans un autre graphe avec `g.parse(data=..., format=""nt"")` :
-
-```
-<http://example.org/ns#dave> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/ns#Person> .
-<http://example.org/ns#dave> <http://example.org/ns#name> ""Dave"" .
-<http://example.org/ns#dave> <http://example.org/ns#age> ""40"" .
-```
-
-Fusionnez les deux graphes et serialisez le résultat en N-Triples (pas Turtle).",,,,,,,,95993dfe566cbc6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,e3a70bc1f4ca,code,fr,8457d1b13bb6395d,"# TODO etudiant : Chargez data/animals.ttl dans un graphe g1
-# Chargez la chaine N-Triples ci-dessus dans un graphe g2 avec g2.parse(data=..., format=""nt"")
-# Fusionnez g2 dans g1 (g1 += g2) et affichez le nombre total de triplets
-# Serialisez le resultat en N-Triples (pas Turtle) avec g1.serialize(format=""nt"")
-#
-# Indice : utilisez g.serialize(format=""nt"") pour la serialisation
-print(""Exercice a completer"")",,,,,,,,8457d1b13bb6395d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,748385520221,markdown,fr,ac5f185192538f53,"### Exemple guide 3 : Liste RDF
-
-Créez une liste `[""Alice"", ""Bob"", ""Charlie""]` avec `Collection`, ajoutez `""Diana""`, supprimez `""Bob""`, affichez le résultat.",,,,,,,,ac5f185192538f53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,701cb45a086c,code,fr,3123ea3ec9467fd0,"# Exemple guide 3 : Liste RDF avec Collection
-if RDFLIB_AVAILABLE:
-    g = Graph()
-    head = BNode()
-    # Creation d'une liste RDF ordonnee [Alice, Bob, Charlie]
-    # Collection genere une chaine de blank nodes relies par rdf:first et rdf:rest
-    Collection(g, head, [Literal(""Alice""), Literal(""Bob""), Literal(""Charlie"")])
-    col = Collection(g, head)
-
-    # Fonction utilitaire pour afficher uniquement la valeur textuelle
-    def fmt(c): return '[' + ', '.join(str(n) for n in c) + ']'
-
-    print(f""Initial          : {fmt(col)}"")
-
-    # append insere ""Diana"" en fin de liste
-    col.append(Literal(""Diana""))
-    print(f""Apres ajout      : {fmt(col)}"")
-
-    # suppression par valeur : on cherche l'index puis del col[index]
-    items = list(col)
-    del col[items.index(Literal(""Bob""))]
-    print(f""Apres suppression: {fmt(col)}"")
-else:
-    print(""rdflib non disponible : exemple 3 ignore."")",,,,,,,,3123ea3ec9467fd0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,21ca41e3,markdown,fr,eb056cc196181d66,"### Lecture : le cycle de vie d'une liste RDF
 
 La sortie enchaîne `[Alice, Bob, Charlie]`, puis `[Alice, Bob, Charlie, Diana]` après l'`append`, puis `[Alice, Charlie, Diana]` après la suppression de `Bob`. Chaque opération est immédiatement relue depuis les triplets `rdf:first`/`rdf:rest` du graphe : la liste affichée reflète toujours l'état réel de la chaîne.",,,,,,,,eb056cc196181d66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,01c61ed98956,markdown,fr,9aa95018c578ed20,"### Exercice 6 : Liste RDF personnalisee
-
-Créez une liste RDF `[""Paris"", ""Lyon"", ""Marseille""]` avec `Collection`, ajoutez `""Toulouse""` avec `col.append(...)`, supprimez `""Lyon""` (index lookup + `del`). Affichez la liste après chaque opération.",,,,,,,,9aa95018c578ed20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,cc59074a79e6,code,fr,3535d5bd30f44d96,"# TODO etudiant : Creez une liste RDF [""Paris"", ""Lyon"", ""Marseille""] avec Collection
-# Ajoutez ""Toulouse"" avec col.append(Literal(""Toulouse""))
-# Supprimez ""Lyon"" avec del col[list(col).index(Literal(""Lyon""))]
-# Affichez la liste apres chaque operation avec list(col)
-print(""Exercice a completer"")",,,,,,,,3535d5bd30f44d96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,2f527127a98e,markdown,fr,9d75888394021a2b,"## References savantes
-
-- **RDF 1.1 Concepts and Abstract Syntax** - Cyganiak, Wood, Lanthaler (eds.), Recommandation W3C, 25 fevrier 2014. Modèle de données abstrait (triplets sujet-predicat-objet, IRIs, blank nodes, litteraux) dont derivent tous les formats manipules dans ce notebook.
-- **RDF 1.1 Turtle** - Beckett, Berners-Lee, Prud'hommeaux, Recommandation W3C, 25 fevrier 2014. Format de serialization compact lisible par l'humain, le plus utilise en pratique.
-- **RDF 1.1 N-Triples** - Ackaert, Sporny, Kellogg, Recommandation W3C, 25 fevrier 2014. Forme canonique ligne-par-triplet, base d'echange interoperaable.
-- **Notation 3 (N3)** - Berners-Lee, *A Rough Guide to Notation 3*, note non normative 2006. Sur-ensemble de Turtle ajoutant règles et citerables.
-- **rdflib** - bibliotheque open-source Python pour la manipulation de graphes RDF (`rdflib.readthedocs.io`), implemente les parsers/serializers uniformes `g.parse()` / `g.serialize()` utilises tout au long de ce notebook.",,,,,,,,9d75888394021a2b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb,b0baf31f0c5d,markdown,fr,ee9477f8e720d424,"***
 
 ## Resume
@@ -30346,974 +29674,6 @@ A la fin de ce notebook, vous saurez :
 
 Au-delà de la syntaxe, ce notebook montre le **raisonnement** : un raisonneur (HermiT) déduit de nouveaux faits — ici le type de chaque individu — à partir des restrictions déclarées. C'est la différence essentielle avec une simple base de triples, où rien n'est inféré.
 ",,,,,,,,1f9de6a8e3efeb64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-1-title,markdown,fr,14bed3fdcdba9357,"***
-
-## 1. Installation et Imports
-
-**OWLReady2** est la bibliotheque de reference pour manipuler des ontologies OWL en Python.
-
-
-OWLReady2 est pré-provisionné dans l'environnement `coursia-py313` (voir `SemanticWeb/requirements.txt`) : la première cellule ne fait que le charger. Si l'import échouait, chaque cellule suivante basculerait sur un message de repli grâce au drapeau `OWLREADY2_AVAILABLE`.
-",,,,,,,,14bed3fdcdba9357,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,install-packages,code,fr,1b5d68b004ff2546,"# Dependances pre-provisionnees (owlready2) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
-",,,,,,,,1b5d68b004ff2546,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,zyf8e47gkb,markdown,fr,f6321903cdfa6dd7,Importation de la bibliotheque OWLReady2 pour la manipulation d'ontologies OWL.,,,,,,,,f6321903cdfa6dd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,imports-owlready2,code,fr,7c821b88c5a75c97,"try:
-    from owlready2 import *
-    import owlready2
-
-    # Limiter la memoire JVM du raisonneur pour compatibilite JVM 32-bit (defaut owlready2 = 2000 Mo)
-    owlready2.reasoning.JAVA_MEMORY = 1000
-
-    OWLREADY2_AVAILABLE = True
-    print(""OWLReady2 importe."")
-except ImportError:
-    OWLREADY2_AVAILABLE = False
-    print(""OWLReady2 non disponible. Installez avec : pip install owlready2"")",,,,,,,,7c821b88c5a75c97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-2-title,markdown,fr,794805b17501bcbf,"**Lecture de la sortie.** Une seule ligne : `OWLReady2 importe.` — l'import a réussi, `OWLREADY2_AVAILABLE` vaut `True`, et toutes les cellules suivantes exécuteront leur branche principale. La mémoire JVM du raisonneur a été fixée à 1000 Mo (`owlready2.reasoning.JAVA_MEMORY = 1000`) avant l'import.
-
-***
-
-## 2. Créer une Ontologie Simple
-
-Commencons par créer une ontologie pour une famille de personnes, avec des classes et des proprietes.
-
-
-La définition d'une ontologie se fait **dans le code Python**, pas dans un fichier externe : `get_ontology(""http://example.org/family.owl#"")` crée l'ontologie, et le bloc `with onto:` déclare classes et propriétés dans son espace de noms.
-",,,,,,,,794805b17501bcbf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,create-ontology,code,fr,8dbfb83ccbe7bb78,"if OWLREADY2_AVAILABLE:
-    # Create a new ontology
-    onto = get_ontology(""http://example.org/family.owl#"")
-
-    # Define classes
-    with onto:
-        class Person(Thing):
-            pass
-
-        class Man(Person):
-            pass
-
-        class Woman(Person):
-            pass
-
-        # Properties - has_child is NOT Functional (can have multiple children)
-        class has_child(ObjectProperty):
-            domain = [Person]
-            range = [Person]
-
-        class has_parent(ObjectProperty):
-            domain = [Person]
-            range = [Person]
-
-        # Set the inverse relationship
-        has_child.inverse_property = has_parent
-
-        class has_name(DataProperty, FunctionalProperty):
-            domain = [Person]
-            range = [str]
-
-        class age(DataProperty, FunctionalProperty):
-            domain = [Person]
-            range = [int, float]
-
-    print(""Ontologie creee avec classes :"")
-    print(f""  Person (Thing subclass)"")
-    print(f""  Man (Person subclass)"")
-    print(f""  Woman (Person subclass)"")
-    print()
-    print(""Proprietes :"")
-    print(f""  has_child (ObjectProperty, inverse: has_parent)"")
-    print(f""  has_name (DataProperty, string)"")
-    print(f""  age (DataProperty, integer)"")
-else:
-    print(""OWLReady2 non disponible : creation d'ontologie ignoree."")",,,,,,,,8dbfb83ccbe7bb78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,create-ontology-interpretation,markdown,fr,d43078ac48d7cc7e,"### Interpretation : Creation d'ontologie
-
-**Syntaxe OWLReady2** :
-- `Thing` est la classe racine OWL (equivalent de `owl:Thing`)
-- `ObjectProperty` relie deux individus (comme `owl:ObjectProperty`)
-- `DataProperty` relie un individu a une valeur litterale (comme `owl:DatatypeProperty`)
-- `FunctionalProperty` signifie qu'une entite ne peut avoir qu'une seule valeur (max 1)
-
-| OWLReady2 | OWL (Turtle) | dotNetRDF |
-|-----------|-------------|----------|
-| `class Person(Thing)` | `:Person a owl:Class ; rdfs:subClassOf owl:Thing .` | `new OntologyClass(""Person"")` |
-| `ObjectProperty` | `a owl:ObjectProperty` | `new OntologyObjectProperty(""has_child"")` |
-| `DataProperty` | `a owl:DatatypeProperty` | `new OntologyDataProperty(""age"")` |
-| `domain = [Person]` | `rdfs:domain :Person` | `.Domain = personClass` |
-| `range = [Person]` | `rdfs:range :Person` | `.Range = personClass` |
-
-
-Notez le changement de niveau d'abstraction : OWLReady2 manipule des **classes et propriétés nommées**, là où dotNetRDF manipule des nœuds et des arêtes explicites — la sémantique OWL sous-jacente reste la même.
-",,,,,,,,d43078ac48d7cc7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-3-title,markdown,fr,002cb73224de6201,"***
-
-## 3. Créer des Individus et Assertions
-
-Ajoutons des individus (instances) a notre ontologie.
-
-
-Un individu est une instance de classe munie de valeurs de propriétés : `Man(""John"", has_name=""John Smith"", age=45)`. Les propriétés inverses (`has_child` / `has_parent`) sont déclarées une seule fois et maintenues automatiquement par OWLReady2.
-",,,,,,,,002cb73224de6201,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,create-individuals,code,fr,8e61c631634c9c5a,"if OWLREADY2_AVAILABLE:
-    # Create individuals
-    john = Man(""John"", has_name=""John Smith"", age=45)
-    mary = Woman(""Mary"", has_name=""Mary Smith"", age=42)
-    alice = Woman(""Alice"", has_name=""Alice Smith"", age=15)
-
-    # Define relationships
-    john.has_child.append(alice)
-    mary.has_child.append(alice)
-
-    print(""Individus crees :"")
-    print(f""  {john.name} : {john.has_name}, {john.age} ans"")
-    print(f""  {mary.name} : {mary.has_name}, {mary.age} ans"")
-    print(f""  {alice.name} : {alice.has_name}, {alice.age} ans"")
-    print()
-    print(""Relations parent-enfant :"")
-    print(f""  {john.name} -> has_child -> {alice.name}"")
-    print(f""  {mary.name} -> has_child -> {alice.name}"")
-    print()
-    print(""Propriete inverse (auto-generee) :"")
-    print(f""  {alice.name} -> has_parent -> {[p.name for p in alice.has_parent]}"")
-else:
-    print(""OWLReady2 non disponible : creation d'individus ignoree."")",,,,,,,,8e61c631634c9c5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,individuals-interpretation,markdown,fr,1eaa115c29a200b4,"### Interpretation : Individus
-
-OWLReady2 utilise une syntaxe Python intuitive :
-- `Man(""John"", ...)` créé un individu de la classe `Man` avec l'IRI `#John`
-- Les proprietes sont accessibles comme des attributs Python
-- Les proprietes inverse sont automatiquement maintenues
-
-| Opération | OWLReady2 | OWL (Turtle) |
-|-----------|-----------|-------------|
-| Créer individu | `john = Man(""John"")` | `:John a :Man .` |
-| Assert propriete | `john.has_child.append(alice)` | `:John :has_child :Alice .` |
-| Propriete data | `john.has_name = ""John""` | `:John :has_name ""John"" .` |
-
-
-La maintenance des propriétés inverses est automatique : déclarer `has_child.inverse_property = has_parent` suffit, aucune assertion séparée n'est nécessaire pour `has_parent`.
-",,,,,,,,1eaa115c29a200b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-4-title,markdown,fr,6cf5b1b86aa03ce3,"***
-
-## 4. Restrictions OWL
-
-OWL permet d'exprimer des restrictions sur les classes. Creons une nouvelle ontologie avec des restrictions.
-
-
-Une **restriction** définit une classe par une condition logique : ici `Manager` = `Person & manages.some(Department)`, à lire « une personne qui manage au moins un département ». C'est `equivalent_to` qui exprime cette définition nécessaire et suffisante.
-",,,,,,,,6cf5b1b86aa03ce3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,restrictions,code,fr,1ad87d8236c98329,"if OWLREADY2_AVAILABLE:
-    # Create a new ontology with restrictions
-    onto2 = get_ontology(""http://example.org/company.owl#"")
-
-    with onto2:
-        class Person(Thing):
-            pass
-
-        class Department(Thing):
-            pass
-
-        class works_in(ObjectProperty):
-            domain = [Person]
-            range = [Department]
-
-        class manages(ObjectProperty):
-            domain = [Person]
-            range = [Department]
-
-        # Restriction: Manager is someone who manages at least one department
-        class Manager(Person):
-            equivalent_to = [Person & manages.some(Department)]
-
-        # Restriction: Employee is someone who works in some department
-        class Employee(Person):
-            equivalent_to = [Person & works_in.some(Department)]
-
-    print(""Classes avec restrictions :"")
-    print(f""  Manager = Person AND manages SOME Department"")
-    print(f""  Employee = Person AND works_in SOME Department"")
-    print()
-    print(""Restriction OWLReady2 :"")
-    print(f""  manages.some(Department) = exists manages . Department"")
-    print(f""  Person & manages.some(Department) = Person AND (exists manages . Department)"")
-else:
-    print(""OWLReady2 non disponible : restrictions ignorees."")",,,,,,,,1ad87d8236c98329,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,restrictions-interpretation,markdown,fr,4f1610d00dfc0f1d,"### Interpretation : Restrictions OWL
-
-| Restriction OWLReady2 | OWL (Manchester) | Turtle | Signification |
-|----------------------|-------------------|--------|---------------|
-| `manages.some(Department)` | `manages some Department` | `owl:someValuesFrom` | ∃ : au moins 1 |
-| `manages.only(Department)` | `manages only Department` | `owl:allValuesFrom` | ∀ : seulement |
-| `manages.max(1)` | `manages max 1` | `owl:maxCardinality` | ≤ 1 |
-| `manages.min(1)` | `manages min 1` | `owl:minCardinality` | ≥ 1 |
-| `manages.exactly(1)` | `manages exactly 1` | `owl:cardinality` | = 1 |
-
-Equivalent dotNetRDF : Restrictions avec `OntologyClass` et expressions OWL.
-
-
-La restriction `some` est **existentielle** (∃) : elle n'exige qu'au moins une valeur. Les variantes `only` (∀), `min`, `max` et `exactly` complètent le tableau et seront mises en pratique dans les exercices.
-",,,,,,,,4f1610d00dfc0f1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-5-title,markdown,fr,3445d9a0fd4f7a29,"***
-
-## 5. Raisonnement avec HermiT
-
-OWLReady2 inclut le raisonneur HermiT qui peut deduire de nouvelles connaissances a partir de l'ontologie.
-
-
-Le raisonnement consiste à **classifier** : déduire le type de chaque individu à partir des restrictions déclarées. HermiT (Java, OWL 2 DL complet) est embarqué par OWLReady2 ; `sync_reasoner()` peuple les types inférés, lisibles via `.is_a`.
-",,,,,,,,3445d9a0fd4f7a29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,reasoning,code,fr,ceadaf1d5280eed9,"if OWLREADY2_AVAILABLE:
-    # Create individuals and run reasoning
-    import subprocess
-
-    # Check if Java is available for HermiT reasoner
-    java_available = False
-    try:
-        result = subprocess.run([""java"", ""-version""], capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
-        java_available = result.returncode == 0
-    except FileNotFoundError:
-        pass
-
-    with onto2:
-        it_dept = Department(""IT"")
-        hr_dept = Department(""HR"")
-
-        bob = Person(""Bob"")
-        alice = Person(""Alice"")
-        charlie = Person(""Charlie"")
-
-        bob.works_in = [it_dept]
-        alice.works_in = [hr_dept]
-        charlie.manages = [it_dept]
-        charlie.works_in = [it_dept]  # Charlie also works in IT
-
-    print(""=== Avant raisonnement ==="")
-    print(f""Bob types : {bob.is_a}"")
-    print(f""Alice types : {alice.is_a}"")
-    print(f""Charlie types : {charlie.is_a}"")
-    print()
-
-    if java_available:
-        # Run HermiT reasoner
-        with onto2:
-            sync_reasoner()
-
-        print(""=== Apres raisonnement (HermiT) ==="")
-        print(f""Bob types : {bob.is_a}"")
-        print(f""Alice types : {alice.is_a}"")
-        print(f""Charlie types : {charlie.is_a}"")
-        print()
-        print(""Deductions :"")
-        print(f""  Bob est Employee (car works_in SOME Department)"")
-        print(f""  Alice est Employee (car works_in SOME Department)"")
-        print(f""  Charlie est Employee ET Manager (car works_in ET manages)"")
-    else:
-        print(""=== Java non disponible - Raisonnement ignore ==="")
-        print(""Le raisonneur HermiT necessite Java pour fonctionner."")
-        print(""Installez Java pour activer le raisonnement OWL 2 DL complet."")
-        print()
-        print(""Resultats attendus apres raisonnement :"")
-        print(""  Bob -> Employee (car works_in SOME Department)"")
-        print(""  Alice -> Employee (car works_in SOME Department)"")
-        print(""  Charlie -> Employee + Manager (car works_in ET manages)"")
-else:
-    print(""OWLReady2 non disponible : raisonnement ignore."")",,,,,,,,ceadaf1d5280eed9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,reasoning-interpretation,markdown,fr,b1f8ce157a0d7249,"### Interpretation : Raisonnement
-
-Le raisonneur HermiT a deduit :
-- Bob est Employee : il travaille dans un departement (IT)
-- Alice est Employee : elle travaille dans un departement (HR)
-- Charlie est Employee ET Manager : il travaille dans ET dirige un departement
-
-| Opération | OWLReady2 | dotNetRDF |
-|-----------|-----------|----------|
-| Raisonnement | `sync_reasoner()` (HermiT) | `OntologyGraph` avec `RdfsReasoner` |
-| Types inférés | `.is_a` (mis a jour) | `GetTypes()` (inclus inférés) |
-| Raisonneur | HermiT (OWL 2 DL complet) | RDFS + OWL 2 RL limite |
-
-> **Note** : HermiT est un raisonneur OWL 2 DL complet, beaucoup plus puissant que le raisonneur RDFS de base de dotNetRDF.
-
-
-Le reclassement est une **conséquence logique** des définitions : `Employee = Person & works_in.some(Department)`, donc tout individu possédant un `works_in` est `Employee` — le raisonneur n'ajoute aucune règle ad hoc.
-",,,,,,,,b1f8ce157a0d7249,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-6-title,markdown,fr,3b9343a4c819ff91,"***
-
-## 6. Charger une Ontologie Existante
-
-OWLReady2 peut charger des ontologies depuis des fichiers ou des URLs.
-
-
-Contrairement à dotNetRDF, qui charge des graphes de triples, OWLReady2 charge une ontologie entière et reconstruit classes, propriétés et individus en objets Python manipulables directement.
-",,,,,,,,3b9343a4c819ff91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,load-ontology,code,fr,d61674b2c38694f8,"if OWLREADY2_AVAILABLE:
-    # Load the university ontology (if available)
-    import os
-
-    ontology_file = ""data/university.owl""
-
-    if os.path.exists(ontology_file):
-        # Load existing ontology
-        onto_univ = get_ontology(""file://"" + os.path.abspath(ontology_file)).load()
-
-        print(f""Ontologie chargee : {onto_univ.base_iri}"")
-        print(f""Classes : {len(list(onto_univ.classes()))}"")
-        print(f""Individuals : {len(list(onto_univ.individuals()))}"")
-        print()
-
-        # Show some classes
-        print(""Classes dans l'ontologie :"")
-        for cls in list(onto_univ.classes())[:10]:
-            print(f""  {cls.name}"")
-    else:
-        print(f""Fichier {ontology_file} non trouve."")
-        print(""Utilisation de l'ontologie de demonstration interne."")
-
-        # Use our demo ontology
-        onto_univ = onto
-        print(f""\nOntologie de demonstration : {onto_univ.base_iri}"")
-        for cls in onto_univ.classes():
-            print(f""  {cls.name}"")
-else:
-    print(""OWLReady2 non disponible : chargement d'ontologie ignore."")",,,,,,,,d61674b2c38694f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-7-title,markdown,fr,5d6bdcc358ed3d68,"**Lecture de la sortie.** Le fichier `data/university.owl` a été trouvé et chargé : la sortie annonce `Ontologie chargee : http://example.org/university#`, `Classes : 6`, `Individuals : 6`, puis liste six classes (`Student`, `Course`, `Professor`, `Person`, `Department`, `GraduateStudent`). Le chargement d'une ontologie externe par chemin de fichier est donc opérationnel.
-
-***
-
-## 7. Exporter une Ontologie
-
-OWLReady2 peut exporter les ontologies dans différents formats.
-
-
-L'export produit des fichiers dans des formats standards (RDF/XML, Turtle/N-Triples) relisibles par n'importe quel outil du web sémantique — c'est le pont vers dotNetRDF et les autres notebooks de la série.
-",,,,,,,,5d6bdcc358ed3d68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,export-ontology,code,fr,91d317a858188691,"if OWLREADY2_AVAILABLE:
-    # Export ontology to RDF/XML
-    onto2.save(file=""data/temp_company.owl"", format=""rdfxml"")
-    print(""Ontologie exportee : data/temp_company.owl"")
-    print()
-
-    # Also export to Turtle
-    onto2.save(file=""data/temp_company.ttl"", format=""ntriples"")
-    print(""Ontologie exportee : data/temp_company.ttl"")
-    print()
-
-    # Show first 20 lines of the Turtle export
-    print(""=== Apercu Turtle (20 premieres lignes) ==="")
-    with open(""data/temp_company.ttl"", ""r"") as f:
-        for i, line in enumerate(f):
-            if i >= 20:
-                break
-            print(line.rstrip())
-else:
-    print(""OWLReady2 non disponible : export ignore."")",,,,,,,,91d317a858188691,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,section-8-title,markdown,fr,c7800a8087b438d0,"**Lecture de la sortie.** Les deux exports réussissent (`data/temp_company.owl` en RDF/XML, `data/temp_company.ttl` en N-Triples), et l'aperçu montre la restriction `manages.some(Department)` sérialisée en nœud blank : `_:2` est de type `<http://www.w3.org/2002/07/owl#Restriction>` avec `<http://www.w3.org/2002/07/owl#onProperty>` = `<http://example.org/company.owl#manages>` et `<http://www.w3.org/2002/07/owl#someValuesFrom>` = `<http://example.org/company.owl#Department>`, et la classe `Manager` en est l'`<http://www.w3.org/2002/07/owl#intersectionOf>` avec `Person`.
-
-***
-
-## 8. Tableau de Correspondance dotNetRDF / OWLReady2
-
-Ce tableau recapitule les equivalences pour la manipulation d'ontologies.
-
-
-Ce tableau sert de feuille de route : chaque concept OWL manipulé en Python y est mis en regard de son équivalent dotNetRDF (C#, notebook SW-7).
-",,,,,,,,c7800a8087b438d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,comparison-table,markdown,fr,195d315e206917aa,"| Opération | dotNetRDF (C#) | OWLReady2 (Python) |
-|-----------|---------------|---------------------|
-| **Créer ontologie** | `new OntologyGraph()` | `get_ontology(""uri#"")` |
-| **Créer classe** | `new OntologyClass(""Person"")` | `class Person(Thing): pass` |
-| **Sous-classe** | `subClassOf` | `class Person(Thing): pass` |
-| **ObjectProperty** | `new OntologyObjectProperty(""knows"")` | `class knows(ObjectProperty): pass` |
-| **DataProperty** | `new OntologyDataProperty(""age"")` | `class age(DataProperty): pass` |
-| **Créer individu** | `g.CreateUriNode(""ex:John"")` + assertions | `john = Person(""John"")` |
-| **Assert propriete** | `g.Assert(new Triple(...))` | `john.knows.append(alice)` |
-| **Restriction SOME** | `new SomeValuesRestriction(...)` | `knows.some(Person)` |
-| **Restriction ONLY** | `new AllValuesRestriction(...)` | `knows.only(Person)` |
-| **Raisonnement** | `new RdfsReasoner().Apply(graph)` | `sync_reasoner()` (HermiT) |
-| **Charger fichier** | `FileLoader.Load(graph, file)` | `get_ontology(""file://..."").load()` |
-| **Exporter** | `new CompressingTurtleWriter().Save()` | `onto.save(file=""..."")` |
-
-### Différences philosophiques
-
-| Aspect | dotNetRDF | OWLReady2 |
-|--------|-----------|----------|
-| **Style** | Triple-based (bas niveau) | Class-based (haut niveau) |
-| **Modificate** | Modifications directes de triples | Python classes + instances |
-| **Raisonneur** | RDFS + OWL RL | HermiT (OWL 2 DL complet) |
-| **Performance** | Rapide pour gros graphes | Optimise pour ontologies |
-
-> **Choix** : Utilisez dotNetRDF pour des graphes RDF generiques, OWLReady2 pour des ontologies OWL avec raisonnement complexe.
-
-
-Comment lire ce tableau : chaque ligne part d'un besoin (créer, affirmer, restreindre) et donne la recette dans les deux mondes ; en Python, tout se déclare comme des classes Python.
-",,,,,,,,195d315e206917aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercises-title,markdown,fr,4f361897ef711f47,"***
-
-## Exemples guides (issus de contributions etudiantes)
-
-Les exercices ci-dessous ont ete resolus et valides a partir de contributions etudiantes ; ils sont conserves comme **exemples guides** d'utilisation d'OWL et du raisonneur HermiT. De **nouveaux exercices** a completer sont proposes a la fin du notebook.
-
-
-Chaque exemple guide est accompagné de son ontologie et du résultat attendu ; les exercices 1 à 6 en fin de notebook vous demandent ensuite de reproduire ce geste sur de nouveaux domaines.
-",,,,,,,,4f361897ef711f47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-1-intro,markdown,fr,0a2bf6a5f8a9d006,"### Exemple guide 1 : Famille avec restrictions
-
-Ontologie de famille :
-- Classes : `Person`, `Parent`, `Child`
-- Propriete : `has_child` (inverse : `has_parent`)
-- Restrictions : `Parent` = Person qui `has_child` SOME Person ; `Child` = Person qui `has_parent` SOME Person
-
-**Résultat** : après `sync_reasoner`, HermiT reclasse Pierre et Marie en `Parent`, et Lucie en `Child`.
-
-
-Le point clé à observer dans la sortie : ce n'est pas le code qui classe, c'est le raisonneur — aucun individu n'est déclaré `Parent` ou `Child` directement.
-",,,,,,,,0a2bf6a5f8a9d006,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-1-code,code,fr,eec13233c923fc0f,"if OWLREADY2_AVAILABLE:
-    # Exemple guide 1 : famille avec restrictions OWL
-    # Parent et Child sont definis par equivalent_to ; HermiT reclasse les individus
-    from owlready2 import World
-
-    world_family = World()
-    onto_family = world_family.get_ontology(""http://example.org/family2.owl#"")
-
-    with onto_family:
-        # Define classes
-        class Person(Thing):
-            pass
-
-        class has_child(ObjectProperty):
-            domain = [Person]
-            range = [Person]
-
-        class has_parent(ObjectProperty):
-            domain = [Person]
-            range = [Person]
-
-        has_child.inverse_property = has_parent
-
-        class Parent(Person):
-            equivalent_to = [Person & has_child.some(Person)]
-
-        class Child(Person):
-            equivalent_to = [Person & has_parent.some(Person)]
-
-        # Create individuals and test reasoning
-        pierre = Person(""Pierre"")
-        marie = Person(""Marie"")
-        lucie = Person(""Lucie"")
-
-        pierre.has_child.append(lucie)
-        marie.has_child.append(lucie)
-
-    print(""=== Avant raisonnement ==="")
-    print(f""Pierre : {[c.name for c in pierre.is_a]}"")
-    print(f""Marie  : {[c.name for c in marie.is_a]}"")
-    print(f""Lucie  : {[c.name for c in lucie.is_a]}"")
-
-    with onto_family:
-        sync_reasoner(world_family, infer_property_values=True)
-
-    print()
-    print(""=== Apres raisonnement ==="")
-    print(f""Pierre : {[c.name for c in pierre.is_a]}"")
-    print(f""Marie  : {[c.name for c in marie.is_a]}"")
-    print(f""Lucie  : {[c.name for c in lucie.is_a]}"")
-else:
-    print(""OWLReady2 non disponible : exemple guide 1 ignore."")",,,,,,,,eec13233c923fc0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide1-famille,markdown,fr,b19eb9e23f038975,"**Lecture de la sortie.** Avant raisonnement, les trois individus sont de simples `['Person']` ; après `sync_reasoner`, la sortie affiche `Pierre : ['Parent']`, `Marie  : ['Parent']` et `Lucie  : ['Child']` — HermiT a reclassé chaque individu d'après les seules restrictions `equivalent_to` de l'ontologie.
-",,,,,,,,b19eb9e23f038975,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-2-intro,markdown,fr,ca30bb452a97cfb8,"### Exemple guide 2 : Graphe de connaissances de films
-
-Ontologie de films :
-- Classes : `Movie`, `Person` (acteur/realisateur), `Genre`
-- Proprietes : `has_actor`, `has_director`, `has_genre`
-- Restriction : `ActionMovie` = Movie qui `has_genre` SOME Action
-
-**Résultat** : après raisonnement, `DarkKnight` est classe `ActionMovie`.
-
-
-Le point clé : `ActionMovie` n'est jamais déclarée pour `DarkKnight`, elle est **déduite** de son genre par le raisonneur.
-",,,,,,,,ca30bb452a97cfb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,exercise-2-code,code,fr,76ed013f2b49273f,"if OWLREADY2_AVAILABLE:
-    # Exemple guide 2 : ontologie de films
-    # ActionMovie = Movie & has_genre.some(Action) ; HermiT classe DarkKnight
-    world_movies = World()
-    onto_movies = world_movies.get_ontology(""http://example.org/movies.owl#"")
-
-    with onto_movies:
-        class Movie(Thing):
-            pass
-
-        class Person(Thing):
-            pass
-
-        class Genre(Thing):
-            pass
-
-        class has_actor(ObjectProperty):
-            domain = [Movie]
-            range = [Person]
-
-        class has_director(ObjectProperty):
-            domain = [Movie]
-            range = [Person]
-
-        class has_genre(ObjectProperty):
-            domain = [Movie]
-            range = [Genre]
-
-        class Action(Genre):
-            pass
-
-        class Drama(Genre):
-            pass
-
-        class ActionMovie(Movie):
-            equivalent_to = [Movie & has_genre.some(Action)]
-
-        action = Action(""ActionGenre"")
-        drama = Drama(""DramaGenre"")
-
-        nolan = Person(""Nolan"")
-        bale = Person(""Bale"")
-        hardy = Person(""Hardy"")
-
-        dark_knight = Movie(""DarkKnight"")
-        dark_knight.has_director.append(nolan)
-        dark_knight.has_actor.append(bale)
-        dark_knight.has_actor.append(hardy)
-        dark_knight.has_genre.append(action)
-
-        interstellar = Movie(""Interstellar"")
-        interstellar.has_director.append(nolan)
-        interstellar.has_genre.append(drama)
-
-    print(""=== Avant raisonnement ==="")
-    print(f""DarkKnight   : {[c.name for c in dark_knight.is_a]}"")
-    print(f""Interstellar : {[c.name for c in interstellar.is_a]}"")
-
-    with onto_movies:
-        sync_reasoner(world_movies)
-
-    print()
-    print(""=== Apres raisonnement ==="")
-    print(f""DarkKnight   : {[c.name for c in dark_knight.is_a]}"")
-    print(f""Interstellar : {[c.name for c in interstellar.is_a]}"")
-else:
-    print(""OWLReady2 non disponible : exemple guide 2 ignore."")",,,,,,,,76ed013f2b49273f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide2-films,markdown,fr,f2d4fc9b8b03f6b5,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `DarkKnight   : ['ActionMovie']` tandis qu'`Interstellar : ['Movie']` est inchangé : seul le film dont le genre est `Action` satisfait la restriction `ActionMovie = Movie & has_genre.some(Action)`.
-",,,,,,,,f2d4fc9b8b03f6b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,5045fbe7,markdown,fr,6401e841913fd344,"## Resume et perspectives
-
-Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere la différence de philosophie avec dotNetRDF. Alors que dotNetRDF travaille au niveau des triples (bas niveau), OWLReady2 offre une API orientee classes (haut niveau) ou les ontologies sont définies comme des classes Python heritant de `Thing`, les proprietes comme des sous-classes d'`ObjectProperty` ou `DataProperty`, et les restrictions OWL s'expriment naturellement (`manages.some(Department)` pour `someValuesFrom`).
-
-Le point fort d'OWLReady2 est l'integration du raisonneur **HermiT** (OWL 2 DL complet), qui permet de deduire automatiquement de nouvelles connaissances. Les exemples guides ont illustre cette puissance : classification automatique d'individus en `Employee` ou `Manager` selon leurs proprietes, classification en `Parent`/`Child` via les restrictions `equivalent_to`, et même la categorisation de films en `ActionMovie` selon leur genre. L'exemple de synthese sur les ecosystemes a combine hiérarchie de classes, restrictions et raisonnement pour classifier le renard et le loup comme carnivores.
-
-Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation de données avec pySHACL, puis **SW-09-JSONLD-Python** presentera le format JSON-LD pour l'integration web, avant le notebook **SW-11-KnowledgeGraphs-Python** qui combine ces technologies pour construire des graphes de connaissances.
-
-### Concepts cles
-
-| Concept | Ce que vous avez appris |
-|---------|------------------------|
-| **OWLReady2** | Manipuler des ontologies OWL en Python |
-| **Classes/Proprietes** | Définir la structure d'une ontologie |
-| **Restrictions** | some (someValuesFrom), all (allValuesFrom), cardinalites |
-| **HermiT** | Raisonneur OWL 2 DL complet |
-| **Correspondance** | Equivalences dotNetRDF / OWLReady2 |
-
-### Prochaines étapes
-
-- **SW-08-SHACL-Python** : Validation de données avec pySHACL
-- **SW-09-JSONLD-Python** : Données structurees pour le web
-- **SW-11-KnowledgeGraphs-Python** : Graphes de connaissances avec kglab
-
-***
-
-**Retour au sommaire** : [Index SemanticWeb](README.md)
-",,,,,,,,6401e841913fd344,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3b081608,markdown,fr,27dc7ca620b94b1c,"***
-
-## Exemple guide de synthese : Ontologie avec raisonnement
-
-Ontologie d'ecosysteme construite avec `owlready2`, raisonnee avec HermiT.
-
-- 3 classes avec hiérarchie : `Animal`, `Mammifere`, `Carnivore`
-- 1 restriction : `Carnivore` = Animal qui `has_prey` SOME Animal
-- Instances dont le type est derive par inference (Renard, Loup -> Carnivore)
-
-
-Observez que `Carnivore` n'apparaît dans aucune assertion d'individu : cette classe est entièrement dérivée par le raisonneur.
-",,,,,,,,27dc7ca620b94b1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,89008950,code,fr,f26b3c981b7d4b44,"if OWLREADY2_AVAILABLE:
-    # Exemple guide de synthese : ontologie d'ecosystemes avec raisonnement
-    # Carnivore = Animal & has_prey.some(Animal) ; HermiT classe Renard et Loup
-    from owlready2 import get_ontology, Thing, ObjectProperty, sync_reasoner, World
-
-    # Etape 1 : creer l'ontologie avec get_ontology
-    world_eco = World()
-    onto_eco = world_eco.get_ontology(""http://example.org/ecosystem.owl#"")
-
-    # Etape 2 : definir les classes et proprietes (Animal, Mammifere, Carnivore, has_prey)
-    with onto_eco:
-        class Animal(Thing):
-            pass
-
-        class Mammifere(Animal):
-            pass
-
-        class has_prey(ObjectProperty):
-            domain = [Animal]
-            range = [Animal]
-
-        class Carnivore(Animal):
-            equivalent_to = [Animal & has_prey.some(Animal)]
-
-        # Etape 3 : ajouter des instances
-        lapin = Mammifere(""Lapin"")
-        souris = Mammifere(""Souris"")
-        renard = Mammifere(""Renard"")
-        loup = Mammifere(""Loup"")
-
-        renard.has_prey.append(lapin)
-        loup.has_prey.append(souris)
-        loup.has_prey.append(lapin)
-
-    print(""=== Avant raisonnement ==="")
-    for ind in [lapin, souris, renard, loup]:
-        print(f""  {ind.name} : {[c.name for c in ind.is_a]}"")
-
-    # Etape 4 : lancer le raisonneur sync_reasoner_pellet et afficher les types inferes
-    with onto_eco:
-        sync_reasoner(world_eco)
-
-    print()
-    print(""=== Apres raisonnement ==="")
-    for ind in [lapin, souris, renard, loup]:
-        print(f""  {ind.name} : {[c.name for c in ind.is_a]}"")
-
-    # Etape 5 (bonus) : exporter l'ontologie
-    onto_eco.save(file=""data/temp_ecosystem.owl"", format=""rdfxml"")
-    print()
-    print(""Ontologie exportee : data/temp_ecosystem.owl"")
-else:
-    print(""OWLReady2 non disponible : exemple de synthese ignore."")",,,,,,,,f26b3c981b7d4b44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-synthese-ecosysteme,markdown,fr,9598bf1a0e181623,"**Lecture de la sortie.** Lapin et Souris restent `['Mammifere']`, mais la sortie affiche `Renard : ['Mammifere', 'Carnivore']` et `Loup : ['Mammifere', 'Carnivore']` : la restriction `Carnivore = Animal & has_prey.some(Animal)` ne classe que les individus qui ont au moins une proie.
-",,,,,,,,9598bf1a0e181623,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,b4046c95,markdown,fr,7cc8ad108c837c33,"### Exemple guide 3 : Ontologie de LLM
-
-Ontologie de modèles d'intelligence artificielle :
-- Classes : `AIModel`, `LLM`, `Organization`, `Benchmark`, `Capability` (avec sous-classes `ImageUnderstanding`, `CodeGeneration`, `Reasoning`)
-- Proprietes : `developed_by`, `has_capability`, `evaluated_on`, `outperforms`
-- Restrictions : `MultimodalLLM` = LLM qui `has_capability` SOME ImageUnderstanding ; `CodingLLM` = LLM qui `has_capability` SOME CodeGeneration ; `ReasoningLLM` = LLM qui `has_capability` SOME Reasoning
-
-**Résultat** : après raisonnement, HermiT classe Claude comme ReasoningLLM + CodingLLM + MultimodalLLM, GPT4 comme CodingLLM + MultimodalLLM, Gemini comme ReasoningLLM + MultimodalLLM, et Llama comme CodingLLM.
-
-> Contribue par louisparmentiermichelet-hue (PR #1932, cohorte 2026)
-
-
-Ici, quatre classes définies par restrictions sont inférées pour quatre modèles à partir de leurs seules capacités déclarées.
-",,,,,,,,7cc8ad108c837c33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,ad1cbb21,code,fr,0f57edccce29afbe,"if OWLREADY2_AVAILABLE:
-    # Exemple guide 3 : ontologie de LLM avec raisonnement
-    # Contribue par louisparmentiermichelet-hue (PR #1932, cohorte 2026)
-    # MultimodalLLM / CodingLLM / ReasoningLLM definis par equivalent_to ; HermiT classe les modeles
-    from owlready2 import World
-
-    llm_world = World()
-    onto_llm = llm_world.get_ontology(""http://example.org/llm.owl#"")
-
-    with onto_llm:
-        # Classes de base
-        class AIModel(Thing):
-            pass
-
-        class LLM(AIModel):
-            pass
-
-        class Organization(Thing):
-            pass
-
-        class Benchmark(Thing):
-            pass
-
-        class Capability(Thing):
-            pass
-
-        # Proprietes
-        class developed_by(ObjectProperty):
-            pass
-
-        class has_capability(ObjectProperty):
-            pass
-
-        class evaluated_on(ObjectProperty):
-            pass
-
-        class outperforms(ObjectProperty):
-            pass
-
-        # Sous-classes de Capability
-        class ImageUnderstanding(Capability):
-            pass
-
-        class CodeGeneration(Capability):
-            pass
-
-        class Reasoning(Capability):
-            pass
-
-        # Classes definies par restrictions equivalent_to
-        class MultimodalLLM(LLM):
-            equivalent_to = [LLM & has_capability.some(ImageUnderstanding)]
-
-        class CodingLLM(LLM):
-            equivalent_to = [LLM & has_capability.some(CodeGeneration)]
-
-        class ReasoningLLM(LLM):
-            equivalent_to = [LLM & has_capability.some(Reasoning)]
-
-    # Individus
-    with onto_llm:
-        org_anthropic = Organization(""Anthropic"")
-        org_openai = Organization(""OpenAI"")
-        org_google = Organization(""Google"")
-        org_meta = Organization(""Meta"")
-
-        cap_image = ImageUnderstanding(""cap_image"")
-        cap_code = CodeGeneration(""cap_code"")
-        cap_reason = Reasoning(""cap_reason"")
-
-        bench_mmlu = Benchmark(""MMLU"")
-        bench_humaneval = Benchmark(""HumanEval"")
-
-        claude = LLM(""Claude"")
-        claude.developed_by = [org_anthropic]
-        claude.has_capability = [cap_image, cap_code, cap_reason]
-        claude.evaluated_on = [bench_mmlu]
-
-        gpt4 = LLM(""GPT4"")
-        gpt4.developed_by = [org_openai]
-        gpt4.has_capability = [cap_image, cap_code]
-        gpt4.evaluated_on = [bench_mmlu, bench_humaneval]
-
-        gemini = LLM(""Gemini"")
-        gemini.developed_by = [org_google]
-        gemini.has_capability = [cap_image, cap_reason]
-
-        llama = LLM(""Llama"")
-        llama.developed_by = [org_meta]
-        llama.has_capability = [cap_code]
-
-        AllDifferent([claude, gpt4, gemini, llama,
-                      org_anthropic, org_openai, org_google, org_meta,
-                      cap_image, cap_code, cap_reason,
-                      bench_mmlu, bench_humaneval])
-
-    print(""=== Avant raisonnement ==="")
-    for m in [claude, gpt4, gemini, llama]:
-        print(f""  {m.name:10} types : {[c.name for c in m.is_a]}"")
-    print()
-
-    with onto_llm:
-        sync_reasoner(llm_world, infer_property_values=True)
-
-    print(""=== Apres raisonnement (HermiT) ==="")
-    for m in [claude, gpt4, gemini, llama]:
-        print(f""  {m.name:10} types : {[c.name for c in m.is_a]}"")
-        print(f""  Organisation : {[o.name for o in m.developed_by]}"")
-
-    onto_llm.save(file=""data/temp_llm_ontology.owl"", format=""rdfxml"")
-    print()
-    print(""Ontologie exportee : data/temp_llm_ontology.owl"")
-else:
-    print(""OWLReady2 non disponible : exemple guide 3 ignore."")",,,,,,,,0f57edccce29afbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide3-llm,markdown,fr,4e64baf4f1c569fe,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `Claude     types : ['MultimodalLLM', 'CodingLLM', 'ReasoningLLM']`, `GPT4       types : ['MultimodalLLM', 'CodingLLM']`, `Gemini     types : ['MultimodalLLM', 'ReasoningLLM']` et `Llama      types : ['CodingLLM']` : chaque modèle hérite exactement des classes définies correspondant à ses capacités déclarées.
-",,,,,,,,4e64baf4f1c569fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,7cd240c4,markdown,fr,43cfacb1295bf3f6,"### Exercice 1 : Vehicules electriques (equivalent_to + raisonnement)
-
-Construisez une ontologie de vehicules :
-- Classes : `Vehicle`, `Battery`, `ElectricVehicle`
-- Propriete : `has_battery`
-- Restriction : `ElectricVehicle` = Vehicle qui `has_battery` SOME Battery
-
-Créez un vehicule muni d'une batterie, lancez le raisonneur et verifiez qu'il est classe `ElectricVehicle`.
-
-**Indice** : sur le modèle de l'exemple guide 1, utilisez `equivalent_to = [Vehicle & has_battery.some(Battery)]` puis `sync_reasoner`.",,,,,,,,43cfacb1295bf3f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,115f4e6c,code,fr,85c4abde026a968c,"# Exercice 1 : vehicules electriques (equivalent_to + raisonnement)
-# TODO etudiant : definir Vehicle, Battery, ElectricVehicle = Vehicle & has_battery.some(Battery)
-# Indice : creer un World(), une ontologie, puis sync_reasoner et verifier is_a
-
-print(""Exercice a completer"")
-",,,,,,,,85c4abde026a968c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,f322477f,markdown,fr,3a0e8d03070338c8,"### Exemple guidé 4 — Classes disjointes (crédité #25502 — jay07-beep)
-
-> Résolution originale : **jay07-beep**, rendu de TP
-> [#25502](https://github.com/jsboige/CoursIA/pull/25502). Reprise telle quelle ;
-> seule la mise en forme de l'énoncé est harmonisée avec les sections voisines.
-
-Dans une ontologie d'animaux, `Herbivore` et `Carnivore` sont déclarées **disjointes** (`AllDisjoint`) : aucun individu ne peut appartenir aux deux classes. Un individu est créé, puis le comportement du raisonneur est observé dans trois situations — un individu typé dans une seule des deux classes, le même individu typé dans les deux, puis le retour à la première situation.
-
-L'axiome se pose à l'intérieur du bloc `with onto:` par `AllDisjoint([Herbivore, Carnivore])`. L'ontologie vit dans son propre `World()`, si bien que ce test ne se mélange pas avec les ontologies des sections précédentes.",,,,,,,,3a0e8d03070338c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,c8c823ed,code,fr,3f1fe3109e10ce7d,"# Exercice 2 — EX-1152 : classes disjointes
-from owlready2 import (
-    AllDisjoint, OwlReadyInconsistentOntologyError, Thing, World, sync_reasoner
-)
-
-# Un monde séparé pour ne pas mélanger ce test avec les autres ontologies du TP.
-monde_animaux = World()
-onto_animaux = monde_animaux.get_ontology(""http://example.org/ex1152/animaux.owl#"")
-
-with onto_animaux:
-    class Animal(Thing):
-        pass
-
-    class Herbivore(Animal):
-        pass
-
-    class Carnivore(Animal):
-        pass
-
-    # L'intersection des deux classes doit être vide.
-    AllDisjoint([Herbivore, Carnivore])
-    lapin_ex1152 = Herbivore(""Biscotte"")
-
-# Cas cohérent : Biscotte est herbivore. HermiT ne le classe pas comme carnivore.
-sync_reasoner(monde_animaux, debug=0)
-types_biscotte = [classe.name for classe in lapin_ex1152.is_a]
-print(f""Cas cohérent — Biscotte : {types_biscotte}"")
-assert Herbivore in lapin_ex1152.is_a and Carnivore not in lapin_ex1152.INDIRECT_is_a
-
-# Cas contradictoire : on déclare le même individu dans les deux classes.
-lapin_ex1152.is_a.append(Carnivore)
-try:
-    sync_reasoner(monde_animaux, debug=0)
-except OwlReadyInconsistentOntologyError:
-    print(""Cas contradictoire — HermiT détecte une ontologie incohérente."")
-else:
-    raise AssertionError(""HermiT aurait dû détecter la contradiction."")
-finally:
-    # On retire l'affirmation ajoutée pour le test.
-    lapin_ex1152.is_a.remove(Carnivore)
-
-sync_reasoner(monde_animaux, debug=0)
-print(""Après retrait du type Carnivore — l'ontologie est de nouveau cohérente."")
-",,,,,,,,3f1fe3109e10ce7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,96fc143d,markdown,fr,612d1ec7bd60e8bc,"**Interprétation — EX-1152.** `AllDisjoint([Herbivore, Carnivore])` signifie
-qu'aucun individu ne peut appartenir aux deux classes à la fois.
-
-- **Cas cohérent :** Biscotte est déclaré herbivore. Après raisonnement,
-  il reste classé comme herbivore, sans être classé comme carnivore.
-- **Cas contradictoire :** on déclare aussi Biscotte carnivore. Les deux
-  affirmations violent l'axiome de disjonction. HermiT signale alors que
-  l'ontologie est incohérente. Après retrait du type `Carnivore`,
-  l'ontologie redevient cohérente.
-
-La règle ne dit pas que chaque animal doit appartenir à l'une de ces deux
-classes. Si on sait seulement qu'un individu est un `Animal`, on ne peut pas
-en déduire son régime alimentaire.",,,,,,,,612d1ec7bd60e8bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,a8786019,markdown,fr,14d2c0e489019ca6,"### Exercice 3 : Restrictions de cardinalite (`min`, `exactly`)
-
-Modelisez la classe `BigFamily` = Person qui `has_child` **au moins 3** Person. Créez ensuite la classe `Couple` = Person qui `has_partner` **exactement 1** Person.
-
-Créez un individu avec 3+ enfants, lancez le raisonneur et verifiez qu'il est classe `BigFamily`.
-
-**Indice** : `equivalent_to = [Person & has_child.min(3, Person)]` pour le minimum. Utilisez `.exactly(N, Class)` pour la cardinalite exacte.",,,,,,,,14d2c0e489019ca6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3630d512,code,fr,17768954daf449e7,"# Exercice 3 : restrictions de cardinalite (min, exactly)
-# TODO etudiant : definir BigFamily = Person & has_child.min(3, Person)
-# Indice : creer un parent avec 3 enfants ; sync_reasoner ; verifier is_a BigFamily
-
-print(""Exercice a completer"")",,,,,,,,17768954daf449e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,d738e83d,markdown,fr,97f48e348fa3b543,"### Exercice 4 : Restriction universelle `only` (`AllValuesFrom`)
-
-Modelisez la classe `Vegan` = Person qui `eats` **uniquement** des `Plant`. Attention : `some` (existentiel) signifie 'au moins un', tandis que `only` (universel) signifie 'tous'. Un Vegan n'est PAS forcement défini par 'mange au moins une plante' mais par 'tout ce qu'il mange est une plante'.
-
-Créez deux individus : Alice qui mange uniquement des plantes (Carrot, Apple), et Bob qui mange une plante et un animal (Carrot, Cow). Après raisonnement, seul Alice doit etre classe `Vegan`.
-
-**Indice** : `equivalent_to = [Person & eats.only(Plant)]`. Definissez `Plant` et `Animal` comme classes disjointes (`AllDisjoint`).",,,,,,,,97f48e348fa3b543,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,8c16ee8d,code,fr,cf04bf2b09e7bc8e,"# Exercice 4 : restriction universelle only (AllValuesFrom)
-# TODO etudiant : Vegan = Person & eats.only(Plant)
-# Indice : 2 individus (Alice tout-plantes, Bob plante+animal) ; seul Alice doit etre Vegan
-
-print(""Exercice a completer"")",,,,,,,,cf04bf2b09e7bc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,92159084,markdown,fr,7b9ebdea4f60c11a,"### Exercice 5 : Propriete transitive (`TransitiveProperty`)
-
-Modelisez la propriete `is_part_of` comme **transitive** : si A `is_part_of` B et B `is_part_of` C, alors le raisonneur doit inferer A `is_part_of` C.
-
-Créez les individus `Finger`, `Hand`, `Arm`, `Body` avec la chaîne :
-- Finger `is_part_of` Hand
-- Hand `is_part_of` Arm
-- Arm `is_part_of` Body
-
-Après `sync_reasoner`, verifiez que Finger.is_part_of contient bien Body (via transitivite).
-
-**Indice** : declarer la classe `is_part_of(ObjectProperty, TransitiveProperty)`.",,,,,,,,7b9ebdea4f60c11a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,ae732ead,code,fr,c922162d90047473,"# Exercice 5 : propriete transitive
-# TODO etudiant : declarer is_part_of(ObjectProperty, TransitiveProperty)
-# Indice : chaine Finger -> Hand -> Arm -> Body ; sync_reasoner ; verifier Finger.is_part_of inclut Body
-
-print(""Exercice a completer"")",,,,,,,,c922162d90047473,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,b4f1d994,markdown,fr,5439d4ef3cc9b35d,"***
-
-## Exercices
-
-A votre tour. Completez les exercices ci-dessous (les solutions ne sont pas fournies). Le notebook doit pouvoir s'executer de bout en bout même si les exercices ne sont pas encore completes.
-
-
-Chaque exercice part d'un stub : le code affiché est un point de départ à compléter, pas une solution.
-",,,,,,,,5439d4ef3cc9b35d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,16e42815,markdown,fr,27c9000f46003c72,"### Exercice 6 : Ontologie de domaine libre
-
-Choisissez un domaine de votre choix (musique, sport, cuisine, etc.) et créez une ontologie OWL complete :
-
-- Au moins **5 classes** avec une hiérarchie coherente
-- Au moins **3 proprietes** (ObjectProperty ou DataProperty)
-- Des restrictions `equivalent_to` pour définir des classes par leur comportement
-- Des individus pour tester le raisonnement
-- Utilisez `sync_reasoner()` pour verifier les inferences
-
-**Indice** : inspirez-vous des exemples guides 1-3. Definissez vos classes avec `equivalent_to = [ClasseParent & propriete.some(ClasseCible)]`, créez des individus, puis lancez `sync_reasoner` pour observer les classifications automatiques.",,,,,,,,27c9000f46003c72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,e21176a9,code,fr,bdcdab9e4a9abda9,"# Exercice 6 : Ontologie de domaine libre
-# TODO etudiant : Choisissez un domaine (musique, sport, cuisine, etc.)
-# et creez une ontologie OWL avec au moins 5 classes, 3 proprietes,
-# des restrictions equivalent_to, et des individus.
-# Utilisez sync_reasoner() pour verifier les inferences.
-
-result = None  # TODO etudiant : remplacer par votre ontologie
-print(""Exercice a completer : ontologie de domaine libre"")",,,,,,,,bdcdab9e4a9abda9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,7cc449db,markdown,fr,4cc2579a6cb0da71,"### Exercice 7 : Partition — disjonction et couverture
-
-L'Exemple guidé 4 s'arrête sur une limite : la disjonction interdit d'être dans deux classes à la fois, mais n'oblige à être dans aucune. Une **partition** exige les deux : des classes deux à deux disjointes, **et** une classe mère couverte par leur union.
-
-Dans un `World()` séparé, déclarez `Animal` et trois sous-classes `Herbivore`, `Carnivore` et `Omnivore`, puis :
-
-1. Rendez les trois sous-classes deux à deux disjointes.
-2. Déclarez la **couverture** : tout `Animal` est herbivore, carnivore ou omnivore.
-3. Créez `Rex`, un `Animal` dont on sait seulement qu'il n'est **ni** herbivore **ni** omnivore. Lancez le raisonneur et affichez ses classes : qu'a-t-il déduit ?
-4. Créez `Noisette`, un `Animal` sans autre information. Que déduit le raisonneur cette fois, et pourquoi ?
-5. Typez un même individu à la fois `Herbivore` et `Omnivore`, et vérifiez que HermiT signale une ontologie incohérente.
-
-**Question** : quel axiome, la disjonction ou la couverture, permet la déduction sur `Rex` ? Retirez-le et relancez pour vérifier votre réponse.
-
-**Indice** : la couverture s'écrit `Animal.equivalent_to.append(Herbivore | Carnivore | Omnivore)`, et un type négatif `rex.is_a.append(Not(Herbivore))`. L'incohérence se capture avec `OwlReadyInconsistentOntologyError`, comme dans l'Exemple guidé 4.",,,,,,,,4cc2579a6cb0da71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3f2552a8,code,fr,2309ce171b797223,"# Exercice 7 : partition = disjonction + couverture
-# TODO etudiant : dans un World() separe, declarer Animal et ses trois sous-classes
-# Herbivore, Carnivore, Omnivore, deux a deux disjointes (AllDisjoint)
-# TODO etudiant : declarer la couverture Animal = Herbivore | Carnivore | Omnivore
-# Indice : Rex = Animal + Not(Herbivore) + Not(Omnivore) ; Noisette = Animal seul ;
-# sync_reasoner, puis afficher les classes de chacun ; tester l'incoherence
-# d'un individu a la fois Herbivore et Omnivore
-
-result = None  # TODO etudiant : remplacer par votre ontologie
-print(""Exercice a completer : partition disjonction + couverture"")",,,,,,,,2309ce171b797223,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,7d2980d2,markdown,fr,8aa76893eda8bd85,"## Conclusion
-
-Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere son approche orientee classes (haut niveau) par rapport a l'approche triple-based de dotNetRDF. Vous avez appris a définir des classes, proprietes et restrictions OWL directement en syntaxe Python, a créer des individus et assertions, et a exploiter le raisonneur HermiT pour deduire automatiquement de nouvelles connaissances (classification en Employee/Manager, Parent/Child, Carnivore).
-
-Les points cles a retenir sont la puissance du raisonnement OWL 2 DL via `sync_reasoner()` qui reclassifie les individus selon leurs proprietes, les restrictions `equivalent_to` avec `.some()` et `.only()` pour définir des classes par leur comportement, et l'export multi-format (RDF/XML, Turtle) pour l'integration dans d'autres outils. Ces competences preparent a la validation de données avec SHACL et a la construction de graphes de connaissances.
-
-
-**Compétence visée.** Passer d'une ontologie décrite en français (classes, propriétés, restrictions) à une ontologie OWL exécutable en Python, puis lire les inférences du raisonneur : c'est le cœur du web sémantique computationnel.
-",,,,,,,,8aa76893eda8bd85,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb,lecture-versions,markdown,fr,500dfe16f09cdc81,"### Lecture des versions installées
 
 La sortie affiche `rdflib : 7.6.0` et `pyshacl : 0.31.0`, puis « Installation OK. » : les deux bibliothèques sont bien importables dans l'environnement. C'est pyshacl 0.31.0 qui produira tous les rapports de validation affichés ensuite dans ce notebook.",,,,,,,,500dfe16f09cdc81,,,,,,,,,,,,,,,
