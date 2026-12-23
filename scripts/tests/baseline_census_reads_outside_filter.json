@@ -28,6 +28,11 @@
     },
     {
       "test": "scripts/ci/tests/test_changed_scripts_tests.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_changed_scripts_tests.py",
       "path": "MyIA.AI.Notebooks/NLP/README.md",
       "resolution": "racine"
     },
