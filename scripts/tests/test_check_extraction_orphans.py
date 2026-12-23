@@ -33,13 +33,14 @@ def _commit_all(repo: Path, msg: str) -> None:
     _git(repo, "-c", "user.email=t@t.t", "-c", "user.name=t", "commit", "-m", msg)
 
 
-def _run(repo: Path, monkeypatch, head: str = "HEAD") -> tuple[int, dict]:
+def _run(repo: Path, monkeypatch, head: str = "HEAD",
+         base: str = "HEAD~1") -> tuple[int, dict]:
     monkeypatch.setattr(mod, "REPO_ROOT", str(repo))
     import io
     import contextlib
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        rc = mod.main(["--base", "HEAD~1", "--head", head, "--json"])
+        rc = mod.main(["--base", base, "--head", head, "--json"])
     return rc, json.loads(buf.getvalue())
 
 
@@ -379,7 +380,133 @@ def test_baseline_racine_carnets_stale_signalee(tmp_path, monkeypatch):
     assert hits, out["findings"]
 
 
-def test_fixtures_figes_non_signales(tmp_path, monkeypatch):
+def _depot_references_historiques_33709(
+        repo: Path, deplacer: bool = True) -> tuple[str, str]:
+    """Rejoue les deux faux positifs de #33709 sur un depot jouet.
+
+    Le contrat porte l'ancien chemin dans `exposes_ancien` et le nouvel dans
+    `exposes` ; l'audit append-only porte l'ancien chemin dans son `reason`.
+    Le deplacement de la tete retire l'ancien carnet. Renvoie les deux chemins
+    de consommateurs historiques. `deplacer=False` laisse la suppression en
+    dernier commit pour y ajouter un consommateur vivant dans le meme diff.
+    """
+    ancien = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+    nouveau = ancien.replace("MGS-07-TSP.ipynb", "MGS-07-TSP-CSharp.ipynb")
+    contrat = "docs/notebook-metadata/capability-contracts.json"
+    audit = ("scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition/"
+             "0006-2026-12-22-myia-ai-01-vllm.yaml")
+    _git(repo, "init", "-q")
+    cible = repo / ancien
+    cible.parent.mkdir(parents=True)
+    cible.write_text("{}", encoding="utf-8")
+    document = repo / contrat
+    document.parent.mkdir(parents=True)
+    document.write_text(json.dumps({"contracts": [{
+        "exposes": [nouveau], "exposes_ancien": [ancien],
+    }]}), encoding="utf-8")
+    enregistrement = repo / audit
+    enregistrement.parent.mkdir(parents=True)
+    enregistrement.write_text(
+        f"date: '2026-12-22'\nreason: 'ancien jumeau {ancien}\n"
+        "  conserve pour la mesure de cette date.'\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    if deplacer:
+        (repo / nouveau).parent.mkdir(parents=True, exist_ok=True)
+        _git(repo, "mv", ancien, nouveau)
+        _commit_all(repo, "renommage canonique")
+    return contrat, audit
+
+
+def _deplacer_ancien_33709(repo: Path) -> str:
+    """Deplace le carnet jouet ; renvoie son ancien chemin."""
+    ancien = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+    _git(repo, "mv", ancien,
+         ancien.replace("MGS-07-TSP.ipynb", "MGS-07-TSP-CSharp.ipynb"))
+    return ancien
+
+
+def test_33709_exposes_ancien_et_audit_reason_non_signales(tmp_path, monkeypatch):
+    """CONTROLE POSITIF de bout en bout : les deux references historiques de
+    #33709 ne sont plus des orphelins, sans retirer leurs fichiers du scan."""
+    repo = tmp_path / "r33709-positif"
+    repo.mkdir()
+    contrat, audit = _depot_references_historiques_33709(repo)
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+    assert out["scanned"] == 2
+    assert not {contrat, audit} & {f["consumer"] for f in out["findings"]}
+
+
+def test_33709_exposes_vivant_et_autre_champ_restent_signales(tmp_path, monkeypatch):
+    """CONTROLES NEGATIFS : l'ancien chemin sous `exposes`, puis dans un autre
+    champ du contrat, reste un orphelin malgre la presence d'`exposes_ancien`."""
+    for champ in ("exposes", "note"):
+        repo = tmp_path / ("r33709-" + champ)
+        repo.mkdir()
+        _depot_references_historiques_33709(repo, deplacer=False)
+        ancien = _deplacer_ancien_33709(repo)
+        contrat = "docs/notebook-metadata/capability-contracts.json"
+        chemin = repo / contrat
+        document = json.loads(chemin.read_text(encoding="utf-8"))
+        document["contracts"][0][champ] = [ancien]
+        document["contracts"][0].pop("exposes_ancien")
+        chemin.write_text(json.dumps(document), encoding="utf-8")
+        _commit_all(repo, "renommage et ancien chemin dans un champ vivant")
+        rc, out = _run(repo, monkeypatch)
+        assert rc == 1, (champ, out["findings"])
+        assert any(f["consumer"] == contrat for f in out["findings"])
+
+
+def test_33709_yaml_de_tete_et_autre_champ_audit_restent_signales(
+        tmp_path, monkeypatch):
+    """CONTROLES NEGATIFS : la TETE de paire porte les chemins vivants, et un
+    champ `note` d'un audit n'herite pas de l'exemption de `reason`."""
+    repo = tmp_path / "r33709-tete"
+    repo.mkdir()
+    _contrat, audit = _depot_references_historiques_33709(repo, deplacer=False)
+    ancien = _deplacer_ancien_33709(repo)
+    tete = "scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition.yaml"
+    (repo / tete).write_text(f"python: {ancien}\n", encoding="utf-8")
+    (repo / audit).write_text(f"note: {ancien}\n", encoding="utf-8")
+    _commit_all(repo, "renommage et chemins vivants dans les registres")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    constates = {f["consumer"] for f in out["findings"]}
+    assert tete in constates
+    assert audit in constates
+
+
+def test_33709_autre_fichier_reste_signale(tmp_path, monkeypatch):
+    """CONTROLE NEGATIF : un autre fichier citant l'ancien chemin ne recoit
+    aucune des exemptions, meme quand les deux registres sont presents."""
+    repo = tmp_path / "r33709-autre"
+    repo.mkdir()
+    _depot_references_historiques_33709(repo, deplacer=False)
+    ancien = _deplacer_ancien_33709(repo)
+    autre = "docs/autre.json"
+    (repo / autre).write_text(json.dumps({"note": ancien}), encoding="utf-8")
+    _commit_all(repo, "renommage et reference vivante hors registres")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    assert any(f["consumer"] == autre for f in out["findings"])
+
+
+def test_33709_sans_extraction_des_valeurs_les_deux_cas_rougissent(
+        tmp_path, monkeypatch):
+    """CONTROLE NEGATIF de l'instrument : en retirant la nouvelle extraction,
+    les deux cas historiques redeviennent des constats. Cela prouve que le
+    test positif mesure bien le changement, et non une garde deja aveugle."""
+    repo = tmp_path / "r33709-controle"
+    repo.mkdir()
+    contrat, audit = _depot_references_historiques_33709(repo)
+    monkeypatch.setattr(mod.extraction_orphans_coverage,
+                        "neutralised_historical_tokens",
+                        lambda consumer, form, blob: frozenset())
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    assert {contrat, audit} <= {f["consumer"] for f in out["findings"]}
+
+
     """Classe 2 (#29851) : les fixtures figes sous `scripts/tests/fixtures/`
     et l'organe + son test move_subtree (alignement avec move_subtree.py,
     #28764) nomment un sous-arbre source qui doit le rester : ce ne sont pas
