@@ -211,3 +211,26 @@ def test_une_declaration_fausse_reste_rouge_meme_avec_une_mesure():
     )
     assert problemes, "une declaration fausse doit rouge meme avec une mesure"
     assert "pretend 8195 fichier(s)" in problemes[0], problemes
+
+
+def test_perdus_uniquement_reste_une_mesure_et_la_forme_jumelle_une_revendication():
+    """Le mot de scope n'est lu que dans le mot qui SUIT le compte.
+
+    Dans « 8 195 fichiers perdus uniquement », ce mot est « perdus » : le
+    compte reste une mesure, sur le chemin qui bloque comme sur `Candidate`.
+    Dans la forme jumelle « 8 195 fichiers uniquement », « uniquement » suit
+    le compte : c'est une revendication, confrontee a la liste effective.
+
+    Les deux fichiers retenus excluent le workflow : « uniquement » est aussi
+    un marqueur d'exclusivite, juge par une autre regle (#11268-2).
+    """
+    fichiers = FILES_33030[:2]
+    mesure = "8 195 fichiers perdus uniquement"
+    assert check_assertion(fichiers, mesure) == []
+    assert Candidate(mesure, "body", "author", "body").blocking is False
+
+    jumelle = "8 195 fichiers uniquement"
+    problemes = check_assertion(fichiers, jumelle)
+    assert len(problemes) == 1, problemes
+    assert "pretend 8195 fichier(s)" in problemes[0], problemes
+    assert Candidate(jumelle, "body", "author", "body").blocking is True

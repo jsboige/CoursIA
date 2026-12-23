@@ -1591,6 +1591,41 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "structurel de la classe artifact -- ce ne sont pas des comptes."
         ),
     ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/distilled-axes-registry.md",
+        motif=re.compile(r"4 lignes ci-dessous|0 notebook sur disque"),
+        raison="Correction historique datee d'une mesure erronee, pas inventaire courant.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/09-Patterns-Anti-Patterns.md",
+        motif=re.compile(r"≤ 3 lignes\*\* par message Telegram|pavé de 30 lignes dans Telegram"),
+        raison="Seuil de concision et exemple de message, pas compte du depot.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/02-orchestration-taches/demo-1-planification/roo_task_sep-7-2025_0640pm_lecture_Full.md",
+        motif=re.compile(r"plan de 438 lignes constitue un exemple complet"),
+        raison="Compte rapporte dans une trace historique de correction d'exercice.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/03-assistant-pro/demo-2-presentation/roo_task_sep-8-2025_0240am.md",
+        motif=re.compile(r"présentation de 164 lignes constitue un exemple de référence"),
+        raison="Compte rapporte dans une trace historique de correction d'exercice.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/04-creation-contenu/demo-1-web-orchestration-dirigee/RAPPORT_MISSION_ORCHESTRATION.md",
+        motif=re.compile(r"Trace d'Exécution de 37 261 Lignes"),
+        raison="Taille d'une trace precise analysee, pas total courant du depot.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/04-creation-contenu/demo-1-web-orchestration-dirigee/SYNTHESE_TRACE_EXECUTION.md",
+        motif=re.compile(r"ANALYSE TRACE EXECUTION 37261 LIGNES"),
+        raison="Taille de la trace historique resumee, pas total courant du depot.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/04-creation-contenu/demo-1-web-orchestration-dirigee/roo_task_sep-8-2025_0641am.md",
+        motif=re.compile(r"\.\.\.<3 lines>\.\.\.|plus de 200 lignes de CSS manquantes"),
+        raison="Ellipses du traceback et diagnostic CSS dans une trace d'execution historique.",
+    ),
 )
 
 # ----------------------------------------------------------------------------

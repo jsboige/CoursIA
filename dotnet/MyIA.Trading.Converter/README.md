@@ -88,7 +88,7 @@ La config (`Culture`, `IncludeHeader`, `DateTimeFormat`, `DateAsMillisecondsFrom
 | Binaire | `BinarySerializationHelper` | `Apex`, `MessagePack`, `ZeroFormatter` |
 | JSON | `JsonSerializationHelper` | `Utf8`, `JsonNet`, `SystemText`, `SimdJsonSharp` |
 | CSV | `CsvSerializationHelper` | `TinyCsv`, `FileHelpers`, `FlatFiles`, `CsvHelpers` |
-| Compression | `CompressionHelper` | `SharpCompress` (managed pur, défaut de la démo), `SevenZipSharp` (natif `7z-x64.dll`) |
+| Compression | `CompressionHelper` | `SharpCompress` (managed pur, défaut de la démo), `SevenZipSharp` et `SevenZipExtractor` (natifs, Windows seulement ; `SharpCompress` prend leur place ailleurs) |
 
 ### Stack d'origine (mesuré, critère (a) du déblocage #7357)
 
@@ -100,6 +100,7 @@ L'origine est le **fork public `MyIntelligenceAgency/Lean`** (branche `MyIABackt
 |--------|-------|-----------------|
 | Démo produit **6 colonnes** (OHLCV) vs **10 colonnes** Lean daily complètes (avec bid/ask) | `Demo` mappe directement `Tickbar` 6 props sur CSV OHLCV ; pas de source bid/ask gratuite | Étendre `Demo` pour consommer 14 colonnes source (eurusd_daily.csv les fournit) |
 | `CompressionLibrary.SevenZipSharp` nécessite `7z-x64.dll` runtime chargé correctement | Native lib path resolution Windows | Démo utilise `SharpCompress` (managed pure) par défaut ; SevenZipSharp reste pour usage avancé |
+| Hors Windows, les caches `.bin.lz4` et `.7z` sont écrits en LZMA, et un cache écrit sous Windows avec un codec de 7-Zip ZS (LZ4, Zstd...) n'est pas garanti relisible | `SharpCompress` n'écrit que LZMA et LZMA2 dans un conteneur 7z | Reconstruire le cache sur la machine qui le lit |
 | TradeConverter upstream attend `Trade` (UnixTime+Price+Amount), pas OHLCV | Conçu pour data haute fréquence | Démo utilise `SaveTradingData<Tickbar>` (autre overload) qui accepte OHLCV directement |
 | Factor files / map files non gérés | Hors scope convertisseur original | Ref. Lean Engine : `Data/<mkt>/<sym>/factor_files/factor_file.csv` |
 
