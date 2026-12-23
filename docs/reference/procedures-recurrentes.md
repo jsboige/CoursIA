@@ -1,6 +1,6 @@
 # Procédures récurrentes — CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Détail des workflows référencés dans [CLAUDE.md](../../CLAUDE.md) section "PROCEDURES RECURRENTES".
 
