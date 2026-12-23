@@ -38149,7 +38149,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.
 
 ***
 ",,,,,,,,b0966b9ecc59376c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,e84db9f5,markdown,fr,e3663cf35b10c897,"# Search-11c — Sélection empirique d'algorithmes : deux terrains — Sudoku et Puissance 4
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,e84db9f5,markdown,fr,47a8a4f7da2d85b0,"# Search-11c — Sélection empirique d'algorithmes : deux terrains — Sudoku et Puissance 4
 
 **Série** : Search / Part1-Foundations (11c — sélection empirique)
 
@@ -38158,6 +38158,12 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Select
 **Prérequis** : notions de recherche heuristique et métaheuristique (cf. `Search-11`, `Search-11b`), compréhension du problème Sudoku (9x9, 81 cases, 4 contraintes : ligne/colonne/bloc/somme implicite). Familiarité avec CP-SAT et Z3 conseillée.
 
 **Kernel** : `python3` (OR-Tools + z3-solver + pandas + matplotlib)
+
+***
+
+## Place dans le parcours
+
+Ce carnet est la **synthèse du bloc 11** (métaheuristiques). Le benchmark comparatif qui clôt `Search-11b` (tranche 4) montre *comment choisir* un algorithme sur un paysage donné ; ce carnet montre *comment automatiser* ce choix à partir d'observations, en comparant sept paradigmes sous un même protocole. Il est proposé comme **lecture de bilan de la Partie 1**, et non comme le dernier numéro du parcours principal : celui-ci se poursuit par `Search-12` et `Search-13`.
 
 ***
 
@@ -38181,7 +38187,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Select
 
 | Précédent | Suivant |
 |-----------|---------|
-| [Search-02c-QuikGraph-CSharp](Search-02c-QuikGraph-CSharp.ipynb) | *fin de partie Part1-Foundations* (transition vers Part2 : `Search-9-Heuristics`) |
+| [Search-11b-Metaheuristiques-Deep-Part4-CSharp](Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb) — capstone du bloc 11 | [CSP-01-Fundamentals-Python](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb) — entrée de la Partie 2 (les paradigmes CP-SAT et Z3 comparés ici y deviennent le sujet) |
 
 ***
 
@@ -38189,8 +38195,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Select
 
 Ce notebook est une **distillation pédagogique** d'un projet de L4 EPITA SCIA 2026 (Intelligence Symbolique), auteur **Théodore Deguest**, dépôt [`L4-Benchmark-Cross-Paradigm`](https://github.com/jsboigeEpita/L4-Benchmark-Cross-Paradigm), licence **MIT**. Les 6 solveurs Sudoku et leur harnais de benchmark sont reproduits verbatim depuis la PR source du projet étudiant (PR #42, dépôt privé EPITA — convention de distillation : citer l'auteur, lier la PR, expliciter le périmètre).
 
-> **Note sur la distillation** : ce notebook ne reproduit que la **tranche 1/3** (Sudoku). Les tranches **Puissance 4** (minimax/alpha-beta/MCTS) et **Wordle** (élimination bayésienne/entropie/CSP) sont en chantier dans le projet étudiant et seront distillées dans des notebooks ultérieurs. Citer le projet pour le périmètre complet.
-",,,,,,,,e3663cf35b10c897,,,,,,,,,,,,,,,
+> **Note sur la distillation** : ce notebook reproduit les **tranches 1/3 (Sudoku) et 2/3 (Puissance 4)** du projet étudiant ; la tranche **Wordle** (élimination bayésienne/entropie/CSP) n'est pas distillée ici. Citer le projet pour le périmètre complet (détail au §9.1).
+",,,,,,,,47a8a4f7da2d85b0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,54ed00ee,markdown,fr,48d1ff8ae2cae176,## 1. Pourquoi la sélection d'algorithmes est-elle un problème difficile ?,,,,,,,,48d1ff8ae2cae176,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,83908511,markdown,fr,30ed912deff01da3,"### 1.1 Le théorème ""No Free Lunch"" (Wolpert 1996)
 
@@ -39897,13 +39903,14 @@ Ce notebook illustre **trois concepts** rarement articulés ensemble :
 3. **Distillation pédagogique** : un projet étudiant riche peut être ré-exploité dans un cours, à condition de citer l'auteur, lier la PR source, et expliciter le périmètre distillé vs. le périmètre complet.
 
 Le projet étudiant complet (Sudoku + Puissance 4 + Wordle) reste la **référence** pour aller plus loin (PASE selector, visualisations interactives, harness parallèle).",,,,,,,,0131f1815dbe135c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,08796a4a,markdown,fr,0810604194a9f5e1,"## Navigation suite
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb,08796a4a,markdown,fr,5f49cf4edaed07a0,"## Navigation suite
 
-| Précédent | Suivant (à venir) |
-|-----------|-------------------|
-| [Search-02c-QuikGraph-CSharp](Search-02c-QuikGraph-CSharp.ipynb) | *notebooks dédiés Puissance 4 (minimax/MCTS) et Wordle (entropie) — distillation future des tranches 2/3 et 3/3 du projet étudiant* |
+| Précédent | Suivant |
+|-----------|---------|
+| [Search-11b-Metaheuristiques-Deep-Part4-CSharp](Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb) — capstone du bloc 11 | [CSP-01-Fundamentals-Python](../Part2-CSP/CSP-01-Fundamentals-Python.ipynb) — entrée de la Partie 2 (les paradigmes CP-SAT et Z3 comparés ici y deviennent le sujet) |
 
-Pour le **périmètre complet** du benchmark cross-paradigme (Sudoku + Puissance 4 + Wordle), voir le dépôt source [`L4-Benchmark-Cross-Paradigm`](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm) (archivé en sous-dossier du repo du cours), PR #42 (auteur : Théodore Deguest, EPITA SCIA 2026).",,,,,,,,0810604194a9f5e1,,,,,,,,,,,,,,,
+**Prolongements de la distillation, hors navigation du cours.** Le terrain 3/3 du projet source (Wordle — élimination bayésienne / entropie / CSP) reste à distiller ; les prolongements du protocole (sélecteur PASE, visualisations interactives, harnais parallèle) se lisent dans le dépôt source [`L4-Benchmark-Cross-Paradigm`](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm) (archivé en sous-dossier du repo du cours, PR #42, auteur : Théodore Deguest, EPITA SCIA 2026). Ces prolongements ne sont pas des successeurs de ce carnet : la suite du parcours est le pont ci-dessus.
+",,,,,,,,5f49cf4edaed07a0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb,3752b8ab,markdown,fr,12b6e6ecb78b3b8b,"# Search-11d — Descente sous budget : la loi derrière les métaheuristiques
 
 **Série** : Search / Part1-Foundations — variante -d de [Search-11](Search-11-Metaheuristics-Python.ipynb) (métaheuristiques MEALPy) et [Search-11c](Search-11c-Empirical-Algorithm-Selection-Python.ipynb) (sélection empirique)
