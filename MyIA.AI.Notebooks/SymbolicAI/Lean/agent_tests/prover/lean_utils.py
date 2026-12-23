@@ -5,6 +5,107 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+# --- How Lean spells the head of a declaration --------------------------------
+#
+# One alphabet for every reader of a declaration head: the scans below and the
+# verdict gates (``p4_final_verify``). A declaration one of them can name is a
+# declaration the other can name. It lives in this file, and not in a module of
+# its own, because this file is loaded alone, by path (``lean_server`` on the
+# bare runner of the axiom gate, ``python prover/lean_utils.py File.lean``).
+#
+# The alphabet is the lexer's own, not ``\w`` and not ASCII: ``isIdFirst`` and
+# ``isIdRest`` in ``src/lean/Init/Meta/Defs.lean`` (Lean 4.33.0). An ASCII-only
+# reading is not merely incomplete, it is silent: ``lemma ξ_sub_sq`` had no name
+# for the verdict gate, and a sorry the gate cannot attribute was a sorry it did
+# not control (#29847). ``λ``, ``Π`` and ``Σ`` are excluded because Lean excludes
+# them: ``Σx`` is a binder, not a name.
+
+# ``isLetterLike``: Greek without lambda, Pi and Sigma, Coptic, polytonic
+# Greek, the letter-like block, mathematical script and double-struck letters,
+# Latin-1 letters without the two operators, Latin Extended-A.
+_LETTER_LIKE = (
+    "\u03b1-\u03ba\u03bc-\u03c9"
+    "\u0391-\u039f\u03a1\u03a2\u03a4-\u03a9"
+    "\u03ca-\u03fb"
+    "\u1f00-\u1ffe"
+    "\u2100-\u214f"
+    "\U0001d49c-\U0001d59f"
+    "\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff"
+    "\u0100-\u017f"
+)
+# ``isSubScriptAlnum``.
+_SUBSCRIPT = "\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a\u2c7c"
+
+NAME_FIRST = f"A-Za-z_{_LETTER_LIKE}"
+NAME_REST = f"A-Za-z0-9_'!?{_LETTER_LIKE}{_SUBSCRIPT}"
+
+# One component, plain or quoted (``«a b»``), then the dotted name. The dot
+# belongs to the name only when a component follows it: in ``foo.{u}`` it
+# opens the universe list.
+NAME_PART = rf"(?:[{NAME_FIRST}][{NAME_REST}]*|«[^»\n]*»)"
+NAME = rf"{NAME_PART}(?:\.{NAME_PART})*"
+
+# Attribute lists on the keyword's own line, one level of nested brackets
+# (``@[aesop safe [constructors]]``), then the modifiers of Lean's
+# ``declModifiers`` in any order: an order Lean refuses is Lean's to report.
+ATTRIBUTE = r"@\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
+ATTRIBUTES = rf"(?:{ATTRIBUTE}[ \t]*)*"
+MODIFIERS = (
+    r"(?:(?:private|public|protected|noncomputable|meta|partial|nonrec|"
+    r"unsafe)[ \t]+)*"
+)
+
+_NAME_PART_RE = re.compile(NAME_PART)
+_DECLARATION_HEADER_RE = re.compile(
+    rf"^(?P<indent>\s*){ATTRIBUTES}{MODIFIERS}"
+    rf"(?P<kind>theorem|lemma|def|abbrev|instance)\b"
+    rf"\s*(?P<name>{NAME})?"
+)
+_NEXT_LINE_NAME_RE = re.compile(rf"\s*(?P<name>{NAME})")
+
+
+def last_part(name: str) -> str:
+    """The last component of ``name``, quotes kept: ``b`` in ``A.b``.
+
+    A dot inside quotes does not separate (``A.«b.c»`` ends with ``«b.c»``).
+    A text that holds no component is returned as it is.
+    """
+    parts = _NAME_PART_RE.findall(name)
+    return parts[-1] if parts else name
+
+
+def unquoted(part: str) -> str:
+    """``part`` without its quotes: ``«Φ»`` and ``Φ`` are one name in Lean."""
+    return part[1:-1] if part.startswith("«") else part
+
+
+def name_tokens(text: str) -> frozenset:
+    """Every name component written in ``text``, quotes removed.
+
+    Components, not dotted names: ``n.good`` uses ``Nat.good`` and shows only
+    ``good``. Keywords are in the result as well; the callers look up names
+    of declarations, which a keyword cannot be.
+    """
+    return frozenset(unquoted(part) for part in _NAME_PART_RE.findall(text))
+
+
+def declaration_header(lines, index: int):
+    """``(indent, kind, name)`` of the header on ``lines[index]``, or ``None``.
+
+    ``name`` is ``None`` for a declaration that has none on that line or the
+    next: an anonymous ``instance``. Lean lets the name start the next line
+    (``theorem`` alone, then ``    foo : …``), which is read as well.
+    """
+    match = _DECLARATION_HEADER_RE.match(lines[index])
+    if match is None:
+        return None
+    name = match.group("name")
+    if (name is None and index + 1 < len(lines)
+            and not lines[index][match.end():].strip()):
+        following = _NEXT_LINE_NAME_RE.match(lines[index + 1])
+        name = following.group("name") if following else None
+    return len(match.group("indent")), match.group("kind"), name
+
 
 # Patterns marking an intentionally-honest sorry (theoretical impossibility,
 # not a TODO). When any of these appear in the comments immediately above a
@@ -252,16 +353,13 @@ def count_real_sorries(content: str) -> int:
 
 _TOP_LEVEL_DECL_RE = re.compile(
     r"^(theorem|lemma|def|abbrev|instance|structure|inductive|class|"
-    r"private|protected|partial|noncomputable|namespace|end|section|open|"
+    r"private|protected|partial|noncomputable|nonrec|unsafe|"
+    r"namespace|end|section|open|"
     r"attribute|@\[|#eval|#check|#print|/--|/-|--|set_option)\b"
 )
 
-_DECL_HEADER_RE = re.compile(
-    r"^(\s*)(?:@\[[^\]]*\]\s*)?"
-    r"(?:(?:private|protected|noncomputable|partial)\s+)*"
-    r"(theorem|lemma|def|abbrev|instance)\s+"
-    r"([A-Za-z_][A-Za-z0-9_'.]*)?"
-)
+_NAMESPACE_RE = re.compile(rf"^namespace\s+({NAME})")
+_NAMED_END_RE = re.compile(rf"^end\s+({NAME})")
 
 
 def find_enclosing_declaration(lines, target_line):
@@ -283,16 +381,14 @@ def find_enclosing_declaration(lines, target_line):
     target_idx = min(max(int(target_line) - 1, 0), len(lines) - 1)
     target_indent = len(lines[target_idx]) - len(lines[target_idx].lstrip())
     for idx in range(target_idx, -1, -1):
-        m = _DECL_HEADER_RE.match(lines[idx])
-        if not m:
+        header = declaration_header(lines, idx)
+        if header is None:
             continue
-        indent = len(m.group(1))
+        indent, kind, name = header
         if indent >= target_indent and idx != target_idx:
             # Same-or-deeper indent above the target: a nested sibling
             # declaration, not the enclosing one.
             continue
-        kind = m.group(2)
-        name = m.group(3)
         # Namespace-qualify for ``#print axioms`` (stage 2, #21298): track
         # column-0 namespace/end pairs above the header. A bare ``end`` that
         # actually closes a section can over-pop here — worst case the
@@ -300,11 +396,11 @@ def find_enclosing_declaration(lines, target_line):
         # inconclusive and stage 2 skips (no veto), never a false refusal.
         ns_stack = []
         for line in lines[:idx]:
-            m_ns = re.match(r"^namespace\s+([A-Za-z_][\w.']*)", line)
+            m_ns = _NAMESPACE_RE.match(line)
             if m_ns:
                 ns_stack.append(m_ns.group(1))
                 continue
-            m_end = re.match(r"^end\s+([A-Za-z_][\w.']*)", line)
+            m_end = _NAMED_END_RE.match(line)
             if m_end:
                 if m_end.group(1) in ns_stack:
                     ns_stack.remove(m_end.group(1))
@@ -343,13 +439,13 @@ def _statement_sorry_defs_in_signature(lines, signature, owner_name=None):
     if not signature:
         return []
     defs = {}
-    for i, line in enumerate(lines):
-        m = _DECL_HEADER_RE.match(line)
-        if m and m.group(2) in ("def", "abbrev") and m.group(3):
-            defs.setdefault(m.group(3), i)
+    for i in range(len(lines)):
+        header = declaration_header(lines, i)
+        if header and header[1] in ("def", "abbrev") and header[2]:
+            defs.setdefault(unquoted(header[2]), i)
     if not defs:
         return []
-    referenced = set(re.findall(r"[A-Za-z_][A-Za-z0-9_']*", signature))
+    referenced = name_tokens(signature)
     offenders = []
     for def_name in sorted(referenced & set(defs), key=lambda n: defs[n]):
         if owner_name and def_name == owner_name:

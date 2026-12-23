@@ -1,0 +1,4333 @@
+{
+ "issue": 33800,
+ "snapshot": "2015-01-01_2026-05-04",
+ "settings": {
+  "models": [
+   "rf",
+   "xgb"
+  ],
+  "seeds": [
+   0,
+   1,
+   7,
+   42,
+   99
+  ],
+  "n_splits": 5,
+  "gap": 5,
+  "n_estimators": 200,
+  "max_depth": 8,
+  "lookback": 20,
+  "fit_share": 0.85,
+  "placebo_shifts": [
+   0.2,
+   0.35,
+   0.5,
+   0.65,
+   0.8
+  ]
+ },
+ "versions": {
+  "python": "3.13.16",
+  "numpy": "2.4.2",
+  "pandas": "3.0.6",
+  "scikit-learn": "1.8.0",
+  "xgboost": "3.2.0"
+ },
+ "causality_max_relative_gap": "0.00e+00",
+ "data_sha256": {
+  "SPY": "f3d1f83d07b01e607bbde2afbfd81e6999bb6f760be392851ddccb668ca4e605",
+  "RSP": "a5f4ee860362b5880fe6c85bd7098fac4086204d3445e1e257d5ec1df263c2c5",
+  "IWM": "631e314de5ee3c96c4c06d3639c298734c3dcdd86d85f323d95a0b324fbb27d3",
+  "XLF": "6997da3da8d16f64c0f088ef3b669f930525b2c1cabcb543525a8d04877c396f",
+  "XLK": "fdd6ab7597a96e2f1fb9e506d770a9f96c2aabe496217149ac6ccd36afa58719",
+  "XLV": "7a1c146ce193a5522f6b85c95ca4a9618f6bc515a59dc7ba5b182f7b585b2616",
+  "XLY": "84aa87d4da149f11ce3520afe90e86758e6ff1a6036ddf3e0d24dde5b5a25423",
+  "XLP": "ed4895e1cb31dcd5b5345208e3f148b984e4fba3c2133586feea12c370ace0d4",
+  "XLI": "5e4d619af6969a3ce918d615a75d6a97ca4930504fff12cb7f41e78987960d32",
+  "XLU": "20816b36304a0e8294d479d75a789922fd1e8449cacb47cde4f887dcba8c7c77",
+  "XLB": "3a74f38d287d614dcc527d3ef04c057446a718837a03c93801b532e59fc1159f",
+  "XLRE": "26768f7141c1d886e1662c0a3a0dc22571a2540c59fe0e8a2791d393049759f2",
+  "XLC": "1071ffb815b56ab1b16ac10412d6385830013c3ce9807f7f00836fd9aa993eae",
+  "VIX": "3f42863c65f1ab2a1d0738ab8cac424b6c04330da7c8f43ae86536e08ea42fa3",
+  "TLT": "8f59a8192741107319f7ef4919426e5273c7a4d970f89aedfe5054e118679f40",
+  "IEF": "641c7fa2be86ce406419d1c49cd3257cc438c4629d6f63019fd9b0a62b2961bc",
+  "SHY": "0031a206b631e7eb2fe731adc6c394e6521a700ed0bd5329e8de7b4da1fbf026",
+  "GLD": "54985dc60694db68f95c3c4312745edc500268d349198dcd5697650dfea1dc6b",
+  "USO": "512efea1241ccecc0af04504189c5f0b9a65e1b9bbc0dd3fb8a15a29e0499609",
+  "DBA": "fe5713f49e58814d3e1b0bda340ee4b0c00537f0f389a3f1adf2aa668d7b4fd4",
+  "EFA": "1cf9cb8355ec2b2a287f9ec8b84323112c8baaa0acd98d09263d0472624c1ce6",
+  "EEM": "d3a0727d9ac7e0125da22b38d8d94efc272019570ef27dbb9f54c73a43e2c43e",
+  "BTC-USD": "0f0ce11ad8488cf99ef153fb42b5318843e9fdad9638e4d809814f943c252706",
+  "ETH-USD": "60b5107a262562650780a080f5079f1a6b8a63550509d5157ea14467bf5242f2",
+  "LTC-USD": "845ebe9b0492876e4328124c99dcf2ab1ea95570b0ff32801352d13fddc14e58",
+  "XRP-USD": "79ef39f07073471881a3c7a34352699dad9171e33cc61d675da94f8d2fd4ee31"
+ },
+ "totals": {
+  "n_cells": 52,
+  "published_positive_without_vix": 18,
+  "arm_a_cells_compared": 50,
+  "arm_a_same_majority": 44,
+  "arm_a_positive_without_vix": 18,
+  "arm_a_same_sign": 44,
+  "arm_a_mean_abs_move": 0.00746,
+  "arm_a_max_abs_move": 0.0239,
+  "arm_b_positive": 20,
+  "arm_b_positive_crypto": 6,
+  "arm_c_verdicts": {
+   "BEATS": 0,
+   "PERD": 1,
+   "INDECIS": 51
+  },
+  "arm_d_positive_per_shift": [
+   7,
+   9,
+   9,
+   6,
+   9
+  ],
+  "arm_d_positive_per_shift_crypto": [
+   1,
+   0,
+   2,
+   1,
+   0
+  ]
+ },
+ "crypto_group": {
+  "rf": {
+   "gain": 0.02668,
+   "p_value": 0.00027,
+   "std_error": 0.0073,
+   "min_detectable": 0.02047,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944,
+   "p_holm": 0.00053
+  },
+  "xgb": {
+   "gain": 0.00964,
+   "p_value": 0.15354,
+   "std_error": 0.00675,
+   "min_detectable": 0.01891,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944,
+   "p_holm": 0.15354
+  }
+ },
+ "cells": [
+  {
+   "symbol": "SPY",
+   "model": "rf",
+   "group": "us_equity_broad",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4972,
+    -0.0104
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4925,
+    "majority": 0.5075,
+    "gain": -0.015
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5034,
+    "majority": 0.5026,
+    "gain": 0.0008
+   },
+   "arm_c": {
+    "gain": 0.01103,
+    "p_value": 0.45206,
+    "std_error": 0.01465,
+    "min_detectable": 0.04106,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.50801,
+    "reference_accuracy": 0.49698,
+    "gain_vs_hindsight": 0.00498,
+    "seed_gains": [
+     0.00755,
+     0.0136,
+     0.01586,
+     0.00604,
+     0.01208
+    ],
+    "window_gains": [
+     0.03849,
+     0.02868,
+     -0.02113,
+     -0.03094,
+     0.04015
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0151,
+    "0.35": -0.0189,
+    "0.5": -0.0173,
+    "0.65": -0.0007,
+    "0.8": 0.0211
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "SPY",
+   "model": "xgb",
+   "group": "us_equity_broad",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4991,
+    -0.0085
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5066,
+    "majority": 0.5075,
+    "gain": -0.0009
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5162,
+    "majority": 0.5026,
+    "gain": 0.0136
+   },
+   "arm_c": {
+    "gain": 0.01495,
+    "p_value": 0.34757,
+    "std_error": 0.01591,
+    "min_detectable": 0.04457,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51193,
+    "reference_accuracy": 0.49698,
+    "gain_vs_hindsight": 0.00891,
+    "seed_gains": [
+     0.01888,
+     0.00831,
+     0.01284,
+     0.0136,
+     0.02115
+    ],
+    "window_gains": [
+     0.0166,
+     0.02868,
+     -0.0317,
+     -0.00604,
+     0.06742
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0128,
+    "0.35": -0.0091,
+    "0.5": -0.0105,
+    "0.65": -0.0219,
+    "0.8": 0.0249
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "RSP",
+   "model": "rf",
+   "group": "us_equity_broad",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5208,
+    0.0075
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5151,
+    "majority": 0.5132,
+    "gain": 0.0019
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5177,
+    "majority": 0.5147,
+    "gain": 0.003
+   },
+   "arm_c": {
+    "gain": -0.00136,
+    "p_value": 0.92925,
+    "std_error": 0.0153,
+    "min_detectable": 0.04287,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51299,
+    "reference_accuracy": 0.51435,
+    "gain_vs_hindsight": -0.00136,
+    "seed_gains": [
+     -0.00453,
+     -0.00227,
+     -0.00604,
+     0.00378,
+     0.00227
+    ],
+    "window_gains": [
+     0.01509,
+     0.02038,
+     -0.03019,
+     -0.00075,
+     -0.01136
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0181,
+    "0.35": 0.0008,
+    "0.5": -0.0166,
+    "0.65": -0.0143,
+    "0.8": -0.0226
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "RSP",
+   "model": "xgb",
+   "group": "us_equity_broad",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5123,
+    -0.0009
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.517,
+    "majority": 0.5132,
+    "gain": 0.0038
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5072,
+    "majority": 0.5147,
+    "gain": -0.0075
+   },
+   "arm_c": {
+    "gain": -0.00121,
+    "p_value": 0.94231,
+    "std_error": 0.01669,
+    "min_detectable": 0.04675,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51314,
+    "reference_accuracy": 0.51435,
+    "gain_vs_hindsight": -0.00121,
+    "seed_gains": [
+     -0.0068,
+     0.00453,
+     -0.00227,
+     0.00378,
+     -0.00529
+    ],
+    "window_gains": [
+     -0.00755,
+     0.01434,
+     -0.02868,
+     0.00302,
+     0.01288
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0166,
+    "0.35": -0.0015,
+    "0.5": -0.0302,
+    "0.65": -0.034,
+    "0.8": -0.0332
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "IWM",
+   "model": "rf",
+   "group": "us_equity_broad",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5094,
+    0.0047
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5085,
+    "majority": 0.5047,
+    "gain": 0.0038
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.514,
+    "majority": 0.5026,
+    "gain": 0.0114
+   },
+   "arm_c": {
+    "gain": 0.02689,
+    "p_value": 0.07755,
+    "std_error": 0.01522,
+    "min_detectable": 0.04263,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51027,
+    "reference_accuracy": 0.48338,
+    "gain_vs_hindsight": 0.00725,
+    "seed_gains": [
+     0.02644,
+     0.03172,
+     0.02115,
+     0.03021,
+     0.02492
+    ],
+    "window_gains": [
+     0.06113,
+     -0.01132,
+     0.00226,
+     -0.00528,
+     0.08788
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0347,
+    "0.35": -0.0105,
+    "0.5": 0.0015,
+    "0.65": -0.0377,
+    "0.8": -0.0362
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "IWM",
+   "model": "xgb",
+   "group": "us_equity_broad",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5113,
+    0.0066
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5075,
+    "majority": 0.5047,
+    "gain": 0.0028
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.514,
+    "majority": 0.5026,
+    "gain": 0.0114
+   },
+   "arm_c": {
+    "gain": 0.03202,
+    "p_value": 0.03976,
+    "std_error": 0.01555,
+    "min_detectable": 0.04357,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51541,
+    "reference_accuracy": 0.48338,
+    "gain_vs_hindsight": 0.01239,
+    "seed_gains": [
+     0.03097,
+     0.02492,
+     0.0287,
+     0.03323,
+     0.0423
+    ],
+    "window_gains": [
+     0.03774,
+     -0.03623,
+     0.03472,
+     0.02792,
+     0.09621
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0226,
+    "0.35": 0.0046,
+    "0.5": 0.0135,
+    "0.65": -0.0166,
+    "0.8": -0.0264
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLF",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5113,
+    -0.0028
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5019,
+    "majority": 0.5142,
+    "gain": -0.0123
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4981,
+    "majority": 0.5117,
+    "gain": -0.0136
+   },
+   "arm_c": {
+    "gain": -0.00952,
+    "p_value": 0.54935,
+    "std_error": 0.01588,
+    "min_detectable": 0.0445,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.50181,
+    "reference_accuracy": 0.51133,
+    "gain_vs_hindsight": -0.00952,
+    "seed_gains": [
+     -0.00604,
+     -0.00982,
+     -0.01133,
+     -0.0136,
+     -0.0068
+    ],
+    "window_gains": [
+     -0.01811,
+     0.01811,
+     -0.07472,
+     -0.01887,
+     0.04621
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0309,
+    "0.35": -0.0075,
+    "0.5": -0.0008,
+    "0.65": -0.0528,
+    "0.8": -0.0197
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLF",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5132,
+    -0.0009
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5085,
+    "majority": 0.5142,
+    "gain": -0.0057
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5192,
+    "majority": 0.5117,
+    "gain": 0.0075
+   },
+   "arm_c": {
+    "gain": 0.00317,
+    "p_value": 0.84702,
+    "std_error": 0.01643,
+    "min_detectable": 0.04604,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.5145,
+    "reference_accuracy": 0.51133,
+    "gain_vs_hindsight": 0.00317,
+    "seed_gains": [
+     0.00755,
+     0.00529,
+     -0.00982,
+     0.00151,
+     0.01133
+    ],
+    "window_gains": [
+     -0.00302,
+     0.03547,
+     -0.04151,
+     0.00226,
+     0.02273
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.052,
+    "0.35": -0.0241,
+    "0.5": -0.0061,
+    "0.65": -0.0158,
+    "0.8": -0.0287
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLK",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4972,
+    -0.0321
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4896,
+    "majority": 0.5292,
+    "gain": -0.0396
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4928,
+    "majority": 0.5404,
+    "gain": -0.0476
+   },
+   "arm_c": {
+    "gain": -0.05015,
+    "p_value": 0.00839,
+    "std_error": 0.01899,
+    "min_detectable": 0.0532,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.49063,
+    "reference_accuracy": 0.54079,
+    "gain_vs_hindsight": -0.05015,
+    "seed_gains": [
+     -0.04381,
+     -0.05514,
+     -0.05891,
+     -0.04834,
+     -0.04456
+    ],
+    "window_gains": [
+     -0.01887,
+     -0.10038,
+     0.02491,
+     -0.05132,
+     -0.1053
+    ],
+    "p_holm": 0.39416,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0106,
+    "0.35": -0.0286,
+    "0.5": -0.0256,
+    "0.65": -0.0347,
+    "0.8": -0.0249
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLK",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5066,
+    -0.0226
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5094,
+    "majority": 0.5292,
+    "gain": -0.0198
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.483,
+    "majority": 0.5404,
+    "gain": -0.0574
+   },
+   "arm_c": {
+    "gain": -0.05453,
+    "p_value": 0.00269,
+    "std_error": 0.01813,
+    "min_detectable": 0.0508,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.48625,
+    "reference_accuracy": 0.54079,
+    "gain_vs_hindsight": -0.05453,
+    "seed_gains": [
+     -0.05816,
+     -0.0574,
+     -0.05514,
+     -0.04834,
+     -0.05363
+    ],
+    "window_gains": [
+     -0.01585,
+     -0.11774,
+     0.04377,
+     -0.06113,
+     -0.12197
+    ],
+    "p_holm": 0.13468,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0377,
+    "0.35": -0.0135,
+    "0.5": -0.0301,
+    "0.65": -0.0196,
+    "0.8": -0.0377
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLV",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5255,
+    0.0085
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5217,
+    "majority": 0.517,
+    "gain": 0.0047
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.52,
+    "majority": 0.5223,
+    "gain": -0.0023
+   },
+   "arm_c": {
+    "gain": -0.00332,
+    "p_value": 0.85557,
+    "std_error": 0.01825,
+    "min_detectable": 0.05112,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51858,
+    "reference_accuracy": 0.5219,
+    "gain_vs_hindsight": -0.00332,
+    "seed_gains": [
+     -0.00076,
+     -0.00378,
+     -0.00604,
+     -0.00151,
+     -0.00453
+    ],
+    "window_gains": [
+     -0.01434,
+     -0.02792,
+     0.03623,
+     0.00981,
+     -0.02045
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0279,
+    "0.35": -0.0173,
+    "0.5": -0.0272,
+    "0.65": -0.0083,
+    "0.8": -0.0106
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLV",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5151,
+    -0.0019
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.516,
+    "majority": 0.517,
+    "gain": -0.001
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5125,
+    "majority": 0.5223,
+    "gain": -0.0098
+   },
+   "arm_c": {
+    "gain": 0.00196,
+    "p_value": 0.92242,
+    "std_error": 0.02015,
+    "min_detectable": 0.05646,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.52387,
+    "reference_accuracy": 0.5219,
+    "gain_vs_hindsight": 0.00196,
+    "seed_gains": [
+     -0.00906,
+     0.00378,
+     0.00755,
+     -0.00076,
+     0.00831
+    ],
+    "window_gains": [
+     0.00679,
+     -0.01434,
+     0.03019,
+     -0.01736,
+     0.00455
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.037,
+    "0.35": -0.0151,
+    "0.5": -0.0189,
+    "0.65": -0.0325,
+    "0.8": -0.0347
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLY",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4708,
+    -0.0632
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4915,
+    "majority": 0.534,
+    "gain": -0.0425
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4996,
+    "majority": 0.5253,
+    "gain": -0.0257
+   },
+   "arm_c": {
+    "gain": -0.00347,
+    "p_value": 0.81056,
+    "std_error": 0.01449,
+    "min_detectable": 0.04058,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.50181,
+    "reference_accuracy": 0.50529,
+    "gain_vs_hindsight": -0.02387,
+    "seed_gains": [
+     -0.02115,
+     0.00227,
+     0.00755,
+     -0.00529,
+     -0.00076
+    ],
+    "window_gains": [
+     0.01736,
+     -0.05283,
+     0.01132,
+     -0.00528,
+     0.01212
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0211,
+    "0.35": -0.0189,
+    "0.5": -0.0106,
+    "0.65": -0.0091,
+    "0.8": 0.0091
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLY",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5085,
+    -0.0255
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5009,
+    "majority": 0.534,
+    "gain": -0.0331
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4974,
+    "majority": 0.5253,
+    "gain": -0.0279
+   },
+   "arm_c": {
+    "gain": 0.00106,
+    "p_value": 0.93943,
+    "std_error": 0.01391,
+    "min_detectable": 0.03897,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.50634,
+    "reference_accuracy": 0.50529,
+    "gain_vs_hindsight": -0.01934,
+    "seed_gains": [
+     -0.00755,
+     0.00529,
+     0.00151,
+     -0.00453,
+     0.01057
+    ],
+    "window_gains": [
+     0.02566,
+     -0.01962,
+     -0.00528,
+     -0.00377,
+     0.00833
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0128,
+    "0.35": -0.0143,
+    "0.5": -0.0038,
+    "0.65": 0.0015,
+    "0.8": -0.0098
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLP",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.533,
+    0.0047
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5132,
+    "majority": 0.5283,
+    "gain": -0.0151
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5011,
+    "majority": 0.5343,
+    "gain": -0.0332
+   },
+   "arm_c": {
+    "gain": -0.02236,
+    "p_value": 0.13245,
+    "std_error": 0.01484,
+    "min_detectable": 0.04159,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51163,
+    "reference_accuracy": 0.53399,
+    "gain_vs_hindsight": -0.02236,
+    "seed_gains": [
+     -0.02039,
+     -0.0287,
+     -0.01737,
+     -0.03248,
+     -0.01284
+    ],
+    "window_gains": [
+     -0.03849,
+     -0.02792,
+     -0.00679,
+     0.02491,
+     -0.06364
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0166,
+    "0.35": 0.0045,
+    "0.5": -0.0188,
+    "0.65": -0.0211,
+    "0.8": -0.0347
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLP",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.517,
+    -0.0113
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5123,
+    "majority": 0.5283,
+    "gain": -0.016
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4974,
+    "majority": 0.5343,
+    "gain": -0.0369
+   },
+   "arm_c": {
+    "gain": -0.01979,
+    "p_value": 0.21384,
+    "std_error": 0.01591,
+    "min_detectable": 0.04456,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.5142,
+    "reference_accuracy": 0.53399,
+    "gain_vs_hindsight": -0.01979,
+    "seed_gains": [
+     -0.03625,
+     -0.00755,
+     -0.02417,
+     -0.00831,
+     -0.02266
+    ],
+    "window_gains": [
+     -0.03094,
+     -0.02113,
+     -0.00604,
+     0.03094,
+     -0.07197
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0204,
+    "0.35": 0.003,
+    "0.5": -0.049,
+    "0.65": -0.0189,
+    "0.8": -0.0491
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLI",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5066,
+    0.0038
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5,
+    "majority": 0.5028,
+    "gain": -0.0028
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5019,
+    "majority": 0.5019,
+    "gain": 0.0
+   },
+   "arm_c": {
+    "gain": 0.02039,
+    "p_value": 0.21628,
+    "std_error": 0.01648,
+    "min_detectable": 0.04617,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.50529,
+    "reference_accuracy": 0.48489,
+    "gain_vs_hindsight": 0.00302,
+    "seed_gains": [
+     0.02946,
+     0.01586,
+     0.01888,
+     0.01737,
+     0.02039
+    ],
+    "window_gains": [
+     0.02264,
+     -0.01811,
+     0.02717,
+     0.0234,
+     0.04697
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0144,
+    "0.35": -0.0423,
+    "0.5": 0.0015,
+    "0.65": -0.0151,
+    "0.8": 0.0061
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLI",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.517,
+    0.0142
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5066,
+    "majority": 0.5028,
+    "gain": 0.0038
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4989,
+    "majority": 0.5019,
+    "gain": -0.003
+   },
+   "arm_c": {
+    "gain": 0.0139,
+    "p_value": 0.39613,
+    "std_error": 0.01637,
+    "min_detectable": 0.04585,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.49879,
+    "reference_accuracy": 0.48489,
+    "gain_vs_hindsight": -0.00347,
+    "seed_gains": [
+     0.01435,
+     0.01057,
+     0.02115,
+     0.01435,
+     0.00906
+    ],
+    "window_gains": [
+     0.03019,
+     -0.04,
+     0.02038,
+     0.01736,
+     0.04167
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0053,
+    "0.35": -0.0257,
+    "0.5": -0.0015,
+    "0.65": -0.0264,
+    "0.8": -0.009
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLU",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5066,
+    -0.0057
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4991,
+    "majority": 0.5123,
+    "gain": -0.0132
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4996,
+    "majority": 0.5064,
+    "gain": -0.0068
+   },
+   "arm_c": {
+    "gain": 0.02266,
+    "p_value": 0.22642,
+    "std_error": 0.01872,
+    "min_detectable": 0.05243,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.50604,
+    "reference_accuracy": 0.48338,
+    "gain_vs_hindsight": 0.0,
+    "seed_gains": [
+     0.02417,
+     0.03399,
+     0.01511,
+     0.01662,
+     0.02341
+    ],
+    "window_gains": [
+     0.04604,
+     -0.0483,
+     0.03849,
+     0.04453,
+     0.03258
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.0091,
+    "0.35": 0.0136,
+    "0.5": -0.0068,
+    "0.65": -0.0083,
+    "0.8": 0.0121
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLU",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4953,
+    -0.017
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4906,
+    "majority": 0.5123,
+    "gain": -0.0217
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4928,
+    "majority": 0.5064,
+    "gain": -0.0136
+   },
+   "arm_c": {
+    "gain": -0.00091,
+    "p_value": 0.96277,
+    "std_error": 0.01941,
+    "min_detectable": 0.05437,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.48248,
+    "reference_accuracy": 0.48338,
+    "gain_vs_hindsight": -0.02356,
+    "seed_gains": [
+     0.00982,
+     -0.01435,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "window_gains": [
+     0.01585,
+     -0.06038,
+     0.03623,
+     0.01585,
+     -0.01212
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.0129,
+    "0.35": -0.0015,
+    "0.5": -0.0181,
+    "0.65": -0.0068,
+    "0.8": -0.0022
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLB",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5189,
+    0.0085
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5123,
+    "majority": 0.5104,
+    "gain": 0.0019
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5147,
+    "majority": 0.5094,
+    "gain": 0.0053
+   },
+   "arm_c": {
+    "gain": 0.00196,
+    "p_value": 0.91321,
+    "std_error": 0.01801,
+    "min_detectable": 0.05045,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51103,
+    "reference_accuracy": 0.50906,
+    "gain_vs_hindsight": 0.00196,
+    "seed_gains": [
+     0.01057,
+     -0.00604,
+     0.00831,
+     0.00604,
+     -0.00906
+    ],
+    "window_gains": [
+     0.00377,
+     0.04453,
+     -0.07321,
+     0.01358,
+     0.02121
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.0083,
+    "0.35": -0.0188,
+    "0.5": -0.0242,
+    "0.65": -0.0363,
+    "0.8": -0.0068
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLB",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5358,
+    0.0255
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.533,
+    "majority": 0.5104,
+    "gain": 0.0226
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5253,
+    "majority": 0.5094,
+    "gain": 0.0159
+   },
+   "arm_c": {
+    "gain": 0.00755,
+    "p_value": 0.67644,
+    "std_error": 0.01809,
+    "min_detectable": 0.05067,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51662,
+    "reference_accuracy": 0.50906,
+    "gain_vs_hindsight": 0.00755,
+    "seed_gains": [
+     0.01662,
+     -0.00227,
+     0.00529,
+     0.00755,
+     0.01057
+    ],
+    "window_gains": [
+     0.0166,
+     0.05887,
+     -0.07019,
+     0.0166,
+     0.01591
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.0031,
+    "0.35": -0.0188,
+    "0.5": 0.0,
+    "0.65": -0.0287,
+    "0.8": -0.0151
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLRE",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 2457,
+   "n_features": 37,
+   "published": [
+    0.4816,
+    -0.0347
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 980,
+    "accuracy": 0.4959,
+    "majority": 0.5163,
+    "gain": -0.0204
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1225,
+    "accuracy": 0.4898,
+    "majority": 0.5135,
+    "gain": -0.0237
+   },
+   "arm_c": {
+    "gain": 0.00604,
+    "p_value": 0.72702,
+    "std_error": 0.01729,
+    "min_detectable": 0.04845,
+    "n_days": 1225,
+    "lag": 10,
+    "accuracy": 0.48849,
+    "reference_accuracy": 0.48245,
+    "gain_vs_hindsight": -0.02498,
+    "seed_gains": [
+     0.00735,
+     0.01061,
+     -0.00327,
+     0.00735,
+     0.00816
+    ],
+    "window_gains": [
+     0.00735,
+     -0.00327,
+     0.04571,
+     -0.0498,
+     0.0302
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0237,
+    "0.35": 0.0082,
+    "0.5": -0.009,
+    "0.65": 0.0114,
+    "0.8": -0.013
+   },
+   "test_windows": [
+    [
+     "2018-05-02",
+     "2019-04-23"
+    ],
+    [
+     "2020-02-03",
+     "2021-01-21"
+    ],
+    [
+     "2021-11-01",
+     "2022-10-20"
+    ],
+    [
+     "2023-08-04",
+     "2024-07-25"
+    ],
+    [
+     "2025-05-08",
+     "2026-04-29"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLRE",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 2457,
+   "n_features": 37,
+   "published": [
+    0.4918,
+    -0.0245
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 980,
+    "accuracy": 0.4888,
+    "majority": 0.5163,
+    "gain": -0.0275
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1225,
+    "accuracy": 0.5118,
+    "majority": 0.5135,
+    "gain": -0.0017
+   },
+   "arm_c": {
+    "gain": 0.01812,
+    "p_value": 0.30372,
+    "std_error": 0.01761,
+    "min_detectable": 0.04932,
+    "n_days": 1225,
+    "lag": 10,
+    "accuracy": 0.50057,
+    "reference_accuracy": 0.48245,
+    "gain_vs_hindsight": -0.0129,
+    "seed_gains": [
+     0.02939,
+     0.01878,
+     0.02367,
+     0.02122,
+     -0.00245
+    ],
+    "window_gains": [
+     0.04082,
+     -0.0449,
+     0.0898,
+     -0.01551,
+     0.02041
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0082,
+    "0.35": -0.0041,
+    "0.5": -0.0147,
+    "0.65": 0.0024,
+    "0.8": -0.0277
+   },
+   "test_windows": [
+    [
+     "2018-05-02",
+     "2019-04-23"
+    ],
+    [
+     "2020-02-03",
+     "2021-01-21"
+    ],
+    [
+     "2021-11-01",
+     "2022-10-20"
+    ],
+    [
+     "2023-08-04",
+     "2024-07-25"
+    ],
+    [
+     "2025-05-08",
+     "2026-04-29"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLC",
+   "model": "rf",
+   "group": "us_equity_sectors",
+   "n_rows": 1779,
+   "n_features": 37,
+   "published": [
+    0.4902,
+    -0.0154
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 708,
+    "accuracy": 0.5141,
+    "majority": 0.5056,
+    "gain": 0.0085
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 885,
+    "accuracy": 0.5096,
+    "majority": 0.504,
+    "gain": 0.0056
+   },
+   "arm_c": {
+    "gain": 0.0165,
+    "p_value": 0.42333,
+    "std_error": 0.02058,
+    "min_detectable": 0.05767,
+    "n_days": 885,
+    "lag": 9,
+    "accuracy": 0.51254,
+    "reference_accuracy": 0.49605,
+    "gain_vs_hindsight": 0.00859,
+    "seed_gains": [
+     0.02599,
+     0.0113,
+     0.01921,
+     0.01356,
+     0.01243
+    ],
+    "window_gains": [
+     -0.02938,
+     0.04181,
+     0.02825,
+     -0.00678,
+     0.04859
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.0113,
+    "0.35": 0.0237,
+    "0.5": 0.0056,
+    "0.65": -0.0294,
+    "0.8": 0.0045
+   },
+   "test_windows": [
+    [
+     "2020-07-17",
+     "2021-03-30"
+    ],
+    [
+     "2021-10-21",
+     "2022-07-06"
+    ],
+    [
+     "2023-01-30",
+     "2023-10-11"
+    ],
+    [
+     "2024-05-07",
+     "2025-01-21"
+    ],
+    [
+     "2025-08-15",
+     "2026-04-29"
+    ]
+   ]
+  },
+  {
+   "symbol": "XLC",
+   "model": "xgb",
+   "group": "us_equity_sectors",
+   "n_rows": 1779,
+   "n_features": 37,
+   "published": [
+    0.4958,
+    -0.0098
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 708,
+    "accuracy": 0.5071,
+    "majority": 0.5056,
+    "gain": 0.0015
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 885,
+    "accuracy": 0.513,
+    "majority": 0.504,
+    "gain": 0.009
+   },
+   "arm_c": {
+    "gain": 0.02011,
+    "p_value": 0.36922,
+    "std_error": 0.02238,
+    "min_detectable": 0.06269,
+    "n_days": 885,
+    "lag": 9,
+    "accuracy": 0.51616,
+    "reference_accuracy": 0.49605,
+    "gain_vs_hindsight": 0.0122,
+    "seed_gains": [
+     0.01695,
+     0.02034,
+     0.02373,
+     0.02147,
+     0.01808
+    ],
+    "window_gains": [
+     -0.02034,
+     0.03164,
+     0.03164,
+     -0.02373,
+     0.08136
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.018,
+    "0.35": 0.0339,
+    "0.5": 0.0056,
+    "0.65": -0.0429,
+    "0.8": -0.0079
+   },
+   "test_windows": [
+    [
+     "2020-07-17",
+     "2021-03-30"
+    ],
+    [
+     "2021-10-21",
+     "2022-07-06"
+    ],
+    [
+     "2023-01-30",
+     "2023-10-11"
+    ],
+    [
+     "2024-05-07",
+     "2025-01-21"
+    ],
+    [
+     "2025-08-15",
+     "2026-04-29"
+    ]
+   ]
+  },
+  {
+   "symbol": "VIX",
+   "model": "rf",
+   "group": "volatility",
+   "n_rows": 2650,
+   "n_features": 35,
+   "published": [
+    0.5168,
+    0.0057
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5679,
+    "majority": 0.5679,
+    "gain": -0.0
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5736,
+    "majority": 0.5653,
+    "gain": 0.0083
+   },
+   "arm_c": {
+    "gain": 0.00725,
+    "p_value": 0.59366,
+    "std_error": 0.01358,
+    "min_detectable": 0.03805,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.57221,
+    "reference_accuracy": 0.56495,
+    "gain_vs_hindsight": 0.00725,
+    "seed_gains": [
+     0.00831,
+     0.00529,
+     0.01208,
+     0.00906,
+     0.00151
+    ],
+    "window_gains": [
+     -0.00528,
+     0.03321,
+     0.00302,
+     -0.02264,
+     0.02803
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0189,
+    "0.35": -0.0211,
+    "0.5": -0.0113,
+    "0.65": -0.0023,
+    "0.8": -0.0332
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "VIX",
+   "model": "xgb",
+   "group": "volatility",
+   "n_rows": 2650,
+   "n_features": 35,
+   "published": [
+    0.5066,
+    -0.0045
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5462,
+    "majority": 0.5679,
+    "gain": -0.0217
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5751,
+    "majority": 0.5653,
+    "gain": 0.0098
+   },
+   "arm_c": {
+    "gain": -0.00483,
+    "p_value": 0.74615,
+    "std_error": 0.01492,
+    "min_detectable": 0.04181,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.56012,
+    "reference_accuracy": 0.56495,
+    "gain_vs_hindsight": -0.00483,
+    "seed_gains": [
+     0.01057,
+     -0.0068,
+     -0.00453,
+     -0.02039,
+     -0.00302
+    ],
+    "window_gains": [
+     -0.02792,
+     -0.00075,
+     -0.00453,
+     -0.03472,
+     0.04394
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0257,
+    "0.35": -0.0234,
+    "0.5": -0.0384,
+    "0.65": -0.0189,
+    "0.8": -0.0362
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "TLT",
+   "model": "rf",
+   "group": "us_bonds",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5274,
+    -0.0057
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5198,
+    "majority": 0.533,
+    "gain": -0.0132
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.517,
+    "majority": 0.5351,
+    "gain": -0.0181
+   },
+   "arm_c": {
+    "gain": -0.01571,
+    "p_value": 0.25201,
+    "std_error": 0.0137,
+    "min_detectable": 0.03839,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51903,
+    "reference_accuracy": 0.53474,
+    "gain_vs_hindsight": -0.01571,
+    "seed_gains": [
+     -0.00755,
+     -0.01511,
+     -0.01737,
+     -0.01813,
+     -0.02039
+    ],
+    "window_gains": [
+     -0.05358,
+     -0.00604,
+     -0.0234,
+     0.0,
+     0.00455
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0106,
+    "0.35": -0.0302,
+    "0.5": -0.0083,
+    "0.65": -0.0528,
+    "0.8": -0.0121
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "TLT",
+   "model": "xgb",
+   "group": "us_bonds",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5245,
+    -0.0085
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5255,
+    "majority": 0.533,
+    "gain": -0.0075
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.517,
+    "majority": 0.5351,
+    "gain": -0.0181
+   },
+   "arm_c": {
+    "gain": -0.00982,
+    "p_value": 0.50262,
+    "std_error": 0.01464,
+    "min_detectable": 0.04101,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.52492,
+    "reference_accuracy": 0.53474,
+    "gain_vs_hindsight": -0.00982,
+    "seed_gains": [
+     -0.01813,
+     -0.00076,
+     -0.01284,
+     -0.01208,
+     -0.00529
+    ],
+    "window_gains": [
+     -0.03849,
+     0.01736,
+     -0.01736,
+     -0.02717,
+     0.01667
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0053,
+    "0.35": -0.0438,
+    "0.5": -0.0416,
+    "0.65": -0.037,
+    "0.8": -0.0234
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "IEF",
+   "model": "rf",
+   "group": "us_bonds",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5783,
+    -0.0311
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5858,
+    "majority": 0.6094,
+    "gain": -0.0236
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5872,
+    "majority": 0.6075,
+    "gain": -0.0203
+   },
+   "arm_c": {
+    "gain": -0.01299,
+    "p_value": 0.0391,
+    "std_error": 0.00629,
+    "min_detectable": 0.01762,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.59426,
+    "reference_accuracy": 0.60725,
+    "gain_vs_hindsight": -0.01299,
+    "seed_gains": [
+     -0.00227,
+     -0.01964,
+     -0.01586,
+     -0.02039,
+     -0.0068
+    ],
+    "window_gains": [
+     -0.04604,
+     -0.00226,
+     -0.02792,
+     0.00151,
+     0.00985
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0098,
+    "0.35": -0.0272,
+    "0.5": -0.0166,
+    "0.65": -0.0136,
+    "0.8": -0.0188
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "IEF",
+   "model": "xgb",
+   "group": "us_bonds",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5462,
+    -0.0632
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5566,
+    "majority": 0.6094,
+    "gain": -0.0528
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5608,
+    "majority": 0.6075,
+    "gain": -0.0467
+   },
+   "arm_c": {
+    "gain": -0.04653,
+    "p_value": 0.00018,
+    "std_error": 0.01238,
+    "min_detectable": 0.03467,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.56073,
+    "reference_accuracy": 0.60725,
+    "gain_vs_hindsight": -0.04653,
+    "seed_gains": [
+     -0.04683,
+     -0.04381,
+     -0.04305,
+     -0.04758,
+     -0.05136
+    ],
+    "window_gains": [
+     -0.11472,
+     -0.01585,
+     -0.09057,
+     -0.00453,
+     -0.00682
+    ],
+    "p_holm": 0.00929,
+    "verdict": "PERD"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0551,
+    "0.35": -0.0717,
+    "0.5": -0.0536,
+    "0.65": -0.04,
+    "0.8": -0.0407
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "SHY",
+   "model": "rf",
+   "group": "us_bonds",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.8821,
+    -0.0113
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.8915,
+    "majority": 0.8934,
+    "gain": -0.0019
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.8898,
+    "majority": 0.8913,
+    "gain": -0.0015
+   },
+   "arm_c": {
+    "gain": -0.00514,
+    "p_value": 0.05532,
+    "std_error": 0.00268,
+    "min_detectable": 0.0075,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.8861,
+    "reference_accuracy": 0.89124,
+    "gain_vs_hindsight": -0.00514,
+    "seed_gains": [
+     -0.00604,
+     -0.00378,
+     -0.00831,
+     -0.00151,
+     -0.00604
+    ],
+    "window_gains": [
+     0.0,
+     -0.00679,
+     -0.01887,
+     0.0,
+     0.0
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0158,
+    "0.35": -0.0015,
+    "0.5": -0.0234,
+    "0.65": -0.0015,
+    "0.8": 0.0
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "SHY",
+   "model": "xgb",
+   "group": "us_bonds",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.8877,
+    -0.0057
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.8887,
+    "majority": 0.8934,
+    "gain": -0.0047
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.8853,
+    "majority": 0.8913,
+    "gain": -0.006
+   },
+   "arm_c": {
+    "gain": -0.00498,
+    "p_value": 0.00296,
+    "std_error": 0.00167,
+    "min_detectable": 0.00469,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.88625,
+    "reference_accuracy": 0.89124,
+    "gain_vs_hindsight": -0.00498,
+    "seed_gains": [
+     -0.00604,
+     -0.00453,
+     -0.00378,
+     -0.00529,
+     -0.00529
+    ],
+    "window_gains": [
+     -0.00755,
+     0.0,
+     -0.00075,
+     -0.01057,
+     -0.00606
+    ],
+    "p_holm": 0.14521,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0,
+    "0.35": -0.0038,
+    "0.5": -0.0015,
+    "0.65": -0.0038,
+    "0.8": 0.0
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "GLD",
+   "model": "rf",
+   "group": "commodities",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5142,
+    -0.0113
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.516,
+    "majority": 0.5255,
+    "gain": -0.0095
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.514,
+    "majority": 0.5177,
+    "gain": -0.0037
+   },
+   "arm_c": {
+    "gain": 0.00287,
+    "p_value": 0.84896,
+    "std_error": 0.01506,
+    "min_detectable": 0.0422,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.52024,
+    "reference_accuracy": 0.51737,
+    "gain_vs_hindsight": 0.00287,
+    "seed_gains": [
+     0.00227,
+     0.00906,
+     0.01208,
+     -0.00378,
+     -0.00529
+    ],
+    "window_gains": [
+     -0.06038,
+     0.03019,
+     -0.02717,
+     0.03396,
+     0.03788
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0347,
+    "0.35": 0.003,
+    "0.5": -0.0136,
+    "0.65": -0.0452,
+    "0.8": 0.0091
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "GLD",
+   "model": "xgb",
+   "group": "commodities",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5038,
+    -0.0217
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5113,
+    "majority": 0.5255,
+    "gain": -0.0142
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5079,
+    "majority": 0.5177,
+    "gain": -0.0098
+   },
+   "arm_c": {
+    "gain": -0.00393,
+    "p_value": 0.81185,
+    "std_error": 0.01649,
+    "min_detectable": 0.0462,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51344,
+    "reference_accuracy": 0.51737,
+    "gain_vs_hindsight": -0.00393,
+    "seed_gains": [
+     -0.00982,
+     -0.0068,
+     0.00151,
+     0.00227,
+     -0.0068
+    ],
+    "window_gains": [
+     -0.09585,
+     0.02566,
+     -0.00981,
+     0.02038,
+     0.04015
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0295,
+    "0.35": -0.0181,
+    "0.5": -0.0212,
+    "0.65": -0.0271,
+    "0.8": 0.0023
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "USO",
+   "model": "rf",
+   "group": "commodities",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4802,
+    -0.0283
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4764,
+    "majority": 0.5085,
+    "gain": -0.0321
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.4913,
+    "majority": 0.5132,
+    "gain": -0.0219
+   },
+   "arm_c": {
+    "gain": 0.0284,
+    "p_value": 0.0814,
+    "std_error": 0.01628,
+    "min_detectable": 0.0456,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.49668,
+    "reference_accuracy": 0.46828,
+    "gain_vs_hindsight": -0.01692,
+    "seed_gains": [
+     0.0355,
+     0.02417,
+     0.02492,
+     0.02266,
+     0.03474
+    ],
+    "window_gains": [
+     0.04151,
+     0.04,
+     0.04302,
+     -0.01887,
+     0.03636
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0083,
+    "0.35": -0.0053,
+    "0.5": 0.0045,
+    "0.65": 0.0091,
+    "0.8": -0.0317
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "USO",
+   "model": "xgb",
+   "group": "commodities",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.4774,
+    -0.0311
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.4811,
+    "majority": 0.5085,
+    "gain": -0.0274
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5019,
+    "majority": 0.5132,
+    "gain": -0.0113
+   },
+   "arm_c": {
+    "gain": 0.02779,
+    "p_value": 0.07822,
+    "std_error": 0.01576,
+    "min_detectable": 0.04417,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.49607,
+    "reference_accuracy": 0.46828,
+    "gain_vs_hindsight": -0.01752,
+    "seed_gains": [
+     0.03323,
+     0.02568,
+     0.02039,
+     0.03701,
+     0.02266
+    ],
+    "window_gains": [
+     0.02868,
+     0.01962,
+     0.04,
+     -0.00377,
+     0.05455
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0038,
+    "0.35": -0.0045,
+    "0.5": -0.0189,
+    "0.65": 0.0091,
+    "0.8": -0.0083
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "DBA",
+   "model": "rf",
+   "group": "commodities",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5151,
+    -0.0349
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5302,
+    "majority": 0.55,
+    "gain": -0.0198
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5343,
+    "majority": 0.5442,
+    "gain": -0.0099
+   },
+   "arm_c": {
+    "gain": -0.01224,
+    "p_value": 0.1589,
+    "std_error": 0.00868,
+    "min_detectable": 0.02431,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.53157,
+    "reference_accuracy": 0.54381,
+    "gain_vs_hindsight": -0.01224,
+    "seed_gains": [
+     -0.0136,
+     -0.01208,
+     -0.01511,
+     -0.00982,
+     -0.01057
+    ],
+    "window_gains": [
+     -0.02038,
+     -0.02566,
+     0.01434,
+     -0.02943,
+     -0.0
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0272,
+    "0.35": -0.052,
+    "0.5": -0.0218,
+    "0.65": -0.0204,
+    "0.8": -0.0438
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "DBA",
+   "model": "xgb",
+   "group": "commodities",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5198,
+    -0.0302
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5358,
+    "majority": 0.55,
+    "gain": -0.0142
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5298,
+    "majority": 0.5442,
+    "gain": -0.0144
+   },
+   "arm_c": {
+    "gain": -0.01375,
+    "p_value": 0.24421,
+    "std_error": 0.01179,
+    "min_detectable": 0.03304,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.53006,
+    "reference_accuracy": 0.54381,
+    "gain_vs_hindsight": -0.01375,
+    "seed_gains": [
+     -0.01435,
+     -0.01133,
+     -0.01888,
+     -0.01284,
+     -0.01133
+    ],
+    "window_gains": [
+     -0.02038,
+     -0.03472,
+     0.02038,
+     -0.02868,
+     -0.0053
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0166,
+    "0.35": -0.0445,
+    "0.5": -0.0301,
+    "0.65": -0.0279,
+    "0.8": -0.0378
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "EFA",
+   "model": "rf",
+   "group": "international",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5151,
+    -0.0123
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5085,
+    "majority": 0.5274,
+    "gain": -0.0189
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5049,
+    "majority": 0.517,
+    "gain": -0.0121
+   },
+   "arm_c": {
+    "gain": -0.00408,
+    "p_value": 0.77033,
+    "std_error": 0.01396,
+    "min_detectable": 0.03912,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51254,
+    "reference_accuracy": 0.51662,
+    "gain_vs_hindsight": -0.00408,
+    "seed_gains": [
+     -0.00378,
+     -0.00227,
+     -0.00453,
+     -0.01133,
+     0.00151
+    ],
+    "window_gains": [
+     0.01509,
+     0.00604,
+     -0.0566,
+     -0.02642,
+     0.04167
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0453,
+    "0.35": -0.0075,
+    "0.5": -0.0287,
+    "0.65": -0.0332,
+    "0.8": -0.0257
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "EFA",
+   "model": "xgb",
+   "group": "international",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5198,
+    -0.0075
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5179,
+    "majority": 0.5274,
+    "gain": -0.0095
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5102,
+    "majority": 0.517,
+    "gain": -0.0068
+   },
+   "arm_c": {
+    "gain": -0.00544,
+    "p_value": 0.72599,
+    "std_error": 0.01551,
+    "min_detectable": 0.04345,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.51118,
+    "reference_accuracy": 0.51662,
+    "gain_vs_hindsight": -0.00544,
+    "seed_gains": [
+     -0.00604,
+     -0.00982,
+     -0.00378,
+     0.01057,
+     -0.01813
+    ],
+    "window_gains": [
+     -0.02189,
+     0.01132,
+     -0.05358,
+     -0.01811,
+     0.0553
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0355,
+    "0.35": -0.0053,
+    "0.5": -0.043,
+    "0.65": -0.0475,
+    "0.8": -0.0204
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "EEM",
+   "model": "rf",
+   "group": "international",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5396,
+    0.0189
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.5283,
+    "majority": 0.5208,
+    "gain": 0.0075
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.526,
+    "majority": 0.5117,
+    "gain": 0.0143
+   },
+   "arm_c": {
+    "gain": 0.05302,
+    "p_value": 0.00105,
+    "std_error": 0.01614,
+    "min_detectable": 0.04521,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.52659,
+    "reference_accuracy": 0.47356,
+    "gain_vs_hindsight": 0.01526,
+    "seed_gains": [
+     0.04834,
+     0.05665,
+     0.04909,
+     0.05287,
+     0.05816
+    ],
+    "window_gains": [
+     0.04528,
+     0.07925,
+     0.11094,
+     -0.01358,
+     0.04318
+    ],
+    "p_holm": 0.05345,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0226,
+    "0.35": -0.0196,
+    "0.5": -0.003,
+    "0.65": -0.0136,
+    "0.8": 0.0038
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "EEM",
+   "model": "xgb",
+   "group": "international",
+   "n_rows": 2650,
+   "n_features": 37,
+   "published": [
+    0.5047,
+    -0.016
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1060,
+    "accuracy": 0.516,
+    "majority": 0.5208,
+    "gain": -0.0048
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1325,
+    "accuracy": 0.5125,
+    "majority": 0.5117,
+    "gain": 0.0008
+   },
+   "arm_c": {
+    "gain": 0.04985,
+    "p_value": 0.00477,
+    "std_error": 0.01763,
+    "min_detectable": 0.04939,
+    "n_days": 1324,
+    "lag": 10,
+    "accuracy": 0.52341,
+    "reference_accuracy": 0.47356,
+    "gain_vs_hindsight": 0.01208,
+    "seed_gains": [
+     0.03927,
+     0.06042,
+     0.0506,
+     0.04532,
+     0.05363
+    ],
+    "window_gains": [
+     0.06717,
+     0.06264,
+     0.12226,
+     -0.06264,
+     0.05985
+    ],
+    "p_holm": 0.22909,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0234,
+    "0.35": -0.0106,
+    "0.5": 0.0098,
+    "0.65": -0.0053,
+    "0.8": -0.0045
+   },
+   "test_windows": [
+    [
+     "2017-09-14",
+     "2018-10-02"
+    ],
+    [
+     "2019-08-07",
+     "2020-08-24"
+    ],
+    [
+     "2021-06-28",
+     "2022-07-15"
+    ],
+    [
+     "2023-05-18",
+     "2024-06-06"
+    ],
+    [
+     "2025-04-11",
+     "2026-05-01"
+    ]
+   ]
+  },
+  {
+   "symbol": "BTC-USD",
+   "model": "rf",
+   "group": "crypto",
+   "n_rows": 3942,
+   "n_features": 37,
+   "published": [
+    0.5171,
+    0.0171
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1576,
+    "accuracy": 0.5222,
+    "majority": 0.5013,
+    "gain": 0.0209
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1970,
+    "accuracy": 0.5284,
+    "majority": 0.5051,
+    "gain": 0.0233
+   },
+   "arm_c": {
+    "gain": 0.03482,
+    "p_value": 0.03246,
+    "std_error": 0.01627,
+    "min_detectable": 0.04557,
+    "n_days": 1970,
+    "lag": 12,
+    "accuracy": 0.52975,
+    "reference_accuracy": 0.49492,
+    "gain_vs_hindsight": 0.02467,
+    "seed_gains": [
+     0.03807,
+     0.0269,
+     0.03299,
+     0.0335,
+     0.04264
+    ],
+    "window_gains": [
+     -0.03706,
+     0.03401,
+     0.0401,
+     0.07716,
+     0.0599
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0046,
+    "0.35": -0.0122,
+    "0.5": 0.002,
+    "0.65": -0.0051,
+    "0.8": -0.033
+   },
+   "test_windows": [
+    [
+     "2017-07-01",
+     "2018-07-29"
+    ],
+    [
+     "2019-06-09",
+     "2020-07-06"
+    ],
+    [
+     "2021-05-17",
+     "2022-06-14"
+    ],
+    [
+     "2023-04-25",
+     "2024-05-22"
+    ],
+    [
+     "2025-04-02",
+     "2026-04-30"
+    ]
+   ]
+  },
+  {
+   "symbol": "BTC-USD",
+   "model": "xgb",
+   "group": "crypto",
+   "n_rows": 3942,
+   "n_features": 37,
+   "published": [
+    0.5197,
+    0.0197
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1576,
+    "accuracy": 0.507,
+    "majority": 0.5013,
+    "gain": 0.0057
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1970,
+    "accuracy": 0.5046,
+    "majority": 0.5051,
+    "gain": -0.0005
+   },
+   "arm_c": {
+    "gain": 0.01584,
+    "p_value": 0.2795,
+    "std_error": 0.01464,
+    "min_detectable": 0.04101,
+    "n_days": 1970,
+    "lag": 12,
+    "accuracy": 0.51076,
+    "reference_accuracy": 0.49492,
+    "gain_vs_hindsight": 0.00569,
+    "seed_gains": [
+     0.00964,
+     0.01168,
+     0.01726,
+     0.01472,
+     0.02589
+    ],
+    "window_gains": [
+     -0.03401,
+     0.01574,
+     -0.0066,
+     0.0599,
+     0.04416
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0005,
+    "0.35": -0.0223,
+    "0.5": 0.0045,
+    "0.65": -0.001,
+    "0.8": -0.0249
+   },
+   "test_windows": [
+    [
+     "2017-07-01",
+     "2018-07-29"
+    ],
+    [
+     "2019-06-09",
+     "2020-07-06"
+    ],
+    [
+     "2021-05-17",
+     "2022-06-14"
+    ],
+    [
+     "2023-04-25",
+     "2024-05-22"
+    ],
+    [
+     "2025-04-02",
+     "2026-04-30"
+    ]
+   ]
+  },
+  {
+   "symbol": "ETH-USD",
+   "model": "rf",
+   "group": "crypto",
+   "n_rows": 2899,
+   "n_features": 37,
+   "published": [
+    0.531,
+    0.0293
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1156,
+    "accuracy": 0.5303,
+    "majority": 0.5017,
+    "gain": 0.0286
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1445,
+    "accuracy": 0.5225,
+    "majority": 0.5093,
+    "gain": 0.0132
+   },
+   "arm_c": {
+    "gain": 0.03684,
+    "p_value": 0.01294,
+    "std_error": 0.0148,
+    "min_detectable": 0.04146,
+    "n_days": 1444,
+    "lag": 11,
+    "accuracy": 0.5313,
+    "reference_accuracy": 0.49446,
+    "gain_vs_hindsight": 0.0223,
+    "seed_gains": [
+     0.02632,
+     0.03809,
+     0.04571,
+     0.0277,
+     0.0464
+    ],
+    "window_gains": [
+     0.00069,
+     0.05882,
+     0.10173,
+     0.05952,
+     -0.03681
+    ],
+    "p_holm": 0.59507,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0014,
+    "0.35": -0.0048,
+    "0.5": -0.0076,
+    "0.65": 0.0118,
+    "0.8": -0.0228
+   },
+   "test_windows": [
+    [
+     "2019-11-04",
+     "2020-08-18"
+    ],
+    [
+     "2021-04-08",
+     "2022-01-21"
+    ],
+    [
+     "2022-09-11",
+     "2023-06-26"
+    ],
+    [
+     "2024-02-14",
+     "2024-11-28"
+    ],
+    [
+     "2025-07-19",
+     "2026-05-03"
+    ]
+   ]
+  },
+  {
+   "symbol": "ETH-USD",
+   "model": "xgb",
+   "group": "crypto",
+   "n_rows": 2899,
+   "n_features": 37,
+   "published": [
+    0.5422,
+    0.0405
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1156,
+    "accuracy": 0.5294,
+    "majority": 0.5017,
+    "gain": 0.0277
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1445,
+    "accuracy": 0.5211,
+    "majority": 0.5093,
+    "gain": 0.0118
+   },
+   "arm_c": {
+    "gain": 0.01731,
+    "p_value": 0.27631,
+    "std_error": 0.01589,
+    "min_detectable": 0.04452,
+    "n_days": 1444,
+    "lag": 11,
+    "accuracy": 0.51177,
+    "reference_accuracy": 0.49446,
+    "gain_vs_hindsight": 0.00277,
+    "seed_gains": [
+     0.02632,
+     0.02285,
+     0.01731,
+     0.00623,
+     0.01385
+    ],
+    "window_gains": [
+     -0.02215,
+     0.0519,
+     0.09481,
+     0.01038,
+     -0.04861
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.018,
+    "0.35": -0.0131,
+    "0.5": -0.0173,
+    "0.65": -0.0138,
+    "0.8": -0.0221
+   },
+   "test_windows": [
+    [
+     "2019-11-04",
+     "2020-08-18"
+    ],
+    [
+     "2021-04-08",
+     "2022-01-21"
+    ],
+    [
+     "2022-09-11",
+     "2023-06-26"
+    ],
+    [
+     "2024-02-14",
+     "2024-11-28"
+    ],
+    [
+     "2025-07-19",
+     "2026-05-03"
+    ]
+   ]
+  },
+  {
+   "symbol": "LTC-USD",
+   "model": "rf",
+   "group": "crypto",
+   "n_rows": 3942,
+   "n_features": 37,
+   "published": [
+    0.5203,
+    0.0019
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1576,
+    "accuracy": 0.5273,
+    "majority": 0.519,
+    "gain": 0.0083
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1970,
+    "accuracy": 0.531,
+    "majority": 0.5208,
+    "gain": 0.0102
+   },
+   "arm_c": {
+    "gain": 0.00975,
+    "p_value": 0.31235,
+    "std_error": 0.00964,
+    "min_detectable": 0.02701,
+    "n_days": 1970,
+    "lag": 12,
+    "accuracy": 0.53056,
+    "reference_accuracy": 0.52081,
+    "gain_vs_hindsight": 0.00975,
+    "seed_gains": [
+     0.00711,
+     0.01472,
+     0.01269,
+     0.01015,
+     0.00406
+    ],
+    "window_gains": [
+     -0.02081,
+     0.00254,
+     0.02995,
+     0.01929,
+     0.01777
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0152,
+    "0.35": -0.0162,
+    "0.5": -0.0121,
+    "0.65": -0.005,
+    "0.8": -0.0127
+   },
+   "test_windows": [
+    [
+     "2017-07-01",
+     "2018-07-29"
+    ],
+    [
+     "2019-06-09",
+     "2020-07-06"
+    ],
+    [
+     "2021-05-17",
+     "2022-06-14"
+    ],
+    [
+     "2023-04-25",
+     "2024-05-22"
+    ],
+    [
+     "2025-04-02",
+     "2026-04-30"
+    ]
+   ]
+  },
+  {
+   "symbol": "LTC-USD",
+   "model": "xgb",
+   "group": "crypto",
+   "n_rows": 3942,
+   "n_features": 37,
+   "published": [
+    0.5273,
+    0.0089
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1576,
+    "accuracy": 0.519,
+    "majority": 0.519,
+    "gain": -0.0
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1970,
+    "accuracy": 0.5335,
+    "majority": 0.5208,
+    "gain": 0.0127
+   },
+   "arm_c": {
+    "gain": 0.00477,
+    "p_value": 0.66794,
+    "std_error": 0.01112,
+    "min_detectable": 0.03115,
+    "n_days": 1970,
+    "lag": 12,
+    "accuracy": 0.52558,
+    "reference_accuracy": 0.52081,
+    "gain_vs_hindsight": 0.00477,
+    "seed_gains": [
+     0.01269,
+     0.00102,
+     0.00457,
+     0.00102,
+     0.00457
+    ],
+    "window_gains": [
+     -0.01168,
+     -0.00711,
+     0.01117,
+     0.00305,
+     0.02843
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0086,
+    "0.35": -0.0086,
+    "0.5": -0.0228,
+    "0.65": -0.0157,
+    "0.8": -0.0274
+   },
+   "test_windows": [
+    [
+     "2017-07-01",
+     "2018-07-29"
+    ],
+    [
+     "2019-06-09",
+     "2020-07-06"
+    ],
+    [
+     "2021-05-17",
+     "2022-06-14"
+    ],
+    [
+     "2023-04-25",
+     "2024-05-22"
+    ],
+    [
+     "2025-04-02",
+     "2026-04-30"
+    ]
+   ]
+  },
+  {
+   "symbol": "XRP-USD",
+   "model": "rf",
+   "group": "crypto",
+   "n_rows": 2899,
+   "n_features": 37,
+   "published": [
+    0.5293,
+    0.0267
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1156,
+    "accuracy": 0.5372,
+    "majority": 0.5017,
+    "gain": 0.0355
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1445,
+    "accuracy": 0.5467,
+    "majority": 0.5225,
+    "gain": 0.0242
+   },
+   "arm_c": {
+    "gain": 0.0223,
+    "p_value": 0.04041,
+    "std_error": 0.01087,
+    "min_detectable": 0.03044,
+    "n_days": 1444,
+    "lag": 11,
+    "accuracy": 0.54446,
+    "reference_accuracy": 0.52216,
+    "gain_vs_hindsight": 0.0223,
+    "seed_gains": [
+     0.02216,
+     0.02147,
+     0.02147,
+     0.02424,
+     0.02216
+    ],
+    "window_gains": [
+     0.06159,
+     0.01176,
+     0.04152,
+     0.03599,
+     -0.03958
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": 0.0069,
+    "0.35": -0.0055,
+    "0.5": -0.027,
+    "0.65": -0.0027,
+    "0.8": -0.0145
+   },
+   "test_windows": [
+    [
+     "2019-11-04",
+     "2020-08-18"
+    ],
+    [
+     "2021-04-08",
+     "2022-01-21"
+    ],
+    [
+     "2022-09-11",
+     "2023-06-26"
+    ],
+    [
+     "2024-02-14",
+     "2024-11-28"
+    ],
+    [
+     "2025-07-19",
+     "2026-05-03"
+    ]
+   ]
+  },
+  {
+   "symbol": "XRP-USD",
+   "model": "xgb",
+   "group": "crypto",
+   "n_rows": 2899,
+   "n_features": 37,
+   "published": [
+    0.5233,
+    0.0207
+   ],
+   "arm_a": {
+    "n_windows": 4,
+    "n_days": 1156,
+    "accuracy": 0.5234,
+    "majority": 0.5017,
+    "gain": 0.0217
+   },
+   "arm_b": {
+    "n_windows": 5,
+    "n_days": 1445,
+    "accuracy": 0.5211,
+    "majority": 0.5225,
+    "gain": -0.0014
+   },
+   "arm_c": {
+    "gain": -0.00277,
+    "p_value": 0.83161,
+    "std_error": 0.01302,
+    "min_detectable": 0.03648,
+    "n_days": 1444,
+    "lag": 11,
+    "accuracy": 0.51939,
+    "reference_accuracy": 0.52216,
+    "gain_vs_hindsight": -0.00277,
+    "seed_gains": [
+     -0.00069,
+     0.0,
+     0.00208,
+     -0.00623,
+     -0.009
+    ],
+    "window_gains": [
+     0.04083,
+     -0.01522,
+     0.02145,
+     0.02215,
+     -0.08333
+    ],
+    "p_holm": 1.0,
+    "verdict": "INDECIS"
+   },
+   "arm_d_gains": {
+    "0.2": -0.0062,
+    "0.35": -0.0263,
+    "0.5": -0.0124,
+    "0.65": -0.0138,
+    "0.8": -0.0256
+   },
+   "test_windows": [
+    [
+     "2019-11-04",
+     "2020-08-18"
+    ],
+    [
+     "2021-04-08",
+     "2022-01-21"
+    ],
+    [
+     "2022-09-11",
+     "2023-06-26"
+    ],
+    [
+     "2024-02-14",
+     "2024-11-28"
+    ],
+    [
+     "2025-07-19",
+     "2026-05-03"
+    ]
+   ]
+  }
+ ]
+}

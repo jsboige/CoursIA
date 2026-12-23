@@ -260,11 +260,15 @@ de verifier que chaque jambe a bien tourne dans l'environnement de son
 `trl 1.12.0` — sinon le contraste `N / I` serait attribuable au harnais et
 pas au bras.
 
-**Ce que le bloc `env.pilot` atteste, exactement.** Il atteste le runner
-**de l'arbre checkout**, pas le point d'entree execute : `environment_block()`
-hache les fichiers du repertoire du module `ict25_records` importe. Mesure :
+**Frontiere d'epoch de `env.pilot` (#32143).** Les deux artefacts mesures
+ci-dessous sont anterieurs a #32143. Dans cette serie historique,
+`environment_block()` empreint les fichiers du repertoire du module
+`ict25_records` importe : `env.pilot` decrit donc le runner de l'arbre du module,
+et non necessairement le point d'entree execute. `env.git.sha` identifie cet
+arbre. Le tableau conserve les valeurs scellees et distingue leur lecture de
+l'empreinte du runner execute :
 
-| jambe | `env.git.sha` | `env.pilot["ict25a_scaleup_grpo.py"]` | runner reellement execute |
+| jambe | `env.git.sha` | `env.pilot` historique du runner de l'arbre | empreinte du runner reellement execute |
 |---|---|---|---|
 | 2B | `88abd6d0` | `d015cb363a550766…` | `d015cb363a550766…` — **concordant** |
 | 0,8 Go | `837a9f10` (l'arbre de `main`) | `ea0122558cf33ca2…` | `d015cb363a550766…` — **divergent** |
@@ -274,10 +278,16 @@ La jambe 0,8 Go a ete lancee par une **copie epinglee hors arbre**
 `d015cb363a550766…` : l'execution est attestee par ailleurs. `git show
 837a9f10:…/ict25a_scaleup_grpo.py` rend bien `ea0122558…`, c'est-a-dire la
 version de `main` **sans** le bras `I`. Le temoin independant est le
-refus de l'option : la version attestee **refuse** `--arm I`
+refus de l'option : le runner de `main` **refuse** `--arm I`
 (`invalid choice: 'I' (choose from 'N', 'Np')`, observe sur le premier essai
-de cette jambe), la version executee l'accepte. L'ecart de mecanique est
-signale en #32134 ; il ne change aucune mesure de la section 7.
+de cette jambe), tandis que la copie executee l'accepte.
+
+Depuis #32143, `env.pilot` empreint les fichiers effectivement utilises : le
+point d'entree execute et les modules importes, chacun depuis son emplacement
+d'utilisation. `env.git.sha` continue d'identifier l'arbre qui a fourni le
+module importe. Cette frontiere d'epoch corrige l'interpretation des artefacts
+produits apres #32143 ; elle ne requalifie ni ne modifie les valeurs scellees
+ci-dessus, et ne change aucune mesure de la section 7.
 
 ### 7.1 Mesures du bras `I` a 2B
 
