@@ -1,7 +1,7 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
-//! Ce module couvre les singles, les tuples nus jusqu'à quatre valeurs, la paire
-//! cachée, le pointing pair et le X-Wing. Les autres règles, le rejeu de trace et
+//! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
+//! le pointing pair et le X-Wing. Les autres règles, le rejeu de trace et
 //! l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;

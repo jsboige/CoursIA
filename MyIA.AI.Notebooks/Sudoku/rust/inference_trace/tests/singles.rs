@@ -358,6 +358,40 @@ fn quadruplet_cache_restreint_les_quatre_cases() {
 }
 
 #[test]
+fn triplet_cache_en_colonne_respecte_l_ordre_des_cases() {
+    let mut state = empty();
+    let selected = mask(&[7, 8, 9]);
+    for r in 0..9 {
+        state.candidates[r][0] &= !selected;
+    }
+    state.candidates[0][0] |= mask(&[7]);
+    state.candidates[3][0] |= mask(&[8]);
+    state.candidates[6][0] |= selected;
+    let step = state
+        .hidden_triple()
+        .expect("triplet cache en colonne attendu");
+    let expected: Vec<_> = [0, 3, 6]
+        .into_iter()
+        .flat_map(|r| (1..=6).map(move |value| (r, 0, value)))
+        .collect();
+    assert_eq!(step.eliminations, expected);
+}
+
+#[test]
+fn quadruplet_cache_sans_elimination_ne_change_rien() {
+    let mut state = empty();
+    for c in 0..9 {
+        state.candidates[0][c] &= !mask(&[6, 7, 8, 9]);
+    }
+    for c in 0..4 {
+        state.candidates[0][c] = mask(&[6, 7, 8, 9]);
+    }
+    let before = state.clone();
+    assert_eq!(state.hidden_quad(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn tuples_caches_absents_ne_changent_pas_etat() {
     let mut state = empty();
     let before = state.clone();
