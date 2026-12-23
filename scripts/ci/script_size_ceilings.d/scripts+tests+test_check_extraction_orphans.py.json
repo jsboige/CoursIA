@@ -1,0 +1,5 @@
+{
+  "path": "scripts/tests/test_check_extraction_orphans.py",
+  "lines": 911,
+  "note": "Releve du 23/12 dans la PR de #33709 : la suite passe de 784 a 911 lignes pour les temoins de bout en bout des references historiques voulues -- `exposes_ancien` du contrat de capacite et `reason` des audits append-only de parite. Les controles negatifs couvrent `exposes`, un autre champ, la TETE de paire `<paire>.yaml`, un autre fichier et le retrait de l'extraction : sans ce câblage, les deux faux positifs reviennent. Les fixtures restent locales a chaque depot temporaire."
+}

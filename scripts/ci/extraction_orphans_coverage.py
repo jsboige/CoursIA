@@ -16,6 +16,9 @@ codes de sortie) et ce qui se DECIDE :
     basename) et l'aiguille qui les cherche ;
   * les MENTIONS GENERIQUES d'une queue partagee -- neutralisees occurrence
     par occurrence (jeton exact, forme exacte), le fichier restant vivant ;
+  * les REFERENCES D'HISTORIQUE de #33709 -- les valeurs `exposes_ancien` du
+    contrat de capacite et les valeurs `reason` des audits de parite
+    append-only -- neutralisees occurrence par occurrence, au format strict ;
   * les REGISTRES D'HISTORIQUE -- un rename-ledger, un plan de reallocation, un
     artefact de resultat DATE -- qui ne sont pas des consommateurs vivants ;
   * les ARTEFACTS DERIVES -- regeneres par l'automatisation au merge ;
@@ -256,6 +259,118 @@ def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
     `tail` ne neutralise ni `path`, ni `relpath`, ni `basename`.
     """
     return frozenset(GENERIC_MENTIONS.get(consumer, {}).get(form, ()))
+
+
+# Deux REFERENCES D'HISTORIQUE mesurees sur la tete 3325c6e87c de #33709
+# (37 renommages Search/Part4-Metaheuristics) : deux faux positifs que la
+# branche ne peut pas lever en reecrivant les valeurs, qui sont son objet.
+#
+# - `exposes_ancien` garde l'ancien chemin du carnet dans le CONTRAT DE
+#   CAPACITE, pour rattacher le catalogue AVANT sa regeneration au merge
+#   (decision de revue #33709 ; `exposes` porte le chemin vivant). Le reecrire
+#   ferait perdre ce rattachement ;
+# - `reason` d'un audit de parite append-only enregistre le motif mesure a la
+#   date de l'audit. La convention d'ecriture de check_twin_parity est
+#   `twin_pairs.d/<paire>/<NNNN>-<date>-<lane>.yaml` ; le tri du prefixe
+#   sequentiel est l'ordre d'append (#14911). Reecrire cet enregistrement
+#   falsifierait la mesure, comme pour un resultat date.
+#
+# La neutralisation est par OCCURRENCE et par VALEUR, jamais par fichier :
+# `exposes` et tout autre champ du contrat restent des consommateurs vivants ;
+# le YAML de TETE `twin_pairs.d/<paire>.yaml` (profondeur 1), qui porte les
+# chemins vivants, reste vivant ; les autres champs d'un audit restent vivants.
+# Un JSON ou YAML illisible, ou une valeur du mauvais type, rend l'entree vide
+# (aucune exemption deduite d'un texte non verifie).
+CAPABILITY_CONTRACTS = "docs/notebook-metadata/capability-contracts.json"
+
+TWIN_AUDIT_PATH_RE = re.compile(
+    r"^scripts/notebook_tools/twin_pairs\.d/[^/]+/"
+    r"\d{4}-[^/]+\.yaml$")
+TWIN_AUDIT_REASON_RE = re.compile(
+    r"(?m)^reason:[ \t]*(?P<quote>['\"]?)(?P<value>.*?)(?P=quote)[ \t]*$"
+    r"(?:\n(?P<continuation>(?:[ \t]+[^\r\n]*(?:\n|$))*))?")
+
+
+def is_twin_parity_audit(path: str) -> bool:
+    """Vrai pour un audit append-only `<paire>/<NNNN>-*.yaml` (profondeur 2).
+
+    La forme canonique de `check_twin_parity._audit_filename` commence par
+    quatre chiffres ; le YAML de TETE `<paire>.yaml` ne remplit jamais cette
+    condition et reste un consommateur vivant.
+    """
+    return TWIN_AUDIT_PATH_RE.match(path) is not None
+
+
+def historical_tokens(consumer: str, blob: str) -> frozenset[str]:
+    """Jetons-chemins portes par les seules valeurs d'historique de #33709.
+
+    Pour le contrat de capacite : les CHAINES contenues dans `exposes_ancien`
+    (tableau attendu, valeur scalaire acceptee), jamais celles d'`exposes`.
+    Pour un audit de parite append-only : les jetons de chemin de la valeur
+    `reason`, y compris sa continuation YAML indentee. Un audit sans `reason`
+    n'a aucune entree. Les champs d'empreinte (`python_sha`, ...) ne sont pas
+    lus comme des chemins.
+
+    Le resultat ne contient que des jetons portant un `/` : le basename seul
+    n'est pas ici un chemin historique (il reste soumis aux regles YAML/JSON
+    ordinaires). Un chemin vivant dans un autre champ ou un autre fichier ne
+    recoit aucune de ces entrees.
+    """
+    tokens: set[str] = set()
+    if consumer == CAPABILITY_CONTRACTS:
+        try:
+            document = json.loads(blob)
+        except (json.JSONDecodeError, ValueError):
+            return frozenset()
+        contrats = document.get("contracts") if isinstance(document, dict) else None
+        if not isinstance(contrats, list):
+            return frozenset()
+        for contrat in contrats:
+            if not isinstance(contrat, dict):
+                continue
+            ancien = contrat.get("exposes_ancien")
+            valeurs = ancien if isinstance(ancien, list) else [ancien]
+            for valeur in valeurs:
+                if isinstance(valeur, str) and "/" in valeur:
+                    tokens.add(valeur)
+    elif is_twin_parity_audit(consumer):
+        for match in TWIN_AUDIT_REASON_RE.finditer(blob):
+            valeur = match.group("value") + (match.group("continuation") or "")
+            debut = 0
+            while debut < len(valeur):
+                while (debut < len(valeur)
+                       and valeur[debut] not in _PATH_CHARS):
+                    debut += 1
+                fin = debut
+                while fin < len(valeur) and valeur[fin] in _PATH_CHARS:
+                    fin += 1
+                jeton = valeur[debut:fin]
+                if "/" in jeton:
+                    tokens.add(jeton)
+                debut = fin + 1
+    return frozenset(tokens)
+
+
+def neutralised_historical_tokens(consumer: str, form: str,
+                                  blob: str) -> frozenset[str]:
+    """Jetons historiques de `form` dans `consumer`, lus dans `blob`.
+
+    Comme pour `neutralised_mentions`, l'inscription vaut pour UNE forme et
+    UN jeton : `path`, `relpath` ou `tail` peuvent designer le meme chemin ;
+    le basename nu n'est pas exempte. Un token plus long qui porte la queue
+    n'est pas le jeton inscrit et reste signale. Les jetons sont rendus
+    complets ET reduits a la queue de deux segments : `occurrence_uncovered`
+    etend l'aiguille vers la gauche, et cette extension peut etre plus longue
+    que les deux derniers segments que la forme `tail` cherche.
+    """
+    jetons: set[str] = set()
+    for token in historical_tokens(consumer, blob):
+        if form in {"path", "relpath"}:
+            jetons.add(token)
+        elif form == "tail":
+            jetons.add(token)
+            jetons.add("/".join(token.split("/")[-2:]))
+    return frozenset(jetons)
 
 
 # Deux classes de registres d'historique mesurees sur la tranche Geometry de

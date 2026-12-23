@@ -1,0 +1,5 @@
+{
+  "path": "scripts/tests/test_extraction_orphans_coverage.py",
+  "lines": 852,
+  "note": "Releve du 23/12 dans la PR de #33709 : la suite pure passe de 760 a 852 lignes pour les valeurs historiques voulues du contrat de capacite et des audits append-only de parite. Elle epingle les formes path/tail, les controles negatifs `exposes`, autres champs, TETE de paire et autres fichiers, la profondeur 2 et le prefixe NNNN, ainsi que l'absence d'exemption sur un contrat JSON illisible."
+}
