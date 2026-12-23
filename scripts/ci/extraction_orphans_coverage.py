@@ -17,8 +17,8 @@ codes de sortie) et ce qui se DECIDE :
   * les MENTIONS GENERIQUES d'une queue partagee -- neutralisees occurrence
     par occurrence (jeton exact, forme exacte), le fichier restant vivant ;
   * les REFERENCES D'HISTORIQUE de #33709 -- les valeurs `exposes_ancien` du
-    contrat de capacite et les valeurs `reason` des audits de parite
-    append-only -- neutralisees occurrence par occurrence, au format strict ;
+    contrat de capacite et `reason` des audits de parite append-only, masquees
+    du texte avant le scan -- le reste du fichier restant vivant ;
   * les REGISTRES D'HISTORIQUE -- un rename-ledger, un plan de reallocation, un
     artefact de resultat DATE -- qui ne sont pas des consommateurs vivants ;
   * les ARTEFACTS DERIVES -- regeneres par l'automatisation au merge ;
@@ -267,20 +267,18 @@ def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
 #
 # - `exposes_ancien` garde l'ancien chemin du carnet dans le CONTRAT DE
 #   CAPACITE, pour rattacher le catalogue AVANT sa regeneration au merge
-#   (decision de revue #33709 ; `exposes` porte le chemin vivant). Le reecrire
-#   ferait perdre ce rattachement ;
+#   (decision de revue #33709 ; `exposes` porte le chemin vivant) ;
 # - `reason` d'un audit de parite append-only enregistre le motif mesure a la
 #   date de l'audit. La convention d'ecriture de check_twin_parity est
 #   `twin_pairs.d/<paire>/<NNNN>-<date>-<lane>.yaml` ; le tri du prefixe
-#   sequentiel est l'ordre d'append (#14911). Reecrire cet enregistrement
-#   falsifierait la mesure, comme pour un resultat date.
+#   sequentiel est l'ordre d'append (#14911).
 #
-# La neutralisation est par OCCURRENCE et par VALEUR, jamais par fichier :
-# `exposes` et tout autre champ du contrat restent des consommateurs vivants ;
-# le YAML de TETE `twin_pairs.d/<paire>.yaml` (profondeur 1), qui porte les
-# chemins vivants, reste vivant ; les autres champs d'un audit restent vivants.
-# Un JSON ou YAML illisible, ou une valeur du mauvais type, rend l'entree vide
-# (aucune exemption deduite d'un texte non verifie).
+# Le masquage porte sur le TEXTE, avant le scan, et seulement sur ces deux
+# valeurs : `exposes`, les autres champs et le YAML de TETE de paire restent
+# dans le texte scanne. Le jeton n'est PAS neutralise pour tout le fichier :
+# si `exposes` ou un autre champ porte le meme ancien chemin que la valeur
+# historique, cette occurrence vivante reste signalee (bascule oubliee).
+# Un JSON illisible ou d'une forme inattendue rend le blob inchange.
 CAPABILITY_CONTRACTS = "docs/notebook-metadata/capability-contracts.json"
 
 TWIN_AUDIT_PATH_RE = re.compile(
@@ -301,76 +299,32 @@ def is_twin_parity_audit(path: str) -> bool:
     return TWIN_AUDIT_PATH_RE.match(path) is not None
 
 
-def historical_tokens(consumer: str, blob: str) -> frozenset[str]:
-    """Jetons-chemins portes par les seules valeurs d'historique de #33709.
+def strip_historical_values(consumer: str, blob: str) -> str:
+    """Texte de `consumer` prive des seules valeurs historiques de #33709.
 
-    Pour le contrat de capacite : les CHAINES contenues dans `exposes_ancien`
-    (tableau attendu, valeur scalaire acceptee), jamais celles d'`exposes`.
-    Pour un audit de parite append-only : les jetons de chemin de la valeur
-    `reason`, y compris sa continuation YAML indentee. Un audit sans `reason`
-    n'a aucune entree. Les champs d'empreinte (`python_sha`, ...) ne sont pas
-    lus comme des chemins.
+    Contrat de capacite : `exposes_ancien` est retire de chaque contrat, sans
+    toucher a `exposes` ni aux autres champs ; le document est reserialise en
+    JSON lisible. JSON illisible ou forme inattendue : blob inchange.
 
-    Le resultat ne contient que des jetons portant un `/` : le basename seul
-    n'est pas ici un chemin historique (il reste soumis aux regles YAML/JSON
-    ordinaires). Un chemin vivant dans un autre champ ou un autre fichier ne
-    recoit aucune de ces entrees.
+    Audit append-only : la ligne `reason` et sa continuation YAML indentee
+    sont retirees ; les autres champs restent dans le texte scanne. Tout autre
+    fichier (dont le YAML de TETE) rend son blob inchange.
     """
-    tokens: set[str] = set()
     if consumer == CAPABILITY_CONTRACTS:
         try:
             document = json.loads(blob)
         except (json.JSONDecodeError, ValueError):
-            return frozenset()
+            return blob
         contrats = document.get("contracts") if isinstance(document, dict) else None
         if not isinstance(contrats, list):
-            return frozenset()
+            return blob
         for contrat in contrats:
-            if not isinstance(contrat, dict):
-                continue
-            ancien = contrat.get("exposes_ancien")
-            valeurs = ancien if isinstance(ancien, list) else [ancien]
-            for valeur in valeurs:
-                if isinstance(valeur, str) and "/" in valeur:
-                    tokens.add(valeur)
-    elif is_twin_parity_audit(consumer):
-        for match in TWIN_AUDIT_REASON_RE.finditer(blob):
-            valeur = match.group("value") + (match.group("continuation") or "")
-            debut = 0
-            while debut < len(valeur):
-                while (debut < len(valeur)
-                       and valeur[debut] not in _PATH_CHARS):
-                    debut += 1
-                fin = debut
-                while fin < len(valeur) and valeur[fin] in _PATH_CHARS:
-                    fin += 1
-                jeton = valeur[debut:fin]
-                if "/" in jeton:
-                    tokens.add(jeton)
-                debut = fin + 1
-    return frozenset(tokens)
-
-
-def neutralised_historical_tokens(consumer: str, form: str,
-                                  blob: str) -> frozenset[str]:
-    """Jetons historiques de `form` dans `consumer`, lus dans `blob`.
-
-    Comme pour `neutralised_mentions`, l'inscription vaut pour UNE forme et
-    UN jeton : `path`, `relpath` ou `tail` peuvent designer le meme chemin ;
-    le basename nu n'est pas exempte. Un token plus long qui porte la queue
-    n'est pas le jeton inscrit et reste signale. Les jetons sont rendus
-    complets ET reduits a la queue de deux segments : `occurrence_uncovered`
-    etend l'aiguille vers la gauche, et cette extension peut etre plus longue
-    que les deux derniers segments que la forme `tail` cherche.
-    """
-    jetons: set[str] = set()
-    for token in historical_tokens(consumer, blob):
-        if form in {"path", "relpath"}:
-            jetons.add(token)
-        elif form == "tail":
-            jetons.add(token)
-            jetons.add("/".join(token.split("/")[-2:]))
-    return frozenset(jetons)
+            if isinstance(contrat, dict):
+                contrat.pop("exposes_ancien", None)
+        return json.dumps(document, indent=1, ensure_ascii=False)
+    if is_twin_parity_audit(consumer):
+        return TWIN_AUDIT_REASON_RE.sub("", blob)
+    return blob
 
 
 # Deux classes de registres d'historique mesurees sur la tranche Geometry de

@@ -45,8 +45,8 @@ glob, etiquette d'un lien, exemple de test -- est neutralisee OCCURRENCE par
 OCCURRENCE (jeton exact, forme exacte) : le fichier reste un consommateur
 vivant (GENERIC_MENTIONS du module pur). Les valeurs `exposes_ancien` du
 contrat de capacite et `reason` des audits append-only de parite sont
-neutralisees de la meme facon, occurrence par occurrence (#33709) : le champ
-`exposes`, le YAML de TETE d'une paire et les autres champs restent vivants.
+masquees du texte avant le scan (#33709) : le champ `exposes`, le YAML de TETE
+d'une paire et les autres champs restent vivants.
 
 Resolution par la RACINE DES CARNETS : deux registres portent des valeurs
 RELATIVES a MyIA.AI.Notebooks/ (le baseline de couverture de navigation,
@@ -648,6 +648,10 @@ def _run(argv: list[str] | None = None) -> int:
             skipped_big += 1
             continue
         blob = raw.decode("utf-8", "replace")
+        # Masquage des valeurs historiques voulues (#33709) AVANT le
+        # pre-filtre par basename : un chemin vivant hors de ces valeurs
+        # (exposes, autre champ, TETE de paire) reste dans le texte scanne.
+        blob = extraction_orphans_coverage.strip_historical_values(path, blob)
         if path.lower().endswith(".ipynb"):
             # Un carnet n'est consommateur que par ce qui s'y REND (source des
             # cellules + sorties riches) ; une sortie `stream` de texte
@@ -674,10 +678,7 @@ def _run(argv: list[str] | None = None) -> int:
                          blob, needle, cdir, tree_files, require_link=(form == "basename"),
                          notebooks_relative=is_notebooks_relative_consumer(path),
                          live_tails=(live_tails if form == "tail" else None),
-                         neutralised=(
-                             extraction_orphans_coverage.neutralised_mentions(path, form)
-                             | extraction_orphans_coverage.neutralised_historical_tokens(
-                                 path, form, blob)))]
+                         neutralised=extraction_orphans_coverage.neutralised_mentions(path, form))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,

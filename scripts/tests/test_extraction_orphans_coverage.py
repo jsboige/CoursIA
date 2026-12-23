@@ -464,85 +464,79 @@ TETE_PAIRE = ("scripts/notebook_tools/twin_pairs.d/"
               "mgs-20-langage-de-composition.yaml")
 
 
-def test_exposes_ancien_est_historique_mais_exposes_reste_vivant():
-    """CONTROLES POSITIF et NEGATIF : l'ancien chemin sous `exposes_ancien`
-    sert au rattachement avant regeneration du catalogue ; le MEME chemin
-    sous `exposes` reste un lien vivant non resolu."""
-    contrat = json.dumps({"contracts": [{
+def _signale(texte, chemin, racine):
+    """Vrai si le chemin ne resout pas dans `texte` (occurrence vivante)."""
+    return cov.occurrence_uncovered(texte, chemin, racine, set())
+
+
+def test_exposes_ancien_est_masque_mais_exposes_reste_scanne():
+    """POSITIF/NEGATIF : `exposes_ancien` retire du texte ; le MEME ancien
+    chemin sous `exposes` reste dans le texte scanne et est signale."""
+    seul = json.dumps({"contracts": [{
         "exposes": ["Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"],
         "exposes_ancien": [ANCIEN],
     }]})
-    historique = cov.historical_tokens(CONTRAT, contrat)
-    assert ANCIEN in historique
-    assert not cov.occurrence_uncovered(
-        contrat, ANCIEN, "docs/notebook-metadata", set(),
-        neutralised=cov.neutralised_historical_tokens(CONTRAT, "path", contrat))
-    vivant = json.dumps({"contracts": [{"exposes": [ANCIEN]}]})
-    assert not cov.historical_tokens(CONTRAT, vivant)
-    assert cov.occurrence_uncovered(
-        vivant, ANCIEN, "docs/notebook-metadata", set(),
-        neutralised=cov.neutralised_historical_tokens(CONTRAT, "path", vivant))
+    rendu = cov.strip_historical_values(CONTRAT, seul)
+    assert ANCIEN not in rendu
+    assert not _signale(rendu, ANCIEN, "docs/notebook-metadata")
+    bascule = json.dumps({"contracts": [
+        {"exposes": [ANCIEN], "exposes_ancien": [ANCIEN]}]})
+    rendu = cov.strip_historical_values(CONTRAT, bascule)
+    assert ANCIEN in rendu
+    assert _signale(rendu, ANCIEN, "docs/notebook-metadata")
 
 
-def test_la_queue_d_exposes_ancien_est_neutralisee_sans_etendre_la_grace():
-    """La forme `tail` neutralisee est la queue du chemin historique ; un
-    autre champ du MEME contrat et un AUTRE fichier restent signales."""
-    contrat = json.dumps({"contracts": [{"exposes_ancien": [ANCIEN]}]})
-    queue = "Part4-Metaheuristics/MGS-07-TSP.ipynb"
-    neutralises = cov.neutralised_historical_tokens(CONTRAT, "tail", contrat)
-    assert neutralises == frozenset({queue, ANCIEN})
-    assert not cov.occurrence_uncovered(
-        contrat, queue, "docs/notebook-metadata", set(), neutralised=neutralises)
-    autre_champ = json.dumps({"contracts": [{"note": ANCIEN}]})
-    assert cov.occurrence_uncovered(
-        autre_champ, queue, "docs/notebook-metadata", set(),
-        neutralised=cov.neutralised_historical_tokens(CONTRAT, "tail", autre_champ))
-    assert not cov.historical_tokens("docs/autre.json", contrat)
+def test_un_autre_champ_du_contrat_reste_scanne():
+    """Un autre champ n'est pas masque ; un fichier hors contrat inchange."""
+    autre = json.dumps({"contracts": [{"note": ANCIEN}]})
+    assert _signale(cov.strip_historical_values(CONTRAT, autre),
+                    ANCIEN, "docs/notebook-metadata")
+    assert cov.strip_historical_values("docs/autre.json", autre) == autre
 
 
-def test_reason_d_un_audit_append_only_est_historique():
-    """CONTROLE POSITIF : le `reason` multiligne d'un audit append-only garde
-    l'ancien chemin qu'il a mesure ; ses formes `path` et `tail` ne rougissent
-    plus. Le basename nu ne recoit aucune exemption supplementaire."""
+def test_reason_d_un_audit_append_only_est_masque():
+    """CONTROLE POSITIF : la ligne `reason` et sa continuation sont retirees ;
+    le meme chemin dans le meme `reason` ne rougit plus."""
     audit = ("date: '2026-12-22'\n"
              f"reason: 'renommage de {ANCIEN}\n"
              "  dans le jumeau ; contenu identique.'\n"
              "audit_kind: measured\n")
-    assert ANCIEN in cov.historical_tokens(AUDIT, audit)
-    assert not cov.occurrence_uncovered(
-        audit, ANCIEN, "scripts/notebook_tools/twin_pairs.d/paire", set(),
-        neutralised=cov.neutralised_historical_tokens(AUDIT, "path", audit))
-    queue = "/".join(ANCIEN.split("/")[-2:])
-    assert not cov.occurrence_uncovered(
-        audit, queue, "scripts/notebook_tools/twin_pairs.d/paire", set(),
-        neutralised=cov.neutralised_historical_tokens(AUDIT, "tail", audit))
-    assert not cov.neutralised_historical_tokens(AUDIT, "basename", audit)
+    rendu = cov.strip_historical_values(AUDIT, audit)
+    assert ANCIEN not in rendu
+    assert "audit_kind: measured" in rendu
+    assert not _signale(rendu, ANCIEN, "scripts/notebook_tools/twin_pairs.d/paire")
 
 
-def test_yaml_de_tete_et_autres_champs_d_audit_restent_vivants():
-    """CONTROLES NEGATIFS : la TETE `<paire>.yaml` porte les chemins vivants ;
-    un autre champ d'un audit n'est pas `reason`. Aucun n'est exempte."""
+def test_meme_chemin_dans_reason_et_autre_champ_d_audit_reste_signale():
+    """CONTROLE NEGATIF (bascule oubliee) : si `note` porte aussi l'ancien
+    chemin, il reste dans le texte scanne et l'audit est signale."""
+    audit = (f"reason: 'ancien jumeau {ANCIEN}\n"
+             "  conserve pour la mesure.'\n"
+             f"note: {ANCIEN}\n")
+    rendu = cov.strip_historical_values(AUDIT, audit)
+    assert ANCIEN in rendu
+    assert _signale(rendu, ANCIEN, "scripts")
+
+
+def test_yaml_de_tete_et_audit_hors_format_restent_inchanges():
+    """CONTROLES NEGATIFS : la TETE `<paire>.yaml` et un nom hors NNNN ne
+    recoivent aucun masquage."""
     tete = f"python: {ANCIEN}\n"
     assert not cov.is_twin_parity_audit(TETE_PAIRE)
-    assert not cov.historical_tokens(TETE_PAIRE, tete)
-    assert cov.occurrence_uncovered(tete, ANCIEN, "scripts", set())
-    autre_champ = f"note: {ANCIEN}\n"
+    assert cov.strip_historical_values(TETE_PAIRE, tete) == tete
+    assert _signale(tete, ANCIEN, "scripts")
     assert cov.is_twin_parity_audit(AUDIT)
-    assert not cov.historical_tokens(AUDIT, autre_champ)
-    assert cov.occurrence_uncovered(autre_champ, ANCIEN, "scripts", set())
     non_canonique = AUDIT.replace("0006-", "6-")
     assert not cov.is_twin_parity_audit(non_canonique)
-    assert not cov.historical_tokens(non_canonique, f"reason: {ANCIEN}\n")
+    audit = f"reason: {ANCIEN}\n"
+    assert cov.strip_historical_values(non_canonique, audit) == audit
 
 
-def test_un_contrat_illisible_ne_recoit_aucune_exemption():
-    """Fail-closed de l'exemption : un JSON illisible n'autorise pas a deduire
-    que tout ancien chemin du blob serait historique."""
+def test_un_contrat_illisible_reste_inchange():
+    """Fail-closed : un JSON illisible rendu tel quel, donc encore signale."""
     texte = '{"contracts": [{"exposes_ancien": ["' + ANCIEN + '"}'
-    assert not cov.historical_tokens(CONTRAT, texte)
-    assert cov.occurrence_uncovered(
-        texte, ANCIEN, "docs/notebook-metadata", set(),
-        neutralised=cov.neutralised_historical_tokens(CONTRAT, "path", texte))
+    assert cov.strip_historical_values(CONTRAT, texte) == texte
+    assert _signale(texte, ANCIEN, "docs/notebook-metadata")
 
 
 # --- 6 bis. les MENTIONS GENERIQUES d'une queue partagee (revue #32518) -----
