@@ -16,6 +16,12 @@ Ce carnet réunissait l’installation, la logique, la révision des croyances e
 |---|---|---|---|
 | [Tweety.ipynb](Tweety.ipynb) | OBSOLETE le 2026-01-23, cours réparti par thèmes | [Série Tweety](../Tweety/README.md), à partir de la [configuration de Python et de la JVM](../Tweety/Tweety-01-Setup-Python.ipynb) | [Réorganisation de l’IA symbolique](https://github.com/jsboige/CoursIA/commit/b6a7c0a8d9a4c2731163963d7da4c145cac04431) |
 
+### Repères historiques de la migration
+
+Le monolithe archivé le 23 janvier 2026 réunissait la configuration du JDK, de JPype et des JAR, les logiques propositionnelle, du premier ordre, de description, modale, booléenne quantifiée et conditionnelle, la révision des croyances, ainsi que l'argumentation abstraite, structurée et avancée. Le plan de migration initial répartissait ces thèmes entre sept carnets : configuration, logiques de base, logiques avancées, révision des croyances, argumentation abstraite, argumentation structurée et cadres avancés.
+
+Le registre historique présentait cette séparation comme un moyen de rendre les modules indépendants, de clarifier la navigation, de réduire le temps de chargement et de répartir l'initialisation de la JVM. Il déclarait le contenu du monolithe migré ; le tableau ci-dessous permet de retrouver les thèmes, sans constituer à lui seul une vérification exhaustive de chaque cellule. Le fichier archivé reste utile pour comparer les deux organisations, retrouver du code ancien et comprendre l'évolution de la série.
+
 ## Approfondissements — Licence et Master
 
 ### Vérifier le témoin
