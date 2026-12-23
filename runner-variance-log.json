@@ -1,35 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-22T02:28:10.541536Z",
-   "runners": {
-    "myia-ai-01-wsl-waiterb-2": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 17.02,
-       "pool_median_minutes": 3.61,
-       "ratio": 4.72,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-ai-01-linux-waiter-4": {
-     "host": "myia-ai-01-linux-waiter",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 16.45,
-       "pool_median_minutes": 3.61,
-       "ratio": 4.56,
-       "conclusion": "cancelled"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-22T12:28:27.506364Z",
    "runners": {
     "myia-ai-01-wsl-waiterb-8": {
@@ -53,7 +24,64 @@
   {
    "ts": "2026-12-23T01:40:16.256818Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-23T08:51:53.253043Z",
+   "runners": {
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
+       "duration_minutes": 21.68,
+       "pool_median_minutes": 7.0,
+       "ratio": 3.1,
+       "conclusion": "success"
+      },
+      {
+       "job": "notebook-link-render-check :: check_notebook_link_render.py (advisory)",
+       "duration_minutes": 4.33,
+       "pool_median_minutes": 1.03,
+       "ratio": 4.19,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-2": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 6.23,
+       "pool_median_minutes": 1.18,
+       "ratio": 5.27,
+       "conclusion": "success"
+      },
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 5.65,
+       "pool_median_minutes": 1.18,
+       "ratio": 4.77,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-3": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "pyodide-census-freshness :: Pyodide census freshness (read-only, advisory)",
+       "duration_minutes": 7.65,
+       "pool_median_minutes": 1.09,
+       "ratio": 7.01,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
- "signaled": {}
+ "signaled": {
+  "myia-po-2026-wsl-2": 2
+ }
 }
