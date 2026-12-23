@@ -103,7 +103,7 @@ CaseStudies/
 │   ├── student/           # Template étudiant (3 exercices)
 │   ├── solution/          # Solution de référence (dossier complet, sorties exécutées)
 │   └── data/              # Données synthétiques (demandes_credit.csv + générateur à graine fixe)
-└── requirements.txt       # Dépendances communes (12 packages)
+└── requirements.txt       # Dépendances communes
 ```
 
 ## Parcours principal — les quatre études de cas

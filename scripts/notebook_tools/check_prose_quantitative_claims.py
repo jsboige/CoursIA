@@ -419,6 +419,21 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
         ),
     ),
+
+    # Audit date du 2026-08-13 (#10678) : meme mecanisme que l'entree QC-Py-08
+    # ci-dessus. Le renommage canonique Search/Part1-Foundations (#32015, #31808)
+    # reecrit le chemin de ces deux carnets ; la ligne reapparait en ajout, le
+    # nombre ne derive pas avec le depot.
+    ArtifactExemption(
+        path="docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+        motif=re.compile(
+            r"Search-(?:03-Informed|10-SymbolicAutomata)(?:-Python)?\.ipynb` \(1 cellules\)"
+        ),
+        raison=(
+            "Audit date du 2026-08-13 : nombre de constats releves dans ce "
+            "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
+        ),
+    ),
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
         motif=re.compile(
@@ -484,7 +499,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
         motif=re.compile(
-            r"Lean-11-TorchLean-Lean Pedagogical Enhancement \(4 cells added"
+            r"Lean-11-TorchLean Pedagogical Enhancement \(4 cells added"
         ),
         raison=(
             "Journal de session du 2026-03-03 : decompte figure des cellules "
@@ -928,7 +943,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"\(81 cellules\)"),
         raison=(
@@ -939,7 +954,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"les 9 cellules de chaque (ligne|colonne|sous-grille)"),
         raison=(
@@ -950,7 +965,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"81 lignes de proprietes"),
         raison=(
@@ -962,7 +977,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"parcourt les 81 cellules"),
         raison=(
@@ -973,7 +988,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"9 lambdas enumerant 9 cellules chacune"),
         raison=(
@@ -985,7 +1000,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"une \*\*rangee\*\* de 4 cellules"),
         raison=(
@@ -997,7 +1012,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "05_Nested_Arrays_2D.ipynb"
+            "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"(les|des) 4 cellules du bloc"),
         raison=(
@@ -1008,7 +1023,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "05_Nested_Arrays_2D.ipynb"
+            "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"`Z3Methods\.Distinct` sur les 9 cellules"),
         raison=(
@@ -1384,7 +1399,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/Search/Part1-Foundations/"
-            "Search-08-DancingLinks.ipynb"
+            "Search-08-DancingLinks-Python.ipynb"
         ),
         motif=re.compile(r"grille de 3 lignes par 5 colonnes"),
         raison=(
@@ -1604,6 +1619,41 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "(PyMC-4), suivi de l'index de la cellule citee (14). Faux positif "
             "structurel de la classe artifact -- ce ne sont pas des comptes."
         ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/distilled-axes-registry.md",
+        motif=re.compile(r"4 lignes ci-dessous|0 notebook sur disque"),
+        raison="Correction historique datee d'une mesure erronee, pas inventaire courant.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/09-Patterns-Anti-Patterns.md",
+        motif=re.compile(r"≤ 3 lignes\*\* par message Telegram|pavé de 30 lignes dans Telegram"),
+        raison="Seuil de concision et exemple de message, pas compte du depot.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/02-orchestration-taches/demo-1-planification/roo_task_sep-7-2025_0640pm_lecture_Full.md",
+        motif=re.compile(r"plan de 438 lignes constitue un exemple complet"),
+        raison="Compte rapporte dans une trace historique de correction d'exercice.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/03-assistant-pro/demo-2-presentation/roo_task_sep-8-2025_0240am.md",
+        motif=re.compile(r"présentation de 164 lignes constitue un exemple de référence"),
+        raison="Compte rapporte dans une trace historique de correction d'exercice.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/04-creation-contenu/demo-1-web-orchestration-dirigee/RAPPORT_MISSION_ORCHESTRATION.md",
+        motif=re.compile(r"Trace d'Exécution de 37 261 Lignes"),
+        raison="Taille d'une trace precise analysee, pas total courant du depot.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/04-creation-contenu/demo-1-web-orchestration-dirigee/SYNTHESE_TRACE_EXECUTION.md",
+        motif=re.compile(r"ANALYSE TRACE EXECUTION 37261 LIGNES"),
+        raison="Taille de la trace historique resumee, pas total courant du depot.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/Corrections/04-creation-contenu/demo-1-web-orchestration-dirigee/roo_task_sep-8-2025_0641am.md",
+        motif=re.compile(r"\.\.\.<3 lines>\.\.\.|plus de 200 lignes de CSS manquantes"),
+        raison="Ellipses du traceback et diagnostic CSS dans une trace d'execution historique.",
     ),
 )
 

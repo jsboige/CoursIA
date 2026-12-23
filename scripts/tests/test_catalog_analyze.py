@@ -679,7 +679,7 @@ def test_l_entree_garde_l_ordre_des_cles():
     caractere pres d'une generation a l'autre."""
     entree = ca.build_entry(_facts())
     assert list(entree) == [
-        "path", "title", "serie", "sous_serie", "sous_serie_path",
+        "path", "id", "title", "serie", "sous_serie", "sous_serie_path",
         "sous_serie_levels", "kernel", "technology", "status", "difficulte",
         "recherche", "qualification_justification", "pedagogical_role",
         "maturity", "editorial", "reproducibility", "scientific_review",

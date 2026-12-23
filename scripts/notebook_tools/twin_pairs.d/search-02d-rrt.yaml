@@ -1,7 +1,8 @@
 - name: "Search-02d RRT"
   family: Search/Part1-Foundations
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
@@ -10,3 +11,4 @@
     - "Les générateurs pseudo-aléatoires de Python et .NET diffèrent : les mêmes graines ne produisent pas les mêmes trajectoires ni ratios. Les budgets et graines sont identiques."
     - "Python utilise matplotlib pour les figures ; C# produit des SVG statiques pour les chemins et la courbe des budgets."
     - "Les contrôles C# reconstruisent indépendamment les coûts et vérifient les arêtes et cycles après chaque reparentage d'une exécution dédiée."
+    - "2026-12-22 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Search-02d-RRT-Recherche-Continue-Rust.ipynb, 27 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 3, 7, 10, 13). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 11 mesure(s) dans rust_conformance.d/search-02d-rrt-recherche-continue.yaml. écarts et cellules non mesurées : c1: bannière d'environnement (versions) côté Python, non mesurée ; c3: figure côté Python, aucune ligne chiffrée à comparer ; c7: figure côté Python, 1 ligne(s) de son texte mesurée(s) ; c10: figure côté Python, 1 ligne(s) de son texte mesurée(s) ; c13: figure côté Python, 5 ligne(s) de son texte mesurée(s)"

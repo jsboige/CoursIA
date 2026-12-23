@@ -221,8 +221,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/README.md",
    "en": "MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/README.en.md",
-   "sha1_fr": "977e48fd3a562639df2fdb5b806e7ce76c5524c2",
-   "sha1_en": "a0ccdc50403da4b6f7f8c8946681418b070d8eed"
+   "sha1_fr": "abf71d7510192b5b07131e9e08cd99ad330c4031",
+   "sha1_en": "0c3b20de99e61e4195db90baae3361bf578f6df6"
   },
   {
    "kind": "lean",
@@ -396,8 +396,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/GameTheory/lean_game_defs/README.md",
    "en": "MyIA.AI.Notebooks/GameTheory/lean_game_defs/README.en.md",
-   "sha1_fr": "853660a54d38ae09bf707eed7b986c7a532db154",
-   "sha1_en": "e2672a00a1d3d232c3807b79fbc4c64f939560ac"
+   "sha1_fr": "dc95b9bbb6b195a3ebe2f5465160ea89a0a10881",
+   "sha1_en": "494e7dc9daae9b02d88dfe8492d999e2447ef0ba"
   },
   {
    "kind": "lean",
@@ -1014,8 +1014,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.md",
    "en": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.en.md",
-   "sha1_fr": "966ba6dc1d450cb408f0210145b2ab47c463c641",
-   "sha1_en": "3a75389423a7612b403938114ad96d603d8db3e7"
+   "sha1_fr": "3370ced7deb1d28433d87e9de5fe91163c340c2a",
+   "sha1_en": "53e9006f54aba2e302a72e980551b3bf8b708891"
   },
   {
    "kind": "lean",
@@ -1049,15 +1049,29 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/Probas/Infer/scripts/README.md",
    "en": "MyIA.AI.Notebooks/Probas/Infer/scripts/README.en.md",
-   "sha1_fr": "a455e4d3efcca2764a4de5b182ff91beceb4d412",
+   "sha1_fr": "524affd5246256c4b471cbd27de954fc2692b1c7",
    "sha1_en": "ab26dfd69c5181cec5dd3082fb956501647d8663"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.en.md",
-   "sha1_fr": "600636788a7cc94b558c0f393f0f5df68d1983c8",
-   "sha1_en": "276c00ad2e63c9a261902a50594cff5d07a5e6a8"
+   "sha1_fr": "6f1cc1ca339b1837af8d40316543290260d06899",
+   "sha1_en": "210b99a7ebd4e75fd16e95b21d7a233ec00d8062"
+  },
+  {
+   "kind": "readme",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/L1_tsmom.md",
+   "en": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/L1_tsmom.en.md",
+   "sha1_fr": "722eb1b3c726d0d426910ab2e654ce8d147d148a",
+   "sha1_en": "26408d1b454bff44eb4cb76881d6804f6e96fddd"
+  },
+  {
+   "kind": "readme",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/L2_dual_momentum.md",
+   "en": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/L2_dual_momentum.en.md",
+   "sha1_fr": "ca6e966cd2956d75c232be1b65ec520d572e4d12",
+   "sha1_en": "fba2b57b3395532399e7636f239abd1da6150d3e"
   },
   {
    "kind": "readme",
@@ -1110,6 +1124,15 @@
   },
   {
    "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python_en.ipynb",
+   "sha1_fr": "e462df2b94690355c8a5043e35c139d13f621b2c",
+   "sha1_en": "841c800a077b94478f24893bd674e06bbe62dae3",
+   "sources_sha1_fr": "1c40b3e2310a31a7d680f933e0a4de962437643b",
+   "sources_sha1_en": "6e08835b0843d5fcaa84aaa5ea64ef46543524b5"
+  },
+  {
+   "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_en.ipynb",
    "sha1_fr": "dbdfedb88cbd829d420d75fed02a4f88edac00cc",
@@ -1119,17 +1142,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb",
-   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive_en.ipynb",
-   "sha1_fr": "e462df2b94690355c8a5043e35c139d13f621b2c",
-   "sha1_en": "841c800a077b94478f24893bd674e06bbe62dae3",
-   "sources_sha1_fr": "1c40b3e2310a31a7d680f933e0a4de962437643b",
-   "sources_sha1_en": "6e08835b0843d5fcaa84aaa5ea64ef46543524b5"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb",
-   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python_en.ipynb",
    "sha1_fr": "99f24104c3b299bb5eb7f7caf8314ebdde5a21ee",
    "sha1_en": "5540677c41379ab8014c8aea62a724e1bbec0e0d",
    "sources_sha1_fr": "c1c1ed70483e27f1a1d35993c4fb6a6048f3f2ad",
@@ -1137,8 +1151,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb",
-   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python_en.ipynb",
    "sha1_fr": "63f697b623dbed69539816b3abdb789470a9be1b",
    "sha1_en": "42327065e87ca00ff6ac633642ebcc3813d3929e",
    "sources_sha1_fr": "3070affc2170dbe081531f6a7afde28ce23c2896",
@@ -1171,8 +1185,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Adaptive-Conformal-Risk/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Adaptive-Conformal-Risk/README.en.md",
-   "sha1_fr": "624d5572aefc2001f942bf9e737ed8f396da9e11",
-   "sha1_en": "f3e12ee4e50264f0f6460f0596c025066f515278"
+   "sha1_fr": "6acde9580fabee94197d32617f6ae903eec447fa",
+   "sha1_en": "f0ae1931df8ea37f8d844b2ec7ad4cf5175464f0"
   },
   {
    "kind": "readme",
@@ -1192,8 +1206,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/README.en.md",
-   "sha1_fr": "bc1e78e3427ee82f66fc424e4a0d002cdb049d77",
-   "sha1_en": "4759a2d0470ac7db551ef11bd14c7552159c3b9f"
+   "sha1_fr": "24215586ede2f702959c2eeaeaf03241ce81bd56",
+   "sha1_en": "897a953b6ca7ece2d6388fc5bc7c409026ea6f78"
   },
   {
    "kind": "readme",
@@ -1206,8 +1220,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-MACD-ADX/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-MACD-ADX/README.en.md",
-   "sha1_fr": "7e8facd8b3da3b0a35668b92ab4be96f7ca7ec8d",
-   "sha1_en": "de731380fb89042cec1666e6acbc813c1ec8692d"
+   "sha1_fr": "9feb4849f40e4dbcdc87075e54156480a8badc7a",
+   "sha1_en": "00b2eb41cbed315bd623649bfb240d696e514fad"
   },
   {
    "kind": "readme",
@@ -1220,22 +1234,22 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-RiskParity-Composite/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-RiskParity-Composite/README.en.md",
-   "sha1_fr": "8cdecfea03ce7fa0ecc41c81613e80c363437db4",
-   "sha1_en": "020dbf7f28412306db447da5cfa50104e9c3a24d"
+   "sha1_fr": "b6891cb17f01261346cb54b10bb994c5b945cb89",
+   "sha1_en": "a480554a1305783b662dcec9230addcb8b4aed7e"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-SectorRotation-Momentum/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-SectorRotation-Momentum/README.en.md",
-   "sha1_fr": "727ef988167be4d31c5c90e97c60b02ffb073a9d",
-   "sha1_en": "210fa3fb837abe798cd65fc33eda6e1c18ea86d6"
+   "sha1_fr": "fb46c5d0f1f75d88e94911ee870d1984de39984f",
+   "sha1_en": "297c595e63da172a407e85c9d472da924e364444"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-VolTargeting/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-VolTargeting/README.en.md",
-   "sha1_fr": "effee749c8718518130538cf19fe2fb673553b75",
-   "sha1_en": "1b8b0386731775ab71eb56561a542bf8bba8ccb0"
+   "sha1_fr": "8fef0b09152aee240b3e5e0ecad7142e18914f22",
+   "sha1_en": "6ffe642d21fdc7cc866e2eca59f9dfb5bb5d7a62"
   },
   {
    "kind": "readme",
@@ -1248,7 +1262,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-LSTM-Prediction/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-LSTM-Prediction/README.en.md",
-   "sha1_fr": "3748cd5bded4c64b9b90095787fbb8cd66af0ee6",
+   "sha1_fr": "0f7ffd0eff5b6e27811d0ebca2400b75e8ab1b08",
    "sha1_en": "17ab73966c190c69fcda4178345882ef7538ba6a"
   },
   {
@@ -1276,8 +1290,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/DualMomentumNoTLT/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/DualMomentumNoTLT/README.en.md",
-   "sha1_fr": "69b7f2666059cfa51714c5bf51a26d77f53e207d",
-   "sha1_en": "b85a9c7624ee798f1b37adab5cd97e3ce695943a"
+   "sha1_fr": "5578dc95c8f39bc4105b8fd4d88b1d9fea69f4ac",
+   "sha1_en": "ef605d6ec0c89bcc5e562cd9fd280151aadf421e"
   },
   {
    "kind": "readme",
@@ -1318,8 +1332,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_EMATrend/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_EMATrend/README.en.md",
-   "sha1_fr": "766a6e090fa7cc1367b1b6c8870ae4d6d70a58cc",
-   "sha1_en": "94583f78c089c99e98b68ad68b6cec160fbd4906"
+   "sha1_fr": "8c268dac9e6d045a04f4b9fd1170403c6404c6b0",
+   "sha1_en": "431c715411f73745ca001eb614157054e223fb60"
   },
   {
    "kind": "readme",
@@ -1353,8 +1367,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/README.en.md",
-   "sha1_fr": "4b65e28ede5e186ff7faf56c3b0fb9f4a4c61912",
-   "sha1_en": "cbf724c4edc228ad89d31078d205bf6d6f42cc0d"
+   "sha1_fr": "329ca532c7dba0ec8635e1d5d2b61b8b947e48bb",
+   "sha1_en": "a06b952987b6c8b13af7449ce9a8a24b3aa7c86c"
   },
   {
    "kind": "readme",
@@ -1402,14 +1416,14 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Classification/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Classification/README.en.md",
-   "sha1_fr": "20c43b3addb26edf7b68844caa434e2ba83c3af6",
+   "sha1_fr": "71c9671a0406fa43be14e7b115158446778ec499",
    "sha1_en": "3d8eeb5766593ddf335ffabf70144b133c262d99"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Ensemble/README.en.md",
-   "sha1_fr": "2a6b94d95e0f4cd86d0c535aedcc8ea22a8064d5",
+   "sha1_fr": "9c9c922a64965f38371546dd9d9f8a35e1fd3388",
    "sha1_en": "d189de71d15f71d7882b7fadea215c0a566b49db"
   },
   {
@@ -1437,21 +1451,21 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-HeadShoulders-CNN/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-HeadShoulders-CNN/README.en.md",
-   "sha1_fr": "1c029426b1b7fcaeebfd7a2cceff47cac604b66c",
+   "sha1_fr": "755b3050d6349469a61de3ae865c77fa70971546",
    "sha1_en": "30aa1f02651a2e8b91a0d7e2586b5ca1c3338588"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-RandomForest/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-RandomForest/README.en.md",
-   "sha1_fr": "7aa00fe3cc09e42fb660ee97df10b99f66469de7",
+   "sha1_fr": "920bc0f233484f0cb92850182f87c89c5cfbd6d2",
    "sha1_en": "76494c4ba2e11ba322d0bc091928104bcdc3dced"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Regression/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Regression/README.en.md",
-   "sha1_fr": "d2e1af502a481a5d62451cdf6a9063cceaf3a1ba",
+   "sha1_fr": "9515fcc3eadeca906526ffdf2b0fe314c06e6fbc",
    "sha1_en": "e4561f5bdbc73de2784c19653d9060ec2a5c2700"
   },
   {
@@ -1465,14 +1479,14 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-SVM/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-SVM/README.en.md",
-   "sha1_fr": "e3a875ae0bdc63b552a3bb5ea700e05f1230bcbb",
+   "sha1_fr": "f876953ab8720e4f6405e895fac0abf97b4f74d0",
    "sha1_en": "042fe10d626d558878e079cd3373021b6621f43a"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Temporal-CNN/README.en.md",
-   "sha1_fr": "a467dd5d6b75a08d15bc4a1c8a38b7e3efbfd888",
+   "sha1_fr": "18681ecea5556df1750d0eaec1d84a1a87b9db9b",
    "sha1_en": "1455384b6e5d2dce0b7ff389981eaa2b0de4bb96"
   },
   {
@@ -1486,7 +1500,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-XGBoost/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-XGBoost/README.en.md",
-   "sha1_fr": "5e1aa781f1950cba288678999abd11b2a1cb628b",
+   "sha1_fr": "226e5542ff0b601970e975fc28bbe22d1b14eb4d",
    "sha1_en": "60ac12606cd921da0462fc0f9ebcff4c6179ed11"
   },
   {
@@ -1535,7 +1549,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Multi-Layer-EMA/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Multi-Layer-EMA/README.en.md",
-   "sha1_fr": "6d8fffad1438db9aa0209740963151c2a2e9b5aa",
+   "sha1_fr": "67926e248abd475d89af4623086860af8dd84d16",
    "sha1_en": "97402e6e84f3c07fbf35ebe8ce5af49cd39314f2"
   },
   {
@@ -1549,8 +1563,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/README.en.md",
-   "sha1_fr": "899802d73ddae0b6eddc4be170d1e3fd1581543c",
-   "sha1_en": "165b1615976fcc035592ee70701a289da324b0ca"
+   "sha1_fr": "4cf37a5a8c23772fee8d6aea0122210064f1b5e9",
+   "sha1_en": "303a1e41f355b4f33851dc27027c3796fdb70c43"
   },
   {
    "kind": "readme",
@@ -1563,7 +1577,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Positive-Negative-Splits-ML/README.en.md",
-   "sha1_fr": "a0c98b932ab9bced5c33209d3bb58e17e6599a69",
+   "sha1_fr": "a72fe4815db846d59ef743e6bbc4f42b8639ec3d",
    "sha1_en": "86f7bd5e9c88048517b43ffbdf2901380b642deb"
   },
   {
@@ -1605,7 +1619,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/TradingCosts-Optimization/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/TradingCosts-Optimization/README.en.md",
-   "sha1_fr": "c652760aea4dd2a4ac6deabc489204c705a39280",
+   "sha1_fr": "8226668cceab977f55a7818958e2ceeab92f00c3",
    "sha1_en": "3567b05a33641d611ad8a1bf88672c60ba912608"
   },
   {
@@ -1626,7 +1640,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/README.en.md",
-   "sha1_fr": "ef20cd95f7e2fddc0bbc216d8a0e72a081494ba1",
+   "sha1_fr": "693cbf038b4757d931a7f2c6a89640d21880dd91",
    "sha1_en": "ed340a65344739fbe476c4fb9c4285e6b369d4ef"
   },
   {
@@ -1640,8 +1654,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/README.en.md",
-   "sha1_fr": "5af90929619064b8142aa11e1e68cb814040eed9",
-   "sha1_en": "ec8cb9505336157dab36b0f2e890091a1a117964"
+   "sha1_fr": "358054426041f083636784d4fb59746f76446c90",
+   "sha1_en": "ab4ebfbce5390c0f54e4a6647935eec3774beccf"
   },
   {
    "kind": "readme",
@@ -1670,9 +1684,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
-   "sha1_fr": "db5e2e6634b5fa804b73317c3b0e3e7eb43b15b9",
+   "sha1_fr": "19675ad0f3ec50e1e35af5a3044a53926237053e",
    "sha1_en": "ff8453860b18fa934e6445db5424584ab6ac3891",
-   "sources_sha1_fr": "28235a93bc61b84b257db4cddd085589f83e8c84",
+   "sources_sha1_fr": "f8c97c651b07f03c453e84e4188eff029b1d5099",
    "sources_sha1_en": "bba1a683c84631ea3a002925c411e278ab5f9625"
   },
   {
@@ -1686,8 +1700,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/README.md",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/README.en.md",
-   "sha1_fr": "501d0fe24af308260e01d4dee24775bf28918ebe",
-   "sha1_en": "03a7496332f2b4630b4e68454e9e58913f2823c0"
+   "sha1_fr": "e80fc5d290db77b65b9790dcb6bc8f551b75787a",
+   "sha1_en": "b1b16b5e0827beca05112247253d8427c3880a48"
   },
   {
    "kind": "lean",
@@ -2022,8 +2036,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "256c65f7af276f89838f63b3b7ea63f3f8a6b843",
-   "sha1_en": "dcea454bdb6e8cdba39cf4600469e62f50424872"
+   "sha1_fr": "ff40b09b3f2dc1e148fe2ee6f38f04e8c13b7f15",
+   "sha1_en": "216b8fe4019120b1e48d9b1607d75a827e2edca6"
   },
   {
    "kind": "lean",
@@ -2092,8 +2106,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
-   "sha1_fr": "713ae187b025c3d651f6b5fd58b82d753018e9e5",
-   "sha1_en": "269bf14c8c43b43446fbe34645631b4d4d28127d"
+   "sha1_fr": "5391089ab9a31ed00188f1319d319b62118ce041",
+   "sha1_en": "c27910e961b633406f74f877b8c197142c4b488c"
   },
   {
    "kind": "lean",
@@ -2115,6 +2129,13 @@
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Step_en.lean",
    "sha1_fr": "375f0969930f7272ce7b32cfd8281c51e07c1a23",
    "sha1_en": "e8a46ad4603b5dd3b9c5bc80aefe97e23c22096a"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/TraceCheck.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/TraceCheck_en.lean",
+   "sha1_fr": "6b0859983fc3bb0786ac8b8c3b92987064fed85b",
+   "sha1_en": "2eef4900d662e51fe02eef500d4a4743617a79e5"
   },
   {
    "kind": "lean",
@@ -2251,8 +2272,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Adjunction.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Adjunction_en.lean",
-   "sha1_fr": "0ec481382ea7d86fcdffcf2642e1e95708f1e993",
-   "sha1_en": "893ea5330e2e1a2806b97a5fa26a70d43511e0be"
+   "sha1_fr": "e092a5840e399ab42c0f2fba6684727aed5f2e73",
+   "sha1_en": "d970c9f60fd651586e2286e9a728bc2e82b39007"
   },
   {
    "kind": "lean",
@@ -2272,8 +2293,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CategoryAndSites.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CategoryAndSites_en.lean",
-   "sha1_fr": "02db29c21377bd0f91d3b2a08095c42f1ced5787",
-   "sha1_en": "26da5aef89120a47e3cb4236b067c7120daac67a"
+   "sha1_fr": "b73ccd6706509bc33d7a591e31724292f036519c",
+   "sha1_en": "9c794b1696eabf294e169492808d89d9f0a4b760"
   },
   {
    "kind": "lean",
@@ -2286,8 +2307,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Comma.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Comma_en.lean",
-   "sha1_fr": "218571a6ae2ff64afc4b2c71f12c3fc900a70c4d",
-   "sha1_en": "fda3ff9689135b59266d854eac494a62fa729593"
+   "sha1_fr": "47912e2de611758a41ac0701d4ff150ef2ef54e4",
+   "sha1_en": "f755a4ab83d9095fd210c071fc3fbaa92390d5ae"
   },
   {
    "kind": "lean",
@@ -2937,8 +2958,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.en.md",
-   "sha1_fr": "97535ac5d0dc105da15aa366bad5f627ee43cc44",
-   "sha1_en": "3062c184bf97e84bffa24c0d303e197bfe9f71e2"
+   "sha1_fr": "5e0b433b94d7a42269567d11b7314c468078d3fb",
+   "sha1_en": "a43ff0d5c359394885fdbf4f3c29d740b8bd278a"
   },
   {
    "kind": "lean",
@@ -3252,10 +3273,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb",
-   "sha1_fr": "7bdc01a43eacb416938eb196bdba7fedf71de63d",
-   "sha1_en": "f41fcbf1cf4f5ebbd1c25f37f1715c77eda8dfcb",
-   "sources_sha1_fr": "bb57591bc3d5d5de66bf59530a8dce14364e0b5f",
-   "sources_sha1_en": "49403b41acc9b5ae4b6617fd219542cac1c9538d"
+   "sha1_fr": "234b00f340ea119f178449ebb716897d8d4eb457",
+   "sha1_en": "bbb710962d50b8fd163b2dcef78208249ea7a5b4",
+   "sources_sha1_fr": "d40072e1d33e1eaf7342efb245cc552e20d0178b",
+   "sources_sha1_en": "796a030f4047ef59a54a22625ae35ece92efc162"
   },
   {
    "kind": "lean",
@@ -3904,8 +3925,8 @@
  ],
  "counts": {
   "notebook": 29,
-  "readme": 94,
-  "lean": 426
+  "readme": 96,
+  "lean": 427
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",

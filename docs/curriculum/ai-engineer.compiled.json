@@ -193,7 +193,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
           "title": "OpenAI TTS - Synthese Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -206,7 +206,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
           "title": "OpenAI Whisper STT - Reconnaissance Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -219,7 +219,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
           "title": "Whisper Local - Transcription GPU avec faster-whisper",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -920,7 +920,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
           "title": "XTTS v2 - Clonage Vocal Zero-Shot",
           "duration_minutes": 45,
           "kernel": "Python 3",

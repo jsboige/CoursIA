@@ -129,6 +129,12 @@ jobs:
       contents: read
       actions: read          # requis par l'analyse du langage `actions`
       security-events: write # requis par l'upload SARIF
+    outputs:
+      # `oui` si une jambe au moins a publie un SARIF a rejouer. Une jambe qui
+      # rend vide n'efface pas la valeur d'une autre : c'est le mecanisme
+      # documente des sorties d'une matrice. QUELLE langue rejouer se lit
+      # toujours a l'artefact, qui porte son nom.
+      reprise: ${{ steps.artefact.outcome == 'success' && 'oui' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -300,16 +306,21 @@ jobs:
   # `sarif-reprise-<langue>` porte le SARIF a rejouer ; son absence signifie
   # « rien a rejouer » (le televersement de l'analyse a reussi).
   #
-  # Cout : ce job ne fait QUE le download de l'artefact quand il n'y a rien a
-  # rejouer (le `checkout` et l'attente du reset sont conditionnes a la
-  # presence de l'artefact), donc il ne coute qu'un job hosted leger par PR.
+  # Quand toutes les analyses ont televerse, ce job est SAUTE. Il ne durait que
+  # 3 a 4 s, mais il attendait sa place hebergee comme les autres, et `PR gate`
+  # l'attendait : 61, 54 et 57 min mesurees le 2026-12-22 (runs 50941172217 et
+  # 50941046050), pour repondre « rien a rejouer » (#25510).
+  #
+  # Repli large, voulu : si une seule jambe d'analyse casse, la reprise tourne
+  # pour TOUTES les langues, comme avant. `PR gate` est alors deja rouge :
+  # l'attente ne retarde aucune fusion, et aucun SARIF publie n'est oublie.
   upload-reprise:
     name: Reprise du televersement (${{ matrix.language }})
     needs: [changes, analyze]
     # `always()` : la jambe tourne meme si `analyze` a echoue -- c'est
     # precisement le cas qu'elle vient reprendre. La matrice exige en
     # revanche que `changes` ait reussi.
-    if: ${{ always() && needs.changes.result == 'success' }}
+    if: ${{ always() && needs.changes.result == 'success' && (needs.analyze.outputs.reprise == 'oui' || needs.analyze.result != 'success') }}
     runs-on: ubuntu-latest
     # L'attente du reset peut atteindre la borne (900 s) plus sa marge (5 s),
     # et le rejeu du SARIF prend quelques minutes : le plafond du job doit

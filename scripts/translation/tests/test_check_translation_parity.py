@@ -700,6 +700,11 @@ def test_is_scannable_matches_on_relative_parts_only(tmp_path):
 # 2026-10-03 (#1650 tranche Sector-Momentum, PR #18966, desormais sur main):
 # +2 paires T4 — deep_research_optimization + research_robustness
 # (examples/Sector-Momentum). Total main : 4.
+# 2026-12-21 (#31814 canon QCPartner/QCProjet, serie 4/4) : les deux carnets
+# Sector-Momentum portent desormais les noms canon
+# QCPartner-01-Deep-Research-Optimization-Python et
+# QCPartner-02-Research-Robustness-Python (renommage pur, contenu inchange) --
+# le nombre de paires T4 reste 4.
 # 2026-10-03 (#1650 tranche XGBoost, PR #18972, desormais sur main): +1 paire T4 --
 # kit-transitoire/02-ML-XGBoost/research_en (total main : 5 = 2 base + 2 Sector-Momentum
 # #18966 + 1 XGBoost).

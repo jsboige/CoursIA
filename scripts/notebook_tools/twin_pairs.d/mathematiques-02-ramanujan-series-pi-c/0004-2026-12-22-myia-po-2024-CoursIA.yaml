@@ -1,0 +1,19 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA
+python_sha: 1178f295b5c25787cb135487ed162dd2e58e8ac5
+csharp_sha: 9b03d6278661dcc29782560ccee0bfe894d1c8ed
+content_python_sha: e3f9ff5985409e6477bf306450ccc87573371e82febe46e7ca97f4338e5b5cdc
+content_csharp_sha: ee23903d368fa1f10b226b544bbdba2ef791bfa89ec35f47b70d3d1de473dec6
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp)
+  : python : cells +15, code_cells +5, code_with_outputs +5, markdown_cells +10, solutions
+  +3 ; sections ajoutees : 7 le radical imbrique lautre formule de la diapositive,
+  contretemoin des coefficients qui font diverger le radical, exemple guide 4 fermer
+  le radical par une queue exacte, exemple guide 5 une borne demontree pour lecart
+  a 3, le critere de convergence lu a la page 348 ; csharp : cells +15, code_cells
+  +5, code_with_outputs +5, markdown_cells +10, solutions +3 ; sections ajoutees :
+  7 le radical imbrique lautre formule de la diapositive, contretemoin des coefficients
+  qui font diverger le radical, exemple guide 4 fermer le radical par une queue exacte,
+  exemple guide 5 une borne demontree pour lecart a 3, le critere de convergence lu
+  a la page 348. Parite structurelle plausible ; cette mesure est structurelle : elle
+  ne compare ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured
