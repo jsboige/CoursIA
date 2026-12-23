@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 <!--
   FICHIER MANUEL — parcours narratif pilote (EPIC #13844 Phase 2, issue #15807).

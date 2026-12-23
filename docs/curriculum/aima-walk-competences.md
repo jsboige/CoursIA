@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 <!--
   FICHIER MANUEL — cartographie compétences du parcours pilote (issue #17982, étapes 1-2).
