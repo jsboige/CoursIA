@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 3a1e4266b0c8a9c0393ea2067d96cd088f5867b3
+csharp_sha: e78fff436f5d30fd6c2cd7a5093662b8e3f29e9b
+content_python_sha: 8b02861c1420255ac1db388a10e91474f9e68692e50329cbade44953f8976cb4
+content_csharp_sha: 1ed105dc6e3c2cffa0d86945b32c796d2bdc33e80c9fedab538839f1cbceb574
+rust_sha: b2f65fca9a2e01d80b91e07fb6025a1f045bf279
+content_rust_sha: cff97687d0a8767015910559eb1cb70b6096bad9b882988240ef9c49feff5173
+reason: 'Corrections #33768 lot 7 : comptes, assertions et libelles verifies'
+audit_kind: manual
