@@ -12,9 +12,9 @@
 # SL-10: standard library (L* d'Angluin)
 # SL-12b: numpy + matplotlib (synthese logique spectrale : FWHT, PTF ternaires,
 #         Sinkhorn, Metropolis/parallel tempering -- CPU uniquement)
-# SL-12c: numpy seul CPU (reproduction Phase 1+2 Pavlov arXiv 2601.13953 :
-#          transformee de Walsh exacte, routeur lineaire signe vs Sinkhorn-constrained
-#          proxy, separation mesuree -- pas de GPU, pas de PyTorch)
+# SL-12c: numpy + matplotlib CPU (reproduction Phase 1+2 Pavlov arXiv 2601.13953 :
+#          transformee de Walsh exacte, masques ternaires, routeur de Sinkhorn signe a
+#          gradient exact, separation mesuree -- pas de GPU, pas de PyTorch)
 # SL-13: numpy + torch CPU (diagnostic DISCOVER leger -- factorisation TPR par ALS,
 #        reinjection decoder, constituent surgery, white-box vs atomique,
 #        controle capacite/L2,1 -- CPU uniquement)
@@ -55,7 +55,7 @@ scipy>=1.11,<1.19              # Tire par le paquet `ict` (IIT/ICT-Series) que S
                                # premiere mesure -- sans lui le carnet echoue a l'import
                                # (#20863, re-execution du 2026-11-03)
 scikit-learn>=1.2              # Information mutual comparison (SL-3)
-matplotlib>=3.7,<3.11          # Spectres, cartes Sinkhorn, trajectoires de recherche (SL-12b)
+matplotlib>=3.7,<3.11          # Spectres, cartes Sinkhorn, trajectoires de recherche (SL-12b, SL-12c)
 networkx>=3.0                  # Composantes connexes et trace du graphe multiway (SL-16) ;
                                # tire par aucun autre paquet de ce fichier ni par `ict` (#33416)
 
