@@ -1,6 +1,6 @@
 # Skill `coordinate-adjoint` — détail : mesures, incidents et raisons
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Détail de [`.claude/skills/coordinate-adjoint/SKILL.md`](../../.claude/skills/coordinate-adjoint/SKILL.md), le skill de rôle de l'adjoint `myia-po-2025:CoursIA-2` (harness-hygiene, tier 2).
 
