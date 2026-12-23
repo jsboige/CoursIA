@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-po-2025:CoursIA
+python_sha: 29b1fad91f6a6bf5c3bb7826b54098c8dea52c70
+csharp_sha: d04566b095dacbab1c47dc74282b0adab71d188e
+content_python_sha: bb849166c87462bae0258534d5ac6481852a4e642201f2f50b8c58f13258877e
+content_csharp_sha: 369429b12e933b065cc5f875d20dde79d438743de318c5c1e2fb847883318de5
+rust_sha: 4360e96ec1349415ca2258374914985e6a573167
+content_rust_sha: 8258f2c56d40d49964d35254b5c79a92f4263ee0d52364518510baf07a5266f4
+reason: 'Lecture des jumeaux : le Python corrige les comparaisons de Pareto et la
+  symetrie dans ses exercices ; le Rust corrige les questions detaillees mais son
+  sommaire de coordination et son explication RPS restent moins precis. Le C# couvre
+  le socle commun avec d''autres exercices. Les ajouts de main sont preserves.'
+audit_kind: manual
