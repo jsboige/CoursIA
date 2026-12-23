@@ -270,6 +270,8 @@ def test_setup_full_flow_runs_the_wsl_python_venv_step(setup_module, monkeypatch
     monkeypatch.setattr(setup_module, "step_validate", _fake_step("validate"))
     monkeypatch.setattr(setup_module, "check_wrapper_registration", _fake_step("wrapper"))
     monkeypatch.setattr(setup_module.sys, "argv", ["setup_lean4_all.py"])
+    # Le flux en cinq etapes est celui de Windows.
+    monkeypatch.setattr(setup_module.sys, "platform", "win32")
 
     with pytest.raises(SystemExit):
         setup_module.main()

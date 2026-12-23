@@ -8,7 +8,7 @@ name: QuantConnect notebook freshness
 #       by tolerating GITIGNORED paths.
 # Anything else is a MISSING = EXIT 1.
 #
-# The script (`scripts/check_quantconnect_notebook_freshness.py`) classifies
+# The script (`scripts/quantconnect/check_quantconnect_notebook_freshness.py`) classifies
 # each `scripts/results/<X>/...` and `results/<X>/...` reference into:
 #   OK         tracked (the SC-validation 12-combos artifacts via `git add -f`)
 #   GITIGNORED caught by the catch-all `results/` line in
@@ -20,12 +20,12 @@ name: QuantConnect notebook freshness
 # ML-Training-Pipeline notebook changes), tracked-only scan.
 
 on:
-  pull_request:
-    paths:
-      - 'MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/**/*.ipynb'
-      - 'scripts/check_quantconnect_notebook_freshness.py'
-      - 'scripts/tests/test_check_quantconnect_notebook_freshness.py'
-      - '.github/workflows/quantconnect-notebook-freshness.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 permissions:
@@ -74,7 +74,7 @@ jobs:
 
       - name: Run freshness guard
         run: |
-          python scripts/check_quantconnect_notebook_freshness.py
+          python scripts/quantconnect/check_quantconnect_notebook_freshness.py
         continue-on-error: false
 
       - name: Run guard unit tests

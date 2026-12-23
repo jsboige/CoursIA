@@ -56,6 +56,8 @@ scipy>=1.11,<1.19              # Tire par le paquet `ict` (IIT/ICT-Series) que S
                                # (#20863, re-execution du 2026-11-03)
 scikit-learn>=1.2              # Information mutual comparison (SL-3)
 matplotlib>=3.7,<3.11          # Spectres, cartes Sinkhorn, trajectoires de recherche (SL-12b)
+networkx>=3.0                  # Composantes connexes et trace du graphe multiway (SL-16) ;
+                               # tire par aucun autre paquet de ce fichier ni par `ict` (#33416)
 
 # Knowledge Graphs (SL-8)
 rdflib>=7.0                    # RDF graph manipulation, AMIE rule mining

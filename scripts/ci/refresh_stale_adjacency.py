@@ -153,7 +153,7 @@ def run_gh(*args: str, check: bool = False) -> subprocess.CompletedProcess:
 def fetch_merged_window(days: int = 21) -> list[dict]:
     """Fetch the merged-window used by the G-VAR-3 guard (21d default)."""
     proc = subprocess.run(
-        ["python", "scripts/ci/fetch_merged_prs_since.py", "--days", str(days)],
+        [sys.executable, "scripts/ci/fetch_merged_prs_since.py", "--days", str(days)],
         capture_output=True,
         text=True,
         encoding="utf-8",

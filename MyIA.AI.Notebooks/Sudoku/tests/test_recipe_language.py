@@ -53,10 +53,11 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_29_rules() -> None:
-    # Les 28 regles precedentes et BUG+1 sous hypothese d'unicite.
-    assert len(_RULES) == 29
-    assert len(set(_RULES)) == 29
+def test_the_organ_declares_30_rules() -> None:
+    # Les 29 regles precedentes et le coloriage XOR multi-chiffres.
+    assert len(_RULES) == 30
+    assert len(set(_RULES)) == 30
+    assert _RULES[-1] == "xor_coloring"
     assert "bug_plus_one" in _RULES
     assert "HYP_UNIQUE" in rl.RECIPES["bug_plus_one"].motif
 

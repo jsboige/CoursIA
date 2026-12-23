@@ -353,6 +353,15 @@ class Guard:
     # (`--no-effects`), sinon les deux emettraient le meme verdict ET le meme
     # commentaire. Le type `Commenter` est declare apres cette dataclass.
     commenters: tuple = ()
+    # Garde dont le verdict depend du CORPS de la PR (#25510, tranche 61). Il
+    # tourne dans `always-on-guards-edited.yml` (`--body-lane`), qui ecoute
+    # `edited` et lit le corps a l'execution ; `always-on-guards.yml` l'EXCLUT.
+    # Deux raisons : corriger le corps ne pousse aucun commit, donc le job de
+    # contenu ne rejouerait jamais ce garde (#21922) ; et ce job publie ses
+    # verdicts en fin de passage, donc un rouge mesure avant la correction
+    # recouvrirait le vert mesure apres (le pli de `pr_gate.py` garde le plus
+    # recent par nom).
+    body_lane: bool = False
 
 FAST_LANE_NATIVE = "(garde natif de la voie rapide : aucun workflow d'origine)"
 
@@ -451,6 +460,7 @@ _REQUIRED_GROUPS = (
     "TRANCHE58",
     "TRANCHE59",
     "TRANCHE60",
+    "TRANCHE61",
 )
 
 # Marqueurs du YAML -> objets reels du module.
@@ -651,8 +661,67 @@ TRANCHE52: list[Guard] = _LOADED["TRANCHE52"]
 TRANCHE54: list[Guard] = _LOADED["TRANCHE54"]
 TRANCHE55: list[Guard] = _LOADED["TRANCHE55"]
 TRANCHE56: list[Guard] = _LOADED["TRANCHE56"]
+TRANCHE61: list[Guard] = _LOADED["TRANCHE61"]
 TRANCHE57: list[Guard] = _LOADED["TRANCHE57"]
 TRANCHE58: list[Guard] = _LOADED["TRANCHE58"]
 TRANCHE59: list[Guard] = _LOADED["TRANCHE59"]
 TRANCHE60: list[Guard] = _LOADED["TRANCHE60"]
 
+
+def _fichier_par_groupe(data_dir=None) -> dict:
+    """Nom du fichier YAML de chaque groupe, pour l'affichage seul.
+
+    Lecture best-effort : un YAML illisible n'interrompt pas la liste (le
+    chargeur, lui, a deja refuse ce cas a l'import). Panne -> dict vide, et
+    la liste affiche `-` a la place du fichier.
+    """
+    import yaml
+
+    root = Path(data_dir) if data_dir else _REGISTRY_DIR
+    fichiers = {}
+    try:
+        for path in sorted(root.glob("*.yaml")):
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if isinstance(doc, dict) and "group" in doc:
+                fichiers[doc["group"]] = path.name
+    except (OSError, yaml.YAMLError):
+        return {}
+    return fichiers
+
+
+def lister_gardes() -> list:
+    """Liste ordonnee des gardes du registre : (groupe, garde, fichier).
+
+    Lit le registre deja charge (`_LOADED`) ; ne le recharge pas.
+    """
+    fichiers = _fichier_par_groupe()
+    return [(g, garde, fichiers.get(g, "-"))
+            for g in _REQUIRED_GROUPS
+            for garde in _LOADED[g]]
+
+
+def statut_affiche(garde: Guard) -> str:
+    """`bloquant`, `ombre` (blocking declare mais non absorbe : sans effet) ou `conseil`."""
+    if not garde.blocking:
+        return "conseil"
+    return "bloquant" if garde.absorbed else "ombre"
+
+
+def main() -> int:
+    """Affiche les gardes : statut, fichier de tranche, groupe, nom, argv.
+
+    Sortie 0 : la liste est un outil de lecture, pas un verdict.
+    """
+    lignes = lister_gardes()
+    statuts = [statut_affiche(garde) for _, garde, _ in lignes]
+    for statut, (groupe, garde, fichier) in zip(statuts, lignes):
+        print(f"{statut:<9} {fichier:<26} {groupe:<22} {garde.name}")
+        print(f"          argv: {' '.join(garde.argv)}")
+    print(f"{len(lignes)} gardes ({statuts.count('bloquant')} bloquants, "
+          f"{statuts.count('ombre')} en ombre, "
+          f"{statuts.count('conseil')} conseils)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

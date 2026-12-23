@@ -38,10 +38,10 @@ What it does (issue #11268 acceptance 1-3)
 5. ``--scan-thread`` (the wiring into the review path, acceptance 4): fetches
    the PR body + top-level reviews and confronts EVERY perimeter assertion
    found there with the effective list. Wired by
-   ``.github/workflows/perimeter-review-guard.yml`` on ``pull_request`` +
-   ``pull_request_review`` -- the moment such a review is submitted or
-   edited, the check re-runs on the same head and goes red on a false
-   assertion, so the PR cannot stand merged with one. Baseline moves are
+   ``.github/workflows/always-on-guards-edited.yml`` (fast lane,
+   ``--body-lane``) -- the moment the body is written or edited, the check
+   re-runs on the same head and goes red on a false body assertion; a review
+   assertion is only signalled (exit 0). Baseline moves are
    reported with direction but do not block in this mode (the reviewer
    applies #11268-3 on unjustified loosening; the output names the move).
 6. (#13637) The API's file list is base-tip -> head, so a branch that merged

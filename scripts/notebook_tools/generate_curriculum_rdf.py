@@ -12,12 +12,13 @@ graphe servi (#27635) par l'organe existant `curriculum_taxonomy.build_graph`.
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import quote
 
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
-from rdflib.namespace import DCTERMS, SKOS
+from rdflib.namespace import DCTERMS, SKOS, XSD
 from pyshacl import validate
 
 import curriculum_taxonomy
@@ -41,6 +42,42 @@ INTERFACE_CLASSES = ("bridge", "cli", "mcp")
 # un doublon d'étiquette casserait les formes SHACL (NotebookShape exige un
 # rdfs:label unique).
 TREE_NODE_TYPES = (VOCAB.Notebook, VOCAB.Series, VOCAB.Subseries)
+
+# Durée comparable (#32111) : `cursus:estimatedDuration` reste le libellé
+# français (rdf:langString) ; la même durée est portée en minutes entières par
+# `cursus:estimatedDurationMinutes` (xsd:integer), pour qu'un ORDER BY ou un
+# filtre compare des nombres -- en lexicographique, « 15min » sort avant « 1h ».
+# L'énumération source est fermée (`scripts/ci/catalog_analyze.py`,
+# `estimate_duration`) : 5min, 15min, 30min, 45min, 1h, 1h30, 2h+. Le suffixe
+# `+` de `2h+` est une borne inférieure : la valeur émise est 120, le catalogue
+# ne portant pas mieux.
+_DURATION_PATTERN = re.compile(r"(\d+)\s*min|(\d+)h(?:(\d{1,2}))?", re.IGNORECASE)
+_DURATION_LOWER_BOUND_PATTERN = re.compile(r"(\d+)h\+", re.IGNORECASE)
+
+
+def duration_minutes(value: str) -> int | None:
+    """Convertit une durée estimée du catalogue en minutes entières.
+
+    Même grammaire que l'organe des parcours (`generate_parcours.compile_parcours`,
+    conversion en ligne) : ``15min``, ``45 min``, ``1h``, ``1h30``. ``2h+`` est une
+    borne inférieure -> 120. Une chaîne vide ou blanche rend None (aucune durée
+    au catalogue). Toute autre forme est refusée : l'export n'écrit pas une durée
+    comparable devinée.
+    """
+    text = value.strip()
+    if not text:
+        return None
+    match = _DURATION_PATTERN.fullmatch(text)
+    if match:
+        minutes = int(match[1]) if match[1] else 60 * int(match[2]) + int(match[3] or 0)
+    else:
+        lower_bound = _DURATION_LOWER_BOUND_PATTERN.fullmatch(text)
+        if not lower_bound:
+            raise ValueError(f"duree_estimee non convertible en minutes : {value!r}")
+        minutes = 60 * int(lower_bound[1])
+    if minutes < 1:
+        raise ValueError(f"duree_estimee non convertible en minutes : {value!r}")
+    return minutes
 
 
 def _resource(kind: str, key: str) -> URIRef:
@@ -103,15 +140,28 @@ def build_graph(entries: list[dict]) -> Graph:
             elif value is not None:
                 raise ValueError(f"{path}: {field} doit être booléen")
 
-        for field, predicate in (
-            ("duree_estimee", VOCAB.estimatedDuration),
-            ("status", VOCAB.status),
-        ):
-            value = entry.get(field)
-            if isinstance(value, str) and value.strip():
-                graph.add((notebook, predicate, Literal(value.strip(), lang="fr")))
-            elif value is not None and not isinstance(value, str):
-                raise ValueError(f"{path}: {field} doit être une chaîne non vide")
+        value = entry.get("status")
+        if isinstance(value, str) and value.strip():
+            graph.add((notebook, VOCAB.status, Literal(value.strip(), lang="fr")))
+        elif value is not None and not isinstance(value, str):
+            raise ValueError(f"{path}: status doit être une chaîne non vide")
+
+        # Durée estimée (#32111) : le libellé français lisible et les minutes
+        # entières de comparaison sont émis ensemble ou pas du tout. Une durée
+        # absente ou blanche reste absente ; une durée hors grammaire est
+        # refusée avec le chemin du carnet.
+        value = entry.get("duree_estimee")
+        if isinstance(value, str):
+            try:
+                minutes = duration_minutes(value)
+            except ValueError as error:
+                raise ValueError(f"{path}: {error}") from None
+            if minutes is not None:
+                graph.add((notebook, VOCAB.estimatedDuration, Literal(value.strip(), lang="fr")))
+                graph.add((notebook, VOCAB.estimatedDurationMinutes,
+                           Literal(minutes, datatype=XSD.integer)))
+        elif value is not None:
+            raise ValueError(f"{path}: duree_estimee doit être une chaîne non vide")
 
         if series not in series_seen:
             graph.add((series_uri, RDF.type, VOCAB.Series))
@@ -172,6 +222,19 @@ def build_graph(entries: list[dict]) -> Graph:
     return graph
 
 
+def is_test_path(path: str) -> bool:
+    """Chemin de test ou de support de tests (jamais une CLI publiable).
+
+    Un segment `tests`/`test`, un nom `test_*.py`/`*_test.py` ou `conftest.py` :
+    ce sont des fichiers de test, pas des outils découvrables par leur chemin.
+    """
+    parts = Path(path).parts
+    if any(part in ("tests", "test") for part in parts):
+        return True
+    name = parts[-1] if parts else ""
+    return name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py"
+
+
 def build_interfaces_graph(interfaces: list[dict]) -> Graph:
     """Convertit l'inventaire des interfaces agentiques en ressources RDF.
 
@@ -179,12 +242,21 @@ def build_interfaces_graph(interfaces: list[dict]) -> Graph:
     un chemin reel du depot et le contrat d'invocation mesure. Les champs
     absents ne sont pas deduits : une description ou une semantique de
     sortie manquante reste absente du graphe.
+
+    Seules les entrees publiables sont emises : une entree de classe `cli`
+    dont le chemin est un fichier de test (`is_test_path`) est exclue -- un
+    test n'est pas une CLI decouvrable. Les entrees `mcp` et `bridge` sont
+    conservees telles quelles, y compris les modules de support : leur
+    classe distingue deja le role.
     """
     graph = Graph()
     graph.bind("cursus", VOCAB)
     graph.bind("dct", DCTERMS)
     graph.bind("rdfs", RDFS)
     for entry in interfaces:
+        if entry.get("class") == "cli" and isinstance(entry.get("path"), str) \
+                and is_test_path(entry["path"]):
+            continue
         name = entry.get("name")
         path = entry.get("path")
         interface_class = entry.get("class")
@@ -292,8 +364,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--shapes", type=Path, default=DEFAULT_SHAPES)
     parser.add_argument(
-        "--interfaces", type=Path, default=None,
-        help="inventaire JSON optionnel des interfaces agentiques (classes cli/mcp/bridge)",
+        "--interfaces", type=Path, default=DEFAULT_INTERFACES,
+        help="inventaire JSON des interfaces agentiques (classes cli/mcp/bridge) ; "
+             "par defaut scripts/notebook_tools/agent_interfaces.json, pour que "
+             "chaque generation (cron, controle de fraicheur, export local) "
+             "publie les memes entrees (#33679)",
     )
     parser.add_argument(
         "--taxonomy-dir", type=Path, default=None,

@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 769b947a947a10404c3091aac5face71f5199393
+csharp_sha: 9856e74f50aecf25b4a2e88251a16f2f169ad64d
+content_python_sha: 4a5c1b486f5c9f0629796d29cc36ece3ad1b7ae024fbb36de07a0445bc1a34c3
+content_csharp_sha: 10ca450f42c1e40bbf608e041a6195c4b5221ee74c20f6d500d80cc923481fbe
+rust_sha: 06d23c59030ceb07cd61b92bb70ebe12b7cf16cf
+content_rust_sha: 1ab95479142638faab408a32f4edea1496d0723a51d764882c1c1606856b7a42
+reason: 'Python (cellules 8, 12, 16, 17, 18) et C# (8, 13, 17, 18, 19) : la prose
+  et les consignes sur la source i.i.d. disent la même chose que le jumeau Rust et
+  que la figure (plate aux ordres 0 et 1, effondrée aux ordres 3 à 5 par le biais
+  de l''estimateur). Les deux carnets ont été ré-exécutés de bout en bout : textes
+  de sortie identiques à avant. Bannière probeAddresses du C# retirée. Conformité
+  Rust rejouée (rc 0).'
+audit_kind: manual

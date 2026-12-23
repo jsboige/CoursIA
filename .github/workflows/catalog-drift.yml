@@ -25,10 +25,16 @@ name: Catalog Drift Check
 # gate remains "Static validation (H.1/H.3/C.1)" in notebook-execution-required.yml.
 
 on:
+  # Les carnets et les README de serie ne declenchent plus ce detecteur (#25510,
+  # tranche 61). Il est consultatif, il ne demande aucun geste a la PR (l'auteur a
+  # interdiction de regenerer le catalogue, #2632), et la derive qu'il nomme est
+  # reparee chaque jour par `catalog-cron.yml` (37 3 * * *), seul ecrivain legitime.
+  # Mesure sur 1000 runs : 15 jobs de 3 min par vague pour une annotation sans
+  # destinataire. Il reste joue quand l'outil change, ou quand le README racine des
+  # carnets change -- ce dernier promet au lecteur que ce controle le surveille.
   pull_request:
     paths:
-      - 'MyIA.AI.Notebooks/**/*.ipynb'
-      - 'MyIA.AI.Notebooks/**/README.md'
+      - 'MyIA.AI.Notebooks/README.md'
       - 'scripts/notebook_tools/generate_catalog.py'
       - 'scripts/notebook_tools/expand_catalog_markers.py'
       - 'COURSE_CATALOG.generated.json'
