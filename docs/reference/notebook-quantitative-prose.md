@@ -1,6 +1,6 @@
 # Valeurs quantitatives en prose de notebook — détail de la règle C.5
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Détail déporté de [`.claude/rules/notebook-conventions.md`](../../.claude/rules/notebook-conventions.md) §C.5, qui garde la règle et la table de classification. Ce fichier porte les arbitrages et les cas-limites — utiles quand on tranche une PR, inutiles à charger à chaque session.
 
@@ -41,15 +41,16 @@ La prose honnête dit ce qui est réellement vrai : la valeur théorique **et** 
 
 Une seule question sur la prose modifiée : **cite-t-elle encore un nombre qui rebougera au prochain passage kernel ?** Si oui, la PR ré-épingle et §D.5 s'applique dans toute sa rigueur (re-exécution fraîche exigée). Si non, la boucle est fermée.
 
-## Diagnostic de dérive (C.4) — les trois verdicts
+## Diagnostic de dérive (C.4) — les deux verdicts
 
 Rappel du contexte dans lequel C.5 est le plus sollicitée. Une contradiction prose↔output signale que le notebook a dérivé (env défectueux, claim antérieure fabriquée, moteur qui change, stochasticité non-seedée). Verdict obligatoire dans le body de PR :
 
 | Verdict | Critère | Action |
 |---------|---------|--------|
 | `CAUSE_FIXED` | Cause racine corrigée (env réparé règle F, claim antérieure revertée, seed ajouté) | Merge OK |
-| `CAUSE_DOCUMENTED_ONLY` | Cause identifiée, non traitée (ré-alignement cosmétique = « jambe de bois repeinte ») | **Pas une sortie de merge si la cause est réparable par la flotte** (environnement, dépendance, clé, machine) : réparer, ou router vers la machine qui a l'environnement. Admis seulement pour une cause hors de portée de la flotte, avec issue fille + `See #N` |
-| `CAUSE_INTRINSIC` | Cause structurelle non corrigeable (moteur upstream cassé sans alternative) | Bandeau honnête + issue engine-fix |
+| `CAUSE_INTRINSIC` | Cause structurelle hors de portée de la flotte, **après condition d'entrée vérifiée à la source** : *l'outil existe-t-il ?* — s'il existe, est public et installable/invocable, le verdict est `RECOVERABLE-*` (règle F), jamais `INTRINSIC` ; la preuve (URL + date de vérification) est écrite dans le body | Bandeau honnête + issue engine-fix |
+
+Une cause identifiée mais non traitée n'est plus un verdict : la documenter sans la réparer, même avec une issue fille, est une « jambe de bois repeinte » — la cause réparable (environnement, dépendance, clé, machine) se répare ou se route vers la machine qui a l'environnement.
 
 Ré-aligner sans diagnostic = consacrer la dégénérescence : le notebook re-dérive au cycle suivant. Ré-aligner **avec** diagnostic sur une sortie dégénérée rend la prose vraie sans réparer le carnet : ce n'est pas non plus une correction (Epic #21424). Vague de référence SW-13 : #7751 → #7872 → #7944 → #8343, quatre PRs pour colmater des claims fabriquées en série.
 

@@ -333,7 +333,7 @@ def test_resume_cycle_complet(scene: Scene):
 
     assert len(git(wt, "rev-list", "origin/main..HEAD").split()) == 2  # carnet + attestation
     body = (scene.scratch_root / "k1" / "pr_body.md").read_text(encoding="utf-8")
-    assert body.startswith("Grain: DEEP/notebook-python — lane " + LANE + " — prev: DEEP/notebook-python #100")
+    assert body.startswith("Grain: DEEP/notebook-rust — lane " + LANE + " — prev: DEEP/notebook-python #100")
     assert "See #999" in body
     assert len(body) > 500
     assert "MCP `jupyter-papermill`" in body
@@ -413,7 +413,7 @@ def test_chain_resume_propage_prev(scene: Scene):
     fake = FakeRunner(pr_numbers=[501, 502])
     assert d.chain("resume", ["ka", "kb"], scene.scratch_root, factory, fake) == 0
     body_b = (scene.scratch_root / "kb" / "pr_body.md").read_text(encoding="utf-8")
-    assert "prev: DEEP/notebook-python #501" in body_b  # prev suit la PR de ka
+    assert "prev: DEEP/notebook-rust #501" in body_b  # prev suit la PR de ka
     body_a = (scene.scratch_root / "ka" / "pr_body.md").read_text(encoding="utf-8")
     assert "prev: DEEP/notebook-python #100" in body_a
 

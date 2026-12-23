@@ -93,7 +93,7 @@ cd D:\CoursIA\MyIA.AI.Notebooks\GameTheory\scripts
 ### Étape 2 : Validation
 
 ```bash
-# Windows
+# Windows, ou Linux/macOS natif (la validation suit la plateforme)
 python scripts/validate_lean_setup.py
 
 # WSL

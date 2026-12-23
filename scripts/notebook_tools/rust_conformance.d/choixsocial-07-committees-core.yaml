@@ -244,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "W = \\{c, d\\} dans le core : (False)"
           transform: "text_lf"
         rust:
@@ -257,7 +257,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "W = \\{a, b\\} dans le core : (True)"
           transform: "text_lf"
         rust:
@@ -270,7 +270,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
           transform: "text_lf"
         rust:
@@ -283,7 +283,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "F\\(uniforme_5\\) = (2\\.083333 = H_4 = 2\\.083333)"
           transform: "text_lf"
         rust:
@@ -296,7 +296,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "F\\(masse ponctuelle\\) = (0\\.00e\\+00)"
           transform: "text_lf"
         rust:
@@ -309,7 +309,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "f_1\\(Fig\\.1 \\(1/2, 2/5, 1/10\\)\\) = (0\\.30 \\(papier : 3/10\\))"
           transform: "text_lf"
         rust:
@@ -322,7 +322,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Identite de decalage sur Fig\\.1 : F\\(Phi\\(x\\)\\) - F\\(x\\) = (0\\.5000 = max x = 0\\.5000)"
           transform: "text_lf"
         rust:
@@ -335,7 +335,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Identite sur 200 Dirichlet : ecart max = (3\\.55e-15)"
           transform: "text_lf"
         rust:
@@ -348,7 +348,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "l=0 : f_l\\(Fig\\.1\\) = (0\\.500000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
           transform: "text_lf"
         rust:
@@ -361,7 +361,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "l=1 : f_l\\(Fig\\.1\\) = (0\\.300000) \\| E_x\\(f_l\\) - l\\*f_l = \\+5\\.55e-17"
           transform: "text_lf"
         rust:
@@ -374,7 +374,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "l=2 : f_l\\(Fig\\.1\\) = (0\\.225000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
           transform: "text_lf"
         rust:
@@ -387,7 +387,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "l=3 : f_l\\(Fig\\.1\\) = (0\\.180000) \\| E_x\\(f_l\\) - l\\*f_l = \\+0\\.00e\\+00"
           transform: "text_lf"
         rust:
@@ -400,7 +400,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Racine de E_x\\(tau\\) = l\\*tau vs f_l\\(Fig\\.1\\) : ecart max = (5\\.55e-17)"
           transform: "text_lf"
         rust:
@@ -413,7 +413,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "g\\(0\\) > 0 > g\\(max x\\) sur \\[0, max x\\] : (True)"
           transform: "text_lf"
         rust:
@@ -426,7 +426,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Niveaux f_0\\.\\.f_3 sur Fig\\.1 \\(p\\. 9\\) : ecart max = (0\\.00e\\+00)"
           transform: "text_lf"
         rust:
@@ -439,7 +439,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "\\|E_x\\(f_l\\) - l\\*f_l\\| max = (1\\.11e-16)"
           transform: "text_lf"
         rust:
@@ -452,7 +452,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "pas de g \\(strictement > 0\\) min = (\\+7\\.83e-02)"
           transform: "text_lf"
         rust:
@@ -465,7 +465,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "V\\(\\{ab\\}\\) = (3.0000)   core : True"
           transform: "text_lf"
         rust:
@@ -478,7 +478,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "V\\(\\{ac\\}\\) = (3.0000)   core : True"
           transform: "text_lf"
         rust:
@@ -491,7 +491,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "V\\(\\{ad\\}\\) = (3.0000)   core : True"
           transform: "text_lf"
         rust:
@@ -504,7 +504,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "V\\(\\{bc\\}\\) = (3.0000)   core : True"
           transform: "text_lf"
         rust:
@@ -517,7 +517,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "V\\(\\{bd\\}\\) = (3.0000)   core : True"
           transform: "text_lf"
         rust:
@@ -530,7 +530,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "V\\(\\{cd\\}\\) = (2.0000)   core : False"
           transform: "text_lf"
         rust:
@@ -543,7 +543,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "Regle \\(argmax\\) : (\\{ab\\})"
           transform: "text_lf"
         rust:
@@ -556,7 +556,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "\\((5 comites ex aequo a 1e-6 : \\{ab\\}, \\{ac\\}, \\{ad\\}, \\{bc\\}, \\{bd\\})\\)"
           transform: "text_lf"
         rust:
@@ -569,7 +569,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(0)\\s+02\\s+True\\s+02\\s+True\\s+02\\s+True"
           transform: "text_lf"
         rust:
@@ -582,7 +582,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(4)\\s+013\\s+True\\s+013\\s+True\\s+013\\s+True"
           transform: "text_lf"
         rust:
@@ -595,7 +595,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(5)\\s+03\\s+True\\s+01\\s+True\\s+01\\s+True"
           transform: "text_lf"
         rust:
@@ -608,7 +608,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(6)\\s+025\\s+True\\s+025\\s+True\\s+025\\s+True"
           transform: "text_lf"
         rust:
@@ -621,7 +621,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(7)\\s+034\\s+True\\s+034\\s+True\\s+034\\s+True"
           transform: "text_lf"
         rust:
@@ -634,7 +634,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(8)\\s+013\\s+True\\s+013\\s+True\\s+013\\s+True"
           transform: "text_lf"
         rust:
@@ -647,7 +647,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(9)\\s+03\\s+True\\s+03\\s+True\\s+03\\s+True"
           transform: "text_lf"
         rust:
@@ -660,7 +660,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(?m)^\\s*(10)\\s+023\\s+True\\s+024\\s+True\\s+024\\s+True"
           transform: "text_lf"
         rust:
@@ -673,7 +673,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "Sur 25 instances : comite retourne DANS le core -> AV (25/25) · PAV 25/25 · Entropique 25/25"
           transform: "text_lf"
         rust:
@@ -686,7 +686,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(Deux blocs : 3x\\{a,b\\} \\+ 3x\\{c,d\\} \\(n=6, k=2, q=3\\))"
           transform: "text_lf"
         rust:
@@ -699,7 +699,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(AV -> \\['a', 'b'\\]  core : False  \\(bloque par N' = votants \\[3, 4, 5\\], T = \\['c'\\]\\))"
           transform: "text_lf"
         rust:
@@ -712,7 +712,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(PAV -> \\['a', 'c'\\]  core : True)"
           transform: "text_lf"
         rust:
@@ -725,7 +725,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(Entropique -> \\['a', 'c'\\]  core : True)"
           transform: "text_lf"
         rust:

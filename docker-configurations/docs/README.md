@@ -43,7 +43,7 @@ Service ComfyUI préconfiguré avec le modèle Qwen pour la génération d'image
 ```bash
 # depuis docker-configurations/
 cd services/comfyui-qwen
-docker-compose up -d
+docker compose up -d
 ```
 
 ### 2. Orchestrator
@@ -67,7 +67,7 @@ Service central d'orchestration pour gérer multiples services d'IA.
 ```bash
 # depuis docker-configurations/
 cd services/orchestrator
-docker-compose up -d
+docker compose up -d
 ```
 
 **API de l'orchestrateur :**
@@ -140,21 +140,21 @@ _archive-20251125/
    # depuis la racine du dépôt
    cd docker-configurations/services/comfyui-qwen
    cp .env.example .env  # Éditer les variables si nécessaire
-   docker-compose up -d
+   docker compose up -d
    ```
 
 2. **Service Orchestrator :**
    ```bash
    # depuis la racine du dépôt
    cd docker-configurations/services/orchestrator
-   docker-compose up -d
+   docker compose up -d
    ```
 
 ### Arrêt des services
 
 ```bash
 # Pour un service spécifique (dont l'orchestrateur), depuis son dossier
-docker-compose down
+docker compose down
 
 # Pour les services gérés par genai.py, depuis la racine du dépôt
 python scripts/genai-stack/genai.py docker stop all
@@ -164,12 +164,12 @@ python scripts/genai-stack/genai.py docker stop all
 
 1. **Vérifier l'état des conteneurs :**
    ```bash
-   docker-compose ps
+   docker compose ps
    ```
 
 2. **Voir les logs :**
    ```bash
-   docker-compose logs -f [service_name]
+   docker compose logs -f [service_name]
    ```
 
 3. **API de l'orchestrateur :**
@@ -182,7 +182,7 @@ python scripts/genai-stack/genai.py docker stop all
 1. **Nettoyage des volumes :**
    ```bash
    # Vider le cache (avec précaution)
-   docker-compose exec service_name rm -rf /workspace/cache/*
+   docker compose exec service_name rm -rf /workspace/cache/*
    
    # Nettoyer les outputs anciens, depuis docker-configurations/
    find shared/outputs/ -type f -mtime +7 -delete
@@ -224,7 +224,7 @@ python scripts/genai-stack/genai.py docker stop all
 
 2. **Services ne démarrent pas :**
    - Vérifier les ports déjà utilisés
-   - Consulter les logs avec `docker-compose logs`
+   - Consulter les logs avec `docker compose logs`
 
 3. **Permissions denied :**
    - Vérifier les permissions sur les volumes partagés
@@ -234,10 +234,10 @@ python scripts/genai-stack/genai.py docker stop all
 
 ```bash
 # Reconstruire les images
-docker-compose build --no-cache
+docker compose build --no-cache
 
 # Forcer la recréation des conteneurs
-docker-compose up -d --force-recreate
+docker compose up -d --force-recreate
 
 # Nettoyer les ressources non utilisées
 docker system prune -f

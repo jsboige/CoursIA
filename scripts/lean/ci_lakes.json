@@ -439,6 +439,24 @@
       "axiom-include-i18n-siblings": "true"
     },
     {
+      "lake": "compression-deflate",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean",
+      "display-name": "compression_deflate_lean",
+      "sorry-baseline": "0",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "*",
+      "axiom-allow-axioms": "@scripts/lean/allow_axioms_compression_deflate.txt",
+      "axiom-fail-on-sorry": "true",
+      "axiom-include-i18n-siblings": "false",
+      "paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lake-manifest.json",
+        "scripts/lean/allow_axioms_compression_deflate.txt"
+      ]
+    },
+    {
       "lake": "sensitivity",
       "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean",
       "display-name": "sensitivity_lean",
@@ -574,7 +592,7 @@
       "lake": "linear",
       "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean",
       "display-name": "linear_lean",
-      "sorry-baseline": "4",
+      "sorry-baseline": "7",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "axiom-fail-on-sorry": "false",

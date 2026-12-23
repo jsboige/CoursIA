@@ -11,6 +11,10 @@ pyro-ppl>=1.8                # Probabilistic programming (Pyro)
 # torch 2.16 a retire torch.jit.script, que pyro-ppl 1.9.2 (la derniere version) appelle a l'import.
 torch>=2.0,<2.16             # PyTorch (Pyro backend)
 
+# === BoTorch-01 (Applications/ : optimisation bayesienne) ===
+botorch==0.18.1              # Versions des sorties committees du carnet
+gpytorch==1.15.2             # Processus gaussiens (dependance de botorch)
+
 # === PyMC (PyMC/ series + HMM Trading Alpha) ===
 # PyMC 6 et ArviZ 1.x exigent Python >= 3.12 : sous 3.10/3.11, pip se replie sur
 # ArviZ 0.x, dont l'API (plot_posterior, hdi_prob) n'est plus celle des notebooks.

@@ -77,7 +77,7 @@ NOTEBOOK_FAMILIES = {
     "Sudoku": {
         "path": "MyIA.AI.Notebooks/Sudoku",
         "kernel": "dotnet",
-        "notes": "Uses #!import, requires cell-by-cell execution",
+        "notes": "Uses #!import ; Papermill (.net-csharp) executes those cells (measured 2026-12-22)",
         "expected_notebooks": ["Sudoku-{}-*.ipynb".format(i) for i in range(10)]
     },
     "Search": {
@@ -1070,6 +1070,8 @@ class NotebookExecutor:
             return '.net-fsharp'
         elif 'lean' in kernel:
             return 'lean4'
+        elif 'rust' in kernel:
+            return 'rust'
         return 'python3'
 
     # Keys scrubbed by --scrub-keys to prevent live API calls during validation
@@ -1740,6 +1742,9 @@ def cmd_execute(args):
                 kernel_override=kernel_override,
             )
         else:
+            # -v doit aussi faire parler l'executeur (parametres non injectes)
+            if args.verbose and executor._base_executor:
+                executor._base_executor.verbose = True
             result = executor.execute_with_papermill(
                 timeout=args.timeout,
                 batch_mode=args.batch_mode,

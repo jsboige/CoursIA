@@ -165,6 +165,7 @@ docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml 
 ```powershell
 # Verifier qui utilise le port
 netstat -ano | findstr "17861"
+# Linux : ss -ltnp | grep 17861 (macOS : lsof -i :17861)
 
 # Modifier le port dans .env
 FORGE_PORT=17862

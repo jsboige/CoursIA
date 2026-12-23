@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 7cd19c77e5b265011cfb9d73895a9f8985c4ff10
+csharp_sha: 04611804c0364e98e4aff404a775a5ed2f7ef97f
+content_python_sha: 834de803cb1f3c3f57d1ecb1edfcafe3a2aa4826b0f6fd3131c25ff52246e7bf
+content_csharp_sha: df4b1f867ec0ed76e8e3f6d5cdee40cc4d7657c925d8fca63e7e5c71ef3d1b3a
+reason: 'Lecture des sources et sorties textuelles Python et C# : fusion des references
+  ; cellules de code et sorties identiques a origin/main. Divergence Crawford-Sobel
+  preexistante : b=0.05 donne 3 partitions Python et 5 C# (#33662) ; temoin de dynamique
+  bayesienne present seulement en Python. Rust absent du descripteur donc non couvert.
+  Images non inspectees visuellement, sorties identiques a la base.'
+audit_kind: manual

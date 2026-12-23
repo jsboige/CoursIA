@@ -24,6 +24,14 @@ orchestrator/
 
 ### Construction et Démarrage
 
+**Sous Linux**, avant le premier démarrage, créer les dossiers montés (sinon Docker les
+crée au nom de root) et les donner à l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p ../shared/models ../shared/cache ../shared/outputs ../../logs
+sudo chown 1000:1000 ../shared/models ../shared/cache ../shared/outputs ../../logs
+```
+
 ```bash
 # depuis la racine du dépôt
 cd docker-configurations/services/orchestrator
