@@ -79,6 +79,17 @@ Chaque participant dispose d'un espace de travail isolé. Pour préparer votre e
 .\Scripts\clean-workspaces.ps1 -UserName "VotreNom"
 ```
 
+```bash
+# Linux / macOS - Préparer tous les ateliers
+./Scripts/prepare-workspaces.sh --user-name "VotreNom"
+
+# Pour un atelier spécifique
+./Scripts/prepare-workspaces.sh --user-name "VotreNom" --workshop "01-decouverte"
+
+# Nettoyer après la formation
+./Scripts/clean-workspaces.sh --user-name "VotreNom"
+```
+
 ## Progression recommandée
 
 ```

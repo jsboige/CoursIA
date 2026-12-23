@@ -2,27 +2,17 @@
 # -*- coding: utf-8 -*-
 
 
-# Verbatim copy of `argumentation_analysis/core/plaintext_destination.py` from
+# Copy of `argumentation_analysis/core/plaintext_destination.py` from
 # the 2025-Epita-Intelligence-Symbolique project
 # (https://github.com/jsboigeEpita/2025-Epita-Intelligence-Symbolique),
 # Copyright (c) 2025 jsboigeEpita, MIT License.
-# Source commit: ecfd9b9c (2026-09-29).
-# Verbatim import rationale: see NOTICE-EPITA at the root of this directory.
+# Source commit: 9a7cb6b2d (2026-12-22, #16457 lot 5; supersedes ecfd9b9c (2026-09-29)).
+# Upstream git blob: 3fb69c1f56607b3a0d7d89426aacad4e78e7ff7e.
+# Import rationale: the literal `argumentation_analysis.*` imports resolve
+# through `_epita_vendor_shim.py` -- see NOTICE-EPITA in this directory.
 #
-# Verbatim integrity: file content below this header is byte-for-byte identical
-# to the upstream source at the cited commit. No CoursIA modification.
-#
-# This module is a verbatim vendoring of the EPITA-IS tronc plugin set
-# (FallacyWorkflowPlugin + ExplorationPlugin + TaxonomyNavigator) used by
-# Argumentation-02-Fallacies-Detection. The Python package is renamed
-# `argumentation_lib` here so that the upstream `from argumentation_analysis.X`
-# imports are rewritten (via a conftest-time sys.path shim, see
-# `_paths.py`) -- see NOTICE-EPITA.
-#
-# The vendoring covers portee 2 of issue #18391 (entonnoir taxonomique
-# agentique). The Lexique (DETECTEUR_SOPHISMES, 38 entrees) shipped in
-# #18506 is kept as the deterministic baseline; this file enables the
-# agentic comparison path (run_guided_analysis + exploration_plugin).
+# Verbatim integrity: file content below this header is identical to the
+# upstream source at the cited commit (LF line ends). No CoursIA modification.
 """Where corpus-derived plaintext may be written (#2738).
 
 The dataset is tracked only in encrypted form. Several writers put its

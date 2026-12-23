@@ -137,6 +137,14 @@ $env:ANTHROPIC_MODEL = "glm-5.3"          # rôle Sonnet → Z.AI GLM
 # ou laisse claudish choisir via le modelMap du profil actif
 ```
 
+Sous Linux ou macOS :
+
+```bash
+export ANTHROPIC_BASE_URL="https://models.myia.io"
+export ANTHROPIC_AUTH_TOKEN="<clé claudish>"
+export ANTHROPIC_MODEL="glm-5.3"          # rôle Sonnet → Z.AI GLM
+```
+
 C'est tout. Claude Code croit parler à Anthropic ; claudish route en réalité vers GLM/MiniMax/Qwen/Anthropic selon le modèle demandé.
 
 ### Et les clients wire OpenAI ?

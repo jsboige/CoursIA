@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 0129aa5abfa9e552e7a623607c5b4c080fadef56
+content_python_sha: 05b9ded7838d5674372a1259d110b6a1d240725af4092460ac24d154093aab11
+csharp_sha: 5256ebda42bf37a964d8469651d2970a44a4db7b
+content_csharp_sha: ab1f9eb1cc8859949deba8039ac143fec30b21cd56edae15f2c86974c4782e83
+reason: Navigation de Metajeux-06-Chemin-Minimal-3x2-Ordinal-CSharp vers Metajeux-06-Chemin-Minimal-3x2-Ordinal-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 15 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

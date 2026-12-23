@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 516fc6cbaec733792bb24195510d4145d2023fda
+csharp_sha: 03674a7db0bbc76fd935527d9ec48bce31756e70
+content_python_sha: 3e56742c246530b6292386715815f7720d9e9f17141d1419a95c892d23cee81f
+content_csharp_sha: 182b73aa4ef54db25074645a6d6c29b7574765d2cae4a50bfe94cd21ab771792
+rust_sha: d159930a3b7b108a91657f6385bf6681034b2b9a
+content_rust_sha: 7462f875380593994d4dd4b7b5a4d04389267a002fe3a20271dffeb416e3e67f
+reason: 'markdown seul : arete entrante de navigation cote Rust vers 02e-Rust, arete
+  retour du palier parent ; 0 cellule code, 0 sortie, 0 execution_count touches ;
+  parite inchangee, attestation de re-ancrage apres l''edition (cf #8957).'
+audit_kind: manual

@@ -1,9 +1,12 @@
 - name: RL-14 Options SMDP
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-14-RL-Hierarchique-Options-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux carnets implementent FourRooms, BFS et Q-learning a options from scratch ; Python emploie NumPy et Matplotlib, C# la BCL. Aucun moteur externe HRL n'est invoque par la source."
+  bridge_verdict_reason: "Les carnets Python et C# implementent FourRooms, BFS et Q-learning a options from scratch ; Python emploie NumPy et Matplotlib, C# la BCL. Aucun moteur externe HRL n'est invoque par la source. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
+  - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 39 ; le jumeau C# ne porte pas ce lien) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
   - "Generateurs aleatoires distincts ; les mesures par graine peuvent differer. Python utilise Matplotlib et C# un SVG statique."
+  - "2026-12-22 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, RL-14-RL-Hierarchique-Options-Rust.ipynb, 40 cellules dont 17 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 33). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 16 mesure(s) dans rust_conformance.d/rl-14-rl-hierarchique-options.yaml. écarts et cellules non mesurées : c3: bannière d'environnement (versions) côté Python, non mesurée ; c33: figure côté Python, 2 ligne(s) de son texte mesurée(s)"

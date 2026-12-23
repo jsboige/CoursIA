@@ -128,6 +128,15 @@ def is_payoff(years: Sequence[AnnualRecord]) -> bool:
     return sales_up and flow_up and no_more_debt
 
 
+def is_payoff_wide(years: Sequence[AnnualRecord]) -> bool:
+    """Bras élargi de la suite 4 (#32901) : ventes et rendement du flux plus hauts en A0 qu'en A2,
+    sans exiger la hausse de A1 ; levier inchangé. Tout titre `is_payoff` l'est aussi."""
+    a0, a2 = years[0], years[2]
+    return (a0.revenue > a2.revenue
+            and a0.flow_yield > a2.flow_yield
+            and a0.leverage <= a2.leverage)
+
+
 def is_capex_cut(years: Sequence[AnnualRecord]) -> bool:
     """Contrôle négatif : le flux libre monte seulement parce que l'investissement baisse."""
     a0, a2 = years[0], years[2]
@@ -136,7 +145,16 @@ def is_capex_cut(years: Sequence[AnnualRecord]) -> bool:
             and a0.flow_yield <= a2.flow_yield)
 
 
-ARMS = ("peers", "signal", "heavy", "control")
+ARMS = ("peers", "signal", "heavy", "control", "wide")
+# Jumeaux factoriels de la suite 3 (#32901) : `n` pairs classés par un score calculé dans
+# `main.py`, `n` étant l'effectif du bras `signal` à la même date. Ils ne passent pas par
+# `classify`.
+TWIN_ARMS = ("value", "momentum", "quality")
+# Bras de la suite 5 (#33344) : deux poches de même poids, le `signal` et le jumeau `momentum`
+# de même effectif. Il ne passe pas par `classify`, ses poids viennent de `sleeve_weights`.
+COMBO_ARM = "combo"
+MOMENTUM_SKIP = 21        # le dernier mois est exclu du momentum
+MOMENTUM_LOOKBACK = 252   # douze mois de séances
 
 
 def classify(years: Sequence[AnnualRecord], phase_median: float) -> set[str]:
@@ -147,6 +165,8 @@ def classify(years: Sequence[AnnualRecord], phase_median: float) -> set[str]:
         arms.add("signal")
     elif heavy_investor:
         arms.add("heavy")
+    if heavy_investor and is_payoff_wide(years):
+        arms.add("wide")
     if is_capex_cut(years):
         arms.add("control")
     return arms
@@ -159,3 +179,54 @@ def select_arm(candidates: dict, arm: str) -> list:
         raise ValueError(f"bras inconnu : {arm}")
     phase_median = median(investment_phase(y) for y in candidates.values())
     return sorted((k for k, y in candidates.items() if arm in classify(y, phase_median)), key=str)
+
+
+def momentum_12_1(closes: Sequence[float]) -> Optional[float]:
+    """Rendement de prix sur douze mois hors le dernier mois. `closes` va du plus ancien au plus
+    récent, la dernière clôture étant la séance qui précède le rééquilibrage : on divise la
+    clôture de MOMENTUM_SKIP séances avant par celle de MOMENTUM_LOOKBACK séances avant. Rend None
+    si l'historique est trop court ou si une des deux clôtures n'est pas un prix positif."""
+    if len(closes) < MOMENTUM_LOOKBACK:
+        return None
+    recent, old = closes[-MOMENTUM_SKIP], closes[-MOMENTUM_LOOKBACK]
+    if not (_finite(recent) and _finite(old)) or old <= 0 or recent <= 0:
+        return None
+    return recent / old - 1.0
+
+
+def top_n(scores: dict, n: int, positive_only: bool = False) -> list:
+    """Les `n` clés au plus fort score, triées par score décroissant puis par clé. Un score absent
+    ou non fini n'est pas classé ; avec `positive_only`, un score négatif ou nul non plus. Rend
+    moins de `n` clés s'il y a moins de scores classables."""
+    if n <= 0:
+        return []
+    ranked = [(k, float(v)) for k, v in scores.items()
+              if _finite(v) and (not positive_only or v > 0)]
+    ranked.sort(key=lambda kv: (-kv[1], str(kv[0])))
+    return [k for k, _ in ranked[:n]]
+
+
+def overlap(reference: Iterable, other: Iterable) -> Optional[float]:
+    """Part des titres de `reference` (le signal) qui figurent aussi dans `other` (un jumeau) ;
+    None si `reference` est vide."""
+    ref = set(reference)
+    if not ref:
+        return None
+    return len(ref & set(other)) / len(ref)
+
+
+def sleeve_weights(sleeves: Sequence[Iterable], invested: float = 0.99) -> dict:
+    """Bras `combo` de la suite 5 (#33344) : chaque poche non vide reçoit la même part de
+    `invested`, répartie à poids égaux entre ses titres ; un titre présent dans plusieurs poches
+    cumule ses poids. Une poche vide laisse sa part aux autres. Rend un dictionnaire vide si
+    toutes les poches sont vides."""
+    filled = [list(dict.fromkeys(sleeve)) for sleeve in sleeves]
+    filled = [sleeve for sleeve in filled if sleeve]
+    if not filled:
+        return {}
+    share = invested / len(filled)
+    weights: dict = {}
+    for sleeve in filled:
+        for key in sleeve:
+            weights[key] = weights.get(key, 0.0) + share / len(sleeve)
+    return weights

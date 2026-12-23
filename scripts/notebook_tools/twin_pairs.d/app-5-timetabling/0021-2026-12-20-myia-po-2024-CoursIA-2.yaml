@@ -1,0 +1,12 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: bec11a63cea5170748b5325daa21caa0fc79d173
+csharp_sha: 2bb0a44c27a83d9243c318863932a2700cd1879e
+content_python_sha: d37868f6da5c9fbeb83b58c82ada9a146820cbb86baa2d6e4c338f600ab3e4f7
+content_csharp_sha: ccd39706a4688a27fafdd317794bb591337957c554e05a49ffc2a4ad59dee405
+reason: 'C# : la procedure de retour arriere n''etait pas une preuve d''optimalite
+  (ni objectif, ni borne) ; renomee EnumerateFeasibleSchedules, libelles de sortie
+  alignes sur « realisable », temoin discriminant ajoute (compte apres-midi identique
+  au glouton), interpretations reecrites. Carnet re-execute (10/10 cellules, 0 erreur).
+  Python inchangé dans cette PR.'
+audit_kind: manual

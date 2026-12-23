@@ -10,7 +10,7 @@
 // Ce chargeur indique alors a .NET ou trouver libz3, dans cet ordre :
 //   1. le dossier designe par Z3_LIBRARY_PATH (la variable que z3-py consulte aussi) ;
 //   2. le dossier lib/ du paquet Python z3-solver, celui des notebooks Python de la serie
-//      (le premier interpreteur, python3 puis python, qui importe z3) ;
+//      (le premier interpreteur, python3 puis python, qui a ce paquet) ;
 //   3. les dossiers systeme (paquet libz3-dev, Homebrew).
 // Meme moteur que z3-solver. Pour retrouver exactement les sorties committees, prendre
 // la version du paquet NuGet : pip install z3-solver==4.12.2.0.
@@ -78,7 +78,9 @@ public static class Z3NativeLoader
             var psi = new ProcessStartInfo(exe)
             { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
             psi.ArgumentList.Add("-c");
-            psi.ArgumentList.Add("import os, z3; print(os.path.join(os.path.dirname(z3.__file__), 'lib'))");
+            // find_spec localise le paquet sans l'importer : z3-solver 4.12.2.0 importe pkg_resources,
+            // absent d'un venv Python 3.12 neuf, alors que sa bibliotheque native s'y trouve.
+            psi.ArgumentList.Add("import os, importlib.util as u; print(os.path.join(os.path.dirname(u.find_spec('z3').origin), 'lib'))");
             using var p = Process.Start(psi);
             var stderr = p.StandardError.ReadToEndAsync();
             string dir = p.StandardOutput.ReadToEnd().Trim();

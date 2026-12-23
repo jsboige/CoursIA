@@ -108,7 +108,8 @@ KIND_MINIMUM: dict[str, int | None] = {
 
 #: Execution / research artifacts, matched on the notebook stem.
 #: Covers `research.ipynb`, `Research.ipynb`, `quantbook.ipynb`, `output_v2.ipynb`,
-#: `research_robustness.ipynb`, `m12_har_rv_j_research.ipynb`,
+#: `QCProjet-01-Research-Robustness-Python.ipynb`,
+#: `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb`,
 #: `sector_momentum_research_v2.ipynb`, `CrossSubmissionCaptureRepro.ipynb`.
 ARTIFACT_STEM_RE = re.compile(
     r"^(?:research|quantbook|output)(?:[_-]v?\d+)?$"
@@ -124,6 +125,21 @@ ARTIFACT_STEM_RE = re.compile(
     # `^notebook-generated$` stopped matching (measured: the stem fell back
     # to the standard kind).
     r"|(?:^|[_-])notebook[-_]generated(?:$|[_-])"
+    # (#31814 canon companions QCPartner/QCProjet, serie 4/4) The canon renames
+    # the research artifacts: `research_robustness.ipynb` ->
+    # `QCProjet-01-Research-Robustness-Python.ipynb`, `research_archive.ipynb`
+    # -> `QCPartner-01-Research-Archive-Python.ipynb`,
+    # `quantbook_composite_research.ipynb` ->
+    # `QCProjet-01-Quantbook-Composite-Research-Python.ipynb`. The canonical
+    # stem no longer carries the `research`/`quantbook` TOKEN the patterns
+    # above anchor on ("Research" is now mid-stem), so those artifacts would
+    # silently re-enter the pedagogical corpus and inflate the denominator --
+    # measured before this pattern: 8 notebooks flipped from out-of-corpus to
+    # standard. The canon family is matched explicitly, and ONLY for the
+    # artifacts that were out-of-corpus before the rename; `deep_research_
+    # optimization` and `qc_top4_oos_extension` were already IN and stay IN
+    # (behaviour preserved, not corrected).
+    r"|^qc(?:partner|projet)-\d+-(?:research-archive|research-robustness|quantbook-composite-research)-python(?:_en)?$"
     r"|repro$",
     re.IGNORECASE,
 )
@@ -448,6 +464,34 @@ STUB_PATTERNS = [
         r"^\s*(?:#|//|--)\s*\(?[ \t]*(?:a compl[eé]ter|to complete)\b",
         re.IGNORECASE | re.MULTILINE,
     ),
+    # Rust display stub: ``println!("Exercice N a completer");``. Rust's
+    # ``println!`` macro (the ``!`` suffix) is matched by neither the Python
+    # ``print(`` pattern nor the C#/.NET ``Console.WriteLine``/``display``
+    # pattern, so a Rust exercise skeleton whose only stub marker is the print
+    # was under-counted. Measured (2026-12-20, #33091): GameTheory-04j-
+    # Rationalisabilite-Rust rendered 0 exercises for its 3 ``### Exercice N``
+    # headers. Mirrors the Python ``print`` tail form (not the C# display
+    # alternation): ``println!`` is general-purpose -- a worked solution may
+    # print ``"Exercice resolu"`` or restate the exercise -- so the
+    # ``a completer`` tail is REQUIRED to keep a solution out of the stub
+    # count. A tail-less Rust skeleton is still caught by the ``{ None }``
+    # body pattern below.
+    re.compile(
+        r'println!\(["\']Exercice[s]?\s*\d*\s*[aà][ \t]+compl[eé]ter', re.IGNORECASE
+    ),
+    # Rust empty-return stub: ``fn nom() -> Option<T> { None }``. The whole
+    # function body is ``None`` -- the idiomatic Rust "not implemented" that
+    # avoids the C.1-forbidden ``todo!()``/``unimplemented!()``. Neither the
+    # ``<name> = None`` assignment pattern (Rust binds with ``let``, and the
+    # binding is not a bare assignment) nor ``return None`` (no ``return``
+    # keyword -- ``None`` is the body expression) matches it. Measured
+    # (2026-12-20, #33091): GameTheory-04j-Rust ``fn exercice_1_idscds_512()
+    # -> Option<Vec<String>> { None }``. The discriminator is the ``{ None }``
+    # body (the first ``{`` after ``->``, closing right after ``None``): a
+    # worked solution computes a real body, never ``{ None }``, and a
+    # ``match``/``if`` arm carries ``None =>``/``{ None }`` inside a larger
+    # body, not as the whole function body.
+    re.compile(r"->\s*[^{]*\{\s*None\s*\}"),
 ]
 
 # Standalone empty-typed returns -- `return []`, `return {}`, `return ()`,

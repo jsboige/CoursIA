@@ -56,7 +56,7 @@ Scripts for building multi-asset datasets.
 |--------|-------|--------|--------|
 | `stitch_crypto.py` | Bitstamp + Binance + yfinance | BTC/USD 1h continuous (2013-2024) | Done (~101K rows) |
 | `build_panier_anti_bias.py` | yfinance (26 symbols) | Multi-asset panier CSVs | Done (26/26 OK) |
-| `dezip_forex.py` | FXCM/Oanda zip archives | Forex bid/ask OHLCV | Done (16 files) |
+| `dezip_forex.py` | FXCM/Oanda zip archives | Forex bid/ask OHLCV | Done (all archives) |
 
 Data locations:
 - `datasets/yfinance/SPY_2015-01-01_2026-05-01.csv` — SPY daily baseline
@@ -93,7 +93,7 @@ Cross-asset walk-forward baselines on 7 assets (SPY, BTC-USD, GLD, TLT, EFA, EEM
 - SPY confirmed pathological (-6.08pp vs majority)
 - MTGNN only model beating SPY baseline (+0.05pp)
 
-**Status (2026-06-23)**: CLOSED NEGATIVE — direction-ML exhausted (0 BEATS POST-FIX). The crypto panier (Stage 3a) + GNN confirmed the signal limitation; the surviving edge is vol-forecasting (M12/M15). The former "Next" (cross-asset direction features) is a documented dead end — do NOT re-attempt.
+**Status (2026-06-23)**: CLOSED NEGATIVE — no direction model to keep (0 BEATS POST-FIX). **Précision du 2026-12-22** : le panier RF / XGBoost, rejoué sur cinq fenêtres, donne lui aussi 0 BEATS sur les 52 couples actif × modèle. Seule exception, au niveau du groupe : sur les quatre cryptos réunies, RF gagne 2,7 points d'exactitude sur la classe majoritaire, mais une règle de retournement d'un jour, sans apprentissage, fait aussi bien ([REGISTRY.md](REGISTRY.md), section « Stage -1 »). The crypto panier (Stage 3a) + GNN confirmed the signal limitation; the surviving edge is vol-forecasting (M12/M15). The former "Next" (cross-asset direction features) is a documented dead end — do NOT re-attempt.
 
 ### Stage 3a: Crypto Panier Anti-Bias (DONE — NEGATIVE)
 
@@ -254,7 +254,7 @@ Deploy to QuantConnect paper trading.
 See [REGISTRY.md](REGISTRY.md) for complete checkpoint catalog.
 
 Current: 70 checkpoints (20 legacy SPY-only ARCHIVED 2026-06-12 + 50 panier baselines). The POST-FIX verdict (0 BEATS/14 FAILS) + anti-bias audit make the 20 legacy obsolete as baselines.
-Target MET + CLOSED: the panier verdict (18 BEATS crypto-selective / 32 FAIL) is consolidated in REGISTRY.md; production candidates are the 4 KEEPERS (M12/M15/S3/S4) + L4 DT, NOT new direction checkpoints.
+Target MET + CLOSED: the panier verdict (0 BEATS, 1 PERD, 51 INDÉCIS sur les 52 couples actif × modèle, rejoué le 2026-12-22) is consolidated in REGISTRY.md; production candidates are the 4 KEEPERS (M12/M15/S3/S4) + L4 DT, NOT new direction checkpoints.
 
 ---
 

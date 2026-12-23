@@ -9,8 +9,8 @@
       "id": "reproduire-un-mecanisme",
       "description": "Reconstruire de zero le coeur d'un mecanisme publie, avant de le croire : embeddings et tokenisation recodees from-scratch, mecanique d'inference (KV-cache) instrumentee a la main, metriques d'evaluation (BLEU/ROUGE, juge LLM) reimplementees puis confrontees a leur comportement reel. C'est le geste de reproductibilite qui ouvre tout travail de recherche : mesurer l'ecart entre ce que dit le papier et ce que fait le code.",
       "notebooks": [
-        "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb",
-        "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
+        "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
         "GenAI/Texte/10b_Inference_Mechanics.ipynb",
         "GenAI/Texte/22_Evaluating_Generated_Text.ipynb"
       ]
@@ -43,8 +43,8 @@
       "id": "valider-une-experience",
       "description": "La methodologie qui decide si un resultat tient : biais-variance et validation croisee, calibration des probabilites predites, analyse d'erreurs par slice, optimisation d'hyperparametres sans fuite de test, explicabilite SHAP/LIME avec ses contrefactuels. Le socle partage avec le parcours ML Engineer, lu ici par le chercheur : une experience non validee n'est pas un resultat.",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb"
@@ -99,10 +99,10 @@
       "description": "Reimplementer PPO, SAC et GRPO depuis zero, puis les bandits manchots. Le detour de reproduction algorithmique : quand l'objectif n'est pas d'utiliser l'algorithme mais de verifier qu'on comprend chaque terme de sa mise a jour.",
       "branch": "valider-une-experience",
       "notebooks": [
-        "RL/RL-06c-PPO-Depuis-Zero-Python.ipynb",
-        "RL/RL-06d-SAC-Depuis-Zero-Python.ipynb",
-        "RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
-        "RL/RL-04-Bandits-Manchots-Python.ipynb"
+        "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+        "ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb",
+        "ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
+        "ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb"
       ]
     },
     {

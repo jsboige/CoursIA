@@ -225,7 +225,7 @@ def test_sous_le_plafond_graphql_aucun_appel_rest(monkeypatch):
 # REEL du hub (05), meme principe que la note T2-01 du DIR_MAP de l'organe.
 SUB_WS = "05-Wavelet-Scattering"
 NB_WS = "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"
-NB_VISION = "04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb"
+NB_VISION = "04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb"
 
 
 def _fake_git(files_old=(), files_new=()):

@@ -154,11 +154,11 @@ def test_every_produced_trace_is_oracle_accepted(name):
 
 
 def _unsolved_by_inference() -> InferenceSolver:
-    for p in _load("Sudoku_gen_moyen.txt"):
-        s = InferenceSolver(p)
-        if not s.solve().solved:
-            return s
-    pytest.skip("aucune grille moyenne non resolue par inference pure")
+    # Grille a solution unique, encore bloquee apres les 30 regles.
+    puzzle = "1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3.."
+    solver = InferenceSolver(puzzle)
+    assert solver.solve().stalled, "choisir un nouveau temoin si la frontiere progresse"
+    return solver
 
 
 def test_negative_witness_bad_elimination_rejected():
@@ -210,7 +210,9 @@ def test_no_backtracking_unsolved_is_stalled():
 
 
 def test_coverage_rows_keep_solved_and_unsolved():
-    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"))
+    # Figer la frontiere historique des 29 regles : la nouvelle regle resout
+    # maintenant toutes les grilles moyennes, sans invalider ce temoin.
+    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"), rules=InferenceSolver.RULE_ORDER[:-1])
     assert len(rows) == 10
     # temoins des deux classes conserves
     solved = [r for r in rows if r.solved_by_inference]
@@ -2150,12 +2152,13 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
 
 
 def _stalled_trace() -> Trace:
-    """Trace terminale ``stalled`` sur une grille moyenne (solveur neuf)."""
-    for puzzle in _load("Sudoku_gen_moyen.txt"):
-        trace = InferenceSolver(puzzle).solve()
-        if trace.stalled and not trace.solved:
-            return trace
-    pytest.skip("aucune grille moyenne non resolue par inference pure")
+    """Trace terminale ``stalled`` sur une grille du corpus (solveur neuf)."""
+    for corpus in ("Sudoku_gen_moyen.txt", "Sudoku_gen_difficile.txt", "Sudoku_hardest.txt"):
+        for puzzle in _load(corpus):
+            trace = InferenceSolver(puzzle).solve()
+            if trace.stalled and not trace.solved:
+                return trace
+    pytest.fail("aucune grille du corpus selectionne ne produit une trace bloquee")
 
 
 def _solved_document() -> dict:
@@ -2733,3 +2736,217 @@ def test_lot11_pilot_grids_oracle_and_coverage() -> None:
     hard = measure_coverage(_load("Sudoku_gen_difficile.txt"))
     assert sum(row.solved_by_inference for row in hard) >= 9, (
         "couverture difficile : >= 9/10 (garde du lot 6 preservee)")
+
+
+def _bug_witness_state() -> InferenceSolver:
+    """Grille generee sous unicite : etat avant le 39e pas historique."""
+    puzzle = "058060200000021000030070500941000000000002000500010609600300000010000807400000030"
+    solver = InferenceSolver(puzzle)
+    assert len(solver.solve(max_steps=38).steps) == 38
+    return solver
+
+
+def test_bug_plus_one_generated_unique_witness() -> None:
+    solver = _bug_witness_state()
+    step = solver._bug_plus_one()
+    assert step is not None
+    assert step.placements == [(6, 8, 2)]
+    trace = InferenceSolver(solver.puzzle).solve(max_steps=38)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_bug_plus_one_rejects_two_triples_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col].add(next(v for v in range(1, 10)
+                                   if v not in solver.cands[row][col]))
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_bug_plus_one_rejects_wrong_unit_counts_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col] = {8, 9} if solver.cands[row][col] != {8, 9} else {1, 2}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_real_stalled_witness() -> None:
+    """Temoin multi-chiffres : les 29 regles anterieures sont bloquees."""
+    import copy
+
+    puzzle = "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64..."
+    solver = InferenceSolver(puzzle)
+    trace = solver.solve(rules=solver.RULE_ORDER[:-1])
+    assert len(trace.steps) == 31 and trace.stalled
+    expected_grid, expected_cands = copy.deepcopy((solver.grid, solver.cands))
+    expected_cands[3][7].remove(8)
+    step = solver._xor_coloring()
+    assert step is not None
+    assert step.eliminations == [(3, 7, 8)]
+    assert (solver.grid, solver.cands) == (expected_grid, expected_cands)
+    # L'oracle controle les valeurs, pas la fidelite de la derivation ;
+    # les 29 regles precedentes incluent des deductions par unicite.
+    step.index = len(trace.steps)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_xor_coloring_no_links_does_not_mutate() -> None:
+    import copy
+
+    solver = InferenceSolver("." * 81)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._xor_coloring() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_single_link_has_no_target() -> None:
+    import copy
+
+    solver = InferenceSolver("." * 81)
+    solver.cands = [[set() for _ in range(9)] for _ in range(9)]
+    solver.cands[0][0] = {1, 2}
+    before = copy.deepcopy(solver.cands)
+    assert solver._xor_coloring() is None
+    assert solver.cands == before
+
+
+@pytest.mark.parametrize("rule", [
+    "naked_single", "hidden_single", "naked_pair", "naked_quad",
+    "hidden_triple", "hidden_quad", "pointing_pair", "jellyfish",
+    "finned_swordfish",
+])
+def test_full_candidates_do_not_trigger_rule(rule: str) -> None:
+    solver = _blank_solver()
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert getattr(solver, "_" + rule)() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_single_isolated_placement() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0] = {5}
+    step = solver._naked_single()
+    assert step is not None and step.rule == "naked_single"
+    assert step.placements == [(0, 0, 5)]
+    assert solver.grid[0][0] == 5
+    assert 5 not in solver.cands[0][1]
+    assert 5 in solver.cands[4][4]
+
+
+def test_hidden_single_isolated_placement() -> None:
+    solver = _blank_solver()
+    for col in range(1, 9):
+        solver.cands[0][col].discard(5)
+    step = solver._hidden_single()
+    assert step is not None and step.rule == "hidden_single"
+    assert step.placements == [(0, 0, 5)]
+    assert solver.grid[0][0] == 5
+    assert 5 not in solver.cands[1][0]
+
+
+def test_naked_single_rejects_two_candidates() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0] = {5, 6}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_single() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_hidden_single_rejects_two_positions() -> None:
+    solver = _blank_solver()
+    for col in range(2, 9):
+        solver.cands[0][col].discard(5)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._hidden_single() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_pair_rejects_different_pairs() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0], solver.cands[0][1] = {1, 2}, {1, 3}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_pair() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_quad_rejects_five_value_union() -> None:
+    solver = _blank_solver()
+    for col, values in ((0, {1, 2, 3, 4}), (1, {1, 2}),
+                        (2, {3, 4}), (3, {2, 5}), (5, {4, 9})):
+        solver.cands[0][col] = values
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_quad() is None
+    assert (solver.grid, solver.cands) == before
+
+
+@pytest.mark.parametrize(("rule", "digits"), [
+    ("hidden_triple", (7, 8, 9)),
+    ("hidden_quad", (6, 7, 8, 9)),
+])
+def test_hidden_tuple_rejects_an_extra_position(
+    rule: str, digits: tuple[int, ...],
+) -> None:
+    solver = _blank_solver()
+    for col in range(9):
+        solver.cands[0][col].difference_update(digits)
+    for col in range(len(digits) + 1):
+        solver.cands[0][col].update(digits)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert getattr(solver, "_" + rule)() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_pointing_pair_rejects_non_aligned_candidates() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (1, 1), (0, 4)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._pointing_pair() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_jellyfish_rejects_five_cover_columns() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 1), (0, 3), (2, 3), (2, 5), (4, 5),
+                            (4, 7), (6, 1), (6, 8), (1, 1)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._jellyfish() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_finned_swordfish_rejects_unfinned_fish() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 1), (0, 2), (0, 3), (4, 1), (4, 2),
+                            (4, 3), (8, 1), (8, 2), (8, 3), (1, 3), (2, 3)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._finned_swordfish() is None
+    assert (solver.grid, solver.cands) == before
+    ordinary = solver._swordfish()
+    assert ordinary is not None and ordinary.rule == "swordfish"
+    assert (1, 3, 5) in ordinary.eliminations
+
+
+@pytest.mark.parametrize(("placements", "eliminations"), [
+    ([(0, 1, 3)], []),
+    ([], [(0, 1, 4)]),
+    ([], [(0, 0, 0)]),
+    ([], [(0, 0, 10)]),
+])
+def test_oracle_checks_solution_compatibility_not_replay(
+    placements: list[tuple[int, int, int]],
+    eliminations: list[tuple[int, int, int]],
+) -> None:
+    puzzle = "034678912672195348198342567859761423426853791713924856961537284287419635345286179"
+    step = Step(0, "test", "", placements=placements, eliminations=eliminations)
+    assert verify_trace(Trace(puzzle, steps=[step])).accepted

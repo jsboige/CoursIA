@@ -15,11 +15,12 @@ Le parcours ne demande aucune connaissance préalable de géométrie algébrique
 suppose une familiarité avec Lean 4 et Mathlib et les notions de base de la théorie des
 catégories (objet, morphisme, foncteur, transformation naturelle) ; GROTH-07 (Python),
 seulement l'algèbre linéaire sur le corps à deux éléments et la notion d'anneau commutatif.
-Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 dans WSL) et supposent
+Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 ; sous Windows, dans WSL) et supposent
 leur lac déjà construit ; GROTH-02 et GROTH-03 (Python), sous noyau Python 3, lisent les sources du
-lac sur le disque et en exécutent les extraits par `subprocess` sous WSL. Le jumeau C# de
-GROTH-03, sous noyau `.net-csharp`, fait les deux mêmes choses **depuis .NET** : lecture des
-sources par `File.ReadAllText`, compilation des extraits par `Process.Start` vers WSL, et
+lac sur le disque et en exécutent les extraits par `subprocess`, directement sous Linux et macOS,
+par WSL sous Windows. Le jumeau C# de GROTH-03, sous noyau `.net-csharp`, fait les deux mêmes
+choses **depuis .NET** : lecture des sources par `File.ReadAllText`, compilation des extraits par
+`Process.Start` (direct ou par WSL, selon le système), et
 recoupement du compte des `sorry` avec l'organe canonique du dépôt. Une entrée sans
 prérequis existe : [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
 
@@ -89,6 +90,7 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [jumeau C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 09 | [Sites et topologies : du tag Stacks à la déclaration du lac](GROTH-09-Sites-Topologies-Python.ipynb) | Lire un préfaisceau, un site et un faisceau dans le chapitre 7 du Stacks Project ; calculer sur un site fini les cribles, l'image inverse et les trois axiomes d'une topologie de Grothendieck, avec un témoin d'échec ; former `H⁰` d'un préfaisceau et distinguer un faisceau du préfaisceau constant homonyme ; comparer deux couvertures raffinées ; construire le faisceau associé `F⁺` et vérifier que c'en est un ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, théorie des catégories élémentaire | [GROTH-08](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) |
 | 10 | [Tiges, faisceaux constants, gratte-ciel : du tag Stacks à la déclaration du lac](GROTH-10-SheavesOnSpaces-Python.ipynb) | Lire les tags du chapitre 6 du Stacks Project et calculer sur un espace fini à trois points la condition de faisceau, les tiges et la séparation ; distinguer l'échec d'existence du préfaisceau constant de l'échec d'unicité du préfaisceau fantôme ; vérifier la dichotomie des tiges du gratte-ciel sur la clôture de son point d'attache ; appliquer la faisceautisation au préfaisceau constant ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, topologie élémentaire | [GROTH-09](GROTH-09-Sites-Topologies-Python.ipynb) |
+| 11 | [Métamathématique empirique : le graphe de dépendances de nos propres lacs](GROTH-11-Metamathematique-Empirique-Python.ipynb) | Mesurer sur les trois lacs de la série le graphe de dépendances des modules — nœuds, arêtes d'import, profondeurs, composantes connexes, frontière Mathlib — puis lire la chaîne la plus longue, de la cohomologie des faisceaux au foncteur de Godement ; dire ce que la mesure ne dit pas : le graphe des modules est une sur-approximation des dépendances possibles entre modules, par accessibilité | Master ; Python seul, aucun paquet | [GROTH-10](GROTH-10-SheavesOnSpaces-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -175,6 +177,17 @@ qui ont les mêmes germes, le gratte-ciel en `a` vérifie la dichotomie `009B` s
 par section. Le pont lit les déclarations du lac `grothendieck_lean` sur le disque à
 l'exécution ; ce que le carnet ne démontre pas est écrit dans le carnet.
 
+**De la cascade au graphe.** GROTH-11 ne lit plus un texte : il mesure le lac. L'organe
+`scripts/lean/lemma_dependency_graph.py` donne le graphe des modules des trois lacs de la
+série — `grothendieck_lean` (le plus vaste, profondeur maximale 8),
+`formal_groups_lean` (profondeur 2) et `gkdim_lean` (profondeur 1) —
+et la frontière que chaque lac partage avec Mathlib. La chaîne la plus longue du premier lac
+descend de la cohomologie des faisceaux au foncteur de Godement, en neuf modules. Ce que la
+mesure ne dit pas est écrit dans le carnet : un module n'est pas un théorème, et le graphe
+des modules est une **sur-approximation** des dépendances possibles entre modules — par
+accessibilité, deux modules peuvent se trouver liés sans qu'aucune citation ne soit visible
+au niveau des fichiers. Ce n'est pas une borne sur le graphe nu des théorèmes.
+
 ## Installation — pratique, tous niveaux
 
 Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
@@ -183,10 +196,11 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 | Usage | Dépendances |
 |---|---|
 | GROTH-05b, GROTH-07 (Python), GROTH-08, GROTH-09 et GROTH-10 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 et GROTH-10 lisent en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signalent quand elle ne l'est pas |
+| GROTH-11 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. Le carnet appelle l'organe `scripts/lean/lemma_dependency_graph.py` sur les trois lacs de la série ; il lit les copies archivées des trois sources citées quand le gisement partagé est monté, et le signale quand il ne l'est pas |
 | GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-07b (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; les trois figures sont dessinées en SVG par le carnet lui-même |
-| GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
-| GROTH-03 (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; WSL avec `lean` pour la compilation des extraits ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque |
+| GROTH-02 et GROTH-03 | Python 3 ; `lean` et l'environnement Lake du projet (sous Windows, dans WSL) ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé là où `lean` est installé |
+| GROTH-03 (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; `lean` pour la compilation des extraits (sous Windows, dans WSL) ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque |
 | GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
 | GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |
 | GROTH-06 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`formal_groups_lean`](formal_groups_lean/README.md) construit |
@@ -221,6 +235,18 @@ le théorème du trou, et la bibliothèque de Lean ne sait pas encore définir l
 Gelfand–Kirillov elle-même. GROTH-05b, section « Ce que ce carnet calcule, ce qu'il ne
 calcule pas », et GROTH-07, section « La frontière de ce que sait faire Lean », nomment
 cette limite.
+
+### Mesurer la structure de dépendance de nos propres lacs
+
+La métamathématique empirique — « la structure de dépendance des théorèmes » — se mesure
+sur un lac Lean comme sur les *Éléments* d'Euclide. GROTH-11 fait cette mesure sur les
+trois lacs de la série, avec l'organe `scripts/lean/lemma_dependency_graph.py` : nœuds,
+arêtes d'import internes, profondeurs, composantes connexes, frontière externe. La
+frontière est Mathlib, citée 370 fois par le lac `grothendieck_lean` ; la chaîne la plus
+longue descend de la cohomologie des faisceaux au foncteur de Godement. La limite est
+assumée et écrite dans le carnet : le graphe des modules est une sur-approximation des
+dépendances possibles entre modules (par accessibilité), et le raffinement par théorème
+n'est pas fait.
 
 ### Deux repères de provenance Stacks
 

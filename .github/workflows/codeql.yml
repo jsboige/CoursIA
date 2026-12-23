@@ -129,6 +129,12 @@ jobs:
       contents: read
       actions: read          # requis par l'analyse du langage `actions`
       security-events: write # requis par l'upload SARIF
+    outputs:
+      # `oui` si une jambe au moins a publie un SARIF a rejouer. Une jambe qui
+      # rend vide n'efface pas la valeur d'une autre : c'est le mecanisme
+      # documente des sorties d'une matrice. QUELLE langue rejouer se lit
+      # toujours a l'artefact, qui porte son nom.
+      reprise: ${{ steps.artefact.outcome == 'success' && 'oui' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -190,11 +196,10 @@ jobs:
       # Lecture du reset annonce, decidee par un organe teste
       # (`scripts/ci/wait_quota_reset.py`) et non par un `sleep` en dur : il
       # distingue un quota reellement epuise d'un echec qui n'est pas un quota.
-      # `--dry-run` depuis le 05/12 : la reprise ne peut pas jouer dans ce job
-      # (cf. le bloc qui suit), donc attendre jusqu'a 900 s ne ferait que
-      # retarder le rouge sans rien televerser. L'organe mesure quand meme le
-      # reset et rend `retente=0|1` ; le verdict s'en sert pour dire quand
-      # rejouer.
+      # `--dry-run` ici : cette jambe n'attend PAS, elle ne fait que MESURER
+      # le reset pour nommer l'heure de reprise dans son verdict. L'attente
+      # qui precede la rejoue est dans la jambe `upload-reprise`, ou elle
+      # precede un vrai televersement.
       - name: Wait for the announced quota reset if the upload failed
         id: attente
         if: steps.upload.outcome == 'failure'
@@ -221,22 +226,54 @@ jobs:
       # elle echoue : la reprise en seconde etape est structurellement morte,
       # elle ne pouvait que rougir un televersement deja rouge.
       #
-      # Deux sorties examinees : une `category` distincte pour la reprise est
-      # refusee (deux jeux d'alertes pour la meme tete) ; un job separe rend le
-      # rejeu possible mais exige de passer le SARIF par un artefact ET des
-      # sorties de job par langue -- suite de #30383, hors de cette tranche.
-      # D'ici la, le verdict nomme le rejeu de la jambe, qui fonctionne.
+      # La reprise vit donc dans UN AUTRE JOB (`upload-reprise`), ou le
+      # creneau `(tool, category)` est libre. Le SARIF passe par un ARTEFACT :
+      # une matrice ne compose pas ses sorties (`needs.<job>.outputs.X` rend
+      # la sortie de la DERNIERE jambe), donc l'etat par langue ne peut pas
+      # voyager par les sorties de job -- il voyage par l'artefact, dont le
+      # nom porte la langue.
+      #
+      # L'artefact n'est publie QUE si le televersement a echoue : sa
+      # PRESENCE est le marqueur « il y a quelque chose a rejouer ». Il n'est
+      # donc pas produit sur les PRs ou tout va bien.
+
+      # Copie du SARIF dans un repertoire dedie : le marqueur de l'etat et le
+      # SARIF ne se melangent pas, et `upload-sarif` recoit un repertoire qui
+      # ne contient QUE des `.sarif`.
+      - name: Prepare the reprise payload
+        if: steps.upload.outcome == 'failure'
+        shell: bash
+        run: |
+          mkdir -p "${{ runner.temp }}/reprise/sarif"
+          cp -r "${{ runner.temp }}/sarif-results/." "${{ runner.temp }}/reprise/sarif/"
+
+      - name: Publish the reprise payload
+        id: artefact
+        if: steps.upload.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sarif-reprise-${{ matrix.language }}
+          path: ${{ runner.temp }}/reprise
+          retention-days: 1
+          if-no-files-found: error
 
       # Verdict publie, repris de la jambe CodeQL de slow-lane.yml (#12856
       # tranche 2) que ce fichier remplace : un run muet se lit comme un run
-      # vert. Il rend le rouge LUI-MEME (`exit 1`) : le televersement porte
-      # `continue-on-error`, donc sans cela un SARIF jamais televerse laisserait
-      # la jambe verte -- exactement le faux vert que #30383 existe pour fermer.
+      # vert.
+      #
+      # Le ROUGE du televersement non reussi **change de job** : il vit
+      # dans `upload-reprise`. S'il restait ici, cette jambe rouge
+      # empecherait la reprise de tourner (un `needs` rouge saute le job
+      # dependant) et le rouge subsisterait meme apres une reprise reussie.
+      # Cette jambe ne reste rouge que si la reprise est IMPOSSIBLE
+      # (l'artefact n'a pas pu etre publie) : la, il n'y a rien a rejouer.
       - name: Publish verdict
         if: always()
         env:
           ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
           UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          ARTEFACT_OUTCOME: ${{ steps.artefact.outcome }}
           RETENTE: ${{ steps.attente.outputs.retente }}
           RESET: ${{ steps.attente.outputs.reset }}
           LANGUAGE: ${{ matrix.language }}
@@ -249,11 +286,106 @@ jobs:
             echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Analyse ${LANGUAGE} terminee, resultats televerses."
             exit 0
           fi
-          # Rouge actionnable : la commande qui rejoue la jambe, jamais un
+          if [ "${ARTEFACT_OUTCOME}" = "success" ]; then
+            echo "::warning title=CodeQL (${LANGUAGE}) (reprise)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ; la reprise est confi${E}e a la jambe dediee -- quota revenu ou reset proche (retente=${RETENTE}, reset annonce=${RESET:-non annonce})."
+            exit 0
+          fi
+          # Reprise impossible : rien n'a pu etre transporte. Rouge
+          # actionnable : la commande qui rejoue la jambe, jamais un
           # « reessayez plus tard » sans heure.
           if [ "${RETENTE}" = "1" ]; then
-            echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ; le quota est revenu ou son reset est proche -- rejouer la jambe : gh run rerun <run_id> --job <job_id> (ids dans l'URL du run)."
+            echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ET reprise impossible (artefact=${ARTEFACT_OUTCOME}) ; le quota est revenu ou son reset est proche -- rejouer la jambe : gh run rerun <run_id> --job <job_id> (ids dans l'URL du run)."
           else
-            echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ; reset annonce non atteignable dans la borne (${RESET:-non annonce}) -- rejouer la jambe apres cette heure : gh run rerun <run_id> --job <job_id>."
+            echo "::error title=CodeQL (${LANGUAGE}) (rouge)::Analyse ${LANGUAGE} terminee mais SARIF NON televerse (televersement=${UPLOAD_OUTCOME}) ET reprise impossible (artefact=${ARTEFACT_OUTCOME}) ; reset annonce non atteignable dans la borne (${RESET:-non annonce}) -- rejouer la jambe apres cette heure : gh run rerun <run_id> --job <job_id>."
           fi
+          exit 1
+
+  # Reprise du televersement, dans un job DISTINCT. Le creneau
+  # `(tool, category)` de `upload-sarif` est par job : ici il est libre, meme
+  # si la tentative de la jambe `analyze` a echoue. L'artefact
+  # `sarif-reprise-<langue>` porte le SARIF a rejouer ; son absence signifie
+  # « rien a rejouer » (le televersement de l'analyse a reussi).
+  #
+  # Quand toutes les analyses ont televerse, ce job est SAUTE. Il ne durait que
+  # 3 a 4 s, mais il attendait sa place hebergee comme les autres, et `PR gate`
+  # l'attendait : 61, 54 et 57 min mesurees le 2026-12-22 (runs 50941172217 et
+  # 50941046050), pour repondre « rien a rejouer » (#25510).
+  #
+  # Repli large, voulu : si une seule jambe d'analyse casse, la reprise tourne
+  # pour TOUTES les langues, comme avant. `PR gate` est alors deja rouge :
+  # l'attente ne retarde aucune fusion, et aucun SARIF publie n'est oublie.
+  upload-reprise:
+    name: Reprise du televersement (${{ matrix.language }})
+    needs: [changes, analyze]
+    # `always()` : la jambe tourne meme si `analyze` a echoue -- c'est
+    # precisement le cas qu'elle vient reprendre. La matrice exige en
+    # revanche que `changes` ait reussi.
+    if: ${{ always() && needs.changes.result == 'success' && (needs.analyze.outputs.reprise == 'oui' || needs.analyze.result != 'success') }}
+    runs-on: ubuntu-latest
+    # L'attente du reset peut atteindre la borne (900 s) plus sa marge (5 s),
+    # et le rejeu du SARIF prend quelques minutes : le plafond du job doit
+    # survival a l'attente, sinon il tue la jambe au moment ou elle attend.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # la reprise televerse le SARIF
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.languages) }}
+    steps:
+      # Pas de `checkout` ici : il n'est necessaire qu'a l'attente du reset
+      # (l'organe est un script du depot). Le cas courant -- rien a rejouer --
+      # ne paie donc qu'un download.
+      - name: Download the reprise payload
+        id: artefact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: sarif-reprise-${{ matrix.language }}
+          path: ${{ runner.temp }}/reprise
+
+      - name: Checkout
+        if: steps.artefact.outcome == 'success'
+        uses: actions/checkout@v4
+
+      # L'attente du reset appartient a l'organe teste, pas a un `sleep` en
+      # dur : il distingue un quota reellement epuise d'un echec qui n'est pas
+      # un quota, et la borne d'attente est lisible dans le YAML.
+      - name: Wait for the announced quota reset before the replay
+        if: steps.artefact.outcome == 'success'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/wait_quota_reset.py --cap-seconds 900
+
+      # UNE invocation de `upload-sarif` dans CE job : le creneau
+      # `(tool, category)` est libre ici. Meme `category` que la tentative 1
+      # (`/language:<L>`) : c'est le meme jeu d'alertes de tete a mettre a
+      # jour, pas un second.
+      - name: Upload the SARIF (replay)
+        id: upload
+        if: steps.artefact.outcome == 'success'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/reprise/sarif
+          category: "/language:${{ matrix.language }}"
+          wait-for-processing: true
+
+      - name: Publish verdict
+        if: always()
+        env:
+          ARTEFACT_OUTCOME: ${{ steps.artefact.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          if [ "${ARTEFACT_OUTCOME}" != "success" ]; then
+            echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Aucun SARIF a rejouer : le televersement de la jambe d'analyse a reussi (ou la reprise n'a pas pu etre transportee -- la jambe d'analyse porte alors le verdict)."
+            exit 0
+          fi
+          if [ "${UPLOAD_OUTCOME}" = "success" ]; then
+            echo "::notice title=CodeQL (${LANGUAGE}) (PASS)::Analyse ${LANGUAGE} terminee, resultats televerses par la jambe de reprise."
+            exit 0
+          fi
+          echo "::error title=CodeQL (${LANGUAGE}) (rouge)::SARIF NON televerse, meme apres reprise (televersement=${UPLOAD_OUTCOME}) -- rejouer la jambe de reprise : gh run rerun <run_id> --job <job_id> (ids dans l'URL du run)."
           exit 1
