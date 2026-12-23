@@ -277,7 +277,13 @@ jobs:
     # les deux suites plus bas sont SAUTES sur les PRs. Ils tournent pour un lot
     # de PRs, sur une branche `lot/*` poussee par `scripts/ci/lot_reel.py`, et
     # `merge_ready` attend le verdict du lot. Retour arriere : la variable.
-    runs-on: ${{ (github.event_name == 'push') && fromJSON('["self-hosted","coursia-main","coursia-linux"]') || (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_HEAVY_PERSISTENT == 'true') && fromJSON('["self-hosted","coursia-persistent","coursia-linux"]') || fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') }}
+    # Le lot prend aussi le slot reserve (`coursia-main`), par
+    # `workflow_dispatch` sur une branche `lot/*` du depot : un lot porte
+    # `main` + les PRs approuvees, il n'y en a qu'un a la fois, et une branche
+    # `lot/*` appartient au depot. La raison est la disponibilite (ne pas
+    # attendre la file des PRs), pas le secret. Un `workflow_dispatch` sur une
+    # autre branche garde le pool PR.
+    runs-on: ${{ (github.event_name == 'push') && fromJSON('["self-hosted","coursia-main","coursia-linux"]') || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/lot/')) && fromJSON('["self-hosted","coursia-main","coursia-linux"]') || (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_HEAVY_PERSISTENT == 'true') && fromJSON('["self-hosted","coursia-persistent","coursia-linux"]') || fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') }}
     if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && (github.event_name != 'pull_request' || vars.CI_HEAVY_IN_LOT != 'true')
     # Plafond 20 -> 30 (#15853) -> 40 (2026-11-12). Grandeur mesuree : le
     # mur du JOB (started_at -> completed_at du job nomme exactement

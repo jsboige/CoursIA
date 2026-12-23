@@ -96,6 +96,18 @@ MAIN_RUNNER_LABELS = {
 # a literal, not a pattern -- `github.event_name` distinguishes pull_request
 # from push, and a push carries only repository-owned refs.
 MAIN_PUSH_GUARD = "github.event_name == 'push'"
+# Garde enumeree du LOT de PRs (#25510) : la suite lourde d'un lot tourne sur
+# une branche `lot/*` du depot, lancee par `workflow_dispatch` depuis
+# `scripts/ci/lot_reel.py`. Un lot porte `main` + les PRs approuvees, il n'y
+# en a qu'un a la fois, et une branche `lot/*` appartient au depot. Il a donc
+# droit au jeu reserve pour la meme raison que `main` : la disponibilite (ne
+# pas attendre la file des PRs), pas le secret.
+LOT_MAIN_GUARD = (
+    "github.event_name == 'workflow_dispatch' "
+    "&& startsWith(github.ref, 'refs/heads/lot/')"
+)
+# Gardes enumerees qui donnent acces au jeu reserve `coursia-main`.
+MAIN_RESERVED_GUARDS = frozenset({MAIN_PUSH_GUARD, LOT_MAIN_GUARD})
 # Enumerated fallback: the PR pool. A SELF-HOSTED fallback means the PR leg
 # must keep the SAME-REPO job guard -- a fork PR must never reach a local
 # runner through the fallback leg. The organ therefore requires the job-level
@@ -240,6 +252,7 @@ HYBRID_RUNS_ON_GUARD_LABEL_SETS[HEAVY_RUNS_ON_GUARD] = (HEAVY_RUNNER_LABELS,)
 # et la garde lourde. Toute autre jambe reste hors audit -> refus.
 CHAIN_LEG_LABEL_SETS: dict[str, tuple[set[str], ...]] = {
     MAIN_PUSH_GUARD: (MAIN_RUNNER_LABELS,),
+    LOT_MAIN_GUARD: (MAIN_RUNNER_LABELS,),
     HYBRID_RUNS_ON_OVERFLOW_GUARD: (LINUX_RUNNER_LABELS,),
     HEAVY_RUNS_ON_GUARD: (HEAVY_RUNNER_LABELS,),
 }
@@ -442,8 +455,11 @@ def _split_top_level(text: str, separator: str) -> list[str] | None:
     parts.append("".join(buf))
     return parts
 
+# Le guard peut contenir UN niveau de parentheses interne (un appel de
+# fonction comme `startsWith(...)`). L'admission reste un litteral exact de
+# CHAIN_LEG_LABEL_SETS : aucune autre expression n'est reconnue.
 _CHAIN_LEG_PATTERN = re.compile(
-    r"^\s*\((?P<guard>[^()]+)\)\s*&&\s*"
+    r"^\s*\((?P<guard>(?:[^()]|\([^()]*\))+)\)\s*&&\s*"
     r"fromJSON\(\s*(?P<q>['\"])(?P<labels>.*?)(?P=q)\s*\)\s*$"
 )
 _CHAIN_FALLBACK_LABELS_PATTERN = re.compile(

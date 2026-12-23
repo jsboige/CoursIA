@@ -49,6 +49,10 @@ UNIVERSEL = (
 DEBORDEMENT = SAME + " && vars.CI_OVERFLOW_LOCAL == 'true'"
 LOURDE = SAME + " && vars.CI_HEAVY_PERSISTENT == 'true'"
 POUSSE = "github.event_name == 'push'"
+LOT = (
+    "github.event_name == 'workflow_dispatch' "
+    "&& startsWith(github.ref, 'refs/heads/lot/')"
+)
 
 #: Les jeux de labels, en JSON, tels que le workflow les ecrit.
 WAITER = '["self-hosted","coursia-waiter"]'
@@ -342,6 +346,50 @@ def test_la_chaine_a_repli_auto_heberge_est_auditee():
     assert rendu["fallback_labels"] == {
         "self-hosted", "coursia-ephemeral", "coursia-linux"}
     assert rendu["fallback_self_hosted"] is True
+
+
+def test_la_chaine_avec_la_garde_des_lots_est_auditee():
+    """La garde des lots (`workflow_dispatch` sur `lot/*`) est admise pour
+    le jeu reserve, comme la garde `push`."""
+    rendu = resolution._chain_runs_on(_chaine(
+        _jambe(POUSSE, MAIN),
+        _jambe(LOT, MAIN),
+        _jambe(DEBORDEMENT, LINUX),
+        "fromJSON('" + POOL_PR + "')"))
+    assert rendu is not None
+    assert [leg["guard"] for leg in rendu["legs"]] == [POUSSE, LOT, DEBORDEMENT]
+    assert rendu["legs"][1]["labels"] == {
+        "self-hosted", "coursia-main", "coursia-linux"}
+    assert rendu["fallback_labels"] == {
+        "self-hosted", "coursia-ephemeral", "coursia-linux"}
+
+
+def test_la_garde_des_lots_sans_le_filtre_lot_est_refusee():
+    """Meme expression sans le filtre `lot/` : refusee (litteral exact)."""
+    sans_filtre = (
+        "github.event_name == 'workflow_dispatch' "
+        "&& startsWith(github.ref, 'refs/heads/')"
+    )
+    assert resolution._chain_runs_on(_chaine(
+        _jambe(POUSSE, MAIN),
+        _jambe(sans_filtre, MAIN),
+        "fromJSON('" + POOL_PR + "')")) is None
+
+
+def test_un_workflow_dispatch_nu_est_refuse():
+    """`workflow_dispatch` seul n'est pas une garde admise."""
+    assert resolution._chain_runs_on(_chaine(
+        _jambe(POUSSE, MAIN),
+        _jambe("github.event_name == 'workflow_dispatch'", MAIN),
+        "fromJSON('" + POOL_PR + "')")) is None
+
+
+def test_le_filtre_lot_sans_workflow_dispatch_est_refuse():
+    """Le filtre `lot/*` seul n'est pas une garde admise."""
+    assert resolution._chain_runs_on(_chaine(
+        _jambe(POUSSE, MAIN),
+        _jambe("startsWith(github.ref, 'refs/heads/lot/')", MAIN),
+        "fromJSON('" + POOL_PR + "')")) is None
 
 
 def test_la_chaine_100_pour_cent_actionnee_par_un_operateur_est_signalee():
