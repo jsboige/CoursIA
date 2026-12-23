@@ -50,7 +50,7 @@ COPIES = (
           ("Mt19937", "PyRandom", "NormalDist"), "cpython", "NextUInt32", (2024,),
           ("ScaleFree", ("SamplePowerLaw", "SampleExponential", "Poisson",
                          "BranchingAvalancheSize", "BranchingAvalancheSizes"))),
-    Copie("ICTProxy", f"{_ICT}../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb",
+    Copie("ICTProxy", f"{_ICT}/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb",
           ("GenerateurPython",), "cpython", "NextUInt32", (42, 99)),
     Copie("Causalite06",
           "MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-CSharp.ipynb",

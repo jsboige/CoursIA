@@ -62,7 +62,7 @@ récupérer — avec le distinguo explicite matrice (c.728y+34) vs synthèse
 |---|---|---|---|
 | **Saillance** $s$ | Ce qui est perceptiblement présent dans l'écoulement | conceptuel, déjà nommé | socle strate 6 (Nom = saillance 0-valent) |
 | **Prégnance** $\pi$ | Ce qui donne de l'importance (charge, valence) | conceptuel, déjà nommé | socle strate 6 (Verbe = prégnance 1-4 actants) |
-| **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](ICT-10-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
+| **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), [ICT-10](ICT-10-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
 | **Workspace** $W$ | Ce qui rend des composantes disponibles à d'autres mécanismes | [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (livré Gates 22-23, dissociation documentée) | transversal |
 
 Le présent document ne reproduit pas la matrice
@@ -981,7 +981,7 @@ $h(Z)$ est une courbe du plan BP.
    *prêt à être investi* par une prégnance (stimulus saillant) qui s'y
    propagera. Un substrat n'est pas passif, il est **pré-formé** par les
    arcs lents qui l'attendent. Pont
-   [ICT-14](ICT-10-FreeEnergySurprise-Python.ipynb)
+   [ICT-10](ICT-10-FreeEnergySurprise-Python.ipynb)
    (représentation = capture d'un saillant par un champ réceptif).
 3. **Pathologie = collapsus d'attracteur.** « Une pathologie est une
    simplification : un attracteur de faible dimension prenant la place
@@ -994,7 +994,7 @@ $h(Z)$ est une courbe du plan BP.
    complet attendu et l'attracteur faible observé.
 4. **SNS = espace de contrôle quotienté.** Lire le SNC comme un
    quotient $h(Z)$ de l'espace de contrôle local fournit un cadre pour
-   [ICT-19b](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb)
+   [ICT-15b](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb)
    / [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb)
    : un **workspace** $W$ est, morphologiquement, une projection-quotient
    qui sélectionne quelles activités locales deviennent globalement
@@ -1192,7 +1192,7 @@ Affensattelpunkt chorde, métamérie, somites) est une **concaténation de
 cycles d'hystérésis** — Thom y voit un théorème de Poincaré : la scission
 d'un cycle correspond à la scission d'une singularité.
 
-**Référence :** [ICT-05b-AgencyRegeneration-Python](ICT-05b-AgencyRegeneration-Python.ipynb) (régénération Gray-Scott comme morphogenèse), [ICT-19b-EnjeuBattery-Raffinement-Python](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb) (`repair_gain` +0.82±0.27 sur S4).
+**Référence :** [ICT-05b-AgencyRegeneration-Python](ICT-05b-AgencyRegeneration-Python.ipynb) (régénération Gray-Scott comme morphogenèse), [ICT-15b-EnjeuBattery-Raffinement-Python](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb) (`repair_gain` +0.82±0.27 sur S4).
 
 ### Plan Général d'Organisation (Ch.5) — controverse Cuvier / Geoffroy
 
@@ -1366,13 +1366,13 @@ extension, pas une redite.
   — animats actantiels, mesure de la valence.
 - [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)
   — préprogrammes morphologiques du dilemme itéré.
-- [ICT-14](ICT-10-FreeEnergySurprise-Python.ipynb)
+- [ICT-10](ICT-10-FreeEnergySurprise-Python.ipynb)
   — jambe représentationnelle (surprise, free energy).
 - [ICT-17b](ICT-13b-Grokking-CompressionProgress-Python.ipynb)
   — compression progressive et dissociations.
-- [ICT-18b](ICT-14b-ReversibilityBudget-Python.ipynb)
+- [ICT-14b](ICT-14b-ReversibilityBudget-Python.ipynb)
   — triade moyen / fin / enjeu, dissociation $\sigma$ / Levin.
-- [ICT-19b](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb)
+- [ICT-15b](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb)
   — Gray-Scott S4, mesure espace de champ.
 - [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb)
   — workspace $W$ (Gates 22-23 livrés, dissociation documentée).

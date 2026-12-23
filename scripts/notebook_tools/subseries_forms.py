@@ -72,7 +72,7 @@ SUB_SERIES_FORMS: dict[str, str] = {
     "IIT/ICT-Series": FORME_B,
     "IIT/ICT-Series/lentilles": FORME_MIXTE,
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": FORME_A,
-    "IIT/ICT-Series/ICT-15-IntegratedComplexity": FORME_B,
+    "IIT/ICT-Series/ICT-11-Capstone-PhiFK": FORME_B,
 }
 
 
