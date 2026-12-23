@@ -449,7 +449,6 @@ def test_33709_exposes_vivant_et_autre_champ_restent_signales(tmp_path, monkeypa
         chemin = repo / contrat
         document = json.loads(chemin.read_text(encoding="utf-8"))
         document["contracts"][0][champ] = [ancien]
-        document["contracts"][0].pop("exposes_ancien")
         chemin.write_text(json.dumps(document), encoding="utf-8")
         _commit_all(repo, "renommage et ancien chemin dans un champ vivant")
         rc, out = _run(repo, monkeypatch)
@@ -467,7 +466,8 @@ def test_33709_yaml_de_tete_et_autre_champ_audit_restent_signales(
     ancien = _deplacer_ancien_33709(repo)
     tete = "scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition.yaml"
     (repo / tete).write_text(f"python: {ancien}\n", encoding="utf-8")
-    (repo / audit).write_text(f"note: {ancien}\n", encoding="utf-8")
+    (repo / audit).write_text(
+        f"reason: 'ancien jumeau {ancien}'\nnote: {ancien}\n", encoding="utf-8")
     _commit_all(repo, "renommage et chemins vivants dans les registres")
     rc, out = _run(repo, monkeypatch)
     assert rc == 1, out["findings"]
@@ -491,22 +491,23 @@ def test_33709_autre_fichier_reste_signale(tmp_path, monkeypatch):
     assert any(f["consumer"] == autre for f in out["findings"])
 
 
-def test_33709_sans_extraction_des_valeurs_les_deux_cas_rougissent(
+def test_33709_sans_masquage_des_valeurs_les_deux_cas_rougissent(
         tmp_path, monkeypatch):
-    """CONTROLE NEGATIF de l'instrument : en retirant la nouvelle extraction,
+    """CONTROLE NEGATIF de l'instrument : en retirant le masquage du texte,
     les deux cas historiques redeviennent des constats. Cela prouve que le
     test positif mesure bien le changement, et non une garde deja aveugle."""
     repo = tmp_path / "r33709-controle"
     repo.mkdir()
     contrat, audit = _depot_references_historiques_33709(repo)
     monkeypatch.setattr(mod.extraction_orphans_coverage,
-                        "neutralised_historical_tokens",
-                        lambda consumer, form, blob: frozenset())
+                        "strip_historical_values",
+                        lambda consumer, blob: blob)
     rc, out = _run(repo, monkeypatch)
     assert rc == 1
     assert {contrat, audit} <= {f["consumer"] for f in out["findings"]}
 
 
+def test_fixtures_figes_non_signales(tmp_path, monkeypatch):
     """Classe 2 (#29851) : les fixtures figes sous `scripts/tests/fixtures/`
     et l'organe + son test move_subtree (alignement avec move_subtree.py,
     #28764) nomment un sous-arbre source qui doit le rester : ce ne sont pas
