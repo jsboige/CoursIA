@@ -3348,19 +3348,54 @@ def test_timeout_clause_is_reachable_from_a_fetched_check(monkeypatch):
 
 @pytest.mark.parametrize("etat, retenue", [("success", False), ("failure", True)])
 def test_le_lot_vert_remplace_une_jambe_annulee(monkeypatch, etat, retenue):
-    """#25510 : le chemin reel, de la lecture au verdict."""
+    """#25510 : le chemin reel, de la lecture au verdict.
+
+    Le statut est pose par le COORDINATEUR (#33864, point 2) : c'est le seul
+    auteur cru, comme dans `lot_reel.statut_du_lot`.
+    """
     base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": etat, "id": 9,
+              "creator": {"login": "myia-ai-01"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
 
     def fake(path):
         if "/check-runs" in path or "/actions/runs" in path:
             return base(path)
-        return {"statuses": [{"context": "Lot (tests mutualises)", "state": etat, "id": 9,
-                              "created_at": "2026-09-12T15:00:00Z",
-                              "updated_at": "2026-09-12T15:00:00Z"}]}
+        if "/statuses" in path:
+            # La LISTE des statuts nomme l'auteur ; le resume `/status` ne le
+            # fait pas. C'est la surface que la porte lit pour attribuer.
+            return [statut]
+        return {"statuses": [statut]}
     monkeypatch.setattr(pr_gate, "_gh_api", fake)
     checks = pr_gate.fetch_checks("o/r", "deadbeef")
     _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
     assert any(b.startswith("Scripts Tests (CPU)") for b in bad) is retenue
+
+
+def test_le_lot_vert_pose_par_un_autre_ne_blanchit_pas_la_jambe(monkeypatch):
+    """#33864 (point 2) : le statut du lot n'est cru que s'il est du COORDINATEUR.
+
+    Temoin : sur l'ancien code, ce statut forge blanchissait la jambe
+    annulee (une suite lourde qui n'a rien mesure) et la porte passait. Elle
+    doit rester ROUGE.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": "success", "id": 9,
+              "creator": {"login": "autre-lane"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad)
 
 
 # --- #17031 : un `cancelled` de SUPERSESSION n'est pas un verdict -------------

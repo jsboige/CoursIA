@@ -6946,7 +6946,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-Python.ipynb,759c3da
 - [Google OR-Tools - CP-SAT](https://developers.google.com/optimization/cp/cp_solver) : documentation officielle
 - [Nonogram - Wikipedia](https://en.wikipedia.org/wiki/Nonogram) : théorie et histoire des nonogrammes
 - [Survey of Paint-by-Numbers Puzzle Solvers](https://webpbn.com/survey/) : etat de l'art des solveurs",,,,,,,,546131e090d04114,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,6a1e3f6d-397a-4d21-9131-c59b1ef7a99c,markdown,fr,d6fe3b254c58e728,"# App-13-CSharp : TSP (Voyageur de Commerce) — Jumeau C#
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,6a1e3f6d-397a-4d21-9131-c59b1ef7a99c,markdown,fr,8d376b283b951c63,"# App-13-CSharp : TSP (Voyageur de Commerce) — Jumeau C#
 
 > **Twin C#** de [`App-13-TSP-Metaheuristics-Python`](App-13-TSP-Metaheuristics-Python.ipynb) (Python : brute force, plus-proche-voisin, 2-opt, recuit simulé, GA, ACO, OR-Tools).
 > Suite du marathon **.NET ⇄ Python** (#4956), volet **Search / Applications / Hybrid**.
@@ -6972,8 +6972,8 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ip
 
 ★ Le twin Python **appelle** OR-Tools ; les autres twins C# appellent **GeneticSharp**. Ce twin **déroule les heuristiques à la main** (2-opt = inversion de segment, recuit simulé = move 2-opt + critère de Metropolis) — la mécanique que les librairies cachent.
 
-**Durée estimée : 45 min.** Prérequis : [`Search-4`](../Part1-Foundations/Search-04-LocalSearch.ipynb) (recherche locale), [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) (recuit simulé).
-",,,,,,,,d6fe3b254c58e728,,,,,,,,,,,,,,,
+**Durée estimée : 45 min.** Prérequis : [`Search-4`](../Part1-Foundations/Search-04-LocalSearch-Python.ipynb) (recherche locale), [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) (recuit simulé).
+",,,,,,,,8d376b283b951c63,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,stearns-app13-cs,markdown,fr,4acb5d09a34e3c94,"> **Hommage — Stearns et l'analyse de pire cas des heuristiques du voyageur de commerce**
 >
 > Avant de fonder la théorie de la complexité, Richard E. Stearns (1936–2026, prix Turing 1993) a produit la **première analyse systématique de pire cas des heuristiques du TSP**, motivée par des problèmes industriels de General Electric — notamment le **perçage de tôles** (séquence de perçages = tournée minimale). Poser la question « **quelle garantie de pire cas cette heuristique donne-t-elle ?** » — au lieu de mesurer seulement sa performance moyenne sur une instance — est exactement le geste fondateur que ce notebook exerce en comparant nearest-neighbor, 2-opt et le Guided Local Search d'OR-Tools : à qualité d'instance égale, ce qui distingue une heuristique d'une recette, c'est sa **garantie démontrable**.
@@ -7334,7 +7334,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ip
 // Etape 3 : verifier que 2-opt converge vers le perimetre (gap ~0%).
 Show(""Exercice 3 a completer - circularite => 2-opt atteint l'optimum."");
 ",,,,,,,,75bc11a253f2b4a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,b98dcdc8-a03a-454d-94d1-fed637e98c27,markdown,fr,58521fcb50155a1d,"## Conclusion
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,b98dcdc8-a03a-454d-94d1-fed637e98c27,markdown,fr,ce209ad1bcf30c40,"## Conclusion
 
 Ce twin C# a **déroulé from-scratch** les piliers de la résolution approchée du TSP :
 
@@ -7345,12 +7345,12 @@ Ce twin C# a **déroulé from-scratch** les piliers de la résolution approchée
 
 ★ **Leçon** : le TSP cristallise le basculement exact ↔ approché. Les solveurs industriels (OR-Tools, twin Python ; GeneticSharp, autres twins C#) combinent ces briques à grande échelle ; ce twin les **expose individuellement** pour qu'on saisisse la mécanique de chaque heuristique.
 
-**Lien avec les Foundations** : recherche locale ⇄ [`Search-4`](../Part1-Foundations/Search-04-LocalSearch.ipynb), recuit simulé ⇄ [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb), solveur industriel ⇄ [`App-13-TSP-Metaheuristics-Python`](App-13-TSP-Metaheuristics-Python.ipynb) (twin Python).
+**Lien avec les Foundations** : recherche locale ⇄ [`Search-4`](../Part1-Foundations/Search-04-LocalSearch-Python.ipynb), recuit simulé ⇄ [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb), solveur industriel ⇄ [`App-13-TSP-Metaheuristics-Python`](App-13-TSP-Metaheuristics-Python.ipynb) (twin Python).
 
 ***
 *Marathon .NET ⇄ Python #4956 — Search/Part3-Cas-pratiques, tranche TSP / voyageur de commerce. See #4956, #3801.*
-",,,,,,,,58521fcb50155a1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb,9fc95309,markdown,fr,e5f40c0494772460,"# App-13 : Le Problème du Voyageur de Commerce (TSP)
+",,,,,,,,ce209ad1bcf30c40,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb,9fc95309,markdown,fr,d04eb2199bd4ddb8,"# App-13 : Le Problème du Voyageur de Commerce (TSP)
 
 **Navigation** : [<< Portfolio](App-10-Portfolio-Python.ipynb) | [Index](../README.md) | [Foundations >>](../Part1-Foundations/README.md) | [Jumeau C#](App-13-TSP-Metaheuristics-CSharp.ipynb)
 
@@ -7371,7 +7371,7 @@ A la fin de ce notebook, vous saurez :
 
 > **Source** : Adapte du projet etudiant ECE 2026 -- Groupe 03 (MonteiroTour).
 >
-> **Voir aussi** : Le notebook [Search-11-Metaheuristics](../Part1-Foundations/Search-11-Metaheuristics.ipynb) pour une étude approfondie des métaheuristiques.",,,,,,,,e5f40c0494772460,,,,,,,,,,,,,,,
+> **Voir aussi** : Le notebook [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) pour une étude approfondie des métaheuristiques.",,,,,,,,d04eb2199bd4ddb8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb,stearns-app13-py,markdown,fr,4acb5d09a34e3c94,"> **Hommage — Stearns et l'analyse de pire cas des heuristiques du voyageur de commerce**
 >
 > Avant de fonder la théorie de la complexité, Richard E. Stearns (1936–2026, prix Turing 1993) a produit la **première analyse systématique de pire cas des heuristiques du TSP**, motivée par des problèmes industriels de General Electric — notamment le **perçage de tôles** (séquence de perçages = tournée minimale). Poser la question « **quelle garantie de pire cas cette heuristique donne-t-elle ?** » — au lieu de mesurer seulement sa performance moyenne sur une instance — est exactement le geste fondateur que ce notebook exerce en comparant nearest-neighbor, 2-opt et le Guided Local Search d'OR-Tools : à qualité d'instance égale, ce qui distingue une heuristique d'une recette, c'est sa **garantie démontrable**.
@@ -8678,7 +8678,7 @@ L'algorithme génétique seul est le plus faible (1.57x la référence OR-Tools 
 Le TSP illustre le compromis fondamental : les méthodes exactes garantissent l'optimalité mais explosent au-dela de n~10-12 villes, tandis que les métaheuristiques scalent mais sans garantie.
 
 **Navigation** : [<< Portfolio](App-10-Portfolio-Python.ipynb) | [App-14 - Connect Four adversarial](App-14-ConnectFour-Adversarial-Python.ipynb) | [Retour au sommaire](../README.md)",,,,,,,,4f2eccb2f5ca30ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb,nav-header,markdown,fr,6bddbb34a71e7603,"# App-14 - Connect Four : Benchmark Adversarial Search
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb,nav-header,markdown,fr,a58b2c1ade34eae9,"# App-14 - Connect Four : Benchmark Adversarial Search
 
 **Navigation** : [<< App-12 ConnectFour](App-12-ConnectFour-Python.ipynb) | [Index](../README.md) | [App-26 15-puzzle](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | [CSP Applications >>](App-01-NQueens-Python.ipynb) | [Version C#](App-14-ConnectFour-Adversarial-CSharp.ipynb) | [Version Rust](App-14-ConnectFour-Adversarial-Rust.ipynb)
 
@@ -8691,16 +8691,16 @@ A la fin de ce notebook, vous saurez :
 4. **Choisir** l'algorithme adapté selon les contraintes (temps, precision)
 
 ### Prérequis
-- [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb) : Heuristiques
-- [Search-06-AdversarialSearch](../Part1-Foundations/Search-06-AdversarialSearch.ipynb) : Minimax, Alpha-Beta
-- [Search-07-MCTS-And-Beyond](../Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) : MCTS (recommande)
+- [Search-03-Informed-Python](../Part1-Foundations/Search-03-Informed-Python.ipynb) : Heuristiques
+- [Search-06-AdversarialSearch-Python](../Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) : Minimax, Alpha-Beta
+- [Search-07-MCTS-And-Beyond-Python](../Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) : MCTS (recommande)
 
 ### Durée estimee : 45 minutes
 
 > **Source** : adapté des projets etudiants JVX (ECE 2026) et EPITA PPC 2025.
 >
 > **Note** : Ce notebook se concentre sur le benchmark des trois algorithmes principaux.
-> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,6bddbb34a71e7603,,,,,,,,,,,,,,,
+> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,a58b2c1ade34eae9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb,hommage-section,markdown,fr,ea28b3b60ba987a5,"## Hommage a des travaux etudiants
 
 Ce notebook synthetise un projet etudiant :
@@ -16954,7 +16954,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Python.ipynb,6
 - Toth, P., & Vigo, D. (2014). *The Vehicle Routing Problem*
 - Cordeau, J. F., et al. (2002). *A guide to vehicle routing heuristics*
 - Russell, S., & Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* - Chapitre 10",,,,,,,,2eeec93ccfb9b27b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb,47e4092d,markdown,fr,da1a06184f38baee,"# App-18-CSharp : Optimisation d'Hyperparamètres - Jumeau C#
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb,47e4092d,markdown,fr,de0a7cb0b05f5a65,"# App-18-CSharp : Optimisation d'Hyperparamètres - Jumeau C#
 
 > **Twin C#** de [`App-18-HyperparameterTuning-Python`](App-18-HyperparameterTuning-Python.ipynb) (Python / scikit-learn + Optuna). Navigation : [<< App-17 VRP](App-17-VRP-Logistics-CSharp.ipynb) | [Index](../README.md) | [App-19 WFC >>](App-19-ProceduralGeneration-WFC-CSharp.ipynb)
 
@@ -16965,12 +16965,12 @@ Le notebook Python App-18 optimise les hyperparamètres d'un **Random Forest** (
 Ce jumeau C# reprend **la même structure pédagogique** en **pur BCL .NET 9 (from-scratch, 0 NuGet)** :
 - le modèle tune est un **k-NN from-scratch** (a la place du RandomForest sklearn) ;
 - l'**objectif** est la precision en validation croisee 5-fold sur un jeu de données synthetique déterministe ;
-- les cinq méthodes d'optimisation sont reimplementees **from-scratch**, avec en vedette la **Bayesian Optimization (GP RBF + Expected Improvement)** - absente de [`Search-11-Metaheuristics`](../Part1-Foundations/Search-11-Metaheuristics.ipynb) qui se concentrait sur PSO/SA/GA pour l'optimisation continue de fonctions-benchmark peu couteuses.
+- les cinq méthodes d'optimisation sont reimplementees **from-scratch**, avec en vedette la **Bayesian Optimization (GP RBF + Expected Improvement)** - absente de [`Search-11-Metaheuristics-Python`](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) qui se concentrait sur PSO/SA/GA pour l'optimisation continue de fonctions-benchmark peu couteuses.
 
 > **Pourquoi Bayesian Optimization ici ?** L'optimisation d'hyperparamètres est un cas canonique d'**optimisation boite-noire couteuse** : chaque évaluation = une CV complete (des milliers de calculs), et le budget d'évaluations est limite. C'est exactement le regime ou un *surrogate* probabiliste (Gaussian Process) + une fonction d'acquisition (EI/UCB) **surpassent** Grid/Random Search. La comparaison des courbes de convergence (section 8) le demontre.
 
 **Parite .NET / Python** (Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956)) : les ancres déterministes (precision des configurations de reference, trajectoires de convergence) sont reproduites a l'identique dans les deux langues par construction (RNG a graine fixee, pas de derive).
-",,,,,,,,da1a06184f38baee,,,,,,,,,,,,,,,
+",,,,,,,,de0a7cb0b05f5a65,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb,87ca09dc,markdown,fr,303c7a63daaa8f26,"## 1. Configuration et jeu de données
 
 Nous generons un jeu de données de **classification binaire 2D** déterministe (deux amas gaussiens chevauchants, pour que la precision du k-NN depende sensiblement des hyperparamètres).
@@ -26188,7 +26188,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
 
 La **même** prudence vaut pour `time_seconds` (un solveur en pur Python vs un binding C++ natif) et pour `solution_quality` (voir §3). Toute normalisation doit donc être **intra-jeu** — jamais inter-jeu, jamais inter-famille de manière naïve.
 ",,,,,,,,19f3394f86c1672e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,717a2696,markdown,fr,5330289a0bbeab42,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,717a2696,markdown,fr,dcabbc7aab68db45,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
 
 Le benchmark empirique répond à **« que s'est-il passé sur ces instances, avec cette machine et ce protocole ? »**. Il ne prouve ni la correction générale d'un solveur ni son optimalité. CoursIA permet de situer précisément ces niveaux :
 
@@ -26196,12 +26196,12 @@ Le benchmark empirique répond à **« que s'est-il passé sur ces instances, av
 |---|---|---|---|
 | **Performance empirique** | Quel solveur réussit, à quel coût observé ? | [Sudoku-18](../../Sudoku/Sudoku-18-Comparison-Python.ipynb), [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | Comparaison et incertitude sur un protocole ; aucune preuve universelle. |
 | **Correction / invariants** | Une étape de propagation conserve-t-elle les solutions ? | [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | Formalise des invariants de propagation ; **ne vérifie pas** les implémentations de Théodore. |
-| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | Prouve une optimalité sous hypothèses (heuristique admissible, modèle formel) ; ne transforme pas un chrono en théorème. |
+| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Prouve une optimalité sous hypothèses (heuristique admissible, modèle formel) ; ne transforme pas un chrono en théorème. |
 | **Valeur d'un jeu adverse** | Comment relier valeur minimax et stratégie ? | [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb) | Donne les fondations formelles de minimax ; ne certifie ni le moteur Puissance 4 ni ses performances. |
 | **Décision** | Comment arbitrer entre attributs et coût d'information ? | [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | Formalise le langage du choix ; les poids et distributions restent à justifier empiriquement. |
 
 Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**. Le prolongement naturel serait un pipeline où une preuve borne l'espace des candidats admissibles, puis où la sélection empirique arbitre entre les candidats certifiés.
-",,,,,,,,5330289a0bbeab42,,,,,,,,,,,,,,,
+",,,,,,,,dcabbc7aab68db45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,57326d35,markdown,fr,583483b4fff59b20,"## Annexe E — Limites honnêtes
 
 Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie de l'apport.
@@ -26218,7 +26218,7 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.
 ",,,,,,,,583483b4fff59b20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,b01e2d06f90e3f01,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,51a4793eecbb4b4f,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
@@ -26233,8 +26233,8 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
 - **Terrains applicatifs** :
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
-  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).
-",,,,,,,,b01e2d06f90e3f01,,,,,,,,,,,,,,,
+  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).
+",,,,,,,,51a4793eecbb4b4f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,3f6f24b3,markdown,fr,4924456429c29a15,"# App-23 — Cryptanalyse différentielle de PRESENT par SAT
 
 > **Navigation** : [Applications Search](../README.md) · [IA symbolique](../../SymbolicAI/README.md) · [SMT / Z3](../../SymbolicAI/SMT/README.md) · [Jumeau C#](App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb)
@@ -30627,7 +30627,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-CSharp.ipy
 
 *Marathon #4956 — parité .NET ⇄ Python. Voir EPIC #3801 (axe-2 SOTA).*
 ",,,,,,,,018e2c8db980dd61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb,cell-header,markdown,fr,310be9cff1b507b1,"# App-4 : Job-Shop Scheduling
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb,cell-header,markdown,fr,5c92d60ef6cb1139,"# App-4 : Job-Shop Scheduling
 
 **Navigation** : [<< App-3 NurseScheduling](App-03-NurseScheduling-Python.ipynb) | [Index](../README.md) | [App-5 Timetabling >>](App-05-Timetabling-Python.ipynb)
 
@@ -30647,7 +30647,7 @@ A la fin de ce notebook, vous saurez :
 6. **Etendre** le modèle au multi-objectif (makespan + retard)
 
 ### Prerequis
-- [Search-4 : Local Search](../Part1-Foundations/Search-04-LocalSearch.ipynb) (métaheuristiques)
+- [Search-4 : Local Search](../Part1-Foundations/Search-04-LocalSearch-Python.ipynb) (métaheuristiques)
 - [CSP-3 : Advanced](../Part2-CSP/CSP-03-Advanced-Python.ipynb) (contraintes globales, OR-Tools)
 - Python : numpy, matplotlib
 
@@ -30669,7 +30669,7 @@ Ce qui est *ajoute* dans ce notebook par rapport au projet source :
 3. la **visualisation Gantt** des schedules (Section 5) qui rend lisible la difference entre strategies ;
 4. les **trois exercices** sur les variations realistes du JSSP (flexibility des machines, due dates, multi-objectif).
 
-L'enrichissement preserve l'integrite du modele CP-SAT du projet etudiant : aucun encodage de variable, aucune regle de precedence n'a ete modifiee. Les differences sont dans la *forme pedagogique* (progression, visualisation, exercices), pas dans le *fond algorithmique*.",,,,,,,,310be9cff1b507b1,,,,,,,,,,,,,,,
+L'enrichissement preserve l'integrite du modele CP-SAT du projet etudiant : aucun encodage de variable, aucune regle de precedence n'a ete modifiee. Les differences sont dans la *forme pedagogique* (progression, visualisation, exercices), pas dans le *fond algorithmique*.",,,,,,,,5c92d60ef6cb1139,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb,cell-imports-intro,markdown,fr,6bd588cf8e906caf,"***
 
 ## 0. Imports et configuration",,,,,,,,6bd588cf8e906caf,,,,,,,,,,,,,,,
@@ -33141,36 +33141,32 @@ On lit aussi le biais d'ordre dans les affectations : les cours les plus contrai
 3. Sur des instances plus contraintes, le glouton echouerait car il ne revient pas en arriere
 
 > **Conclusion** : pour obtenir une solution de qualité, il faut un solveur capable d'explorer l'espace de recherche et d'optimiser les critères souples.",,,,,,,,7ddc72ac76383737,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-section,markdown,fr,433be170090f4758,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-section,markdown,fr,5d9c45dc80478665,"***
 
 ## 4. Approche 2 : OR-Tools CP-SAT (~15 min)
 
-OR-Tools de Google fournit le solveur **CP-SAT** (Constraint Programming - Satisfiability), un des solveurs de contraintes les plus performants disponibles.
+OR-Tools de Google fournit le solveur **CP-SAT** (Constraint Programming - Satisfiability), un solveur de contraintes et d'optimisation.
 
 ### Modélisation
 
 Pour chaque cours $c$ :
-- **Variable** `course_slot[c]` $\in \{0, 1, \ldots, 19\}$ : creneau horaire
+- **Variable** `course_slot[c]` $\in \{0, 1, \ldots, 19\}$ : créneau horaire
 - **Variable** `course_room[c]` $\in \{0, 1, \ldots, 3\}$ : salle
 
 ### Contraintes dures
 
 | Contrainte | Formulation | Raison |
 |-----------|-------------|--------|
-| Capacité de la salle | Si `course_room[c] = r`, alors `capacity[r] >= students[c]` | Securite |
-| Equipement compatible | Si `course_room[c] = r`, equipement requis disponible | Fonctionnel |
-| Pas de double reservation salle | Si `course_room[c1] == course_room[c2]`, alors `course_slot[c1] != course_slot[c2]` | Physique |
-| Pas de double reservation enseignant | Si `teacher[c1] == teacher[c2]`, alors `course_slot[c1] != course_slot[c2]` | Humain |
+| Capacité de la salle | Si `course_room[c] = r`, alors `capacity[r] >= students[c]` | Sécurité |
+| Équipement compatible | Si `course_room[c] = r`, équipement requis disponible | Fonctionnel |
+| Pas de double réservation salle | Si `course_room[c1] == course_room[c2]`, alors `course_slot[c1] != course_slot[c2]` | Physique |
+| Pas de double réservation enseignant | Si `teacher[c1] == teacher[c2]`, alors `course_slot[c1] != course_slot[c2]` | Humain |
 
-### Contraintes souples (objectif)
+### Objectif effectivement modélisé
 
-On minimise une somme ponderee de penalites :
+Le code minimise **1 par cours placé l'après-midi**, plus **3 par paire de cours d'un même enseignant placée le même jour**. Cette seconde pénalité est une approximation : elle pénalise aussi deux cours consécutifs, même sans trou. Par exemple, deux cours à 8 h et 10 h le même jour coûtent 3, alors que le nombre de créneaux libres entre eux est nul.
 
-$$\text{Minimiser} \quad w_1 \cdot \text{trous\_enseignants} + w_2 \cdot \text{penalite\_apres-midi} + w_3 \cdot \text{desequilibre\_jours}$$
-
-### L'objectif en pratique
-
-Dans le code, les pénalités sont pondérées : **1** par cours d'après-midi, **3** par paire de cours d'un même enseignant le même jour (les trous). Ce choix traduit une préférence : éviter un trou coûte trois fois plus cher qu'éviter un après-midi. Modifier ces poids change la solution optimale sans toucher aux contraintes dures. Notez aussi la restriction de domaine : `course_room[c]` n'accepte que les salles compatibles (`model.add_allowed_assignments`) — la contrainte de capacité est posée dès la déclaration des variables, pas après.",,,,,,,,433be170090f4758,,,,,,,,,,,,,,,
+Ni le nombre exact de trous ni l'équilibre entre journées ne sont directement dans cet objectif ; ils sont mesurés séparément par `evaluate_schedule`. Modifier les poids peut changer la solution optimale sans changer les contraintes dures. Enfin, `course_room[c]` est restreinte aux salles compatibles par `model.add_allowed_assignments`.",,,,,,,,5d9c45dc80478665,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-model,code,fr,3208bf4f6f88aabc,"def solve_timetable_cpsat(time_limit_s=10.0, verbose=True):
     """"""Resout le probleme d'emploi du temps avec OR-Tools CP-SAT.
 
@@ -33345,27 +33341,21 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 
     cpsat_metrics = evaluate_schedule(cpsat_schedule)
     print_metrics(cpsat_metrics, label=""(CP-SAT)"")",,,,,,,,f6f47e8866d51dac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-interpretation,markdown,fr,7cc9f17a35280e60,"### Interpretation : solution CP-SAT
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-interpretation,markdown,fr,7fee46f1ca2a0732,"### Interprétation : solution CP-SAT
 
 **Sortie obtenue** : la cellule de résolution affiche `Statut : OPTIMAL` en `41.3 ms` pour un `Objectif : 0.0`, et les métriques ci-dessous indiquent `Trous enseignants (total) : 0`, `Cours le matin : 100%`, `Equilibre des jours (std) : 1.50` et `Cours par jour : [2, 4, 2, 0, 0]` : la solution est répartie sur trois jours, sans trou.
 
 | Aspect | Glouton | CP-SAT | Commentaire |
 |--------|---------|--------|-------------|
-| Faisabilite | Oui | Oui (garanti si solution existe) | CP-SAT est complet |
-| Temps de calcul | 0.28 ms | 41.3 ms | Les deux sont rapides ici |
-| Optimisation souples | Non | Oui | Différence majeure |
-| Equilibre des jours | Mediocre | Bien meilleur | Grace a l'objectif |
-| Trous enseignants | Non minimises | Minimises | Grace aux penalites |
+| Faisabilité | Oui | Oui | Observée pour cette instance |
+| Temps de calcul | 0.28 ms | 41.3 ms | Mesures non moyennées |
+| Objectif | Aucun | 0.0 | Optimalité prouvée pour l'objectif codé |
+| Équilibre des jours | Écart-type 3.20 | Écart-type 1.50 | Mesuré, pas directement optimisé |
+| Trous enseignants | 1 | 0 | Mesurés, pas directement minimisés |
 
-**Points clés** :
-1. CP-SAT **garantit** de trouver une solution si elle existe (completude)
-2. Les contraintes souples sont modelisees comme un **objectif a minimiser**
-3. Le modèle separe clairement la structure (contraintes dures) de la qualité (objectif)
-4. Le temps de resolution reste faible grace aux techniques de propagation et d'elagage internes au solveur
+Le statut `OPTIMAL` certifie l'optimalité pour **l'objectif effectivement codé**, et non pour toutes les métriques. `FEASIBLE` désigne une solution réalisable sans preuve d'optimalité ; avec une limite de temps, le solveur peut aussi ne pas trouver de solution sans prouver l'infaisabilité. Les temps sont propres à cette exécution.
 
-Côté coûts, honnêtement : les temps imprimés (`0.28 ms` glouton, `41.3 ms` CP-SAT) sont machine-dépendants et non moyennés ; la grandeur qui fait foi est la qualité de la solution — objectif `0.0`, `0` trou, `100%` de cours le matin.
-
-> **Note technique** : CP-SAT utilise en interne une combinaison de backtracking, propagation de contraintes, et SAT solving (clause learning). C'est nettement plus sophistique que notre backtracking du CSP-1.",,,,,,,,7cc9f17a35280e60,,,,,,,,,,,,,,,
+> **Note technique** : CP-SAT combine notamment propagation de contraintes et techniques SAT ; le modèle sépare les contraintes dures de l'objectif à minimiser.",,,,,,,,7fee46f1ca2a0732,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-comparison-section,markdown,fr,b2c0fae3cb663451,"### Comparaison glouton vs CP-SAT
 
 Comparons les deux approches sur les métriques de qualité calculées par `evaluate_schedule` : trous enseignants, pourcentage de cours le matin, écart-type de la répartition par jour, utilisation des salles et temps de calcul.",,,,,,,,b2c0fae3cb663451,,,,,,,,,,,,,,,
@@ -33438,24 +33428,18 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
     print(f""{'Ecart-type jours':<25} {greedy_metrics['day_balance_std']:>12.2f} {cpsat_metrics['day_balance_std']:>12.2f}"")
     print(f""{'Temps (ms)':<25} {greedy_time:>12.2f} {cpsat_time:>12.1f}"")
     print(""="" * 55)",,,,,,,,439a4aaf09a70145,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-comparison-interpretation,markdown,fr,0011ccaeb1346653,"### Interpretation : comparaison des approches
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-comparison-interpretation,markdown,fr,31961b54810449df,"### Interprétation : comparaison des approches
 
 **Sortie obtenue** : le tableau comparatif affiche `Trous enseignants : 1` (glouton) contre `0` (CP-SAT), `% cours le matin : 75%` contre `100%`, `Ecart-type jours : 3.20` contre `1.50`, et `Temps (ms) : 0.28` contre `41.3`.
 
-| Critere | Glouton | CP-SAT | Gagnant |
-|---------|---------|--------|--------|
-| Rapidite | Quasi-instantane | Quelques ms | Glouton (leger) |
-| Optimalité | Non garantie | Optimale (ou prouvee proche) | CP-SAT |
-| Completude | Non (peut echouer) | Oui (trouve une solution si possible) | CP-SAT |
-| Facilite de modélisation | Simple (code iteratif) | Plus complexe (variables, contraintes) | Glouton |
-| Flexibilite | Difficile a adapter | Ajout de contraintes facile | CP-SAT |
+| Critère | Glouton | CP-SAT |
+|---------|---------|--------|
+| Temps observé | 0.28 ms | 41.3 ms |
+| Optimalité | Non garantie | Prouvée ici pour l'objectif codé |
+| Recherche | Peut échouer sans retour arrière | Avec une limite de temps, le statut indique ce qui a été établi |
+| Modélisation | Code itératif simple | Variables et contraintes explicites |
 
-**Points clés** :
-1. Le glouton est utile comme **baseline** ou pour obtenir une solution initiale rapide
-2. CP-SAT excelle des que l'on a des **contraintes souples** a optimiser
-3. Sur des instances plus grandes (50+ cours), le glouton echouerait tandis que CP-SAT resterait performant
-
-Le temps de calcul (`0.28 ms` contre `41.3 ms`) plaide pour le glouton : c'est le prix de l'optimalité — quelques dizaines de millisecondes de plus pour une solution sans trou et répartie sur trois jours. Les temps sont machine-dépendants, non moyennés.",,,,,,,,0011ccaeb1346653,,,,,,,,,,,,,,,
+Le glouton fournit une **baseline** rapide, tandis que CP-SAT permet d'exprimer un objectif. Ici, les trous et la répartition des jours sont des métriques d'évaluation : leur amélioration observée n'est pas une preuve qu'ils sont directement minimisés. Les temps sont machine-dépendants et non moyennés ; cette seule instance ne permet pas de prédire les performances sur une instance plus grande.",,,,,,,,31961b54810449df,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-minizinc-section,markdown,fr,f8277d838bc7281e,"***
 
 ## 5. Introduction a MiniZinc (optionnel) (~10 min)
@@ -33765,9 +33749,9 @@ if cpsat_schedule:
     visualize_room_utilization(cpsat_schedule,
                               title=""Occupation des salles (CP-SAT)"")
     plt.show()",,,,,,,,7c300c85288dd6a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-analysis-interpretation,markdown,fr,17d55dc5da4029a0,"### Interpretation : analyse de la solution
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-analysis-interpretation,markdown,fr,49e66707f9b05790,"### Interprétation : analyse de la solution
 
-**Vue enseignants** : chaque enseignant a un emploi du temps sans conflit. On verifie visuellement qu'aucun enseignant n'a deux cours au même creneau.
+**Vue enseignants** : chaque enseignant a un emploi du temps sans conflit. On vérifie visuellement qu'aucun enseignant n'a deux cours au même créneau.
 
 **Vue salles** : la heatmap montre le taux d'occupation de chaque salle, récapitulé par les métriques : `Amphi_A` 4 cours (20 %), `Salle_B` 1 cours (5 %), `Labo_C` 1 cours (5 %), `Labo_D` 2 cours (10 %).
 
@@ -33779,11 +33763,11 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 | Labo_D | 60 | Réseaux, Web | 2 cours (10 %) | Seul labo compatible pour Réseaux et Web |
 
 **Points clés** :
-1. Les contraintes d'equipement créent un **goulot d'etranglement** sur Labo_D (Réseaux et Web ne peuvent aller qu'a Labo_D, 2 cours pour 1 salle)
-2. Amphi_A est sous-utilise en proportion mais indispensable pour les gros effectifs
-3. L'equilibre des jours depend directement de l'objectif d'optimisation
+1. Les contraintes d'équipement créent un **goulot d'étranglement** sur Labo_D (Réseaux et Web ne peuvent aller qu'à Labo_D).
+2. Amphi_A est sous-utilisé en proportion mais indispensable pour les gros effectifs.
+3. L'équilibre des jours est mesuré sur la solution obtenue ; il n'est pas directement inclus dans l'objectif.
 
-La heatmap visualise la même matrice d'occupation : une case bleue par couple (salle, créneau) occupé, avec le taux d'utilisation rappelé à droite de chaque ligne.",,,,,,,,17d55dc5da4029a0,,,,,,,,,,,,,,,
+La heatmap visualise la même matrice d'occupation : une case bleue par couple (salle, créneau) occupé, avec le taux d'utilisation rappelé à droite de chaque ligne.",,,,,,,,49e66707f9b05790,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-exercises-section,markdown,fr,04aff7db702ea478,"***
 
 ## 7. Exercices
@@ -34057,7 +34041,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 #         model.add(course_slot[c1] != course_slot[c2])
 
 print(""Exercice 3 : a completer"")",,,,,,,,fba8014f198dbda5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-conclusion,markdown,fr,0a5643f7b40ca8a2,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-conclusion,markdown,fr,90541033bf796cff,"***
 
 ## Recapitulatif
 
@@ -34066,14 +34050,14 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 | Approche | Principe | Forces | Faiblesses |
 |----------|----------|--------|------------|
 | **Heuristique gloutonne** | Tri par contrainte + premier disponible | Rapide, simple a implementer | Pas d'optimalité, peut echouer |
-| **CP-SAT (OR-Tools)** | Variables + contraintes + objectif | Complet, optimal, flexible | Modélisation plus complexe |
+| **CP-SAT (OR-Tools)** | Variables + contraintes + objectif | Flexible, peut prouver l'optimalité | Modélisation plus complexe ; résultat dépendant du statut et du temps |
 | **MiniZinc** | Modélisation declarative | Concis, lisible, multi-solveurs | Necessite installation externe |
 
 ### Lecons clés
 
 1. **Separation dur/souple** : les contraintes dures definissent la faisabilite, les souples la qualité
 2. **Modélisation > algorithme** : bien modéliser le problème est souvent plus important que le choix de l'algorithme
-3. **Solveurs industriels** : CP-SAT peut traiter des instances avec des centaines de cours en quelques secondes
+3. **Statut et échelle** : la preuve d'optimalité porte sur l'objectif modélisé ; les performances sur une grande instance restent à mesurer
 4. **Declaratif vs imperatif** : MiniZinc permet de prototyper rapidement, CP-SAT s'integre mieux dans une application
 
 ### Applications reelles
@@ -34096,7 +34080,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 - Lewis, R. *A Guide to Graph Colouring: Algorithms and Applications*, Springer, 2021
 - Schaerf, A. *A Survey of Automated Timetabling*, Artificial Intelligence Review, 1999
 - Google OR-Tools : https://developers.google.com/optimization
-- MiniZinc : https://www.minizinc.org/",,,,,,,,0a5643f7b40ca8a2,,,,,,,,,,,,,,,
+- MiniZinc : https://www.minizinc.org/",,,,,,,,90541033bf796cff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-CSharp.ipynb,f9b04a05,markdown,fr,f336c995df8f3fa1,"# App-6 - Demineur (C#) : CSP, probabilites et NP-completude
 
 > **Jumeau C#** du notebook [App-06-Minesweeper-Python.ipynb](App-06-Minesweeper-Python.ipynb).
@@ -41481,7 +41465,7 @@ L'approche par decomposition en genes permet une evolution fine et progressive d
 Cette demarche pedagogique demontre la puissance des algorithmes evolutionnaires pour resoudre des problemes complexes dans le domaine de la vision par ordinateur.
 
 **Retour au sommaire** : [Index](../README.md)",,,,,,,,6a7c3d98eb67edb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,nav-header,markdown,fr,e23f11350f8f3ef0,"# App-9 : Detection de bords par algorithmes génétiques
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,nav-header,markdown,fr,e6f90aa60358e444,"# App-9 : Detection de bords par algorithmes génétiques
 
 **Navigation** : [<< App-8 MiniZinc](App-08-MiniZinc-Python.ipynb) | [Index](../README.md) | [App-10 Portfolio >>](App-10-Portfolio-Python.ipynb)
 
@@ -41496,12 +41480,12 @@ A la fin de ce notebook, vous saurez :
 
 ### Prerequis
 - Python 3.10+
-- [Search-5 : Algorithmes Génétiques](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) (concepts GA : sélection, crossover, mutation, fitness)
+- [Search-5 : Algorithmes Génétiques](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) (concepts GA : sélection, crossover, mutation, fitness)
 - Notions de base en traitement d'image (convolution)
 
 ### Duree estimee : 40 minutes
 
-> **Side track** : Voir [App-9 C#](App-09-EdgeDetection-CSharp.ipynb) pour la version GeneticSharp en .NET.",,,,,,,,e23f11350f8f3ef0,,,,,,,,,,,,,,,
+> **Side track** : Voir [App-9 C#](App-09-EdgeDetection-CSharp.ipynb) pour la version GeneticSharp en .NET.",,,,,,,,e6f90aa60358e444,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,section-1-intro,markdown,fr,8ee1e57462fc3194,"## 1. Introduction : detection de bords et filtrès de convolution
 
 ### Pourquoi detecter les bords ?
@@ -42371,7 +42355,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,e
 - **30% (eleve)** : exploration forte mais plus d'instabilite, peut ""détruire"" de bonnes solutions.
 
 **Lecon** : Le taux de mutation contrôle l'équilibre entre **exploration** (decouvrir de nouvelles regions) et **exploitation** (affiner les bonnes solutions). C'est un hyper-paramètre critique des algorithmes génétiques.",,,,,,,,18b99835973969ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,section-conclusion,markdown,fr,943cf9efd0659c4c,"## Conclusion
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,section-conclusion,markdown,fr,e40b55fd7360389e,"## Conclusion
 
 ### Recapitulatif
 
@@ -42396,7 +42380,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,s
 
 | Notebook | Lien |
 |----------|------|
-| [Search-5 GA](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) | Fondements théoriques des algorithmes génétiques |
+| [Search-5 GA](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) | Fondements théoriques des algorithmes génétiques |
 | [App-9 C#](App-09-EdgeDetection-CSharp.ipynb) | Même problème avec GeneticSharp en C# |
 | [App-10 Portfolio](App-10-Portfolio-Python.ipynb) | Autre application des GA : optimisation de portefeuille |
 
@@ -42405,7 +42389,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,s
 - Experimenter avec des noyaux non carres (ex: 3x7 pour detecter les bords horizontaux)
 - Utiliser la programmation génétique (DEAP `gp` module) pour evoluer des *expressions* de filtrès
 - Comparer avec l'apprentissage de filtrès par descente de gradient (CNN)
-- Appliquer le GA sur des images réelles (imagerie medicale, satellite)",,,,,,,,943cf9efd0659c4c,,,,,,,,,,,,,,,
+- Appliquer le GA sur des images réelles (imagerie medicale, satellite)",,,,,,,,e40b55fd7360389e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,nav-footer,markdown,fr,850a5eff4dda0301,"***
 
 **Navigation** : [<< App-8 MiniZinc](App-08-MiniZinc-Python.ipynb) | [Index](../README.md) | [App-10 Portfolio >>](App-10-Portfolio-Python.ipynb)",,,,,,,,850a5eff4dda0301,,,,,,,,,,,,,,,
@@ -44298,7 +44282,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb,nav
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb,e07392a1,markdown,fr,7b8bdc47a0d29e46,"## Conclusion
 
 Ce notebook a comparé quatre approches d'intelligence artificielle sur le jeu de Puissance 4. Le **joueur aléatoire** sert de baseline nulle, le **joueur glouton** (profondeur 1) détecte les menaces immédiates mais manque de vision stratégique, le **Minimax avec élagage alpha-beta** offre une recherche exhaustive configurable en profondeur, et le **MCTS** (Monte Carlo Tree Search) construit progressivement un arbre de décision par simulations aléatoires sans nécessiter de fonction d'évaluation artisanale. Le tournoi confirme la hiérarchie attendue : Minimax(d=6) domine grâce à sa profondeur de recherche, suivi de Minimax(d=4) et MCTS qui sont compétitifs entre eux. Le framework AIMA (section 8) illustre l'importance de séparer la logique du jeu des algorithmes de recherche, et l'approfondissement itératif transforme alpha-beta en algorithme anytime. Les exercices (Negamax, approfondissement itératif, ordonnancement des coups) permettent de mesurer l'impact de chaque optimisation sur les performances.",,,,,,,,7b8bdc47a0d29e46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,9e94c4cb,markdown,fr,130b4a3af411e9cb,"# App-12 (C#) : Puissance 4 -- Comparaison d'algorithmes IA (Bonus)
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,9e94c4cb,markdown,fr,cc4548032df79a01,"# App-12 (C#) : Puissance 4 -- Comparaison d'algorithmes IA (Bonus)
 
 **Navigation** : [<< App-11 Picross](App-11-Picross-Python.ipynb) | [Index](../README.md) | [App-13 TSP](App-13-TSP-Metaheuristics-Python.ipynb) >>
 
@@ -44306,10 +44290,10 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,9e9
 
 **Durée estimee** : ~1h30
 
-**Prérequis** : [Search-06-AdversarialSearch](../Part1-Foundations/Search-06-AdversarialSearch.ipynb) (Minimax, Alpha-Beta), [Search-07-MCTS](../Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb), notions de C# / .NET.
+**Prérequis** : [Search-06-AdversarialSearch-Python](../Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) (Minimax, Alpha-Beta), [Search-07-MCTS](../Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb), notions de C# / .NET.
 
 **Pourquoi un jumeau C# ?** Le notebook Python compare 5 intelligences artificielles (aléatoire, Minimax avec elagage alpha-beta, MCTS, glouton, iterative deepening) sur le jeu de Puissance 4, en s'appuyant sur `numpy` et `matplotlib`. Ce jumeau reimplemente les mêmes algorithmes en **C# .NET 9 (BCL seule, 0 NuGet)** : moteur de jeu, heuristique de fenêtre, Minimax alpha-beta, MCTS (UCB1), tournoi round-robin et iterative deepening. Les graphiques `matplotlib` sont remplacés par un rendu **ASCII autonome**. Les deux notebooks derivent les mêmes résultats (echelle de profondeur, tournoi).
-",,,,,,,,130b4a3af411e9cb,,,,,,,,,,,,,,,
+",,,,,,,,cc4548032df79a01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,8e619664,markdown,fr,3828fb87e7c84746,"## 1. Introduction
 
 Le Puissance 4 est un jeu de stratégie combinatoire abstrait a information complete : deux joueurs (Rouge = joueur 1, Jaune = joueur 2) s'affrontent sur un plateau 6x7 en cherchant a aligner 4 jetons. Sa profondeur de jeu limitee (42 coups maximum) et son espace d'états réduit (~4.5 trillions mais très echantillonnable) en font un banc d'essai ideal pour comparer des algorithmes de decision.
@@ -44903,7 +44887,7 @@ public static int CountNodes(Board board, int depth, int player)
 Console.WriteLine(""Exercice 3 a completer : implementez order_moves() et count_nodes."");
 Console.WriteLine(""Attendu : speedup 2-5x avec ordering (moins de noeuds explores pour le meme coup)."");
 ",,,,,,,,72840223d90e497f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,c2811080,markdown,fr,82b65eb8fbfdf4fb,"## Conclusion et resume
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,c2811080,markdown,fr,fd7fdf149582a1e4,"## Conclusion et resume
 
 Ce jumeau C# a reimplemente, sans aucune librairie externe, le banc d'essai comparatif du notebook Python :
 
@@ -44932,12 +44916,12 @@ Le tournoi revele un résultat contre-intuitif mais **réel et documente** : **M
 
 - [App-13-TSP-Métaheuristiques (C#)](App-13-TSP-Metaheuristics-Python.ipynb) : métaheuristiques sur un autre problème combinatoire.
 - [GameTheory-13-ImperfectInfo-CFR-Python (C#)](../../GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb) : contre-factual regret minimization pour jeux a information incomplete.
-- [Search-07-MCTS-And-Beyond (C#)](../Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb) : MCTS en detail (UCT, AlphaGo).
+- [Search-07-MCTS-And-Beyond-Python (C#)](../Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb) : MCTS en detail (UCT, AlphaGo).
 
 ***
 
 *Part of #4956 (marathon parite .NET <-> Python).*
-",,,,,,,,82b65eb8fbfdf4fb,,,,,,,,,,,,,,,
+",,,,,,,,fd7fdf149582a1e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-01-NQueens-CSharp.ipynb,24479b7c,markdown,fr,11ba443e326c9775,"## Vérifiez votre compréhension
 
 1. Le tableau de benchmark donne **113**, **52** et **51** nœuds explorés à N = 8 : que mesure l'écart entre **113** et **51** ?
@@ -55484,7 +55468,7 @@ Deux techniques reviennent dans tous les moteurs de jeu reels : l'**ordre des
 coups**, qui fait couper plus tot, et le **budget de temps adaptatif**, qui
 depense le calcul la ou il rapporte. Les exercices proposent de les mesurer
 soi-meme plutot que de les croire sur parole.",,,,,,,,51ee53f0f972ea80,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb,cell-000,markdown,fr,fe4fabee9b012ec8,"# Search App-14 — Connect Four : le benchmark adversarial en Rust
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb,cell-000,markdown,fr,3a2ba7770b19c023,"# Search App-14 — Connect Four : le benchmark adversarial en Rust
 
 **Navigation** : [<< App-12 ConnectFour](App-12-ConnectFour-Python.ipynb) | [Index](../README.md) | [App-26 15-puzzle](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | [CSP Applications >>](App-01-NQueens-Python.ipynb) | [Version Python](App-14-ConnectFour-Adversarial-Python.ipynb) | [Version C#](App-14-ConnectFour-Adversarial-CSharp.ipynb)
 
@@ -55497,16 +55481,16 @@ A la fin de ce notebook, vous saurez :
 4. **Choisir** l'algorithme adapté selon les contraintes (temps, precision)
 
 ### Prérequis
-- [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb) : Heuristiques
-- [Search-06-AdversarialSearch](../Part1-Foundations/Search-06-AdversarialSearch.ipynb) : Minimax, Alpha-Beta
-- [Search-07-MCTS-And-Beyond](../Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) : MCTS (recommande)
+- [Search-03-Informed-Python](../Part1-Foundations/Search-03-Informed-Python.ipynb) : Heuristiques
+- [Search-06-AdversarialSearch-Python](../Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) : Minimax, Alpha-Beta
+- [Search-07-MCTS-And-Beyond-Python](../Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) : MCTS (recommande)
 
 ### Durée estimee : 45 minutes
 
 > **Source** : adapté des projets etudiants JVX (ECE 2026) et EPITA PPC 2025.
 >
 > **Note** : Ce notebook se concentre sur le benchmark des trois algorithmes principaux.
-> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,fe4fabee9b012ec8,,,,,,,,,,,,,,,
+> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,3a2ba7770b19c023,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb,cell-001,markdown,fr,7aa4d4a9d43651c6,"## Hommage a des travaux etudiants
 
 Ce notebook synthetise un projet etudiant :
@@ -65454,7 +65438,7 @@ Console.WriteLine(""La colonne ne mesure PAS le même travail d'une famille à l
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,114d454a,markdown,fr,19f3394f86c1672e,"**Conséquence immédiate** : il est **mathématiquement invalide** de trier les 14 étiquettes de paradigme sur `nodes_explored`, ou de conclure « le solveur qui explore le moins est le meilleur ». Le notebook de l'étudiant le souligne déjà ; nous le formalisons ici comme un cas d'école du problème de **Rice** : les **attributs** d'une instance ne sont pas homogènes entre **espaces d'algorithmes**.
 
 La **même** prudence vaut pour `time_seconds` (un solveur en pur Python vs un binding C++ natif) et pour `solution_quality` (voir §3). Toute normalisation doit donc être **intra-jeu** — jamais inter-jeu, jamais inter-famille de manière naïve.",,,,,,,,19f3394f86c1672e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,7ccd5b5d,markdown,fr,dfd7efaa44d55470,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,7ccd5b5d,markdown,fr,a2abfe584fc98328,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
 
 Le benchmark empirique répond à **« que s'est-il passé sur ces instances, avec cette machine et ce protocole ? »**. Il ne prouve ni la correction générale d'un solveur ni son optimalité. CoursIA permet de situer précisément ces niveaux :
 
@@ -65462,11 +65446,11 @@ Le benchmark empirique répond à **« que s'est-il passé sur ces instances, av
 |---|---|---|---|
 | **Performance empirique** | Quel solveur réussit, à quel coût observé ? | [Sudoku-18](../../Sudoku/Sudoku-18-Comparison-Python.ipynb), [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | Comparaison et incertitude sur un protocole ; aucune preuve universelle. |
 | **Correction / invariants** | Une étape de propagation conserve-t-elle les solutions ? | [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | Formalise des invariants de propagation ; **ne vérifie pas** les implémentations de Théodore. |
-| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | Prouve une optimalité sous hypothèses ; ne transforme pas un chrono en théorème. |
+| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Prouve une optimalité sous hypothèses ; ne transforme pas un chrono en théorème. |
 | **Valeur d'un jeu adverse** | Comment relier valeur minimax et stratégie ? | [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb) | Donne les fondations formelles de minimax ; ne certifie ni le moteur Puissance 4 ni ses performances. |
 | **Décision** | Comment arbitrer entre attributs et coût d'information ? | [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | Formalise le langage du choix ; les poids et distributions restent à justifier empiriquement. |
 
-Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**.",,,,,,,,dfd7efaa44d55470,,,,,,,,,,,,,,,
+Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**.",,,,,,,,a2abfe584fc98328,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,1d239379,markdown,fr,edbf4857358ea81e,"## Annexe E — Limites honnêtes
 
 Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie de l'apport.
@@ -65483,7 +65467,7 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 10. **Écart de bibliothèques assumé (jumeau C#).** Les intervalles bootstrap ne sont pas identiques au carnet Python au chiffre près : le C# utilise son propre générateur déterministe (SplitMix64, graine 2026) là où Python appelle `numpy.default_rng(2026)`. Les **conclusions** (fronts, vainqueurs, points de bascule, directions d'intervalle) sont identiques ; les bornes numériques des IC diffèrent au troisième chiffre. C'est documenté plutôt que masqué.
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.",,,,,,,,edbf4857358ea81e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,eedb669b,markdown,fr,b8da488d6fa40eec,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,eedb669b,markdown,fr,0ef6b6f792fbc45a,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
@@ -65498,7 +65482,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ip
 - **Terrains applicatifs** :
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
-  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).",,,,,,,,b8da488d6fa40eec,,,,,,,,,,,,,,,
+  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).",,,,,,,,0ef6b6f792fbc45a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,b792d569,markdown,fr,b5a28b0c826a2e40,"# App-23 — Cryptanalyse différentielle de PRESENT par SAT (jumeau C#)
 
 > **Navigation** : [Applications Search](../README.md) · [Version Python](App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) · [IA symbolique](../../SymbolicAI/README.md)
@@ -69695,11 +69679,11 @@ if (old1 != 9 || old2 != 12 || new1 != 11 || new2 != 12 || Math.Abs(new1-new2) >
     throw new Exception(""Témoin de cohérence inattendu."");
 Console.WriteLine($""Voisins B1 → B2 : ancien C# {old1} → {old2}, corrigé {new1} → {new2} (un coup)."");
 ",,,,,,,,b606f241f269a46a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,5b89c7ae,markdown,fr,09952a9a58660118,"# App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à but égal
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,5b89c7ae,markdown,fr,8fc7e4d5844b9a91,"# App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à but égal
 
 **Navigation** : [<< App-26 15-puzzle admissible](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | [Index](../README.md)
 
-Ce carnet met **deux moteurs** sur le même problème : l'A\* écrit dans le dépôt (Partie 1, [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb)) et **PBeFS**, une bibliothèque C++20 de recherche heuristique dont les liaisons Python sont compilées depuis l'amont. Le but n'est pas de désigner un vainqueur : c'est de **séparer ce qui se compare** (la longueur de la solution) de **ce qui ne se compare pas** (les compteurs d'exploration).
+Ce carnet met **deux moteurs** sur le même problème : l'A\* écrit dans le dépôt (Partie 1, [Search-03-Informed](../Part1-Foundations/Search-03-Informed-Python.ipynb)) et **PBeFS**, une bibliothèque C++20 de recherche heuristique dont les liaisons Python sont compilées depuis l'amont. Le but n'est pas de désigner un vainqueur : c'est de **séparer ce qui se compare** (la longueur de la solution) de **ce qui ne se compare pas** (les compteurs d'exploration).
 
 Le fil conducteur est une **erreur de convention**. Le même départ est résolu en **20 coups** vers le but du dépôt et en **26 coups** vers le but de PBeFS. Comparer les deux moteurs sans aligner les buts n'aurait aucun sens : on comparerait deux problèmes différents.
 
@@ -69727,7 +69711,7 @@ PBeFS **n'est pas publié sur PyPI** : ni distribution, ni version. L'installati
 pip install ""pbefs @ git+https://github.com/dmeoli/PBeFS@fffa2f3d6c3afdea83af341e0f2673a8ee0a2d40""
 ```
 
-La compilation exige une chaîne C++20. Sous Windows, ce commit **ne compile pas** avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée par l'amont) : la voie supportée est Linux ou WSL. C'est une contrainte de l'amont, pas du carnet.",,,,,,,,09952a9a58660118,,,,,,,,,,,,,,,
+La compilation exige une chaîne C++20. Sous Windows, ce commit **ne compile pas** avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée par l'amont) : la voie supportée est Linux ou WSL. C'est une contrainte de l'amont, pas du carnet.",,,,,,,,8fc7e4d5844b9a91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,03ef7d35,code,fr,cf1065cc977d41f0,"""""""Contrôle d'environnement : versions, moteur réellement utilisé.
 
 Ce carnet appelle le **vrai** moteur PBeFS (liaisons Python compilées depuis
@@ -69791,12 +69775,12 @@ print(""Le départ du dépôt et celui de PBeFS coïncident :"", tuple(domaine.t
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,7306b14a,markdown,fr,03a916d9afa9d7dc,"**Lecture.** Les deux grilles de but ne diffèrent que par la position de la case vide ; la disposition des huit tuiles est identique. Le but de PBeFS n'est pas paramétrable dans la liaison Python : c'est `korf_goal()`, docstring à l'appui (« the goal of Korf (1985): the blank in the first cell, then 1, 2, … »). Toute comparaison devra donc se faire **vers le but de PBeFS** — c'est-à-dire vers `(0, 1, …, 8)`.
 
 Le départ est le même des deux côtés : la figure 3.28 d'AIMA, celle que l'amont expose sous le nom `pbefs.FIG_3_28`.",,,,,,,,03a916d9afa9d7dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,cf838f2a,markdown,fr,774bb29c2e0f5d89,"## 2. Réutiliser la classe `Search` du dépôt — aucune réimplémentation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,cf838f2a,markdown,fr,2442d603de4f1d14,"## 2. Réutiliser la classe `Search` du dépôt — aucune réimplémentation
 
-L'A\* du dépôt vit dans un carnet, pas dans un module importable : les classes `Node`, `Problem`, `SearchResult`, la fonction `a_star_search` et la classe `EightPuzzleProblem` sont définies dans les cellules de [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb). Plutôt que de recopier ces définitions — ce qui figerait une copie divergente — la cellule ci-dessous **charge le carnet source** et exécute les cellules de définition **telles quelles**, sélectionnées par marqueur de contenu.
+L'A\* du dépôt vit dans un carnet, pas dans un module importable : les classes `Node`, `Problem`, `SearchResult`, la fonction `a_star_search` et la classe `EightPuzzleProblem` sont définies dans les cellules de [Search-03-Informed](../Part1-Foundations/Search-03-Informed-Python.ipynb). Plutôt que de recopier ces définitions — ce qui figerait une copie divergente — la cellule ci-dessous **charge le carnet source** et exécute les cellules de définition **telles quelles**, sélectionnées par marqueur de contenu.
 
-Ce qui reste à faire côté dépôt tient en une constante : le but. Les actions, les transitions et le coût restent ceux de la classe d'origine.",,,,,,,,774bb29c2e0f5d89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,c4651668,code,fr,2fdc00397891a50f,"""""""Charge la classe Search du dépôt (aucune réimplémentation).""""""
+Ce qui reste à faire côté dépôt tient en une constante : le but. Les actions, les transitions et le coût restent ceux de la classe d'origine.",,,,,,,,2442d603de4f1d14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,c4651668,code,fr,da5cc6015a9b3eb4,"""""""Charge la classe Search du dépôt (aucune réimplémentation).""""""
 from __future__ import annotations
 
 import heapq
@@ -69813,14 +69797,14 @@ MARQUEURS = (""class Node:"", ""def a_star_search("", ""class EightPuzzleProblem
 def trouver_racine(depart: Path) -> Path:
     """"""Remonte l'arborescence jusqu'à la racine du dépôt (repérée par un carnet connu).""""""
     for candidat in (depart, *depart.parents):
-        cible = candidat / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed.ipynb""
+        cible = candidat / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed-Python.ipynb""
         if cible.exists():
             return candidat
     raise FileNotFoundError(""racine du dépôt introuvable depuis "" + str(depart))
 
 
 RACINE = trouver_racine(Path.cwd().resolve())
-SOURCE = RACINE / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed.ipynb""
+SOURCE = RACINE / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed-Python.ipynb""
 
 contenu = json.loads(SOURCE.read_text(encoding=""utf-8""))
 # Un espace de noms unique pour tout le code exécuté : les classes du dépôt
@@ -69845,7 +69829,7 @@ for marqueur in MARQUEURS:
 
 print(""Carnet source   :"", SOURCE.relative_to(RACINE))
 print(""Cellules chargées :"", "", "".join(chargees))
-print(""Symboles disponibles :"", [nom for nom in (""Node"", ""Problem"", ""SearchResult"", ""a_star_search"", ""EightPuzzleProblem"", ""h_misplaced"", ""h_manhattan"") if nom in Espace])",,,,,,,,2fdc00397891a50f,,,,,,,,,,,,,,,
+print(""Symboles disponibles :"", [nom for nom in (""Node"", ""Problem"", ""SearchResult"", ""a_star_search"", ""EightPuzzleProblem"", ""h_misplaced"", ""h_manhattan"") if nom in Espace])",,,,,,,,da5cc6015a9b3eb4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,f0a2a725,markdown,fr,573b92997dc89af4,"**Lecture.** Les trois cellules de définition sont chargées depuis le carnet de la Partie 1 et exécutées sans modification : le moteur A\* mesuré dans les sections suivantes est **celui du dépôt**, pas une copie. La sélection se fait par marqueur de contenu (`class Node:`, `def a_star_search(`, `class EightPuzzleProblem(`) et non par indice de cellule, pour survivre à une réorganisation du carnet source.
 
 Le chemin de recherche du carnet est résolu depuis le répertoire de travail courant : le carnet fonctionne donc qu'il soit exécuté depuis son propre dossier ou depuis la racine du dépôt.",,,,,,,,573b92997dc89af4,,,,,,,,,,,,,,,
@@ -70203,11 +70187,11 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Pytho
     """"""
     print(""Exercice 3 à compléter"")
     return None",,,,,,,,3fe281f11f09078f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,7a82b5b6,markdown,fr,44cb6626f709553a,"## En résumé
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,7a82b5b6,markdown,fr,2554e35b8e59e70b,"## En résumé
 
 **Le but d'abord.** Le dépôt vise la case vide en bas à droite, PBeFS celle de Korf en haut à gauche : sur le même départ, cela vaut **20 coups** contre **26**. Aligner le but n'est pas une formalité, c'est la condition pour que la comparaison ait un sens.
 
-**Le moteur du dépôt est réutilisé, pas recopié.** Les classes `Search` de la Partie 1 sont chargées depuis `Search-03-Informed.ipynb` et exécutées telles quelles ; seule la constante de but change.
+**Le moteur du dépôt est réutilisé, pas recopié.** Les classes `Search` de la Partie 1 sont chargées depuis `Search-03-Informed-Python.ipynb` et exécutées telles quelles ; seule la constante de but change.
 
 **Les coûts se comparent, les compteurs non.** Les deux moteurs rendent **26 coups**, et Dijkstra — sans borne — confirme que 26 est l'optimum. En revanche `nodes_expanded` et `expanded` ne comptent pas les mêmes événements : 3 977 contre 1 489 expansions sur la même instance ne mesurent aucun écart de vitesse.
 
@@ -70215,4 +70199,4 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Pytho
 
 **L'inadmissibilité se mesure.** `h_seq` annonce **69** coups là où il en reste **26** ; l'A\* qui la suit rend **28 coups** au lieu de 26, comme l'A\* pondéré à `w = 1.6`. Un exemple ne généralise pas — il montre un mécanisme.
 
-**Pour aller plus loin** : le score de séquence est un cas particulier d'une famille plus large de minorants combinés, et PBeFS implémente d'autres heuristiques que la liaison Python n'expose pas. Le [#30951](https://github.com/jsboige/CoursIA/issues/30951), qui a ouvert la comparaison, reste la trace de ce fil.",,,,,,,,44cb6626f709553a,,,,,,,,,,,,,,,
+**Pour aller plus loin** : le score de séquence est un cas particulier d'une famille plus large de minorants combinés, et PBeFS implémente d'autres heuristiques que la liaison Python n'expose pas. Le [#30951](https://github.com/jsboige/CoursIA/issues/30951), qui a ouvert la comparaison, reste la trace de ce fil.",,,,,,,,2554e35b8e59e70b,,,,,,,,,,,,,,,

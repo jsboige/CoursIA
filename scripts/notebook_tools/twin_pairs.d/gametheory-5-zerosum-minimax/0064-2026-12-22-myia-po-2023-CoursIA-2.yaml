@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: b1e0b54a2053f3e5f714b82d8fd4e40d620e681f
+csharp_sha: b457b0a5683f9f2eadfc5e0bf9bd22e0090e071f
+content_python_sha: c87da9b70bf7434f78d8d6240f78c43bfb23f007b5831b5895a39a8ff757ad0e
+content_csharp_sha: f1701829d98fe12479c6eccfcdac2bd1c49da2101ae2ca94ca55545691b19bc1
+reason: 'Fusion de main dans la branche de PR #33770 : main a ajoute au carnet Python
+  une cellule RAW de vignette Quarto (assets/vignettes/GameTheory-05-ZeroSum-Minimax-Python.png,
+  #33150) et l asset PNG. Aucune cellule de CODE n est changee (sources et sorties
+  byte-identiques, execution_count inchange) donc aucune re-execution due (C.3). L
+  asymetrie de support visuel reste declaree : la figure matplotlib de la somme nulle
+  n existe que cote Python, le jumeau C# n ayant aucune bibliotheque de tracage.'
+audit_kind: manual

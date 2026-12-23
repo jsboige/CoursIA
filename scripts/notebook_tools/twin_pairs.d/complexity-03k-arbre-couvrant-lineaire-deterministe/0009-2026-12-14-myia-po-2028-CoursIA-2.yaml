@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 354046790e3edb2debcfbe22a3ba6f42e573ba01
+csharp_sha: 53b42be10b47d967a2200e78189a8d4086c46cb0
+content_python_sha: 38dc6577fc3a7e6a2c9be3212bcf44ed217b055176eb711de178a0e9bffb587c
+content_csharp_sha: 05394bd974b7b3a20c59f6b71cc1c3608cd66a2f79a7342c417ea1de407abaac
+reason: 'Relu blob a blob (25b3e2261c->354046790e, 2 lignes) : seule une reecriture
+  de referent canonique (Search-02b-NetworkX.ipynb -> Search-02b-NetworkX-Python.ipynb,
+  canon #16231 / PR #31808). 0 red flag. Cote CSharp inchange.'
+audit_kind: manual
