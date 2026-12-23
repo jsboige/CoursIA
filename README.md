@@ -71,6 +71,7 @@ MyIA.AI.Notebooks/
   CaseStudies/     -> Études de cas interdisciplinaires
   Symmetry/        -> Art génératif sur les groupes de symétrie du plan (frieze, wallpaper, rosettes)
   GenAI/           -> IA générative (Image, Audio, Video, 3D, Texte, Semantic Kernel, Aspire, Vibe Coding) -- l'une des plus vastes séries
+    GenAI/AgentFramework/ -> Portage de Semantic Kernel vers Microsoft Agent Framework
   QuantConnect/    -> Trading algorithmique (notebooks pédagogiques + stratégies backtestées + pipeline ML)
   cross-series/    -> Applications transverses (matching-cv, socle métadonnées, i18n)
 ```
