@@ -1,12 +1,13 @@
 date: '2026-12-23'
 by: myia-ai-01:CoursIA
 python_sha: a66ddb4ef25ddf7ae59bf438a012a4af51079963
-csharp_sha: 9cb57db4cd5ca660c28b0e87e6858a886d1a70b2
+csharp_sha: fd7792f0612cc7f85a5b1ff1550a5f3b773210ee
 content_python_sha: bf202211f4012a771778440b0f7c00bc22edabc23f97bdcb32727d4cc0e51341
-content_csharp_sha: 057826c14baf1582ba632bc6cb3850c0cde1e24c911953a4a74b64d09cbc8b07
+content_csharp_sha: e1644949a9667cfdff26fa91b7932304be126380bbc8b1f14914c782f8a4b5c0
 reason: Sur la meme loterie 60 et 40 pour cent, meme lecture de la prime de risque
   comme esperance abandonnee, sans la confondre avec une somme exigee pour jouer.
   Les corrections sur les crypto-actifs, la calibration, Arrow-Pratt et le posterieur
   de la prime portent sur des sections propres au carnet Python. Attestation refaite
-  apres fusion de main, sur les deux carnets fusionnes.
+  apres fusion de main, sur les deux carnets fusionnes. Attestation refaite apres
+  fusion de main, sur les deux carnets fusionnes.
 audit_kind: manual
