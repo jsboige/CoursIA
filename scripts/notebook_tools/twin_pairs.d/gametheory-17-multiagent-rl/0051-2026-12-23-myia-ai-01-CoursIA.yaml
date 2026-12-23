@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 759379240c274343360d0991bf2706c4c90ff7f4
+csharp_sha: e6f151023acd6c10aff243243bf679a5a00dc82f
+content_python_sha: c0765201d7e8f90bd16aabf32232371e0665e05e8edd0a42dc371246fc672ee3
+content_csharp_sha: 6cd5c6c36422b5f2444ad18b071bf207d9c49a6a9310a63b74727f0268b802a2
+reason: 'relu apres fusion de main : cote C#, main ajoute au premier carnet les prerequis
+  et la duree estimee (texte seul) ; aucune cellule de code ni sortie ne change, la
+  parite tient'
+audit_kind: manual
