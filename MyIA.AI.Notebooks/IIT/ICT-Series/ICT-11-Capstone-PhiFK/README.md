@@ -61,8 +61,8 @@ Cette sous-série n'en contient pas. Elle est elle-même une **sous-série** de 
 ## Pour aller plus loin
 
 - **La série ICT** — l'arc complet et la marche des strates : [README de la série](../README.md).
-- **La surprise et l'énergie libre** — le scalaire F, seul : [ICT-14 — Énergie libre et surprise](../ICT-14-FreeEnergySurprise-Python.ipynb).
-- **La compression en code en deux parties** — le scalaire K, seul : [ICT-16 — MDL](../ICT-16-MDLTwoPartCode-Python.ipynb).
+- **La surprise et l'énergie libre** — le scalaire F, seul : [ICT-10 — Énergie libre et surprise](../ICT-10-FreeEnergySurprise-Python.ipynb).
+- **La compression en code en deux parties** — le scalaire K, seul : [ICT-12 — MDL](../ICT-12-MDLTwoPartCode-Python.ipynb).
 - **La matrice des dissociations** — la factorisation qui nomme les grandeurs manipulées ici : [`docs/ict/dissociations-matrix.md`](../../../../docs/ict/dissociations-matrix.md).
 - **La jambe formelle de la borne de Huang** — le lake [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/) (Lean 4).
 - **Le cadre du pont courbure-récupérabilité** — l'Epic [#9531](https://github.com/jsboige/CoursIA/issues/9531), et le protocole des ponts [#8077](https://github.com/jsboige/CoursIA/issues/8077).

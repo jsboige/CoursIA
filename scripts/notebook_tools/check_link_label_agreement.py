@@ -4,10 +4,10 @@
 Pourquoi cet outil existe
 -------------------------
 Incident fondateur #13645. Le renommage `ICT-15d-NerveDiscriminant.ipynb` ->
-`ICT-15j-NerveDiscriminant-Python.ipynb` (commit `641be890a4`, refactor(notebooks,#12375))
+`../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb` (commit `641be890a4`, refactor(notebooks,#12375))
 a mis a jour le **href** et laisse le **texte affiche** a l'ancien identifiant :
 
-    [ICT-15d](../../IIT/ICT-Series/ICT-15j-NerveDiscriminant-Python.ipynb)
+    [ICT-15d](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)
 
 Un lecteur qui suit « ICT-15d » atterrit sur ICT-15j. Le defaut a ete trouve a
 l'oeil, dans un notebook Lean qui n'etait meme pas dans le perimetre du renommage.
@@ -433,11 +433,11 @@ SELF_TEST_FAMILIES = {"ict", "lean", "gametheory", "search", "dynamics", "analys
 
 SELF_TEST_CASES = [
     # (source, nb_findings_attendus, intitule)
-    ("L'erreur du premier Cech affine ([ICT-15d](../../IIT/ICT-Series/ICT-15j-NerveDiscriminant-Python.ipynb)) "
+    ("L'erreur du premier Cech affine ([ICT-15d](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)) "
      "ne se corrige pas...", 1, "#13645 verbatim -- doit ROUGIR"),
-    ("[ICT-15j](../../IIT/ICT-Series/ICT-15j-NerveDiscriminant-Python.ipynb)", 0, "libelle exact -- doit passer"),
-    ("[le notebook sur le nerf](ICT-15j-NerveDiscriminant-Python.ipynb)", 0, "libelle en prose -- doit passer"),
-    ("[ICT-15j -- Nerve Discriminant](ICT-15j-NerveDiscriminant-Python.ipynb)", 0, "libelle titre complet -- doit passer"),
+    ("[ICT-15j](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)", 0, "libelle exact -- doit passer"),
+    ("[le notebook sur le nerf](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)", 0, "libelle en prose -- doit passer"),
+    ("[ICT-15j -- Nerve Discriminant](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)", 0, "libelle titre complet -- doit passer"),
     ("[Lean-16](../Lean/Lean-16e-Something.ipynb)", 1, "lettre perdue au libelle -- doit ROUGIR"),
     ("[GameTheory-03e](GameTheory-03e-Chambers.ipynb)", 0, "accretion coherente -- doit passer"),
     ("[voir Search-9](Search-11c-Advanced.ipynb)", 1, "numero different -- doit ROUGIR"),
@@ -467,11 +467,11 @@ SELF_TEST_CASES = [
     # renommee -> desaccord ; la version a trois segments ne doit pas passer.
     ("[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)", 1,
      "#33251 ancienne numeration decimale -- doit ROUGIR"),
-    ("[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+    ("[1.2.3-Stable](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
      "#33251 version a trois segments -- doit passer"),
-    ("[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+    ("[2.5-Stable](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
      "#33251 version et titre d'un mot -- doit passer"),
-    ("[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+    ("[2.5-release-notes](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
      "#33251 version et titre en minuscules -- doit passer"),
 ]
 

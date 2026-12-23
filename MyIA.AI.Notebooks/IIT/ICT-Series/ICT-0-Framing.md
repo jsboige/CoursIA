@@ -538,7 +538,7 @@ n'apparaissait jusqu'ici dans aucune des deux cartes. Leur nature se lit pourtan
 | [ICT-32-StratificationCausaleLife-Python](ICT-32-StratificationCausaleLife-Python.ipynb) | apportionment de Hoel **sur** ce substrat | vertical — substrat |
 | [ICT-33-SoupCollisions-Python](ICT-33-SoupCollisions-Python.ipynb) | ensembles ouverts et bruit macro **sur** ce substrat | vertical — substrat |
 | [ICT-31-ContrasteTroisSubstrats-Python](ICT-31-ContrasteTroisSubstrats-Python.ipynb) | contraste mesuré **entre** bistable, Gray-Scott et GOL | transverse — cross-substrat |
-| [ICT-34-BancRecollementLectures-Python](ICT-34-BancRecollementLectures-Python.ipynb) | banc de recollement de quatre lectures, un seul verdict | transverse — cross-substrat |
+| [ICT-34-BancRecollementLectures-Python](ICT-11b-BancRecollementLectures-Python.ipynb) | banc de recollement de quatre lectures, un seul verdict | transverse — cross-substrat |
 
 **Les deux derniers sont des pattes**, par le critère même de la divergence 3 : ils portent sur
 plusieurs substrats à la fois. **Les trois premiers appellent un barreau**, et ce barreau n'est
@@ -630,9 +630,9 @@ qu'au vu de ce qu'une expérience explicite en mesure.
 La batterie de l'**ENJEU** — auto-maintien / retour au bassin attracteur `B` après une
 perturbation contrefactuelle `do(·)` (Pearl, fil rouge causalité ICT-5), fusionnée à la batterie
 MOYEN d'ICT-18 sur le banc de substrats S1-S5 de l'ICT-Synthèse (S5 = *pur dissipateur* = contrôle
-négatif **obligatoire**) — est **livrée** : [ICT-19](ICT-19-EnjeuBattery-Python.ipynb) (#5489, cadrage B
+négatif **obligatoire**) — est **livrée** : [ICT-19](ICT-15-EnjeuBattery-Python.ipynb) (#5489, cadrage B
 verrouillé user 2026-07-06) puis raffinée par
-[ICT-19b](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (#5728, mesure S4 en espace de champ ; renommée
+[ICT-19b](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb) (#5728, mesure S4 en espace de champ ; renommée
 **ICT-19b**, #7260). Le livrable est la **paire** `{I_thermo, I_stake}` (jamais un indice agrégé),
 séparée par les gates falsifiables ENJEU-1 / ENJEU-2, sur la **distinction sémantique** :
 réversibilité *thermodynamique* (detailed balance, `σ=0` — le MOYEN que `I_thermo` mesure) ↔
