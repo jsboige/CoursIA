@@ -145,6 +145,20 @@ def test_cs_source_pins_the_root_form():
         "le consommateur ne construit plus root/python.exe"
 
 
+def test_missing_shared_library_is_reported_as_such():
+    """Un module installe sans libpython ne doit pas etre annonce absent.
+
+    Sous Debian et Ubuntu, `python3` et `python3-venv` n'installent pas la
+    bibliotheque partagee. La sonde rend alors une dll vide : le chargeur doit
+    nommer la bibliotheque et son paquet, et non demander un `pip install`.
+    """
+    src = _cs_source()
+    assert "if (string.IsNullOrEmpty(dll)) return null;" not in src, \
+        "une dll vide redevient indiscernable d'un module absent"
+    assert "withoutLibrary.Add(DescribeMissingLibrary(interpreter, version))" in src
+    assert "sudo apt install libpython{version.ToString(2)}" in src
+
+
 def test_legacy_per_user_still_works():
     """C:\\Python39/python.exe (per-user top-level) still probed."""
     with tempfile.TemporaryDirectory() as td:

@@ -7,19 +7,19 @@
 #
 # Why: the fork carries int[][] support absent from public endjin NuGet
 # (Z3.Linq 2.0.1). Publishing a forked NuGet is not an option (not the
-# package-id owner), so we build the thin wrapper locally. Native Microsoft.Z3
-# IS on public NuGet — only the thin LINQ wrapper is missing. This compiles
-# ONLY the wrapper csproj (~1.5s), then copies Microsoft.Z3.dll +
-# ExpressionUtils.dll from the NuGet cache alongside it.
+# package-id owner), so we build the thin wrapper locally. This compiles
+# ONLY the wrapper csproj, then copies Microsoft.Z3.dll + ExpressionUtils.dll
+# from the NuGet cache alongside it.
 #
 # Result: a fresh checkout with --recurse-submodules + .NET SDK runs every
 # SMT/Z3-Linq2Z3 notebook self-contained.
 #
-# Linux: the Microsoft.Z3 NuGet package ships native libz3 only for win-x64 and
-# osx-x64, so the build output (and the .deploy/ committed in the fork) holds a
-# Windows libz3.dll that Linux cannot load (DllNotFoundException 'libz3'). On
-# Linux the script therefore also fetches libz3.so from the official z3-solver
-# wheel of the SAME Z3 version as the Microsoft.Z3 package reference (#17654).
+# Linux, macOS : le .deploy/ livré par le fork est complet, sauf la bibliothèque
+# native, qui n'y est que pour Windows (libz3.dll) ; .NET lève sinon
+# DllNotFoundException 'libz3'. Le script ajoute alors libz3.so ou libz3.dylib,
+# pris dans la wheel officielle z3-solver de la MÊME version que Microsoft.Z3
+# (#17654), sans rien recompiler. Cette wheel fonctionne sur des Linux plus
+# anciens que le natif du paquet NuGet (glibc 2.27 contre 2.38 pour la 5.3.2).
 #
 # Decision: ai-01 [DECISION COORD] 2026-06-13, option (b) refined.
 # See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb (cell 1)
@@ -54,7 +54,7 @@ echo ""
 # --- dotnet SDK precondition (installable everywhere, rule F) -------------------------
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "ERROR: dotnet SDK not found on PATH."
-    echo "Install .NET 8.0+ SDK from https://dotnet.microsoft.com/download"
+    echo "Install .NET 10.0+ SDK from https://dotnet.microsoft.com/download"
     exit 1
 fi
 
@@ -102,7 +102,9 @@ case "$OS" in
         esac ;;
     *) NATIVE_LIB="libz3.dll" ;;
 esac
-required_dlls=("Z3.Linq.dll" "Microsoft.Z3.dll" "$NATIVE_LIB" "ExpressionUtils.dll")
+# Deux variantes du wrapper (#32168) : la racine pour .NET 10 (carnets), net8.0/
+# pour .NET 9 (MyIA.AI.Shared).
+managed_dlls=("Z3.Linq.dll" "net8.0/Z3.Linq.dll" "Microsoft.Z3.dll" "ExpressionUtils.dll")
 
 # Managed dependencies are resolved from the versions the solution PINS, never
 # from hardcoded ones: the props pin MiaPlaza.ExpressionUtils 1.3.1 and
@@ -112,11 +114,53 @@ NUGET_ROOT="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
 Z3_MANAGED="$NUGET_ROOT/microsoft.z3/$Z3_VERSION/lib/netstandard2.0/Microsoft.Z3.dll"
 EXPR_UTILS="$NUGET_ROOT/miaplaza.expressionutils/$EXPR_UTILS_VERSION/lib/netstandard2.0/ExpressionUtils.dll"
 
+STAGE_DIR=""
+WHEEL_DIR=""
+cleanup() {
+    [[ -z "$STAGE_DIR" ]] || rm -rf "$STAGE_DIR"
+    [[ -z "$WHEEL_DIR" ]] || rm -rf "$WHEEL_DIR"
+}
+trap cleanup EXIT
+
+# Linux et macOS : bibliothèque native de la wheel z3-solver de même version que
+# Microsoft.Z3. pip choisit lui-même la wheel qui convient à la machine : ses
+# étiquettes de plateforme changent d'une version de Z3 à l'autre.
+fetch_native() {  # <fichier de destination>
+    WHEEL_DIR="$(mktemp -d)"
+    echo "Fetching $NATIVE_LIB from z3-solver==$Z3_VERSION.0..."
+    if ! python3 -m pip download "z3-solver==$Z3_VERSION.0" --no-deps --only-binary=:all: \
+            -d "$WHEEL_DIR" -q; then
+        echo "ERROR: could not download z3-solver==$Z3_VERSION.0 for $OS $ARCH (python3 -m pip required)."
+        exit 1
+    fi
+    python3 - "$WHEEL_DIR" "$WHEEL_DIR/$NATIVE_LIB" "$NATIVE_LIB" <<'PY'
+import glob
+import sys
+import zipfile
+
+wheels = glob.glob(sys.argv[1] + "/z3_solver-*.whl")
+if len(wheels) != 1:
+    sys.exit("ERROR: expected exactly one z3-solver wheel")
+with zipfile.ZipFile(wheels[0]) as zf:
+    members = [n for n in zf.namelist() if n.endswith("/" + sys.argv[3])]
+    if len(members) != 1:
+        sys.exit("ERROR: expected exactly one native library in wheel")
+    member = members[0]
+    with open(sys.argv[2], "wb") as out:
+        out.write(zf.read(member))
+PY
+    mv "$WHEEL_DIR/$NATIVE_LIB" "$1"
+}
+
 if [[ -d "$DEPLOY_DIR" && "$FORCE" != "1" ]]; then
     missing=()
-    for d in "${required_dlls[@]}"; do
+    for d in "${managed_dlls[@]}"; do
         [[ -s "$DEPLOY_DIR/$d" ]] || missing+=("$d")
     done
+    # Sous Windows, libz3.dll vient de la compilation : son absence impose de la refaire.
+    if [[ "$NATIVE_LIB" == "libz3.dll" && ! -s "$DEPLOY_DIR/libz3.dll" ]]; then
+        missing+=("libz3.dll")
+    fi
     if [[ ${#missing[@]} -eq 0 ]]; then
         # La PRESENCE ne prouve pas la FRAICHEUR : un .deploy/ construit avant
         # le correctif des pins (dependances managees downgradees) passe le
@@ -138,12 +182,52 @@ if [[ -d "$DEPLOY_DIR" && "$FORCE" != "1" ]]; then
         check_pinned "Microsoft.Z3.dll" "microsoft.z3" "$Z3_VERSION"
         check_pinned "ExpressionUtils.dll" "miaplaza.expressionutils" "$EXPR_UTILS_VERSION"
         if [[ ${#drift[@]} -eq 0 ]]; then
-            echo ".deploy/ already complete (4 DLLs present, versions conformes aux pins). Set Z3_FORCE=1 to rebuild."
+            if [[ ! -s "$DEPLOY_DIR/$NATIVE_LIB" ]]; then
+                fetch_native "$DEPLOY_DIR/$NATIVE_LIB"
+                echo "$NATIVE_LIB added to .deploy/ (nothing else was missing)."
+                exit 0
+            fi
+            echo ".deploy/ already complete (versions conformes aux pins). Set Z3_FORCE=1 to rebuild."
             exit 0
         fi
         echo ".deploy/ is present but stale: ${drift[*]}"
         echo "  -> rebuilding so the delivered dependencies match the pins."
     fi
+fi
+
+# --- Microsoft.Z3 package ---------------------------------------------------------------
+# nuget.org s'arrête à Microsoft.Z3 4.12.2 : les versions suivantes ne sont publiées
+# que sur GitHub. Le fork les attend dans son dossier _z3-feed (voir son NuGet.config),
+# que remplit son scripts/Install-Z3Package.ps1. Même téléchargement et même contrôle
+# ici, sans PowerShell ; version et empreinte se lisent dans ce script du fork.
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi \
+        | cut -d' ' -f1 | tr 'a-f' 'A-F'
+}
+Z3_INSTALLER="$SUBMODULE_DIR/scripts/Install-Z3Package.ps1"
+Z3_PACKAGE="$SUBMODULE_DIR/_z3-feed/Microsoft.Z3.$Z3_VERSION.nupkg"
+if [[ -f "$Z3_INSTALLER" && ! -f "$Z3_PACKAGE" && ! -f "$Z3_MANAGED" ]]; then
+    installer_version="$(sed -n "s/.*\$Version = '\([0-9.]*\)'.*/\1/p" "$Z3_INSTALLER" | head -1)"
+    expected_hash="$(sed -n "s/.*\$ExpectedHash = '\([0-9A-Fa-f]*\)'.*/\1/p" "$Z3_INSTALLER" | head -1 | tr 'a-f' 'A-F')"
+    if [[ "$installer_version" != "$Z3_VERSION" || -z "$expected_hash" ]]; then
+        echo "ERROR: $Z3_INSTALLER gives no SHA-256 for Microsoft.Z3 $Z3_VERSION (version found: ${installer_version:-none})."
+        exit 1
+    fi
+    package_url="https://github.com/Z3Prover/z3/releases/download/z3-$Z3_VERSION/Microsoft.Z3.$Z3_VERSION.nupkg"
+    echo "Downloading $package_url"
+    mkdir -p "$(dirname "$Z3_PACKAGE")"
+    if ! curl -fsSL --retry 3 -o "$Z3_PACKAGE.download" "$package_url"; then
+        rm -f "$Z3_PACKAGE.download"
+        echo "ERROR: could not download $package_url"
+        exit 1
+    fi
+    actual_hash="$(sha256_of "$Z3_PACKAGE.download")"
+    if [[ "$actual_hash" != "$expected_hash" ]]; then
+        rm -f "$Z3_PACKAGE.download"
+        echo "ERROR: SHA-256 mismatch for Microsoft.Z3 $Z3_VERSION: expected $expected_hash, got $actual_hash."
+        exit 1
+    fi
+    mv "$Z3_PACKAGE.download" "$Z3_PACKAGE"
 fi
 
 # --- build the wrapper csproj ----------------------------------------------------------
@@ -153,12 +237,14 @@ if ! dotnet build "$CSPROJ" -c "$CONFIGURATION" --nologo; then
     exit 1
 fi
 
-BUILD_OUT="$SUBMODULE_DIR/solutions/Z3.Linq/bin/$CONFIGURATION/net8.0"
-BUILT_WRAPPER="$BUILD_OUT/Z3.Linq.dll"
-if [[ ! -f "$BUILT_WRAPPER" ]]; then
-    echo "ERROR: build succeeded but Z3.Linq.dll not found at $BUILD_OUT"
-    exit 1
-fi
+BUILD_OUT="$SUBMODULE_DIR/solutions/Z3.Linq/bin/$CONFIGURATION"
+BUILT_WRAPPER="$BUILD_OUT/net10.0/Z3.Linq.dll"
+for tfm in net10.0 net8.0; do
+    if [[ ! -f "$BUILD_OUT/$tfm/Z3.Linq.dll" ]]; then
+        echo "ERROR: build succeeded but Z3.Linq.dll not found at $BUILD_OUT/$tfm"
+        exit 1
+    fi
+done
 
 # Sanity: confirm the fork feature (CollectionHandling) is in the built DLL.
 if ! grep -qa "CollectionHandling" "$BUILT_WRAPPER"; then
@@ -170,18 +256,13 @@ fi
 
 # --- prepare .deploy/ ------------------------------------------------------------------
 STAGE_DIR="$(mktemp -d "$SUBMODULE_DIR/.deploy-stage.XXXXXX")"
-WHEEL_DIR=""
-cleanup() {
-    [[ -z "$STAGE_DIR" ]] || rm -rf "$STAGE_DIR"
-    [[ -z "$WHEEL_DIR" ]] || rm -rf "$WHEEL_DIR"
-}
-trap cleanup EXIT
 
-# 1. wrapper + native solver from local build output
-cp "$BUILD_OUT/Z3.Linq.dll" "$STAGE_DIR/"
-if [[ "$NATIVE_LIB" == "libz3.dll" ]]; then
-    cp "$BUILD_OUT/libz3.dll" "$STAGE_DIR/"
-fi
+# 1. wrapper (two variants) + Windows native solver from local build output.
+#    libz3.dll est suivi par le dépôt du fork : la garder sur tous les systèmes.
+mkdir "$STAGE_DIR/net8.0"
+cp "$BUILT_WRAPPER" "$STAGE_DIR/"
+cp "$BUILD_OUT/net8.0/Z3.Linq.dll" "$STAGE_DIR/net8.0/"
+cp "$BUILD_OUT/net8.0/libz3.dll" "$STAGE_DIR/"
 
 # 2. managed dependencies from the NuGet package cache.
 #    dotnet build of a library does not copy managed deps into bin/ (resolved at
@@ -206,54 +287,15 @@ for src in "$Z3_MANAGED" "$EXPR_UTILS"; do
     fi
 done
 
-# 3. macOS x64 : bibliothèque native du même paquet NuGet que la DLL managée.
-#    Microsoft.Z3 4.12.2 ne fournit pas ARM64 : utiliser la wheel correspondante.
-if [[ "$OS" == "Darwin" && "$ARCH" == "x86_64" ]]; then
-    Z3_NATIVE="$NUGET_ROOT/microsoft.z3/$Z3_VERSION/runtimes/osx-x64/native/libz3.dylib"
-    if [[ ! -f "$Z3_NATIVE" ]]; then
-        echo "ERROR: macOS x64 native dependency not found: $Z3_NATIVE"
-        exit 1
-    fi
-    cp "$Z3_NATIVE" "$STAGE_DIR/libz3.dylib"
-fi
-
-# Linux et macOS ARM64 : bibliothèque native de la wheel z3-solver de même version
-#    (le paquet NuGet Microsoft.Z3 ne fournit pas de natif linux-x64).
-if [[ "$OS" == "Linux" || ( "$OS" == "Darwin" && "$ARCH" == "arm64" ) ]]; then
-    WHEEL_DIR="$(mktemp -d)"
-    if [[ "$OS" == "Linux" ]]; then
-        WHEEL_PLATFORM="manylinux2014_$ARCH"
-    else
-        WHEEL_PLATFORM="macosx_11_0_arm64"
-    fi
-    echo "Fetching $NATIVE_LIB from z3-solver==$Z3_VERSION.0 ($WHEEL_PLATFORM)..."
-    if ! python3 -m pip download "z3-solver==$Z3_VERSION.0" --no-deps --only-binary=:all: \
-            --platform "$WHEEL_PLATFORM" -d "$WHEEL_DIR" -q; then
-        echo "ERROR: could not download z3-solver==$Z3_VERSION.0 for $WHEEL_PLATFORM (python3 -m pip required)."
-        exit 1
-    fi
-    python3 - "$WHEEL_DIR" "$STAGE_DIR/$NATIVE_LIB" "$NATIVE_LIB" <<'PY'
-import glob
-import sys
-import zipfile
-
-wheels = glob.glob(sys.argv[1] + "/z3_solver-*.whl")
-if len(wheels) != 1:
-    sys.exit("ERROR: expected exactly one z3-solver wheel")
-with zipfile.ZipFile(wheels[0]) as zf:
-    members = [n for n in zf.namelist() if n.endswith("/" + sys.argv[3])]
-    if len(members) != 1:
-        sys.exit("ERROR: expected exactly one native library in wheel")
-    member = members[0]
-    with open(sys.argv[2], "wb") as out:
-        out.write(zf.read(member))
-PY
+# 3. bibliothèque native de Linux ou de macOS.
+if [[ "$NATIVE_LIB" != "libz3.dll" ]]; then
+    fetch_native "$STAGE_DIR/$NATIVE_LIB"
 fi
 
 # --- verify ----------------------------------------------------------------------------
 echo ""
 echo "=== .deploy/ contents ==="
-for d in "${required_dlls[@]}"; do
+for d in "${managed_dlls[@]}" "$NATIVE_LIB"; do
     if [[ -s "$STAGE_DIR/$d" ]]; then
         size=$(( $(stat -f%z "$STAGE_DIR/$d" 2>/dev/null || stat -c%s "$STAGE_DIR/$d" 2>/dev/null) / 1024 ))
         printf "  %-22s %6d KB\n" "$d" "$size"

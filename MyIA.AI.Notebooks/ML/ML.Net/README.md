@@ -366,6 +366,9 @@ dotnet interactive jupyter install
 
 # 3. Vérification
 jupyter kernelspec list  # doit montrer .net-csharp
+
+# 4. Paquets des jumeaux Python (depuis la racine du dépôt)
+python -m pip install -r MyIA.AI.Notebooks/ML/ML.Net/requirements.txt
 ```
 
 ## Dépendances (packages NuGet)

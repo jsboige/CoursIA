@@ -15,11 +15,12 @@ Le parcours ne demande aucune connaissance préalable de géométrie algébrique
 suppose une familiarité avec Lean 4 et Mathlib et les notions de base de la théorie des
 catégories (objet, morphisme, foncteur, transformation naturelle) ; GROTH-07 (Python),
 seulement l'algèbre linéaire sur le corps à deux éléments et la notion d'anneau commutatif.
-Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 dans WSL) et supposent
+Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 ; sous Windows, dans WSL) et supposent
 leur lac déjà construit ; GROTH-02 et GROTH-03 (Python), sous noyau Python 3, lisent les sources du
-lac sur le disque et en exécutent les extraits par `subprocess` sous WSL. Le jumeau C# de
-GROTH-03, sous noyau `.net-csharp`, fait les deux mêmes choses **depuis .NET** : lecture des
-sources par `File.ReadAllText`, compilation des extraits par `Process.Start` vers WSL, et
+lac sur le disque et en exécutent les extraits par `subprocess`, directement sous Linux et macOS,
+par WSL sous Windows. Le jumeau C# de GROTH-03, sous noyau `.net-csharp`, fait les deux mêmes
+choses **depuis .NET** : lecture des sources par `File.ReadAllText`, compilation des extraits par
+`Process.Start` (direct ou par WSL, selon le système), et
 recoupement du compte des `sorry` avec l'organe canonique du dépôt. Une entrée sans
 prérequis existe : [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
 
@@ -198,8 +199,8 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 | GROTH-11 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. Le carnet appelle l'organe `scripts/lean/lemma_dependency_graph.py` sur les trois lacs de la série ; il lit les copies archivées des trois sources citées quand le gisement partagé est monté, et le signale quand il ne l'est pas |
 | GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-07b (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; les trois figures sont dessinées en SVG par le carnet lui-même |
-| GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
-| GROTH-03 (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; WSL avec `lean` pour la compilation des extraits ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque |
+| GROTH-02 et GROTH-03 | Python 3 ; `lean` et l'environnement Lake du projet (sous Windows, dans WSL) ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé là où `lean` est installé |
+| GROTH-03 (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; `lean` pour la compilation des extraits (sous Windows, dans WSL) ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque |
 | GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
 | GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |
 | GROTH-06 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`formal_groups_lean`](formal_groups_lean/README.md) construit |

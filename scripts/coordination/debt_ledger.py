@@ -403,7 +403,8 @@ def utcnow() -> datetime:
 #:
 #: OK_TO_RUN: a `held` observation by `my_lane`, with now in the run window.
 #: NO_OBS: no record for the entity -- the picker should NOT run a workload there.
-#: HOLD: `held` by a different lane, or `held` by us but outside the run window.
+#: HOLD: `held` by a different lane, or `held` by us but outside the run window,
+#: or `held` by us in a window that was only announced after it had started.
 #: RELEASED: terminal state -- the workload ended; the GPU is free to take.
 #: STALE: `held` past expected_end with no release; needs a follow-up observation.
 GPU_PENDING_VERDICTS: tuple[str, ...] = gate.GPU_PENDING_VERDICTS
@@ -429,6 +430,8 @@ def evaluate_gpu_pending(
     entity: dict,
     now,
     my_lane,
+    *,
+    announcements: list | None = None,
 ):
     """Return (verdict, reason) for a gpu-reservation entity.
 
@@ -446,6 +449,11 @@ def evaluate_gpu_pending(
     This is the safe default for a caller that is not yet sure it owns the
     device. Likewise, a `held` record WITHOUT a holder is HOLD for every
     caller: nobody can prove it owns that window.
+
+    OK_TO_RUN also requires the window to have been announced PRE-RUN
+    (#32537): a `held` published after the launch it announces is HOLD.
+    `announcements` carries the published observations when `records` is a
+    merged view (snapshot rows); it defaults to `records`.
     """
     # Filter records to this entity, newest observed_at first.
     matching = []
@@ -509,6 +517,14 @@ def evaluate_gpu_pending(
             return ("HOLD", f"unparseable expected_end={expected_end_raw!r}: {exc.detail}")
         if now > expected_end:
             return ("STALE", f"held by {holder}, expected_end {expected_end.isoformat()} passed")
+
+    # Derniere garde, et la seule qui ne remplace QUE `OK_TO_RUN` : tous les
+    # autres verdicts sont deja rendus, une annonce tardive ne les change pas.
+    late = prerun.late_reservation(
+        [r for r in announcements or [] if r.key == latest.key] or matching
+    )
+    if late is not None:
+        return ("HOLD", f"held by {holder}, PRE_RUN_HOLD: {late}")
 
     return ("OK_TO_RUN", f"held by {holder} (= calling lane), now={now.isoformat()}")
 
@@ -2675,9 +2691,9 @@ def _cli_append(args: argparse.Namespace) -> int:
     # rien n'est ecrit, l'appelant corrige et republie. Un RENOUVELLEMENT
     # d'une fenetre deja annoncee par ce poste est ADMIS : la flotte connait
     # deja cette occupation, l'enveloppe ne reserve rien de neuf, et la
-    # refuser empecherait la liberation du device. La LECTURE, elle, reste
-    # tolerante -- une enveloppe deja publiee demeure lisible et le contrat
-    # de la gate ne bouge pas.
+    # refuser empecherait la liberation du device. Une enveloppe deja publiee
+    # demeure LISIBLE ; la gate, elle, lui refuse `OK_TO_RUN`
+    # (`prerun.late_reservation`).
     _fields = observation.get("fields") or {}
     if _fields.get("state") == "held":
         _started_at = None
@@ -2850,7 +2866,10 @@ def _check_pending_snapshot(
     # off one record -- so it must be fed the merged row, not the per-field
     # checkpoint records (#20077).
     records = record_views_from_snapshot(snapshot, args.ledger)
-    verdict, reason = evaluate_gpu_pending(records, entity, now, args.my_lane)
+    verdict, reason = evaluate_gpu_pending(
+        records, entity, now, args.my_lane,
+        announcements=records_from_snapshot(snapshot, args.ledger),
+    )
     rendered = gate.evaluated_verdict(verdict, reason, source=source)
     _print_pending_verdict(args, rendered, now)
     return rendered.exit_code
@@ -2888,7 +2907,8 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
                       are posted/published (#22456). This guard fires FIRST,
                       whatever the source.
       * NO_OBS     -- no record; the picker skips the GPU-bound grain.
-      * HOLD       -- held by another lane, or by us but outside the window.
+      * HOLD       -- held by another lane, or by us but outside the window,
+                      or by us in a window never announced before it began.
       * OK_TO_RUN  -- held by us (holder == --my-lane) and now is in the run
                       window. Without --my-lane, a held device is HOLD.
       * STALE      -- held past expected_end with no release; needs follow-up.

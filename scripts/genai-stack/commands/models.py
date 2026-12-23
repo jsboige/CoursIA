@@ -5,6 +5,7 @@ commands/models.py - Gestion des modeles GenAI
 Sous-commandes :
     genai.py models download-qwen       # Telecharger modeles Qwen FP8 (~29GB)
     genai.py models download-qwen-image-21  # Telecharger Qwen-Image 2.1 INT8 (~16GB)
+    genai.py models download-qwen-edit-2511 # Telecharger Qwen-Image-Edit 2511 GGUF (~22GB)
     genai.py models download-nunchaku   # Telecharger modeles Nunchaku INT4 (~4GB)
     genai.py models setup-zimage        # Configurer Z-Image/Lumina
     genai.py models list-checkpoints    # Lister checkpoints ComfyUI
@@ -93,6 +94,38 @@ QWEN_IMAGE_21_MODELS = [
         "subdir": "vae",
         "size_gb": 0.629,
     },
+]
+
+# --- Modeles Qwen-Image-Edit 2511 (edition d'image, palier GGUF Q4_K_M) ---
+#
+# Jeu de `MODEL_CONFIGS["qwen"]` et de `workflow_qwen_edit_2511.json`. Les
+# quatre depots sont sous Apache 2.0 et sans formulaire d'acces. L'encodeur et
+# le VAE sont ceux de QWEN_MODELS : deja presents, ils ne sont pas repris.
+#
+# `revision` est epinglee pour le GGUF : unsloth a remplace ses quantifications
+# le 2026-10-29 SOUS LE MEME NOM de fichier (13,24 Go puis 12,84 Go). La
+# revision ci-dessous est celle du fichier heberge et mesure, verifiee par
+# sha256 (8677bac90627adbb...).
+QWEN_EDIT_2511_MODELS = [
+    {
+        "name": "Diffusion Model (GGUF Q4_K_M)",
+        "repo_id": "unsloth/Qwen-Image-Edit-2511-GGUF",
+        "revision": "0d33d9692b4b26212297240d87b0d4719aa4fd06",
+        "filename": "qwen-image-edit-2511-Q4_K_M.gguf",
+        "local_name": "qwen-image-edit-2511-Q4_K_M.gguf",
+        "subdir": "diffusion_models",
+        "size_gb": 12.34,
+    },
+    {
+        "name": "LoRA Lightning (4 etapes)",
+        "repo_id": "lightx2v/Qwen-Image-Edit-2511-Lightning",
+        "filename": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "local_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "subdir": "loras",
+        "size_gb": 0.791,
+    },
+    QWEN_MODELS[1],
+    QWEN_MODELS[2],
 ]
 
 # --- Modeles Nunchaku INT4 ---
@@ -195,8 +228,10 @@ def download_qwen(dest: Optional[str] = None, docker: bool = False,
                   models: Optional[List[Dict]] = None):
     """Telecharge un jeu de modeles Qwen.
 
-    `models` par defaut = QWEN_MODELS (Qwen-Image-Edit FP8). Passer
-    QWEN_IMAGE_21_MODELS pour le palier INT8 de Qwen-Image 2.1.
+    `models` par defaut = QWEN_MODELS (Qwen-Image-Edit 2509 FP8). Passer
+    QWEN_IMAGE_21_MODELS pour le palier INT8 de Qwen-Image 2.1, ou
+    QWEN_EDIT_2511_MODELS pour l'edition d'image 2511 en GGUF. Une entree peut
+    porter une cle `revision` (sha du depot) pour epingler le fichier.
     """
     models = QWEN_MODELS if models is None else models
     if not _ensure_huggingface_hub():
@@ -244,13 +279,12 @@ def download_qwen(dest: Optional[str] = None, docker: bool = False,
             downloaded_path = hf_hub_download(
                 repo_id=model["repo_id"],
                 filename=model["filename"],
+                revision=model.get("revision"),
                 local_dir=str(dest_base),
-                local_dir_use_symlinks=False,
                 token=token,
             )
             downloaded = Path(downloaded_path)
             if downloaded != dest_file:
-                import shutil
                 shutil.move(str(downloaded), str(dest_file))
             print(f"  [OK] {dest_file}")
         except Exception as e:
@@ -264,8 +298,8 @@ def _download_qwen_docker(container: str, token: Optional[str],
     """Telecharge les modeles dans un container Docker."""
     models = QWEN_MODELS if models is None else models
     result = subprocess.run(
-        ["docker", "ps", "-a", "--filter", f"name={container}", "--format", "{{{{.Names}}}}"],
-        capture_output=True, text=True,
+        ["docker", "ps", "-a", "--filter", f"name={container}", "--format", "{{.Names}}"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if container not in result.stdout:
         print(f"Container '{container}' non trouve")
@@ -284,6 +318,7 @@ def _download_qwen_docker(container: str, token: Optional[str],
 
     from huggingface_hub import hf_hub_download
 
+    success = True
     for model in models:
         dest_dir = temp_dir / model["subdir"]
         dest_dir.mkdir(parents=True, exist_ok=True)
@@ -291,24 +326,32 @@ def _download_qwen_docker(container: str, token: Optional[str],
 
         if not dest_file.exists():
             try:
-                hf_hub_download(
+                downloaded = Path(hf_hub_download(
                     repo_id=model["repo_id"],
                     filename=model["filename"],
+                    revision=model.get("revision"),
                     local_dir=str(temp_dir),
-                    local_dir_use_symlinks=False,
                     token=token,
-                )
+                ))
+                # Le Hub reproduit l'arborescence du depot (`split_files/...`) :
+                # sans ce deplacement, `docker cp` cherche un fichier absent.
+                if downloaded != dest_file:
+                    shutil.move(str(downloaded), str(dest_file))
             except Exception as e:
                 print(f"  [ERR] {e}")
+                success = False
                 continue
 
         dest_container = f"/workspace/ComfyUI/models/{model['subdir']}/"
         subprocess.run(["docker", "exec", container, "mkdir", "-p", dest_container])
-        subprocess.run(["docker", "cp", str(dest_file), f"{container}:{dest_container}"])
+        copied = subprocess.run(
+            ["docker", "cp", str(dest_file), f"{container}:{dest_container}"])
+        if copied.returncode != 0:
+            print(f"  [ERR] copie de {model['local_name']} vers {container}")
+            success = False
 
-    import shutil
     shutil.rmtree(temp_dir, ignore_errors=True)
-    return True
+    return success
 
 
 # --- Sous-commande download-nunchaku ---
@@ -349,7 +392,6 @@ def download_nunchaku(model_key: str = "lightning-4step-r128",
             filename=filename,
             local_dir=dest,
             token=token,
-            local_dir_use_symlinks=False,
         )
         print(f"Telecharge: {output_path}")
         return True
@@ -523,6 +565,15 @@ def register(subparsers):
     p_q21 = sub.add_parser('download-qwen-image-21',
                            help='Telecharger Qwen-Image 2.1 INT8 (~16.1 GB)')
     p_q21.add_argument('--dest', type=str, help='Repertoire destination')
+    p_q21.add_argument('--docker', action='store_true', help='Telecharger dans container Docker')
+    p_q21.add_argument('--container', type=str, default='comfyui-qwen')
+
+    # download-qwen-edit-2511
+    p_e2511 = sub.add_parser('download-qwen-edit-2511',
+                             help='Telecharger Qwen-Image-Edit 2511 GGUF (~22 GB)')
+    p_e2511.add_argument('--dest', type=str, help='Repertoire destination')
+    p_e2511.add_argument('--docker', action='store_true', help='Telecharger dans container Docker')
+    p_e2511.add_argument('--container', type=str, default='comfyui-qwen')
 
     # download-nunchaku
     p_nunchaku = sub.add_parser('download-nunchaku', help='Telecharger modeles Nunchaku INT4 (~4GB)')
@@ -551,7 +602,16 @@ def execute(args) -> int:
 
     elif action == 'download-qwen-image-21':
         ok = download_qwen(dest=getattr(args, 'dest', None),
+                           docker=getattr(args, 'docker', False),
+                           container=getattr(args, 'container', 'comfyui-qwen'),
                            models=QWEN_IMAGE_21_MODELS)
+        return 0 if ok else 1
+
+    elif action == 'download-qwen-edit-2511':
+        ok = download_qwen(dest=getattr(args, 'dest', None),
+                           docker=getattr(args, 'docker', False),
+                           container=getattr(args, 'container', 'comfyui-qwen'),
+                           models=QWEN_EDIT_2511_MODELS)
         return 0 if ok else 1
 
     elif action == 'download-nunchaku':
@@ -575,7 +635,8 @@ def execute(args) -> int:
         return 0 if ok else 1
 
     else:
-        print("Utilisation: genai.py models <download-qwen|download-nunchaku|setup-zimage|list-checkpoints|list-nodes>")
+        print("Utilisation: genai.py models <download-qwen|download-qwen-image-21|"
+              "download-qwen-edit-2511|download-nunchaku|setup-zimage|list-checkpoints|list-nodes>")
         return 1
 
 
@@ -589,6 +650,12 @@ def main():
     p_qwen.add_argument('--dest', type=str)
     p_qwen.add_argument('--docker', action='store_true')
     p_qwen.add_argument('--container', type=str, default='comfyui-qwen')
+
+    for name in ('download-qwen-image-21', 'download-qwen-edit-2511'):
+        p_image = register_sub.add_parser(name)
+        p_image.add_argument('--dest', type=str)
+        p_image.add_argument('--docker', action='store_true')
+        p_image.add_argument('--container', type=str, default='comfyui-qwen')
 
     p_nunchaku = register_sub.add_parser('download-nunchaku')
     p_nunchaku.add_argument('--model', '-m', type=str, default='lightning-4step-r128',
