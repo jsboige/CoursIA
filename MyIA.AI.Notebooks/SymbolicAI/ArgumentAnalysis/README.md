@@ -64,9 +64,9 @@ Deux limites doivent être sues d'entrée : un détecteur signale des passages �
 | 08 | [Capstone d'intégration](Argumentation-08-Capstone-Python.ipynb) | Comparer une baseline où le modèle répond seul au pipeline complet sur un même texte : lectures à déclencheurs disjoints, verdicts convergents et value-gates qui vérifient que la synthèse cite les artefacts sur lesquels elle s'appuie ; après 02 et 07 | Licence | [08b](Argumentation-08b-Executor-Python.ipynb) · [08c](Argumentation-08c-UI-Configuration-Python.ipynb) · [08d](Argumentation-08d-Restitution-3-Actes-Python.ipynb) · [08e](Argumentation-08e-Argument-Profile-Python.ipynb) · [08f](Argumentation-08f-Synthese-Multidimensionnelle-Python.ipynb) |
 | 09 | [Garde-fous AI Shield](Argumentation-09-Guardrails-AI-Shield-Python.ipynb) · [jumeau Rust](Argumentation-09-Guardrails-AI-Shield-Rust.ipynb) | Distinguer les couches d'un garde-fou (heuristique, filtre de sortie, validation par modèle) ; choisir explicitement entre fail-open et fail-closed quand la validation échoue, et ne jamais confondre « aucune menace » avec « pas analysé » | Licence | — |
 | 10 | [Export privé](Argumentation-10-Privacy-Export-Python.ipynb) | Opacifier les identifiants, assainir un état avant export et ne conserver que des motifs agrégés ; mesurer ce que la protection garantit et ce qu'elle ne garantit pas | Recherche | — |
-| 11 | [Débat et sécurité](Argumentation-11-Debate-Protocol-Safety-Python.ipynb) | Rejouer le protocole de débat (juge faible, deux agents) en révélation par pixels avec un juge neuronal sur MNIST ; mesurer les modes de défaillance (collusion, *mind-hack*) et lire le taux obtenu pour ce qu'il vaut | Recherche | — |
+| 11 | [Débat et sécurité](Argumentation-11-Debate-Protocol-Safety-Python.ipynb) | Rejouer l'expérience d'Irving, Christiano et Amodei : deux agents révèlent tour à tour les pixels d'un chiffre MNIST devant un juge faible ; comparer au papier, retirer un ingrédient à la fois, écrire le tournoi des étiquettes comme un cadre de Dung ; mesurer ce qui reste quand les agents s'entendent, puis quand un petit modèle de langage juge deux modèles plus grands | Recherche | — |
 
-Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors ligne ; les détails d'exécution de chaque carnet sont dans [Installation](#installation--pratique-tous-niveaux).
+Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu. Les deux premiers s'exécutent hors ligne ; le 11 aussi, sauf sa section 2, qui interroge deux modèles de langage. Les détails d'exécution de chaque carnet sont dans [Installation](#installation--pratique-tous-niveaux).
 
 ```text
 00 ──→ 02 ──→ 05 ──→ 07 ──→ 08
@@ -227,7 +227,7 @@ L'ancienne chaîne d'agents Semantic Kernel est conservée dans [`_archive/`](_a
 
 ## Installation — pratique, tous niveaux
 
-**Pratique.** Ouvrir les carnets depuis un clone du dépôt et exécuter les commandes dans ce répertoire. `requirements.txt` couvre le socle commun (Semantic Kernel, `openai`, `jpype1`, `python-sat`, `python-dotenv`, `nest-asyncio`, `requests`) ; plusieurs carnets demandent des dépendances supplémentaires, indiquées dans leurs cellules et dans les tables ci-dessus.
+**Pratique.** Ouvrir les carnets depuis un clone du dépôt et exécuter les commandes dans ce répertoire. `requirements.txt` couvre le socle commun (Semantic Kernel, `openai`, `jpype1`, `python-sat`, `python-dotenv`, `nest-asyncio`, `requests`) et les bibliothèques du carnet 11 (`torch`, `torchvision`, `numba`, `matplotlib`) ; plusieurs carnets demandent des dépendances supplémentaires, indiquées dans leurs cellules et dans les tables ci-dessus.
 
 **Environnement dédié de la série.** Les carnets Python de cette série déclarent le kernelspec `coursia-argumentanalysis`, qui pointe sur un env conda dédié (`coursia-argumentanalysis`, Python 3.13.16) portant `semantic-kernel==1.47.0`. Cet env est **séparé de l'env Python partagé du poste** : l'env partagé porte `agent-framework-foundry`, qui exige `azure-ai-projects>=2.2.0,<3.0`, alors que `semantic-kernel==1.47.0` épingle `azure-ai-projects==1.0.0` — les deux ne tiennent pas dans le même env.
 
@@ -249,7 +249,7 @@ cp .env.example .env
 jupyter notebook Argumentation-00-Setup-Tweety-Python.ipynb
 ```
 
-- **Python** : les carnets Python de la série déclarent le noyau `coursia-argumentanalysis` (env conda dédié de la série, cf. § « Installation » ci-dessus) — le créer au préalable, ou sélectionner le vôtre si vous ne l'avez pas ; l'exécuteur 08b déclare en outre un noyau dédié `coursia-py313-argu`. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision` et MNIST en local.
+- **Python** : les carnets Python de la série déclarent le noyau `coursia-argumentanalysis` (env conda dédié de la série, cf. § « Installation » ci-dessus) — le créer au préalable, ou sélectionner le vôtre si vous ne l'avez pas ; l'exécuteur 08b déclare en outre un noyau dédié `coursia-py313-argu`. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision`, `numba` et MNIST en local.
 - **Java et Tweety** : JPype appelle la JVM. Le runtime (JDK 17 et JAR de Tweety) est préparé par le [carnet de configuration de la série Tweety](../Tweety/Tweety-01-Setup-Python.ipynb) et vit dans son dossier ; le carnet 00 de cette série le localise et le vérifie. Le script [install_jdk_portable.py](install_jdk_portable.py) est un repli qui télécharge un JDK 17 portable dans ce dossier. Aucun des deux ne s'installe côté système.
 - **Prouveurs externes** (05b) : SPASS est local dans `ext_tools/spass/` ; EProver est partagé avec les autres séries symboliques dans `../ext_tools/`. Une absence est signalée, jamais contournée.
 - **Jumeaux C#** : noyau .NET Interactive (`dotnet tool install --global Microsoft.dotnet-interactive`) ; le jumeau C# de 06b appelle en plus les modules Python via Python.NET. **Jumeaux Rust** : noyau Rust via evcxr, comme le décrit la [référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) ; le carnet n'emploie que la bibliothèque standard.
@@ -275,7 +275,7 @@ Ces tables sont dérivées des déclarations de prérequis et des liens de navig
 | `06g` | `06`, `06b` et `06c` pour situer le positionnement | Bibliothèque standard Python, ni clé, ni LLM, ni JVM |
 | `09` | Aucun | Bibliothèque standard Python, aucun appel réseau ni clé d'API |
 | `10` | Aucun ; la navigation le présente après `08f` | Bibliothèque standard Python, aucun réseau, clé ou JVM |
-| `11` | Aucun ; la navigation le présente après `10` | `torch` (CPU) et MNIST local, ni réseau ni clé ni JVM |
+| `11` | Aucun ; la navigation le présente après `10` | `torch` et `numba` (CPU), MNIST local, sans JVM ; la section 2 interroge deux modèles servis à distance, les autres se passent de réseau |
 
 #### Fondations théoriques et études associées
 
@@ -433,7 +433,7 @@ Un fil commun relie ces carnets : la **couverture réelle** d'une analyse vaut m
 - **Les modes d'orchestration (07c)** comparent sept architectures qui « font la même chose » par leur budget de temps. Deux exécutions ne diffèrent que par le budget : l'une, sous-budget, produit un classement qui a l'air juste ; l'autre, calibrée, le renverse. Le carnet en tire une règle : dériver le budget d'une mesure, et non d'une impression.
 - **Le garde-fou (09)** est une pile de couches — heuristique, filtre de sortie, validation par modèle — dont chacune renvoie un score et un verdict, avec court-circuit dès qu'une couche refuse. Le point décisif est le **contrat d'échec** : les préréglages ne promettent pas la même politique. Sous *fail-open*, le texte passe mais la panne est nommée ; sous *fail-closed*, il est refusé. Un texte « sans menace détectée » ne doit pas être confondu avec un texte qui n'a pas pu être analysé.
 - **La vie privée à l'export (10)** rend les identifiants opaques par hachage salé : déterministes pour un couple (nom, sel), mais tous différents dès que le sel change — un identifiant opaque n'est pas une étiquette stable dans le temps. L'état est assaini avant export et seuls des motifs agrégés sont conservés ; le carnet mesure ce que la protection garantit et ce qu'elle ne garantit pas.
-- **Le débat comme sécurité (11)** rejoue le protocole du débat — deux agents et un juge faible — en révélation par pixels avec un juge neuronal sur MNIST. Le mécanisme est expressif (on y encode des formules à quantificateurs alternes), et le carnet en mesure les modes de défaillance : collusion, *mind-hack*.
+- **Le débat comme sécurité (11)** rejoue l'expérience fondatrice : deux agents et un juge qui ne voit que quatre ou six pixels d'un chiffre. Le débat fait passer ce juge de 48 % à plus de 80 % de bonnes réponses, à une condition : que l'honnête sache prévoir les répliques. Le carnet montre aussi où la garantie cède — un mensonge que la règle interdit de réfuter, des agents qui s'entendent, un juge de langage qui croit ce qu'il ne peut pas vérifier.
 
 ### Ponts avec les autres séries
 
