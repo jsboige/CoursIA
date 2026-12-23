@@ -290,12 +290,12 @@ La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléch
 
 | Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
 |---|---|---|---|
-| `z3` sans option | `Z3-08`, `09`, `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
+| `z3` sans option | `Z3-08`, `09`, `12` (crate 0.25.0, non essayée avec cette recette), `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
 | `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
 | `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
 | `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
 | `plotters` avec ses options par défaut | `Sudoku-18`, `18b` | `sudo apt install pkg-config libfontconfig1-dev` | ``The system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found`` |
-| `j4rs` | `Argumentation-00-Setup-Tweety-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
+| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
 
 **Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
 
