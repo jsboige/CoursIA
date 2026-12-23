@@ -23,7 +23,7 @@ Ajoutez à chaque prix `0.01 * sin(i)`, avec `i` de 0 à 62 en radians. La pente
 
 </details>
 
-La forêt reçoit les cinq statistiques, quatre rendements passés, trois volatilités et deux distances à des moyennes mobiles. Chaque mois, `train_ml` demande 800 barres de SPY. Les variables s’arrêtent au cours d’indice `i − 1`. La réponse dépend du rendement entre `i` et `i + 21`. Elle vaut +1 au-dessus de 2 %, −1 à −2 % ou en dessous, zéro entre ces bornes. La forêt de cent arbres apprend ainsi à relier la forme récente des prix au **rendement sur 21 séances mesuré à partir du premier cours qui suit la dernière observation**.
+La forêt reçoit les cinq statistiques, quatre rendements passés, trois volatilités et deux distances à des moyennes mobiles. Elle prend la classe `RandomForestClassifier` de `scikit-learn`. Chaque mois, `train_ml` demande 800 barres de SPY. Les variables s’arrêtent au cours d’indice `i − 1`. La réponse dépend du rendement entre `i` et `i + 21`. Elle vaut +1 au-dessus de 2 %, −1 à −2 % ou en dessous, zéro entre ces bornes. La forêt de cent arbres apprend ainsi à relier la forme récente des prix au **rendement sur 21 séances mesuré à partir du premier cours qui suit la dernière observation**.
 
 ## Du score au portefeuille
 
@@ -53,6 +53,8 @@ Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depu
 ```bash
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Trend-Scanning"
 ```
+
+Sur QuantConnect Cloud, copiez `main.py` dans un projet Python, compilez, puis lancez le backtest.
 
 Le programme part de 100 000 sur marge, du 1er janvier 2015 au 31 décembre 2024. Pour étudier l’effet du vote, faites varier `t_stat_threshold` autour de 2 en gardant `max_leverage` à 1. Relevez les jours où le changement de seuil fait franchir une borne du tableau.
 

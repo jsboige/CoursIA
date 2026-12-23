@@ -4068,7 +4068,7 @@ def delivered_signal_reason(
 # Le protocole (`docs/coordination/gpu-reservation.md`, section « Liaison
 # picker <-> file #1454 ») prescribe depuis c.257 un signal PRE-LAUNCH :
 # avant de tirer un grain `training`/`genai` marque GPU-bound, le picker
-# appelle `scripts/coordination/debt_ledger.py check_pending --entity
+# appelle `scripts/coordination/ledger/debt_ledger.py check_pending --entity
 # <m>#gpu<n>` et passe au suivant si le device est tenu. Le protocole
 # l'annoncait ; le CODE ne le faisait pas -- mesure 2026-10-27 (#22747) :
 # `git grep -n check_pending scripts/` ne renvoie que le ledger, ses tests
@@ -4307,7 +4307,7 @@ def gpu_gate_probe(item, args):
                 "aucune cible GPU resolue pour ce grain : ni ligne dediee "
                 "`GPU: <machine>#gpu<n>` ni entite unique dans le corps, ni "
                 "`--gpu-entity` au tirage")
-    ledger = pathlib.Path(__file__).resolve().parent / "coordination" / "debt_ledger.py"
+    ledger = pathlib.Path(__file__).resolve().parent / "coordination" / "ledger" / "debt_ledger.py"
     cmd = [sys.executable, str(ledger), "check_pending",
            "--ledger", "gpu-reservation", "--entity", entity, "--json"]
     lane = getattr(args, "lane", None)
@@ -4323,7 +4323,7 @@ def gpu_gate_probe(item, args):
     except Exception as exc:  # noqa: BLE001 - diagnostic best-effort
         return ("GATE_UNREAD",
                 f"{entity} : gate illisible ({type(exc).__name__}). Remede : "
-                "verifier que scripts/coordination/debt_ledger.py est "
+                "verifier que scripts/coordination/ledger/debt_ledger.py est "
                 "executable. " + GPU_GATE_READ_REMEDY)
     try:
         payload = json.loads(proc.stdout or "")

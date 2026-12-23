@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 97d30ce87d4d73014e97d7bd3974c9ee776d7034
+csharp_sha: 0b0753c6e40c6b27da93183895012ebb14c88aa9
+content_python_sha: f60ffa5aabb2b3f30bd7022eb215cf5f49e1048901e2bed437550459800d3fdf
+content_csharp_sha: be62850b09b2f831e0ee588aecb017d49b9ded020e8ce97208626efd4b847d97
+reason: 'Prose du carnet Python seul : ratios de temps, part d''inférence et exactitudes
+  relus sur ses sorties. Aucune conclusion ne change ; le jumeau C# cite ses propres
+  mesures.'
+audit_kind: manual

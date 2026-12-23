@@ -36,15 +36,15 @@ Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents l
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 3.0 | [3.0-Théorie-Information](3.0-Theorie-Information.ipynb) · [C#](3.0-Theorie-Information-CSharp.ipynb) | Entropie, cross-entropy et KL sur un texte français ; classification, température et pont DPO/GRPO | Licence. Après 2.3, 2.8 et 2.9 de 02-ML-Cours, que sa navigation cite. | [Autour de 3.0](#autour-de-30) : [3.0b](#autour-de-30) · [3.0c](#autour-de-30). |
-| 3.1 | [3.1-Retropropagation](3.1-Retropropagation.ipynb) · [C#](3.1-Retropropagation-CSharp.ipynb) | Le MLP et la rétropropagation à la main (NumPy pur, sans autograd) | Licence. Après 2.2 et 2.9 de 02-ML-Cours, que sa navigation cite. | [Autour de 3.1](#autour-de-31) : les mesures du carnet. |
-| 3.2 | [3.2-Optimisateurs](3.2-Optimisateurs.ipynb) · [C#](3.2-Optimisateurs-CSharp.ipynb) | Momentum, Adagrad, RMSProp, Adam et schedules, écrits en NumPy pur puis validés pas à pas contre `torch.optim` | Licence. Après 3.1. | [Autour de 3.2](#autour-de-32) : les mesures du carnet. |
-| 3.3 | [3.3-Regularisation](3.3-Regularisation.ipynb) | Dropout, weight decay et early stopping écrits à la main sur un MLP construit pour surapprendre (17 000 paramètres, 100 points d'entraînement, 12 étiquettes fausses) | Licence. Après 3.2. | [Autour de 3.3](#autour-de-33) : les mesures du carnet. |
-| 3.4 | [3.4-Attention-Transformer-From-Scratch](3.4-Attention-Transformer-From-Scratch.ipynb) | De l'attention mono-tête lisible sur l'inversion de séquence au mini-GPT de 1,25 M entraîné dans le notebook | Licence. Après 3.3. | [Autour de 3.4](#autour-de-34) : [3.4c](#autour-de-34) · [3.4d](#autour-de-34). |
-| 3.5 | [3.5-Phenomenes-de-Generalisation](3.5-Phenomenes-de-Generalisation.ipynb) | Grokking et double descente reproduits en NumPy pur (MLP à embeddings + Adam à la main), confrontés à la borne PAC du 2.8 | Licence. Sa navigation cite 2.9 et 2.8 de 02-ML-Cours. | [Autour de 3.5](#autour-de-35) : les mesures du carnet. |
-| 3.6 | [3.6-Modeles-Generatifs](3.6-Modeles-Generatifs.ipynb) | VAE, GAN et diffusion (DDPM) écrits en NumPy pur, même cible (huit modes sur un cercle), même budget (6 000 pas, batch 256, largeur 64), face à une baseline GMM ajustée par EM | Licence. Après 3.5. | [Autour de 3.6](#autour-de-36) : [3.6b](#autour-de-36) · [3.6c](#autour-de-36) · [3.6d](#autour-de-36) · [3.6e](#autour-de-36). |
-| 3.7 | [3.7-Distillation-Maitre-Eleve](3.7-Distillation-Maitre-Eleve.ipynb) | Distillation teacher/student : un maître entraîné distille son savoir (dark knowledge) vers un élève 3,5× plus petit | Licence. Après 3.6. Noyau `coursia-ml-training`. | [Autour de 3.7](#autour-de-37) : les mesures du carnet. |
-| 3.8 | [3.8-Representations-Contrastives](3.8-Representations-Contrastives.ipynb) | Pré-entraînement contrastif moderne sur vues continues : augmentations contrôlées du sac-de-mots (mask/swap/identité), encodeur MLP et loss InfoNCE écrits from scratch sans autograd, pont explicite vers le skip-gram (cooccurrence discrète vs vue continue) | Licence. Après 3.7. | [Autour de 3.8](#autour-de-38) : [3.8b](#autour-de-38) · les mesures du carnet. |
+| 3.0 | [3.0-Théorie-Information](DL-00-Theorie-Information-Python.ipynb) · [C#](DL-00-Theorie-Information-CSharp.ipynb) | Entropie, cross-entropy et KL sur un texte français ; classification, température et pont DPO/GRPO | Licence. Après 2.3, 2.8 et 2.9 de 02-ML-Cours, que sa navigation cite. | [Autour de 3.0](#autour-de-30) : [3.0b](#autour-de-30) · [3.0c](#autour-de-30). |
+| 3.1 | [3.1 — Rétropropagation](DL-01-Retropropagation-Python.ipynb) · [C#](DL-01-Retropropagation-CSharp.ipynb) | Le MLP et la rétropropagation à la main (NumPy pur, sans autograd) | Licence. Après 2.2 et 2.9 de 02-ML-Cours, que sa navigation cite. | [Autour de 3.1](#autour-de-31) : les mesures du carnet. |
+| 3.2 | [3.2 — Optimisateurs](DL-02-Optimisateurs-Python.ipynb) · [C#](DL-02-Optimisateurs-CSharp.ipynb) | Momentum, Adagrad, RMSProp, Adam et schedules, écrits en NumPy pur puis validés pas à pas contre `torch.optim` | Licence. Après 3.1. | [Autour de 3.2](#autour-de-32) : les mesures du carnet. |
+| 3.3 | [3.3 — Régularisation](DL-03-Regularisation-Python.ipynb) | Dropout, weight decay et early stopping écrits à la main sur un MLP construit pour surapprendre (17 000 paramètres, 100 points d'entraînement, 12 étiquettes fausses) | Licence. Après 3.2. | [Autour de 3.3](#autour-de-33) : les mesures du carnet. |
+| 3.4 | [3.4 — Attention et Transformer](3.4-Attention-Transformer-From-Scratch.ipynb) | De l'attention mono-tête lisible sur l'inversion de séquence au mini-GPT de 1,25 M entraîné dans le notebook | Licence. Après 3.3. | [Autour de 3.4](#autour-de-34) : [3.4c](#autour-de-34) · [3.4d](#autour-de-34). |
+| 3.5 | [3.5 — Phénomènes de généralisation](DL-05-Phenomenes-de-Generalisation-Python.ipynb) | Grokking et double descente reproduits en NumPy pur (MLP à embeddings + Adam à la main), confrontés à la borne PAC du 2.8 | Licence. Sa navigation cite 2.9 et 2.8 de 02-ML-Cours. | [Autour de 3.5](#autour-de-35) : les mesures du carnet. |
+| 3.6 | [3.6 — Modèles génératifs](3.6-Modeles-Generatifs.ipynb) | VAE, GAN et diffusion (DDPM) écrits en NumPy pur, même cible (huit modes sur un cercle), même budget (6 000 pas, batch 256, largeur 64), face à une baseline GMM ajustée par EM | Licence. Après 3.5. | [Autour de 3.6](#autour-de-36) : [3.6b](#autour-de-36) · [3.6c](#autour-de-36) · [3.6d](#autour-de-36) · [3.6e](#autour-de-36). |
+| 3.7 | [3.7 — Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) | Distillation teacher/student : un maître entraîné distille son savoir (dark knowledge) vers un élève 3,5× plus petit | Licence. Après 3.6. Noyau `coursia-ml-training`. | [Autour de 3.7](#autour-de-37) : les mesures du carnet. |
+| 3.8 | [3.8 — Représentations contrastives](DL-08-Representations-Contrastives-Python.ipynb) | Pré-entraînement contrastif moderne sur vues continues : augmentations contrôlées du sac-de-mots (mask/swap/identité), encodeur MLP et loss InfoNCE écrits from scratch sans autograd, pont explicite vers le skip-gram (cooccurrence discrète vs vue continue) | Licence. Après 3.7. | [Autour de 3.8](#autour-de-38) : [3.8b](#autour-de-38) · les mesures du carnet. |
 | 3.9 | [3.9-Compression-Quantization-FP](3.9-Compression-Quantization-FP.ipynb) | La quantification des formats **flottants**, bit à bit : le layout binaire, puis la réduction de largeur FP32 → FP16/BF16 (arrondi, troncature, découpe mantisse/exposant) vérifiée contre `torch.half()` et `torch.bfloat16`, et le débordement mesuré — la partie I, dont la partie entière (INT8, calibration, falaise INT4) est le carnet 3.9d | Licence. Après 3.8. Noyau `coursia-ml-training` ; s'exécute entièrement sur CPU. | [Autour de 3.9](#autour-de-39) : [3.9b](#autour-de-39) · [3.9c](#autour-de-39) · [3.9d](#autour-de-39) · [3.9e](#autour-de-39) · [3.9f](#autour-de-39) · [3.9g](#autour-de-39). |
 | 3.9d | [3.9d-Quantization-INT8-Calibration-Python](3.9d-Quantization-INT8-Calibration-Python.ipynb) | La partie entière de la quantification : l'INT8 affine et la fake quantification, les granularités per-tensor et per-channel, les activations dynamiques par hooks et statiques calibrées par min/max puis par divergence de KL (port fidèle TensorRT), et la falaise INT4 — sur ResNet-20/CIFAR-10 entraîné dans le carnet | Licence. Après 3.9, dont il est la partie II. Noyau `coursia-ml-training` ; la recette complète demande un GPU, une recette CPU plus courte est décrite dans le carnet. | [Autour de 3.9](#autour-de-39) : les mesures du carnet. |
 | 3.10 | [3.10-Modeles-Generatifs-Diffusion-SOTA](3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb) | Le pendant SOTA de 3.6c/d/e : la bibliothèque `diffusers` (DDPM, DDIM, UNet outillé, pipelines) face aux implémentations maison | Licence. Après 3.6c, 3.6d et 3.6e, dont il est le pendant ; sa navigation le rattache au 3.9g. | [Autour de 3.10](#autour-de-310) : les mesures du carnet. |
@@ -62,7 +62,7 @@ Chaque palier a sa sous-section : ce que le carnet du palier montre, puis ce que
 
 La série commence par les pertes : on ne comprend un réseau qui apprend que si l'on sait ce qu'il minimise.
 
-**3.0** — [3.0-Théorie-Information](3.0-Theorie-Information.ipynb) · [C#](3.0-Theorie-Information-CSharp.ipynb) — Les pertes et leurs gradients, la KL comme divergence asymétrique. *Mesures dans le carnet* : H empirique 4,533 bits/caractère, redondance 22,9 % ; KL ≥ 0 ; lissage additif normalisé ; CE et demi-MSE comparées en saturation ; KL minimale à T=1.
+**3.0** — [3.0-Théorie-Information](DL-00-Theorie-Information-Python.ipynb) · [C#](DL-00-Theorie-Information-CSharp.ipynb) — Les pertes et leurs gradients, la KL comme divergence asymétrique. *Mesures dans le carnet* : H empirique 4,533 bits/caractère, redondance 22,9 % ; KL ≥ 0 ; lissage additif normalisé ; CE et demi-MSE comparées en saturation ; KL minimale à T=1.
 
 Les carnets suivants approfondissent ce palier.
 
@@ -82,25 +82,25 @@ Les alias sont contrôlés par mutation/restauration, la diffusion stocke 32 oct
 
 Le gradient, écrit à la main, est le moteur de tout ce qui suit.
 
-**3.1** — [3.1-Retropropagation](3.1-Retropropagation.ipynb) · [C#](3.1-Retropropagation-CSharp.ipynb) — **Le gradient vérifié** : différence finie vs analytique, parité exacte avec PyTorch. *Mesures dans le carnet* : écart 1,3e-11 (seuil 1e-6) ; loss initiale, premier pas et trajectoire 3000 iters identiques à 1,1e-16 près ; init nulle = gradient nul (0,500 figé).
+**3.1** — [3.1 — Rétropropagation](DL-01-Retropropagation-Python.ipynb) · [C#](DL-01-Retropropagation-CSharp.ipynb) — **Le gradient vérifié** : différence finie vs analytique, parité exacte avec PyTorch. *Mesures dans le carnet* : écart 1,3e-11 (seuil 1e-6) ; loss initiale, premier pas et trajectoire 3000 iters identiques à 1,1e-16 près ; init nulle = gradient nul (0,500 figé).
 
 ### Autour de 3.2
 
 Avec un gradient juste, la question devient comment s'en servir.
 
-**3.2** — [3.2-Optimisateurs](3.2-Optimisateurs.ipynb) · [C#](3.2-Optimisateurs-CSharp.ipynb) — **La parité exacte** : les 5 mises à jour sont celles de torch. *Mesures dans le carnet* : GD/momentum/Adam à 1,11e-16, Adagrad bit-à-bit (0,00e+00), RMSProp à 2,22e-16 (float64, 1 pas) ; Beale : 5 trajectoires superposées (facteur 200 entre lr utilisables) ; MLP du 3.1 : 5 optimisateurs × 3 graines (RMSProp 0,059 < Adam 0,061 < … < GD 0,070) ; schedules : coût en full-batch déterministe, gain sous le plancher de bruit en mini-batch.
+**3.2** — [3.2 — Optimisateurs](DL-02-Optimisateurs-Python.ipynb) · [C#](DL-02-Optimisateurs-CSharp.ipynb) — **La parité exacte** : les 5 mises à jour sont celles de torch. *Mesures dans le carnet* : GD/momentum/Adam à 1,11e-16, Adagrad bit-à-bit (0,00e+00), RMSProp à 2,22e-16 (float64, 1 pas) ; Beale : 5 trajectoires superposées (facteur 200 entre lr utilisables) ; MLP du 3.1 : 5 optimisateurs × 3 graines (RMSProp 0,059 < Adam 0,061 < … < GD 0,070) ; schedules : coût en full-batch déterministe, gain sous le plancher de bruit en mini-batch.
 
 ### Autour de 3.3
 
 Le modèle suivant est construit pour surapprendre : c'est le terrain des trois remèdes.
 
-**3.3** — [3.3-Regularisation](3.3-Regularisation.ipynb) — **Corriger la variance sans changer le modèle** : trois remèdes appliqués au même surapprentissage fabriqué. *Mesures dans le carnet* : sans régularisation : val acc 84,0 % (les 12 erreurs mémorisées) ; dropout p=0,3 : 89,0 % ; early stopping : +4,5 % ; gradient check du dropout (masque gelé) et invariants du dropout inverse (p=0,4, 2000×50).
+**3.3** — [3.3 — Régularisation](DL-03-Regularisation-Python.ipynb) — **Corriger la variance sans changer le modèle** : trois remèdes appliqués au même surapprentissage fabriqué. *Mesures dans le carnet* : sans régularisation : val acc 84,0 % (les 12 erreurs mémorisées) ; dropout p=0,3 : 89,0 % ; early stopping : +4,5 % ; gradient check du dropout (masque gelé) et invariants du dropout inverse (p=0,4, 2000×50).
 
 ### Autour de 3.4
 
 L'attention amène la série du perceptron au Transformer.
 
-**3.4** — [3.4-Attention-Transformer-From-Scratch](3.4-Attention-Transformer-From-Scratch.ipynb) — **L'attention jusqu'au bout, sur CPU** : attention + masque causal + multi-têtes + bloc pré-norme, équivalence numérique avec `torch.nn`, mini-GPT char-level entraîné (117 s) sur le *Horla* (Maupassant, domaine public, 59 k caractères). *Mesures dans le carnet* : sac de mots A = B pour phrases opposées (1-9) ; inversion : poids requete 0 = `[0,007 0,007 0,007 0,007 0,007 0,967]` ; multi-têtes maison vs `torch.nn.MultiheadAttention` à 2,38e-07 (assert allclose 1e-5) ; mini-GPT 1 251 040 paramètres : perte ln(85)=4,44 → train 2,46 / val 2,45 en 800 étapes (117 s), perplexité val 11,5 ; 4 têtes spécialisées post-entraînement (diagonale 0,110 / 0,172 / 0,133 / 0,102).
+**3.4** — [3.4 — Attention et Transformer](3.4-Attention-Transformer-From-Scratch.ipynb) — **L'attention jusqu'au bout, sur CPU** : attention + masque causal + multi-têtes + bloc pré-norme, équivalence numérique avec `torch.nn`, mini-GPT char-level entraîné (117 s) sur le *Horla* (Maupassant, domaine public, 59 k caractères). *Mesures dans le carnet* : sac de mots A = B pour phrases opposées (1-9) ; inversion : poids requete 0 = `[0,007 0,007 0,007 0,007 0,007 0,967]` ; multi-têtes maison vs `torch.nn.MultiheadAttention` à 2,38e-07 (assert allclose 1e-5) ; mini-GPT 1 251 040 paramètres : perte ln(85)=4,44 → train 2,46 / val 2,45 en 800 étapes (117 s), perplexité val 11,5 ; 4 têtes spécialisées post-entraînement (diagonale 0,110 / 0,172 / 0,133 / 0,102).
 
 Les carnets suivants approfondissent ce palier.
 
@@ -111,13 +111,13 @@ Les carnets suivants approfondissent ce palier.
 
 Le grokking et la double descente, rouverts à la main après le 2.9 de 02-ML-Cours.
 
-**3.5** — [3.5-Phenomenes-de-Generalisation](3.5-Phenomenes-de-Generalisation.ipynb) — **Le phénomène sans la boîte noire** : mémorisation → transition abrupte, et le W de la double descente. *Mesures dans le carnet* : garde gradient ≤ 1e-6 (embeddings inclus) ; grok mesuré : train saturé ~500 pas, test 100 % des dizaines de milliers de pas plus tard (wd = 1) ; contre-témoin wd = 0 ; double descente : pic au seuil M ≈ n (×5 le creux), asymptote moderne sous le creux classique, 20 graines.
+**3.5** — [3.5 — Phénomènes de généralisation](DL-05-Phenomenes-de-Generalisation-Python.ipynb) — **Le phénomène sans la boîte noire** : mémorisation → transition abrupte, et le W de la double descente. *Mesures dans le carnet* : garde gradient ≤ 1e-6 (embeddings inclus) ; grok mesuré : train saturé ~500 pas, test 100 % des dizaines de milliers de pas plus tard (wd = 1) ; contre-témoin wd = 0 ; double descente : pic au seuil M ≈ n (×5 le creux), asymptote moderne sous le creux classique, 20 graines.
 
 ### Autour de 3.6
 
 Trois familles génératives écrites sur la même cible, puis chacune creusée.
 
-**3.6** — [3.6-Modeles-Generatifs](3.6-Modeles-Generatifs.ipynb) — **Trois objectifs, trois échecs** : le VAE couvre mais moyenne, le GAN s'effondre, la diffusion raffine au prix de 100 passes par échantillon. *Mesures dans le carnet* : garde gradient 1,4e-08 (ELBO + reparamétrisation) et 3,2e-10 (eps-net) ; multi-4-graines : GMM 8/8 disp 0,99 (2,2 s) ; VAE 8/8 disp 6,0 ; GAN 1,5 ± 0,5 modes ; DDPM 8/8 disp 1,51 ; trajectoire de denoising en 5 instantanés (t = 99 → 0).
+**3.6** — [3.6 — Modèles génératifs](3.6-Modeles-Generatifs.ipynb) — **Trois objectifs, trois échecs** : le VAE couvre mais moyenne, le GAN s'effondre, la diffusion raffine au prix de 100 passes par échantillon. *Mesures dans le carnet* : garde gradient 1,4e-08 (ELBO + reparamétrisation) et 3,2e-10 (eps-net) ; multi-4-graines : GMM 8/8 disp 0,99 (2,2 s) ; VAE 8/8 disp 6,0 ; GAN 1,5 ± 0,5 modes ; DDPM 8/8 disp 1,51 ; trajectoire de denoising en 5 instantanés (t = 99 → 0).
 
 Les carnets suivants approfondissent ce palier.
 
@@ -130,13 +130,13 @@ Les carnets suivants approfondissent ce palier.
 
 Le savoir d'un maître passe dans un élève plus petit.
 
-**3.7** — [3.7-Distillation-Maitre-Eleve](3.7-Distillation-Maitre-Eleve.ipynb) — **Le facteur T² vérifié** : la norme du gradient de la KL brute chute en ~1/T², la KL scalée reste constante ; à budget égal (40 époques, même recette, 3 graines), la distillation fait gagner +1,82 point à l'élève, soit 7,3 σ inter-graines — mais le test apparié par exemple ne conclut pas pour la seule KD logit (p = 0,53) : les deux axes sont mesurés et se lisent séparément. *Mesures dans le carnet* : maître ResNet-20 0,9023 ; élève from scratch 0,8438 ± 0,0009 contre élève distillé 0,8620 ± 0,0023 et élève distillé + hint FitNets 0,8637 ± 0,0020 ; ECE 0,0188 (from scratch) contre 0,0526 (distillé) ; 272 474 paramètres contre 78 042 (ratio 3,5×) ; balayage de température T ∈ {1, 2, 4, 8} sur une graine : 0,8494 / 0,8649 / 0,8613 / 0,8613.
+**3.7** — [3.7 — Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) — **Le facteur T² vérifié** : la norme du gradient de la KL brute chute en ~1/T², la KL scalée reste constante ; à budget égal (40 époques, même recette, 3 graines), la distillation fait gagner +1,82 point à l'élève, soit 7,3 σ inter-graines — mais le test apparié par exemple ne conclut pas pour la seule KD logit (p = 0,53) : les deux axes sont mesurés et se lisent séparément. *Mesures dans le carnet* : maître ResNet-20 0,9023 ; élève from scratch 0,8438 ± 0,0009 contre élève distillé 0,8620 ± 0,0023 et élève distillé + hint FitNets 0,8637 ± 0,0020 ; ECE 0,0188 (from scratch) contre 0,0526 (distillé) ; 272 474 paramètres contre 78 042 (ratio 3,5×) ; balayage de température T ∈ {1, 2, 4, 8} sur une graine : 0,8494 / 0,8649 / 0,8613 / 0,8613.
 
 ### Autour de 3.8
 
 Les étiquettes s'effacent : la structure du texte apprend la représentation.
 
-**3.8** — [3.8-Representations-Contrastives](3.8-Representations-Contrastives.ipynb) — **Apprendre des représentations sans étiquettes** : deux vues d'une même phrase attirent leurs embeddings, les autres phrases les repoussent. *Mesures dans le carnet* : sonde linéaire 0,432 (chance 1/7 = 0,143 ; aléatoire gelé 0,161 ; skip-gram BoW 0,154 ; supervisé from scratch 0,368) ; contre-témoin de collapse mesuré (verdict NON) ; ablations température × augmentations × graines avec écart-type inter-graines ; 3 exercices.
+**3.8** — [3.8 — Représentations contrastives](DL-08-Representations-Contrastives-Python.ipynb) — **Apprendre des représentations sans étiquettes** : deux vues d'une même phrase attirent leurs embeddings, les autres phrases les repoussent. *Mesures dans le carnet* : sonde linéaire 0,432 (chance 1/7 = 0,143 ; aléatoire gelé 0,161 ; skip-gram BoW 0,154 ; supervisé from scratch 0,368) ; contre-témoin de collapse mesuré (verdict NON) ; ablations température × augmentations × graines avec écart-type inter-graines ; 3 exercices.
 
 Les carnets suivants approfondissent ce palier.
 
@@ -237,8 +237,8 @@ version complète — ResNet-20/CIFAR-10, from scratch puis écosystème.
 
 Les deux chantiers annoncés par cette feuille de route sont livrés : théorie de l'information
 appliquée — entropie, KL, cross-entropy (#12420, livrée par #12640 → notebook
-[3.0](3.0-Theorie-Information.ipynb)) ; régularisation — dropout, weight decay, early stopping
-(#12409, livrée par #12527 → notebook [3.3](3.3-Regularisation.ipynb)). Le fil directeur n'a
+[3.0](DL-00-Theorie-Information-Python.ipynb)) ; régularisation — dropout, weight decay, early stopping
+(#12409, livrée par #12527 → notebook [3.3](DL-03-Regularisation-Python.ipynb)). Le fil directeur n'a
 pas changé et vaut pour la suite : chaque mécanisme écrit à la main, vérifié contre torch,
 puis consommé via l'API officielle.
 
@@ -267,15 +267,15 @@ Cette série ancre ses carnets dans la **référence canonique du deep learning*
 
 | Chapitre | Sujet | Carnet(s) d'ancrage |
 |---|---|---|
-| ch. 5 | Machine learning de base | [3.0-Théorie-Information](3.0-Theorie-Information.ipynb) (entropie, KL) |
-| ch. 6 (6.5) | Réseaux feedforward, backprop | [3.1-Rétropropagation Python](3.1-Retropropagation.ipynb) · [C#](3.1-Retropropagation-CSharp.ipynb) — gradients manuels et témoin autograd TorchSharp ; données et baseline sklearn via Python.NET en C# |
-| ch. 7 (5.2.2, 7.5, 7.8) | Régularisation | [3.3-Régularisation](3.3-Regularisation.ipynb) |
+| ch. 5 | Machine learning de base | [3.0-Théorie-Information](DL-00-Theorie-Information-Python.ipynb) (entropie, KL) |
+| ch. 6 (6.5) | Réseaux feedforward, backprop | [3.1-Rétropropagation Python](DL-01-Retropropagation-Python.ipynb) · [C#](DL-01-Retropropagation-CSharp.ipynb) — gradients manuels et témoin autograd TorchSharp ; données et baseline sklearn via Python.NET en C# |
+| ch. 7 (5.2.2, 7.5, 7.8) | Régularisation | [3.3-Régularisation](DL-03-Regularisation-Python.ipynb) |
 | ch. 8 (8.1-8.3) | Optimisation pour le deep learning | [MLC-02-Descente-de-gradient-Python](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) (carnet 02, ancrage par [#19329](https://github.com/jsboige/CoursIA/pull/19329)) |
 | ch. 9 | Réseaux convolutifs | [CV-01-Conv-NumPy-Torch-Allclose-Python](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) |
 | ch. 10 (10.7, 10.10.1, 10.10.2) | Réseaux récurrents, dépendances à long terme, cellules à portes | [3.15-Reseau-Recurrent-a-la-Main](3.15-Reseau-Recurrent-a-la-Main.ipynb) |
 | ch. 14 | Autoencodeurs | (passerelle vers [3.6](3.6-Modeles-Generatifs.ipynb) / [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), ch. 20) |
-| ch. 20 (20.10.3, 20.10.4, 20.10.5) | Modèles génératifs profonds (VAE, GAN, débruitage) | [3.6-Modeles-Generatifs](3.6-Modeles-Generatifs.ipynb), [3.6b-Modeles-Generatifs-PyTorch](3.6b-Modeles-Generatifs-PyTorch.ipynb) |
+| ch. 20 (20.10.3, 20.10.4, 20.10.5) | Modèles génératifs profonds (VAE, GAN, débruitage) | [3.6 — Modèles génératifs](3.6-Modeles-Generatifs.ipynb), [3.6b-Modeles-Generatifs-PyTorch](3.6b-Modeles-Generatifs-PyTorch.ipynb) |
 
-**Lecture recommandée du livre** pour cette série : ch. 6 (pour [3.1](3.1-Retropropagation.ipynb)), ch. 8 (pour [2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) et [3.2](3.2-Optimisateurs.ipynb)), ch. 9 (pour [4.1](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb)), ch. 10 (pour [3.15](3.15-Reseau-Recurrent-a-la-Main.ipynb)), ch. 20 (pour [3.6](3.6-Modeles-Generatifs.ipynb), [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb), [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb), [3.6e](3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb)). Le carnet [3.2 Optimisateurs Python](3.2-Optimisateurs.ipynb) et son [jumeau C#](3.2-Optimisateurs-CSharp.ipynb) comparent les règles manuelles à PyTorch ou TorchSharp, avec le jeu scikit-learn transmis via Python.NET côté C#. Le livre est **PDF archivé** dans le gisement partagé — voir [docs/reference/bibliography-hygiene.md](../../../../docs/reference/bibliography-hygiene.md).
+**Lecture recommandée du livre** pour cette série : ch. 6 (pour [3.1](DL-01-Retropropagation-Python.ipynb)), ch. 8 (pour [2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) et [3.2](DL-02-Optimisateurs-Python.ipynb)), ch. 9 (pour [4.1](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb)), ch. 10 (pour [3.15](3.15-Reseau-Recurrent-a-la-Main.ipynb)), ch. 20 (pour [3.6](3.6-Modeles-Generatifs.ipynb), [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb), [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb), [3.6e](3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb)). Le carnet [3.2 Optimisateurs Python](DL-02-Optimisateurs-Python.ipynb) et son [jumeau C#](DL-02-Optimisateurs-CSharp.ipynb) comparent les règles manuelles à PyTorch ou TorchSharp, avec le jeu scikit-learn transmis via Python.NET côté C#. Le livre est **PDF archivé** dans le gisement partagé — voir [docs/reference/bibliography-hygiene.md](../../../../docs/reference/bibliography-hygiene.md).
 
 **Survey unificateur** (à lire en complément pour la série 3.6) : Luo, C. (2022), *Understanding Diffusion Models: A Unified Perspective* — démontre dans « Three Equivalent Interpretations » (p. 15-17, éq. 115-118) que prédire $\epsilon$, prédire $x_0$ et régresser le score sont trois réparamétrisations du même objectif ; c'est l'arc de fond des carnets 3.6, 3.6c, 3.6d, 3.6e. Ancré par le [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb) (passerelle vers le score) et le [3.10-Modeles-Generatifs-Diffusion-SOTA](3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb) (librerie `diffusers`).
