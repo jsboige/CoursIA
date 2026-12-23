@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 93d506a6b5eff95c5e6c625e17450d177d868da7
+csharp_sha: 74f0ae93b1f7cb6d2aa5f30ea9969a6e4f2ffc06
+content_python_sha: 63dee7d056a897fdcbd044c420a5e78de0f1e409aaeefc7d2cc49368fcdd7a56
+content_csharp_sha: 0ebeccb2a1840fe29c166b5899cced1872fa35e4e2c61c950e4ff52352859168
+rust_sha: 01ce335690aef41e97dc4675e980295e5c7f88e4
+content_rust_sha: 79de4ea8c01284538fd29e42e54b7fc973e24255ab8ace7c6ef9a2eb903622f5
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Quotients-01-Fibres-Recollement-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,1) ; comparée exactement au blob attesté 3d312f9a88d6
+  / contenu 4017d822d800 (attestation scripts/notebook_tools/twin_pairs.d/quotients-fibres-recollement-c/0003-2026-12-19-myia-po-2026-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
