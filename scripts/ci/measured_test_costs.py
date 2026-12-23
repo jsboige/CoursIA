@@ -127,6 +127,7 @@ import statistics
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 #: Chemin relatif (depuis la racine du depot) de la table de couts.
 COST_TABLE_RELPATH = "scripts/ci/test_cost_table.json"
@@ -187,6 +188,11 @@ GIT_ETAT = frozenset({
 
 #: Les appels HTTP : une URL de l'API GitHub y est une donnee VIVE.
 APPELS_HTTP = ("requests.", "httpx.", "urllib.", "urlopen", "session.", "http.")
+
+#: Nom d'hote de l'API GitHub. On compare le NOM D'HOTE, jamais une
+#: sous-chaine : `https://exemple.fr/?api.github.com` porte la chaine sans
+#: interroger l'API (CodeQL `py/incomplete-url-substring-sanitization`).
+HOTE_API_GITHUB = "api.github.com"
 
 #: Les callees qui ne-font-que-porter une DONNEE : y ecrire une reference de
 #: clone ne dit rien de l'etat lu (un fichier de test peut inscrire
@@ -456,6 +462,26 @@ def _litteraux(noeud: ast.AST) -> list[str]:
     ]
 
 
+def _interroge_l_api_github(texte: str) -> bool:
+    """Le texte est-il l'URL de l'API GitHub ?
+
+    On compare le NOM D'HOTE, extrait par parsing, et non une sous-chaine :
+    `https://exemple.fr/?api.github.com` contient la chaine `api.github.com`
+    sans interroger l'API -- le predicat par sous-chaine le classait
+    AMBIANT a tort (CodeQL `py/incomplete-url-substring-sanitization`).
+
+    Un texte sans schema (`api.github.com/repos/x`) est lu comme un hote nu,
+    et la casse de l'hote est indiferente : les noms d'hote ne sont pas
+    sensibles a la casse.
+    """
+    candidat = texte if "://" in texte else "//" + texte.lstrip("/")
+    try:
+        hote = urlsplit(candidat).hostname
+    except ValueError:
+        return False
+    return bool(hote) and hote.lower() == HOTE_API_GITHUB
+
+
 def _appel_ambiant(noeud: ast.Call) -> bool:
     """Cet APPEL interroge-t-il un etat vivant de la machine ?
 
@@ -485,7 +511,7 @@ def _appel_ambiant(noeud: ast.Call) -> bool:
             or any(REF_CLOONE.search(s) for s in commande)
         ):
             return True
-    if nom.startswith(APPELS_HTTP) and any("api.github.com" in s for s in litteraux):
+    if nom.startswith(APPELS_HTTP) and any(_interroge_l_api_github(s) for s in litteraux):
         return True
     if nom.rsplit(".", 1)[-1] not in APPELS_DONNEES:
         if any(REF_CLOONE.search(s) for s in litteraux):

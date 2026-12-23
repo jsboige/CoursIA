@@ -336,6 +336,31 @@ def test_est_ambiant_ignore_une_donnee_qui_porte_le_mot(tmp_path):
     assert mod.est_ambiant(tmp_path, "donnee.py") is False
 
 
+def test_est_ambiant_ne_confond_pas_une_url_qui_porte_la_chaine(tmp_path):
+    """Le predicat compare le NOM D'HOTE, pas une sous-chaine.
+
+    `https://exemple.fr/?api.github.com` porte la chaine `api.github.com`
+    sans interroger l'API GitHub : avant le correctif, ce fichier etait
+    classe AMBIANT a tort (CodeQL `py/incomplete-url-substring-sanitization`).
+    """
+    (tmp_path / "leurre.py").write_text(
+        "import requests\n"
+        "def test_x():\n"
+        "    assert requests.get('https://exemple.fr/?api.github.com').status_code == 200\n",
+        encoding="utf-8",
+    )
+    assert mod.est_ambiant(tmp_path, "leurre.py") is False
+
+
+def test_le_predicat_de_l_api_compare_le_nom_d_hote():
+    """Le predicat accepte l'API GitHub et repousse son leurre."""
+    assert mod._interroge_l_api_github("https://api.github.com/repos/x/y") is True
+    assert mod._interroge_l_api_github("https://exemple.fr/?api.github.com") is False
+    assert mod._interroge_l_api_github("api.github.com/repos/x/y") is True
+    assert mod._interroge_l_api_github("https://API.GitHub.com/repos/x") is True
+    assert mod._interroge_l_api_github("pas une url du tout") is False
+
+
 def test_est_ambiant_voit_un_test_qui_lit_origin_main(tmp_path):
     """Un test qui lit `origin/main` lit un etat que le runner ne garantit pas.
 
