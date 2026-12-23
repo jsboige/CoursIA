@@ -1,0 +1,296 @@
+# Conformité différentielle de Causalite-00-Echelle-de-Pearl-Intro (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c4: figure côté Python, 4 ligne(s) de son texte mesurée(s)
+#   - c6: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c8_text : valeur non comparée, déclarée par la spec (#33922, Tolerances, cellule 8) : écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust -- 12 morceaux mesurés
+#   - c10_text : lignes déclarées par la spec (#33922, Tolerances, cellule 10) : réconciliation de séquences -- absent côté Rust : aucun (0 ligne(s) retirée(s) côté Python) ; propres à Rust : « Seconde voie, intervention simulee », « Ajustement avec 100 strates » (2 ligne(s) retirée(s) côté Rust) ; 8 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 3 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : propres à Rust -- 1 mesure de séquence
+- name: "Causalite-00-Echelle-de-Pearl-Intro"
+  family: "Probas/Causalite"
+  python: MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Rust.ipynb
+  measures:
+    - id: c4_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Soho\\ \\(pompe\\ Broad\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 9\\.10\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Soho\\ \\(pompe\\ Broad\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 9\\.10\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c4_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Bloomsbury\\ \\(autre\\ pompe\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.40\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Bloomsbury\\ \\(autre\\ pompe\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.40\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c4_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Westminster\\ \\(riviere\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.90\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Westminster\\ \\(riviere\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.90\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c4_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Camden\\ \\(puits\\ profond\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.10\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Camden\\ \\(puits\\ profond\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.10\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c8_text_l1
+      description: "Sortie de la cellule 8, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(P\\(Y\\ =\\ 1\\ \\|\\ X\\ =\\ 1\\)\\ =\\ 0\\.7078\\ \\ \\(sur\\ 44,050\\ unites\\ traitees\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(P\\(Y\\ =\\ 1\\ \\|\\ X\\ =\\ 1\\)\\ =\\ 0\\.7078\\ \\ \\(sur\\ 44,050\\ unites\\ traitees\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l2
+      description: "Sortie de la cellule 8, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(P\\(Y\\ =\\ 1\\ \\|\\ X\\ =\\ 0\\)\\ =\\ 0\\.3221\\ \\ \\(sur\\ 55,950\\ unites\\ non\\ traitees\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(P\\(Y\\ =\\ 1\\ \\|\\ X\\ =\\ 0\\)\\ =\\ 0\\.3221\\ \\ \\(sur\\ 55,950\\ unites\\ non\\ traitees\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l3
+      description: "Sortie de la cellule 8, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(Association\\ observee\\ \\(difference\\)\\ :\\ \\+0\\.3857)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(Association\\ observee\\ \\(difference\\)\\ :\\ \\+0\\.3857)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l5
+      description: "Sortie de la cellule 8, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(Note\\ :\\ Z\\ est\\ distribue\\ differemment\\ dans\\ les\\ deux\\ groupes\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(Note\\ :\\ Z\\ est\\ distribue\\ differemment\\ dans\\ les\\ deux\\ groupes\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l6
+      description: "Sortie de la cellule 8, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(\\ \\ E\\[Z\\ \\|\\ X\\ =\\ 1\\]\\ =\\ \\+0\\.5239\\ \\ \\(les\\ traites\\ sont\\ plus\\ aptes\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(\\ \\ E\\[Z\\ \\|\\ X\\ =\\ 1\\]\\ =\\ \\+0\\.5239\\ \\ \\(les\\ traites\\ sont\\ plus\\ aptes\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l7
+      description: "Sortie de la cellule 8, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(\\ \\ E\\[Z\\ \\|\\ X\\ =\\ 0\\]\\ =\\ \\-0\\.4201\\ \\ \\(les\\ non\\-traites\\ sont\\ moins\\ aptes\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(\\ \\ E\\[Z\\ \\|\\ X\\ =\\ 0\\]\\ =\\ \\-0\\.4201\\ \\ \\(les\\ non\\-traites\\ sont\\ moins\\ aptes\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l8
+      description: "Sortie de la cellule 8, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(\\ \\ =>\\ P\\(Y\\ \\|\\ X\\)\\ reflete\\ a\\ la\\ fois\\ l'effet\\ causal\\ et\\ le\\ biais\\ de\\ selection\\ par\\ Z\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(\\ \\ =>\\ P\\(Y\\ \\|\\ X\\)\\ reflete\\ a\\ la\\ fois\\ l'effet\\ causal\\ et\\ le\\ biais\\ de\\ selection\\ par\\ Z\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l10p1
+      description: "Sortie de la cellule 8, ligne 10, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(Bruits\\ exogenes\\ conserves\\ \\(requis\\ par\\ le\\ contrefactuel\\ individuel,)[ \\t\\f\\v]+(?:(?:section\\ 5|cellule\\ a9c3e450))\\)\\ :[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(Bruits\\ exogenes\\ conserves\\ \\(requis\\ par\\ le\\ contrefactuel\\ individuel,)[ \\t\\f\\v]+(?:(?:section\\ 5|cellule\\ a9c3e450))\\)\\ :[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l10p2
+      description: "Sortie de la cellule 8, ligne 10, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^Bruits\\ exogenes\\ conserves\\ \\(requis\\ par\\ le\\ contrefactuel\\ individuel,[ \\t\\f\\v]+(?:(?:section\\ 5|cellule\\ a9c3e450))(\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^Bruits\\ exogenes\\ conserves\\ \\(requis\\ par\\ le\\ contrefactuel\\ individuel,[ \\t\\f\\v]+(?:(?:section\\ 5|cellule\\ a9c3e450))(\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l11
+      description: "Sortie de la cellule 8, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(\\ \\ eps_M\\ :\\ N\\(0,\\ 0\\.5\\^2\\)\\ \\ \\ \\-\\-\\ 100,000\\ tirages)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(\\ \\ eps_M\\ :\\ N\\(0,\\ 0\\.5\\^2\\)\\ \\ \\ \\-\\-\\ 100,000\\ tirages)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l12
+      description: "Sortie de la cellule 8, ligne 12 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(\\ \\ U_Y\\ \\ \\ :\\ Uniform\\(0,\\ 1\\)\\ \\-\\-\\ 100,000\\ tirages)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(\\ \\ U_Y\\ \\ \\ :\\ Uniform\\(0,\\ 1\\)\\ \\-\\-\\ 100,000\\ tirages)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_structure
+      description: "Sortie de la cellule 8 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : `cellule a9c3e450` côté Python, `section 5` côté Rust » (#33922, Tolerances, cellule 8) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*\\s*(P\\(Y)[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.7078[ \\t\\f\\v]+\\(sur[ \\t\\f\\v]+44,050[ \\t\\f\\v]+unites[ \\t\\f\\v]+traitees\\)[ \\t]*\\r?\\n[ \\t]*P\\(Y[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.3221[ \\t\\f\\v]+\\(sur[ \\t\\f\\v]+55,950[ \\t\\f\\v]+unites[ \\t\\f\\v]+non[ \\t\\f\\v]+traitees\\)[ \\t]*\\r?\\n[ \\t]*Association[ \\t\\f\\v]+observee[ \\t\\f\\v]+\\(difference\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\+0\\.3857[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Note[ \\t\\f\\v]+:[ \\t\\f\\v]+Z[ \\t\\f\\v]+est[ \\t\\f\\v]+distribue[ \\t\\f\\v]+differemment[ \\t\\f\\v]+dans[ \\t\\f\\v]+les[ \\t\\f\\v]+deux[ \\t\\f\\v]+groupes\\.[ \\t]*\\r?\\n[ \\t]*E\\[Z[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\][ \\t\\f\\v]+=[ \\t\\f\\v]+\\+0\\.5239[ \\t\\f\\v]+\\(les[ \\t\\f\\v]+traites[ \\t\\f\\v]+sont[ \\t\\f\\v]+plus[ \\t\\f\\v]+aptes\\)[ \\t]*\\r?\\n[ \\t]*E\\[Z[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\][ \\t\\f\\v]+=[ \\t\\f\\v]+\\-0\\.4201[ \\t\\f\\v]+\\(les[ \\t\\f\\v]+non\\-traites[ \\t\\f\\v]+sont[ \\t\\f\\v]+moins[ \\t\\f\\v]+aptes\\)[ \\t]*\\r?\\n[ \\t]*=>[ \\t\\f\\v]+P\\(Y[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X\\)[ \\t\\f\\v]+reflete[ \\t\\f\\v]+a[ \\t\\f\\v]+la[ \\t\\f\\v]+fois[ \\t\\f\\v]+l'effet[ \\t\\f\\v]+causal[ \\t\\f\\v]+et[ \\t\\f\\v]+le[ \\t\\f\\v]+biais[ \\t\\f\\v]+de[ \\t\\f\\v]+selection[ \\t\\f\\v]+par[ \\t\\f\\v]+Z\\.[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Bruits[ \\t\\f\\v]+exogenes[ \\t\\f\\v]+conserves[ \\t\\f\\v]+\\(requis[ \\t\\f\\v]+par[ \\t\\f\\v]+le[ \\t\\f\\v]+contrefactuel[ \\t\\f\\v]+individuel,[ \\t\\f\\v]+(?:(?:section\\ 5|cellule\\ a9c3e450))\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*eps_M[ \\t\\f\\v]+:[ \\t\\f\\v]+N\\(0,[ \\t\\f\\v]+0\\.5\\^2\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+100,000[ \\t\\f\\v]+tirages[ \\t]*\\r?\\n[ \\t]*U_Y[ \\t\\f\\v]+:[ \\t\\f\\v]+Uniform\\(0,[ \\t\\f\\v]+1\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+100,000[ \\t\\f\\v]+tirages\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*\\s*(P\\(Y)[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.7078[ \\t\\f\\v]+\\(sur[ \\t\\f\\v]+44,050[ \\t\\f\\v]+unites[ \\t\\f\\v]+traitees\\)[ \\t]*\\r?\\n[ \\t]*P\\(Y[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.3221[ \\t\\f\\v]+\\(sur[ \\t\\f\\v]+55,950[ \\t\\f\\v]+unites[ \\t\\f\\v]+non[ \\t\\f\\v]+traitees\\)[ \\t]*\\r?\\n[ \\t]*Association[ \\t\\f\\v]+observee[ \\t\\f\\v]+\\(difference\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\+0\\.3857[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Note[ \\t\\f\\v]+:[ \\t\\f\\v]+Z[ \\t\\f\\v]+est[ \\t\\f\\v]+distribue[ \\t\\f\\v]+differemment[ \\t\\f\\v]+dans[ \\t\\f\\v]+les[ \\t\\f\\v]+deux[ \\t\\f\\v]+groupes\\.[ \\t]*\\r?\\n[ \\t]*E\\[Z[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\][ \\t\\f\\v]+=[ \\t\\f\\v]+\\+0\\.5239[ \\t\\f\\v]+\\(les[ \\t\\f\\v]+traites[ \\t\\f\\v]+sont[ \\t\\f\\v]+plus[ \\t\\f\\v]+aptes\\)[ \\t]*\\r?\\n[ \\t]*E\\[Z[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\][ \\t\\f\\v]+=[ \\t\\f\\v]+\\-0\\.4201[ \\t\\f\\v]+\\(les[ \\t\\f\\v]+non\\-traites[ \\t\\f\\v]+sont[ \\t\\f\\v]+moins[ \\t\\f\\v]+aptes\\)[ \\t]*\\r?\\n[ \\t]*=>[ \\t\\f\\v]+P\\(Y[ \\t\\f\\v]+\\|[ \\t\\f\\v]+X\\)[ \\t\\f\\v]+reflete[ \\t\\f\\v]+a[ \\t\\f\\v]+la[ \\t\\f\\v]+fois[ \\t\\f\\v]+l'effet[ \\t\\f\\v]+causal[ \\t\\f\\v]+et[ \\t\\f\\v]+le[ \\t\\f\\v]+biais[ \\t\\f\\v]+de[ \\t\\f\\v]+selection[ \\t\\f\\v]+par[ \\t\\f\\v]+Z\\.[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Bruits[ \\t\\f\\v]+exogenes[ \\t\\f\\v]+conserves[ \\t\\f\\v]+\\(requis[ \\t\\f\\v]+par[ \\t\\f\\v]+le[ \\t\\f\\v]+contrefactuel[ \\t\\f\\v]+individuel,[ \\t\\f\\v]+(?:(?:section\\ 5|cellule\\ a9c3e450))\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*eps_M[ \\t\\f\\v]+:[ \\t\\f\\v]+N\\(0,[ \\t\\f\\v]+0\\.5\\^2\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+100,000[ \\t\\f\\v]+tirages[ \\t]*\\r?\\n[ \\t]*U_Y[ \\t\\f\\v]+:[ \\t\\f\\v]+Uniform\\(0,[ \\t\\f\\v]+1\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+100,000[ \\t\\f\\v]+tirages\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10 : séquence identique au jumeau Python après réconciliation des lignes déclarées (8 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33922, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A(P\\(Y\\ =\\ 1\\ \\|\\ do\\(X\\ =\\ 1\\)\\)\\ =\\ 0\\.6063\\ \\ \\(backdoor\\ adjustment\\ sur\\ Z\\))[ \\t]*(?:\\r\\n|\\r|\\n)P\\(Y\\ =\\ 1\\ \\|\\ do\\(X\\ =\\ 0\\)\\)\\ =\\ 0\\.4039[ \\t]*(?:\\r\\n|\\r|\\n)Effet\\ causal\\ \\(difference\\)\\ :\\ \\+0\\.2024[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Comparaison\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ P\\(Y\\ \\|\\ X\\ =\\ 1\\)\\ \\-\\ P\\(Y\\ \\|\\ X\\ =\\ 0\\)\\ \\ =\\ \\+0\\.3857\\ \\ \\(biaise\\ par\\ Z\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ P\\(Y\\ \\|\\ do\\(X=1\\)\\)\\ \\-\\ P\\(Y\\ \\|\\ do\\(X=0\\)\\)\\ =\\ \\+0\\.2024\\ \\ \\(effet\\ causal\\ ajuste\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)L'association\\ naive\\ surestime\\ \\(ou\\ sous\\-estime\\)\\ l'effet\\ causal\\ selon\\ la\\ direction\\ du\\ confounding\\.[ \\t]*(?:\\r\\n|\\r|\\n)Le\\ backdoor\\ adjustment\\ par\\ Z\\ neutralise\\ ce\\ biais\\.[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A(P\\(Y\\ =\\ 1\\ \\|\\ do\\(X\\ =\\ 1\\)\\)\\ =\\ 0\\.6063\\ \\ \\(backdoor\\ adjustment\\ sur\\ Z\\))[ \\t]*(?:\\r\\n|\\r|\\n)P\\(Y\\ =\\ 1\\ \\|\\ do\\(X\\ =\\ 0\\)\\)\\ =\\ 0\\.4039[ \\t]*(?:\\r\\n|\\r|\\n)Effet\\ causal\\ \\(difference\\)\\ :\\ \\+0\\.2024[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Comparaison\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ P\\(Y\\ \\|\\ X\\ =\\ 1\\)\\ \\-\\ P\\(Y\\ \\|\\ X\\ =\\ 0\\)\\ \\ =\\ \\+0\\.3857\\ \\ \\(biaise\\ par\\ Z\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ P\\(Y\\ \\|\\ do\\(X=1\\)\\)\\ \\-\\ P\\(Y\\ \\|\\ do\\(X=0\\)\\)\\ =\\ \\+0\\.2024\\ \\ \\(effet\\ causal\\ ajuste\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)L'association\\ naive\\ surestime\\ \\(ou\\ sous\\-estime\\)\\ l'effet\\ causal\\ selon\\ la\\ direction\\ du\\ confounding\\.[ \\t]*(?:\\r\\n|\\r|\\n)Le\\ backdoor\\ adjustment\\ par\\ Z\\ neutralise\\ ce\\ biais\\.[ \\t]*(?:\\r\\n|\\r|\\n)Seconde\\ voie,\\ intervention\\ simulee\\ \\(X\\ force,\\ memes\\ bruits\\)\\ :\\ effet\\ \\+0\\.1911[ \\t]*(?:\\r\\n|\\r|\\n)Ajustement\\ avec\\ 100\\ strates\\ au\\ lieu\\ de\\ 10\\ :\\ effet\\ \\+0\\.1948[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
