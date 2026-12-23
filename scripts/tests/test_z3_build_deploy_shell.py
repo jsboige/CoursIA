@@ -1,5 +1,6 @@
 """Vérifie les déploiements Z3 simulés sans téléchargement ni hôte macOS."""
 
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -51,7 +52,6 @@ def deployment(tmp_path: Path, bash: str, stub_as_function, request):
     for name, content in (
         (f"microsoft.z3/{z3_version}/lib/netstandard2.0/Microsoft.Z3.dll", "managed"),
         (f"miaplaza.expressionutils/{expr_version}/lib/netstandard2.0/ExpressionUtils.dll", "expr"),
-        (f"microsoft.z3/{z3_version}/runtimes/osx-x64/native/libz3.dylib", "x64"),
     ):
         path = nuget / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,9 +64,22 @@ def deployment(tmp_path: Path, bash: str, stub_as_function, request):
         path.chmod(0o755)
 
     stub("uname", 'if [[ "$1" == -s ]]; then echo "$TEST_OS"; else echo "$TEST_ARCH"; fi')
-    output = project.parent / "bin/Release/net8.0"
     # Chemins en forme POSIX : MSYS bash mange les antislashs (issue #27685).
-    stub("dotnet", f'mkdir -p "{output.as_posix()}"; echo CollectionHandling > "{output.as_posix()}/Z3.Linq.dll"; echo win > "{output.as_posix()}/libz3.dll"')
+    output = (project.parent / "bin/Release").as_posix()
+    calls = (tmp_path / "calls.log").as_posix()
+    managed = (nuget / f"microsoft.z3/{z3_version}/lib/netstandard2.0/Microsoft.Z3.dll").as_posix()
+    package = (sub / f"_z3-feed/Microsoft.Z3.{z3_version}.nupkg").as_posix()
+    # Comme la vraie restauration : le paquet du dossier _z3-feed passe dans le cache.
+    stub("dotnet", f'''echo dotnet >> "{calls}"
+if [[ -f "{package}" ]]; then printf managed > "{managed}"; fi
+for tfm in net8.0 net10.0; do
+  mkdir -p "{output}/$tfm"
+  echo "CollectionHandling $tfm" > "{output}/$tfm/Z3.Linq.dll"
+  echo win > "{output}/$tfm/libz3.dll"
+done''')
+    stub("curl", f'''echo "curl ${{@: -1}}" >> "{calls}"
+while [[ "$1" != -o ]]; do shift; done
+printf package > "$2"''')
     # La wheel est synthétique ; sa corruption provoque une vraie erreur CRC zipfile.
     wheel_writer = tmp_path / "wheel.py"
     wheel_writer.write_text('''import os, pathlib, sys, zipfile
@@ -79,6 +92,7 @@ if os.environ.get("CORRUPT") == "1":
     p.write_bytes(data)
 ''')
     stub("python3", f'''if [[ "$1" == -m ]]; then
+  echo "$*" >> "{calls}"
   while [[ "$1" != -d ]]; do shift; done
   shift
   exec "{Path(sys.executable).as_posix()}" "{wheel_writer.as_posix()}" "$1"
@@ -87,7 +101,7 @@ exec "{Path(sys.executable).as_posix()}" "$@"''')
     env = os.environ.copy()
     env.update(PATH=os.pathsep.join((str(commands), env["PATH"])),
                NUGET_PACKAGES=nuget.as_posix(), HOME=tmp_path.as_posix())
-    stub_as_function(commands, ("uname", "dotnet", "python3"), env)
+    stub_as_function(commands, ("uname", "dotnet", "curl", "python3"), env)
 
     def run(os_name: str, arch: str, lib: str, force: str = "1", corrupt: str = "0"):
         run_env = env | {"TEST_OS": os_name, "TEST_ARCH": arch, "TEST_LIB": lib,
@@ -100,7 +114,7 @@ exec "{Path(sys.executable).as_posix()}" "$@"''')
 
 
 @pytest.mark.parametrize("os_name,arch,lib,content", [
-    ("Darwin", "x86_64", "libz3.dylib", "x64"),
+    ("Darwin", "x86_64", "libz3.dylib", "wheel"),
     ("Darwin", "arm64", "libz3.dylib", "wheel"),
     ("Linux", "x86_64", "libz3.so", "wheel"),
     ("MINGW64_NT", "x86_64", "libz3.dll", "win"),
@@ -130,6 +144,98 @@ def test_bad_crc_retry_and_preserve_existing(deployment, os_name, arch, lib):
     assert result.returncode != 0
     assert (sub / ".deploy" / lib).read_text() == "wheel"
     assert not list(sub.glob(".deploy-stage.*"))
+
+
+def test_pip_chooses_the_wheel_for_the_machine(deployment):
+    """Aucune étiquette de plateforme figée.
+
+    `manylinux2014_x86_64` et `macosx_11_0_arm64`, codées en dur, ne
+    correspondaient plus aux wheels de z3-solver 5.3.2.0 : pip ne trouvait rien.
+    """
+    sub, run, _nuget = deployment
+    assert run("Linux", "x86_64", "libz3.so").returncode == 0
+    calls = (sub.parent / "calls.log").read_text()
+    assert f"z3-solver=={Z3_PIN}.0" in calls
+    assert "--platform" not in calls
+
+
+# --- .deploy/ livré par le fork : complet, sauf la bibliothèque native ---------------
+
+def test_only_the_native_library_is_added_to_a_complete_deploy(deployment):
+    """Cas d'un clone neuf sous Linux : rien n'est recompilé ni remplacé."""
+    sub, run, _nuget = deployment
+    assert run("MINGW64_NT", "x86_64", "libz3.dll").returncode == 0
+    deploy = sub / ".deploy"
+    before = {p: p.read_bytes() for p in deploy.rglob("*") if p.is_file()}
+    calls = sub.parent / "calls.log"
+    calls.unlink()
+
+    result = run("Linux", "x86_64", "libz3.so", force="0", corrupt="1")
+    assert result.returncode != 0 and "CRC" in result.stderr
+    assert not (deploy / "libz3.so").exists()
+
+    result = run("Linux", "x86_64", "libz3.so", force="0")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (deploy / "libz3.so").read_text() == "wheel"
+    assert {p: p.read_bytes() for p in before} == before
+    assert "dotnet" not in calls.read_text()
+
+
+def test_both_wrapper_variants_are_deployed(deployment):
+    """Racine pour .NET 10 (carnets), net8.0/ pour .NET 9 (MyIA.AI.Shared).
+
+    Le script ne copiait que la variante net8.0, à la racine, et supprimait
+    celle que MyIA.AI.Shared référence.
+    """
+    sub, run, _nuget = deployment
+    assert run("Linux", "x86_64", "libz3.so").returncode == 0
+    deploy = sub / ".deploy"
+    assert "net10.0" in (deploy / "Z3.Linq.dll").read_text()
+    assert "net8.0" in (deploy / "net8.0/Z3.Linq.dll").read_text()
+    # Fichier suivi par le dépôt du fork : une reconstruction sous Linux le garde.
+    assert (deploy / "libz3.dll").read_text().strip() == "win"
+
+    (deploy / "net8.0/Z3.Linq.dll").unlink()
+    result = run("Linux", "x86_64", "libz3.so", force="0")
+    assert result.returncode == 0 and "already complete" not in result.stdout
+    assert (deploy / "net8.0/Z3.Linq.dll").exists()
+
+
+# --- Microsoft.Z3 absent de nuget.org : paquet pris dans la publication GitHub ---------
+
+def _installer(sub: Path, version: str, digest: str) -> None:
+    path = sub / "scripts/Install-Z3Package.ps1"
+    path.parent.mkdir()
+    path.write_text(f"    [string] $Version = '{version}',\n"
+                    f"    [string] $ExpectedHash = '{digest}',\n")
+
+
+def test_unpublished_package_is_downloaded_into_the_feed(deployment):
+    sub, run, nuget = deployment
+    managed = nuget / f"microsoft.z3/{Z3_PIN}/lib/netstandard2.0/Microsoft.Z3.dll"
+    managed.unlink()
+    _installer(sub, Z3_PIN, hashlib.sha256(b"package").hexdigest().upper())
+    result = run("Linux", "x86_64", "libz3.so")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert [p.name for p in (sub / "_z3-feed").iterdir()] == [f"Microsoft.Z3.{Z3_PIN}.nupkg"]
+    calls = (sub.parent / "calls.log").read_text()
+    assert f"curl https://github.com/Z3Prover/z3/releases/download/z3-{Z3_PIN}/" in calls
+    assert (sub / ".deploy/Microsoft.Z3.dll").read_text() == "managed"
+
+
+@pytest.mark.parametrize("version,digest,message", [
+    (Z3_PIN, "0" * 64, "SHA-256 mismatch"),
+    ("5.1.0", "0" * 64, "no SHA-256"),
+])
+def test_unverified_package_is_refused(deployment, version, digest, message):
+    """Empreinte différente, ou empreinte d'une autre version : rien n'est installé."""
+    sub, run, nuget = deployment
+    (nuget / f"microsoft.z3/{Z3_PIN}/lib/netstandard2.0/Microsoft.Z3.dll").unlink()
+    _installer(sub, version, digest)
+    result = run("Linux", "x86_64", "libz3.so")
+    assert result.returncode != 0 and message in result.stdout
+    assert not list(sub.glob("_z3-feed/*"))
+    assert not (sub / ".deploy").exists()
 
 
 # --- pins lus dans solutions/Directory.Packages.props -------------------------------

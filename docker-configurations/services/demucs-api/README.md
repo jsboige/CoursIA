@@ -13,6 +13,13 @@ API HTTP pour la separation de sources audio (extraction de stems) avec Demucs v
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p models outputs && sudo chown 1000:1000 models outputs
+```
+
 ```bash
 # Build local (developpement, GPU 1 : RTX 3090)
 docker compose -f docker-compose.yml up -d --build

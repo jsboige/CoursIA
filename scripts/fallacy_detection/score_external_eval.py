@@ -18,12 +18,12 @@ Ce que l'outil mesure, et pourquoi ces trois mesures precisement :
    ``alpha = 1 - D_o/D_e`` ; les unites portant moins de deux notations sont
    ecartees du calcul **et comptees**, jamais silencieusement perdues.
 
-2. **Exactitude humaine contre l'etiquette du corpus**, avec intervalle de
-   Wilson a 95 %. Wilson est retenu plutot que l'intervalle normal parce qu'il
-   reste valide aux extremites (0 succes ou 100 % de succes), ou l'intervalle
-   normal produit des bornes hors de [0, 1]. Quand chaque evaluateur note chaque
-   item, la moyenne par evaluateur et le taux groupe **coincident** : c'est ce
-   que l'outil rapporte, et un test verrouille cette coincidence.
+2. **Exactitude humaine contre l'etiquette du corpus** : moyenne non ponderee
+   par evaluateur et taux groupe par reponse sont rapportes separement. Wilson
+   s'applique au taux groupe, pas a la moyenne. Son interpretation a 95 % suppose
+   notamment des essais independants de meme probabilite, hypothese non etablie
+   lorsque plusieurs evaluateurs notent le meme item. Quand chacun note chaque
+   item, moyenne et taux groupe coincident ; sinon ils peuvent diverger.
 
 3. **Liste des desaccords** -- les items sans valeur majoritaire stricte, qui
    partent en re-vue selon le paragraphe 5 du protocole. L'outil ne reecrit
@@ -382,13 +382,25 @@ def render_report(scores: dict) -> str:
         f"| alpha de Krippendorff | branche | >= {scores['thresholds']['alpha_branch']:.2f} | "
         f"{_fmt(branch['alpha'])} | {scores['verdicts']['alpha_branch']} |"
     )
+    for label, level in (("noeud", node), ("branche", branch)):
+        pooled = level["pooled"]
+        lines.append(
+            f"| exactitude moyenne par evaluateur | {label} | rapportee | "
+            f"{level['mean_of_raters']:.3f} | - |"
+        )
+        lines.append(
+            f"| exactitude groupee | {label} | rapportee | {pooled['accuracy']:.3f} "
+            f"({pooled['correct']}/{pooled['rated']} ; Wilson 95 % conditionnel "
+            f"{pooled['wilson_95'][0]:.3f}-{pooled['wilson_95'][1]:.3f}) | - |"
+        )
+    lines.append("")
     lines.append(
-        f"| exactitude humaine moyenne | noeud | rapportee | {node['mean_of_raters']:.3f} "
-        f"(IC 95 % {node['pooled']['wilson_95'][0]:.3f}-{node['pooled']['wilson_95'][1]:.3f}) | - |"
-    )
-    lines.append(
-        f"| exactitude humaine moyenne | branche | rapportee | {branch['mean_of_raters']:.3f} "
-        f"(IC 95 % {branch['pooled']['wilson_95'][0]:.3f}-{branch['pooled']['wilson_95'][1]:.3f}) | - |"
+        "La moyenne donne le meme poids a chaque evaluateur ; le taux groupe "
+        "donne le meme poids a chaque reponse. Aucun intervalle n'est attribue "
+        "ici a la moyenne. Wilson suppose notamment l'independance des essais "
+        "et une probabilite commune ; ces hypotheses ne sont pas etablies, "
+        "en particulier lorsque plusieurs evaluateurs notent le meme item. "
+        "L'intervalle groupe est donc conditionnel, pas une garantie de couverture."
     )
     lines.append("")
     lines.append("## Detail par evaluateur")
@@ -471,8 +483,13 @@ def main(argv: list[str] | None = None) -> int:
     branch = scores["levels"]["branch"]
     print(f"Alpha noeud    : {_fmt(node['alpha'])} (seuil {args.alpha_node_threshold:.2f}) -- {scores['verdicts']['alpha_node']}")
     print(f"Alpha branche  : {_fmt(branch['alpha'])} (seuil {args.alpha_branch_threshold:.2f}) -- {scores['verdicts']['alpha_branch']}")
-    print(f"Exactitude noeud   : {node['mean_of_raters']:.3f} (IC 95 % {node['pooled']['wilson_95'][0]:.3f}-{node['pooled']['wilson_95'][1]:.3f})")
-    print(f"Exactitude branche : {branch['mean_of_raters']:.3f} (IC 95 % {branch['pooled']['wilson_95'][0]:.3f}-{branch['pooled']['wilson_95'][1]:.3f})")
+    for label, level in (("noeud", node), ("branche", branch)):
+        pooled = level["pooled"]
+        print(
+            f"Exactitude {label} : moyenne par evaluateur {level['mean_of_raters']:.3f} ; "
+            f"groupee {pooled['accuracy']:.3f} ({pooled['correct']}/{pooled['rated']})"
+        )
+    print("Wilson conditionnel et hypotheses d'independance : voir le rapport.")
     print(f"Items a revoir : {scores['agreement']['disagreements']} / {scores['key_items']}")
     print(f"Rapport : {report_path}")
     return 0

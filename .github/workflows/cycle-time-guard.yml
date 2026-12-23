@@ -27,14 +27,12 @@ name: cycle-time-guard
 # suivi, pas une excuse : elle se fera quand ces PRs seront mergees.
 
 on:
-  pull_request:
-    paths:
-      - '.claude/skills/**'
-      - '.claude/rules/**'
-      - 'docs/**'
-      - 'scripts/ci/check_cycle_time_examples.py'
-      - 'scripts/coordination/cycle_time.py'
-      - '.github/workflows/cycle-time-guard.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : `push` a `main`, la relance manuelle.
   push:
     branches: [main]
     paths:
@@ -49,17 +47,12 @@ permissions:
   contents: read
 
 concurrency:
-  # #13372/#13488 -- le workflow a BOTH un declencheur `push: main` ET un
-  # groupe keyed sur `github.ref`. Sur main, `github.ref` vaut
-  # `refs/heads/main` pour TOUS les commits : le groupe est donc constant, et
-  # un `cancel-in-progress: true` litteral fait tuer le controle du commit
-  # precedent par le merge suivant. Le backstop cense attraper une mauvaise
-  # cascade etait tue par la cascade.
-  # Forme canonique du depot (`banner-guard.yml`, `bash-syntax-advisory.yml`) :
-  # sur PR, `github.ref` identifie la tete -- superseder est correct ; sur
-  # push, `github.sha` identifie le commit -- chaque commit de main est un
-  # sujet distinct qu'aucun autre ne peut remplacer, donc rien n'est annule.
-  group: cycle-time-guard-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # Sur main, un seul controle en cours et un seul en attente : la garde relit
+  # tout le corpus a la tete, le passage le plus recent couvre donc les commits
+  # precedents. `cancel-in-progress` reste faux hors PR : un controle commence va
+  # a son terme (la cascade de #13363 ne revient pas). Avec un groupe par commit,
+  # la file du 2026-12-22 portait 103 passages perimes (quatre gardes).
+  group: cycle-time-guard-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

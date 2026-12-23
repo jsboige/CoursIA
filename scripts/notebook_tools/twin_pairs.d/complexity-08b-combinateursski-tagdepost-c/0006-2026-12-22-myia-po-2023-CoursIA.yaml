@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 71fc2c169647ba72d50bdbeb54ce1724bc42c619
+csharp_sha: 34738576443af94fac6d653344adb6bed16bab15
+content_python_sha: d9ec2fd7ac6b987fb0ec59779225707aa35b26dc9c16ed09f30b85212d6bc9ea
+content_csharp_sha: 386bcec3f33aad44a023f5b415df0ab35a1cf6719c3197c3f50507913c59d8c8
+reason: 'Diff origin/main...HEAD relu sur les deux carnets : seul le nom ICT-Synthese
+  devient ICT-21-Synthese dans le markdown (arbitrage #32931) et des fins de ligne
+  finales changent ; aucun code ni sortie ne change.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: adda2f1b69a7f0cd6cd047ed797b80b0b10e4094
+csharp_sha: f7384b4cae2edd87c9660dd4004ff52b5133a5b6
+content_python_sha: b6524f79d3e92a31af4df181ad9d3bd1319716163e8d46f8e89265e63df0a9be
+content_csharp_sha: b699069a89b4b6dd96a69ed453a60e51bcd3892af4f3d7b3210c1bd372e07286
+rust_sha: 25e508dba46443089a3e5599b3b78b90bc183d76
+content_rust_sha: a3b4a134eaa5e6bf738be2d0fe68851dfab5affa766c8d56456e049c75b1f254
+reason: 'jalon 4 volet C de #28430 : paragraphe « Le meme objet, dans une autre serie
+  » ajoute avant les references (cellule 27) des trois cotes, pont entrant vers Complexity-03g
+  (jumeau C# pour le C#, jumeau Python pour Python et Rust). Markdown seul, 0 cellule
+  code, 0 sortie, 0 execution_count. Les trois carnets lus par la lane.'
+audit_kind: manual

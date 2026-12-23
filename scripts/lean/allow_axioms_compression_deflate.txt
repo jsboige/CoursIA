@@ -1,0 +1,19 @@
+# Allow-list de la porte d'axiomes du lake compression_deflate_lean (issue #32465).
+#
+# Un nom par ligne ; lignes vides et commentaires '#' ignores
+# (parseur : scripts/lean/allow_list.py, fail-closed). Aucune entree joker :
+# un nouvel axiome dans le lake = un nouveau rouge.
+#
+# Les deux ancres listees sont HERITEES : aucune n'est emise par le source du
+# lake, qui n'emploie ni bv_decide ni native_decide. Toutes deux sont emises
+# par une preuve `bv_decide` du paquet kim-em/lean-zip (revision epinglee dans
+# le lakefile.lean du lake) :
+#   - ByteArray.uint32_le_roundtrip   -- Zip/Native/TokenArray.lean ;
+#   - Zip.Native.Deflate.codeIdx_packCode -- Zip/Native/Deflate.lean.
+#
+# Mesure du 22/12 (porte scripts/lean/axiom_check_step.py, module DeflateCLI,
+# 24 declarations, rejouee en WSL apres l'introduction du decodeur de l'enonce) :
+# axiomes = ces deux ancres + propext, Classical.choice, Quot.sound ;
+# 0 sorryAx.
+ByteArray.uint32_le_roundtrip._native.bv_decide.ax_1_5
+Zip.Native.Deflate.codeIdx_packCode._native.bv_decide.ax_1_8

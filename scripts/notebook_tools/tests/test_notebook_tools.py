@@ -876,6 +876,57 @@ class TestNotebookExecutorDetectKernelName:
         assert executor.detect_kernel_name() == "python3"
 
 
+class TestExecuteRustNotebook:
+    """Noyau Rust : repli sans notebook_helpers et message en mode verbose."""
+
+    @pytest.fixture(autouse=True)
+    def _no_installed_kernel(self, monkeypatch):
+        """La liste des noyaux installes est simulee : rien n'est installe."""
+        from jupyter_client.kernelspec import KernelSpecManager
+        monkeypatch.setattr(
+            KernelSpecManager, "find_kernel_specs", lambda self: {})
+
+    def _rust_notebook(self, tmp_path):
+        nb = _make_notebook([], kernel_name="rust", language="rust")
+        nb_path = tmp_path / "test.ipynb"
+        _write_notebook(nb, str(nb_path))
+        return nb_path
+
+    @pytest.mark.skipif(not HAS_EXECUTOR, reason="NotebookExecutor requires notebook_helpers")
+    def test_rust_kernel_without_helpers(self, tmp_path):
+        nb = _make_notebook([], kernel_name="rust", language="rust")
+        nb["metadata"]["kernelspec"]["display_name"] = "Rust"
+        nb_path = tmp_path / "test.ipynb"
+        _write_notebook(nb, str(nb_path))
+        executor = NotebookExecutor(str(nb_path))
+        executor._base_executor = None
+        assert executor.detect_kernel_name() == "rust"
+
+    @pytest.mark.parametrize("verbose", [True, False])
+    def test_verbose_reaches_the_base_executor(
+            self, tmp_path, monkeypatch, capsys, verbose):
+        import subprocess
+        from argparse import Namespace
+        from unittest.mock import MagicMock
+
+        import notebook_tools
+
+        nb_path = self._rust_notebook(tmp_path)
+        monkeypatch.setattr(
+            notebook_tools, "discover_notebooks", lambda *a, **k: [nb_path])
+        monkeypatch.setattr(
+            subprocess, "run",
+            lambda *a, **k: MagicMock(returncode=1, stderr="stop"))
+        args = Namespace(
+            target=str(nb_path), python_only=False, dotnet_only=False,
+            env=[], cwd=None, kernel=None, scrub_keys=False,
+            cell_by_cell=False, batch_mode=True, timeout=30,
+            verbose=verbose, json=False)
+        notebook_tools.cmd_execute(args)
+        out = capsys.readouterr().out
+        assert ("Parameters not injected for kernel rust" in out) is verbose
+
+
 class TestExtractSections:
     """Kill mutants in NotebookAnalyzer._extract_sections (L530-550).
 

@@ -39,12 +39,13 @@ Cette sous-série est le **prérequis** de `Lean-12` (sensibilité) et `Lean-13`
   version du 30 octobre 2026 — copie archivée au gisement partagé
   `G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\` (règle `bibliography-hygiene`).
 - **Aucune ligne recopiée** des compagnons (`rkirov/linear-algebra-done-right-lean`, Apache-2.0
-  déclaré dans son README amont ; `blanketism/Axler-Solutions`, sans licence déclarée) : consultés
-  uniquement pour comparer les progressions, jamais vendus. Les carnets LINEAR-03 à 09 qui
-  consommeront le compagnon amont porteront son attribution Apache-2.0 dans leur en-tête.
+  déclaré dans son README amont ; `blanketism/Axler-Solutions`, CC BY 4.0 déclarée dans son
+  README amont) : consultés uniquement pour comparer les progressions, jamais vendus. Les carnets
+  LINEAR-03 à 09 qui consommeront le compagnon amont porteront son attribution Apache-2.0 dans
+  leur en-tête.
 - Le lac [`linear_lean/`](linear_lean/README.md) distille l'ordre d'Axler, pas son texte :
   les définitions sont portées par les organes natifs de Mathlib, déclarés et cités.
 - Les **exercices** du lac sont des sorry-cibles documentées (mandat user 2026-11-03) :
-  baseline CI `4` (`exercice_1B_3`, `2A_13`, `2C_12`, `2C_13`), comptée par
-  `scripts/lean/count_code_sorry.py`. Les carnets affichent l'empreinte honnête —
+  baseline CI `7` (`exercice_1B_3`, `2A_13`, `2C_12`, `2C_13`, `3C_5`, `3C_16`, `3C_17`),
+  comptée par `scripts/lean/count_code_sorry.py`. Les carnets affichent l'empreinte honnête —
   `sorryAx` sur les cibles, axiomes standards sur les théorèmes du texte.

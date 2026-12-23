@@ -18,7 +18,7 @@
 #   - Jupyter kernel 'coursia-argumentanalysis'
 #
 # Prerequisites:
-#   - conda (miniconda3 ou anaconda)
+#   - conda (miniforge3, miniconda3 ou anaconda)
 #   - Java 11+ pour les carnets Tweety/JPype (le kernel lui-meme n'en a pas
 #     besoin ; seul `jpype1` requiert un JRE au moment de l'execution)
 #
@@ -49,6 +49,8 @@ Write-Host ""
 $condaExe = Get-Command conda -ErrorAction SilentlyContinue
 if (-not $condaExe) {
     $condaPaths = @(
+        "C:\ProgramData\miniforge3\Scripts\conda.exe",
+        "$env:USERPROFILE\miniforge3\Scripts\conda.exe",
         "C:\ProgramData\miniconda3\Scripts\conda.exe",
         "$env:USERPROFILE\miniconda3\Scripts\conda.exe",
         "$env:USERPROFILE\anaconda3\Scripts\conda.exe"
@@ -62,8 +64,8 @@ if (-not $condaExe) {
 }
 
 if (-not $condaExe) {
-    Write-Host "ERROR: conda not found. Install miniconda3 first." -ForegroundColor Red
-    Write-Host "  https://docs.conda.io/en/latest/miniconda.html"
+    Write-Host "ERROR: conda not found. Install Miniforge first." -ForegroundColor Red
+    Write-Host "  https://conda-forge.org/download/"
     exit 1
 }
 
@@ -105,7 +107,8 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "  Error: $stack"
 }
 
-$kernelList = jupyter kernelspec list 2>$null
+# The list comes from the env itself: a base conda has no global `jupyter`.
+$kernelList = & $condaExe run -n $EnvName python -m jupyter_client.kernelspecapp list 2>$null
 if ($kernelList -match $EnvName) {
     Write-Host "  Kernel '$EnvName': registered" -ForegroundColor Green
 } else {

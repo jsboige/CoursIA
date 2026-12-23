@@ -37,11 +37,12 @@ name: Manifest description_visuelle gate
 # PR #7771 (source-side enforcement), and PR #7814 (this gate = asset-side).
 
 on:
-  pull_request:
-    paths:
-      - 'MyIA.AI.Notebooks/**/assets/readme/MANIFEST.md'
-      - 'scripts/notebook_tools/detect_manifest_field.py'
-      - '.github/workflows/manifest-description-visuelle-gate.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 permissions:

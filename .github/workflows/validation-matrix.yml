@@ -8,8 +8,13 @@ on:
       - 'scripts/validation/**'
   pull_request:
     types: [opened, synchronize, edited, reopened]
+    # Les carnets ne declenchent plus la matrice sur les PR (#25510, tranche 61). Elle
+    # valide TOUTES les familles (`--all`), sans regarder la PR, et son etape porte
+    # `continue-on-error` depuis l'origine : elle n'a jamais pu refuser une PR. Le
+    # `push` a `main` ci-dessus, lui, garde `**.ipynb` : le rapport complet est
+    # produit une fois par fusion. Les gardes bloquantes des carnets d'une PR
+    # (validate-notebooks, H.1/H.3/C.1, ratchets) tournent dans la voie rapide.
     paths:
-      - '**.ipynb'
       - 'scripts/validation/**'
   # Manual revalidate after a merge batch (issue #13861):
   # `cancel-in-progress` cancels each PR's run on the next push, leaving the
