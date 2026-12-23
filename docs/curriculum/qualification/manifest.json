@@ -124,8 +124,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 30278,
-            "densite": 1892,
+            "prose_chars": 29985,
+            "densite": 1874,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -228,8 +228,8 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 34,
-            "prose_chars": 41376,
-            "densite": 2177,
+            "prose_chars": 41652,
+            "densite": 2192,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -254,8 +254,8 @@
             "exercices": 0,
             "cellules_code": 5,
             "cellules_md": 9,
-            "prose_chars": 6530,
-            "densite": 1306,
+            "prose_chars": 6686,
+            "densite": 1337,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
