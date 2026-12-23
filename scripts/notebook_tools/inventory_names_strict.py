@@ -14,7 +14,8 @@ Le canon strict exige d'un carnet :
   2. un NUMÉRO PADDÉ — deux chiffres au moins, trois dès que la série
      dépasse 99 carnets ;
   3. un SUFFIXE de noyau (`-Python` / `-CSharp` / `-Lean` / `-Lean-Python` /
-     `-Rust`) à la CASSE canonique, toujours en dernier.
+     `-Rust`) à la CASSE canonique, toujours en dernier — seul un suffixe de
+     langue `_<langue>` (jumeau traduit, `-Python_en`) peut le suivre.
 
 Chaque exigence est jugée par l'organe natif qui la possède déjà : le mode
 strict ne réinvente aucune grammaire, il COMPOSE les jugements existants.
@@ -80,6 +81,11 @@ GAPS = (GAP_PREFIX, GAP_PADDING, GAP_SUFFIX, GAP_SUFFIX_CASE)
 WIDTH_DEFAULT = 2
 WIDTH_WIDE = 3
 WIDE_THRESHOLD = 100
+
+# Langues qu'un suffixe `_<langue>` peut declarer APRES le noyau : le pivot et
+# les cibles de traduction. Source unique : `check_perimeter.ALL_LANGS`
+# (#10109) — la recopie est refusee par `test_no_universe_literal_in_scripts`.
+from scripts.translation.check_perimeter import ALL_LANGS as TRANSLATION_LANGS
 
 # Cle du regroupement par PREFIXE de serie pour les carnets qui n'en portent
 # pas : ils ne sont pas dans une serie, ils ne sont pas non plus absents du
@@ -165,7 +171,11 @@ def strict_gaps(filename: str, width: int = WIDTH_DEFAULT) -> list[str]:
         gaps.append(GAP_PREFIX)
     elif parsed.number is not None and len(parsed.number) < width:
         gaps.append(GAP_PADDING)
-    raw = raw_kernel_suffix(parsed.stem)
+    stem = parsed.stem
+    base, sep, lang = stem.rpartition("_")
+    if sep and lang in TRANSLATION_LANGS:
+        stem = base
+    raw = raw_kernel_suffix(stem)
     if raw is None:
         gaps.append(GAP_SUFFIX)
     else:

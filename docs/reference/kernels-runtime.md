@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -44,6 +44,8 @@ Notebooks dans `SymbolicAI/SemanticWeb/`, `SymbolicAI/SmartContract/`, `Search/`
 Installation : `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` puis `dotnet interactive jupyter install`. **Preciser la version** : une installation sans `--version` prend le dernier build publie, qui peut differer du canon et deriver d'une machine a l'autre sans qu'aucun `dotnet interactive --version` de routine ne signale l'ecart — il faut comparer au canon (cf [Divergence po-2024](#divergence-po-2024-du-2026-08-16-11157--le-pin-netait-jamais-installe) : le pin n'y avait jamais ete installe).
 
 **Execution** : `python scripts/notebook_tools/notebook_tools.py execute <notebook>` — qui pilote Papermill avec `--kernel .net-csharp`. Le kernel preserve l'etat entre cellules, `#!import` compris.
+
+**Re-mesure 2026-12-22** (po-2024, sur `main`) : des carnets `.net-csharp` du depot portent une cellule `#!import` — la population se releve par `grep -rl '#!import' MyIA.AI.Notebooks --include='*.ipynb'` restreinte aux kernelspec `.net-csharp` — et **aucune n'a produit d'erreur** ; certaines portent `papermill.status = completed` avec des sorties reelles (Sudoku-01-Backtracking-CSharp, Sudoku-05-PSO-CSharp, Sudoku-12-Z3-CSharp). La prescription « Papermill ne traite pas les cellules `#!import`, passer par le MCP » est donc **fausse** : le chemin de re-execution est Papermill, le MCP sert a la mise au point interactive.
 
 Ce document affirmait « Papermill ne supporte pas .NET Interactive » et renvoyait vers l'execution cell-by-cell par MCP Jupyter. **C'est faux**, et la consequence etait couteuse : le chemin MCP hang (#835), donc des notebooks .NET etaient committes sans re-execution (violation C.2/H.3, cf l'anti-pattern PR #1591 cite en CLAUDE.md regle F). Verifie firsthand sur ai-01 le 2026-07-25 (dni 1.0.617701) — Papermill execute bien un notebook `.net-csharp` de bout en bout, `execution_count` et sorties reelles a l'appui, y compris a travers un `#!import`.
 
