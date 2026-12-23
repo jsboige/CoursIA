@@ -29,7 +29,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from twin_pairs_layout import PairPaths, resolve_pair_paths as _resolve_pair_paths
+from twin_pairs_layout import (
+    PairPaths,
+    audit_dirs_for as _audit_dirs_for,
+    descriptor_map as _descriptor_map,
+    discover_fiches as _discover_fiches,
+    invalidate_descriptor_cache as _invalidate_descriptor_cache,
+    resolve_pair_paths as _resolve_pair_paths,
+)
 
 
 def cotes_declarees(pair: dict) -> tuple:
@@ -96,6 +103,26 @@ def resolve_pair_paths(registry_dir: Path, slug: str, family: str | None) -> Pai
     return _resolve_pair_paths(registry_dir, slug, family)
 
 
+def discover_fiches(registry_dir: Path):
+    """Decouverte recursive des fiches du registre, plate ou miroir (#31742)."""
+    return _discover_fiches(registry_dir)
+
+
+def audit_dirs_for(registry_dir: Path, slug: str):
+    """Emplacements d'audits d'une paire (adjacent au descripteur + plat)."""
+    return _audit_dirs_for(registry_dir, slug)
+
+
+def descriptor_map(registry_dir: Path):
+    """Table ``{slug: descripteur}`` memorisee par registre."""
+    return _descriptor_map(registry_dir)
+
+
+def invalidate_descriptor_cache(registry_dir: Path | None = None) -> None:
+    """Vide la table memorisee (la migration deplace les descripteurs)."""
+    return _invalidate_descriptor_cache(registry_dir)
+
+
 def squash_base_ref(organ, repo_root) -> str:
     """Base du squash : `origin/main` si elle se resout, sinon `HEAD`.
 
@@ -110,7 +137,7 @@ def squash_base_ref(organ, repo_root) -> str:
 
 
 def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
-                   cur_ru=None, chemins=None) -> bool:
+                   cur_ru=None) -> bool:
     """Vrai ssi l'attestation decrit un blob que la base du squash ne porte pas.
 
     `latest` est la derniere attestation de la paire (`_latest_audit`), et
@@ -120,12 +147,6 @@ def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
 
     `cur_cs` comme `cur_ru` peuvent valoir `None` (cote facultatif non
     declare, #27098) : la cle correspondante n'est alors jamais interrogee.
-
-    `chemins` (`{"python": ..., "csharp": ..., "rust": ...}`) restreint la
-    sonde de joignabilite au chemin du carnet (#32699) : la question porte
-    sur UN chemin, et le parcours de tout l'historique coutait 144 s la ou le
-    chemin coutait 5 s. Sans `chemins`, la sonde porte sur tout l'historique
-    -- le resultat ne change pas, seul le cout change.
 
     Le no-op metadata-only reste preserve quand le blob enregistre est DEJA sur
     la base (Sudoku-08/14 BDD) : c'est le meme contenu, et `main` porte deja
@@ -139,7 +160,6 @@ def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
         rec = latest.get(cle)
         if rec is None or rec == courant:
             continue
-        chemin = (chemins or {}).get(cle.replace("_sha", ""))
-        if not organ._blob_ancestor_in(repo_root, rec, base, rel_path=chemin):
+        if not organ._blob_ancestor_in(repo_root, rec, base):
             return True
     return False
