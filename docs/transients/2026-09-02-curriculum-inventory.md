@@ -73,7 +73,7 @@
 | 36 | `MyIA.AI.Notebooks/GenAI/Texte/README.md` L136-164 | Apprenant LLM texte | Non chiffré | DAG ASCII (OpenAI → PromptEngineering → Reasoning / Structured → Function calling) | **INTEGRATE** — sous-série du GenAI rush, absente du balayage initial |
 | 37 | `MyIA.AI.Notebooks/Sudoku/sudoku_lean/README.md` L50-57 | 3 profils : lecteur du cours / lecteur Lean / lecteur d'un lake frère | Non chiffré | Table 3 profils → séquence de sections | **INTEGRATE** — sous-lake de Sudoku ; même moule que #8, en plus court |
 | 38 | `MyIA.AI.Notebooks/SymbolicAI/Lean/knot_lean/README.md` L190 | — | — | « Phase 5 » = jalon de l'Epic #2874 (re-modélisation Reidemeister) | **DROP** — faux positif du motif `^## Phase` : jalon de formalisation, pas un parcours |
-| 39 | `MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/README.md` L9-50 | — | — | « Phases et libs compilées » = 6 `lean_lib` mappées aux phases du papier §11 | **DROP** — faux positif : séquence de build, pas un parcours d'apprentissage |
+| 39 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/README.md` L9-50 | — | — | « Phases et libs compilées » = 6 `lean_lib` mappées aux phases du papier §11 | **DROP** — faux positif : séquence de build, pas un parcours d'apprentissage |
 | 40 | `MyIA.AI.Notebooks/cross-series/matching-cv/docs/HISTORY.md` L5-76 | — | — | Phases 1-6 = historique de mission (Streamlit → Flask → Playwright) | **DROP** — faux positif : historique de projet, pas un parcours |
 
 ## Synthèse quantitative
