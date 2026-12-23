@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 30ab63f256cce2f9edf5cebbca0194c5f438a69e
+csharp_sha: f1b3aaa8e5bbbbcd832c147b505166475a2dbac2
+content_python_sha: 229fff6e5553f7103983917e77da9c70e139ce20c31bc776e135749c1ed3ba01
+content_csharp_sha: 6f12338bf9a352558ddcd38bb08413f7fe040686eeab9d65e3de924e2878017a
+rust_sha: 2d22ec438b1a47ab8fcf7301483352083b053064
+content_rust_sha: d327ccf5e1c532f1f5b426ee26bb45a1e39f9cdc48126437a34761bd046b276e
+reason: 'Le carnet Rust suit la source changee par #33711 : cellule 4 (ligne « Comparaison
+  marginale 11 -> 12 », meme texte sur les trois cotes), cellules 5, 14, 15 et 18
+  (minimum sur la grille 1-20, comparaison marginale, gel apres le minimum, deux tirages
+  successifs). Cellules 7 et 10 du carnet Rust corrigees apres la revue. Carnet Rust
+  reexecute en entier, conformite rejouee : 18 mesures. Les quinze tailles zlib, bz2
+  et lzma de la cellule 10 sont citees du carnet Python.'
+audit_kind: manual

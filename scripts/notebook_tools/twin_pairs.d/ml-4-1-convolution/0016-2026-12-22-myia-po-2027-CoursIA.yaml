@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 0b25ede08a46084485b5f4b90342f53f664f48ba
+csharp_sha: 8acacb913dbc0957da048cfd178b9b1ff14e80e4
+content_python_sha: 389459ee902b9824556dd54981e9e49c60cdeccc28e3bf942d6dfc2c755d8c22
+content_csharp_sha: 659388c0126c51a91339b3698ca96e4ba1bb19c86e926cdc2f0c034c8fd795de
+rust_sha: 5bbc587615dc4967dc1cfecc06be6ab6887e59f3
+content_rust_sha: a4b45ab127501b52a9157aab72c1fd55873461ec5d729de6416c628e57a957b4
+reason: 'Portage Rust #27134 : jumeau Rust ajoute (CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb,
+  39 cellules, 10 de code, candle 0.11.1), registre de conformite 31 mesures 0 divergence,
+  execution Papermill 10/10.'
+audit_kind: manual

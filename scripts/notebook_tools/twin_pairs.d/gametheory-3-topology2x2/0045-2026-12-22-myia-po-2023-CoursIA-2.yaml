@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: f9c22e29903b3c535e6f407841dd2eed80174cab
+csharp_sha: c29941f3df076f22ac131eb8b368fe23f7a7a137
+content_python_sha: 196c3b6524115fa1929f88bc75918d69dfdc3b83e75119a5c6bc0318d82a636b
+content_csharp_sha: 30e240f87c770314e44b2b625614259ec5fbb05502e32dbcbe0737ff09432454
+reason: 'Reemission apres le deplacement de l''interpretation du self-play naif (GT-17)
+  et l''accentuation de l''enonce 11.1 (GT-03) : cellules markdown seules, code et
+  sorties inchanges, aucune re-execution.'
+audit_kind: manual

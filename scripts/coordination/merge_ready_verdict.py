@@ -109,6 +109,8 @@ query($after: String) {
       nodes {
         number
         headRefOid
+        isDraft
+        reviewDecision
         %s
       }
     }
@@ -498,13 +500,17 @@ def _priorite_resume(priorite: dict) -> dict:
     """La priorite sous forme de payload (le bilan la nomme toujours)."""
     if priorite.get("lecture") != PRIORITE_LUE:
         return {"read": "unreadable", "reason": str(priorite.get("motif") or "")}
-    return {
+    resume = {
         "read": "measured",
         "approved": sorted(priorite.get("approuvees") or ()),
         "truncated": sorted(priorite.get("tronquees") or ()),
         "pages": int(priorite.get("pages") or 0),
         "read_prs": int(priorite.get("lues") or 0),
     }
+    if priorite.get("ecartees"):
+        # Sautees sur la seule lecture groupee, sans visite (#25510).
+        resume["set_aside"] = len(priorite["ecartees"])
+    return resume
 
 
 def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
@@ -521,6 +527,34 @@ def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
     avant = [pr for pr in prs if pr in approuvees]
     reste = [pr for pr in prs if pr not in approuvees]
     return avant + reste
+
+
+def _motifs_groupes(
+    noeuds: list[dict], tetes_approuvees: dict[int, str | None],
+) -> dict[int, tuple[str, str]]:
+    """PRs ecartees par la SEULE lecture groupee : ``{pr: (motif, tete)}``.
+
+    Une PR que le coordinateur n'a jamais approuvee ne peut pas etre fusionnee
+    par la passe : la visiter coutait 2 a 4 s, soit 10 min 26 s sur les
+    22 min 58 s du passage du 22/12 (201 PRs sur 241).
+
+    ``tetes_approuvees`` ne porte que les PRs dont la lecture est COMPLETE :
+    le commit que la derniere voix du coordinateur approuve, ou ``None``. Une
+    PR n'est ecartee que si tout le dit : lecture complete, aucun commit
+    approuve, et GitHub ne la declare pas ``APPROVED`` -- une approbation que
+    le filtre par auteur aurait manquee (voix App) garde donc sa visite. Un
+    champ absent vaut lecture incomplete, jamais une absence d'approbation.
+    """
+    ecartees: dict[int, tuple[str, str]] = {}
+    for noeud in noeuds:
+        pr = noeud.get("number")
+        if pr not in tetes_approuvees or tetes_approuvees[pr] is not None:
+            continue
+        if "reviewDecision" not in noeud or noeud["reviewDecision"] == "APPROVED":
+            continue
+        motif = "draft" if noeud.get("isDraft") is True else "no-coordinator-approval"
+        ecartees[pr] = (motif, str(noeud.get("headRefOid") or ""))
+    return ecartees
 
 
 def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
