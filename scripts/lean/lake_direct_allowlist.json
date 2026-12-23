@@ -1,4 +1,5 @@
 {
+  "scripts/lean/godel_rewrite.py": "Payload seulement : la liste [lake, env, lean, <fichier>] est rendue par `lean_payload` puis remise a `run_lean`, qui passe par `_lean_exec_argv` et lance scripts/lean/lean_exec.py. Aucun lancement direct de lake (#16775).",
   "scripts/lean/po2026_recover_build.py": "Outil de recuperation post-incident (rechauffe de cache + build unique avec LAKE_JOBS=2). Lanceur volontairement autonome : a reevaluer au moment de la migration des voies principales.",
   "scripts/lean/setup_native_lean4_import.py": "Installation du REPL natif : fragments shell d'installation/export PATH qui lancent lake en WSL. One-shot d'infrastructure, hors boucle de validation repetee.",
   "scripts/notebook_tools/hopf_s6_reproduction.py": "Reproduction ponctuelle Hopf-S6 : 'cd {p} && lake build <cible>' x3. Reproduction archivee, a migrer ou retirer a la prochaine utilisation.",
