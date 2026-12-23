@@ -205,7 +205,7 @@ def test_call_route_par_etag_et_compte_les_304(mod, monkeypatch):
     monkeypatch.setattr(mod.gh_etag, "etag_applicable",
                         lambda args: "repos/jsboige/CoursIA/x")
     monkeypatch.setattr(mod.gh_etag, "conditional_get",
-                        lambda path, timeout: ({"id": 7}, True))
+                        lambda path, timeout=None, env=None: ({"id": 7}, True))
     out = mod.call(["api", "repos/jsboige/CoursIA/x"],
                    timeout=5, on_304=lambda: touches.append(1))
     assert out == {"id": 7}

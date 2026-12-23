@@ -1,0 +1,48 @@
+{
+ "graine": 1000,
+ "sonde": "gates",
+ "reglages": {
+  "draws_g0": 200,
+  "draws_g2": 4000,
+  "entities": 48,
+  "d_model": 64,
+  "layers": 2,
+  "threads": 3,
+  "seed": 1000
+ },
+ "torch": "2.14.0+cu126",
+ "fils": 3,
+ "g0": {
+  "bande": [
+   0.15,
+   0.35
+  ],
+  "tirages": 200,
+  "tache_seule": {
+   "moyenne": 0.252222,
+   "ecart_type": 0.053662,
+   "hors_bande": 0.075,
+   "au_moins_une_sur_trois_hors_bande": 0.195
+  },
+  "moyenne_des_trois": {
+   "ecart_type": 0.031755,
+   "hors_bande": 0.0
+  }
+ },
+ "g2_ii": {
+  "seuil_moyenne": 0.2,
+  "plafond_graine": 0.25,
+  "etudes_simulees": 4000,
+  "eleve_parfait": {
+   "moyenne": 0.142896,
+   "ecart_type_graine": 0.028836,
+   "graine_au_dessus_du_seuil": 0.0296,
+   "etude_avec_une_graine_au_dessus": 0.1405,
+   "etude_refusee_a_tort": 0.00125
+  },
+  "eleve_au_hasard": {
+   "moyenne": 0.249918,
+   "etude_acceptee_a_tort": 0.002
+  }
+ }
+}
