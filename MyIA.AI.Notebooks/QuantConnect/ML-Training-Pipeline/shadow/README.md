@@ -112,6 +112,10 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
 
 ```
 
+Lancées d'un autre dossier, ces commandes ne trouvent pas `shadow/registry.json` et s'arrêtent avec le code 1, comme `shadow_schedule.py plan`. Seul `freeze` accepte un registre absent : il le crée.
+
+Une candidate locale en échec n'écrit aucune ligne et n'arrête pas la passe : la commande affiche `FAILED <identifiant>` avec la cause, rejoue les suivantes, puis rend le code 1. La candidate reste due et se rejoue plus tard dans le mois. Exemple mesuré le 23/12/2026 : Yahoo ne servait plus que les séances depuis le 17/07/2026 pour `EQUA.PA` et `EGRO.PA`, deux fonds d'`etf-rotation`, qui échouait donc faute d'historique alors qu'elle s'était rejouée le 04/12.
+
 Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, lancé avant le gel par le MCP QuantConnect :
 
 1. pousser dans le projet QC du point d'entrée les fichiers du projet au SHA à geler, puis compiler ;
