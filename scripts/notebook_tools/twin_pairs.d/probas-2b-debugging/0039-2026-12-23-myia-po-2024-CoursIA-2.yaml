@@ -1,9 +1,0 @@
-date: '2026-12-23'
-by: myia-po-2024:CoursIA-2
-python_sha: 156f0b1566ac59defe834a61dee5a63c2430cdcf
-csharp_sha: ad748c13213bc0b2c949b5f076bd9b5ae35b0fdb
-content_python_sha: 2ae915f591e912abc102b6cbc27445c7c37c8801575b4535f97f129ba9861899
-content_csharp_sha: 17af2de81c8dca11353c4da14951ac7a45316df426eda04b55aeda647c891e9b
-reason: 'renumerotation PyMC-02b depuis 1 (lot G7 Probas, PR #33918) : cote Python
-  seul, cote C# inchange'
-audit_kind: manual
