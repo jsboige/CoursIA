@@ -227,6 +227,21 @@ def test_porte_g2_echouee_rend_tout_non_interpretable() -> None:
     )
 
 
+def test_toutes_les_graines_ecartees_le_rapport_s_affiche() -> None:
+    """Une veille ratee partout ecarte les cinq graines : les moyennes manquent, le tableau reste lisible."""
+    rapport = _rapport()
+    ecrase = {
+        (g, "seq", f"W{n}", f"tache{n}", "val"): 0.70 for g in rapport.GRAINES for n in (1, 2, 3)
+    } | _temoin_permute_tenu(rapport)
+    resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
+    assert resultat["graines_ecartees"] == sorted(rapport.GRAINES)
+    lignes = rapport.table_hypotheses(resultat).splitlines()[2:]
+    assert len(lignes) == 8 and all(rapport.NON_INTERPRETABLE in ligne for ligne in lignes)
+    # Les ecarts par graine restent publies, et la raison nomme la porte, pas une mesure manquante.
+    h2 = resultat["hypotheses"]["H2"]["retention_vs_acquisition"]
+    assert sorted(h2["par_graine"]) == sorted(rapport.GRAINES) and h2["raison"] == rapport.AUCUNE_GRAINE
+
+
 def test_porte_g0_hors_bande() -> None:
     """`initial` a 0,05 sort de la bande [0,15 ; 0,35] : G0 echoue et la graine est ecartee."""
     rapport = _rapport()
@@ -560,6 +575,26 @@ def test_meta_omet_la_config_sans_retenue(toy) -> None:
     assert avec["config"]["steps_pre"] == 0 and "config_absente" not in avec
 
 
+@SANS_TORCH
+def test_la_fusion_passe_par_la_ligne_de_commande(toy, tmp_path) -> None:
+    """`merge` n'a pas d'option `--threads` : `main` la lisait quand meme et tombait avant d'ecrire."""
+    pilote = _charger("sleep_weights_pilot_fusion", RESEARCH / "sleep_weights_pilot.py")
+    for g in (0, 1):
+        contenu = {"graine": g, "protocole_sha256": pilote.PROTOCOLE_SHA256, "bras": {b: {} for b in pilote.BRAS}}
+        (tmp_path / f"etude_graine{g}.json").write_text(json.dumps(contenu), encoding="utf-8")
+    assert pilote.main(["merge", "--dir", str(tmp_path), "--seeds", "0,1"]) == 0
+    runs = json.loads((tmp_path / "runs.json").read_text(encoding="utf-8"))
+    assert [c["graine"] for c in runs["graines"]] == [0, 1]
+    with pytest.raises(SystemExit, match="graine 7 absente"):
+        pilote.main(["merge", "--dir", str(tmp_path), "--seeds", "0,7"])
+    # Seul `runs.json` est verse au depot : l'autocontrole doit pouvoir s'en contenter.
+    for g in (0, 1):
+        (tmp_path / f"etude_graine{g}.json").unlink()
+    assert pilote.lire_graine(tmp_path, 1) == runs["graines"][1]
+    with pytest.raises(SystemExit, match="graine 7 absente"):
+        pilote.lire_graine(tmp_path, 7)
+
+
 @pytest.fixture(scope="module")
 def sonde(toy):
     if not (RESEARCH / "sleep_weights_probe.py").is_file():
@@ -571,13 +606,29 @@ def sonde(toy):
 
 @SANS_TORCH
 class TestSondes:
-    """La sonde ne joue que la graine pilote, et sa courbe vaut la grille qu'elle remplace."""
+    """La sonde ne joue que des graines pilotes, et sa courbe vaut la grille qu'elle remplace."""
 
-    def test_refuse_une_graine_d_etude(self, sonde, tmp_path) -> None:
-        with pytest.raises(SystemExit) as sortie:
-            sonde.main(["pre", "--steps", "1", "--seed", "0", "--out", str(tmp_path / "x.json")])
-        assert sortie.value.code == 2
+    @pytest.mark.parametrize("graine", [0, 1, 7, 42, 99, 1005])
+    def test_refuse_une_graine_d_etude(self, sonde, tmp_path, graine) -> None:
+        for commande in (["pre"], ["wake", "--base", "absente.pt"]):
+            with pytest.raises(SystemExit) as sortie:
+                sonde.main([*commande, "--steps", "1", "--seed", str(graine), "--out", str(tmp_path / "x.json")])
+            assert sortie.value.code == 2
         assert not (tmp_path / "x.json").exists()
+
+    def test_deux_graines_pilotes_donnent_deux_bases(self, sonde, toy, tmp_path) -> None:
+        """Chaque graine pilote tire ses propres donnees et sa propre base, comme l'instrument."""
+        sorties = {}
+        for graine in (1000, 1001):
+            base = tmp_path / f"{graine}.pt"
+            sortie = tmp_path / f"{graine}.json"
+            sonde.main(
+                ["pre", "--steps", "2", "--every", "2", "--batch", "8", "--threads", "2", "--seed", str(graine),
+                 "--per-pair", "8", "--save-base", str(base), "--out", str(sortie)]
+            )
+            assert json.loads(sortie.read_text(encoding="utf-8"))["graine"] == graine
+            sorties[graine] = torch.load(base, weights_only=True)
+        assert any(not torch.equal(a, b) for a, b in zip(sorties[1000], sorties[1001]))
 
     def test_pre_refuse_moins_d_enonces_que_la_v12(self, sonde, tmp_path) -> None:
         with pytest.raises(SystemExit) as sortie:

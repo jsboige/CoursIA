@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sondes de dimensionnement du volet A de PT-16 (#27376), sur la graine pilote seulement.
+"""Sondes de dimensionnement du volet A de PT-16 (#27376), sur des graines pilotes seulement.
 
 Le calibrage v1.2 s'est arrete a la porte de pre-entrainement, et les quatre
 sondes qui l'ont explique n'avaient ni commande ni fichier : elles n'etaient
@@ -8,6 +8,9 @@ pas rejouables. Ce module les remplace par des courbes que l'on peut refaire.
 Il ne rend aucun verdict, ne joue aucun bras et refuse toute graine d'etude :
 une sonde sert a **choisir une grille avant de la sceller**, jamais a lire une
 hypothese. Il importe le sujet de `sleep_weights_toy.py` sans le modifier.
+`pre` et `wake` acceptent les graines pilotes 1000 a 1004 : une seule graine
+ne dit pas si un reglage tient d'une base a l'autre. Les deux autres sondes ne
+connaissent que la 1000.
 
 Quatre sondes ; sans option, chacune garde les donnees de la v1.2 :
 
@@ -99,6 +102,7 @@ import torch  # noqa: E402
 from torch.nn import functional as F  # noqa: E402
 
 GRAINE_PILOTE = 1000
+GRAINES_PILOTES = (1000, 1001, 1002, 1003, 1004)
 
 
 def sujet(args: argparse.Namespace) -> Config:
@@ -136,7 +140,7 @@ def _ecrire(chemin: pathlib.Path, contenu: dict) -> None:
 def _entete(args: argparse.Namespace) -> dict:
     exclus = {"out", "save_base", "base"}
     return {
-        "graine": GRAINE_PILOTE,
+        "graine": args.seed,
         "sonde": args.commande,
         "reglages": {k: v for k, v in vars(args).items() if k not in exclus | {"commande"}},
         "torch": torch.__version__,
@@ -147,11 +151,11 @@ def _entete(args: argparse.Namespace) -> dict:
 
 def sonder_pre(args: argparse.Namespace) -> dict:
     cfg = replace(sujet(args), train_pre=args.per_pair, identity=args.identity)
-    donnees = donnees_de(GRAINE_PILOTE, cfg)
+    donnees = donnees_de(args.seed, cfg)
     train, val, test = donnees.pre, donnees.encodees[0].val, donnees.encodees[0].test_id
     exercice = donnees.identite if args.identity else {}
     temoin = Items(*(x[:512] for x in (train.ids, train.length, train.letter)))
-    torch.manual_seed(graine_de(f"base/{GRAINE_PILOTE}"))
+    torch.manual_seed(graine_de(f"base/{args.seed}"))
     modele = ModeleTroisNiveaux(cfg)
     fixer_trainable(modele, modele.params_base())
     rapport = _entete(args) | {
@@ -182,14 +186,14 @@ def sonder_pre(args: argparse.Namespace) -> dict:
 
 def sonder_veille(args: argparse.Namespace) -> dict:
     cfg = sujet(args)
-    taches = generer_taches(GRAINE_PILOTE, cfg)
+    taches = generer_taches(args.seed, cfg)
     if args.per_pair:
-        taches = etendre(taches, GRAINE_PILOTE, replace(cfg, train_wake=args.per_pair))
+        taches = etendre(taches, args.seed, replace(cfg, train_wake=args.per_pair))
     encodees = preparer(taches)
     modele = ModeleTroisNiveaux(cfg)
-    torch.manual_seed(graine_de(f"{GRAINE_PILOTE}/commun"))
+    torch.manual_seed(graine_de(f"{args.seed}/commun"))
     modele.remettre_a_zero(torch.load(args.base, weights_only=True))
-    torch.manual_seed(graine_de(f"{GRAINE_PILOTE}/seq"))
+    torch.manual_seed(graine_de(f"{args.seed}/seq"))
     rapport = _entete(args)
     for t in range(1, cfg.n_tasks + 1):
         fixer_trainable(modele, modele.params_rapide())
@@ -371,8 +375,9 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--seed", type=int, default=GRAINE_PILOTE)
         s.add_argument("--out", type=pathlib.Path, required=True)
     args = parser.parse_args(argv)
-    if args.seed != GRAINE_PILOTE:
-        parser.error(f"seule la graine pilote {GRAINE_PILOTE} est admise pour une sonde")
+    admises = GRAINES_PILOTES if args.commande in ("pre", "wake") else (GRAINE_PILOTE,)
+    if args.seed not in admises:
+        parser.error(f"graine {args.seed} refusee pour la sonde {args.commande} : pilotes admises {admises}")
     if args.entities < 8 or args.entities % 8:
         parser.error("--entities doit etre un multiple de 8 (autant d'entites par valeur)")
     if args.commande == "pre" and args.per_pair < PAR_COUPLE_TACHE0:

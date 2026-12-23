@@ -34,9 +34,9 @@ dispositif CUDA est visible. Les verdicts ne sont pas calcules ici :
 
 Deux details d'instrument, publies dans le document de resultats : la
 precision est l'argument maximum parmi les quatre lettres (la reponse est un
-jeton unique), et tous les bras d'une graine partagent le tirage initial de
-leurs adaptateurs, pour que la premiere veille soit identique d'un bras a
-l'autre.
+jeton unique), et tous les bras d'une graine partagent la base et le tirage
+initial de leurs adaptateurs. La premiere veille n'est pas identique d'un bras
+a l'autre pour autant : l'ordre des exemples derive de (graine, nom de bras).
 
 Usage :
 
@@ -380,10 +380,23 @@ def _suivre(out: pathlib.Path, rapport: dict) -> None:
     _ecrire(out / "calibration_en_cours.json", rapport, indent=1)
 
 
+def lire_graine(dossier: pathlib.Path, graine: int) -> dict:
+    """Mesures publiees d'une graine : son fichier s'il existe, sinon `runs.json`, seul verse au depot."""
+    chemin = dossier / f"etude_graine{graine}.json"
+    if chemin.is_file():
+        return json.loads(chemin.read_text(encoding="utf-8"))
+    runs = dossier / "runs.json"
+    if runs.is_file():
+        for contenu in json.loads(runs.read_text(encoding="utf-8"))["graines"]:
+            if contenu["graine"] == graine:
+                return contenu
+    raise SystemExit(f"graine {graine} absente de {dossier} : ni {chemin.name}, ni entree dans runs.json")
+
+
 def autocontrole(dossier: pathlib.Path, graine: int, bras: str, fils: int) -> int:
     """Rejoue un couple (graine, bras) et exige des mesures identiques (section 10)."""
     calibration = json.loads((dossier / "calibration.json").read_text(encoding="utf-8"))
-    stocke = json.loads((dossier / f"etude_graine{graine}.json").read_text(encoding="utf-8"))
+    stocke = lire_graine(dossier, graine)
     if bras not in stocke["bras"]:
         raise SystemExit(f"bras {bras} absent du fichier de la graine {graine}")
     cfg = Config(**calibration["retenue"])
@@ -438,9 +451,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     verifier_scelle()
     if args.commande == "self-check" and not args.threads:
-        fichier = args.dir / f"etude_graine{args.seed}.json"
-        args.threads = json.loads(fichier.read_text(encoding="utf-8"))["fils"]
-    torch.set_num_threads(args.threads)
+        args.threads = lire_graine(args.dir, args.seed)["fils"]
+    if args.commande != "merge":  # la fusion ne calcule rien : elle n'a pas d'option de fils
+        torch.set_num_threads(args.threads)
     if torch.cuda.is_available():
         raise SystemExit("dispositif CUDA visible : le protocole est CPU seulement (section 10)")
     graines = [int(x) for x in args.seeds.split(",")] if args.commande in ("study", "merge") else []

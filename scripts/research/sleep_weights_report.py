@@ -62,6 +62,7 @@ SEUIL_H7 = 0.03
 SEUIL_H8 = 0.05
 
 CONFIRME, INFIRME, NON_INTERPRETABLE = "CONFIRME", "INFIRME", "NON-INTERPRETABLE"
+AUCUNE_GRAINE = "aucune graine retenue par les portes"
 TACHES = ("tache1", "tache2", "tache3")
 
 
@@ -164,7 +165,7 @@ def porte_g2(runs: dict) -> dict:
 def tri_etat(deltas: list[float], seuil: float, sens: int) -> dict:
     """CONFIRME si la moyenne atteint le seuil dans le sens predit ET si les cinq graines suivent."""
     if not deltas:
-        return {"verdict": NON_INTERPRETABLE, "moyenne": None, "par_graine": {}, "raison": "mesures absentes"}
+        return {"verdict": NON_INTERPRETABLE, "moyenne": None, "par_graine": {}, "raison": AUCUNE_GRAINE}
     moy = moyenne(deltas)
     signes = all(sens * d > 0 for d in deltas)
     if sens * moy >= seuil and signes:
@@ -185,7 +186,7 @@ def critere_tolerance(deltas: list[float], seuil: float) -> dict:
     graines satisfont le critere », ce qui est au moins aussi strict.
     """
     if not deltas:
-        return {"verdict": NON_INTERPRETABLE, "moyenne": None, "par_graine": {}, "raison": "mesures absentes"}
+        return {"verdict": NON_INTERPRETABLE, "moyenne": None, "par_graine": {}, "raison": AUCUNE_GRAINE}
     moy = moyenne(deltas)
     tenues = all(d >= seuil for d in deltas)
     verdict = CONFIRME if (moy >= seuil and tenues) else INFIRME
@@ -246,6 +247,9 @@ def hypotheses(runs: dict, graines_ok: list[int]) -> dict:
     )
     critere_b = tri_etat([d for g, d in zip(GRAINES, deltas_reinit) if g in graines_ok] if deltas else [], SEUIL_H2_CONTRE, 1) if deltas else {"verdict": NON_INTERPRETABLE}
     verdicts = [critere_a["verdict"], critere_b["verdict"]]
+    if deltas:
+        critere_a["par_graine"] = dict(zip(GRAINES, deltas))
+        critere_b["par_graine"] = dict(zip(GRAINES, deltas_reinit))
     out["H2"] = {
         "verdict": CONFIRME if verdicts == [CONFIRME, CONFIRME] else (NON_INTERPRETABLE if NON_INTERPRETABLE in verdicts else INFIRME),
         "retention_vs_acquisition": critere_a,
@@ -331,6 +335,11 @@ def construire(runs: dict, calibration: dict) -> dict:
     return out
 
 
+def _moy(valeur: float | None) -> str:
+    """Une moyenne absente (aucune graine retenue) s'ecrit en tiret, elle ne se formate pas."""
+    return "—" if valeur is None else f"{valeur:+.4f}"
+
+
 def table_hypotheses(rapport: dict) -> str:
     lignes = ["| # | verdict | moyenne | par graine (0, 1, 7, 42, 99) |", "|---|---|---|---|"]
     for nom in ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"):
@@ -340,20 +349,18 @@ def table_hypotheses(rapport: dict) -> str:
             pg = h["retention_vs_reinitialisation"].get("par_graine", {})
             m2 = h["retention_vs_acquisition"].get("moyenne")
             lignes.append(
-                f"| {nom} | {h['verdict']} | vs acquisition {m2:+.4f} ; vs remise a zero {m:+.4f} | "
+                f"| {nom} | {h['verdict']} | vs acquisition {_moy(m2)} ; vs remise a zero {_moy(m)} | "
                 f"{', '.join(f'{v:+.3f}' for v in pg.values())} |"
             )
             continue
         if nom == "H1":
-            parties = [f"{t} {c.get('moyenne'):+.4f}" for t, c in h.items() if isinstance(c, dict) and c.get("moyenne") is not None]
+            parties = [f"{t} {_moy(c.get('moyenne'))}" for t, c in h.items() if isinstance(c, dict)]
             lignes.append(f"| {nom} | {h['verdict']} | {' ; '.join(parties)} | seuil -0,20 par tache |")
             continue
         moy = h.get("moyenne")
         pg = h.get("par_graine", {})
         lignes.append(
-            f"| {nom} | {h['verdict']} | {moy:+.4f} | {', '.join(f'{v:+.3f}' for v in pg.values())} |"
-            if moy is not None
-            else f"| {nom} | {h['verdict']} | — | — |"
+            f"| {nom} | {h['verdict']} | {_moy(moy)} | {', '.join(f'{v:+.3f}' for v in pg.values()) or '—'} |"
         )
     return "\n".join(lignes)
 
