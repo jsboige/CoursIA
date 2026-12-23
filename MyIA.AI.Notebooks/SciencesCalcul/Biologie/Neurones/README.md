@@ -17,7 +17,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous découvrez** : prenez les carnets dans l'ordre des plis, du neurone seul
   ([Neurones-01](Neurones-01-Le-Neurone-Python.ipynb)) à la population et au motif
   ([Neurones-02](Neurones-02-Populations-et-Motifs-Python.ipynb)), puis la mesure d'un signal
-  cérébral ([Neurones-03](Neurones-03-Signaux-et-Complexite-Python.ipynb)) et l'information
+  cérébral ([Neurones-03](Neurones-03-Signaux-et-Complexite-Python.ipynb) · [jumeau Rust](Neurones-03-Signaux-et-Complexite-Rust.ipynb)) et l'information
   échangée entre deux régions ([Neurones-04](Neurones-04-Information-entre-Regions-Python.ipynb)).
   [Neurones-10](Neurones-10-Representations-et-Decodage-Python.ipynb) se lit après Neurones-03 :
   il passe aux enregistrements réels et à un modèle de fondation.
