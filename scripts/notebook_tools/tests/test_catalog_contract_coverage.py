@@ -44,7 +44,7 @@ def _catalogue_et_registre(tmp_path: Path, chemins_catalogue: list[str]):
     doc = json.loads(DEFAULT_CONTRACTS_PATH.read_text(encoding="utf-8"))
     contract = doc["contracts"][0]
     contract["exposes"] = ["Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"]
-    contract["exposes_ancien"] = ["Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"]
+    contract["exposes_ancien"] = ["Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"]
     catalogue = tmp_path / "catalog.json"
     catalogue.write_text(
         json.dumps([{"path": p} for p in chemins_catalogue]), encoding="utf-8")
@@ -56,7 +56,7 @@ def _catalogue_et_registre(tmp_path: Path, chemins_catalogue: list[str]):
 def test_exposes_ancien_rattache_avant_regeneration(tmp_path: Path) -> None:
     # Catalogue pas encore regenere : seul l'ancien nom y figure.
     catalogue, registre = _catalogue_et_registre(
-        tmp_path, ["Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"])
+        tmp_path, ["Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"])
     result = measure(catalogue, registre)
     assert result["with_contract"] == 1
     assert result["complete"] == 1

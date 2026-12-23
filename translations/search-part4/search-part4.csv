@@ -8107,7 +8107,7 @@ foreach (int dim in new[] { 2, 30 })
     Console.WriteLine($""Ackley dim={dim,2} — pixel (0,0) = {h.Bitmap.GetPixel(px, py)} (PNG: {path})."");
 }
 ",,,,,,,,b5aae8be0269e54b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim.ipynb,688c4c68,markdown,fr,e890a73a1fe48241,"## Exercices
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim-CSharp.ipynb,688c4c68,markdown,fr,e890a73a1fe48241,"## Exercices
 
 > **Convention.** Les exercices sont des cellules à compléter. Squelette fourni, à vous
 > de jouer. Les solutions sont *dans* la logique de la MAX projection — pas de try/except
@@ -8137,7 +8137,7 @@ de voir *combien* d'aléa la projection MAX injecte (information utile pour déc
 combien de redémarrages allouer à la métaheuristique).
 
 ",,,,,,,,e890a73a1fe48241,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim.ipynb,1dcb9167,code,fr,42a651c05a46e3d1,"// Exercice 1 : convergence de nbSamples pour Rastrigin dim=10.
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim-CSharp.ipynb,1dcb9167,code,fr,42a651c05a46e3d1,"// Exercice 1 : convergence de nbSamples pour Rastrigin dim=10.
 // On veut voir la moyenne du canal rouge en fonction de nbSamples.
 // TODO etudiant : pour chaque nbSamples de {1, 5, 25, 100}, rendre la heatmap
 // (KnownFunctionLandscape.RenderHeatmap, rng new Random(2026), 80x80), calculer
@@ -14760,9 +14760,9 @@ MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-CSha
 **Lectures.** Les trois textes de la section Références — DEAP, AutoML-Zero et NEAT.
 
 **Le moteur.** [MetaGeneticSharp](../MetaGeneticSharp/) — le fork dont les DLL sont chargées par la première cellule ; `ContainerMetaHeuristic`, `SizeBasedMetaHeuristic`, `SwitchMetaHeuristic` et `IslandMetaHeuristic` y sont les combinateurs que ce carnet nomme.",,,,,,,,736639e40d5128ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Python.ipynb,5ce22218,markdown,fr,e28f25f7df7f8fe4,"# MGS-20 : Langage de composition pour métaheuristiques
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Python.ipynb,5ce22218,markdown,fr,750ec0d63a574fac,"# MGS-20 : Langage de composition pour métaheuristiques
 
-[← MGS-19 Métropolis](MGS-19-MetropolisReinsertion.ipynb) | [↑ Série MGS](README.md) | [jumeau C#](MGS-20-Langage-de-Composition-CSharp.ipynb) | [MGS-21 Représentation vs Algorithme →](MGS-21-Representation-vs-Algorithme.ipynb) | [jumeau Rust](MGS-20-Langage-de-Composition-Rust.ipynb)
+[← MGS-19 Métropolis](MGS-19-MetropolisReinsertion-CSharp.ipynb) | [↑ Série MGS](README.md) | [jumeau C#](MGS-20-Langage-de-Composition-CSharp.ipynb) | [MGS-21 Représentation vs Algorithme →](MGS-21-Representation-vs-Algorithme-CSharp.ipynb) | [jumeau Rust](MGS-20-Langage-de-Composition-Rust.ipynb)
 
 **Série** : Search · Partie 4 (Métaheuristiques)
 **Pré-requis** : MGS-10 (vocabulaire Rust + perfs Julia-like), MGS-15 (sélection tournoi, GA canonique)
@@ -14810,7 +14810,7 @@ et al. 2012 (DEAP), MGS-10 et MGS-15 (notebooks précédents de la série).
 
 - Kernel `python3` (via `coursia-ml-training` conda env, cf. `docs/reference/kernels-runtime.md`).
 - Bibliothèques : `numpy` (vecteurs, RNG, FFT), `matplotlib` (plot Rastrigin + courbes médianes).
-- Connaissance des bases de la série : MGS-10 (vocabulaire), MGS-15 (sélection tournoi).",,,,,,,,e28f25f7df7f8fe4,,,,,,,,,,,,,,,
+- Connaissance des bases de la série : MGS-10 (vocabulaire), MGS-15 (sélection tournoi).",,,,,,,,750ec0d63a574fac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Python.ipynb,0425a5f1,code,fr,53889f08b1794de1,"import numpy as np
 import matplotlib.pyplot as plt
 from time import time
@@ -16480,7 +16480,7 @@ MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithm
    Que la représentation y pèse **autant que l'algorithme** : R2 / GA passe de 10,5 à 0 conflits quand on change de représentation, mais R1 / GA ne résout rien non plus (0 sur 4). Le gain de représentation ne se lit qu'en R2 — c'est ce qui rend le verdict « en deux temps » plutôt que tranché.
 
    </details>",,,,,,,,0b90c228a56722c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb,dd2b71b0,markdown,fr,0bff88ea89c11070,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb,dd2b71b0,markdown,fr,6a6c514e858bd697,"## Pour aller plus loin
 
 **Carnet suivant.** La partie se prolonge avec la sous-série [MGS vs mealpy](MGS-vs-mealpy/README.md), de [MGS-22](MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy-CSharp.ipynb) à MGS-31 : la confrontation externe, protocole apparié entre MetaGeneticSharp et mealpy.
 
@@ -16491,10 +16491,10 @@ MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithm
 
 **Carnets voisins.**
 
-- **[MGS-20 — Langage de composition](MGS-20-Langage-de-Composition.ipynb)** : la question encore plus amont — exprimer une intention et laisser le moteur composer les primitives.
-- **[MGS-15 — Analyse de paysage](MGS-15-LandscapeAnalysis.ipynb)** : les features (FDC, autocorrélation, neutralité) qui décrivent un paysage avant de l'optimiser.
-- **[MGS-10 — Biais central](MGS-10-CenterBias.ipynb)** : le banc qui confronte un optimiseur à un optimum déplacé.",,,,,,,,0bff88ea89c11070,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb,m22c00,markdown,fr,2c68460c45e144fa,"# MGS-22 : MGS contre mealpy — le bench croisé lib-vs-lib sur le Sudoku
+- **[MGS-20 — Langage de composition](MGS-20-Langage-de-Composition-Python.ipynb)** : la question encore plus amont — exprimer une intention et laisser le moteur composer les primitives.
+- **[MGS-15 — Analyse de paysage](MGS-15-LandscapeAnalysis-CSharp.ipynb)** : les features (FDC, autocorrélation, neutralité) qui décrivent un paysage avant de l'optimiser.
+- **[MGS-10 — Biais central](MGS-10-CenterBias-CSharp.ipynb)** : le banc qui confronte un optimiseur à un optimum déplacé.",,,,,,,,6a6c514e858bd697,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy-CSharp.ipynb,m22c00,markdown,fr,2c68460c45e144fa,"# MGS-22 : MGS contre mealpy — le bench croisé lib-vs-lib sur le Sudoku
 
 [Jusqu'ici](../MGS-06-Benchmarks-CSharp.ipynb), les bancs de la série comparaient des **composés entre eux** — WOA contre EO contre Islands, tous construits dans le même moteur. Et quand [Sudoku-05](../../../Sudoku/Sudoku-05-PSO-CSharp.ipynb) confrontait le solveur maison à GeneticSharp puis à MetaGeneticSharp (Tranches 2-3), chaque moteur tournait *dans son langage*, avec sa propre fonction de coût et son propre budget — la comparaison était honnête en qualité, approximative en méthode.
 

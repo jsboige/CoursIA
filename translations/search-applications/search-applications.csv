@@ -26218,16 +26218,16 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.
 ",,,,,,,,583483b4fff59b20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,f67eea74289118e1,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,8d99fd1556d9b2f6,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
   - **Rice, J. R. (1976)** — *« The Algorithm Selection Problem »*, Advances in Computers 15, pp. 65-118.
   - **Wolpert, D. H. & Macready, W. G. (1997)** — *« No Free Lunch Theorems for Optimization »*, IEEE Trans. on Evolutionary Computation 1(1), pp. 67-82.
 - **Arc sélection et représentation** :
-  - [MGS-15-LandscapeAnalysis](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) → [MGS-16-AlgorithmSelection](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb) → [MGS-21-Representation-vs-Algorithme](../Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb).
+  - [MGS-15-LandscapeAnalysis-CSharp](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis-CSharp.ipynb) → [MGS-16-AlgorithmSelection-CSharp](../Part4-Metaheuristics/MGS-16-AlgorithmSelection-CSharp.ipynb) → [MGS-21-Representation-vs-Algorithme-CSharp](../Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb).
   - **App-22 Rust** → [App-22-AlgorithmSelection-Rust](App-22-AlgorithmSelection-Rust.ipynb) — le même carnet, porté en Rust.
-  - [App-10-Portfolio-Python](App-10-Portfolio-Python.ipynb), [App-18-HyperparameterTuning-Python](App-18-HyperparameterTuning-Python.ipynb) et [MGS-17-ParameterControl](../Part4-Metaheuristics/MGS-17-ParameterControl.ipynb) — portfolio, configuration et contrôle ne sont pas la même question.
+  - [App-10-Portfolio-Python](App-10-Portfolio-Python.ipynb), [App-18-HyperparameterTuning-Python](App-18-HyperparameterTuning-Python.ipynb) et [MGS-17-ParameterControl-CSharp](../Part4-Metaheuristics/MGS-17-ParameterControl-CSharp.ipynb) — portfolio, configuration et contrôle ne sont pas la même question.
 - **Arc expérimental et décision** :
   - [Sudoku-18-Comparison-Python](../../Sudoku/Sudoku-18-Comparison-Python.ipynb) / [Sudoku-18b-Statistical-Comparison-Python](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) — comparaison, répétitions et incertitude.
   - [DecInfer-03-Multi-Attribute-CSharp](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) / [DecInfer-05-Value-Information-CSharp](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) — score multi-attribut et coût d'information.
@@ -26235,7 +26235,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
   - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).
-",,,,,,,,f67eea74289118e1,,,,,,,,,,,,,,,
+",,,,,,,,8d99fd1556d9b2f6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,3f6f24b3,markdown,fr,4924456429c29a15,"# App-23 — Cryptanalyse différentielle de PRESENT par SAT
 
 > **Navigation** : [Applications Search](../README.md) · [IA symbolique](../../SymbolicAI/README.md) · [SMT / Z3](../../SymbolicAI/SMT/README.md) · [Jumeau C#](App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb)
