@@ -4,11 +4,9 @@ python_sha: e8b0b9b46a1421a5cf8ce940000e520ab5e5a56a
 csharp_sha: 53b42be10b47d967a2200e78189a8d4086c46cb0
 content_python_sha: 14fe0415a7cde40a2c46f4140837dd5fb64dcc5d140c69aa3787a6af5592e61d
 content_csharp_sha: 05394bd974b7b3a20c59f6b71cc1c3608cd66a2f79a7342c417ea1de407abaac
-rust_sha: 6dd7747b825d6c605662f5b3a17633be2845f8dc
+rust_sha: 08ac5ed0ea418abd577652c9b7d16e23a333e7d3
 content_rust_sha: c01e45ba11cab6723f0dd0bf64fd0f3ec459ec00fbbebc993ac7cb647dfc290e
-reason: 'Lien entrant vers le jumeau Rust ajoute aux deux cellules de navigation du
-  jumeau Python (markdown seul, 2 lignes) ; l''entree porte desormais la cle rust:
-  et le jumeau Rust est livre (#34081). Parite Python/C# inchangee : la nouvelle attestation
-  enregistre le blob et le contenu des deux cotes et la premiere empreinte du jumeau
-  Rust.'
+reason: 'Rescellement apres pose de metadata.coursia.id (nb-fa3185b53b) sur le jumeau
+  Rust : metadonnees seules, aucune cellule ni sortie modifiee ; l''attestation 0010
+  designait le fichier anterieur.'
 audit_kind: manual
