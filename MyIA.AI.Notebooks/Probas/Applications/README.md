@@ -60,7 +60,7 @@ Sa règle est celle du dossier : un tore fini n'est pas le réseau infini de la 
 Les carnets Python du dossier tournent sur le noyau `python3`, sans GPU.
 
 ```bash
-python -m pip install jupyterlab ipykernel numpy scipy matplotlib mpmath pyro-ppl torch
+python -m pip install jupyterlab ipykernel numpy scipy matplotlib mpmath pyro-ppl "torch<2.16"
 jupyter lab MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb
 ```
 

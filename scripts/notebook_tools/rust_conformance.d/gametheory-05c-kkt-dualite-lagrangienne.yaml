@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "^(Imports OK)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "(numpy 2\\.4\\.2 \\| scipy \\(linprog, minimize\\) \\| sympy 1\\.14\\.0)"
           transform: "text"
         rust:
@@ -44,7 +44,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "ecart max = (\\d+\\.\\d+e[+-]\\d+)"
           transform: "text"
         rust:
@@ -57,7 +57,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(Dualite faible : \\d+ valeurs de lambda testees, \\d+ violation\\(s\\) de theta <= p\\*)"
           transform: "text"
         rust:
@@ -70,7 +70,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(Meilleure borne duale : max theta = [\\d.]+ en lambda = [\\d.]+)"
           transform: "text"
         rust:
@@ -83,7 +83,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(Gap de dualite en lambda\\* = 4 : p\\* - theta\\(4\\) = [+-]?[\\d.]+e[+-]\\d+  \\(dualite FORTE\\))"
           transform: "text"
         rust:
@@ -140,7 +140,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -153,7 +153,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -166,7 +166,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "SLSQP\\s+: x = \\[([\\d.]+)"
           transform: "float"
         rust:
@@ -179,7 +179,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "SLSQP\\s+: x = \\[[\\d.]+\\s+([\\d.]+)"
           transform: "float"
         rust:
@@ -192,7 +192,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "SLSQP\\s+: x = \\[[\\d.]+\\s+[\\d.]+\\s+([\\d.]+)"
           transform: "float"
         rust:
@@ -205,7 +205,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "utilite = ([\\d.]+)"
           transform: "float"
         rust:
@@ -218,7 +218,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Ecart SLSQP vs water-filling : ([\\d.]+)e"
           transform: "float"
         rust:
@@ -231,7 +231,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Ecart SLSQP vs water-filling : [\\d.]+e([+-]\\d+)"
           transform: "int"
         rust:
@@ -244,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(Water-filling\\s+: x = \\[[^\\]]+\\]\\s+\\|\\s+lambda = [\\d.]+\\s+\\(2/3 attendu\\))"
           transform: "text"
         rust:
@@ -257,7 +257,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(Prix d'ombre : differences finies dU/dB = [\\d.]+  vs  lambda = [\\d.]+)"
           transform: "text"
         rust:
@@ -270,7 +270,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(Rapport KKT \\(allocation : x = \\(3\\.5, 0\\.5, 0\\), lambda_budget = 2/3, mu_3 = 1/6\\) :)"
           transform: "text"
         rust:
@@ -283,7 +283,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "stationarite\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
           transform: "text"
         rust:
@@ -296,7 +296,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "faisabilite_primale\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
           transform: "text"
         rust:
@@ -309,7 +309,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "faisabilite_duale\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
           transform: "text"
         rust:
@@ -322,7 +322,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "complementarite\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
           transform: "text"
         rust:
@@ -335,7 +335,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -348,7 +348,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -361,7 +361,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -374,7 +374,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:

@@ -111,7 +111,7 @@ Le cœur de la série est la **Phase 3** (argumentation, surlignée) — les fon
 | 08 | [Tweety-08-Agent-Dialogues-Python](Tweety-08-Agent-Dialogues-Python.ipynb) | Agents, dialogues argumentatifs, loteries | Python · [C#](Tweety-08-Agent-Dialogues-CSharp.ipynb) | — |
 | 09 | [Tweety-09-Preferences-Python](Tweety-09-Preferences-Python.ipynb) | Préférences, théorie du vote (Borda, Condorcet) | Python · [C#](Tweety-09-Preferences-CSharp.ipynb) | — |
 | 10 | [Tweety-10-MLN-Python](Tweety-10-MLN-Python.ipynb) | Markov Logic Networks : FOL pondérée, marginales, exceptions (le pingouin) | Python · [C#](Tweety-10-MLN-CSharp.ipynb) | — |
-| 11 | [Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | do-calculus de Pearl, interventions, contrefactuels | Python · [C#](Tweety-11-Causal-CSharp.ipynb) | — |
+| 11 | [Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | do-calculus de Pearl, interventions, contrefactuels | Python · [C#](Tweety-11-Causal-CSharp.ipynb) · [Rust](Tweety-11-Causal-Rust.ipynb) | — |
 | 12 | [Tweety-12-Grounded-Via-TweetyProject-Python](Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) | Bouclage de la sémantique grounded entre Python et Lean | Python | — |
 
 Le parcours **s'arrête où vous voulez** : le palier 5 (argumentation abstraite) ou le palier 6 (argumentation structurée) se suffisent à eux-mêmes pour qui ne vise que la modélisation du raisonnement. Le notebook 12 demande en plus le noyau Lean et le lake `argumentation_lean`.

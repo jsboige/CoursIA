@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
-  "generated_from": "902aa0418236e38a126b5ad493a335b21a549cb3",
+  "generated_from": "b121341226bef2d25a734b2ae2daa44afff879cb",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 24376,
-    "notebooks": 2739,
+    "tracked_files": 24521,
+    "notebooks": 2751,
     "dependency_files": 59,
     "curriculum_dependency_files": 51,
     "infra_dependency_files": 8,
-    "groups": 306,
+    "groups": 307,
     "series": 13,
     "included": 82,
-    "conflicts": 54,
+    "conflicts": 55,
     "version_normalization_fallbacks": 0
   },
   "groups": [
@@ -549,9 +549,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 35
+        "rust": 37
       },
-      "notebook_count": 169,
+      "notebook_count": 171,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -763,9 +763,9 @@
         ".net-csharp": 3,
         "lean4-wsl": 2,
         "python3": 4,
-        "rust": 2
+        "rust": 3
       },
-      "notebook_count": 11,
+      "notebook_count": 12,
       "dependency_files": [],
       "package_count": 20,
       "requires_python": "",
@@ -1016,7 +1016,7 @@
         "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
         "MyIA.AI.Notebooks/GenAI/requirements.txt"
       ],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1105,7 +1105,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1122,7 +1121,7 @@
       },
       "notebook_count": 10,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1241,7 +1240,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1260,7 +1258,7 @@
       },
       "notebook_count": 12,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1355,7 +1353,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1372,7 +1369,7 @@
       },
       "notebook_count": 5,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1482,7 +1479,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1504,7 +1500,7 @@
       },
       "notebook_count": 15,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1512,9 +1508,9 @@
         "gpu": true,
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb",
@@ -1625,7 +1621,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1644,7 +1639,7 @@
       },
       "notebook_count": 5,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1757,7 +1752,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1774,7 +1768,7 @@
       },
       "notebook_count": 6,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -1887,7 +1881,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -1904,7 +1897,7 @@
       },
       "notebook_count": 6,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2017,7 +2010,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2038,7 +2030,7 @@
       },
       "notebook_count": 6,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2133,7 +2125,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2150,7 +2141,7 @@
       },
       "notebook_count": 3,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2254,7 +2245,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2272,7 +2262,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2364,7 +2354,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2381,7 +2370,7 @@
       },
       "notebook_count": 3,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2478,7 +2467,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2495,7 +2483,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2604,7 +2592,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2621,7 +2608,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2716,7 +2703,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2733,7 +2719,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2817,7 +2803,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2834,7 +2819,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -2918,7 +2903,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -2935,7 +2919,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3021,7 +3005,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3038,7 +3021,7 @@
       },
       "notebook_count": 5,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3122,7 +3105,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3141,7 +3123,7 @@
       },
       "notebook_count": 22,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3243,7 +3225,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3260,7 +3241,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3344,7 +3325,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3361,7 +3341,7 @@
       },
       "notebook_count": 9,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3462,7 +3442,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3481,7 +3460,7 @@
       },
       "notebook_count": 5,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3590,7 +3569,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3607,7 +3585,7 @@
       },
       "notebook_count": 4,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3714,7 +3692,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3731,7 +3708,7 @@
       },
       "notebook_count": 6,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3834,7 +3811,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3855,7 +3831,7 @@
       },
       "notebook_count": 13,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -3951,7 +3927,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -3968,7 +3943,7 @@
       },
       "notebook_count": 3,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4057,7 +4032,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4074,7 +4048,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4163,7 +4137,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4180,7 +4153,7 @@
       },
       "notebook_count": 11,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4299,7 +4272,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4316,7 +4288,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4405,7 +4377,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4422,7 +4393,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4513,7 +4484,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4530,7 +4500,7 @@
       },
       "notebook_count": 4,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4622,7 +4592,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4639,7 +4608,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4731,7 +4700,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4748,7 +4716,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4832,7 +4800,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4849,7 +4816,7 @@
       },
       "notebook_count": 7,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -4940,7 +4907,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -4957,7 +4923,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5048,7 +5014,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5065,7 +5030,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5156,7 +5121,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5173,7 +5137,7 @@
       },
       "notebook_count": 4,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5265,7 +5229,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5282,7 +5245,7 @@
       },
       "notebook_count": 3,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5373,7 +5336,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5390,7 +5352,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5481,7 +5443,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5498,7 +5459,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5587,7 +5548,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5604,7 +5564,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5688,7 +5648,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5705,7 +5664,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5789,7 +5748,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5806,7 +5764,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5890,7 +5848,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -5907,7 +5864,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -5991,7 +5948,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6008,7 +5964,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6092,7 +6048,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6109,7 +6064,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6193,7 +6148,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6210,7 +6164,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6294,7 +6248,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6316,7 +6269,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/GenAI/PostTraining/requirements.txt"
       ],
-      "package_count": 95,
+      "package_count": 94,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6438,7 +6391,6 @@
         "tqdm",
         "transformers",
         "trl",
-        "tts",
         "websockets",
         "z3-solver"
       ]
@@ -6459,7 +6411,7 @@
       },
       "notebook_count": 18,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6561,7 +6513,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6578,7 +6529,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6669,7 +6620,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6686,7 +6636,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6777,7 +6727,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6794,7 +6743,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6885,7 +6834,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -6902,7 +6850,7 @@
       },
       "notebook_count": 7,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -6993,7 +6941,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7010,7 +6957,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7101,7 +7048,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7118,7 +7064,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7202,7 +7148,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7221,7 +7166,7 @@
       },
       "notebook_count": 28,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7326,7 +7271,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7351,7 +7295,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt"
       ],
-      "package_count": 88,
+      "package_count": 87,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7486,7 +7430,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "uvicorn",
         "websockets"
       ]
@@ -7506,7 +7449,7 @@
       },
       "notebook_count": 11,
       "dependency_files": [],
-      "package_count": 88,
+      "package_count": 87,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7604,7 +7547,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "uvicorn",
         "websockets"
       ]
@@ -7620,7 +7562,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/01-decouverte/demo-2-references-contexte/ressources/projet-exemple/requirements.txt"
       ],
-      "package_count": 84,
+      "package_count": 83,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7712,7 +7654,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7729,7 +7670,7 @@
       },
       "notebook_count": 5,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7815,7 +7756,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7832,7 +7772,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -7920,7 +7860,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -7937,7 +7876,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8026,7 +7965,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -8043,7 +7981,7 @@
       },
       "notebook_count": 6,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8139,7 +8077,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -8156,7 +8093,7 @@
       },
       "notebook_count": 8,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8270,7 +8207,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -8287,7 +8223,7 @@
       },
       "notebook_count": 3,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8398,7 +8334,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -8415,7 +8350,7 @@
       },
       "notebook_count": 6,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8510,7 +8445,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -8529,7 +8463,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 81,
+      "package_count": 80,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8638,7 +8572,6 @@
         "torchvision",
         "tqdm",
         "transformers",
-        "tts",
         "websockets"
       ]
     },
@@ -8662,7 +8595,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/IIT/requirements.txt"
       ],
-      "package_count": 6,
+      "package_count": 8,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8685,8 +8618,10 @@
       "gaps": [],
       "packages": [
         "antropy",
+        "cryptography",
         "matplotlib",
         "numpy",
+        "pandas",
         "pyemd",
         "pyphi",
         "scipy"
@@ -8714,7 +8649,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/IIT/ICT-Series/requirements-torchlens.txt"
       ],
-      "package_count": 7,
+      "package_count": 9,
       "requires_python": ">=3.9,<3.10",
       "requires_python_source": "MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml [tool.coursia.pinned_env.requires-python]",
       "requires_python_constraints": [
@@ -8788,8 +8723,10 @@
       ],
       "packages": [
         "antropy",
+        "cryptography",
         "matplotlib",
         "numpy",
+        "pandas",
         "pyemd",
         "pyphi",
         "scipy",
@@ -8811,7 +8748,7 @@
       },
       "notebook_count": 7,
       "dependency_files": [],
-      "package_count": 7,
+      "package_count": 9,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8839,8 +8776,10 @@
       "gaps": [],
       "packages": [
         "antropy",
+        "cryptography",
         "matplotlib",
         "numpy",
+        "pandas",
         "pyemd",
         "pyphi",
         "scipy",
@@ -8862,7 +8801,7 @@
       },
       "notebook_count": 21,
       "dependency_files": [],
-      "package_count": 7,
+      "package_count": 9,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8893,8 +8832,10 @@
       "gaps": [],
       "packages": [
         "antropy",
+        "cryptography",
         "matplotlib",
         "numpy",
+        "pandas",
         "pyemd",
         "pyphi",
         "scipy",
@@ -8921,7 +8862,7 @@
       },
       "notebook_count": 38,
       "dependency_files": [],
-      "package_count": 7,
+      "package_count": 9,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -8972,8 +8913,10 @@
       ],
       "packages": [
         "antropy",
+        "cryptography",
         "matplotlib",
         "numpy",
+        "pandas",
         "pyemd",
         "pyphi",
         "scipy",
@@ -9526,6 +9469,7 @@
         "service_call_count": 0,
         "dynamic_service_calls": 0,
         "companion_files": [
+          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/diebold_mariano.py"
         ]
       },
@@ -9598,9 +9542,9 @@
       "series": "ML",
       "subseries": "DataScienceWithAgents",
       "kernel_families": [
-        ".NET",
+        "autre",
         "Python",
-        "autre"
+        ".NET"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
@@ -9621,16 +9565,16 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.4-Detection-Anchor-From-Scratch.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb"
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb"
         ],
         "api_key_count": 2,
         "network_services": [],
@@ -9638,6 +9582,7 @@
         "service_call_count": 1,
         "dynamic_service_calls": 0,
         "companion_files": [
+          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/dswa_amont.py"
         ]
       },
@@ -10540,7 +10485,9 @@
         "local_endpoints": [],
         "service_call_count": 0,
         "dynamic_service_calls": 0,
-        "companion_files": []
+        "companion_files": [
+          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs"
+        ]
       },
       "verdict": "inclus",
       "service_optionnel": false,
@@ -10604,7 +10551,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/Probas/requirements.txt"
       ],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10630,8 +10577,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -10660,7 +10609,7 @@
       },
       "notebook_count": 7,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10686,8 +10635,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -10716,7 +10667,7 @@
       },
       "notebook_count": 3,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10742,8 +10693,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -10774,7 +10727,7 @@
       },
       "notebook_count": 12,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10800,8 +10753,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -10831,7 +10786,7 @@
       },
       "notebook_count": 16,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10874,8 +10829,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -10902,7 +10859,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10928,8 +10885,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -10958,7 +10917,7 @@
       },
       "notebook_count": 8,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -10986,8 +10945,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -11016,7 +10977,7 @@
       },
       "notebook_count": 11,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11050,8 +11011,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -11082,7 +11045,7 @@
       },
       "notebook_count": 12,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11110,8 +11073,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -11140,7 +11105,7 @@
       },
       "notebook_count": 4,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11166,8 +11131,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -11196,7 +11163,7 @@
       },
       "notebook_count": 23,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11226,8 +11193,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -11251,65 +11220,6 @@
       "notebook_count": 0,
       "dependency_files": [
         "MyIA.AI.Notebooks/Probas/Infer/gateway/requirements.txt"
-      ],
-      "package_count": 16,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "exclu",
-      "service_optionnel": false,
-      "motifs": [
-        {
-          "origin": "declaration",
-          "policy": "heavy_distributions",
-          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA))"
-        },
-        {
-          "origin": "declaration",
-          "policy": "kernel_family_unmeasured",
-          "text": "aucun carnet dans ce groupe ni dans ses sous-repertoires : famille de noyau non mesurable ; l'absence de mesure n'exclut pas le groupe"
-        }
-      ],
-      "gaps": [],
-      "packages": [
-        "arviz",
-        "causal-learn",
-        "dowhy",
-        "hmmlearn",
-        "jupyter-kernel-gateway",
-        "matplotlib",
-        "networkx",
-        "numpy",
-        "pandas",
-        "pymc",
-        "pyro-ppl",
-        "scikit-learn",
-        "scipy",
-        "torch",
-        "trueskill",
-        "yfinance"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/Probas/Infer/scripts",
-      "series": "Probas",
-      "subseries": "Infer",
-      "kernel_families": [],
-      "kernel_families_source": "non mesure",
-      "kernelspecs": {},
-      "notebook_count": 0,
-      "dependency_files": [
-        "MyIA.AI.Notebooks/Probas/Infer/scripts/requirements.txt"
       ],
       "package_count": 18,
       "requires_python": "",
@@ -11342,8 +11252,71 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
+        "hmmlearn",
+        "jupyter-kernel-gateway",
+        "matplotlib",
+        "networkx",
+        "numpy",
+        "pandas",
+        "pymc",
+        "pyro-ppl",
+        "scikit-learn",
+        "scipy",
+        "torch",
+        "trueskill",
+        "yfinance"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/Probas/Infer/scripts",
+      "series": "Probas",
+      "subseries": "Infer",
+      "kernel_families": [],
+      "kernel_families_source": "non mesure",
+      "kernelspecs": {},
+      "notebook_count": 0,
+      "dependency_files": [
+        "MyIA.AI.Notebooks/Probas/Infer/scripts/requirements.txt"
+      ],
+      "package_count": 20,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "exclu",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "declaration",
+          "policy": "heavy_distributions",
+          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA))"
+        },
+        {
+          "origin": "declaration",
+          "policy": "kernel_family_unmeasured",
+          "text": "aucun carnet dans ce groupe ni dans ses sous-repertoires : famille de noyau non mesurable ; l'absence de mesure n'exclut pas le groupe"
+        }
+      ],
+      "gaps": [],
+      "packages": [
+        "arviz",
+        "botorch",
+        "causal-learn",
+        "dowhy",
+        "gpytorch",
         "hmmlearn",
         "jupyter",
         "jupyter-client",
@@ -11376,7 +11349,7 @@
       },
       "notebook_count": 22,
       "dependency_files": [],
-      "package_count": 14,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11405,8 +11378,10 @@
       "gaps": [],
       "packages": [
         "arviz",
+        "botorch",
         "causal-learn",
         "dowhy",
+        "gpytorch",
         "hmmlearn",
         "matplotlib",
         "networkx",
@@ -11435,7 +11410,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/QuantConnect/requirements.txt"
       ],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11492,7 +11467,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -11525,7 +11499,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11587,7 +11561,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -11620,7 +11593,7 @@
       },
       "notebook_count": 18,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11688,7 +11661,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -11723,7 +11695,7 @@
       },
       "notebook_count": 74,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11805,7 +11777,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -11838,7 +11809,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11904,7 +11875,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -11941,7 +11911,7 @@
       },
       "notebook_count": 11,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -11998,7 +11968,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12031,7 +12000,7 @@
       },
       "notebook_count": 4,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12088,7 +12057,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12121,7 +12089,7 @@
       },
       "notebook_count": 4,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12182,7 +12150,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12215,7 +12182,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12272,7 +12239,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12305,7 +12271,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12362,7 +12328,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12395,7 +12360,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12452,7 +12417,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12485,7 +12449,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12542,7 +12506,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12575,7 +12538,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12632,7 +12595,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12665,7 +12627,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12722,7 +12684,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12755,7 +12716,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12814,7 +12775,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12847,7 +12807,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12906,7 +12866,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -12941,7 +12900,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -12998,7 +12957,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13031,7 +12989,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13088,7 +13046,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13121,7 +13078,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13178,7 +13135,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13211,7 +13167,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13268,7 +13224,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13301,7 +13256,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13358,7 +13313,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13391,7 +13345,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13452,7 +13406,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13485,7 +13438,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13544,7 +13497,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13577,7 +13529,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13643,7 +13595,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13676,7 +13627,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13733,7 +13684,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13766,7 +13716,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13823,7 +13773,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13856,7 +13805,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -13913,7 +13862,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -13946,7 +13894,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14003,7 +13951,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14036,7 +13983,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14093,7 +14040,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14126,7 +14072,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14183,7 +14129,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14216,7 +14161,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14273,7 +14218,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14306,7 +14250,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14363,7 +14307,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14396,7 +14339,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14455,7 +14398,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14488,7 +14430,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14545,7 +14487,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14578,7 +14519,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14640,7 +14581,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14673,7 +14613,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14730,7 +14670,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14763,7 +14702,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14820,7 +14759,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14853,7 +14791,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -14910,7 +14848,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -14943,7 +14880,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15000,7 +14937,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15033,7 +14969,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15090,7 +15026,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15123,7 +15058,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15180,7 +15115,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15213,7 +15147,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15270,7 +15204,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15303,7 +15236,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15362,7 +15295,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15395,7 +15327,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15452,7 +15384,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15485,7 +15416,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15542,7 +15473,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15575,7 +15505,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15632,7 +15562,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15665,7 +15594,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15722,7 +15651,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15755,7 +15683,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15812,7 +15740,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15845,7 +15772,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15909,7 +15836,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -15942,7 +15868,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -15999,7 +15925,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16032,7 +15957,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16089,7 +16014,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16122,7 +16046,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16179,7 +16103,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16212,7 +16135,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16278,7 +16201,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16311,7 +16233,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16375,7 +16297,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16408,7 +16329,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16465,7 +16386,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16498,7 +16418,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16555,7 +16475,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16588,7 +16507,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16645,7 +16564,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16678,7 +16596,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16735,7 +16653,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16768,7 +16685,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16825,7 +16742,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16858,7 +16774,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -16915,7 +16831,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -16948,7 +16863,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17007,7 +16922,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17040,7 +16954,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17097,7 +17011,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17130,7 +17043,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17187,7 +17100,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17220,7 +17132,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17277,7 +17189,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17310,7 +17221,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17367,7 +17278,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17400,7 +17310,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17457,7 +17367,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17490,7 +17399,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17547,7 +17456,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17580,7 +17488,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17637,7 +17545,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17670,7 +17577,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17727,7 +17634,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17760,7 +17666,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17817,7 +17723,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17848,7 +17753,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/requirements.txt"
       ],
-      "package_count": 53,
+      "package_count": 52,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -17913,7 +17818,6 @@
         "pytest",
         "python-binance",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -17946,7 +17850,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18003,7 +17907,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18036,7 +17939,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18097,7 +18000,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18130,7 +18032,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18187,7 +18089,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18220,7 +18121,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18277,7 +18178,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18310,7 +18210,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18367,7 +18267,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18400,7 +18299,7 @@
       },
       "notebook_count": 10,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18457,7 +18356,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18490,7 +18388,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18547,7 +18445,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18580,7 +18477,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18637,7 +18534,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18670,7 +18566,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18727,7 +18623,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18760,7 +18655,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18817,7 +18712,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18850,7 +18744,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18907,7 +18801,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -18940,7 +18833,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -18999,7 +18892,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19032,7 +18924,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19089,7 +18981,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19122,7 +19013,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19179,7 +19070,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19212,7 +19102,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19269,7 +19159,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19302,7 +19191,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19359,7 +19248,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19392,7 +19280,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19449,7 +19337,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19482,7 +19369,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19539,7 +19426,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19572,7 +19458,7 @@
       },
       "notebook_count": 2,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19629,7 +19515,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19662,7 +19547,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19719,7 +19604,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19752,7 +19636,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19809,7 +19693,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19842,7 +19725,7 @@
       },
       "notebook_count": 1,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -19899,7 +19782,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -19933,7 +19815,7 @@
       },
       "notebook_count": 27,
       "dependency_files": [],
-      "package_count": 50,
+      "package_count": 49,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -20012,7 +19894,6 @@
         "pyportfolioopt",
         "pytest",
         "python-dotenv",
-        "quantconnect-lean",
         "quantconnect-stubs",
         "requests",
         "scikit-learn",
@@ -20226,9 +20107,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 1
+        "python3": 2
       },
-      "notebook_count": 2,
+      "notebook_count": 3,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20736,6 +20617,41 @@
       "packages": []
     },
     {
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
+      "series": "SciencesCalcul",
+      "subseries": "Mathematiques",
+      "kernel_families": [
+        "Python",
+        "autre"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "lean4-wsl": 1,
+        "python3": 6
+      },
+      "notebook_count": 7,
+      "dependency_files": [],
+      "package_count": 0,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": []
+    },
+    {
       "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres",
       "series": "SciencesCalcul",
       "subseries": "Mathematiques",
@@ -20820,11 +20736,11 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 17,
-        "python3": 18,
-        "rust": 15
+        ".net-csharp": 16,
+        "python3": 17,
+        "rust": 14
       },
-      "notebook_count": 50,
+      "notebook_count": 47,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20857,11 +20773,11 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 2,
-        "python3": 2,
-        "rust": 2
+        ".net-csharp": 3,
+        "python3": 3,
+        "rust": 3
       },
-      "notebook_count": 6,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20893,10 +20809,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 6,
+        "python3": 7,
         "rust": 3
       },
-      "notebook_count": 9,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20994,14 +20910,16 @@
       "subseries": "Physique",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 6,
-        "python3": 6
+        ".net-csharp": 7,
+        "python3": 7,
+        "rust": 1
       },
-      "notebook_count": 12,
+      "notebook_count": 15,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21780,19 +21698,19 @@
       "series": "SymbolicAI",
       "subseries": "ArgumentAnalysis",
       "kernel_families": [
-        "autre",
         ".NET",
+        "autre",
         "Rust",
         "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 15,
-        "coursia-argumentanalysis": 39,
+        ".net-csharp": 14,
+        "coursia-argumentanalysis": 37,
         "python3": 2,
         "rust": 12
       },
-      "notebook_count": 68,
+      "notebook_count": 65,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
@@ -21820,8 +21738,8 @@
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/symbol_invention.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/truth_maintenance.py",
           "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_dated_graphs_mod.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_atms_core.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_config.py"
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_config.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_dialogue_handler.py"
         ]
       },
       "verdict": "inclus",
@@ -21838,6 +21756,81 @@
         "torch",
         "torchvision"
       ],
+      "packages": [
+        "ipykernel",
+        "jpype1",
+        "nest-asyncio",
+        "openai",
+        "pandas",
+        "pytest",
+        "python-dotenv",
+        "python-sat",
+        "requests",
+        "semantic-kernel"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS",
+      "series": "SymbolicAI",
+      "subseries": "ArgumentAnalysis",
+      "kernel_families": [
+        ".NET",
+        "autre",
+        "Rust"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        ".net-csharp": 1,
+        "coursia-argumentanalysis": 3,
+        "rust": 1
+      },
+      "notebook_count": 5,
+      "dependency_files": [],
+      "package_count": 10,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [
+          "planners-fast-downward"
+        ],
+        "local_endpoints": [
+          "localhost:8200"
+        ],
+        "service_call_count": 3,
+        "dynamic_service_calls": 3,
+        "companion_files": [
+          "MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py",
+          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/truth_maintenance.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_atms_core.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_conflict_resolution.py",
+          "MyIA.AI.Notebooks/SymbolicAI/Planners/fast_downward_backend.py"
+        ]
+      },
+      "verdict": "exclu",
+      "service_optionnel": true,
+      "motifs": [
+        {
+          "origin": "declaration",
+          "policy": "container_services",
+          "text": "service conteneurise requis (patron Planners) : planners-fast-downward"
+        },
+        {
+          "origin": "mesure",
+          "policy": "kernel_family",
+          "text": "noyau non-Python (.NET, autre, Rust) : hors image CPU Python"
+        },
+        {
+          "origin": "mesure",
+          "policy": "dynamic_service_calls",
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 3"
+        }
+      ],
+      "gaps": [],
       "packages": [
         "ipykernel",
         "jpype1",
@@ -22007,12 +22000,12 @@
         "lean4-wsl-groth16200": 1,
         "lean4-wsl-linear": 1,
         "leandojo-v2": 1,
-        "python3": 21,
+        "python3": 22,
         "python3-lean": 11,
         "python3-wsl": 4,
         "rust": 2
       },
-      "notebook_count": 69,
+      "notebook_count": 70,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt"
       ],
@@ -22196,48 +22189,6 @@
           "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
         }
       ],
-      "gaps": [],
-      "packages": [
-        "anthropic",
-        "matplotlib",
-        "nest-asyncio",
-        "openai",
-        "python-dotenv",
-        "semantic-kernel"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
-      "series": "SymbolicAI",
-      "subseries": "Lean",
-      "kernel_families": [
-        "Python",
-        "autre"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "lean4-wsl": 1,
-        "python3": 6
-      },
-      "notebook_count": 7,
-      "dependency_files": [],
-      "package_count": 6,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
       "gaps": [],
       "packages": [
         "anthropic",
@@ -22624,9 +22575,9 @@
       "kernelspecs": {
         ".net-csharp": 3,
         "python3": 3,
-        "rust": 2
+        "rust": 3
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 9,
       "requires_python": "",
@@ -23107,7 +23058,9 @@
         ],
         "service_call_count": 3,
         "dynamic_service_calls": 2,
-        "companion_files": []
+        "companion_files": [
+          "MyIA.AI.Notebooks/Config/PythonNetLoader.cs"
+        ]
       },
       "verdict": "inclus",
       "service_optionnel": false,
@@ -23994,7 +23947,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/cross-series/matching-cv/requirements.txt"
       ],
-      "package_count": 13,
+      "package_count": 15,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -24026,11 +23979,13 @@
         "pandas",
         "playwright",
         "pytest",
+        "pytest-asyncio",
         "pytest-html",
         "pytest-playwright",
         "python-dotenv",
         "scikit-learn",
         "semantic-kernel",
+        "tokenizers",
         "werkzeug"
       ]
     },
@@ -24144,7 +24099,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
-          "occurrences": 10
+          "occurrences": 9
         },
         {
           "spec": ">=0.21.0",
@@ -24603,7 +24558,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=6.0.0",
@@ -24678,7 +24633,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=1.4",
@@ -24821,7 +24776,7 @@
             ">=3.7.0"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 50
         },
         {
@@ -24897,7 +24852,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=1.6.0",
@@ -24906,7 +24861,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
-          "occurrences": 15
+          "occurrences": 14
         }
       ],
       "resolution": {
@@ -24983,7 +24938,7 @@
             ">=1.24.0"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 49
         },
         {
@@ -25053,7 +25008,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
-          "occurrences": 8
+          "occurrences": 9
         },
         {
           "spec": ">=1.0",
@@ -25188,7 +25143,7 @@
             ">=9.8"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 25
         }
       ],
@@ -25213,7 +25168,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=2.0",
@@ -25222,7 +25177,7 @@
             ">=2.0.0"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 37
         }
       ],
@@ -25400,7 +25355,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=7.0.0",
@@ -25442,7 +25397,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=1.0",
@@ -25478,7 +25433,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=0.1",
@@ -25561,7 +25516,7 @@
             ">=7.0"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 12
         },
         {
@@ -25596,7 +25551,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=2.28",
@@ -25668,7 +25623,7 @@
             ">=1.4"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 9
         }
       ],
@@ -25768,7 +25723,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 3
+          "occurrences": 4
         },
         {
           "spec": ">=1.0.0",
@@ -25786,7 +25741,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
-          "occurrences": 10
+          "occurrences": 9
         }
       ],
       "resolution": {
@@ -25862,6 +25817,39 @@
       }
     },
     {
+      "package": "tokenizers",
+      "class": "specifier_divergent",
+      "specifiers": [
+        "<1",
+        ">=0.21"
+      ],
+      "sources": [
+        {
+          "spec": "<1",
+          "equivalent_spellings": [
+            "<1"
+          ],
+          "file": "MyIA.AI.Notebooks/cross-series/matching-cv/requirements.txt",
+          "series": "MyIA.AI.Notebooks/cross-series/matching-cv",
+          "occurrences": 1
+        },
+        {
+          "spec": ">=0.21",
+          "equivalent_spellings": [
+            ">=0.21"
+          ],
+          "file": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt",
+          "series": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining",
+          "occurrences": 3
+        }
+      ],
+      "resolution": {
+        "policy": "retenir l'intersection des bornes (la plus stricte)",
+        "version": ">=0.21,<1",
+        "note": "bornes communes : lower=0.21 upper=1"
+      }
+    },
+    {
       "package": "torch",
       "class": "incompatible",
       "specifiers": [
@@ -25888,7 +25876,7 @@
             ">=2.0.0"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 31
         },
         {
@@ -26177,7 +26165,7 @@
             ">=4.13"
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
-          "series": "MyIA.AI.Notebooks/CaseStudies",
+          "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
           "occurrences": 28
         }
       ],
@@ -26222,7 +26210,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
@@ -26284,6 +26271,19 @@
       "specs": [],
       "groups": [
         "MyIA.AI.Notebooks/cross-series/matching-cv"
+      ],
+      "conflict": false
+    },
+    {
+      "package": "cryptography",
+      "version": "",
+      "specs": [
+        ">=3.4,<44"
+      ],
+      "groups": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity",
+        "MyIA.AI.Notebooks/IIT"
       ],
       "conflict": false
     },
@@ -26799,7 +26799,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
@@ -26908,7 +26907,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
@@ -27018,7 +27016,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
@@ -27139,6 +27136,9 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity",
+        "MyIA.AI.Notebooks/IIT",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day1-Foundations/Labs",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening",
@@ -27459,7 +27459,8 @@
         ">=0.23.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests",
+        "MyIA.AI.Notebooks/cross-series/matching-cv"
       ],
       "conflict": false
     },
@@ -27536,7 +27537,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
@@ -27777,7 +27777,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
@@ -27883,6 +27882,17 @@
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World"
       ],
       "conflict": false
+    },
+    {
+      "package": "tokenizers",
+      "version": "",
+      "specs": [
+        "<1"
+      ],
+      "groups": [
+        "MyIA.AI.Notebooks/cross-series/matching-cv"
+      ],
+      "conflict": true
     },
     {
       "package": "torchlens",
