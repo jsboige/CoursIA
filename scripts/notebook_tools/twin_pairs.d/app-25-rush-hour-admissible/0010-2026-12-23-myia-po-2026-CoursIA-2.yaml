@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA-2
+python_sha: 4aecae45f067482e97df6e51cb1a1f8cef42bbfc
+csharp_sha: 09c5fe76b603558793b75c52374dcc829d87cf8c
+content_python_sha: 9c1a86cb8f2106f7a2dee844077c3cf050168d0a836888b15bd99905e7dda590
+content_csharp_sha: ebc71d5958dbb4ec87e84facc10f5e475d4c0c768cc2c759c6f8b64f8b05fcea
+reason: 'Manual visual review after the final Papermill execution: the base-state
+  vehicle grid and h-versus-h* scatter are readable; all measured points lie below
+  or on the equality line. The registered C# twin has no corresponding visual chart.'
+audit_kind: manual
