@@ -514,6 +514,38 @@ fn jellyfish_colonnes_elimine_sur_les_quatre_lignes() {
 }
 
 #[test]
+fn swordfish_colonnes_accepte_des_couvertures_partielles() {
+    let mut state = empty();
+    for (c, allowed) in [(0, [1, 4]), (3, [4, 7]), (6, [1, 7])] {
+        for r in 0..9 {
+            if !allowed.contains(&r) {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let step = state.swordfish().expect("swordfish attendu");
+    assert_eq!(step.eliminations.len(), 18);
+    assert_eq!(step.eliminations[0], (1, 1, 5));
+    assert_ne!(state.candidates[1][0] & (1 << 5), 0);
+}
+
+#[test]
+fn jellyfish_lignes_accepte_des_couvertures_partielles() {
+    let mut state = empty();
+    for (r, allowed) in [(0, [1, 3]), (2, [3, 5]), (4, [5, 7]), (6, [1, 7])] {
+        for c in 0..9 {
+            if !allowed.contains(&c) {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let step = state.jellyfish().expect("jellyfish attendu");
+    assert_eq!(step.eliminations.len(), 20);
+    assert_eq!(step.eliminations[0], (1, 1, 5));
+    assert_ne!(state.candidates[0][1] & (1 << 5), 0);
+}
+
+#[test]
 fn fish_ignore_les_bases_uniques_et_les_motifs_non_productifs() {
     let mut state = empty();
     for r in [1, 4, 7] {
