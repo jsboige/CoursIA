@@ -1,6 +1,6 @@
 # Skill `coordinate-adjoint` — détail : mesures, incidents et raisons
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Détail de [`.claude/skills/coordinate-adjoint/SKILL.md`](../../.claude/skills/coordinate-adjoint/SKILL.md), le skill de rôle de l'adjoint `myia-po-2025:CoursIA-2` (harness-hygiene, tier 2).
 
@@ -136,13 +136,13 @@ Lignes 70 à 89 d'origine, verbatim :
 ```text
 ## Ledger de dette — journalisation des observations (mandat ai-01 2026-09-18)
 
-**Référence canonique** : `scripts/coordination/debt_ledger.py` + `scripts/coordination/README.md` sur `main` (phase A mergée) — relire le source AVANT tout append, le schéma vit dans le code.
+**Référence canonique** : `scripts/coordination/ledger/debt_ledger.py` + `scripts/coordination/README.md` sur `main` (phase A mergée) — relire le source AVANT tout append, le schéma vit dans le code.
 
 Le ledger `issue-debt` porte les **issues**, pas les PRs : un `[ADJOINT PREFLIGHT]` ou `[ADJOINT VERIFIED]` sur une PR reste dans son dossier exact-head, sans observation `[OBS]` dans `issue-debt` (`debt_ledger.py`, `_entity_is_pr`, #17956 point 6). Pour un `[ADJOINT CLOSE]` portant sur une **issue**, journaliser l'observation via le CLI : ne jamais dériver l'`observation_id` à la main, car le CLI le calcule à partir du contenu.
 
 ### Schéma réel (vérifié firsthand sur `debt_ledger.py`)
 
-- **Deux `LEDGERS` déclarés — au code, pas dans cette prose** : `LEDGERS = ('issue-debt', 'gpu-reservation')` (`scripts/coordination/debt_ledger.py` l.154, vérifié le 2026-09-26). `issue-debt` porte une ligne par `owner/repo#N` ; `gpu-reservation` une ligne par device (`<machine>#gpu<n>`, #16737). **Pas de `pr-actions`** — la forme évolue quand la phase B (#16575) ajoute éventuellement d'autres `LEDGERS`. Cette section a dit « ledger unique » jusqu'au 2026-09-26 : le CLI en déclarait deux depuis #16737, donc la prose était fausse et un lecteur qui s'y fiait refusait `--ledger gpu-reservation` à tort. La liste se lit au code.
+- **Deux `LEDGERS` déclarés — au code, pas dans cette prose** : `LEDGERS = ('issue-debt', 'gpu-reservation')` (`scripts/coordination/ledger/debt_ledger.py` l.154, vérifié le 2026-09-26). `issue-debt` porte une ligne par `owner/repo#N` ; `gpu-reservation` une ligne par device (`<machine>#gpu<n>`, #16737). **Pas de `pr-actions`** — la forme évolue quand la phase B (#16575) ajoute éventuellement d'autres `LEDGERS`. Cette section a dit « ledger unique » jusqu'au 2026-09-26 : le CLI en déclarait deux depuis #16737, donc la prose était fausse et un lecteur qui s'y fiait refusait `--ledger gpu-reservation` à tort. La liste se lit au code.
 - **Fields autorisés** (rejet bruyant sinon) :
   - `state_class` enum `open-actionable | open-blocked | open-stale | deferred | closed | unknown`
   - `closeability` enum `closeable-now | closeable-after-followup | not-closeable | unknown`
@@ -153,7 +153,7 @@ Le ledger `issue-debt` porte les **issues**, pas les PRs : un `[ADJOINT PREFLIGH
 - **Pas dans `fields`** : `kind`, `audited_head_sha`, `verdict`. `head_sha` vit en `Record` au pliage (provenance) — pas dans l'envelope. Idempotence par `observation_id` content-derived.
 - **Transport** : dashboard workspace dédié `CoursIA-issue-debt-ledger`. Observation = un message append-only `[OBS] {json}`. Snapshot = `status` du dashboard, écrit par ai-01 seul via `update`/`replace`. Le CLI **n'écrit jamais sur `$ROOSYNC_SHARED_PATH`** (la garde `assert_local_output` refuse sans override : `SHARED_PATH_REFUSED` ou `REPO_PATH_REFUSED`).
 - **Préconditions** : (i) `git ls-tree -r origin/main | grep debt_ledger` rend du code → phase A mergée ; (ii) le dashboard `CoursIA-issue-debt-ledger` existe côté roosync. Tant qu'une manque : `ledger: N/A (phase A non mergée)` dans le rapport — pas de skip silencieux.
-- **Outil** : `python scripts/coordination/debt_ledger.py init --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers --apply` (jamais sous `$ROOSYNC_SHARED_PATH` ou dans le repo).
+- **Outil** : `python scripts/coordination/ledger/debt_ledger.py init --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers --apply` (jamais sous `$ROOSYNC_SHARED_PATH` ou dans le repo).
 ```
 
 <a id="slim-29600-adj-ledger-spool"></a>
@@ -194,7 +194,7 @@ Lignes 104 à 124 d'origine, verbatim :
 
 ```bash
 # Préparer l'envelope (dry-run par défaut) :
-python scripts/coordination/debt_ledger.py append --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt \
   --entity 'jsboige/CoursIA#<N>' --actor myia-po-2025:CoursIA-2 \
   --observed-at 2026-09-18T12:00:00Z --confidence high \
   --evidence 'gh issue view N --json state,body' \
@@ -208,7 +208,7 @@ python scripts/coordination/debt_ledger.py append --ledger issue-debt \
   #   workspace:"CoursIA-issue-debt-ledger", content:"[OBS] {...}")
 
 # Réduire (consomme le journal exporté en local) :
-python scripts/coordination/debt_ledger.py reduce --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt \
   --events <journal-export.json> --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers
 ```
 ````
