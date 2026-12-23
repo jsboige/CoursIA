@@ -83,6 +83,7 @@ def reset_memos() -> None:
     _FILES_MEMO.clear()
     _ANCESTORS_MEMO.clear()
     _RENAMES_MEMO.clear()
+    _SHALLOW_MEMO.clear()
 
 
 def _root() -> str:
@@ -90,6 +91,54 @@ def _root() -> str:
         return os.getcwd()
     except OSError:
         return ""
+
+
+# (repertoire) -> detection de clone peu profond ; une seule entree.
+_SHALLOW_MEMO: dict[str, bool] = {}
+
+
+def _git_dir() -> str | None:
+    """Repertoire `.git` du clone courant, indirection worktree comprise.
+
+    Dans un worktree, `.git` est un fichier `gitdir: <chemin>` ; dans un
+    clone ordinaire, un repertoire. `None` quand l'arbre n'est pas un depot
+    Git : aucune provenance n'y est mesurable, mais ce n'est pas un clone
+    peu profond.
+    """
+    dotgit = os.path.join(_root(), ".git")
+    try:
+        if os.path.isdir(dotgit):
+            return dotgit
+        with open(dotgit, encoding="utf-8", errors="replace") as handle:
+            first = handle.readline().strip()
+    except OSError:
+        return None
+    if first.startswith("gitdir: "):
+        target = first[len("gitdir: "):].strip()
+        return target if os.path.isabs(target) else os.path.join(_root(), target)
+    return None
+
+
+def is_shallow_repo() -> bool:
+    """Vrai ssi le clone courant est peu profond (`git clone --depth N`).
+
+    Equivalent a `git rev-parse --is-shallow-repository` : Git marque un
+    clone peu profond par le fichier `shallow` dans le repertoire `.git`.
+    La detection se fait sur le fichier, sans processus Git : ce module
+    epingle son budget de processus Git (les tests comptent les appels),
+    et un clone peu profond rendrait de toute facon tout calcul de chemins
+    invalide -- le commit de frontiere, sans parent, affiche tout l'arbre
+    comme modifie. Memoise par repertoire ; `reset_memos()` l'oublie.
+    """
+    hit = _SHALLOW_MEMO.get(_root())
+    if hit is not None:
+        return hit
+    git_dir = _git_dir()
+    shallow = git_dir is not None and os.path.isfile(
+        os.path.join(git_dir, "shallow"))
+    _SHALLOW_MEMO.clear()
+    _SHALLOW_MEMO[_root()] = shallow
+    return shallow
 
 
 def _git(*args: str, timeout: int, data: bytes | None = None,
@@ -175,6 +224,10 @@ def files_changed_against_main(pr: dict, timeout: int = _DEFAULT_TIMEOUT_S
     head = head_commit(pr, timeout)
     if head is None:
         return None
+    if is_shallow_repo():
+        # Clone peu profond (#34161) : le commit de frontiere, sans parent,
+        # affiche tout l'arbre comme modifie ; le diff serait un mensonge.
+        return None
     try:
         diff = _git("diff", "--name-only", "-z", f"origin/main...{head}", "--",
                     timeout=timeout)
@@ -204,6 +257,10 @@ def files_against_main(pr: dict, timeout: int = _DEFAULT_TIMEOUT_S
     """
     head = pr.get("headRefOid")
     if not isinstance(head, str) or not _HEAD_RE.fullmatch(head):
+        return None
+    if is_shallow_repo():
+        # Clone peu profond (#34161) : `git log --name-only` du commit de
+        # frontiere rend tout l'arbre ; aucun chemin ne peut etre epingle.
         return None
     try:
         main_oid = _oid(_git("rev-parse", "--verify", "origin/main", timeout=timeout))

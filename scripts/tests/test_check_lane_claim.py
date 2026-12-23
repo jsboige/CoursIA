@@ -9845,3 +9845,59 @@ def test_tracked_dirs_is_memoised_per_tracked_list_and_follows_its_mutations():
 
     assert clc._tracked_dirs(None) == set()
     assert clc._tracked_dirs([]) == set()
+
+
+# --- #34161: clone peu profond -> refus de conclure (exit 4) -------------------
+
+
+def test_main_refuses_shallow_clone(tmp_path, monkeypatch, capsys):
+    # Clone reel --depth 1 : la provenance Git y affiche tout l'arbre comme
+    # modifie. Le garde doit refuser AVANT tout mode (ni CLEAR 0, ni
+    # occupation 3) et nommer la reparation.
+    def _git(*args, cwd=None, check=False):
+        subprocess.run(
+            ["git", *args], cwd=cwd, check=check, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    _git("init", "-q", "-b", "main", cwd=source)
+    _git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+         "--allow-empty", "-m", "base", cwd=source)
+    shallow = tmp_path / "shallow"
+    _git("clone", "-q", "--depth", "1", f"file://{source}", str(shallow),
+         check=True)
+    assert (shallow / ".git" / "shallow").is_file()
+
+    monkeypatch.chdir(shallow)
+    rc = clc.main(["--lane", "myia-po-2028:CoursIA-2", "--paths", "scripts/x.py"])
+    err = capsys.readouterr().err
+    assert rc == 4
+    assert "SHALLOW_CLONE" in err
+    assert "git fetch --unshallow" in err
+
+
+def test_main_full_clone_is_not_refused_by_shallow_guard(tmp_path, monkeypatch, capsys):
+    # Controle : un clone complet ne declenche pas le refus peu profond.
+    def _git(*args, cwd=None, check=False):
+        subprocess.run(
+            ["git", *args], cwd=cwd, check=check, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    _git("init", "-q", "-b", "main", cwd=source)
+    _git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+         "--allow-empty", "-m", "base", cwd=source)
+    full = tmp_path / "full"
+    _git("clone", "-q", f"file://{source}", str(full), check=True)
+    assert not (full / ".git" / "shallow").exists()
+
+    monkeypatch.chdir(full)
+    monkeypatch.setattr(clc, "_run_check_paths",
+                        lambda paths, my_lane, **kw: 0)
+    rc = clc.main(["--lane", "myia-po-2028:CoursIA-2", "--paths", "x.py"])
+    assert rc == 0
+    assert "SHALLOW_CLONE" not in capsys.readouterr().err
