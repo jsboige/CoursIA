@@ -14,16 +14,23 @@ Service de transcription audio utilisant faster-whisper avec une API compatible 
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p models && sudo chown 1000:1000 models
+```
+
 ```bash
 # Construction et lancement
-docker-compose up -d --build
+docker compose up -d --build
 
 # Configuration hybride (image pre-construite, GPU 1)
-docker-compose -f docker-compose-hybrid.yml up -d
+docker compose -f docker-compose-hybrid.yml up -d
 
 # Verifier le statut
-docker-compose ps
-docker-compose logs -f whisper-api
+docker compose ps
+docker compose logs -f whisper-api
 ```
 
 ## Endpoints API

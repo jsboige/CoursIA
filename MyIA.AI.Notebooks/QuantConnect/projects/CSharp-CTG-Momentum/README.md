@@ -24,7 +24,7 @@ Stratégie momentum avec indicateurs custom avancés en C#.
 - `research_robustness_simple.py` - Script Python backtest étendu
 - `research_robustness_charts.png` - Visualisations régime filter + walk-forward
 - `research_results.txt` - Output complet backtest
-- `research_robustness.ipynb` - Notebook Jupyter exécuté (yfinance, fenêtre figée 2015-2025) : régime SMA(200), backtest proxy, sensibilité de la SMA, stabilité par semestre
+- `QCProjet-01-Research-Robustness-Python.ipynb` - Notebook Jupyter exécuté (yfinance, fenêtre figée 2015-2025) : régime SMA(200), backtest proxy, sensibilité de la SMA, stabilité par semestre
 
 ## Concepts enseignes
 
