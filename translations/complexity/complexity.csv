@@ -61830,14 +61830,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-Machi
 **Références de fond, non consommées dans ce carnet** : Quine, *New Foundations for Mathematical Logic* (1937) — compréhension stratifiée ; Jensen, résultats de cohérence de NFU ; le carnet [Complexity-07b](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) pour le castor affairé et Tibor Radó (1962) ; [Complexity-08d](https://github.com/jsboige/CoursIA/pull/27483) (Greffe A) pour PA196, qui n'est **pas** fusionné avec ce carnet.
 
 *Greffe D de [#27537](https://github.com/jsboige/CoursIA/issues/27537), EPIC [#20607](https://github.com/jsboige/CoursIA/issues/20607).*",,,,,,,,42e3c5c1a05b13f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,25a65567,markdown,fr,f1a4ae493dcaacd6,"# Complexity-08f — L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,25a65567,markdown,fr,94929eb93dfca72e,"# Complexity-08f — L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états
 
-**Navigation** : [Index](README.md) | [<< Lean-21 Capstone MIMO](../../../SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb) | [English version](Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb)
+**Navigation** : [Index](README.md) | [<< Lean-21 Capstone MIMO](../../../SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb) | [English version](Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb) | [Complexity-08g-Regle110AG-Compression-Python](Complexity-08g-Regle110AG-Compression-Python.ipynb)
 
 **Lake** : [`busybeaver_lean/`](busybeaver_lean/README.md) — consommateur épinglé du paquet `PA196` de [jamesyc/BusyBeaver](https://github.com/jamesyc/BusyBeaver).
 
 **Source** : papier *PA196* (MIT), archivé au gisement `BusyBeaver/PA196/paper/pa196.pdf`. Issue de série : #27477, jalon 2.
-",,,,,,,,f1a4ae493dcaacd6,,,,,,,,,,,,,,,
+",,,,,,,,94929eb93dfca72e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,bc10dd1e,markdown,fr,194f9ed90d88f790,"## Plan
 
 1. **Ce que dit le théorème** : l'énoncé, ce que fait réellement la machine, et où intervient le second théorème d'incomplétude de Gödel — avant toute machinerie.
@@ -62107,21 +62107,13 @@ def classe_du_resultat(non_halting_prouve, independant_de_pa):
 
 print(""Exercice a completer : classe_du_resultat(True, True)"")
 ",,,,,,,,bdb8500cb2fde27d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,886fa5ba,markdown,fr,e3d5dff960dcce53,"## 10. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,886fa5ba,markdown,fr,887152d19cc743c3,"## 10. Conclusion
 
 - **Le résultat.** PA ne tranche pas l'arrêt de la machine `M`, et `M` ne s'arrête pas dans le modèle standard. Cohérence de PA pour refuser `¬H` (Gödel, second théorème d'incomplétude), correction pour refuser `H` : deux hypothèses différentes pour les deux côtés.
 - **Le mécanisme.** `M` cherche une réfutation dans PA et s'arrête en lisant le code de `⊥`. PA transporte elle-même la réfutation codée vers une trace d'arrêt (`PA ⊢ Prov_PA(⌜⊥⌝) → H`) et la non-arrêt vers sa cohérence (`PA ⊢ ¬H → Con(PA)`), y compris dans les modèles non standard.
 - **La lecture.** `¬H` est `Π₁` : vrai dans `ℕ`, indémontrable dans PA. L'indépendance se lit en modèles — un modèle non standard où la machine s'arrête après un nombre non standard de pas.
 - **Le témoin.** Le paquet `PA196` est consommé tel quel, au commit épinglé, par la clause `from git … / ""PA196""` : aucun fork, aucune copie. Build sous l'organe borné, audit d'axiomes limité à `propext`, `Classical.choice`, `Quot.sound` — aucun `sorryAx`. L'audit gardé de l'amont (`#guard_msgs`) compile dans le même build : il ne pouvait pas en être autrement sans faire échouer la compilation.
-- **Les nombres.** `data/pa196.tm` rend 196 états exactement `0…195` et un alphabet binaire ; les 58 154 pas et la réduction de 13 états restent des valeurs de lecture, re-prouvées par la trace de l'amont et non par ce carnet.
-
-### Références
-
-- J. Chang, *Nonhalting and PA-independence for a 196-state Turing machine* (MIT), archive `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - Chang - Nonhalting and PA-independence for a 196-state Turing machine (github jamesyc-BusyBeaver, MIT, Lean formalise).pdf`
-- K. Gödel, *Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I*, 1931 — référence [2] du papier
-- Dépôt : [jamesyc/BusyBeaver](https://github.com/jamesyc/BusyBeaver), commit `8419afeb6513c2ec5a14d4cbd0d2ade43d5553b0`
-- Série : [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb)
-- Issue : #27477 (jalon 2)",,,,,,,,e3d5dff960dcce53,,,,,,,,,,,,,,,
+- **Les nombres.** `data/pa196.tm` rend 196 états exactement `0…195` et un alphabet binaire ; les 58 154 pas et la réduction de 13 états restent des valeurs de lecture, re-prouvées par la trace de l'amont et non par ce carnet.",,,,,,,,887152d19cc743c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c09,markdown,fr,c11decc53feebef4,"### Lecture du résultat — la chute nette de P(sat)
 
 La fréquence de compatibilité passe de presque 1 à presque 0 en traversant le seuil $m/n = 1$ : la transition est nette, sans plateau, parce que le rang de la matrice bascule à $m = n$. Chaque verdict CONFORME de la seconde table indique que l'écart entre la mesure affichée et la référence citée reste dans la tolérance déclarée en tête de cellule.",,,,,,,,c11decc53feebef4,,,,,,,,,,,,,,,
@@ -63481,3 +63473,38 @@ facteur mesurable.
   gisement partage, dossier `Bibliographie IA/Automata/`) ; *The CP-SAT Primer — Using and Understanding
   Google OR-Tools' CP-SAT Solver* (2023), pour le solveur SAT de reference et la lecture de ses couts
   (dossier `Bibliographie IA/Constraint Programming/`).",,,,,,,,42bab8d261acc9b5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,b6d93307,markdown,fr,64ae0e2797ef87da,"## À retenir
+
+- **L'indépendance est relative à la théorie.** PA ne tranche pas `H` (l'arrêt de `M`) : `PA ⊬ H` et `PA ⊬ ¬H`, alors que `¬H` est vrai dans `ℕ` — la machine ne s'arrête pas. C'est une propriété du couple (énoncé, théorie), pas de la machine seule.
+- **Deux hypothèses, deux côtés.** La cohérence de PA suffit à refuser `¬H` (second théorème d'incomplétude de Gödel, via `PA ⊢ ¬H → Con(PA)`) ; la correction de PA est nécessaire pour refuser `H` (via `PA ⊢ Prov_PA(⌜⊥⌝) → H`, valable aussi dans les modèles non standard).
+- **Le témoin est consommé, pas recopié.** Le paquet `PA196` est épinglé par la clause `from git … / ""PA196""` au commit `8419afeb…` ; le lake ne définit rien, il importe. Le build sous l'organe borné rend le code de retour 0 ; l'audit d'axiomes, limité à `propext`, `Classical.choice`, `Quot.sound` — aucun `sorryAx`, aucun `Lean.ofReduceBool` —, conclut (`audit concluant : True`).
+- **Les nombres sont lus sur la donnée.** `data/pa196.tm` donne, pour chacun des 196 états `0…195` sur un alphabet binaire, deux lignes (une par symbole lu) ; la réduction de 13 états (209 − 196) et les 58 154 pas restent des valeurs de lecture. L'ordre de grandeur affiché — 296,7 pas par état — n'a pas statut de théorème.
+- **Indépendance n'est pas record.** `M` ne s'arrête pas et ne contribue pas à `BB(196)` ; le résultat donne un témoin d'indépendance, pas une borne sur le nombre d'états nécessaires, ni une valeur du castor affairé.",,,,,,,,64ae0e2797ef87da,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,43fb9146,markdown,fr,30250005b8a57dc7,"## Vérifiez votre compréhension
+
+1. Pourquoi la cohérence de PA suffit-elle à refuser `¬H` alors qu'il faut la correction pour refuser `H` ?
+2. `data/pa196.tm` rend deux lignes par état. Que vérifie cette régularité, et que ne vérifie-t-elle pas ?
+3. L'audit d'axiomes rend `[propext, Classical.choice, Quot.sound]` et aucun interdit. Pourquoi un code de retour non nul de `lake env lean` rendrait-il l'audit non concluant malgré des lignes propres ?
+4. `¬H` est `Π₁` et vrai dans `ℕ`, mais PA ne le prouve pas. Que dit alors l'indépendance sur le modèle dans lequel `H` est vrai ?
+
+<details><summary>Réponses</summary>
+
+1. Parce que les deux implications vont de sens différents : `PA ⊢ ¬H → Con(PA)` fait de `¬H` un théorème interdit dès que PA est cohérente (sinon PA prouverait `Con(PA)`, ce que Gödel interdit). Pour refuser `H`, il faut une hypothèse plus forte : `¬H` est vrai dans `ℕ`, donc une théorie correcte ne peut prouver un énoncé faux ; la seule cohérence ne l'exclut pas — un modèle non standard de PA où `H` est vrai reste possible. C'est l'asymétrie du théorème : cohérence d'un côté, correction de l'autre.
+2. Elle vérifie la cohérence interne de la table de transition avec l'énoncé du papier : deux lignes par état pour un alphabet binaire, 196 états distincts `0…195`, `concordance : True`. Elle ne vérifie pas que 196 est minimal, ni l'indépendance elle-même : c'est l'audit des quatre théorèmes (et le build qui les a élaborés) qui porte l'indépendance ; la table est une hygiène de lecture.
+3. Parce que l'audit n'a de valeur que si le module a été réellement réélaboré par Lean : un code non nul signifie que `lake env lean` n'a pas accepté le module, donc que les lignes d'axiomes lues ne prouvent rien sur les théorèmes — ce qui n'a pas été réélaboré ne prouve rien. C'est pourquoi `audit concluant : True` exige à la fois les lignes dans la liste blanche **et** un code de retour 0.
+4. Que PA admet un modèle **non standard** où `H` est vrai : par complétude, `PA ⊬ ¬H` et la cohérence de PA donnent un modèle de PA où `H` tient. L'entier qui y atteste la trace d'arrêt n'est atteint par aucun numeral ; la machine y lit le code `1` après un nombre non standard de pas. L'indépendance dit que les axiomes de PA ne suffisent pas à fixer le modèle standard — `¬H`, lui, y est vrai.
+
+</details>",,,,,,,,30250005b8a57dc7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb,0529c589,markdown,fr,c67fbadb1c8aec62,"## Pour aller plus loin
+
+- **Le voisin logique.** [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) décrit les grands nombres et la fonction du castor affairé ; ce carnet-ci en donne le versant formel, avec une preuve machine-vérifiée d'un énoncé d'indépendance.
+- **Le paquet amont.** [jamesyc/BusyBeaver](https://github.com/jamesyc/BusyBeaver), commit `8419afeb6513c2ec5a14d4cbd0d2ade43d5553b0` — le paquet `PA196`, son audit `PA196.Audit` gardé par `#guard_msgs`, et sa table `data/pa196.tm`.
+- **Le lake consommateur.** [`busybeaver_lean/`](busybeaver_lean/README.md) — sa clause `from git … / ""PA196""`, son toolchain v4.35.0, et la porte d'axiomes de la CI décrite dans son README.
+- **La série.** [Complexity-08g — Règle 110, AG, compression](Complexity-08g-Regle110AG-Compression-Python.ipynb) · issue #27477 (jalon 2).
+
+### Références
+
+- J. Chang, *Nonhalting and PA-independence for a 196-state Turing machine* (MIT), archivé au gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - Chang - Nonhalting and PA-independence for a 196-state Turing machine (github jamesyc-BusyBeaver, MIT, Lean formalise).pdf` — la section 7 porte les deux implications `PA ⊢ Prov_PA(⌜⊥⌝) → H` et `PA ⊢ ¬H → Con(PA)` citées au §1.
+- K. Gödel, *Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I*, 1931 — référence [2] du papier.
+- Dépôt : [jamesyc/BusyBeaver](https://github.com/jamesyc/BusyBeaver), commit `8419afeb6513c2ec5a14d4cbd0d2ade43d5553b0`.
+- Série : [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb).",,,,,,,,c67fbadb1c8aec62,,,,,,,,,,,,,,,
