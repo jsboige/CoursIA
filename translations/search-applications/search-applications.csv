@@ -26585,7 +26585,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptan
 protocol_steps = []
 print(""Exercice a completer"")",,,,,,,,cccca2e84c3b9637,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,47159330,markdown,fr,5dd9488d3576adc8,"**Point de contrôle.** Additionner les probabilités de plusieurs trails compatibles demande une énumération ou un comptage pondéré : le minimum trouvé ici ne suffit pas. De même, un résultat UNSAT sans certificat vérifiable reste une certification par exécution du solveur, non une preuve indépendante.",,,,,,,,5dd9488d3576adc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,30f47104,markdown,fr,9b24a7b33ea70c07,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,30f47104,markdown,fr,5ce3971ecd89bd72,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
 
 CoursIA possède déjà plusieurs briques complémentaires :
 
@@ -26593,7 +26593,7 @@ CoursIA possède déjà plusieurs briques complémentaires :
 - [`ext_tools/maxsat_solver.py`](../../SymbolicAI/ext_tools/maxsat_solver.py) : optimisation MaxSAT via RC2 ;
 - [`Z3-13-UnsatCores-Python`](../../SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb) : explications par cœurs UNSAT ;
 - [`Z3-Python-14-BitVectors-Overflow`](../../SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb) : sémantique bit-vector et arithmétique modulaire ;
-- [`14_Optimize_MaxSAT`](../../SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb) : optimisation pondérée en SMT/MaxSAT.
+- [`Linq2Z3-14-Optimize-MaxSAT-CSharp`](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) : optimisation pondérée en SMT/MaxSAT.
 
 Le projet F2 n'établit pas expérimentalement que SAT domine SMT ou CP. SAT est naturel ici parce que la DDT est une relation booléenne finie et que les solveurs CDCL exploitent une CNF compacte. SMT serait pertinent pour garder des bit-vectors plus déclaratifs ; CP/PB pour exposer directement des sommes pondérées. Le choix dépend de la représentation, du niveau d'explication attendu et du certificat recherché.
 
@@ -26613,7 +26613,7 @@ L'étiquette historique `kissat-seq` mêle deux effets : Kissat **et** une borne
 
 Le geste transmis par Théodore Deguest est une chaîne complète de modélisation : partir d'une propriété cryptographique, construire la DDT, compresser sa relation en CNF, puis convertir l'optimisation en questions SAT falsifiables. La reproduction fraîche établit les minima R=1…6 et la frontière R=10 ; elle conserve aussi les limites d'attribution : le seuil R=15 est rapporté, les transitions DDT=4 sont les plus légères, et le résultat calculé concerne le **meilleur trail**, pas la somme d'un cluster.
 
-Le prolongement naturel serait de reproduire le seuil R=15 dans un run borné séparé, d'exporter des certificats DRAT/RUP, ou de formaliser la correction de l'encodage S-box dans un assistant de preuve. Ce seraient de nouvelles contributions CoursIA — pas des propriétés à attribuer rétrospectivement au projet étudiant.",,,,,,,,9b24a7b33ea70c07,,,,,,,,,,,,,,,
+Le prolongement naturel serait de reproduire le seuil R=15 dans un run borné séparé, d'exporter des certificats DRAT/RUP, ou de formaliser la correction de l'encodage S-box dans un assistant de preuve. Ce seraient de nouvelles contributions CoursIA — pas des propriétés à attribuer rétrospectivement au projet étudiant.",,,,,,,,5ce3971ecd89bd72,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb,36dc407f,markdown,fr,fab37696e98bbee2,"# App-24 — Sparse index tracking
 ## Une recherche, deux lectures : du modèle vérifiable à l'épreuve QuantConnect
 
@@ -66139,7 +66139,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptan
 var etapesProtocole = new List<string>();
 Console.WriteLine(""Exercice a completer"");",,,,,,,,54df61f674e3d45a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,da6a98b2,markdown,fr,94ce3f206abd4774,"**Point de contrôle.** Additionner les probabilités de plusieurs trails compatibles demande une énumération ou un comptage pondéré : le minimum trouvé ici ne suffit pas. De même, un résultat UNSAT sans certificat vérifiable reste une certification par exécution du solveur, non une preuve indépendante — et le contrôle C# du témoin, qui ne s'exerce que sur un modèle satisfaisant, ne change rien à cette limite.",,,,,,,,94ce3f206abd4774,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,c74005a0,markdown,fr,9b36e5b9224be57e,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,c74005a0,markdown,fr,737533d58eec71b9,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
 
 CoursIA possède déjà plusieurs briques complémentaires :
 
@@ -66147,11 +66147,11 @@ CoursIA possède déjà plusieurs briques complémentaires :
 - [`ext_tools/maxsat_solver.py`](../../SymbolicAI/ext_tools/maxsat_solver.py) : optimisation MaxSAT via RC2 ;
 - [`Z3-13-UnsatCores-CSharp`](../../SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb) : explications par cœurs UNSAT, avec le solveur SMT chargé en .NET natif ;
 - [`Z3-14-BitVectors-Overflow-Python`](../../SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb) : sémantique bit-vector et arithmétique modulaire ;
-- [`14_Optimize_MaxSAT`](../../SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb) : optimisation pondérée en SMT/MaxSAT.
+- [`Linq2Z3-14-Optimize-MaxSAT-CSharp`](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) : optimisation pondérée en SMT/MaxSAT.
 
 Le projet F2 n'établit pas expérimentalement que SAT domine SMT ou CP, et ce carnet ne l'établit pas davantage : sa comparaison porte sur une formulation de CP-SAT, un budget et une machine. SAT est naturel ici parce que la DDT est une relation booléenne finie et que les solveurs CDCL exploitent une CNF compacte. SMT serait pertinent pour garder des bit-vectors plus déclaratifs ; CP/PB pour exposer directement des sommes pondérées. Le choix dépend de la représentation, du niveau d'explication attendu et du certificat recherché.
 
-Côté .NET, le même choix se traduit par une règle simple : Z3 et OR-Tools ont des liaisons .NET natives et se chargent telles quelles ; python-sat se consomme depuis Python, donc le carnet l'atteint par Python.NET. Le pont ne transporte que des listes d'entiers en JSON — les clauses dans un sens, le verdict et le témoin dans l'autre — et le contrôle du témoin reste en C#.",,,,,,,,9b36e5b9224be57e,,,,,,,,,,,,,,,
+Côté .NET, le même choix se traduit par une règle simple : Z3 et OR-Tools ont des liaisons .NET natives et se chargent telles quelles ; python-sat se consomme depuis Python, donc le carnet l'atteint par Python.NET. Le pont ne transporte que des listes d'entiers en JSON — les clauses dans un sens, le verdict et le témoin dans l'autre — et le contrôle du témoin reste en C#.",,,,,,,,737533d58eec71b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,9c96c600,markdown,fr,cbe9399884a1e4f1,"## 9. Limites honnêtes
 
 | Résultat | Ce qu'il établit | Ce qu'il n'établit pas |
