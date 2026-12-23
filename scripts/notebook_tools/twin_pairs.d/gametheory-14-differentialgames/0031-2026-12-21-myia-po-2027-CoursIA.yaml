@@ -1,0 +1,20 @@
+date: '2026-12-21'
+by: myia-po-2027:CoursIA
+python_sha: 5ae12c1363017992491291742db995ebc432155c
+csharp_sha: 1a592abb1da092eb102e5f6ea008802a503817f2
+content_python_sha: d3a895579c3c937215523764ed968713eb290dc691ab15f4d7bedd72e6134969
+content_csharp_sha: 86d2c0eeddc545863e6e9a30b7b5a3e91ac2430a5377265c52cedfade88ddb47
+rust_sha: e29dc96bce4111db67145339de5801348aac47f1
+content_rust_sha: e8aed46d0145af83d6c7d044c8912a5f7aa8870178c9ad8f4a41ceef8ddb6b7a
+reason: 'Reparation des 4 constats du test externe 2026-12-20 (commentaire 7892825676,
+  #33074) sur les deux jumeaux Python et Rust : t90 non atteint a delta=0.50 (None
+  / Option<f64> au lieu de la sentinelle T=10.0, trait vertical au lieu d''un point,
+  diagnostic identique des deux cotes) ; mesure des retours sous 0.3 apres une sortie
+  (Python 12/12 sorties, 11/12 hors a t=6000, 8/12 retours ; Rust 12/12, 12/12, 12/12)
+  ; md 29 Rust corrige (4 selles sur 64 Nash valides = 6,25 %) ; pas 1/L par rayon
+  de Gershgorin exact (114.93 > lambda_max 105.79 a delta=0.15), sorties delta=0.15
+  inchangees. Les deux carnets re-executes : Python kernel python3 19/19 cellules,
+  0 erreur, 3079,9 s ; Rust kernel rust-wsl 19/19, 0 erreur, 38,26 s. Registre rust_conformance.d
+  : 1 conforme, 0 divergence. Relus : Python (cellules 3, 21, 32, 34 et md 22, 33,
+  35), Rust (cellules 21, 32, 34 et md 22, 29, 33, 35), C# inchange.'
+audit_kind: manual
