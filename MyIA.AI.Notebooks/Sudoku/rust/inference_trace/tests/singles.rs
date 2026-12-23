@@ -4,6 +4,130 @@ fn empty() -> State {
     State::parse(&"0".repeat(81)).expect("grille vide valide")
 }
 
+fn keep_value(state: &mut State, value: u8, positions: &[(usize, usize)]) {
+    for r in 0..9 {
+        for c in 0..9 {
+            if !positions.contains(&(r, c)) {
+                state.candidates[r][c] &= !(1 << value);
+            }
+        }
+    }
+}
+
+#[test]
+fn finned_x_wing_elimine_dans_le_bloc_de_l_aileron() {
+    let mut state = empty();
+    keep_value(
+        &mut state,
+        7,
+        &[(0, 0), (0, 1), (0, 2), (4, 0), (4, 1), (1, 0), (2, 1)],
+    );
+    let step = state.finned_x_wing().expect("motif attendu");
+    assert_eq!(step.rule, "finned_x_wing");
+    assert_eq!(step.eliminations, vec![(1, 0, 7), (2, 1, 7)]);
+    assert_ne!(state.candidates[0][2] & (1 << 7), 0);
+}
+
+#[test]
+fn finned_x_wing_explore_les_bases_colonnes() {
+    let mut state = empty();
+    keep_value(
+        &mut state,
+        6,
+        &[
+            (0, 0),
+            (1, 0),
+            (2, 0),
+            (0, 4),
+            (1, 4),
+            (0, 1),
+            (0, 2),
+            (1, 1),
+            (1, 2),
+        ],
+    );
+    let step = state.finned_x_wing().expect("motif attendu");
+    assert!(step.premises.contains("colonnes"));
+    assert!(!step.eliminations.is_empty());
+    assert!(step
+        .eliminations
+        .iter()
+        .all(|&(r, c, v)| r / 3 == 0 && c / 3 == 0 && v == 6));
+    assert_ne!(state.candidates[2][0] & (1 << 6), 0);
+}
+
+#[test]
+fn finned_swordfish_elimine_dans_le_bloc_de_l_aileron() {
+    let mut state = empty();
+    keep_value(
+        &mut state,
+        5,
+        &[
+            (0, 1),
+            (0, 2),
+            (0, 3),
+            (0, 4),
+            (4, 1),
+            (4, 2),
+            (4, 3),
+            (8, 1),
+            (8, 2),
+            (8, 3),
+            (1, 3),
+            (2, 3),
+        ],
+    );
+    let step = state.finned_swordfish().expect("motif attendu");
+    assert_eq!(step.eliminations, vec![(1, 3, 5), (2, 3, 5)]);
+    assert_ne!(state.candidates[0][4] & (1 << 5), 0);
+}
+
+#[test]
+fn poissons_a_ailerons_ne_jouent_pas_un_poisson_ordinaire() {
+    let mut xwing = empty();
+    keep_value(&mut xwing, 3, &[(0, 1), (0, 4), (5, 1), (5, 4), (2, 1)]);
+    let before = xwing.clone();
+    assert_eq!(xwing.finned_x_wing(), None);
+    assert_eq!(xwing, before);
+    assert!(xwing.x_wing().is_some());
+
+    let mut swordfish = empty();
+    keep_value(
+        &mut swordfish,
+        5,
+        &[
+            (0, 1),
+            (0, 2),
+            (0, 3),
+            (4, 1),
+            (4, 2),
+            (4, 3),
+            (8, 1),
+            (8, 2),
+            (8, 3),
+            (1, 3),
+            (2, 3),
+        ],
+    );
+    let before = swordfish.clone();
+    assert_eq!(swordfish.finned_swordfish(), None);
+    assert_eq!(swordfish, before);
+    assert!(swordfish.swordfish().is_some());
+}
+
+#[test]
+fn finned_x_wing_refuse_aileron_sans_cible_dans_son_bloc() {
+    let mut state = empty();
+    keep_value(
+        &mut state,
+        5,
+        &[(0, 0), (0, 1), (0, 6), (4, 0), (4, 1), (1, 0)],
+    );
+    let before = state.clone();
+    assert_eq!(state.finned_x_wing(), None);
+    assert_eq!(state, before);
+}
+
 #[test]
 fn naked_single_place_et_elimine_chez_les_pairs() {
     let mut state = empty();

@@ -506,6 +506,133 @@ impl State {
         None
     }
 
+    /// Recherche un X-Wing à ailerons, par lignes puis par colonnes.
+    pub fn finned_x_wing(&mut self) -> Option<Step> {
+        self.finned_fish(2, "finned_x_wing")
+    }
+
+    /// Recherche un Swordfish à ailerons, par lignes puis par colonnes.
+    pub fn finned_swordfish(&mut self) -> Option<Step> {
+        self.finned_fish(3, "finned_swordfish")
+    }
+
+    fn finned_fish(&mut self, n: usize, rule: &'static str) -> Option<Step> {
+        // L'ordre lexicographique reproduit itertools.combinations du Python.
+        fn combinations(items: &[usize], n: usize) -> Vec<Vec<usize>> {
+            fn visit(
+                items: &[usize],
+                n: usize,
+                start: usize,
+                current: &mut Vec<usize>,
+                out: &mut Vec<Vec<usize>>,
+            ) {
+                if current.len() == n {
+                    out.push(current.clone());
+                    return;
+                }
+                for i in start..items.len() {
+                    current.push(items[i]);
+                    visit(items, n, i + 1, current, out);
+                    current.pop();
+                }
+            }
+            let mut out = Vec::new();
+            visit(items, n, 0, &mut Vec::new(), &mut out);
+            out
+        }
+        for rows in [true, false] {
+            for value in 1..=9 {
+                let bit = 1 << value;
+                let bases: Vec<usize> = (0..9)
+                    .filter(|&base| {
+                        let count = (0..9)
+                            .filter(|&cover| {
+                                let (r, c) = if rows { (base, cover) } else { (cover, base) };
+                                self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0
+                            })
+                            .count();
+                        (2..=n + 3).contains(&count)
+                    })
+                    .collect();
+                for selected in combinations(&bases, n) {
+                    let mut positions = Vec::new();
+                    for &base in &selected {
+                        for cover in 0..9 {
+                            let (r, c) = if rows { (base, cover) } else { (cover, base) };
+                            if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0 {
+                                positions.push((r, c));
+                            }
+                        }
+                    }
+                    for br in 0..3 {
+                        for bc in 0..3 {
+                            let mut needed = 0u16;
+                            let mut in_box = 0u16;
+                            let mut box_positions = Vec::new();
+                            for &(r, c) in &positions {
+                                let cover = if rows { c } else { r };
+                                if (r / 3, c / 3) == (br, bc) {
+                                    in_box |= 1 << cover;
+                                    box_positions.push((r, c));
+                                } else {
+                                    needed |= 1 << cover;
+                                }
+                            }
+                            let count = needed.count_ones() as usize;
+                            if box_positions.is_empty() || count > n {
+                                continue;
+                            }
+                            let pool: Vec<usize> = (0..9)
+                                .filter(|&k| in_box & !needed & (1 << k) != 0)
+                                .collect();
+                            for extra in combinations(&pool, n - count) {
+                                let covers = extra.iter().fold(needed, |mask, &k| mask | (1 << k));
+                                let fins = box_positions
+                                    .iter()
+                                    .filter(|&&(r, c)| {
+                                        let cover = if rows { c } else { r };
+                                        covers & (1 << cover) == 0
+                                    })
+                                    .count();
+                                if !(1..=3).contains(&fins) {
+                                    continue;
+                                }
+                                let mut eliminations = Vec::new();
+                                for cover in 0..9 {
+                                    if covers & (1 << cover) == 0 {
+                                        continue;
+                                    }
+                                    for other in 0..9 {
+                                        let (r, c) =
+                                            if rows { (other, cover) } else { (cover, other) };
+                                        if (r / 3, c / 3) != (br, bc) || positions.contains(&(r, c))
+                                        {
+                                            continue;
+                                        }
+                                        if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0
+                                        {
+                                            self.candidates[r][c] &= !bit;
+                                            eliminations.push((r, c, value));
+                                        }
+                                    }
+                                }
+                                if !eliminations.is_empty() {
+                                    return Some(Step {
+                                        index: 0, rule,
+                                        premises: format!("valeur {value}, bases {} {selected:?}, couverture {covers:#x}, bloc ({br},{bc})", if rows { "lignes" } else { "colonnes" }),
+                                        placements: Vec::new(), eliminations,
+                                        grid_after: self.grid.iter().flatten().map(|v| char::from(b'0' + *v)).collect(),
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+
     /// Élimine une valeur alignée dans un bloc du reste de sa ligne ou colonne.
     pub fn pointing_pair(&mut self) -> Option<Step> {
         for br in 0..3 {
