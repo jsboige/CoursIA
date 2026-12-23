@@ -105,6 +105,7 @@ from fast_lane_registry import TRANCHE58  # noqa: E402
 # #27676, #27132).
 from fast_lane_registry import TRANCHE59  # noqa: E402
 from fast_lane_registry import TRANCHE61  # noqa: E402  # #25510, meme motif
+from fast_lane_registry import TRANCHE63  # noqa: E402  # #22209, meme motif
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -1095,6 +1096,10 @@ def main(argv: list[str] | None = None) -> int:
               # #25510 : tranche 61 (absorption de la fournee des workflows
               # unitaires restants) -- ligne isolee, meme motif.
               + TRANCHE61
+              # #22209 : tranche 63 (deux charges autonomes absorbees : le
+              # detecteur du census Pyodide et la parite des hooks) -- ligne
+              # isolee, meme motif.
+              + TRANCHE63
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14

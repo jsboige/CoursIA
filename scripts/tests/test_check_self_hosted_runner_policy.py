@@ -2000,6 +2000,28 @@ MAIN_HYBRID_SANS_REPLI = (
     " && fromJSON('[\"self-hosted\",\"coursia-main\",\"coursia-linux\"]')"
     " || 'ubuntu-latest' }}"
 )
+#: Garde enumeree des lots (#25510) : `workflow_dispatch` sur `lot/*`.
+LOT_GUARD = (
+    "github.event_name == 'workflow_dispatch' "
+    "&& startsWith(github.ref, 'refs/heads/lot/')"
+)
+#: Chaine du job CPU : slot reserve sur push, slot reserve sur lot, famille
+#: lourde si l'operateur l'active, repli sur le pool PR.
+MAIN_CHAINE_LOT_AUDITEE = (
+    "${{ (github.event_name == 'push')"
+    " && fromJSON('[\"self-hosted\",\"coursia-main\",\"coursia-linux\"]')"
+    " || (" + LOT_GUARD + ")"
+    " && fromJSON('[\"self-hosted\",\"coursia-main\",\"coursia-linux\"]')"
+    " || (github.event.pull_request.head.repo.full_name == github.repository"
+    " && vars.CI_HEAVY_PERSISTENT == 'true')"
+    " && fromJSON('[\"self-hosted\",\"coursia-persistent\",\"coursia-linux\"]')"
+    " || fromJSON('[\"self-hosted\",\"coursia-ephemeral\",\"coursia-linux\"]') }}"
+)
+DECLENCHEURS_REELS = (
+    "  push:\n    branches: [main]\n"
+    "  workflow_dispatch:\n"
+    "  pull_request:\n    branches: [main]"
+)
 #: La garde meme-depot du job, telle que `scripts-tests.yml` la porte.
 GARDE_MEME_DEPOT = (
     "(github.event.pull_request.head.repo.full_name == null"
@@ -2187,3 +2209,57 @@ def test_le_slot_reserve_exige_un_workflow_allowliste(tmp_path):
         """)
     result = policy.scan_workflows(tmp_path)
     assert codes(result) == {"WORKFLOW_NOT_ALLOWED"}
+
+
+def test_la_garde_des_lots_est_admise_dans_la_chaine(tmp_path):
+    """CONTROLE POSITIF : la jambe `workflow_dispatch` sur `lot/*` est admise
+    pour le jeu reserve, avec le repli enumere vers le pool PR."""
+    _ecrire_forme_main(
+        tmp_path, MAIN_CHAINE_LOT_AUDITEE, DECLENCHEURS_REELS,
+        GARDE_MEME_DEPOT,
+    )
+    result = policy.scan_workflows(tmp_path)
+    assert result.broken == []
+    assert result.violations == []
+    assert result.self_hosted_jobs == 1
+
+
+def test_la_garde_des_lots_sans_le_filtre_lot_est_refusee(tmp_path):
+    """CONTROLE NEGATIF : la meme expression sans le filtre `lot/` reste hors
+    audit -- l'admission est un litteral exact, pas un motif."""
+    sans_filtre = (
+        "github.event_name == 'workflow_dispatch' "
+        "&& startsWith(github.ref, 'refs/heads/')"
+    )
+    expression = MAIN_CHAINE_LOT_AUDITEE.replace(LOT_GUARD, sans_filtre)
+    _ecrire_forme_main(
+        tmp_path, expression, DECLENCHEURS_REELS, GARDE_MEME_DEPOT,
+    )
+    result = policy.scan_workflows(tmp_path)
+    assert codes(result) == {"MAIN_LABEL_SET_UNAUDITED"}
+
+
+def test_un_workflow_dispatch_nu_est_refuse(tmp_path):
+    """CONTROLE NEGATIF : `workflow_dispatch` seul n'est pas une garde admise."""
+    expression = MAIN_CHAINE_LOT_AUDITEE.replace(
+        LOT_GUARD, "github.event_name == 'workflow_dispatch'")
+    _ecrire_forme_main(
+        tmp_path, expression, DECLENCHEURS_REELS, GARDE_MEME_DEPOT,
+    )
+    result = policy.scan_workflows(tmp_path)
+    assert codes(result) == {"MAIN_LABEL_SET_UNAUDITED"}
+
+
+def test_le_workflow_reel_scripts_tests_passe_l_organe(tmp_path):
+    """Le workflow reel du depot passe l'organe avec la garde des lots dans
+    son `runs-on`."""
+    source = (
+        Path(__file__).resolve().parents[2] / ".github" / "workflows"
+        / "scripts-tests.yml"
+    )
+    (tmp_path / "scripts-tests.yml").write_text(
+        source.read_text(encoding="utf-8"), encoding="utf-8")
+    result = policy.scan_workflows(tmp_path)
+    assert result.broken == []
+    assert result.violations == []
+    assert result.self_hosted_jobs >= 1

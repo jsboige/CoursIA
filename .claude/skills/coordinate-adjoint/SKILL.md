@@ -74,7 +74,7 @@ Un outil du poste qui tombe (organe de dossier muet, `gh` saturé, transport Roo
 
 ## Ledger de dette — journalisation des observations (mandat ai-01 2026-09-18)
 
-Relire `scripts/coordination/debt_ledger.py` et `scripts/coordination/README.md` sur `main` AVANT tout append, le schéma vit dans le code ([détail](../../../docs/reference/coordinate-adjoint-detail.md#slim-29600-adj-ledger)).
+Relire `scripts/coordination/ledger/debt_ledger.py` et `scripts/coordination/README.md` sur `main` AVANT tout append, le schéma vit dans le code ([détail](../../../docs/reference/coordinate-adjoint-detail.md#slim-29600-adj-ledger)).
 
 - **Portée** : `issue-debt` porte les **issues**, jamais les PRs (un `[ADJOINT PREFLIGHT]` ou `[ADJOINT VERIFIED]` reste dans son dossier exact-head, sans `[OBS]`, #17956 point 6). Un `[ADJOINT CLOSE]` sur une issue se journalise par le CLI.
 - **Ledgers déclarés** : lire `LEDGERS` au code ; `issue-debt` (une ligne par `owner/repo#N`) et `gpu-reservation` (une ligne par `<machine>#gpu<n>`, #16737). Pas de `pr-actions`.
@@ -88,10 +88,10 @@ Relire `scripts/coordination/debt_ledger.py` et `scripts/coordination/README.md`
 
 ```bash
 # Créer l'arbre local (jamais sous $ROOSYNC_SHARED_PATH ni dans le repo) :
-python scripts/coordination/debt_ledger.py init --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers --apply
+python scripts/coordination/ledger/debt_ledger.py init --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers --apply
 
 # Préparer l'enveloppe (dry-run par défaut) :
-python scripts/coordination/debt_ledger.py append --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt \
   --entity 'jsboige/CoursIA#<N>' --actor myia-po-2025:CoursIA-2 \
   --observed-at 2026-09-18T12:00:00Z --confidence high \
   --evidence 'gh issue view N --json state,body' \
@@ -100,7 +100,7 @@ python scripts/coordination/debt_ledger.py append --ledger issue-debt \
 # Spool local facultatif : --out-dir <LOCALAPPDATA>\CoursIA\debt-ledgers\issue-debt\spool
 
 # Réduire (consomme le journal exporté en local) :
-python scripts/coordination/debt_ledger.py reduce --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt \
   --events <journal-export.json> --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers
 ```
 

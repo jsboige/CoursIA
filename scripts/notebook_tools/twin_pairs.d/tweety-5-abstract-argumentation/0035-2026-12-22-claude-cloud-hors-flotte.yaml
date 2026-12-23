@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 2a94f3a80911a40ce24edafc5842c6536a3e343f
+csharp_sha: 46beb6dc3dd069ecec24b752923080edd5273b6a
+content_python_sha: 220e940418e65fb1a26db97ea5ba34b7b982ce7f20c0e7ee1bb360467cc1fa6f
+content_csharp_sha: 2ee66f7d9175559304091a1f00ceb3f7d37ae186da859fcaefdc071a4d976d9d
+reason: Le carnet Python appelle désormais tweety_init et s'arrête avec la commande
+  d'installation quand les JAR manquent ; carnet C# inchangé, même moteur TweetyProject.
+  Le générateur de graphes aléatoires reçoit une graine et la prose est recalée sur
+  les nouvelles sorties ; sémantiques et exemples de Dung inchangés.
+audit_kind: manual
