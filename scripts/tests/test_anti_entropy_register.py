@@ -1941,8 +1941,13 @@ def test_padding_meme_revision_sur_deux_worktrees(tmp_path, monkeypatch):
     outils = pathlib.Path("scripts/notebook_tools")
     (principal / outils).mkdir(parents=True)
     for fichier in ("inventory_notebook_names.py", "inventory_names_classify.py",
-                    "inventory_names_strict.py", "naming_canon.py", "check_kernel_suffix_canon.py"):
+                    "inventory_names_strict.py", "check_kernel_suffix_canon.py"):
         shutil.copyfile(aer.RACINE / outils / fichier, principal / outils / fichier)
+    # Depuis la fournee 2 de #32982, le canon vit dans `nommage/` :
+    # `inventory_names_strict.py` l'importe via `scripts.notebook_tools.nommage`.
+    (principal / outils / "nommage").mkdir()
+    shutil.copyfile(aer.RACINE / outils / "nommage" / "naming_canon.py",
+                    principal / outils / "nommage" / "naming_canon.py")
     # `inventory_names_strict.py` lit la liste des langues dans ce module.
     perimetre = pathlib.Path("scripts/translation/check_perimeter.py")
     (principal / perimetre).parent.mkdir()

@@ -99,6 +99,22 @@ if __package__:
             is_empty_envelope,
             variant_steps,
         )
+else:  # invocation en script (`python scripts/notebook_tools/environnement/strip_probe_banner.py`, hook pre-commit)
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from probe_banner_detect import (
+        BANNER_SIGNATURES,
+        DISCOVERY_VARIANT_SIGNATURES,
+        VARIANTS,
+        _drop_empty_envelopes,
+        _find_text_html_list_bounds,
+        _is_single_div_block,
+        _json_array_bodies,
+        _json_top_level_spans,
+        has_banner,
+        has_discovery_variant,
+        is_empty_envelope,
+        variant_steps,
+    )
 
 
 def count_banner_lines(nb_path):

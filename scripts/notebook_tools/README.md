@@ -19,7 +19,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Versions de bibliothèques** | `notebook_lib_versions.py`, `lib_version_manifest.json` | Recense les littéraux de version des cellules de code (`#r "nuget: X, v"`, `pip install x==v`, URL de build Tweety) et classe chaque site contre les canoniques du manifeste (#23073) |
 | **Manifeste des dépendances** | `dependency_manifest.py`, `dependency_manifest_policy.json` | Table des dépendances par famille de noyau (verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé) — Epic #27543 pli 1 (#27544) |
 | **QC quantbooks** | `qc_quantbook_execute.py`, `qc_classify.py`, `execute_qcpy_docker.py`, `fix_qc_notebooks.py` | Subset QuantConnect (QuantBook non-executable via MCP) |
-| **Anti-banner / hygiene** | `strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
+| **Anti-banner / hygiene** | `environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
 | **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
 | **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py`, `check_exercise_numbering.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics + **G7 de la grille d'audit pedagogique (#31402) : continuite de la numerotation des exercices lue au niveau du LECTEUR (trou, doublon, suite qui ne repart pas a 1), exemple guide avant l'exercice, contradiction stub/en-tete** |
 | **Extraction & parsing** | `notebook_tools.py`, `notebook_helpers.py`, `notebook_lint.py`, `extract_notebook_skeleton.py`, `count_exercises.py`, `count_notebooks_by_series.py`, `expand_catalog_markers.py`, `golden_set.yml`, `golden_set.lock.txt` | CLI multi-famille + helpers parsing + golden set |
@@ -722,7 +722,7 @@ progressive pedagogique.
 
 ## Anti-banner / hygiene (Stop & Repair, secrets-hygiene §6)
 
-### `strip_probe_banner.py` (#6309, #6312)
+### `environnement/strip_probe_banner.py` (#6309, #6312)
 
 Le banner `probeAddresses` du kernel .NET Interactive est injecte dans
 le PREMIER output `text/html` d'un notebook et embed les **interfaces
@@ -742,7 +742,7 @@ blob SHA : rebaselinez la parite (`check_twin_parity.py --update`) **apres**
 le strip, jamais avant -- sinon le strip invalide l'attestation et le gate
 sort DRIFT-INTRO (#8957).
 
-### `strip_machine_paths.py`, `scrub_papermill_paths.py`
+### `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`
 
 Normalisent les chemins absolus machine dans les outputs :
 `metadata.papermill.input/output_path` au `basename` (autorise par
