@@ -214,8 +214,15 @@ def etag_applicable(args: list[str]) -> str | None:
     return path
 
 
-def conditional_get(path: str, timeout: float = TIMEOUT_S) -> tuple[object, bool]:
+def conditional_get(path: str, timeout: float = TIMEOUT_S,
+                   env: dict | None = None) -> tuple[object, bool]:
     """GET conditionnel d'un chemin REST ; rend (corps JSON, servi_par_304).
+
+    `env` est l'environnement du sous-processus : `None` herite de
+    l'environnement du processus (comportement d'origine). Un appelant qui
+    veut facturer sa lecture a un seau PARTICULIER passe
+    `gh_identity.read_env()` : la revalidation conditionnelle consomme alors
+    le seau de l'App de la lane et non le seau partage (#17437).
 
     Echecs (memes surfaces que l'appel non conditionnel) :
     - rc non nul SANS 304 : `subprocess.CalledProcessError` ;
@@ -237,7 +244,7 @@ def conditional_get(path: str, timeout: float = TIMEOUT_S) -> tuple[object, bool
     cmd.append(path)
     completed = subprocess.run(
         cmd, capture_output=True, text=True, encoding="utf-8",
-        errors="replace", check=False, timeout=timeout,
+        errors="replace", check=False, timeout=timeout, env=env,
     )
 
     # Statut lu AVANT le rc : `gh api -i` sort en rc=1 sur un 304 (mesure
