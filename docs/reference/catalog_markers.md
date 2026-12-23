@@ -1,8 +1,8 @@
 # Catalog Markers - README Auto-Update System
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-22
 
-Source-of-truth counts driven by `COURSE_CATALOG.generated.json`. Markers in README files are expanded by `scripts/notebook_tools/expand_catalog_markers.py` and verified by CI on PRs that touch notebooks, series READMEs, or the catalog — the `catalog-drift.yml` workflow is filtered by `paths:`, so it does not run on every PR.
+Source-of-truth counts driven by `COURSE_CATALOG.generated.json`. Markers in README files are expanded by `scripts/notebook_tools/expand_catalog_markers.py` and rewritten every night by `catalog-cron.yml`. The `catalog-drift.yml` workflow is filtered by `paths:`: on a PR it only runs when the tooling, the committed catalog or the root notebook README changes.
 
 ## Overview
 
@@ -91,16 +91,22 @@ The script is idempotent: running it twice produces identical output. It reads t
 
 ## CI Integration
 
-The `catalog-drift.yml` workflow runs on PRs that touch notebooks or the catalog:
+The `catalog-drift.yml` workflow runs on PRs that touch the tooling, the committed
+catalog or the root notebook README:
 
 ```yaml
 on:
   pull_request:
     paths:
-      - 'MyIA.AI.Notebooks/**/*.ipynb'
-      - 'MyIA.AI.Notebooks/**/README.md'
+      - 'MyIA.AI.Notebooks/README.md'
+      - 'scripts/notebook_tools/generate_catalog.py'
+      - 'scripts/notebook_tools/expand_catalog_markers.py'
       - 'COURSE_CATALOG.generated.json'
 ```
+
+Une PR de carnet ou de README de série ne le déclenche plus depuis la tranche 61 de
+#25510 : elle n'a aucun geste à faire (la régénération à la main est interdite, #2632),
+et `catalog-cron.yml` répare la dérive chaque nuit.
 
 Le job régénère le catalogue et les marqueurs **sur le runner** (rien n'est réécrit sur
 la branche), puis compare le résultat aux fichiers commités par un unique test

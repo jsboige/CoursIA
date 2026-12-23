@@ -14,6 +14,14 @@ API OpenAI-compatible pour la synthese vocale, basee sur le modele Kokoro v0.19.
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier
+(`outputs` ne sert qu'au compose hybride) :
+
+```bash
+mkdir -p models outputs && sudo chown 1000:1000 models outputs
+```
+
 ```bash
 # Build et lancement
 docker compose up -d --build

@@ -195,14 +195,14 @@ class TestDetectKernelNameExecutor:
             "nbformat": 4, "nbformat_minor": 5,
             "metadata": {
                 "kernelspec": {
-                    "display_name": "Rust",
-                    "language": "rust",
-                    "name": "rust",
+                    "display_name": "Julia",
+                    "language": "julia",
+                    "name": "julia-1.9",
                 }
             },
-            "cells": [_code_cell("fn main() {}")],
+            "cells": [_code_cell("x = 1")],
         }
-        p = tmp_path / "rust.ipynb"
+        p = tmp_path / "julia.ipynb"
         p.write_text(json.dumps(nb), encoding="utf-8")
 
         with patch("notebook_tools.HELPERS_AVAILABLE", False):

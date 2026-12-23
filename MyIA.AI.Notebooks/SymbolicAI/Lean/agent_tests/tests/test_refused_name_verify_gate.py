@@ -689,8 +689,13 @@ def test_a_refused_decomposition_is_not_taken_for_progress(
     assert "Decomposition" not in msg.error
 
 
-def test_three_refusals_without_a_director_hand_the_session_back(
+def test_three_refusals_without_a_director_ask_the_coordinator_first(
         tmp_path, monkeypatch):
+    """#30707 : sur une suite d'echecs de build, ce seuil (3) precede F1 (5),
+    et les deux compteurs montent de pair sur le meme echec. Sans Director, la
+    session rendait la main SANS que le plan d'attaque (quatre etapes, prises
+    au demarrage) ait jamais ete revise. Elle demande une revision au
+    Coordinateur -- une fois par episode -- puis rend la main."""
     import prover.lean_utils as lu
 
     monkeypatch.setattr(lu, "verify_sorry_replacement", _Verifier())
@@ -705,9 +710,18 @@ def test_three_refusals_without_a_director_hand_the_session_back(
     assert msg.next_agent == "critic"
 
     ctx = _run_handle(executor, msg)
-    assert "[P1 no-progress] 3 consecutive iterations" in msg.error
-    assert msg.next_agent == "critic"  # untouched: the session ends here
+    assert "[P1 no-progress -> Coordinator] 3 consecutive" in msg.error
+    assert msg.next_agent == "coordinator"
     assert executor._consecutive_noprogress == 0
+    ctx.send_message.assert_awaited_once()
+    ctx.yield_output.assert_not_awaited()
+
+    # Episode suivant : la main est rendue quand le plan a deja ete revise.
+    for _ in range(2):
+        _run_handle(executor, msg)
+        assert msg.next_agent == "critic"
+    ctx = _run_handle(executor, msg)
+    assert "[P1 no-progress] 3 consecutive iterations" in msg.error
     ctx.yield_output.assert_awaited_once()
     ctx.send_message.assert_not_awaited()
 
@@ -731,8 +745,9 @@ def test_three_refusals_with_a_director_route_to_it(tmp_path, monkeypatch):
 
 
 def test_every_rejected_verification_is_in_the_trace(tmp_path, monkeypatch):
-    """The trace of pass 34 ends on ``p1_noprogress_yield`` with
-    ``consecutive_noprogress=0`` and no third ``verify`` entry."""
+    """The trace of pass 34 ended on ``p1_noprogress_yield``. Since #30707
+    the third rejection is handed to the Coordinator (a plan revision) and
+    the hand-back happens on the next stall."""
     import prover.lean_utils as lu
 
     monkeypatch.setattr(lu, "verify_sorry_replacement", _Verifier())
@@ -740,16 +755,20 @@ def test_every_rejected_verification_is_in_the_trace(tmp_path, monkeypatch):
     executor = _verify_executor(tmp_path, ProofState(theorem_statement="t"),
                                  trace=trace)
 
-    for tactic in ATTEMPTS:
+    for tactic in ATTEMPTS + ATTEMPTS + (ATTEMPTS[0],):
         msg = ProofMessage(content="x", tactic=tactic, sorry_count=1)
         ctx = _run_handle(executor, msg)
 
     verify = trace.of_role("verify")
-    assert len(verify) == 3
+    assert len(verify) == 7
     assert [entry["tool_name"] for entry in verify] == [
-        "verify_sorry_replacement"] * 3
+        "verify_sorry_replacement"] * 7
     assert verify[2]["tool_result"] == (
+        "success=False, error_type=unsolved_goals")
+    assert verify[6]["tool_result"] == (
         "success=False, error_type=unsolved_goals, yielded=True")
+    assert len(trace.of_role("p1_noprogress_coordinator")) == 1
+    assert trace.of_role("f1_escalation_coordinator") == []
     assert trace.of_role("p1_noprogress_yield")[0]["content"] == (
         "consecutive_noprogress=3, no Director available, yielding")
     assert "[P1 no-progress] 3 consecutive iterations" in msg.error

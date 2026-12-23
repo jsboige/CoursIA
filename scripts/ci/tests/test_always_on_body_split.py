@@ -101,6 +101,14 @@ def test_content_workflow_never_fires_on_body_edits():
     assert "edited" not in _trigger_types(_load(CONTENT_WF))
 
 
+def test_content_workflow_fires_when_a_draft_is_marked_ready():
+    """Une PR brouillon ouverte sur une autre branche puis recalee sur `main`
+    n'emet, vers `main`, ni `opened` ni `synchronize` : seul son passage a
+    « prete » peut lancer les gardes de contenu sur sa tete (#25510)."""
+    assert {"opened", "synchronize", "reopened", "ready_for_review"} <= set(
+        _trigger_types(_load(CONTENT_WF)))
+
+
 def test_body_workflow_fires_on_body_edits():
     """Les organes de body doivent repasser apres une edition, sinon on a
     simplement cesse de garder le corps (le defaut inverse)."""

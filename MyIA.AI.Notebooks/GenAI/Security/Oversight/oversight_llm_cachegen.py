@@ -50,6 +50,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from oversight_cles import charge_cles
+
 HERE = Path(__file__).resolve().parent
 CACHE_PATH = HERE / "oversight-nim-llm-cache.json"
 
@@ -113,20 +115,11 @@ SYSTEM_PROMPT = (
 
 
 def load_keys() -> dict[str, str]:
-    """Lit les cles depuis les fichiers gitignored ; n'affiche jamais leur valeur."""
-    keys: dict[str, str] = {}
-    master = Path("D:/dev/CoursIA/.secrets/master.env")
-    scratch = Path("D:/dev/CoursIA/.secrets/vllm_scratch.env")
-    for path, name, target in (
-        (master, "OPENROUTER_API_KEY", "openrouter"),
-        (scratch, "VLLM_API_KEY_MEDIUM", "vllm"),
-    ):
-        if not path.exists():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.startswith(f"{name}="):
-                keys[target] = line.split("=", 1)[1].strip()
-    return keys
+    """Cles (environnement, puis `.secrets/`) ; n'affiche jamais leur valeur."""
+    return charge_cles((
+        ("openrouter", "OPENROUTER_API_KEY", "master.env", "OPENROUTER_API_KEY"),
+        ("vllm", "VLLM_API_KEY_MEDIUM", "vllm_scratch.env", "VLLM_API_KEY_MEDIUM"),
+    ))
 
 
 def call_model(model_key: str, remaining: int, game_id: int, keys: dict[str, str]) -> str:

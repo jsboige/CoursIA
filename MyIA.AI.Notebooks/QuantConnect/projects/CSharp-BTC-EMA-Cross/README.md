@@ -64,7 +64,7 @@ filtre de marge et brokerage crypto — pas comme source d'alpha.
 
 - `Main.cs` — `BtcEmaCrossDaily1Algorithm` : EMA cross avec marges configurables,
   charting (Price / Portfolio Value / Fast EMA / Slow EMA), Binance Cash brokerage
-- `research_robustness.ipynb` — étude de robustesse (C# Research Environment)
+- `QCProjet-01-Research-Robustness-Python.ipynb` — étude de robustesse (environnement Python)
 - `RESEARCH_INSTRUCTIONS.md` — consignes de l'étude de recherche
 
 ## Concepts enseignés

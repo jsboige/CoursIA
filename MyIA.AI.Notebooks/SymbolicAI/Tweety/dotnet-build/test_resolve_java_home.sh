@@ -5,7 +5,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
 
-TEMP_ROOT=$(mktemp -d)
+# Physical path: macOS puts temporary folders behind the /var -> /private/var link.
+TEMP_ROOT=$(cd -P "$(mktemp -d)" && pwd)
 trap 'rm -rf "$TEMP_ROOT"' EXIT
 
 make_jdk() {
@@ -59,12 +60,11 @@ if coursia_resolve_java_home >/dev/null 2>&1; then
 fi
 
 # The implicit PATH route also rejects a JRE without javac.
+# /usr/bin stays out of PATH here: it holds a javac on macOS, and on Linux with a packaged JDK.
 unset JAVA_HOME
-PATH="$TEMP_ROOT/jre-bin:/usr/bin:/bin"
 mkdir -p "$TEMP_ROOT/jre-bin"
 ln -s "$TEMP_ROOT/JRE/bin/java" "$TEMP_ROOT/jre-bin/java"
-export PATH
-if coursia_resolve_java_home >/dev/null 2>&1; then
+if (PATH="$TEMP_ROOT/jre-bin"; coursia_resolve_java_home) >/dev/null 2>&1; then
     printf 'FAIL: absent javac was accepted\n' >&2
     exit 1
 fi
