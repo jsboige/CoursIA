@@ -101,10 +101,16 @@ guards:
     # `git diff <base> <tete>` a DEUX points, donc la tete de `main` y
     # imputerait a la PR l'avance de `main` elle-meme (le workflow d'origine
     # calculait son `MERGE_BASE` pour exactement cela).
+    # La TETE est la tete de la PR (`{head_sha}`) et non `HEAD` : le job hote
+    # extrait la REF DE FUSION, ou `HEAD` contient aussi ce que `main` a recu
+    # depuis la naissance de la branche -- les carnets que `main` a recus
+    # seraient alors comptes CONTRE LA PR (revue du coordinateur sur #34043).
+    # La forme canonique est celle de `tranche61.yaml` : `{merge_base}` et
+    # `{head_sha}`, jamais `HEAD`.
     # rc 2 = comparaison Git impossible : l'instrument n'a pas mesure, donc
     # neutre (`warn_rc`), jamais un echec.
     name: "check_notebook_link_render.py (advisory)"
-    argv: ["python", "scripts/notebook_tools/check_notebook_link_render.py", "--compare-base", "{merge_base}", "--compare-head", "HEAD"]
+    argv: ["python", "scripts/notebook_tools/check_notebook_link_render.py", "--compare-base", "{merge_base}", "--compare-head", "{head_sha}"]
     source: "notebook-link-render-check.yml"
     paths: ["MyIA.AI.Notebooks/**/README.md", "scripts/notebook_tools/check_notebook_link_render.py", ".github/workflows/notebook-link-render-check.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche64.yaml"]
     blocking: false
