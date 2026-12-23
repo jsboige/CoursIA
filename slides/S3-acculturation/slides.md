@@ -811,6 +811,12 @@ layout: default
 - **LCV** : la couleur qui prune le moins les voisines
 - **AC3 / forward checking** : 22 filtrages de domaines — **0 backtrack**
 
+**Backjumping et symétrie de valeur** (mesuré par `gen_france_csp.py`)
+
+- **Backjumping** : quand une ville échoue, on revient à la ville responsable du conflit, pas à la précédente — sur l'instance à 2 couleurs (insatisfiable, cycle impair), **7 nœuds et 5 sauts** contre 14 nœuds et 13 backtracks chronologiques
+- **Symétrie de valeur** : la première ville est fixée à Rouge — les permutations de couleurs décrivent la même coloration ; à 2 couleurs, l'arbre est divisé par deux (14 → 7 nœuds). Combinées, les deux techniques donnent ici le même 7 nœuds : le gain ne se cumule pas sur ce graphe
+- À 3 couleurs, le MRV résout le graphe en une passe (20 nœuds, 0 backtrack) : ces techniques ne gagnent rien quand la recherche ne revient jamais en arrière
+
 </div>
 <div>
 
