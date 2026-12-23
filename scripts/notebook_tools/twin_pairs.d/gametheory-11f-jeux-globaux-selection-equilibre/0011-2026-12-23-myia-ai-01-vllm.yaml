@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 809211d0d2f5c7926599cf5526bd79e260b1a093
+csharp_sha: 6095033e37b53c0a5af13fd380455eeb0ad8a859
+content_python_sha: c187260954d2a369f910482de725f042186f4f2995a7397593de5ea3ad3746e9
+content_csharp_sha: 7e54efbddd9045cfa5e60da764310e5da6a44464cb34b24da57d1f9bcbbb4da8
+rust_sha: d7bb23f3ef9b04682d97f1b6176b959ec62f80b2
+content_rust_sha: b39f749a1e8aa96e058638ff8f0609c739546b944b9fbda46df56c7898d67f16
+reason: 'Correction a la source (#33768), meme texte dans les trois carnets : sens
+  de la coupure a bruit fort, courbe qui traverse le seuil de dominance Pareto, equilibre
+  retenu a la limite, sens du dernier paragraphe de la section 4 bis, exercice 2 sans
+  sa reponse. Le carnet Python imprime la coupure a pleine precision comme le carnet
+  Rust et il est re-execute en entier ; hors ces trois lignes ses sorties sont identiques.
+  C# et Rust : texte seul ; les valeurs citees du C# sont recalculees avec sa propre
+  serie d''erf.'
+audit_kind: manual
