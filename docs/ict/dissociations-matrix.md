@@ -147,7 +147,7 @@ La rangée ci-dessus porte **trois temps** mesurés, pas un verdict unique. Cett
 
 ##### 1. Mesure de tête (commit `659c57d7ba`, [#20361](https://github.com/jsboige/CoursIA/pull/20361))
 
-Outputs des cellules 10 et 13 de `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-Python.ipynb`, recopiés tels qu'imprimés :
+Outputs des cellules 10 et 13 de `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb`, recopiés tels qu'imprimés :
 
 ```
 Récapitulatif :
