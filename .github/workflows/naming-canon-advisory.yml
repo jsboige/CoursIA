@@ -3,19 +3,24 @@
 name: Naming canon advisory
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'MyIA.AI.Notebooks/**'
-      - 'docker-configurations/notebook-runner/witness/**'
-      - 'scripts/notebook_tools/**'
-    types: [opened, reopened, synchronize]
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle, sur le numero de PR donne.
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Numero de PR a mesurer (cible main)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: naming-canon-advisory-${{ github.event.pull_request.number }}
+  group: naming-canon-advisory-${{ github.event.pull_request.number || inputs.pr_number }}
   cancel-in-progress: true
 
 jobs:
@@ -29,7 +34,7 @@ jobs:
         name: Checkout sparse et blobless du pull ref
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         run: |
           # Persistent runners can retain a repository in GITHUB_WORKSPACE.
           # Use a unique RUNNER_TEMP directory instead of reinitializing it.
@@ -45,7 +50,7 @@ jobs:
             "refs/pull/${PR_NUMBER}/head"
           git -C "$checkout_dir" config core.sparseCheckout true
           git -C "$checkout_dir" config core.sparseCheckoutCone true
-          printf '/*\n!/*/\n/scripts/\n!/scripts/*/\n/scripts/notebook_tools/\n' \
+          printf '/*\n!/*/\n/scripts/\n!/scripts/*/\n/scripts/notebook_tools/\n/scripts/translation/\n' \
             > "$checkout_dir/.git/info/sparse-checkout"
           git -C "$checkout_dir" checkout --detach FETCH_HEAD
 
@@ -121,7 +126,9 @@ jobs:
           MERGE_BASE_SHA="$(python - "$HEAD_SHA" <<'PY'
           import json, os, sys, time, urllib.error, urllib.request
 
-          base, head = os.environ["EVENT_BASE_SHA"], sys.argv[1]
+          # Relance manuelle (`workflow_dispatch`) : pas d'evenement de PR, donc
+          # pas de base d'evenement. La PR vise main ; la comparaison s'y ancre.
+          base, head = os.environ["EVENT_BASE_SHA"] or "main", sys.argv[1]
           url = "%s/repos/%s/compare/%s...%s" % (
               os.environ.get("GH_API_URL") or "https://api.github.com",
               os.environ["REPOSITORY"], base, head)

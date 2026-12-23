@@ -36,8 +36,8 @@ The strategy's strength is risk control, not return. MaxDD 10.80% is the tightes
 the backbone baselines to date (cf GlobalMacro-Regime 22.8%, HAR-RV-J-Kelly 37.1%,
 Cloud-VolTargeting single-asset 38.2%) -- the GARCH(1,1) variance forecast, the 30%
 per-asset cap and the SMA200 trend filter combine into genuine risk budgeting that
-holds drawdowns in check. Sharpe 0.325 is positive but modest, and PSR 14.9% is
-non-significant. Notably it beats Cloud-VolTargeting (single-asset SPY, realized-vol,
+holds drawdowns in check. Sharpe 0.325 is positive but modest, and PSR 14.9% makes
+a true Sharpe above 1 unlikely ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Notably it beats Cloud-VolTargeting (single-asset SPY, realized-vol,
 150% clamp) on both Sharpe (0.325 vs 0.207) and MaxDD (10.8% vs 38.2%): GARCH
 forecasting plus multi-asset diversification outperforms a naive realized-vol single
 asset with a leverage clamp. Promoted Tier 4 (Untested) to Tier 2 (Historique). See

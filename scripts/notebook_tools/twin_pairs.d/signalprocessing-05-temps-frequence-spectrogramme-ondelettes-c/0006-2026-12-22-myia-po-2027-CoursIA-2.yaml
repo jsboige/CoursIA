@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA-2
+python_sha: 4b69137551289401df5db1cdf8236cf42a615de1
+csharp_sha: f0ba4ccbc95fbf25b7fc312f0981a44dd6170102
+content_python_sha: fb665b588b98df57b6ec4c196ba9bc86c9fad7b7f4766e77781338d7e369613c
+content_csharp_sha: 12ccaba224e3c561aa2edee2c96e319df3d05215b2861c53a8b26e721a13eb44
+rust_sha: ce9c73714c163bab89ab05848fb3ae709183fdda
+content_rust_sha: 8a589af175884c4363f6fa58de832cc4a21263541f199a2ad69d1c32f8df7d0d
+reason: 'Re-execution complete du jumeau Rust apres correction des cellules 6/9/14/16/19/21
+  : fin de cellule sans expression unite, valeurs tracees nommees et assertees (tolerance
+  1e-6) ; les 66 grandeurs du registre rust_conformance.d/signalprocessing-05-temps-frequence-spectrogramme-ondelettes.yaml
+  sont inchangees.'
+audit_kind: manual

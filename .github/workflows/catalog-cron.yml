@@ -303,7 +303,11 @@ jobs:
       # #25001 : prérequis interrogeables, la structure reste celle du
       # catalogue.
       - name: Export the curriculum graph (Turtle, SHACL-validated)
-        run: python scripts/notebook_tools/generate_curriculum_rdf.py --output CURRICULUM.generated.ttl --taxonomy-dir docs/curriculum/taxonomy
+        # --interfaces : meme inventaire que le controle de fraicheur
+        # (scripts/ci/check_curriculum_ttl_freshness.py) -- sans lui, le TTL
+        # livre ne portait aucune interface et `interfaces --class cli`
+        # ne renvoyait aucune ligne (#33679).
+        run: python scripts/notebook_tools/generate_curriculum_rdf.py --output CURRICULUM.generated.ttl --taxonomy-dir docs/curriculum/taxonomy --interfaces scripts/notebook_tools/agent_interfaces.json
 
       # Delivery identity (#29825): the identity of the push and of the PR.
       #

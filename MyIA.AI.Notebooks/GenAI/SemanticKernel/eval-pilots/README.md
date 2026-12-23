@@ -23,6 +23,21 @@ basculer.
 Interpréteur `py -3.11` (semantic_kernel 1.41.3). La clé OpenAI est lue dans
 `.secrets/master.env` — jamais affichée.
 
+Les commandes de cette page sont écrites pour Windows. Sous Linux et macOS :
+
+| Windows | Linux et macOS |
+| --- | --- |
+| `py -3.11`, `python` | `python3.11` |
+| `<venv>/Scripts/python` (de même `<venv-maf>`, `<venv-adk>`) | `<venv>/bin/python` |
+
+Si `python3.11` refuse `pip install` (Python géré par le système), passer par un
+venv hors du dépôt, puis remplacer `py -3.11` par son interpréteur :
+
+```bash
+python3.11 -m venv ~/venvs/pilotes-sk
+~/venvs/pilotes-sk/bin/python -m pip install semantic-kernel==1.41.3
+```
+
 ```bash
 py -3.11 sk_process_pilot.py               # T1 — sans LLM, re-dérivable depuis sa source
 py -3.11 sk_agents_handoff_pilot.py        # T2 — handoff, budget dur 10 appels
@@ -151,8 +166,8 @@ Les sondes C# (T6 ci-dessus, T9 plus bas) exigent un **SDK** .NET (l'app mono-fi
 tourner). Si le `dotnet` du `PATH` ne résout qu'un **runtime** — le cas d'un
 `PATH` qui pointe vers une installation runtime-only —, `dotnet run` échoue sur
 « No .NET SDKs were found » : il faut alors appeler l'exécutable d'un SDK
-installé par l'utilisateur (par exemple `~/.dotnet/dotnet.exe` sous un SDK
-10.0.x), qui résout les deux.
+installé par l'utilisateur (par exemple `~/.dotnet/dotnet.exe` sous Windows,
+`~/.dotnet/dotnet` sous Linux et macOS, avec un SDK 10.0.x), qui résout les deux.
 
 Exit 0 = contrôles négatif et positif passés. La sonde publie le détail **par
 assemblage** en plus de l'union dédoublonnée — l'union sur nom court est un

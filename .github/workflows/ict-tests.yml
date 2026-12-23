@@ -599,6 +599,21 @@ jobs:
           echo "xdist workers: $xdist_n"
           echo "XDIST_N=$xdist_n" >> "$GITHUB_ENV"
 
+      - name: Borner les threads au quota CPU du conteneur
+        # Meme borne que `ml-tests.yml` et `scripts-tests.yml` : le conteneur
+        # porte un quota de 2 CPU, mais BLAS et OpenMP y voient les 32 coeurs de
+        # l'hote. Mesure du 2026-12-22 sur myia-ai-01-wsl-4, jambe
+        # `ict/tests/` : 32 threads, 18 380 periodes etranglees sur 30 263, plus
+        # de temps noyau (2 720 s) que de temps utile (1 909 s), et une jambe
+        # encore en cours a 50 min quand un runner heberge la finit en 10 a 17.
+        run: |
+          q=$(awk '$1 != "max" && $2 > 0 { n = int(($1 + $2 - 1) / $2); print (n < 1 ? 1 : n) }' /sys/fs/cgroup/cpu.max 2>/dev/null || true)
+          [ -n "$q" ] || q=$(nproc)
+          for v in OMP_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS NUMEXPR_NUM_THREADS; do
+            echo "$v=$q" >> "$GITHUB_ENV"
+          done
+          echo "threads bornes a $q (cpu.max: $(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo absent), nproc: $(nproc))"
+
       - name: Run ${{ matrix.suite-name }}
         working-directory: ${{ matrix.test-cwd }}
         run: pytest ${{ matrix.test-args }} ${{ matrix.test-parallel }} --tb=short -v
