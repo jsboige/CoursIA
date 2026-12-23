@@ -181,7 +181,7 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) | Sélection multi-facteurs fondamentaux |
 | 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) | Le paradoxe du taux de réussite élevé |
 | 10 | [DQN](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | Renforcement profond (variante avancée) |
-| 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Régime switching |
+| 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-11-RegimeSwitching-Rust.ipynb) | Régime switching |
 | 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb) | Rotation sectorielle et momentum multi-actifs |
 | 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) | Volatility targeting |
 | 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) | Dual momentum |
