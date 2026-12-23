@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 347644cb0390d70b254de7b2ada14b3bd48a3f32
+csharp_sha: adf61c6b841e3fbcbff7bbc63c0756a3f0a91c99
+content_python_sha: 3dce456eeead94a232f86f6a124f4b42e4c0ee1db026f656879be85ce3705f6e
+content_csharp_sha: 0adcfa0a453ed952242350a107d28c405232c36f13d2fe31d8e5e40e21ebf80a
+reason: 'Points 2 et 3 de la relecture ai-01 (23/12) : variables renumerotees ex3
+  -> ex2 dans PyMC-02 cellule 23, sous-titres Formule / Implementation PyMC descends
+  en niveau 4. Markdown uniquement, cellules code inchangees. Paire sans collision
+  : la re-attestation Probas-2b Debugging reste differee apres merge de #33951.'
+audit_kind: manual
