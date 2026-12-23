@@ -573,8 +573,13 @@ def diagnose_worktree(wt_path: str, current_path: str,
     # sans lecture locale, le comportement historique est conserve.
     if pr_state in ("MERGED", "CLOSED"):
         pr_head = pr.get("headRefOid")
+        if not pr_head:
+            # Forme historique sans headRefOid : le comportement historique
+            # est conserve, et la lecture de la tete locale serait inutile
+            # (le verdict ne depend pas d'elle) -- on ne la fait pas.
+            return status("REMOVE", None, pr)
         local_head = head_sha if head_sha else probes.local_head_sha(wt_path)
-        if not pr_head or not local_head or local_head == pr_head:
+        if not local_head or local_head == pr_head:
             return status("REMOVE", None, pr)
 
     # Predicat 5 (#17771) : contenu deja integre a main. Aucune PR
