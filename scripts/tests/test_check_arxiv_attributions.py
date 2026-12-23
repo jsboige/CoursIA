@@ -608,9 +608,10 @@ def test_real_registry_lives_against_main_repo() -> None:
     assert result.returncode == 0
 
 
-def test_workflow_paths_cover_every_registry_notebook() -> None:
-    """Chaque notebook du registre REEL figure dans le filtre `paths:` de
-    `arxiv-attributions-guard.yml`.
+def test_guard_paths_cover_every_registry_notebook() -> None:
+    """Chaque notebook du registre REEL figure dans les `paths` de la garde
+    `arXiv attributions registry` de la voie rapide (elle y tourne sur les PR
+    depuis la tranche 61 de #25510 ; le filtre du workflow autonome a suivi).
 
     Sans cela, une PR qui ne modifie qu'un notebook enregistre (cellules
     inserees, citation reecrite) n'active pas la garde bloquante : la derive
@@ -622,22 +623,22 @@ def test_workflow_paths_cover_every_registry_notebook() -> None:
     import yaml
 
     real_reg = REPO_ROOT / "docs" / "reference" / "arxiv_attributions_registry.yaml"
-    workflow = REPO_ROOT / ".github" / "workflows" / "arxiv-attributions-guard.yml"
-    if not real_reg.exists() or not workflow.exists():
-        pytest.skip("Registre ou workflow absent")
+    tranche = REPO_ROOT / "scripts" / "ci" / "fast_lane_registry.d" / "tranche61.yaml"
+    if not real_reg.exists():
+        pytest.skip("Registre absent")
 
     with real_reg.open(encoding="utf-8") as f:
         entries = yaml.safe_load(f).get("attributions", [])
-    with workflow.open(encoding="utf-8") as f:
-        wf = yaml.safe_load(f)
-    # PyYAML lit la cle `on` comme le booleen True.
-    triggers = wf.get("on", wf.get(True, {}))
-    paths = set(triggers["pull_request"]["paths"])
+    with tranche.open(encoding="utf-8") as f:
+        guards = yaml.safe_load(f)["guards"]
+    (guard,) = [g for g in guards if g["name"] == "arXiv attributions registry"]
+    assert guard["blocking"], "la garde absorbee doit rester bloquante"
+    paths = set(guard["paths"])
 
     missing = sorted({e["notebook"] for e in entries} - paths)
     assert not missing, (
-        "Notebooks du registre absents du filtre paths: de "
-        f"arxiv-attributions-guard.yml : {missing}. Les ajouter au filtre, "
+        "Notebooks du registre absents des paths de la garde "
+        f"(fast_lane_registry.d/tranche61.yaml) : {missing}. Les y ajouter, "
         "sinon une PR qui ne touche que ces notebooks esquive la garde."
     )
 

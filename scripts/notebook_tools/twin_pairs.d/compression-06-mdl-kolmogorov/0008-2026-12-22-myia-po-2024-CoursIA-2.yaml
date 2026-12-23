@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: c1c5c6a6e963fe4ab81766d8ecf299c930c8ef26
+csharp_sha: f1b3aaa8e5bbbbcd832c147b505166475a2dbac2
+content_python_sha: 2f28435331f96b380574361cd8344a999124f4f55054a28e68c36c7714f58612
+content_csharp_sha: 6f12338bf9a352558ddcd38bb08413f7fe040686eeab9d65e3de924e2878017a
+reason: 'relecture de premiere main apres le commit des commentaires de lisibilite
+  (a24e8249) sur la seule cellule c06_04 du carnet Python : 19 cellules de chaque
+  cote, memes identifiants de position, memes sorties numeriques sur c06_01/c06_04/c06_07
+  (1887/131072/-256/248, 103872.1/103960.1, 0.5/2/512), meme corpus de 12001 caracteres
+  sur c06_10 ; la difference de valeurs sur c06_10 tient aux compresseurs differents
+  (zlib/bz2/lzma contre deflate/gzip/brotli), pas a une divergence de structure. Aucun
+  compteur ni aucune structure de cellule n''a bouge : la parite structurelle reste
+  conservee, la mesure reste structurelle (ni la valeur des sorties ni le texte des
+  cellules n''est compare)'
+audit_kind: measured

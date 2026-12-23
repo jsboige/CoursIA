@@ -163,6 +163,21 @@ python scripts/benchmarks/agent_engine_ab.py run --engine claude-cli `
     --runs 10 --prefix b1 --out results/runs_B.jsonl
 ```
 
+Sous macOS et Linux :
+
+```bash
+export AGENT_ENGINE_MCP_CONFIG='<chemin vers config MCP OAuth locale>'
+export AGENT_ENGINE_GOOGLE_ACCOUNT='<compte Google de test>'
+export GOOGLE_TEST_FOLDER_ID='<identifiant du dossier Drive de test>'
+export GOOGLE_TEST_DOC_SUIVI_ID='<identifiant du document de suivi>'
+export GOOGLE_TEST_DOC_RETOURS_ID='<identifiant du document de retours>'
+python scripts/benchmarks/agent_engine_ab.py run --engine claude-cli \
+    --mcp-config "$AGENT_ENGINE_MCP_CONFIG" \
+    --prompt scripts/benchmarks/scenarios/google_workspace.email.md \
+    --artifact-checker scripts/benchmarks/checks/google_workspace_scenario.py \
+    --runs 10 --prefix b1 --out results/runs_B.jsonl
+```
+
 La configuration MCP et ces variables restent locales ; la configuration MCP
 contient l'authentification OAuth et n'est jamais committée.
 

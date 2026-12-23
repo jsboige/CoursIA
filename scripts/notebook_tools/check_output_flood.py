@@ -110,11 +110,33 @@ def _is_refresh_write(output):
     return text.startswith("\r") and "\n" not in text
 
 
+def _is_import_echo(cell, output):
+    """Markdown re-render echoed by a ``#!import`` replay.
+
+    An import cell replays another notebook: the kernel echoes each of
+    its markdown cells as ``display_data:text/markdown``. Those objects
+    measure the IMPORTED notebook's prose, not this cell's output
+    volume -- a kernel upgrade that echoes 27 instead of 20 of them
+    (measured on Sudoku-04, #32751) is drift, not a flood. Excluded on
+    both sides, only in import cells: a markdown display produced by a
+    cell's own code stays counted.
+    """
+    if output.get("output_type") != "display_data":
+        return False
+    if set(output.get("data", {}) or {}) != {"text/markdown"}:
+        return False
+    source = cell.get("source", [])
+    if isinstance(source, list):
+        source = "".join(source)
+    return source.lstrip().startswith("#!import")
+
+
 def _cell_counts(nb):
     """{(id-or-positional-key): CONTENT-object count} for every code cell.
 
-    Terminal repaint writes (see _is_refresh_write) are excluded: they
-    are excluded on both sides of every comparison this module makes.
+    Terminal repaint writes (see _is_refresh_write) and import markdown
+    echoes (see _is_import_echo) are excluded: they are excluded on both
+    sides of every comparison this module makes.
     """
     if not nb:
         return {}
@@ -124,7 +146,7 @@ def _cell_counts(nb):
             continue
         counts[_cell_key(c, i)] = sum(
             1 for o in (c.get("outputs", []) or [])
-            if not _is_refresh_write(o))
+            if not _is_refresh_write(o) and not _is_import_echo(c, o))
     return counts
 
 
@@ -275,6 +297,28 @@ def self_test(cwd=None):
                         "outputs": [{}] * 3 + [closed] * 60}]}
     if not analyze(nb9b, nb11h)["cells"]:
         failures.append("newline-terminated repaint excluded from count")
+
+    # 12. import markdown-echo growth is not a flood: a #!import cell
+    #     echoing 20 -> 27 markdown renders of the imported notebook
+    #     stays silent (measured Sudoku-04 #32751: kernel drift, the
+    #     computational outputs -- stream/plain/html -- unchanged).
+    md_echo = {"output_type": "display_data", "data": {"text/markdown": "## x"}}
+    nb12b = {"cells": [{"cell_type": "code", "id": "imp",
+                        "source": ["#!import Other.ipynb"],
+                        "outputs": [md_echo] * 20}]}
+    nb12h = {"cells": [{"cell_type": "code", "id": "imp",
+                        "source": ["#!import Other.ipynb"],
+                        "outputs": [md_echo] * 27 + [{}] * 30}]}
+    if analyze(nb12b, nb12h)["cells"] or analyze(nb12b, nb12h)["total"]:
+        failures.append("import markdown-echo growth (20 -> 27) flagged")
+
+    # 13. markdown echoes in a NON-import cell are content: 3 -> 60
+    #     display_data:text/markdown from the cell's own code still fires.
+    nb13h = {"cells": [{"cell_type": "code", "id": "a",
+                        "source": ["Display(Markdown(\"x\"))"],
+                        "outputs": [{}] * 3 + [md_echo] * 60}]}
+    if not analyze(nb9b, nb13h)["cells"]:
+        failures.append("markdown flood in non-import cell masked")
 
     # Replay the founding commit against its parent.
     from check_output_failure_text import git

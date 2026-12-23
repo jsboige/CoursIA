@@ -6,18 +6,21 @@ Répertoire partagé pour tous les modèles GenAI utilisés par les différents 
 
 ```
 models/
-├── checkpoints/              (modèles principaux - Stable Diffusion, Qwen, etc.)
-│   ├── Qwen-Image-Edit-2509-FP8/
+├── diffusion_models/        (modèles de diffusion chargés sans encodeur ni VAE)
+│   ├── qwen-image-edit-2511-Q4_K_M.gguf
+│   └── qwen_image_edit_2509_fp8_e4m3fn.safetensors
+├── checkpoints/              (modèles complets - Stable Diffusion, etc.)
 │   ├── stable-diffusion-3.5-large/
 │   └── flux-1-dev/
 ├── vae/                     (VAE models)
 │   ├── qwen_image_vae.safetensors
 │   └── sdxl_vae.safetensors
-├── unet/                    (UNET models)
-│   └── qwen_image_edit_2509_fp8_e4m3fn.safetensors
-├── clip/                     (CLIP models)
+├── unet/                    (UNET models, GGUF)
+│   └── z_image_turbo-Q5_K_M.gguf
+├── text_encoders/           (encodeurs de texte)
 │   └── qwen_2.5_vl_7b_fp8_scaled.safetensors
-├── lora/                    (LoRA adapters)
+├── loras/                   (LoRA adapters)
+│   └── Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
 ├── embeddings/              (textual embeddings)
 ├── controlnet/              (ControlNet models)
 └── upscale/                 (upscaling models)
@@ -25,25 +28,22 @@ models/
 
 ## 🚀 Modèles Principaux
 
-### Qwen Image-Edit 2509 FP8
+### Qwen-Image-Edit : 2511 (édition) et 2509 (génération)
 
-**Modèle principal pour ComfyUI Qwen** :
+Les deux modèles partagent l'encodeur de texte et le VAE :
 
-- **Nom** : `Qwen-Image-Edit-2509-FP8`
-- **Taille** : ~54GB (quantifié FP8)
-- **Architecture** : 3 composants séparés
-- **Emplacement** : `checkpoints/Qwen-Image-Edit-2509-FP8/`
-
-**Composants** :
-- **UNET** : `qwen_image_edit_2509_fp8_e4m3fn.safetensors` (20GB)
-- **CLIP** : `qwen_2.5_vl_7b_fp8_scaled.safetensors` (8.8GB)
-- **VAE** : `qwen_image_vae.safetensors` (243MB)
+- **Édition d'images** : `diffusion_models/qwen-image-edit-2511-Q4_K_M.gguf` (12,34 Gio) et `loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` (0,79 Gio)
+- **Génération des carnets** : `diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors` (19,03 Gio)
+- **Encodeur commun** : `text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors` (8,74 Gio)
+- **VAE commun** : `vae/qwen_image_vae.safetensors` (0,24 Gio)
 
 ### Installation Automatisée
 
-Les modèles Qwen sont installés automatiquement par :
+Depuis la racine du dépôt :
+
 ```bash
-python scripts/genai-auth/core/setup_complete_qwen.py
+python scripts/genai-stack/genai.py models download-qwen-edit-2511   # édition
+python scripts/genai-stack/genai.py models download-qwen             # génération
 ```
 
 ## 🔧 Configuration Docker
@@ -67,37 +67,37 @@ volumes:
 
 ### Téléchargement
 
-**Via scripts genai-auth** :
+**Via le CLI `genai.py`** :
 ```bash
-# Installation complète Qwen
-python scripts/genai-auth/core/setup_complete_qwen.py
+# Modèle d'édition Qwen, sa LoRA, l'encodeur et le VAE
+python scripts/genai-stack/genai.py models download-qwen-edit-2511
 
-# Validation des modèles
-python scripts/genai-auth/core/validate_genai_ecosystem.py
+# Validation des services et des modèles
+python scripts/genai-stack/genai.py validate --full
 ```
 
 **Via HuggingFace CLI** :
 ```bash
-# Téléchargement manuel
-huggingface-cli download Qwen/Qwen-Image-Edit-2509 --local-dir checkpoints/Qwen-Image-Edit-2509-FP8
+# Téléchargement manuel du modèle d'édition, à la révision épinglée
+hf download unsloth/Qwen-Image-Edit-2511-GGUF qwen-image-edit-2511-Q4_K_M.gguf --revision 0d33d9692b4b26212297240d87b0d4719aa4fd06 --local-dir diffusion_models
 ```
 
 ### Validation
 
 **Vérification intégrité** :
 ```bash
-# Validation complète écosystème
-python scripts/genai-auth/core/validate_genai_ecosystem.py --models
+# Validation complète
+python scripts/genai-stack/genai.py validate --full
 
-# Diagnostic modèles spécifiques
-python scripts/genai-auth/utils/diagnostic_utils.py --check-models
+# Checkpoints vus par ComfyUI
+python scripts/genai-stack/genai.py models list-checkpoints
 ```
 
 ## 💾 Stockage et Performance
 
 ### Espace Requis
 
-- **Qwen complet** : ~54GB
+- **Qwen, édition et génération** : ~41 Gio
 - **Stable Diffusion 3.5** : ~12GB
 - **FLUX.1-dev** : ~35GB
 - **Total recommandé** : 200GB+
@@ -133,7 +133,7 @@ Les tokens pour les téléchargements sont gérés via :
    ls -la models/checkpoints/
    
    # Valider avec scripts
-   python scripts/genai-auth/core/validate_genai_ecosystem.py
+   python scripts/genai-stack/genai.py models list-checkpoints
    ```
 
 2. **Espace insuffisant** :
@@ -141,8 +141,8 @@ Les tokens pour les téléchargements sont gérés via :
    # Vérifier l'espace disponible
    df -h models/
    
-   # Nettoyer les anciens modèles
-   python scripts/genai-auth/utils/cleanup_models.py
+   # Repérer les fichiers les plus lourds avant toute suppression manuelle
+   du -ah models/ | sort -rh | head -20
    ```
 
 3. **Permissions incorrectes** :
@@ -156,23 +156,24 @@ Les tokens pour les téléchargements sont gérés via :
 
 ```bash
 # Validation complète du système
-python scripts/genai-auth/core/validate_genai_ecosystem.py --verbose --models
+python scripts/genai-stack/genai.py validate --full
 
 # Diagnostic détaillé
-python scripts/genai-auth/utils/diagnostic_utils.py --full-scan
+python scripts/genai-stack/genai.py gpu
+python scripts/genai-stack/genai.py docker status
 ```
 
 ## 📚 Références
 
 ### Documentation
 
-- **Scripts GenAI-Auth** : `../scripts/genai-auth/README.md`
-- **Configuration ComfyUI** : `../comfyui-qwen/README.md`
-- **Architecture GenAI** : `../../docs/genai-services.md`
+- **Scripts GenAI** : [`scripts/genai-stack/README.md`](../../../scripts/genai-stack/README.md)
+- **Configuration ComfyUI** : [`services/comfyui-qwen/README.md`](../../services/comfyui-qwen/README.md)
+- **Architecture GenAI** : [`docs/genai/genai-services.md`](../../../docs/genai/genai-services.md)
 
 ### Modèles Supportés
 
-- **Qwen Image-Edit** : https://huggingface.co/Qwen/Qwen-Image-Edit-2509
+- **Qwen-Image-Edit** : https://huggingface.co/Qwen/Qwen-Image-Edit-2511 (édition), https://huggingface.co/Qwen/Qwen-Image-Edit-2509 (génération)
 - **Stable Diffusion 3.5** : https://huggingface.co/stabilityai/stable-diffusion-3.5-large
 - **FLUX.1-dev** : https://huggingface.co/black-forest-labs/FLUX.1-dev
 
@@ -181,4 +182,4 @@ python scripts/genai-auth/utils/diagnostic_utils.py --full-scan
 **Dernière mise à jour** : 2025-11-25  
 **Version** : 2.0.0  
 **Statut** : Production Ready ✅  
-**Compatibilité** : Scripts genai-auth Phase 29+
+**Compatibilité** : scripts `genai-stack`
