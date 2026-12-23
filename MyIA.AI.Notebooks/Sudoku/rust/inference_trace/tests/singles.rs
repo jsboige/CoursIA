@@ -480,6 +480,74 @@ fn claiming_confine_sans_elimination_ne_change_rien() {
 }
 
 #[test]
+fn swordfish_lignes_elimine_sur_les_trois_colonnes() {
+    let mut state = empty();
+    for r in [1, 4, 7] {
+        for c in 0..9 {
+            if ![2, 5, 8].contains(&c) {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let step = state.swordfish().expect("swordfish attendu");
+    assert_eq!(step.rule, "swordfish");
+    assert_eq!(step.eliminations.len(), 18);
+    assert_eq!(step.eliminations[0], (0, 2, 5));
+    assert_ne!(state.candidates[1][2] & (1 << 5), 0);
+}
+
+#[test]
+fn jellyfish_colonnes_elimine_sur_les_quatre_lignes() {
+    let mut state = empty();
+    for c in [0, 2, 4, 6] {
+        for r in 0..9 {
+            if ![1, 3, 5, 7].contains(&r) {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let step = state.jellyfish().expect("jellyfish attendu");
+    assert_eq!(step.rule, "jellyfish");
+    assert_eq!(step.eliminations.len(), 20);
+    assert_eq!(step.eliminations[0], (1, 1, 5));
+    assert_ne!(state.candidates[1][0] & (1 << 5), 0);
+}
+
+#[test]
+fn fish_ignore_les_bases_uniques_et_les_motifs_non_productifs() {
+    let mut state = empty();
+    for r in [1, 4, 7] {
+        for c in 0..9 {
+            if c != 2 {
+                state.candidates[r][c] &= !(1 << 5);
+            }
+        }
+    }
+    let before = state.clone();
+    assert_eq!(state.swordfish(), None);
+    assert_eq!(state.jellyfish(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn swordfish_sans_cible_ne_change_rien() {
+    let mut state = empty();
+    for r in 0..9 {
+        for c in 0..9 {
+            state.candidates[r][c] &= !(1 << 5);
+        }
+    }
+    for r in [1, 4, 7] {
+        for c in [2, 5, 8] {
+            state.candidates[r][c] |= 1 << 5;
+        }
+    }
+    let before = state.clone();
+    assert_eq!(state.swordfish(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());

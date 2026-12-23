@@ -1,8 +1,8 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
 //! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
-//! le pointing pair, le locked claiming et le X-Wing. Les autres règles, le rejeu de trace et
-//! l'oracle de solution unique restent à implémenter.
+//! le pointing pair, le locked claiming, le X-Wing, le Swordfish et le Jellyfish.
+//! Les autres règles, le rejeu de trace et l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;
 
@@ -415,6 +415,90 @@ impl State {
                                     .collect(),
                             });
                         }
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// Recherche un Swordfish par lignes, puis par colonnes.
+    pub fn swordfish(&mut self) -> Option<Step> {
+        self.fish(3, "swordfish")
+    }
+
+    /// Recherche un Jellyfish par lignes, puis par colonnes.
+    pub fn jellyfish(&mut self) -> Option<Step> {
+        self.fish(4, "jellyfish")
+    }
+
+    fn fish(&mut self, n: usize, rule: &'static str) -> Option<Step> {
+        for rows in [true, false] {
+            for value in 1..=9 {
+                let bit = 1 << value;
+                let bases: Vec<(usize, u16)> = (0..9)
+                    .filter_map(|base| {
+                        let mask = (0..9).fold(0u16, |acc, cover| {
+                            let (r, c) = if rows { (base, cover) } else { (cover, base) };
+                            if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0 {
+                                acc | (1 << cover)
+                            } else {
+                                acc
+                            }
+                        });
+                        (2..=n as u32)
+                            .contains(&mask.count_ones())
+                            .then_some((base, mask))
+                    })
+                    .collect();
+                if bases.len() < n {
+                    continue;
+                }
+                let mut indices: Vec<usize> = (0..n).collect();
+                loop {
+                    let selected: Vec<usize> = indices.iter().map(|&i| bases[i].0).collect();
+                    let covers = indices.iter().fold(0u16, |acc, &i| acc | bases[i].1);
+                    if covers.count_ones() == n as u32 {
+                        let mut eliminations = Vec::new();
+                        for cover in 0..9 {
+                            if covers & (1 << cover) == 0 {
+                                continue;
+                            }
+                            for base in 0..9 {
+                                if selected.contains(&base) {
+                                    continue;
+                                }
+                                let (r, c) = if rows { (base, cover) } else { (cover, base) };
+                                if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0 {
+                                    self.candidates[r][c] &= !bit;
+                                    eliminations.push((r, c, value));
+                                }
+                            }
+                        }
+                        if !eliminations.is_empty() {
+                            return Some(Step {
+                                index: 0,
+                                rule,
+                                premises: format!(
+                                    "valeur {value}, bases {selected:?}, couverture {covers:#x}"
+                                ),
+                                placements: Vec::new(),
+                                eliminations,
+                                grid_after: self
+                                    .grid
+                                    .iter()
+                                    .flatten()
+                                    .map(|v| char::from(b'0' + *v))
+                                    .collect(),
+                            });
+                        }
+                    }
+                    let Some(pos) = (0..n).rev().find(|&i| indices[i] < bases.len() - n + i) else {
+                        break;
+                    };
+                    indices[pos] += 1;
+                    for i in pos + 1..n {
+                        indices[i] = indices[i - 1] + 1;
                     }
                 }
             }
