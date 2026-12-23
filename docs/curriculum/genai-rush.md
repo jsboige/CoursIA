@@ -190,7 +190,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
     - **Suppose** : les notebooks SK-1 **et** SK-2 complets (déclaré) —
       d'où la présence de SK-2 dans cet itinéraire.
 
-13. **[RAG 01 — Hands-On Grounding : Qdrant en mémoire](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb)**
+13. **[RAG 01 — Hands-On Grounding : Qdrant en mémoire](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb)**
     (30 min)
     - **Apporte** : une vraie base vectorielle Qdrant **embarquée**
       (`:memory:`), des embeddings multilingues locaux sur CPU, la recherche

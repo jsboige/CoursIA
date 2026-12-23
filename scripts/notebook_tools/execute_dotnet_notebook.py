@@ -6,7 +6,6 @@ Required because Papermill does not work with .NET kernels.
 
 import json
 import sys
-import time
 from pathlib import Path
 from queue import Empty as QueueEmpty
 from jupyter_client import KernelManager
@@ -49,9 +48,6 @@ def execute_dotnet_notebook(notebook_path: str, timeout: int = 300):
     km.start_kernel(cwd=working_dir)
     kc = km.client()
 
-    # Wait for kernel to be ready
-    time.sleep(2)
-
     results = {
         'notebook': str(notebook_path),
         'total_cells': len(notebook.get('cells', [])),
@@ -63,6 +59,16 @@ def execute_dotnet_notebook(notebook_path: str, timeout: int = 300):
     }
 
     try:
+        kc.wait_for_ready(timeout=timeout)
+
+        # Configure future submissions without consuming a notebook count.
+        reply = kc.execute(
+            'System.Globalization.CultureInfo.DefaultThreadCurrentCulture = '
+            'System.Globalization.CultureInfo.GetCultureInfo("fr-FR");',
+            silent=True, store_history=False, reply=True, timeout=timeout)
+        if reply.get('content', {}).get('status') != 'ok':
+            raise RuntimeError(f"Failed to initialize C# culture: {reply.get('content', {})}")
+
         # Execute cells
         for idx, cell in enumerate(notebook.get('cells', [])):
             if cell.get('cell_type') != 'code':

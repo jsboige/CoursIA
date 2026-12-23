@@ -302,8 +302,9 @@ def parse_and_validate(p, argv, organ):
     # (breakdown 4 categories vs recorded-vs-HEAD mismatch). Les coupler en CLI
     # melange deux verdicts dans la meme invocation, ce qui rend le choix du
     # categoriel d'echec ambigu pour le mainteneur. Le cron les lance separement
-    # (twin-parity-cron.yml pour --ci-strict, twin-parity-sha-mismatch du
-    # twin-parity.yml #9481 pour --verify-recorded-sha). Mutuellement exclusifs.
+    # (twin-parity-cron.yml pour --ci-strict, twin-parity-sha-mismatch de
+    # twin-parity-drift-audit.yml #9481/#25510 pour --verify-recorded-sha).
+    # Mutuellement exclusifs.
     if args.ci_strict and args.verify_recorded_sha:
         p.error("--ci-strict et --verify-recorded-sha sont deux modes fleet-wide "
                 "read-only avec des sorties JSON disjointes : incompatibles. "

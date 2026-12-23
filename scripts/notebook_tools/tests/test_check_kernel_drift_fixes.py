@@ -278,16 +278,45 @@ def test_git_returns_none_raises():
 
 # === Defect 6: workflow pulls edited events ===
 
-def test_workflow_pull_request_types():
-    """The workflow should declare pull_request.types including 'edited'."""
+def _absorbed_guard() -> dict:
+    """L'entree de la garde dans la voie rapide, ou elle tourne sur les PR (#25510)."""
+    yaml = pytest.importorskip("yaml")
     # Path: tests/ -> notebook_tools/ -> scripts/ -> repo_root
-    yml = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "notebook-kernel-drift-guard.yml"
-    if not yml.exists():
-        pytest.skip(f"workflow file not present at {yml}")
-    content = yml.read_text(encoding="utf-8")
-    # The new contract: pull_request.types includes 'edited'
-    assert "edited" in content, \
-        "workflow must include 'edited' in pull_request.types"
+    tranche = Path(__file__).resolve().parents[3] / "scripts" / "ci" / "fast_lane_registry.d" / "tranche61.yaml"
+    guards = yaml.safe_load(tranche.read_text(encoding="utf-8"))["guards"]
+    (guard,) = [g for g in guards if g["name"] == "Kernel drift guard (base vs PR)"]
+    return guard
+
+
+def test_guard_reads_the_live_body():
+    """Ajouter `## Diagnostic derive` au corps rejoue la garde sur ce corps-la.
+
+    Le workflow autonome ecoutait `edited` pour que l'exemption, ajoutee apres
+    coup, soit vue. La garde tourne donc dans la voie du CORPS (`body_lane`), que
+    porte `always-on-guards-edited.yml` : il ecoute `edited`, son job admet une
+    edition du corps, et son etape « Body live » (#15697) exporte le corps lu par
+    l'API AVANT de lancer la voie, qui le passe au garde par `{pr_body_file}`
+    (`test_fast_lane_body_lane.py` suit ce corps jusqu'au fichier).
+    """
+    guard = _absorbed_guard()
+    assert guard["blocking"]
+    assert guard["body_lane"] is True
+    assert guard["argv"][guard["argv"].index("--body-file") + 1] == "{pr_body_file}"
+
+    yaml = pytest.importorskip("yaml")
+    host = yaml.safe_load(
+        (Path(__file__).resolve().parents[3] / ".github" / "workflows"
+         / "always-on-guards-edited.yml").read_text(encoding="utf-8"))
+    # PyYAML lit la cle `on:` comme le booleen True.
+    assert "edited" in host[True]["pull_request"]["types"]
+    (job,) = host["jobs"].values()
+    assert "github.event.changes.body != null" in job["if"]
+    runs = [str(step.get("run", "")) for step in job["steps"]]
+    names = [step.get("name", "") for step in job["steps"]]
+    live = names.index("Body live : lecture API a l'execution (#15697)")
+    (lane,) = [i for i, run in enumerate(runs) if "fast_lane.py --body-lane" in run]
+    assert "PR_BODY<<" in runs[live] and "GITHUB_ENV" in runs[live]
+    assert live < lane, "le corps doit etre lu avant que la voie ne le passe au garde"
 
 
 def test_workflow_defines_pr_body_env():
