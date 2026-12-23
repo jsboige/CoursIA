@@ -189,6 +189,7 @@ Les deux représentations se lisent par un pont exact : dans l'OWL du dépôt, c
 |---|---|---|---|
 | [Règles symboliques de sophismes](Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) | Mesurer et réparer les motifs de tokens du moteur de détection (`fallacy_rules.py`), avec un diagnostic token par token plutôt qu'un score sans explication | spaCy et le modèle `fr_core_news_sm` ; autonome | Approfondissement |
 | [Gouvernance multi-agents](Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | Scrutins, consensus, choix social formel, protocoles de défaillance, justice et satisfaction, manipulation du vote ; prolongement naturel de l'orchestration quand plusieurs agents doivent décider collectivement | `governance_methods.py`, `numpy` ; indépendant du pipeline, naturel après 07 | Approfondissement |
+| [Logique ELPI — le modèle propose, la logique vérifie](Argumentation-14-Logique-Elpi-Verification-Python.ipynb) | Écrire et interroger une logique par unification sur un programme ELPI (λProlog) : faits, requêtes, prédicats d'ordre supérieur, types, puis confrontation de la preuve obtenue à une preuve Lean au noyau | Lean 4 et `leanelpi` (roue `manylinux`, venv WSL) ; autonome | Approfondissement |
 | [Contre-arguments ASPIC+ — groupe I2](groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb) | Générer des contre-arguments par raisonnement formel (attaquer une prémisse, réfuter une conclusion, invalider une règle), construire le cadre de Dung obtenu et mesurer la défendabilité des positions | Runtime Tweety ; dossier [groupe-I2-contre-arguments-aspic/](groupe-I2-contre-arguments-aspic/) et son [README](groupe-I2-contre-arguments-aspic/README.md) | Approfondissement |
 
 L'ancienne chaîne d'agents Semantic Kernel est conservée dans [`_archive/`](_archive/README.md), hors parcours ; son README dit, carnet par carnet, ce qui l'a supplantée.
@@ -288,6 +289,7 @@ Ces tables sont dérivées des déclarations de prérequis et des liens de navig
 | `01`, `01b`, `04`, `04b` | Argumentation informelle, schémas, dialogues et mémoire : autonomes, à lire en complément du pipeline |
 | `Argumentation-12-Fallacy-Rules-Symboliques` | Détection symbolique autonome ; requiert spaCy et `fr_core_news_sm` |
 | `Argumentation-13-Gouvernance-Multi-Agents` | Choix social et consensus : indépendant du pipeline, naturel après `07` |
+| `Argumentation-14-Logique-Elpi-Verification-Python` | Logique ELPI (λProlog) et vérification : autonome ; requiert Lean 4 et `leanelpi` (roue `manylinux`) |
 
 ```text
 03 ──→ 03b / 03c / 03d
