@@ -63,7 +63,7 @@ import matrix_legs  # noqa: E402
 
 DEPOT = "jsboige/CoursIA"
 RACINE = Path(__file__).resolve().parents[2]
-COORDINATEUR = "myia-ai-01"
+COORDINATEUR = matrix_legs.COORDINATEUR
 WORKFLOW = "scripts-tests.yml"
 PORTE = "pr-gate.yml"
 #: Variable de depot qui met le lot en service. Absente = eteint.
