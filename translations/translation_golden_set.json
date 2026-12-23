@@ -1255,7 +1255,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Corrective-AI/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Corrective-AI/README.en.md",
-   "sha1_fr": "6a90086dc6037d60b08c8924ed46b4092ca9d03e",
+   "sha1_fr": "0b93080709b306b64301d08459352208026e51c9",
    "sha1_en": "f46cd6d21d002a2acaaef20da492898de9e85cca"
   },
   {
@@ -1444,7 +1444,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier/README.en.md",
-   "sha1_fr": "a8e734d92cc7b61c68f009827aec728935d6fc72",
+   "sha1_fr": "b8a7e29831edd9aa9f1cbb269704cac6844cbdb3",
    "sha1_en": "9acf415e9c238369683656f59144eafc613a6461"
   },
   {
@@ -1472,7 +1472,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Reversion-Trending/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Reversion-Trending/README.en.md",
-   "sha1_fr": "0fd5ee90b9f2f8070e69493a539c60d355e788e8",
+   "sha1_fr": "e134b5a9de3a2ead52f9acd43617737725f625f6",
    "sha1_en": "80a58f89f9049b81d052d9520d73eb63c80796cf"
   },
   {
@@ -1493,7 +1493,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Trend-Scanning/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Trend-Scanning/README.en.md",
-   "sha1_fr": "2fa2d8dca792a93fbc74774afe5ee79863763aa1",
+   "sha1_fr": "2b22b10bfb0e5890ad9c974dff6420eca186b0d4",
    "sha1_en": "be597e63943637fcf41462418d9e5c3d068a2bf3"
   },
   {
@@ -1598,7 +1598,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Sector-ML-Classification/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Sector-ML-Classification/README.en.md",
-   "sha1_fr": "9b9ed629f39105bbba787921c8bd59682a45765a",
+   "sha1_fr": "01db10fb9188670cc3f31df3b33e7a2fbe71f248",
    "sha1_en": "22a883435ec9a0b6801016ac986cc8f7fdad982b"
   },
   {
@@ -1684,10 +1684,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
-   "sha1_fr": "19675ad0f3ec50e1e35af5a3044a53926237053e",
-   "sha1_en": "ff8453860b18fa934e6445db5424584ab6ac3891",
-   "sources_sha1_fr": "f8c97c651b07f03c453e84e4188eff029b1d5099",
-   "sources_sha1_en": "bba1a683c84631ea3a002925c411e278ab5f9625"
+   "sha1_fr": "76687eb81fd5a6ea4e124bf84f3b3a1cce0d6afb",
+   "sha1_en": "c481030cc4135b66893dc07095ba28c5ed993695",
+   "sources_sha1_fr": "ef5e5f6247813ca30537980609603389b3303fa6",
+   "sources_sha1_en": "74169046f8806d6f0cf86cc22418923c51298c42"
   },
   {
    "kind": "lean",
@@ -3912,7 +3912,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/cross-series/README.md",
    "en": "MyIA.AI.Notebooks/cross-series/README.en.md",
-   "sha1_fr": "1bf4cf14bd29bace5ab9387c460b281f30f02dfa",
+   "sha1_fr": "b9d88b94c2484e5ac55f7ea4889fbc1ea836eb45",
    "sha1_en": "f0916ef6dad9d063a0bbca6b118039ed6db84b43"
   },
   {
