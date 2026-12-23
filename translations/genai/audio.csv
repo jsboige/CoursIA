@@ -19679,9 +19679,9 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Cont
 - [ ] Créer des sous-titres synchronises
 - [ ] Ajouter une musique de fond discrete
 - [ ] Generer un PDF du cours avec transcription",,,,,,,,131728730a4e1888,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,182567ea,markdown,fr,86c339c3ccb5cf00,"# P3 - Annotation Prosodique pour TTS Agentique
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,182567ea,markdown,fr,14fbae957c351b8f,"# P3 - Annotation Prosodique pour TTS Agentique
 
-**Navigation** : [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [Suivant >>](Audio-04-11-Generation-TTS-Python.ipynb)
+**Navigation** : [Index](../README.md) | [<< Précédent](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [Suivant >>](Audio-04-10b-Mesure-Syllabique-Python.ipynb)
 
 **Pipeline en cinq passes** : lecture analytique, voice casting, annotation prosodique, génération TTS et compilation audio. Ce carnet se concentre sur l’annotation des répliques avant leur synthèse vocale.
 
@@ -19690,14 +19690,13 @@ Ce notebook enrichit les repliques identifiees en P1 avec des tags expressifs Fi
 ## Objectifs
 
 1. Charger les repliques (P1) et le voice casting (P2)
-2. Analyser le contexte emotionnel de chaque replique
+2. Analyser le contexte emotionnel de chaque réplique
 3. Assigner des tags expressifs FishAudio S2-Pro adaptes
 4. Exporter les annotations : `prosodic_annotations.json` (contrat lu par P4) et `book.ssml.md` (livre de relecture)
 
 **Durée estimee** : 8-10 minutes
 
-***
-",,,,,,,,86c339c3ccb5cf00,,,,,,,,,,,,,,,
+***",,,,,,,,14fbae957c351b8f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,2be00eeb,markdown,fr,9a434f7c22517d88,"## 1. Configuration et imports
 
 Le notebook **P3 — Annotation prosodique** prend les **résultats combinés de P1 (analyse textuelle) et P2 (voice casting)** et produit un **livre enrichi SSML** prêt à être synthétisé par P4 (TTS). C'est la passe qui transforme un texte brut en **partition d'acteur audio** : pour chaque réplique, le moteur choisit les tags expressifs FishAudio S2-Pro qui correspondent au contexte émotionnel.
@@ -20937,16 +20936,22 @@ for a, candidats in propositions:
     preuves = ""; "".join(f""{t} <- « {preuve(t, source)} »"" for t in candidats)
     print(f""  seg {a['seg_index']:3d} ({a['type']:9}) {'+'.join(a['tags']):6} -> + {preuves}"")
 ",,,,,,,,f009b9471e25ed20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,4ce8fb9e,markdown,fr,26b7f0285422eadd,"## 11. Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,4ce8fb9e,markdown,fr,f583d3ae4eba1f33,"## 11. Conclusion
 
 ### Livrables P3
 
 | Fichier | Description | Lecteur |
-|---------|-------------|---------|
+|---------|-------------|--------|
 | `prosodic_output/prosodic_annotations.json` | Contrat P3 → P4 (version 2.0) : voix (`character_id`), tags détectés, retenus et insérés, texte FishAudio S2 | P4 (04-11) |
 | `prosodic_output/book.ssml.md` | Livre de relecture, produit par le même moteur, avec la liste des attributions à vérifier en P1 | Relecture humaine |
 | `prosodic_output/test_integration/` | Extraits synthétisés du test P3/P4 (section 9 bis), avec la transcription qui les accompagne | Audit |
-| `prosodic_output/scores_mesure/partition_bourdon_vs_melodie.png` | Partition syllabique bourdon vs mélodie (section 10, instrument #1877) | Audit |
+| `prosodic_output/scores_mesure/partition_bourdon_vs_melodie.png` | Partition syllabique bourdon vs mélodie (section 10, instrument #1877 ; le traitement complet est dans l'accrétion 04-10b) | Audit |
+
+### Répartition avec l'accrétion
+
+Ce carnet garde l'**intention** : les sections 1 à 9 annoncent la prosodie, la section 10 en montre la mesure en une image. La mesure elle-même — les deux axes de verdict, le seuil d'abstention, l'exemple guidé et trois exercices non résolus — est dans l'accrétion [Audio-04-10b](Audio-04-10b-Mesure-Syllabique-Python.ipynb), qui s'exécute et se lit seule.
+
+Le partage suit le poids de chaque carnet : le P3 reste un carnet de pipeline (charger, annoter, exporter, tester le contrat), l'accrétion un carnet de mesure (transcrire, comparer les axes, savoir s'abstenir, s'entraîner). Les deux ensemble donnent au pipeline de contrôle qualité ses deux moitiés : une intention déclarative par segment, et un instrument autonome qui vérifie ce que la voix générée en fait au passage P4.
 
 ### Moteur exporté
 
@@ -20973,9 +20978,9 @@ La synthèse a été exécutée avec le modèle **gratuit** `fish-audio/s2.1-pro
 - 19 répliques sur 39 restent sans locuteur résolu : les résoudre demande de suivre les pronoms d'une phrase à l'autre, ce qui relève de P1.
 - `[quick]` n'a pas d'équivalent parmi les tags officiels de FishAudio S2 et est supprimé à la conversion. `[slow]` est rendu par `[pause]` : c'est une approximation, car ralentir une lecture et marquer une pause sont deux intentions différentes ; quand `slow` accompagne un `pause`, les deux fusionnent et le ralentissement disparaît (11 segments).
 - Plusieurs tags restent imposés par des règles plutôt que par le texte : le ton par défaut des rôles (`cold` pour l'officier, `warm` pour Boule de Suif) et la pause par défaut de la narration.
-- La section 10 mesure la mélodie sur des signaux synthétiques : elle ne mesure pas encore l'effet des annotations sur une voix TTS réelle.
+- La mesure de la prosodie (section 10 ici, et l'accrétion 04-10b qui la développe) porte sur des signaux synthétiques : elle ne mesure pas encore l'effet des annotations sur une voix TTS réelle.
 - La validation par synthèse porte sur 6 extraits (3 segments × 2 syntaxes) au modèle gratuit, sans référence de voix : elle prouve que les balises ne sont pas prononcées, pas que chaque personnage est distingué.
-- Les mesures de la section 10 dépendent de la version de librosa : la 0.11.0 reproduit exactement les valeurs commentées, la 1.0.0 donne 17,4 notes effectives au lieu de 17,8 pour la mélodie (verdicts inchangés).",,,,,,,,26b7f0285422eadd,,,,,,,,,,,,,,,
+- Les mesures de la prosodie dépendent de la version de librosa : la sortie committée a été produite avec librosa 1.0.1 (sortie de la cellule d'import) et donne 17,4 notes effectives pour la mélodie ; les valeurs notées à la rédaction sous la 0.11.0 différaient de ce chiffre (verdicts inchangés).",,,,,,,,f583d3ae4eba1f33,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,ab3609d0,markdown,fr,0d12abbd4f73e353,"# P4 — Generation TTS pour Audiobook
 
 **Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [Suivant >>](Audio-04-12-Compilation-Audio-Python.ipynb)
@@ -31232,37 +31237,6 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Pyt
 notebook_mode = ""batch""
 skip_widgets = True
 ",,,,,,,,3e4ebee39c2b49ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-intro,markdown,fr,61d75e0cbd130e57,"## 10. Mesurer la prosodie : la partition syllabique
-
-Les sections précédentes **annotent** la prosodie : elles choisissent des tags
-(emotion, intensite, rythme) et les positionnent dans le texte. Mais une
-annotation est une *intention* -- rien ne prouve que la voix generee la
-realise. Le pipeline P4 a besoin d'un **instrument de mesure autonome** pour
-vérifier ce que la voix fait vraiment, sans ecoute humaine.
-
-Cet instrument existe déjà dans le dépôt : `v4/prosody_lab/syllable_pitch.py`
-(mandate par l'issue #1877). Il transcrit un clip en **une note par syllabe** --
-« comme une partition de musique » -- puis en deduit des metriques melodiques et
-un verdict. Cette section le branche dans le notebook pour couvrir trois choses :
-
-1. **De l'audio a la partition** : comment la hauteur de chaque syllabe est
-   isolee et transcrite, et comment lire la partition rendue.
-2. **Deux axes de verdict, et pourquoi le premier ne suffit pas** : les metriques
-   *locales* (pas moyen entre syllabes, fraction de transitions plates) ne
-   voient pas un bourdon qui alterne deux notes voisines ; les metriques
-   *structurelles* (notes effectives, concentration top-3, repetition de
-   motifs) sont faites pour l'attraper.
-3. **Le seuil de 60 syllabes et l'abstention** : quand l'echantillon est trop
-   court pour que les statistiques de concentration signifient quelque chose,
-   l'instrument rend `INSUFFICIENT` plutot qu'un feu vert non merite.
-
-Toutes les demonstrations de cette section tournent sur des **signaux
-synthetiques au grain syllabique** (construits par l'instrument lui-même) : les
-clips TTS des phases P1-P3 ne sont pas versions dans le dépôt, et un signal
-synthetique nous donne un *ground truth* par construction -- on sait
-exactement quelle melodie on a ecrite, donc on peut vérifier que la mesure la
-retrouve.
-",,,,,,,,61d75e0cbd130e57,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-setup,code,fr,476be38e39410684,"# Branchement de l'instrument de partition syllabique (#1877).
 # L'instrument vit dans v4/prosody_lab/ -- on l'importe, on ne le recopie pas.
 import sys
@@ -31293,36 +31267,6 @@ print(""seuils structure  : EFFNOTES_DRONE_MAX=%.1f notes, TOP3_DRONE_MIN=%.0f%%
       % (sp.EFFNOTES_DRONE_MAX, sp.TOP3_DRONE_MIN, sp.MOTIF3_DRONE_MIN))
 print(""seuil abstention  : MIN_SYLL_FOR_STRUCTURE=%d syllabes"" % sp.MIN_SYLL_FOR_STRUCTURE)
 ",,,,,,,,476be38e39410684,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-101,markdown,fr,97068441ed6ad684,"### 10.1 De l'audio a la partition
-
-La transcription suit la méthode implementee dans `syllable_pitch.py` : le
-contour de F0 est extrait par `librosa.pyin` (le même extracteur que
-l'instrument de contour global `prosody_metrics`), puis les **noyaux de
-syllabes** sont detectes sur l'enveloppe d'intensite -- un noyau est un pic
-d'intensite voise qui domine d'au moins `dip_db` decibels la vallée qui le
-separe de ses voisins (adaptation du script Praat de De Jong & Wempe, 2009).
-Chaque noyau delimitre une fenêtre entre deux vallées ; la hauteur de la
-syllabe est la **mediane** du F0 voise dans cette fenêtre, convertie en note
-MIDI puis en nom de note (A2, C3...).
-
-Pour la demonstration, l'instrument fournit un synthetiseur syllabique
-(`_synth`) : il construit un signal ou chaque syllabe dure un tiers de seconde
-a une hauteur MIDI donnee, avec des harmoniques 1 a 4 qui verrouillent pyin et
-une enveloppe qui creuse un creux d'amplitude entre les syllabes -- exactement
-ce que la detection de noyaux attend. Deux sequences de 80 syllabes, même
-registre (A2 = MIDI 45), même rythme :
-
-- le **bourdon** : A2 avec un plus ou moins 1 demi-ton rare (trois quarts des
-  syllabes sur la même note) -- le chant monotone que l'annotation est censee
-  éviter ;
-- la **melodie** : chaque syllabe tiree dans un ambitus de 21 demi-tons autour
-  de A2 -- ce qu'une lecture expressive produit sur la partition.
-
-`print_score_table` affiche la partition en texte (suite des notes), puis les
-metriques locales et structurelles, puis le verdict. Les deux clips sont
-ecrits dans `prosodic_output/scores_mesure/` -- même dossier que les livrables
-P3, aucune donnee externe requise.
-",,,,,,,,97068441ed6ad684,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-synth,code,fr,7d314c1bf78dae1c,"# Deux signaux synthetiques au grain syllabique : meme longueur (80 syllabes),
 # meme registre (A2), meme rythme -- seul le dessin melodique change.
 # Ground truth par construction : on sait quelle melodie on a ecrite.
@@ -31345,19 +31289,6 @@ for nom, seq in ((""demo_bourdon"", bourdon_seq), (""demo_melodie"", melodie_seq
     analyses[nom] = sp.analyze_syllables(str(wav))
     sp.print_score_table(analyses[nom])
 ",,,,,,,,7d314c1bf78dae1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-interp1,markdown,fr,79fdf18ff639f07e,"Lisez les deux tables avant le graphique : ce sont les **mêmes 80 syllabes au
-même rythme**, seule la ligne melodique change. Sur le bourdon, la suite de
-notes s'ecrase sur A2 et ses voisines ; sur la melodie, elle couvre plus d'une
-octave. Les lignes `VERDICT` sont ce que l'instrument conclut, et les lignes
-`structure` montrent déjà le complement que la lecture locale ne donne pas :
-combien de notes *reellement* utilisees (entropie), quelle fraction des
-syllabes sur les 3 notes dominantes, quelle fraction de la sequence dans des
-motifs de 3 notes repetes.
-
-La partition rendue ci-dessous rend la différence *visible* -- c'est le
-livrable qu'une mesure doit produire pour un audit humain : au-dessus, le
-bourdon s'ecrit sur une ligne ; en dessous, la melodie dessine.
-",,,,,,,,79fdf18ff639f07e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-plot,code,fr,9d0a1777ace82ef2,"# La partition visible : piano-roll des deux clips empiles.
 # Chaque barre horizontale = une syllabe a sa hauteur ; la ligne relie les centres.
 png = SCORES_DIR / ""partition_bourdon_vs_melodie.png""
@@ -31372,266 +31303,6 @@ from IPython.display import Image, display
 print(""partition ecrite :"", png.name)
 display(Image(filename=str(png)))
 ",,,,,,,,9d0a1777ace82ef2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-102,markdown,fr,677b918a32dd51dd,"### 10.2 Deux axes de verdict : pourquoi l'axe local ne suffit pas
-
-Les metriques **locales** -- `mean_abs_interval_st` (pas moyen entre syllabes
-consecutives, en demi-tons) et `pct_flat_transitions` (fraction des transitions
-de moins d'un demi-ton) -- sont mesurables sur n'importe quel clip, même très
-court. Ce sont aussi les plus trompeuses seules : un bourdon qui **alterne deux
-notes voisines** a des pas parfaitement sains et glisse sous le radar local.
-La docstring de l'instrument garde la trace du cas réel qui a motive l'axe
-structurel : l'extrait v4 de 2 min 30 a manque le verdict FLAT de 0,21
-demi-ton sur le motion -- mais passait 72,8 % de ses 401 syllabes sur trois
-demi-tons adjacents, avec 82,2 % de la sequence dans des motifs repetes.
-
-Les metriques **structurelles** regardent la forme de la melodie elle-même :
-
-- `effective_notes` : 2 eleve a l'entropie de la distribution des notes -- le
-  nombre de notes que le clip utilise *vraiment* (la reference kokoro
-  expressive mesure 11,8 ; l'extrait v4 drone 6,0) ;
-- `top3_note_pct` : fraction des syllabes sur les 3 notes les plus frequentes ;
-- `motif3_repeat_pct` : fraction des positions couvertes par un motif de 3
-  notes qui apparait au moins deux fois.
-
-Le verdict final combine les deux axes : `DRONE` si un critere structurel tire
-(notes effectives < 7, top-3 >= 65 %, ou motifs repetes >= 60 %), sinon la
-lecture locale (`FLAT` / `MODERATE` / `EXPRESSIVE`). La cellule suivante
-confronte les deux lectures **sur les mesures ci-dessus** : la colonne
-« local seul » est ce qu'un detecteur sans axe structurel conclurait ; la
-colonne « complet » est ce que l'instrument réel conclut.
-",,,,,,,,677b918a32dd51dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-confront,code,fr,eb1163f9225f10d7,"# Confrontation des deux axes SUR NOS MESURES.
-# « local seul »   : classify_melody sans axes structurels (simulate un detecteur local-only).
-# « complet »      : l'instrument reel, axes local + structure.
-lignes = []
-for nom in (""demo_bourdon"", ""demo_melodie""):
-    a = analyses[nom]
-    loc = sp.classify_melody(a[""mean_abs_interval_st""], a[""pct_flat_transitions""])
-    complet = sp.classify_melody(
-        a[""mean_abs_interval_st""], a[""pct_flat_transitions""],
-        a[""effective_notes""], a[""top3_note_pct""], a[""motif3_repeat_pct""],
-    )
-    lignes.append((nom, loc[""local_verdict""], complet[""verdict""], a))
-
-entete = ""%-14s %-11s %-9s  %6s %7s  %5s %6s %7s"" % (
-    ""clip"", ""local seul"", ""complet"", ""motion"", ""flat%"", ""effn"", ""top3%"", ""motif3%"")
-print(entete)
-print(""-"" * len(entete))
-for nom, lv, fv, a in lignes:
-    print(""%-14s %-11s %-9s  %6.2f %6.1f%%  %5.1f %5.1f%% %6.1f%%"" % (
-        nom, lv, fv, a[""mean_abs_interval_st""], a[""pct_flat_transitions""],
-        a[""effective_notes""], a[""top3_note_pct""], a[""motif3_repeat_pct""]))
-",,,,,,,,eb1163f9225f10d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-interp2,markdown,fr,2aae33b2c3e3ab79,"La colonne decisice est la deuxieme : sur le bourdon, la lecture locale
-s'arrete a `FLAT` (chant plat) tandis que le verdict complet dit `DRONE` -- avec
-les trois raisons structurelles affichees : 2,3 notes effectives sur 80
-syllabes, 100 % d'entre elles sur les trois mêmes notes, 92 % de la sequence
-dans des motifs repetes. La classe locale dit « ça ne bouge pas » ; la classe
-structurelle dit « c'est un bourdon » -- et c'est la seconde qu'un pipeline
-de contrôle doit voir. Le pire cas n'est d'ailleurs pas celui-ci : sur
-d'autres tirages, et sur le cas réel v4 documente dans l'instrument (rate de
-0,21 demi-ton sur le motion), le local glisse a `MODERATE` -- un feu vert --
-alors que la structure condamne. C'est exactement la quatrieme ligne du
-tableau suivant : pas locaux sains, verdict `DRONE`.
-
-Sur la melodie, les deux axes sont d'accord : 17,8 notes effectives,
-concentration top-3 de 25 %, aucun motif repete. Un detecteur local-only
-donnerait le même verdict par chance sur ce cas-ci ; l'axe structurel est ce
-qui le rend fiable sur le cas qui compte -- le bourdon degenere qui imite une
-lecture saine.
-
-La cellule suivante interroge la politique de verdict **sans audio**
-(`classify_melody` est une fonction pure) pour montrer son asymetrie
-deliberee et la différence entre « non evalue » et « evalue, rien trouve ».
-",,,,,,,,2aae33b2c3e3ab79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-asym,code,fr,d8562b7f3c58c5f9,"# La politique de verdict est pure et deterministe : interrogee sans audio.
-# Asymetrie voulue : FLAT (classe de rejet) survit a une structure non evaluee ;
-# MODERATE/EXPRESSIVE (feux verts) se degradent en INSUFFICIENT -- un feu vert
-# qui a saute le detecteur de bourdon n'est pas un feu vert.
-cas = [
-    (""chant plat, clip court"", (0.4, 75.0, None, None, None)),
-    (""lecture variee, clip court"", (2.8, 20.0, None, None, None)),
-    (""lecture variee, clip long evalue propre"", (2.8, 20.0, 9.5, 30.0, 20.0)),
-    (""bourdon masque : pas locaux sains"", (1.3, 35.0, 5.0, 78.0, 85.0)),
-]
-print(""%-38s %-12s %-11s %-12s %s"" % (
-    ""cas"", ""verdict"", ""local"", ""structure"", ""drone_reasons""))
-print(""-"" * 108)
-for label, args in cas:
-    v = sp.classify_melody(*args)
-    dr = v[""drone_reasons""]
-    if dr is None:
-        dr_s = ""None (non evalue)""
-    elif not dr:
-        dr_s = ""[] (evalue, rien trouve)""
-    else:
-        dr_s = "" ; "".join(dr)
-    print(""%-38s %-12s %-11s %-12s %s"" % (
-        label, v[""verdict""], v[""local_verdict""],
-        ""evaluee"" if v[""structure_assessed""] else ""non evaluee"", dr_s))
-",,,,,,,,d8562b7f3c58c5f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-103,markdown,fr,8202c66ca8753c10,"### 10.3 Le seuil de 60 syllabes : savoir s'abstenir
-
-Les trois statistiques de concentration sont des proportions : sur un
-echantillon court, elles ne veulent plus rien dire. Tirer 3 notes sur 24
-syllabes peut donner 40 % de top-3 par pur hasard ; sur 80 syllabes, une telle
-concentration signale un vrai effondrement melodique. L'instrument fixe donc
-`MIN_SYLL_FOR_STRUCTURE = 60` : en dessous, `melody_stats` refuse de retourner
-des zeros silencieux (qui se liraient « propre ») et rend explicitement les
-clés structurelles a `None`, avec la raison dans `structure_na_reason`.
-
-La consequence sur le verdict est une **asymetrie deliberee** : un `FLAT`
-(mesure sur l'axe local seul) survit a une structure non evaluee -- c'est une
-classe de rejet, et s'abstenir l'affaiblirait sur les clips qu'il doit
-attraper. En revanche `MODERATE` et `EXPRESSIVE` sont des feux verts : un feu
-vert qui a saute le detecteur de bourdon n'en est pas un. Ils se degradent en
-`INSUFFICIENT`, que le pipeline amont traduit par une abstention plutot qu'un
-passage. La distinction `None` (non evalue) vs `[]` (evalue, rien trouve)
-existe pour la même raison : *pas regarde* et *rien trouve* ne doivent pas se
-ressembler sur un rapport d'audit.
-
-La demonstration : la même melodie variee, coupee a 24 syllabes -- la lecture
-locale reste saine, mais elle n'est plus certifiable.
-",,,,,,,,8202c66ca8753c10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-abstain,code,fr,d22f7d752c0ad291,"# Le seuil d'abstention en pratique : meme melodie variee, coupee a 24 syllabes.
-random.seed(42)
-seq_courte = [45 + random.choice(range(-8, 13)) for _ in range(24)]
-y, sr = sp._synth(seq_courte, syll_per_s=3.0)
-wav_court = SCORES_DIR / ""demo_melodie_courte.wav""
-sf.write(wav_court, y, sr)
-
-a_court = sp.analyze_syllables(str(wav_court))
-sp.print_score_table(a_court)
-",,,,,,,,d22f7d752c0ad291,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-exo,markdown,fr,152a2770a9ae417e,"### Exemple guidé : piéger l'axe local (groupe G17, PR #23242)
-
-**Durée estimee :** 15-20 minutes
-
-**Objectif** : construire une sequence de 80 syllabes dont le verdict local
-n'est PAS `FLAT` (pas moyens sains, peu de transitions plates) mais dont le
-verdict complet est `DRONE` -- le leurre symetrique du bourdon de la
-demonstration, ou la structure repetee est cachee derriere des pas locaux
-sains.
-
-**Contexte** : le bourdon de la section 10.1 est un cas facile pour l'axe
-local (trois quarts des syllabes sur la même note). Le vrai piège -- celui qui
-a motive l'axe structurel -- est une sequence qui *bouge* localement mais
-*repete* : un motif de 3 notes avec des pas de 2 a 4 demi-tons, assez grands
-pour passer `MOTION_FLAT_MAX` et rester sous `FLATPCT_FLAT_MIN`, repete
-presque tel quel jusqu'a 80 syllabes.
-
-- **Étape 1 :** définir un motif de 3 notes (autour de A2) dont les pas
-  consecutifs font au moins 1.5 demi-ton chacun
-- **Étape 2 :** construire la sequence en repetant le motif jusqu'a 80
-  syllabes (une legere variation d'ordre des notes garde le caractère repetitif)
-- **Étape 3 :** synthetiser, analyser, et vérifier les trois critères
-  structurels attendus : `effective_notes` bas, `top3_note_pct` très haut,
-  `motif3_repeat_pct` proche de 100 %
-
-**Indice :** `effective_notes` est pilote par l'entropie -- avec seulement 3
-notes presentes, il plafonne a 3.0 quelle que soit leur ordre
-**Indice :** avec un motif fixe de 3 notes, `motif3_repeat_pct` couvre toutes
-les positions -- visez la sequence la plus periodique possible
-",,,,,,,,152a2770a9ae417e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,code-mesure-11662-stub,code,fr,877463d36199f24d,"    # Exemple guidé — résolution du groupe G17 (Killian Barret), PR #23242, revue et intégrée.
-# Exercice : construire un leurre pour l'axe local
-# Étape 1 : motif de 3 notes autour de A2 (MIDI 45) : A2 -> C3 -> E3, soit +3, +4 puis -7 au retour.
-# Chaque pas fait au moins 1,5 demi-ton : le pas moyen dépasse MOTION_FLAT_MAX et aucune
-# transition n'est plate, donc l'axe local ne peut pas conclure FLAT.
-MOTIF_LEURRE = [45, 48, 52]
-
-# Étape 2 : répéter le motif jusqu'à 80 syllabes, avec une légère variation d'ordre
-def leurre_local(n_syll=80, seed=7):
-    """"""Séquence périodique : le motif A2-C3-E3 répété, et un cycle sur quatre environ joué
-    A2-E3-C3 (variation d'ordre). Tous les pas, jonctions comprises, font au moins 3 demi-tons.""""""
-    rng = random.Random(seed)
-    sequence = []
-    while len(sequence) < n_syll:
-        cycle = list(MOTIF_LEURRE)
-        if rng.random() < 0.25:
-            cycle[1], cycle[2] = cycle[2], cycle[1]
-        sequence.extend(cycle)
-    return sequence[:n_syll]
-
-leurre_seq = leurre_local()
-pas = [abs(b - a) for a, b in zip(leurre_seq, leurre_seq[1:])]
-assert min(pas) >= 1.5, ""un pas est trop petit""
-print(f""Séquence construite : {len(leurre_seq)} syllabes, pas min {min(pas)} st, ""
-      f""pas moyen {sum(pas) / len(pas):.2f} st"")
-
-# Étape 3 : synthétiser, analyser, vérifier
-y, sr = sp._synth(leurre_seq, syll_per_s=3.0)
-wav_leurre = SCORES_DIR / ""demo_leurre_local.wav""
-sf.write(wav_leurre, y, sr)
-a_leurre = sp.analyze_syllables(str(wav_leurre))
-sp.print_score_table(a_leurre)
-
-v_local = sp.classify_melody(a_leurre[""mean_abs_interval_st""], a_leurre[""pct_flat_transitions""])
-v_complet = sp.classify_melody(a_leurre[""mean_abs_interval_st""], a_leurre[""pct_flat_transitions""],
-                               a_leurre[""effective_notes""], a_leurre[""top3_note_pct""],
-                               a_leurre[""motif3_repeat_pct""])
-print(f""\nlocal seul : {v_local['local_verdict']} | complet : {v_complet['verdict']}"")
-assert v_local[""local_verdict""] != ""FLAT"", ""le leurre doit passer l'axe local""
-assert v_complet[""verdict""] == ""DRONE"", ""la structure doit le condamner""
-assert a_leurre[""effective_notes""] < sp.EFFNOTES_DRONE_MAX
-assert a_leurre[""top3_note_pct""] >= sp.TOP3_DRONE_MIN
-assert a_leurre[""motif3_repeat_pct""] >= sp.MOTIF3_DRONE_MIN
-print(""Les trois critères structurels se déclenchent : le leurre est attrapé par l'axe structurel."")
-
-# Contrôle : l'instrument a-t-il bien transcrit les notes écrites ? (vérité terrain connue)
-notes_mesurees = [s[""note""] for s in a_leurre[""syllables""]]
-attendues = [sp.midi_to_note_name(m) for m in leurre_seq]
-if len(notes_mesurees) == len(attendues):
-    justes = sum(m == e for m, e in zip(notes_mesurees, attendues))
-    print(f""Transcription : {justes}/{len(attendues)} syllabes sur la note écrite"")
-else:
-    print(f""Transcription : {len(notes_mesurees)} syllabes détectées pour {len(attendues)} écrites"")
-
-# Robustesse : le résultat ne doit pas dépendre d'un tirage chanceux
-print(""\nRobustesse sur 5 graines (variation d'ordre différente) :"")
-for graine in range(5):
-    seq = leurre_local(seed=graine)
-    y, sr = sp._synth(seq, syll_per_s=3.0)
-    chemin = SCORES_DIR / f""demo_leurre_graine{graine}.wav""
-    sf.write(chemin, y, sr)
-    a = sp.analyze_syllables(str(chemin))
-    v = sp.classify_melody(a[""mean_abs_interval_st""], a[""pct_flat_transitions""],
-                           a[""effective_notes""], a[""top3_note_pct""], a[""motif3_repeat_pct""])
-    print(f""  graine {graine} : local {v['local_verdict']:10} complet {v['verdict']:7} ""
-          f""motion {a['mean_abs_interval_st']:.2f} st, effn {a['effective_notes']:.1f}, ""
-          f""top3 {a['top3_note_pct']:.0f} %, motif3 {a['motif3_repeat_pct']:.0f} %"")
-    chemin.unlink()
-
-png_leurre = SCORES_DIR / ""partition_leurre_vs_melodie.png""
-sp.plot_score([a_leurre, analyses[""demo_melodie""]], str(png_leurre),
-              title=""Leurre local (haut) vs mélodie (bas)"")
-display(Image(filename=str(png_leurre)))
-",,,,,,,,877463d36199f24d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,md-mesure-11662-limites,markdown,fr,da1fc13486bc9d00,"### 10.4 Limites honnetes de la demonstration
-
-Deux precautions avant de conclure. D'abord, la **variance d'exécution** : les
-sequences de cette section sont tirees aleatoirement, et deux tirages
-différents donnent des chiffres différents -- sur des mesures reelles de la
-mémoire v4, la même configuration a rendu 12,9 puis 9,7 notes effectives. Le
-`random.seed` fixe rend *ce notebook* reproductible, mais une ligne de tableau
-n'est pas une loi : les seuils de l'instrument sont calibres pour separer des
-*classes* de clips, pas pour etalonner un clip individuel au dixieme de
-demi-ton pres.
-
-Ensuite, la **nature du signal** : le synthetiseur syllabique produit des
-syllabes propres et periodiques -- plus faciles a transcrire qu'une voix TTS
-reelle, ou le timbre, le jitter et les consonnes perturbent pyin et la
-detection de noyaux. Sur un vrai clip, l'instrument s'invoque exactement de la
-même maniere (`analyze_syllables` sur le chemin du clip) ; la partition et les
-verdicts sont simplement plus bruites. C'est la demonstration qui est
-synthetique, pas l'instrument : ses references de calibration (docstring de
-`melody_stats`) ont ete mesurees sur des clips TTS reels.
-
-Avec l'annotation (sections 1 a 9) et la mesure (cette section), le pipeline
-dispose des deux moities du contrôle qualité : une intention declarative par
-segment, et un instrument autonome pour vérifier ce que la voix generee en
-fait au passage P4.
-",,,,,,,,da1fc13486bc9d00,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb,ecoute-resultat,markdown,fr,846fe38090ffdb77,"### Ecoute de l'audiobook compile
 
 Le résultat de la compilation (concatenation FFmpeg + normalisation -16 LUFS) est audible ci-dessous. L'audiobook complet dure près de deux heures et pèse une centaine de mégaoctets : le player en embarque donc **les trois premières minutes**, assez pour entendre les transitions, les silences inter-segments et la normalisation, qui sont l'objet de ce pass. Le fichier entier, `audiobook_final/boule_de_suif_finalized.mp3`, reste la sortie finale du pass P5.
@@ -36199,48 +35870,6 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotatio
 - dans P2 (04-9) : associer à chaque personnage une référence de voix FishAudio (`reference_id`), sans quoi la classe entière partage la voix par défaut.
 
 **Sur le budget.** Le modèle payant (`fish-audio/s2-pro`, environ 15 $ par million de caractères — le conte complet fait ~170 000 caractères) n'est proposé par la cellule **que si `FISHAUDIO_ALLOW_PAID=1`** : la clé est partagée par la classe, la prise finale se décide, elle ne se déclenche pas dans un test. Aucun identifiant de voix n'est codé en dur : `voice` attend le `reference_id` d'un modèle vocal publié sur fish.audio, à fournir par P2.",,,,,,,,aa121b83a548907d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,7a2006fe,markdown,fr,b5402076fdf68abb,"### Analyse de l'exemple guidé : le leurre de l'axe local
-
-**Construction.** Le motif A2 → C3 → E3 (pas de +3 et +4 demi-tons, retour de −7) est répété jusqu'à 80 syllabes, et environ un cycle sur quatre est joué dans l'ordre A2 → E3 → C3. Tous les pas, jonctions comprises, font au moins 3 demi-tons : le pas moyen vaut 4,65 demi-tons par syllabe, loin au-dessus du seuil `MOTION_FLAT_MAX` (1), et aucune transition n'est plate.
-
-**Résultat.** L'instrument retrouve les 80 notes écrites. L'axe local conclut `EXPRESSIVE` : vue de près, la séquence bouge beaucoup. L'axe structurel la condamne sur ses trois critères :
-- 3,0 notes effectives (seuil : 7) ;
-- 100 % des syllabes sur les 3 notes les plus fréquentes (seuil : 65 %) ;
-- 100 % de la séquence couverte par des motifs de 3 notes répétés (seuil : 60 %).
-
-Le verdict complet est `DRONE`, et les assertions de la cellule le vérifient. Le contrôle sur cinq graines donne le même verdict à chaque fois (motifs répétés entre 95 et 100 %) : le résultat ne dépend pas d'une variation d'ordre chanceuse.
-
-**Pourquoi c'est le cas qui compte.** C'est le défaut typique d'une voix de synthèse qui « chante » : une intonation qui monte et descend à chaque groupe de mots, mais toujours selon le même dessin. À l'oreille, la monotonie se perçoit au bout de quelques phrases, alors que les mesures locales la jugent saine. Seul un regard sur la forme globale de la mélodie (quelles notes, quels motifs, à quelle fréquence) l'attrape.
-
-**Limites.** Comme pour les autres démonstrations de la section, le signal est synthétique : des syllabes propres, sur des notes exactes, plus faciles à transcrire qu'une voix réelle. Les seuils servent à séparer des classes de clips, pas à juger finement un clip isolé.
-",,,,,,,,b5402076fdf68abb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,4c5f3230,markdown,fr,2753ba532caa2953,"### Exercice : mesurer la robustesse de l'instrument au bruit
-
-**Durée estimée :** 15-20 minutes
-
-**Objectif** : construire `ajouter_bruit(y, snr_db, seed)` et mesurer à partir de quel rapport signal/bruit les trois critères structurels cessent de condamner un bourdon.
-
-**Contexte** : toutes les mesures de la section 10 sont faites sur des signaux synthétiques propres. Un extrait réel n'est jamais propre : la question n'est pas « l'instrument marche-t-il ? » mais « jusqu'où tient-il ? ». C'est la différence entre une démonstration et un instrument.
-
-- **Étape 1 :** ajouter un bruit blanc gaussien au signal, calibré sur une puissance de signal mesurée (et non sur une amplitude choisie à l'œil)
-- **Étape 2 :** analyser le même bourdon à plusieurs rapports signal/bruit décroissants
-- **Étape 3 :** relever le rapport auquel le verdict cesse d'être `DRONE`, et dire ce que cela implique pour un clip réel
-
-**Indice :** `snr_db = 10 * log10(P_signal / P_bruit)` ; déduis l'écart-type du bruit de la puissance mesurée du signal.
-**Indice :** fixe la graine (`numpy.random.default_rng(seed)`) : sans elle, la conclusion dépend d'un tirage.",,,,,,,,2753ba532caa2953,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,c1fdf83d,code,fr,1f2006e070c12631,"# Exercice a completer : robustesse de l'instrument au bruit
-import numpy as np
-
-def ajouter_bruit(y, snr_db, seed=0):
-    """"""Ajoute un bruit blanc gaussien au signal `y` pour un rapport signal/bruit donne (en dB).""""""
-    # TODO etudiant
-    return y  # TODO etudiant
-
-# Etape 2 : analyser le bourdon a plusieurs rapports signal/bruit decroissants
-# TODO etudiant : boucler sur les rapports, ecrire le wav, appeler sp.analyze_syllables
-
-# Etape 3 : relever le rapport auquel le verdict cesse d'etre DRONE
-print(""Exercice a completer"")",,,,,,,,1f2006e070c12631,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,cfb4c4ed,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
@@ -46416,3 +46045,590 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipyn
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,251b0bfc,markdown,fr,b455630cdc087255,"**Lecture (ancrée sur cette exécution).** Le catalogue transmis à l'agent est exactement la liste négociée en section 3 : trois outils, leurs propriétés et leurs paramètres obligatoires (`chemin` pour transcrire et analyser, `texte` pour synthétiser). Aucune description n'est réécrite à la main : la conversion reprend le schéma tel quel, donc l'agent ne peut appeler que des moteurs réels.",,,,,,,,b455630cdc087255,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,bca6435b,markdown,fr,caec45947f80cb22,"**Lecture (ancrée sur cette exécution).** La batterie est prête : sept consignes en langue naturelle, chacune avec l'outil attendu, exécutées deux fois. Le prompt système interdit à l'agent d'inventer une réponse — il doit appeler un outil — et lui donne le chemin du fichier audio, puisque l'agent ne connaît pas le disque. Le moteur de chat est celui du vLLM local du cluster : le choix d'outil sera fait par un vrai modèle, pas simulé.",,,,,,,,caec45947f80cb22,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb,d4f3a52b,markdown,fr,138acbdce22c5150,"**Lecture (ancrée sur cette exécution).** Toutes les lignes de la batterie sont en CORRECT : l'agent a choisi l'outil attendu à chaque consigne, y compris la consigne à enchaînement, qui a déclenché deux appels dans le bon ordre. Les temps affichés varient d'une répétition à l'autre — c'est la charge de la machine et du serveur, pas un changement de comportement — c'est pourquoi la section suivante agrège en une table plutôt que de commenter ligne par ligne. La file d'attente du serveur, échantillonnée pendant la batterie, dira si une latence extrême traduit une saturation.",,,,,,,,138acbdce22c5150,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,f2395b7c,markdown,fr,f92c6c098f0ac960,"## 10. Synthèse : de l'intention à la mesure
+
+Ce carnet **annote** la prosodie : il choisit un tag expressif par réplique et l'insère dans le texte. Mais une annotation est une *intention* — rien ne prouve que la voix générée la réalise. Le pipeline P4 a donc besoin d'un **instrument de mesure** autonome : c'est lui qui transcrit un clip en une note par syllabe, qui en déduit des métriques mélodiques et qui rend un verdict.
+
+L'instrument existe déjà dans le dépôt : `v4/prosody_lab/syllable_pitch.py` (mandat de l'issue #1877) — importé, jamais recopié. La section qui suit en montre la tête : deux signaux synthétiques au grain syllabique, les mêmes 80 syllabes, le même registre, le même rythme — seul le dessin mélodique change. Le premier s'écrase sur une note (le bourdon), le second couvre plus d'une octave (une lecture expressive). L'instrument transcrit les deux, en mesure la forme, et les classe.
+
+Le traitement complet — les deux axes de verdict (local et structurel), le seuil d'abstention de 60 syllabes, l'exemple guidé et **trois exercices non résolus** — est dans l'**accrétion** [Audio-04-10b](Audio-04-10b-Mesure-Syllabique-Python.ipynb), qui se lit seule.",,,,,,,,f92c6c098f0ac960,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb,c0f00745,markdown,fr,822f2a7b09dd485b,"### Ce que la partition montre
+
+Les deux lignes se lisent comme la mélodie s'écrit : le bourdon tient une note — et ses deux voisines — de bout en bout, la mélodie monte et descend. Les tables qui précèdent le graphique donnent les chiffres de l'instrument : sur le bourdon, l'axe local dit « ça ne bouge pas » (`FLAT`) et l'axe structurel dit « c'est un bourdon » (`DRONE`) ; sur la mélodie, les deux axes sont d'accord (`EXPRESSIVE`).
+
+La version de `librosa` change les chiffres — 17,4 notes effectives pour la mélodie dans la sortie committée, produite avec librosa 1.0.1 — mais pas les verdicts : l'instrument sépare des *classes* de clips, il n'étalonne pas un clip isolé.
+
+**Suite** : le traitement complet de la mesure (axes, seuils, abstention et exercices) est dans [Audio-04-10b](Audio-04-10b-Mesure-Syllabique-Python.ipynb) ; le palier suivant reste [Audio-04-11](Audio-04-11-Generation-TTS-Python.ipynb).",,,,,,,,822f2a7b09dd485b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,a473eaa0,markdown,fr,324912959907df62,"# Mesure syllabique de la prosodie
+
+**Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [Suivant >>](Audio-04-11-Generation-TTS-Python.ipynb)
+
+Ce carnet est l'**accrétion** du palier 10 : le carnet P3 [Audio-04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) **annote** la prosodie — un tag expressif par réplique — ; celui-ci la **mesure**, en transcrivant le clip en une note par syllabe et en rendant un verdict. Il se lit seul : aucune donnée de P1 ni de P2 n'est nécessaire.
+
+## Objectifs
+
+1. Brancher l'instrument de partition syllabique (`v4/prosody_lab/syllable_pitch.py`) sans le recopier
+2. Lire une partition rendue et les deux tables qui l'accompagnent
+3. Distinguer l'axe local (motion, transitions plates) de l'axe structurel (notes effectives, concentration top-3, motifs répétés)
+4. Connaître la règle d'abstention : sous 60 syllabes, l'instrument ne tranche pas
+5. Mesurer l'ambitus d'un clip et son débit syllabique (deux exercices)
+
+**Durée estimée** : 45-60 minutes
+
+***
+",,,,,,,,324912959907df62,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,c03376fa,markdown,fr,d152db06359090ca,"## Prérequis et mode d'emploi
+
+**Répertoire de travail** : ce carnet s'exécute depuis `04-Applications`, le dossier qui porte `v4/prosody_lab/`. La cellule d'import localise l'instrument en remontant l'arborescence, et accepte donc aussi le sous-dossier `04-Audiobook`. Les fichiers produits (WAV de démonstration, partition PNG) sont écrits dans `04-Applications/prosodic_output/scores_mesure/` et ne sont pas versionnés.
+
+**Dépendances** : Python 3.13, `librosa`, `numpy`, `scipy`, `matplotlib`, `soundfile` — les versions exactes sont affichées par la cellule d'import. Aucune clé, aucun compte, aucun appel réseau : toutes les démonstrations sont des signaux synthétiques produits par l'instrument lui-même.
+
+**Numérotation** : ce carnet garde les numéros `10.x` de sa section d'origine. Le palier 10 appartient au carnet P3, dont il est l'approfondissement : les sous-sections 10.1 à 10.4 sont ici les sous-sections de [Audio-04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb).
+
+**Instrument** : `v4/prosody_lab/syllable_pitch.py` est importé, jamais recopié ni modifié.
+",,,,,,,,d152db06359090ca,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-intro,markdown,fr,4ec7896f42ade726,"## 10. Mesurer la prosodie : la partition syllabique
+
+Le carnet P3 **annote** la prosodie : il choisit des tags
+(emotion, intensite, rythme) et les positionne dans le texte. Mais une
+annotation est une *intention* -- rien ne prouve que la voix generee la
+realise. Le pipeline P4 a besoin d'un **instrument de mesure autonome** pour
+vérifier ce que la voix fait vraiment, sans ecoute humaine.
+
+Cet instrument existe déjà dans le dépôt : `v4/prosody_lab/syllable_pitch.py`
+(mandate par l'issue #1877). Il transcrit un clip en **une note par syllabe** --
+« comme une partition de musique » -- puis en deduit des metriques melodiques et
+un verdict. Ce carnet le branche pour couvrir trois choses :
+
+1. **De l'audio a la partition** : comment la hauteur de chaque syllabe est
+   isolee et transcrite, et comment lire la partition rendue.
+2. **Deux axes de verdict, et pourquoi le premier ne suffit pas** : les metriques
+   *locales* (pas moyen entre syllabes, fraction de transitions plates) ne
+   voient pas un bourdon qui alterne deux notes voisines ; les metriques
+   *structurelles* (notes effectives, concentration top-3, repetition de
+   motifs) sont faites pour l'attraper.
+3. **Le seuil de 60 syllabes et l'abstention** : quand l'echantillon est trop
+   court pour que les statistiques de concentration signifient quelque chose,
+   l'instrument rend `INSUFFICIENT` plutot qu'un feu vert non merite.
+
+Toutes les demonstrations de ce carnet tournent sur des **signaux
+synthetiques au grain syllabique** (construits par l'instrument lui-même) : les
+clips TTS des phases P1-P3 ne sont pas versions dans le dépôt, et un signal
+synthetique nous donne un *ground truth* par construction -- on sait
+exactement quelle melodie on a ecrit, donc on peut verifier que la mesure la
+retrouve.
+",,,,,,,,4ec7896f42ade726,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-setup,code,fr,bbe0d615721cd0df,"# Branchement de l'instrument de partition syllabique (#1877).
+# L'instrument vit dans v4/prosody_lab/ -- on l'importe, on ne le recopie pas.
+# Le point de depart est resolu depuis le dossier courant : le carnet fonctionne
+# ainsi depuis 04-Applications comme depuis le sous-dossier 04-Audiobook.
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use(""Agg"")  # rendu sans fenetre : le PNG est ecrit sur disque
+
+
+def _base_audio() -> Path:
+    """"""Remonte l'arborescence jusqu'au dossier qui porte v4/prosody_lab/.""""""
+    for candidat in [Path.cwd(), *Path.cwd().parents]:
+        if (candidat / ""v4"" / ""prosody_lab"" / ""syllable_pitch.py"").exists():
+            return candidat
+    raise FileNotFoundError(
+        ""instrument introuvable : executer ce notebook depuis 04-Applications ""
+        ""(ou un de ses sous-dossiers)""
+    )
+
+
+BASE_DIR = _base_audio()
+INSTRUMENT_DIR = BASE_DIR / ""v4"" / ""prosody_lab""
+assert (INSTRUMENT_DIR / ""syllable_pitch.py"").exists(), (
+    ""instrument introuvable : executer ce notebook depuis le dossier 04-Applications""
+)
+sys.path.insert(0, str(INSTRUMENT_DIR))
+
+import syllable_pitch as sp
+
+SCORES_DIR = BASE_DIR / ""prosodic_output"" / ""scores_mesure""
+SCORES_DIR.mkdir(parents=True, exist_ok=True)
+
+import librosa
+import numpy
+
+print(""instrument importe : syllable_pitch (librosa %s, numpy %s)""
+      % (librosa.__version__, numpy.__version__))
+print(""seuils locaux     : MOTION_FLAT_MAX=%.1f st/syll, FLATPCT_FLAT_MIN=%.0f%%""
+      % (sp.MOTION_FLAT_MAX, sp.FLATPCT_FLAT_MIN))
+print(""seuils structure  : EFFNOTES_DRONE_MAX=%.1f notes, TOP3_DRONE_MIN=%.0f%%, MOTIF3_DRONE_MIN=%.0f%%""
+      % (sp.EFFNOTES_DRONE_MAX, sp.TOP3_DRONE_MIN, sp.MOTIF3_DRONE_MIN))
+print(""seuil abstention  : MIN_SYLL_FOR_STRUCTURE=%d syllabes"" % sp.MIN_SYLL_FOR_STRUCTURE)
+",,,,,,,,bbe0d615721cd0df,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-101,markdown,fr,97068441ed6ad684,"### 10.1 De l'audio a la partition
+
+La transcription suit la méthode implementee dans `syllable_pitch.py` : le
+contour de F0 est extrait par `librosa.pyin` (le même extracteur que
+l'instrument de contour global `prosody_metrics`), puis les **noyaux de
+syllabes** sont detectes sur l'enveloppe d'intensite -- un noyau est un pic
+d'intensite voise qui domine d'au moins `dip_db` decibels la vallée qui le
+separe de ses voisins (adaptation du script Praat de De Jong & Wempe, 2009).
+Chaque noyau delimitre une fenêtre entre deux vallées ; la hauteur de la
+syllabe est la **mediane** du F0 voise dans cette fenêtre, convertie en note
+MIDI puis en nom de note (A2, C3...).
+
+Pour la demonstration, l'instrument fournit un synthetiseur syllabique
+(`_synth`) : il construit un signal ou chaque syllabe dure un tiers de seconde
+a une hauteur MIDI donnee, avec des harmoniques 1 a 4 qui verrouillent pyin et
+une enveloppe qui creuse un creux d'amplitude entre les syllabes -- exactement
+ce que la detection de noyaux attend. Deux sequences de 80 syllabes, même
+registre (A2 = MIDI 45), même rythme :
+
+- le **bourdon** : A2 avec un plus ou moins 1 demi-ton rare (trois quarts des
+  syllabes sur la même note) -- le chant monotone que l'annotation est censee
+  éviter ;
+- la **melodie** : chaque syllabe tiree dans un ambitus de 21 demi-tons autour
+  de A2 -- ce qu'une lecture expressive produit sur la partition.
+
+`print_score_table` affiche la partition en texte (suite des notes), puis les
+metriques locales et structurelles, puis le verdict. Les deux clips sont
+ecrits dans `prosodic_output/scores_mesure/` -- même dossier que les livrables
+P3, aucune donnee externe requise.
+",,,,,,,,97068441ed6ad684,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-synth,code,fr,7d314c1bf78dae1c,"# Deux signaux synthetiques au grain syllabique : meme longueur (80 syllabes),
+# meme registre (A2), meme rythme -- seul le dessin melodique change.
+# Ground truth par construction : on sait quelle melodie on a ecrite.
+import random
+
+import soundfile as sf
+
+N_SYLL = 80
+
+random.seed(42)
+bourdon_seq = [45 + random.choice([0, 0, 0, 1, -1]) for _ in range(N_SYLL)]
+random.seed(42)
+melodie_seq = [45 + random.choice(range(-8, 13)) for _ in range(N_SYLL)]
+
+analyses = {}
+for nom, seq in ((""demo_bourdon"", bourdon_seq), (""demo_melodie"", melodie_seq)):
+    y, sr = sp._synth(seq, syll_per_s=3.0)
+    wav = SCORES_DIR / (nom + "".wav"")
+    sf.write(wav, y, sr)
+    analyses[nom] = sp.analyze_syllables(str(wav))
+    sp.print_score_table(analyses[nom])
+",,,,,,,,7d314c1bf78dae1c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-interp1,markdown,fr,79fdf18ff639f07e,"Lisez les deux tables avant le graphique : ce sont les **mêmes 80 syllabes au
+même rythme**, seule la ligne melodique change. Sur le bourdon, la suite de
+notes s'ecrase sur A2 et ses voisines ; sur la melodie, elle couvre plus d'une
+octave. Les lignes `VERDICT` sont ce que l'instrument conclut, et les lignes
+`structure` montrent déjà le complement que la lecture locale ne donne pas :
+combien de notes *reellement* utilisees (entropie), quelle fraction des
+syllabes sur les 3 notes dominantes, quelle fraction de la sequence dans des
+motifs de 3 notes repetes.
+
+La partition rendue ci-dessous rend la différence *visible* -- c'est le
+livrable qu'une mesure doit produire pour un audit humain : au-dessus, le
+bourdon s'ecrit sur une ligne ; en dessous, la melodie dessine.
+",,,,,,,,79fdf18ff639f07e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-plot,code,fr,9d0a1777ace82ef2,"# La partition visible : piano-roll des deux clips empiles.
+# Chaque barre horizontale = une syllabe a sa hauteur ; la ligne relie les centres.
+png = SCORES_DIR / ""partition_bourdon_vs_melodie.png""
+sp.plot_score(
+    [analyses[""demo_bourdon""], analyses[""demo_melodie""]],
+    str(png),
+    title=""Partition syllabique : bourdon (haut) vs melodie (bas)"",
+)
+
+from IPython.display import Image, display
+
+print(""partition ecrite :"", png.name)
+display(Image(filename=str(png)))
+",,,,,,,,9d0a1777ace82ef2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-102,markdown,fr,677b918a32dd51dd,"### 10.2 Deux axes de verdict : pourquoi l'axe local ne suffit pas
+
+Les metriques **locales** -- `mean_abs_interval_st` (pas moyen entre syllabes
+consecutives, en demi-tons) et `pct_flat_transitions` (fraction des transitions
+de moins d'un demi-ton) -- sont mesurables sur n'importe quel clip, même très
+court. Ce sont aussi les plus trompeuses seules : un bourdon qui **alterne deux
+notes voisines** a des pas parfaitement sains et glisse sous le radar local.
+La docstring de l'instrument garde la trace du cas réel qui a motive l'axe
+structurel : l'extrait v4 de 2 min 30 a manque le verdict FLAT de 0,21
+demi-ton sur le motion -- mais passait 72,8 % de ses 401 syllabes sur trois
+demi-tons adjacents, avec 82,2 % de la sequence dans des motifs repetes.
+
+Les metriques **structurelles** regardent la forme de la melodie elle-même :
+
+- `effective_notes` : 2 eleve a l'entropie de la distribution des notes -- le
+  nombre de notes que le clip utilise *vraiment* (la reference kokoro
+  expressive mesure 11,8 ; l'extrait v4 drone 6,0) ;
+- `top3_note_pct` : fraction des syllabes sur les 3 notes les plus frequentes ;
+- `motif3_repeat_pct` : fraction des positions couvertes par un motif de 3
+  notes qui apparait au moins deux fois.
+
+Le verdict final combine les deux axes : `DRONE` si un critere structurel tire
+(notes effectives < 7, top-3 >= 65 %, ou motifs repetes >= 60 %), sinon la
+lecture locale (`FLAT` / `MODERATE` / `EXPRESSIVE`). La cellule suivante
+confronte les deux lectures **sur les mesures ci-dessus** : la colonne
+« local seul » est ce qu'un detecteur sans axe structurel conclurait ; la
+colonne « complet » est ce que l'instrument réel conclut.
+",,,,,,,,677b918a32dd51dd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-confront,code,fr,eb1163f9225f10d7,"# Confrontation des deux axes SUR NOS MESURES.
+# « local seul »   : classify_melody sans axes structurels (simulate un detecteur local-only).
+# « complet »      : l'instrument reel, axes local + structure.
+lignes = []
+for nom in (""demo_bourdon"", ""demo_melodie""):
+    a = analyses[nom]
+    loc = sp.classify_melody(a[""mean_abs_interval_st""], a[""pct_flat_transitions""])
+    complet = sp.classify_melody(
+        a[""mean_abs_interval_st""], a[""pct_flat_transitions""],
+        a[""effective_notes""], a[""top3_note_pct""], a[""motif3_repeat_pct""],
+    )
+    lignes.append((nom, loc[""local_verdict""], complet[""verdict""], a))
+
+entete = ""%-14s %-11s %-9s  %6s %7s  %5s %6s %7s"" % (
+    ""clip"", ""local seul"", ""complet"", ""motion"", ""flat%"", ""effn"", ""top3%"", ""motif3%"")
+print(entete)
+print(""-"" * len(entete))
+for nom, lv, fv, a in lignes:
+    print(""%-14s %-11s %-9s  %6.2f %6.1f%%  %5.1f %5.1f%% %6.1f%%"" % (
+        nom, lv, fv, a[""mean_abs_interval_st""], a[""pct_flat_transitions""],
+        a[""effective_notes""], a[""top3_note_pct""], a[""motif3_repeat_pct""]))
+",,,,,,,,eb1163f9225f10d7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-interp2,markdown,fr,94b031cc3f96d55e,"La colonne decisice est la deuxieme : sur le bourdon, la lecture locale
+s'arrete a `FLAT` (chant plat) tandis que le verdict complet dit `DRONE` -- avec
+les trois raisons structurelles affichees : 2,3 notes effectives sur 80
+syllabes, 100 % d'entre elles sur les trois mêmes notes, 92 % de la sequence
+dans des motifs repetes. La classe locale dit « ça ne bouge pas » ; la classe
+structurelle dit « c'est un bourdon » -- et c'est la seconde qu'un pipeline
+de contrôle doit voir. Le pire cas n'est d'ailleurs pas celui-ci : sur
+d'autres tirages, et sur le cas réel v4 documente dans l'instrument (rate de
+0,21 demi-ton sur le motion), le local glisse a `MODERATE` -- un feu vert --
+alors que la structure condamne. C'est exactement la quatrieme ligne du
+tableau suivant : pas locaux sains, verdict `DRONE`.
+
+Sur la melodie, les deux axes sont d'accord : les notes effectives sont
+elevees, la concentration top-3 reste basse et aucun motif ne se repete (lire
+la ligne `demo_melodie` du tableau ci-dessus ; la valeur exacte de
+`effective_notes` depend de la version de librosa, cf. section 11). Un
+detecteur local-only donnerait le même verdict par chance sur ce cas-ci ;
+l'axe structurel est ce qui le rend fiable sur le cas qui compte -- le bourdon
+degenere qui imite une lecture saine.
+
+La cellule suivante interroge la politique de verdict **sans audio**
+(`classify_melody` est une fonction pure) pour montrer son asymetrie
+deliberee et la différence entre « non evalue » et « evalue, rien trouve ».
+",,,,,,,,94b031cc3f96d55e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-asym,code,fr,d8562b7f3c58c5f9,"# La politique de verdict est pure et deterministe : interrogee sans audio.
+# Asymetrie voulue : FLAT (classe de rejet) survit a une structure non evaluee ;
+# MODERATE/EXPRESSIVE (feux verts) se degradent en INSUFFICIENT -- un feu vert
+# qui a saute le detecteur de bourdon n'est pas un feu vert.
+cas = [
+    (""chant plat, clip court"", (0.4, 75.0, None, None, None)),
+    (""lecture variee, clip court"", (2.8, 20.0, None, None, None)),
+    (""lecture variee, clip long evalue propre"", (2.8, 20.0, 9.5, 30.0, 20.0)),
+    (""bourdon masque : pas locaux sains"", (1.3, 35.0, 5.0, 78.0, 85.0)),
+]
+print(""%-38s %-12s %-11s %-12s %s"" % (
+    ""cas"", ""verdict"", ""local"", ""structure"", ""drone_reasons""))
+print(""-"" * 108)
+for label, args in cas:
+    v = sp.classify_melody(*args)
+    dr = v[""drone_reasons""]
+    if dr is None:
+        dr_s = ""None (non evalue)""
+    elif not dr:
+        dr_s = ""[] (evalue, rien trouve)""
+    else:
+        dr_s = "" ; "".join(dr)
+    print(""%-38s %-12s %-11s %-12s %s"" % (
+        label, v[""verdict""], v[""local_verdict""],
+        ""evaluee"" if v[""structure_assessed""] else ""non evaluee"", dr_s))
+",,,,,,,,d8562b7f3c58c5f9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-103,markdown,fr,8202c66ca8753c10,"### 10.3 Le seuil de 60 syllabes : savoir s'abstenir
+
+Les trois statistiques de concentration sont des proportions : sur un
+echantillon court, elles ne veulent plus rien dire. Tirer 3 notes sur 24
+syllabes peut donner 40 % de top-3 par pur hasard ; sur 80 syllabes, une telle
+concentration signale un vrai effondrement melodique. L'instrument fixe donc
+`MIN_SYLL_FOR_STRUCTURE = 60` : en dessous, `melody_stats` refuse de retourner
+des zeros silencieux (qui se liraient « propre ») et rend explicitement les
+clés structurelles a `None`, avec la raison dans `structure_na_reason`.
+
+La consequence sur le verdict est une **asymetrie deliberee** : un `FLAT`
+(mesure sur l'axe local seul) survit a une structure non evaluee -- c'est une
+classe de rejet, et s'abstenir l'affaiblirait sur les clips qu'il doit
+attraper. En revanche `MODERATE` et `EXPRESSIVE` sont des feux verts : un feu
+vert qui a saute le detecteur de bourdon n'en est pas un. Ils se degradent en
+`INSUFFICIENT`, que le pipeline amont traduit par une abstention plutot qu'un
+passage. La distinction `None` (non evalue) vs `[]` (evalue, rien trouve)
+existe pour la même raison : *pas regarde* et *rien trouve* ne doivent pas se
+ressembler sur un rapport d'audit.
+
+La demonstration : la même melodie variee, coupee a 24 syllabes -- la lecture
+locale reste saine, mais elle n'est plus certifiable.
+",,,,,,,,8202c66ca8753c10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-abstain,code,fr,d22f7d752c0ad291,"# Le seuil d'abstention en pratique : meme melodie variee, coupee a 24 syllabes.
+random.seed(42)
+seq_courte = [45 + random.choice(range(-8, 13)) for _ in range(24)]
+y, sr = sp._synth(seq_courte, syll_per_s=3.0)
+wav_court = SCORES_DIR / ""demo_melodie_courte.wav""
+sf.write(wav_court, y, sr)
+
+a_court = sp.analyze_syllables(str(wav_court))
+sp.print_score_table(a_court)
+",,,,,,,,d22f7d752c0ad291,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-exo,markdown,fr,152a2770a9ae417e,"### Exemple guidé : piéger l'axe local (groupe G17, PR #23242)
+
+**Durée estimee :** 15-20 minutes
+
+**Objectif** : construire une sequence de 80 syllabes dont le verdict local
+n'est PAS `FLAT` (pas moyens sains, peu de transitions plates) mais dont le
+verdict complet est `DRONE` -- le leurre symetrique du bourdon de la
+demonstration, ou la structure repetee est cachee derriere des pas locaux
+sains.
+
+**Contexte** : le bourdon de la section 10.1 est un cas facile pour l'axe
+local (trois quarts des syllabes sur la même note). Le vrai piège -- celui qui
+a motive l'axe structurel -- est une sequence qui *bouge* localement mais
+*repete* : un motif de 3 notes avec des pas de 2 a 4 demi-tons, assez grands
+pour passer `MOTION_FLAT_MAX` et rester sous `FLATPCT_FLAT_MIN`, repete
+presque tel quel jusqu'a 80 syllabes.
+
+- **Étape 1 :** définir un motif de 3 notes (autour de A2) dont les pas
+  consecutifs font au moins 1.5 demi-ton chacun
+- **Étape 2 :** construire la sequence en repetant le motif jusqu'a 80
+  syllabes (une legere variation d'ordre des notes garde le caractère repetitif)
+- **Étape 3 :** synthetiser, analyser, et vérifier les trois critères
+  structurels attendus : `effective_notes` bas, `top3_note_pct` très haut,
+  `motif3_repeat_pct` proche de 100 %
+
+**Indice :** `effective_notes` est pilote par l'entropie -- avec seulement 3
+notes presentes, il plafonne a 3.0 quelle que soit leur ordre
+**Indice :** avec un motif fixe de 3 notes, `motif3_repeat_pct` couvre toutes
+les positions -- visez la sequence la plus periodique possible
+",,,,,,,,152a2770a9ae417e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,code-mesure-11662-stub,code,fr,877463d36199f24d,"    # Exemple guidé — résolution du groupe G17 (Killian Barret), PR #23242, revue et intégrée.
+# Exercice : construire un leurre pour l'axe local
+# Étape 1 : motif de 3 notes autour de A2 (MIDI 45) : A2 -> C3 -> E3, soit +3, +4 puis -7 au retour.
+# Chaque pas fait au moins 1,5 demi-ton : le pas moyen dépasse MOTION_FLAT_MAX et aucune
+# transition n'est plate, donc l'axe local ne peut pas conclure FLAT.
+MOTIF_LEURRE = [45, 48, 52]
+
+# Étape 2 : répéter le motif jusqu'à 80 syllabes, avec une légère variation d'ordre
+def leurre_local(n_syll=80, seed=7):
+    """"""Séquence périodique : le motif A2-C3-E3 répété, et un cycle sur quatre environ joué
+    A2-E3-C3 (variation d'ordre). Tous les pas, jonctions comprises, font au moins 3 demi-tons.""""""
+    rng = random.Random(seed)
+    sequence = []
+    while len(sequence) < n_syll:
+        cycle = list(MOTIF_LEURRE)
+        if rng.random() < 0.25:
+            cycle[1], cycle[2] = cycle[2], cycle[1]
+        sequence.extend(cycle)
+    return sequence[:n_syll]
+
+leurre_seq = leurre_local()
+pas = [abs(b - a) for a, b in zip(leurre_seq, leurre_seq[1:])]
+assert min(pas) >= 1.5, ""un pas est trop petit""
+print(f""Séquence construite : {len(leurre_seq)} syllabes, pas min {min(pas)} st, ""
+      f""pas moyen {sum(pas) / len(pas):.2f} st"")
+
+# Étape 3 : synthétiser, analyser, vérifier
+y, sr = sp._synth(leurre_seq, syll_per_s=3.0)
+wav_leurre = SCORES_DIR / ""demo_leurre_local.wav""
+sf.write(wav_leurre, y, sr)
+a_leurre = sp.analyze_syllables(str(wav_leurre))
+sp.print_score_table(a_leurre)
+
+v_local = sp.classify_melody(a_leurre[""mean_abs_interval_st""], a_leurre[""pct_flat_transitions""])
+v_complet = sp.classify_melody(a_leurre[""mean_abs_interval_st""], a_leurre[""pct_flat_transitions""],
+                               a_leurre[""effective_notes""], a_leurre[""top3_note_pct""],
+                               a_leurre[""motif3_repeat_pct""])
+print(f""\nlocal seul : {v_local['local_verdict']} | complet : {v_complet['verdict']}"")
+assert v_local[""local_verdict""] != ""FLAT"", ""le leurre doit passer l'axe local""
+assert v_complet[""verdict""] == ""DRONE"", ""la structure doit le condamner""
+assert a_leurre[""effective_notes""] < sp.EFFNOTES_DRONE_MAX
+assert a_leurre[""top3_note_pct""] >= sp.TOP3_DRONE_MIN
+assert a_leurre[""motif3_repeat_pct""] >= sp.MOTIF3_DRONE_MIN
+print(""Les trois critères structurels se déclenchent : le leurre est attrapé par l'axe structurel."")
+
+# Contrôle : l'instrument a-t-il bien transcrit les notes écrites ? (vérité terrain connue)
+notes_mesurees = [s[""note""] for s in a_leurre[""syllables""]]
+attendues = [sp.midi_to_note_name(m) for m in leurre_seq]
+if len(notes_mesurees) == len(attendues):
+    justes = sum(m == e for m, e in zip(notes_mesurees, attendues))
+    print(f""Transcription : {justes}/{len(attendues)} syllabes sur la note écrite"")
+else:
+    print(f""Transcription : {len(notes_mesurees)} syllabes détectées pour {len(attendues)} écrites"")
+
+# Robustesse : le résultat ne doit pas dépendre d'un tirage chanceux
+print(""\nRobustesse sur 5 graines (variation d'ordre différente) :"")
+for graine in range(5):
+    seq = leurre_local(seed=graine)
+    y, sr = sp._synth(seq, syll_per_s=3.0)
+    chemin = SCORES_DIR / f""demo_leurre_graine{graine}.wav""
+    sf.write(chemin, y, sr)
+    a = sp.analyze_syllables(str(chemin))
+    v = sp.classify_melody(a[""mean_abs_interval_st""], a[""pct_flat_transitions""],
+                           a[""effective_notes""], a[""top3_note_pct""], a[""motif3_repeat_pct""])
+    print(f""  graine {graine} : local {v['local_verdict']:10} complet {v['verdict']:7} ""
+          f""motion {a['mean_abs_interval_st']:.2f} st, effn {a['effective_notes']:.1f}, ""
+          f""top3 {a['top3_note_pct']:.0f} %, motif3 {a['motif3_repeat_pct']:.0f} %"")
+    chemin.unlink()
+
+png_leurre = SCORES_DIR / ""partition_leurre_vs_melodie.png""
+sp.plot_score([a_leurre, analyses[""demo_melodie""]], str(png_leurre),
+              title=""Leurre local (haut) vs mélodie (bas)"")
+display(Image(filename=str(png_leurre)))
+",,,,,,,,877463d36199f24d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,7a2006fe,markdown,fr,b5402076fdf68abb,"### Analyse de l'exemple guidé : le leurre de l'axe local
+
+**Construction.** Le motif A2 → C3 → E3 (pas de +3 et +4 demi-tons, retour de −7) est répété jusqu'à 80 syllabes, et environ un cycle sur quatre est joué dans l'ordre A2 → E3 → C3. Tous les pas, jonctions comprises, font au moins 3 demi-tons : le pas moyen vaut 4,65 demi-tons par syllabe, loin au-dessus du seuil `MOTION_FLAT_MAX` (1), et aucune transition n'est plate.
+
+**Résultat.** L'instrument retrouve les 80 notes écrites. L'axe local conclut `EXPRESSIVE` : vue de près, la séquence bouge beaucoup. L'axe structurel la condamne sur ses trois critères :
+- 3,0 notes effectives (seuil : 7) ;
+- 100 % des syllabes sur les 3 notes les plus fréquentes (seuil : 65 %) ;
+- 100 % de la séquence couverte par des motifs de 3 notes répétés (seuil : 60 %).
+
+Le verdict complet est `DRONE`, et les assertions de la cellule le vérifient. Le contrôle sur cinq graines donne le même verdict à chaque fois (motifs répétés entre 95 et 100 %) : le résultat ne dépend pas d'une variation d'ordre chanceuse.
+
+**Pourquoi c'est le cas qui compte.** C'est le défaut typique d'une voix de synthèse qui « chante » : une intonation qui monte et descend à chaque groupe de mots, mais toujours selon le même dessin. À l'oreille, la monotonie se perçoit au bout de quelques phrases, alors que les mesures locales la jugent saine. Seul un regard sur la forme globale de la mélodie (quelles notes, quels motifs, à quelle fréquence) l'attrape.
+
+**Limites.** Comme pour les autres démonstrations de la section, le signal est synthétique : des syllabes propres, sur des notes exactes, plus faciles à transcrire qu'une voix réelle. Les seuils servent à séparer des classes de clips, pas à juger finement un clip isolé.
+",,,,,,,,b5402076fdf68abb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,4c5f3230,markdown,fr,2753ba532caa2953,"### Exercice : mesurer la robustesse de l'instrument au bruit
+
+**Durée estimée :** 15-20 minutes
+
+**Objectif** : construire `ajouter_bruit(y, snr_db, seed)` et mesurer à partir de quel rapport signal/bruit les trois critères structurels cessent de condamner un bourdon.
+
+**Contexte** : toutes les mesures de la section 10 sont faites sur des signaux synthétiques propres. Un extrait réel n'est jamais propre : la question n'est pas « l'instrument marche-t-il ? » mais « jusqu'où tient-il ? ». C'est la différence entre une démonstration et un instrument.
+
+- **Étape 1 :** ajouter un bruit blanc gaussien au signal, calibré sur une puissance de signal mesurée (et non sur une amplitude choisie à l'œil)
+- **Étape 2 :** analyser le même bourdon à plusieurs rapports signal/bruit décroissants
+- **Étape 3 :** relever le rapport auquel le verdict cesse d'être `DRONE`, et dire ce que cela implique pour un clip réel
+
+**Indice :** `snr_db = 10 * log10(P_signal / P_bruit)` ; déduis l'écart-type du bruit de la puissance mesurée du signal.
+**Indice :** fixe la graine (`numpy.random.default_rng(seed)`) : sans elle, la conclusion dépend d'un tirage.",,,,,,,,2753ba532caa2953,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,c1fdf83d,code,fr,1f2006e070c12631,"# Exercice a completer : robustesse de l'instrument au bruit
+import numpy as np
+
+def ajouter_bruit(y, snr_db, seed=0):
+    """"""Ajoute un bruit blanc gaussien au signal `y` pour un rapport signal/bruit donne (en dB).""""""
+    # TODO etudiant
+    return y  # TODO etudiant
+
+# Etape 2 : analyser le bourdon a plusieurs rapports signal/bruit decroissants
+# TODO etudiant : boucler sur les rapports, ecrire le wav, appeler sp.analyze_syllables
+
+# Etape 3 : relever le rapport auquel le verdict cesse d'etre DRONE
+print(""Exercice a completer"")",,,,,,,,1f2006e070c12631,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,1fb1c0a5,markdown,fr,7d8f4089649f0c37,"### Exercice : mesurer l'ambitus d'un clip
+
+**Durée estimée :** 15-20 minutes
+
+L'axe structurel raisonne sur la **concentration** des notes (notes effectives, top-3, motifs). Une autre grandeur, plus simple, complète le tableau : l'**ambitus**, c'est-à-dire l'écart entre la note la plus haute et la note la plus basse du clip, exprimé en demi-tons.
+
+Sur les deux clips de démonstration, cette étendue ne se lit pas de la même façon : c'est ce que vous allez mesurer. L'instrument calcule déjà cet indicateur (`melodic_span_st` dans le résultat de `analyze_syllables`) ; l'exercice consiste à le **recalculer** vous-même à partir des notes transcrites, pour vérifier que vous savez lire la structure qu'il vous rend.
+
+**Travail attendu**
+
+1. Écrire une fonction `ambitus_st(analyse)` qui rend l'étendue mélodique en demi-tons à partir des notes de l'analyse.
+2. Appliquer cette fonction aux deux clips de démonstration (les WAV sont écrits par la cellule de synthèse, dans `SCORES_DIR`).
+3. Conclure : quel clip est le plus contraint mélodiquement, et pourquoi cette seule information suffit-elle à conclure sur le chant ?
+",,,,,,,,7d8f4089649f0c37,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,339c6342,code,fr,e2b722b3d4aea891,"# Exercice a completer : mesurer l'ambitus d'un clip
+
+def ambitus_st(analyse):
+    """"""Etendue melodique en demi-tons : ecart entre la note la plus haute et la plus basse.""""""
+    # TODO etudiant : lire les valeurs midi des syllabes de l'analyse, puis rendre leur etendue
+    return None  # TODO etudiant
+
+# Etape 2 : analyser les deux clips de demonstration, puis appliquer ambitus_st
+# Indice : les WAV sont dans SCORES_DIR (demo_bourdon.wav et demo_melodie.wav) ;
+#          sp.analyze_syllables(str(wav)) rend l'analyse, dont la cle ""syllables"".
+# TODO etudiant : boucler sur les deux clips, analyser puis appliquer ambitus_st
+
+# Etape 3 : relire les deux valeurs et conclure sur le clip le plus contraint
+print(""Exercice a completer"")
+",,,,,,,,e2b722b3d4aea891,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,cefe1072,markdown,fr,44ee8a453f863d42,"### Exercice : mesurer le débit syllabique
+
+**Durée estimée :** 15-20 minutes
+
+Un clip audio ne se résume pas à sa mélodie : il a aussi une **vitesse**. L'instrument calcule un **débit syllabique** — le nombre de syllabes reconnues par seconde — et l'affiche dans chaque résultat d'analyse ; l'exercice consiste à le reconstruire, puis à vérifier ce que dit un même signal synthétisé à deux rythmes.
+
+**Travail attendu**
+
+1. Écrire une fonction `debit_syllabique(analyse)` qui rend le nombre de syllabes par seconde.
+2. Synthétiser une même séquence de notes à deux débits (par exemple 3.0 puis 6.0 syllabes par seconde) et analyser les deux clips.
+3. Conclure : le débit change-t-il le nombre de syllabes reconnues ? et qu'en est-il du verdict rendu sur les deux clips ?
+",,,,,,,,44ee8a453f863d42,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,beb19b44,code,fr,74d818b32d9f4cc8,"# Exercice a completer : mesurer le debit syllabique
+
+def debit_syllabique(analyse):
+    """"""Nombre de syllabes par seconde : syllabes reconnues divisees par la duree du clip.""""""
+    # TODO etudiant
+    return None  # TODO etudiant
+
+# Etape 2 : synthetiser la meme sequence a deux debits, puis analyser les deux clips
+# Indice : sp._synth(seq, syll_per_s=...) rend (y, sr) ; ecrivez le wav dans SCORES_DIR,
+#          puis sp.analyze_syllables(str(wav)).
+# TODO etudiant : synthetiser, ecrire, analyser les deux clips
+
+# Etape 3 : relire les deux debits et conclure
+print(""Exercice a completer"")
+",,,,,,,,74d818b32d9f4cc8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,md-mesure-11662-limites,markdown,fr,d2f9e7c3266ad8af,"### 10.4 Limites honnetes de la demonstration
+
+Deux precautions avant de conclure. D'abord, la **variance d'exécution** : les
+sequences de ce carnet sont tirees aleatoirement, et deux tirages
+differents donnent des chiffres différents -- sur des mesures reelles de la
+mémoire v4, la même configuration a rendu 12,9 puis 9,7 notes effectives. Le
+`random.seed` fixe rend *ce notebook* reproductible, mais une ligne de tableau
+n'est pas une loi : les seuils de l'instrument sont calibres pour separer des
+*classes* de clips, pas pour etalonner un clip individuel au dixieme de
+demi-ton pres.
+
+Ensuite, la **nature du signal** : le synthetiseur syllabique produit des
+syllabes propres et periodiques -- plus faciles a transcrire qu'une voix TTS
+reelle, ou le timbre, le jitter et les consonnes perturbent pyin et la
+detection de noyaux. Sur un vrai clip, l'instrument s'invoque exactement de la
+même maniere (`analyze_syllables` sur le chemin du clip) ; la partition et les
+verdicts sont simplement plus bruites. C'est la demonstration qui est
+synthetique, pas l'instrument : ses references de calibration (docstring de
+`melody_stats`) ont ete mesurees sur des clips TTS reels.
+
+Avec l'annotation (carnet P3, sections 1 a 9) et la mesure (ce carnet), le pipeline
+dispose des deux moities du contrôle qualité : une intention declarative par
+segment, et un instrument autonome pour vérifier ce que la voix generee en
+fait au passage P4.
+",,,,,,,,d2f9e7c3266ad8af,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb,b77d7205,markdown,fr,5bf64cbb435fa17c,"## Conclusion
+
+### Ce que ce carnet produit
+
+| Fichier produit | Description | Lecteur |
+|---|---|---|
+| `04-Applications/prosodic_output/scores_mesure/demo_bourdon.wav` | Signal synthétique au grain syllabique, registre constant | Audit, exercices |
+| `04-Applications/prosodic_output/scores_mesure/demo_melodie.wav` | Même longueur, même rythme, dessin mélodique large | Audit, exercices |
+| `04-Applications/prosodic_output/scores_mesure/partition_bourdon_vs_melodie.png` | Partition syllabique des deux clips, superposée | Audit |
+
+Le carnet P3 [Audio-04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) fournit l'**intention** — un tag expressif par réplique — ; ce carnet fournit l'**instrument de mesure** qui vérifie ce que la voix générée fait au passage P4. Les deux moitiés du contrôle qualité sont désormais dans deux carnets distincts, et chacune se lit seule.
+
+### Trois exercices, trois grandeurs
+
+| Exercice | Grandeur mesurée | Ce qu'elle teste |
+|---|---|---|
+| 1. Robustesse au bruit | Le verdict sous rapport signal/bruit décroissant | Que l'instrument ne tranche pas sur du bruit |
+| 2. Ambitus | Étendue mélodique en demi-tons | Que la concentration des notes ne dit pas tout |
+| 3. Débit syllabique | Syllabes reconnues par seconde | Que le rythme change la mesure, pas seulement sa lecture |
+
+### Limites
+
+- Les démonstrations portent sur des **signaux synthétiques** au grain syllabique : le synthétiseur produit des syllabes propres, plus faciles à transcrire qu'une voix TTS réelle, où le timbre, le jitter et les consonnes perturbent la détection des noyaux. Sur un vrai clip, l'instrument s'invoque de la même façon (`analyze_syllables` sur le chemin du clip) ; la partition et les verdicts sont simplement plus bruités.
+- Les valeurs mesurées dépendent de la version de `librosa` : la sortie committée de ce carnet a été produite avec **librosa 1.0.1** (indiqué par la cellule d'import). Sous une autre version, les chiffres peuvent différer alors que les verdicts, eux, restent inchangés.
+- L'axe structurel reste **inaccessible en dessous de 60 syllabes** : sur un extrait plus court, l'instrument rend `INSUFFICIENT` plutôt qu'un feu vert non mérité.
+
+### Suite
+
+Le carnet P3 reste le point d'entrée du palier : [<< Audio-04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [Index](../README.md) | [Audio-04-11 >>](Audio-04-11-Generation-TTS-Python.ipynb)
+",,,,,,,,5bf64cbb435fa17c,,,,,,,,,,,,,,,
