@@ -2929,7 +2929,7 @@ Organe de référence pour Kuhn : `pyspiel` / OpenSpiel (CFR). Non invoqué ici 
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Rust.ipynb` (1 notebook — troisième backend CSP natif, en plus des jumeaux Choco Python/JPype et C#/IKVM) |
+| Famille | `MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Rust.ipynb` — troisième backend CSP natif, en plus des jumeaux Choco Python/JPype et C#/IKVM |
 | Kernel | `evcxr` |
 | Owner-lane | `myia-po-2026:CoursIA-2` |
 | Date | 2026-12-22 |
@@ -2938,11 +2938,11 @@ Organe de référence pour Kuhn : `pyspiel` / OpenSpiel (CFR). Non invoqué ici 
 
 ### Synthèse
 
-| Nb | Cells | Code | EXEC | Err | Stubs C.1 | Kernel | Outil SOTA | Verdict |
-|----|-------|------|------|-----|-----------|--------|------------|---------|
-| Sudoku-11-Choco-Rust | 20 | 8 | 8/8 | 0 | 0 | evcxr | Pumpkin `pumpkin-solver` 0.5.0, CSP Sudoku avec 81 variables et 27 contraintes `all_different` | **SOTA-OK** |
+| Nb | Kernel | Outil SOTA | Verdict |
+|----|--------|------------|---------|
+| Sudoku-11-Choco-Rust | evcxr | Pumpkin `pumpkin-solver` 0.5.0, CSP Sudoku avec 81 variables et 27 contraintes `all_different` | **SOTA-OK** |
 
-- **EXEC_PROVED** : exécution complète Papermill, 8/8 cellules de code avec sorties et `execution_count`, 0 erreur ; validation notebook : 20 cellules, 0 erreur.
+- **EXEC_PROVED** : exécution complète Papermill, toutes les cellules de code avec sorties et `execution_count`, aucune erreur ; validation notebook au vert.
 - **Parité sémantique** : la grille de référence à 45 indices est identique dans les notebooks Python, C# et Rust ; contrôle automatisé `check_rust_conformance.py` : 1 entrée conforme, 0 divergence.
 - **Prong B** : la grille commune à 45 indices est explicitement un témoin facile, pas un benchmark de performance. La résolution est aussi exercée sur le corpus `Sudoku_Easy51.txt` (3/3) et `Sudoku_hardest.txt` (2/2), avec les durées mesurées affichées plutôt que comparées entre moteurs.
 - **Vérification indépendante** : domaine `[1, 9]`, lignes, colonnes, blocs 3×3 et conservation des indices validés sur la solution retournée.
