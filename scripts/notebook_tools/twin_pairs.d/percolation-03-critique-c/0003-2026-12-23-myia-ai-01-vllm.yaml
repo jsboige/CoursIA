@@ -1,0 +1,18 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 4ffe4b8ba5f9f06dc88e365affa402bc0055fa73
+csharp_sha: f510c8dd1d19f16c57fc4c40174c4f6cb5605da5
+content_python_sha: 604d101d2a82e1e30459967f0b9a0dbc2d409a91fc74b305dfa71fb32d8748a9
+content_csharp_sha: b2eb096b5621a4ac2156b630a3dbf2f15ddfca67b778d0e1756e8dd5f1d71a0f
+rust_sha: 0d7c6941bde5661cc9227b1948baa6f0da81a0b5
+content_rust_sha: 56743f3cb01bdcfdff1fa23c0c60f094eb2d30dba3e89f15075ca4713fc967a3
+reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [Percolation-03-Critique-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-Python.ipynb
+  (libellé « Version Rust », cellules 5) ; comparée exactement au jumeau du commit
+  parent (blob e498fe254a91, contenu identique au content_python_sha attesté 5f5b12a10766
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 5a549255854f
+  non relu) / contenu 5f5b12a10766 (attestation scripts/notebook_tools/twin_pairs.d/percolation-03-critique-c/0002-2026-12-04-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
