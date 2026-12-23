@@ -328,7 +328,7 @@ Les sept premiers gestes sont la **matière de la fille 1.2** : ce que le jeu fa
 
 ## 8. Le carnet `Lean-00` : le cahier des charges, et ce qui a été livré
 
-Le cahier des charges a été arrêté ici le 2026-11-29, quand le veto carnets interdisait d'écrire le carnet. Il est gardé tel quel, en face de ce que le carnet livré en a fait : [`Lean-00-Entrer-Par-Le-Jeu-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-00-Entrer-Par-Le-Jeu-Python.ipynb), 29 cellules dont 10 cellules de code exécutées, kernel `python3` — comme `Lean-01` et `Lean-03b` : le carnet pilote des commandes, il n'est pas un carnet Lean.
+Le cahier des charges a été arrêté ici le 2026-11-29, quand le veto carnets interdisait d'écrire le carnet. Il est gardé tel quel, en face de ce que le carnet livré en a fait : [`Lean-00-Entrer-Par-Le-Jeu-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-00-Entrer-Par-Le-Jeu-Python.ipynb), toutes ses cellules de code exécutées, kernel `python3` — comme `Lean-01` et `Lean-03b` : le carnet pilote des commandes, il n'est pas un carnet Lean.
 
 | # | Cahier des charges (2026-11-29) | Ce que le carnet livré en a fait |
 |---|---|---|
@@ -340,7 +340,7 @@ Le cahier des charges a été arrêté ici le 2026-11-29, quand le veto carnets 
 | 6 | **Deux exercices** — (a) refaire en Lean `zero_add` (le monde `Addition/L01`) ; (b) écrire la définition de `≤` comme `∃` (le monde `LessOrEqual/L01`), pour vérifier qu'on a compris ce que le jeu faisait dire sans le dire | section 6 — un **exemple guidé** d'abord : un vérificateur soumet trois textes au compilateur du jeu et en rend les verdicts ; puis les deux exercices prévus, **exercice 2** (`zero_add`) et **exercice 3** (définir `≤` par un `∃`, prouver `x ≤ x`), tous deux jugés par ce vérificateur |
 | 7 | **Où aller ensuite** — `Lean-01` (installation), `Lean-02` (types inductifs), `Lean-05` (tactiques), dans cet ordre | section 7 — dans cet ordre, puis `Lean-03`, `Lean-04`, `Lean-06` au choix ; et deux chemins pour revenir jouer |
 
-**Contraintes, tenues :** C.1 (aucune erreur volontaire — un exercice non fait s'arrête sur `Exercice N a completer`), C.2 (sorties réelles : dix cellules de code, dix `execution_count`, aucune erreur), pas de code du jeu recopié (licence), la table de correspondance est **une** section et non une redite par cellule. Le carnet compte trois exercices et non deux : la lecture d'un niveau par l'API a été ajoutée en exercice 1, avant les deux preuves.
+**Contraintes, tenues :** C.1 (aucune erreur volontaire — un exercice non fait s'arrête sur `Exercice N a completer`), C.2 (sorties réelles : chaque cellule de code exécutée, avec son `execution_count`, aucune erreur), pas de code du jeu recopié (licence), la table de correspondance est **une** section et non une redite par cellule. Le carnet compte trois exercices et non deux : la lecture d'un niveau par l'API a été ajoutée en exercice 1, avant les deux preuves.
 
 ---
 
