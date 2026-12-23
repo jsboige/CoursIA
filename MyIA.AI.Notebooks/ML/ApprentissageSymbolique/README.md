@@ -56,18 +56,19 @@ Le fil rouge de la série : l'apprentissage symbolique réussit là où les donn
 12. **Borner une conclusion de recherche** : distinguer une structure *approximative* d'une structure *exacte* (carnets 13 et 13b), un résultat négatif d'une réfutation (carnet 12c), un gain mesuré sur un budget d'un gain général (carnet 14).
 13. **Mesurer contre un contrôle apparié** : null de même effectif pour la sélectivité des atomes, substitution atomique pour la TPR, ablation dirigée pour le dictionnaire creux (carnets 13 et 13b).
 14. **Distinguer ce qui se déduit de ce qui s'apprend** : déduire une solution d'une table de vérité (une cellule en règle `146` sur la trajectoire), la comparer à celles que trouve une évolution par mutations sans gradient, et mesurer que les énoncés généraux ne disent pas comment une solution trouvée calcule (carnet 16).
+15. **Confronter une affirmation d'essai à une mesure qui dit son domaine** : reproduire une évolution adaptative par mutation et sélection non dégradante, lire ses plateaux et ses percées, mesurer la part d'une règle qu'un motif laisse indéterminée, et distinguer ce que le run reproduit de ce qu'un tirage borné ne tranche pas (carnet 17).
 
 ### Applicatifs — où le geste sert
 
-15. **Assembler un pipeline neuro-symbolique de bout en bout** — extraction, oracle, graphe, mining, chaînage avant avec provenance, confrontation du LLM seul au graphe raisonné — et **classer les défenses par étage** quand un fait faux entre (carnet 11).
-16. **Choisir la méthode selon la contrainte du terrain** : peu d'exemples (EBL, Candidate Elimination), interprétabilité exigée (règles, circuits booléens), connaissance du domaine déjà écrite (déterminations, ontologie).
-17. **Retrouver une formule fermée à partir des données** : séparabilité lue dans les gradients d'un réseau, longueur de description en bits, front de Pareto complexité-précision (carnet 14).
+16. **Assembler un pipeline neuro-symbolique de bout en bout** — extraction, oracle, graphe, mining, chaînage avant avec provenance, confrontation du LLM seul au graphe raisonné — et **classer les défenses par étage** quand un fait faux entre (carnet 11).
+17. **Choisir la méthode selon la contrainte du terrain** : peu d'exemples (EBL, Candidate Elimination), interprétabilité exigée (règles, circuits booléens), connaissance du domaine déjà écrite (déterminations, ontologie).
+18. **Retrouver une formule fermée à partir des données** : séparabilité lue dans les gradients d'un réseau, longueur de description en bits, front de Pareto complexité-précision (carnet 14).
 
 ## Comment lire ce README
 
 Un README de série se lit à plusieurs vitesses : le parcours par les numéros nus, l'approfondissement par les lettres, puis les carnets de recherche et les ressources. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous découvrez** : suivez le [parcours principal](#parcours-principal), du carnet 01 au carnet 11 ; les carnets 12 à 16 sont des carnets de recherche, à lire après.
+- **Vous découvrez** : suivez le [parcours principal](#parcours-principal), du carnet 01 au carnet 11 ; les carnets 12 à 17 sont des carnets de recherche, à lire après.
 - **Vous creusez un palier** : les extensions lettrées vivent en [Approfondissements](#approfondissements), sous le numéro qu'elles prolongent ; elles ne sont pas une autre version du carnet principal.
 - **Vous cherchez la recherche en cours** : [Questions de recherche ouvertes](#questions-de-recherche-ouvertes), [Ce que les carnets mesurent](#ce-que-les-carnets-mesurent), puis [Ressources](#ressources).
 
@@ -91,6 +92,7 @@ Un README de série se lit à plusieurs vitesses : le parcours par les numéros 
 | 14 | [AI Feynman : découvrir des équations](SL-14-AIFeynman-Discover-Equations-Python.ipynb) | Retrouver une équation à partir de données seules avec AI Feynman 2.0 : tests de séparabilité par les dérivées d'un réseau, longueur de description en bits, front de Pareto complexité-précision, sur l'énergie relativiste E(m, v). | Recherche · conteneur dédié (voir Installation) | — |
 | 15 | [Conjectures apprises pour un vérificateur symbolique](SL-15-LearnedConjectures-Solver-Python.ipynb) | Transposer la boucle générateur/oracle du carnet 09 à un solveur CP-SAT : un modèle appris propose des fixations de variables (indications, ou hints) pour la coloration de graphe, le solveur les prend comme point de départ et signale leurs conflits, et la boucle apprend à les réparer ; une seconde famille (couverture d'ensemble) montre que le mécanisme se transporte, mais pas le geste de réparation. | Recherche · carnet 09 | — |
 | 16 | [Modèles minimaux : apprendre avec des réseaux de règles](SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb) | Apprendre sans poids ni gradient : un tableau où chaque cellule choisit entre deux règles d'automate cellulaire, des mutations ponctuelles au hasard et une sélection qui ne garde que ce qui n'aggrave pas la perte. La durée de vie d'un réseau doit atteindre un nombre de pas fixé d'avance ; la carte de changement donne l'effet de chaque bascule prise isolément, et les graphes de tous les réseaux `2 × 2` et `3 × 3` séparent ceux qui mènent à une solution des autres. Une seconde tâche, apprendre une fonction `f[x]` par la position d'une cellule vivante, montre la limite : les exemples d'entraînement sont calculés exactement, mais une graine ne répond exactement que sur `5` des `9` entrées de test, l'autre sur `2`. Une dernière section vérifie, contre les essais de Stephen Wolfram, ce que l'apprentissage doit à l'irréductibilité computationnelle. | Recherche · Python et NumPy, notions d'automate cellulaire ; série IIT/ICT-Series installée (voir Installation) | — |
+| 17 | [Modèles minimaux : l'évolution par mutation et sélection](SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb) | Une seule règle à trois couleurs, la même partout, qui part d'une cellule et dessine un motif jusqu'à s'éteindre ; muter est changer la sortie d'un voisinage de la table, sélectionner est garder la mutation si la durée de vie du motif ne baisse pas. L'évolution depuis la règle nulle monte par rares percées (`16` lignées × `3000` mutations, durées finales de `19` à `98`) jusqu'à des règles qui sont des butoirs à une mutation (`16` sur `16`). Le carnet mesure la part codante de la règle (`4` cas jamais lus sur `416`), ce qu'une chaîne de mutations atteint à deux puis à trois couleurs, la cible exacte `50` (absente à `k = 3`, atteinte par `6` lignées sur `8` à `k = 4`), la convention de la vie infinie et la taille compressée du motif, puis confronte neuf affirmations de trois essais de Stephen Wolfram au run. | Recherche · Python et NumPy, notions d'automate cellulaire ; série IIT/ICT-Series installée (voir Installation) | — |
 
 ![Automate fini déterministe à 4 états (ee/oe/oo/eo) cible de l'algorithme L* d'Angluin : chaque état code une classe de parité (mod 2 × mod 2) sur la suite de symboles `a`/`b` lue](assets/readme/sl10-dfa-target.png)
 
@@ -98,7 +100,7 @@ Un README de série se lit à plusieurs vitesses : le parcours par les numéros 
 
 ### Pourquoi cet ordre ?
 
-Huit paliers, et chacun répond à une limite que le précédent a rendue visible. L'ordre n'est pas chronologique ni thématique : il est motivé.
+Neuf paliers, et chacun répond à une limite que le précédent a rendue visible. L'ordre n'est pas chronologique ni thématique : il est motivé.
 
 **Palier 1 — l'induction pure (01).** Un agent reçoit des exemples et doit deviner la règle. Candidate Elimination tient l'ensemble entier des hypothèses consistantes ; Current-Best-Hypothesis n'en tient qu'une. Le carnet mesure les deux et expose la limite qui commande la suite : le bruit casse la cohérence, et une disjonction n'entre pas dans une conjonction de contraintes.
 
@@ -115,6 +117,8 @@ Huit paliers, et chacun répond à une limite que le précédent a rendue visibl
 **Palier 7 — changer de question (14).** Tous les paliers précédents apprennent *dans un langage donné* : clauses, règles, circuits, portes. AI Feynman demande si l'on peut retrouver la formule elle-même, et enseigne la leçon transversale de la série : « simple » dépend du langage de description.
 
 **Palier 8 — regarder l'apprentissage sans gradient (16).** Le palier 7 retrouve une formule qui se lit. Le carnet 16 ramène l'apprentissage à une mécanique que l'on peut suivre case par case : un tableau où chaque cellule porte l'une de deux règles d'automate cellulaire, une mutation qui en bascule une, une sélection qui ne garde que ce qui n'aggrave pas la perte. Une solution de la première tâche se déduit d'une table de vérité, et l'évolution ne la trouve pas sur ses quatre graines : elle s'arrête sur des réseaux qui ont l'allure du hasard, sans que leur dessin explique leur résultat. Le carnet mesure cet écart et vérifie, contre les essais de Stephen Wolfram, une lecture courante de l'essai de 2024 qui le résume par « l'apprentissage comme exploitation de poches de réductibilité » (à vérifier) — les poches de réductibilité y sont ce qu'un observateur borné peut repérer, non la ressource que l'apprentissage exploite.
+
+**Palier 9 — l'évolution par mutation et sélection (17).** Le palier 8 montrait une sélection sur une perte dans des réseaux de règles ; le carnet 17 descend d'un cran : une seule règle à trois couleurs, la même partout, une fitness qui est la durée de vie du motif, une mutation qui change un cas de la table. La marche monte par rares percées et s'arrête sur des butoirs à une mutation (`16` règles finales sur `16`) ; à deux couleurs, une chaîne de mutations non dégradantes ne sort pas des `16` règles de durée `1` ; à trois couleurs, la cible `50` n'est atteinte ni par la marche à deux mutations ni par l'évolution adaptative à `k = 3` (`0` lignée sur `8`), mais l'évolution la trouve par `6` lignées sur `8` à `k = 4`. Le carnet confronte neuf affirmations des essais de Stephen Wolfram au run et sépare ce qu'il reproduit de ce qu'un tirage borné ne tranche pas.
 
 Les durées par carnet et le total de la série vivent dans le [catalogue généré](../../../COURSE_CATALOG.generated.md), qui les tient à jour ; les budgets indicatifs ci-dessous sont des ordres de grandeur de lecture, pas des mesures.
 
@@ -198,6 +202,9 @@ Modalité de la séance : chaque groupe choisit **un exercice** dans la table ci
 | 62 | [SL-16](SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb) | Ex. 1 — Construire une solution à la main | Une seule cellule de règle `146` sur la trajectoire suffit, et l'évolution ne la trouve pas : une solution déductible vaut-elle mieux qu'une solution trouvée ? |
 | 63 | [SL-16](SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb) | Ex. 2 — La carte de changement | Les deux réseaux uniformes ont la même perte (`14`), mais `81` bascules améliorent l'un et aucune l'autre : que sait la carte que la perte ignore ? |
 | 64 | [SL-16](SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb) | Ex. 3 — Le réseau a-t-il appris la fonction ? | Zéro erreur sur les `11` exemples d'entraînement, `5` réponses exactes sur `9` entrées de test pour la graine `0` : que mesure une perte nulle ? |
+| 65 | [SL-17](SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb) | Ex. 1 — Les mutations sans effet | La règle finale de la lignée `0` compte `2` mutants de même durée sur `52`, dont aucun d'un autre motif : comment une mutation change-t-elle le génotype sans changer le phénotype ? |
+| 66 | [SL-17](SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb) | Ex. 2 — Les règles atteignables | À deux couleurs, `16` règles atteignables depuis la règle nulle, la nulle comprise, toutes de durée `1` : que dit l'absence d'orpheline sur le chemin que la chaîne de mutations peut prendre ? |
+| 67 | [SL-17](SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb) | Ex. 3 — Des règles symétriques de durée 50 | `0` règle sur `20000` tirées vit exactement `50` rangées : que dit un tirage borné d'une affirmation d'existence, et quelle recherche la trancherait ? |
 
 Note : dans SL-07, le premier exercice de la numérotation interne est un exemple guide ; les exercices à piocher sont Ex. 2 à Ex. 5.
 
@@ -281,6 +288,10 @@ Le cadre, conjecture, oracle, réfutation ; l'apprenant qui imite les solutions 
 
 Un réseau de règles ; la tâche, une durée de vie fixée d'avance ; l'évolution adaptative ; la boucle complète, exécutée ; une deuxième paire de règles, And + Xor ; le graphe multiway, toutes les évolutions à la fois ; une deuxième tâche, apprendre une fonction ; ce que le carnet dit de l'irréductibilité computationnelle ; et la synthèse.
 
+### 17 — Modèles minimaux : l'évolution par mutation et sélection
+
+Une règle à trois couleurs, le moteur, le motif, la durée ; ce que le hasard produit ; l'évolution adaptative, une lignée puis seize ; les mutations sans effet ; la partie codante ; à deux couleurs, ce qu'une chaîne de mutations atteint ; la recherche stricte ; la vie infinie comme convention ; une cible exacte ; la taille compressée du motif ; les butoirs ; ce que les essais affirment et ce que le carnet a mesuré ; et la synthèse.
+
 ## Approfondissements
 
 Les extensions lettrées creusent un palier du parcours ; elles ne le font pas avancer.
@@ -346,7 +357,8 @@ Les dépendances sont listées dans [requirements.txt](requirements.txt) ; par c
 - carnets 12b et 12c : `numpy`, et `matplotlib` pour le 12b ;
 - carnet 14 : le paquet `aifeynman` n'est plus installable tel quel avec NumPy 2 (son `setup.py` importe `numpy.distutils`, retiré de cette version) : le carnet s'exécute dans le conteneur construit par [`assets/Dockerfile.aifeynman-py313`](assets/Dockerfile.aifeynman-py313), qui rend l'environnement fidèle au paquet figé en 2021 ;
 - carnet 15 : `numpy`, `ortools` et `scikit-learn` ;
-- carnet 16 : `numpy`, `matplotlib`, `networkx` et le paquet `ict` de la série [IIT/ICT-Series](../../IIT/ICT-Series/README.md), installé en mode éditable depuis la racine du dépôt (`pip install -e MyIA.AI.Notebooks/IIT/ICT-Series`) ; le pas du carnet s'appuie sur son organe `wolfram_step`.
+- carnet 16 : `numpy`, `matplotlib`, `networkx` et le paquet `ict` de la série [IIT/ICT-Series](../../IIT/ICT-Series/README.md), installé en mode éditable depuis la racine du dépôt (`pip install -e MyIA.AI.Notebooks/IIT/ICT-Series`) ; le pas du carnet s'appuie sur son organe `wolfram_step` ;
+- carnet 17 : `numpy`, `matplotlib` et le paquet `ict` de la série [IIT/ICT-Series](../../IIT/ICT-Series/README.md), installé de la même façon ; le moteur du carnet se contrôle contre son organe `wolfram_step`.
 
 Aleph s'exécute via `janus_swi` sur SWI-Prolog ; Metagol est fourni dans [`vendor/metagol/`](vendor/metagol/), sous licence BSD-3 ; Popper tourne en sous-processus ; l'ILP différentiable (Lernd) tourne dans un environnement conda dédié, `lernd-dilp` (TensorFlow, licence GPL-3.0), importé et jamais vendu. Chaque moteur indisponible se signale proprement (drapeau `HAS_*`) sans interrompre le carnet. La section Aleph du carnet 05 ne tourne que sur un noyau Linux : son délai de garde repose sur `SIGALRM`.
 
@@ -389,6 +401,7 @@ Hormis les carnets, le dossier porte :
 - **Le mécanisme se transporte, le geste de réparation non** (carnet 15) : sur la couverture d'ensemble, retirer une contrainte fausse gagne et ajouter une nécessité oubliée coûte, là où la coloration de graphe réagit autrement — la boucle générateur/oracle n'est pas un remède universel.
 - **La découverte d'équations reste bornée à son budget** (carnet 14) : la recherche est plafonnée, `tanh` n'est pas dans la base d'opérations, et les résultats valent pour les fonctions du jeu de test, pas pour l'ensemble du benchmark du papier.
 - **Les solutions trouvées ne se lisent pas, les énoncés généraux restent réductibles** (carnet 16) : sur la tâche de durée de vie, les quatre solutions diffèrent de la solution construite dans `50 %` à `51 %` de leurs cases et rien dans leur dessin n'explique leur durée de vie ; sur `f[x]`, les `11` exemples d'entraînement sont calculés exactement, pour `5` et `2` réponses exactes sur `9` entrées de test. Quatre graines pour la première tâche, deux pour les deux autres : le carnet ne dit rien des réseaux à poids continus.
+- **Une absence tirée au sort ne tranche ni une existence ni une non-existence** (carnet 17) : `0` règle symétrique de durée `50` sur `20000` tirées ne dit pas si l'essai 1 a raison d'en affirmer l'existence — c'est une recherche exhaustive qui la trancherait, et elle n'est pas refaite ici ; de même, la note « vivante à l'horizon » se trompe sur `2` des `400` candidates relues à l'horizon `512`, et la comparaison de taille compressée ne teste pas le pôle « entre » des essais. Trois couleurs, un anneau de largeur `257`, un horizon de `128` pas, un seul run : les nombres ne se comparent pas un à un à ceux des essais.
 
 ### Ce que les carnets mesurent
 
@@ -413,6 +426,7 @@ Les valeurs ci-dessous sont des sorties committées des carnets, recopiées tell
 - **14** : le front de Pareto tient `36 candidates, 0.0 a 163.5 bits` ; la séparabilité multiplicative de E(m, v) = g(m)·h(v) est détectée (`S[log|E|] = 0.0051`, seuil 0.1) et la séparabilité additive rejetée (`S[E] = 0.8857`) ; MEDL retrouve mieux les exposants que MSE (`MEDL : a = 0.562, b = 1.204` contre `MSE  : a = 0.466, b = 0.787`, pour des vrais paramètres a = b = 1).
 - **15** : les indications apprises réduisent les branches de `delta median = -18.4 %`, effacent les conflits (`med=42 -> apres : med=0`) et aident toutes les instances (`aidantes  (delta<0) :  300  (100.0 %)`) ; sur des graphes de test de `aretes min=165 | med=168.5 | max=174`, le hint brut fait mieux que le réparé (`-15.9 %` contre `-5.4 %`), et le réparé coûte `+12.5 %` de branches par rapport au brut.
 - **16** : quatre graines atteignent la durée de vie cible en gardant presque toutes leurs mutations (`Graine 0 : durée 8 au départ, 50 à la fin, en 2728 mutations ; 2643 gardées (97 %), 85 refusées ; 8 percées`), alors qu'une seule cellule suffit (`Une cellule de regle 146 en rangee 50 : duree 50`) et qu'aucune ne trouve cette solution (`Entre une solution trouvée et la solution construite (une cellule en règle 146) : [0.51, 0.5, 0.5, 0.51]`). Depuis la règle `4` partout, la carte de changement compte `2245 neutres, 81 qui ameliorent, 106 qui aggravent`. Sur `f[x]`, `f[x], graine 0 : erreurs 11 au départ, 0 à la fin, en 51848 mutations ; 31330 gardées (60 %), 20518 refusées`, mais `graine 0 : 5 reponses exactes sur 9 entrees de test` et `graine 1 : 2 reponses exactes sur 9 entrees de test`.
+- **17** : le témoin compare le moteur à deux couleurs à `wolfram_step` (`Témoin : moteur à deux couleurs contre wolfram_step → 5120 égalités sur 5120`), et `4000` règles tirées au hasard vivent encore à l'horizon dans `3799` cas (`Règles qui s'éteignent : durée médiane 1, plus longue 8`). Depuis la règle nulle, `16` lignées × `3000` mutations finissent entre `19` et `98` rangées (`Lignée 0 : durée 1 au départ, 31 à la fin, après 3000 mutations ; 328 gardées (11 %), 2672 refusées ; 10 percées`), toutes sur des butoirs à une mutation (`Lignées dont la règle finale n'a aucun mutant à une mutation qui vive plus longtemps : 16 sur 16`) et avec `4 cas jamais lus sur 416` (`Les 16 règles finales : 4 cas jamais lus sur 416 ; règles qui donnent le même motif qu'une règle finale : [1, 3] par motif`). À deux couleurs, graine d'une cellule : `Graine d'une cellule : 16 règles atteignables, la règle nulle comprise, par durée {1: 16}`. La recherche stricte fait `Toutes les règles : 1 pas depuis la règle nulle` (`couche 1 : 3 règles, durées [2]`) et `Règles symétriques : 2 pas depuis la règle nulle` (`couche 1 : 2 règles, durées [2]`, puis `couche 2 : 1 règle, durées [3]`). La cible exacte donne `k = 3, cible 50 : 0 lignée sur 8 finissent à la cible ; durées finales [46, 27, 38, 33, 34, 48, 20, 19]` et `k = 4, cible 50 : 6 lignées sur 8 finissent à la cible`, tandis que `0` règle symétrique sur `20000` tirées vit exactement `50` rangées. La convention de la vie infinie refuse `29267` mutations sur `48000`, et `400 d'entre elles, relues avec un horizon de 512 pas : 2 s'éteignent, après [134, 134] rangées`. Enfin, `Rapport règle évoluée / règles aléatoires : médiane 0.85, de 0.50 à 1.74 ; 13 lignées sur 16 en dessous de 1`, et la règle qui glisse se comprime mieux que le hasard (`0.005 octet par cellule` contre une médiane de `0.018`).
 
 ### Séries voisines
 
@@ -423,7 +437,7 @@ Les valeurs ci-dessous sont des sorties committées des carnets, recopiées tell
 | [Planners](../../SymbolicAI/Planners/README.md) | L'heuristique opérationnelle qu'EBL compile (carnet 02) répond au problème des heuristiques de planification : rendre une règle utilisable sans la redériver à chaque appel. |
 | [Lean](../../SymbolicAI/Lean/README.md) · [ML](../README.md) | Le lake `learning_theory_lean`, hébergé par la série ML, est exécuté par le carnet 01b ; l'arbre de preuve d'EBL (carnet 02) a la forme d'un but de preuve Lean, avec la même décomposition en sous-buts. |
 | [Search](../../Search/README.md) | Le benchmark agrégé des conjectures apprises vit dans App-33 ; la série porte aussi solveurs et métaheuristiques. |
-| [IIT/ICT-Series](../../IIT/ICT-Series/README.md) · [Complexity](../../SciencesCalcul/Informatique/Complexity/README.md) | Le pas d'un réseau de règles (carnet 16) s'appuie sur l'organe `wolfram_step` de la série IIT/ICT-Series ; une rangée uniforme redonne l'automate cellulaire élémentaire, que Complexity-08 présente avec la règle 30 et la règle 110. |
+| [IIT/ICT-Series](../../IIT/ICT-Series/README.md) · [Complexity](../../SciencesCalcul/Informatique/Complexity/README.md) | Le pas d'un réseau de règles (carnet 16) et d'une règle à trois couleurs (carnet 17) s'appuie sur l'organe `wolfram_step` de la série IIT/ICT-Series ; une rangée uniforme redonne l'automate cellulaire élémentaire, que Complexity-08 présente avec la règle 30 et la règle 110. |
 | [Probas](../../Probas/README.md) · [GameTheory](../../GameTheory/README.md) | Le capstone (carnet 11) raisonne sur des faits tenus pour certains ; Probas (Infer.NET) et GameTheory outillent le cas où les faits sont incertains ou dépendent de la décision d'un autre agent. |
 | Lecture transversale | [`La mer qui monte`](../../../docs/cadrage/grothendieckian-lens.md) : grille de lecture grothendieckienne du dépôt (changement de représentation, certification A/B/C). |
 
@@ -492,6 +506,12 @@ Le lake [`learning_theory_lean`](../learning_theory_lean/README.md), hébergé p
 | **Carte de changement** | Différence de perte entre le mutant d'une cellule et le réseau courant, pour chaque cellule | SL-16 |
 | **Graphe multiway** | Réseaux d'une même forme reliés par les mutations d'une cellule qui baissent strictement la perte | SL-16 |
 | **Irréductibilité computationnelle** | Ce qui borne les régularités exploitables : « ultimately there’s a limit to what regularities there may be » | SL-16 |
+| **Règle à trois couleurs** | Table de `27` sorties, une par voisinage `(g, c, d)` ; quiescente quand le voisinage `000` rend `0` | SL-17 |
+| **Durée de vie** | Nombre de rangées avant extinction du motif ; une règle vivante à l'horizon de `128` pas est notée `0` | SL-17 |
+| **Percée** | Mutation gardée qui allonge strictement la durée de vie | SL-17 |
+| **Partie codante** | Cas de la table qu'un motif lu depuis une graine rencontre réellement ; une mutation sur un autre cas ne change pas le phénotype | SL-17 |
+| **Butoir** | Règle finale dont aucun mutant à une mutation ne vit plus longtemps | SL-17 |
+| **Règle symétrique** | Règle qui donne la même sortie aux deux cas miroirs `(g, c, d)` et `(d, c, g)` d'une orbite de voisinages | SL-17 |
 
 ## Ressources
 
@@ -521,6 +541,7 @@ Repères de recherche :
 - Udrescu et al., *AI Feynman 2.0: Pareto-optimal symbolic regression exploiting graph modularity*, NeurIPS 2020, `arXiv:2006.10782`.
 - Nair et al., *Solving Mixed Integer Programs Using Neural Networks*, 2021.
 - S. Wolfram, *What Is ChatGPT Doing … and Why Does It Work?*, 14 février 2023, et *What’s Really Going On in Machine Learning? Some Minimal Models*, 22 août 2024 : deux essais en ligne sur `writings.stephenwolfram.com`, dont le carnet 16 réimplémente les modèles minimaux.
+- S. Wolfram, *Why Does Biological Evolution Work? A Minimal Model for Biological Evolution and Other Adaptive Processes*, 3 mai 2024, *Foundations of Biological Evolution: More Results & Surprises*, 5 décembre 2024, et *What’s Special about Life? Bulk Orchestration and the Rulial Ensemble in Biology and Beyond*, 11 novembre 2025 : trois essais en ligne sur `writings.stephenwolfram.com`, dont le carnet 17 réimplémente le modèle minimal d'évolution adaptative.
 
 ---
 
