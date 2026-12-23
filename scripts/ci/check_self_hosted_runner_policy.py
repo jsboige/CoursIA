@@ -71,6 +71,8 @@ LINUX_RUNNER_LABELS = _runs_on.LINUX_RUNNER_LABELS
 HEAVY_RUNNER_LABELS = _runs_on.HEAVY_RUNNER_LABELS
 MAIN_RUNNER_LABELS = _runs_on.MAIN_RUNNER_LABELS
 MAIN_PUSH_GUARD = _runs_on.MAIN_PUSH_GUARD
+LOT_MAIN_GUARD = _runs_on.LOT_MAIN_GUARD
+MAIN_RESERVED_GUARDS = _runs_on.MAIN_RESERVED_GUARDS
 MAIN_PUSH_FALLBACK_LABELS = _runs_on.MAIN_PUSH_FALLBACK_LABELS
 CI_HEAVY_PERSISTENT_VAR = _runs_on.CI_HEAVY_PERSISTENT_VAR
 CI_OVERFLOW_LOCAL_VAR = _runs_on.CI_OVERFLOW_LOCAL_VAR
@@ -280,9 +282,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   sous la forme docker : `gitleaks-fork`.
     "secret-scan-controls.yml",
     # secret-scan-controls.yml (#25510 tranche T-B, 2026-11-12, lane
-    #   myia-ai-01:CoursIA) : les jobs positive-controls et assert-egress
-    #   sortis de secret-scan.yml, a forme hybride inchangee (#22461) et
-    #   garde anti-fork conservee. Seul le declenchement change (paths:).
+    #   myia-ai-01:CoursIA) : le job positive-controls sorti de
+    #   secret-scan.yml, a forme hybride inchangee (#22461) et garde
+    #   anti-fork conservee. Seul le declenchement change (paths:). Son
+    #   ancien voisin assert-egress est absorbe par la voie rapide (tranche
+    #   61) ; ce qui en reste, secret-egress-guard.yml, est 100 % heberge.
     # always-on-metadata-guards.yml : routable (triggers pull_request +
     #   workflow_dispatch seulement). Son jumeau always-on-guards.yml ne l'est
     #   PAS -- il porte pull_request_review, classe FORK_REACHABLE (#14294).
@@ -441,6 +445,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "translation-parity.yml",
     "twin-parity-cron.yml",
     "twin-parity-drift-audit.yml",
+    # twin-rebaseline-cron.yml (#32027) : cron quotidien pure-Python qui
+    # rebaseline les attestations orphelines par squash (contenu identique
+    # prouve par content_<side>_sha) ; declencheurs schedule +
+    # workflow_dispatch uniquement, jamais de payload de fork.
+    "twin-rebaseline-cron.yml",
     "workflow-path-filter-audit.yml",
 
     # - tranche 5 (#13378/#14283, decision ai-01 2026-09-02) : le solde des
@@ -812,13 +821,31 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
     "live-read-freshness.yml",
     "pr-gate-rerun.yml",
-    "pr-gate-sweep-health-advisory.yml",
+    # 2026-12-20 (#17397, pilote de routage, lane myia-ai-01:CoursIA-2) :
+    #   `pr-gate-sweep-health-advisory.yml` SORT de l'allowlist dans le meme
+    #   commit que son routage vers `ubuntu-latest`. L'observateur d'un gate
+    #   ne doit pas tourner sur le parc que ce gate mesure : ce qu'il
+    #   observe (`pr-gate-stale-sweep.yml`) est deja heberge, lui etait sur
+    #   le pool `coursia-linux`. L'audit des besoins locaux le certifie sans
+    #   besoin local (`audit_self_hosted_needs.py` : `has_local_need = false`,
+    #   `families = []`). Rollback = revert de la PR (l'entree revient).
     "stale-guard-red-sweep.yml",
     "adjacency-stale-sweep.yml",
     "concurrency-conj-guard.yml",
     "pr-path-collision-advisory.yml",
     "repeated-prose-advisory.yml",
     "repo-size-advisory.yml",
+    # 2026-12-20 (#33009, lane myia-ai-01:CoursIA-2) : `repo-growth-cron.yml`
+    #   releve HEBDOMADAIRE de la CROISSANCE de l'historique (octets de blobs
+    #   ajoutes sur sept jours). Meme runner que `repo-size-advisory.yml` : le
+    #   clone de l'historique complet (`fetch-depth: 0`) est trop lourd pour un
+    #   runner public. Job unique, lecture seule (`contents: read`), meme
+    #   depot, declencheurs `schedule` + `workflow_dispatch`.
+    #   Entree ajoutee par le repair du rouge WORKFLOW_NOT_ALLOWED (job
+    #   `Scripts Tests (CPU) (3)` du 20/12, PR #33078) : la PR routait le job
+    #   self-hosted sans toucher cette allowlist fail-closed. Rollback =
+    #   revert de la PR (l'entree disparait de l'allowlist).
+    "repo-growth-cron.yml",
     "testpaths-coverage-guard.yml",
     "notebook-outputs-required.yml",
     # 2026-10-27 (#22461, lane myia-ai-01:CoursIA-2) : les 26 workflows
@@ -1161,10 +1188,6 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
         "job `prover-tests` heberge : offre GitHub d'abord (consigne user "
         "#17397 du 2026-10-25, note portee par le fichier)"
     ),
-    "perimeter-review-guard.yml": (
-        "declencheur `pull_request_review` classe FORK_REACHABLE (#14201) : le "
-        "runner local est interdit, le garde refuse la jambe self-hosted"
-    ),
     "quarto-pages-deploy.yml": (
         "`build` : OOM du rendu complet mesuree sur le pool (1145/1276 "
         "notebooks, run 34217750689, #15202) ; `deploy` : push-only, "
@@ -1212,11 +1235,12 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
 # les 7 carnets temoins dans le conteneur ; le pool conteneur local n'a ni
 # socket Docker ni buildx, le runner heberge est son seul porteur. La
 # baseline est etendue dans le meme commit, comme l'exige l'invariant 2.
+# Reduite a 5 le 2026-12-22 (#25510) : perimeter-review-guard.yml n'ecoute plus
+# aucune PR, son garde tourne dans always-on-guards-edited.yml.
 HOSTED_PR_JOB_EXCEPTIONS_BASELINE: frozenset[str] = frozenset({
     "codeql.yml",
     "learning-image-ghcr.yml",
     "ml-tests.yml",
-    "perimeter-review-guard.yml",
     "quarto-pages-deploy.yml",
     "secret-scan.yml",
 })
@@ -1394,9 +1418,13 @@ def _main_audit_defect(runs_on: Any) -> str:
     """
     base = (
         "the reserved `main` label set {self-hosted, coursia-main, coursia-linux} "
-        "is admitted only in the audited hybrid form: the guard "
-        "`github.event_name == 'push'` and the enumerated fallback to the PR "
-        "pool {self-hosted, coursia-ephemeral, coursia-linux}"
+        "is admitted only in the audited form: the guard "
+        "`github.event_name == 'push'`, or the lot guard "
+        "`github.event_name == 'workflow_dispatch' && "
+        "startsWith(github.ref, 'refs/heads/lot/')` as a leg of the routing "
+        "chain, and the enumerated fallback to the PR "
+        "pool {self-hosted, coursia-ephemeral, coursia-linux} (a routing chain "
+        "that also carries the overflow leg may fall back to a hosted label)"
     )
     if not _contains_expression(runs_on):
         return (
@@ -1404,7 +1432,7 @@ def _main_audit_defect(runs_on: Any) -> str:
             "any trigger reach the reserved slot"
         )
     text = " ".join(str(runs_on).split())
-    if MAIN_PUSH_GUARD not in text:
+    if MAIN_PUSH_GUARD not in text and LOT_MAIN_GUARD not in text:
         return base + "; the push guard is missing"
     return (
         base + "; the enumerated fallback to the PR pool is missing, or names "
@@ -2041,17 +2069,30 @@ def scan_workflows(
             )
             main_audited = (
                 hybrid is not None
-                and hybrid["guard"] == MAIN_PUSH_GUARD
+                and hybrid["guard"] in MAIN_RESERVED_GUARDS
                 and hybrid["labels"] == MAIN_RUNNER_LABELS
                 and hybrid.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
             ) or (
                 chain is not None
                 and any(
-                    leg["guard"] == MAIN_PUSH_GUARD
+                    leg["guard"] in MAIN_RESERVED_GUARDS
                     and leg["labels"] == MAIN_RUNNER_LABELS
                     for leg in chain["legs"]
                 )
-                and chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                and (
+                    chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                    # Jobs courts de `main` : jambe reservee sur push, puis
+                    # la forme de debordement (#22461) INCHANGEE pour les
+                    # PRs. Le repli heberge n'est admis que derriere cette
+                    # jambe ; la forme hybride a deux morceaux reste refusee.
+                    or (
+                        chain.get("fallback") in HYBRID_RUNS_ON_FALLBACKS
+                        and any(
+                            leg["guard"] == HYBRID_RUNS_ON_OVERFLOW_GUARD
+                            for leg in chain["legs"]
+                        )
+                    )
+                )
             )
             if main_set:
                 missing: list[str] = []

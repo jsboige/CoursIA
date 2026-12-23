@@ -146,6 +146,15 @@ RELATIONAL_OPERATORS = {"<", "<=", ">", ">=", "==", "!="}
 # is a word character glued to the number by a slug separator (-, /, _).
 _IDENTIFIER_TELL_RE = re.compile(r"[\w][-/_]$")
 
+# #24289 famille 2, suite : un identifiant bibliographique est un
+# identifiant comme un slug de modele -- "doi:10.1007/s10288-018-0380-8"
+# extrait "10.1007" (et "12.001" dans "2013.12.001") ; "arXiv:1512.06808"
+# extrait "1512.06808". Aucun de ces nombres n'est une mesure, et leur
+# forme normalisee ne peut figurer dans une sortie. Le motif est etroit :
+# un DOI ou un identifiant arXiv entier, pas un nombre qui les avoisine.
+_DOI_ID_RE = re.compile(r"(?i)\b10\.\d{4,9}[-/][^\s`'\"<>)\]]+")
+_ARXIV_ID_RE = re.compile(r"(?i)\barxiv\s*:\s*\d{4}\.\d{4,5}(?:v\d+)?")
+
 # #24289 famille E -- jetons COMPOSES : le tokeniseur NUMERIC_RE accepte
 # plusieurs groupes separes par un point ou une virgule (« 1,2,3 »,
 # « 3.1.0 », « 45,22.5 »). La normalisation produit alors « 1.2.3 » ou
@@ -285,19 +294,9 @@ def _lit_marker_pos(source: str) -> int:
     This avoids false positives like a Markdown link whose anchor happens to read
     '...see sources for...' mid-sentence.
     """
-    s_lower = source.lower()
-    best = -1
-    for marker in _LIT_MARKERS:
-        i = 0
-        while True:
-            j = s_lower.find(marker, i)
-            if j < 0:
-                break
-            at_line_start = (j == 0) or s_lower[j - 1] == "\n"
-            if at_line_start and (best < 0 or j < best):
-                best = j
-            i = j + 1
-    return best
+    titles = "|".join(re.escape(marker[3:]) for marker in _LIT_MARKERS)
+    heading = re.search(rf"^#{{1,6}}[ \t]+(?:{titles})", source, re.IGNORECASE | re.MULTILINE)
+    return heading.start() if heading else -1
 
 
 def _lit_skip(source: str) -> bool:
@@ -1503,7 +1502,13 @@ def _is_identifier_component(prose: str, match_pos: int, match_end: int) -> bool
     trailing-separator tell -- a measured regression, not a hypothetical.
     """
     before = prose[max(0, match_pos - 2):match_pos]
-    return bool(_IDENTIFIER_TELL_RE.search(before))
+    if _IDENTIFIER_TELL_RE.search(before):
+        return True
+    for rx in (_DOI_ID_RE, _ARXIV_ID_RE):
+        for m in rx.finditer(prose):
+            if m.start() <= match_pos and match_end <= m.end():
+                return True
+    return False
 
 
 def _is_composite_numeric_token(raw: str) -> bool:
@@ -1634,6 +1639,375 @@ def _ratio_supported_percent(raw: str, norm: str, int_values: frozenset[int]) ->
     return False
 
 
+def _complement_supported_percent(
+    raw: str,
+    norm: str,
+    prose: str,
+    earlier_outputs: list[tuple[int, str]],
+) -> bool:
+    """#24289 famille 3, variante complement : « 85,0 % » annonce, le
+    complement 15,0 % est imprime par les sorties et ecrit avec son % dans
+    la MEME cellule -- 85 = 100 - 15,0.
+
+    Mesure sur GT-20c (carnet sain, c.14) : la cellule de prose ecrit
+    « 15,0 % des paires raccourcissent ; 85 % ne raccourcissent pas » et
+    la sortie imprime « 15.0 % ». Le claim 85 est exact et sa derivation
+    est lisible ; le signaler serait un faux positif de la famille 3.
+
+    Bornes etroites : claim en POURCENTAGE strictement entre 0 et 100, le
+    complement doit être ecrit avec son signe % dans la cellule ET imprime
+    par une sortie anterieure. Une derive non ecrite en clair (pas de
+    complement porte par la prose) reste un finding.
+    """
+    if not raw.strip().endswith("%"):
+        return False
+    try:
+        pct = float(norm)
+    except ValueError:
+        return False
+    if not (0 < pct < 100):
+        return False
+    complement = round(100.0 - pct, 6)
+    variants: set[str] = {f"{complement:g}", repr(complement)}
+    if complement == int(complement):
+        variants.add(str(int(complement)))
+    forms: set[str] = set()
+    for variant in variants:
+        forms.add(variant)
+        forms.add(variant.replace(".", ","))
+    if not any(
+        re.search(r"(?<![\d.,])" + re.escape(form) + r"\s*%", prose)
+        for form in forms
+    ):
+        return False
+    for _, text in earlier_outputs:
+        for tok in _NUM_TOKEN_RE.findall(text):
+            parsed = _parse_decimal(_ungroup_number(tok))
+            if parsed is not None and abs(float(parsed) - complement) <= 1e-6:
+                return True
+    return False
+
+
+# ---------------------------------------------------------------------------
+# #33843 -- de-noisement de l'organe markdown
+#
+# Quatre familles de bruit mesurees sur l'echantillon #24289 (artefact
+# scripts/results/prose_claims_fp_rate_2026-12-22.json : 187 findings
+# markdown, dont 176 faux positifs et 11 vrais positifs) :
+#
+#   1. equivalence de format et d'arrondi -- la prose annonce « 37,5 % »,
+#      la sortie imprime « 0.375 » ; « 20.0 » contre « 20 » ; « 4,06 »
+#      contre « 4.0581 » ;
+#   2. nombres coupes par une espace -- « 32 104,37 » : le tokenizer ne
+#      lit que « 104,37 » ;
+#   3. sortie d'une cellule situee PLUS BAS -- la prose annonce une valeur
+#      que la cellule de code qui suit (ou une cellule plus loin) imprime ;
+#   4. versions d'outils et numeros de section -- « g++ 16.2 », « vLLM 0.6+ »,
+#      « leanprover/lean4:v4.33.0 », « section 3.2 », « Open 18.5-18.6 ».
+#
+# Chaque famille a son test unitaire dans
+# scripts/tests/test_check_markdown_claims_output.py.
+# ---------------------------------------------------------------------------
+
+# (1) et (2) -- lectures numeriques ----------------------------------------------------
+
+# Un nombre groupe par une espace (« 32 104,37 ») est coupe par le
+# tokenizer : seule la derniere groupe survit. La tete du nombre se lit
+# dans les caracteres qui precedent le match.
+_SPACED_GROUP_RE = re.compile(r"(?P<head>\d{1,3})[   ]$")
+
+# Les nombres imprimes par une sortie : groupe par une espace, forme
+# francaise ou anglo-sonne, et forme a point decimal initial (« .95 »).
+_OUTPUT_READING_RE = re.compile(
+    r"(?<![\w.,])(?P<num>"
+    r"\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?"
+    r"|\d+(?:[.,]\d+)?"
+    r"|\.\d+"
+    r")(?![\d])"
+)
+
+
+def _spaced_group_head(prose: str, match_pos: int) -> str | None:
+    """Tete d'un nombre coupe par une espace ('32 104,37' -> '32').
+
+    La tete doit suivre un mot : « 32 104 » est un groupe de milliers,
+    « 1234 567 » ne l'est pas (le premier groupe n'a pas trois chiffres).
+    """
+    head = prose[:match_pos]
+    match = _SPACED_GROUP_RE.search(head)
+    if match is None:
+        return None
+    if match.start() > 0 and head[match.start() - 1].isdigit():
+        return None
+    return match.group("head")
+
+
+def _token_readings(token: str) -> list[tuple[Decimal, int]]:
+    """Lectures numeriques d'un jeton, avec la precision de chacune.
+
+    L'identite est la lecture francophone (« 0,503 » -> 0.503). Un groupe
+    a virgule de trois chiffres se lit aussi « a milliers » (« 25,000 » ->
+    25 000) : cette lecture n'est proposee qu'au-dela de 10 000, ou elle ne
+    peut pas confondre un decimal francais (« 0,503 », « 1,512 »).
+    """
+    normalized = (
+        token.replace(" ", "").replace(" ", "").replace(" ", "")
+    )
+    value = _parse_decimal(normalized)
+    if value is None:
+        return []
+    exponent = value.as_tuple().exponent
+    decimals = -exponent if isinstance(exponent, int) and exponent < 0 else 0
+    readings: list[tuple[Decimal, int]] = [(value, decimals)]
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+", normalized):
+        digits = normalized.replace(",", "")
+        if int(digits) >= 10000:
+            readings.append((Decimal(digits), 0))
+    return readings
+
+
+def _claim_readings(raw: str, prose: str = "", match_pos: int = 0) -> list[tuple[Decimal, int]]:
+    """Lectures numeriques d'un claim de prose.
+
+    S'ajoutent a l'identite :
+    - la lecture ratio d'un pourcentage (« 37,5 % » -> 0.375) ;
+    - la lecture du nombre groupe coupe par une espace (« 32 104,37 » ->
+      32104,37).
+    """
+    normalized = _normalize_num(raw)
+    readings = _token_readings(normalized)
+    if not readings:
+        return readings
+    if raw.strip().endswith("%"):
+        readings.extend(
+            (value / 100, decimals + 2) for value, decimals in list(readings)
+        )
+    head = _spaced_group_head(prose, match_pos) if prose else None
+    if head:
+        readings.extend(_token_readings(head + normalized))
+    return readings
+
+
+def _output_readings(text: str) -> list[tuple[Decimal, int]]:
+    """Lectures numeriques des nombres imprimes par une sortie.
+
+    Un jeton suivi de « % » ajoute sa lecture ratio : c'est ce qui rend
+    equivalentes « 37,5 % » (prose) et « 0.375 » (sortie).
+    """
+    readings: list[tuple[Decimal, int]] = []
+    for match in _OUTPUT_READING_RE.finditer(text):
+        token_readings = _token_readings(match.group("num"))
+        readings.extend(token_readings)
+        if text[match.end():match.end() + 1].strip() == "%":
+            readings.extend(
+                (value / 100, decimals + 2) for value, decimals in token_readings
+            )
+    return readings
+
+
+def _readings_equivalent(
+    claim_readings: list[tuple[Decimal, int]],
+    output_readings: list[tuple[Decimal, int]],
+) -> bool:
+    """Egalite numerique, avec tolerance d'ARRONDI.
+
+    L'egalite stricte porte les equivalents de format (0.95 contre .95,
+    20.0 contre 20, 37.5 % contre 0.375). L'arrondi porte le claim plus
+    grossier que la sortie (« 4,06 » annonce, « 4.0581 » imprime) --
+    jamais l'inverse : un claim plus precis que la sortie affirme une
+    precision que la sortie ne porte pas.
+    """
+    for claim_value, claim_decimals in claim_readings:
+        for output_value, output_decimals in output_readings:
+            if claim_value == output_value:
+                return True
+            if claim_decimals <= output_decimals:
+                tolerance = Decimal("0.5") * (Decimal(10) ** -claim_decimals)
+                if abs(claim_value - output_value) <= tolerance:
+                    return True
+    return False
+
+
+def _value_present(
+    norm: str,
+    raw: str,
+    text: str,
+    claim_readings: list[tuple[Decimal, int]],
+    normalized: str | None = None,
+) -> bool:
+    """Le claim est-il porte par la sortie ?
+
+    Trois lectures, de la plus litterale a la plus tolerante : la forme
+    exacte (recherche de sous-chaine sur la sortie normalisee), la lecture
+    floue existante (prefixe, arrondi, magnitude) et la lecture numerique
+    de #33843 (equivalence de format et d'arrondi).
+    """
+    if not text:
+        return False
+    if normalized is None:
+        normalized = _normalize_output_text(text)
+    if norm in normalized:
+        return True
+    if _fuzzy_present(norm, text):
+        return True
+    if claim_readings and _readings_equivalent(claim_readings, _output_readings(text)):
+        return True
+    return False
+
+
+# (4) -- versions d'outils et numeros de section / de resultat ----------------
+
+_TOOL_NAMES = (
+    r"g\+\+|gcc|clang|llvm|glibc|libc|vllm|sglang|ollama|gym|gymnasium|"
+    r"torch|pytorch|tensorflow|keras|jax|docker|kubernetes|k8s|node|npm|pip|"
+    r"conda|cuda|cudnn|numpy|scipy|pandas|polars|sklearn|scikit[- ]?learn|"
+    r"xgboost|lightgbm|catboost|fastapi|flask|django|react|vue|angular|svelte|"
+    r"vite|webpack|rollup|esbuild|llama\.cpp|ggml|gguf|onnx|onnxruntime|"
+    r"openblas|mkl|ffmpeg|imagemagick|ghostscript|poppler|latex|tikz|rust|"
+    r"cargo|java|kotlin|scala|haskell|swift|golang|php|ruby|perl|deno|bun|"
+    r"openai|anthropic|qwen|mistral"
+)
+
+# Un nom d'outil suivi du numero est une VERSION, pas une mesure. Les deux
+# autres formes couvrent les versions prefixees (« v4.33.0 » -> « 33.0 »)
+# et les etiquettes de conteneur (« leanprover/lean4:v4.33.0 »).
+_TOOL_VERSION_PREFIX_RE = re.compile(
+    r"(?i)(?:"
+    rf"(?:{_TOOL_NAMES})(?:[ :=]+|v)?$"
+    r"|v\d+(?:\.\d+)*\.?$"
+    r"|[A-Za-z][\w.+-]*/[\w.+-]+(?::[A-Za-z][\w.+-]*)?:v?\d*\.?$"
+    r")"
+)
+
+# Un renvoi structurel (« Open 18.5-18.6 », « les theoremes 65.1 et 65.2 »,
+# « les resultats ouverts 18.5, 18.6 ») : le nombre nomme un resultat du
+# document, jamais une valeur mesuree. Meme statut que la section, que
+# `_SECTION_REF_PREFIX_RE` traite deja lorsqu'elle precede immediatement le
+# nombre ; ici le renvoi peut etre suivi d'un qualificatif (« les theoremes
+# conditionnels 18.1 ») et porter une LISTE de nombres.
+_STRUCTURAL_POINTER_RE = re.compile(
+    r"(?i)\b(?:"
+    r"th[eé]or[eè]mes?|thm[s]?|lemmes?|lemmas?|propositions?|props?|"
+    r"corollaires?|cor[s]?|remarques?|rem[s]?|r[eé]sultats?\s+ouverts?|"
+    r"ouverts?|opens?|sections?|sous[- ]?sections?|chapitres?|annexes?|"
+    r"appendices?"
+    r")\b"
+)
+
+# Le segment entre le mot de renvoi et le nombre : qualificatifs eventuels
+# puis une liste de nombres a point decimal (« 18.1-18.4, 28.1-28.2 »).
+# Le point decimal est exige : « 0,5 » reste un decimal francophone.
+_POINTER_LIST_RE = re.compile(
+    r"^[\s(]*(?:[A-Za-zÀ-ÿ'’]{2,20}[\s]+){0,2}"
+    r"\d{1,3}\.\d+"
+    r"(?:[\s]*(?:et|ou|à|aux|a|-|–|—|,)[ ]*\d{1,3}\.\d+)*[\s)]*$"
+)
+
+# Un titre de section du carnet (« ### 3.2 Controle du sens de propagation »).
+_HEADING_NUMBER_RE = re.compile(r"(?m)^[ \t]{0,3}#{1,6}[ \t]+(\d+(?:\.\d+)*)\b")
+
+
+def _is_tool_version_token(prose: str, match_pos: int) -> bool:
+    """Le nombre annonce est-il la VERSION d'un outil ?
+
+    « g++ 16.2 », « vLLM 0.6+ », « glibc 2.34 », « leanprover/lean4:v4.33.0 »
+    : la version d'un outil est un fait de l'environnement, jamais une
+    mesure que la cellule de code qui suit pourrait mesurer.
+    """
+    prefix = prose[max(0, match_pos - 40):match_pos].rstrip()
+    if not prefix:
+        return False
+    return bool(_TOOL_VERSION_PREFIX_RE.search(prefix))
+
+
+def _is_structural_pointer(prose: str, match_pos: int, match_end: int) -> bool:
+    """Le nombre est-il un renvoi a un resultat du document ?
+
+    Le mot de renvoi (« theoremes », « Open », « resultats ouverts »,
+    « sections ») doit precede le nombre dans le meme paragraphe, et le
+    segment qui les separe ne peut etre qu'un qualificatif et une liste de
+    nombres.
+    """
+    p_start, p_end = _prose_paragraph(prose, match_pos, match_end)
+    paragraph = prose[p_start:p_end]
+    if not paragraph:
+        return False
+    keyword = None
+    for match in _STRUCTURAL_POINTER_RE.finditer(paragraph):
+        if match.end() <= match_pos - p_start:
+            keyword = match
+    if keyword is None:
+        return False
+    segment = paragraph[keyword.end():match_end - p_start]
+    return bool(_POINTER_LIST_RE.match(segment))
+
+
+def _is_heading_number_reference(
+    norm: str,
+    raw: str,
+    prose: str,
+    match_pos: int,
+    match_end: int,
+    heading_numbers: set[str],
+) -> bool:
+    """Le nombre nomme-t-il une section du carnet ?
+
+    Deux formes : un titre repris en ligne (« ### 3.2 Controle ... ») et un
+    renvoi a une section dont le numero est un titre du carnet (« utilise
+    en 3.2 »). Le point decimal est exige : « 3,2 » reste un decimal
+    francophone, « 3.2 » un numero de section.
+    """
+    prefix = prose[:match_pos].rstrip()
+    if prefix.endswith("#"):
+        return True
+    if "." not in raw:
+        return False
+    return norm in heading_numbers
+
+
+def _downstream_scope(
+    claim_scope: str,
+    cells: list[dict],
+    markdown_cell: int,
+    all_code_outputs: list[tuple[int, str]],
+) -> list[tuple[int, str]]:
+    """Les cellules SITUEES PLUS BAS dont la sortie peut porter le claim.
+
+    - une ancre de cellule vers le BAS (« cell[29] ») nomme la cellule a
+      prover ;
+    - une ancre de cellule vers le HAUT gouverne la preuve : on ne cherche
+      pas ailleurs (le renvoi dit ou lire) ;
+    - une ancre de SECTION gouverne egalement : un renvoi « en section 2 »
+      ne peut pas autoriser une valeur mesuree apres coup (#24289
+      famille 3) ;
+    - sans ancre, toutes les cellules de code en aval sont candidates --
+      symetrique du repli large vers le haut.
+    """
+    if _SECTION_ANCHOR_RE.search(claim_scope):
+        return []
+    anchored: list[int] = []
+    upward_anchor = False
+    for match in _CELL_ANCHOR_RE.finditer(claim_scope):
+        first = int(match.group(1))
+        last = int(match.group(2) or first)
+        if first > markdown_cell:
+            anchored.extend(range(first, last + 1))
+        else:
+            upward_anchor = True
+    if upward_anchor:
+        return []
+    if anchored:
+        wanted = set(anchored)
+        return [
+            (cell_idx, text) for cell_idx, text in all_code_outputs
+            if cell_idx in wanted
+        ]
+    return [
+        (cell_idx, text) for cell_idx, text in all_code_outputs
+        if cell_idx > markdown_cell
+    ]
+
+
 def check_notebook(path: Path, window: int = WINDOW) -> dict:
     """Scan a single notebook. Returns a structured dict compatible with
     JSON serialization (so the script can be consumed by CI gates)."""
@@ -1683,6 +2057,25 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
     # the #30367 prose-derivation prover (voie N) : un operande annonce en
     # prose doit etre une valeur que le carnet DECLARE.
     all_output_decimals: set[Decimal] = set()
+    # #33843 : les numeros de section du carnet (« ### 3.2 Controle ... »)
+    # -- un renvoi a une section n'est pas une mesure.
+    heading_numbers: set[str] = set()
+    # #33843 : toutes les sorties du carnet, pour la recherche AVAL (la
+    # prose annonce une valeur que la cellule de code qui suit imprime).
+    all_code_outputs: list[tuple[int, str]] = []
+    for cell_idx, cell in enumerate(cells):
+        if cell.get("cell_type") == "code":
+            text = _output_text(cell.get("outputs") or [])
+            if text:
+                all_code_outputs.append((cell_idx, text))
+        elif cell.get("cell_type") == "markdown":
+            source = "".join(
+                cell.get("source", [])
+                if isinstance(cell.get("source"), list)
+                else [str(cell.get("source", ""))]
+            )
+            for heading in _HEADING_NUMBER_RE.finditer(source):
+                heading_numbers.add(heading.group(1))
 
     for idx, cell in enumerate(cells):
         if cell.get("cell_type") != "markdown":
@@ -1736,20 +2129,30 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             )
         )
 
-        # The literature heuristic suppresses only NOISY numeric extraction in
-        # cells that ARE bibliography blocks. A pedagogical cell that ends with
-        # a `## Sources` tail (#17830) still needs its prose scanned -- c.290-
-        # style false negatives hide there. We scan only the pre-bibliography
-        # region and skip the cell only when the marker opens it within the
-        # first 200 chars of stripped content.
-        scan_src = src
-        lit_pos = _lit_marker_pos(src)
-        if lit_pos >= 0:
-            head = src[:lit_pos].strip()
-            if len(head) < 200:
-                skipped_lit += 1
-                continue
-            scan_src = src[:lit_pos]
+        # Exclure la section bibliographique, pas la prose qui l'entoure :
+        # une affirmation courte avant les références ou une section sœur après
+        # celles-ci doit rester vérifiable (#17830).
+        # Retirer d'abord les blocs de code : leurs faux titres ne doivent pas
+        # masquer la prose qui les suit ni terminer une bibliographie.
+        remaining = _strip_fenced_blocks(src)
+        parts = []
+        found_literature = False
+        while (lit_pos := _lit_marker_pos(remaining)) >= 0:
+            found_literature = True
+            parts.append(remaining[:lit_pos])
+            level = len(re.match(r"#+", remaining[lit_pos:]).group())
+            following = re.search(
+                rf"^#{{1,{level}}}[ \t]+", remaining[lit_pos + level:], re.MULTILINE
+            )
+            if following is None:
+                remaining = ""
+                break
+            remaining = remaining[lit_pos + level + following.start():]
+        parts.append(remaining)
+        scan_src = "\n".join(parts)
+        if found_literature and not scan_src.strip():
+            skipped_lit += 1
+            continue
         # Drop heading lines + table-headers + code fences from the prose
         # we scan (structurals are not quantitative claims).
         prose = CLAIM_CHECK_RE.sub("", _strip_md_structure(scan_src))
@@ -1803,6 +2206,20 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             if _is_section_reference(prose, match_pos):
                 continue
             if _is_version_token(prose, match_pos):
+                continue
+            # #33843 : version d'un outil (« g++ 16.2 », « vLLM 0.6+ »,
+            # « leanprover/lean4:v4.33.0 ») -- un fait d'environnement,
+            # jamais une mesure de la cellule qui suit.
+            if _is_tool_version_token(prose, match_pos):
+                continue
+            # #33843 : renvoi structurel (« Open 18.5-18.6 », « les
+            # theoremes 65.1 et 65.2 », « les sections 1.2 et 1.3 »).
+            if _is_structural_pointer(prose, match_pos, match_end):
+                continue
+            # #33843 : numero de section du carnet (« utilise en 3.2 »).
+            if _is_heading_number_reference(
+                norm, raw, prose, match_pos, match_end, heading_numbers
+            ):
                 continue
             # #24289 famille 2: a number glued to a word by a slug
             # separator is a component of an identifier, not a measurement.
@@ -1890,10 +2307,15 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             # considered only when the claim's own line names a source cell or
             # a uniquely declared section, and that anchor identifies one
             # output containing the value. An ambiguous anchor is not proof.
-            local_match = norm in out_text or _fuzzy_present(norm, raw_out_text)
+            # #33843 : lectures numeriques du claim (equivalence de format
+            # et d'arrondi, groupe coupe par une espace).
+            claim_readings = _claim_readings(raw, prose, match_pos)
+            local_match = _value_present(
+                norm, raw, raw_out_text, claim_readings, normalized=out_text
+            )
             distant_matches = [
                 text for _, text in anchored_outputs
-                if norm in _normalize_output_text(text) or _fuzzy_present(norm, text)
+                if _value_present(norm, raw, text, claim_readings)
             ]
             if local_match or len(distant_matches) == 1:
                 continue
@@ -1914,9 +2336,22 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
                     if cell_idx in allowed_cells
                 ]
             if not anchor_named and any(
-                norm in _normalize_output_text(text)
-                or _fuzzy_present(norm, text)
+                _value_present(norm, raw, text, claim_readings)
                 for _, text in fallback_outputs
+            ):
+                continue
+            # #33843 : la valeur annoncee peut etre imprimee par une
+            # cellule SITUEE PLUS BAS (la cellule de code qui suit la
+            # prose, ou une cellule plus loin) -- symetrique du repli
+            # large vers le haut du #24289 famille 1. Une ancre nommant
+            # une cellule du dessus continue de gouverner : la preuve ne
+            # se cherche pas ailleurs.
+            downstream_scope = _downstream_scope(
+                claim_scope, cells, idx, all_code_outputs
+            )
+            if downstream_scope and any(
+                _value_present(norm, raw, text, claim_readings)
+                for _, text in downstream_scope
             ):
                 continue
             # #24289 famille 3: the value is DERIVED in plain sight
@@ -1924,6 +2359,13 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             # whatever the context, so it is tested before the
             # derived-context category below.
             if norm in derived_shown:
+                continue
+            # #24289 famille 3, variante complement : « 85,0 % » dont le
+            # complement (15,0 %) est ecrit avec son % dans la cellule et
+            # imprime par une sortie -- 85 = 100 - 15,0.
+            if _complement_supported_percent(
+                raw, norm, prose, earlier_outputs
+            ):
                 continue
             # #24289 famille 3, variante ratio : « x % » dont les deux
             # entiers du ratio sont imprimés par les sorties. La spec

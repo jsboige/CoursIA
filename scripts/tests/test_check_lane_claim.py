@@ -382,7 +382,7 @@ def test_parse_non_ascii_decorated_delivered_closes():
     # lane must register as a close (this is what po-2026's line should have
     # done before po-2027 delivered the same notebook).
     ev = clc.parse_claim_event(comment(
-        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed.ipynb",
+        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed-Python.ipynb",
         "2026-08-23T03:36:33Z",
     ))
     assert ev is not None
@@ -533,7 +533,7 @@ def test_delivered_marker_sentence_period_is_not_a_phantom_lane(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2023:CoursIA — 2026-09-12T09:0xZ — paths: "
-            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "2026-09-12T09:13:07Z",
         ),
         comment(
@@ -1697,16 +1697,23 @@ def test_paths_glob_match(capsys):
     assert rc == 2
 
 
-def test_paths_basename_match(capsys):
-    # Caller-supplied pattern `Reidemeister.lean` should match the basename
-    # of any PR file, regardless of its directory. The fnmatch helper
-    # checks both full path AND basename (same as `gh pr view --files`
-    # filtering by filename).
+def test_paths_literal_is_root_anchored(capsys):
+    # #32290 -- a LITERAL pattern designates the ROOT file of that name:
+    # `Reidemeister.lean` is the root file, NOT every file carrying that
+    # basename (the old basename fallback caught nested READMEs and blocked
+    # a legitimate root claim). The universal basename form is explicit:
+    # `*Reidemeister.lean`.
     prs = [
         _pr(8003, ["knot_lean/Knots/Reidemeister.lean"]),
     ]
     rc = clc._run_check_paths(
         paths=["Reidemeister.lean"],
+        my_lane="myia-po-2024:CoursIA-2",
+        prs=prs,
+    )
+    assert rc == 0
+    rc = clc._run_check_paths(
+        paths=["*Reidemeister.lean"],
         my_lane="myia-po-2024:CoursIA-2",
         prs=prs,
     )
@@ -3586,7 +3593,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob
@@ -4053,7 +4060,7 @@ F2_PROSE_AFTER_CLAUSE = (
     "MyIA.AI.Notebooks/GameTheory/**, MyIA.AI.Notebooks/GenAI/**, "
     "MyIA.AI.Notebooks/SymbolicAI/**, MyIA.AI.Notebooks/Probas/**, "
     "MyIA.AI.Notebooks/Search/**, MyIA.AI.Notebooks/ML/**, "
-    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/RL/**, "
+    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/**, "
     "MyIA.AI.Notebooks/Sudoku/** — Phase 2 : repositionnement des 39 interps "
     "survivants (baseline #10864) sur 29 notebooks, markdown-only, partition "
     "par famille (G.4). Scope notebooks disjoint du gate couvert par "
@@ -4212,7 +4219,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     body = (
         "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
         "paths: MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb, "
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb\n"
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb\n"
         "[RELEASED] lane myia-ai-01:CoursIA — annule mes marqueurs du "
         "05:53:20Z et du 07:06:23Z\n"
         "[CLAIMED] lane myia-ai-01:CoursIA -- "
@@ -4227,7 +4234,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     ]
     assert events[0].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert events[2].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -4250,7 +4257,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     assert set(active) == {"myia-po-2024:CoursIA-2", "myia-ai-01:CoursIA"}
     assert active["myia-po-2024:CoursIA-2"].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert active["myia-ai-01:CoursIA"].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -6294,7 +6301,7 @@ def test_lint_12327_no_supersede_marker_when_only_rele(capsys):
 _RAG = "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique"
 _RAG_CLAIM = [
     f"{_RAG}/README.md",
-    f"{_RAG}/02-Retrieval-Avance.ipynb",
+    f"{_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
 ]
 _RAG_TRACKED = _RAG_CLAIM + [f"{_RAG}/01-Introduction.ipynb"]
 
@@ -6372,7 +6379,7 @@ def test_run_check_joker_caller_blocks_scoped_claim(capsys):
     p = payload(
         comment(
             f"[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
-            f"{_RAG}/README.md, {_RAG}/02-Retrieval-Avance.ipynb",
+            f"{_RAG}/README.md, {_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
             "2026-08-23T19:04:33Z",
         ),
     )

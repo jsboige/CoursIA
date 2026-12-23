@@ -39,7 +39,30 @@ import unicodedata
 
 
 # Assertion vocabulary: file-count claims and exclusivity markers.
-COUNT_CLAIM = re.compile(r"\b(\d+)\s*(?:fichiers?|files?)\b", re.IGNORECASE)
+#
+# #11268 (grain 5, 19/12) : un nombre a SEPARATEUR DE MILLIERS est UN nombre.
+# `\b(\d+)` lisait « 8 195 fichiers » comme « 195 fichiers » (le separateur
+# passait pour une frontiere de mot) : fondateur #33030, le body de la PR
+# annoncait « 8 195 fichiers perdus » -- une MESURE -- et la garde
+# confrontait 195 aux 3 fichiers reellement touches. Separateurs admis :
+# espace, U+00A0, U+202F (tous entre deux groupes de trois chiffres).
+_NUMBER = r"(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)"
+COUNT_CLAIM = re.compile(
+    rf"\b({_NUMBER})\s*(?:fichiers?|files?)\b", re.IGNORECASE
+)
+
+
+def _count_value(raw: str) -> int:
+    """Valeur d'un compte lu dans la prose.
+
+    Les separateurs de milliers (espace, U+00A0, U+202F) ne sont pas des
+    separateurs de mots : « 8 195 » vaut 8195. `int()` seul refuse la
+    forme ; on ne garde que les chiffres.
+    """
+    chiffres = "".join(ch for ch in raw if ch.isdigit())
+    return int(chiffres) if chiffres else 0
+
+
 # #13440: the boundary `\b` stops the match at "fichier" when the body writes
 # the plural parenthetically ("25 fichier(s) verifies") -- without skipping
 # the "(s)" hump, every downstream tail window (incidental qualifier,
@@ -435,6 +458,35 @@ def _has_strong_scope(low: str) -> bool:
     return False
 
 
+# --- la designation des fichiers de CETTE PR --------------------------------
+#
+# #11268 (grain 5, 19/12) : un compte designe les fichiers de CETTE PR par
+# un mot de scope dans la ligne, un LIBELLE de declaration qui le precede
+# (« Fichiers : », « Perimetre : »), un verbe/adjectif de scope qui le suit
+# (« touche », « modifies »), ou un marqueur d'exclusivite (« uniquement »).
+# Sinon, c'est un COMPTE DE MESURE : il ne revendique pas le perimetre.
+# Liste FERMEE, comme les autres vocabulaires de ce module.
+SCOPE_DESIGNATION_TAILS = frozenset({
+    "touche", "touches", "toucher", "touchez",
+    "modifie", "modifiee", "modifies", "modifiees",
+    "change", "changes", "changee", "changees",
+    "touched", "modified", "changed",
+    "uniquement", "seulement", "only",
+})
+# Libelle de declaration : le compte est annonce par un mot-ETIQUETTE, suivi
+# de deux-points. « Fichiers : 3 », « Perimetre : 3 fichiers », « Scope: 3 ».
+_DECLARATION_LABEL = re.compile(
+    r"(?:^|[\n|])\s*[>*\-#\s]*\s*"
+    r"(?:fichiers?|files?|p[ée]rim[èe]tre|perimeter|scope)\s*[:：]",
+    re.IGNORECASE,
+)
+# Le mot qui suit le compte (apres le "(s)" eventuel) : le TAIL de la
+# designation (« N fichiers touches » -> « touches »).
+_TAIL_WORD = re.compile(
+    r"\s+([\wàâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ-]+)"
+)
+
+
 def _strip_accents(s: str) -> str:
     """#13471: NFD decompose + drop combining marks. Both sides of the
     incidental-qualifier match are run through this so accent variants
@@ -454,6 +506,11 @@ def _strip_accents(s: str) -> str:
 _INCIDENTAL_QUALIFIERS_NFD = frozenset(_strip_accents(w).lower() for w in INCIDENTAL_QUALIFIERS)
 _INCIDENTAL_QUALIFIER_PAIRS_NFD = frozenset(
     _strip_accents(p).lower() for p in INCIDENTAL_QUALIFIER_PAIRS
+)
+# Meme normalisation pour le vocabulaire de DESIGNATION (NFD-strip, minuscules) :
+# « modifies » / "modifies" / « modifie » collapse sur la meme cle.
+_SCOPE_DESIGNATION_TAILS_NFD = frozenset(
+    _strip_accents(w).lower() for w in SCOPE_DESIGNATION_TAILS
 )
 
 
@@ -582,6 +639,83 @@ def _count_is_descriptive_attestation(line: str, m: re.Match) -> bool:
     return not _PERIMETER_COLON_TAIL.match(after)
 
 
+def _count_designates_pr_files(line: str, m: re.Match) -> bool:
+    """#11268 (grain 5, 19/12) : True when the count `m` designates the files
+    THIS PR changes -- scope word in the line, declaration label before it,
+    or scope verb/adjective right after it (« N fichiers touches »).
+
+    #11268 (reprise, 20/12, revue Hermes) : le mot de scope est cherche dans
+    la PHRASE du compte, plus sur la ligne entiere. Une ligne qui porte a la
+    fois une MESURE et une DECLARATION (« Mesure : 8 195 fichiers analyses.
+    Perimetre : 3 fichiers ») designait les DEUX comptes : la mesure par le
+    mot « Perimetre » de la declaration. Le compte de mesure redevenait une
+    revendication, et le garde rougissait un body sain (rouge reel mesure).
+    Le libelle de declaration (« Perimetre : 3 ») et le verbe de scope qui
+    suit (« 3 fichiers touches ») sont deja locaux : ils ne changent pas.
+    """
+    if _has_strong_scope(_count_phrase(line, m).lower()):
+        return True
+    if _DECLARATION_LABEL.search(line[: m.start()]):
+        return True
+    after = PLURAL_PAREN.sub(" ", line[m.end():], count=1)
+    mw = _TAIL_WORD.match(after)
+    if mw and _strip_accents(mw.group(1)).lower() in _SCOPE_DESIGNATION_TAILS_NFD:
+        return True
+    return False
+
+
+# Une PHRASE : le compte et son contexte le plus proche, delimites par la
+# ponctuation qui CLOT une phrase et par le retour a la ligne. Le
+# DEUX-POINTS n'en fait PAS partie : il INTRODUIT le libelle de declaration
+# (« Perimetre : 3 fichiers ») et le couper eloignerait le libelle de son
+# propre compte.
+_PHRASE_BREAK = re.compile(r"[.;!?\n]")
+
+
+def _count_phrase(line: str, m: re.Match) -> str:
+    """La phrase qui porte le compte `m` -- le texte autour de lui, arrete
+    par la ponctuation qui clot une phrase.
+
+    « 8 195 fichiers analyses. Perimetre : 3 fichiers » est deux phrases, et
+    le mot de scope de la seconde ne parle pas de la premiere. Un separateur
+    plus fin (virgule, tiret) ne coupe pas : il relie deux elements d'une
+    meme enumeration.
+    """
+    start = 0
+    for match in _PHRASE_BREAK.finditer(line, 0, m.start()):
+        start = match.end()
+    end = len(line)
+    match = _PHRASE_BREAK.search(line, m.end())
+    if match is not None:
+        end = match.start()
+    return line[start:end]
+
+
+def _count_is_separated_measurement(line: str, m: re.Match) -> bool:
+    """#11268 (grain 5, 19/12) : True when the count is written with a
+    THOUSANDS SEPARATOR and does not designate the files this PR changes.
+
+    « 8 195 » est la notation d'une MESURE (un scan, un corpus, un compte
+    de chemins perdus) ; le perimetre s'ecrit « N fichiers » ou se marque
+    (« Perimetre : N », « N fichiers touches »). La regle generale a ete
+    IMPLEMENTEE puis MESUREE : elle rompait 29 controles fail-loud du
+    corpus (« 13 fichiers » nu doit rester bloquant -- #13471). Le defaut
+    reste donc bruyant, et la regle s'applique a la forme mesuree.
+
+    Deux consommateurs, a garder alignes :
+
+    - `evaluate_assertion` (`pr_perimeter_assertion.py`), a la SELECTION du
+      compte revendique : c'est le chemin qui bloque, et il ne consulte pas
+      `_count_is_exempt` ;
+    - `_count_is_exempt`, lu par `_count_is_incidental` (d'ou `Candidate`,
+      `pr_perimeter_candidates.py`) et par `_additive_line_sum`.
+    """
+    brut = m.group(1)
+    if not re.search(r"[\s\u00a0\u202f]\d", brut):
+        return False  # compte ordinaire : le defaut bruyant est conserve
+    return not _count_designates_pr_files(line, m)
+
+
 def _count_is_exempt(line: str, m: re.Match, ante_context: str = "") -> bool:
     """True when the specific COUNT match `m` on `line` is exempted by the
     per-count filters (zero, threshold citation, locative scan scope,
@@ -599,7 +733,7 @@ def _count_is_exempt(line: str, m: re.Match, ante_context: str = "") -> bool:
     branch stays line-scoped: the issue's controls C/D (founder perimeter
     assertion, bare authorial count) carry no measurement antecedent anywhere
     in their paragraph and remain blocking."""
-    claimed = int(m.group(1))
+    claimed = _count_value(m.group(1))
     if claimed == 0:
         return True
     before = line[: m.start()].rstrip()
@@ -628,6 +762,12 @@ def _count_is_exempt(line: str, m: re.Match, ante_context: str = "") -> bool:
         return True
     if _count_is_descriptive_attestation(line, m):
         return True  # prose descriptive ouverte par un verbe de constatation (#20086)
+    # #11268 (grain 5, 19/12) : un nombre ecrit avec un SEPARATEUR DE
+    # MILLIERS est une MESURE, pas une revendication de perimetre -- sauf
+    # s'il designe explicitement les fichiers de la PR (mot de scope,
+    # libelle de declaration, ou verbe de scope apres le compte).
+    if _count_is_separated_measurement(line, m):
+        return True
     return False
 
 

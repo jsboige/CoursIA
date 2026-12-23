@@ -337,7 +337,7 @@ def test_20956_numbered_list_not_misread_for_etapes(tmp_path):
 # Sans garde, le stream « Recompense moyenne sur 10 episodes: 465.1 »
 # donnait `episodes = 465`, contredit par les « 10 episodes » de la prose
 # -- faux positif mesure sur
-# RL/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb (cellule md 12),
+# ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb (cellule md 12),
 # signale par la lane adjointe (cycle c2204).
 
 

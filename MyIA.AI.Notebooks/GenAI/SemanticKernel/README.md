@@ -15,6 +15,8 @@ Cette série pédagogique vous guidera à travers la transition entre le prompt 
 
 **Fil rouge** : le NotebookMaker, un système à 3 agents (Admin, Coder, Reviewer) qui génère automatiquement des notebooks pédagogiques. Ce démonstrateur incarne l'essence même de Semantic Kernel : orchestrer des agents spécialisés pour résoudre des problèmes complexes.
 
+> **Migration en cours.** Microsoft Agent Framework est le successeur de Semantic Kernel (garantie de maintenance de SK jusqu'à début avril 2027). La migration est progressive, pilotée par [#34061](https://github.com/jsboige/CoursIA/issues/34061) : le premier carnet migré est **[SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb)**, qui passe de `ChatCompletionAgent` / `AgentGroupChat` à `Agent` / `GroupChatBuilder`. Les autres carnets de la série restent sur Semantic Kernel, qui reste un moteur supporté à part entière.
+
 ## Comment lire ce README
 
 Le parcours principal suit les numéros nus ; les lettres approfondissent un palier et restent facultatives. Cette série applique le principe des [parcours à plusieurs vitesses](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) présenté dans le README racine.
@@ -29,7 +31,8 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 
 | # | Notebook | Ce qu'on y apprend | Durée | Pour approfondir |
 |---|----------|-------------------|-------|-------------------|
-| 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | — |
+| 00 | [Préparer son environnement](SemanticKernel-00-Environnement-Python.ipynb) | Variables, services et protection des secrets ; exemples fictifs sans connexion distante | 20 min | — |
+| 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | [01 C#](SemanticKernel-01-Intro-CSharp.ipynb) |
 | 02 | [SK-2-Functions](SemanticKernel-02-Functions-Advanced-Python.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
 | 03 | [SK-3-Agents](SemanticKernel-03-Agents-Python.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
 | 04 | [SK-4-Filters](SemanticKernel-04-Filters-Observability-Python.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
@@ -45,6 +48,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 
 | Sujet | Python | C# | Particularités |
 |---|---|---|---|
+| Fondations : Kernel, Services, Plugins, Chat | [SK-1](SemanticKernel-01-Intro-Python.ipynb) | [SK-1 C#](SemanticKernel-01-Intro-CSharp.ipynb) | C# : le Kernel se construit via un builder immuable (`Kernel.CreateBuilder()`), le plugin se charge par `ImportPluginFromPromptDirectory`, et les fonctions sémantiques inline par `CreateFunctionFromPrompt` (variables inférées du template, pas d'`InputVariable` à déclarer). Le `.env` est lu par un parseur key=value local — aucune valeur de clé n'est affichée. |
 | MCP et Semantic Kernel | [SK-8](SemanticKernel-08-MCP-Python.ipynb) | [SK-8 C#](SemanticKernel-08-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
 
 ## Approfondissements
@@ -75,7 +79,7 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 | [SemanticKernel-12-AutoInteractive-CSharp](SemanticKernel-12-AutoInteractive-CSharp.ipynb) | C# (.NET) | **Conception de notebook assistée** : SK + OpenAI function calling pour générer et exécuter d'autres notebooks .NET interactifs | 3 |
 | [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
 | [SemanticKernel-14-Fort-Boyard-CSharp](SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
-| [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (TerminationStrategy personnalisee) | 3 |
+| [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | **Carnet migré sur Microsoft Agent Framework** : duel Père Fouras vs Laurent Jalabert (`Agent` + `GroupChatBuilder`, alternance et terminaison explicites) — pilote de la migration [#34061](https://github.com/jsboige/CoursIA/issues/34061) | 3 |
 | [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
 | [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
 | [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |

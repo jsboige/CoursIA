@@ -7,6 +7,11 @@ canonical Huffman). Decision **D4** of EPIC
 [#18706](https://github.com/jsboige/CoursIA/issues/18706): dedicated lake
 `Compression_lean/`, mathlib only.
 
+Fold 03c (DEFLATE, zlib and gzip) has its own lake,
+[Compression_deflate_lean](../Compression_deflate_lean/README.md): toolchain
+v4.37.0 dictated by its dependency `kim-em/lean-zip`, without Mathlib. This
+lake is neither its parent nor an importer of it.
+
 ## Module `PrefixCodes` (fold 1/2)
 
 1. **Code trees** (`CodeTree`, `leafWords`) — a binary code is viewed as a

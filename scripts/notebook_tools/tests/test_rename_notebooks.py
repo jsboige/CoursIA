@@ -50,7 +50,7 @@ import translate_csv as t3  # noqa: E402
 
 
 def _git(repo: Path, *args: str) -> str:
-    r = subprocess.run(["git"] + list(args), cwd=str(repo), capture_output=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + list(args), cwd=str(repo), capture_output=True,
                        text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise AssertionError("git %s -> %s" % (" ".join(args), r.stderr[:200]))
@@ -177,23 +177,35 @@ class TestAbbreviatedKernelForm(unittest.TestCase):
 
 class TestDeclaredFixtureUntouched(unittest.TestCase):
     """Defaut 3 : une fixture declaree avait ete reecrite et le test qui la
-    fixait a echoue. Les fixtures s'excluent par liste DECLAREE, jamais par
-    heuristique -- et la liste se monkeypathe par test."""
+    fixait a echoue. Les fixtures declarees et le repertoire scripts/tests
+    sont exclus du balayage des referents."""
 
     def test_declared_fixture_is_scanned_out(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             _init_repo(repo)
-            _write(repo, "scripts/tests/fixtures/old_names.json",
-                   json.dumps({"cite": OLD}))
+            _write(repo, "docs/fixture.json", json.dumps({"cite": OLD}))
             _git(repo, "add", "-A")
             _git(repo, "commit", "-qm", "fixture")
 
-            with mock.patch.object(rn, "FIXTURES_DECLARED",
-                                   ("scripts/tests/fixtures/old_names.json",)):
+            with mock.patch.object(rn, "FIXTURES_DECLARED", ("docs/fixture.json",)):
                 plan = rn.scan_referents(_forms(), repo)
-            self.assertNotIn("scripts/tests/fixtures/old_names.json",
-                             plan.rewrites)
+            self.assertNotIn("docs/fixture.json", plan.rewrites)
+
+    def test_scripts_tests_are_excluded_but_live_references_are_scanned(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, "scripts/tests/test_sample.py", f'path = "{OLD}"\n')
+            _write(repo, "scripts/tests/fixtures/sample.json", json.dumps({"cite": OLD}))
+            _write(repo, "docs/live.md", OLD)
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "references")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertNotIn("scripts/tests/test_sample.py", plan.rewrites)
+            self.assertNotIn("scripts/tests/fixtures/sample.json", plan.rewrites)
+            self.assertIn("docs/live.md", plan.rewrites)
 
 
 class TestHistoryAndCatalogScannedOut(unittest.TestCase):
@@ -1770,6 +1782,25 @@ class TestRebaseHelper(unittest.TestCase):
             self.assertEqual(
                 frozen.read_text(encoding="utf-8"),
                 "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane")
+
+    def test_append_ledger_rend_un_chemin_posix(self):
+        """Le chemin du registre passe a `git add` : sur Windows, une forme
+        `docs\\reference\\...` est lue par git comme un pathspec echappe et
+        l'entree est refusee (constate sur la tranche SMT #31812, PR #33184).
+
+        Le chemin rendu doit donc etre POSIX, quel que soit le systeme.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            rel = rn.append_ledger([("C", "D")], "lane-x", repo,
+                                   slug="x", date="2026-12-06")
+            rendered = str(rel)
+            self.assertNotIn("\\", rendered)
+            self.assertTrue(rendered.startswith("docs/"))
+            self.assertTrue(rendered.endswith(".tsv"))
+            # le fichier existe bien a l'emplacement rendu (chemin resolu)
+            self.assertTrue((repo / rel).is_file())
 
 
 class TestPropose(unittest.TestCase):

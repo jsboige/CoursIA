@@ -19,7 +19,7 @@ Le marqueur `CATALOG-STATUS` présente le décompte agrégé des carnets. Les é
 
 Études de cas interdisciplinaires combinant plusieurs domaines de l'IA dans des projets appliqués.
 
-**Prototype complémentaire — planification révisable.** [Boucle révisable](boucle_revisable.py) compose observation, croyance de disponibilité et planification avec l'adaptateur Fast Downward de la série SymbolicAI/Planners. Une perturbation contrôlée permet de comparer un plan figé à une replanification. Le scénario est déterministe et construit pour illustrer la révision : il ne démontre pas une amélioration générale, et le remplacement de la croyance n'est pas une révision AGM. Depuis la racine du dépôt, exécuter `python MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py` avec Fast Downward installé ; le résultat indique les tâches terminées, les tentatives et les appels au planificateur. Chaque action d'un plan est tentée une seule fois, sans nouvel essai : le compte des tentatives est donc le même dans les deux bras, et la comparaison se lit sur les tâches terminées et sur les appels au planificateur. Le carnet [05 — Prototype complémentaire : la boucle révisable](05-Boucle-Revisable-Python.ipynb) porte cette démonstration de bout en bout, avec ses sorties : il importe le module sans le recopier, joue les deux bras, rend lisible le journal d'événements (observation, révision, actions), éprouve quatre cas du solveur et vérifie les quatre propriétés mesurées. Le numéro 05 le place à la suite de l'arc 01–04 sans l'y intégrer : ce n'est ni un devoir ni un gabarit étudiant.
+**Prototype complémentaire — planification révisable.** [Boucle révisable](boucle_revisable.py) compose observation, croyance de disponibilité et planification avec l'adaptateur Fast Downward de la série SymbolicAI/Planners. Une perturbation contrôlée permet de comparer un plan figé à une replanification. Le scénario est déterministe et construit pour illustrer la révision : il ne démontre pas une amélioration générale, et le remplacement de la croyance n'est pas une révision AGM. Depuis la racine du dépôt, exécuter `python MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py` avec Fast Downward installé ; le résultat indique les tâches terminées, les tentatives et les appels au planificateur. Chaque action d'un plan est tentée une seule fois, sans nouvel essai : le compte des tentatives est donc le même dans les deux bras, et la comparaison se lit sur les tâches terminées et sur les appels au planificateur. Le carnet [05 — Prototype complémentaire : la boucle révisable](CaseStudy-05-Boucle-Revisable-Python.ipynb) porte cette démonstration de bout en bout, avec ses sorties : il importe le module sans le recopier, joue les deux bras, rend lisible le journal d'événements (observation, révision, actions), éprouve quatre cas du solveur et vérifie les quatre propriétés mesurées. Le numéro 05 le place à la suite de l'arc 01–04 sans l'y intégrer : ce n'est ni un devoir ni un gabarit étudiant.
 
 La force des études de cas réside dans leur capacité à **fusionner les techniques apprises en silos** : un solveur SMT (Search), un algorithme génétique (Sudoku), une ontologie OWL (SemanticWeb) et un modèle bayésien (Probas) ne valent pas grand chose isolément face à une question réelle. C'est leur combinaison, orchestrée autour d'un problème métier (diagnostic médical, protocole oncologique, dispatch énergétique), qui transforme un catalogue d'outils en **système décisionnel cohérent**. Les études de cas illustrent ce passage : les premières composent des techniques complémentaires pour construire un système, tandis que l'audit examine les décisions d'un modèle existant.
 
@@ -103,7 +103,7 @@ CaseStudies/
 │   ├── student/           # Template étudiant (3 exercices)
 │   ├── solution/          # Solution de référence (dossier complet, sorties exécutées)
 │   └── data/              # Données synthétiques (demandes_credit.csv + générateur à graine fixe)
-└── requirements.txt       # Dépendances communes (12 packages)
+└── requirements.txt       # Dépendances communes
 ```
 
 ## Parcours principal — les quatre études de cas
@@ -209,7 +209,7 @@ Cette série consolide six concepts qui reviennent dans tous les systèmes IA ap
 | Concept | Définition | Manifestation dans CaseStudies | Cours connexes |
 |---------|------------|--------------------------------|----------------|
 | **Architecture hybride** | Pipeline combinant techniques symboliques et statistiques | Diagnostic : A* + GA + Z3 / OncoPlan : Ontologie + CSP + Pyro / SmartGrid : CP-SAT + Bayésien + multi-objectif | [SymbolicAI](../SymbolicAI/README.md), [Probas](../Probas/README.md) |
-| **Jumeau numérique** | Modèle logiciel d'un objet/personne/système réagissant à des interventions | Modèle patient (état, paramètres bio, réponse au traitement) / réseau électrique (charge, pannes) | [RL](../RL/README.md), [Probas](../Probas/README.md) |
+| **Jumeau numérique** | Modèle logiciel d'un objet/personne/système réagissant à des interventions | Modèle patient (état, paramètres bio, réponse au traitement) / réseau électrique (charge, pannes) | [RL](../ML/ApprentissageParRenforcement/README.md), [Probas](../Probas/README.md) |
 | **Knowledge engineering** | Formalisation explicite des connaissances métier en classes/règles | Ontologie oncologique, règles de diagnostic | [SemanticWeb](../SymbolicAI/SemanticWeb/README.md) |
 | **Inférence sous contraintes** | Résolution conjointe d'un problème avec contraintes dures et incertitudes | OncoPlan : calendrier valide ET probable | [Search](../Search/README.md), [SymbolicAI/Tweety](../SymbolicAI/Tweety/README.md) |
 | **Décision sous incertitude** | Choisir entre options avec résultats probabilistes et regret asymétrique | OncoPlan : adapter ou non un protocole / SmartGrid : dispatch sous risque de panne | [Probas](../Probas/README.md), [GameTheory](../GameTheory/README.md) |
@@ -230,9 +230,9 @@ Ces concepts ne sont pas exclusifs au domaine médical : on les retrouve à l'id
 
 | Extension | Description | Techniques mobilisées |
 |-----------|-------------|----------------------|
-| **Apprentissage par renforcement** | Formuler OncoPlan en MDP : état patient -> action protocole -> récompense survie | PPO, DQN ([RL](../RL/README.md) notebooks 5-6) |
+| **Apprentissage par renforcement** | Formuler OncoPlan en MDP : état patient -> action protocole -> récompense survie | PPO, DQN ([RL](../ML/ApprentissageParRenforcement/README.md) notebooks 5-6) |
 | **LLM en boucle** | Utiliser un LLM pour générer des hypothèses diagnostiques, valider par Z3 | [Sudoku](../Sudoku/README.md) notebook 17, Semantic Kernel |
-| **Multi-agent** | Plusieurs médecins virtuels délibèrent (diagnostic, prescription, monitoring) | [RL](../RL/README.md) notebook 6, [GameTheory](../GameTheory/README.md) |
+| **Multi-agent** | Plusieurs médecins virtuels délibèrent (diagnostic, prescription, monitoring) | [RL](../ML/ApprentissageParRenforcement/README.md) notebook 6, [GameTheory](../GameTheory/README.md) |
 | **Explicabilité** | Générer une trace narrative des décisions ontologie + contraintes + Bayésien | [SymbolicAI](../SymbolicAI/README.md), Tweety argumentation |
 | **Federated learning** | Entraînement réparti entre hôpitaux sans partage des données patient | Adaptation [ML](../ML/README.md), considérations RGPD |
 
@@ -262,7 +262,7 @@ L'arc pédagogique parcourt trois idées qui se renforcent :
 ### Prochaines étapes
 
 - **Consolider les fondations** : chaque paradigme mobilisé ici possède sa série dédiée. Si l'une des couches vous a paru opaque, c'est le signal pour la reprendre à la source — [Search](../Search/README.md) (A*, CSP, CP-SAT), [SymbolicAI](../SymbolicAI/README.md) (ontologies, Z3, Tweety), [Probas](../Probas/README.md) (Infer.NET, PyMC, Pyro), [ML](../ML/README.md) (régression logistique, explicabilité). Le capstone révèle souvent les fondamentaux à approfondir.
-- **Pousser vers les extensions** : la section [Pour aller plus loin](#extensions-possibles) esquisse les directions de recherche naturelles — reformuler OncoPlan en MDP ([RL](../RL/README.md)), boucler un LLM pour générer des hypothèses validées par Z3, faire délibérer plusieurs agents ([GameTheory](../GameTheory/README.md)). Chacune transforme l'une des couches en un composant appris ou distribué.
+- **Pousser vers les extensions** : la section [Pour aller plus loin](#extensions-possibles) esquisse les directions de recherche naturelles — reformuler OncoPlan en MDP ([RL](../ML/ApprentissageParRenforcement/README.md)), boucler un LLM pour générer des hypothèses validées par Z3, faire délibérer plusieurs agents ([GameTheory](../GameTheory/README.md)). Chacune transforme l'une des couches en un composant appris ou distribué.
 - **Transposer le pattern** : l'architecture « jumeau + contraintes + incertitude + optimisation » n'est pas propre au médical. Projeter les cinq couches sur un autre domaine (logistique, énergie, finance) est le meilleur moyen de vérifier que la compétence acquise est la *composition*, pas la recette clinique.
 
 ### Le fil rouge

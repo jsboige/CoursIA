@@ -17,10 +17,18 @@
 #   --sha256 EMPREINTE   empreinte attendue du journal (defaut : celle du journal fige)
 #   --gource BIN         binaire a invoquer (defaut : gource du PATH)
 #   --allow-log-mismatch rendre malgre une empreinte differente de celle attendue (le dit)
+#   --headless           rendre sans affichage : gource tourne dans un serveur X virtuel
+#                        (xvfb-run, paquet xvfb), DISPLAY et WAYLAND_DISPLAY retires, si bien
+#                        qu'aucune fenetre ne s'ouvre ; l'OpenGL est alors celui de Mesa
+#                        (llvmpipe, sur le processeur)
 #
 # Prerequis : un binaire gource compile par build-gource.sh (les neuf options des patches),
-# ffmpeg dans le PATH, un clone COMPLET du depot, et un affichage OpenGL (WSLg sous WSL2).
+# ffmpeg dans le PATH, un clone COMPLET du depot, et un affichage OpenGL (WSLg sous WSL2)
+# ou, avec --headless, xvfb-run.
 # --check ne compile rien, ne capture rien et ne rend rien : il mesure.
+#
+# L'empreinte d'un journal se calcule fins de ligne normalisees (LF) : le binaire officiel
+# de Windows ecrit le journal en CRLF, un binaire Linux en LF, pour un contenu identique.
 #
 # Ce que le script garantit, c'est l'entree du rendu : la revision, le journal et son
 # empreinte, les reglages. Pas le film : un rendu OpenGL multi-echantillonne n'est pas
@@ -30,7 +38,9 @@ set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 
 REV=c65f61c8320afd7ed71b785a640644562941181e
-LOG_SHA=f7692da995cdc665c88ceb27562cd275bdd076e8f34c723904f48e6b92e170a2
+# Empreinte du journal fige, fins de ligne normalisees. La copie du dossier Drive, ecrite
+# en CRLF par le binaire de Windows, porte a l'octet f7692da995cdc665c88ceb27562cd275bdd076e8f34c723904f48e6b92e170a2.
+LOG_SHA=327513db98364bd7506e14e14453f880f5d1d45750627cddd4343d48fc70363e
 LOG=gource-main.log
 OUT=gource-coursia-history-v4-2160p.mp4
 BOXES=boxes-v4.tsv
@@ -38,6 +48,7 @@ DNT=0.6
 GOURCE=gource
 MODE=render
 ALLOW=0
+HEADLESS=0
 
 die() { echo "ERREUR : $*" >&2; exit 1; }
 note() { echo "-- $*"; }
@@ -56,6 +67,7 @@ while [ $# -gt 0 ]; do
     --sha256)            [ $# -ge 2 ] || die "--sha256 attend une empreinte"; LOG_SHA=$2; shift 2 ;;
     --gource)            [ $# -ge 2 ] || die "--gource attend un chemin"; GOURCE=$2; shift 2 ;;
     --allow-log-mismatch) ALLOW=1; shift ;;
+    --headless)          HEADLESS=1; shift ;;
     -h|--help)           sed -n '2,/^set -euo/p' "$0" | sed '$d'; exit 0 ;;
     *)                   die "option inconnue : $1 (voir --help)" ;;
   esac
@@ -89,13 +101,22 @@ have_repo() {
 
 warn_display() {
   [ "$(uname -s)" = Darwin ] && return 0
+  [ "$HEADLESS" = 1 ] && return 0
   if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
     echo "AVERTISSEMENT : aucun affichage detecte (DISPLAY/WAYLAND_DISPLAY vides)." >&2
-    echo "                Gource est un client OpenGL : le rendu echouera sans WSLg ni serveur graphique." >&2
+    echo "                Gource est un client OpenGL : le rendu echouera sans WSLg ni serveur graphique ;" >&2
+    echo "                --headless le fait tourner dans un serveur X virtuel (xvfb-run)." >&2
   fi
 }
 
-log_sha() { sha256sum "$1" | cut -d' ' -f1; }
+have_xvfb() {
+  [ "$HEADLESS" = 1 ] || return 0
+  command -v xvfb-run >/dev/null 2>&1 \
+    || die "--headless demande xvfb-run (paquet xvfb sous Debian/Ubuntu)"
+}
+
+# Fins de ligne normalisees : un journal CRLF et sa copie LF ont la meme empreinte.
+log_sha() { tr -d '\r' <"$1" | sha256sum | cut -d' ' -f1; }
 
 check_log() {
   [ -f "$LOG" ] || die "journal absent : $LOG (utiliser --capture, ou --log pour en designer un)"
@@ -153,10 +174,17 @@ capture_log() {
 render_film() {
   have_gource
   have_ffmpeg
+  have_xvfb
   check_log
   warn_display
-  note "rendu ${LOG} -> ${OUT} (--dir-name-time ${DNT}, boites -> ${BOXES})"
-  "$GOURCE" --log-format custom --viewport 3840x2160 --multi-sampling \
+  # Sans affichage : un serveur X virtuel a la taille du cadre, et aucune variable
+  # d'affichage heritee, pour que la fenetre ne s'ouvre pas sur le bureau (WSLg).
+  local -a runner=()
+  if [ "$HEADLESS" = 1 ]; then
+    runner=(env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -a -s "-screen 0 3840x2160x24")
+  fi
+  note "rendu ${LOG} -> ${OUT} (--dir-name-time ${DNT}, boites -> ${BOXES}$([ "$HEADLESS" = 1 ] && echo ', sans affichage'))"
+  ${runner[@]+"${runner[@]}"} "$GOURCE" --log-format custom --viewport 3840x2160 --multi-sampling \
          --hide filenames,usernames,mouse \
          --dir-name-depth 5 --dir-name-time "$DNT" --dir-name-direct \
          --dir-name-hubs 100 --dir-name-hub-alpha 0.35 \
@@ -181,10 +209,11 @@ check_all() {
   have_gource
   have_ffmpeg
   have_repo
+  have_xvfb
   warn_display
   check_log
   note "revision : ${REV}"
-  note "reglages : --dir-name-time ${DNT}, sortie ${OUT}, boites ${BOXES}"
+  note "reglages : --dir-name-time ${DNT}, sortie ${OUT}, boites ${BOXES}$([ "$HEADLESS" = 1 ] && echo ', sans affichage (xvfb-run)')"
   note "verification seule : rien n'a ete capture ni rendu"
 }
 

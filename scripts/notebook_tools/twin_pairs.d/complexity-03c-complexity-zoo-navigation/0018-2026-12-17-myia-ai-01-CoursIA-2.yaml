@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: afc3c48a130aac148c8a1a3017aea7562e70aa2b
+csharp_sha: 6665108d9ea7efba4b3efc31f3e4f3e1de5e44c6
+content_python_sha: 0ce72c67090d775505d3673230603612472dd2ba51a9adfa1ab7361098326482
+content_csharp_sha: bb1ffeb486cccc849b0e0db74ceba9aba8dbad29101c59271c58316a4322d8d5
+reason: 'renouvellement apres correction de la prose du bloc de cloture (carnet C#)
+  : cas negatif de n=600 explicite comme sentinelle (n+2, sans appel du verificateur),
+  vocabulaire pile max aligne sur la colonne mesuree, libelle de conclusion remplace
+  (comparaison de solveurs, non separation), reponse 3 limitee aux preuves relativisantes
+  ; 0 cellule code touchee, 11 execution_count (1..11) et leurs sorties inchangees'
+audit_kind: manual

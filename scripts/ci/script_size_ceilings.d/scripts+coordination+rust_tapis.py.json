@@ -1,5 +1,5 @@
 {
   "path": "scripts/coordination/rust_tapis.py",
-  "lines": 1159,
-  "note": "Module NEUF de cette PR (#32251, le grand tapis des portages Rust rend la table par page) : il nait a 1159 lignes, soit 359 de plus que le plafond des scripts neufs (800). Il est epingle ici avec son motif pour que le cliquet le fasse BAISSER : une hausse est bloquee, une baisse abaisse le plafond. La scission en deux modules (lecture des claims / rendu des pages) est la tranche suivante -- elle est due, et ce n'est pas ce pin qui la dispense. Le pin ne dit rien du comportement : `rust_tapis.py` ne rend aucun code de sortie a la ligne de commande et n'a pas autorite sur le verdict du tapis ; il produit les pages, `scripts/coordination/tapis_rapide.py` reste le point d'entree. Mesure sur l'arbre de la PR (1159 lignes)."
+  "lines": 592,
+  "note": "Scission de la tranche T7 (#26364) : la couche d'analyse et de rendu du grand tapis des portages Rust (pool, claims, état de page, signaux, tableaux markdown, synthèse) sort vers le module pur et testé « scripts/coordination/rust_tapis_analyse.py » ; l'organe garde ce qui mesure et publie (git, gh, cache, horloge, sortie) et réimporte les noms déplacés pour ne rien changer à son espace de noms. L'organe passe ainsi de 1159 à 592 lignes, sous le plafond des scripts neufs (800) : le plafond descend donc d'autant et le pin reste exact. Mesure sur l'arbre de la branche (592 lignes)."
 }

@@ -108,50 +108,292 @@ def encode_states(states: Sequence) -> Tuple[np.ndarray, Dict]:
 #  Distribution stationnaire                                                   #
 # --------------------------------------------------------------------------- #
 
+REFUS_STATIONNAIRE_CODES = (
+    "CLASSES_FERMEES_MULTIPLES",
+    "RESIDU_MAX_DEPASSE",
+)
 
-def stationary_distribution(
-    P: np.ndarray, tol: float = 1e-9, max_iter: int = 100_000
-) -> np.ndarray:
-    """Distribution stationnaire ``pi`` (vecteur propre gauche pour ``lambda=1``).
 
-    On utilise l'iteration de puissance sur la transposee : ``pi_{n+1} =
-    P^T * pi_n`` (les vecteurs propres GAUCHES de ``P`` sont les vecteurs
-    propres DROITS de ``P^T``). Initialisation uniforme, normalisation a 1 a
-    chaque pas ; arret quand la variation totale (L1/2) entre iterations
-    consecutives tombe sous ``tol``.
+class StationaryDistributionError(Exception):
+    """Refus de rendre une loi stationnaire non valide (issue #30915).
+
+    Meme doctrine que ``RefusDeMesure`` (:mod:`ict.argumentation`) : un refus
+    ne rend AUCUN vecteur, la ou l'ancien code rendait en silence le dernier
+    itere d'une iteration non convergee (l'etoile periodique rendait la
+    uniforme, avec un residu de 0.33). Deux codes :
+
+      - ``CLASSES_FERMEES_MULTIPLES`` : la chaine possede plusieurs classes
+        fermees, la loi stationnaire n'est pas unique (le simplexe des
+        melanges des lois propres des classes) et aucune convention
+        explicite n'a ete demandee via ``closed_class_policy`` ;
+      - ``RESIDU_MAX_DEPASSE`` : apres ``max_iter`` iterations de la marche
+        paresseuse, le residu stationnaire vrai depasse ``max_residual`` et
+        la resolution lineaire directe ne valide pas mieux -- l'appelant
+        recevrait un vecteur qui n'est pas une loi stationnaire.
+    """
+
+    def __init__(self, code: str, raison: str = ""):
+        if code not in REFUS_STATIONNAIRE_CODES:
+            raise ValueError(
+                f"code de refus inconnu : {code!r} ({REFUS_STATIONNAIRE_CODES})"
+            )
+        self.code = code
+        super().__init__(f"[{code}] {raison}")
+
+
+def _tarjan_scc(n: int, successors: List[List[int]]) -> List[List[int]]:
+    """Composantes fortement connexes du graphe (Tarjan iteratif).
+
+    ``successors[i]`` : liste des successeurs du sommet ``i``. Retourne une
+    liste de listes d'indices, une par composante fortement connexe. Iteratif
+    (pas de recursion) pour rester sur des graphes profonds sans limite.
+    """
+    index: List[int] = [-1] * n
+    low: List[int] = [0] * n
+    on_stack = [False] * n
+    stack: List[int] = []
+    counter = 0
+    comps: List[List[int]] = []
+    for root in range(n):
+        if index[root] != -1:
+            continue
+        # Pile de travail : (sommet, position du prochain successeur a explorer).
+        work = [(root, 0)]
+        while work:
+            v, pos = work.pop()
+            if pos == 0:
+                index[v] = counter
+                low[v] = counter
+                counter += 1
+                stack.append(v)
+                on_stack[v] = True
+            descend = False
+            while pos < len(successors[v]):
+                w = successors[v][pos]
+                pos += 1
+                if index[w] == -1:
+                    work.append((v, pos))
+                    work.append((w, 0))
+                    descend = True
+                    break
+                if on_stack[w]:
+                    low[v] = min(low[v], index[w])
+            if descend:
+                continue
+            # Sommet complet : racine de composante si low == index.
+            if low[v] == index[v]:
+                comp: List[int] = []
+                while True:
+                    w = stack.pop()
+                    on_stack[w] = False
+                    comp.append(w)
+                    if w == v:
+                        break
+                comps.append(comp)
+            if work:
+                parent = work[-1][0]
+                low[parent] = min(low[parent], low[v])
+    return comps
+
+
+def closed_classes(P: np.ndarray) -> List[np.ndarray]:
+    """Classes fermees de la chaine : composantes fortement connexes sans arc sortant.
+
+    Une **classe fermee** est un ensemble d'etats fortement connexes dont
+    aucun arc du support de ``P`` (``P[i, j] > 0``) ne sort vers l'exterieur.
+    Toute chaine finie possede au moins une classe fermee. La loi
+    stationnaire est **unique ssi il y en a une seule** (les etats hors de
+    la classe sont transitoires, masse asymptotique nulle) ; sinon
+    l'ensemble des lois stationnaires est le simplexe des melanges des lois
+    propres des classes, et ``stationary_distribution`` refuse par defaut
+    plutot que de rendre un vecteur arbitraire.
+
+    Cas typique de la serie (strate 6 du capstone d'argumentation) : la TPM
+    poolee de deux AF distincts porte deux classes fermees disjointes (une
+    par AF) -- la pooling de chaines independantes cree la non-unicite.
 
     Parametres :
-      - ``P`` : matrice carree dont les lignes somment a 1 (distribution
-        conditionnelle). Doit etre irreductible ou avoir un seul bassin
-        attractif pour que le vecteur propre soit unique.
-      - ``tol`` : seuil de convergence L1/2 entre iterations.
-      - ``max_iter`` : garde-fou.
+      - ``P`` : matrice carree (lignes sommant a 1 pour l'interpretation
+        markovienne ; la detection porte sur le support seul).
 
-    Retourne un vecteur numpy de longueur ``k`` sommant a 1.
-
-    Verdict : si la chaine est periodique de periode ``p > 1``, l'iteration
-    alterne entre ``p`` vecteurs propres ; le ``tol`` peut-etre atteint
-    precocement. En pratique sur des trajectoires ICT (longueur >> k**2), la
-    chaine est apatriodique et le verdict est stable.
+    Retourne la liste des classes fermees, chacune en ``np.ndarray`` d'indices
+    croissants, triees par plus petit indice membre.
     """
     P = np.asarray(P, dtype=float)
-    k = P.shape[0]
-    if k == 0 or P.shape[0] != P.shape[1]:
+    if P.ndim != 2 or P.shape[0] == 0 or P.shape[0] != P.shape[1]:
         raise ValueError(f"P doit etre carree k x k (k>0), recu shape={P.shape}")
+    k = P.shape[0]
+    support = P > 0.0
+    successors: List[List[int]] = [
+        [j for j in range(k) if support[i, j]] for i in range(k)
+    ]
+    classes: List[np.ndarray] = []
+    for comp in _tarjan_scc(k, successors):
+        mask = np.zeros(k, dtype=bool)
+        mask[comp] = True
+        outside = np.where(~mask)[0]
+        has_exit = bool(support[np.ix_(mask, outside)].any()) if outside.size else False
+        if not has_exit:
+            classes.append(np.array(sorted(comp), dtype=int))
+    classes.sort(key=lambda c: int(c[0]))
+    return classes
+
+
+def _stationary_residual(L: np.ndarray, pi: np.ndarray) -> float:
+    """Residu stationnaire vrai ``0.5 * ||pi L - pi||_1`` (``pi`` colonne)."""
+    return 0.5 * float(np.sum(np.abs(L.T @ pi - pi)))
+
+
+def _direct_stationary(L: np.ndarray) -> np.ndarray:
+    """Resolution lineaire directe de ``pi L = pi`` avec ``sum(pi) = 1``.
+
+    Systeme surdetermine resolu en moindres carres (dimensions petites,
+    typiques de la serie) : ``[L^T - I ; 1^T] pi = [0 ; 1]``. Le vecteur est
+    clippe a zero puis renormalise ; sa VALIDATION par le residu reste a la
+    charge de l'appelant (cette fonction ne garantit rien sur une matrice
+    non stochastique).
+    """
+    k = L.shape[0]
+    A = np.vstack([L.T - np.eye(k), np.ones((1, k))])
+    b = np.zeros(k + 1, dtype=float)
+    b[k] = 1.0
+    sol, _, _, _ = np.linalg.lstsq(A, b, rcond=None)
+    pi = np.clip(sol, 0.0, None)
+    s = float(pi.sum())
+    if s <= 0.0:
+        raise StationaryDistributionError(
+            "RESIDU_MAX_DEPASSE",
+            "resolution directe : aucune masse positive (P non stochastique ?)",
+        )
+    return pi / s
+
+
+def _solve_single_closed(
+    P: np.ndarray, tol: float, max_iter: int, max_residual: float
+) -> np.ndarray:
+    """Loi stationnaire d'une chaine a UNE classe fermee (coeur numerique).
+
+    1. Marche paresseuse ``L = (I + P) / 2`` : meme loi stationnaire que
+       ``P`` mais aperiodique (chaque etat porte une boucle ``>= 1/2``), donc
+       convergente meme quand ``P`` est periodique (l'etoile de periode 2
+       converge vers sa vraie loi au lieu d'osciller).
+    2. Arret sur le **residu stationnaire vrai** de l'itere rendu :
+       ``0.5 * ||pi L - pi||_1 < tol``.
+    3. Budget epuise sans convergence : l'itere est rendu seulement si son
+       residu reste sous ``max_residual`` ; sinon resolution lineaire
+       directe, validee par le MEME residu et refusee au-dela du MEME seuil.
+    """
+    k = P.shape[0]
+    L = (np.eye(k) + P) / 2.0
     pi = np.full(k, 1.0 / k, dtype=float)
+    resid = float("inf")
     for _ in range(int(max_iter)):
-        pi_new = P.T @ pi
-        s = pi_new.sum()
-        if s <= 0:
-            # Chaine absorbante : redistribution uniforme (defaut conservateur).
-            pi_new = np.full(k, 1.0 / k, dtype=float)
-        else:
-            pi_new /= s
-        d = 0.5 * float(np.sum(np.abs(pi_new - pi)))
+        pi_new = L.T @ pi
+        s = float(pi_new.sum())
+        if s > 0.0:
+            pi_new = pi_new / s
         pi = pi_new
-        if d < tol:
-            break
-    return pi
+        resid = _stationary_residual(L, pi)
+        if resid < tol:
+            return pi
+    if resid <= max_residual:
+        return pi
+    # Matrices quasi reductibles (Laplace 1e-9) : convergence tres lente,
+    # la resolution directe tranche en petites dimensions.
+    pi_direct = _direct_stationary(L)
+    if _stationary_residual(L, pi_direct) <= max_residual:
+        return pi_direct
+    raise StationaryDistributionError(
+        "RESIDU_MAX_DEPASSE",
+        f"residu stationnaire {resid:.3e} apres {max_iter} iterations "
+        f"(tol={tol}, max_residual={max_residual}) ; la resolution directe "
+        "ne valide pas non plus -- la matrice n'est pas une chaine reguliere "
+        "ou n'est pas stochastique",
+    )
+
+
+def stationary_distribution(
+    P: np.ndarray,
+    tol: float = 1e-9,
+    max_iter: int = 100_000,
+    max_residual: float = 1e-6,
+    closed_class_policy: str = "refuse",
+) -> np.ndarray:
+    """Loi stationnaire ``pi`` (vecteur propre gauche pour ``lambda=1``).
+
+    Resolution par **marche paresseuse** : on itere ``L = (I + P) / 2`` (meme
+    loi stationnaire que ``P``, aperiodique) au lieu de ``P`` ; le cas
+    periodique n'est plus ecarte "en pratique", il est traite. L'arret porte
+    sur le **residu stationnaire vrai** ``0.5 * ||pi L - pi||_1 < tol`` de
+    l'itere rendu -- pas sur la seule variation entre deux iteres. Si le
+    budget ``max_iter`` est epuise, l'itere n'est rendu que sous
+    ``max_residual`` ; sinon une resolution lineaire directe (petites
+    dimensions) est tentee, validee par le meme residu, et le refus final
+    leve ``StationaryDistributionError`` de code ``RESIDU_MAX_DEPASSE``
+    (l'ancien code rendait en silence le dernier itere non converge).
+
+    Entrees non stochastiques : l'ancienne redistribution uniforme "chaine
+    absorbante" (masse nulle) a ete retiree -- ce branchement ne se
+    declenchait jamais sur une matrice stochastique et masquait des entrees
+    invalides ; celles-ci echouent maintenant sur le residu et sont refusees.
+
+    Classes fermees multiples : detectees explicitement (cf.
+    :func:`closed_classes`). La loi stationnaire n'etant pas unique, le
+    comportement PAR DEFAUT est le refus (code
+    ``CLASSES_FERMEES_MULTIPLES``) -- jamais un vecteur arbitraire rendu en
+    silence. Une convention explicite peut etre demandee via
+    ``closed_class_policy`` :
+
+      - ``"refuse"`` (defaut) : refuse si plus d'une classe fermee ;
+      - ``"mixture"`` : moyenne equiponderee des lois stationnaires des
+        classes fermees (convention DECLAREE, pas une propriete de la
+        chaine) ;
+      - ``"first"`` : loi de la premiere classe fermee (plus petit indice).
+
+    Parametres :
+      - ``P`` : matrice carree dont les lignes somment a 1.
+      - ``tol`` : seuil de convergence du residu stationnaire vrai.
+      - ``max_iter`` : budget d'iterations de la marche paresseuse.
+      - ``max_residual`` : residu maximal accepte pour rendre un resultat
+        quand ``tol`` n'est pas atteint (au-dela : refus).
+      - ``closed_class_policy`` : comportement en classes fermees multiples.
+
+    Retourne un vecteur numpy de longueur ``k`` sommant a 1 (les etats
+    transitoires portent une masse nulle).
+    """
+    P = np.asarray(P, dtype=float)
+    if P.ndim != 2 or P.shape[0] == 0 or P.shape[0] != P.shape[1]:
+        raise ValueError(f"P doit etre carree k x k (k>0), recu shape={P.shape}")
+    if closed_class_policy not in ("refuse", "mixture", "first"):
+        raise ValueError(
+            "closed_class_policy doit valoir refuse|mixture|first, recu "
+            f"{closed_class_policy!r}"
+        )
+    classes = closed_classes(P)
+    if not classes:
+        raise StationaryDistributionError(
+            "RESIDU_MAX_DEPASSE",
+            "aucune classe fermee detectee (support vide ou matrice non "
+            "stochastique)",
+        )
+    if len(classes) > 1 and closed_class_policy == "refuse":
+        sizes = [int(c.size) for c in classes]
+        raise StationaryDistributionError(
+            "CLASSES_FERMEES_MULTIPLES",
+            f"{len(classes)} classes fermees (tailles {sizes}) : la loi "
+            "stationnaire n'est pas unique ; demander une convention "
+            "(closed_class_policy=mixture|first) ou mesurer par classe",
+        )
+    if len(classes) == 1:
+        return _solve_single_closed(P, tol, max_iter, max_residual)
+    selected = classes if closed_class_policy == "mixture" else classes[:1]
+    k = P.shape[0]
+    pi = np.zeros(k, dtype=float)
+    for c in selected:
+        sub = P[np.ix_(c, c)]
+        law = _solve_single_closed(sub, tol, max_iter, max_residual)
+        pi[c] += law
+    return pi / len(selected)
 
 
 # --------------------------------------------------------------------------- #
@@ -285,8 +527,9 @@ def entropy_production(P: np.ndarray, pi: np.ndarray) -> float:
       - ``P`` : matrice de transition.
       - ``pi`` : distribution stationnaire.
 
-    Retourne un scalaire >= 0 (en nats ; multiplier par ``log(2)`` pour
-    convertir en bits).
+    Retourne un scalaire >= 0 (en nats ; DIVISER par ``ln 2`` pour convertir
+    en bits -- un nat vaut ``1 / ln 2`` bits, la conversion par
+    multiplication etait une erreur de la version precedente, issue #30915).
     """
     P = np.asarray(P, dtype=float)
     pi = np.asarray(pi, dtype=float)

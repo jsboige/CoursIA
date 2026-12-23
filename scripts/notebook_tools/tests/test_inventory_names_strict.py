@@ -6,6 +6,9 @@ jeu de tests du mode strict (prefixe de serie, padding, casse du suffixe de
 noyau) et les exemptions declarees. La separation tient les deux modules
 sous le plafond de 800 lignes du cliquet de taille des scripts (#26364).
 """
+import contextlib
+import functools
+import io
 import json
 import os
 import shutil
@@ -56,6 +59,7 @@ def _notebook_json(kernelspec="python3"):
 # ferait rougir les PRs SUIVANTES, jamais celle qui l'a introduit.
 
 
+@functools.lru_cache(maxsize=1)
 def _load_strict_module():
     """Charge inventory_names_strict.py comme module (test unitaire direct)."""
     import importlib.util
@@ -65,6 +69,21 @@ def _load_strict_module():
                           "scripts/notebook_tools/inventory_names_strict.py")
     spec = importlib.util.spec_from_file_location(
         "inventory_names_strict_under_test", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@functools.lru_cache(maxsize=1)
+def _load_inventory_module():
+    """Charge l'organe d'inventaire une fois pour ses appels en processus."""
+    import importlib.util
+    if REPO_ROOT not in sys.path:
+        sys.path.insert(0, REPO_ROOT)
+    script = os.path.join(REPO_ROOT,
+                          "scripts/notebook_tools/inventory_notebook_names.py")
+    spec = importlib.util.spec_from_file_location(
+        "inventory_notebook_names_for_strict_tests", script)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -115,6 +134,24 @@ def test_le_mode_strict_signale_la_casse_du_suffixe_de_noyau():
         "-CSharp est un suffixe de noyau present"
 
 
+def test_le_mode_strict_accepte_le_suffixe_de_langue_apres_le_noyau():
+    """Format cible : `...-<Noyau>[_<langue>]`.
+
+    Le jumeau traduit garde les exigences du canon : seul le suffixe de langue
+    final est tolere, le noyau reste requis et sa casse reste jugee.
+    """
+    strict = _load_strict_module()
+    for lang in ("en", "es", "zh"):
+        nom = "CaseStudy-01-barbie-schreck-Python_%s.ipynb" % lang
+        assert strict.strict_gaps(nom) == [], nom
+    assert strict.strict_gaps("Search-01-Foo-Lean-Python_en.ipynb") == []
+    assert strict.strict_gaps("Search-01-Foo_en.ipynb") == [strict.GAP_SUFFIX]
+    assert strict.strict_gaps("Search-01-Foo-Csharp_en.ipynb") == [
+        strict.GAP_SUFFIX_CASE]
+    assert strict.strict_gaps("Search-01-Foo-Python_ml.ipynb") == [
+        strict.GAP_SUFFIX], "`_ml` n'est pas une langue"
+
+
 def _repo_strict(carnets, registre=None):
     """Depot jetable : carnets minimaux + registre d'exemptions optionnel."""
     repo = tempfile.mkdtemp(prefix="inv-strict-")
@@ -147,12 +184,22 @@ def _ecrire_registre(repo, registre):
 
 def _strict_at(repo, ref="HEAD"):
     """Lance l'instrument en mode strict sur `ref` (cwd=repo)."""
-    return subprocess.run(
-        [sys.executable,
-         os.path.join(REPO_ROOT, "scripts/notebook_tools/inventory_notebook_names.py"),
-         "--base", ref, "--strict", "--json"],
-        cwd=repo, capture_output=True, text=True,
-        encoding="utf-8", errors="replace")
+    args = ["inventory_notebook_names.py", "--base", ref, "--strict", "--json"]
+    sortie = io.StringIO()
+    erreurs = io.StringIO()
+    ancien_cwd = os.getcwd()
+    ancien_argv = sys.argv
+    try:
+        os.chdir(repo)
+        sys.argv = args
+        with contextlib.redirect_stdout(sortie), \
+                contextlib.redirect_stderr(erreurs):
+            rc = _load_inventory_module().main()
+    finally:
+        sys.argv = ancien_argv
+        os.chdir(ancien_cwd)
+    return subprocess.CompletedProcess(
+        args, rc, sortie.getvalue(), erreurs.getvalue())
 
 
 _CARNETS_STRICT = {

@@ -97,9 +97,25 @@ jobs:
   health:
     name: PR gate sweep health advisory
     # Q35 etape 2 (#17397) : balayage cron pur-Python, aucun secret ni
-    # toolchain locale -- routage #14283 inverse, retour sur ubuntu-latest
-    # et sortie de SELF_HOSTED_WORKFLOW_ALLOWLIST dans le meme commit.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # toolchain locale -- l'observateur d'un gate ne doit pas tourner sur le
+    # parc que ce gate mesure. Ce qu'il observe (`pr-gate-stale-sweep.yml`)
+    # est deja sur `ubuntu-latest` ; l'observateur etait, lui, sur le pool
+    # `coursia-linux` : l'inverse du principe.
+    #
+    # Certificat de l'audit des besoins locaux (`scripts/ci/
+    # audit_self_hosted_needs.py`, 20/12) : `has_local_need = false`,
+    # `families = []` ; la seule mention automatique est `secret-automatic`
+    # sur `github.token`, disponible en heberge comme en local.
+    #
+    # Le soin d'arbre chaud reste dans le fichier : sur un runner heberge le
+    # work dir est froid, le pas est donc inerte (il se garde sous
+    # `if [ -d "$GITHUB_WORKSPACE/.git" ]`). Il reste la voie de retour en
+    # arriere, qui est un revert de ce commit.
+    #
+    # La sortie de `SELF_HOSTED_WORKFLOW_ALLOWLIST` se fait dans le meme
+    # commit : une jambe locale sans entree d'allowlist est rouge en
+    # fail-closed (`scripts/ci/check_self_hosted_runner_policy.py`).
+    runs-on: ubuntu-latest
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 5
     steps:

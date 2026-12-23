@@ -327,7 +327,8 @@ def _render(template: str, values: dict[str, str]) -> str:
 def _github_context(api_url: str, pr_number: int, event_base: str) -> dict[str, str]:
     """Le contexte `github` d'un evenement `pull_request`."""
     return {
-        "github.event.pull_request.number": str(pr_number),
+        # Le numero vient de l'evenement de PR, ou de l'entree d'une relance manuelle.
+        "github.event.pull_request.number || inputs.pr_number": str(pr_number),
         "github.event.pull_request.base.sha": event_base,
         "github.token": "fake-token",
         "github.repository": "o/r",
@@ -568,15 +569,26 @@ def _sandbox_env(work: Path, rules: str = "") -> dict[str, str]:
 def _has_commit(repo: Path, sha: str, borne: "_Borne | None" = None) -> bool:
     """Le commit est-il dans le depot du checkout -- SANS fetch paresseux.
 
-    L'objet store LOCAL est enumere, jamais interroge : dans un clone
+    L'objet store LOCAL est **interroge**, jamais enumere : dans un clone
     partiel, `git cat-file -e <sha>` va chercher l'objet manquant chez son
     promisor et repond « present » pour n'importe quel commit du depot distant
     (mesure : le meme sonde rend 128 avec `GIT_NO_LAZY_FETCH=1`, puis 0 sans,
     puis 128->0 definitivement -- l'objet a ete rapporte). Un temoin qui
     repond toujours oui ne mesure rien.
+
+    `GIT_NO_LAZY_FETCH=1` neutralise cette fuite : l'objet absent du store
+    local reste absent, et le code de retour de la sonde **dit** la
+    reponse. L'enumeration O(store) (`git cat-file --batch-all-objects
+    --batch-check`) disait la meme chose, mais en un cout proportionnel au
+    magasin d'objets : sur le clone de CI elle a lu 1 151 objets en 30,8 s
+    sans finir (mesure du 18/12, ce clone) et 255 849 objets en 120,7 s sur
+    le clone de la CI -- de quoi faire franchir la borne du test de bout en
+    bout et de faire rougir des PR dont le diff ne touche pas ce fichier
+    (#32709). La sonde O(1) rend en 2,8 s quand l'objet est present et en
+    0,040 s quand il est absent.
     """
     env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
-    argv = ["git", "cat-file", "--batch-all-objects", "--batch-check=%(objectname) %(objecttype)"]
+    argv = ["git", "cat-file", "-e", sha]
     if borne is not None:
         completed = borne.lancer(
             argv, cwd=str(repo), env=env, timeout=TIMEOUT_GIT_S,
@@ -587,8 +599,10 @@ def _has_commit(repo: Path, sha: str, borne: "_Borne | None" = None) -> bool:
             argv, cwd=str(repo), env=env, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=TIMEOUT_GIT_S,
         )
-    assert completed.returncode == 0, completed.stderr
-    return any(line.split()[:1] == [sha] for line in completed.stdout.splitlines())
+    # Code 0 = l'objet est dans le store local ; code non nul = il n'y est
+    # pas (l'objet manquant d'un clone partiel n'est PAS rapporte : le fetch
+    # paresseux est neutralise par l'environnement).
+    return completed.returncode == 0
 
 
 def _stale_repo(root: Path) -> dict[str, str]:

@@ -31,6 +31,13 @@ la convention du dépôt (`docs/reference/_archive-convention.md`) : il n'a pas
 de forme de série à respecter, et le compter comme non conforme ajoutait des
 findings de catégorie qui diluaient le résidu réel. L'organe l'écarte du
 recensement, du delta et de l'entrée `--paths`.
+
+**Dossiers de projet QuantConnect.** Un dossier de projet (paire
+`quantbook.ipynb` + `research.ipynb`, deux rôles et non une progression
+numérotée) n'est pas une série : la décision du 2026-12-18 sur #3973 le sort
+du périmètre par le prédicat étroit de `readme_project_scope.py`. L'organe
+l'écarte du recensement, du delta et de l'entrée `--paths` ; sa forme est
+mesurée par `check_readme_project_form.py`.
 """
 from __future__ import annotations
 
@@ -40,6 +47,12 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
+from readme_project_scope import is_project_folder, is_project_readme  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTEBOOKS = ROOT / "MyIA.AI.Notebooks"
@@ -202,7 +215,7 @@ def inspect_text(path: str, text: str) -> dict:
 
 
 def _git(*args: str) -> str:
-    proc = subprocess.run(["git", *args], cwd=ROOT, text=True,
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=ROOT, text=True,
                           encoding="utf-8", errors="replace", capture_output=True)
     if proc.returncode:
         raise ValueError(proc.stderr.strip() or f"git {' '.join(args)} a échoué")
@@ -231,7 +244,7 @@ def _series_at(ref: str | None, worktree: bool = False) -> dict[str, dict]:
         for folder, count in grouped.items():
             if count < 2 or not (ROOT / folder / "README.md").is_file():
                 continue
-            if _is_archived(folder):
+            if _is_archived(folder) or is_project_folder(folder):
                 continue
             p = ROOT / folder / "README.md"
             result[folder + "/README.md"] = inspect_text(folder + "/README.md", p.read_text(encoding="utf-8"))
@@ -245,7 +258,8 @@ def _series_at(ref: str | None, worktree: bool = False) -> dict[str, dict]:
             counts[folder] = counts.get(folder, 0) + 1
     result = {}
     for folder, count in counts.items():
-        if count >= 2 and folder + "/README.md" in paths and not _is_archived(folder):
+        if (count >= 2 and folder + "/README.md" in paths and not _is_archived(folder)
+                and not is_project_folder(folder)):
             path = folder + "/README.md"
             text = _read_at(ref, path)
             result[path] = inspect_text(path, text or "")
@@ -272,6 +286,8 @@ def _delta(base_ref: str, head_ref: str | None, scope: list[str] | None = None) 
         affected = {path for path in affected if _in_scope(path, scope)}
     findings = []
     for path in sorted(affected):
+        if is_project_readme(path):
+            continue
         before, after = base.get(path), head.get(path)
         if not after:
             continue
@@ -318,9 +334,13 @@ def main(argv: list[str] | None = None) -> int:
                     results.extend(inspect_text((folder / "README.md").relative_to(ROOT).as_posix(),
                                                 (folder / "README.md").read_text(encoding="utf-8") if (folder / "README.md").is_file() else "")
                                    for folder in folders if len(list(folder.glob("*.ipynb"))) >= 2 and (folder / "README.md").is_file()
-                                   and not _is_archived(folder.relative_to(ROOT).as_posix()))
+                                   and not _is_archived(folder.relative_to(ROOT).as_posix())
+                                   and not is_project_folder(folder.relative_to(ROOT).as_posix()))
                 else:
-                    results.append(inspect_text(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8")))
+                    rel = p.relative_to(ROOT).as_posix()
+                    if is_project_readme(rel):
+                        continue
+                    results.append(inspect_text(rel, p.read_text(encoding="utf-8")))
         else:
             results = list(_series_at(args.head_ref, worktree=not args.head_ref).values())
         findings = _delta(args.base_ref, args.head_ref, args.paths)

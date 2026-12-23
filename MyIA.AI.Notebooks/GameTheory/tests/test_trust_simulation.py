@@ -23,7 +23,7 @@ l'absence de crash :
     enregistrement symetrique des historiques.
   - Tournament round-robin : compte de matchs (self-play exclu dans
     match_results mais compte dans scores), classement trie, payoff
-    matrix (n,n) a diagonale nulle, DETERMINISME (meme suite de
+    matrix (n,n) avec self-play en diagonale, DETERMINISME (meme suite de
     strategies deterministes => scores identiques run-a-run).
   - ecological_simulation : history[generation+1], conservation de
     la population, non-negativite, determinisme.
@@ -445,12 +445,18 @@ class TestTournament:
             assert m.rounds == 50
 
     def test_payoff_matrix_shape_and_diagonal(self, det_tournament):
-        """Payoff matrix (n,n), diagonale nulle (self-play non dans match_results)."""
+        """La diagonale contient les scores de self-play, pas des zéros fictifs."""
         mat = det_tournament.get_payoff_matrix()
-        n = len(DETERMINISTIC)
-        assert mat.shape == (n, n)
-        for i in range(n):
-            assert mat[i, i] == 0.0
+        names = det_tournament.results.strategies
+        assert mat.shape == (len(names), len(names))
+        assert mat[names.index("AlwaysCooperate"), names.index("AlwaysCooperate")] == 150
+        assert mat[names.index("AlwaysDefect"), names.index("AlwaysDefect")] == 50
+
+    def test_payoff_matrix_self_play_uses_recorded_noisy_match(self):
+        t = Tournament([AlwaysCooperate], rounds_per_match=5, repetitions=2, noise=1)
+        t.run()
+        assert t.get_payoff_matrix()[0, 0] == 5
+        assert t.results.match_results == []
 
     def test_payoff_matrix_consistency(self, det_tournament):
         """matrix[i,j] = score1 du match (i vs j)."""

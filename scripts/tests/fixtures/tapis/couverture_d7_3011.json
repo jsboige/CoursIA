@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-30T08:00:00Z",
+  "source": "docs/reference/tapis-historique.md -- D.7 (table du 30/11) et C.3 (etat du pool) : chiffres figes du tirage simule du 30/11",
+  "pool": {
+    "recentes_7j": {"issues": 211, "age_pr_j": 3},
+    "jamais_servies_7j": {"issues": 17, "age_creation_j": 20},
+    "echues_anciennes": {"issues": 67, "retard_j": 30},
+    "retard_max": {"issues": 1, "retard_j": 97},
+    "jeunes": {"issues": 124, "age_creation_j": 2},
+    "repetitions_7j": {"citations": 437, "distinctes": 208}
+  },
+  "concentration": {"heures": 24, "hors_bonus": 152, "top1": 0.24, "top10": 0.38},
+  "attendu": {
+    "actives": 420,
+    "actives_echues": {"valeur": 85, "sur": 420, "part": 0.202, "verdict": "rouge"},
+    "retard_maximal_j": {"valeur": 97, "verdict": "rouge"},
+    "retard_median_j": 30,
+    "avancees_moins_7j": {"valeur": 211, "sur": 420, "part": 0.502, "verdict": "rouge"},
+    "jamais_servies_7j": {"valeur": 17, "verdict": "rouge"},
+    "concentration_24h": {"top1": 0.24, "top10": 0.38, "verdict": "rouge"},
+    "repetitions_7j": {"valeur": 229, "citations": 437, "distinctes": 208, "part": 0.524, "verdict": "orange"},
+    "verdict": "rouge",
+    "rouges": ["actives_echues", "retard_maximal_j", "avancees_moins_7j", "jamais_servies_7j", "concentration_24h"],
+    "oranges": ["repetitions_7j"],
+    "non_mesurees": ["tete_bloquee", "tampons_echus_non_relus"],
+    "ligne": "Couverture D.7 [ROUGE] : echues 85/420 (20 %) ; retard max 97 j ; avancees <7j 50 % ; jamais servies >=7j 17 ; conc. 24h top1 24 % / top10 38 % ; repetitions 7j 52 % ; non mesurees : tete bloquee, tampons echus"
+  }
+}

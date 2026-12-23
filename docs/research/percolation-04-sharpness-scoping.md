@@ -1,6 +1,12 @@
 # Percolation-04 Sharpness — scoping (palier 4, c.1107)
 
-> **Suite directe de [#19494](https://github.com/jsboige/CoursIA/issues/19494)** (plan de croissance Percolation 03 critique / 04 sharpness ×2). Mémo de cadrage pour le **palier 4** : la mesure de la **vitesse de disparition** du géant en régime supercritique, à la lumière du théorème de *supercritical sharpness* de Diskin–Easo–Radhakrishnan–Sudakov–Tassion (arXiv:2603.03257 §3.0).
+> **Suite directe de [#19494](https://github.com/jsboige/CoursIA/issues/19494)** (plan de croissance Percolation 03 critique / 04 sharpness ×2). Mémo de cadrage pour le **palier 4** : la mesure de la **vitesse de disparition** du géant en régime supercritique, à la lumière du théorème de *supercritical sharpness* de Diskin–Easo–Radhakrishnan–Sudakov–Tassion (arXiv:2603.03257, théorème 1).
+
+> **Correction du 23/12/2026.** L'énoncé recopié dans la première version de ce mémo était faux : la borne du
+> théorème est `exp(-c · Φ(n))`, de l'ordre de `exp(-c · √n)` en 2D, et non `exp(-c · (p - p_c)^{d-1} · n)`.
+> Les sections 1, 4 et 7 sont corrigées ci-dessous. La quantité choisie ici, `P_p(n ≤ |C_o| < ∞)`, était la
+> bonne ; la première exécution ne l'avait pas suivie. Mesure à jour :
+> [percolation-04-sharpness-results.md](percolation-04-sharpness-results.md).
 
 ## Sections (10)
 
@@ -19,19 +25,23 @@
 
 ## 1. Cible théorique
 
-**Théorème (Diskin–Easo–Radhakrishnan–Sudakov–Tassion, arXiv:2603.03257 §3.0, supercritical sharpness)** :
+**Théorème 1 (Diskin–Easo–Radhakrishnan–Sudakov–Tassion, arXiv:2603.03257)** :
 
-Pour la percolation de Bernoulli sur `ℤ^d` à `d ≥ 2`, la **queue de la distribution** de la taille de la composante connexe de l'origine, définie comme `Φ(n; p) := P_p(n ≤ |C_o| < ∞)`, satisfait une **inégalité de type raideur** :
+Sur un graphe transitif infini, pour tout `p > p_c`, il existe `c > 0` tel que pour tout `n ≥ 1` :
 
 ```
-Φ(n; p) = P_p(n ≤ |C_o| < ∞) ≤ exp(-c · (p - p_c)^{d-1} · n)
+P_p(n ≤ |C_o| < ∞) ≤ exp(-c · Φ(n)),   Φ(n) = min{ |∂S| : n ≤ |S| < ∞ }
 ```
 
-pour `p > p_c` et `n ≥ 1`, avec `c = c(d) > 0` une constante explicite.
+`Φ` est la fonction isopérimétrique du graphe. Sur `ℤ^d` elle est de l'ordre de `n^((d-1)/d)`, donc de
+`√n` en 2D. La constante `c` dépend de `p`, et l'article ne donne pas cette dépendance.
+
+**Prédiction d'échelle, distincte du théorème** : la taille caractéristique des amas finis varie comme
+`(p - p_c)^(-91/36)` en 2D. Le taux `α(p)` devant `√n` varie donc comme `(p - p_c)^(91/72)`.
 
 **Conséquence** : la queue **raidit** quand `p ↓ p_c` au sens où l'exposant de décroissance de `Φ(n; p)` tend vers **zéro** (la queue devient **plus épaisse**). C'est la transition de phase au point critique.
 
-**Pourquoi `n ≤ |C_o| < ∞` et non `|C_o| < n`** : `P(|C_o| < n)` est la fonction de répartition (croissante en `n`, minorée par `P(|C_o|1) > 0`, convergente vers `1 - θ(p) > 0`), elle **ne peut pas** être majorée par `exp(-c·n) → 0`. La quantité qui décroît et porte le taux `α(p) ~ (p − p_c)^{d−1}` est la queue **finie** `P(n ≤ |C_o| < ∞)` — c'est la définition utilisée par `Percolation-01-Supercritique` (c.1089), et c'est celle que palier 4 conserve.
+**Pourquoi `n ≤ |C_o| < ∞` et non `|C_o| < n`** : `P(|C_o| < n)` est la fonction de répartition (croissante en `n`, minorée par `P(|C_o|1) > 0`, convergente vers `1 - θ(p) > 0`), elle **ne peut pas** être majorée par une borne qui tend vers 0. La quantité qui décroît et porte le taux `α(p)` est la queue **finie** `P(n ≤ |C_o| < ∞)` — c'est la définition utilisée par `Percolation-01-Supercritique` (c.1089), et c'est celle que palier 4 conserve.
 
 **Ce que mesure le palier 4** : l'exposant empirique de la queue sur des **tores finis** en fonction de `p - p_c` et de `L`. Vérifier que la queue **s'épaissit** quand `p ↓ p_c` et identifier le **régime asymptotique** où l'inégalité devient presque-égalitaire (la queue domine en `n → ∞`).
 
@@ -41,8 +51,8 @@ pour `p > p_c` et `n ≥ 1`, avec `c = c(d) > 0` une constante explicite.
 |--------|-------|--------------------------------|
 | `Percolation-01-Supercritique` | c.1089 canonisation | Mesure de `Φ(n) = P_p(n ≤ \|C_o\| < ∞)` sur tores carrés et hexagonaux, vitesse `Φ(n) ~ √n` en **deep supercritique** (`p = 0.7`) |
 | `Percolation-03-Critique-Python` | c.1104 exécution | Loi d'échelle finie au point critique, `p_c(L) → 1/2` monotone (convergence conforme) |
-| `Percolation-03b-Critique-L128-L256` | c.1105 extension | β/ν = 0.1065, τ' = 2.188 sur 6 L — convergence β/ν bloquée |
-| `Percolation-03c-Critique-L512` | c.1106 extension | β/ν = 0.1062, R²=0.977 sur 7 L — convergence asymptotique **structurellement bloquée** |
+| `Percolation-03b-Critique-L128-L256-Python` | c.1105 extension | β/ν = 0.1065, τ' = 2.188 sur 6 L — convergence β/ν bloquée |
+| `Percolation-03c-Critique-L512-Python` | c.1106 extension | β/ν = 0.1062, R²=0.977 sur 7 L — convergence asymptotique **structurellement bloquée** |
 
 **Continuité** : palier 4 exploite la convergence `p_c(L) → 1/2` (PASS conforme) du palier 03 pour **définir le paramètre de contrôle** `(p - p_c(L))` sans dépendre de la valeur exacte de `p_c(ℤ²) = 1/2`.
 
@@ -72,17 +82,17 @@ pour `p > p_c` et `n ≥ 1`, avec `c = c(d) > 0` une constante explicite.
 Pour chaque cellule `(L, p)` :
 - **Distribution de la taille de la composante de l'origine** : `P(|C_o| = k)` pour `k ∈ {1, ..., L²}`
 - **Queue finie** : `Φ(n) = P_p(n ≤ |C_o| < ∞)` pour `n ∈ {1, 2, 4, 8, ..., L²}` (la queue qui décroît)
-- **Décroissance empirique** : `Φ(n) ~ exp(-α(L, p) · n)` en log-y → fit de la **pente** `α(L, p)` sur la queue, **PAS** sur la CDF (la CDF est croissante et ne porte pas le taux)
+- **Décroissance empirique** : `Φ(n) ~ exp(-α(L, p) · √n)` en log-y → fit de la **pente** `α(L, p)` sur la queue, **PAS** sur la CDF (la CDF est croissante et ne porte pas le taux)
 
-**Prédiction théorique (à vérifier)** :
-- Pour `p = 0.70` (deep supercritique, `p - p_c = 0.20`) : `α ~ (p - p_c)^{d-1} = 0.20^1 = 0.20` (en 2D), donc `Φ(n) ~ exp(-0.20 · n)` → décroissance rapide
-- Pour `p = 0.52` (proche du seuil, `p - p_c = 0.02`) : `α ~ 0.02^1 = 0.02` → décroissance **lente**
-- Pour `p = 0.50` (au seuil) : `α → 0` → queue **polynomiale** (τ' = 187/91 ≈ 2.055 — palier 03)
+**Prédiction d'échelle (à vérifier)** : `α(p) ~ (p - 1/2)^(91/72)`, à une constante près que ni le théorème ni la
+théorie d'échelle ne donnent.
+- Entre `p = 0.52` et `p = 0.70`, `p - p_c` est multiplié par 10 : `α` devrait l'être par 18 environ.
+- Pour `p = 0.50` (au seuil) : `α → 0` → queue **polynomiale** (τ' = 187/91 ≈ 2.055 — palier 03).
 
 **Sortie visuelle** : 3 figures
 1. `Φ(n) vs n` sur log-y pour 8 valeurs de p, 4 L (32 courbes)
-2. `α(p) vs p - p_c` pour 4 L (4 courbes, comparaison à la droite `(p - p_c)^{d-1}`)
-3. Ratio `α_mesuré / α_théorique` vs `p - p_c` (signature de la correction finie)
+2. `α(p) vs p - p_c` pour 4 L (4 courbes en log-log, comparaison à la pente 91/72)
+3. Effondrement d'échelle : `n^(5/91) · Φ(n)` en fonction de `n · (p - p_c)^(91/36)`
 
 ## 5. Runtimes et seuils
 
@@ -103,7 +113,7 @@ Pour chaque cellule `(L, p)` :
 
 **Smell 1 : queue non-asymptotique à petit L** — pour L=64, le régime `p - p_c = 0.02` peut être dominé par les **fluctuations** de l'origine (la proba que `o` soit dans le géant vs hors géant reste ~50/50 même à `p = 0.52`). À L=64, la queue n'est **pas encore** dans le régime asymptotique. **Atténuation** : comparer L=64 à L=512 pour identifier le régime de transition.
 
-**Smell 2 : confusion `|C_o| < n` vs `n ≤ |C_o| < ∞`** — la queue **décroissante** qui porte le taux `α(p) ~ (p − p_c)^{d−1}` est `Φ(n) = P_p(n ≤ |C_o| < ∞)` (palier 01). La CDF `P(|C_o| < n)` est croissante et ne porte pas le taux. **Atténuation** : palier 4 **réutilise exactement** la définition de palier 01 (`P(n ≤ |C_o| < ∞)`), ne dévie jamais de cette clause ; toute régression sur ce smell annule la comparaison palier 01 ↔ palier 04.
+**Smell 2 : confusion `|C_o| < n` vs `n ≤ |C_o| < ∞`** — la queue **décroissante** qui porte le taux `α(p)` est `Φ(n) = P_p(n ≤ |C_o| < ∞)` (palier 01). La CDF `P(|C_o| < n)` est croissante et ne porte pas le taux. **Atténuation** : palier 4 **réutilise exactement** la définition de palier 01 (`P(n ≤ |C_o| < ∞)`), ne dévie jamais de cette clause ; toute régression sur ce smell annule la comparaison palier 01 ↔ palier 04.
 
 **Smell 3 : `p_c(L)` ≠ `1/2` exactement** — palier 03 a montré `p_c(L)` converge vers 1/2 mais reste à 0.4984 à L=256, 0.4987 à L=512. Pour le paramètre `(p - p_c)`, il faut choisir entre `p_c(ℤ²) = 1/2` (limite théorique) et `p_c(L)` mesuré (limite finie). **Atténuation** : utiliser `p - p_c(ℤ²) = p - 1/2` pour la théorie, et `p - p_c(L)` pour les comparaisons empiriques (cite §7 c.1103).
 
@@ -115,19 +125,19 @@ Pour chaque cellule `(L, p)` :
 
 1. `Φ(n; L, p)` mesuré sur la grille (4 L × 8 p × 32 seeds = 1024 sims) — **PASS** : sweep exécuté
 2. `α(L, p)` extrait par fit log-y sur `Φ(n)` pour `n ∈ {1, 2, 4, 8, ...}` — **R² > 0.90** sur au moins 75% des cellules `(L, p)` avec `p ≥ 0.55`
-3. `α(p) ~ (p - 1/2)^{d-1} = (p - 1/2)^1` en log-log pour L fixé — **R² > 0.85** sur la régression
-4. Visualisation : 3 figures, slopes lisibles, ratios `α_mesuré / α_théorique` dans `[0.5, 2.0]` pour `p ≥ 0.55`
+3. `α(p) ~ (p - 1/2)^(91/72)` en log-log pour L fixé — pente donnée avec sa dépendance à la fenêtre d'ajustement
+4. Visualisation : 3 figures, pentes lisibles
 5. Mémo résultats (substantiel, structuré en sections) avec interprétation physique
 6. Notebook C.1 (0 `NotImplementedError`), C.2 (outputs présents), H.3 (pre-commit PASS)
 
-**Verdict honnête** : si l'exposant mesuré s'écarte de `(p - p_c)^{d-1}` de plus de 50% (corrections d'échelle), le carnet documente l'écart au lieu de l'ajuster.
+**Verdict honnête** : si l'exposant mesuré s'écarte de 91/72 (corrections d'échelle), le carnet documente l'écart au lieu de l'ajuster.
 
 ## 8. Comparaison upstream / outils
 
 | Outil | Usage | Justification |
 |-------|-------|----------------|
 | `networkx.connected_components` | Calcul de `|C_o|` sur le tore | Canonique, RÈGLE F SOTA-OK, déjà utilisé paliers 03/03b/03c |
-| `scipy.optimize.curve_fit` | Fit `Φ(n) = exp(-α · n)` (ou polynôme log-log) | SciPy stack standard, déjà disponible |
+| `scipy.optimize.curve_fit` | Fit `Φ(n) = exp(-α · √n)` | SciPy stack standard, déjà disponible |
 | `matplotlib` | Visualisation 3 figures | Standard notebook Python |
 | `numpy.random.default_rng` | PRNG stable, seeds canoniques | Cohérence inter-paliers |
 

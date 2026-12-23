@@ -49,7 +49,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination import tapis_diff, tapis_fenetre
+from coordination import tapis_diff, tapis_doctrine_livraison, tapis_fenetre
 from coordination.tapis_diff import COUVRE, TRANCHE, verdict
 from coordination.tapis_lisibles import perimetre, pr_designee, revocation
 from coordination.tapis_marqueurs import evenements
@@ -195,11 +195,26 @@ def sur_fenetre(etats: list, lec, preuve) -> tuple[list, list]:
 
 
 def sur_fil_complet(e, comments: list[dict], code: str | None, preuve) -> str | None:
-    """Decide sur un fil PROUVE complet : la voie unique, l'union si elle ne suffit pas."""
+    """Decide sur un fil PROUVE complet : la voie unique, l'union si elle ne
+    suffit pas, et la DOCTRINE de la livraison prouvee en dernier recours.
+
+    La doctrine (#33309) ne parle qu'apres les deux voies : une livraison
+    prouvee -- PR fusionnee, diff couvrant le perimetre declare, livree par la
+    lane qui l'avait reclame -- retire l'issue meme quand le claim d'origine
+    portait plus large. Elle ne retire jamais une issue qu'aucune preuve ne
+    ferme, et elle ne touche pas les autres ecarts.
+    """
     if code != "LIVREE":
         return tapis_diff.decider(e, comments, code, preuve)
     preuve = functools.lru_cache(preuve)  # chaque PR lue une fois par decision
     livres = a_agreger(comments, preuve)
-    if livres:
-        return decider(e, livres, comments, preuve)
-    return tapis_diff.decider(e, comments, code, preuve)
+    rendu = decider(e, livres, comments, preuve) if livres else \
+        tapis_diff.decider(e, comments, code, preuve)
+    if rendu == "LIVREE":
+        return rendu
+    motif = tapis_doctrine_livraison.retrait(comments, preuve)
+    if motif is None:
+        return rendu
+    e.ecart, e.motif = "LIVREE", motif
+    e.notes = [n for n in e.notes if "reste dans la rotation" not in n]
+    return "LIVREE"

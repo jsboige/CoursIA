@@ -1,0 +1,953 @@
+- name: "SocialChoice-4 Computational-Aggregation-SAT-Z3"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Rust.ipynb
+  measures:
+    - id: cell_7
+      description: "Cellule 7 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 7
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_10
+      description: "Cellule 10 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 10
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_12
+      description: "Cellule 12 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_15
+      description: "Cellule 15 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 15
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_18_entete
+      description: "Cellule 18 : entete et lignes d'analyse communes au jumeau C#, jusqu'a la ligne IIA (la ligne de non-dictature est corrigee cote Rust, voir known_differences)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?s)\\A\\s*(CAS 2 ALTERNATIVES.*?preferences individuelles sur cette paire \\(une seule paire ici\\))"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "(?s)\\A\\s*(CAS 2 ALTERNATIVES.*?preferences individuelles sur cette paire \\(une seule paire ici\\))"
+          transform: "text_lf"
+    - id: cell_18_note
+      description: "Cellule 18 : bloc Note final (frontiere du theoreme) identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?s)(Note : le theoreme d'Arrow classique.*?SAT est correct\\.)"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "(?s)(Note : le theoreme d'Arrow classique.*?SAT est correct\\.)"
+          transform: "text_lf"
+    - id: cell_31
+      description: "Cellule 31 : sortie entière identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 31
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_2_config
+      description: "Cellule 2 : ligne de configuration, hors libelle de jumeau"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 2
+          pattern: "(Configuration OK : SocialChoice 04 - SAT et DPLL) \\(twin"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(Configuration OK : SocialChoice 04 - SAT et DPLL) \\(twin"
+          transform: "text_lf"
+    - id: cell_21_entete
+      description: "Cellule 21 : en-tête du bloc Sen, identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "(?s)(ENCODAGE DU THEOREME DE SEN \\(3 alt, 2 voters\\).*?Pairs de liberte: voter0->\\(A,C\\), voter1->\\(B,C\\))"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "(?s)(ENCODAGE DU THEOREME DE SEN \\(3 alt, 2 voters\\).*?Pairs de liberte: voter0->\\(A,C\\), voter1->\\(B,C\\))"
+          transform: "text_lf"
+    - id: cell_24_bandeau
+      description: "Cellule 24 : bandeau du benchmark structurel"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(BENCHMARK STRUCTUREL : ARROW vs SEN \\(3 alt, 2 voters\\))"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(BENCHMARK STRUCTUREL : ARROW vs SEN \\(3 alt, 2 voters\\))"
+          transform: "text_lf"
+    - id: cell_24_entete
+      description: "Cellule 24 : en-tête du tableau Arrow vs Sen"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(Theoreme\\s+Profils\\s+Vars\\s+Clauses\\s+Verdict\\s+DPLL\\(ms\\))"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(Theoreme\\s+Profils\\s+Vars\\s+Clauses\\s+Verdict\\s+DPLL\\(ms\\))"
+          transform: "text_lf"
+    - id: cell_24_arrow
+      description: "Cellule 24 : ligne Arrow (36 profils, 216 variables, 2216 clauses, UNSAT)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(Arrow\\s+36\\s+216\\s+2216\\s+UNSAT \\(Arrow\\))"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(Arrow\\s+36\\s+216\\s+2216\\s+UNSAT \\(Arrow\\))"
+          transform: "text_lf"
+    - id: cell_24_sen
+      description: "Cellule 24 : ligne Sen (36 profils, 216 variables, 558 clauses, UNSAT)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(Sen\\s+36\\s+216\\s+558\\s+UNSAT \\(Sen\\))"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(Sen\\s+36\\s+216\\s+558\\s+UNSAT \\(Sen\\))"
+          transform: "text_lf"
+    - id: cell_24_ratio
+      description: "Cellule 24 : ratio de clauses Arrow/Sen"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(Ratio clauses Arrow/Sen : 4\\.0x)"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(Ratio clauses Arrow/Sen : 4\\.0x)"
+          transform: "text_lf"
+    - id: cell_24_conclusion
+      description: "Cellule 24 : conclusion du benchmark structurel"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?s)(=> Sen remplace IIA.*?encodage beaucoup plus compact\\.)"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(?s)(=> Sen remplace IIA.*?encodage beaucoup plus compact\\.)"
+          transform: "text_lf"
+    - id: cell_27_resume
+      description: "Cellule 27 : résumé du bandeau au verdict, identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 27
+          pattern: "(?s)(VERIFICATION DU THEOREME D'ARROW PAR z3 \\(SMT\\).*?Resultat\\s+: unsatisfiable)"
+          transform: "text_lf"
+        rust:
+          cell: 27
+          pattern: "(?s)(VERIFICATION DU THEOREME D'ARROW PAR z3 \\(SMT\\).*?Resultat\\s+: unsatisfiable)"
+          transform: "text_lf"
+    - id: cell_27_conclusion
+      description: "Cellule 27 : conclusion de la vérification SMT"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 27
+          pattern: "=> Arrow verifie : Pareto \\+ IIA \\+ non-dictature = IMPOSSIBLE \\(SMT entiers\\)"
+          transform: "text_lf"
+        rust:
+          cell: 27
+          pattern: "=> Arrow verifie : Pareto \\+ IIA \\+ non-dictature = IMPOSSIBLE \\(SMT entiers\\)"
+          transform: "text_lf"
+    - id: cell_28_relaxation
+      description: "Cellule 28 : relaxation 2 alternatives (SAT), identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(?s)(RELAXATION 2 ALTERNATIVES \\(SMT\\).*?Resultat : satisfiable)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)(RELAXATION 2 ALTERNATIVES \\(SMT\\).*?Resultat : satisfiable)"
+          transform: "text_lf"
+    - id: cell_28_bandeau
+      description: "Cellule 28 : bandeau du benchmark SAT vs SMT"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(BENCHMARK ARROW : SAT \\(DPLL, booleens\\) vs SMT \\(Z3, entiers\\))"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(BENCHMARK ARROW : SAT \\(DPLL, booleens\\) vs SMT \\(Z3, entiers\\))"
+          transform: "text_lf"
+    - id: cell_28_ligne_sat
+      description: "Cellule 28 : ligne SAT (216 variables, 2216 contraintes, UNSAT)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(SAT \\(DPLL booleens\\)\\s+216\\s+2216\\s+UNSAT)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(SAT \\(DPLL booleens\\)\\s+216\\s+2216\\s+UNSAT)"
+          transform: "text_lf"
+    - id: cell_28_ligne_smt
+      description: "Cellule 28 : ligne SMT (108 variables, 1244 contraintes, UNSAT)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(SMT \\(Z3 entiers\\)\\s+108\\s+1244\\s+UNSAT)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(SMT \\(Z3 entiers\\)\\s+108\\s+1244\\s+UNSAT)"
+          transform: "text_lf"
+    - id: cell_28_conclusion
+      description: "Cellule 28 : conclusion du benchmark SAT vs SMT"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(?s)(=> Les deux methodes convergent.*?theorie arithmetique native\\)\\.)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)(=> Les deux methodes convergent.*?theorie arithmetique native\\)\\.)"
+          transform: "text_lf"
+    - id: cell_34_bandeau
+      description: "Cellule 34 : bandeau du passage à l'échelle"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 34
+          pattern: "(PASSAGE A L'ECHELLE : ARROW SMT \\(Z3\\))"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "(PASSAGE A L'ECHELLE : ARROW SMT \\(Z3\\))"
+          transform: "text_lf"
+    - id: cell_34_entete
+      description: "Cellule 34 : en-tête de la grille"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 34
+          pattern: "(Alt\\s+Voters\\s+Profils\\s+Vars int\\s+Resultat\\s+Temps\\(ms\\))"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "(Alt\\s+Voters\\s+Profils\\s+Vars int\\s+Resultat\\s+Temps\\(ms\\))"
+          transform: "text_lf"
+    - id: cell_34_ligne_2_2
+      description: "Cellule 34 : ligne 2 alt x 2 électeurs (4 profils, 8 variables entières), contre C# et Python 52"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 53
+          pattern: "2\\s+2\\s+4\\s+8\\s+(SAT)"
+          transform: "text_lf"
+        csharp:
+          cell: 34
+          pattern: "2\\s+2\\s+4\\s+8\\s+(SAT)"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "2\\s+2\\s+4\\s+8\\s+(SAT)"
+          transform: "text_lf"
+    - id: cell_34_ligne_2_3
+      description: "Cellule 34 : ligne 2 alt x 3 électeurs (8 profils, 16 variables entières), contre C# et Python 52"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 53
+          pattern: "2\\s+3\\s+8\\s+16\\s+(SAT)"
+          transform: "text_lf"
+        csharp:
+          cell: 34
+          pattern: "2\\s+3\\s+8\\s+16\\s+(SAT)"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "2\\s+3\\s+8\\s+16\\s+(SAT)"
+          transform: "text_lf"
+    - id: cell_34_ligne_3_2
+      description: "Cellule 34 : ligne 3 alt x 2 électeurs (36 profils, 108 variables entières), contre C# et Python 52"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 53
+          pattern: "3\\s+2\\s+36\\s+108\\s+(UNSAT)"
+          transform: "text_lf"
+        csharp:
+          cell: 34
+          pattern: "3\\s+2\\s+36\\s+108\\s+(UNSAT)"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "3\\s+2\\s+36\\s+108\\s+(UNSAT)"
+          transform: "text_lf"
+    - id: cell_34_ligne_3_3
+      description: "Cellule 34 : ligne 3 alt x 3 électeurs (216 profils, 648 variables entières), contre C# et Python 52"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 53
+          pattern: "3\\s+3\\s+216\\s+648\\s+(UNSAT)"
+          transform: "text_lf"
+        csharp:
+          cell: 34
+          pattern: "3\\s+3\\s+216\\s+648\\s+(UNSAT)"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "3\\s+3\\s+216\\s+648\\s+(UNSAT)"
+          transform: "text_lf"
+    - id: cell_34_ligne_4_2
+      description: "Cellule 34 : ligne 4 alt x 2 électeurs (576 profils, 2304 variables entières), contre C# et Python 52"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 53
+          pattern: "4\\s+2\\s+576\\s+2304\\s+(UNSAT)"
+          transform: "text_lf"
+        csharp:
+          cell: 34
+          pattern: "4\\s+2\\s+576\\s+2304\\s+(UNSAT)"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "4\\s+2\\s+576\\s+2304\\s+(UNSAT)"
+          transform: "text_lf"
+    - id: cell_34_ligne_4_3_profils
+      description: "Cellule 34 : profils (13 824) de la case 4 alt x 3 électeurs, contre C# et Python 52 ; l'issue de la case dépend du budget"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 53
+          pattern: "4\\s+3\\s+(13,824)"
+          transform: "digits"
+        csharp:
+          cell: 34
+          pattern: "4\\s+3\\s+(13824)"
+          transform: "digits"
+        rust:
+          cell: 34
+          pattern: "4\\s+3\\s+(13824)"
+          transform: "digits"
+    - id: cell_37_bandeau_3alt
+      description: "Cellule 37 : bandeau 3 alternatives, hors le nom de l'outil"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 37
+          pattern: "PYSAT SUR (L'ENCODAGE D'ARROW \\(3 alternatives, 2 votants\\))"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "SOLVEURS CDCL SUR (L'ENCODAGE D'ARROW \\(3 alternatives, 2 votants\\))"
+          transform: "text_lf"
+    - id: cell_37_instance
+      description: "Cellule 37 : instance de l'encodage d'Arrow, contre C# et Python 11"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "(216 variables, 2216 clauses), 36 profils"
+          transform: "text_lf"
+        csharp:
+          cell: 37
+          pattern: "Meme instance que DPLL : (216 variables, 2216 clauses)"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "Meme instance que DPLL : (216 variables, 2216 clauses)"
+          transform: "text_lf"
+    - id: cell_37_verdict_1
+      description: "Cellule 37 : verdict UNSAT du premier solveur CDCL, contre C# et Python 11"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "Glucose3\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+        csharp:
+          cell: 37
+          pattern: "Glucose3\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "BatSat\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+    - id: cell_37_verdict_2
+      description: "Cellule 37 : verdict UNSAT du deuxième solveur CDCL, contre C# et Python 11"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "MiniSat22\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+        csharp:
+          cell: 37
+          pattern: "MiniSat22\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "Varisat\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+    - id: cell_37_conclusion
+      description: "Cellule 37 : conclusion, hors le nombre de solveurs"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 37
+          pattern: "Les 3 solveurs CDCL (retrouvent le verdict du DPLL \\(Section 3\\) et du twin Python \\(cellule 11\\)\\.)"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "Les 2 solveurs CDCL (retrouvent le verdict du DPLL \\(Section 3\\) et du twin Python \\(cellule 11\\)\\.)"
+          transform: "text_lf"
+    - id: cell_37_bandeau_4alt
+      description: "Cellule 37 : bandeau 4 alternatives, hors le nom de l'outil"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 37
+          pattern: "PYSAT SUR (L'ENCODAGE D'ARROW \\(4 alternatives, 2 votants\\))"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "SOLVEURS CDCL SUR (L'ENCODAGE D'ARROW \\(4 alternatives, 2 votants\\))"
+          transform: "text_lf"
+    - id: cell_37_encodage_4alt
+      description: "Cellule 37 : tailles de l'encodage 4 alternatives, hors la durée de construction"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 37
+          pattern: "Encodage : (576 profils, 6912 variables, 1010882 clauses), construction"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "Encodage : (576 profils, 6912 variables, 1010882 clauses), construction"
+          transform: "text_lf"
+    - id: cell_37_verdict_4alt
+      description: "Cellule 37 : verdict UNSAT du premier solveur sur l'instance 4 alternatives"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 37
+          pattern: "1010882.*?Glucose3\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+        rust:
+          cell: 37
+          pattern: "1010882.*?BatSat\\s+: (UNSAT \\(Arrow verifie\\))"
+          transform: "text_lf"
+    - id: sat4_py11_profils
+      description: "Cellule 37 contre Python 11 : 576 (séparateurs de milliers différents côté Python, comparaison en chiffres)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: ", (576) profils"
+          transform: "digits"
+        csharp:
+          cell: 37
+          pattern: "Encodage : (576) profils"
+          transform: "digits"
+        rust:
+          cell: 37
+          pattern: "Encodage : (576) profils"
+          transform: "digits"
+    - id: sat4_py11_variables
+      description: "Cellule 37 contre Python 11 : 6912 (séparateurs de milliers différents côté Python, comparaison en chiffres)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "(6,912) variables"
+          transform: "digits"
+        csharp:
+          cell: 37
+          pattern: "Encodage : 576 profils, (6912) variables"
+          transform: "digits"
+        rust:
+          cell: 37
+          pattern: "Encodage : 576 profils, (6912) variables"
+          transform: "digits"
+    - id: sat4_py11_clauses
+      description: "Cellule 37 contre Python 11 : 1010882 (séparateurs de milliers différents côté Python, comparaison en chiffres)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "(1,010,882) clauses"
+          transform: "digits"
+        csharp:
+          cell: 37
+          pattern: "576 profils, 6912 variables, (1010882) clauses"
+          transform: "digits"
+        rust:
+          cell: 37
+          pattern: "576 profils, 6912 variables, (1010882) clauses"
+          transform: "digits"
+    - id: cell_40_debut
+      description: "Cellule 40 : début de l'annonce des trois exercices"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 40
+          pattern: "(3 exercices definis \\(stubs\\) : purs litteraux \\(DPLL\\), robustesse Sen) \\("
+          transform: "text_lf"
+        rust:
+          cell: 40
+          pattern: "(3 exercices definis \\(stubs\\) : purs litteraux \\(DPLL\\), robustesse Sen) \\("
+          transform: "text_lf"
+    - id: cell_40_fin
+      description: "Cellule 40 : fin de l'annonce des trois exercices"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 40
+          pattern: "robustesse Sen \\((?:paires de liberte|liberty-pairs)\\)(, Sen par Z3 \\(SMT\\)\\.)"
+          transform: "text_lf"
+        rust:
+          cell: 40
+          pattern: "robustesse Sen \\((?:paires de liberte|liberty-pairs)\\)(, Sen par Z3 \\(SMT\\)\\.)"
+          transform: "text_lf"
+    - id: arrow_py11_bandeau
+      description: "Python 11 contre Rust 15 : bandeau de vérification d'Arrow"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "(VERIFICATION DU THEOREME D'ARROW) PAR"
+          transform: "text_lf"
+        csharp:
+          cell: 15
+          pattern: "(VERIFICATION DU THEOREME D'ARROW) PAR"
+          transform: "text_lf"
+        rust:
+          cell: 15
+          pattern: "(VERIFICATION DU THEOREME D'ARROW) PAR"
+          transform: "text_lf"
+    - id: arrow_py11_taille
+      description: "Python 11 contre Rust 15 : taille de l'encodage d'Arrow"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "(216 variables, 2216 clauses, 36 profils)"
+          transform: "text_lf"
+        csharp:
+          cell: 15
+          pattern: "(216 variables, 2216 clauses, 36 profils)"
+          transform: "text_lf"
+        rust:
+          cell: 15
+          pattern: "(216 variables, 2216 clauses, 36 profils)"
+          transform: "text_lf"
+    - id: arrow_py11_verdict
+      description: "Python 11 contre Rust 15 : verdict UNSAT d'Arrow par SAT"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "Resultat : (UNSAT)"
+          transform: "text_lf"
+        csharp:
+          cell: 15
+          pattern: "Resultat : (UNSAT)"
+          transform: "text_lf"
+        rust:
+          cell: 15
+          pattern: "Resultat : (UNSAT)"
+          transform: "text_lf"
+    - id: arrow_py11_conclusion
+      description: "Python 11 contre Rust 15 : conclusion du théorème d'Arrow"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 12
+          pattern: "(=> Aucune SWF ne peut satisfaire Pareto \\+ IIA \\+ non-dictature)"
+          transform: "text_lf"
+        csharp:
+          cell: 15
+          pattern: "(=> Aucune SWF ne peut satisfaire Pareto \\+ IIA \\+ non-dictature)"
+          transform: "text_lf"
+        rust:
+          cell: 15
+          pattern: "(=> Aucune SWF ne peut satisfaire Pareto \\+ IIA \\+ non-dictature)"
+          transform: "text_lf"
+    - id: relax2_py17_variables
+      description: "Python 17 contre Rust 18 : variables du cas 2 alternatives"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 18
+          pattern: "Variables\\s*:\\s*(8)"
+          transform: "text_lf"
+        csharp:
+          cell: 18
+          pattern: "Variables\\s*:\\s*(8)"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "Variables\\s*:\\s*(8)"
+          transform: "text_lf"
+    - id: relax2_py17_clauses
+      description: "Python 17 contre Rust 18 : clauses du cas 2 alternatives"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 18
+          pattern: "Clauses\\s*:\\s*(12)"
+          transform: "text_lf"
+        csharp:
+          cell: 18
+          pattern: "Clauses\\s*:\\s*(12)"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "Clauses\\s*:\\s*(12)"
+          transform: "text_lf"
+    - id: relax2_py46_verdict
+      description: "Python 46 contre Rust 28 : verdict sat de la relaxation 2 alternatives"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 47
+          pattern: "Resultat : (sat)"
+          transform: "text_lf"
+        csharp:
+          cell: 28
+          pattern: "Resultat : (sat)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "Resultat : (sat)"
+          transform: "text_lf"
+    - id: sen_py20_instance
+      description: "Python 20 contre Rust 21 : instance Sen (3 alt, 2 voters)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 21
+          pattern: "(?i:sen) \\((3 alt, 2 voters)\\)"
+          transform: "text_lf"
+        csharp:
+          cell: 21
+          pattern: "(?i:sen) \\((3 alt, 2 voters)\\)"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "(?i:sen) \\((3 alt, 2 voters)\\)"
+          transform: "text_lf"
+    - id: sen_py20_variables
+      description: "Python 20 contre Rust 21 : variables de l'encodage de Sen"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 21
+          pattern: "Variables\\s*:\\s*(216)"
+          transform: "text_lf"
+        csharp:
+          cell: 21
+          pattern: "Variables\\s*:\\s*(216)"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "Variables\\s*:\\s*(216)"
+          transform: "text_lf"
+    - id: sen_py20_clauses
+      description: "Python 20 contre Rust 21 : clauses de l'encodage de Sen"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 21
+          pattern: "Clauses\\s*:\\s*(558)"
+          transform: "text_lf"
+        csharp:
+          cell: 21
+          pattern: "Clauses\\s*:\\s*(558)"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "Clauses\\s*:\\s*(558)"
+          transform: "text_lf"
+    - id: sen_py20_verdict
+      description: "Python 20 contre Rust 21 : verdict UNSAT (Sen vérifié)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 21
+          pattern: "Resultat.*?: (UNSAT \\(Sen verifie\\))"
+          transform: "text_lf"
+        csharp:
+          cell: 21
+          pattern: "Resultat.*?: (UNSAT \\(Sen verifie\\))"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "Resultat.*?: (UNSAT \\(Sen verifie\\))"
+          transform: "text_lf"
+    - id: sen_py20_conclusion
+      description: "Python 20 contre Rust 21 : conclusion du théorème de Sen"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 21
+          pattern: "=> Liberte minimale \\+ Pareto \\+ transitivite = (IMPOSSIBLE)"
+          transform: "text_lf"
+        csharp:
+          cell: 21
+          pattern: "=> Liberte minimale \\+ Pareto \\+ transitivite = (IMPOSSIBLE)"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "=> Liberte minimale \\+ Pareto \\+ transitivite = (IMPOSSIBLE)"
+          transform: "text_lf"
+    - id: z3_py43_bandeau
+      description: "Python 43 contre Rust 27 : bandeau de vérification d'Arrow par z3"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 44
+          pattern: "(VERIFICATION DU THEOREME D'ARROW PAR z3)"
+          transform: "text_lf"
+        csharp:
+          cell: 27
+          pattern: "(VERIFICATION DU THEOREME D'ARROW PAR z3)"
+          transform: "text_lf"
+        rust:
+          cell: 27
+          pattern: "(VERIFICATION DU THEOREME D'ARROW PAR z3)"
+          transform: "text_lf"
+    - id: z3_py43_profils
+      description: "Python 43 contre Rust 27 : profils de l'encodage SMT"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 44
+          pattern: "Profils\\s*:\\s*(36)"
+          transform: "text_lf"
+        csharp:
+          cell: 27
+          pattern: "Profils\\s*:\\s*(36)"
+          transform: "text_lf"
+        rust:
+          cell: 27
+          pattern: "Profils\\s*:\\s*(36)"
+          transform: "text_lf"
+    - id: z3_py43_variables
+      description: "Python 43 contre Rust 27 : variables entières de l'encodage SMT"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 44
+          pattern: "Variables entieres\\s*:\\s*(108)"
+          transform: "text_lf"
+        csharp:
+          cell: 27
+          pattern: "Variables entieres\\s*:\\s*(108)"
+          transform: "text_lf"
+        rust:
+          cell: 27
+          pattern: "Variables entieres\\s*:\\s*(108)"
+          transform: "text_lf"
+    - id: z3_py43_verdict
+      description: "Python 43 contre Rust 27 : verdict unsat de z3 (formes unsat / unsatisfiable)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 44
+          pattern: "Resultat\\s*:\\s*(uns)"
+          transform: "text_lf"
+        csharp:
+          cell: 27
+          pattern: "Resultat\\s*:\\s*(uns)"
+          transform: "text_lf"
+        rust:
+          cell: 27
+          pattern: "Resultat\\s*:\\s*(uns)"
+          transform: "text_lf"
+    - id: relaxation_py49_bandeau
+      description: "Python 49 contre Rust 31 : bandeau de la relaxation des axiomes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 50
+          pattern: "(RELAXATION DES AXIOMES D'ARROW)"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "(RELAXATION DES AXIOMES D'ARROW)"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(RELAXATION DES AXIOMES D'ARROW)"
+          transform: "text_lf"
+    - id: relaxation_py49_cas1
+      description: "Python 49 contre Rust 31 : témoin du cas Pareto + IIA (dictature)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 50
+          pattern: "=> SAT : une (dictature)"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "Cas 1 : Pareto \\+ IIA\\s*->\\s*satisfiable \\(temoin : (dictature)\\)"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "Cas 1 : Pareto \\+ IIA\\s*->\\s*satisfiable \\(temoin : (dictature)\\)"
+          transform: "text_lf"
+    - id: relaxation_py49_cas2
+      description: "Python 49 contre Rust 31 : témoin du cas Pareto + non-dictature (Borda)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 50
+          pattern: "=> SAT : la regle de (Borda)"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "temoin : (Borda)\\)"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "temoin : (Borda)\\)"
+          transform: "text_lf"
+    - id: relaxation_py49_cas3
+      description: "Python 49 contre Rust 31 : témoin du cas IIA + non-dictature (SWF triviale)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 50
+          pattern: "(SWF triviale)"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "(SWF triviale)"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(SWF triviale)"
+          transform: "text_lf"

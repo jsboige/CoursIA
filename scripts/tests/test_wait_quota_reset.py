@@ -231,3 +231,77 @@ def test_cli_fichier_absent_rejoue(tmp_path, capsys):
     sortie = capsys.readouterr().out.strip().splitlines()
     assert "quota=ILLISIBLE" in sortie[0]
     assert sortie[-1] == "retente=1"
+
+
+# --- le contrat de sortie : une cle par ligne -------------------------------
+#
+# Ces trois tests verrouillent la FORME de la sortie, pas la decision. Ils
+# sont la contrepartie du temoin inerte du 2026-12-20 : le test de la decision
+# (`quota=EPUISE` dans la premiere ligne) et le test du workflow (la presence
+# de la chaine `reset_at` dans la commande) passaient tous les deux alors que
+# l'extraction du workflow ne rendait RIEN -- `reset_at=` etait une cle
+# embarquee dans la ligne de resume, jamais une ligne a part entiere.
+
+
+def test_le_reset_annonce_sort_sur_sa_propre_ligne(tmp_path, capsys):
+    """`reset_at=` doit etre une ligne, pas un fragment de la ligne `quota=`."""
+    fixture = tmp_path / "rate_limit.json"
+    fixture.write_text(_payload(0, int(MAINTENANT) + 60), encoding="utf-8")
+    wqr.main(
+        ["--from-json", str(fixture), "--dry-run"],
+        maintenant=lambda: MAINTENANT,
+        dormir=lambda _s: None,
+    )
+    lignes = capsys.readouterr().out.strip().splitlines()
+    cles = [ligne for ligne in lignes if ligne.startswith("reset_at=")]
+    assert len(cles) == 1, (
+        "le reset annonce doit sortir sur UNE ligne dediee : c'est la forme "
+        f"que le workflow extrait (`sed -n 's/^reset_at=//p'`). Sortie : {lignes}"
+    )
+    instant = cles[0].split("=", 1)[1]
+    assert instant.endswith("Z") and "T" in instant, (
+        f"l'instant doit etre en ISO UTC, pas en epoch : {instant}"
+    )
+
+
+def test_le_reset_annonce_vide_quand_aucun_reset_nest_connu(tmp_path, capsys):
+    """Quota libre : aucun reset n'est annonce, la cle sort vide.
+
+    Une cle vide vaut mieux qu'une cle absente : l'appelant qui fait
+    `sed -n 's/^reset_at=//p'` obtient une chaine vide dans les deux cas,
+    mais la presence de la ligne rend le contrat lisible.
+    """
+    fixture = tmp_path / "rate_limit.json"
+    fixture.write_text(_payload(4123, int(MAINTENANT) + 60), encoding="utf-8")
+    wqr.main(
+        ["--from-json", str(fixture), "--dry-run"],
+        maintenant=lambda: MAINTENANT,
+        dormir=lambda _s: None,
+    )
+    lignes = capsys.readouterr().out.strip().splitlines()
+    cles = [ligne for ligne in lignes if ligne.startswith("reset_at=")]
+    assert len(cles) == 1, (
+        "la cle `reset_at=` sort meme vide : le contrat est une cle par ligne"
+    )
+    assert cles[0] == "reset_at=", (
+        "quota libre : aucun reset n'est annonce, la cle reste vide"
+    )
+
+
+def test_la_ligne_de_resume_ne_remplace_pas_la_cle():
+    """La ligne `quota=` garde le reset pour l'humain, la cle pour la machine.
+
+    Les deux ne se confondent pas : le resume est sur une ligne, la cle sur
+    une autre. C'est la separation qui rend l'extraction possible.
+    """
+    verdict = wqr.decision(
+        _lecture(0, MAINTENANT + 120), MAINTENANT, cap_seconds=900.0
+    )
+    assert verdict.reset_at != "", "la decision doit porter l'instant du reset"
+    assert verdict.reset_at in verdict.ligne, (
+        "le resume humain garde l'instant ; la cle machine le porte aussi"
+    )
+    assert not verdict.ligne.startswith("reset_at="), (
+        "la ligne de resume ne doit pas COMMENCER par `reset_at=` : "
+        "l'extraction du workflow prend le prefixe de ligne"
+    )

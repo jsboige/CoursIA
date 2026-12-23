@@ -50,9 +50,12 @@ Chaque test en echec de la PR est classe :
 ``candidat_introduit_par_la_pr``
     le test echoue ici et n'apparait pas dans les echecs de la base. Ce n'est
     **pas** encore une preuve : la base a pu ne pas exercer ce fichier. Avec
-    ``--replay``, le rejeu sur la base tranche.
+    ``--replay``, le même identifiant doit réussir sur la base, de la
+    préparation au nettoyage du test.
 ``inconnu``
-    ni la base n'a rendu de verdict, ni le rejeu n'a pu trancher.
+    la comparaison ne permet pas de conclure. Un fichier manquant, une
+    collecte interrompue ou un test ignoré lors du rejeu laissent le
+    verdict ouvert, même si le fichier ne signale aucun échec.
 ``infra_pas_contenu``
     le rouge **n'est pas** un echec de contenu : le gate nomme un check mort
     sans verdict (mur de temps declare, annulation, runner perdu). Mesure du
@@ -155,6 +158,17 @@ try:
     import pr_gate_red_classify as _pur
 except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
     from scripts.ci import pr_gate_red_classify as _pur  # type: ignore[no-redef]
+
+# --------------------------------------------------------------------------
+# Les DECISIONS : jambes rouges, rejeu sur la base (module pur)
+# --------------------------------------------------------------------------
+# #26364 (cible T7) : les decisions sortent dans un module pur ; l'organe
+# garde les EFFETS (appels `gh`, rejeu local, rapport, code de sortie). Le
+# module n'importe JAMAIS l'organe : la dependance va dans un seul sens.
+try:
+    import pr_gate_red_decide as _decide
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_decide as _decide  # type: ignore[no-redef]
 
 #: Les noms publics du module pur, reexportes tels quels : les tests et les
 #: appelants existants ne changent pas d'adresse.
@@ -330,6 +344,19 @@ def read_job_log(job_id: int) -> str:
     return ANSI_ANY.sub("", _gh([f"repos/{REPO}/actions/jobs/{job_id}/logs"]))
 
 
+def read_job_payload(job_id: int) -> dict:
+    """Charge utile d'un job : elle porte les `steps[]` de la jambe.
+
+    C'est la que se lit le **pas** qui a echoue. Le journal, lui, ne dit pas
+    dans quel pas l'echec a eu lieu -- il ne donne que la commande (mesure du
+    2026-12-18 sur #32802 : le rouge des trois jambes « Scripts Tests (CPU) »
+    etait porte par le pas « Recensement des lectures hors filtre (#31204) »,
+    invisible dans le journal).
+    """
+    payload = _gh_json([f"repos/{REPO}/actions/jobs/{job_id}"])
+    return payload if isinstance(payload, dict) else {}
+
+
 def read_run(run_id: int) -> dict:
     """Metadonnees d'un run (dont le chemin de workflow)."""
     payload = _gh_json([f"repos/{REPO}/actions/runs/{run_id}"])
@@ -486,61 +513,13 @@ def analyse(
         check_runs = list(exc.runs)
         population = str(exc)
     legs = fold_latest(check_runs)
-    reds = {
-        name: leg
-        for name, leg in legs.items()
-        if (leg.get("conclusion") or "").lower() in RED
-    }
-
-    pr_tests: list[str] = []
-    pr_jobs: list[dict] = []
-    pr_checks: dict[str, list[dict]] = {
-        "failing": [],
-        "timed_out": [],
-        "unconcluded": [],
-    }
-    for name, leg in sorted(reds.items()):
-        job_id = parse_job_id(leg.get("details_url") or "")
-        run_id = parse_run_id(leg.get("details_url") or "")
-        failing: list[str] = []
-        log = ""
-        log_error = ""
-        checks: dict[str, list[dict]] = {
-            "failing": [],
-            "timed_out": [],
-            "unconcluded": [],
-        }
-        if job_id:
-            try:
-                log = read_job_log(job_id)
-            except RuntimeError as exc:
-                # Une lecture qui echoue ne se lit PAS comme « rien » : la
-                # jambe est muette, pas verte (revue Hermes de #32384,
-                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
-                # releve » sur une PR qui portait deux jambes rouges).
-                log = ""
-                log_error = str(exc)
-        else:
-            log_error = "aucun identifiant de job dans l'URL du check-run"
-        failing = parse_failing_tests(log)
-        checks = parse_gate_checks(log)
-        pr_tests.extend(failing)
-        for key in pr_checks:
-            pr_checks[key].extend(checks[key])
-        dwell = parse_dwell(log)
-        pr_jobs.append(
-            {
-                "name": name,
-                "job_id": job_id,
-                "run_id": run_id,
-                "failing_tests": failing,
-                "gate_checks": checks,
-                "dwell": dwell,
-                "journal_illisible": bool(log_error),
-                "raison_illisible": log_error,
-                "url": leg.get("details_url") or "",
-            }
-        )
+    # Les decisions sur les jambes rouges ou annulees vivent dans le module
+    # pur `pr_gate_red_decide.py`. Celui-ci delegue la lecture des journaux et
+    # des charges utiles a `pr_gate_red_jobs.py` ; l'organe garde les effets
+    # (lectures GitHub, rejeu, rapport, code de sortie) (#26364, T7).
+    pr_tests, pr_checks, pr_jobs, annulees = _decide.collect_red_legs(
+        legs, read_job_log, read_job_payload
+    )
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
     # run le plus recent sur la branche de base. Les jeux d'echecs de la base
@@ -622,6 +601,19 @@ def analyse(
     classification += classify_checks(
         pr_checks, base_checks, base_verdict, base_read_errors
     )
+    # Un rouge porte par un **PAS** du workflow (un script qui sort en 1) ne
+    # porte ni identifiant de test ni clause de gate : sans cette ligne, il
+    # disparaissait du verdict, et la lane le rediagnostiquait a la main
+    # (mesure du 2026-12-18 sur #32802).
+    base_green = bool(
+        base_verdict and not base_tests and not any(base_checks.values())
+    )
+    classification += _pur.classify_steps(pr_jobs, base_green)
+    # Une jambe ANNULEE n'est pas un rouge : elle est nommee quand la PR
+    # n'a aucun rouge de contenu, pour que le silence de l'organe ne se
+    # lise pas comme « rien a corriger » la ou `gh pr checks` rend `fail`.
+    for row in annulees:
+        classification.append(_pur.classify_cancelled(row["name"], row["log"]))
     # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
     # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
     # corriger dans le code.
@@ -651,28 +643,21 @@ def analyse(
             and row.get("kind") == "test"
         }
         replay = replay_on_base(base_ref, sorted(candidates))
-        for row in classification:
-            if row["verdict"] == "herite_de_la_base":
-                continue
-            if row.get("kind") != "test":
-                # Un check n'a pas de fichier de test a rejouer : le rejeu ne
-                # peut rien dire de lui (il est tranche par la lecture du gate).
-                continue
-            base_failures = replay.get(row["test"].split("::", 1)[0], [])
-            if row["test"] in base_failures:
-                row["verdict"] = "herite_de_la_base"
-                row["raison"] = "le rejeu sur la base reproduit le meme echec"
-                row["remede"] = REMEDES["herite_de_la_base"]
-            elif row["verdict"] == "candidat_introduit_par_la_pr":
-                row["raison"] = (
-                    "le rejeu sur la base ne reproduit pas l'echec : le test "
-                    "echoue seulement avec la PR"
-                )
+        _decide.apply_replay(classification, replay)
 
     return {
         "pr": pr,
         "head": sha,
         "red_jobs": pr_jobs,
+        "annules": [
+            {
+                "name": row["name"],
+                "job_id": row["job_id"],
+                "starved": _pur.parse_starved(row["log"]),
+                "journal_illisible": row["journal_illisible"],
+            }
+            for row in annulees
+        ],
         "base_branch": base_branch,
         "base_sources": base_sources,
         "base_failing_tests": sorted(base_tests),

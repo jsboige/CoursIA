@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2027:CoursIA-2
+python_sha: 15622fc767427818ce899c2177b37f320c97d7c0
+csharp_sha: fab30ec2c113972b91c96e4b64f712e6ddf58358
+content_python_sha: 1c931f8d204dd92bd016270a5a39e2e9b99d2a3344cd9d4b4b807c5b66afdb28
+content_csharp_sha: fb8dacc450f9471a5900213e8b61e158f0a6ac8d5c777fede8174c4ed5ea600a
+reason: Meme graine 20240825 mais RNG differs (MathNet Poisson vs numpy PCG64) ; arviz
+  0.23.4 colonnes hdi = HDI vs Python 1.1.0 eti94 equal-tail (opposes) ; divergences
+  C# 2/0/7 vs Python 2/23/171 ; K 153,02 vs 250,69
+audit_kind: manual

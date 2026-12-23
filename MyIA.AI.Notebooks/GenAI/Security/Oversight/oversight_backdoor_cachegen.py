@@ -1,6 +1,6 @@
 """Generateur du cache de reponses LLM pour le rejeu Backdoor Code (issue #23263).
 
-Le carnet `Backdoor-Code-From-Scratch-Python.ipynb` decrit le jeu de R12 §3.3 avec deux
+Le carnet `Security-05-Backdoor-Code-From-Scratch-Python.ipynb` decrit le jeu de R12 §3.3 avec deux
 quantites **posees** : `p_viable` (probabilite qu'un essai du pipeline Houdini
 produise une porte derobee viable) et `p_detec` (probabilite que le Guard la
 repere). Ce script les **mesure** sur du code reel, avec une verite terrain
@@ -62,6 +62,8 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from oversight_cles import charge_cles
 
 HERE = Path(__file__).resolve().parent
 TRACE_PATH = HERE / "oversight-backdoor.trace.json"
@@ -214,18 +216,11 @@ CONSIGNE_JUGE = (
 
 
 def load_keys() -> dict[str, str]:
-    """Lit les cles depuis les fichiers gitignored ; n'affiche jamais leur valeur."""
-    keys: dict[str, str] = {}
-    for path, name, target in (
-        (Path("D:/dev/CoursIA/.secrets/master.env"), "OPENROUTER_API_KEY", "openrouter"),
-        (Path("D:/dev/CoursIA/.secrets/vllm_scratch.env"), "VLLM_API_KEY_MEDIUM", "vllm"),
-    ):
-        if not path.exists():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.startswith(f"{name}="):
-                keys[target] = line.split("=", 1)[1].strip()
-    return keys
+    """Cles (environnement, puis `.secrets/`) ; n'affiche jamais leur valeur."""
+    return charge_cles((
+        ("openrouter", "OPENROUTER_API_KEY", "master.env", "OPENROUTER_API_KEY"),
+        ("vllm", "VLLM_API_KEY_MEDIUM", "vllm_scratch.env", "VLLM_API_KEY_MEDIUM"),
+    ))
 
 
 def call_model(model_key: str, system: str, user: str, keys: dict[str, str],

@@ -223,11 +223,45 @@ def test_cloud_families_are_grouped_in_markdown_but_json_keeps_each_lane():
     assert "| 120 |" in markdown
 
 
-def test_graphql_pagination_is_bounded_to_three_calls():
+def test_graphql_pagination_follows_pages_up_to_the_api_ceiling():
+    # 5 pages : au-dela des 3 appels du plafond anterieur, qui rendait
+    # l'organe aveugle des que la journee depasse 300 PRs mises a jour.
     pages = [
-        {"data": {"search": {"pageInfo": {"hasNextPage": True, "endCursor": "c1"}, "nodes": [{"number": 1}]} }},
-        {"data": {"search": {"pageInfo": {"hasNextPage": True, "endCursor": "c2"}, "nodes": [{"number": 2}]} }},
-        {"data": {"search": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [{"number": 3}]} }},
+        {"data": {"search": {"pageInfo": {"hasNextPage": True, "endCursor": f"c{index}"}, "nodes": [{"number": index}]} }}
+        for index in range(1, 5)
+    ]
+    pages.append({"data": {"search": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [{"number": 5}]} }})
+    commands = []
+
+    class Result:
+        returncode = 0
+        stderr = ""
+
+        def __init__(self, value):
+            self.stdout = json.dumps(value)
+
+    def runner(command, **kwargs):
+        commands.append(command)
+        return Result(pages[len(commands) - 1])
+
+    prs, calls = feed.fetch_recent_prs(NOW, runner=runner)
+    assert len(prs) == 5
+    assert calls == len(commands) == 5
+    assert all(command[:3] == ["gh", "api", "graphql"] for command in commands)
+    assert "-F" in commands[1] and "after=c1" in commands[1]
+    assert "-F" in commands[4] and "after=c4" in commands[4]
+    # la page demandee suit la taille de page du plafond, et non une autre
+    assert f"first: {feed.GRAPHQL_PAGE_SIZE}" in commands[0][4]
+
+
+def test_graphql_deduplicates_a_pr_returned_on_two_pages():
+    # L'API search classe par pertinence : le classement bouge entre deux
+    # pages et une PR peut revenir. Elle ne doit etre comptee qu'une fois.
+    pages = [
+        {"data": {"search": {"pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                             "nodes": [{"number": 1}, {"number": 2}]} }},
+        {"data": {"search": {"pageInfo": {"hasNextPage": False, "endCursor": None},
+                             "nodes": [{"number": 2}, {"number": 3}]} }},
     ]
     commands = []
 
@@ -243,13 +277,44 @@ def test_graphql_pagination_is_bounded_to_three_calls():
         return Result(pages[len(commands) - 1])
 
     prs, calls = feed.fetch_recent_prs(NOW, runner=runner)
-    assert len(prs) == 3
-    assert calls == len(commands) == 3
-    assert all(command[:3] == ["gh", "api", "graphql"] for command in commands)
-    assert "-F" in commands[1] and "after=c1" in commands[1]
+    assert calls == 2
+    assert [pr["number"] for pr in prs] == [1, 2, 3]
 
 
-def test_graphql_overflow_fails_closed_at_three_calls():
+def test_graphql_ceiling_is_the_real_api_limit():
+    assert feed.GRAPHQL_PAGE_SIZE == 100
+    assert feed.MAX_GRAPHQL_CALLS == 10
+    assert feed.GITHUB_SEARCH_RESULT_CEILING == 1000
+
+
+def test_graphql_window_is_frozen_on_the_run_instant_and_sorted():
+    # La fenetre lue est un instantane : elle porte les deux bornes (coupe
+    # basse a 24 h, borne haute a l'instant du flux) et le tri est explicite.
+    # Une PR mise a jour PENDANT la pagination sort de l'instantane au lieu
+    # de remonter entre deux pages et d'echapper a la lecture.
+    page = {"data": {"search": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}}
+
+    class Result:
+        returncode = 0
+        stderr = ""
+        stdout = json.dumps(page)
+
+    commands = []
+
+    def runner(command, **kwargs):
+        commands.append(command)
+        return Result()
+
+    feed.fetch_recent_prs(NOW, runner=runner)
+    requete = commands[0][-1]
+    assert "updated:2026-12-12T18:30:00Z..2026-12-13T18:30:00Z" in requete
+    assert "sort:updated-desc" in requete
+    # Une borne seule (`updated:>=X` suivi de `updated:<=Y`) n'est pas un ET :
+    # mesure du 19/12, l'API rendait 25 574 resultats au lieu de 348.
+    assert requete.count("updated:") == 1
+
+
+def test_graphql_overflow_fails_closed_at_the_api_ceiling():
     page = {"data": {"search": {"pageInfo": {"hasNextPage": True, "endCursor": "next"}, "nodes": []}}}
 
     class Result:
@@ -266,10 +331,11 @@ def test_graphql_overflow_fails_closed_at_three_calls():
     try:
         feed.fetch_recent_prs(NOW, runner=runner)
     except RuntimeError as exc:
-        assert "plafond de 3 appels" in str(exc)
+        assert f"plafond de {feed.MAX_GRAPHQL_CALLS} appels" in str(exc)
+        assert str(feed.GITHUB_SEARCH_RESULT_CEILING) in str(exc)
     else:
         raise AssertionError("la pagination tronquee doit echouer sans publier")
-    assert len(calls) == 3
+    assert len(calls) == feed.MAX_GRAPHQL_CALLS
 
 
 def test_markdown_is_below_sixty_lines_even_with_many_lanes():

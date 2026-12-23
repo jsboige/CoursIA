@@ -54,8 +54,11 @@ FONCTIONS_ENVELOPPE = ("ordonner", "noter", "mettre_a_jour", "couverture", "_pag
 # --- La pureté du module, sur son ARBRE SYNTAXTIQUE ------------------------
 
 MODULES_AUTORISES = {
-    "__future__", "re", "collections", "datetime", "service_effectif", "coordination",
+    "__future__", "re", "collections", "datetime", "service_effectif", "tapis_couverture",
+    "coordination",
 }
+# Les freres purs que le module peut importer par `coordination.X` (repli paquet).
+FRERES_PURS = {"service_effectif", "tapis_couverture"}
 
 APPELS_INTERDITS = {
     "open", "print", "exec", "eval", "compile", "__import__", "input", "sleep",
@@ -85,7 +88,7 @@ def _violations(arbre: ast.Module) -> list[str]:
                 fautes.append("import interdit : " + module)
             if racine == "collections" and module != "collections.abc":
                 fautes.append("import interdit : " + module)
-            if racine == "coordination" and noms - {"service_effectif"}:
+            if racine == "coordination" and noms - FRERES_PURS:
                 fautes.append("import interdit : coordination." + ", ".join(sorted(noms)))
             if racine == "datetime" and noms - {"datetime", "timedelta"}:
                 fautes.append("nom datetime interdit : " + ", ".join(sorted(noms)))

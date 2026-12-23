@@ -1,0 +1,9 @@
+date: '2026-12-17'
+by: myia-po-2023:CoursIA
+python_sha: 67f1483ac333df06a9a3adca6e8ecd43b5158d14
+csharp_sha: ec90e563e230a120e0d002a6a97d043d76cce193
+content_python_sha: 1bfcf037fbcdf4d0c059849b125447f2618a6ab6dee83131fa40396612e09335
+content_csharp_sha: 7b6c9605724f214659d3e666f37c1c26f4be690c86a86621f4ac2e98f455fdcf
+reason: 'renommage canon #31804 : les deux jumeaux pointent vers RAG-04-Tokenisation-From-Scratch-Python
+  (lien uniquement, aucun code ni sortie touche)'
+audit_kind: measured

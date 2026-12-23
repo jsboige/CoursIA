@@ -1,0 +1,13 @@
+date: '2026-12-18'
+by: myia-po-2023:CoursIA-2
+python_sha: aaf3dfe698beae31dfa1745bdb62185f241651e4
+csharp_sha: 2aa60ca5bfa252a2bff7965e97139ece67c468eb
+content_python_sha: b82d9eeb00e3bdd04aadd68bc20b0ba93c535fd47b0f45f1540caea81a921ec5
+content_csharp_sha: 10eb08df5956aa87e15d66257de868b32728e3172356ef2dfc7c8d35cad0df01
+reason: 'Cote C# seul modifie : 2 figures SVG natives ajoutees a GT-09 (timeline du
+  jeu du mille-pattes + double panneau level-k Carse), jumeau Python inchange. Tous
+  les carnets relus : donnees deja calculees cote C# (Builder cellule 9 ; carseTake/carseCoop
+  cellule 15), portage de visualisation pur sans package de tracé. Re-execution .net-csharp
+  14/14 cellules, 0 erreur ; la table Carse rejouee est identique a la sortie committee
+  (graines fixes) ; sortie 33/33 verifiee apres fusion (fingerprint source).'
+audit_kind: manual

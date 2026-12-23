@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 8a5614afc7dca299654173ec591384f7a193fc38
+csharp_sha: 9d53ceb0ebcf23ce7a64b95c4b7bef4dfbb75c5b
+content_python_sha: d8744d13a181175b0239ce45d3d7475c212daff9591cb3654d4a068d0b686cd4
+content_csharp_sha: ec74872f0f17906f83d16df4191eed2935041ab09d23edaf466f7dd52b9a9b5a
+reason: Grande racine et inverse de Ramanujan, lecture du résidu de Legendre et commentaire
+  de convention accordés au C#. Rejeu des 16 cellules Python sur noyau neuf, sorties
+  identiques. C# inchangé.
+audit_kind: manual

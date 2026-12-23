@@ -63,7 +63,7 @@ VARIANT_BLOCK_PATTERNS = {
     # Titres voisins les plus frequents du depot (cf #19297 doc, comptage 14%/1%/18%).
     # On accepte titre strict (sans numérotation) pour eviter les faux positifs.
     "a_retenir": re.compile(
-        r"^#{2,3}\s*(points? cl[ée]s?( à retenir)?|ce qu[il']? faut retenir|"
+        r"^#{2,3}\s*(points? cl[ée]s?( à retenir)?|ce qu(?:[il']|['’]il)? faut retenir|"
         r"r[ée]sum[ée]|takeaways?|summary|conclusion|"
         r"l[ée]sons? à retenir|key points?)\s*$",
         re.IGNORECASE,

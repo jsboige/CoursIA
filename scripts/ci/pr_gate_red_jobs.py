@@ -32,6 +32,10 @@ except ImportError:  # pragma: no cover - repli quand le module est importe en p
 RED = _pur.RED
 parse_failing_tests = _pur.parse_failing_tests
 parse_gate_checks = _pur.parse_gate_checks
+parse_dwell = _pur.parse_dwell
+parse_job_id = _pur.parse_job_id
+parse_run_id = _pur.parse_run_id
+failing_steps = _pur.failing_steps
 
 #: La page de l'API : 100 jobs au plus.
 PER_PAGE = 100
@@ -135,6 +139,120 @@ def read_run_jobs(lectures, run_id: int) -> list[dict]:
         return payload
 
     return read_jobs_paged(fetch_page, run_id)
+
+
+def collect_red_legs(
+    reds: dict,
+    read_job_log,
+    read_job_payload,
+) -> tuple[list[str], list[dict], dict]:
+    """Les jambes rouges d'une PR, lues et decortiquees.
+
+    `reds` : nom de la jambe -> check-run (le fold par nom de l'organe).
+    `read_job_log(job_id)` : le journal du job, en texte.
+    `read_job_payload(job_id)` : la charge utile du job -- elle porte ses
+    `steps[]`, donc le nom du **pas** qui a echoue.
+
+    Rend `(pr_tests, pr_jobs, pr_checks)` :
+
+    * `pr_tests` : les identifiants de tests en echec, lus dans les journaux ;
+    * `pr_jobs` : une ligne par jambe rouge (job, run, tests, checks, DWELL,
+      et les pas rouges de la jambe) ;
+    * `pr_checks` : les checks que le gate nomme, tous jambes confondues.
+
+    Le pas rouge est lu **a part** du journal : un journal pytest ne dit
+    pas dans quel pas l'echec a eu lieu, et la charge utile du job le dit
+    (mesure du 2026-12-18 sur #32802 : le rouge des trois jambes « Scripts
+    Tests (CPU) » etait porte par le pas « Recensement des lectures hors
+    filtre (#31204) », invisible dans le journal).
+    """
+    pr_tests: list[str] = []
+    pr_jobs: list[dict] = []
+    pr_checks: dict[str, list[dict]] = {
+        "failing": [],
+        "timed_out": [],
+        "unconcluded": [],
+    }
+    for name, leg in sorted(reds.items()):
+        job_id = parse_job_id(leg.get("details_url") or "")
+        run_id = parse_run_id(leg.get("details_url") or "")
+        log = ""
+        log_error = ""
+        checks: dict[str, list[dict]] = {
+            "failing": [],
+            "timed_out": [],
+            "unconcluded": [],
+        }
+        steps: list[dict] = []
+        if job_id:
+            try:
+                log = read_job_log(job_id)
+            except RuntimeError as exc:
+                # Une lecture qui echoue ne se lit PAS comme « rien » : la
+                # jambe est muette, pas verte (revue Hermes de #32384,
+                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
+                # releve » sur une PR qui portait deux jambes rouges).
+                log = ""
+                log_error = str(exc)
+            try:
+                steps = failing_steps(read_job_payload(job_id))
+            except RuntimeError as exc:
+                # La charge utile illisible ne vaut pas « pas de pas rouge » :
+                # elle est declaree, et le pas reste inconnu.
+                log_error = (log_error + " ; " if log_error else "") + str(exc)
+        else:
+            log_error = "aucun identifiant de job dans l'URL du check-run"
+        failing = parse_failing_tests(log)
+        checks = parse_gate_checks(log)
+        pr_tests.extend(failing)
+        for key in pr_checks:
+            pr_checks[key].extend(checks[key])
+        dwell = parse_dwell(log)
+        pr_jobs.append(
+            {
+                "name": name,
+                "job_id": job_id,
+                "run_id": run_id,
+                "failing_tests": failing,
+                "gate_checks": checks,
+                "dwell": dwell,
+                "steps": steps,
+                "journal_illisible": bool(log_error),
+                "raison_illisible": log_error,
+                "url": leg.get("details_url") or "",
+            }
+        )
+    return pr_tests, pr_jobs, pr_checks
+
+
+def collect_cancelled_logs(annules: dict, read_job_log) -> list[dict]:
+    """Les jambes **ANNULEES** d'une PR, avec leur journal.
+
+    Une annulation n'est pas un echec de contenu ; ce qui la rend
+    **explicable** est son journal -- le marqueur `STARVED` que le gate
+    ecrit quand il s'annule lui-meme a la famine (mesure du 2026-12-18 sur
+    #32562, run 50274126535).
+
+    Le journal illisible ne vaut pas « annulee sans cause » : la ligne
+    simply dit que le journal n'a pas pu etre lu.
+    """
+    out: list[dict] = []
+    for name, leg in sorted(annules.items()):
+        job_id = parse_job_id(leg.get("details_url") or "")
+        log = ""
+        illisible = False
+        if job_id:
+            try:
+                log = read_job_log(job_id)
+            except RuntimeError:
+                log = ""
+                illisible = True
+        else:
+            illisible = True
+        out.append(
+            {"name": name, "job_id": job_id, "log": log, "journal_illisible": illisible}
+        )
+    return out
 
 
 def run_evidence(

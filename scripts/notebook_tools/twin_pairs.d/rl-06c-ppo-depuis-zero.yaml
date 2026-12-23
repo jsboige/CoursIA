@@ -1,11 +1,12 @@
 - name: "RL-06c PPO Depuis Zero"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "TorchSharp CPU 0.107.0 fournit réseaux, autograd et Adam réels ; CartPole natif est vérifié contre Gymnasium via PythonNetLoader et pythonnet."
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. Le jumeau Python est déplacé et ne change que par des liens de prose (cellules md 33 et 34), il n'est pas ré-exécuté. Le jumeau C# est déplacé ; sa cellule 1 porte `#load ../../Config/PythonNetLoader.cs` et il est ré-exécuté en entier le 2026-12-18 (0 erreur) : les 14 cellules de code ont leurs sorties rafraîchies (noyau .NET 10.0.16 au lieu de 10.0.14, avertissements CS1701 de TorchSharp, moyenne finale PPO 441.3 au lieu de 481.8 sur 400 épisodes, moyennes par graine du clipping, tracés SVG) ; les cellules md 25 et 33 ne reprennent plus ces valeurs et renvoient à la sortie imprimée. Les écarts de la paire listés ci-dessous sont inchangés."
     - "System.Random et NumPy/PyTorch ne donnent pas les mêmes trajectoires ; les courbes sont mesurées indépendamment."
     - "Le bootstrap sur troncature utilise l'observation finale et la récursion GAE s'arrête au reset ; le dernier lot partiel est utilisé."
     - "Les figures SVG sont statiques et les trois exercices restent ouverts."

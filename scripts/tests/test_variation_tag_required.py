@@ -532,3 +532,194 @@ def test_23605_cli_body_file_exempt_exit_zero():
         assert "23605" in verdict["reason"]
     finally:
         fixture.unlink(missing_ok=True)
+
+
+# --- l'exemption, INTERROGEABLE (fonction + CLI) ---------------------------
+#
+# L'advisory job du garde (`Grain tag advisory`, always-on-guards.yml) lit
+# l'extracteur de tag et rien d'autre : il ne pose jamais la question de
+# l'exemption. Mesure du 2026-12-18 : cinq PRs ouvertes `claude/*` dont le
+# body declare `Hors flotte` portaient `variation-tag-missing`, alors que la
+# moitie bloquante les exempte (`--head-ref` -> `required_pass: true`). Les
+# deux moities du meme garde se contredisent sur le meme body.
+#
+# `exemption()` + `--exempt-only` sont le point de lecture UNIQUE de la
+# regle : l'advisory job doit les consommer. Ces temoins pinnent l'API ET
+# l'accord entre les deux moities -- ils echouent sur la revision precedente
+# (ni `exemption()` ni `--exempt-only` n'existaient).
+
+
+def test_exemption_17713_code_pour_session_cloud():
+    """`claude/*` + `Hors flotte` -> code #17713."""
+    exc = vtr.exemption(
+        "Fix mineur.\n\n**Hors flotte** -- session cloud du mainteneur.\n",
+        head_ref="claude/curious-river-1f",
+    )
+    assert exc is not None
+    assert exc["code"] == "#17713"
+    assert "17713" in exc["reason"]
+
+
+def test_exemption_23605_code_pour_tp_relayee():
+    """Body qui declare `TP relayée` -> code #23605, sans head_ref."""
+    exc = vtr.exemption("Rendu de TP relayee par l'enseignant.\n")
+    assert exc is not None
+    assert exc["code"] == "#23605"
+
+
+def test_exemption_none_sur_branche_de_flotte():
+    """Branche de flotte + marqueur body -> AUCUNE exemption.
+
+    Une lane de la flotte ne sort pas du protocole en usurpant le marqueur :
+    seule la conjonction `claude/*` + `Hors flotte` exempte (#17713 point 1).
+    """
+    assert vtr.exemption(
+        "Fix.\n\n**Hors flotte** -- tentative d'exemption par lane flotte.\n",
+        head_ref="fix/17713-fausse-exemption",
+    ) is None
+
+
+def test_exemption_none_sans_marqueur():
+    """`claude/*` sans marqueur body -> aucune exemption (fail-closed)."""
+    assert vtr.exemption(
+        "Fix mineur. Pas de marqueur.\n", head_ref="claude/curious-river-1f"
+    ) is None
+
+
+def test_exemption_none_sur_body_vide():
+    """Body vide -> aucune exemption (l'exemption se lit dans le body)."""
+    assert vtr.exemption("", head_ref="claude/x") is None
+    assert vtr.exemption(None) is None
+
+
+@pytest.mark.parametrize(
+    "body,head_ref",
+    [
+        ("Grain: MED/guard -- lane myia-po-2023:CoursIA-2", None),
+        ("Fix mineur.\n\n**Hors flotte** -- session cloud.\n", "claude/x"),
+        ("Rendu de TP relayee par l'enseignant.\n", None),
+        ("Fix.\n\n**Hors flotte** -- lane flotte.\n", "fix/y"),
+        ("Corps vide", None),
+    ],
+)
+def test_exemption_et_verdict_portent_le_meme_code(body, head_ref):
+    """L'API d'exemption et le verdict de blocage ne peuvent pas diverger.
+
+    Invariant : si une exemption s'applique, le verdict la cite (meme code) ;
+    sinon le verdict ne cite aucun code d'exemption. C'est ce qui garantit
+    que l'advisory job, qui consommera `--exempt-only`, verra exactement ce
+    que voit la moitie bloquante.
+    """
+    exc = vtr.exemption(body, head_ref=head_ref)
+    v = vtr.check(body, head_ref=head_ref)
+    if exc is None:
+        assert "#17713" not in v["reason"]
+        assert "#23605" not in v["reason"]
+    else:
+        assert exc["code"] in v["reason"]
+        assert v["required_pass"] is True
+
+
+def test_cli_exempt_only_repond_exempt_true():
+    """End-to-end : `--exempt-only` sur une PR hors flotte -> exempt true.
+
+    Sortie 0 dans les deux cas : c'est une question, pas une porte.
+    """
+    fixture = Path(__file__).resolve().parent / "_vtr_fixture_exempt.md"
+    fixture.write_text(
+        "Hors flotte -- mission Astra, conversation B.\nLane: astra:CoursIA\n",
+        encoding="utf-8",
+    )
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "scripts/ci/variation_tag_required.py",
+                "--body-file",
+                str(fixture),
+                "--head-ref",
+                "claude/astra-closure-citations-diff",
+                "--exempt-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
+        )
+        assert proc.returncode == 0, f"expected exit 0, got {proc.returncode}; stderr={proc.stderr!r}"
+        payload = json.loads(proc.stdout)
+        assert payload["exempt"] is True
+        assert payload["code"] == "#17713"
+    finally:
+        fixture.unlink(missing_ok=True)
+
+
+def test_cli_exempt_only_repond_exempt_false():
+    """End-to-end : `--exempt-only` sur une PR de flotte sans marqueur.
+
+    Le meme body qui BLOQUE en mode verdict passe ici par la question :
+    `exempt: false`, exit 0. C'est la distinction qui manquait a
+    l'advisory job.
+    """
+    fixture = Path(__file__).resolve().parent / "_vtr_fixture_notexempt.md"
+    fixture.write_text("Grain: MED/guard -- lane myia-po-2023:CoursIA-2\n", encoding="utf-8")
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "scripts/ci/variation_tag_required.py",
+                "--body-file",
+                str(fixture),
+                "--head-ref",
+                "feature/une-serie-de-flotte",
+                "--exempt-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
+        )
+        assert proc.returncode == 0, f"expected exit 0, got {proc.returncode}; stderr={proc.stderr!r}"
+        payload = json.loads(proc.stdout)
+        assert payload["exempt"] is False
+        assert payload["code"] is None
+    finally:
+        fixture.unlink(missing_ok=True)
+
+
+def test_cli_exempt_only_ne_donne_pas_le_verdict_de_blocage():
+    """Le mode question ne degrade pas le mode porte.
+
+    Meme body sans tag : `--exempt-only` sort 0 (question), le mode normal
+    sort 1 (porte). Un appelant qui confusionnerait les deux verrait un
+    garde redegrade en muet -- le test verrouille la separation.
+    """
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "scripts/ci/variation_tag_required.py",
+            "--stdin",
+            "--exempt-only",
+        ],
+        input="Juste du texte, aucun tag.\n",
+        capture_output=True,
+        text=True,
+        check=False,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["exempt"] is False
+
+    proc = subprocess.run(
+        [sys.executable, "scripts/ci/variation_tag_required.py", "--stdin"],
+        input="Juste du texte, aucun tag.\n",
+        capture_output=True,
+        text=True,
+        check=False,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert proc.returncode == 1

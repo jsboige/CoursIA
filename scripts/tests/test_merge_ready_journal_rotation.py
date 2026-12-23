@@ -538,3 +538,46 @@ def test_un_fichier_plain_remplace_son_archive(tmp_path):
     # la ligne du plain est la, celle de son archive (meme donnee) n'y est pas
     assert '{"ts": "2026-12-15T21:31:00Z", "pr": 2}' in lues
     assert not any('"pr": 777' in ligne for ligne in lues)
+
+
+@pytest.mark.parametrize("contenu", [
+    b"pas un gzip",
+    gzip.compress(b"hello\n")[:-4],
+    gzip.compress(b"hello")[:10] + b"\x07" + gzip.compress(b"hello")[11:],
+    b"",
+], ids=["entete", "tronque", "deflate", "zero"])
+@pytest.mark.parametrize("courant", ["", "courant\n"])
+def test_archive_corrompue_lecteurs_et_cli(tmp_path, capsys, contenu, courant):
+    chemin = tmp_path / "journal.jsonl"
+    ancien = tmp_path / "journal-20261214T213000Z.jsonl.gz"
+    archive = tmp_path / "journal-20261215T213000Z.jsonl.gz"
+    ancien.write_bytes(gzip.compress(b"ancien\n"))
+    archive.write_bytes(contenu)
+    chemin.write_text(courant, encoding="utf-8")
+
+    with pytest.raises(OSError) as erreur:
+        timing.read_journal(chemin)
+    assert str(archive) in str(erreur.value)
+    assert erreur.value.__cause__ is not None
+
+    etat = journal.decrire(chemin)
+    assert [piece["illisible"] for piece in etat["pieces"]] == [False, True, False]
+    assert journal.journal_tail(chemin, limit=3) == ["ancien"] + courant.splitlines()
+    diagnostic = capsys.readouterr().err
+    assert str(archive) in diagnostic and "partielle" in diagnostic
+
+    assert timing.main(["--journal", str(chemin)]) == 2
+    sortie = capsys.readouterr()
+    assert str(archive) in sortie.err and "lecture impossible" in sortie.err
+
+
+def test_archive_gzip_vide_valide_et_queue_suffisante(tmp_path, capsys):
+    chemin = tmp_path / "journal.jsonl"
+    archive = tmp_path / "journal-20261215T213000Z.jsonl.gz"
+    archive.write_bytes(gzip.compress(b""))
+    chemin.write_text("courant\n", encoding="utf-8")
+    assert list(journal.iter_journal_lines(chemin)) == ["courant\n"]
+    assert not journal.decrire(chemin)["pieces"][0]["illisible"]
+    archive.write_bytes(b"invalide")
+    assert journal.journal_tail(chemin, limit=1) == ["courant"]
+    assert capsys.readouterr().err == ""

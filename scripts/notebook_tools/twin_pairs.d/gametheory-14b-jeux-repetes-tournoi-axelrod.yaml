@@ -7,3 +7,4 @@
   bridge_verdict_reason: "Le moteur de tournoi et les huit stratégies sont l'objet pédagogique ; Python utilise NumPy pour ses tirages et C# la BCL. Les mêmes expériences et budgets sont exécutés."
   known_differences:
     - "Les générateurs pseudo-aléatoires diffèrent ; les scores et classements issus des mêmes graines peuvent différer."
+    - "Le jumeau C# porte deux sections `### Lecture` (commentaires de la sortie du tournoi) que le jumeau Python ne porte pas : cote Python, le commentaire est de la prose sans titre de section. Ecart de structure declare (releve de la revue Hermes du 2026-12-17 sur CoursIA#32555)."

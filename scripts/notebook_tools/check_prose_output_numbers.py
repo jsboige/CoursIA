@@ -104,7 +104,7 @@ def _git(args: list[str], cwd: Path) -> str:
     import subprocess
 
     proc = subprocess.run(
-        ["git", "-C", str(cwd), *args], capture_output=True, text=True,
+        ["git", "-c", "core.quotePath=false", "-C", str(cwd), *args], capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:

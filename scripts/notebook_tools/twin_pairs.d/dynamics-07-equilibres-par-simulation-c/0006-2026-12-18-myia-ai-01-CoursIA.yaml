@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:CoursIA
+python_sha: afc3b08e2c38bcc101f2b40cf60ccd6bc7c45b50
+csharp_sha: a481c0665080b4e077c45f9784cf715094bd6f69
+content_python_sha: 091af716a3ed0f52b5799535de11f1fb9b0623b5bc5ec2f7bcb6728453492f1f
+content_csharp_sha: b8f973c71d98799a19e39f8de74d32e6c130ff90fb2319beaf5d2f43eb0fc12e
+rust_sha: bdbfe451ff553a2e8f06c377a8eb534725885a99
+content_rust_sha: f425f5e9aa97ae3e07bb768fc7f958d922bbd9b241f7995e532c99ba3a782a9d
+reason: 'Reconciliation post-squash : le squash de la PR #32711 a combine sa prose
+  avec le lien de navigation Version Rust ajoute par la PR #32698 (cellule 0). Diff
+  blob atteste -> blob de main = cette seule ligne de navigation ; code, sorties et
+  parite semantique Python/C# inchanges. Cote Rust : empreinte du blob livre par la
+  PR #32698, relevee par l''organe, sans audit de parite firsthand dans cette PR.'
+audit_kind: measured

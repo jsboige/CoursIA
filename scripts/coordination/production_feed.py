@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Flux de production par lane, sans modele ni appels hors sources mesurees.
 
-La recherche GitHub est bornee a trois appels GraphQL par execution. Les lanes
+La recherche GitHub est bornee au plafond reel de l'API search (1000 resultats,
+soit 10 pages de 100) ; au-dela, la pagination est une vraie troncature et le
+flux n'est pas publie. Les lanes
 sont attribuees avec les fonctions canoniques de ``seat_production``. Le flux
 hub est lu depuis ``hub-traffic-latest.json``; son absence ou sa peremption
 reste ``INCONNU`` et n'est jamais assimilee a zero.
@@ -55,7 +57,16 @@ HUB_ACTIVITY_THRESHOLD = 0
 # Le basculement du hub du 13/12 a coupe neuf reponses; la fenetre n'est pas
 # assimilable a un silence ordinaire lorsqu'elle est encore dans les 24 h.
 HUB_CUTOVERS = (datetime(2026, 12, 13, 18, 4, tzinfo=timezone.utc),)
-MAX_GRAPHQL_CALLS = 3
+#: Plafond reel de l'API search GitHub : 1000 resultats au plus. La page de
+#: 100 impose 10 appels au maximum. Le plafond de 3 appels anterieur coupait
+#: la lecture a 300 PRs : au-dela de 300 PRs mises a jour en 24 h (mesure :
+#: 332 au 19/12), l'organe sortait en « flux non publie » et la production
+#: devenait aveugle. Au-dela du plafond reel, la troncature est vraie : le
+#: flux n'est pas publie (fail-closed inchange).
+GRAPHQL_PAGE_SIZE = 100
+MAX_GRAPHQL_CALLS = 10
+#: Plafond de resultats que l'API search peut rendre au total.
+GITHUB_SEARCH_RESULT_CEILING = GRAPHQL_PAGE_SIZE * MAX_GRAPHQL_CALLS
 #: 48 lignes de lanes : la page garde une ligne pour le trafic hub non
 #: attribue et reste sous soixante lignes.
 MAX_MARKDOWN_LANES = 48
@@ -68,18 +79,18 @@ UNATTRIBUTED_PARTS = frozenset({"(none)", "(unknown)", "unknown", "none", ""})
 #: `CREATE_NO_WINDOW` la supprime. Valeur neutre hors Windows (0).
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
-PR_SEARCH_QUERY = """
-query($q: String!, $after: String) {
-  search(query: $q, type: ISSUE, first: 100, after: $after) {
-    pageInfo { hasNextPage endCursor }
-    nodes {
-      ... on PullRequest {
+PR_SEARCH_QUERY = f"""
+query($q: String!, $after: String) {{
+  search(query: $q, type: ISSUE, first: {GRAPHQL_PAGE_SIZE}, after: $after) {{
+    pageInfo {{ hasNextPage endCursor }}
+    nodes {{
+      ... on PullRequest {{
         number body state createdAt mergedAt headRefName
-        author { login }
-      }
-    }
-  }
-}
+        author {{ login }}
+      }}
+    }}
+  }}
+}}
 """
 
 
@@ -92,12 +103,26 @@ def parse_utc(value: str) -> datetime:
 
 
 def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[str, Any]], int]:
-    """Lit les PRs mises a jour en 24 h, avec un plafond strict de 3 requetes."""
+    """Lit les PRs mises a jour en 24 h, bornees au plafond reel de l'API.
+
+    La pagination suit les pages de l'API search jusqu'a son plafond
+    (``MAX_GRAPHQL_CALLS`` appels, ``GITHUB_SEARCH_RESULT_CEILING`` resultats).
+    Au-dela, la troncature est vraie : l'appel leve, le flux n'est pas publie.
+
+    La fenetre lue est un **instantane** : elle est figee sur `now`
+    (`updated:cutoff..borne`) et le tri est explicite (`sort:updated-desc`,
+    les plus recentes d'abord). Une PR mise a jour pendant la pagination sort
+    donc de l'instantane au lieu de remonter entre deux pages et d'echapper a
+    la lecture ; le flux du cycle suivant la prendra. La deduplication par
+    numero reste en filet.
+    """
     cutoff = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    search = f"repo:{REPO} is:pr updated:>={cutoff}"
+    borne = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    search = f"repo:{REPO} is:pr updated:{cutoff}..{borne} sort:updated-desc"
     after: str | None = None
     calls = 0
     prs: list[dict[str, Any]] = []
+    vus: set[int] = set()
     while calls < MAX_GRAPHQL_CALLS:
         command = ["gh", "api", "graphql", "-f", f"query={PR_SEARCH_QUERY}", "-f", f"q={search}"]
         if after:
@@ -122,7 +147,19 @@ def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[st
         nodes = connection.get("nodes")
         if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
             raise RuntimeError("reponse GraphQL nodes invalide")
-        prs.extend(nodes)
+        # L'API search classe par pertinence : le classement bouge entre deux
+        # pages, une PR peut donc revenir sur la page suivante. Sans
+        # deduplication, elle serait comptee deux fois dans les fenetres de
+        # production. La deduplication porte sur le numero de PR.
+        for node in nodes:
+            number = node.get("number")
+            if number is None:
+                prs.append(node)
+                continue
+            if number in vus:
+                continue
+            vus.add(number)
+            prs.append(node)
         page = connection.get("pageInfo") or {}
         if not isinstance(page, dict):
             raise RuntimeError("reponse GraphQL pageInfo invalide")
@@ -131,7 +168,9 @@ def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[st
         after = page.get("endCursor")
         if not after:
             raise RuntimeError("pagination GraphQL incomplete : endCursor absent")
-    raise RuntimeError(f"resultats GitHub depassent le plafond de {MAX_GRAPHQL_CALLS} appels; flux non publie")
+    raise RuntimeError(
+        f"resultats GitHub depassent le plafond de {MAX_GRAPHQL_CALLS} appels "
+        f"({GITHUB_SEARCH_RESULT_CEILING} resultats) ; flux non publie")
 
 
 def _window_counts(prs: list[dict[str, Any]], now: datetime) -> dict[str, dict[str, int]]:

@@ -112,13 +112,55 @@ def test_parse_rows_ignores_blank_and_truncated_lines():
 
 
 # --------------------------------------------------------------------------
+# 9 -- les deux cotes du filtre sont compares dans la MEME convention
+# --------------------------------------------------------------------------
+
+def test_le_ciment_octal_de_git_est_lu_par_octets_utf8():
+    """`git` cite en echappant les OCTETS UTF-8 du chemin.
+
+    `\\303\\251` sont les deux octets de `e` accentue : les lire comme des
+    caracteres Latin-1 rendrait un chemin qui n'existe sur aucun disque.
+    """
+    assert fpin._decite(r'"Cr\303\251ateur.ipynb"') == "Créateur.ipynb"
+    assert fpin._decite(r'"a\tb.ipynb"') == "a\tb.ipynb"
+    assert fpin._decite(r'"a\"b.ipynb"') == 'a"b.ipynb'
+    assert fpin._decite("S/Créateur.ipynb") == "S/Créateur.ipynb"
+
+
+def test_les_deux_cotes_du_filtre_se_rapprochent_quelle_que_soit_la_convention():
+    """Le chemin cite et le chemin brut designent le MEME carnet.
+
+    Le cote git et le cote recu n'emportent pas forcement la meme convention :
+    le flag `core.quotePath=false` (#30957) les met desaccord. Les comparer
+    sans les remettre dans la meme convention retirait tout du gate.
+    """
+    cite = r'"S/Cr\303\251ateur.ipynb"'
+    brut = "S/Créateur.ipynb"
+    owned = {fpin._head_path(("A", cite, cite))}
+    assert owned == {brut}
+    for recu in (cite, brut):
+        rows = [("A", recu, recu)]
+        kept, dropped = fpin.filter_rows(rows, owned)
+        assert kept == rows, (recu, dropped)
+        assert dropped == []
+
+
+def test_le_filtre_rend_la_ligne_recue_octet_pour_octet():
+    """La transparence tient : la ligne rendue porte les octets recus."""
+    cite = r'"S/Cr\303\251ateur.ipynb"'
+    rows = [("A", cite, cite)]
+    assert fpin.render_rows(fpin.filter_rows(rows, {"S/Créateur.ipynb"})[0]) \
+        == f"A\t{cite}"
+
+
+# --------------------------------------------------------------------------
 # 3 & 7 -- bout en bout : mecanisme #21650 reproduit dans un vrai depot git
 # --------------------------------------------------------------------------
 
 def _git(repo: Path, *args: str) -> str:
     proc = subprocess.run(
         [
-            "git",
+            "git", "-c", "core.quotePath=false",
             "-c", "user.email=ci@example.invalid",
             "-c", "user.name=CI",
             "-c", "commit.gpgsign=false",

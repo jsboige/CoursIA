@@ -123,7 +123,7 @@ Cette page Quarto rend les **notebooks Python natifs** (et leurs `_output.ipynb`
 
 Une fois la série GameTheory maîtrisée, les parcours conseillés sont :
 
-1. **Vers l'apprentissage par renforcement** : [RL](../RL/README.md) — multi-agent RL, équilibres appris, CFR approfondi
+1. **Vers l'apprentissage par renforcement** : [RL](../ML/ApprentissageParRenforcement/README.md) — multi-agent RL, équilibres appris, CFR approfondi
 2. **Vers le choix social et la décision collective** : sous-série [SocialChoice](SocialChoice/README.md) — Arrow, Sen, Condorcet
 3. **Vers la formalisation** : [SymbolicAI/Lean](../SymbolicAI/Lean/README.md) — preuves formelles en Lean 4
 4. **Vers l'optimisation et la planification** : [SymbolicAI/Planners](../SymbolicAI/Planners/README.md) — planificateurs, OR-tools

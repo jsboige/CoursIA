@@ -23,16 +23,20 @@
 # Verdict bytecode (Step 6): expected {52: N} only per shade.
 #
 # NOTE: clear the IKVM MSBuild cache before rebuilding the csproj after any
-# jar change:  rm -rf "$TMP/ikvm/cache/1/"
+# jar change:  rm -rf "$TMP/ikvm/cache/1/"  (Linux et macOS : "${TMPDIR:-/tmp}/ikvm/cache/1/")
 # (the cache is keyed on the jar hash and silently serves stale DLLs).
 
 set -e
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
+# shellcheck source=outils_systeme.sh
+source "$SCRIPT_DIR/outils_systeme.sh"
 JAVA_HOME=$(coursia_resolve_java_home) || exit 1
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
+PYTHON=$(coursia_resolve_python) || exit 1
+CPSEP=$(coursia_classpath_separator "$JAVA_HOME")
 
 cd "$SCRIPT_DIR"
 WORK=$(pwd)
@@ -81,16 +85,16 @@ fi
 # commons-1.21 sources: NOT on Maven Central (binary only) -- pull from GitHub tag
 if [ ! -f "sources-jar/commons-1.21-sources.jar" ]; then
   TARBALL="/tmp/tweety-1.21-commons.tar.gz"
-  TMPDIR=$(mktemp -d)
+  EXTRACTION=$(mktemp -d)
   if [ ! -f "$TARBALL" ]; then
     curl -sL "https://github.com/TweetyProjectTeam/TweetyProject/archive/refs/tags/v1.21.tar.gz" -o "$TARBALL"
   fi
-  cd "$TMPDIR"
+  cd "$EXTRACTION"
   tar -xzf "$TARBALL" "TweetyProject-1.21/org-tweetyproject-commons/src/main/java/"
   cd "TweetyProject-1.21/org-tweetyproject-commons/src/main/java"
   jar cf "$WORK/sources-jar/commons-1.21-sources.jar" .
   cd "$WORK"
-  rm -rf "$TMPDIR"
+  rm -rf "$EXTRACTION"
   echo "  got: commons-1.21-sources.jar (from GitHub v1.21.tar.gz)"
 fi
 
@@ -126,7 +130,7 @@ echo "=== Step 3.5: patch commons-1.21 sources for javac --release 8 ==="
 #   s.isBlank()                  -> s.trim().isEmpty()
 #   s.strip()                    -> s.trim()
 PATCHED="sources-extracted/commons-1.21/org/tweetyproject/commons/Parser.java"
-python - "$PATCHED" <<'PYEOF'
+"$PYTHON" - "$PATCHED" <<'PYEOF'
 import sys, pathlib
 p = pathlib.Path(sys.argv[1])
 src = p.read_text(encoding='utf-8')
@@ -143,7 +147,7 @@ else:
     print('  Parser.java already patched')
 PYEOF
 PATCHED2="sources-extracted/commons-1.21/org/tweetyproject/commons/util/ExamplesHTMLGenerator.java"
-python - "$PATCHED2" <<'PYEOF'
+"$PYTHON" - "$PATCHED2" <<'PYEOF'
 import sys, pathlib
 p = pathlib.Path(sys.argv[1])
 src = p.read_text(encoding='utf-8')
@@ -184,11 +188,11 @@ for entry in "${COMPILE_ORDER[@]}"; do
   # repo) + previously compiled module classes.
   CP=""
   for j in jama-1.0.3 slf4j-api-1.7.36 commons-math-2.2 commons-math3-3.6.1 ojalgo-45.1.1 org.sat4j.core-2.3.1 commons-1.21 jspf-core-1.0.2; do
-    CP="$CP;jars/$j.jar"
+    CP="$CP${CPSEP}jars/$j.jar"
   done
   for prev in "${COMPILE_ORDER[@]}"; do
     if [ "$prev" = "$entry" ]; then break; fi
-    CP="$CP;classes/${prev%%:*}-${prev##*:}"
+    CP="$CP${CPSEP}classes/${prev%%:*}-${prev##*:}"
   done
   if ! javac --release 8 -cp "$CP" -d "classes/$m-$v" $files 2>"compile-$m-$v.log"; then
     echo "  COMPILE FAILED for $m-$v -- see compile-$m-$v.log"
@@ -232,8 +236,8 @@ ls -la "$LIBS_DIR/org.tweetyproject.tweety-preferences-java8-shade.jar"
 
 echo ""
 echo "=== Step 7: bytecode audit (must be major 52 only) ==="
-WIN_OUT_JAR="$(cygpath -w "$OUT_JAR")"
-python -c "
+WIN_OUT_JAR="$(coursia_native_path "$OUT_JAR")"
+"$PYTHON" -c "
 import zipfile
 from collections import Counter
 with zipfile.ZipFile(r'$WIN_OUT_JAR') as z:

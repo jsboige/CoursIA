@@ -418,6 +418,17 @@ _REFUSALS: dict[str, tuple[str, Callable]] = {
             f"(`{nit_author}`), ni un compte de levée nommé (coordinateur, "
             "adjoint, persona) : une tierce partie documente, elle ne lève "
             "pas (#11145)")),
+    # #32549 (19/12) -- le compte EST un compte de levée nommé : ce qui
+    # manque, c'est la FORME. Le message ne doit pas laisser croire que le
+    # coordinateur n'a aucune autorité : il en a une, elle s'écrit.
+    "AUTEUR-TIERS-FORME": (
+        "AUTEUR",
+        lambda lift_author, nit_author: (
+            f"`{lift_author}` EST un compte de levée nommé (coordinateur) : "
+            f"la levée de la réserve `{nit_author}` exige la FORME "
+            "`[OVERRIDE] lane <machine:workspace>` en tête de ligne, suivie "
+            "de la phrase qui nomme l'auteur de la réserve (CLAUDE.md §B.0) "
+            "— une phrase seule, sans cette tête, ne lève rien")),
     "OVERRIDE-ADJOINT-TETE": (
         "OVERRIDE",
         lambda: (

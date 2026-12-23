@@ -369,6 +369,10 @@ def sandbox(tmp_path_factory) -> _Sandbox:
     real_tools = _repo_root() / "scripts" / "notebook_tools"
     for name in _TOOLCHAIN:
         (tools / name).write_bytes((real_tools / name).read_bytes())
+    # `inventory_names_strict.py` lit la liste des langues dans ce module.
+    perimetre = Path("scripts") / "translation" / "check_perimeter.py"
+    (build / perimetre).parent.mkdir()
+    (build / perimetre).write_bytes((_repo_root() / perimetre).read_bytes())
     # Un registre d'exemptions VIDE : la mesure du bac a sable ne depend pas du
     # registre reel (un glob large pourrait exempter un carnet du scenario).
     (tools / "naming_canon_exceptions.json").write_text('{"exceptions": []}\n', encoding="utf-8")
@@ -636,3 +640,58 @@ def test_les_temoins_de_bout_en_bout_declarent_la_borne_et_son_budget() -> None:
             % fonction.__name__
         )
     assert "borne" in inspect.signature(_play_pr).parameters
+
+
+# --- temoin de la sonde O(1) (#32709) ------------------------------------------
+
+
+def test_la_sonde_du_commit_interroge_un_seul_objet(monkeypatch) -> None:
+    """La sonde ne doit PLUS enumerer le magasin d'objets.
+
+    L'enumeration `git cat-file --batch-all-objects --batch-check` est
+    O(store) : elle a lu 255 849 objets en 120,7 s sans finir sur le clone
+    de la CI, et 1 151 objets en 30,8 s sur ce clone -- de quoi faire
+    franchir la borne de 90 s du temoin de bout en bout, et faire rougir
+    des PR dont le diff ne touche pas ce fichier (#32709). La sonde O(1)
+    `git cat-file -e <sha>` repond en 2,8 s quand l'objet est present et
+    en 0,040 s quand il est absent.
+
+    Le temoin observe la COMMANDE REELLEMENT lancee, dans les DEUX voies
+    (directe et bornee) : une lecture de la forme du code ne prouverait
+    rien -- un garde qui ne reconnait que les helpers nommes `git` ne voit
+    pas un wrapper renomme.
+    """
+    appels: list[list[str]] = []
+
+    def _run_present(argv, **kwargs):
+        appels.append(list(argv))
+        return subprocess.CompletedProcess(list(argv), 0, "", "")
+
+    def _run_absent(argv, **kwargs):
+        appels.append(list(argv))
+        return subprocess.CompletedProcess(
+            list(argv), 128, "", "fatal: Not a valid object name"
+        )
+
+    sha = "a" * 40
+    monkeypatch.setattr(subprocess, "run", _run_present)
+    assert _has_commit(Path("."), sha) is True
+    assert appels == [["git", "cat-file", "-e", sha]], appels
+    assert "--batch-all-objects" not in appels[0]
+
+    monkeypatch.setattr(subprocess, "run", _run_absent)
+    assert _has_commit(Path("."), "b" * 40) is False
+
+    class _BorneFactice:
+        """Saisit la commande lancee, sans lancer de sous-processus."""
+
+        argv: list[str] = []
+
+        def lancer(self, argv, **kwargs):
+            self.argv = list(argv)
+            return subprocess.CompletedProcess(list(argv), 0, "", "")
+
+    borne = _BorneFactice()
+    assert _has_commit(Path("."), sha, borne=borne) is True
+    assert borne.argv == ["git", "cat-file", "-e", sha], borne.argv
+    assert "--batch-all-objects" not in borne.argv
