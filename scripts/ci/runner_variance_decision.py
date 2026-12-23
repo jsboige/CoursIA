@@ -47,8 +47,10 @@ file qui debordait ces deux jours-la (arbitrage du coordinateur sur #33777,
 
 La cle exclue n'entre ni au NUMERATEUR (elle n'est jamais comptee comme
 instance lente) ni au POOL (elle ne tire pas la mediane dont on compare) :
-une exclusion qui laisserait la cle dans le pool déplacerait la mediane de
-toutes les autres cles. L'exclusion vaut aussi pour les entrees DEJA
+le pool est etabli PAR CLE DE JOB, si bien qu'une cle laissee au pool
+formerait le sien -- sa mediane, ses instances lentes, et le signal que la
+garde ne doit pas produire, alors qu'il mesure une attente de file et non
+une vitesse de calcul. L'exclusion vaut aussi pour les entrees DEJA
 ecrites dans le log glissant : sans cela la garde continuerait de signaler
 `PR gate` pendant toute la fenetre de 24 h qui suit le deploiement.
 
