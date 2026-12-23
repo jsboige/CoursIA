@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 4d05ccaa97d9fe45746c4fe195a8e265f0e3c323
+csharp_sha: d139af40c7d9e3ea4f13e26d565c3e840708b52d
+content_python_sha: 50f6c6f3da7888652b0e10efd759f7ecceaebcda48eb643c55acfbf163826a28
+content_csharp_sha: ef677c65a34daf927626b24f7776377935f789ead9f3daf9a7eb993ba159887c
+reason: 'Meme paragraphe corrige des deux cotes : le code calcule une correlation,
+  qui ne coincide avec la convolution que pour les noyaux de lissage. Aucune cellule
+  de code ni sortie ne change, la parite tient.'
+audit_kind: manual
