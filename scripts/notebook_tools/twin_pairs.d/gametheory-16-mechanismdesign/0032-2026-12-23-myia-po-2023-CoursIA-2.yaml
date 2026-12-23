@@ -1,0 +1,20 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 89e8290a5eea2346191628c5dcfaf52933839b53
+csharp_sha: eab46034c402443d9a933a32798c755259a97936
+content_python_sha: 85c5d9e24978719f4ae417fdac1a2ab38791c0e70ea003cef2989d1276093887
+content_csharp_sha: 0bbc0111583ac9227d93c0ac243772f675f99be9e7cae4763a7824c2a916e54d
+rust_sha: 5d9d9fcb6bcea14c36d91bf8744bf1b8daed6ab0
+content_rust_sha: e86722a8f354c8f552b682c816f6d19094e7243161175d955fb486bc4018970f
+reason: '2026-12-23 (#33473) : figure matplotlib committée à la première présentation
+  de la notion « mécanismes direct et indirect » (§2.1, cellule markdown 5 côté Python)
+  ; 3 cellules insérées côté Python aux rangs bruts 6, 7 et 8 (annonce markdown, cellule
+  de code de la figure, lecture markdown) — 54 cellules dont 16 de code avant, 58
+  dont 17 après, les 17 cellules de code réexécutées (C.2) avec sorties préexistantes
+  inchangées (PNG pixel-identique, 0/582 610). Jumeaux C# (25 cellules, 9 code) et
+  Rust (54 cellules, 16 code) inchangés : la figure n''existe que côté Python, asymétrie
+  déclarée. Conséquence d''indexation : rangs bruts Python +3 au-delà du rang 5 (le
+  rang vaut désormais « numérotation + 4 »), côté Rust inchangé — registre rust_conformance.d/gametheory-16-mechanismdesign.yaml
+  ré-indexé (21 mesures, 21 conformes, 0 divergence). Rebaseline = attestation du
+  blob post-edition, pas une réparation de parité.'
+audit_kind: manual
