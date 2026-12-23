@@ -447,7 +447,7 @@ MANUAL_REMINDERS = [
     ("inbox", 'roosync_messages(action:"inbox", status:"unread")'),
     ("dashboards", 'roosync_dashboard(action:"list") PUIS read section:"all" sur chaque cle pertinente — ENUMERER, jamais une liste apprise'),
     ("memoires", "MEMORY.md + coordinator-handover.md : remplacer ce qui est consomme"),
-    ("ledgers", "scripts/coordination/debt_ledger.py — etat des ledgers partages"),
+    ("ledgers", "scripts/coordination/ledger/debt_ledger.py — etat des ledgers partages"),
 ]
 
 
