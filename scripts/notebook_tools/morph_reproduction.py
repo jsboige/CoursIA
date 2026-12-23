@@ -172,6 +172,20 @@ def execute(
     return record
 
 
+def verification_summary(stdout: str) -> dict[str, object]:
+    """Exposer le statut de vérification sans publier le rapport complet."""
+    try:
+        payload = json.loads(stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("verify n'a produit aucun rapport JSON lisible") from exc
+    if not isinstance(payload, dict):
+        raise RuntimeError("verify n'a pas produit un objet JSON")
+    return {
+        "status": payload.get("status"),
+        "trust_stages": payload.get("trust_stages"),
+    }
+
+
 def cmd_prepare(repo: pathlib.Path, report: dict) -> None:
     """Construit les modules Lean du dépôt épinglé."""
     build = run(["lake", "build", "Morphed"], repo, 1200)
@@ -235,6 +249,9 @@ def cmd_run(repo: pathlib.Path, report: dict) -> None:
     )
     if report["verify"]["returncode"]:
         raise RuntimeError("verify a échoué")
+    report["verify"]["summary"] = verification_summary(
+        report["verify"]["stdout_full"]
+    )
 
     report["decompile"] = execute(
         "decompile",

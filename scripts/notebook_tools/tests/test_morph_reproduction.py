@@ -39,6 +39,7 @@ from morph_reproduction import (  # noqa: E402
     _portable_value,
     execute,
     prepare,
+    verification_summary,
 )
 
 
@@ -205,6 +206,19 @@ def test_execute_conserve_le_stdout_complet(tmp_path, monkeypatch):
     # `stdout_full`, le rapport serait illisible.
     assert len(record["stdout_tail"]) < len(long_json)
     assert json.loads(record["stdout_full"])["trust"]["highest_status"] == "PROVED"
+
+
+def test_verification_summary_expose_statut_et_stades():
+    payload = {
+        "status": "PROVED",
+        "trust_stages": {"KERNEL_VERIFIED": True},
+        "sensitive_detail": "not exposed",
+    }
+
+    assert verification_summary(json.dumps(payload)) == {
+        "status": "PROVED",
+        "trust_stages": {"KERNEL_VERIFIED": True},
+    }
 
 
 def test_execute_ecrit_les_artefacts(tmp_path, monkeypatch):
