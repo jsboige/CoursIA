@@ -1,10 +1,11 @@
 date: '2026-12-23'
 by: myia-ai-01:CoursIA
-python_sha: 4d05ccaa97d9fe45746c4fe195a8e265f0e3c323
-csharp_sha: d139af40c7d9e3ea4f13e26d565c3e840708b52d
-content_python_sha: 50f6c6f3da7888652b0e10efd759f7ecceaebcda48eb643c55acfbf163826a28
-content_csharp_sha: ef677c65a34daf927626b24f7776377935f789ead9f3daf9a7eb993ba159887c
-reason: 'Meme paragraphe corrige des deux cotes : le code calcule une correlation,
-  qui ne coincide avec la convolution que pour les noyaux de lissage. Aucune cellule
-  de code ni sortie ne change, la parite tient.'
+python_sha: 3566fb224d7317b5e316b525ef45d51db9b22899
+csharp_sha: 7fd3bb9c3b4eaba1e2acbc6238719fd4b30708e4
+content_python_sha: ab830d87bb52564a2c20fd6fa7ec0d5351e2967fa0a63117137e4117a80b17c4
+content_csharp_sha: ba4fe8379d2774057f5283dd6b19824d466a4bc4b851df5d44fcb45698372739
+reason: 'Lecture croisee des deux carnets : cellule 3 des deux cotes alignee sur la
+  formule de correlation x[r+i, c+j] calculee par les cellules 4, convolution stricte
+  citee a part et coïncidence pour un noyau symetrique par demi-tour. Le Python precise
+  que convoluer2d porte le nom d''usage. Aucune cellule de code ni sortie modifiee.'
 audit_kind: manual
