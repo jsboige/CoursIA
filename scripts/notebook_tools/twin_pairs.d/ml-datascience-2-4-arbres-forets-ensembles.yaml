@@ -1,4 +1,4 @@
-- name: ML DataScience 2.4 Arbres, forets et ensembles
+- name: ML DataScience 2.4 Arbres, forets, ensembles
   family: ML/DataScienceWithAgents/02-ML-Cours
   python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb
   rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb
