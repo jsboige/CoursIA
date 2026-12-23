@@ -15,7 +15,7 @@ Cette série pédagogique vous guidera à travers la transition entre le prompt 
 
 **Fil rouge** : le NotebookMaker, un système à 3 agents (Admin, Coder, Reviewer) qui génère automatiquement des notebooks pédagogiques. Ce démonstrateur incarne l'essence même de Semantic Kernel : orchestrer des agents spécialisés pour résoudre des problèmes complexes.
 
-> **Migration en cours.** Microsoft Agent Framework est le successeur de Semantic Kernel (garantie de maintenance de SK jusqu'à début avril 2027). La migration est progressive, pilotée par [#34061](https://github.com/jsboige/CoursIA/issues/34061) : le premier carnet migré est **[SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb)**, qui passe de `ChatCompletionAgent` / `AgentGroupChat` à `Agent` / `GroupChatBuilder`. Les autres carnets de la série restent sur Semantic Kernel, qui reste un moteur supporté à part entière.
+> **Migration en cours.** Microsoft Agent Framework est le successeur de Semantic Kernel (garantie de maintenance de SK jusqu'à début avril 2027). La migration est progressive, pilotée par [#34061](https://github.com/jsboige/CoursIA/issues/34061) : les premiers carnets migrés sont **[SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb)**, qui passe de `ChatCompletionAgent` / `AgentGroupChat` à `Agent` / `GroupChatBuilder`, et **[SemanticKernel-08-MCP-Python](SemanticKernel-08-MCP-Python.ipynb)**, qui passe du plugin MCP de SK à `MCPStdioTool` de Microsoft Agent Framework (serveur MCP local en sous-processus `stdio`, exchange réel `initialize` / `tools/list` / `tools/call`). Les autres carnets de la série restent sur Semantic Kernel, qui reste un moteur supporté à part entière.
 
 ## Comment lire ce README
 
@@ -39,7 +39,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | 05 | [SK-5-VectorStores](SemanticKernel-05-VectorStores-Python.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
 | 06 | [SK-6-ProcessFramework](SemanticKernel-06-ProcessFramework-Python.ipynb) | Workflows, Orchestration, State | 40 min | — |
 | 07 | [SK-7-MultiModal](SemanticKernel-07-MultiModal-Python.ipynb) | DALL-E, Whisper, GPT-5.6 Vision | 45 min | — |
-| 08 | [SK-8-MCP](SemanticKernel-08-MCP-Python.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) |
+| 08 | [SK-8-MCP](SemanticKernel-08-MCP-Python.ipynb) | **Carnet migré sur Microsoft Agent Framework** : Model Context Protocol, Interopérabilité — `MCPStdioTool` sur un serveur MCP local (`stdio`) | 50 min | [08a](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) |
 | 09 | [SK-9-Building-CLR](SemanticKernel-09-Building-CLR-Python.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
 | 10 | [SK-10-NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) · [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) |
 | 11 | [SK-11-A2A](SemanticKernel-11-A2A-Python.ipynb) | Le protocole Agent2Agent à côté de MCP : AgentCard, serveur FastAPI local, cycle de vie des tâches, échange client réel | 40 min | — |
@@ -49,7 +49,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | Sujet | Python | C# | Particularités |
 |---|---|---|---|
 | Fondations : Kernel, Services, Plugins, Chat | [SK-1](SemanticKernel-01-Intro-Python.ipynb) | [SK-1 C#](SemanticKernel-01-Intro-CSharp.ipynb) | C# : le Kernel se construit via un builder immuable (`Kernel.CreateBuilder()`), le plugin se charge par `ImportPluginFromPromptDirectory`, et les fonctions sémantiques inline par `CreateFunctionFromPrompt` (variables inférées du template, pas d'`InputVariable` à déclarer). Le `.env` est lu par un parseur key=value local — aucune valeur de clé n'est affichée. |
-| MCP et Semantic Kernel | [SK-8](SemanticKernel-08-MCP-Python.ipynb) | [SK-8 C#](SemanticKernel-08-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
+| MCP et Semantic Kernel | [SK-8](SemanticKernel-08-MCP-Python.ipynb) | [SK-8 C#](SemanticKernel-08-MCP-CSharp.ipynb) | Python : **carnet migré sur Microsoft Agent Framework** (`MCPStdioTool`, SDK `mcp` 2.2.0, env conda `coursia-maf`). C# : SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
 
 ## Approfondissements
 

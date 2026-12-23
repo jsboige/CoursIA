@@ -683,6 +683,7 @@ des sièges manquants et à la publication de leurs mesures réelles.
 | **coursia-ml-training** | 3.11.15 | `%USERPROFILE%\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
 | **coursia-sae** | 3.12.13 | `%USERPROFILE%\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
 | **coursia-argumentanalysis** | **3.13.16** | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis` | Série `SymbolicAI/ArgumentAnalysis` — env **dédié** (semantic-kernel 1.47.0), cf. § « Env dédié ArgumentAnalysis » ci-dessous |
+| **coursia-maf** | **3.13.18** | `%USERPROFILE%\miniconda3\envs\coursia-maf` | Série `GenAI/SemanticKernel` — migration Microsoft Agent Framework : `mcp` 2.2.0 + `agent-framework-core` 1.26.0, cf. § « Env dédié Microsoft Agent Framework » ci-dessous |
 | `mcp-jupyter` | 3.10+ | `%USERPROFILE%\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
 | `epita_symbolic_ai` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
 | `epita_symbolic_ai_sherlock` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
@@ -815,6 +816,20 @@ La série `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` a son **propre** env c
 - la **conformance Rust** (`scripts/notebook_tools/check_rust_conformance.py`) compare les sorties des jumeaux Rust et Python, texte à l'ordre près : un ordre différent d'un `set` suffit à la faire rougir.
 
 Autrement dit : tant que les jumeaux C# et Rust portent les sorties de `main`, **les sorties Python doivent rester celles de `main`**. Une fournée qui re-exécute doit re-exécuter **les deux côtés dans la même fournée** (et ré-attester les paires avec `check_twin_parity --update`) — c'est un chantier distinct de la création de l'env.
+
+### Env dédié Microsoft Agent Framework — `coursia-maf` (2026-12-23, #34061)
+
+La migration de la série `MyIA.AI.Notebooks/GenAI/SemanticKernel` vers Microsoft Agent Framework exige un **env conda dédié** : Semantic Kernel et Agent Framework ne tiennent pas ensemble dans un même env, parce que leurs contraintes sur le SDK `mcp` sont disjointes.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | **`coursia-maf`**, Python **3.13.18** (`%USERPROFILE%\miniconda3\envs\coursia-maf\python.exe`) |
+| Kernelspec | **`coursia-maf`** — « Python (coursia-maf) ». Le carnet `SemanticKernel-08-MCP-Python.ipynb` le déclare dans `metadata.kernelspec` |
+| Stack mesurée (ai-01, 2026-12-23) | `mcp` 2.2.0 · `agent-framework-core` 1.26.0 · `agent-framework-openai` 1.18.2 · `ipykernel` 7.4.0 · `pydantic` 2.14.4 · `tenacity` |
+
+**La raison de l'env dédié : `semantic-kernel` et `agent-framework-core` exigent deux generations du SDK `mcp`.** `semantic-kernel` 1.45.0 exige `mcp>=1.26.0,<2.0` ; `agent-framework-core` 1.26.0 exige `mcp>=2.2.0,<3`. Un même env ne peut pas satisfaire les deux : le carnet migré (SDK `mcp` 2.2.0) et les carnets restés sur Semantic Kernel (SDK `mcp` 1.x) ne peuvent pas être ré-exécutés sous le même interpréteur.
+
+**Le piège `stderr.fileno()` sous ipykernel.** Le SDK `mcp` lance le serveur MCP en sous-processus et appelle `stderr.fileno()` sur le flux du notebook : sous ipykernel (Windows), `sys.stderr` est un `ipykernel.iostream.OutStream` **sans descripteur de fichier**, d'où `io.UnsupportedOperation: fileno`. Le correctif est de passer `errlog=<fichier réel>` à `stdio_client(...)`. Conséquence mesurée : `MCPStdioTool(command=...)` de Microsoft Agent Framework **ne peut pas** être employé sous ipykernel (il construit son client sans `errlog`) ; il faut ouvrir la session soi-même et la passer via `MCPStdioTool(session=...)`.
 
 ### Stack ML training (coursia-ml-training, vérifié 2026-05-06)
 
