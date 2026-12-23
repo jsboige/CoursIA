@@ -34,6 +34,14 @@ def _refuse(message: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Messages en francais : sur Windows, stdout/stderr defaut en cp1252,
+    # illisible pour un lecteur decodant en UTF-8 (9 tests rouges mesurees
+    # sur MYIA-PO-2028). Forcer UTF-8 avant toute ecriture.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
     add_parser = subparsers.add_parser(

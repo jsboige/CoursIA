@@ -620,6 +620,171 @@ class TestDiagnoseRefusalCauses:
         assert s.refusal_reason == "uncommitted_source_changes"
 
 
+class TestNoRemoteCounterpartAndMergedOid28755:
+    """#28755 defauts A et B de la phase de decision.
+
+    A : une branche sans homonyme `origin/<branche>` ni `@{u}` utile ne vaut
+    pas `ahead_count=0` mesure -- le drapeau `no_remote_counterpart` porte
+    le fait, et le predicat 1ter refuse quand HEAD n'est pas ancetre de
+    origin/main. B : le predicat 4 ne retire pas sur le seul nom de branche
+    quand `headRefOid` de la PR differe du HEAD local ; il tombe sur les
+    predicats de contenu."""
+
+    def _info(self, **over):
+        base = dict(
+            branch="fix/X", ahead_count=0, untracked=[],
+            blocking_untracked=[], ignored_extra=[], tracked_modified=[],
+            has_source_dirty=False, has_submodules=False, is_current=False,
+        )
+        base.update(over)
+        return base
+
+    def _stub_git(self, monkeypatch, *, homonym_rc=128, upstream_stdout=""):
+        def fake_run_git(*args, **kwargs):
+            cmd = list(args)
+            if "status" in cmd:
+                return _fake_proc(0, "")
+            if "submodule" in cmd:
+                return _fake_proc(0, "")
+            if "--abbrev-ref" in cmd and "HEAD" in cmd:
+                return _fake_proc(0, "fix/X\n")
+            if "--verify" in cmd and "refs/remotes/origin/fix/X" in cmd:
+                return _fake_proc(homonym_rc, "abc123\n")
+            if "--abbrev-ref" in cmd and any("@{u}" in part for part in cmd):
+                if upstream_stdout:
+                    return _fake_proc(0, upstream_stdout)
+                return _fake_proc(128, "")
+            return _fake_proc(128, "")
+        monkeypatch.setattr(pmw, "run_git", fake_run_git)
+
+    def test_a1_no_homonym_no_upstream_is_flagged(self, monkeypatch):
+        self._stub_git(monkeypatch)
+        info = pmw.get_worktree_info("C:/fake", "C:/other")
+        assert info["no_remote_counterpart"] is True
+        assert info["ahead_count"] == 0
+
+    def test_a1_homonym_present_is_not_flagged(self, monkeypatch):
+        self._stub_git(monkeypatch, homonym_rc=0)
+        info = pmw.get_worktree_info("C:/fake", "C:/other")
+        assert info["no_remote_counterpart"] is False
+
+    def test_a1_useful_upstream_is_not_flagged(self, monkeypatch):
+        self._stub_git(monkeypatch, upstream_stdout="origin/fix/X\n")
+        info = pmw.get_worktree_info("C:/fake", "C:/other")
+        assert info["no_remote_counterpart"] is False
+
+    def test_a2_no_counterpart_off_main_refuses_named(
+            self, monkeypatch):
+        # Sans PR, sans ascendance ni patch-id : le predicat 1ter refuse
+        # avec motif nomme, apres les preuves 4-6 (une PR MERGED ou une
+        # preuve de contenu prime toujours sur l'absence de ref distante).
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: self._info(no_remote_counterpart=True))
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch", lambda *a, **k: None)
+        monkeypatch.setattr(
+            pmw, "head_is_ancestor_of_main", lambda p: False)
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_patch_id", lambda p: (1, 1))
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_branch_patch_id", lambda p: (1, 1))
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "no_remote_counterpart:not_on_main"
+        assert s.no_remote_counterpart is True
+
+    def test_a2b_no_counterpart_with_merged_pr_still_removes(
+            self, monkeypatch):
+        # Branche supprimee apres squash-merge : homonyme absent MAIS PR
+        # MERGED presente a la tete locale -> le predicat 4 tranche,
+        # le predicat 1ter ne doit pas preempter.
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: self._info(no_remote_counterpart=True))
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda *a, **k: {"state": "MERGED", "number": 42, "url": "u",
+                             "headRefOid": "local-head"})
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: "local-head")
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REMOVE"
+        assert s.refusal_reason is None
+
+    def test_a3_no_counterpart_on_main_falls_through_to_content(
+            self, monkeypatch):
+        monkeypatch.setattr(
+            pmw, "get_worktree_info",
+            lambda *a: self._info(no_remote_counterpart=True))
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch", lambda *a, **k: None)
+        monkeypatch.setattr(pmw, "head_is_ancestor_of_main", lambda p: True)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda p: 100.0)
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REMOVE"
+        assert s.content_on_main is True
+        assert s.content_on_main_by == "ancestor"
+
+    def _stub_content_predicates_fail(self, monkeypatch):
+        monkeypatch.setattr(pmw, "head_is_ancestor_of_main", lambda p: False)
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_patch_id", lambda p: (1, 1))
+        monkeypatch.setattr(
+            pmw, "content_delivered_by_branch_patch_id", lambda p: (1, 1))
+        monkeypatch.setattr(
+            pmw, "content_preserved_on_origin_branch",
+            lambda *a, **k: False)
+
+    def test_b1_merged_oid_differs_falls_through_and_refuses(
+            self, monkeypatch):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a: self._info())
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda *a, **k: {"state": "MERGED", "number": 42, "url": "u",
+                             "headRefOid": "merged-oid"})
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: "local-head")
+        self._stub_content_predicates_fail(monkeypatch)
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REFUSE"
+        assert s.refusal_reason == "no_pr_match"
+
+    def test_b2_merged_oid_equal_removes(self, monkeypatch):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a: self._info())
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda *a, **k: {"state": "MERGED", "number": 42, "url": "u",
+                             "headRefOid": "local-head"})
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: "local-head")
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REMOVE"
+        assert s.refusal_reason is None
+
+    def test_b3_merged_without_head_ref_oid_removes(self, monkeypatch):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a: self._info())
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda *a, **k: {"state": "MERGED", "number": 42, "url": "u"})
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REMOVE"
+
+    def test_b4_differing_oid_but_content_on_main_removes_via_predicate_5(
+            self, monkeypatch):
+        monkeypatch.setattr(pmw, "get_worktree_info", lambda *a: self._info())
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda *a, **k: {"state": "MERGED", "number": 42, "url": "u",
+                             "headRefOid": "merged-oid"})
+        monkeypatch.setattr(pmw, "_local_head_sha", lambda p: "local-head")
+        monkeypatch.setattr(pmw, "head_is_ancestor_of_main", lambda p: True)
+        monkeypatch.setattr(
+            pmw, "recent_activity_age_hours", lambda p: 100.0)
+        s = pmw.diagnose_worktree("C:/fake", "C:/other")
+        assert s.decision == "REMOVE"
+        assert s.content_on_main is True
+        assert s.content_on_main_by == "ancestor"
+
+
 class TestMaxPrOpenDays:
     """--max-pr-open-days : seuil d'age au-dela duquel un worktree a PR OPEN
     expiree est archive (bundle + MANIFEST) puis retire. Couvre le calcul
