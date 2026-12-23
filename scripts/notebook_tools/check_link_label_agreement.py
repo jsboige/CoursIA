@@ -44,6 +44,17 @@ Deux chemins, depuis #23684 :
   entrent dans la comparaison : mesure du 2026-11-06, 169 findings en lecture
   libre contre 84 avec les deux bornes.
 
+Troisieme chemin, depuis #33251 : l'**ancienne numeration decimale** (`2.5b-`,
+`3.0-`). `ID_IN_LABEL_RE` exige une famille commencant par une lettre, donc un
+libelle qui cite un carnet sous son ancien nom (`2.5b-Calibration-Probabilites`
+vers `MLC-05b-...`) etait invisible. Borne au motif de l'issue
+`<n>.<n><lettre ?>-<Mot>-<Mot>` (majuscule apres le tiret) pour ne pas rouvrir
+les faux positifs de #31857. Sur `main` (7d99b871), parmi les libelles de forme
+`<n>.<n><lettre ?>-<Mot>-<Mot>`, seuls les trois `2.3d-Modele-Gaussien` du trio
+MLC-03c visent une cible renommee ; leur correction attend #32071/#32112. Les
+formes a espace ou a tiret long (`2.3b Naive Bayes`, `2.3 — …`) restent hors
+de portee. Les deux mots du motif n'acceptent que des lettres ASCII, sans accents.
+
 La population mesuree au 2026-11-06 sur `origin/main` est de **84** findings
 (contre 1 avant l'elargissement) : la classe dominante est celle du reclass
 (`Lean-17a`->`KNOTS-01`, `Lean-22`->`GALOIS-01`, `GameTheory-06x`->`Dynamics-0x`).
@@ -108,6 +119,16 @@ ID_IN_NAME_RE = re.compile(r"^(?P<pre>.+?)[-_](?P<num>\d{1,3})(?P<let>[a-z])?[-_
 ID_IN_LABEL_RE = re.compile(
     r"\b(?P<fam>[A-Za-z][A-Za-z0-9]*(?:[._][A-Za-z0-9]+)*)[-_](?P<num>\d{1,3})(?P<let>[a-z])?\b",
     re.I,
+)
+# (c) #33251 : l'ancienne numeration decimale des carnets (`2.5b-`, `3.0-`).
+# ID_IN_LABEL_RE exige une famille commencant par une lettre : ces libelles
+# etaient donc invisibles. Borne au motif de l'issue
+# `<n>.<n><lettre ?>-<Mot>-<Mot>` (majuscule apres le tiret, d'ou l'absence de
+# re.I sur les mots) : une version (`1.2.3`), une date (`2024-01`) ou un titre
+# d'un seul mot ne portent pas ce motif. La cible est de toute facon deja
+# filtree par LINK_RE (`.ipynb`) puis par target_id (un `-NN[l]-` dans le nom).
+OLD_ID_IN_LABEL_RE = re.compile(
+    r"\b(?P<oid>\d{1,3}\.\d{1,3}[a-zA-Z]?)-(?P<w1>[A-Z][A-Za-z]*)-(?P<w2>[A-Z][A-Za-z]*)"
 )
 
 # --- #31857 : deux bornes pour le chemin « meme famille » ------------------
@@ -219,6 +240,22 @@ def leading_label_id(text: str, families=None):
     return (fam, int(m.group("num")), (m.group("let") or "").lower())
 
 
+def leading_old_id(text: str):
+    """Ancien identifiant decimal qui OUVRE le libelle, ou `None` (#33251).
+
+    L'ancienne convention numerotait les carnets `<serie>.<item><lettre>`
+    (`2.5b-Calibration-Probabilites`). `ID_IN_LABEL_RE` exige une famille
+    commencant par une lettre : ces libelles etaient invisibles. La borne est
+    le motif de l'issue -- `<n>.<n><lettre ?>-<Mot>-<Mot>` (majuscule apres le
+    tiret) : une version (`1.2.3`), une date (`2024-01`) ou un titre d'un seul
+    mot ne portent pas ce motif. Les expressions de produit sont neutralisees
+    avant la lecture (#31857), comme aux deux autres entrees.
+    """
+    s = mask_product_phrases(text).lstrip(LEAD_STRIP)
+    m = OLD_ID_IN_LABEL_RE.match(s)
+    return m.group("oid").lower() if m else None
+
+
 def check_text(source: str, path: str, families=None):
     out = []
     for label, target in LINK_RE.findall(source):
@@ -232,6 +269,20 @@ def check_text(source: str, path: str, families=None):
         # legacy d'un carnet), une chaine, et elle en tete.
         chain = ordinal_chain(target)
         if len(chain) >= 2 and leading_legacy_chain(label) == chain:
+            continue
+        # (c) #33251 : libelle a l'ancienne numeration decimale (`2.5b-`) vers
+        # une cible de la convention nouvelle -- le href a suivi le renommage,
+        # le libelle est resté a l'ancien nom (le defaut #13645). La cible a
+        # deja un identifiant (sinon `target_id` aurait rendu None plus haut).
+        old = leading_old_id(label)
+        if old:
+            out.append({
+                "file": path,
+                "label": label.strip()[:80],
+                "target": target,
+                "says": old,
+                "points_to": f"{prefix}-{tnum}{tlet}",
+            })
             continue
         lead = leading_label_id(label, families)
         for lfam, lnum, llet in labels_in_text(label, families):
@@ -411,6 +462,17 @@ SELF_TEST_CASES = [
      "#31857 jeton nu -- doit ROUGIR"),
     ("[04-5b Video-01](Video-04-2-Workflows-Python.ipynb)", 1,
      "#31857 concordance non exacte -- doit ROUGIR"),
+    # #33251 -- l'ancienne numeration decimale (`2.5b-`) etait invisible :
+    # ID_IN_LABEL_RE exige une famille a lettre. Libelle ancien vers cible
+    # renommee -> desaccord ; la version a trois segments ne doit pas passer.
+    ("[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)", 1,
+     "#33251 ancienne numeration decimale -- doit ROUGIR"),
+    ("[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+     "#33251 version a trois segments -- doit passer"),
+    ("[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+     "#33251 version et titre d'un mot -- doit passer"),
+    ("[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)", 0,
+     "#33251 version et titre en minuscules -- doit passer"),
 ]
 
 

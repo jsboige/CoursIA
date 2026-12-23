@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 6d45f620c75dc908ab56a62d834c9a00ccf86a78
+csharp_sha: 129c02ae0b57585e9cc3bf0a2294d33a68a593b1
+content_python_sha: 432eacc8ab3a014282a5c6a21758672573cd274a785406281883e05134e2bd50
+content_csharp_sha: 6d56534dd2b04d6c4e50ec95ece294bac55087c8e9020be9195ed7e775214c3b
+rust_sha: 06ccbad429a18df5a9d01409a7c42fd7fae19159
+content_rust_sha: eb109a3665a2b437c661242008cd921821c13604d6f77d0b6105806124ac5b07
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [App-26-15Puzzle-Admissible-Astar-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté e48256ea32e6
+  / contenu c2a25d610b19 (attestation scripts/notebook_tools/twin_pairs.d/app-26-15-puzzle/0021-2026-12-16-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

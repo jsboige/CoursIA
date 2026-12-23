@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA-2
+python_sha: 773855818acc500c6708eb1680a4b6d8cc562103
+csharp_sha: bd55e6c67ee1fc253fb62f4cd23babfc301a364b
+content_python_sha: e17a49a037e1e01ef93643247d02adac57d687605d51d09afd65e7a887fc3554
+content_csharp_sha: a737e9e96b8d9ed0d7d75a047f2c5e2f6970dc2a55d469d713cd7181a01acbe7
+reason: 'Relecture MCP des deux notebooks : les sections partagees restent semantiquement
+  alignees. Le Python ajoute seul la section 7, avec 19 rubriques non appariees et
+  quatre exercices (4 a 7) sur l''enumeration de strategies et les fonctions de Skolem
+  ; le C# ne contient pas cette extension. Cette asymetrie Python-only est explicitement
+  declaree dans known_differences et exclue du perimetre de parite des sections partagees.'
+audit_kind: manual

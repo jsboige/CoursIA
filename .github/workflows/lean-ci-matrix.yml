@@ -195,6 +195,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json'
+      # compression_deflate_lean (lac compagnon du pli 03c de la serie
+      # Compression, #32465 : paquet kim-em/lean-zip epingle, 0 sorry de
+      # naissance, axiom target-modules "*" + fail-on-sorry vrai, deux
+      # ancres bv_decide heritees de la dependance via
+      # @allow_axioms_compression_deflate.txt, toolchain v4.37.0 nouvelle
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lake-manifest.json'
+      - 'scripts/lean/allow_axioms_compression_deflate.txt'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -363,6 +374,10 @@ on:
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
       - 'scripts/lean/allow_axioms_conway.txt'
+      # Godel rewrite (#16775) : l'organe et son test ne jouent que sur
+      # conway_lean (cle godel-rewrite de ci_lakes.json).
+      - 'scripts/lean/godel_rewrite.py'
+      - 'scripts/lean/tests/test_godel_rewrite.py'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.
@@ -525,6 +540,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json'
+      # compression_deflate_lean (lac compagnon du pli 03c de la serie
+      # Compression, #32465 : paquet kim-em/lean-zip epingle, 0 sorry de
+      # naissance, axiom target-modules "*" + fail-on-sorry vrai, deux
+      # ancres bv_decide heritees de la dependance via
+      # @allow_axioms_compression_deflate.txt, toolchain v4.37.0 nouvelle
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lake-manifest.json'
+      - 'scripts/lean/allow_axioms_compression_deflate.txt'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -693,6 +719,10 @@ on:
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
       - 'scripts/lean/allow_axioms_conway.txt'
+      # Godel rewrite (#16775) : l'organe et son test ne jouent que sur
+      # conway_lean (cle godel-rewrite de ci_lakes.json).
+      - 'scripts/lean/godel_rewrite.py'
+      - 'scripts/lean/tests/test_godel_rewrite.py'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.

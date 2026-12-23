@@ -20,7 +20,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -33,7 +33,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -46,7 +46,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -59,7 +59,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "(Exercice a completer : calculer )"
           transform: "text"
         rust:
@@ -72,7 +72,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -85,7 +85,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "(Exercice a completer : designer )"
           transform: "text"
         rust:
@@ -98,7 +98,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(    sans information       : [0-9.]+[\\s\\S]*?    divulgation complete   : [0-9.]+)"
           transform: "text"
         rust:
@@ -111,7 +111,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "(signal optimal partitionnel \\? \\w+)"
           transform: "text"
         rust:
@@ -124,7 +124,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "posterior \\[0\\.625\\s+0\\.25\\s+0\\.125\\] \\| masse (0\\.8000) \\| esperance 1\\.5000"
           transform: "text"
         rust:
@@ -137,7 +137,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "posterior \\[1\\. 0\\. 0\\.\\] \\| masse (0\\.2000) \\| esperance 1\\.0000"
           transform: "text"
         rust:
@@ -150,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "seuil d'achat du receveur : ([0-9.]+)"
           transform: "text"
         rust:
@@ -163,7 +163,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: "contrainte d'incitation serree a l'optimum : (\\w+)"
           transform: "text"
         rust:
@@ -176,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(   N   points     grille   ecart au PL\\n   1        3   0\\.300000      0\\.500000\\n   2        6   0\\.600000      0\\.200000\\n   3       10   0\\.600000      0\\.200000\\n)"
           transform: "text"
         rust:
@@ -189,7 +189,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(   5       21   0\\.666667      0\\.133333\\n)"
           transform: "text"
         rust:
@@ -202,7 +202,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(   4       15   0\\.800000)"
           transform: "text"
         rust:
@@ -215,7 +215,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "   4       15   0\\.800000\\s+(-?\\d\\.\\d{6})\\n"
           transform: "float"
         rust:
@@ -228,7 +228,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(  40      861   0\\.800000)"
           transform: "text"
         rust:
@@ -241,7 +241,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "  40      861   0\\.800000\\s+(-?\\d\\.\\d{6})\\n"
           transform: "float"
         rust:
@@ -254,7 +254,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(Monotonie conditionnelle[\\s\\S]*?Contre-exemple mesure : 4 ne divise pas 5 -- 0\\.800000 puis 0\\.666667\\.)"
           transform: "text"
         rust:
@@ -267,7 +267,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(La liste brute n'est donc pas monotone, et c'est un fait de structure :)"
           transform: "text"
         rust:
@@ -280,7 +280,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(Ancrage    : N=1  -> 0\\.300000 \\(sommets du simplexe = divulgation complete 0\\.300000\\))"
           transform: "text"
         rust:
@@ -293,7 +293,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "Convergence: N=40 -> (0\\.800000) \\(programme lineaire 0\\.800000, ecart -?\\d\\.\\d{3}e[+-]\\d{2}\\)"
           transform: "text"
         rust:
@@ -306,7 +306,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "(Aucune resolution ne depasse[\\s\\S]*?l'approximation reste interieure\\.)"
           transform: "text"
         rust:
@@ -319,7 +319,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 32
           pattern: "(Exercice a completer : mesurer )"
           transform: "text"
         rust:
@@ -332,7 +332,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "(Panneau gauche -- posteriors du signal optimal du procureur :\\n  posterior \\[1\\. 0\\.\\] \\| masse 0\\.4000 \\| v = 0\\.0000\\n  posterior \\[0\\.5 0\\.5\\] \\| masse 0\\.6000 \\| v = 1\\.0000\\n  la corde au prior 0\\.30 vaut 0\\.6000 \\(sans information : 0\\.0000\\)\\nPanneau droit -- resolution -> valeur :)"
           transform: "text"
         rust:
@@ -345,7 +345,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "(  N=  1 \\(   3 points\\) -> 0\\.300000 \\(ecart 5\\.000e-01\\)\\n  N=  2 \\(   6 points\\) -> 0\\.600000 \\(ecart 2\\.000e-01\\)\\n  N=  3 \\(  10 points\\) -> 0\\.600000 \\(ecart 2\\.000e-01\\)\\n)"
           transform: "text"
         rust:
@@ -358,7 +358,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "(  N=  5 \\(  21 points\\) -> 0\\.666667 \\(ecart 1\\.333e-01\\)\\n)"
           transform: "text"
         rust:
@@ -371,7 +371,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "  N=  4 \\(  15 points\\) -> (0\\.800000) \\(ecart "
           transform: "text"
         rust:
@@ -384,7 +384,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "  N= 40 \\( 861 points\\) -> (0\\.800000) \\(ecart "
           transform: "text"
         rust:

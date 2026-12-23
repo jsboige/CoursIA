@@ -12,7 +12,7 @@ du depot, il ne fait aucune requete reseau, et il n'invente aucun paquet. Il
 consomme le manifeste consolide et rend un fichier `requirements` executable
 par `pip`.
 
-Trois familles d'ecarts sont distinguees, et jamais meleees :
+Quatre familles d'ecarts sont distinguees, et jamais meleees :
 
 1. **RESOLU (mesure)** -- un paquet porte par plusieurs groupes avec des
    bornees divergentes : la resolution vient du manifeste lui-meme
@@ -27,6 +27,13 @@ Trois familles d'ecarts sont distinguees, et jamais meleees :
    une borne unique, la plus stricte. La comparaison de versions passe par
    l'organe `check_lib_versions.version_key` (#23073) -- jamais par une
    comparaison de chaines.
+
+Une quatrieme famille s'y ajoute : la **BORNE DECLAREE** (section `bounds`
+de la politique). Le manifeste consolide porte une borne qui vaut pour tout
+le depot ; l'image peut servir une intersection **plus large** quand la
+borne du manifeste ne vient que d'une serie que l'image ne sert pas (le cas
+`numpy<2` de #32215). La borne declaree porte un motif ET une source, comme
+une exclusion ; elle ne touche ni le manifeste ni les series.
 
 PISTE DES EXTRAS
 ----------------
@@ -202,14 +209,28 @@ def build_plan(
         _norm_name(str(item["package"])): item
         for item in policy.get("pip_installed") or []
     }
+    bounds = {
+        _norm_name(str(item["package"])): item
+        for item in policy.get("bounds") or []
+    }
 
+    invalid_bounds: list[dict[str, str]] = []
     installs: list[dict[str, Any]] = []
     dropped: list[dict[str, Any]] = []
+    bound_applied: list[dict[str, Any]] = []
+    seen: set[str] = set()
     for entry in manifest.get("consolidated_manifest") or []:
         name = _norm_name(str(entry["package"]))
+        seen.add(name)
         conflict = conflicts.get(name)
         spec, origin = resolve_package(entry, conflict)
         rule = excludes.get(name)
+        bound = bounds.get(name)
+        if bound is not None:
+            if not str(bound.get("spec") or "").strip():
+                invalid_bounds.append({"package": name, "reason": "spec absente"})
+            if rule is not None or origin == "manifeste:ecarte":
+                invalid_bounds.append({"package": name, "reason": "paquet ecarte"})
         if rule is not None:
             dropped.append(
                 {
@@ -230,6 +251,21 @@ def build_plan(
                 }
             )
             continue
+        bound = bounds.get(name)
+        if bound is not None:
+            declared = str(bound.get("spec") or "").strip()
+            if declared:
+                bound_applied.append(
+                    {
+                        "package": name,
+                        "from": spec,
+                        "to": declared,
+                        "motif": str(bound.get("motif") or ""),
+                        "source": str(bound.get("source") or ""),
+                    }
+                )
+                spec = declared
+                origin = "politique:borne"
         installs.append(
             {
                 "package": name,
@@ -241,9 +277,25 @@ def build_plan(
         )
     installs.sort(key=lambda item: item["package"])
     dropped.sort(key=lambda item: item["package"])
+    bound_applied.sort(key=lambda item: item["package"])
+    # Une borne qui nomme un paquet absent du manifeste est une erreur :
+    # une declaration muette n'est pas une declaration.
+    orphan_bounds = [
+        {
+            "package": name,
+            "spec": str(bounds[name].get("spec") or "").strip(),
+            "motif": str(bounds[name].get("motif") or ""),
+            "source": str(bounds[name].get("source") or ""),
+        }
+        for name in sorted(bounds)
+        if name not in seen
+    ]
     return {
         "installs": installs,
         "dropped": dropped,
+        "bounds_applied": bound_applied,
+        "orphan_bounds": orphan_bounds,
+        "invalid_bounds": invalid_bounds,
         "pip_installed": sorted(pip_installed),
         "manifest_packages": len(manifest.get("consolidated_manifest") or []),
         "policy": str(policy.get("_source") or policy.get("_role") or ""),
@@ -265,6 +317,8 @@ def render_requirements(plan: dict[str, Any], manifest_path: str) -> str:
         f"# Paquets installes : {len(plan['installs'])} "
         f"/ {plan['manifest_packages']} du manifeste consolide",
         f"# Paquets ecartes : {len(plan['dropped'])} (motif + source dans le rapport)",
+        f"# Bornes declarees par la politique : {len(plan['bounds_applied'])} "
+        "(motif + source dans learning_image_policy.json)",
         "#",
         "# Ne pas editer a la main : `python scripts/notebook_tools/"
         "emit_learning_requirements.py --check` verifie la concordance.",
@@ -301,7 +355,7 @@ def render_uv_input(plan: dict[str, Any]) -> str:
 def _sha256(path: Path) -> str:
     import hashlib
 
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def check_lock(lock_path: Path, manifest_path: Path) -> int:
@@ -311,6 +365,12 @@ def check_lock(lock_path: Path, manifest_path: Path) -> int:
     projection : si l'un des deux change, le verrou est perime et doit etre
     regenere. Une empreinte absente = une verification absente, pas une
     verification reussie.
+
+    L'empreinte est mesuree sur les octets **normalises en LF** : un meme
+    contenu versionne doit donner la meme empreinte sur un poste Windows
+    (`core.autocrlf=true`, arbre de travail CRLF) et dans la CI Linux. Sans
+    cette normalisation, R5 signalerait une derive de FORME qui n'existe pas
+    dans le depot.
     """
     if not lock_path.is_file():
         print(f"ECHEC : verrou absent : {lock_path}", file=sys.stderr)
@@ -352,6 +412,22 @@ def main(argv: list[str] | None = None) -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
     plan = build_plan(manifest, policy)
+    if plan["orphan_bounds"]:
+        for orphan in plan["orphan_bounds"]:
+            print(
+                f"ERREUR : la politique declare une borne pour `{orphan['package']}`, "
+                "paquet absent du manifeste consolide : declaration muette "
+                "(corriger la politique ou le manifeste)",
+                file=sys.stderr,
+            )
+        return 2
+    if plan["invalid_bounds"]:
+        for invalid in plan["invalid_bounds"]:
+            print(
+                f"ERREUR : borne de `{invalid['package']}` : {invalid['reason']}",
+                file=sys.stderr,
+            )
+        return 2
     rendered = render_requirements(plan, manifest_path.name)
 
     out_path = Path(args.out)
@@ -397,6 +473,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"INSTALL {item['package']}{item['spec']} ({item['origin']})")
         for item in plan["dropped"]:
             print(f"ECARTE  {item['package']} -- {item['motif']} [{item['source']}]")
+        for item in plan["bounds_applied"]:
+            print(
+                f"BORNE   {item['package']} : {item['from']} -> {item['to']} "
+                f"-- {item['motif']} [{item['source']}]"
+            )
     return 0
 
 

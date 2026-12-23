@@ -1,6 +1,6 @@
 # Cluster CoursIA — machines, lanes, capacités
 
-> REFERENCE — vivante — dernière révision 2026-11-28
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Référence durable sur la structure du cluster qui porte les grains CoursIA : les machines, les lanes et leurs rôles, les GPU, et les barrières de capacité qui contraignent un dispatch. Les **règles de coordination** vivent dans [CLAUDE.md](../../CLAUDE.md) §A et dans [tricephale-circulation.md](tricephale-circulation.md) ; le **calendrier d'enseignement** dans [teaching-context.md](teaching-context.md).
 
@@ -10,7 +10,7 @@ Ce document décrit ce qui change peu. **Il ne porte pas l'état vivant** : qui 
 
 | Question | Source |
 |---|---|
-| Qui occupe quel GPU, jusqu'à quand | ledger `gpu-reservation` de `scripts/coordination/debt_ledger.py` (dashboard `CoursIA-gpu-reservation-ledger`, ligne `<machine>#gpu<n>`) |
+| Qui occupe quel GPU, jusqu'à quand | ledger `gpu-reservation` de `scripts/coordination/ledger/debt_ledger.py` (dashboard `CoursIA-gpu-reservation-ledger`, ligne `<machine>#gpu<n>`) |
 | Quelles lanes sont actives | `roosync_dashboard(action:"list")`, puis la lecture des clés concernées |
 | Quelles machines sont en ligne | `roosync_inventory(type:"machines")` |
 | Quelles lanes peuvent émettre un dossier de prévalidation | `QUALIFYING_LANES` dans `scripts/check_adjoint_prevalidation.py` |

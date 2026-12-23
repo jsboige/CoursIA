@@ -67,6 +67,7 @@ from maintainer_doc_core import (  # noqa: E402
     check_insert_preserves_document,
     check_sheet_publishable,
     diff_harvests,
+    doc_evidence,
     docx_document,
     document_body_html,
     document_outline,
@@ -369,12 +370,18 @@ def _publish_verdict(state: Mapping[str, Any]) -> tuple[bool, str]:
     return True, "récolte postérieure au dernier export et au dernier écritage"
 
 
-def load_docx(path: Path) -> list[dict[str, str]]:
-    """Récolte les réponses d'un fichier DOCX ; refuse ce qui n'en est pas un."""
+def load_docx(path: Path) -> tuple[list[dict[str, str]], dict[str, int]]:
+    """Récolte les réponses d'un fichier DOCX et la preuve qui les accompagne.
+
+    La preuve (`doc_evidence`) dit ce que le Doc porte : fiches, réponses,
+    fiches sans réponse, réponses non récoltées. Elle permet à la garde de
+    publication de distinguer un registre vide légitimement d'un registre
+    vide par erreur de lecture.
+    """
     if not path.is_file():
         raise OrganError(f"fichier absent : {path}")
     document_xml = docx_document(path.read_bytes())
-    return harvest_answers(document_xml)
+    return harvest_answers(document_xml), doc_evidence(document_xml)
 
 
 def write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> None:
@@ -592,9 +599,11 @@ def run_harvest(
     diff_out: Path | None, now: str,
 ) -> int:
     """Récolte un DOCX vers JSONL ; avec `--previous`, rend aussi le diff."""
-    answers = load_docx(docx)
+    answers, evidence = load_docx(docx)
     write_jsonl(out, answers)
-    details: dict[str, Any] = {"out": str(out), "answers": len(answers)}
+    details: dict[str, Any] = {
+        "out": str(out), "answers": len(answers), "evidence": evidence
+    }
     summary = {"out": str(out), "answers": len(answers)}
     diff: dict[str, Any] | None = None
     if previous is not None:
@@ -612,7 +621,10 @@ def run_harvest(
     print(
         f"harvest: answers={len(answers)} out={out} "
         f"new={counts.get('new', 0)} modified={counts.get('modified', 0)} "
-        f"disappeared={counts.get('disappeared', 0)}",
+        f"disappeared={counts.get('disappeared', 0)} "
+        f"fiches={evidence['fiches']} "
+        f"fiches_sans_reponse={evidence['fiches_sans_reponse']} "
+        f"reponses_non_recoltees={evidence['reponses_non_recoltees']}",
         file=sys.stderr,
     )
     if diff is None:
@@ -641,8 +653,10 @@ def run_publish(
 ) -> int:
     """Feuille -> HTML -> Doc. `--dry-run` écrit le HTML et n'appelle rien.
 
-    Une feuille sans section ni question est refusée avant tout appel :
-    publier remplacerait le Doc par un registre vide. Toute tentative est
+    Une feuille sans section, ou une feuille vidée sans preuve de récolte, est
+    refusée avant tout appel : publier remplacerait le Doc par un registre
+    vide. Une feuille vidée *légitimement* (le mainteneur a répondu à tout)
+    se publie, sur preuve de la récolte du Doc courant. Toute tentative est
     inscrite, même quand l'appel lève ; l'instant inscrit est celui de
     l'inscription (après le retour ou l'échec de l'appel), pas du lancement.
     """
@@ -653,10 +667,14 @@ def run_publish(
         raise OrganError(f"feuille illisible : {sheet}") from exc
     label = stamp if stamp is not None else default_stamp(now)
     page, counts = render_sheet_html(sheet_text, label)
-    check_sheet_publishable(counts)
+    state = read_state(config.state_file)
+    preuve = state.get("last_harvest_evidence")
+    check_sheet_publishable(
+        counts, evidence=preuve if isinstance(preuve, dict) else None
+    )
     target = html_out if html_out is not None else config.state_dir / PREVIEW_FILENAME
     _write_text_atomic(target, page)
-    allowed, reason = publish_verdict(read_state(config.state_file))
+    allowed, reason = publish_verdict(state)
     summary: dict[str, Any] = {
         "mode": "dry-run" if dry_run else "publish",
         "sheet": str(sheet),
