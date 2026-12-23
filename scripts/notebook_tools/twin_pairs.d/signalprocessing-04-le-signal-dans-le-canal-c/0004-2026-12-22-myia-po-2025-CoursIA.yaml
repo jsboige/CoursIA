@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: d8d5e8e5005a7a1ceb5fbbb9b24ac72f95c05b42
+csharp_sha: 527f8e64a8e61a1ee7acfcc910cee74dfb418f21
+content_python_sha: 2ef0f699c3d8a369b09e0bda4e0d21b18b2ece832c8ff8f54ebae2034a6671a1
+content_csharp_sha: bd5db4e264ab8dfe2f5f0bf0a691502b318f347586abe6aa7ce794282857c04d
+rust_sha: 071ea3270e008fd78224e974b75a50861cc947ab
+content_rust_sha: 65773e593805031c8d707f27f1b50e134b8c164199a37ddaa1e7e3792ff6569c
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SignalProcessing-04-Le-Signal-Dans-Le-Canal-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 773372aa496a
+  / contenu a8d31acee188 (attestation scripts/notebook_tools/twin_pairs.d/signalprocessing-04-le-signal-dans-le-canal-c/0002-2026-12-03-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -16,13 +16,13 @@ Configuration Docker pour ComfyUI avec support video (HunyuanVideo, Wan 2.1/2.2,
 
 ```bash
 # Depuis docker-configurations/services/comfyui-video/
-docker-compose up -d
+docker compose up -d
 
 # Suivre les logs
-docker-compose logs -f
+docker compose logs -f
 
 # Arreter
-docker-compose down
+docker compose down
 ```
 
 ## Custom Nodes
