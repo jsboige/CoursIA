@@ -74,6 +74,12 @@ except ImportError:  # meme shim que les organes voisins (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import gh_etag
 
+try:
+    import gh_identity
+except ImportError:  # meme shim que gh_etag (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import gh_identity
+
 RED = {"failure", "timed_out"}
 GREEN = {"success", "neutral", "skipped"}
 REPO = "jsboige/CoursIA"
@@ -176,10 +182,17 @@ def _run_gh(args: list[str]) -> str:
     inchange par le serveur et ne consomme aucun quota ; tout echec non-304
     reste un `RuntimeError`, comme le chemin d'origine -- un cache absent ou
     corrompu coute un 200, il ne change jamais le verdict."""
+    # #17437 : les lectures de cet organe consomment le seau de l'App de la
+    # lane, PAS le seau partage de `jsboige`. `read_env` est une fabrique
+    # resolue a chaque transport : le jeton App est pose sur le `env` du
+    # sous-processus, donc les deux chemins (ETag et direct) sont couverts.
+    # Sans App exploitable, la couche se replie sur l'identite de base et
+    # l'ANNONCE : le quota se degrade, le verdict ne bouge pas.
+    env = gh_identity.read_env()
     etag_path = gh_etag.etag_applicable(args)
     if etag_path is not None:
         try:
-            body, _ = gh_etag.conditional_get(etag_path)
+            body, _ = gh_etag.conditional_get(etag_path, env=env)
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError(f"gh api {etag_path[:40]}... -> timeout "
                                f"{exc.timeout}s") from exc
@@ -187,7 +200,8 @@ def _run_gh(args: list[str]) -> str:
             raise RuntimeError(f"gh api {etag_path[:40]}... -> {exc.returncode}: "
                                f"{(exc.stderr or '')[:200]}") from exc
         return json.dumps(body)
-    proc = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(["gh", *args], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env)
     if proc.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:4])}... -> {proc.returncode}: "
                            f"{proc.stderr[:200]}")
