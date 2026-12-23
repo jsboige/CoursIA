@@ -1,9 +1,9 @@
 date: '2026-12-23'
 by: myia-ai-01:CoursIA
-python_sha: 9a5f62a53242f8009ea7bc43da24b36e23bf0d56
-csharp_sha: fa9e37222f9b2c577b06f2cfee5d3f9429dfe001
-content_python_sha: 931cd99335f559c978773f80b170fe55bbda683c7174116c44f5c5233f8b0964
-content_csharp_sha: 694451fc15c2f8043c3a202730c38b43daa7388bd8845f623f39b72a40b706ac
+python_sha: c575d1e5d34a5882bf4743de0983b517f4e872e1
+csharp_sha: 7082e73822ffe63a28351d098b682fb0620ab9ad
+content_python_sha: cf62802407a9d38b51570b7431eef1ed7873846e29a3a86934991cf3a19029c7
+content_csharp_sha: 835b0ba5f1c837df6efedf6c3aa9b9d50785ba7db29d2ea2eb6c52073e2d995c
 reason: 'Re-execution papermill de bout en bout des deux jumeaux après la modification
   des exercices 3 et 4 : horodatages frais des cellules 21 et 22, mêmes messages
   d''attente, mêmes valeurs numériques, figures Python identiques au pixel ; bannière
