@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 646992c41fd1ca3d725f2ffb6275f0e47aad6223
+csharp_sha: cc0525130aa8487c9e20785c39afcf855acdaf0d
+content_python_sha: 88f3e46630a9738f22fd3191a88ceb78c3a5a673205c47c133db453d67a4ceab
+content_csharp_sha: 9dad0124972268c45d006f9e5b2be493d3d695645b1691d1c43b0c238db12759
+reason: Consignes SWI-Prolog et dILP pour Linux et macOS, carnet Python re-execute
+  ; jumeau C# inchange, contenu pedagogique identique
+audit_kind: manual

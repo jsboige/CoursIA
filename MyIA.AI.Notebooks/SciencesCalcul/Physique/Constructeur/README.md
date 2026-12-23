@@ -23,7 +23,17 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 ## Approfondissements — Licence et Master
 
-La sous-série n'a pas de palier lettré. Ses approfondissements sont dans le carnet lui-même.
+### Constructeur-03 — Effacer un bit : logique et chaleur
+
+[Python](Constructeur-03-Effacement-Bit-Python.ipynb) · [C#](Constructeur-03-Effacement-Bit-CSharp.ipynb) · [Rust](Constructeur-03-Effacement-Bit-Rust.ipynb)
+
+Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience numérique distingue la perte d'information sur le registre de la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
+
+### Constructeur-04 — Copier et distinguer : la matrice de Gram
+
+[Python](Constructeur-04-Copie-Distinguabilite-Python.ipynb) · [C#](Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) · [Rust](Constructeur-04-Copie-Distinguabilite-Rust.ipynb)
+
+Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie.
 
 ### Autour de 01 : le témoin de non-classicité
 

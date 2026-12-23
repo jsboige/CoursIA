@@ -1,6 +1,6 @@
 # Scripts GameTheory
 
-Ce répertoire contient les scripts de configuration et de validation des kernels utilisés par la série GameTheory : kernel Python WSL pour les notebooks OpenSpiel/CFR (`GameTheory-13`, `GameTheory-17`), et kernel Lean 4 (WSL) pour les notebooks Lean natifs (`-2b`, `-8b`, `-15b`, `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean`).
+Ce répertoire contient les scripts de configuration et de validation des kernels utilisés par la série GameTheory : kernel Python WSL pour les notebooks OpenSpiel/CFR (`GameTheory-13`, `GameTheory-17`), et kernel Lean 4 `lean4-wsl` (dans WSL sous Windows, natif sous Linux et macOS) pour les notebooks Lean natifs (`-2b`, `-8b`, `-15b`, `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean`).
 
 ## Scripts disponibles
 
@@ -93,7 +93,7 @@ cd D:\CoursIA\MyIA.AI.Notebooks\GameTheory\scripts
 ### Étape 2 : Validation
 
 ```bash
-# Windows
+# Windows, ou Linux/macOS natif (la validation suit la plateforme)
 python scripts/validate_lean_setup.py
 
 # WSL
@@ -107,6 +107,8 @@ Fermer et rouvrir complètement VSCode pour que les nouveaux kernels soient dét
 ## Architecture des kernels
 
 Les notebooks Lean natifs sont suffixés `-b` (kernel Lean 4) ; les notebooks Python miroirs sont suffixés `-c` quand un parallèle Python existe.
+
+Dans ce tableau, « Windows » et « WSL » décrivent un poste Windows. Sous Linux et macOS, les notebooks Lean utilisent le kernel natif `lean4-wsl`. Pour GT-13 et GT-17, `open_spiel` s'installe par `pip` (Étape 0), et le kernel déclaré `gametheory-wsl` se remplace par un kernel Python local.
 
 | Notebook | Kernel | Description |
 |----------|--------|-------------|
@@ -128,14 +130,14 @@ Les notebooks Lean natifs sont suffixés `-b` (kernel Lean 4) ; les notebooks Py
 ### Kernel ne démarre pas
 
 ```bash
-# Verifier les logs du wrapper
+# Verifier les logs du wrapper (Windows ; ailleurs : cat ~/.lean4-wrapper.log)
 wsl -d Ubuntu -- cat ~/.lean4-wrapper.log
 ```
 
 ### REPL non trouvé
 
 ```bash
-# Dans WSL, recompiler le REPL
+# Recompiler le REPL (sous Windows : dans WSL)
 cd ~/repl
 lake build
 cp .lake/build/bin/repl ~/.elan/bin/
@@ -144,7 +146,7 @@ cp .lake/build/bin/repl ~/.elan/bin/
 ### lean4_jupyter non installé
 
 ```bash
-# Dans WSL
+# Sous Windows : dans WSL
 source ~/.lean4-venv/bin/activate
 pip install lean4_jupyter
 ```

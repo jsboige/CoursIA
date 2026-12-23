@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:CoursIA-2
+python_sha: b752d05bdbe37d04057a7d4ef4a153215716bdb0
+csharp_sha: 0494734a130e1f3554d847ab846e664dd23b923d
+content_python_sha: 9a69469287b0393ca10e5050304cd2559fa1357bc3a5c9c070ef27e9c0fe5abb
+content_csharp_sha: b3102bde90f63a86af46503d1dbc3f4e8a0fe990e0dc1f5e97f0884075c00b92
+rust_sha: 53e6cdf4dee24a4f68977d694ef4dcc248a06dde
+content_rust_sha: 8054bee4474a87814c4cbb4247f1699d49be76d2b4d082a7f8131344a73fd7d1
+reason: 'Le lien Prerequis de l''edition Rust pointait vers le cours 13 en Python
+  alors que GameTheory-13-ImperfectInfo-CFR-Rust.ipynb existe sur main ; il vise desormais
+  le cours 13 Rust. Les deux autres editions pointaient deja vers leur propre langue
+  (Python vers le cours Python, C# vers le cours C#) : l''edition Rust etait le seul
+  ecart, la correction le supprime. Seule la cellule markdown 0 change ; le contenu
+  execute, les sorties et les empreintes de contenu de Python et C# sont inchanges
+  (c5885141 -> 8054bee4 pour le seul Rust).'
+audit_kind: manual
