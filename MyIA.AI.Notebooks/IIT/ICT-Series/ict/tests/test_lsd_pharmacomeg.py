@@ -59,6 +59,7 @@ def test_higuchi_is_the_antropy_value_of_each_epoch() -> None:
 @pytest.mark.parametrize("exponent", (0.5, 1.5, 3.0))
 def test_higuchi_counts_every_increment_of_the_epoch(exponent: float) -> None:
     """Avant antropy 0.2.1, un incrément manquait par courbe : 0,003 d'écart."""
+    pytest.importorskip("antropy", minversion="0.2.1")  # L'env [iit], en Python 3.9, a la 0.1.9.
     epochs = power_law_noise(exponent, 24000, RATE, np.random.default_rng(1)).reshape(1, 10, 2400)
     np.testing.assert_allclose(higuchi_by_epoch(epochs), increment_dimensions(epochs)[0], atol=2e-4)
 
