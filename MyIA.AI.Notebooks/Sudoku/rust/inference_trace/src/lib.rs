@@ -1,7 +1,8 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
 //! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
-//! le pointing pair, le locked claiming, le X-Wing, le Swordfish et le Jellyfish.
+//! le pointing pair, le locked claiming, le X-Wing, le Swordfish, le Jellyfish,
+//! le X-Wing à ailerons et le Swordfish à ailerons.
 //! Les autres règles, le rejeu de trace et l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;
@@ -617,6 +618,7 @@ impl State {
                                     }
                                 }
                                 if !eliminations.is_empty() {
+                                    eliminations.sort_unstable();
                                     return Some(Step {
                                         index: 0, rule,
                                         premises: format!("valeur {value}, bases {} {selected:?}, couverture {covers:#x}, bloc ({br},{bc})", if rows { "lignes" } else { "colonnes" }),

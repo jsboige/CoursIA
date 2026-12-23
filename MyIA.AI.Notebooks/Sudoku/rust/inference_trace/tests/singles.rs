@@ -29,6 +29,18 @@ fn finned_x_wing_elimine_dans_le_bloc_de_l_aileron() {
 }
 
 #[test]
+fn finned_x_wing_trie_les_eliminations_par_ligne_et_colonne() {
+    let mut state = empty();
+    keep_value(
+        &mut state,
+        7,
+        &[(0, 0), (0, 1), (0, 2), (4, 0), (4, 1), (2, 0), (1, 1)],
+    );
+    let step = state.finned_x_wing().expect("motif attendu");
+    assert_eq!(step.eliminations, vec![(1, 1, 7), (2, 0, 7)]);
+}
+
+#[test]
 fn finned_x_wing_explore_les_bases_colonnes() {
     let mut state = empty();
     keep_value(
