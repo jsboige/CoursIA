@@ -54,10 +54,13 @@ python scripts/genai-stack/genai.py models download-qwen             # générat
 Le service `comfyui-qwen` monte ce répertoire, en lecture et écriture ([docker-compose.yml](../../services/comfyui-qwen/docker-compose.yml)) :
 
 ```yaml
-- type: bind
-  source: ../../shared/models
-  target: /workspace/ComfyUI/models
+volumes:
+  - type: bind
+    source: ../../shared/models
+    target: /workspace/ComfyUI/models
 ```
+
+Dans `source`, le chemin est relatif au dossier du fichier Compose, soit `docker-configurations/services/comfyui-qwen/`.
 
 Le service `forge-turbo` monte les sous-dossiers `checkpoints/`, `loras/` et `vae/`.
 
@@ -96,7 +99,8 @@ Une fois le service `comfyui-qwen` démarré, la commande `validate` contrôle l
 # depuis la racine du dépôt
 python scripts/genai-stack/genai.py validate --full
 
-# Checkpoints vus par ComfyUI (dossier checkpoints/ seulement)
+# Checkpoints vus par ComfyUI (dossier checkpoints/ seulement).
+# Cette commande ne liste pas les fichiers GGUF : vérifiez-les avec `ls -lh` ci-dessus.
 python scripts/genai-stack/genai.py models list-checkpoints
 ```
 

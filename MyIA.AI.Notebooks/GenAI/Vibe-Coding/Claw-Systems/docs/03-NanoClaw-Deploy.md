@@ -53,7 +53,7 @@ SYSTEM_PROMPT=Tu es NanoClaw, un assistant autonome.
 
 ### 3. Lancer le service
 
-Le fichier Compose attend une image locale `nanoclaw:latest`. Ce dépôt ne fournit pas de Dockerfile pour la construire : construisez-la avant de lancer le service.
+Le fichier Compose attend une image locale `nanoclaw:latest`. Ce dépôt ne fournit ni le code qui la construit, ni Dockerfile, ni commande `docker build`. L'origine de cette image n'est pas documentée ici : obtenez-la avec le projet NanoClaw que vous déployez, construisez-la sous le nom `nanoclaw:latest`, puis lancez le service.
 
 ```bash
 # depuis /opt/nanoclaw
