@@ -38,7 +38,7 @@ Le mot « doublon » dit trois choses differentes ; le triage les separe explici
 
 ## Le seul doublon reel hors GameTheory
 
-`one_sub_pow_le_exp_mul` (`SymbolicAI/Lean/mimo_lean/Converse.lean:179`) est une **instance** de
+`one_sub_pow_le_exp_mul` (`SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse.lean:179`) est une **instance** de
 `one_sub_pow_le_exp` (`ML/learning_theory_lean/PacLearning/PacFiniteBound.lean:116`), avec
 `ε = p` :
 

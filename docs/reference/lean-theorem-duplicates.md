@@ -14,7 +14,7 @@ Ce tableau est un **signal**, pas un verdict : retirer, fusionner ou deplacer un
 |---|---|---|---|---|---|
 | `arrow` | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean` | `arrow_impossibility` | `MyIA.AI.Notebooks/GameTheory/lean_game_defs` | 0.27 | `arrow` |
 | `sen_impossibility` | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean` | `sen_impossibility` | `MyIA.AI.Notebooks/GameTheory/lean_game_defs` | 0.29 | `sen` |
-| `one_sub_pow_le_exp` | `MyIA.AI.Notebooks/ML/learning_theory_lean` | `one_sub_pow_le_exp_mul` | `MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean` | 0.46 | `exp`, `le`, `one`, `pow`, `sub` |
+| `one_sub_pow_le_exp` | `MyIA.AI.Notebooks/ML/learning_theory_lean` | `one_sub_pow_le_exp_mul` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean` | 0.46 | `exp`, `le`, `one`, `pow`, `sub` |
 
 ### Paires faibles — terme de nom commun, docstrings eloignees
 
