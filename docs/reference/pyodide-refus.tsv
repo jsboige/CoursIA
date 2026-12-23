@@ -655,7 +655,7 @@ MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representati
 MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb	RAG-et-Memoire-Semantique	cle,reseau,suffisance	cle=2;reseau=models.myia.io;suffisance=absent_distribution:knowledge_storm : absent de la distribution;absent_distribution:knowledge_storm.collaborative_storm : absent de la distribution;absent_distribution:knowledge_storm.lm : absent de la distribution;absent_distribution:knowledge_storm.rm : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb	Reseau-Electrique-Intelligent	import_absent	import_absent=ortools.sat.python
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb	SMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb	SMT	import_absent	import_absent=z3
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb	SMT	import_absent,suffisance	import_absent=z3;suffisance=dependance_locale:z3_sudoku_core -> z3 : absent de la distribution
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb	SMT	import_absent	import_absent=z3
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb	SMT	import_absent	import_absent=z3
