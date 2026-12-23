@@ -248,7 +248,7 @@ def test_b0_gh_json_route_le_rest_conditionnable(monkeypatch):
     et la projection du payload s'applique AUSSI au corps servi par 304."""
     nits = _charger("check_unaddressed_nits")
 
-    def _cond(path, timeout=None):
+    def _cond(path, timeout=None, env=None):
         return ({"number": 42, "title": "T", "body": "B", "state": "open"}, True)
 
     monkeypatch.setattr(gh_app_failover.gh_etag, "conditional_get", _cond)
@@ -287,11 +287,11 @@ def test_check_run_state_run_gh_sert_le_304(monkeypatch):
     m = _charger("check_run_state")
     monkeypatch.setattr(
         m.gh_etag, "conditional_get",
-        lambda path, timeout=None: ({"head": {"sha": "ab"}}, True))
+        lambda path, timeout=None, env=None: ({"head": {"sha": "ab"}}, True))
     texte = m._run_gh(["api", "repos/jsboige/CoursIA/pulls/7"])
     assert json.loads(texte)["head"]["sha"] == "ab"
 
-    def _echec(path, timeout=None):
+    def _echec(path, timeout=None, env=None):
         raise subprocess.CalledProcessError(1, ["gh"], stderr="gh: HTTP 502")
 
     monkeypatch.setattr(m.gh_etag, "conditional_get", _echec)

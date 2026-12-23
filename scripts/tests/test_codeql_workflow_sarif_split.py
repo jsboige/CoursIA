@@ -249,6 +249,37 @@ def test_la_reprise_vit_dans_un_job_dont_le_creneau_est_libre():
     )
 
 
+@pytest.mark.parametrize("reprise, analyse, attendu", [
+    ("", "success", False),   # tout est televerse : aucune place demandee
+    ("oui", "success", True),
+    ("oui", "failure", True),
+    ("", "failure", True),    # une jambe a casse : comportement d'avant
+])
+def test_la_reprise_ne_demande_une_place_que_s_il_y_a_a_rejouer(reprise, analyse, attendu):
+    """Le job de reprise durait 3 s et attendait une heure sa place (#25510)."""
+    jobs = _jobs()
+    sortie = jobs[JOB_ANALYSE]["outputs"]["reprise"]
+    assert "steps.artefact.outcome == 'success' && 'oui' || ''" in sortie, (
+        "la sortie doit suivre l'artefact : c'est lui, le marqueur"
+    )
+    assert _etape("artefact")["uses"] == "actions/upload-artifact@v4", (
+        "`artefact` doit designer l'etape qui publie : renommee, la sortie reste "
+        "vide, la reprise est sautee et le SARIF se perd sous un vert"
+    )
+    condition = re.fullmatch(r"\$\{\{ (.+) \}\}", jobs[JOB_REPRISE]["if"]).group(1)
+    for avant, apres in (
+        ("always()", "True"),
+        ("needs.changes.result", "'success'"),
+        ("needs.analyze.outputs.reprise", repr(reprise)),
+        ("needs.analyze.result", repr(analyse)),
+        ("&&", "and"),
+        ("||", "or"),
+    ):
+        assert avant in condition, f"terme absent de la condition : {avant}"
+        condition = condition.replace(avant, apres)
+    assert eval(condition) is attendu
+
+
 def test_le_rouge_du_televersement_non_reussi_a_change_de_job():
     """Si le rouge restait dans la jambe d'analyse, la reprise ne tournerait
     jamais : un `needs` rouge saute le job dependant, et le rouge subsisterait

@@ -139,12 +139,19 @@ def test_un_head_illisible_est_nomme(tmp_path):
     assert "HEAD" in proc.stdout
 
 
+#: Les etapes qui rendent compte d'un lot (#25510). Ce ne sont pas des planchers :
+#: elles ne mesurent pas l'arbre, elles disent l'etat de la jambe, et doivent donc
+#: tourner aussi apres un checkout en echec -- une jambe muette est une jambe morte.
+COMPTE_RENDU_DE_LOT = "always() && startsWith(github.ref, 'refs/heads/lot/')"
+
+
 def _planchers() -> list[dict]:
-    """Les etapes de plancher du job : `if: always()`, hors etape d'arbre."""
+    """Les etapes de plancher du job : `if: always()`, hors etape d'arbre et lot."""
     data = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     etapes = data["jobs"][JOB].get("steps") or []
     plancher = [e for e in etapes
-                if "always()" in str(e.get("if")) and e.get("id") != STEP_ID]
+                if "always()" in str(e.get("if")) and e.get("id") != STEP_ID
+                and str(e.get("if")).strip() != COMPTE_RENDU_DE_LOT]
     assert plancher, "aucune etape de plancher en if: always() -- le garde a disparu"
     return plancher
 

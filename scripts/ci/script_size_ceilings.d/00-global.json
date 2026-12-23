@@ -57,7 +57,6 @@
     "scripts/notebook_tools/notebook_tools.py",
     "scripts/notebook_tools/pedagogy_density.py",
     "scripts/notebook_tools/rename_notebooks.py",
-    "scripts/notebook_tools/scan_d5_prose_outputs_alignment.py",
     "scripts/notebook_tools/scan_slidev_composition.py",
     "scripts/notebook_tools/tests/test_audit_engine_named_not_invoked.py",
     "scripts/notebook_tools/tests/test_audit_solution_leaks.py",

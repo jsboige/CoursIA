@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-05
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # Organe d'alignement de structure des carnets jumeaux
 
@@ -135,9 +135,16 @@ Le payload est un **label**, jamais la couleur du job :
 | `twin-alignment-divergence-non-declaree` | mesuré : une famille touchée porte une divergence non déclarée |
 | `twin-alignment-non-mesure` | **non mesuré** : l'organe n'a pas pu lire le corpus — la conformité n'est ni affirmée ni niée (#8819) |
 
-Sur `pull_request`, l'organe ne mesure que les familles **touchées** par la PR
-(`--diff base...head`) ; le census complet du registre est nocturne (cron
-`41 04 * * *`).
+Le census complet du registre est nocturne (cron `41 04 * * *`) : c'est lui qui
+mesure les carnets. Sur `pull_request`, le workflow ne se déclenche que si l'organe,
+son workflow ou le registre `rust_conformance.d/**` changent ; il ne mesure alors que
+les familles **touchées** par la PR (`--diff base...head`).
+
+Les carnets et `twin_pairs.d/**` ne le déclenchent plus depuis la tranche 61 de
+#25510 : l'avis est non bloquant et le census de la nuit couvre tout le registre.
+Conséquence à connaître : sur une PR de carnet, les deux labels ci-dessus ne sont ni
+posés ni retirés avant la fusion. La divergence se lit au census du matin, ou à la
+main par `python scripts/notebook_tools/check_twin_alignment.py --diff origin/main...HEAD`.
 
 ## Limites assumées
 

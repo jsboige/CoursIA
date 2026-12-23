@@ -4,14 +4,15 @@
 # exercices de remplacement (23 cellules) : ses stubs d'exercice sont en 14, 18 et 20,
 # ceux du jumeau Rust (19 cellules) restent en 12, 14 et 16. Divergence attestee dans
 # twin_pairs.d. Cote Rust = evcxr + std seul (aucun :dep).
-# Le cote C# n'existe pas pour cette serie (ArgumentAnalysis est Python + Rust seulement,
-# motif : pas de jumeau C# dans le depot).
-# Egalite stricte du texte partout (spec : aucune sortie flottante, aucun chronometre) ;
-# les 7 sorties commitees sont identiques octet par octet aux temoins de la spec.
+# Le jumeau C# existe également dans ArgumentAnalysis ; ses cellules de sortie
+# sont associées aux mesures ci-dessous, avec les indices réels du carnet C#.
+# Les mesures Python/Rust restent des égalités textuelles strictes ; plusieurs
+# sorties C# sont comparées sur leur valeur commune, avec les écarts de libellé isolés.
 - name: "Argumentation-01 Toulmin Model"
   family: "SymbolicAI/ArgumentAnalysis (Argumentation)"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-CSharp.ipynb
   measures:
     - id: c3_complet
       description: "Booleen de completude de l'argument X (py_bool True des deux cotes)"
@@ -26,6 +27,10 @@
           cell: 3
           pattern: "Complet \\? (\\w+) ; pieces manquantes"
           transform: text
+        csharp:
+          cell: 3
+          pattern: "complet: (True|False)"
+          transform: text
     - id: c5_manquantes
       description: "Pieces essentielles manquantes de l'argument leak (['warrant'])"
       tolerance: 0
@@ -36,6 +41,10 @@
           pattern: "manquante\\(s\\) = (\\['\\w+'\\])"
           transform: text
         rust:
+          cell: 5
+          pattern: "manquante\\(s\\) = (\\['\\w+'\\])"
+          transform: text
+        csharp:
           cell: 5
           pattern: "manquante\\(s\\) = (\\['\\w+'\\])"
           transform: text
@@ -52,6 +61,10 @@
           cell: 7
           pattern: "attacks=(\\[\\('A', 'B'\\), \\('B', 'A'\\)\\])"
           transform: text
+        csharp:
+          cell: 7
+          pattern: "attacks=(\\[\\('A', 'B'\\), \\('B', 'A'\\)\\])"
+          transform: text
     - id: c7_grounded_vide
       description: "Extension grounded du debat a 2 : standoff vide, litteral {} (vide)"
       tolerance: 0
@@ -62,6 +75,10 @@
           pattern: "Extension grounded : (\\{\\} \\(vide\\))"
           transform: text
         rust:
+          cell: 7
+          pattern: "Extension grounded : (\\{\\} \\(vide\\))"
+          transform: text
+        csharp:
           cell: 7
           pattern: "Extension grounded : (\\{\\} \\(vide\\))"
           transform: text
@@ -78,6 +95,10 @@
           cell: 9
           pattern: "attacks=(\\[\\('A', 'B'\\), \\('B', 'A'\\), \\('C', 'B'\\)\\])"
           transform: text
+        csharp:
+          cell: 9
+          pattern: "attacks=(\\[\\('A', 'B'\\), \\('B', 'A'\\), \\('C', 'B'\\)\\])"
+          transform: text
     - id: c9_grounded
       description: "Extension grounded du debat a 3 : ['A', 'C'] (le verdict a bascule)"
       tolerance: 0
@@ -88,6 +109,10 @@
           pattern: "Extension grounded : (\\['A', 'C'\\])"
           transform: text
         rust:
+          cell: 9
+          pattern: "Extension grounded : (\\['A', 'C'\\])"
+          transform: text
+        csharp:
           cell: 9
           pattern: "Extension grounded : (\\['A', 'C'\\])"
           transform: text
@@ -104,6 +129,10 @@
           cell: 12
           pattern: "Exercice 1 a completer\\."
           transform: text
+        csharp:
+          cell: 12
+          pattern: "Exercice 1 a completer\\."
+          transform: text
     - id: exo2_stub
       description: "Ligne du stub C.1 exercice 2 (litteral, avec point final)"
       tolerance: 0
@@ -117,16 +146,24 @@
           cell: 14
           pattern: "Exercice 2 a completer\\."
           transform: text
+        csharp:
+          cell: 14
+          pattern: "Exercice 2 a completer\\."
+          transform: text
     - id: exo3_stub
-      description: "Ligne du stub C.1 exercice 3 (litteral, avec point final)"
+      description: "Préfixe stable du stub de l’exercice 3 (le C# précise sa dépendance à l’exercice 2)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 20
-          pattern: "Exercice 3 a completer\\."
+          pattern: "(Exercice 3 a completer)"
           transform: text
         rust:
           cell: 16
-          pattern: "Exercice 3 a completer\\."
+          pattern: "(Exercice 3 a completer)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(Exercice 3 a completer)"
           transform: text

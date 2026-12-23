@@ -1,6 +1,6 @@
 # Protocole de variation — détail, justifications mesurées, incidents fondateurs
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Détail déporté de [`.claude/rules/variation-protocol.md`](../../.claude/rules/variation-protocol.md) (harness-hygiene : la règle reste succincte et auto-chargée, le détail vit ici et se lit à la demande).
 
@@ -134,10 +134,11 @@ Sur les mêmes 55 PR taguées, **18 (33 %)** portaient un genre hors énumérati
 | `refs` | 2 |
 | `lean-tooling`, `cjk-ci`, `audit-tooling`, `documentation`, `data`, `Lean` | 1 chacun |
 
-Deux entrées étaient au contraire de **vraies lacunes** de l'énumération, et l'ont donc rejointe plutôt que d'être repliées :
+D'autres entrées étaient au contraire de **vraies lacunes** de l'énumération, et l'ont donc rejointe plutôt que d'être repliées :
 
 - **`tooling`** (5 usages) — script ou helper qui n'est **pas** une porte : ni `guard` (rien ne peut rougir), ni `refactor` (ne restructure pas de l'existant).
 - **`research-code`** — module/bibliothèque de recherche produisant un résultat falsifiable ; `notebook-python` est faux dès que le livrable n'est pas un notebook.
+- **`notebook-rust`** (décision mainteneur Q46, Doc du 21/12) — carnet à noyau Rust (evcxr), sur le modèle de `notebook-dotnet` et `notebook-lean`. Avant l'entrée, le composé se réduisait à sa queue `rust`, hors énumération : l'organe de variation comptait ces grains LIGHT (GENRE-UNKNOWN, fail-CLOSED) et le tag guard les étiquetait `variation-tag-genre-offlist` (mesure Q46, 25/11 : 14 PR `notebook-rust` sur 400 PR mergées). `rust` nu reste hors de la table d'alias du §10 : un mot nu ne dit pas si le travail est un carnet ou un outil.
 
 **Critère d'entrée dans la liste LIGHT de G-VAR-3** (celle qui porte le ban des deux-consécutifs, sauf exception mécanique #14357) : un genre y entre dès **≥ 2 grains LIGHT mergés**, jamais sur intuition — l'y ajouter à l'aveugle bloquerait du travail substantiel. Au 2026-07-30, `tooling` était à **5 MED sur 5** et `research-code` à **1 DEEP sur 1** : aucun ne qualifiait. Ils y entreront d'eux-mêmes si la mesure change.
 

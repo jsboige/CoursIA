@@ -14,6 +14,14 @@ bascule vers le jeton de l'App d'installation de la lane
 du login partage ``jsboige``), reessaie l'appel une fois, et imprime un
 message sur stderr.
 
+Le seau d'une lecture est choisi par l'APPELANT, jamais par le transport
+(#17437) : un sweep B.0 est une LECTURE DE MASSE, son seau est celui de l'App
+de la lane (`gh_identity.read_env`), pas le seau partage de `jsboige`. Cette
+usine est une FABRIQUE resolue a chaque tentative, donc la bascule de quota
+du funnel reste visible au rejeu. Sans App exploitable, la couche de lecture
+se replie sur l'identite de base et l'ANNONCE (jamais en silence) : le quota
+se degrade, le verdict ne bouge pas.
+
 Proprietes :
 
 - **jamais ``gh auth switch``** : le jeton est epingle dans
@@ -213,7 +221,22 @@ def _attempt(fn) -> object:
         return fn()
 
 
-def call(args: list, *, timeout: float, on_304=None) -> object:
+def _env_du_transport(env):
+    """L'environnement du sous-processus ``gh``, resolu AU MOMENT de l'appel.
+
+    ``None`` = heritage de l'environnement du processus (comportement
+    d'origine, pour les consommateurs qui n'ont pas de seau a choisir).
+    Un appelant qui a choisi son seau passe soit un dictionnaire, soit une
+    FABRIQUE (``gh_identity.read_env``) : la fabrique est appelee a chaque
+    tentative, donc la bascule de quota (``_switch_to_app_token``, qui ecrit
+    ``os.environ["GH_TOKEN"]``) est visible au rejeu.
+    """
+    if env is None:
+        return None
+    return env() if callable(env) else env
+
+
+def call(args: list, *, timeout: float, on_304=None, env=None) -> object:
     """Le funnel d'appel gh : ETag conditionnel d'abord, ``gh`` ensuite.
 
     Les chemins ``api repos/...`` sans drapeau passent par l'ETag persiste
@@ -222,16 +245,23 @@ def call(args: list, *, timeout: float, on_304=None) -> object:
     ``on_304`` (optionnel) compte ces touches pour la passe appelante. Tout
     echec non-304 leve les memes exceptions que le chemin direct, apres la
     chance unique de bascule de quota decrite en tete de module.
+
+    ``env`` designe le seau de la lecture : ``None`` herite de
+    l'environnement du processus ; une fabrique (par exemple
+    ``gh_identity.read_env``) pose le jeton App de la lane pour la lecture
+    (#17437). Le transport ne CHOISIT jamais de seau a la place de l'appelant :
+    c'est l'appelant qui sait si sa lecture est une lecture de masse.
     """
     etag_path = gh_etag.etag_applicable(args)
     if etag_path is not None:
         body, served_by_304 = _attempt(
-            lambda: gh_etag.conditional_get(etag_path, timeout=timeout))
+            lambda: gh_etag.conditional_get(
+                etag_path, timeout=timeout, env=_env_du_transport(env)))
         if served_by_304 and on_304 is not None:
             on_304()
         return body
     out = _attempt(lambda: subprocess.run(
         ["gh", *args], capture_output=True, text=True, encoding="utf-8",
-        check=True, timeout=timeout,
+        check=True, timeout=timeout, env=_env_du_transport(env),
     ).stdout)
     return json.loads(out)

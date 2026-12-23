@@ -46,8 +46,9 @@ Verdicts et codes de sortie :
 - ``RED`` (1) : au moins un test rougit -- le merge rougirait ``main`` ;
 - ``CONFLICT`` (1) : la fusion a un conflit textuel ;
 - ``UNREADABLE`` (2) : une etape n'a pas pu etre jouee (fetch, worktree,
-  timeout, pytest hors contrat). « Je n'ai pas pu lire » n'est pas « c'est
-  propre » : l'appelant ne merge pas.
+  timeout, pytest hors contrat, memoire libre sous le plancher de la porte
+  de la machine). « Je n'ai pas pu lire » n'est pas « c'est propre » :
+  l'appelant ne merge pas.
 
 Re-deriver la liste : lister les runs ``scripts-tests.yml`` declenches par
 ``push`` sur ``main`` et conclus ``failure`` sur une fenetre, lire les ids
@@ -127,6 +128,46 @@ def _default_workers() -> int:
 
 
 DEFAULT_WORKERS = _default_workers()
+
+#: Porte memoire de la machine, ecrite toutes les cinq minutes par la lane
+#: Maintenance. Le poste qui porte `merge_ready` partage sa memoire avec les
+#: services de la flotte : le 22/12/2026 a 19:59:27Z, une passe y a lance huit
+#: processus pytest pendant un lot local, et la memoire libre est descendue a
+#: 13,25 Go. Absente (autre machine) : aucune borne, comportement inchange.
+MEMORY_GATE = Path(os.environ.get(
+    "COURSIA_MEMORY_GATE",
+    r"C:\ProgramData\maint-scripts\state\memory-headroom-gate.json"))
+MIN_AVAILABLE_GB = 19.0
+WORKERS_SOUS_TENSION = 4
+
+
+def memory_bound(gate: Path | None = None,
+                 now: float | None = None) -> tuple[str | None, int | None]:
+    """``(refus, plafond de workers)`` d'apres la porte memoire.
+
+    ``refus`` est un motif quand la memoire libre est sous le plancher :
+    l'appelant ne lance pas pytest et le candidat attend la passe suivante.
+    Le plafond vaut quatre tant que la porte n'est pas VERTE.
+
+    Fichier absent : ``(None, None)``. Fichier illisible ou perime : on ne
+    sait pas, donc on joue, mais au plafond bas -- un releve en panne ne doit
+    pas arreter les fusions.
+    """
+    gate = MEMORY_GATE if gate is None else gate
+    if not gate.is_file():
+        return None, None
+    try:
+        etat = json.loads(gate.read_text(encoding="utf-8-sig"))
+        libre = float(etat["availableGB"])
+        age_s = (time.time() if now is None else now) - gate.stat().st_mtime
+        perime = age_s > 60 * float(etat.get("staleAfterMinutes", 15))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, WORKERS_SOUS_TENSION
+    if perime:
+        return None, WORKERS_SOUS_TENSION
+    if libre < MIN_AVAILABLE_GB:
+        return f"memoire-{libre:.1f}Go-sous-{MIN_AVAILABLE_GB:.0f}", WORKERS_SOUS_TENSION
+    return None, None if etat.get("level") == "VERT" else WORKERS_SOUS_TENSION
 # Identite du commit de fusion jetable : fixee ici pour ne dependre d'aucune
 # configuration git locale (le commit n'est jamais reference ni pousse).
 _COMMIT_ENV = {
@@ -303,6 +344,9 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
           reuse_worktree: bool = False) -> Verdict:
     """Joue ``tests`` sur l'arbre que le merge de ``head`` dans ``base`` produirait."""
     started = time.monotonic()
+    refus, plafond = memory_bound()
+    if plafond is not None:
+        workers = min(workers, plafond)
     #: Duree de chaque etape (#22938) : sans la decomposition, le cout par PR
     #: est un total et toute reduction reste une supposition.
     steps: dict[str, float] = {}
@@ -318,6 +362,10 @@ def check(runner: Runner, repo: Path, *, base: str, head: str,
         v.workers = workers
         return v
 
+    # La memoire se lit AVANT le fetch et le worktree : un candidat refuse ne
+    # coute rien a la passe, et il est relu a la suivante.
+    if refus is not None:
+        return done(Verdict("UNREADABLE", refus))
     if pr is not None:
         # Le `main` est fetché AVEC la tete du candidat : la base doit etre
         # COURANTE a chaque candidat. Un `main` resolu une fois par passe

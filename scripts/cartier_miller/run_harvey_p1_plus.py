@@ -304,7 +304,9 @@ def main() -> int:
     parser.add_argument(
         "--executable",
         type=Path,
-        default=Path(__file__).resolve().parent / "bin" / "harvey_adapter.exe",
+        default=Path(__file__).resolve().parent / "bin" / (
+            "harvey_adapter.exe" if sys.platform == "win32" else "harvey_adapter"
+        ),
         help="path to the compiled harvey_adapter binary",
     )
     parser.add_argument(

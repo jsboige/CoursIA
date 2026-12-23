@@ -1,6 +1,6 @@
 # Common Commands - CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 ## Environment Setup
 
@@ -59,7 +59,7 @@ python scripts/genai-stack/genai.py notebooks              # Validation Papermil
 python scripts/genai-stack/genai.py gpu                    # Verification VRAM
 ```
 
-GitHub Actions validates notebooks on PR : `.github/workflows/notebook-validation.yml`
+GitHub Actions valide les carnets d'une PR dans `.github/workflows/always-on-guards.yml` (check-run `validate-notebooks`) ; `.github/workflows/notebook-validation.yml` garde le passage complet hors PR.
 
 ## Slash commands Claude Code
 

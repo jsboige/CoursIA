@@ -76,6 +76,19 @@ def _base_evidence(tests: set[str]):
     return (set(tests), True, checks), 49669614467, [49669614467]
 
 
+@pytest.fixture(autouse=True)
+def _charge_utile_de_fausse_lecture(monkeypatch):
+    """La fausse lecture sert une charge utile **sans pas rouge**.
+
+    Le mode run lit la charge utile de chaque jambe rouge pour nommer le
+    pas qui porte le rouge (#32825). Sans ce stub, chaque test de ce fichier
+    partirait sur le reseau ; avec un pas rouge, les verdicts attendus par
+    les autres tests changent. Les tests qui exerce le nouveau chemin
+    surchargent ce stub.
+    """
+    monkeypatch.setattr(organ, "read_job_payload", lambda job_id: {"steps": []})
+
+
 def test_le_mode_run_n_ouvre_que_les_jambes_rouges(monkeypatch):
     """Une jambe verte ne porte pas d'echec : son journal ne s'ouvre pas."""
     lus: list[int] = []
@@ -468,3 +481,139 @@ def test_le_chemin_mixte_perte_la_lecture_dans_le_texte(monkeypatch, capsys):
     printed = capsys.readouterr().out
     assert "journal illisible" in printed
     assert "INCOMPLETE" in printed
+
+
+# --------------------------------------------------------------------------
+# Le rouge porte par un PAS du workflow (#32825, reprise en mode run)
+# --------------------------------------------------------------------------
+#: Journal d'une jambe dont le rouge n'est dans **aucun** test : c'est le
+#: cas mesure le 2026-12-18 sur #32802 (les trois jambes « Scripts Tests
+#: (CPU) » rouges au pas « Recensement des lectures hors filtre (#31204) »).
+JOURNAL_PAS_DE_TEST_ROUGE = """2026-12-22T04:00:00.0000000Z =========================== short test summary info ============================
+2026-12-22T04:00:01.0000000Z = 13027 passed, 184 skipped, 2 xfailed, 2 warnings in 437.25s (0:07:17) =
+"""
+
+#: Charge utile d'un job dont le pas « Recensement des lectures hors filtre »
+#: a echoue (verbatim des `steps[]` du job 154969919036).
+CHARGE_UTILE_PAS_ROUGE = {
+    "steps": [
+        {"number": 23, "name": "Checkout du depot", "conclusion": "success"},
+        {
+            "number": 24,
+            "name": "Recensement des lectures hors filtre (#31204)",
+            "conclusion": "failure",
+        },
+    ]
+}
+
+
+def _mode_run_avec_charge_utile(monkeypatch, charge_utile):
+    """Branche le mode run sur une charge utile donnee."""
+    monkeypatch.setattr(organ, "read_run", lambda run_id: RUN_FICTIF)
+    monkeypatch.setattr(organ, "read_run_jobs", lambda run_id: JOBS_FICTIFS)
+    monkeypatch.setattr(organ, "read_job_log", lambda job_id: JOURNAL_PAS_DE_TEST_ROUGE)
+    monkeypatch.setattr(organ, "read_job_payload", lambda job_id: charge_utile)
+    monkeypatch.setattr(organ, "pick_base_run", lambda *a, **k: _base_evidence(set()))
+
+
+def test_le_mode_run_nomme_le_pas_qui_porte_le_rouge(monkeypatch):
+    """Le rouge porte par un pas ne disparait plus du verdict.
+
+    Avant, le mode run rendait « aucun test ni check en echec releve sur les
+    jambes rouges du run » sur une jambe reellement rouge (mesure du
+    2026-12-18 sur #32802, reprise en mode run).
+    """
+    _mode_run_avec_charge_utile(monkeypatch, CHARGE_UTILE_PAS_ROUGE)
+    result = organ.analyse_run(49669614468, "main")
+    lignes = [row for row in result["classification"] if row["kind"] == "etape"]
+    assert len(lignes) == 1
+    assert lignes[0]["verdict"] == "etape_de_jeu"
+    assert "Recensement des lectures hors filtre (#31204)" in lignes[0]["test"]
+    assert result["counts"]["etape_de_jeu"] == 1
+
+
+def test_le_pas_qui_porte_le_rouge_est_dans_la_sortie_en_texte(monkeypatch, capsys):
+    """Le pas est nomme dans le rapport : c'est ce que la lane cherchait."""
+    _mode_run_avec_charge_utile(monkeypatch, CHARGE_UTILE_PAS_ROUGE)
+    result = organ.analyse_run(49669614468, "main")
+    organ._print_report(result)
+    printed = capsys.readouterr().out
+    assert "Recensement des lectures hors filtre (#31204)" in printed
+    assert "aucun test ni check en echec releve" not in printed
+
+
+def test_un_pas_saute_n_est_pas_rendu_et_un_pas_coupe_est_un_coupe(monkeypatch):
+    """`skipped` n'est pas rouge ; `cancelled` est une coupe, pas un echec."""
+    _mode_run_avec_charge_utile(
+        monkeypatch,
+        {
+            "steps": [
+                {"number": 24, "name": "Pas saute", "conclusion": "skipped"},
+                {"number": 25, "name": "Pas coupe", "conclusion": "cancelled"},
+            ]
+        },
+    )
+    result = organ.analyse_run(49669614468, "main")
+    verdicts = {row["verdict"] for row in result["classification"]}
+    assert "etape_de_jeu" not in verdicts
+    assert "infra_pas_contenu" in verdicts
+    assert result["counts"]["etape_de_jeu"] == 0
+
+
+def test_une_charge_utile_illisible_est_declaree(monkeypatch):
+    """Une lecture qui echoue est declaree : le pas reste inconnu.
+
+    Une charge utile illisible ne vaut pas « pas de pas rouge » : elle est
+    dite, et l'organe ne se tait pas dessus.
+    """
+
+    def _illisible(job_id: int) -> dict:
+        raise RuntimeError("gh api .../jobs/1 -> 1 : lecture refusee")
+
+    monkeypatch.setattr(organ, "read_run", lambda run_id: RUN_FICTIF)
+    monkeypatch.setattr(organ, "read_run_jobs", lambda run_id: JOBS_FICTIFS)
+    monkeypatch.setattr(organ, "read_job_log", lambda job_id: JOURNAL_PAS_DE_TEST_ROUGE)
+    monkeypatch.setattr(organ, "read_job_payload", _illisible)
+    monkeypatch.setattr(organ, "pick_base_run", lambda *a, **k: _base_evidence(set()))
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is True
+    causes = {
+        row.get("cause") for row in result["classification"]
+    }
+    assert "charge_utile_illisible" in causes
+    assert result["counts"]["inconnu"] >= 1
+
+
+def test_une_charge_utile_de_structure_inattendue_est_declaree(monkeypatch):
+    """Une charge utile lisible mais inattendue n'est pas « pas de pas rouge ».
+
+    Le journal est lisible, aucun test n'y est nomme, la jambe est rouge :
+    si la charge utile ne porte pas une liste `steps[]`, le mode run doit le
+    dire -- sinon la jambe rouge disparait du verdict en silence (revue du
+    22/12 sur #33688).
+    """
+    _mode_run_avec_charge_utile(monkeypatch, {})
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is True
+    assert result["red_jobs"][0]["steps"] == []
+    causes = {row.get("cause") for row in result["classification"]}
+    assert "charge_utile_illisible" in causes
+    assert result["counts"]["inconnu"] >= 1
+
+
+def test_un_steps_d_un_type_inattendu_est_declare(monkeypatch):
+    """Meme cas, `steps` present mais d'un type inattendu."""
+    _mode_run_avec_charge_utile(monkeypatch, {"steps": "pas une liste"})
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is True
+    causes = {row.get("cause") for row in result["classification"]}
+    assert "charge_utile_illisible" in causes
+
+
+def test_une_liste_de_pas_vide_est_valide(monkeypatch):
+    """Controle de non-regression : une liste `steps[]` vide est une
+    structure valide -- elle ne rend pas la charge utile illisible."""
+    _mode_run_avec_charge_utile(monkeypatch, {"steps": []})
+    result = organ.analyse_run(49669614468, "main")
+    assert result["red_jobs"][0]["charge_utile_illisible"] is False
+    assert result["red_jobs"][0]["steps"] == []

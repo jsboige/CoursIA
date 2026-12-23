@@ -209,6 +209,10 @@ class ScriptedRunner:
         ci_lakes_payload: dict | str | None = None,
         commits: dict[str, dict] | None = None,
         auto_tree: str | None = None,
+        # #25510 : statuts poses sur le commit (`gh api .../commits/<tete>/
+        # statuses`), ou le lot des tests mutualises ecrit. Vide par defaut :
+        # aucun lot, l'arbre combine local se joue comme avant.
+        statuts: list[dict] | None = None,
         base_search: dict[str, list[dict]] | None = None,
         base_search_rc: int = 0,
         # Etape 5quinquies : tests d'integrite sur l'arbre fusionne. Vert par
@@ -374,6 +378,7 @@ class ScriptedRunner:
         # ``repos/.../commits/<sha>`` et arbre rendu par ``git merge-tree``.
         self.commits = commits or {}
         self.auto_tree = auto_tree
+        self.statuts = statuts or []
         # #19014 : reponses scriptees pour ``gh pr list --search head:<base>``.
         # Cle = la valeur de ``--search head:<base>`` (avec le prefixe),
         # valeur = la liste JSON de PRs (avec etat) que gh rendrait. La
@@ -459,6 +464,9 @@ class ScriptedRunner:
             if self.merge_rc == 0:
                 return mr.RunResult(0, "", "")
             return mr.RunResult(self.merge_rc, "", "merge refused")
+        if c[:2] == ["gh", "api"] and "/actions/variables" in c[2]:
+            # #25510 : l'interrupteur du lot. Vide = variable absente = eteint.
+            return mr.RunResult(0, "", "")
         if c[:2] == ["gh", "api"] and "/contents/" in c[2]:
             # #27875 : lecture du manifeste des lakes a la TETE de la PR
             # (garde Lean). Defaut = 404 : un manifeste non lu laisse la
@@ -569,6 +577,8 @@ class ScriptedRunner:
         if c[:2] == ["gh", "api"] and "/commits?sha=" in c[2]:
             # Historique de main lu par la sentinelle (le plus recent d'abord).
             return mr.RunResult(0, "\n".join(self.main_history) + "\n", "")
+        if c[:2] == ["gh", "api"] and "/statuses?" in c[2]:
+            return mr.RunResult(0, json.dumps(self.statuts), "")
         if c[:2] == ["gh", "api"] and "/check-runs" in c[2]:
             sha = c[2].split("/commits/", 1)[1].split("/", 1)[0]
             if sha == self.main_sha or sha in self.main_history:
@@ -1932,7 +1942,10 @@ def test_stack_measured_est_journalise(tmp_path):
 def test_stack_reasons_non_vides_skip_stack_top(tmp_path, monkeypatch):
     """Un sommet de pile perime (la PR partage des commits avec une PR
     ouverte qui porte des corrections absentes ici) : skip court nommant la
-    PR partenaire, porte ``measured``, et aucun organe en aval n'est paye."""
+    PR partenaire, porte ``measured``, et aucun organe en aval n'est paye.
+
+    Depuis #25510 la porte se joue APRES B.0 : c'est elle la plus chere des
+    deux (225 a 554 s mesures le 22/12, contre une lecture d'API)."""
     monkeypatch.setattr(
         mr.gate, "default_stack_index", lambda: {124: "entree-de-la-partenaire"}
     )
@@ -1953,7 +1966,7 @@ def test_stack_reasons_non_vides_skip_stack_top(tmp_path, monkeypatch):
     assert lines[-1]["verdict"] == "skipped"
     assert lines[-1]["reason"] == "stack-top:124"
     assert lines[-1]["stack"] == "measured"
-    assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
+    assert not any("premerge_combined_check.py" in flat for flat in runner.flat())
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
 
 
