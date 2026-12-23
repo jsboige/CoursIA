@@ -7522,14 +7522,14 @@ print(f""WALLCLOCK_EST_MIN ~ {WALLCLOCK_EST_MIN} min ({WALLCLOCK_EST_MIN/60:.1f}
 print(f""OUTPUT_DIR = {OUTPUT_DIR}"")
 print(f""CUDA_VISIBLE_DEVICES = {os.environ.get('CUDA_VISIBLE_DEVICES', '(non set)')}"")
 ",,,,,,,,c05659b8c76c869e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,83cbcbbc,markdown,fr,0cdc4fbc7daf7471,"## 3. Tier-1 verifier — SymPy exact match (verifiable reward, bruit zero)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,83cbcbbc,markdown,fr,d4aca2d0ce594ed7,"## 3. Tier-1 verifier — SymPy exact match (verifiable reward, bruit zero)
 
 Le verifier **exact** (outcome reward) prend une completion textuelle, extrait la reponse
 numérique, et la compare avec la ground truth a epsilon pres. **Pas de bruit, pas de zone
 grise** : reward = 1.0 si match, 0.0 sinon.
 
 **Formats d'extraction supportes** : `\boxed{42}`, `#### 42`, `The answer is 42`, `= 42`,
-fallback dernier nombre. Pattern robuste derive de PT-05 cellule 4.
+fallback dernier nombre. Pattern robuste derive de la section « Construction du verifier mathematique avec SymPy » de PT-05 (fonction `extract_answer`).
 
 ### 3. Tier-1 verifier — SymPy exact match (verifiable reward)
 
@@ -7566,7 +7566,7 @@ Un reward **continu** (ex: BLEU, similarité cosine) génère du
 : pas d'incentive à la **correction** mathématique, seulement à la
 forme. Toujours préférer un **reward binaire ou quasi-binaire** pour
 GRPO.
-",,,,,,,,0cdc4fbc7daf7471,,,,,,,,,,,,,,,
+",,,,,,,,d4aca2d0ce594ed7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,6e04c320,code,fr,4ba1eee258aaebac,"import re
 from typing import Optional
 import sympy
@@ -8841,11 +8841,11 @@ ce run ne démontre pas d'amélioration au cours du training, et cette absence
 est désormais **une mesure, pas une absence de mesure**. Le verdict global
 reste `MECANISME_REPRO` — inchangé, mais désormais complet sur ses deux jambes
 (cross-seed ET intra-seed).",,,,,,,,4f0e11d686232a59,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,19aca6cf,markdown,fr,9758e027472e63e2,"## 13. Exercice 3 : etendre l'analyse multi-seed a un signal secondaire
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,19aca6cf,markdown,fr,feab77c2fe5dcc39,"## 13. Etendre l'analyse multi-seed a un signal secondaire
 
 
 
-Même exercice que PT-11a cellule 32/33 — laisse en stub pour etudiant. 
+Même exercice que PT-11b cellules 32/33 — laisse en stub pour etudiant. 
 Ce grain livre le verdict multi-seed, le travail de l'etudiant est d'etendre 
 l'analyse (autres loss_fn DM, comparaison a baseline random, walk-forward, etc.).
 
@@ -8880,7 +8880,7 @@ mean_reward reste ≥ baseline (peut-être légèrement inférieur) ET
 longueur moyenne des réponses ↓ 10-20%. Si longueur ↓ >30% avec
 mean_reward ↓ >5%, l'heuristic est trop agressive — réduire la
 pénalité.
-",,,,,,,,9758e027472e63e2,,,,,,,,,,,,,,,
+",,,,,,,,feab77c2fe5dcc39,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,f32f2c4a,code,fr,653dd30f20b11e4d,"def heuristic_reward(completion: str, ground_truth: float) -> float:
     """"""TODO etudiant : reward heuristique (PT-04 style) pour comparaison.""""""
     # Etape 1 : poser le score a partir des indices de l'enonce (cellule precedente)
