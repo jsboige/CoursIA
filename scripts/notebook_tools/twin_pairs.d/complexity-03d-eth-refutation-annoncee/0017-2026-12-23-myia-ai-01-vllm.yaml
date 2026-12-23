@@ -1,0 +1,17 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 50483aa897a0e2b85615ec8f6c8ce90667063791
+csharp_sha: da9b5073d05e2b650857ae79ecd58e4e4e133e78
+content_python_sha: d18296baeea2732db068a5d34414055bb9cbb7bca6351810915853f5aff2d296
+content_csharp_sha: b25fda4eb7991131163342704cdd3fdde0e7bde833da3ebdb6a0571656cdf6ac
+rust_sha: d66a1fbd6319044f96e49d1387172369c781e314
+content_rust_sha: fa871118123b4f04e40048ec03b983bd008eeb1c31aff2ca7b130535e7e65c4e
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-03d-ETH-Refutation-Annoncee-Lean-Rust.ipynb] dans le jumeau Python
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 1,31) ; comparée exactement au
+  blob attesté 955e2fcb3115 / contenu 6746813afb51 (attestation scripts/notebook_tools/twin_pairs.d/complexity-03d-eth-refutation-annoncee/0016-2026-12-18-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
