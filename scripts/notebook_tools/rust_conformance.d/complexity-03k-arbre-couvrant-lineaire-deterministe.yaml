@@ -1,0 +1,518 @@
+# Conformite differentielle de Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe
+# (portage Rust, kernel evcxr, bibliotheque standard seule).
+#
+# Ecriture a la livraison par myia-po-2024:CoursIA-2 (#34081), a partir des sorties
+# COMMITÉES des deux carnets : le jumeau Rust garde la structure de cellules du jumeau
+# Python (28 cellules, code en 2/5/7/10/12/14/18/20/22), la correspondance se fait donc
+# par index de cellule, et chaque mesure porte une grandeur precisement.
+#
+# Ce qui est compare, et pourquoi :
+#   - la cellule 5 (pire cas exact du tri fusion : force brute jusqu'a n = 8, recurrence
+#     jusqu'a n = 400, identite marginale jusqu'a n = 2000, table des formes closes) ;
+#   - la cellule 7 (figure 1 : cout marginal et log2) : deux valeurs nominales, la 16e
+#     valeur marginale et le log2 de 16 -- le jumeau Python les porte dans la cellule 5 ;
+#   - la cellule 12 (tableau des comparaisons par arete) : les trois colonnes de
+#     comparaisons et le nombre de phases de Boruvka sur les six tailles, puis le bloc
+#     des gains par doublement ;
+#   - la cellule 14 (figure 2) : les memes valeurs que la cellule 12, redites par la
+#     figure -- la comparaison se fait donc contre la cellule 12 du jumeau Python ;
+#   - les cellules 18/20/22 : les trois stubs d'exercice, qui doivent rester executables.
+#
+# Ce qui n'est PAS compare, et pourquoi :
+#   - la colonne `s` de la cellule 12 : elle depend de la machine (duree de l'execution) ;
+#   - la cellule 2 : le jumeau Python annonce sa version de Python et de matplotlib, le
+#     jumeau Rust annonce la sienne ; ce ne sont pas la meme grandeur ;
+#   - la cellule 10 : elle ne declare que des types, elle n'imprime rien des deux cotes ;
+#   - les figures : le jumeau Python produit une image matplotlib, le jumeau Rust un SVG
+#     ecrit a la main ; aucune valeur n'est lue dans une image.
+#
+# Le generateur aleatoire du jumeau Rust rejoue le flux MT19937 de CPython (init_by_array
+# sur la graine), avec la meme graine que le jumeau Python (graine = n) : les compteurs
+# coincident donc au dernier chiffre, et les differences mesurees ci-dessous sont nulles.
+
+- name: "Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Rust.ipynb
+  measures:
+    - id: c5_table
+      description: "Sortie de la cellule 5 (pire cas du tri fusion : force brute, recurrence, identite marginale, table des formes closes), texte identique au jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c7_marginal_16
+      description: "Cout marginal mesure en n = 16 (cellule 7 du jumeau Rust) : la 16e valeur de la liste des couts marginaux de la cellule 5 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "couts marginaux pour n = 1\\.\\.16 : (?:\\d+ ){15}(\\d+)"
+          transform: int
+        rust:
+          cell: 7
+          pattern: "\\n\\s*16\\s+(\\d+)\\s+\\d+\\s+[\\d.]+"
+          transform: int
+    - id: c7_log2_16
+      description: "log2(16) affiche en regard du cout marginal en n = 16 (cellule 7 du jumeau Rust) : la colonne log2 n de la table des formes closes, cellule 5 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*16\\s+\\d+\\s+[\\d.]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 7
+          pattern: "\\n\\s*16\\s+\\d+\\s+\\d+\\s+([\\d.]+)"
+          transform: float
+    - id: c12_kruskal_500
+      description: "Comparaisons de poids par arete de Kruskal a n = 500 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "500\\s+1500\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_prim_500
+      description: "Comparaisons de poids par arete de Prim a n = 500 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_boruvka_500
+      description: "Comparaisons de poids par arete de Boruvka a n = 500 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_phases_500
+      description: "Nombre de phases de Boruvka a n = 500 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+    - id: c12_kruskal_1000
+      description: "Comparaisons de poids par arete de Kruskal a n = 1000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "1000\\s+3000\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "1000\\s+3000\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_prim_1000
+      description: "Comparaisons de poids par arete de Prim a n = 1000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "1000\\s+3000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "1000\\s+3000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_boruvka_1000
+      description: "Comparaisons de poids par arete de Boruvka a n = 1000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "1000\\s+3000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "1000\\s+3000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_phases_1000
+      description: "Nombre de phases de Boruvka a n = 1000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "1000\\s+3000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "1000\\s+3000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+    - id: c12_kruskal_2000
+      description: "Comparaisons de poids par arete de Kruskal a n = 2000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "2000\\s+6000\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "2000\\s+6000\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_prim_2000
+      description: "Comparaisons de poids par arete de Prim a n = 2000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "2000\\s+6000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "2000\\s+6000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_boruvka_2000
+      description: "Comparaisons de poids par arete de Boruvka a n = 2000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "2000\\s+6000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "2000\\s+6000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_phases_2000
+      description: "Nombre de phases de Boruvka a n = 2000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "2000\\s+6000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "2000\\s+6000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+    - id: c12_kruskal_4000
+      description: "Comparaisons de poids par arete de Kruskal a n = 4000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "4000\\s+12000\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "4000\\s+12000\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_prim_4000
+      description: "Comparaisons de poids par arete de Prim a n = 4000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "4000\\s+12000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "4000\\s+12000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_boruvka_4000
+      description: "Comparaisons de poids par arete de Boruvka a n = 4000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "4000\\s+12000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "4000\\s+12000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_phases_4000
+      description: "Nombre de phases de Boruvka a n = 4000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "4000\\s+12000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "4000\\s+12000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+    - id: c12_kruskal_8000
+      description: "Comparaisons de poids par arete de Kruskal a n = 8000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "8000\\s+24000\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "8000\\s+24000\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_prim_8000
+      description: "Comparaisons de poids par arete de Prim a n = 8000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "8000\\s+24000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "8000\\s+24000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_boruvka_8000
+      description: "Comparaisons de poids par arete de Boruvka a n = 8000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "8000\\s+24000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "8000\\s+24000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_phases_8000
+      description: "Nombre de phases de Boruvka a n = 8000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "8000\\s+24000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "8000\\s+24000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+    - id: c12_kruskal_16000
+      description: "Comparaisons de poids par arete de Kruskal a n = 16000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "16000\\s+48000\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_prim_16000
+      description: "Comparaisons de poids par arete de Prim a n = 16000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_boruvka_16000
+      description: "Comparaisons de poids par arete de Boruvka a n = 16000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+    - id: c12_phases_16000
+      description: "Nombre de phases de Boruvka a n = 16000 (cellule 12 des deux cotes)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+[\\d.,]+\\s+[\\d.,]+\\s+(\\d+)"
+          transform: int
+    - id: c12_gains
+      description: "Bloc des gains par doublement de n et ligne de controle (cellule 12 des deux cotes), texte identique"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(gain par doublement de n :.*)"
+          transform: text_lf
+        rust:
+          cell: 12
+          pattern: "(gain par doublement de n :.*)"
+          transform: text_lf
+    - id: c14_kruskal_500
+      description: "Comparaisons par arete de Kruskal a n = 500, redites par la figure de la cellule 14 du jumeau Rust et comparees a la cellule 12 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "Kruskal\\s+n =\\s*500[^\\n]*= *([\\d.,]+)"
+          transform: float
+    - id: c14_prim_500
+      description: "Comparaisons par arete de Prim a n = 500, redites par la figure de la cellule 14 du jumeau Rust et comparees a la cellule 12 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "Prim\\s+n =\\s*500[^\\n]*= *([\\d.,]+)"
+          transform: float
+    - id: c14_boruvka_500
+      description: "Comparaisons par arete de Boruvka a n = 500, redites par la figure de la cellule 14 du jumeau Rust et comparees a la cellule 12 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "500\\s+1500\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "Boruvka\\s+n =\\s*500[^\\n]*= *([\\d.,]+)"
+          transform: float
+    - id: c14_kruskal_16000
+      description: "Comparaisons par arete de Kruskal a n = 16000, redites par la figure de la cellule 14 du jumeau Rust et comparees a la cellule 12 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "Kruskal\\s+n =\\s*16000[^\\n]*= *([\\d.,]+)"
+          transform: float
+    - id: c14_prim_16000
+      description: "Comparaisons par arete de Prim a n = 16000, redites par la figure de la cellule 14 du jumeau Rust et comparees a la cellule 12 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "Prim\\s+n =\\s*16000[^\\n]*= *([\\d.,]+)"
+          transform: float
+    - id: c14_boruvka_16000
+      description: "Comparaisons par arete de Boruvka a n = 16000, redites par la figure de la cellule 14 du jumeau Rust et comparees a la cellule 12 du jumeau Python"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "16000\\s+48000\\s+[\\d.,]+\\s+[\\d.,]+\\s+([\\d.,]+)"
+          transform: float
+        rust:
+          cell: 14
+          pattern: "Boruvka\\s+n =\\s*16000[^\\n]*= *([\\d.,]+)"
+          transform: float
+    - id: c18_stub
+      description: "Stub executable de l'exercice 1 (Boruvka par phase) : la cellule 18 des deux cotes affiche la meme ligne"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c20_stub
+      description: "Stub executable de l'exercice 2 (pires cas) : la cellule 20 des deux cotes affiche la meme ligne"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c22_stub
+      description: "Stub executable de l'exercice 3 (union par taille) : la cellule 22 des deux cotes affiche la meme ligne"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
