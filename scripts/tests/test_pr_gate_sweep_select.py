@@ -874,6 +874,62 @@ def test_superseded_cancelled_emits_no_target(tmp_path):
     assert out.strip() == "128 deadbeef false 0"
 
 
+# --- #25510 : mode lot -- la suite lourde annulee revient au lot, pas au sweep
+
+HEAVY_CANCELLED = ("Scripts Tests (CPU) (2)", "completed", "cancelled",
+                   "2026-01-01T10:05:00Z", 555)
+LIGHT_CANCELLED = ("Gitleaks", "completed", "cancelled",
+                   "2026-01-01T10:05:00Z", 777)
+
+
+def test_lot_mode_does_not_replay_the_heavy_suite(tmp_path, monkeypatch):
+    """Gate rouge pour la seule jambe lourde annulee : ni rejeu de la suite, ni
+    relance d'une gate qui relirait la meme annulation. L'exclusion est nommee."""
+    monkeypatch.setenv("CI_HEAVY_IN_LOT", "true")
+    out = _run_selector_both(tmp_path, [_pr(120, [GATE_FAIL, HEAVY_CANCELLED])])
+    assert out.stdout.strip() == ""
+    assert "LOT" in out.stderr and "Scripts Tests (CPU) (2)" in out.stderr
+
+
+@pytest.mark.parametrize("valeur", ["", "false"])
+def test_without_lot_mode_the_heavy_suite_is_replayed(
+        tmp_path, monkeypatch, valeur):
+    """Temoin : interrupteur eteint, le comportement de #15775 est inchange."""
+    monkeypatch.setenv("CI_HEAVY_IN_LOT", valeur)
+    out = _run_selector(tmp_path, [_pr(121, [GATE_FAIL, HEAVY_CANCELLED])])
+    assert out.strip() == "121 deadbeef false 0 555"
+
+
+def test_lot_mode_still_replays_a_light_cancelled_leg(tmp_path, monkeypatch):
+    """Seule la suite lourde est laissee au lot ; une jambe legere annulee est
+    relancee comme avant, sans entrainer la lourde."""
+    monkeypatch.setenv("CI_HEAVY_IN_LOT", "true")
+    out = _run_selector(
+        tmp_path, [_pr(122, [GATE_FAIL, HEAVY_CANCELLED, LIGHT_CANCELLED])])
+    assert out.strip() == "122 deadbeef false 0 777"
+
+
+def test_lot_mode_keeps_a_gate_that_never_concluded(tmp_path, monkeypatch):
+    """Une gate annulee n'a rendu aucun verdict : elle reste candidate, sans
+    quoi une PR dont le lot est vert resterait bloquee."""
+    monkeypatch.setenv("CI_HEAVY_IN_LOT", "true")
+    out = _run_selector(tmp_path, [_pr(123, [GATE_CANCELLED, HEAVY_CANCELLED])])
+    assert out.strip() == "123 deadbeef false 0"
+
+
+def test_lot_mode_switch_reaches_the_selector_step():
+    """L'interrupteur du depot est transmis a l'etape, et le nom du job est
+    celui que `lot_reel.py` compose."""
+    with open(WORKFLOW, encoding="utf-8") as f:
+        steps = yaml.safe_load(f)["jobs"]["sweep"]["steps"]
+    step = next(s for s in steps if "<<'PY'" in str(s.get("run", "")))
+    assert step["env"]["CI_HEAVY_IN_LOT"] == "${{ vars.CI_HEAVY_IN_LOT }}"
+    with open(os.path.join(REPO_ROOT, "scripts", "ci", "lot_reel.py"),
+              encoding="utf-8") as f:
+        job = re.search(r'^JOB_LOURD = "(.+)"$', f.read(), re.M).group(1)
+    assert f'HEAVY_JOB = "{job}"' in SELECTOR
+
+
 def test_workflow_pins_constituent_rerun_branch():
     """Garde structurelle : le workflow CONSOMME le 5e champ. Sans ce pin, le
     selecteur pourrait emettre des cibles que l'action ignorerait -- la boucle
