@@ -1,7 +1,7 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
 //! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
-//! le pointing pair et le X-Wing. Les autres règles, le rejeu de trace et
+//! le pointing pair, le locked claiming et le X-Wing. Les autres règles, le rejeu de trace et
 //! l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;
@@ -473,6 +473,61 @@ impl State {
                                 .collect(),
                         });
                     }
+                }
+            }
+        }
+        None
+    }
+
+    /// Élimine du bloc une valeur confinée à une ligne ou à une colonne.
+    pub fn locked_claiming(&mut self) -> Option<Step> {
+        for unit in 0..18 {
+            for value in 1..=9 {
+                let bit = 1 << value;
+                let spots: Vec<_> = (0..9)
+                    .map(|i| unit_cell(unit, i))
+                    .filter(|&(r, c)| self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0)
+                    .collect();
+                if spots.len() < 2 {
+                    continue;
+                }
+                let (br, bc) = (spots[0].0 / 3, spots[0].1 / 3);
+                if !spots.iter().all(|&(r, c)| (r / 3, c / 3) == (br, bc)) {
+                    continue;
+                }
+                let mut eliminations = Vec::new();
+                for r in 3 * br..3 * br + 3 {
+                    for c in 3 * bc..3 * bc + 3 {
+                        if !spots.contains(&(r, c))
+                            && self.grid[r][c] == 0
+                            && self.candidates[r][c] & bit != 0
+                        {
+                            self.candidates[r][c] &= !bit;
+                            eliminations.push((r, c, value));
+                        }
+                    }
+                }
+                if !eliminations.is_empty() {
+                    let (kind, idx) = if unit < 9 {
+                        ("ligne", unit)
+                    } else {
+                        ("colonne", unit - 9)
+                    };
+                    return Some(Step {
+                        index: 0,
+                        rule: "locked_claiming",
+                        premises: format!(
+                            "valeur {value} de la {kind} {idx} confinee au bloc ({br},{bc})"
+                        ),
+                        placements: Vec::new(),
+                        eliminations,
+                        grid_after: self
+                            .grid
+                            .iter()
+                            .flatten()
+                            .map(|v| char::from(b'0' + *v))
+                            .collect(),
+                    });
                 }
             }
         }

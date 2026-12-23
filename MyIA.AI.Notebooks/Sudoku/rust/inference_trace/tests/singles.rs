@@ -401,6 +401,85 @@ fn tuples_caches_absents_ne_changent_pas_etat() {
 }
 
 #[test]
+fn claiming_colonne_elimine_dans_le_bloc_en_ordre() {
+    let mut state = empty();
+    for r in 0..9 {
+        state.candidates[r][0] &= !(1 << 5);
+    }
+    state.candidates[0][0] |= 1 << 5;
+    state.candidates[1][0] |= 1 << 5;
+    let step = state.locked_claiming().expect("claiming attendu");
+    assert_eq!(step.rule, "locked_claiming");
+    assert_eq!(
+        step.eliminations,
+        vec![
+            (0, 1, 5),
+            (0, 2, 5),
+            (1, 1, 5),
+            (1, 2, 5),
+            (2, 1, 5),
+            (2, 2, 5)
+        ]
+    );
+    assert!(step.placements.is_empty());
+    assert_ne!(state.candidates[0][0] & (1 << 5), 0);
+}
+
+#[test]
+fn claiming_ligne_elimine_seulement_hors_ligne() {
+    let mut state = empty();
+    for r in 0..9 {
+        for c in 0..9 {
+            state.candidates[r][c] &= !(1 << 5);
+        }
+    }
+    for (r, c) in [(0, 0), (0, 2), (4, 0), (4, 2), (1, 1)] {
+        state.candidates[r][c] |= 1 << 5;
+    }
+    let step = state.locked_claiming().expect("claiming attendu");
+    assert_eq!(step.eliminations, vec![(1, 1, 5)]);
+}
+
+#[test]
+fn claiming_sans_motif_productif_ne_change_rien() {
+    let mut state = empty();
+    for c in 0..9 {
+        state.candidates[0][c] &= !(1 << 5);
+    }
+    state.candidates[0][0] |= 1 << 5;
+    state.candidates[0][4] |= 1 << 5;
+    let before = state.clone();
+    assert_eq!(state.locked_claiming(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn claiming_position_unique_ne_change_rien() {
+    let mut state = empty();
+    for c in 1..9 {
+        state.candidates[0][c] &= !(1 << 5);
+    }
+    let before = state.clone();
+    assert_eq!(state.locked_claiming(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn claiming_confine_sans_elimination_ne_change_rien() {
+    let mut state = empty();
+    for r in 0..9 {
+        for c in 0..9 {
+            state.candidates[r][c] &= !(1 << 5);
+        }
+    }
+    state.candidates[0][0] |= 1 << 5;
+    state.candidates[0][1] |= 1 << 5;
+    let before = state.clone();
+    assert_eq!(state.locked_claiming(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());
