@@ -106,6 +106,32 @@ MODELS: dict[str, dict[str, str]] = {
         "path_glob": "models--Qwen--Qwen3-14B/snapshots/*",
         "label": "Qwen3-14B",
         "tier": "8-14B",
+        # NON JOUE. Le second backbone de l'etage 8-14B n'est plus le 14B :
+        # ai-01 a arbitre le 2026-12-22 (commentaire 7960032895 sur #15293)
+        # que c'est `Qwen/Qwen3.5-9B` -- meme famille que le bras 0.8B du
+        # probe, taille 9,65 B dans la bande 8-14B, licence Apache 2.0. Le
+        # 14B reste mesure a 1 061 s/step -- le wallclock de l'artefact
+        # `qwen3_14b_seed0_smoke.json` (3 183 s pour 3 steps, evaluations
+        # pre/post incluses) ; le seul `train_runtime` (1 611,9 s) vaut
+        # 537 s/step, perimetre plus etroit qui exclut les evaluations.
+        # Le wallclock est la mesure publiee : il rend le 14B trop lent pour le
+        # budget de l'etage ; il n'est donc pas joue. L'entree reste dans le
+        # tableau pour que la mesure deja acquise reste lisible (et pour qu'un
+        # rejeu eventuel soit possible sans reecrire le probe).
+        "note": ("non joue : le second backbone de l'etage 8-14B est "
+                 "Qwen3.5-9B (arbitrage ai-01 du 2026-12-22)"),
+    },
+    # Second backbone de l'etage 8-14B (#15293) : `Qwen/Qwen3.5-9B`, arbitre
+    # par ai-01 le 2026-12-22 (commentaire 7960032895 sur #15293). Meme famille
+    # que le bras `Qwen3.5-0.8B` deja joue (donc meme voie de chargement
+    # « texte seul », verifiee par le selftest), taille dans la bande 8-14B.
+    # Les poids sont telecharges par la machine qui execute (carte 2 d'ai-01,
+    # apres le verdict memoire GREEN du 25/12) : l'arm sans GPU de cette
+    # tranche ne demande aucun telechargement.
+    "qwen35_9b": {
+        "path_glob": "models--Qwen--Qwen3.5-9B/snapshots/*",
+        "label": "Qwen3.5-9B",
+        "tier": "8-14B",
     },
 }
 
@@ -740,6 +766,99 @@ def evaluate(
 
 
 # ---------------------------------------------------------------------------
+# Chargement « texte seul » des checkpoints Qwen3.5
+# ---------------------------------------------------------------------------
+
+# Variantes de checkpoints Qwen3.5 cherchees pour la verification « texte
+# seul ». Le depot mandate par ai-01 (`Qwen/Qwen3.5-9B`) et le `-Base` du
+# cache local ont la MEME structure (config `text_config` + `vision_config`,
+# memes noms de cles de checkpoint) : la voie de conversion est la meme.
+# L'absence de l'un n'annule pas la preuve de l'autre -- le controle exige
+# AU MOINS UN checkpoint verifie, et il est saute quand aucun n'est en cache.
+TEXT_ONLY_CANDIDATES: tuple[str, ...] = (
+    "models--Qwen--Qwen3.5-9B/snapshots/*",
+    "models--Qwen--Qwen3.5-9B-Base/snapshots/*",
+    "models--Qwen--Qwen3.5-2B/snapshots/*",
+    "models--Qwen--Qwen3.5-0.8B/snapshots/*",
+)
+
+
+def text_only_load_report(model_path: Path) -> dict[str, Any]:
+    """Charge un checkpoint Qwen3.5 en TEXTE SEUL et rapporte ce qui a ete charge.
+
+    Les checkpoints Qwen3.5 sont MULTIMODAUX (`Qwen3_5ForConditionalGeneration` :
+    `text_config` + `vision_config`). Le protocole de ce probe est un GRPO
+    texte : la tour de vision doit etre ecartee. `AutoModelForCausalLM` fait
+    ce travail (transformers mappe `qwen3_5` -> `Qwen3_5ForCausalLM`, et la
+    conversion `qwen3_5_text` retire le prefixe `language_model` puis la tour
+    `model.visual.*`) -- mais il faut le PROUVER, pas le supposer : ce rapport
+    compte les tenseurs charges, detecte un parametre `visual` eventuel, et
+    compte les tenseurs attendus par la classe et absents du checkpoint.
+
+    Le chargement se fait sur le pseudo-dispositif `meta` : la STRUCTURE est
+    verifiee sans lire un octet de poids (un 9B en bf16 peserait ~19 Go en
+    RAM). Les cles du checkpoint sont lues dans l'entete des fichiers
+    safetensors (metadonnees seules).
+    """
+    from transformers import AutoModelForCausalLM
+
+    model = AutoModelForCausalLM.from_pretrained(
+        str(model_path), device_map={"": "meta"}, low_cpu_mem_usage=True,
+    )
+    cles_model = set(model.state_dict().keys())
+    cles_ckpt: set[str] = set()
+    for shard in sorted(model_path.glob("*.safetensors")):
+        from safetensors import safe_open
+
+        with safe_open(str(shard), framework="pt") as f:
+            cles_ckpt |= set(f.keys())
+    # Le checkpoint Qwen3.5 range le texte sous `model.language_model.*` ;
+    # la conversion texte seul le reecrit en `model.*` (PrefixChange
+    # `language_model` -> `model`). On compare donc les cles APRES la meme
+    # reecriture, sinon tout paraitrait manquer.
+    cles_ckpt_texte = {k.replace("model.language_model.", "model.") for k in cles_ckpt}
+    # Un `lm_head` lie aux embeddings n'est pas dans le checkpoint : c'est un
+    # lien de poids, pas un tenseur manquant.
+    lies = set(getattr(model, "_tied_weights_keys", None) or ())
+    # Les tenseurs IGNORES par design sont ceux que la conversion texte seul
+    # ecarte : la tour de vision et le MTP. Le decompte se fait sur les cles
+    # REECRITES (`cles_ckpt_texte`), comme les manquants : comparer les cles
+    # brutes aux cles du modele compte en plus chaque `model.language_model.*`
+    # comme un ignore (774 au lieu de 348 sur le 9B-Base local), parce que la
+    # reecriture n'a pas ete appliquee.
+    ignores = sorted(n for n in cles_ckpt_texte if n not in cles_model)
+    ignores_visual = [n for n in ignores if "visual" in n]
+    ignores_mtp = [n for n in ignores if n.startswith("mtp.")]
+    ignores_autres = [n for n in ignores
+                       if "visual" not in n and not n.startswith("mtp.")]
+    return {
+        # `poids_absents` : le snapshot n'a que la config / le tokenizer (le
+        # bras 0.8B du cache local) -- il n'y a rien a verifier, ce n'est pas
+        # un echec du chemin de chargement.
+        "poids_absents": not cles_ckpt,
+        "classe": type(model).__name__,
+        "config": type(model.config).__name__,
+        "n_tenseurs": len(cles_model),
+        "cles_checkpoint": len(cles_ckpt),
+        "parametres_visuels": sorted(n for n in cles_model if "visual" in n),
+        "config_vision": hasattr(model.config, "vision_config"),
+        # Un tenseur attendu par la classe et absent du checkpoint est un
+        # vrai manque ; a l'inverse, les tenseurs `model.visual.*` / `mtp.*`
+        # du checkpoint sont IGNORES par design (ils sont le prix de la
+        # conversion texte seul), ce n'est pas un manque.
+        "manquants": sorted(n for n in cles_model
+                            if n not in cles_ckpt_texte and n not in lies),
+        "ignores": len(ignores),
+        "ignores_visual": len(ignores_visual),
+        "ignores_mtp": len(ignores_mtp),
+        # Un ignore qui n'est ni vision ni mtp n'a pas d'explication connue :
+        # il ne doit pas apparaitre, sinon le compte n'est pas le prix de la
+        # conversion mais une difference de nomenclature.
+        "ignores_autres": ignores_autres,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Modes
 # ---------------------------------------------------------------------------
 
@@ -913,7 +1032,9 @@ def mode_selftest() -> int:
     per_model = {"minicpm5": _pm("minicpm5", [0.01, 0.02]),
                  "qwen35": _pm("qwen35", [0.00, 0.01]),
                  "qwen3_8b": _pm("qwen3_8b", [0.20, 0.22]),
-                 "qwen3_14b": _pm("qwen3_14b", [0.21, 0.19])}
+                 "qwen3_14b": _pm("qwen3_14b", [0.21, 0.19]),
+                 # Deuxieme backbone de l'etage 8-14B (#15293) : Qwen3.5-9B.
+                 "qwen35_9b": _pm("qwen35_9b", [0.20, 0.21])}
     tbl = build_tier_table(per_model, {k: True for k in per_model})
     tier_total += 1
     if not (tbl["cross_tier"]["comparable"] and tbl["cross_tier"]["beats"]
@@ -921,7 +1042,9 @@ def mode_selftest() -> int:
         tier_fails.append("cas_a")
         print("FAIL: etage haut nettement meilleur non detecte :", tbl["cross_tier"])
     tier_total += 1
-    if tbl["tiers"]["8-14B"]["n_seeds"] != 4 or tbl["tiers"]["0.8-2B"]["n_seeds"] != 4:
+    # L'etage 8-14B porte 3 modeles x 2 graines = 6 ; l'etage 0.8-2B en
+    # porte 2 x 2 = 4 (les graines sont empilees sur l'etage, pas par modele).
+    if tbl["tiers"]["8-14B"]["n_seeds"] != 6 or tbl["tiers"]["0.8-2B"]["n_seeds"] != 4:
         tier_fails.append("cas_a_nseeds")
         print("FAIL: agregation par etage :", {k: v["n_seeds"] for k, v in tbl["tiers"].items()})
 
@@ -966,7 +1089,8 @@ def mode_selftest() -> int:
     # (e) le rango de taille est le bon pour chaque modele
     tier_total += 1
     for key, want in (("minicpm5", "0.8-2B"), ("qwen35", "0.8-2B"),
-                      ("qwen3_8b", "8-14B"), ("qwen3_14b", "8-14B")):
+                      ("qwen3_8b", "8-14B"), ("qwen3_14b", "8-14B"),
+                      ("qwen35_9b", "8-14B")):
         if MODELS[key].get("tier") != want:
             tier_fails.append(f"tier_{key}")
             print(f"FAIL: tier de {key} = {MODELS[key].get('tier')} (attendu {want})")
@@ -974,7 +1098,7 @@ def mode_selftest() -> int:
     # (f) le tableau markdown porte une ligne par modele
     tier_total += 1
     md = render_comparative_table({"per_model": per_model, "tiers": tbl})
-    for label in ("MiniCPM5-2B", "Qwen3-8B", "Qwen3-14B"):
+    for label in ("MiniCPM5-2B", "Qwen3-8B", "Qwen3-14B", "Qwen3.5-9B"):
         if label not in md:
             tier_fails.append(f"md_{label}")
             print(f"FAIL: {label} absent du tableau markdown")
@@ -1134,6 +1258,66 @@ def mode_selftest() -> int:
                   bras_suffisant.get("gain_eval_par_step_avec_gradient"),
                   "(attendu +0,0667)")
 
+    # (i) Les poids Qwen3.5 se chargent en TEXTE SEUL (second backbone 9B de
+    # l'etage 8-14B, #15293). Les checkpoints Qwen3.5 sont multimodaux : si la
+    # tour de vision etait chargee, le GRPO texte du probe embarquerait des
+    # parametres inutiles et l'affirmation « texte seul » serait fausse. Le
+    # controle est TOLERANT A L'ABSENCE DE CACHE : sans poids en cache (CI,
+    # siege sans cache HF), il est saute -- il ne peut pas faire echouer un
+    # run qui n'a pas les poids. Un checkpoint verifie suffit.
+    texte_fails: list[str] = []
+    texte_total = 0
+    texte_sautes: list[str] = []
+    for glob_pattern in TEXT_ONLY_CANDIDATES:
+        try:
+            snapshot = find_hf_snapshot(glob_pattern)
+        except FileNotFoundError:
+            texte_sautes.append(glob_pattern)
+            continue
+        if not (snapshot / "config.json").exists():
+            # Snapshot sans config (poids et tokenizer seuls, ou depot
+            # inacheve) : rien a charger, ce n'est pas un echec du chemin.
+            texte_sautes.append(glob_pattern)
+            continue
+        try:
+            rep = text_only_load_report(snapshot)
+        except Exception as exc:  # depend du cache local : on rapporte, on ne cache pas
+            texte_total += 1
+            texte_fails.append(f"{glob_pattern}:{exc}")
+            print(f"FAIL: chargement texte seul de {glob_pattern} : {exc}")
+            continue
+        if rep.get("poids_absents"):
+            texte_sautes.append(glob_pattern)
+            continue
+        texte_total += 1
+        if rep["classe"] != "Qwen3_5ForCausalLM" or rep["config"] != "Qwen3_5TextConfig":
+            texte_fails.append(f"{glob_pattern}:classe")
+            print(f"FAIL: {glob_pattern} charge en {rep['classe']} / {rep['config']} "
+                  "(attendu Qwen3_5ForCausalLM / Qwen3_5TextConfig)")
+        if rep["parametres_visuels"]:
+            texte_fails.append(f"{glob_pattern}:vision")
+            print(f"FAIL: {glob_pattern} porte des parametres visuels : "
+                  f"{rep['parametres_visuels'][:3]}")
+        if rep["config_vision"]:
+            texte_fails.append(f"{glob_pattern}:config_vision")
+            print(f"FAIL: {glob_pattern} garde une config vision")
+        if rep["manquants"]:
+            texte_fails.append(f"{glob_pattern}:manquants")
+            print(f"FAIL: {glob_pattern} : tenseurs attendus absents du checkpoint "
+                  f"({rep['manquants'][:5]})")
+        # Les ignores doivent etre EXACTEMENT le prix de la conversion texte
+        # seul (vision + mtp). Un ignore d'une autre nature signalerait une
+        # difference de nomenclature : le compte ne serait plus le prix de la
+        # conversion mais un artefact de comparaison.
+        if rep.get("ignores_autres"):
+            texte_fails.append(f"{glob_pattern}:ignores")
+            print(f"FAIL: {glob_pattern} : {len(rep['ignores_autres'])} tenseurs "
+                  f"ignores hors vision/mtp ({rep['ignores_autres'][:3]})")
+        print(f"texte-seul: {glob_pattern} : {rep['ignores']} ignores par design "
+              f"({rep['ignores_visual']} vision, {rep['ignores_mtp']} mtp), "
+              f"{rep['n_tenseurs']} tenseurs charges, "
+              f"{len(rep['manquants'])} manquant(s)")
+
     total_ok = n_match + n_xlam + n_guard + (2 - len(hub_fails))
     total = len(cases) + len(xlam_cases) + len(guard_cases) + 2
     if not wire_skipped:
@@ -1143,14 +1327,20 @@ def mode_selftest() -> int:
         total += wire_total
     total_ok += tier_total - len(tier_fails)
     total += tier_total
+    total_ok += texte_total - len(texte_fails)
+    total += texte_total
     wire_line = ("câblage NON teste" if wire_skipped
                  else f"câblage {wire_total - len(wire_fails)}/{wire_total}")
+    if texte_total == 0:
+        texte_line = f"texte-seul NON teste ({len(texte_sautes)} sans poids en cache)"
+    else:
+        texte_line = f"texte-seul {texte_total - len(texte_fails)}/{texte_total}"
     print(f"selftest: {total_ok}/{total} pass (dapo {n_match}/{len(cases)}, "
           f"xlam {n_xlam}/{len(xlam_cases)}, garde {n_guard}/{len(guard_cases)}, "
           f"cache-hf {2 - len(hub_fails)}/2, {wire_line}, "
-          f"etages {tier_total - len(tier_fails)}/{tier_total})")
+          f"etages {tier_total - len(tier_fails)}/{tier_total}, {texte_line})")
     return 1 if (fails or xlam_fails or guard_fails or hub_fails or wire_fails
-                 or tier_fails) else 0
+                 or tier_fails or texte_fails) else 0
 
 
 def mode_baseline(model_key: str, dataset_key: str) -> dict[str, Any]:

@@ -200,12 +200,12 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 | Notebook | Topic | Source |
 |----------|-------|--------|
 | `examples/Crypto-MultiCanal/research.ipynb` | Crypto MultiCanal analysis | QC project |
-| `examples/Sector-Momentum/deep_research_optimization.ipynb` | Sector momentum deep research | QC project |
-| `examples/Sector-Momentum/research_robustness.ipynb` | Sector momentum robustness | QC project |
+| `examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb` | Sector momentum deep research | QC project |
+| `examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb` | Sector momentum robustness | QC project |
 | `kit-transitoire/01-ML-RandomForest/research.ipynb` | ML RF course example | QC project |
 | `kit-transitoire/02-ML-XGBoost/research.ipynb` | XGBoost course example | QC project |
 | `kit-transitoire/03-Framework-Composite/research.ipynb` | Composite framework example | QC project |
-| `examples/Crypto-MultiCanal/research_archive.ipynb` | Archive | QC project |
+| `examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | Archive | QC project |
 
 ---
 
