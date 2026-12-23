@@ -459,6 +459,9 @@ class ScriptedRunner:
             if self.merge_rc == 0:
                 return mr.RunResult(0, "", "")
             return mr.RunResult(self.merge_rc, "", "merge refused")
+        if c[:2] == ["gh", "api"] and "/actions/variables" in c[2]:
+            # #25510 : l'interrupteur du lot. Vide = variable absente = eteint.
+            return mr.RunResult(0, "", "")
         if c[:2] == ["gh", "api"] and "/contents/" in c[2]:
             # #27875 : lecture du manifeste des lakes a la TETE de la PR
             # (garde Lean). Defaut = 404 : un manifeste non lu laisse la

@@ -1,14 +1,14 @@
 # ==============================================================================
 # Copy from EPITA-IS (2025-Epita-Intelligence-Symbolique), adaptation locale declaree
 # Source file : argumentation_analysis/reporting/restitution/movement_render_contract.py
-# Source SHA1 : a91e81da6c358651fc4c654f468df2a66fe3ad63 (691L @ 303aa6cd)
+# Source SHA1 : 75c80ffc643fa28a7f642a649c8d23da6a650fd2 (791L @ de9e80da2, tete EPITA b48222de1)
 # Source LICENSE: MIT (Copyright (c) 2025 jsboigeEpita)
 # CoursIA copy: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_movement_render_contract.py
 # Copy LICENSE : MIT (inherited from upstream)
 # Issue de pilotage #16457 (tronc EPITA, lot 3) -- See #16457 ; decision sur #29732
 #
 # ADAPTATION LOCALE DECLAREE -- le corps est byte-for-byte identique a l'amont
-# (fins de ligne pres) SAUF les trois lignes d'import amont (lignes 95-97),
+# (fins de ligne pres) SAUF les trois lignes d'import amont (lignes 107-109),
 # reecrites vers trois greffons locaux du dossier :
 #   .fr_accord                      -> _fr_accord.py (fichier amont tel quel)
 #   .readability_gate.GateVerdict   -> _gate_verdict.py (extrait de la classe amont)
@@ -21,8 +21,8 @@
 # redacteur est traite dans la prose OU compte. Deterministe, ni LLM ni JVM.
 # Les numeros d'issue cites dans le corps (#3560, #3505, ...) sont ceux du depot
 # EPITA-IS, pas ceux de CoursIA.
-# Empreintes du corps : docstring a9b9a7703c28 ; en-tete a4c81dbfc386 ;
-# suite (de la ligne 98 a la fin) 0e87dc9a2545.
+# Empreintes du corps (sha1 des lignes amont, fins LF, 12 car.) : docstring 7dae2ebd0351 ; en-tete a4c81dbfc386 ;
+# suite (de la ligne 110 a la fin) 7dabd67f3885.
 # ==============================================================================
 """The render contract of Act II — carried or counted, never silently
 dropped (#3560).
@@ -53,6 +53,18 @@ act's ``degraded`` map under ``act2_render_contract``, archived with the
 #2046 fabrication notes — the count line tells the reader, the motif tells
 the auditor. A writer whose own count is exact keeps its prose
 byte-identical: the pipeline line never fires on a counted drop.
+
+## The line's other number
+
+The counted line carries two numbers — « N mouvements non traités sur M » —
+and both are read. ``N`` is compared with the measured untreated set; ``M``
+with what the prompt handed over. A right ``N`` over a wrong ``M`` fails the
+same way (the State of 01/12: « 2 mouvements non traités sur 9 » with three
+handed over and one treated — it passed the gate). ``M`` is the half the
+reader can check at a glance, and the total handed over is a deterministic
+count, so the comparison needs no new measure; it holds whether or not
+anything was dropped. A line without « sur M » keeps the reading of the
+count alone: whether its absence fails is a separate call.
 
 ## A count the measure cannot witness
 
@@ -163,16 +175,17 @@ COVERAGE_ITEM_MEASURE_PROVEN = False
 
 #: The writer's stated movement count — « 2 mouvements non traités sur 3 ».
 #: First match wins: the consigne teaches ONE line, and a second differing
-#: count in the same act is a defect the motif names, not a datum.
+#: count in the same act is a defect the motif names, not a datum. The stated
+#: total (« sur M ») is read from the SAME match as its count.
 _STATED_MOVEMENT_DROPS_RE = re.compile(
-    r"(\d+)\s+mouvements?\s+non\s+trait\w+(?:\s+sur\s+\d+)?",
+    r"(\d+)\s+mouvements?\s+non\s+trait\w+(?:\s+sur\s+(\d+))?",
     re.IGNORECASE,
 )
 
 #: The writer's stated review-item count — « 1 constat de couverture non
-#: repris sur 1 ».
+#: repris sur 1 » — its stated total read from the same match.
 _STATED_ITEM_DROPS_RE = re.compile(
-    r"(\d+)\s+constats?\s+de\s+couverture\s+non\s+repris\w*(?:\s+sur\s+\d+)?",
+    r"(\d+)\s+constats?\s+de\s+couverture\s+non\s+repris\w*(?:\s+sur\s+(\d+))?",
     re.IGNORECASE,
 )
 
@@ -411,10 +424,13 @@ def _item_treated(
 class RenderContractReading:
     """What the render contract measured on one woven act.
 
-    ``stated_*`` is the count the WRITER's prose states (``None`` when it
-    states none); ``*_untreated`` is the measured count. A channel is clean
-    when everything is treated, or when the writer's count is exact — the
-    drop is then counted, which is the contract.
+    ``stated_*_drops`` is the count the WRITER's prose states (``None`` when
+    it states none); ``stated_*_total`` the total that same line states
+    (``None`` when the line carries no « sur M »); ``*_untreated`` is the
+    measured count. A channel is clean when everything is treated, or when
+    the writer's count is exact — the drop is then counted, which is the
+    contract — and, when the line states a total, when that total is the one
+    handed over.
     """
 
     movements_total: int = 0
@@ -424,9 +440,12 @@ class RenderContractReading:
     items_treated: int = 0
     #: #3560, coordinator finding 14/11 — the review-item channel is MEASURED
     #: but not PROVEN (:data:`COVERAGE_ITEM_MEASURE_PROVEN`): no count is
-    #: stated for it and it never reddens the check until its measure is
-    #: confirmed on the recorded panel states. The count stays exposed here
-    #: for the tracer; the reader is not told a number nothing can back.
+    #: stated for it and its TREATMENT never reddens the check until its
+    #: measure is confirmed on the recorded panel states. One thing is not a
+    #: treatment and is read whatever this flag says: how many items were
+    #: handed over (``items_total``), against the total the writer's line
+    #: states. The count stays exposed here for the tracer; the reader is not
+    #: told a number nothing can back.
     items_measured: bool = True
     #: #3560 item 23b — how many review items sit on units the evidence
     #: itself did NOT examine (the « non examinés » movement's population).
@@ -446,6 +465,14 @@ class RenderContractReading:
     items_without_unit_anchor: int = 0
     stated_movement_drops: Optional[int] = None
     stated_item_drops: Optional[int] = None
+    #: #3560 (01/12) — the total the writer's line states (« sur M »), read
+    #: from the same match as its count; ``None`` when the line carries none.
+    #: Compared with the total handed over, on both channels: that total is a
+    #: deterministic count, and no treatment measure is needed to tell a
+    #: false denominator. A line without « sur M » keeps the reading of the
+    #: count alone — whether its absence fails is a separate call.
+    stated_movement_total: Optional[int] = None
+    stated_item_total: Optional[int] = None
 
     @property
     def movements_untreated(self) -> int:
@@ -479,15 +506,47 @@ class RenderContractReading:
             and self.stated_item_drops != self.items_untreated
         )
 
+    @property
+    def movements_total_stated_wrong(self) -> bool:
+        # Not conditioned on a drop: « 0 mouvement non traité sur 9 » is a
+        # statement about the nine all the same.
+        return (
+            self.stated_movement_total is not None
+            and self.stated_movement_total != self.movements_total
+        )
 
-def _first_int(pattern: re.Pattern, prose: str) -> Optional[int]:
+    @property
+    def items_total_stated_wrong(self) -> bool:
+        # Not gated on ``items_measured``: what is withheld from the reader
+        # is the channel's treatment count. How many items were handed over
+        # is read from the record.
+        return (
+            self.stated_item_total is not None
+            and self.stated_item_total != self.items_total
+        )
+
+
+def _stated_pair(
+    pattern: "re.Pattern[str]", prose: str
+) -> Tuple[Optional[int], Optional[int]]:
+    """The stated count, and the stated total when the line carries one.
+
+    Both come from the FIRST match: the consigne teaches one line, and a
+    count read on one stated line with the total of another would be a
+    datum nothing wrote.
+    """
     match = pattern.search(prose)
     if match is None:
-        return None
+        return None, None
+    count: Optional[int] = None
+    total: Optional[int] = None
     try:
-        return int(match.group(1))
+        count = int(match.group(1))
+        if match.group(2) is not None:
+            total = int(match.group(2))
     except (TypeError, ValueError):  # pragma: no cover — the pattern digits only
-        return None
+        pass
+    return count, total
 
 
 def read_render_contract(
@@ -566,6 +625,12 @@ def read_render_contract(
         if str(item.get("unit_id") or "") not in unexamined_unit_ids
         and str(item.get("unit_id") or "") not in examined_unit_ids
     )
+    stated_movement_drops, stated_movement_total = _stated_pair(
+        _STATED_MOVEMENT_DROPS_RE, narrative
+    )
+    stated_item_drops, stated_item_total = _stated_pair(
+        _STATED_ITEM_DROPS_RE, narrative
+    )
     return RenderContractReading(
         movements_total=len(movements),
         movements_treated=treated,
@@ -575,8 +640,10 @@ def read_render_contract(
         items_measured=COVERAGE_ITEM_MEASURE_PROVEN,
         items_on_unexamined_units=items_on_unexamined,
         items_without_unit_anchor=items_without_anchor,
-        stated_movement_drops=_first_int(_STATED_MOVEMENT_DROPS_RE, narrative),
-        stated_item_drops=_first_int(_STATED_ITEM_DROPS_RE, narrative),
+        stated_movement_drops=stated_movement_drops,
+        stated_item_drops=stated_item_drops,
+        stated_movement_total=stated_movement_total,
+        stated_item_total=stated_item_total,
     )
 
 
@@ -584,11 +651,15 @@ def check_render_contract(reading: RenderContractReading) -> GateVerdict:
     """Post-weave guarantee: a drop that is neither treated nor counted.
 
     FAIL exactly on the issue's condition — an item is missing AND the
-    stated count is missing or wrong. Silent PASS otherwise: a counted drop
-    is a measured choice, not a defect (the ask-4 split).
+    stated count is missing or wrong — and on a stated total that disagrees
+    with the total handed over, drop or no drop. Silent PASS otherwise: a
+    counted drop is a measured choice, not a defect (the ask-4 split).
     """
     if not (
-        reading.movements_count_missing_or_wrong or reading.items_count_missing_or_wrong
+        reading.movements_count_missing_or_wrong
+        or reading.items_count_missing_or_wrong
+        or reading.movements_total_stated_wrong
+        or reading.items_total_stated_wrong
     ):
         return GateVerdict(band="PASS", reasons=[])
     reasons: List[str] = []
@@ -606,6 +677,14 @@ def check_render_contract(reading: RenderContractReading) -> GateVerdict:
             f"du récit sur {reading.movements_total} remis, compte du rédacteur : "
             f"{stated} (#3560)"
         )
+    if reading.movements_total_stated_wrong:
+        # #3560 (01/12) — the line's other number. Both totals are named:
+        # the one the reader read, and the one the prompt carried.
+        reasons.append(
+            f"total du rédacteur : {reading.stated_movement_total}, "
+            f"{accord(reading.movements_total, 'mouvement remis', 'mouvements remis')} "
+            "(#3560)"
+        )
     if reading.items_count_missing_or_wrong:
         stated = (
             str(reading.stated_item_drops)
@@ -616,6 +695,12 @@ def check_render_contract(reading: RenderContractReading) -> GateVerdict:
             f"{accord(reading.items_untreated, 'constat de couverture non repris', 'constats de couverture non repris')} "
             f"sur {reading.items_total}, compte du rédacteur : {stated} (#3560)"
         )
+    if reading.items_total_stated_wrong:
+        reasons.append(
+            f"total du rédacteur : {reading.stated_item_total}, "
+            f"{accord(reading.items_total, 'constat de couverture remis', 'constats de couverture remis')} "
+            "(#3560)"
+        )
     return GateVerdict(band="FAIL", reasons=reasons)
 
 
@@ -623,19 +708,22 @@ def render_count_line(reading: RenderContractReading) -> str:
     """The producer's stated count — the first-reading note's counted form.
 
     Empty when every PROVEN channel is clean (all treated, or counted by the
-    writer's own exact line). Only the channels the writer left uncounted
-    AND whose measure is proven are stated: the line adds what is missing,
-    never a second opinion on what the prose already counts. An unmeasured
-    channel is never counted here — a number the measure cannot witness is
-    a false statement to the reader; the motif records it instead.
+    writer's own exact line — its count, and its total when it states one).
+    Only the channels the writer left uncounted, or counted over a wrong
+    total, AND whose measure is proven are stated: the line adds what is
+    missing, never a second opinion on what the prose already counts. An
+    unmeasured channel is never counted here — a number the measure cannot
+    witness is a false statement to the reader; the motif records it instead.
     """
     clauses: List[str] = []
-    if reading.movements_count_missing_or_wrong:
+    if reading.movements_count_missing_or_wrong or reading.movements_total_stated_wrong:
         clauses.append(
             f"{accord(reading.movements_total, 'mouvement remis au rédacteur', 'mouvements remis au rédacteur')}, "
             f"{accord(reading.movements_treated, 'traité ici', 'traités ici')}"
         )
-    if reading.items_count_missing_or_wrong:
+    if reading.items_count_missing_or_wrong or (
+        reading.items_measured and reading.items_total_stated_wrong
+    ):
         clauses.append(
             f"{accord(reading.items_total, 'constat de couverture remis au rédacteur', 'constats de couverture remis au rédacteur')}, "
             f"{accord(reading.items_treated, 'repris ici', 'repris ici')}"
@@ -652,7 +740,9 @@ def render_contract_motif(reading: RenderContractReading) -> str:
     (#3249): ``restitution_acts_degraded`` is a closed producer vocabulary
     and the anchors themselves stay out of it. A channel whose measure is
     not proven is recorded as measured-not-counted, so the auditor sees the
-    withheld count without the reader being told a number nothing backs.
+    withheld count without the reader being told a number nothing backs. A
+    stated total that disagrees with the total handed over is recorded on
+    both channels alike: that number is read from the record, not measured.
     """
     parts: List[str] = []
     if reading.movements_count_missing_or_wrong:
@@ -666,6 +756,11 @@ def render_contract_motif(reading: RenderContractReading) -> str:
             f"du récit sur {reading.movements_total} remis sans compte exact du "
             f"rédacteur{stated}"
         )
+    if reading.movements_total_stated_wrong:
+        parts.append(
+            f"total du rédacteur : {reading.stated_movement_total} pour "
+            f"{accord(reading.movements_total, 'mouvement remis', 'mouvements remis')}"
+        )
     if reading.items_count_missing_or_wrong:
         stated = (
             f", compte lu : {reading.stated_item_drops}"
@@ -675,6 +770,11 @@ def render_contract_motif(reading: RenderContractReading) -> str:
         parts.append(
             f"{accord(reading.items_untreated, 'constat de couverture non repris', 'constats de couverture non repris')} "
             f"sur {reading.items_total}{stated}"
+        )
+    if reading.items_total_stated_wrong:
+        parts.append(
+            f"total du rédacteur : {reading.stated_item_total} pour "
+            f"{accord(reading.items_total, 'constat de couverture remis', 'constats de couverture remis')}"
         )
     if not reading.items_measured and reading.items_total:
         # #3560 item 23b — the split is deterministic (the evidence's own

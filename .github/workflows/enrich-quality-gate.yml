@@ -36,12 +36,12 @@ name: Enrich-quality gate
 # de bloc ajoutes restent en francais, comme le reste de l'harnais CI.
 
 on:
-  pull_request:
-    paths:
-      - 'MyIA.AI.Notebooks/**/*.ipynb'
-      - 'scripts/notebook_tools/scan_enrich_quality.py'
-      - 'scripts/notebook_tools/enrich_quality_ci.py'
-      - 'scripts/ci/filter_pr_introduced_notebooks.py'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 # Condition jointe à l'arbitrage #19426 (c.6300191475) : tout workflow

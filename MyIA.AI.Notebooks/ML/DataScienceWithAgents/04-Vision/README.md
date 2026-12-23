@@ -63,7 +63,7 @@ Les carnets suivants approfondissent ce palier.
   - *Périmètre* : Companion kernel `lean4-wsl` du lake `learning_theory_lean` : la paire plafond/plancher `c ^ n` (pile plain) vs `(1-c) ^ n` (pile résiduelle) `#check`ée depuis le lake, anti-triangulaire au pire cas `t = ±2/5`, ancres numériques `norm_num`, balayage en profondeur rejoué en `Float`, 3 exercices.
   - *Concept-phare* : **La mesure du 4.2 devient un théorème** : `abs_deriv_plainStack_le` majore, `abs_deriv_residualStack_ge` minore — le raccourci identité garantit un plancher géométrique là où la pile nue a un plafond qui s'effondre.
   - *Mesures dans le carnet* : table `boundTable 0.4 [5,10,15,20]` : `c^n` 0,010240 → 0,000000 contre `(1-c)^n` 0,077760 → 0,000037 ; à n = 24 le plancher résiduel tient encore à 5e-06 ; exécution kernel lean4-wsl, 0 erreur (See #13106).
-  - *Prérequis en plus* : le 4.2, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) pour l'autre moitié du lake.
+  - *Prérequis en plus* : le 4.2, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) pour l'autre moitié du lake.
 
 ### Autour de 4.3
 
