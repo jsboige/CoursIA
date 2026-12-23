@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: 68701b2edd9441eea06809c948fbd3a7c45f3e11
+csharp_sha: adb13b40b654a46188823f4cb65f88f1e11c7c90
+content_python_sha: c9f0f144db0f425759a9e24e58d0402f2125edb854f7447249d9abc263ca6847
+content_csharp_sha: 140094984910853689105fc1d8aca41c9b6e362617f835c47090c4d1328bc847
+reason: 'PR #19297 fournee Grothendieck 2 : blocs de fin canoniques (markdown seul
+  ; aucune cellule de code, sortie ou execution_count modifiee ; jumeaux edites ensemble).
+  Rebaseline des SHA.'
+audit_kind: manual
