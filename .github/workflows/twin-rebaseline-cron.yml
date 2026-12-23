@@ -28,10 +28,14 @@ name: Twin Rebaseline Cron (#32027)
 # Companion automation (do NOT duplicate):
 #   - twin-parity-cron.yml        : daily READ-ONLY drift report, commits
 #                                   nothing. This cron is the only writer.
+#   - twin-parity-drift-audit.yml : fleet-wide READ-ONLY audit of recorded
+#                                   SHAs (contents: read, pushes nothing).
+#                                   Pre-existing mismatches found there stay
+#                                   visible here instead of being masked.
 #   - twin-attestation-orphan-gate.yml : per-PR orphan detector.
 #
 # Schedule: daily 05:47 UTC (off :00, distinct from catalog-cron 03:37 and
-# twin-parity-cron 06:17).
+# twin-parity-cron / twin-parity-drift-audit 06:17).
 
 on:
   schedule:
@@ -41,6 +45,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write         # approve the runs this push parks (see "Release the
+                         # parked runs" below; catalog-cron.yml:90, #17668)
 
 concurrency:
   group: twin-rebaseline-cron-main
@@ -64,6 +70,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
 
       - name: Dry-run --all (count proposed REBASELINE)
         id: dryrun
@@ -97,19 +106,60 @@ jobs:
         run: |
           set -euo pipefail
           BRANCH="chore/twin-rebaseline-pending"
-          git fetch origin main
+          git fetch origin main "$BRANCH" || true
           git checkout -B "$BRANCH" origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python scripts/notebook_tools/twin_rebaseline.py --all --apply --json > /tmp/twin-apply.json
-          python scripts/notebook_tools/check_twin_parity.py --verify-recorded-sha
           git diff --name-only -- scripts/notebook_tools/twin_pairs.d/ > /tmp/twin-changed.txt
           if [ ! -s /tmp/twin-changed.txt ]; then
             echo "::notice title=Twin rebaseline::--apply produced no registry diff; nothing to commit."
             exit 0
           fi
+          # Gate: verify the recorded SHAs of exactly the pairs this run
+          # touched, with --check so a mismatch fails the step (the
+          # fleet-wide audit reports pre-existing mismatches elsewhere).
+          python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          changed = [p for p in Path('/tmp/twin-changed.txt').read_text(encoding='utf-8').splitlines() if p.strip()]
+          names = set()
+          for f in changed:
+              parent = Path(f).parent.parent / (Path(f).parent.name + '.yaml')
+              if parent.exists():
+                  for line in parent.read_text(encoding='utf-8').splitlines():
+                      if line.startswith('- name:'):
+                          names.add(line.split(':', 1)[1].strip().strip('"').strip("'"))
+                          break
+          if not names:
+              print('::error title=Twin rebaseline::changed files do not resolve to any pair name')
+              sys.exit(1)
+          for name in sorted(names):
+              r = subprocess.run(['python', 'scripts/notebook_tools/check_twin_parity.py',
+                                  '--verify-recorded-sha', '--check', '--pair', name])
+              if r.returncode != 0:
+                  sys.exit(r.returncode)
+          PY
           git add -- scripts/notebook_tools/twin_pairs.d/
           git commit -m "chore(twin,#32027): rebaseline attestations orphaned by squash (content-identical)"
+          git fetch origin "$BRANCH" || true
           git push --force-with-lease origin "$BRANCH"
           echo "delivered=true" >> "$GITHUB_OUTPUT"
+
+      - name: Release the parked runs on the delivery branch
+        if: steps.apply.outputs.delivered == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/twin-rebaseline-pending
+          RELEASE_STAGGER_SECONDS: "15"
+          RELEASE_CEILING: "40"
+          RELEASE_SETTLE_POLLS: "8"
+        # Implementation partagee avec catalog-cron.yml et
+        # qc-research-monitor.yml : scripts/ci/release_parked_runs.py (#17668).
+        # Sans ce step, les runs pull_request du push bot naissent en
+        # action_required et le check requis reste absent de la tete.
+        run: python3 scripts/ci/release_parked_runs.py --tag Twin
 
       - name: Open or update the long-lived PR
         if: steps.apply.outputs.delivered == 'true'
@@ -132,16 +182,16 @@ jobs:
               '',
               'See #32027 and `scripts/notebook_tools/twin_rebaseline.py`.',
               '',
-              'Grain: LIGHT/refactor -- lane bot:twin-rebaseline-cron',
+              'Grain: LIGHT/refactor -- lane myia-ai-01:CoursIA-2',
             ].join('\n');
             const existing = await github.rest.pulls.list({
               owner, repo, head: `${owner}:${branch}`, state: 'open',
             });
             if (existing.data.length > 0) {
-              await github.rest.pulls.update({
-                owner, repo, pull_number: existing.data[0].number, body: prBody,
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.data[0].number, body: prBody,
               });
-              console.log(`Updated existing PR #${existing.data[0].number}`);
+              console.log(`Commented refresh on existing PR #${existing.data[0].number}`);
             } else {
               const created = await github.rest.pulls.create({
                 owner, repo, title: prTitle, head: branch, base: 'main', body: prBody,
