@@ -7,6 +7,11 @@
 # par index de cellule, et chaque mesure porte une grandeur precisement.
 #
 # Ce qui est compare, et pourquoi :
+#   - la cellule 2 (ligne d'environnement) : l'ecart y est DECLARE par la spec
+#     (« Imports OK : <version Python> -- <version matplotlib> » cote Python,
+#     « Rust, bibliotheque standard seule » cote Rust) ; ce ne sont pas la meme
+#     grandeur, donc la mesure est une declaration d'ABSENCE de part et d'autre
+#     (c2_env_absente, c2_env_rust) et non une egalite de chaines ;
 #   - la cellule 5 (pire cas exact du tri fusion : force brute jusqu'a n = 8, recurrence
 #     jusqu'a n = 400, identite marginale jusqu'a n = 2000, table des formes closes) ;
 #   - la cellule 7 (figure 1 : cout marginal et log2) : deux valeurs nominales, la 16e
@@ -20,8 +25,6 @@
 #
 # Ce qui n'est PAS compare, et pourquoi :
 #   - la colonne `s` de la cellule 12 : elle depend de la machine (duree de l'execution) ;
-#   - la cellule 2 : le jumeau Python annonce sa version de Python et de matplotlib, le
-#     jumeau Rust annonce la sienne ; ce ne sont pas la meme grandeur ;
 #   - la cellule 10 : elle ne declare que des types, elle n'imprime rien des deux cotes ;
 #   - les figures : le jumeau Python produit une image matplotlib, le jumeau Rust un SVG
 #     ecrit a la main ; aucune valeur n'est lue dans une image.
@@ -35,6 +38,34 @@
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Rust.ipynb
   measures:
+    - id: c2_env_absente
+      description: "Cellule 2 : le jumeau Python annonce son environnement (« Imports OK : version Python -- version matplotlib ») ; le jumeau Rust ne doit afficher AUCUNE version de bibliotheque Python ni la ligne « Imports OK » (ecart declare par la spec)"
+      tolerance: 0.0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(Imports OK : [^\\n]*)"
+          transform: text
+        rust:
+          cell: 2
+          absent: "aucune ligne d'environnement Python dans la cellule 2 du jumeau Rust"
+          pattern: "Imports OK : [^\\n]*"
+          transform: text
+    - id: c2_env_rust
+      description: "Cellule 2 : le jumeau Rust annonce « Rust, bibliothèque standard seule » ; le jumeau Python n'affiche aucune ligne d'environnement Rust (l'ecart de la cellule 2 est declare, pas compare)"
+      tolerance: 0.0
+      reference: rust
+      sides:
+        python:
+          cell: 2
+          absent: "aucune ligne d'environnement Rust dans la cellule 2 du jumeau Python"
+          pattern: "Rust, bibliothèque standard seule"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(Rust, bibliothèque standard seule)"
+          transform: text
     - id: c5_table
       description: "Sortie de la cellule 5 (pire cas du tri fusion : force brute, recurrence, identite marginale, table des formes closes), texte identique au jumeau Python"
       tolerance: 0.0
