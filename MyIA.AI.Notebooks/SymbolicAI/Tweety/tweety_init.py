@@ -190,9 +190,14 @@ def init_tweety(verbose=True):
         if verbose:
             print(f"JDK portable: {jdk_portable.name}")
 
+    # Sans JDK portable ni JAVA_HOME, JPype sait encore trouver un JDK installé
+    # sur le système (paquet Linux, JDK macOS, registre Windows).
     if not os.environ.get("JAVA_HOME"):
-        _signaler_manque("JAVA_HOME non défini et JDK portable non trouvé.")
-        return False
+        try:
+            jpype.getDefaultJVMPath()
+        except Exception:
+            _signaler_manque("aucun JDK trouvé (ni portable, ni JAVA_HOME, ni système).")
+            return False
 
     # Recherche JARs
     lib_dir = _find_libs_dir()
