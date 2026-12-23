@@ -35,6 +35,29 @@ def load_env() -> Dict[str, str]:
 
 
 # --- Services Docker ---
+#
+# `gpu_id` = index nvidia-smi de la carte reellement visee par le compose du
+# service (verifie sur chaque docker-compose.yml de docker-configurations/
+# services). Convention #28423 : `CUDA_DEVICE_ORDER=PCI_BUS_ID` fixe l'ordre
+# CUDA sur l'ordre nvidia-smi, donc gpu_0 = RTX 3080 Ti (16 Go) et
+# gpu_1 = RTX 3090 (24 Go). Sans cette variable, l'ordre CUDA est l'inverse.
+#
+# Allocation issue de l'arbitrage du 2026-12-21 sur #28423 (choix (a)) :
+# comfyui-qwen reste sur la 3090 ; la 3080 Ti porte tts-api, forge-turbo et
+# le serveur d'embeddings vLLM.
+#
+# Exclusivite mesuree : comfyui-qwen (6-8 Go au repos, pic mesure 20 755 Mio
+# -- docs/ledgers/14549-tensorsharp-multimodal.md, c.272) et comfyui-video
+# (18-20 Go) sont exclusifs sur la 3090 (24 576 Mio). Sur la
+# 3080 Ti, forge-turbo (6-10 Go) ne cohabite pas avec le serveur
+# d'embeddings : 4 683 Mio libres releves le 2026-12-21, moins que les 6-10 Go
+# de Forge -- il faut arreter ce service pour le demarrer.
+#
+# Les cartouches GPU_CONFLICTS / GPU_ALLOCATION de
+# scripts/genai-stack/commands/audio_apis.py sont encore sur l'ancienne
+# convention inverse : leur conversion change les jeux de services arretes par
+# `audio switch` et touche scripts/genai-stack/tests/test_genai_stack_pure.py,
+# donc elle fait l'objet d'une PR de suivi.
 
 SERVICES: Dict[str, Dict[str, Any]] = {
     # --- Services Image (existants) ---
@@ -45,7 +68,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "health_endpoint": "/system_stats",
         "auth_type": "bearer",
         "auth_env_var": "COMFYUI_API_TOKEN",
-        "gpu_id": 0,
+        "gpu_id": 1,  # RTX 3090 (compose : GPU_PCI_INDEX=1)
         "vram_required": "20GB+",
         "remote_url": "https://qwen-image-edit.myia.io",
     },
@@ -56,7 +79,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "health_endpoint": "/sdapi/v1/options",
         "auth_type": "basic",
         "auth_env_vars": ["FORGE_USER", "FORGE_PASSWORD"],
-        "gpu_id": 1,
+        "gpu_id": 0,  # RTX 3080 Ti (compose : CUDA_VISIBLE_DEVICES=0)
         "vram_required": "8GB+",
         "remote_url": "https://turbo.stable-diffusion-webui-forge.myia.io",
     },
@@ -66,7 +89,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "port": 8001,
         "health_endpoint": "/health",
         "auth_type": None,
-        "gpu_id": 1,
+        "gpu_id": 1,  # RTX 3090 (compose : device_ids ['1'])
         "vram_required": "15GB+",
         "remote_url": "https://z-image.myia.io",
         "generation_endpoint": "/v1/images/generations",
@@ -79,7 +102,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "health_endpoint": "/",
         "auth_type": "basic",
         "auth_env_vars": ["WHISPER_USER", "WHISPER_PASSWORD"],
-        "gpu_id": 0,
+        "gpu_id": 1,  # RTX 3090 (compose : GPU_PCI_INDEX=1)
         "vram_required": "10GB+",
         "remote_url": "https://whisper-webui.myia.io",
     },
@@ -90,7 +113,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "port": 8190,
         "health_endpoint": "/health",
         "auth_type": None,
-        "gpu_id": 0,
+        "gpu_id": 1,  # RTX 3090 (compose : GPU_PCI_INDEX=1)
         "vram_required": "4GB+",
         "remote_url": "https://whisper-api.myia.io",
     },
@@ -100,7 +123,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "port": 8191,
         "health_endpoint": "/health",
         "auth_type": None,
-        "gpu_id": 1,
+        "gpu_id": 0,  # RTX 3080 Ti (compose : GPU_PCI_INDEX=0)
         "vram_required": "2GB+",
         "remote_url": "https://tts-api.myia.io",
     },
@@ -110,7 +133,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "port": 8192,
         "health_endpoint": "/health",
         "auth_type": None,
-        "gpu_id": 1,
+        "gpu_id": 1,  # RTX 3090 (compose : GPU_DEVICE_ID=1)
         "vram_required": "6GB+",
         "remote_url": "https://musicgen-api.myia.io",
     },
@@ -120,7 +143,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "port": 8193,
         "health_endpoint": "/health",
         "auth_type": None,
-        "gpu_id": 0,
+        "gpu_id": 1,  # RTX 3090 (compose : GPU_PCI_INDEX=1)
         "vram_required": "4GB+",
         "remote_url": "https://demucs-api.myia.io",
     },
@@ -130,7 +153,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "port": 8194,
         "health_endpoint": "/health",
         "auth_type": None,
-        "gpu_id": 1,
+        "gpu_id": 1,  # RTX 3090 (compose : GPU_DEVICE_ID=1)
         "vram_required": "4GB+",
         "remote_url": "https://stt.myia.io/funasr",
     },
@@ -142,7 +165,7 @@ SERVICES: Dict[str, Dict[str, Any]] = {
         "health_endpoint": "/system_stats",
         "auth_type": "bearer",
         "auth_env_var": "COMFYUI_VIDEO_TOKEN",
-        "gpu_id": 0,
+        "gpu_id": 1,  # RTX 3090 (compose : .env du service, GPU_DEVICE_ID=1)
         "vram_required": "20GB+",
         "remote_url": "https://comfyui-video.myia.io",
     },
@@ -226,26 +249,26 @@ NOTEBOOK_SERVICE_MAP = {
 
     # --- Audio ---
     "audio_api": [
-        "Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
-        "Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+        "Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
+        "Audio-01-2-STT-Par-API-Python.ipynb",
         "Audio-03-3-Realtime-Voice-API-Python.ipynb",
     ],
     "audio_local": [
         "Audio-01-3-Basic-Audio-Operations-Python.ipynb",
     ],
     "audio_whisper": [
-        "Audio-01-4-Whisper-Local-Python.ipynb",
+        "Audio-01-4-STT-Local-GPU-Python.ipynb",
     ],
     "audio_tts_light": [
         "Audio-01-5-TTS-Local-ONNX-Python.ipynb",
     ],
     "audio_tts_heavy": [
         "Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
-        "Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+        "Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
     ],
     "audio_music": [
-        "Audio-02-03-MusicGen-Generation-Python.ipynb",
-        "Audio-02-04-Demucs-Source-Separation-Python.ipynb",
+        "Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
+        "Audio-02-04-Separation-Sources-Audio-Python.ipynb",
     ],
     "audio_orchestration": [
         "Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb",
@@ -317,14 +340,21 @@ NOTEBOOK_SEARCH_DIRS = {
 
 # Convention d'index (#28423) : gpu_0 = RTX 3080 Ti (16 Go), gpu_1 = RTX 3090
 # (24 Go), c'est-a-dire l'ordre de nvidia-smi sous CUDA_DEVICE_ORDER=PCI_BUS_ID.
-# Les cartes nommees ci-dessous suivent la decision d'allocation #28423 §2.
+# Les cartes nommees ci-dessous suivent l'arbitrage du 2026-12-21 sur #28423
+# (choix (a)) : comfyui-qwen reste sur la 3090 ; la 3080 Ti porte tts-api,
+# forge-turbo et le serveur d'embeddings vLLM.
+# comfyui-qwen (6-8 Go au repos, pic mesure 20 755 Mio) et comfyui-video
+# (18-20 Go) sont exclusifs sur la 3090 : ils ne tiennent pas ensemble dans
+# 24 576 Mio.
+# Sur la 3080 Ti, forge-turbo (6-10 Go) demarre sur une carte libre : releve du
+# 2026-12-21, il ne restait que 4 683 Mio avec le serveur d'embeddings.
 GPU_PROFILES: Dict[str, Dict[str, Any]] = {
     "image_default": {
         "description": "Profil par defaut - services Image",
         "services_up": ["comfyui-qwen", "forge-turbo"],
         "services_down": ["comfyui-video"],
-        "gpu_0_usage": "comfyui-qwen (6-8 Go au repos) sur RTX 3080 Ti",
-        "gpu_1_usage": "forge-turbo (6-10 Go) sur RTX 3090",
+        "gpu_0_usage": "forge-turbo (6-10 Go, exige la 3080 Ti libre du serveur d'embeddings) + tts-api (charge a la demande) sur RTX 3080 Ti",
+        "gpu_1_usage": "comfyui-qwen (6-8 Go au repos, pic mesure 20 755 Mio) seul sur RTX 3090",
     },
     "audio_api": {
         "description": "Notebooks Audio API-only (pas de GPU local requis)",
@@ -344,7 +374,7 @@ GPU_PROFILES: Dict[str, Dict[str, Any]] = {
         "description": "Video via ComfyUI avec nodes video (AnimateDiff, HunyuanVideo)",
         "services_up": ["comfyui-video"],
         "services_down": ["comfyui-qwen", "whisper-webui", "vllm-zimage"],
-        "gpu_0_usage": "libre (RTX 3080 Ti)",
+        "gpu_0_usage": "forge-turbo (6-10 Go) ou libre (RTX 3080 Ti)",
         "gpu_1_usage": "comfyui-video (20 Go) sur RTX 3090",
     },
     "video_local_heavy": {
@@ -358,7 +388,7 @@ GPU_PROFILES: Dict[str, Dict[str, Any]] = {
     "video_local_light": {
         "description": "Video avec modeles legers (LTX 8GB, Wan 10GB, SVD 10GB)",
         "services_up": [],
-        "services_down": ["comfyui-qwen", "vllm-zimage", "comfyui-video"],
+        "services_down": ["comfyui-qwen", "vllm-zimage", "comfyui-video", "forge-turbo"],
         "gpu_0_usage": "kernel notebook (8-10 Go) sur RTX 3080 Ti",
         "gpu_1_usage": "libre ou kernel notebook sur RTX 3090",
     },

@@ -23,8 +23,8 @@ Ce répertoire contient les scripts de configuration et de validation des kernel
 
 | Script | Description | Usage |
 |--------|-------------|-------|
-| `setup_wsl_openspiel.sh` | Configure OpenSpiel dans WSL pour les notebooks CFR | `bash scripts/setup_wsl_openspiel.sh` (dans WSL) |
-| `setup_wsl_kernel.ps1` | Crée le kernel Python (GameTheory WSL) | `.\scripts\setup_wsl_kernel.ps1` (PowerShell) |
+| `setup_wsl_openspiel.sh` | Configure OpenSpiel pour les notebooks CFR, sous Linux, macOS ou WSL ; hors WSL, enregistre aussi le kernel `gametheory-wsl` | `bash scripts/setup_wsl_openspiel.sh` |
+| `setup_wsl_kernel.ps1` | Sous Windows, crée le kernel Python (GameTheory WSL) | `.\scripts\setup_wsl_kernel.ps1` (PowerShell) |
 
 ### Validation
 
@@ -64,6 +64,8 @@ Les scripts acceptent `ELAN_HOME`, `LEAN4_VENV`, `LEAN4_REPL_DIR` et `LEAN4_WRAP
 
 ### Étape 1a-wsl : Configuration WSL OpenSpiel (GT-13, GT-17) — Windows uniquement
 
+Sous Linux et macOS, lancez seulement `bash setup_wsl_openspiel.sh` depuis ce répertoire : le script enregistre lui-même le kernel `gametheory-wsl`. Les deux blocs ci-dessous concernent Windows.
+
 ```bash
 # Dans WSL Ubuntu
 cd /mnt/d/CoursIA/MyIA.AI.Notebooks/GameTheory/scripts
@@ -93,7 +95,7 @@ cd D:\CoursIA\MyIA.AI.Notebooks\GameTheory\scripts
 ### Étape 2 : Validation
 
 ```bash
-# Windows
+# Windows, ou Linux/macOS natif (la validation suit la plateforme)
 python scripts/validate_lean_setup.py
 
 # WSL

@@ -10,6 +10,11 @@ lake dédié `Compression_lean/`, mathlib seule.
 
 [↑ Série Compression](../README.md) · [Hub Information et calcul](../../README.md)
 
+Le pli 03c (DEFLATE, zlib et gzip) a son propre lake,
+[Compression_deflate_lean](../Compression_deflate_lean/README.md) : toolchain
+v4.37.0 dictée par sa dépendance `kim-em/lean-zip`, sans Mathlib. Ce lake-ci
+n'en est pas le parent et ne l'importe pas.
+
 ## Comment lire ce README — Licence et Recherche
 
 - **Vous venez des carnets Python** : commencez par les carnets compagnons

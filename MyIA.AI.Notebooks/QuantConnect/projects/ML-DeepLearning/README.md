@@ -1,4 +1,11 @@
-# ML-DeepLearning — Quatre fonds, une seule prévision
+# ML-DeepLearning — Prévoir le rendement d'ETF avec un LSTM (Keras et PyTorch)
+
+Ce projet QuantConnect prévoit des rendements quotidiens d'ETF avec un réseau LSTM. Un carnet QuantBook en TensorFlow/Keras étudie SPY, puis QQQ, IWM et TLT ; l'algorithme LEAN entraîne en PyTorch un modèle par fonds pour SPY, QQQ et IWM et rééquilibre chaque lundi. Dans le carnet, le LSTM trouve le signe du rendement de SPY dans 51,52 % des cas sur un découpage en deux blocs et 52,42 % en fenêtres glissantes ; le relevé du backtest LEAN 2018-2025 donne un Sharpe de −0,028.
+
+**Classe d'actifs :** actions US (SPY, QQQ, IWM — TLT s'ajoute dans le quantbook)
+**Cloud project ID :** `null` dans `config.json` ; un essai Cloud existe au projet `35167247` (Sharpe −0,028, 707 ordres, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds))
+
+## Quatre fonds, une seule prévision
 
 Un portefeuille passe de 100 000 à 130 182,58 dollars. Le réseau a-t-il su choisir entre SPY, QQQ, IWM et TLT ? Avant de lire la courbe, arrêtez-vous à l’instruction qui prépare la prévision de chaque fonds. Dans la simulation du [carnet](quantbook.ipynb), le nom du fonds change à chaque tour de boucle. Les données soumises au réseau restent identiques.
 
@@ -7,6 +14,24 @@ Un portefeuille passe de 100 000 à 130 182,58 dollars. Le réseau a-t-il su cho
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 Partez des [vingt séances de SPY](#objectif--prévoir-le-rendement-suivant), puis essayez [le changement d’ordre des fonds](#mesures--un-test-pour-distinguer-prévision-et-classement). Le [programme LEAN](#trois-modèles-pour-trois-fonds) propose une autre manière de produire des prévisions distinctes.
+
+## Description
+
+Prévision des rendements quotidiens par deep learning avec un **vrai LSTM** : TensorFlow/Keras dans le quantbook, PyTorch dans `main.py`. Le carnet entraîne un modèle sur les rendements historiques de SPY et mesure aussi son exactitude directionnelle ; l’algorithme Lean entraîne un modèle distinct pour chaque ETF et sélectionne les positions à partir des rendements prédits. Les deux parcours sont décrits séparément ci-dessous. L’ancien libellé « Ridge as LSTM proxy » décrivait une itération antérieure du projet.
+
+## Parcours de recherche : `quantbook.ipynb`
+
+Le [carnet `quantbook.ipynb`](quantbook.ipynb) développe la partie expérimentale du projet dans QuantConnect Research. Il télécharge l'historique quotidien de SPY, QQQ, IWM et TLT, construit des variables à partir des rendements, du momentum, de la volatilité, du RSI et des variations de volume, puis forme des séquences de 20 jours. Le modèle Keras est un LSTM à deux couches récurrentes (64 puis 32 unités), avec dropout et une sortie de régression du rendement de SPY.
+
+Le carnet sépare ensuite les séquences dans l'ordre temporel pour une validation train/test, mesure l'erreur quadratique moyenne et l'exactitude directionnelle, trace les prédictions, puis propose une validation walk-forward et une simulation de portefeuille avec réentraînement périodique. Il contient aussi une architecture GRU illustrative et des pistes d'extension. Ces étapes servent à explorer et à comparer des choix de modélisation ; les chiffres affichés sont ceux du carnet lorsqu'il est exécuté dans son environnement de recherche.
+
+`main.py` est l'algorithme destiné à Lean : il implémente la stratégie en PyTorch. Le carnet, lui, est un support de recherche TensorFlow/Keras ; ses cellules ne constituent pas l'exécution de l'algorithme Lean et leur simulation de portefeuille ne remplace pas un backtest de production.
+
+### Prérequis et limites du carnet
+
+Le carnet attend un environnement QuantConnect Research fournissant `QuantBook` et l'accès aux historiques, ainsi que Python avec TensorFlow/Keras, scikit-learn, pandas, NumPy et matplotlib. Le chemin indiqué ci-dessous concerne Lean CLI ; `config.json` ne porte pas d'identifiant Cloud, mais un essai Cloud existe au projet `35167247` (Sharpe −0,028, 707 ordres, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds)).
+
+La validation présentée reste pédagogique : le découpage principal ajuste le `StandardScaler` avant le split train/test, ce qui fait entrer des statistiques de la période de test dans la normalisation. Dans la simulation, le même modèle entraîné sur SPY est appliqué aux quatre fonds : les quatre scores sont à égalité et le tri conserve l'ordre de la liste de départ ; aucun fonds n'est donc classé (voir [Mesures — Un test pour distinguer prévision et classement](#mesures--un-test-pour-distinguer-prévision-et-classement)). Elle ne modélise pas les coûts de transaction. Les résultats ne démontrent donc pas une performance exploitable en trading. Le carnet documente une fenêtre d'historique ancrée à `qb.Time` (initialisé à `StartDate`) ; ses contrôles d'intégrité signalent des historiques incomplets ou une fin de série plate, mais ne certifient ni la fraîcheur des données ni la validité hors échantillon.
 
 ## Objectif — Prévoir le rendement suivant
 
@@ -44,11 +69,30 @@ Le lundi, trente minutes après l’ouverture, chaque prévision supérieure à 
 
 Le [relevé de simulations](../../../../docs/qc/qc-strategies-status.md) rapporte pour le projet `35167247` et l’essai `deeplearning-2018-2025-status25` un Sharpe de −0,028, un rendement annualisé de 3,22 %, un recul maximal de 16,1 % et 707 ordres. La [configuration locale](config.json) laisse l’identifiant Cloud vide.
 
+## Paramètres de l’algorithme Lean
+
+| Paramètre | Valeur |
+|--------|-------|
+| Modèle | LSTM (TensorFlow/Keras dans le quantbook, PyTorch dans `main.py`) |
+| Univers Lean | SPY, QQQ, IWM |
+| Rééquilibrage | Chaque lundi |
+| Seuil d'entrée | prévision de rendement supérieure à 0,1 %, poids `0,95 / 3` par fonds retenu |
+| Réentraînement | début de chaque mois, 20 époques sur processeur |
+| Période et capital | 2018-01-01 → 2025-01-01, 100 000 dollars |
+
 ## Fichiers
+
+- [`quantbook.ipynb`](quantbook.ipynb) — exploration et validation du modèle LSTM dans QuantConnect Research
+- [`main.py`](main.py) — stratégie Lean (`MLDeepLearningAlgorithm`)
+- [`config.json`](config.json) — configuration du projet (identifiant Cloud vide)
+- [`ARCHIVE.md`](ARCHIVE.md) — ancienne régression Ridge
 
 Ouvrez [quantbook.ipynb](quantbook.ipynb) pour comparer les prévisions aux observations. L’architecture GRU de fin de carnet est un exemple imprimé. [L’archive](ARCHIVE.md) décrit une ancienne régression Ridge. Le réseau actuel de [main.py](main.py) se lit dans `SimpleLSTM` et `TrainLSTM`.
 
 ## Exécution
+
+**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-DeepLearning"`
+**QC Cloud :** `config.json` ne porte pas d'identifiant Cloud ; un essai existe au projet `35167247` (Sharpe −0,028, 707 ordres, voir [Trois modèles pour trois fonds](#trois-modèles-pour-trois-fonds)). Pour lancer l'algorithme dans un nouveau projet QC Cloud, copier les fichiers.
 
 Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la commande suivante.
 

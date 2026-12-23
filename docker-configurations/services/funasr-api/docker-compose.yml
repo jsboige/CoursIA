@@ -4,6 +4,10 @@
 # GPU: RTX 3090 (24GB) - GPU 1 (shared with other services)
 # Port: 8194
 # URL: stt.myia.io/funasr (reverse proxy path)
+#
+# Sous Linux, avant le premier demarrage : creer le dossier monte (sinon Docker le
+# cree au nom de root) et le donner a l'uid 1000 du conteneur, depuis ce dossier :
+#   mkdir -p models && sudo chown 1000:1000 models
 
 services:
   funasr-api:

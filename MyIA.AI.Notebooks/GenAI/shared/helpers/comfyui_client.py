@@ -558,7 +558,7 @@ class ComfyUIClient:
             seed = random.randint(0, 2**32 - 1)
 
         # WORKFLOW 100% NATIF ComfyUI - Validé Phase 29
-        # Source: docs/suivis/genai-image/phase-29-corrections-qwen/SYNTHESE-COMPLETE-PHASE-29.md
+        # Source: docs/archive/suivis/genai-image/phase-29-corrections-qwen-20251031-111200/SYNTHESE-COMPLETE-PHASE-29.md
         # Architecture: Nodes natifs + modèles FP8 officiels Comfy-Org
         workflow = {
             # Chargement des modèles
