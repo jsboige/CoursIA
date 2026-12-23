@@ -37,6 +37,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/ci/tests/test_changed_scripts_tests.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/ci/tests/test_flat_dirs_census_workflow.py",
       "path": "docs/reference/canon-fichiers-plats.json",
       "resolution": "racine"
@@ -1132,6 +1137,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_fast_downward_local_driver.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/FastDownwardBackend.cs",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_downward_local_driver.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/fast_downward_backend.py",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_fast_lane.py",
       "path": "docs/reference/claude-code-config.md",
       "resolution": "racine"
@@ -1204,6 +1219,11 @@
     {
       "test": "scripts/tests/test_lean_derived_pages_gate_workflow.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lean_python_setup_shell.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
       "resolution": "racine"
     },
     {

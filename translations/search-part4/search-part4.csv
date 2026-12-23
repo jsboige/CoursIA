@@ -8107,7 +8107,7 @@ foreach (int dim in new[] { 2, 30 })
     Console.WriteLine($""Ackley dim={dim,2} — pixel (0,0) = {h.Bitmap.GetPixel(px, py)} (PNG: {path})."");
 }
 ",,,,,,,,b5aae8be0269e54b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim.ipynb,688c4c68,markdown,fr,48a4e4fd8ea2c4be,"## Exercices
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim.ipynb,688c4c68,markdown,fr,e890a73a1fe48241,"## Exercices
 
 > **Convention.** Les exercices sont des cellules à compléter. Squelette fourni, à vous
 > de jouer. Les solutions sont *dans* la logique de la MAX projection — pas de try/except
@@ -8136,29 +8136,7 @@ Lesquelles sont visiblement différentes ? Lesquelles se ressemblent ? C'est l'o
 de voir *combien* d'aléa la projection MAX injecte (information utile pour décider
 combien de redémarrages allouer à la métaheuristique).
 
-### Exercice 3 : optimum trompeur, localiser le minimum global de Schwefel
-
-Schwefel est le cas **déceptif** par excellence : son optimum global n'est **pas
-au centre** du domaine (contrairement à Rastrigin ou Ackley), mais excentré, près
-d'un bord. Sur la heatmap Schwefel-d5, identifier le pixel au canal rouge minimal
-(le puits le plus profond = optimum global) et mesurer sa **distance au centre**
-de l'image. Comparer à Rastrigin-d5 (optimum central, distance $\approx 0$). Un
-optimum excentré quantifie la **déceptivité** — pourquoi une métaheuristique sans
-population large peut s'enliser dans le puits central attractif, qui n'est pas
-le bon. Squelette :
-
-```csharp
-using var hSCH = KnownFunctionLandscape.RenderHeatmap(
-    new SchwefelFitness(), dimension: 5, nbSamples: 50,
-    rng: new Random(42), width: 80, height: 80);
-using var hRAS = KnownFunctionLandscape.RenderHeatmap(
-    new RastriginFitness(), dimension: 5, nbSamples: 50,
-    rng: new Random(42), width: 80, height: 80);
-// TODO: pour chaque heatmap, trouver le pixel (x*, y*) au canal R minimal, puis
-// calculer sa distance euclidienne au centre (40, 40). Attendu: Schwefel >> 0
-// (optimum excentre), Rastrigin ~ 0 (optimum central).
-```
-",,,,,,,,48a4e4fd8ea2c4be,,,,,,,,,,,,,,,
+",,,,,,,,e890a73a1fe48241,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim.ipynb,1dcb9167,code,fr,42a651c05a46e3d1,"// Exercice 1 : convergence de nbSamples pour Rastrigin dim=10.
 // On veut voir la moyenne du canal rouge en fonction de nbSamples.
 // TODO etudiant : pour chaque nbSamples de {1, 5, 25, 100}, rendre la heatmap

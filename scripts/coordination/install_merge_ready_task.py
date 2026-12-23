@@ -105,6 +105,10 @@ INTERVAL_MINUTES = 20
 #: ecrire 60 lignes par passe.
 HEARTBEAT_S = 60.0
 
+#: Borne du pas de lot avant la passe : il lit ~200 tetes et pousse une
+#: branche (moins de deux minutes) ; au-dela il est en panne.
+LOT_TIMEOUT_S = 600
+
 # --- miroir du journal ------------------------------------------------------------
 #
 # Pourquoi ce miroir existe (mesure du 2026-11-23)
@@ -570,6 +574,31 @@ def append_pass_timing(repo: Path, journal: Path, log_fh) -> str:
     return f"rc={getattr(res, 'returncode', 0)}"
 
 
+def tour_de_lot(repo: Path, log_fh) -> str:
+    """Un pas de `lot_reel.py` (#25510) avant la passe : conclure, puis lancer.
+
+    `--auto` : la variable de depot `CI_HEAVY_IN_LOT` decide. Eteinte, absente
+    ou illisible, aucun lot ne part et une ligne du journal le dit. Un lot en
+    panne ne retient pas les fusions deja vertes : la passe continue.
+
+    La sortie va droit au journal. Par un tube, un `gh` survivant au processus
+    coupe garderait la passe au-dela de `LOT_TIMEOUT_S`.
+    """
+    organ = repo / "scripts" / "ci" / "lot_reel.py"
+    log_fh.flush()
+    try:
+        res = subprocess.run(
+            [sys.executable, "-u", str(organ), "tour", "--auto"],
+            stdout=log_fh, stderr=subprocess.STDOUT, check=False, cwd=str(repo),
+            timeout=LOT_TIMEOUT_S,
+        )
+        return f"rc={res.returncode}"
+    except subprocess.TimeoutExpired:
+        log_fh.write(f"[lot] ERREUR : plus de {LOT_TIMEOUT_S} s\n")
+        log_fh.flush()
+        return "timeout"
+
+
 def cmd_run(repo: Path) -> int:
     """Invoque par la tache planifiee (via le lanceur VBS masque) : journal
     horodate, pas de TTY.
@@ -589,6 +618,7 @@ def cmd_run(repo: Path) -> int:
             return 2
         fh.write(f"depot synchronise sur {msg}\n")
         fh.flush()
+        tour_de_lot(repo, fh)
         # Le journal de l'organe est lu PENDANT le run : une ligne par PR,
         # avec la duree de l'evaluation, dans le journal de la tache.
         # L'organe n'imprime ses verdicts qu'apres sa boucle (mesure du

@@ -39,10 +39,10 @@ Mesure : 80 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
-| `ML/ApprentissageSymbolique/SL-01b-LogicalLearning-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (14) | `import` | `v4.33.0` |
-| `ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (6) | `import` | `v4.33.0` |
-| `ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
+| `ML/ApprentissageSymbolique/SL-01b-LogicalLearning-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (14) | `import` | `v4.33.0` |
+| `ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (6) | `import` | `v4.33.0` |
+| `ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (1) | `import` | `v4.33.0` |
 | `Probas/Applications/Percolation/Percolation-02-Lean.ipynb` | `lean4-wsl-perc` | `Probas/Applications/Percolation/percolation_lean` (1) | `import` | `v4.33.0` |
 | `Probas/Applications/Percolation/Percolation-04-Sharpness-Lean.ipynb` | `lean4-wsl-perc` | `Probas/Applications/Percolation/percolation_lean` (1) | `import` | `v4.33.0` |

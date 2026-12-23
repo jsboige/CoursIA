@@ -186,7 +186,7 @@ NOTEBOOKS_HORS_PERIMETRE = {
     # Outil interne de notation (GradeBookApp), pas un carnet de cours.
     "MyIA.AI.Notebooks/GradeBook.ipynb",
     # Recherche interne (validation e2e quant), hors publication pedagogique.
-    "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb",
     # Recherche interne (pilote RAG04-BPE, parite tokenizer C#/Qwen), hors
     # publication pedagogique -- precedent e2e_quant_validation ci-dessus.
     "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",

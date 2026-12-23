@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: cd40b5f001bf5a903f07331f77d31ea51eb7806d
+csharp_sha: 1e655caefdad71a042fc7a39f1c8bf166d019bc1
+content_python_sha: 53461b90d9e45918135428d002f1b6b041f664df73def037cf5024d13ecaef8b
+content_csharp_sha: 802ac2e176be615614774538937fddf5c7693b752647984693163c30beee3540
+rust_sha: bba69f8503fed497225aeb6017bbccbabd05ff66
+content_rust_sha: f3b73885523c9881ef8e3a2c925c140ac1b954c5ab6569bc814d5c46ee582615
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Search-08-DancingLinks-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb
+  (libellé « jumeau Rust », cellules 0,66,67) ; comparée exactement au blob attesté
+  9499541cbf1f / contenu b76884982120 (attestation scripts/notebook_tools/twin_pairs.d/search-08-dancinglinks/0027-2026-12-13-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

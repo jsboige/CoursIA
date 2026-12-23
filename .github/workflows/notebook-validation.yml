@@ -1,11 +1,14 @@
 name: Notebook Validation
 
 on:
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : `push` a `main`, la relance manuelle.
   push:
     branches: [ main ]
-    paths:
-      - '**.ipynb'
-  pull_request:
     paths:
       - '**.ipynb'
   # Manual revalidate after a merge batch (issue #13861):

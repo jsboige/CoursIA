@@ -1308,6 +1308,16 @@ class TestCorpusScope:
             # Canon #31806 : the generated artifact carries its series prefix;
             # the exact-stem form `^notebook-generated$` no longer matches it.
             "SemanticKernel-99-Notebook-Generated-Python",
+            # Canon #31814 (companions QCPartner/QCProjet, serie 4/4) : the
+            # rename moved "Research" mid-stem, so the token patterns above
+            # stopped matching -- these artifacts would re-enter the
+            # pedagogical corpus (measured: 8 notebooks flipped).
+            "QCPartner-01-Research-Archive-Python",
+            "QCPartner-01-Research-Archive-Python_en",
+            "QCPartner-02-Research-Robustness-Python",
+            "QCPartner-02-Research-Robustness-Python_en",
+            "QCProjet-01-Research-Robustness-Python",
+            "QCProjet-01-Quantbook-Composite-Research-Python",
         ],
     )
     def test_execution_artifacts_are_out_of_corpus(self, tmp_path, stem):

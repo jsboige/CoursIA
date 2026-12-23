@@ -55045,7 +55045,7 @@ else
     Console.WriteLine($""transitoire maximal : graine {transitoireMax!.Value.Graine} | etats avant cycle : {transitoireMax.Value.Etats}"");
     Console.WriteLine($""trace maximale : {traceMax} etats enregistres, cycle et etat repete inclus"");
 }",,,,,,,,479627423a869b1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb,cell-036,markdown,fr,051e4df1a4495121,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb,cell-036,markdown,fr,849235ce4871fced,"## À retenir
 
 *Carnet d'origine ICT (pli 4 de l'Origami Wolfram, anciennement ICT-51), rattaché à la série Complexity — voir le [registre des renommages](../../../../docs/reference/rename-ledger.tsv).*
 
@@ -55057,7 +55057,7 @@ La preuve formelle de la confluence et la lecture des textes de 2025 (*Ruliology
 
 - **[Complexity-08c — Machines de Gödel](Complexity-08c-MachinesDeGoedel-Python.ipynb)** : le carnet suivant, où la self-modification prouvée prolonge la question de l'irréductibilité.
 - **Jumeau Python** → [Complexity-08b-CombinateursSKI-TagDePost-Python](Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb) — le carnet d'origine, en Python.
-- **[ICT-Synthèse — CrossSubstrat](../../../IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb)** : le capstone de la série d'origine, qui mesure ce que les instruments transfèrent d'un substrat à l'autre.
+- **[ICT-21-Synthèse — CrossSubstrat](../../../IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone de la série d'origine, qui mesure ce que les instruments transfèrent d'un substrat à l'autre.
 - **[ICT-0 — Cadrage de la série](../../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT d'origine.
 
 ## Attestation de parité
@@ -55075,7 +55075,7 @@ Les cellules de calcul rejouent les instances Python et contrôlent leurs résul
 | 7 — Tag de Post | Quatre appels directs à `TagEvolve`, verdicts, tailles et extraits des traces aux bornes de la source ; certificats complémentaires par pas élémentaires. |
 | 8 — Blocs et substitution | Blocs absents, mots de substitution et simulation des états à `r = 1`, avec leurs décomptes de préfixes et de facteurs. |
 
-Les comparaisons déterministes sont exactes, sans tolérance : elles portent sur des entiers, des formes symboliques et des chaînes. Le banc ne dépend pas des réponses aux exercices.",,,,,,,,051e4df1a4495121,,,,,,,,,,,,,,,
+Les comparaisons déterministes sont exactes, sans tolérance : elles portent sur des entiers, des formes symboliques et des chaînes. Le banc ne dépend pas des réponses aux exercices.",,,,,,,,849235ce4871fced,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb,ict51-title,markdown,fr,8852af22d625cf75,"# Complexity-08b — Origami Wolfram pli 4 : les combinateurs S/K/I, ou la representation ultime du calcul
 
 **Navigation** : [<< Complexity-08 — La règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) | [Index de la série](README.md) | [Complexity-08c — Machines de Gödel →](Complexity-08c-MachinesDeGoedel-Python.ipynb) | [jumeau C#](Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb) | [jumeau Rust](Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb)
@@ -55520,7 +55520,7 @@ transitoire_max = None  # TODO etudiant : (graine, nombre d'etats avant cycle)
 
 print('Exercice a completer : cartographier les graines de longueur 4 a 8')
 print('Indice : cb.tag_evolve(graine) renvoie (trace, verdict) ; len(trace) mesure le transitoire.')",,,,,,,,446a15334d60e1f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb,ict51-conclusion,markdown,fr,90b8ac3905b79f29,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb,ict51-conclusion,markdown,fr,3199105f01bd2776,"## À retenir
 
 *Carnet d'origine ICT (pli 4 de l'Origami Wolfram, anciennement ICT-51), rattaché à la série
 Complexity — voir le [registre des renommages](../../../../docs/reference/rename-ledger.tsv).*
@@ -55543,8 +55543,8 @@ S et K tiennent en deux lignes, et un siecle de reception n'a pas epuise ce qu'e
 - **[Complexity-08c — Machines de Gödel](Complexity-08c-MachinesDeGoedel-Python.ipynb)** : le carnet suivant de l'accrétion, où la self-modification prouvée prolonge la question de l'irréductibilité.
 - **Jumeau C#** → [Complexity-08b-CombinateursSKI-TagDePost-CSharp](Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb) — le même carnet, porté en C#.
 - **Jumeau Rust** → [Complexity-08b-CombinateursSKI-TagDePost-Rust](Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb) — le même carnet, porté en Rust.
-- **[ICT-Synthèse — CrossSubstrat](../../../IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb)** : le capstone de la série d'origine, qui mesure ce que les instruments transfèrent d'un substrat à l'autre.
-- **[ICT-0 — Cadrage de la série](../../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT d'origine.",,,,,,,,90b8ac3905b79f29,,,,,,,,,,,,,,,
+- **[ICT-21-Synthèse — CrossSubstrat](../../../IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone de la série d'origine, qui mesure ce que les instruments transfèrent d'un substrat à l'autre.
+- **[ICT-0 — Cadrage de la série](../../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT d'origine.",,,,,,,,3199105f01bd2776,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb,cell-000,markdown,fr,bcec97065a391d21,"# Complexity-08b — Origami Wolfram pli 4 : les combinateurs S/K/I, ou la representation ultime du calcul (Rust)
 
 **Navigation** : [<< Complexity-08 — La règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) | [Index de la série](README.md) | [Complexity-08c — Machines de Gödel →](Complexity-08c-MachinesDeGoedel-Python.ipynb) | [jumeau Python](Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb) | [jumeau C#](Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb)
@@ -57452,7 +57452,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-Combinat
     println!(""Exercice a completer : cartographier les graines de longueur 4 a 8"");
     println!(""Indice : cb.tag_evolve(graine) renvoie (trace, verdict) ; len(trace) mesure le transitoire."");
 };",,,,,,,,8a7639fd3c1adc82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb,cell-036,markdown,fr,78e578fb6981c9bf,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb,cell-036,markdown,fr,aa4f49baf433948f,"## À retenir
 
 *Carnet d'origine ICT (pli 4 de l'Origami Wolfram, anciennement ICT-51), rattaché à la série
 Complexity — voir le [registre des renommages](../../../../docs/reference/rename-ledger.tsv).*
@@ -57474,7 +57474,7 @@ S et K tiennent en deux lignes, et un siecle de reception n'a pas epuise ce qu'e
 
 - **[Complexity-08c — Machines de Gödel](Complexity-08c-MachinesDeGoedel-Python.ipynb)** : le carnet suivant de l'accrétion, où la self-modification prouvée prolonge la question de l'irréductibilité.
 - **Jumeau C#** → [Complexity-08b-CombinateursSKI-TagDePost-CSharp](Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb) — le même carnet, porté en C#.
-- **[ICT-Synthèse — CrossSubstrat](../../../IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb)** : le capstone de la série d'origine, qui mesure ce que les instruments transfèrent d'un substrat à l'autre.
+- **[ICT-21-Synthèse — CrossSubstrat](../../../IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone de la série d'origine, qui mesure ce que les instruments transfèrent d'un substrat à l'autre.
 - **[ICT-0 — Cadrage de la série](../../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT d'origine.
 
 > **Note de parité avec le jumeau Python**
@@ -57486,7 +57486,7 @@ S et K tiennent en deux lignes, et un siecle de reception n'a pas epuise ce qu'e
 | Section 6 | Les chemins tirés ne sont pas comparés ; la forme normale et les statistiques affichées le sont exactement. |
 | Sections 7 et 8 | Verdicts, résumés de traces, blocs absents, mots de substitution et décomptes : comparaison exacte. |
 | Exercices | Les messages des stubs sont comparés à l'identique, y compris l'indice en notation Python de l'exercice 3. |
-",,,,,,,,78e578fb6981c9bf,,,,,,,,,,,,,,,
+",,,,,,,,aa4f49baf433948f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-CSharp.ipynb,cell-000,markdown,fr,a05220a40c8c5eae,"# Complexity-08c — Machines de Gödel : l'auto-amélioration prouvée, en jouet honnête — CSharp
 
 *Strand Schmidhuber, carnet d'origine ICT (anciennement ICT-49).*

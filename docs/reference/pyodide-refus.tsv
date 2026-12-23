@@ -850,9 +850,9 @@ MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb	_research	cle,gpu,r
 MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb	gateway	suffisance	suffisance=dependance_locale:openspiel_cfr_core -> pyspiel : absent de la distribution
 MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb	gateway	import_absent	import_absent=kernel_gateway
 MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb	partner-course-quant-trading	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:deap : absent de la distribution;absent_distribution:plotly.graph_objects : absent de la distribution;absent_distribution:plotly.subplots : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb	partner-course-quant-trading	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:deap : absent de la distribution;absent_distribution:plotly.graph_objects : absent de la distribution;absent_distribution:plotly.subplots : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/deep_research_optimization.ipynb	partner-course-quant-trading	suffisance	suffisance=hors_serie:data_cache : module hors serie non livre par le bundle
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb	partner-course-quant-trading	suffisance	suffisance=hors_serie:data_cache : module hors serie non livre par le bundle;absent_distribution:seaborn : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb	partner-course-quant-trading	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:deap : absent de la distribution;absent_distribution:plotly.graph_objects : absent de la distribution;absent_distribution:plotly.subplots : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb	partner-course-quant-trading	suffisance	suffisance=hors_serie:data_cache : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb	partner-course-quant-trading	suffisance	suffisance=hors_serie:data_cache : module hors serie non livre par le bundle;absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb	partner-course-quant-trading	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb	partner-course-quant-trading	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb	partner-course-quant-trading	import_absent	import_absent=AlgorithmImports
@@ -862,9 +862,9 @@ MyIA.AI.Notebooks/QuantConnect/projects/AllWeather/research.ipynb	projects	suffi
 MyIA.AI.Notebooks/QuantConnect/projects/Alpha-Correlation-Analysis/quantbook.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:seaborn : absent de la distribution;absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/BTC-ML/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/BTC-ML/research.ipynb	projects	import_absent	import_absent=AlgorithmImports
-MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-EMA-Cross/research_robustness.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-MACD-ADX/research_robustness.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/CSharp-CTG-Momentum/research_robustness.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-EMA-Cross/QCProjet-01-Research-Robustness-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-MACD-ADX/QCProjet-01-Research-Robustness-Python.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/CSharp-CTG-Momentum/QCProjet-01-Research-Robustness-Python.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Chronos-Foundation-Forecasting/research.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Corrective-AI/research.ipynb	projects	suffisance	suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Crypto-LSTM-Prediction/research.ipynb	projects	gpu	gpu=torch,torch.nn,torch.utils.data
@@ -889,7 +889,7 @@ MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/research.ipynb
 MyIA.AI.Notebooks/QuantConnect/projects/ForexCarry/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/ForexCarry/research.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_EMATrend/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
-MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_EMATrend/quantbook_composite_research.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_EMATrend/QCProjet-01-Quantbook-Composite-Research-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_FamaFrenchAllWeather/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_MomentumRegime/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/FuturesTrend/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports

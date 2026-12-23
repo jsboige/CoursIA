@@ -1,0 +1,235 @@
+# Conformité différentielle de GameTheory-05-ZeroSum-Minimax (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c1: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
+#   - c1_text: lignes déclarées par la spec (#33655, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Imports OK : numpy, scipy.optimize » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absente côté Rust : la bibliothèque standard de Rust n'a ni numpy ni scipy ; propre à Rust : ligne d'environnement de ce carnet, sans version de paquet -- 1 mesure de séquence
+#   - c10_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 10) : invariants : stratégies [0.5 0.5] des deux joueurs, valeur nulle à 1e-9 près, primal = dual True, tableau des gains identique — vérifiés par assert!
+#   - c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 12) : invariants : stratégies uniformes [0.3333 0.3333 0.3333] des deux joueurs, valeur nulle à 1e-9 près, vérification par support_enumeration identique — vérifiés par assert!
+#   - c15: figure côté Python, aucune ligne chiffrée à comparer
+#   - c17: figure côté Python, aucune ligne chiffrée à comparer
+#   - c20_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 20) : invariants : sigma* et tau* identiques, dualité forte True, chaque contrainte >= vraie, valeurs nulles à 1e-9 près — vérifiés par assert!
+#   - c26_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33655, Tolerances, cellule 26) : invariants : colonnes « exact » et « certificat exact » identiques, écart appris − exact inférieur à 1e-9 — vérifiés par assert!
+#   - c31_text: séquence de 7 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 3 ligne(s) vide(s) ; 1 nombre(s) de même valeur exacte, mesurés un à un
+#   - c33: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c1_text : lignes déclarées par la spec (#33655, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Imports OK : numpy, scipy.optimize » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliothèque standard seule » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absente côté Rust : la bibliothèque standard de Rust n'a ni numpy ni scipy ; propre à Rust : ligne d'environnement de ce carnet, sans version de paquet
+- name: "GameTheory-05-ZeroSum-Minimax"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1 : séquence identique au jumeau Python après réconciliation des lignes déclarées (0 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33655, Tolerances, cellule 1))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\AImports\\ OK\\ :\\ numpy,\\ scipy\\.optimize[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\ARust,\\ bibliothèque\\ standard\\ seule[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 3 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 5 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 2 : « ----------------------------------- » contre « ================================================== » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33655, Tolerances, cellule 10) : invariants : stratégies [0.5 0.5] des deux joueurs, valeur nulle à 1e-9 près, primal = dual True, tableau des gains identique — vérifiés par assert!"
+        csharp:
+          absent: "La cellule C# 10 diffère du texte Python (ligne 1 : « Simplexe from-scratch (Dantzig, regle de Bland) implemente :… » contre « Resolution de Matching Pennies » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33655, Tolerances, cellule 12) : invariants : stratégies uniformes [0.3333 0.3333 0.3333] des deux joueurs, valeur nulle à 1e-9 près, vérification par support_enumeration identique — vérifiés par assert!"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33655, Tolerances, cellule 20) : invariants : sigma* et tau* identiques, dualité forte True, chaque contrainte >= vraie, valeurs nulles à 1e-9 près — vérifiés par assert!"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 20 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 23 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33655, Tolerances, cellule 26) : invariants : colonnes « exact » et « certificat exact » identiques, écart appris − exact inférieur à 1e-9 — vérifiés par assert!"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 26 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c31_text
+      description: "Sortie de la cellule 31 : 7 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées ; 1 nombre(s) de même valeur exacte écrits autrement, mesurés un à un ci-dessous"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Blotto\\(4\\ soldats,\\ 3\\ champs\\))[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Nombre\\ de\\ stratégies:\\ 15[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Valeur\\ du\\ jeu:\\ \\-0\\.0000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Strategies\\ jouees\\ avec\\ probabilite\\ >\\ 0\\.01:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\(0,\\ 2,\\ 2\\):\\ 0\\.333[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\(2,\\ 0,\\ 2\\):\\ 0\\.333[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\(2,\\ 2,\\ 0\\):\\ 0\\.333[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Blotto\\(4\\ soldats,\\ 3\\ champs\\))[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Nombre\\ de\\ stratégies:\\ 15[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Valeur\\ du\\ jeu:\\ 0\\.0000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Strategies\\ jouees\\ avec\\ probabilite\\ >\\ 0\\.01:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\(0,\\ 2,\\ 2\\):\\ 0\\.333[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\(2,\\ 0,\\ 2\\):\\ 0\\.333[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\(2,\\ 2,\\ 0\\):\\ 0\\.333[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c31_l3_n1
+      description: "Ligne 3 de la cellule 31, nombre 1 : même valeur exacte côté Rust, écriture seule différente (« -0.0000 » côté Python, « 0.0000 » côté Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m)^[ \\t]*Valeur\\ du\\ jeu:\\ (-?\\d+(?:[.,]\\d+)?(?:[eE][-+]?\\d+)?)[ \\t]*\\r?$"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "(?m)^[ \\t]*Valeur\\ du\\ jeu:\\ (-?\\d+(?:[.,]\\d+)?(?:[eE][-+]?\\d+)?)[ \\t]*\\r?$"
+          transform: float
+    - id: c39_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 39 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 41 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c43_text
+      description: "Sortie de la cellule 43, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 43
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 43 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
