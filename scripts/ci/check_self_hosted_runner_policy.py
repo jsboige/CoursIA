@@ -443,6 +443,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "translation-parity.yml",
     "twin-parity-cron.yml",
     "twin-parity-drift-audit.yml",
+    # twin-rebaseline-cron.yml (#32027) : cron quotidien pure-Python qui
+    # rebaseline les attestations orphelines par squash (contenu identique
+    # prouve par content_<side>_sha) ; declencheurs schedule +
+    # workflow_dispatch uniquement, jamais de payload de fork.
+    "twin-rebaseline-cron.yml",
     "workflow-path-filter-audit.yml",
 
     # - tranche 5 (#13378/#14283, decision ai-01 2026-09-02) : le solde des
