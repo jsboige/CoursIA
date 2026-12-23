@@ -108,11 +108,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 4
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -123,15 +123,15 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 4
+          cell: 5
           pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 4
+          cell: 5
           pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c4_comparaison_marginale
@@ -140,15 +140,15 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 4
+          cell: 5
           pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 4
+          cell: 5
           pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig1
@@ -157,15 +157,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(n\\ \\(octets\\)\\ \\ \\ \\ k\\ \\ \\ b\\*\\ \\ 0\\.5\\*log2\\(n\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(n\\ \\(octets\\)\\ \\ \\ \\ k\\ \\ \\ b\\*\\ \\ 0\\.5\\*log2\\(n\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(n\\ \\(octets\\)\\ \\ \\ \\ k\\ \\ \\ b\\*\\ \\ 0\\.5\\*log2\\(n\\))[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig2
@@ -174,15 +174,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(512\\ \\ \\ 57\\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.50)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(512\\ \\ \\ 57\\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.50)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(512\\ \\ \\ 57\\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.50)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig3
@@ -191,15 +191,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(1024\\ \\ \\ 60\\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.00)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(1024\\ \\ \\ 60\\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.00)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(1024\\ \\ \\ 60\\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.00)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig4
@@ -208,15 +208,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(2048\\ \\ \\ 68\\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.50)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(2048\\ \\ \\ 68\\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.50)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(2048\\ \\ \\ 68\\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.50)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig5
@@ -225,15 +225,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(4096\\ \\ \\ 72\\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.00)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(4096\\ \\ \\ 72\\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.00)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(4096\\ \\ \\ 72\\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.00)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig6
@@ -242,15 +242,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(8192\\ \\ \\ 74\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.50)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(8192\\ \\ \\ 74\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.50)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(8192\\ \\ \\ 74\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.50)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig7
@@ -259,15 +259,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(16384\\ \\ \\ 81\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.00)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(16384\\ \\ \\ 81\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.00)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(16384\\ \\ \\ 81\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.00)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig8
@@ -276,15 +276,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(Pente\\ mesuree\\ de\\ b\\*\\ par\\ doublement\\ de\\ n\\ :\\ 0\\.86\\ bit)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(Pente\\ mesuree\\ de\\ b\\*\\ par\\ doublement\\ de\\ n\\ :\\ 0\\.86\\ bit)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(Pente\\ mesuree\\ de\\ b\\*\\ par\\ doublement\\ de\\ n\\ :\\ 0\\.86\\ bit)[ \\t]*\\r?$)"
           transform: text
     - id: c7_fig9
@@ -293,15 +293,15 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(Pente\\ theorique\\ attendue\\ \\(0,5\\ log2\\ n\\)\\ \\ \\ :\\ 0\\.50\\ bit)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(Pente\\ theorique\\ attendue\\ \\(0,5\\ log2\\ n\\)\\ \\ \\ :\\ 0\\.50\\ bit)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 7
+          cell: 8
           pattern: "(?m:^[ \\t]*(Pente\\ theorique\\ attendue\\ \\(0,5\\ log2\\ n\\)\\ \\ \\ :\\ 0\\.50\\ bit)[ \\t]*\\r?$)"
           transform: text
     - id: c10_text
@@ -310,11 +310,11 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
