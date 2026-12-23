@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA-2
+python_sha: 7c42dfc4aa62e1a11613ccdc880b806f8db41a58
+csharp_sha: 9e5e65837304b95d4256d8e3dcf92e6901dc14d0
+content_python_sha: 81602bcd6a5c937f769e6a4377de9fc796cb0e1279171afd464a7153ad4b0efc
+content_csharp_sha: a4c88750897ed29e8a697bc61d8e4e98bf2a76999486a9e827b069c77f58f18c
+reason: 'Le cote Python a ete migre sur Microsoft Agent Framework (SDK mcp 2.2.0 +
+  agent-framework-core 1.26.0, MCPStdioTool, 37 cellules) ; le cote C# est inchange
+  (26 cellules, Semantic Kernel + ModelContextProtocol, MCPStdioPlugin). Les deux
+  cotes ont ete relus : l''ecart de framework est declare dans known_differences de
+  la paire, la migration du jumeau C# est une tranche distincte (#34061). L''attestation
+  atteste les empreintes de contenu des deux cotes, pas leur identite semantique.'
+audit_kind: manual

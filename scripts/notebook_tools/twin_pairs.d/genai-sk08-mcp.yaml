@@ -4,8 +4,9 @@
   csharp: MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Python utilise FastMCP et ClientSession du SDK MCP avec Semantic Kernel MCPStdioPlugin ; C# utilise ModelContextProtocol et Microsoft.SemanticKernel natifs, McpClient et AsKernelFunction, avec vrai transport stdio."
+  bridge_verdict_reason: "Python utilise le SDK mcp 2.2.0 (MCPServer) et Microsoft Agent Framework 1.26.0 (MCPStdioTool), avec vrai transport stdio ; C# utilise ModelContextProtocol et Microsoft.SemanticKernel natifs, McpClient et AsKernelFunction, avec vrai transport stdio."
   known_differences:
+    - "Migration en cours (#34061) : le côté Python a migré sur Microsoft Agent Framework (SDK mcp 2.2.0, MCPStdioTool), le côté C# reste sur Semantic Kernel (SDK mcp 1.x, MCPStdioPlugin). L'écart est déclaré, il n'est pas masqué : la migration du jumeau C# est une tranche distincte. Les deux côtés restent natifs et SOTA-OK, aucun modèle n'est appelé."
     - "Python utilise Pydantic pour les schémas contraints ; C# contrôle les bornes dans les fonctions et fournit outputSchema et structuredContent grâce aux records et à UseStructuredContent."
     - "Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques, contrairement à Path.resolve Python ; il ne constitue pas une frontière de sécurité."
     - "Le Python montre un export SK et une invocation directe ; le C# ajoute un aller-retour MCP réel sur stdio via AsAIFunctions et McpServerTool.Create. La fonction SK prix_ttc conserve la formule source de prix après remise sans TVA. Aucun modèle n'est appelé ; routage déterministe."
