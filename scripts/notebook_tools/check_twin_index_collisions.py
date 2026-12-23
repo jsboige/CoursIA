@@ -159,18 +159,34 @@ def merge_tree_sha(base: str, head: str, repo: Path) -> str:
     """SHA de l'arbre resultat du MERGE de `base` et `head`.
 
     `git merge-tree --write-tree` calcule le merge sans toucher l'index ni
-    l'arbre de travail. Il echoue (rc != 0) quand le merge CONFLIT : c'est
-    le seul cas ou l'arbre de fusion n'est pas definissable, et l'appelant
-    en fait un skip (« je n'ai pas pu lire » n'est pas « c'est propre »).
+    l'arbre de travail. Quand le merge CONFLITE, git rend rc=1 mais ecrit
+    quand meme l'arbre fusionne en premiere ligne (les fichiers non
+    conflits, dont les attestations twin ajoutees des deux cotes, y
+    figurent) : cet arbre est jugeable, et le rejeter comme « illisible »
+    rendait l'inversion ordinal/date invisible exactement sur les PRs dont
+    la base avait avance (#34050 : #32015 portait 0031-2026-12-13 pendant
+    que `main` portait deja 0030-2026-12-17). Seul un rc hors de {0, 1}
+    (erreur d'outil, ref inconnue) ou une premiere ligne qui n'est pas un
+    SHA leve GitError : l'appelant en fait un skip (« je n'ai pas pu lire »
+    n'est pas « c'est propre »).
 
     Necessite git >= 2.38. En dessous, `merge-tree` ne connait pas
     `--write-tree` : l'appelant recoit alors une GitError et applique la
     meme politique de skip.
     """
-    out = _git(repo, "merge-tree", "--write-tree", base, head).strip()
-    if not out:
-        raise GitError("merge-tree --write-tree : aucune sortie")
-    return out.splitlines()[0].strip()
+    proc = subprocess.run(
+        ["git", "merge-tree", "--write-tree", base, head],
+        cwd=str(repo), capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    if proc.returncode not in (0, 1):
+        raise GitError("git merge-tree --write-tree %s %s: %s"
+                       % (base, head, proc.stderr.strip() or "rc!=0,1"))
+    lines = proc.stdout.strip().splitlines()
+    if not lines or not all(c in "0123456789abcdef" for c in lines[0]) \
+            or len(lines[0]) != 40:
+        raise GitError("merge-tree --write-tree : aucune sortie d'arbre")
+    return lines[0].strip()
 
 
 def main(argv: list | None = None) -> int:

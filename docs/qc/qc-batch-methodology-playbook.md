@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-30
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # QC #1621 Batch Methodology Playbook
 
@@ -63,7 +63,7 @@ for bt in backtests:
         read_backtest(project_id: <id>, backtest_id: bt["id"])
 ```
 
-**Critères de promotion** :
+**Critères de promotion** — seuils de **tri**, pas de significativité : le PSR de QuantConnect se mesure contre un Sharpe annualisé de 1 ([lire le PSR](qc-comparative-backtests.md#lire-le-psr)), donc 50 % équivaut à un Sharpe estimé de 1. Une promotion demande en plus la comparaison à une référence détenue.
 - **edge** : PSR > 50 % + Sharpe > 1.0 (rare, ex tr.16 Framework_Composite_TrendWeather PSR 77.94 %)
 - **near-edge** : PSR 25-50 % (ex tr.19 ESGF-Framework-Composite PSR 32.52 %)
 - **NI (Needs-improvement)** : Sharpe > 0.2 et PSR < 25 %
@@ -116,7 +116,7 @@ Si **> 50 % des candidats** collisionnent avec PRs existantes → **pivoter** ve
 
 ### Catégorie 1 — Edge discovery
 
-- **L709-L1 ★★★** : **détection de régime seule, sans lissage/composite weighting, ne suffit PAS à produire edge statistiquement significative** (max PSR 12.53 % sur 7 régimes). **Composite Framework multi-factors** (tr.16 PSR > 50 %) est la méthodologie qui franchit le cap.
+- **L709-L1 ★★★** : **détection de régime seule, sans lissage/composite weighting, ne suffit PAS à dépasser 50 % de PSR** (max 12.53 % sur 7 régimes). **Composite Framework multi-factors** (tr.16 PSR > 50 %) est la méthodologie qui franchit le cap.
 - **L710-L1 ★★★** : **QCP13/NB14/ESGF Composite baselines pédagogiques sans moteur validé = 0 edge / 2 BROKEN structurels** sur 5 freshly-discovered (tr.19). **Prioriser `Framework_*_Composite` + skip baselines pédagogiques** sauf contre-exemple BROKEN documenté.
 - **L713-L4 ★** : **ML seul sans composite weighting ne franchit PAS cap PSR 50 %** (max cohorte 18.40 % sur 1630-ML-*-post2801) ; blending composite multi-factors reste nécessaire.
 
@@ -139,13 +139,15 @@ Si **> 50 % des candidats** collisionnent avec PRs existantes → **pivoter** ve
 
 - **L709-L3 ★** : extension **hors-bucket Vivant** = substance fraîche. Bucket Vivant local épuisé → scanner QC Cloud via `list_projects name_contains: <pattern>`.
 - **L712-L1 ★** (nuance L710-L1 ★★★) : ESGF-Kit avec méthodologie ML validée (XGBoost/RF Sectors) **NE suit PAS** le pattern BROKEN structurel des QCPxx-Cell* Hands-On baselines. **L710-L1 ★★★ reste vraie UNIQUEMENT pour `QCxx-Cell*` pédagogiques**.
-- **L713-L1 ★** : 1630-ML-RandomForest-post2801 (Sharpe 0.700 / PSR 18.40 % / NP $753k) **+ robuste que XGBoost** 1630 post-#2801 (Sharpe +26 %, PSR +73 %). RF = 2ᵉ cohorte post2801 cohérente.
+- **L713-L1 ★** : 1630-ML-RandomForest-post2801 (Sharpe 0.700 / PSR 18.40 % / NP $753k) **meilleur Sharpe que XGBoost** 1630 post-#2801 (Sharpe +26 %, PSR +73 % : le PSR amplifie l'écart de Sharpe, il ne le confirme pas). RF = 2ᵉ cohorte post2801 cohérente.
 - **L713-L3 ★** : RiskParity-aligned MaxDD 18.40 % mais PSR 1.85 % = drawdown bas par construction (vol inverse) MAIS edge fragile sans levier ; confirme L712-L3 ★ sizing/levier > 1x.
 - **L714-L4 ★** : **Pivot R3 triple succès c.714** = 4 itérations scan/collision pour 5 stratégies. **QC Cloud pool s'épuise post-22 tranches** (227 projets, ~80 % catalogués) → tr.24+ cadence réduite (1/2 cycles) OU pivot méthodologique.
 
 ***
 
 ## Seuils de promotion
+
+Ces seuils trient les candidates. Celui du PSR porte sur un Sharpe de référence de 1, pas sur zéro : une stratégie à 10 % de PSR peut avoir un Sharpe positif bien établi sur une longue durée ([lire le PSR](qc-comparative-backtests.md#lire-le-psr)).
 
 | Métrique | Edge | Near-edge | NI | BROKEN structurel | BROKEN empty |
 |----------|------|-----------|----|-------------------|--------------|

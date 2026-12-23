@@ -17,7 +17,7 @@ hors `_en` ; bascule #11688 — historiquement `standalone-tactic` ; les mention
 | `discrepancy_lean` | v4.33.0 | 0 | 8 | 1² | PEDA/REF | #12823 |
 | **Total** | — | **0** | **13** | **2** | — | — |
 
-¹ Notebook câblé : **Search-03e-AStar-Optimality.ipynb**
+¹ Notebook câblé : **Search-03e-AStar-Optimality-Lean-Python.ipynb**
 (`Search/Part1-Foundations/`, descente tranche 1 #13662 depuis
 `SymbolicAI/Lean/`, rename par #13841). Companion conceptuel = la série **Search** (CSP/Foundations,
 A* vs BFS sur terrain pondéré — convention sibling-lake). Répond aussi au prong-B de l'Epic
@@ -31,10 +31,11 @@ dégénère en BFS.
 énoncés du lake (Komlós, Beck–Fiala, régimes Bansal–Jiang 2025) et
 témoins coloriés ±1 énumérés exhaustivement sur des instances jouet.
 
-Le livrable A de [#12823](https://github.com/jsboige/CoursIA/issues/12823) (Beck–Fiala 2k−1
-implémenté + CP-SAT en oracle exact) est livré en **Search-09d-BeckFiala-Lean-Python.ipynb**
-(kernel `python3`) : c'est un **pont Python vers le lake**, sans Lean au runtime — il ne compte
-donc pas dans la colonne *Notebook câblé*, qui mesure l'invocation effective du lake.
+Le livrable A de [#12823](https://github.com/jsboige/CoursIA/issues/12823) est
+**Search-09d-BeckFiala-Lean-Python.ipynb** (kernel `python3`) : un **pont Python vers le lake**, sans
+Lean au runtime — il ne compte donc pas dans la colonne *Notebook câblé*, qui mesure l'invocation
+effective du lake. Il exécute un squelette de Beck–Fiala et mesure ce qui lui manque pour tenir la
+borne 2k−1 ; la direction du noyau et l'oracle exact (Z3) y sont deux exercices.
 
 ---
 
