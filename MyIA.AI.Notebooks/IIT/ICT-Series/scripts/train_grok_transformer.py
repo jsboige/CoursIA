@@ -1,7 +1,7 @@
 """Grokking transformer — track experimental GPU-2 (issue #7258, piece 3).
 
 Extrait l'architecture canonique ``GrokTransformer`` du notebook
-``ICT-17b-Grokking-CompressionProgress.ipynb`` et l'instrumentalise pour le
+``ICT-13b-Grokking-CompressionProgress-Python.ipynb`` et l'instrumentalise pour le
 **capstone micro/macro** (issue capstone #7259) : capturer dans la *meme*
 trajectoire d'entrainement (1) le **macro-grok** (generalisation soudaine sur
 ``a*b mod p``) et (2) les **micro-ignitions** (concentration soudaine de
@@ -13,7 +13,7 @@ Branche sur le package ``ict`` (PR #7257) :
   - ``ict.beauty`` : compression-progress de Schmidhuber (couche 1) + frontiere
     MDL Levin/PowerPlay (couche 2). Macro-grok via
     ``fold_in_compressibility_curve`` sur la norme des poids ||w||^2 (proxy
-    structurel qui, dans le notebook ICT-17b, co-localise son pli avec le grok)
+    structurel qui, dans le notebook ICT-13b, co-localise son pli avec le grok)
     et ``beauty_events`` sur la prediction-string.
   - ``ict.workspace`` : concentration_series + ignition_events. Micro-ignitions
     via la concentration (Gini) des **hidden states** au token STOP sur un set
@@ -21,11 +21,11 @@ Branche sur le package ``ict`` (PR #7257) :
 
 Architecture : transformeur 1 couche, 4 tetes, d_model=128 (canonique grokking,
 Power et al. 2022, recette wd=1.0 / lr=1e-3 verifiee contre 4 implémentations
-independantes — cf notebook ICT-17b §1). Multi-seed (>=4 parmi 0/1/7/42/99).
+independantes — cf notebook ICT-13b §1). Multi-seed (>=4 parmi 0/1/7/42/99).
 
 Verdict honnete (gate issue #7258) : signature d'ignition au grok point
 (capstone confirme) OU verdict negatif "signature absente = cadre affaibli"
-(resultat honnete, pas enjolive). Le notebook CPU (ICT-17b) porte deja la
+(resultat honnete, pas enjolive). Le notebook CPU (ICT-13b) porte deja la
 falsifiabilite ; ce track GPU-2 est le test le plus propre du capstone.
 
 Usage
@@ -49,7 +49,7 @@ References
 - Power et al. (2022), "Grokking: Generalization Beyond Overfitting on Small
   Algorithmic Datasets", arXiv:2201.02177.
 - Schmidhuber (2010), compression-progress = beaute (jambe K du cadre ICT).
-- Notebook ICT-17b (ce repo) : banc CPU, recette canonique, verdict proxy-dependant.
+- Notebook ICT-13b (ce repo) : banc CPU, recette canonique, verdict proxy-dependant.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ RESULTS_DIR = SERIES_DIR / "results" / "grok_transformer"
 
 
 # =========================================================================== #
-#  Architecture canonique du grokking (extrait verbatim du notebook ICT-17b)  #
+#  Architecture canonique du grokking (extrait verbatim du notebook ICT-13b)  #
 # =========================================================================== #
 
 class GrokTransformer(nn.Module):
@@ -91,7 +91,7 @@ class GrokTransformer(nn.Module):
 
     Entree : 3 tokens [a, b, STOP] ; on lit la representation en position STOP
     (le jeton STOP appris signe la demande de reponse). Verbatim du notebook
-    ICT-17b-Grokking-CompressionProgress.ipynb (Power et al. 2022).
+    ICT-13b-Grokking-CompressionProgress-Python.ipynb (Power et al. 2022).
     """
 
     def __init__(self, vocab: int, d_model: int = 128, n_heads: int = 4,
@@ -147,7 +147,7 @@ def build_modmul_dataset(p: int, frac_train: float, rng: np.random.Generator):
 
 
 # =========================================================================== #
-#  Proxys K (cf notebook ICT-17b)                                              #
+#  Proxys K (cf notebook ICT-13b)                                              #
 # =========================================================================== #
 
 def weight_norm_sq(model: nn.Module) -> float:
@@ -159,7 +159,7 @@ def fisher_trace(model: nn.Module, fish_a, fish_b, fish_y) -> float:
     """Trace de Fisher empirique = moyenne sur un batch de ||grad log p(y|x)||^2.
 
     Sensibilite locale de la vraisemblance (proxy K "sensibilite"). Verbatim du
-    notebook ICT-17b.
+    notebook ICT-13b.
     """
     model.zero_grad(set_to_none=True)
     logits = model(fish_a, fish_b)
@@ -211,7 +211,7 @@ def train_one_seed(
 
     A chaque checkpoint on journalise :
       - **macro-grok** : te_acc, ||w||^2, Fisher trace, pred-zlib len (proxys K
-        du notebook ICT-17b) + la prediction-string complete (pour beauty_events).
+        du notebook ICT-13b) + la prediction-string complete (pour beauty_events).
       - **micro-ignition** : hidden states au token STOP sur le set d'eval fixe
         (eval_n exemples x d_model) -> concentration Gini par dimension ->
         concentration moyenne du checkpoint (substrat d'ignition_events sur la
@@ -308,7 +308,7 @@ def grok_step_of(rows: List[dict], tr_thresh: float = 0.95,
 def macro_folds(rows: List[dict]) -> dict:
     """Pli de Thom (fold_in_compressibility_curve) sur chaque proxy K macro.
 
-    Reprend les 5 proxys du notebook ICT-17b §3 : ||w||^2, Fisher trace,
+    Reprend les 5 proxys du notebook ICT-13b §3 : ||w||^2, Fisher trace,
     Fisher-MDL, pred-zlib, 1 - test_acc. Renvoie le fold_step de chaque.
     """
     steps = np.array([r["step"] for r in rows], dtype=float)
@@ -354,7 +354,7 @@ def capstone_verdict_one_seed(seed_result: dict) -> dict:
     """Verdict capstone pour une seed : co-localisation micro/macro.
 
     Macro-grok : fold de ||w||^2 (proxy structurel qui co-localise avec le grok
-    dans le notebook ICT-17b) + grok_step behaviorale.
+    dans le notebook ICT-13b) + grok_step behaviorale.
     Micro-ignition : ignitions de concentration sur les hidden states.
 
     Capstone confirme si une ignition micro tombe pres du grok_step (|ecart|
