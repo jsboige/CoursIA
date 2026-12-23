@@ -241,15 +241,23 @@ chaque jambe a tourne dans l'environnement de son **temoin scelle** — la jambe
 2B sous `trl 1.9.2`, la jambe 0,8 Go sous `trl 1.12.0` — sinon le contraste
 `N / I` serait attribuable au harnais et pas au bras.
 
-**Attention a la lecture de `env.pilot`.** Ce bloc atteste le runner **de
-l'arbre checkout** (`env.git.sha`), pas le point d'entree reellement execute :
-la jambe 2B (`env.git.sha` `88abd6d0`) est **concordante**
-(`d015cb363a550766…`), la jambe 0,8 Go (`env.git.sha` `837a9f10`, l'arbre de
-`main`) porte `ea0122558cf33ca2…` — la version de `main` **sans** le bras `I` —
-alors que le point d'entree execute etait une copie epinglee hors arbre de
-sha256 `d015cb363a550766…` (le refus de `--arm I` par la version attestee, et
-son acceptation par la version executee, sont le temoin independant).
-L'ecart de mecanique est signale en #32134 ; il ne change aucune mesure.
+**Frontiere de lecture de `env.pilot` (#32143).** Les artefacts scelles
+ci-dessus ont ete produits avant #32143 : dans cette serie historique,
+`env.pilot` empreint les fichiers de l'arbre du module importe, tandis que
+`env.git.sha` identifie cet arbre. Il ne faut donc pas lire leur valeur `pilot`
+comme l'empreinte du point d'entree execute. Pour la jambe 2B (`env.git.sha`
+`88abd6d0`), l'empreinte historique `d015cb363a550766…` concorde avec le
+runner execute. Pour la jambe 0,8 Go (`env.git.sha` `837a9f10`, l'arbre de
+`main`), `ea0122558cf33ca2…` est celle de `main` sans le bras `I`, alors que le
+point d'entree execute etait une copie epinglee hors arbre, empreinte
+`d015cb363a550766…`. Le refus de `--arm I` par le runner de `main` et son
+acceptation par la copie executee constituent le temoin independant.
+
+Depuis #32143, `env.pilot` empreint le point d'entree reellement execute ainsi
+que les modules importes, chacun depuis son emplacement d'utilisation ;
+`env.git.sha` continue d'attester l'arbre qui a fourni le module importe. Cette
+frontiere d'epoch change l'interpretation de la cle, pas les mesures ni les
+artefacts scelles : leurs valeurs et leur lecture historique restent inchangees.
 
 La lecture des criteres scelles (C1, C2, A1, A2, A4, Gate 20, Gate 21) sur le
 couple `N / I` est dans

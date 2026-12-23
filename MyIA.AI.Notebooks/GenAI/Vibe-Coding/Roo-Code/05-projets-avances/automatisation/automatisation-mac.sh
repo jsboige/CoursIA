@@ -70,7 +70,7 @@ show_help() {
     echo "  --max-threads NUM      Nombre maximum de threads parallèles à utiliser (défaut: 4)"
     echo "  --send-notifications   Active l'envoi de notifications par email"
     echo "  --help                 Affiche cette aide et quitte"
-    exit 0
+    exit "${1:-0}"
 }
 
 # Parsing des arguments
@@ -105,11 +105,29 @@ while [[ $# -gt 0 ]]; do
             show_help
             ;;
         *)
-            echo "Option inconnue: $1"
-            show_help
+            echo "Option inconnue: $1" >&2
+            show_help 1
             ;;
     esac
 done
+
+# Vérification des arguments obligatoires
+if [ -z "$PROJECT_PATH" ] || [ -z "$OUTPUT_PATH" ]; then
+    echo "Erreur: --project-path et --output-path sont obligatoires" >&2
+    show_help 1
+fi
+
+# Vérification de l'existence du répertoire du projet
+if [ ! -d "$PROJECT_PATH" ]; then
+    echo "Erreur: Le répertoire du projet n'existe pas: $PROJECT_PATH"
+    exit 1
+fi
+
+# Initialisation des chemins
+TEMP_PATH="$OUTPUT_PATH/temp"
+LOG_PATH="$OUTPUT_PATH/logs"
+REPORT_PATH="$OUTPUT_PATH/reports"
+
 # Création des répertoires nécessaires
 initialize_environment() {
     local paths=("$OUTPUT_PATH" "$TEMP_PATH" "$LOG_PATH" "$REPORT_PATH")
@@ -169,7 +187,8 @@ write_log() {
         echo "$log_entry" >> "$LOG_FILE"
     fi
     
-    # Affichage dans la console
+    # Affichage dans la console, sur la sortie d'erreur : la sortie standard des
+    # fonctions porte leur résultat, que l'appelant récupère par $(...)
     if [ "$no_console" != "true" ]; then
         case $level in
             "verbose")
@@ -180,16 +199,14 @@ write_log() {
                 ;;
             "warning")
                 echo -e "${YELLOW}$log_entry${NC}"
-                ((WARNING_COUNT++))
                 ;;
             "error")
                 echo -e "${RED}$log_entry${NC}"
-                ((ERROR_COUNT++))
                 ;;
             *)
                 echo -e "$log_entry"
                 ;;
-        esac
+        esac >&2
     fi
 }
 
@@ -210,6 +227,46 @@ invoke_with_retry() {
             write_log "Tentative $attempt/$max_retries pour: $operation" "warning"
             sleep $retry_delay
         fi
+        
+        result=$(eval "$cmd" 2>&1) && success=true || {
+            last_error="$result"
+            write_log "Échec de $operation (tentative $attempt/$max_retries): $last_error" "warning"
+            ((attempt++))
+        }
+    done
+    
+    if [ "$success" = false ]; then
+        write_log "Échec définitif de $operation après $max_retries tentatives: $last_error" "error"
+        return 1
+    fi
+    
+    echo "$result"
+    return 0
+}
+
+# Fonction d'envoi de notifications
+send_notification() {
+    local subject="$1"
+    local body="$2"
+    local priority="${3:-Normal}"
+    
+    if [ "$SEND_NOTIFICATIONS" != true ]; then
+        write_log "Notification non envoyée (désactivé): $subject" "verbose"
+        return
+    fi
+    
+    write_log "Envoi de notification: $subject" "info"
+    write_log "Contenu: $body" "verbose"
+    
+    # Exemple avec mail (à adapter selon votre système)
+    # echo "$body" | mail -s "$subject" admin@example.com
+    
+    # Exemple avec osascript pour macOS
+    if [ "$(uname)" = "Darwin" ]; then
+        osascript -e "display notification \"$body\" with title \"$subject\""
+    fi
+}
+
 #######################################
 # Traitement de fichiers
 #######################################
@@ -242,7 +299,7 @@ get_files_to_process() {
     }
     
     # Comptage des fichiers
-    local count=$(echo "$result" | wc -l | tr -d ' ')
+    local count=$(printf '%s' "$result" | grep -c '')
     write_log "Trouvé $count fichiers à traiter" "info"
     
     echo "$result"
@@ -254,8 +311,9 @@ analyze_file() {
     local file="$1"
     local filename=$(basename "$file")
     local extension="${filename##*.}"
-    local filesize=$(stat -f "%z" "$file" 2>/dev/null || stat -c "%s" "$file" 2>/dev/null)
-    local last_modified=$(stat -f "%Sm" "$file" 2>/dev/null || stat -c "%y" "$file" 2>/dev/null)
+    # Linux (GNU) d'abord : « stat -f » y décrit le système de fichiers au lieu d'échouer sans rien écrire
+    local filesize=$(stat -c "%s" "$file" 2>/dev/null || stat -f "%z" "$file" 2>/dev/null)
+    local last_modified=$(stat -c "%y" "$file" 2>/dev/null || stat -f "%Sm" "$file" 2>/dev/null)
     
     write_log "Analyse du fichier: $file" "verbose"
     
@@ -282,7 +340,8 @@ EOF
             local word_count=$(echo "$content" | wc -w | tr -d ' ')
             
             # Mise à jour des métriques
-            result=$(echo "$result" | jq --arg content "$content" \
+            # (--rawfile : Linux refuse un argument de plus de 128 Ko)
+            result=$(echo "$result" | jq --rawfile content "$file" \
                                         --argjson line_count "$line_count" \
                                         --argjson word_count "$word_count" \
                 '.content = $content | .metrics.lineCount = $line_count | .metrics.wordCount = $word_count | .status = "Processed"')
@@ -389,11 +448,11 @@ transform_file() {
             
             if [ "$add_timestamp" = true ]; then
                 local timestamp=$(date +"%Y-%m-%d %H:%M:%S")
-                content="# Processed: $timestamp\n$content"
+                content="# Processed: $timestamp"$'\n'"$content"
             fi
             
             # Écriture du fichier transformé
-            echo -e "$content" > "$output_file"
+            printf '%s\n' "$content" > "$output_file"
             ;;
             
         .csv)
@@ -402,19 +461,13 @@ transform_file() {
             
             # Ajout d'une colonne calculée si demandé
             if [ "$add_calculated_column" = true ]; then
-                # Cette implémentation est simplifiée
-                # Dans un cas réel, vous utiliseriez awk ou un autre outil pour manipuler le CSV
+                # Cette implémentation est simplifiée : Total = première colonne + deuxième colonne
                 local temp_file="$TEMP_PATH/temp_$file_name"
-                head -n 1 "$output_file" > "$temp_file"
-                echo "$(head -n 1 "$output_file"),Total" > "$temp_file"
-                tail -n +2 "$output_file" | while IFS=, read -r value1 value2 rest; do
-                    if [[ "$value1" =~ ^[0-9]+$ ]] && [[ "$value2" =~ ^[0-9]+$ ]]; then
-                        local total=$((value1 + value2))
-                        echo "$value1,$value2,$rest,$total" >> "$temp_file"
-                    else
-                        echo "$value1,$value2,$rest," >> "$temp_file"
-                    fi
-                done
+                awk -F, -v OFS=, '
+                    NR == 1 { print $0, "Total"; next }
+                    $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ { print $0, $1 + $2; next }
+                    { print $0, "" }
+                ' "$output_file" > "$temp_file"
                 mv "$temp_file" "$output_file"
             fi
             ;;
@@ -456,12 +509,12 @@ invoke_api_request() {
     
     # Ajout des headers
     for header in "${headers[@]}"; do
-        curl_cmd="$curl_cmd $header"
+        curl_cmd="$curl_cmd $(printf '%q' "$header")"
     done
     
     # Ajout du body pour les méthodes non-GET
     if [ -n "$body" ] && [ "$method" != "GET" ]; then
-        curl_cmd="$curl_cmd -d '$body'"
+        curl_cmd="$curl_cmd -d $(printf '%q' "$body")"
     fi
     
     # Ajout de l'URL
@@ -549,7 +602,10 @@ generate_html_report() {
     local skipped_count=$(echo "$processed_files" | jq '[.[] | select(.status == "Skipped")] | length')
     
     # Création du contenu HTML
-    local html_content=$(cat << EOF
+    # (« read » et non $(cat << EOF) : le bash 3.2 de macOS refuse une apostrophe
+    # dans un document en ligne placé entre $( et ))
+    local html_content
+    IFS= read -r -d '' html_content << EOF
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -602,7 +658,6 @@ generate_html_report() {
             </thead>
             <tbody>
 EOF
-)
 
     # Ajout des lignes pour chaque fichier
     local files_table=""
@@ -738,6 +793,11 @@ process_file_pipeline() {
     fi
 }
 
+# Fonction pour traiter un fichier et enregistrer son résultat
+process_and_save() {
+    process_file_pipeline "$1" > "$2"
+}
+
 # Fonction pour exécuter le traitement en parallèle
 invoke_parallel_processing() {
     local files=("$@")
@@ -749,51 +809,25 @@ invoke_parallel_processing() {
     if command -v parallel >/dev/null 2>&1; then
         write_log "Utilisation de GNU Parallel pour le traitement parallèle" "info"
         
-        # Création d'un fichier temporaire pour stocker les résultats
-        local results_file="$TEMP_PATH/results_$(date +%s).json"
-        echo "[]" > "$results_file"
-        
-        # Fonction pour traiter un fichier et ajouter le résultat au fichier
-        process_and_save() {
-            local file="$1"
-            local results_file="$2"
-            
-            local result=$(process_file_pipeline "$file")
-            
-            # Ajout du résultat au fichier (avec verrouillage)
-            flock "$results_file" bash -c "
-                current=\$(cat \"$results_file\")
-                echo \"\$current\" | jq --argjson result \"$result\" '. += [\$result]'  > \"$results_file\"
-            "
-        }
-        
         # Export des fonctions et variables nécessaires pour GNU Parallel
-        export -f process_file_pipeline analyze_file transform_file enrich_data write_log invoke_with_retry
-        export LOG_FILE LOG_LEVEL TEMP_PATH API_KEY API_ENDPOINT MAX_RETRIES RETRY_DELAY
+        export -f process_file_pipeline analyze_file transform_file enrich_data write_log process_and_save
+        export LOG_FILE LOG_LEVEL TEMP_PATH API_KEY RED YELLOW GRAY NC
         
-        # Exécution parallèle
-        printf "%s\n" "${files[@]}" | parallel -j "$MAX_THREADS" "process_and_save {} $results_file"
-        
-        # Lecture des résultats
-        local results=$(cat "$results_file")
-        rm "$results_file"
-        
-        echo "$results"
+        # Exécution parallèle, un fichier de résultat numéroté par fichier traité
+        for i in "${!files[@]}"; do
+            printf '%s\n%s\n' "${files[$i]}" "$TEMP_PATH/result_$i.json"
+        done | PARALLEL_SHELL="$BASH" parallel -j "$MAX_THREADS" -N 2 process_and_save {1} {2} >&2
     else
         write_log "GNU Parallel non disponible, utilisation d'une implémentation basique" "warning"
         
         # Implémentation basique avec des processus en arrière-plan
         local pids=()
-        local results=()
         local processed=0
         
         # Traitement par lots
-        for file in "${files[@]}"; do
+        for i in "${!files[@]}"; do
             # Lancement du traitement en arrière-plan
-            {
-                local result=$(process_file_pipeline "$file")
-                echo "$result" > "$TEMP_PATH/result_$(basename "$file").json"
-            } &
+            process_and_save "${files[$i]}" "$TEMP_PATH/result_$i.json" &
             pids+=($!)
             
             # Limitation du nombre de processus simultanés
@@ -812,26 +846,26 @@ invoke_parallel_processing() {
         
         # Attente de la fin de tous les processus
         wait
-        
-        # Collecte des résultats
-        local results_json="["
-        local first=true
-        for file in "${files[@]}"; do
-            local result_file="$TEMP_PATH/result_$(basename "$file").json"
-            if [ -f "$result_file" ]; then
-                if [ "$first" = true ]; then
-                    first=false
-                else
-                    results_json+=","
-                fi
-                results_json+=$(cat "$result_file")
-                rm "$result_file"
-            fi
-        done
-        results_json+="]"
-        
-        echo "$results_json"
     fi
+    
+    # Collecte des résultats
+    local results_json="["
+    local first=true
+    for i in "${!files[@]}"; do
+        local result_file="$TEMP_PATH/result_$i.json"
+        if [ -f "$result_file" ]; then
+            if [ "$first" = true ]; then
+                first=false
+            else
+                results_json+=","
+            fi
+            results_json+=$(cat "$result_file")
+            rm "$result_file"
+        fi
+    done
+    results_json+="]"
+    
+    echo "$results_json"
 }
 
 #######################################
@@ -856,7 +890,7 @@ start_automation() {
     local files=()
     
     while IFS= read -r line; do
-        files+=("$line")
+        [ -n "$line" ] && files+=("$line")
     done <<< "$files_output"
     
     if [ ${#files[@]} -eq 0 ]; then
@@ -896,6 +930,7 @@ start_automation() {
     # Mise à jour des statistiques
     PROCESSED_FILES=$(echo "$processed_files" | jq 'length')
     ERROR_COUNT=$(echo "$processed_files" | jq '[.[] | select(.status | contains("Error"))] | length')
+    WARNING_COUNT=$(grep -c '^\[[^]]*\] \[warning\]' "$LOG_FILE")
     
     # Génération des rapports
     local report_paths=()
@@ -980,59 +1015,3 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     
     exit $exit_code
 fi
-        
-        result=$(eval "$cmd" 2>&1) && success=true || {
-            last_error="$result"
-            write_log "Échec de $operation (tentative $attempt/$max_retries): $last_error" "warning"
-            ((attempt++))
-        }
-    done
-    
-    if [ "$success" = false ]; then
-        write_log "Échec définitif de $operation après $max_retries tentatives: $last_error" "error"
-        return 1
-    fi
-    
-    echo "$result"
-    return 0
-}
-
-# Fonction d'envoi de notifications
-send_notification() {
-    local subject="$1"
-    local body="$2"
-    local priority="${3:-Normal}"
-    
-    if [ "$SEND_NOTIFICATIONS" != true ]; then
-        write_log "Notification non envoyée (désactivé): $subject" "verbose"
-        return
-    fi
-    
-    write_log "Envoi de notification: $subject" "info"
-    write_log "Contenu: $body" "verbose"
-    
-    # Exemple avec mail (à adapter selon votre système)
-    # echo "$body" | mail -s "$subject" admin@example.com
-    
-    # Exemple avec osascript pour macOS
-    if [ "$(uname)" = "Darwin" ]; then
-        osascript -e "display notification \"$body\" with title \"$subject\""
-    fi
-}
-
-# Vérification des arguments obligatoires
-if [ -z "$PROJECT_PATH" ] || [ -z "$OUTPUT_PATH" ]; then
-    echo "Erreur: --project-path et --output-path sont obligatoires"
-    show_help
-fi
-
-# Vérification de l'existence du répertoire du projet
-if [ ! -d "$PROJECT_PATH" ]; then
-    echo "Erreur: Le répertoire du projet n'existe pas: $PROJECT_PATH"
-    exit 1
-fi
-
-# Initialisation des chemins
-TEMP_PATH="$OUTPUT_PATH/temp"
-LOG_PATH="$OUTPUT_PATH/logs"
-REPORT_PATH="$OUTPUT_PATH/reports"

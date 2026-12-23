@@ -85,7 +85,9 @@ def _gaps(item: dict) -> set[str]:
 
 
 def _git(*args: str) -> str:
-    proc = subprocess.run(["git", *args], cwd=ROOT, text=True,
+    # `core.quotePath=false` : les chemins non ASCII sortent citables, pas
+    # echappes en octal -- contrat du linteur `quote_path_lint.py` (#30957).
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=ROOT, text=True,
                           encoding="utf-8", errors="replace", capture_output=True)
     if proc.returncode:
         raise ValueError(proc.stderr.strip() or f"git {' '.join(args)} a échoué")

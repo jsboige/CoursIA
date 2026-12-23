@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: fc6b13f1ae80cb4323db475ad025355f98d28efb
+csharp_sha: 2313c729a2cde4fc4ae2152c6832578519e65ff1
+content_python_sha: 5ace30270a02eb92b7a9681de1d9a9338ce0b97578c8dc5c10b81165ef7ed824
+content_csharp_sha: 2ffce5c68f974aa9980098a04abee9c1f1bdbfe0d3a0a8c66f814a65bd975190
+rust_sha: 2afec5c8b6e344ac8fe75eb04f36556ddd5320e6
+content_rust_sha: 63842dffb7dc8d78fe0cd00d19bc75684bbf903fac61bb6702a32667ed72101e
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-08c-CombinatorialGames-Rust.ipynb,
+  kernel evcxr, 37 cellules, 14 de code, execute de bout en bout (0 erreur). Les sorties
+  déterministes des cellules 1, 5, 8, 13, 17, 20, 22, 25, 30 et 35 sont identiques
+  à la référence Python, ainsi que les lignes texte des cellules 10 et 15 ; le carnet
+  ne comporte ni aléa ni solveur externe. Les écarts déclarés sont les cinq figures
+  matplotlib remplacées par un tableau, une grille et des dessins en caractères. Cote
+  Python : seul le lien `jumeau Rust` de la navigation est ajoute (markdown seul,
+  0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2026:CoursIA
+python_sha: 0b4992575fdced7316e77a19d69d6938f7fa7435
+csharp_sha: 5bda235a817a7cfb6307e3fd78abf1540ca2865e
+content_python_sha: e83d9a71605e489515c0764c791f437a601407d842bc2efda9fa0d6266763be1
+content_csharp_sha: 9112af90efed3a75472ca2f6d6e7360c3448244a00155f8646e321642bbf4771
+reason: 'tranche Riemann200 #29533 : liens markdown vers 08-riemann-mapping reecrits
+  des deux cotes (C# : cellules 0 et 26 ; Python : cellules 0, 30 et 43), sorties,
+  execution_count et metadonnees identiques a origin/main'
+audit_kind: manual

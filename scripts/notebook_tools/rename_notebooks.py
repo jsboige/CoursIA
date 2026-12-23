@@ -89,7 +89,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 _here = str(Path(__file__).resolve().parent)
@@ -443,7 +443,7 @@ class MoveError(RuntimeError):
 
 
 def _git_run(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=repo, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 
 
@@ -926,14 +926,15 @@ def append_ledger(pairs: list[tuple[str, str]], lane: str,
     (qui n'honore pas `merge=union`) n'a plus rien a arbitrer. Le nom vient du
     `--ledger-slug` (defaut : la branche courante assainie).
 
-    Rend le chemin ecrit, relatif a la racine du depot.
+    Rend le chemin ecrit, relatif a la racine du depot, en forme POSIX.
     """
     repo = repo or repo_root()
     stamp = date or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     path = rename_ledger_io.append_rows(
         repo, slug or _default_ledger_slug(repo),
         [(old, new, stamp, lane) for old, new in pairs], date=stamp)
-    return path.relative_to(repo) if path.is_absolute() else path
+    # Un chemin Windows est un pathspec invalide pour `git add` : forme POSIX.
+    return PurePosixPath((path.relative_to(repo) if path.is_absolute() else path).as_posix())
 
 
 def _default_ledger_slug(repo: Path) -> str:

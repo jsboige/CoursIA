@@ -45430,7 +45430,7 @@ l'exposition (elle ne revend jamais). Le MaxDD de -23.02 % est cohérent avec ce
 longue permanente : qui est toujours investi encaisse toutes les corrections. Et le win rate de
 53.46 %, mesuré sur les retours journaliers du portefeuille, est celui du marché lui-même plus
 qu'une habileté.",,,,,,,,b3f5eb755704da49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,qcpy33-md-verdict-tableau,markdown,fr,9ab728d6cd806ed4,"### Le verdict du tableau : un écart de 0.19 Sharpe à seed unique n'est pas un verdict
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,qcpy33-md-verdict-tableau,markdown,fr,f1bc7f28d3b4f74c,"### Le verdict du tableau : un écart de 0.19 Sharpe à seed unique n'est pas un verdict
 
 Le tableau donne PPO devant en Sharpe (0.651 vs 0.457), en MaxDD (-23.02 vs -24.55), en rendement (+31.0 vs +19.7) — et imprime « PPO est meilleur en Sharpe Ratio ». Trois lectures à faire de cette table avant d'accepter le verdict imprimé.
 
@@ -45450,9 +45450,9 @@ le MaxDD viennent de l'exposition installée au premier pas — pas de deux habi
 
 **Troisième lecture : que faudrait-il pour un vrai verdict ?** Le même protocole multi-seed que pour toute
 comparaison ML du dépôt : ré-entraîner chaque agent sur plusieurs seeds, pooler, tester. C'est le sujet de
-la série RL Post-Training (`MyIA.AI.Notebooks/RL/`) côté Python local — et la barre méthodologique à
+la série RL Post-Training (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`) côté Python local — et la barre méthodologique à
 garder en tête en lisant toute table de ce genre.
-",,,,,,,,9ab728d6cd806ed4,,,,,,,,,,,,,,,
+",,,,,,,,f1bc7f28d3b4f74c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb,30611202,markdown,fr,553e7c7d4a996f55,"### Interprétation des données téléchargées
 
 La sortie confirme la couverture du jeu de données : **15 tickers sur 15 valides**, sur la période du **2014-01-02 au 2024-12-31**, soit **2768 jours de bourse** (~11 ans de données quotidiennes S&P 500). Les secteurs sont variés : banques (BAC, JPM), consommation (KO, COST, PG, HD), santé (PFE, LLY, UNH, JNJ, MRK), énergie (CVX, XOM), paiements (V, MA).
@@ -49567,13 +49567,13 @@ print(""Securities ajoutees:"")
 print(f""  SPY: {spy.Symbol}"")
 print(f""  QQQ: {qqq.Symbol}"")
 print(f""\nTotal securities: {len(qb.Securities)}"")",,,,,,,,152e77afc113a78b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e2fe2877,markdown,fr,e86f2fdf270f496e,"### Recuperer les Données Historiques
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e2fe2877,markdown,fr,1c0c5b7445cd3359,"### Recuperer les Données Historiques
 
 **Point cle** : `qb.History()` retourne directement un **DataFrame pandas** avec MultiIndex (symbol, time), contrairement a `self.History()` dans QCAlgorithm qui retourne un objet Slice.
 
 Cette API synchrone est ideale pour la recherche et le prototypage ML.
 
-**Fenêtre fixe.** La cellule suivante écrit en dur la date de début et la date de fin (du 2024-06-05 au 2026-06-10, fin exclue), au lieu de demander un nombre de barres. Une re-exécution retrouve ainsi les mêmes séances, et les chiffres commentés plus bas restent valables. Les prix, eux, peuvent changer légèrement. Ils sont ajustés des dividendes et des splits, si bien qu'une mise à jour des données peut décaler leur échelle ou réviser les volumes. Les rendements et les ratios de prix, qui servent de features, n'en dépendent presque pas.",,,,,,,,e86f2fdf270f496e,,,,,,,,,,,,,,,
+**Fenêtre fixe.** La cellule suivante écrit en dur la date de début et la date de fin (du 2024-06-05 au 2026-06-10, fin exclue), au lieu de demander un nombre de barres. Une re-exécution retrouve ainsi les mêmes séances. Les sorties de ce carnet utilisent des barres locales **non ajustées** (clôtures brutes à deux décimales) : l'ajustement dépend des données disponibles, et une mise à jour de la source peut décaler l'échelle des prix ou réviser les volumes, donc aussi les chiffres commentés plus bas. Les rendements et les ratios de prix, qui servent de features, en dépendent moins qu'un niveau de prix, mais pas à zéro : c'est pourquoi la prose de ce carnet est calée sur les sorties commitées, et non sur une autre exécution.",,,,,,,,1c0c5b7445cd3359,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-deb7df97,code,fr,538f17d8880ff71b,"# Recuperer 2 ans de donnees (504 jours de trading) sur une fenetre fixe.
 # Demander seulement un nombre de barres ferait finir la fenetre a la date
 # d'execution : les chiffres commentes plus bas changeraient a chaque re-execution.
@@ -49597,7 +49597,7 @@ print(f""\nColonnes: {df.columns.tolist()}"")
 print(f""\nPeriode: {df.index.min()} a {df.index.max()}"")
 print(f""\nPremieres lignes:"")
 df.head()",,,,,,,,936f9c34663fd81e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-9fc26168,markdown,fr,7b8ba3fbc8cef502,"### Interprétation : Structure des Données
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-9fc26168,markdown,fr,9639a19a8d6b5855,"### Interprétation : Structure des Données
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
@@ -49605,7 +49605,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-
 | Index | DatetimeIndex | Timestamps quotidiens |
 | Shape | ~504 lignes | 2 ans de données quotidiennes |
 
-> **Note technique** : QuantBook synchronise automatiquement les données. Pas besoin de gerer les splits/dividendes manuellement.",,,,,,,,7b8ba3fbc8cef502,,,,,,,,,,,,,,,
+> **Note technique** : QuantBook synchronise automatiquement les données. Pas besoin de gerer les splits/dividendes manuellement — mais l'ajustement dépend des données disponibles : les sorties présentes sont des clôtures brutes, non ajustées des dividendes et des splits.",,,,,,,,9639a19a8d6b5855,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-c8d0b729,markdown,fr,d6b5dbdebec7285d,"***
 
 ## 3. Feature Engineering (15 min)
@@ -49813,19 +49813,19 @@ print(f""  Vrais Negatifs (Baisse predite, Baisse reelle): {cm[0, 0]}"")
 print(f""  Faux Positifs (Hausse predite, Baisse reelle): {cm[0, 1]}"")
 print(f""  Faux Negatifs (Baisse predite, Hausse reelle): {cm[1, 0]}"")
 print(f""  Vrais Positifs (Hausse predite, Hausse reelle): {cm[1, 1]}"")",,,,,,,,ed13321393d4d2b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-d1164fc9,markdown,fr,4aa6a94930235efc,"### Interprétation : Metriques de Classification
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-d1164fc9,markdown,fr,872c35f8cd81cdac,"### Interprétation : Metriques de Classification
 
 | Métrique | Valeur mesurée | Signification |
 |----------|----------------|---------------|
-| Accuracy | 43.84 % | Part des jours de test correctement classés |
+| Accuracy | 45.89 % | Part des jours de test correctement classés |
 | Part des hausses dans le test | 54.79 % | Accuracy de la règle naïve « toujours hausse » |
-| Précision (Hausse) | 0.49 | Parmi les hausses prédites, combien en sont vraiment |
-| Rappel (Hausse) | 0.64 | Parmi les jours de hausse du test, combien sont détectés |
-| Rappel (Baisse) | 0.20 | Parmi les jours de baisse du test, combien sont détectés |
+| Précision (Hausse) | 0.51 | Parmi les hausses prédites, combien en sont vraiment |
+| Rappel (Hausse) | 0.59 | Parmi les jours de hausse du test, combien sont détectés |
+| Rappel (Baisse) | 0.30 | Parmi les jours de baisse du test, combien sont détectés |
 
-> **Lecture.** Le bon point de comparaison n'est pas 50 % mais la règle naïve qui prédit toujours la classe majoritaire du test : elle obtiendrait 54.79 %. Le modèle fait 43.84 %, près de 11 points de moins. Sa précision sur la classe Hausse (0.49) est même sous la part des hausses (0.548) : quand il annonce une hausse, il a moins souvent raison que la fréquence de base. La matrice de confusion montre d'où vient l'écart : sur 42 baisses prédites, 13 seulement sont des baisses.
+> **Lecture.** Le bon point de comparaison n'est pas 50 % mais la règle naïve qui prédit toujours la classe majoritaire du test : elle obtiendrait 54.79 %. Le modèle fait 45.89 %, près de 9 points de moins. Sa précision sur la classe Hausse (0.51) est même sous la part des hausses (0.548) : quand il annonce une hausse, il a moins souvent raison que la fréquence de base. La matrice de confusion montre d'où vient l'écart : sur 53 baisses prédites, 20 seulement sont des baisses.
 
-> **En trading**, l'accuracy ne suffit pas : un modèle juste un jour sur deux peut gagner si ses gains dépassent ses pertes, et l'inverse. Mais un modèle qui ne bat pas la règle naïve sur des données qu'il n'a pas vues n'a pas encore montré de signal : avant d'en parler en termes de gains, il faut changer de features ou valider sur plusieurs fenêtres (voir les exercices suggérés en fin de notebook).",,,,,,,,4aa6a94930235efc,,,,,,,,,,,,,,,
+> **En trading**, l'accuracy ne suffit pas : un modèle juste un jour sur deux peut gagner si ses gains dépassent ses pertes, et l'inverse. Mais un modèle qui ne bat pas la règle naïve sur des données qu'il n'a pas vues n'a pas encore montré de signal : avant d'en parler en termes de gains, il faut changer de features ou valider sur plusieurs fenêtres (voir les exercices suggérés en fin de notebook).",,,,,,,,872c35f8cd81cdac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-ea710a17,markdown,fr,c8b3c12888ec9cae,"### Feature Importance
 
 Le Random Forest nous donne l'importance de chaque feature pour la prediction.",,,,,,,,c8b3c12888ec9cae,,,,,,,,,,,,,,,
@@ -49853,17 +49853,17 @@ plt.show()
 
 print(""\nTop 5 features les plus importantes:"")
 print(importance_df.head().to_string(index=False))",,,,,,,,fdf7e6c4317b1540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-f097cf06,markdown,fr,021954a9787a04a6,"### Interprétation : Feature Importance
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-f097cf06,markdown,fr,7193c683fc16d9a5,"### Interprétation : Feature Importance
 
 Les features les plus importantes revelent ce que le modèle a appris :
 
 1. **Returns passes** : Le modèle detecte potentiellement des patterns de mean-reversion ou momentum
-2. **RSI** : Les niveaux de survente/surachat sont informatifs
+2. **MACD** (histogramme et ligne) : les signaux de croisement sont informatifs
 3. **Ratios prix/EMA** : La position relative par rapport aux moyennes indique la tendance
 
 > **Note** : L'importance des features ne signifie pas causalite. Le modèle peut capturer des correlations spurious.
 
-> **À relier au test.** Le modèle ne bat pas la règle naïve sur le test : ces importances décrivent ce qu'il a ajusté sur l'entraînement, pas un signal qui tient hors échantillon. Les cinq premières sont d'ailleurs proches les unes des autres (entre 0.07 et 0.083), à peine au-dessus de la part uniforme de 1/15 ≈ 0.067 qu'aurait chacune des 15 features si aucune ne comptait plus que les autres.",,,,,,,,021954a9787a04a6,,,,,,,,,,,,,,,
+> **À relier au test.** Le modèle ne bat pas la règle naïve sur le test : ces importances décrivent ce qu'il a ajusté sur l'entraînement, pas un signal qui tient hors échantillon. Les cinq premières sont d'ailleurs proches les unes des autres (entre 0.069 et 0.088) ; la première est à 1,3 fois la part uniforme de 1/15 ≈ 0.067 qu'aurait chacune des 15 features si aucune ne comptait plus que les autres.",,,,,,,,7193c683fc16d9a5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-cdeaf4aa,markdown,fr,80717bc64e314f3a,"***
 
 ## 6. ObjectStore Pattern (5 min)
@@ -49906,7 +49906,7 @@ print(json.dumps(feature_config, indent=2))",,,,,,,,25e9d4b0f8e8e3aa,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-ea56b8e6,markdown,fr,f6270cc598a59b93,"### Comment Charger le Modèle dans un Algorithme
 
 Voici le code a utiliser dans votre `main.py` (algorithme de production) pour charger le modèle :",,,,,,,,f6270cc598a59b93,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-f745b507,code,fr,ade7634cf8a606f9,"# CODE A COPIER DANS main.py
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-f745b507,code,fr,4911ac0838545b6c,"# CODE A COPIER DANS main.py
 
 from AlgorithmImports import *
 import joblib
@@ -49916,7 +49916,7 @@ class MLClassificationStrategy(QCAlgorithm):
     """"""
     Strategie ML utilisant un modele de classification pre-entraine.
     
-    Le modele est entraine dans research_classification.ipynb et
+    Le modele est entraine dans QC-Py-Research-01-Classification-Python.ipynb et
     sauvegarde via ObjectStore.
     """"""
     
@@ -49975,7 +49975,7 @@ class MLClassificationStrategy(QCAlgorithm):
         # en utilisant self.History() pour les returns et volatilite
         return None  # Placeholder
 
-print(""\nCode pret a etre copie dans main.py"")",,,,,,,,ade7634cf8a606f9,,,,,,,,,,,,,,,
+print(""\nCode pret a etre copie dans main.py"")",,,,,,,,4911ac0838545b6c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e69091f3,markdown,fr,100f03f564a0534b,"### Workflow ObjectStore Resume
 
 ```
@@ -49988,7 +49988,7 @@ RESEARCH (ce notebook)           PRODUCTION (main.py)
 ```
 
 > **Important** : Les features calculees dans l'algorithme doivent être **identiques** a celles du notebook. Toute différence entrainera des predictions incorrectes.",,,,,,,,100f03f564a0534b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e78e511b,markdown,fr,32f4441f9a60184d,"***
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e78e511b,markdown,fr,99c88aeb96f2f776,"***
 
 ## Conclusion et Prochaines Étapes
 
@@ -50011,7 +50011,7 @@ Dans ce notebook, nous avons :
 | Split temporel | Toujours respecter la chronologie, jamais de shuffle |
 | Variable cible | Utiliser `.shift(-1)` pour predire le futur |
 | ObjectStore | Mécanisme de persistance pour partager modèle Research -> Algorithm |
-| Point de comparaison | L'accuracy se compare à la règle naïve « toujours la classe majoritaire » (ici 54.79 %), pas à 50 % ; le modèle de ce notebook (43.84 %) ne la bat pas |
+| Point de comparaison | L'accuracy se compare à la règle naïve « toujours la classe majoritaire » (ici 54.79 %), pas à 50 % ; le modèle de ce notebook (45.89 %) ne la bat pas |
 
 ### Prochaines Étapes
 
@@ -50034,7 +50034,7 @@ Dans ce notebook, nous avons :
 
 ***
 
-**Notebook complete.** Le workflow Research -> ObjectStore -> Algorithm est en place ; le modèle entraîné ici ne bat pas la règle naïve sur le test, il sert à montrer le circuit, pas à trader. Les exercices ci-dessus sont la suite pour chercher un signal.",,,,,,,,32f4441f9a60184d,,,,,,,,,,,,,,,
+**Notebook complete.** Le workflow Research -> ObjectStore -> Algorithm est en place ; le modèle entraîné ici ne bat pas la règle naïve sur le test, il sert à montrer le circuit, pas à trader. Les exercices ci-dessus sont la suite pour chercher un signal.",,,,,,,,99c88aeb96f2f776,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-5d62108f,markdown,fr,a5d16576857cfdf2,"# Notebook de Recherche : Deep Learning LSTM pour la Prediction de Prix
 Ce notebook accompagne **QC-Py-22-Deep-Learning-LSTM-Python** et demontre le workflow complet
 d'entraînement d'un modèle LSTM avec PyTorch dans l'environnement QuantBook.
@@ -64539,7 +64539,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,b3208
 
 Le couplage entre la tete acteur et la tete critic par la base partagee se règle en pratique par un hyperparametre : `value_coef`, qui pondere la perte du critique dans la perte totale. Une valeur trop haute gele l'apprentissage de la politique au profit du critique ; trop basse, le critique devient bruyant et destabilise la politique. Sa definition complete apparait dans la section ""Agent PPO avec GAE"", quelques cellules plus loin.
 ",,,,,,,,a970873f10932514,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,6e14756c,markdown,fr,8688ab1ba2c2d9eb,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR-Python <<](./QC-Py-41-PaperTrading-IBKR-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,6e14756c,markdown,fr,0f0e6c0856d65126,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR-Python <<](./QC-Py-41-PaperTrading-IBKR-Python.ipynb)
 
 # QC-Py-42 - Alpha mining par evolution
 
@@ -64551,7 +64551,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipy
 Le dépôt mine ses alphas **a la main**. La littérature recente automatise cette étape par
 **evolution d'expressions** : R&D-Agent(Q), Microsoft Research Asia, arXiv:2505.15155, archive au
 gisement bibliographique `Trading/`. Le dépôt enseigne déjà les algorithmes evolutionnaires
-(`deap`, `Search-05-GeneticAlgorithms.ipynb`) mais ne les a **jamais** appliques a la finance.
+(`deap`, `Search-05-GeneticAlgorithms-Python.ipynb`) mais ne les a **jamais** appliques a la finance.
 
 Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*.cs`, sorties
 `.ipynb` exclues) : `RD-Agent` **0**, `AlphaGen` **0**, `alpha mining` **0**.
@@ -64578,7 +64578,7 @@ Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*
 
 **Durée d'exécution** : quelques minutes sur CPU (population et générations volontairement
 bornees pour un carnet pédagogique) ; le bras LLM ajoute quelques minutes d'appels modèle
-(une centaine d'appels, budget borne).",,,,,,,,8688ab1ba2c2d9eb,,,,,,,,,,,,,,,
+(une centaine d'appels, budget borne).",,,,,,,,0f0e6c0856d65126,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,342bf6c7,markdown,fr,f45c2fe00c8feee0,"## 1. Chargement du panier
 
 Les données viennent du dépôt (`QuantConnect/datasets/yfinance/crypto_panier/`). On ne fait
@@ -65729,7 +65729,7 @@ def gap_train_oos(individual):
 
 
 print(""Exercices a completer : 1, 2, 3"")",,,,,,,,d82072614e594bf8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,0b07ad56,markdown,fr,d39e2c3c99fdb6fd,"## 8. Ce que ce carnet ne fait pas
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb,0b07ad56,markdown,fr,83d12553ad85930f,"## 8. Ce que ce carnet ne fait pas
 
 - **Pas de backtest QuantConnect.** Le carnet mesure un signal de recherche (IC, portefeuille
   long-short jouet, Sharpe nets de 10 bps de frais) ; le passage a une stratégie LEAN complete
@@ -65743,12 +65743,12 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipy
 - Li, Yang, Yang, Xu, Wang, Liu, Bian - *R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric
   Factors and Model Joint Optimization*, Microsoft Research Asia, arXiv:2505.15155. Archive au
   gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Trading\`.
-- Série `Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb` - l'organe evolutionnaire natif.
+- Série `Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb` - l'organe evolutionnaire natif.
 - `.claude/rules/pr-review-discipline.md` §C - la doctrine de validation appliquee comme fitness :
   walk-forward **5 blocs**, **4 seeds**, Diebold-Mariano sur une perte de precision (`mse`) et
   **conjonction avec le signe**. Le carnet applique §C ; il ne pretend pas faire plus.
 
-Issue de suivi : #20041 (Part of #19306).",,,,,,,,d39e2c3c99fdb6fd,,,,,,,,,,,,,,,
+Issue de suivi : #20041 (Part of #19306).",,,,,,,,83d12553ad85930f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb,0e59c0e1,markdown,fr,ee5fa8c3eab628a6,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR-Python <<](./QC-Py-41-PaperTrading-IBKR-Python.ipynb) | [Suivant : QC-Py-44-Agent-Trading-Multi-LLM-Python >>](./QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb)
 
 # QC-Py-43 — Données financières synthétiques par diffusion

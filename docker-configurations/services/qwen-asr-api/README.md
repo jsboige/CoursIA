@@ -18,13 +18,20 @@ Service FastAPI exposant une API OpenAI-compatible pour la transcription audio m
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p models && sudo chown 1000:1000 models
+```
+
 ```bash
 # Configuration
 cp .env.example .env
 # Editer .env : ajouter HF_TOKEN (modele gated)
 
 # Build et demarrage
-docker-compose up -d --build
+docker compose up -d --build
 
 # Verification
 curl http://localhost:8195/health

@@ -163,7 +163,7 @@ def pr_body(mod, prev: str, nb: dict, counts: list, att_name: str, opts: Deliver
     confront = "\n".join(spec["confront"])
     diffs = "\n".join(f"{i + 1}. {d}" for i, d in enumerate(spec["differences"]))
     return (
-        f"Grain: {opts.tier}/notebook-python — lane {opts.lane} — prev: {prev}\n\n"
+        f"Grain: {opts.tier}/notebook-rust — lane {opts.lane} — prev: {prev}\n\n"
         f"{spec['one_line']}\n\n"
         "## Ce que fait la PR\n\n"
         f"- **Nouveau carnet Rust** : {len(nb['cells'])} cellules, {n_code} de code (indices {idx}).\n"
@@ -191,7 +191,6 @@ def pr_body(mod, prev: str, nb: dict, counts: list, att_name: str, opts: Deliver
         "- `check_notebook_navlinks.py` (carnet Rust, carnet Python) : 0 lien casse.\n"
         + getattr(mod, "EXTRA_ORGANS", "- Pre-commit : hooks passes ; `scrub-papermill-paths` ramene les chemins papermill absolus au\n"
                                        "  nom de fichier (normalisation toleree, ou tool MCP `normalize_papermill_paths`).\n\n")
-        + "Le genre declare est pris dans l'enumeration close (pas de genre `notebook-rust` dans l'organe).\n\n"
         + f"{see_txt}\n"
     )
 
@@ -411,8 +410,8 @@ def pr_from_deliver(text: str | None) -> str | None:
 
 
 def chain_prev(tier: str, pr_url: str) -> str:
-    """Grain precedent qui suit la PR livree d'une cle : ``TIER/notebook-python #N``."""
-    return f"{tier}/notebook-python #{pr_number(pr_url)}"
+    """Grain precedent qui suit la PR livree d'une cle : ``TIER/notebook-rust #N``."""
+    return f"{tier}/notebook-rust #{pr_number(pr_url)}"
 
 
 # ------------------------------------------------------------------ commandes d'organes

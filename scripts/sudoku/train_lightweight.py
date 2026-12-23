@@ -9,7 +9,7 @@ Outputs:
   sudoku_models/sudoku_cnn_lightweight_best.pt   (~500KB)
   sudoku_models/training_results_lightweight.json
 
-Usage: python scripts/sudoku_train_lightweight.py
+Usage: python scripts/sudoku/train_lightweight.py
 """
 
 import os

@@ -38,6 +38,10 @@ Usage ::
 
     python scripts/coordination/tapis_files.py --tirage t.json [--claims c.json] [--json]
 
+Depuis T4-b (#29540), ``tapis_simple.py tirer`` branche ce classement dans sa
+propre sortie (bloc ``files_actions``, claims lus en groupe par l'organe) ;
+le CLI ci-dessus reste la voie manuelle, memes entrees, memes roles.
+
 Sortie : 0 toujours (classement en lecture seule) ; 2 si le tirage est illisible.
 """
 from __future__ import annotations
@@ -170,10 +174,17 @@ def classer(tirage: dict, claims: dict | None = None, maintenant: str | None = N
 
 
 def texte(resultat: dict) -> str:
-    """Rendu compact d'un classement : une ligne par role non vide."""
+    """Rendu compact d'un classement : une ligne par role non vide.
+
+    ``claims_lecture`` (champ optionnel, pose par l'organe qui branche ce
+    module -- T4-b) precise l'origine des claims quand ils manquent :
+    ``ILLISIBLE`` ne dit pas « sans claim », il dit lecture echouee.
+    """
+    origine = resultat.get("claims_lecture")
+    etat = ("claims lus" if resultat["claims_lus"]
+            else (origine or "claims NON fournis"))
     lignes = [f"Files d'actions -- tete du {resultat.get('maintenant') or '?'} "
-              f"(seuil claim {resultat['seuil_heures']:.1f} h ; "
-              f"{'claims lus' if resultat['claims_lus'] else 'claims NON fournis'})"]
+              f"(seuil claim {resultat['seuil_heures']:.1f} h ; {etat})"]
     for role in ROLES:
         items = resultat["roles"][role]
         if not items:

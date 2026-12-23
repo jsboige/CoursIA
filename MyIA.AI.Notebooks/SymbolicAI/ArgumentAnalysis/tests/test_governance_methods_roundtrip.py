@@ -10,7 +10,7 @@ sont**, pour rougir le jour où le tronc les corrige. Convention de la famille
 
 Profil de l'organe : stdlib pur + `numpy` (interdit par construction dans la
 garde), déterministe via `rng=random.Random(...)` injectable, sans LLM, sans
-JVM, sans réseau. Le carnet `Argument_Analysis_Gouvernance_Multi_Agents.ipynb`
+JVM, sans réseau. Le carnet `Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb`
 fait foi ; son §7 (« Limites mesurées de la distillation ») est la **liste des
 invariants à épingler**.
 

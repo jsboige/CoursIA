@@ -1,0 +1,13 @@
+date: '2026-12-17'
+by: mcode-cloud-173:CoursIA
+python_sha: acd936e966a04c6c412338fb5d7a9c2e98bf4b34
+csharp_sha: dc6e09e29f3f67b1faf8b320b11f9dc6f55218c2
+content_python_sha: 639b4995ee6555b4d5e0ecb3a5df7a1c5a08e3bb2bfda783229d7ed968c53000
+content_csharp_sha: d4f7ea2dcd95f90cb1fc310a3e9bb48a82b4671f5124e9fd69d23163f02811ce
+rust_sha: 2b818db5aa683ec6787a2c3448ac6a88f29a3b65
+content_rust_sha: 2661978eba1a7d5bbe4906ac5fa88af5bb347e432eb43270877212457eb4aab5
+reason: 'Edition markdown seule du cote Rust (App-12-ConnectFour-Rust.ipynb) : restauration
+  d''accents francais par le cureur canonique du registre #2876, 39 cellules markdown,
+  0 cellule de code, 0 sortie et 0 execution_count modifies ; les jumeaux Python et
+  C# ne sont pas touches. Parite semantique inchangee.'
+audit_kind: manual

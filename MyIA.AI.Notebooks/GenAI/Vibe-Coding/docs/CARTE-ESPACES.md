@@ -88,9 +88,9 @@ Les voisins (`Open-WebUI`, `vllm-zimage`, sk-agent) **restent dans leur série a
 
 | PR | Contenu | Taille estimée | Garde |
 |---|---|---|---|
-| **A1** | Suppression du `.old.md` après preuve de 0 lien entrant (`grep -r`) | 1 fichier, −N lignes | lien mort interdit ; citer le grep dans le body (mesuré au 2026-09-19 : 0 lien entrant hors la présente carte) |
-| **A2** | `analyzers/README.md` de rattachement (rôle, usage, lien aux ateliers) | 1 fichier | FR-first |
-| **A3** | Section « Espaces frères » du README série (4 renvois mesurés §1) | 1 fichier | liens vérifiés contre le disque ; marqueur `CATALOG-STATUS` byte-identique |
+| **A1** | Suppression du `.old.md` après preuve de 0 lien entrant (`grep -r`) | un seul fichier, −N lignes | lien mort interdit ; citer le grep dans le body (mesuré au 2026-09-19 : 0 lien entrant hors la présente carte) |
+| **A2** | `analyzers/README.md` de rattachement (rôle, usage, lien aux ateliers) | un seul fichier | FR-first |
+| **A3** | Section « Espaces frères » du README série (4 renvois mesurés §1) | un seul fichier | liens vérifiés contre le disque ; marqueur `CATALOG-STATUS` byte-identique |
 
 **Risques catalogue et traductions** (mesurés au 2026-09-19) : A1-A3 ne touchent **aucun notebook pédagogique** (suppression d'un `.old.md`, création d'un README, prose de README) → aucune entrée du catalogue générée ne bouge ; le README série porte un marqueur `CATALOG-STATUS` (1 occurrence) qui doit rester **byte-identique** sur A3 ([catalog-pr-hygiene](../../../../.claude/rules/catalog-pr-hygiene.md)). Aucun livrable de traduction dans le périmètre : les CSV présents sous `Roo-Code/` sont des **datasets d'atelier** (exercices analyse de données), pas des tables de traduction dérivées — le moteur `translation-sync` n'a rien à resynchroniser ici.
 

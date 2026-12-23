@@ -67,5 +67,14 @@ coursia_resolve_java_home() {
         printf 'Aucun JDK configure : definissez JAVA_HOME ou placez javac sur PATH.\n' >&2
         return 1
     }
+    # Sous macOS, /usr/bin/javac est un relais d'Apple et non le javac d'un JDK :
+    # la racine se demande à /usr/libexec/java_home.
+    if [ "$javac_path" = /usr/bin/javac ] && [ -x /usr/libexec/java_home ]; then
+        java_home=$(/usr/libexec/java_home 2>/dev/null) && [ -x "$java_home/bin/javac" ] || {
+            printf 'Aucun JDK connu de macOS : installez-en un ou definissez JAVA_HOME.\n' >&2
+            return 1
+        }
+        javac_path=$java_home/bin/javac
+    fi
     _coursia_jdk_home_from_executable "$javac_path"
 }

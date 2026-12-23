@@ -236,9 +236,9 @@ flowchart TD
     BT["Backtest in-sample<br/>(Sharpe brut)"] --> WF["Walk-forward<br/>5-fold"]
     WF --> OOS["Out-of-sample strict<br/>(fenetre alignee 2018-2025)"]
     OOS --> MS["Multi-seed<br/>0/1/7/42/99"]
-    MS --> PSR{"PSR > 50% ?"}
+    MS --> PSR{"PSR > 50% ?<br/>(vrai Sharpe > 1 probable)"}
     PSR -->|"oui"| FEES["Test frais reels<br/>5bps equity / 10bps crypto"]
-    PSR -->|"non"| ART["Artefact :<br/>edge illusoire"]
+    PSR -->|"non"| ART["Ecartee au tri<br/>(edge non juge)"]
     FEES --> VERD{"Sharpe net<br/>survit aux frais ?"}
     VERD -->|"oui"| KEEP["Strategie robuste"]
     VERD -->|"non"| DROP["Edge evapore"]
@@ -248,6 +248,8 @@ flowchart TD
     style ART fill:#ffebee,color:#721c24
     style DROP fill:#ffebee,color:#721c24
 ```
+
+L'étape du PSR est un **tri**, pas une preuve. QuantConnect y calcule la probabilité que le vrai Sharpe dépasse 1 : sous 50 %, ce niveau est moins probable que l'inverse, mais cela ne montre pas que la stratégie ne vaut rien. Savoir si elle bat son benchmark demande un test apparié sur plusieurs fenêtres ([lire le PSR](../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 
 Les meilleures performances vérifiées (fenêtre alignée 2018-2025) :
 
@@ -278,7 +280,7 @@ Le détail (registre des runs, checkpoints, carnets de recherche, curriculum) vi
 |-------|------|
 | [ML](../ML/README.md) | Les modèles de prédiction (régression, classification, XGBoost) s'appliquent directement aux stratégies (paliers 19 à 21) |
 | [GenAI](../GenAI/README.md) | L'analyse de sentiment (palier 17) et les signaux LLM (palier 26) utilisent les LLMs couverts dans GenAI/Texte |
-| [RL](../RL/README.md) | Les stratégies RL (palier 25, compléments 32 à 35) prolongent les fondamentaux RL de cette série |
+| [RL](../ML/ApprentissageParRenforcement/README.md) | Les stratégies RL (palier 25, compléments 32 à 35) prolongent les fondamentaux RL de cette série |
 | [Probas](../Probas/README.md) | La modélisation bayésienne des rendements et la gestion du risque s'appuient sur les modèles probabilistes |
 | [Search](../Search/README.md) | L'optimisation d'hyperparamètres (grid search, bayésienne) rejoint les techniques de recherche |
 | [ML.NET](../ML/ML.Net/README.md) | L'analyse technique (palier 11) partage les fondements du forecasting par SSA |

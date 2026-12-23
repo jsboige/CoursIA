@@ -79,7 +79,7 @@ non clippée, par exemple), pas sur Kelly capé.
 ## Narrative honnête
 
 > "L'hypothèse 'threshold no-trade band pousse le break-even au-delà de 100 bps' est
-> testée empiriquement sur 35 combos × 5 seuils × 3 fees = 525 cellules. Verdict :
+> testée empiriquement sur 35 combos × 5 seuils × 3 fees = 525 cellules de la grille. Verdict :
 > aucun effet matériel (med Δ Sharpe ±0.005, sign-test identique). Raison structurelle :
 > Kelly capé est bang-bang, peu de petits rebalances à supprimer. La piste fee-aware
 > reste ouverte mais nécessiterait de relâcher le cap Kelly ou de passer à un objectif

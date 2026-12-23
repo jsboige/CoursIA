@@ -96,7 +96,7 @@ Depuis la racine du dépôt :
 ```bash
 python -m venv .venv-biomedecine
 source .venv-biomedecine/bin/activate
-python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython
+python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython brian2 dit
 python -m ipykernel install --user --name coursia-biomedecine --display-name "Python — Bio & Médecine"
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb

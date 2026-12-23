@@ -30,7 +30,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | # | Notebook | Ce qu'on y apprend | Durée | Pour approfondir |
 |---|----------|-------------------|-------|-------------------|
 | 00 | [Préparer son environnement](SemanticKernel-00-Environnement-Python.ipynb) | Variables, services et protection des secrets ; exemples fictifs sans connexion distante | 20 min | — |
-| 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | — |
+| 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | [01 C#](SemanticKernel-01-Intro-CSharp.ipynb) |
 | 02 | [SK-2-Functions](SemanticKernel-02-Functions-Advanced-Python.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
 | 03 | [SK-3-Agents](SemanticKernel-03-Agents-Python.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
 | 04 | [SK-4-Filters](SemanticKernel-04-Filters-Observability-Python.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
@@ -46,6 +46,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 
 | Sujet | Python | C# | Particularités |
 |---|---|---|---|
+| Fondations : Kernel, Services, Plugins, Chat | [SK-1](SemanticKernel-01-Intro-Python.ipynb) | [SK-1 C#](SemanticKernel-01-Intro-CSharp.ipynb) | C# : le Kernel se construit via un builder immuable (`Kernel.CreateBuilder()`), le plugin se charge par `ImportPluginFromPromptDirectory`, et les fonctions sémantiques inline par `CreateFunctionFromPrompt` (variables inférées du template, pas d'`InputVariable` à déclarer). Le `.env` est lu par un parseur key=value local — aucune valeur de clé n'est affichée. |
 | MCP et Semantic Kernel | [SK-8](SemanticKernel-08-MCP-Python.ipynb) | [SK-8 C#](SemanticKernel-08-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
 
 ## Approfondissements

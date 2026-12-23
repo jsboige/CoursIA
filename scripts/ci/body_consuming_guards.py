@@ -442,7 +442,7 @@ REFERENCE: dict[str, dict[str, dict]] = {
             "api-gh": {
                 "cabled_in": [],
                 "uncabled_reason": (
-                    "va chercher le body lui-meme (`gh pr view --json body,reviews,author`, l.2486) ; `perimeter-review-guard.yml` le lance en `--scan-thread`, mais ne lui passe pas le body."
+                    "va chercher le body lui-meme (`gh pr view --json body,reviews,author`, l.2486) ; la voie rapide le lance en `--scan-thread` dans `always-on-guards-edited.yml` (`--body-lane`), sans lui passer le body."
                 ),
             },
         },

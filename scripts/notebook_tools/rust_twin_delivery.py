@@ -126,11 +126,16 @@ class LocalRunner(CommandRunner):
 # ------------------------------------------------------------------ git
 
 def git_out(runner: CommandRunner, wt: Path, *args: str) -> str:
-    return runner.capture(["git", "-C", str(wt), *args], wt).stdout
+    # `core.quotePath=false` : les chemins non ASCII sortent citables, pas
+    # echappes en octal -- contrat du linteur `quote_path_lint.py` (#30957).
+    return runner.capture(
+        ["git", "-c", "core.quotePath=false", "-C", str(wt), *args], wt).stdout
 
 
 def git_bytes(runner: CommandRunner, repo: Path, *args: str) -> bytes:
-    return runner.capture(["git", "-C", str(repo), *args], repo, text=False).stdout
+    return runner.capture(
+        ["git", "-c", "core.quotePath=false", "-C", str(repo), *args], repo,
+        text=False).stdout
 
 
 def short_rev(runner: CommandRunner, wt: Path, rev: str) -> str:

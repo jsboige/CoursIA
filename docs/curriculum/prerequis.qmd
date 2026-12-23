@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1554. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2427. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -196,19 +196,30 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
-| BioMedecine | 47 / 47 | 3 / 17 | 17 % |
-| Compression | 142 / 142 | 23 / 31 | 74 % |
-| GameTheory | 194 / 194 | 57 / 252 | 22 % |
-| IIT | 62 / 62 | 10 / 168 | 5 % |
-| Planners | 111 / 111 | 26 / 32 | 81 % |
-| Probas | 135 / 135 | 34 / 119 | 28 % |
-| Search | 121 / 121 | 26 / 240 | 10 % |
-| SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 47 | 17 % |
-| SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
+| BioMedecine | 47 / 47 | 3 / 21 | 14 % |
+| Compression | 142 / 142 | 23 / 40 | 57 % |
+| GameTheory | 194 / 194 | 57 / 300 | 19 % |
+| IIT | 62 / 62 | 10 / 172 | 5 % |
+| Planners | 111 / 111 | 26 / 34 | 76 % |
+| Probas | 135 / 135 | 34 / 121 | 28 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 55 | 5 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
+| SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
+| SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 14 | 92 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
+| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 109 | 22 % |
+| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 10 | 90 % |
+| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 24 / 24 | 5 / 5 | complète |
+| SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 8 | complète |
+| SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
+| SciencesCalcul (`sciencescalcul-physique-physiqueml`) | 50 / 50 | 7 / 7 | complète |
+| Search | 121 / 121 | 26 / 252 | 10 % |
+| SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 51 | 15 % |
+| SymbolicAI (`tweety`) | 26 / 26 | 5 / 40 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
 
 
-Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
+Notes de mesure : `sciencescalcul-physique` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire ; `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
 
 <!-- COVERAGE-INVENTAIRE-DISQUE:END -->
 
@@ -226,24 +237,65 @@ série ; un trait plein relie deux séries qui partagent une notion citée ou
 alignée. Les deux se mesurent à la génération, sur la taxonomie seule.
 
 ```{mermaid}
-flowchart TB
-    s0["GameTheory"]
-    s1["Probas"]
-    s2["Search"]
-    s3["Z3-Linq2Z3"]
-    s4["Planners"]
-    s0 ---|"3 notions"| s1
-    s0 ---|"Jeu a somme nulle"| s2
-    s0 ---|"Insatisfiabilité comme preuve…"| s3
-    s4 ---|"20 notions"| s2
-    s4 ---|"Ordonnancement d'atelier…"| s3
-    s2 ---|"Ordonnancement d'atelier…"| s3
+flowchart LR
+    s0["BioMedecine"]
+    s1["SciencesCalcul (`sciencescalcul-mathematiques`)"]
+    s2["SciencesCalcul (`sciencescalcul-mathematiques-galois`)"]
+    s3["SciencesCalcul (`sciencescalcul-physique-echelles`)"]
+    s4["SciencesCalcul (`sciencescalcul-physique-integrales`)"]
+    s5["SciencesCalcul (`sciencescalcul-physique-numerique`)"]
+    s6["SciencesCalcul (`sciencescalcul-physique-physiqueml`)"]
+    s7["Compression"]
+    s8["SciencesCalcul (`sciencescalcul-mathematiques-geometry`)"]
+    s9["GameTheory"]
+    s10["Probas"]
+    s11["Search"]
+    s12["Z3-Linq2Z3"]
+    s13["IIT"]
+    s14["SciencesCalcul (`sciencescalcul-mathematiques-nombres`)"]
+    s15["Planners"]
+    s16["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
+    s17["SciencesCalcul (`sciencescalcul-physique`)"]
+    s18["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
+    s17 -.->|"Règle de Born"| s18
+    s0 ---|"6 notions"| s1
+    s0 ---|"4 notions"| s2
+    s0 ---|"3 notions"| s3
+    s0 ---|"5 notions"| s4
+    s0 ---|"5 notions"| s5
+    s0 ---|"12 notions"| s6
+    s7 ---|"Proposeur neuronal à échelle de…"| s8
+    s7 ---|"Constantes nommées et sourcées"| s3
+    s7 ---|"Fichier amont épinglé, mesuré…"| s5
+    s9 ---|"3 notions"| s10
+    s9 ---|"Action de M₂₃ sur les heptades"| s2
+    s9 ---|"2 notions"| s8
+    s9 ---|"Frontière de la preuve : table…"| s5
+    s9 ---|"Jeu a somme nulle"| s11
+    s9 ---|"Insatisfiabilité comme preuve…"| s12
+    s13 ---|"Inverse modulaire"| s14
+    s15 ---|"Empreinte des axiomes d'une preuve"| s16
+    s15 ---|"Audit d'intégrité d'une preuve…"| s2
+    s15 ---|"Marche 5 : la preuve, garantie…"| s8
+    s15 ---|"Contrôle par témoins indépendants…"| s14
+    s15 ---|"20 notions"| s11
+    s15 ---|"Ordonnancement d'atelier…"| s12
+    s8 ---|"Pseudo-reste et pseudo-division"| s11
+    s8 ---|"10 notions"| s12
+    s14 ---|"Contrôle par témoins indépendants…"| s11
+    s14 ---|"Largeur des entiers fixes et…"| s12
+    s17 ---|"2 notions"| s18
+    s5 ---|"Régler Q et R : couverture et NIS"| s6
+    s11 ---|"Ordonnancement d'atelier…"| s12
 ```
 
 ### Arêtes de prérequis inter-séries
 
-Aucune : sur 1554 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
-les prérequis référencés restent tous dans leur série d'origine.
+1 arête(s) inter-séries mesurée(s) à la génération :
+
+| Depuis (prérequis) | Vers | Notion requise | Pour |
+|---|---|---|---|
+| [Chaines-02-Born-Unitarite-Incertitude-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.html) | [InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.html) | Règle de Born | Conversion probabiliste par mesure |
 
 ### Notions qui relient les séries
 
@@ -254,7 +306,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-25 alignement(s) déclaré(s) entre séries :
+88 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -272,6 +324,69 @@ citée dans un carnet d'une autre série.
 | Ordonnancement d'atelier (Job-Shop) | Planners | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |
 | Aversion au risque | Probas | Aversion au risque | GameTheory | exact |
 | Équivalent certain | Probas | Équivalent certain | GameTheory | exact |
+| Contre-témoin float64 : seize chiffres au mieux | SciencesCalcul (`sciencescalcul-mathematiques`) | Contre-témoin | BioMedecine | close |
+| Contre-témoins : deux endroits où le contrôle doit échouer | SciencesCalcul (`sciencescalcul-mathematiques`) | Contre-témoin | BioMedecine | close |
+| Contrôle indépendant par la transformée de Laplace | SciencesCalcul (`sciencescalcul-mathematiques`) | Contrôle indépendant | BioMedecine | close |
+| Dépendance au contour et convergence vers la borne −∞ | SciencesCalcul (`sciencescalcul-mathematiques`) | Ordre de convergence | BioMedecine | close |
+| Statut d'un résultat : mesuré, cité, ouvert | SciencesCalcul (`sciencescalcul-mathematiques`) | Statut d'un résultat | BioMedecine | close |
+| Statuts établi, cité et ouvert | SciencesCalcul (`sciencescalcul-mathematiques`) | Statut d'un résultat | BioMedecine | close |
+| Empreinte des axiomes d'une preuve | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | Audit des axiomes d'une preuve | Planners | exact |
+| Aut(K/Q) mesuré par deux voies indépendantes | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Contrôle indépendant | BioMedecine | close |
+| Deux énoncés à ne jamais confondre : prouvé et cité | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Statut d'un résultat | BioMedecine | close |
+| Séparable, normale : le témoin négatif Q(∜2)/Q | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Contre-témoin | BioMedecine | close |
+| Témoin croisé avec le corpus AxiomMath/CFSG | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Contrôle indépendant | BioMedecine | close |
+| Action de M₂₃ sur les heptades | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Action de groupe et orbites de jeux | GameTheory | close |
+| Audit d'intégrité d'une preuve Lean : #print axioms | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | Audit des axiomes d'une preuve | Planners | exact |
+| Proposeur neuronal à échelle de jouet : proposer puis vérifier | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Proposer sans être cru | Compression | close |
+| Limite du test numérique : le tirage biaisé | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve formelle contre simulation | GameTheory | close |
+| Quatre méthodes, quatre garanties | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve formelle contre simulation | GameTheory | close |
+| Marche 5 : la preuve, garantie par le noyau | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Audit des axiomes d'une preuve | Planners | close |
+| Pseudo-reste et pseudo-division | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
+| Certificat : cofacteurs et remultiplication | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Vérification indépendante hors solveur | Z3-Linq2Z3 | close |
+| Contrat radiciel | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Décision réelle par Z3 et témoin produit | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Arithmétique réelle exacte | Z3-Linq2Z3 | close |
+| Décision réelle par Z3 et témoin produit | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Décision réelle par Z3 et témoin produit | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Vérification indépendante hors solveur | Z3-Linq2Z3 | close |
+| La méthode de Wu | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Décidabilité des réels (Tarski) | Z3-Linq2Z3 | close |
+| Réels contre complexes : discriminant d'une conique | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Absence de racine réelle prouvée | Z3-Linq2Z3 | close |
+| Témoin non dégénéré après saturation | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Arithmétique réelle exacte | Z3-Linq2Z3 | close |
+| Témoin négatif : le test sait dire non | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Vérification indépendante par Gröbner saturé | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Inverse modulaire | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Inverse modulaire et rang sur F_p | IIT | close |
+| Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Planners | close |
+| Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
+| Largeur des entiers fixes et débordement arithmétique | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Bit-vectors et débordement arithmétique | Z3-Linq2Z3 | close |
+| Témoin négatif : la confrontation refusée | SciencesCalcul (`sciencescalcul-physique-echelles`) | Contre-témoin | BioMedecine | close |
+| Témoin négatif : la fonction qui refuse de confronter | SciencesCalcul (`sciencescalcul-physique-echelles`) | Contre-témoin | BioMedecine | close |
+| Témoin négatif : écart exhibé ou relais sans écart | SciencesCalcul (`sciencescalcul-physique-echelles`) | Contre-témoin | BioMedecine | close |
+| Constantes nommées et sourcées | SciencesCalcul (`sciencescalcul-physique-echelles`) | Débit mesuré et chiffres cités | Compression | close |
+| Décomposition de Schmidt et spectre de l'état réduit | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | Matrice de coefficients et état réduit | SciencesCalcul (`sciencescalcul-physique`) | close |
+| Tenseur tripartite et rang de Schmidt | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | Rang de Schmidt et bipartition | SciencesCalcul (`sciencescalcul-physique`) | close |
+| Ancre s = 0 : planted truth | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contrôle indépendant | BioMedecine | close |
+| Contrôle négatif qui mord, et point aveugle | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contre-témoin | BioMedecine | close |
+| Famille I(s) : refus d'une forme fermée | SciencesCalcul (`sciencescalcul-physique-integrales`) | Statut d'un résultat | BioMedecine | close |
+| Indépendance des voies et portée de l'accord | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contrôle indépendant | BioMedecine | close |
+| Portée de « certifié » et arithmétique du jumeau C# | SciencesCalcul (`sciencescalcul-physique-integrales`) | Statut d'un résultat | BioMedecine | close |
+| Frontière de la preuve : table des lacunes | SciencesCalcul (`sciencescalcul-physique-numerique`) | Statut d'un résultat | BioMedecine | close |
+| Ordre de convergence atteint par la droite | SciencesCalcul (`sciencescalcul-physique-numerique`) | Ordre de convergence | BioMedecine | close |
+| Statuts des affirmations et lacune centrale | SciencesCalcul (`sciencescalcul-physique-numerique`) | Statut d'un résultat | BioMedecine | close |
+| Taux de convergence L1 par régression log-log | SciencesCalcul (`sciencescalcul-physique-numerique`) | Ordre de convergence | BioMedecine | close |
+| Validation de l'instrument avant la mesure | SciencesCalcul (`sciencescalcul-physique-numerique`) | Contre-témoin | BioMedecine | close |
+| Fichier amont épinglé, mesuré sans retouche | SciencesCalcul (`sciencescalcul-physique-numerique`) | Certification par empreinte du round-trip | Compression | close |
+| Frontière de la preuve : table des lacunes | SciencesCalcul (`sciencescalcul-physique-numerique`) | Preuve formelle contre simulation | GameTheory | close |
+| Burgers visqueuse : problème et témoin de Cole–Hopf | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contrôle indépendant | BioMedecine | close |
+| Ce que l'inversion récupère : λ₁ proche, λ₂ surestimée | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Statut d'un résultat | BioMedecine | close |
+| Chaleur directe : témoin analytique indépendant | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contrôle indépendant | BioMedecine | close |
+| Choisir le seuil sans consulter le test | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contrôle indépendant | BioMedecine | close |
+| Contre-témoin MCMC : Kalman contre NUTS | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contrôle indépendant | BioMedecine | close |
+| Contre-témoin PyMC : l'EnKF n'est pas une autre méthode | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contrôle indépendant | BioMedecine | close |
+| Inverse : apprendre la diffusivité avec cinq capteurs | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Statut d'un résultat | BioMedecine | close |
+| Limites : bibliothèque, unités, excitation | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Statut d'un résultat | BioMedecine | close |
+| Où le PINN sous-performe : l'erreur contre le solveur | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Statut d'un résultat | BioMedecine | close |
+| Sans localisation, la RMSE reste au niveau du climat | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contre-témoin | BioMedecine | close |
+| Test indépendant et contre-témoin sans interaction | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contre-témoin | BioMedecine | close |
+| Trois pannes de l'EKF : faux et sûr de lui | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Contre-témoin | BioMedecine | close |
+| Régler Q et R : couverture et NIS | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | Validation de l'instrument avant la mesure | SciencesCalcul (`sciencescalcul-physique-numerique`) | close |
 | Jeu a somme nulle | Search | Jeu à somme nulle | GameTheory | exact |
 | Contraintes globales | Search | Contraintes globales | Planners | exact |
 | Modèle CSP : variables, domaines, contraintes | Search | Modèle CSP : variables, domaines, contraintes | Planners | exact |

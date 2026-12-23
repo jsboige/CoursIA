@@ -2,7 +2,7 @@
 
 [← DataScienceWithAgents (série parente)](../README.md) | [03-Deep-Learning (prérequis)](../03-Deep-Learning/README.md) | [07-Orchestration-d-Agents (autre série)](../07-Orchestration-d-Agents/README.md)
 
-**Kernel** : Python 3 (`coursia-ml-training` compatible ; le jumeau C# du 4.1 tourne sous `.net-csharp`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
+**Kernel** : Python 3 (`coursia-ml-training` compatible ; les jumeaux C# et Rust du 4.1 tournent sous `.net-csharp` et le noyau Rust `evcxr`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
 
 ## Pourquoi cette série — découverte
 
@@ -22,16 +22,16 @@ Chaque section annonce son public dans son titre : découverte, Licence, recherc
 
 ## Parcours principal — Licence
 
-Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents lus, sauf mention contraire dans sa colonne. Les carnets lettrés d'un palier ne sont pas des étapes : ils en approfondissent un aspect et se lisent sous « Approfondissements ». Les carnets Python tournent sous un noyau Python 3 (voir « Installation ») ; le jumeau C# du 4.1, sous `.net-csharp`.
+Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents lus, sauf mention contraire dans sa colonne. Les carnets lettrés d'un palier ne sont pas des étapes : ils en approfondissent un aspect et se lisent sous « Approfondissements ». Les carnets Python tournent sous un noyau Python 3 (voir « Installation ») ; les jumeaux C# et Rust du 4.1, sous `.net-csharp` et le noyau Rust `evcxr`.
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 4.1 | [4.1 — Le neurone convolutif from scratch](4.1-Conv-NumPy-Torch-Allclose.ipynb) · [C#](4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | Le neurone convolutif écrit à la main : corrélation, gradient vérifié par différence finie, parité NumPy ↔ torch, puis ce que le pooling fait aux caractéristiques. | Licence. Entrée de la série : sa navigation cite 03-Deep-Learning comme prérequis. Le jumeau C# tourne sous `.net-csharp`. | [Autour de 4.1](#autour-de-41) : les mesures du carnet. |
-| 4.2 | [4.2 — ConvNet profonde : pourquoi les résiduelles](4.2-ConvNet-Profonde-Residuelles.ipynb) | Pourquoi le gradient meurt dans une pile de convolutions nues, ce que le skip naïf répare et casse, et ce que le bloc pré-norme répare. | Licence. Après 4.1, que sa navigation cite ; elle renvoie aussi au 3.4 de 03-Deep-Learning. | [Autour de 4.2](#autour-de-42) : [4.2b](#autour-de-42). |
-| 4.3 | [4.3 — Transfer learning : réutiliser un ResNet18 pré-entraîné](4.3-TransferLearning-ResNet.ipynb) | Le transfer learning : greffer une tête sur un ResNet18 pré-entraîné, comparer le régime gelé au régime fine-tuné, mesurer l'écart apparié. | Licence. Sa navigation cite 4.1, 4.2 et le 3.4 de 03-Deep-Learning. | [Autour de 4.3](#autour-de-43) : les mesures du carnet. |
+| 4.1 | [4.1 — Le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) · [C#](CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) · [Rust](CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | Le neurone convolutif écrit à la main : corrélation, gradient vérifié par différence finie, parité NumPy ↔ torch, puis ce que le pooling fait aux caractéristiques. | Licence. Entrée de la série : sa navigation cite 03-Deep-Learning comme prérequis. Les jumeaux C# et Rust tournent sous `.net-csharp` et le noyau Rust `evcxr`. | [Autour de 4.1](#autour-de-41) : les mesures du carnet. |
+| 4.2 | [4.2 — ConvNet profonde : pourquoi les résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | Pourquoi le gradient meurt dans une pile de convolutions nues, ce que le skip naïf répare et casse, et ce que le bloc pré-norme répare. | Licence. Après 4.1, que sa navigation cite ; elle renvoie aussi au 3.4 de 03-Deep-Learning. | [Autour de 4.2](#autour-de-42) : [4.2b](#autour-de-42). |
+| 4.3 | [4.3 — Transfer learning : réutiliser un ResNet18 pré-entraîné](CV-03-TransferLearning-ResNet-Python.ipynb) | Le transfer learning : greffer une tête sur un ResNet18 pré-entraîné, comparer le régime gelé au régime fine-tuné, mesurer l'écart apparié. | Licence. Sa navigation cite 4.1, 4.2 et le 3.4 de 03-Deep-Learning. | [Autour de 4.3](#autour-de-43) : les mesures du carnet. |
 | 4.4 | [4.4 — Détection d'objets from scratch : la grille d'anchors](4.4-Detection-Anchor-From-Scratch.ipynb) | La détection d'objets from scratch : une grille d'anchors, une loss, un décodage par NMS et un mAP calculé à la main. | Licence. Sa navigation cite 4.2 et 4.2b. Entraînement mesuré sur GPU CUDA, le même budget restant exécutable sur CPU (voir « Installation »). | [Autour de 4.4](#autour-de-44) : [4.4b](#autour-de-44) · [4.4c](#autour-de-44). |
 | 4.5 | [4.5 — Détection SOTA : fine-tuner torchvision](4.5-Detection-SOTA-Torchvision.ipynb) | Fine-tuner les détecteurs pré-entraînés de `torchvision` avec un pattern d'usine uniforme, sur le terrain du 4.4. | Licence. Sa navigation cite 4.4 et 4.3. Entraînement mesuré sur GPU CUDA, l'inférence restant exécutable sur CPU (voir « Installation »). | [Autour de 4.5](#autour-de-45) : [4.5b](#autour-de-45) · [4.5c](#autour-de-45) · [4.5d](#autour-de-45). |
-| 4.6 | [4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles](4.6-Detection-Ultralytics-Difficult-Scenes.ipynb) | Un générateur de scènes difficiles (occlusion, multi-échelle), et la lecture d'un protocole de mesure qui peut masquer la dégradation. | Licence. Sa navigation cite 4.5d. Entraînement mesuré sur GPU CUDA (voir « Installation »). | [Autour de 4.6](#autour-de-46) : [4.6b](#autour-de-46) · [4.6c](#autour-de-46). |
+| 4.6 | [4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | Un générateur de scènes difficiles (occlusion, multi-échelle), et la lecture d'un protocole de mesure qui peut masquer la dégradation. | Licence. Sa navigation cite 4.5d. Entraînement mesuré sur GPU CUDA (voir « Installation »). | [Autour de 4.6](#autour-de-46) : [4.6b](#autour-de-46) · [4.6c](#autour-de-46). |
 
 ## Approfondissements — Licence et lectures avancées
 
@@ -41,17 +41,17 @@ Chaque palier a sa sous-section : ce que le carnet du palier montre et mesure, p
 
 La série ouvre par la primitive nouvelle que l'image demande : le neurone convolutif, écrit à la main avant d'être confié à PyTorch.
 
-**4.1** — [4.1 — Le neurone convolutif from scratch](4.1-Conv-NumPy-Torch-Allclose.ipynb) · [C#](4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb)
+**4.1** — [4.1 — Le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) · [C#](CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) · [Rust](CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb)
 
 - *Périmètre* : Corrélation manuelle, gradient, comparaison Conv2d f32/f64, équivariance et pooling sensible à la phase.
-- *Concept-phare* : Mêmes poids et données comparés avec des tolérances explicites ; Pillow prépare l’image figée dans les deux versions.
+- *Concept-phare* : Mêmes poids et données comparés avec des tolérances explicites ; Pillow prépare l’image figée dans les deux versions ; le jumeau Rust ajoute le témoin `candle` (candle-core / candle-nn 0.11.1) et imprime des grilles textuelles à la place des figures.
 - *Mesures dans le carnet* : Écarts de gradient et Conv2d mesurés, positions et cartes distinguées pour les translations.
 
 ### Autour de 4.2
 
 La primitive en main, la profondeur pose sa question : pourquoi le gradient s'effondre-t-il, et que répare une addition résiduelle ?
 
-**4.2** — [4.2 — ConvNet profonde : pourquoi les résiduelles](4.2-ConvNet-Profonde-Residuelles.ipynb)
+**4.2** — [4.2 — ConvNet profonde : pourquoi les résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb)
 
 - *Périmètre* : 20 conv2d empilées nues (effondrement du gradient), skip naïf (gradient réparé mais passe avant qui dérive), bloc pré-norme (les deux réparés), même protocole transposé à 20 blocs d'attention, puis accuracy CIFAR-10 sur 3 graines.
 - *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [3.4](../03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)**.
@@ -63,13 +63,13 @@ Les carnets suivants approfondissent ce palier.
   - *Périmètre* : Companion kernel `lean4-wsl` du lake `learning_theory_lean` : la paire plafond/plancher `c ^ n` (pile plain) vs `(1-c) ^ n` (pile résiduelle) `#check`ée depuis le lake, anti-triangulaire au pire cas `t = ±2/5`, ancres numériques `norm_num`, balayage en profondeur rejoué en `Float`, 3 exercices.
   - *Concept-phare* : **La mesure du 4.2 devient un théorème** : `abs_deriv_plainStack_le` majore, `abs_deriv_residualStack_ge` minore — le raccourci identité garantit un plancher géométrique là où la pile nue a un plafond qui s'effondre.
   - *Mesures dans le carnet* : table `boundTable 0.4 [5,10,15,20]` : `c^n` 0,010240 → 0,000000 contre `(1-c)^n` 0,077760 → 0,000037 ; à n = 24 le plancher résiduel tient encore à 5e-06 ; exécution kernel lean4-wsl, 0 erreur (See #13106).
-  - *Prérequis en plus* : le 4.2, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) pour l'autre moitié du lake.
+  - *Prérequis en plus* : le 4.2, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) pour l'autre moitié du lake.
 
 ### Autour de 4.3
 
 Un détour avant la détection : ce qu'un réseau pré-entraîné apporte, et le prix de ne pas l'adapter.
 
-**4.3** — [4.3 — Transfer learning : réutiliser un ResNet18 pré-entraîné](4.3-TransferLearning-ResNet.ipynb)
+**4.3** — [4.3 — Transfer learning : réutiliser un ResNet18 pré-entraîné](CV-03-TransferLearning-ResNet-Python.ipynb)
 
 - *Périmètre* : Charger ResNet18 pré-entraîné ImageNet, greffer une tête (5 130 params), comparer gelé vs fine-tuné sur EuroSAT (Sentinel-2, 10 classes d'occupation du sol, 80+30 imgs/classe), 3 graines appariées + test de permutation des signes.
 - *Concept-phare* : **Le feature extractor pré-entraîné est réutilisable — et le prix de ne pas l'adapter se mesure** : le gelé fait déjà ~89 % ; le fine-tuné ajoute ~6 points, mais seulement avec un taux décroissant (à taux constants, l'optimiseur oscille et finit sous le gelé).
@@ -87,12 +87,12 @@ La détection d'objets ouvre un chantier qui occupe le reste de la série : elle
 
 Les carnets suivants approfondissent ce palier.
 
-- **4.4b** — [4.4b — Détection anchor-free : le renversement CenterNet](4.4b-Detection-AnchorFree-From-Scratch.ipynb)
+- **4.4b** — [4.4b — Détection anchor-free : le renversement CenterNet](CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb)
   - *Périmètre* : CenterNet-like à la main sur le terrain du 4.4 : cible gaussienne (rayon canonique CornerNet, 3 cas de recouvrement, garde-fou causal IoU ≥ 0,7 sur grille exhaustive 30×30), offset sous-cellulaire, régression de taille, focal loss modifiée (facteurs (1−p)², p², (1−y)⁴) avec garde-fous analytiques, décodage par max-pool 3×3 + top-K, NMS, mAP VOC07/VOC10 au même harnais que 4.4, ablation de l'offset, mesure des collisions de centres, 3 exercices.
   - *Concept-phare* : **Prédire un point, pas une boîte** : l'anchor-free supprime la grille et ses cinq hyperparamètres — la contrepartie mesurée est la quantification (l'offset vaut 12,5 points de mAP07 et 9,3 de mAP10) et une capacité mono-échelle qui rend 20,1 points de mAP07 et 27,0 de mAP10 à la grille d'anchors sur ce terrain de tailles étalées.
   - *Mesures dans le carnet* : 83 621 paramètres contre 74 717 au 4.4 (léger avantage de capacité côté anchor-free : l'écart mesure la méthode) ; 12 époques ; focal loss vérifiée au garde-fou (faux positif confiant sur un voisin à y = 0,6 : poids du voisin 0,0258, pour une théorie de (1−0,6)⁴ = 0,0256) ; mAP@0.5 (mêmes 400 images / 817 GT) : VOC07 0,652 / VOC10 0,644 contre 0,853 / 0,914 à la grille 3×3 d'anchors ; ablation sans offset : 0,527 / 0,551 ; collisions de centres : 0 sur 817 GT, contrôle positif forcé détecté (See #16057).
   - *Prérequis en plus* : le 4.4, dont il reprend le terrain pour que la comparaison ait un sens ; noyau `coursia-ml-training`, exécution mesurée sur GPU CUDA.
-- **4.4c** — [4.4c — Détection d'objets from scratch : la Focal Loss](4.4c-Detection-FocalLoss-From-Scratch.ipynb)
+- **4.4c** — [4.4c — Détection d'objets from scratch : la Focal Loss](CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb)
   - *Périmètre* : Dérivation mathématique de $FL(p_t) = -\alpha_t (1 - p_t)^\gamma \log p_t$ depuis la BCE pondérée, implémentation PyTorch vectorisée sans lib, preuve numérique sur le régime 1000:1 (950 easy negatives + 50 hard negatives + 1 positif) que la contribution des easy negatives passe de 29 % du total BCE à 0,0 % en FL (γ=2), comparaison d'entraînement BCE vs focal sur classifieur binaire pathologique (80 positifs vs 8000 négatifs), 3 exercices (gradient analytique vs autograd, focal multi-classe, mini-détecteur avec focal).
   - *Concept-phare* : **Le déséquilibre pos:neg n'est pas qu'un problème de ratio — c'est un problème de loss** : la BCE pondère tous les exemples pareillement, et les easy negatives continuent d'accumuler leur contribution. Le modulateur $(1-p_t)^\gamma$ écrase les easy examples et préserve les hard — c'est la troisième voie après le sous-échantillonnage (4.4) et la heatmap gaussienne (4.4b anchor-free).
   - *Mesures dans le carnet* : sur batch pathologique 1000:1, BCE = 64,8 (29 % easy neg / 70 % hard neg / 0,2 % pos) vs FL(γ=2) = 8,2 (0,0 % easy neg / 99,9 % hard neg / 0,0 % pos) — easy neg **entièrement éliminés** ; entraînement 30 époques sur MLP 2→32→1, deux entraînements (batch 80 positifs / 8 000 négatifs, BCE contre FL(γ=2, α=0,5), lr 1e-2, Adam) : BCE → rappel sur positifs **= 0,00** (classifieur prédit tout comme négatif), FL(γ=2, α=0,5) → rappel **= 0,84** — la loss seule, sans aucun sous-échantillonnage, suffit à détecter la classe rare (See #16057).
@@ -115,7 +115,7 @@ Les carnets suivants approfondissent ce palier.
   - *Concept-phare* : **Le wrapper est un choix d'ingénieur, pas un raccourci** : le wrapper est plus court que le from scratch pour le même terrain (cf. lignes de code du tableau bloc A vs B) ; à ce budget, le meilleur rapport latence/précision du comparatif YOLO n'est pas signé par le nano (`yolov8s` : VOC10 0,994, contre 0,983 pour `yolo11n`) — en échange : format de données imposé, hyperparamètres enfouis, mAP auto-rapporté à protocole interne (l'exercice 3 le confronte au nôtre).
   - *Mesures dans le carnet* : yolo11n 2,59 M · yolo11s 9,43 M paramètres (yolov5nu 2,51 M · yolov8s 11,14 M) ; mAP@0.5 mêmes 400 images : yolo11n 0,909/0,983 · yolo11s 0,909/0,995 · yolov5nu 0,909/0,979 · yolov8s 0,909/0,994 ; GFLOPs à `imgsz=96` : 0,1 / 0,5 (0,2 / 0,6) ; latence mesurée sur GPU (See #16057).
   - *Prérequis en plus* : le 4.5, dont il reprend le budget de fine-tuning ; noyau `python3`, exécution mesurée sur GPU CUDA, le nano restant entraînable sur CPU en quelques minutes.
-- **4.5c** — [4.5c — Bench YOLOv5 sur ultralytics](4.5c-YOLOv5-Bench-Ultralytics.ipynb)
+- **4.5c** — [4.5c — Bench YOLOv5 sur ultralytics](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb)
   - *Périmètre* : Mêmes terrain et protocole que le 4.5b, générateur et graines identiques (2 000 train / 400 val / 817 GT) — chunk 2/3 de l'EPF #16057 ; `yolov5nu.pt` fine-tuné au budget canonique 1 000 × 6 `imgsz=96` (la version « u » est la ré-implémentation Ultralytics unifiée de l'archi YOLOv5, pas l'archi 2020 d'origine) ; `ap_voc` maison à seuils 0,5/0,45, latence mesurée sur GPU, mAP@0.5:0.95 intégré (10 seuils d'IoU), tableau comparatif face aux lignes `yolo11n` et `yolo11s` du 4.5b.
   - *Concept-phare* : **Le retrofit d'une vieille architecture sur le pipeline moderne est un test d'écart de génération** : même budget, même protocole — `yolov5nu` tient le même VOC07 (0,909) et se place, en VOC10, entre les deux yolo11 (0,989, contre 0,983 pour `yolo11n` et 0,995 pour `yolo11s`). Le 4.5 livre le pattern d'usine torchvision, le 4.5b la fratrie YOLO (yolo11n, yolo11s, yolov5nu, yolov8s) ; ce carnet creuse le bench sur le seul `yolov5nu`, en y ajoutant le mAP@0.5:0.95 sur dix seuils d'IoU.
   - *Mesures dans le carnet* : `yolov5nu` 2,51 M paramètres (vs 2,59 / 9,43 M pour yolo11n/s) ; GFLOPs 0,2 ; mAP@0.5 VOC07 0,909 / VOC10 0,989 ; mAP@0.5:0.95 (COCO intégré, 10 IoU) 0,894 ; latence mesurée sur GPU, dans la même exécution que le 4.5b (See #16346).
@@ -146,7 +146,7 @@ Le verdict ci-dessous est conservé tel quel : il décrit l'état de `main` au m
 
 Le terrain devient hostile, et la question se déplace : ce que le protocole de mesure laisse voir, ou masque.
 
-**4.6** — [4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles](4.6-Detection-Ultralytics-Difficult-Scenes.ipynb)
+**4.6** — [4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb)
 
 - *Périmètre* : **Générateur hostile** : 30 % d'images avec occlusion par grand rectangle sombre + multi-échelle (40 % petits 8-18 px, 60 % gros 30-60 px), 600 imgs train × 4 époques fine-tune, 3 modèles pré-entraînés comparés : **YOLOv5nu** (anchor-based, 2,5 M params), **YOLOv8s** (anchor-free + C2f, 11,1 M params), **YOLO11m** (C3k2, 20 M params), frise chronologique YOLO 2016-2024 dans la section "Récit YOLO", 3 exercices (taux d'occlusion, dominance petits, combiné).
 - *Concept-phare* : **Le protocole de mesure peut masquer la dégradation** : à mAP@0.1, tous les modèles ≥ 0,95 ; le protocole COCO (mAP@0.5:0.95) révélé par `model.val()` capture les vraies différences (YOLOv8s 0,836 contre YOLOv5nu 0,778, YOLO11m 0,716). Leçon de méthodologie d'évaluation : un seuil IoU trop tolérant (= 0,1 style VOC originel) cache les stresseurs.
@@ -193,19 +193,19 @@ Les lakes ne sont jamais une étape du parcours : la table du parcours principal
 ### Feuille de route
 
 L'Epic #12422 *« Série Vision 04 (à décider) — Évolution des architectures CNN »* est livrée par cette série :
-- 4.1 — [le neurone convolutif from scratch](4.1-Conv-NumPy-Torch-Allclose.ipynb) (livré)
-- 4.2 — [pourquoi la profondeur échoue sans résiduelles](4.2-ConvNet-Profonde-Residuelles.ipynb) (livré)
+- 4.1 — [le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) (livré)
+- 4.2 — [pourquoi la profondeur échoue sans résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) (livré)
 - 4.2b — [companion Lean : le gradient qui meurt, le gradient qui survit](4.2b-Lean-GradientFlow-Vanishing.ipynb) (livré)
 - 4.4 — [détection anchor-based from scratch](4.4-Detection-Anchor-From-Scratch.ipynb) (livré, See #16057)
-- 4.4b — [détection anchor-free from scratch](4.4b-Detection-AnchorFree-From-Scratch.ipynb) (livré — bloc A.2 de #16057, See #16145)
-- 4.4c — [détection from scratch : la Focal Loss](4.4c-Detection-FocalLoss-From-Scratch.ipynb) (livré, See #16057 — bloc A.3 trilogie anchor / anchor-free / focal)
-- 4.3 — [transfer learning ResNet](4.3-TransferLearning-ResNet.ipynb) (livré)
+- 4.4b — [détection anchor-free from scratch](CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) (livré — bloc A.2 de #16057, See #16145)
+- 4.4c — [détection from scratch : la Focal Loss](CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) (livré, See #16057 — bloc A.3 trilogie anchor / anchor-free / focal)
+- 4.3 — [transfer learning ResNet](CV-03-TransferLearning-ResNet-Python.ipynb) (livré)
 
 La famille **détection d'objets** poursuit sur l'Epic #16057 (même terrain, même protocole d'évaluation) :
 
 - 4.2b — [Lean : le gradient qui meurt](4.2b-Lean-GradientFlow-Vanishing.ipynb), 4.4 — [la détection from scratch à la grille d'anchors](4.4-Detection-Anchor-From-Scratch.ipynb) (livrés)
-- 4.4b — [la détection anchor-free from scratch](4.4b-Detection-AnchorFree-From-Scratch.ipynb) (livré — bloc A.2 de #16057, See #16145) ; 4.4c — [la Focal Loss dédiée](4.4c-Detection-FocalLoss-From-Scratch.ipynb) (livré — bloc A.3, See #16165)
-- 4.5 — [la détection SOTA torchvision fine-tunée](4.5-Detection-SOTA-Torchvision.ipynb) (livré — bloc B.1 de #16057) ; 4.5b — [YOLO sous ultralytics + tableau final bloc A vs B](4.5b-Detection-SOTA-Ultralytics.ipynb) (livré — bloc B.2) ; [4.5c — Bench YOLOv5](4.5c-YOLOv5-Bench-Ultralytics.ipynb) (livré, #16346) ; 4.6 — [YOLO sur scènes difficiles (occlusions + multi-échelle)](4.6-Detection-Ultralytics-Difficult-Scenes.ipynb) (bloc B.3 : extension scènes difficiles, leçon méthodologie, See #16337) ; 4.5d — [second wrapper LibreYOLO + fenêtre sans-NMS E2E](4.5d-Detection-SOTA-LibreYOLO.ipynb) (bloc B.4 : parité inter-enseignes, colonne licence, See #18403) ; 4.6b — [le camouflage adversarial, capstone de renversement](4.6b-Detection-Adversarial-Camouflage.ipynb) (See #18990)
+- 4.4b — [la détection anchor-free from scratch](CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) (livré — bloc A.2 de #16057, See #16145) ; 4.4c — [la Focal Loss dédiée](CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) (livré — bloc A.3, See #16165)
+- 4.5 — [la détection SOTA torchvision fine-tunée](4.5-Detection-SOTA-Torchvision.ipynb) (livré — bloc B.1 de #16057) ; 4.5b — [YOLO sous ultralytics + tableau final bloc A vs B](4.5b-Detection-SOTA-Ultralytics.ipynb) (livré — bloc B.2) ; [4.5c — Bench YOLOv5](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) (livré, #16346) ; 4.6 — [YOLO sur scènes difficiles (occlusions + multi-échelle)](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) (bloc B.3 : extension scènes difficiles, leçon méthodologie, See #16337) ; 4.5d — [second wrapper LibreYOLO + fenêtre sans-NMS E2E](4.5d-Detection-SOTA-LibreYOLO.ipynb) (bloc B.4 : parité inter-enseignes, colonne licence, See #18403) ; 4.6b — [le camouflage adversarial, capstone de renversement](4.6b-Detection-Adversarial-Camouflage.ipynb) (See #18990)
 
 Chaque notebook est atomique (1 sujet vérifiable, périmètre et taille conformes aux seuils de découpage du dépôt), avec outputs commités (C.2) et ≥ 3 exercices par notebook (C.1, jamais `raise NotImplementedError`).
 

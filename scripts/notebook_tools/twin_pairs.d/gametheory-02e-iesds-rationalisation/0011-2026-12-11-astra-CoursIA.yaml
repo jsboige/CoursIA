@@ -1,0 +1,24 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: b83ea44a0b0c48d4e6aa3dd391f6899390d361a6
+csharp_sha: a3aef3ed3852ab4eba87bc028758a0950cc35a08
+content_python_sha: 0a32694961a24db49ee65bf60cd02c78b7b0f0ea67a98c8c2e1522900376cb50
+content_csharp_sha: 273157be28a4196073d84e91133b517254704794500028f5dddac7848516392c
+reason: Les deux éditions distinguent les équilibres de Nash purs, les profils rationalisables
+  pour des croyances mixtes et les survivants de l’élimination par dominance stricte
+  pure. Pour les deux matrices de l’exemple du §5, C0 rapporte zéro aux deux lignes.
+  La loterie équiprobable sur C1 et C2 rapporte un demi dans les deux cas. Deux profils
+  sont des équilibres purs, quatre sont rationalisables et six survivent à la dominance
+  pure. Sur les 4 096 jeux binaires 2 × 3, les deux carnets donnent 11 520 profils
+  de Nash purs, 20 286 rationalisables et 372 jeux où la seconde inclusion est stricte.
+  Une énumération indépendante par inégalités rationnelles retrouve ces comptes et
+  21 138 profils à l’issue de l’IESDS. Python confronte l’énumération à SciPy et C#
+  à son simplexe à deux phases. Les sorties des deux solveurs indiquent zéro désaccord
+  sur les 1 440 puis 4 000 cas de confrontation. Les deux jeux du §4 séparent dans
+  les deux sens la meilleure réponse ponctuelle et l’absence de dominance faible.
+  Les cellules qui présentent le filtre et l’exercice 3 conservent les fonctions du
+  cours dans les deux langages.
+  La relecture du 12 décembre établit la coïncidence des filtres à gains binaires
+  à chaque tour. Dans le second exemple 2 × 3, les colonnes de gains (2,0), (0,2)
+  et (1,1) donnent quatre profils ponctuels et six profils rationalisables.
+audit_kind: manual

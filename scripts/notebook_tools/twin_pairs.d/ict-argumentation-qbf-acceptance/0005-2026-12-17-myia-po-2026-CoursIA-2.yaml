@@ -1,0 +1,13 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA-2
+python_sha: 52b1e35f3baf5f833bae4e16e5087c1fd9f7523e
+csharp_sha: c5614abd625002ab092ad9a2b9e9ceba8fde2909
+content_python_sha: e453f388664474875aaa18a98e4f3428cd14325ee3c717e3e1ce8ffda56d0935
+content_csharp_sha: 0564520e0507be6ac2c193e77bf90670bba13159bf1b71c16cfb8c5a64ca0e30
+reason: 'Correction de l entree 0004 : elle a ete calculee depuis le worktree principal
+  au lieu de cette branche. Relecture manuelle complete des 33 cellules de chaque
+  notebook ; les dix surfaces partagees concordent sur verdicts, temoins et metriques.
+  Differences de forme documentees dans le C# : controles CONFORME, refus nullable
+  au-dela de 15 arguments et impression Nixon par extension. Aucune divergence semantique
+  observee.'
+audit_kind: manual

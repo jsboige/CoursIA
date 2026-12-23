@@ -279,7 +279,7 @@ son docstring) plutôt qu'affaibli silencieusement.
 ## Build
 
 ```bash
-# Depuis ce répertoire (WSL requis)
+# Depuis ce répertoire (sous Windows : dans WSL)
 lake build Gittins Utility Coherence
 # Dépend de Mathlib4 — le premier build est lourd, les builds suivants utilisent le cache
 ```

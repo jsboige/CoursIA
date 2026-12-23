@@ -51,6 +51,13 @@ une tache planifiee locale) :
 
     python scripts/notebook_tools/check_kernelspec_temp_paths.py
 
+La seule part que la CI peut mesurer est la part **ecrite dans le depot** : les
+definitions de kernelspec suivies (`scripts/kernels/*/kernel.json`). Un tel
+fichier engage chaque poste qui l'installe, et c'est exactement la que
+l'enregistrement de scratchpad a pris naissance (#23997). Cette part est
+gardee par `scripts/tests/test_check_kernelspec_temp_paths.py`, au moyen de
+`literal_ephemeral_reason` -- le predicat lu sur la chaine, sans la machine.
+
 Usage en test : `--kernelspec-dir` lit une arborescence `<nom>/kernel.json`
 sans appeler `jupyter` ; `--from-json` lit une sortie deja capturee de
 `jupyter kernelspec list --json`.
@@ -64,6 +71,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -75,6 +83,13 @@ RC_INCIDENT = 2
 
 POSIX_TEMP_ROOTS = ("/tmp", "/var/tmp", "/dev/shm")
 SCRATCHPAD_COMPONENT = "scratchpad"
+#: Composants d'un chemin qui ne designent jamais un emplacement durable.
+TEMP_COMPONENTS = ("temp", "tmp")
+REPO_TMP_COMPONENT = ".tmp"
+_WINDOWS_ABSOLUTE = re.compile(r"[A-Za-z]:/")
+#: Variable d'environnement ecrite sans etre resolue (`%TEMP%\...`).
+_ENV_EXPANSION = re.compile(r"^%[A-Za-z_][A-Za-z0-9_]*%/")
+UNRESOLVED_TEMP_VARIABLES = ("%temp%", "%tmp%")
 
 
 def _platform_temp_roots() -> tuple[str, ...]:
@@ -171,6 +186,47 @@ def classify_interpreter(
         return "REPO_TMP"
     if check_exists and not os.path.exists(interpreter):
         return "MISSING_INTERPRETER"
+    return None
+
+
+def literal_ephemeral_reason(interpreter: str) -> str | None:
+    """Raison d'un `argv[0]` ephemere LUE SUR LA CHAINE, sans la machine.
+
+    `classify_interpreter` ne connait que les racines temporaires de la
+    machine qui l'execute : un chemin Windows ecrit sous `%TEMP%` n'y est vu
+    ni sur un runner POSIX (`os.path.isabs` y rend faux), ni sur un autre
+    poste Windows (autre profil, autre racine). Pour une definition SUIVIE
+    par le depot, le verdict doit etre le meme partout -- d'ou ce predicat pur,
+    qui rend les trois raisons de la classe sur la forme ecrite, dans le meme
+    ordre que `classify_interpreter` : racine temporaire (prefixe POSIX
+    `/tmp`, `/var/tmp`, `/dev/shm`, variable `%TEMP%`/`%TMP%` non resolue,
+    composant `temp` ou `tmp`), composant `scratchpad` sous `claude`, composant
+    `.tmp`. Les separateurs des deux familles sont lus. Une commande nue et un
+    chemin relatif ne sont toujours pas mesures ; `MISSING_INTERPRETER` n'y a
+    pas de sens (le fichier lu ne designe pas la machine).
+
+    Volontairement plus large que la machine sur la racine : tout composant
+    `temp` ou `tmp` d'un chemin absolu est lu comme ephemere, meme hors des
+    racines connues du poste -- une definition suivie n'a pas a designer un
+    sous-dossier `tmp`.
+    """
+    if not interpreter:
+        return None
+    slashed = interpreter.replace("\\", "/")
+    if not (slashed.startswith("/") or _WINDOWS_ABSOLUTE.match(slashed)
+            or _ENV_EXPANSION.match(slashed)):
+        return None
+    lowered = slashed.lower()
+    parts = [part.lower() for part in slashed.split("/") if part]
+    if (lowered.startswith(tuple(root + "/" for root in POSIX_TEMP_ROOTS))
+            or parts[0] in UNRESOLVED_TEMP_VARIABLES
+            or any(part in TEMP_COMPONENTS for part in parts)):
+        return "TEMP_ROOT"
+    if any(part == SCRATCHPAD_COMPONENT and "claude" in parts[:index]
+           for index, part in enumerate(parts)):
+        return "SCRATCHPAD_COMPONENT"
+    if REPO_TMP_COMPONENT in parts:
+        return "REPO_TMP"
     return None
 
 
@@ -290,8 +346,12 @@ def main(argv: list[str] | None = None) -> int:
         }, indent=2, ensure_ascii=False))
         return RC_OFFENDERS if findings else RC_CLEAN
 
+    # L'en-tete dit ce qu'il compte : les racines sont les emplacements
+    # SCRUTES, pas des offenders -- un en-tete « 1 racine temporaire » suivi
+    # de `CLEAN` se lisait comme un residu (#23997, c.7372835383).
     print(f"{len(specs)} kernelspec(s) mesure(s), "
-          f"{len(roots)} racine(s) temporaire(s)")
+          f"{len(roots)} racine(s) temporaire(s) scrutee(s), "
+          f"{len(findings)} a reprendre")
     if not findings:
         print("CLEAN : aucun interpreteur sous un chemin temporaire.")
         return RC_CLEAN

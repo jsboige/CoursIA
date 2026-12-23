@@ -545,3 +545,252 @@ def test_instance_matching_rejects_conflicting_qualifiers() -> None:
     # Un qualificatif d'un seul cote n'est pas un conflit (flou permis).
     assert instances_match("Pigeonhole 9->8 (UNSAT)", "Pigeonhole (UNSAT)")
     assert instances_match("Latin Square 13x13", "Latin Square 13x13 (SAT)")
+
+
+# ---------------------------------------------------------------------------
+# Tranche 2 (#32488) -- quantificateurs de prose.
+# ---------------------------------------------------------------------------
+
+def test_quantifier_absence_contradicted_by_traceback() -> None:
+    nb = {"cells": [
+        _md_cell("Ce calcul reussit : aucune erreur n'est levee."),
+        _stream_cell("Traceback (most recent call last):\nValueError: x\n"),
+    ]}
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    assert result["quantifier_claims_scanned"] == 1
+    f = result["findings"][0]
+    assert f["kind"] == "quantifier"
+    assert f["claim_type"] == "absence_failure"
+    assert f["quantifier"] == "aucune"
+    assert f["evidence_cell_idx"] == 1
+    assert "Traceback" in f["actual"]
+    # Négatif : la même prose devant une sortie sans échec reste propre.
+    clean = {"cells": [
+        _md_cell("Ce calcul reussit : aucune erreur n'est levee."),
+        _stream_cell("resultat calcule : 42\n"),
+    ]}
+    result = check_notebook(clean)
+    assert result["verdict"] == "CLEAN"
+    assert result["quantifier_claims_scanned"] == 1
+    assert result["findings"] == []
+
+
+def test_quantifier_universal_success_contradicted_by_failed() -> None:
+    nb = {"cells": [
+        _md_cell("Tous les tests passent sur le jeu de reference."),
+        _stream_cell("FAILED test_parse\n1 failed, 2 passed\n"),
+    ]}
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert f["claim_type"] == "absence_failure"
+    assert f["quantifier"] == "tous"
+    assert "FAILED" in f["actual"]
+    clean = {"cells": [
+        _md_cell("Tous les tests passent sur le jeu de reference."),
+        _stream_cell("3 passed in 0.01s\n"),
+    ]}
+    assert check_notebook(clean)["verdict"] == "CLEAN"
+
+
+def test_quantifier_zero_error_vs_positive_count() -> None:
+    nb = {"cells": [
+        _md_cell("Bilan : zéro erreur sur le corpus."),
+        _stream_cell("Bilan : 2 erreurs sur 12 exemples\n"),
+    ]}
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert f["quantifier"] == "zero"
+    assert f["claim_type"] == "absence_failure"
+    assert f["actual"] == "Bilan : 2 erreurs sur 12 exemples"
+    clean = {"cells": [
+        _md_cell("Bilan : zéro erreur sur le corpus."),
+        _stream_cell("Bilan : 0 erreur sur 12 exemples\n"),
+    ]}
+    assert check_notebook(clean)["verdict"] == "CLEAN"
+
+
+def test_quantifier_failure_expected_and_single_failure() -> None:
+    expected = {"cells": [
+        _stream_cell("Bilan : 0 erreur sur 12 exemples\n"),
+        _md_cell("Le protocole produit toujours des erreurs."),
+    ]}
+    result = check_notebook(expected)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert f["quantifier"] == "toujours"
+    assert f["claim_type"] == "failure_expected"
+    assert "0 erreur" in f["actual"]
+    # Une sortie qui imprime deux erreurs ne contredit pas « toujours ».
+    coherent = {"cells": [
+        _stream_cell("Bilan : 2 erreurs sur 12 exemples\n"),
+        _md_cell("Le protocole produit toujours des erreurs."),
+    ]}
+    assert check_notebook(coherent)["verdict"] == "CLEAN"
+    single = {"cells": [
+        _md_cell("La seule erreur du jeu est dans l'exemple 3."),
+        _stream_cell("2 erreurs detectees\n"),
+    ]}
+    result = check_notebook(single)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    f = result["findings"][0]
+    assert f["quantifier"] == "la seule"
+    assert f["claim_type"] == "single_failure"
+
+
+def test_quantifier_claim_grammar_covers_required_words() -> None:
+    from universal_claims import extract_quantifier_claims
+
+    cases = {
+        "Tous les essais passent.": ("tous", "absence_failure"),
+        "Aucune erreur n'est levee.": ("aucune", "absence_failure"),
+        "Jamais d'echec sur ce jeu.": ("jamais", "absence_failure"),
+        "Ceci produit toujours des erreurs.": ("toujours", "failure_expected"),
+        "Chaque cellule est valide.": ("chaque", "absence_failure"),
+        "Le seul echec vient de x.": ("le seul", "single_failure"),
+        "Aucun cas d'echec n'est tolere.": ("aucun", "absence_failure"),
+    }
+    for text, (quantifier, claim_type) in cases.items():
+        claims = extract_quantifier_claims(text, 0)
+        assert claims, text
+        assert claims[0]["quantifier"] == quantifier
+        assert claims[0]["claim_type"] == claim_type
+
+
+def test_quantifier_non_claims_and_identifier_are_ignored() -> None:
+    from universal_claims import (
+        extract_outcome_evidence,
+        extract_quantifier_claims,
+    )
+
+    assert extract_quantifier_claims(
+        "Toujours verifier la consistance. Une erreur est possible ailleurs.", 0
+    ) == []
+    assert extract_quantifier_claims(
+        "Toujours verifier la consistance d'une KB avec solver.isSatisfiable(kb) "
+        "avant de faire des requetes.", 0,
+    ) == []
+    table = "| Aspect | Purete |\n|---|---|\n| Evaluation | 0 erreurs |\n"
+    assert extract_quantifier_claims(table, 0) == []
+    assert extract_outcome_evidence("trueError = 0\n", 1) == []
+
+
+# ---------------------------------------------------------------------------
+# Tranche 2 (#32488) -- markdown contre markdown (cas SL-01).
+# ---------------------------------------------------------------------------
+
+_SL01_TABLE = (
+    "### Comparaison CBH vs Version Space\n\n"
+    "| Critere | CBH | Version Space |\n"
+    "|---------|-----|---------------|\n"
+    "| Ordre-dependance | Oui | Non |\n"
+    "| Backtracking | Possible | Jamais |\n"
+    "| Bruit | Robuste (peut revenir) | Fragile (VS vide) |\n"
+)
+_SL01_PROSE = (
+    "Cependant, les deux approches partagent des limites fondamentales : "
+    "la fragilite face au bruit (un seul exemple mal etiquete vide le "
+    "Version Space)."
+)
+
+
+def test_markdown_contradiction_sl01_shape() -> None:
+    nb = {"cells": [_md_cell(_SL01_TABLE), _md_cell(_SL01_PROSE)]}
+    result = check_notebook(nb)
+    assert result["verdict"] == "CONTRADICTION_DETECTED"
+    assert result["markdown_rows_scanned"] == 3
+    assert len(result["findings"]) == 1
+    f = result["findings"][0]
+    assert f["kind"] == "markdown_markdown"
+    assert f["cell_idx"] == 0
+    assert f["other_cell_idx"] == 1
+    assert f["criterion"] == "Bruit"
+    assert f["entity"] == "CBH"
+    assert f["declared"] == "Robuste (peut revenir)"
+    assert "fragilite face au bruit" in f["actual"]
+
+
+def test_markdown_coherent_or_distant_prose_is_clean() -> None:
+    robust = {"cells": [
+        _md_cell(_SL01_TABLE),
+        _md_cell("Cependant, les deux approches restent robustes face au bruit."),
+    ]}
+    result = check_notebook(robust)
+    assert result["verdict"] == "CLEAN"
+    assert result["markdown_rows_scanned"] == 3
+    distant = {"cells": [
+        _md_cell(_SL01_TABLE),
+        _md_cell(
+            "Les deux approches partagent un comportement commun face au bruit ; "
+            "on decrit ensuite longuement les details de mesure avant de "
+            "conclure a une fragilite."
+        ),
+    ]}
+    assert check_notebook(distant)["verdict"] == "CLEAN"
+    # La prose de la MEME cellule que la table n'est pas une autre cellule.
+    same = {"cells": [_md_cell(_SL01_TABLE + "\n" + _SL01_PROSE)]}
+    assert check_notebook(same)["verdict"] == "CLEAN"
+
+
+# ---------------------------------------------------------------------------
+# Témoin de pureté et témoin CLI des deux nouvelles classes.
+# ---------------------------------------------------------------------------
+
+def test_module_is_pure_by_syntax_tree() -> None:
+    import ast
+
+    path = REPO_ROOT / "scripts" / "ci" / "universal_claims.py"
+    source = path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    allowed_imports = {"__future__", "re", "unicodedata", "markdown_claims_quantitative"}
+    forbidden_calls = {"open", "print", "input", "eval", "exec", "compile",
+                       "exit", "quit", "__import__"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                assert alias.name.split(".")[0] in allowed_imports, alias.name
+        elif isinstance(node, ast.ImportFrom):
+            root = (node.module or "").split(".")[0]
+            assert root in allowed_imports, node.module
+        elif isinstance(node, ast.Call):
+            fn = node.func
+            if isinstance(fn, ast.Name):
+                assert fn.id not in forbidden_calls, fn.id
+            elif isinstance(fn, ast.Attribute):
+                assert fn.attr not in {"system", "popen", "write", "read_text",
+                                       "write_text"}, fn.attr
+        elif isinstance(node, ast.Name):
+            assert node.id not in {"print", "open", "exit", "quit"}, node.id
+    for token in ("logging", "sys.exit", "datetime", "pathlib"):
+        assert token not in source, token
+
+
+def test_cli_render_and_exit_codes_on_new_kinds(tmp_path: Path) -> None:
+    import check_universal_claims_output as cli
+
+    quant = check_notebook({"cells": [
+        _md_cell("Aucune erreur n'est levee."),
+        _stream_cell("Traceback (most recent call last):\nValueError: x\n"),
+    ]})
+    quant["path"] = "quant.ipynb"
+    assert "CONTRADICTION quantificateur" in cli.render(quant)
+    md = check_notebook({"cells": [_md_cell(_SL01_TABLE), _md_cell(_SL01_PROSE)]})
+    md["path"] = "md.ipynb"
+    rendered = cli.render(md)
+    assert "CONTRADICTION markdown" in rendered and "Bruit" in rendered
+    bad = tmp_path / "sl.ipynb"
+    bad.write_text(json.dumps({"cells": [
+        _md_cell(_SL01_TABLE), _md_cell(_SL01_PROSE)]}), encoding="utf-8")
+    good = tmp_path / "good.ipynb"
+    good.write_text(json.dumps({"cells": [_md_cell(
+        "Les deux approches restent robustes face au bruit.")]}), encoding="utf-8")
+    old = sys.argv
+    try:
+        sys.argv = ["check_universal_claims_output.py", str(bad)]
+        assert cli.main() == 1
+        sys.argv = ["check_universal_claims_output.py", str(good)]
+        assert cli.main() == 0
+    finally:
+        sys.argv = old

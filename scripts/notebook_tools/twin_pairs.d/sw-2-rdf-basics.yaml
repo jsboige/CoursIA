@@ -2,6 +2,7 @@
   family: SemanticWeb/dotNetRDF-rdflib
   python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Modele nominal lib-vs-lib (#10382, comme PyMC/Infer.NET) : C# = dotNetRDF 3.4.1 (NuGet officiel `#r \"nuget: dotNetRDF, 3.4.1\"` + espaces VDS.RDF.*, native .NET) et Python = rdflib (from rdflib import *, native Python). Chaque cote atteint le moteur SOTA de son ecosysteme -- ni pont intermediaire (IKVM/PythonNet) ni reimplementation from-scratch. Aucune asymetrie de machinerie a corriger. Verifie firsthand : C# VDS.RDF refs + execution_count, Python rdflib imports."
@@ -12,3 +13,4 @@
     - "Socle pedagogique commun : construction d'un premier graphe RDF (triplets sujet-predicat-objet), namespaces W3C (RDF/RDFS/XSD)."
     - "Lib-vs-lib : C# = `dotNetRDF 3.4.1` (`#r \"nuget: dotNetRDF, 3.4.1\"`, espaces `VDS.RDF` / `VDS.RDF.Parsing` / `VDS.RDF.Writing`). Python = `rdflib` (`from rdflib import Graph, URIRef, Literal, BNode, Namespace` + `rdflib.namespace` RDF/RDFS/XSD/FOAF/DC)."
     - "API idiomatique differente : C# via `Graph` + `IGraph` + `IUriNode`/`ILiteralNode` fortement types ; Python via `Graph()` + `URIRef`/`Literal` plus dynamiques. Meme fondement W3C RDF 1.1."
+    - "2026-12-20 (myia-ai-01:vllm, PR #33054) : troisieme cote Rust declare dans la paire. Le carnet Rust est livre par cette PR et compare au Python par `rust_conformance.d/sw-02-rdfbasics.yaml`. Il suit la structure du Python (memes 45 cellules ; 24 des 25 titres de section et 3 des 4 exercices apparies par check_twin_alignment, 11 cellules d'interpretation de chaque cote) ; ses ecarts avec le C# sont ceux du Python et du C#, a l'exercice 2 pres (compte cote Python seulement), detailles titre par titre dans l'entree de conformite. Releve du 2026-12-20 : 45 cellules cote Python et cote Rust, 56 cote C#."

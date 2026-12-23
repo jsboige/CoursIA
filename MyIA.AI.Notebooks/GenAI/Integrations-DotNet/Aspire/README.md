@@ -1,116 +1,119 @@
-# Aspire — orchestrer notre pile GenAI en C#
+# Aspire — que sait-on d'une application quand tous ses services sont au vert ?
 
-Dossier des grains **#10838** et **#10857** de l'Epic **#10473** — *The Unexpected AI Stack: C#/.NET*,
-et des grains 1-3 de la digestion **#11516** (Parts 3-5 de la même série).
-Ligne de parité #10838 : « **Isolation de ports par worktree** : à la main →
-**`aspire run --isolated`** ». Ligne de parité #10857 : « **Modéliser la pile
-réelle multi-machines dans un AppHost unique** : endpoints externes référencés
-(ComfyUI, vLLM) + conteneurs orchestrables (whisper-api) ». Grain 2 #11516 :
-« **Tests d'intégration modernes** : Testcontainers + TUnit + rollback — le
-paradigme de test absent du dépôt, démontré réel ».
+[↑ Intégrations .NET](../README.md) · [← Les sessions distribuées avec Orleans](../Orleans/README.md) · [Piloter Copilot en C#](../CopilotSDK/README.md)
 
-Le résiduel déclaré de l'axe **Copilot SDK** (« Aspire AppHost integration »,
-registre [des axes distillables](distilled-axes-registry.md)) est soldé par le
-grain **#22388** : le harness du notebook 09 devient une ressource d'un graphe
-orchestré (notebook 11).
+Le tableau de bord annonce que le service de transcription est prêt. Vous lui envoyez [une phrase en français](assets/echantillon-test-fr.wav). Quelques instants plus tard, vous pouvez lire ce qu'il a compris. Entre le voyant vert et cette phrase, vous avez vérifié le trajet d'un fichier audio, la disponibilité d'un modèle et le retour d'une réponse exploitable.
 
-## Comment lire ce README (Découverte)
+À mesure que l'application grandit, il devient difficile de savoir quelle partie de ce trajet a réellement été éprouvée. Un appel aboutit, mais le premier mot se fait attendre. Un test réussit, mais a-t-il laissé des données au suivant ? Un agent répond en console, puis on le place derrière un serveur. Que faut-il vérifier à nouveau ?
 
-- **Vous n'avez jamais utilisé Aspire** : commencez par le notebook 01 — il montre le geste minimal (`aspire run --isolated`), ce que l'orchestrateur sait faire de la pile, et ce que coûte une seconde instance.
-- **Vous voulez de la production .NET, pas de l'orchestration** : les notebooks 03, 04 et 05 (observabilité, agent streaming, tests d'intégration) se lisent seuls, sans AppHost et sans Docker.
-- **Vous voulez l'axe Copilot SDK** : les notebooks 09 et 11 forment la paire — le harness seul, puis le harness Piloté par un graphe Aspire.
-- **Vous cherchez la place de cet axe** : le registre des axes de la série est dans [distilled-axes-registry.md](distilled-axes-registry.md), le voisinage dans le [README de la section .NET](../README.md).
+Ces expériences s'adressent aux lecteurs qui savent lire du C# et échanger des données en HTTP. Vous apprendrez à décrire les dépendances d'une application dans un *AppHost*, le programme qui indique à Aspire quelles ressources lancer et comment les relier. Vous apprendrez aussi à choisir, pour chaque promesse faite à l'utilisateur, une observation qui permet de la mettre à l'épreuve.
 
-## Parcours principal (Découverte)
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) et le matériel dont vous disposez.
+
+- **Découvrir Aspire.** Partez de la transcription en 01. Si vous n'avez ni GPU ni Docker, le serveur web du 10 donne une autre entrée dans le cycle de démarrage, d'observation et d'arrêt.
+- **Suivre une requête.** Les expériences 03 et 04 permettent de relier un journal à une trace, puis de chronométrer ce que reçoit le client. Le producteur de mots du 04 fonctionne localement, sans abonnement.
+- **Évaluer un système.** Choisissez le contrôle qui manquerait à votre propre application. Les essais 05 à 08 portent sur les écritures, l'asynchronisme et le choix d'un fournisseur. Pour suivre un même programme avant et après son intégration à Aspire, lisez 09 puis 11.
+
+## Parcours principal — De l'appel local à l'application distribuée
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Aspire-Orchestration-GenAi](01-Aspire-Orchestration-GenAi.ipynb) | Lancer deux instances isolées d'un AppHost Aspire (`aspire run --isolated`), interroger l'orchestrateur (`describe`, `logs`), et faire transcrire réellement un audio par le service orchestré. | Découverte | [Intégrations .NET](../README.md) |
-| 02 | [Aspire-GenAiStack-Reel](02-Aspire-GenAiStack-Reel.ipynb) | Le même montage appliqué à la pile réelle : deux instances isolées, et des appels traversants authentifiés vers vLLM et ComfyUI. | Découverte | [Intégrations .NET](../README.md) |
-| 03 | [Aspire-Observabilite](03-Aspire-Observabilite.ipynb) | L'observabilité .NET sans AppHost : Serilog en logs structurés, OpenTelemetry en `ActivitySource` et spans, instrumentation call-site, corrélation log ↔ trace, boucle fermée OTLP. | Découverte | [Intégrations .NET](../README.md) |
-| 04 | [Aspire-Streaming-Agent](04-Aspire-Streaming-Agent.ipynb) | Le pattern agent streaming : canaux `System.Threading.Channels` avec backpressure, `BackgroundService` pour le cycle de vie, minimal API typée. | Découverte | [Intégrations .NET](../README.md) |
-| 05 | [Aspire-Tests-Integration](05-Aspire-Tests-Integration.ipynb) | Les tests d'intégration modernes : TUnit et Microsoft Testing Platform, Testcontainers Postgres jetable, isolation par rollback transactionnel. | Recherche | [Intégrations .NET](../README.md) |
-| 06 | [Aspire-GardeFous-Roslyn](06-Aspire-GardeFous-Roslyn.ipynb) | Les analyseurs Roslyn comme garde-fous du code d'agent : un `DiagnosticAnalyzer` qui bloque les blocages synchrones, et un vérificateur de verdicts par compilation en mémoire. | Recherche | [Intégrations .NET](../README.md) |
-| 07 | [Aspire-SemanticFleet-MultiConnector](07-Aspire-SemanticFleet-MultiConnector.ipynb) | Le MultiConnector de `semantic-fleet` ré-instrumenté sous OpenTelemetry : vetting des connecteurs, offload par signature, coalescence de file, debounce. | Recherche | [Intégrations .NET](../README.md) |
-| 08 | [Aspire-AsyncFFI-Dotnet](08-Aspire-AsyncFFI-Dotnet.ipynb) | L'asynchrone aux frontières natives : P/Invoke et reverse P/Invoke, pont `TaskCompletionSource`, durées de vie, et la famine mesurée côté natif. | Recherche | [Intégrations .NET](../README.md) |
-| 09 | [Aspire-Harness-CopilotSdk](09-Aspire-Harness-CopilotSdk.ipynb) | Le harness des Copilot coding agents en C# : runtime embarqué, auth héritée de la session `gh`, catalogue des modèles servis, tour complet et cycle de vie des événements. | Recherche | [Intégrations .NET](../README.md) |
-| 10 | [Aspire-AppHost-Frontend](10-Aspire-AppHost-Frontend.ipynb) | Orchestrer un dev-server Vite/pnpm comme ressource de l'AppHost : paysage NuGet mesuré, primitive `AddExecutable`, résolution de commande, sondes HTTP réelles. | Recherche | [Intégrations .NET](../README.md) |
-| 11 | [Aspire-Copilot-Harness-AppHost](11-Aspire-Copilot-Harness-AppHost.ipynb) | Le harness des Copilot devient une ressource d'un graphe Aspire : mode `serve`, port proxy dynamique, configuration observable, arrêt de l'orchestrateur. | Recherche | [Intégrations .NET](../README.md) |
+| 01 | [Orchestrer une transcription](01-Aspire-Orchestration-GenAi.ipynb) | Faire cohabiter deux instances, retrouver leurs ports et soumettre un enregistrement à Whisper. | Découverte | [Qui démarre quoi ?](#le-rôle-de-lorchestrateur) |
+| 02 | [Réunir des services sur plusieurs machines](02-Aspire-GenAiStack-Reel.ipynb) | Distinguer une ressource lancée localement d'une adresse externe déjà en service. | Licence | [Les services distants](#le-rôle-de-lorchestrateur) |
+| 03 | [Retrouver une requête dans les journaux](03-Aspire-Observabilite.ipynb) | Corréler un événement Serilog et une trace OpenTelemetry, exporter les données puis les relire. | Licence | [Du serveur au client](#le-délai-avant-le-premier-mot) |
+| 04 | [Livrer une réponse par fragments](04-Aspire-Streaming-Agent.ipynb) | Relier un producteur en arrière-plan à une API, puis comparer les arrivées en JSON et en SSE. | Licence | [Chronométrer les arrivées](#le-délai-avant-le-premier-mot) |
+| 05 | [Isoler des tests avec PostgreSQL](05-Aspire-Tests-Integration.ipynb) | Partager une base de test et annuler les écritures de chaque transaction. | Licence avancée | [La portée d'un contrôle](#la-portée-des-contrôles) |
+| 06 | [Examiner le code avec Roslyn](06-Aspire-GardeFous-Roslyn.ipynb) | Repérer des attentes bloquantes dans du code asynchrone et construire des exemples qui doivent rester silencieux. | Licence avancée | [Interpréter les diagnostics](#la-portée-des-contrôles) |
+| 07 | [Choisir entre plusieurs connecteurs](07-Aspire-SemanticFleet-MultiConnector.ipynb) | Vérifier les réponses avant de déléguer une opération à un fournisseur moins coûteux. | Recherche | [Éprouver le choix](#le-rôle-des-simulations) |
+| 08 | [Relier un appel natif à une tâche .NET](08-Aspire-AsyncFFI-Dotnet.ipynb) | Identifier le fil d'exécution qui reprend le travail et raisonner sur la durée de vie des données. | Recherche | [Interpréter la mesure](#le-rôle-des-simulations) |
+| 09 | [Interroger Copilot en console](09-Aspire-Harness-CopilotSdk.ipynb) | Vérifier l'accès aux modèles, effectuer un tour de dialogue et en relire les événements. | Licence avancée | [Comparer avec le service](#les-essais-après-le-démarrage) |
+| 10 | [Piloter une interface Vite](10-Aspire-AppHost-Frontend.ipynb) | Déclarer un programme externe et vérifier les ressources web servies au navigateur. | Licence | [Observer le démarrage](#les-essais-après-le-démarrage) |
+| 11 | [Héberger le programme Copilot](11-Aspire-Copilot-Harness-AppHost.ipynb) | Comparer le port du service et celui du proxy, la configuration reçue et le catalogue accessible. | Licence avancée | [Compléter l'essai](#les-essais-après-le-démarrage) |
 
-## Projets et annexes
+## Approfondissements — Licence et recherche
 
-| Élément | Rôle |
+### Le rôle de l’orchestrateur
+
+Dans [le premier AppHost](GenAiStack.AppHost/apphost.cs), Whisper est un conteneur. Aspire le lance, en suit l'état et lui attribue une adresse. La [seconde instance](GenAiStack.AppHost-wt2/apphost.cs) permet de refaire le même travail depuis un autre répertoire. Comparez les adresses avant d'envoyer le fichier audio. C'est le port publié qui indique à quelle instance vous parlez.
+
+Dans [la configuration répartie](GenAiStackReel.AppHost/apphost.cs) et [sa copie](GenAiStackReel.AppHost-wt2/apphost.cs), Whisper reste local. ComfyUI et vLLM apparaissent comme des connexions à des services existants. Le carnet interroge directement leurs adresses. Il obtient un catalogue et une réponse de dialogue de vLLM, puis les statistiques système de ComfyUI. Pour vérifier la génération d'une image, il faudrait encore soumettre un traitement et en lire le résultat. Arrêter l'AppHost laisse les services distants en place.
+
+### Le délai avant le premier mot
+
+Le carnet 03 donne un moyen de retrouver une opération parmi beaucoup d'autres. Suivez son identifiant de trace depuis un événement Serilog jusqu'aux intervalles de travail enregistrés par `ActivitySource`. Dans une expérience distincte, le SDK OpenTelemetry exporte directement les données par OTLP. La relecture des traces et des journaux vérifie leur trajet jusqu'au tableau de bord. Le raccordement de Serilog à cet export est proposé en exercice. Le modèle qui sert d'exemple est simulé.
+
+Changez ensuite de point de vue. Dans le [service du 04](StreamingAgent.App/Program.cs), le producteur découpe une phrase en mots et attend entre deux envois. Il devient possible de mesurer le transport sans y mêler le temps d'inférence d'un modèle.
+
+| Route de l'expérience | Ce que reçoit le client dans la capture |
 |---|---|
-| [`GenAiStack.AppHost/apphost.cs`](GenAiStack.AppHost/apphost.cs) | AppHost Aspire (SDK file-based `#:sdk Aspire.AppHost.Sdk@13.4.6`) orchestrant **notre** service GenAI réel — whisper-api (image locale buildée depuis `docker-configurations/services/whisper-api`) |
-| [`GenAiStack.AppHost-wt2/apphost.cs`](GenAiStack.AppHost-wt2/apphost.cs) | **Copie identique** — joue le rôle du deuxième worktree pour la démonstration d'isolation de ports |
-| [`GenAiStackReel.AppHost/apphost.cs`](GenAiStackReel.AppHost/apphost.cs) | AppHost du grain **#10857** : la **pile réelle** — comfyui (po-2023:8188) et vllm (ai-01:5002) déclarés comme `ConnectionStrings` (référencés, jamais recréés), plus le conteneur whisper-api orchestrable |
-| [`GenAiStackReel.AppHost-wt2/apphost.cs`](GenAiStackReel.AppHost-wt2/apphost.cs) | Copie pour la 2e instance isolée |
-| [`StreamingAgent.App/`](StreamingAgent.App/) | Projet .NET 10 du notebook 04 : un service d'agent réel (BackgroundService + Channels) exposé par des endpoints typés `/health`, `/greet`, `/stream` |
-| [`IntegrationTests/`](IntegrationTests/) | Projet de tests auto-contenu (TUnit 1.65 + Testcontainers.PostgreSql 4.14 + EF Core 10 sur `net10.0`) : `dotnet test` démarre un vrai Postgres 18, 5/5 tests verts, conteneur auto-purgé |
-| [`AgentGuard.Analyzers/`](AgentGuard.Analyzers/) · [`AgentGuard.Demo/`](AgentGuard.Demo/) · [`AgentGuard.Verifier/`](AgentGuard.Verifier/) | Projets du notebook 06 : l'analyseur (netstandard2.0, chargé par `OutputItemType="Analyzer"`), le terrain fautif (copie de démo du motif notebook 04 avec `.Result` injecté — 2 avertissements au build), et le vérificateur de verdicts (compilation `CSharpCompilation` + `WithAnalyzers` sur les ref packs du SDK) |
-| [`CopilotHarness.App/`](CopilotHarness.App/) | Projet .NET 10 des notebooks 09 et 11 : console à quatre modes (`auth`/`models`/`ask`/`events`) pilotant le harness réel — dépendance unique `GitHub.Copilot.SDK` 1.0.13 — plus le mode `serve` du notebook 11, qui expose les mêmes capacités en HTTP sans changer de binaire |
-| [`CopilotHarness.AppHost/`](CopilotHarness.AppHost/) | AppHost du notebook 11 : `apphost.cs` (`#:sdk Aspire.AppHost.Sdk@13.4.6`) + `aspire.config.json`, déclarant le harness comme ressource `Executable` et lui injectant `PORT`, `COPILOT_RESOURCE_NAME` et `COPILOT_MODEL_ID` |
-| [`FrontendLab/`](FrontendLab/) | Lab du notebook 10 : AppHost file-based (`apphost.cs` + `aspire.config.json`) déclarant la ressource `frontend`, et `frontend/` (Vite 7 ; `pnpm-workspace.yaml` porte la table `allowBuilds` exigée par pnpm 11+ ; lockfile versionné). **Aucun Docker requis** |
-| [`assets/echantillon-test-fr.wav`](assets/echantillon-test-fr.wav) | Échantillon audio FR de test (synthèse SAPI Windows) envoyé au service orchestré |
+| `/stream` | Le JSON complet arrive en une fois, après 378 ms. |
+| `/stream-sse` | Le mot « un » arrive après 18 ms. Les mots suivants arrivent à 115, 207 et 297 ms. Le récapitulatif arrive à 394 ms. |
 
-## Approfondissements (Découverte)
+Le second échange se termine légèrement plus tard, mais la lecture commence beaucoup plus tôt. Reprenez ce chronométrage dans [l'exercice HTTP de CopilotSDK](../CopilotSDK/README.md). Vous pourrez ainsi vérifier si le découpage en événements côté serveur se traduit par des arrivées successives côté client.
 
-Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal — d'abord l'orchestration, puis l'observabilité et les patterns .NET, enfin les axes qui vinrent de l'Epic. Les prolongements sont dans les liens ci-dessous :
+Pour prolonger l'essai, ralentissez le lecteur. Les canaux de la démonstration sont non bornés. L'exercice consiste à limiter leur capacité pour que le producteur attende lorsqu'il n'y a plus de place. Il reste aussi à isoler les réponses de clients simultanés.
 
-- **la série source** *The Unexpected AI Stack: C#/.NET*, notamment [la Part 4](https://chrlschn.dev/blog/2026/08/the-unexpected-ai-stack-csharp-dotnet-part-4/) dont les trois grains de digestion viennent ici ;
-- **le registre des axes** de la série, dans [distilled-axes-registry.md](distilled-axes-registry.md) ;
-- **l'axe backend d'observabilité OTLP**, [`aspire-otel/`](../../SemanticKernel/aspire-otel/), qui suit le même pattern SDK file-based ;
-- **l'observabilité de la série SemanticKernel**, [`04-Filters-Observability.ipynb`](../../SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb), application directe au service streaming ;
-- **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+### La portée des contrôles
 
-## Prérequis
+[Les tests d'intégration](IntegrationTests/) démarrent un vrai PostgreSQL 18 avec Testcontainers. TUnit pilote les scénarios, EF Core effectue les écritures et chaque transaction est annulée à la fin de son essai. Pour évaluer l'isolation, cherchez ce qu'un autre test pourrait encore observer. Une écriture effectuée hors de cette transaction, par exemple, échapperait à son annulation.
 
-- SDK **.NET 10** (`dotnet --version` ≥ 10.0.110) et **CLI Aspire** 13.4.6 (`dotnet tool install -g Aspire.Cli`)
-- **Docker** démarré + image locale `whisper-api-whisper-api:latest` (buildée depuis le Dockerfile de `docker-configurations/services/whisper-api`)
-- GPU NVIDIA (le conteneur exige `--gpus all` ; la config est dans l'AppHost, `CUDA_VISIBLE_DEVICES=1` = RTX 3090 externe)
-- Cache HuggingFace hôte contenant le modèle `faster-whisper-large-v3-turbo` (sinon, premier appel = téléchargement ~1.6 Go, une seule fois)
-- Pour le notebook 02 (#10857) : la **pile réelle** joignable — conteneur `comfyui-qwen` démarré (8188) et `VLLM_API_KEY` rendu dans `GenAI/.env` (modèle : [`.env.example`](../../.env.example)) via `scripts/secrets/render_envs.py` depuis `master.env`
-- Pour le notebook 04 (#11516) : **aucun Docker requis** — `StreamingAgent.App` compile avec le SDK .NET 10 seul (`dotnet build`), puis le notebook le lance et l'interroge (port local 5128)
-- Pour le notebook 05 / `IntegrationTests/` (#11516 Grain 2) : Docker suffit — l'image `postgres:18` est tirée au premier `dotnet test` (~30 s), les conteneurs de test s'auto-purgent
-- Pour le notebook 09 / `CopilotHarness.App/` (#10473) : **aucune installation** — le package embarque son runtime ; l'authentification passe par la session `gh` locale (abonnement Copilot requis) ; compter ~2 requêtes premium par passage complet du notebook
-- Pour le notebook 11 / `CopilotHarness.AppHost/` (#22388) : **aucun Docker requis**, mais le CLI `aspire` doit voir un SDK .NET 10. Sur un siège où le SDK est en portée utilisateur (`%LOCALAPPDATA%\Microsoft\dotnet`) et où l'hôte `Program Files` ne porte que des runtimes, `aspire run` sort en **code 11** (« requires .NET SDK version 10.0.100 or later. Detected: (not found) ») tant que ce dossier n'est pas dans le `PATH` — `DOTNET_ROOT` seul ne suffit pas. Les modes `auth`/`models`/`ask`/`events` du harness, eux, ne dépendent pas du CLI.
-- Pour le notebook 08 : **aucune contrainte d'OS** — l'exemple natif s'adapte (`EnumWindows` sous Windows, `libc!qsort` sous Linux/macOS)
-- Pour le notebook 10 / `FrontendLab/` (#22363) : **aucun Docker requis** — Node.js et pnpm (`npm install -g pnpm`) suffisent, la cellule d'installation du carnet lance `pnpm install`. L'AppHost résout `pnpm.cmd` par un **chemin absolu** calculé à l'exécution (`%APPDATA%\npm`), parce que l'orchestrateur n'hérite pas du PATH de l'utilisateur
+Avec Roslyn, le travail d'enquête porte sur le code avant son exécution. Comparez [les analyseurs](AgentGuard.Analyzers/), [le programme de démonstration](AgentGuard.Demo/Program.cs) et [les exemples compilés en mémoire](AgentGuard.Verifier/samples/). La compilation de la démonstration produit neuf avertissements. Le [vérificateur](AgentGuard.Verifier/Program.cs) permet d'étudier aussi les cas que les règles acceptent. Si un programme écarte explicitement le résultat d'une tâche, le diagnostic peut disparaître. Qui prendra alors connaissance d'une éventuelle exception ?
 
-## Démarrage rapide
+### Le rôle des simulations
+
+Dans le 07, les connecteurs répondent à des opérations arithmétiques dont le résultat est connu. En introduisant une mauvaise réponse pour l'addition, on peut vérifier une décision précise. L'addition reste chez le fournisseur principal tandis que les autres opérations sont déléguées. Les coûts et délais du scénario sont simulés. L'essai de réutilisation des connexions WebSocket, lui, passe par un serveur local.
+
+Dans le 08, l'appel à `EnumWindows` est réel dans la capture Windows. L'expérience sur les continuations utilise ensuite un fil .NET pour représenter le producteur qui signale la fin d'un calcul. Comparez les identifiants des fils avant et après `RunContinuationsAsynchronously`. Ils indiquent qui exécute la suite du travail. Les durées obtenues caractérisent ce montage expérimental.
+
+**Précaution pour la lecture du code natif.** Dans l'exemple de vue mémoire, le pointeur sur un tableau managé est encore utilisé après la sortie de `fixed`. À ce stade, le ramasse-miettes peut déplacer le tableau. Gardez toute utilisation du pointeur dans la portée où le tableau reste immobilisé. Pour les types et l'alignement, vérifiez le contrat de chaque bibliothèque native avant de reprendre une déclaration.
+
+### Les essais après le démarrage
+
+Le [programme Copilot](CopilotHarness.App/Program.cs) propose les commandes `auth`, `models`, `ask` et `events`. Le 09 enregistre une réponse distante. Il relit aussi les événements d'un échange terminé. Cet historique indique ce qui s'est passé, tandis que le chronométrage du 04 permet d'étudier quand l'utilisateur en a pris connaissance.
+
+Le 10 introduit une autre manière de lancer un programme. Son [AppHost](FrontendLab/apphost.cs) appelle `pnpm dev` avec `AddExecutable`. Les requêtes HTTP retrouvent la page, le module JavaScript et le client de développement Vite. Reste à modifier une source pour constater le rafraîchissement dans un navigateur.
+
+Le 11 reprend la même idée avec [le programme Copilot en mode `serve`](CopilotHarness.AppHost/apphost.cs). Comparez `/config` en passant par le proxy et en joignant directement le port 5099. Le carnet vérifie la configuration et consulte `/models`. Il reste à effectuer un dialogue par `/ask` et à vérifier le modèle effectivement sollicité. La valeur de `COPILOT_MODEL_ID` affichée par `/config` ne suffit pas à établir ce choix.
+
+## Installation — Choisir son expérience
+
+Prévoyez le SDK .NET 10, un noyau C# .NET Interactive et la restauration des paquets NuGet. Ouvrez les carnets depuis ce répertoire. Pour les expériences avec Aspire, vérifiez que `dotnet --list-sdks` trouve le SDK depuis le terminal qui lance `aspire`. Si nécessaire, installez la CLI avec `dotnet tool install -g Aspire.Cli`. Les AppHosts de ces exemples déclarent le SDK Aspire 13.4.6.
+
+| Carnets | À préparer en plus |
+|---|---|
+| 01 et 02 | Docker avec un GPU compatible CUDA, [image Whisper locale](../../../../docker-configurations/services/whisper-api/), [module partagé](../../../../docker-configurations/services/shared/) et cache Hugging Face pour `faster-whisper-large-v3-turbo`. Le 02 demande aussi les services distants et leurs autorisations, dont `VLLM_API_KEY` dans la [configuration GenAI](../../.env.example). |
+| 03 et 04 | Le tableau de bord autonome et sa CLI pour relire les traces du 03. Le [service local du 04](StreamingAgent.App/) utilise le port 5128, sans Docker. |
+| 05 et 06 | Docker pour PostgreSQL dans le 05. Le 06 s'exécute avec le SDK et les dépendances des projets Roslyn. |
+| 07 et 08 | Le test WebSocket utilise la boucle locale. Le 08 prévoit aussi une variante POSIX avec `qsort`, distincte du chemin Windows enregistré. |
+| 09 et 11 | SDK Copilot 1.0.13 fourni par [le projet](CopilotHarness.App/CopilotHarness.App.csproj), session `gh` authentifiée et abonnement Copilot. Les appels distants peuvent consommer le quota du compte. Le 11 requiert aussi la CLI Aspire et le port cible 5099 libre. |
+| 10 | Node.js et pnpm pour [l'interface Vite](FrontendLab/frontend/). Le carnet installe les dépendances à partir du projet et de son fichier de verrouillage. |
+
+### Avant de lancer les AppHosts
+
+- **Chemins.** Dans le 01, faites pointer `NbDir` vers `MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire`. Pour les deux expériences Whisper, vérifiez que `repoRoot` atteint bien la racine contenant `docker-configurations`. Depuis le dossier de chaque AppHost, il faut remonter de cinq niveaux. Les chemins relatifs présents dans les fichiers en remontent quatre.
+- **Plateforme.** Les lanceurs des carnets 01, 02 et 11 appellent `aspire.cmd`, et le 11 construit aussi un chemin vers `dotnet.exe` : ce sont des commandes Windows, à adapter sur un autre système. Le 10 choisit la bonne forme d'`aspire` et de `pnpm`. Sous Linux et macOS, `pnpm` doit être dans le `PATH`. Si Aspire ne détecte pas un SDK installé pour votre seul compte, vérifiez sa présence dans le `PATH` du terminal.
+- **Whisper.** Les configurations du 01 et du 02 sélectionnent respectivement les périphériques CUDA 0 et 1. Vérifiez le choix sur votre machine et la disponibilité de l'image `whisper-api-whisper-api:latest`. L'authentification est désactivée pour ce service de démonstration. Gardez-le sur une machine isolée et ne l'exposez pas au réseau public.
+
+Une fois ces points vérifiés, voici le cycle de vie du premier AppHost depuis la racine du dépôt.
 
 ```bash
 cd MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/GenAiStack.AppHost
-aspire run --detach --isolated      # instance A (ports randomisés)
-aspire describe whisper-api         # état + URL du service
-aspire logs whisper-api             # journaux unifiés
-aspire stop                         # arrêt + suppression des conteneurs
+aspire run --detach --isolated
+aspire describe whisper-api
+aspire logs whisper-api
+aspire stop
 ```
 
-Deux instances simultanées : lancer la même commande depuis
-`GenAiStack.AppHost-wt2/` (le « deuxième worktree »). Les deux coexistent
-sans collision — ports randomisés, noms de conteneurs suffixés.
+Pour observer la coexistence, laissez la première instance active et lancez la seconde depuis `GenAiStack.AppHost-wt2/` dans un autre terminal. Relancer la commande dans le même dossier remplace l'instance précédente. Exécutez `aspire stop` depuis **chacun** des répertoires qui ont servi au démarrage. Avec `aspire ps`, vérifiez ensuite que les orchestrateurs se sont arrêtés. Contrôlez séparément la liste des conteneurs avec `docker ps`. La dernière cellule du 01 retrouve un conteneur Whisper encore actif après l'arrêt des AppHosts.
 
-## Points d'attention
+## Pour aller plus loin — Recherche
 
-- **Aucun secret dans l'AppHost** : `AUTH_ENABLED=false` désactive l'auth du
-  service (contrat `auth_middleware.py`), les variables d'environnement sont
-  non-secrètes, le token d'API n'est jamais un littéral.
-- **Bind mounts** : le conteneur dépend de `docker-configurations/services/shared`
-  (module `lazy_model`) et du cache HuggingFace hôte — chemins résolus
-  relativement à l'AppHost pour fonctionner depuis n'importe quel worktree.
-- **`--detach` même répertoire** : deux instances `--isolated` du **même**
-  répertoire ne coexistent pas (le CLI remplace l'instance précédente) — la
-  forme authentique est **deux répertoires** (deux worktrees), démontrée dans
-  le notebook §4.
-- **`aspire stop` est scopé au worktree** : lancé depuis un autre répertoire, il
-  répond « No running AppHost found in the current worktree » alors que
-  `aspire ps` liste l'AppHost. Il se lance donc depuis le dossier de l'AppHost —
-  et tuer le seul processus enfant laisse l'orchestrateur vivant (c'est lui qui
-  possède le cycle de vie de la ressource, cf. notebook 11 §5).
+Choisissez une requête et suivez-la de son émission jusqu'à sa première conséquence visible. Le [service de télémétrie de Semantic Kernel](../../SemanticKernel/aspire-otel/README.md) et le [carnet sur les filtres](../../SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb) permettent d'observer ce trajet dans un autre cadre. Avec [le cluster Orleans](../Orleans/04-Orleans-Aspire-Cluster-Redis.ipynb), vous pouvez poser une question supplémentaire. Si une requête doit être répétée après une panne, a-t-elle produit son effet une fois ou deux ?
 
-## Voir aussi
+## Ressources
 
-- Issue [#10838](https://github.com/jsboige/CoursIA/issues/10838) · Issue [#10857](https://github.com/jsboige/CoursIA/issues/10857) · Epic [#10473](https://github.com/jsboige/CoursIA/issues/10473) · Issue [#22388](https://github.com/jsboige/CoursIA/issues/22388) (harness Copilot SDK orchestré)
-- Digestion [#11516](https://github.com/jsboige/CoursIA/issues/11516) (Parts 3-5 : streaming agent, tests d'intégration, observabilité) — série source [chrlschn.dev](https://chrlschn.dev/blog/2026/08/the-unexpected-ai-stack-csharp-dotnet-part-4/)
-- Pile GenAI : [`docker-configurations/`](../../../../docker-configurations/)
+- [*The Unexpected AI Stack: C#/.NET*](https://chrlschn.dev/blog/2026/08/the-unexpected-ai-stack-csharp-dotnet-part-4/)
+- [Registre des expériences et des sources de la série](distilled-axes-registry.md)
+- [Configurations des services du dépôt](../../../../docker-configurations/)

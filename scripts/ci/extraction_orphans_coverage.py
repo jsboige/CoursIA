@@ -206,6 +206,15 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
                  "readme/MANIFEST.md")},
     "scripts/notebook_tools/README.md": {
         "tail": ("assets/readme/MANIFEST.md",)},
+    # #17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement
+    # retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue
+    # `gateway/...` est aussi portee par des mentions generiques :
+    # - series-environment.md cite `gateway/requirements.txt` de SymbolicAI/SMT ;
+    # - naming_canon_exceptions.json cite GameTheory/gateway/README.md dans sa note.
+    "docs/reference/series-environment.md": {
+        "tail": ("gateway/requirements.txt",)},
+    "scripts/notebook_tools/naming_canon_exceptions.json": {
+        "tail": ("GameTheory/gateway/README.md",)},
     "scripts/notebook_tools/_archive/c786_insert_lean_descvisuelle.py": {
         "tail": ("C:/dev/CoursIA-2-c786/MyIA.AI.Notebooks/SymbolicAI/Lean/"
                  "assets/readme/MANIFEST.md",)},
@@ -232,6 +241,9 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
     # Le fichier de temoins de la regle : ses fixtures citent la queue.
     "scripts/tests/test_extraction_orphans_mentions.py": {
         "tail": ("/assets/readme/MANIFEST.md", "assets/readme/MANIFEST.md")},
+    # Citation mot pour mot de la review de #13935 : elle garde l'ancien nom.
+    "scripts/tests/test_check_unaddressed_nits.py": {
+        "tail": ("_research/e2e_quant_validation.ipynb",)},
 }
 
 

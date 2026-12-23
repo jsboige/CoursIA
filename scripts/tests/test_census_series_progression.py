@@ -310,7 +310,7 @@ def test_registre_des_formes_classe_les_sous_series_connues() -> None:
     assert forme_de("Probas/DecisionTheory") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/DecisionTheory") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Causalite") == FORME_A
-    assert forme_de("MyIA.AI.Notebooks/RL/PostTraining") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Applications") == FORME_MIXTE
     assert forme_de("MyIA.AI.Notebooks/Probas/Applications/Percolation") == FORME_B
 

@@ -2,49 +2,28 @@
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 SURFACES = (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs")
 
-#: Nombre de motifs fixes en dessous duquel la passe n'est PAS decoupee.
+#: Nombre de lecteurs paralleles de la preselection (`git cat-file`, `git grep`).
 #:
-#: En dessous de ce seuil, un seul `git grep` suffit : le cout du decoupage
-#: (un processus par paquet) ne serait pas amorti.
-SEUIL_DECOUPAGE = 64
-
-#: Nombre de threads de la passe `git grep` de la preselection.
-#:
-#: La passe rend un ENSEMBLE de chemins (`git grep -l`) : l'ordre n'a aucune
-#: valeur semantique, le parallélisme ne peut donc changer que le COUT,
-#: jamais le verdict. Mesure sur l'arbre reel du depot (19/12, poste
-#: 20 CPU), 300 noms de base de surfaces, meme construction que l'organe
-#: (modes `-F`, memes globs) : **3852 chemins dans les deux cas, ensembles
-#: IDENTIQUES**, pour 95,6 s a `--threads=1` contre 21,4 s a `--threads=8`
-#: (facteur 4,46x).
-#:
-#: Pourquoi c'est un cout qui BLOQUE : la preselection porte 5 654 basenames
-#: sur la base de la migration miroir de `twin_pairs.d` (#31742, 8 262
-#: fichiers), et le plafond interne de l'organe est de 540 s (`timeout 540`
-#: dans `always-on-guards.yml`). Le depassement rend un ROUGE NOMME
-#: « mesure INCOMPLETE » -- pas un constat de citation, mais un ROUGE qui
-#: bloque le `PR gate`.
-#:
-#: La valeur est bornee par le nombre de coeurs reels, avec un plancher :
-#: une machine a un seul coeur doit rester sur 1, et une machine a 64
-#: coeurs ne doit pas lancer 64 threads sur un arbre de 8 000 fichiers.
+#: La preselection rend un ENSEMBLE de chemins : l'ordre n'a aucune valeur
+#: semantique, le parallelisme ne peut donc changer que le COUT, jamais le
+#: verdict. La valeur est bornee par le nombre de coeurs reels,
+#: avec un plancher de 1 et un plafond de 8.
 #:
 #: Elle est CALCULEE a chaque appel, et non figee a l'import : le nombre de
 #: coeurs est une propriete de la machine d'execution, pas du fichier lu.
-#: Figee a l'import, la valeur serait celle de la machine qui a importe le
-#: module -- une autre que celle qui execute l'organe.
 def threads_grep() -> int:
-    """Nombre de threads pour la passe `git grep` de la preselection."""
+    """Nombre de lecteurs paralleles de la preselection."""
     return max(1, min(8, os.cpu_count() or 1))
 
 
@@ -65,6 +44,84 @@ def _git(root, *args, stdin=None, codes=(0,)):
 
 def _chemins(donnees):
     return [os.fsdecode(s) for s in donnees.split(b"\0") if s]
+
+
+class IndexNoms:
+    """Dire si un contenu porte l'un des noms, sans les essayer un par un.
+
+    Chaque nom est rangé par suffixe (« .py », « .yaml »). Une seule
+    expression cherche les suffixes ; à chaque point trouvé, les tranches qui
+    finissent là sont confrontées à l'ENSEMBLE des noms, une tranche par
+    longueur distincte. Le coût suit donc le contenu et le nombre de
+    longueurs (une soixantaine pour les 5 855 noms de #32023), pas le nombre
+    de noms.
+
+    La réponse est celle d'une recherche de sous-chaîne, à l'octet : `a.py`
+    est vu dans `data.pyc`, et une espace ou un accent dans un nom ne change
+    rien. Seul un nom sans suffixe (« LICENSE ») n'offre aucun point où
+    s'ancrer : il reste dans `sans_suffixe`, à la charge de l'appelant.
+    """
+
+    def __init__(self, noms: Iterable[str]) -> None:
+        self.noms: set[bytes] = set()
+        self.sans_suffixe: list[bytes] = []
+        longueurs: dict[bytes, set[int]] = {}
+        for nom in sorted({os.fsencode(n) for n in noms}):
+            radical, _, suffixe = nom.rpartition(b".")
+            if not suffixe or len(suffixe) == len(nom):
+                self.sans_suffixe.append(nom)
+                continue
+            self.noms.add(nom)
+            longueurs.setdefault(suffixe, set()).add(len(radical))
+        # Un suffixe peut en commencer un autre (`.py`, `.pyi`). L'alternative
+        # rend le plus long ; les plus courts sont rejoués depuis lui.
+        ordre = sorted(longueurs, key=len, reverse=True)
+        self._points = re.compile(rb"\.(" + b"|".join(map(re.escape, ordre)) + rb")")
+        self._tranches = {
+            lu: [(len(s) + 1, sorted(longueurs[s])) for s in ordre if lu.startswith(s)]
+            for lu in ordre}
+
+    def cite(self, contenu: bytes) -> bool:
+        """Le contenu porte-t-il l'un des noms à suffixe ?"""
+        if not self.noms:
+            return False
+        for m in self._points.finditer(contenu):
+            point = m.start()
+            for suite, radicaux in self._tranches[m[1]]:
+                fin = point + suite
+                for n in radicaux:
+                    if n > point:
+                        break
+                    if contenu[point - n:fin] in self.noms:
+                        return True
+        return False
+
+    def cite_texte(self, texte: str) -> bool:
+        """La même question sur un texte décodé, noms sans suffixe compris."""
+        contenu = texte.encode("utf-8", "surrogatepass")
+        return self.cite(contenu) or any(nom in contenu for nom in self.sans_suffixe)
+
+
+def _blobs(root, demandes: Iterable[tuple[str, bytes]]) -> Iterator[tuple[str, bytes]]:
+    """Lire des blobs `(rel, oid)` dans l'ordre, par un seul `git cat-file`."""
+    demandes = list(demandes)
+    if not demandes:
+        return
+    with tempfile.TemporaryFile() as oids:
+        oids.write(b"".join(oid + b"\n" for _, oid in demandes))
+        oids.seek(0)
+        with subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch", "--buffer"],
+                              stdin=oids, stdout=subprocess.PIPE) as cat:
+            for rel, oid in demandes:
+                entete = cat.stdout.readline().split()
+                if len(entete) != 3 or entete[:2] != [oid, b"blob"]:
+                    raise ErreurGit(f"blob illisible : {rel}")
+                contenu = cat.stdout.read(int(entete[2]))
+                if len(contenu) != int(entete[2]) or cat.stdout.read(1) != b"\n":
+                    raise ErreurGit(f"blob incomplet : {rel}")
+                yield rel, contenu
+            if cat.wait():
+                raise ErreurGit("git cat-file a échoué")
 
 
 class Arbre:
@@ -115,43 +172,29 @@ class Arbre:
         return self.fichiers.get(rel)
 
     def textes(self, sources):
-        if not sources:
-            return
-        with subprocess.Popen(["git", "-C", str(self.root), "cat-file", "--batch"],
-                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as cat:
+        demandes = []
+        for rel in sorted(sources):
+            entree = self.entree(rel)
+            if entree is None:
+                continue  # lien symbolique pendant
+            mode, oid = entree
+            if mode not in (b"100644", b"100755"):
+                raise ErreurGit(f"source sans blob ordinaire : {rel}")
+            demandes.append((rel, oid))
+        for rel, contenu in _blobs(self.root, demandes):
             try:
-                for rel in sorted(sources):
-                    entree = self.entree(rel)
-                    if entree is None:
-                        continue  # lien symbolique pendant
-                    mode, oid = entree
-                    if mode not in (b"100644", b"100755"):
-                        raise ErreurGit(f"source sans blob ordinaire : {rel}")
-                    cat.stdin.write(oid + b"\n")
-                    cat.stdin.flush()
-                    entete = cat.stdout.readline().split()
-                    if len(entete) != 3 or entete[:2] != [oid, b"blob"]:
-                        raise ErreurGit(f"blob illisible : {rel}")
-                    contenu = cat.stdout.read(int(entete[2]))
-                    if len(contenu) != int(entete[2]) or cat.stdout.read(1) != b"\n":
-                        raise ErreurGit(f"blob incomplet : {rel}")
-                    try:
-                        texte = contenu.decode("utf-8")
-                        filtre = self.prefiltre_carnets.get(rel)
-                        if filtre is not None:
-                            # grep voit aussi les sorties et les métadonnées. Préserver
-                            # les fragments de cellules avant de payer le scan AST.
-                            carnet = json.loads(texte)
-                            if not any(filtre.search("".join(c.get("source", [])))
-                                       for c in carnet.get("cells", [])):
-                                continue
-                        yield rel, texte
-                    except (UnicodeDecodeError, json.JSONDecodeError):
-                        continue  # même périmètre texte que l'inventaire complet
-            finally:
-                cat.stdin.close()
-            if cat.wait():
-                raise ErreurGit("git cat-file a échoué")
+                texte = contenu.decode("utf-8")
+                filtre = self.prefiltre_carnets.get(rel)
+                if filtre is not None:
+                    # grep voit aussi les sorties et les métadonnées. Préserver
+                    # les fragments de cellules avant de payer le scan AST.
+                    carnet = json.loads(texte)
+                    if not any(filtre.cite_texte("".join(c.get("source", [])))
+                               for c in carnet.get("cells", [])):
+                        continue
+                yield rel, texte
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue  # même périmètre texte que l'inventaire complet
 
 
 def _renommages(root, base, head):
@@ -161,57 +204,49 @@ def _renommages(root, base, head):
     return {nouveau: ancien for _, ancien, nouveau in zip(champs, champs, champs, strict=True)}
 
 
-def _paquets(motifs: Sequence[str], k: int) -> list[list[str]]:
-    """Découpe une liste de motifs en `k` paquets DISJOINTS."""
-    if not motifs:
-        return []
-    k = max(1, min(k, len(motifs)))
-    taille = -(-len(motifs) // k)
-    return [motifs[i:i + taille] for i in range(0, len(motifs), taille)]
+def _grep(arbre: Arbre, mode: str, motifs: Iterable[str], globs: Iterable[str]) -> set[str]:
+    """Une passe `git grep -l` : l'ensemble des chemins dont le contenu répond."""
+    lignes = os.fsencode("\n".join(sorted(motifs)) + "\n")
+    brut = _git(arbre.root, "grep", f"--threads={threads_grep()}", "--no-textconv", "-z", "-l",
+                mode, "-f", "-", arbre.rev, "--", *globs, stdin=lignes, codes=(0, 1))
+    prefixe = arbre.rev + ":"
+    return {p.removeprefix(prefixe) for p in _chemins(brut)}
 
 
-def _grep_f_paquet(
-    root: Path, rev: str, noms: Sequence[str], globs: Sequence[str], threads: int
-) -> bytes:
-    """Une passe `git grep` à motifs fixes, sur un paquet de motifs."""
-    lignes = ("\n".join(sorted(noms)) + "\n").encode("ascii")
-    return _git(root, "grep", f"--threads={threads}", "--no-textconv", "-z", "-l",
-                "-F", "-f", "-", rev, "--", *globs, stdin=lignes, codes=(0, 1))
+def _surfaces_citant(arbre: Arbre, noms: Iterable[str]) -> set[str]:
+    """Les surfaces qui portent l'un des noms : UNE lecture du corpus.
 
+    `git grep -F` essaie les motifs fixes l'un après l'autre : 100 noms =
+    14,3 s, 1 000 = 79,9 s, 5 660 = 449,8 s (19/12/2026). Lire chaque blob
+    une seule fois et confronter ses suffixes à l'ensemble des noms rend le
+    même ensemble de chemins, à un coût fixé par la taille du corpus. Les
+    blobs, et non les noms, sont répartis entre les lecteurs parallèles.
 
-def _grep_f(
-    root: Path, rev: str, noms: Sequence[str], globs: Sequence[str]
-) -> set[str]:
-    """La passe à motifs FIXES de la présélection, en paquets parallèles.
-
-    `git grep` applique les motifs fixes l'un après l'autre sur l'arbre
-    entier. Sur le même arbre et les mêmes globs `-F`, les temps mesurés
-    augmentent avec le nombre de motifs : 100 noms = 14,3 s ; 1 000 = 79,9 s ;
-    5 660 = 449,8 s (arbre principal, 19/12/2026). La passe `-E` de l'organe
-    n'est PAS une comparaison équivalente : elle ne vise que les notebooks
-    et un jeu de motifs différent.
-
-    Découper les motifs en paquets DISJOINTS et les traiter en parallèle
-    réduit le temps mesuré sans garantir une accélération linéaire : sur le
-    merge ref `cd60a0db` de #32023, quatre paquets à un thread ont pris
-    399,2 s contre 424,6 s en monolithique, avec les mêmes 37 fichiers cités.
-    L'égalité est par construction : un fichier est cité si et seulement
-    s'il contient l'un des motifs ; l'union des paquets donne donc exactement
-    l'ensemble de la passe monolithique.
-
-    Le découpage ne vaut que pour les motifs fixes : une alternative ERE ne
-    se coupe pas en morceaux indépendants.
+    Périmètre identique à celui de `git grep <rév> -- **/*.ext` : fichiers
+    ordinaires, extension sans égard à la casse, liens symboliques non
+    suivis. Les noms sans suffixe gardent la voie `git grep`, en une passe.
     """
-    if len(noms) < SEUIL_DECOUPAGE:
-        fichiers = [_grep_f_paquet(root, rev, noms, globs, threads_grep())]
-    else:
-        paquets = _paquets(sorted(noms), threads_grep())
-        with ThreadPoolExecutor(max_workers=len(paquets)) as pool:
-            fichiers = list(pool.map(
-                lambda p: _grep_f_paquet(root, rev, p, globs, 1), paquets))
-    prefixe = rev + ":"
-    return {p.removeprefix(prefixe)
-            for brut in fichiers for p in _chemins(brut)}
+    index = IndexNoms(noms)
+    trouves = set()
+    if index.noms:
+        chemins: dict[bytes, list[str]] = {}
+        for rel, (mode, oid) in arbre.fichiers.items():
+            if mode.startswith(b"100") and rel.lower().endswith(SURFACES):
+                chemins.setdefault(oid, []).append(rel)
+        demandes = [(rels[0], oid) for oid, rels in chemins.items()]
+        k = threads_grep()
+
+        def chercher(lot):
+            return [rel for rel, contenu in _blobs(arbre.root, lot) if index.cite(contenu)]
+
+        with ThreadPoolExecutor(max_workers=k) as pool:
+            for cites in pool.map(chercher, (demandes[i::k] for i in range(k))):
+                for rel in cites:
+                    trouves.update(chemins[arbre.fichiers[rel][1]])
+    if index.sans_suffixe:
+        trouves |= _grep(arbre, "-F", map(os.fsdecode, index.sans_suffixe),
+                         [":(glob,icase)**/*" + ext for ext in SURFACES])
+    return trouves
 
 
 def _referents(arbre, noms):
@@ -224,17 +259,7 @@ def _referents(arbre, noms):
     if not noms:
         return set()
 
-    def chercher(mode, motifs, globs):
-        if mode == "-F":
-            return _grep_f(arbre.root, arbre.rev, motifs, globs)
-        lignes = ("\n".join(sorted(motifs)) + "\n").encode("ascii")
-        fichiers = _git(arbre.root, "grep", f"--threads={threads_grep()}", "--no-textconv", "-z", "-l", mode, "-f", "-",
-                        arbre.rev, "--", *globs, stdin=lignes, codes=(0, 1))
-        prefixe = arbre.rev + ":"
-        return {p.removeprefix(prefixe) for p in _chemins(fichiers)}
-
-    globs = [":(glob,icase)**/*" + ext for ext in SURFACES]
-    candidats = chercher("-F", noms, globs)
+    candidats = _surfaces_citant(arbre, noms)
     # Le nom apparaît après la dernière barre, un guillemet du code ou
     # l'ouverture d'une chaîne source JSON. Les alias de dossiers peuvent
     # aussi être le premier segment d'une citation en prose.
@@ -256,7 +281,7 @@ def _referents(arbre, noms):
         hexad = f"{ord(lettre):04x}"
         hexad = re.sub("[a-f]", lambda m: "[" + m[0] + m[0].upper() + "]", hexad)
         motifs.add(r"\\u" + hexad)
-    return candidats | chercher("-E", motifs, [":(glob,icase)**/*.ipynb"])
+    return candidats | _grep(arbre, "-E", motifs, [":(glob,icase)**/*.ipynb"])
 
 
 def scan_diff(root, ref, tete, scanner, extensions):
@@ -268,25 +293,28 @@ def scan_diff(root, ref, tete, scanner, extensions):
                if est_surface(p) and avant.entree(p) != apres.entree(p)}
     perdus = ((avant.fichiers.keys() | avant.dossiers)
               - (apres.fichiers.keys() | apres.dossiers))
-    noms = {Path(p).name for p in perdus if Path(p).suffix[1:] in extensions
-            and re.fullmatch(r"[a-zA-Z0-9_.-]+", Path(p).name)}
+    retires = {Path(p).name for p in perdus if Path(p).suffix[1:] in extensions}
+    noms = {nom for nom in retires if re.fullmatch(r"[a-zA-Z0-9_.-]+", nom)}
+    hors_alphabet = len(retires - noms)
     if perdus or avant.liens != apres.liens:
         # Un lien de fichier peut changer de cible sous un autre basename ;
         # un lien de dossier apparaît comme composant plutôt que comme suffixe.
         noms.update(Path(p).name for p in avant.liens.keys() | apres.liens.keys()
                     if re.fullmatch(r"[a-zA-Z0-9_.-]+", Path(p).name))
     referents = _referents(apres, noms)
+    index = IndexNoms(noms)
     if noms:
         # git grep ne suit pas les liens : leurs propres sources passent par
         # la lecture du blob cible dans l'arbre qui les porte.
         referents.update(p for p in apres.liens if est_surface(p))
     if noms:
-        motif = re.compile("|".join(re.escape(nom) for nom in sorted(noms)))
-        apres.prefiltre_carnets = {rel: motif for rel in referents - changes
+        apres.prefiltre_carnets = {rel: index for rel in referents - changes
                                    if rel.lower().endswith(".ipynb")}
     sources = changes | referents
     racine = avant.racine | apres.racine  # une racine retirée reste une citation du dépôt
     resultat = scanner(apres, sources, racine)
+    resultat.preselection = {"noms": len(noms), "sans_suffixe": len(index.sans_suffixe),
+                             "hors_alphabet": hors_alphabet}
     chemin_baseline = "scripts/tests/baseline_cited_paths.json"
     baseline = None
     if chemin_baseline in avant.fichiers:
@@ -329,8 +357,8 @@ def scan_diff(root, ref, tete, scanner, extensions):
             # SORTIES d'un carnet, alors qu'une citation vit dans les
             # CELLULES. Un carnet dont les cellules ne nomment aucune des
             # cibles ne peut pas porter la citation qu'on cherche.
-            motif = re.compile("|".join(re.escape(nom) for nom in sorted(cibles)))
-            avant.prefiltre_carnets = {rel: motif for rel in referents_base
+            index_base = IndexNoms(cibles)
+            avant.prefiltre_carnets = {rel: index_base for rel in referents_base
                                        if rel.lower().endswith(".ipynb")}
             base_cible = scanner(avant, referents_base, avant.racine)
             connus_cible = {j.target for j in base_cible.non_resolus
