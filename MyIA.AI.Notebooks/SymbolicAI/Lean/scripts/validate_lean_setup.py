@@ -11,6 +11,7 @@ Usage:
 import subprocess
 import sys
 import os
+import platform
 import shutil
 from pathlib import Path
 import argparse
@@ -103,8 +104,6 @@ def check_python():
 
 def check_command(cmd, name, version_flag="--version"):
     """Verifie si une commande existe et retourne sa version"""
-    import platform
-
     # Sur Linux/WSL, sourcer .elan/env pour elan/lean/lake
     if platform.system() == "Linux" and cmd in ["elan", "lean", "lake"]:
         try:
@@ -297,9 +296,51 @@ def check_lean_toolchain():
             check_command("lake", "Lake")]
 
 
+def native_system():
+    """Rend "Linux" ou "macOS" hors de Windows et de WSL, sinon None."""
+    system = platform.system()
+    if system == "Darwin":
+        return "macOS"
+    if system != "Linux":
+        return None
+    try:
+        kernel = Path("/proc/version").read_text(errors="replace").lower()
+    except OSError:
+        kernel = ""
+    return None if "microsoft" in kernel or "wsl" in kernel else "Linux"
+
+
+def check_venv_packages(venv_path, packages, label):
+    """Verifie que chaque paquet s'importe avec le python du venv."""
+    venv_python = venv_path / "bin" / "python3"
+    checks = []
+    for pkg, module in packages.items():
+        if not venv_python.exists():
+            print_error(f"{pkg} ({label}): venv absent ({venv_path})")
+            checks.append(False)
+            continue
+        try:
+            result = subprocess.run(
+                [str(venv_python), "-c", f"import {module}"],
+                capture_output=True,
+                timeout=30
+            )
+            if result.returncode == 0:
+                print_ok(f"{pkg} ({label})")
+                checks.append(True)
+            else:
+                print_error(f"{pkg} ({label}): Non installe")
+                checks.append(False)
+        except Exception as e:
+            print_error(f"{pkg} ({label}): Erreur ({e})")
+            checks.append(False)
+    return checks
+
+
 def validate_windows():
-    """Validation pour environnement Windows"""
-    print_section("VALIDATION ENVIRONNEMENT WINDOWS")
+    """Validation par defaut : Windows, ou Linux/macOS natif."""
+    native = native_system()
+    print_section(f"VALIDATION ENVIRONNEMENT {(native or 'Windows').upper()}")
 
     checks = []
 
@@ -308,10 +349,19 @@ def validate_windows():
     checks.extend(check_lean_toolchain())
 
     # Packages Python
-    checks.append(check_python_package("lean4-jupyter", "lean4_jupyter"))
-    checks.append(check_python_package("python-dotenv", "dotenv"))
-    checks.append(check_python_package("openai"))
-    checks.append(check_python_package("anthropic"))
+    if native:
+        # Sous Linux et macOS, les scripts d'installation posent les paquets
+        # dans deux venvs, et non dans le python qui lance ce validateur.
+        lean_venv = Path(os.environ.get("LEAN4_VENV") or Path.home() / ".lean4-venv")
+        checks.extend(check_venv_packages(
+            lean_venv, {"lean4-jupyter": "lean4_jupyter"}, "venv Lean"))
+        checks.extend(check_venv_packages(
+            Path.home() / ".python3-wsl-venv", PKG_IMPORTS, "venv Python"))
+    else:
+        checks.append(check_python_package("lean4-jupyter", "lean4_jupyter"))
+        checks.append(check_python_package("python-dotenv", "dotenv"))
+        checks.append(check_python_package("openai"))
+        checks.append(check_python_package("anthropic"))
 
     # Kernels
     checks.append(check_jupyter_kernel("lean4"))
@@ -334,14 +384,21 @@ def validate_windows():
     else:
         print_warning(f"Composants OK: {success}/{total}")
         print("\nPour installer les composants manquants:")
-        print("  1. Ouvrir Lean-01-Setup-Lean-Python.ipynb")
-        print("  2. Executer toutes les cellules")
+        if native:
+            print("  bash MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh")
+            print("  bash MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh")
+            print("  .env : copier .env.example en .env dans")
+            print("         MyIA.AI.Notebooks/SymbolicAI/Lean/, puis renseigner une cle API")
+        else:
+            print("  1. Ouvrir Lean-01-Setup-Lean-Python.ipynb")
+            print("  2. Executer toutes les cellules")
         return False
 
 
 def validate_wsl():
-    """Validation pour environnement WSL"""
-    print_section("VALIDATION ENVIRONNEMENT WSL")
+    """Validation pour environnement WSL (option --wsl)"""
+    side = native_system() or "WSL"
+    print_section(f"VALIDATION ENVIRONNEMENT {side.upper()}")
 
     checks = []
 
@@ -353,46 +410,30 @@ def validate_wsl():
     # Kernel wrapper (regression check #1618)
     checks.append(check_kernel_wrapper("lean4-wsl"))
 
-    # Venv Python WSL
+    # Venv Python du noyau python3-wsl
     venv_path = Path.home() / ".python3-wsl-venv"
     if venv_path.exists():
-        print_ok(f"Venv Python WSL: {venv_path}")
+        print_ok(f"Venv Python {side}: {venv_path}")
         checks.append(True)
     else:
-        print_error(f"Venv Python WSL: Manquant ({venv_path})")
+        print_error(f"Venv Python {side}: Manquant ({venv_path})")
         checks.append(False)
 
     # Packages dans venv
-    venv_python = venv_path / "bin" / "python3"
-    if venv_python.exists():
-        for pkg in PKG_IMPORTS:
-            try:
-                result = subprocess.run(
-                    [str(venv_python), "-c", f"import {PKG_IMPORTS[pkg]}"],
-                    capture_output=True,
-                    timeout=5
-                )
-                if result.returncode == 0:
-                    print_ok(f"{pkg} (venv WSL)")
-                    checks.append(True)
-                else:
-                    print_error(f"{pkg} (venv WSL): Non installe")
-                    checks.append(False)
-            except Exception as e:
-                print_error(f"{pkg} (venv WSL): Erreur ({e})")
-                checks.append(False)
+    if (venv_path / "bin" / "python3").exists():
+        checks.extend(check_venv_packages(venv_path, PKG_IMPORTS, f"venv {side}"))
 
     # Resultat
     total = len(checks)
     success = sum(checks)
 
-    print_section("RESULTAT WSL")
+    print_section(f"RESULTAT {side.upper()}")
 
     if success == total:
-        print_ok(f"Tous les composants WSL OK ({success}/{total})")
+        print_ok(f"Tous les composants {side} OK ({success}/{total})")
         return True
     else:
-        print_warning(f"Composants WSL OK: {success}/{total}")
+        print_warning(f"Composants {side} OK: {success}/{total}")
         print("\nPour installer les composants manquants:")
         print("  bash scripts/setup_wsl_python.sh")
         return False

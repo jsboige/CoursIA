@@ -2191,8 +2191,6 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/check_markdown_claims_output.py",
     "scripts/tests/test_check_markdown_claims_output.py",
-    "scripts/check_stale_claims.py",
-    "scripts/tests/test_check_stale_claims.py",
     "scripts/check_factual_mislabel.py",
     "scripts/tests/test_check_factual_mislabel.py",
     "scripts/check_listing_coherence.py",
@@ -2223,24 +2221,6 @@
      "body": "_body_claims_output",
      "artifact_name": "markdown-claims-output-report",
      "artifact_file": "claims-output.json",
-     "paths": [
-      "MyIA.AI.Notebooks/**/*.ipynb"
-     ],
-     "max_paths": 50,
-     "needs_pr_body": false,
-     "fatal_rc": []
-    },
-    {
-     "header": "stale-claim-advisory",
-     "argv": [
-      "python",
-      "scripts/check_stale_claims.py",
-      "--json",
-      "{changed_paths}"
-     ],
-     "body": "_body_stale_claim",
-     "artifact_name": "stale-claim-report",
-     "artifact_file": "stale-claim.json",
      "paths": [
       "MyIA.AI.Notebooks/**/*.ipynb"
      ],

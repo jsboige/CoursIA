@@ -28,7 +28,7 @@ from check_notebook_navlinks import LINK_PATTERN  # noqa: E402
 
 # Suffixes de noyau : un carnet porte au plus UN suffixe de noyau en fin de
 # nom. La cle de notion est le nom SANS ce suffixe -- et un nom qui n'en porte
-# pas est sa propre cle (mesure du 2026-11-29 : `Search-01-StateSpace.ipynb`
+# pas est sa propre cle (mesure du 2026-11-29 : `Search-01-StateSpace-Python.ipynb`
 # et `Search-01-StateSpace-CSharp.ipynb` sont la meme notion).
 LANG_SUFFIXES = ("Python", "CSharp", "Rust", "Lean", "Julia", "VBnet", "FSharp")
 
@@ -66,7 +66,7 @@ ARTIFACT_RE = re.compile(
 )
 
 # Noyaux -> libelle de variante. Le libelle annonce le RUNTIME de la cible,
-# pas son suffixe de nom : mesure du 2026-11-29, `Search-01-StateSpace.ipynb`
+# pas son suffixe de nom : mesure du 2026-11-29, `Search-01-StateSpace-Python.ipynb`
 # (kernel `python3`) et `Search-01-StateSpace-CSharp.ipynb` (kernel
 # `.net-csharp`) designent la meme notion, deux runtimes.
 _LANG_BY_KERNEL = (
