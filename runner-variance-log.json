@@ -1,59 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-21T20:49:35.220496Z",
-   "runners": {
-    "myia-ai-01-wsl-waiterb-3": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 33.1,
-       "pool_median_minutes": 5.38,
-       "ratio": 6.15,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-4": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 31.8,
-       "pool_median_minutes": 5.38,
-       "ratio": 5.91,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-8": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 20.27,
-       "pool_median_minutes": 5.38,
-       "ratio": 3.76,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-7": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Twin alignment advisory :: Twin alignment advisory (label, non-blocking)",
-       "duration_minutes": 2.23,
-       "pool_median_minutes": 0.73,
-       "ratio": 3.05,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-22T02:28:10.541536Z",
    "runners": {
     "myia-ai-01-wsl-waiterb-2": {
@@ -102,9 +49,11 @@
   {
    "ts": "2026-12-22T19:07:25.191807Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-23T01:40:16.256818Z",
+   "runners": {}
   }
  ],
- "signaled": {
-  "myia-ai-01-wsl-waiterb-8": 2
- }
+ "signaled": {}
 }
