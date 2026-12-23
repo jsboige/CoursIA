@@ -1,6 +1,6 @@
 # Carte de l'écosystème Rust — correspondance bibliothèques → crates, série par série
 
-> REFERENCE — vivante — dernière révision 2026-12-18
+> REFERENCE — vivante — dernière révision 2026-12-23
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 1** [#26513](https://github.com/jsboige/CoursIA/issues/26513). Ce document est la table de correspondance que le pli 1 doit livrer. Il rend possibles le choix des carnets (pli 2) et le gabarit de portage (pli 3).
 >
@@ -57,6 +57,8 @@ Synthèse par série (corpus du 2026-11-14, `origin/main` = `24e8257832c`). Les 
 | CaseStudies | 6 | 6 | 0 | `numpy`(6), `pandas`(4), `seaborn`(4) | — |
 
 ## Table de correspondance, série par série
+
+**Pour Search, Sudoku et GameTheory, la référence est la section [Correspondance qualifiée](#correspondance-qualifiée--stations-1-à-3)** : cible, version, licence et preuve exécutée, bibliothèque par bibliothèque. Les tables ci-dessous gardent le relevé de départ.
 
 **Statut du pli (honnête).** La colonne « bibliothèque en usage » est **mesurée** par l'organe (ci-dessus). Les colonnes « crate Rust », « verdict » et, dans la suite, « version / date / licence / maturité » sont des **verdicts provisoires** issus du relevé préliminaire de l'Epic (14/11, crates.io / docs.rs / dépôts amont) : ils **orientent** le travail, ils ne le remplacent pas. Chaque ligne se **revérifie à la source** (version + date de publication + licence lues au jour du relevé) **famille par famille, au pli 2** — c'est le travail de suivi de cette table, et la raison pour laquelle elle part en plusieurs PRs (une par grande famille).
 
@@ -149,6 +151,179 @@ Le noyau commun à tous les carnets Rust : **evcxr** v0.22.0 (publié 2025-08-18
 | **RL** (40, `torch` 23) | aucune bibliothèque RL mûre en Rust |
 | **PPL bayésien** (Probas) | aucun PPL mûr — voir plus haut |
 
+## Correspondance qualifiée — stations 1 à 3
+
+Cette section couvre un lot daté : les **98 pages** listées par les tables des issues [#32244](https://github.com/jsboige/CoursIA/issues/32244) (station 1, Sudoku, 11 pages), [#32245](https://github.com/jsboige/CoursIA/issues/32245) (station 2, Search fondations et CSP, 22 pages) et [#32246](https://github.com/jsboige/CoursIA/issues/32246) (station 3, GameTheory, 65 pages). Ce sont les pages qui, le 15 décembre 2026, avaient une version C# et pas de version Rust, moins deux pages déjà prises par [#32237](https://github.com/jsboige/CoursIA/issues/32237) (ChoixSocial-12 et GameTheory-13h). Le 23 décembre, 55 d’entre elles sont portées et fusionnées (`main` à `eb807e0c7f`). Les dossiers des trois séries contiennent plus de pages que ce lot : celles qui étaient déjà portées le 15 décembre (Sudoku-02, Sudoku-04, etc.) et celles qui n’ont pas de version C#.
+
+La station 3 est découpée comme dans #32246 :
+
+| Repère | Pages |
+|---|---|
+| 3a | GameTheory 02 à 09 (19 pages) |
+| 3b | GameTheory 10 à 17 (18 pages) |
+| 3c | sous-séries : SocialChoice, Dynamics, Metajeux, Coalitions, 17-MultiAgent-RL (18 pages) |
+| 3d | pages écrites avec la bibliothèque standard ou `numpy` seul (10 pages) |
+
+Chaque bibliothèque et chaque module du dépôt importés par les sources Python et C# du lot a sa ligne ci-dessous. Une dernière table ajoute les bibliothèques que seules des pages portées hors du lot emploient. Pour les bibliothèques qu’elles nomment, ces lignes **remplacent** les verdicts provisoires des tables Search, Sudoku et GameTheory plus haut.
+
+**Lire la table.** « Pages » donne le nombre de pages **du lot** qui importent la bibliothèque, et leurs stations ; une série entière en compte souvent davantage. « Preuve exécutée » renvoie soit à une cellule d’un carnet Rust fusionné (« c. 5 » = cellule d’indice 5, exécutée sans erreur), soit à une amorce de [rust-ecosystem-amorces.md](rust-ecosystem-amorces.md), code et sortie compris. Le numéro de version est celui à épingler aujourd’hui ; quand un carnet fusionné en écrit un autre, la table [Versions à épingler](#versions-à-épingler) le dit. Les verdicts :
+
+- **natif** : une crate rend le même service ; « bibliothèque OR-Tools requise » signale en plus une installation hors de Cargo ;
+- **réécrit** : le calcul s’écrit dans la cellule avec la bibliothèque standard, parce que l’algorithme est le sujet du carnet ou qu’aucune crate ne convient ;
+- **natif ou réécrit** (ou l’inverse) : les deux existent, le choix se fait page par page ;
+- **sans objet** : la bibliothèque servait la plomberie de Python ou de C#, le carnet Rust n’en a pas besoin ;
+- **hors périmètre** : aucune cible retenue, la raison est dans la colonne « Cible Rust ».
+
+### Calcul, tableaux, statistique
+
+| Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `numpy` | 87 (1, 2, 3a, 3b, 3c, 3d) | `Vec` et tableaux de `std` ; `ndarray` 0.17.2 pour l’algèbre matricielle | natif ou réécrit | [GameTheory-10-ForwardInduction-SPE](../../MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb) c. 24 |
+| `pandas` | 15 (1, 2, 3b, 3c) | `struct` + impression alignée (`std`) | réécrit | [GameTheory-17b-Asymmetric-Information](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb) c. 1 |
+| `scipy`, par fonction : | 19 (1, 2, 3a, 3b, 3c) |  |  |  |
+| — `optimize.linprog` |  | `highs` 2.4.0, ou simplexe écrit dans la cellule | natif ou réécrit | [GameTheory-04k-Equilibre-Correle](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb) c. 5 ; [GameTheory-02e-IESDS-Rationalisation](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Rust.ipynb) c. 19 |
+| — `optimize.minimize`, `minimize_scalar` |  | `argmin` 0.11.0 + `argmin-math` 0.5 (`NelderMead`) | natif | [GameTheory-05c-KKT-Dualite-Lagrangienne](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb) c. 12 |
+| — `optimize.linear_sum_assignment` |  | méthode hongroise écrite dans la cellule, ou `pathfinding` 4.17.0 | réécrit ou natif | [Coalitions-04-Munkres-Affectation](../../MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb) c. 6 ; [amorce pathfinding](rust-ecosystem-amorces.md#pathfinding) |
+| — `stats.norm` |  | `libm` 0.2.16 (`erfc`) | natif | [GameTheory-11c-Global-Games](../../MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Rust.ipynb) c. 5 |
+| — `stats.t` |  | loi de Student écrite dans la cellule, ou `statrs` 0.19.1 | réécrit ou natif | [Dynamics-03-Sympathie-vs-Engagement](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb) c. 15 ; [amorce statrs](rust-ecosystem-amorces.md#statrs) |
+| — `stats.rankdata`, `stats.wilcoxon` |  | rangs et test exact écrits dans la cellule | réécrit | [Sudoku-18b-Statistical-Comparison](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb) c. 11 |
+| — intégration d’une dynamique |  | Euler explicite écrit dans la cellule | réécrit | [GameTheory-14-DifferentialGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb) c. 11 |
+| `statsmodels`, appelé par la version C# (`pythonnet`) | 1 (1) | correction de Bonferroni écrite dans la cellule ; celle de Holm, que le C# prend à `statsmodels`, y est un exercice (c. 30) | réécrit | [Sudoku-18b-Statistical-Comparison](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb) c. 20 |
+| `sympy` | 1 (3a) | dérivation écrite en Markdown, valeur numérique vérifiée dans la cellule ; aucune crate de calcul formel retenue | réécrit | [GameTheory-05c-KKT-Dualite-Lagrangienne](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb) c. 4 |
+| `MathNet.Numerics` (C#) | 6 (2, 3a, 3b, 3c) | `std`, `ndarray`, `argmin` selon la fonction (mêmes cibles que `scipy`) | natif ou réécrit | [Dynamics-01-Jeux-Repetes-Folk-Theorem](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb) c. 26 ; [GameTheory-14-DifferentialGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb) c. 20 |
+| `torch` | 1 (3b) | couches, rétropropagation et Adam écrits dans la cellule ; `burn` 0.22.1 non retenu pour un réseau de cette taille | réécrit | [GameTheory-13f-Ataraxos-Patron](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Rust.ipynb) c. 6 |
+| `jax`, `numpyro` | 1 (1) | Adam sur gradient analytique (`std`) | réécrit | [amorce inference](rust-ecosystem-amorces.md#inference) |
+| `Microsoft.ML.Probabilistic` et son compilateur (C#) | 1 (1) | propagation de croyances écrite dans la cellule ; aucun équivalent mûr | réécrit | [amorce inference](rust-ecosystem-amorces.md#inference) |
+
+### Figures et affichage
+
+| Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `matplotlib` | 63 (1, 2, 3a, 3b, 3c) | `plotters` 0.3.7, `default-features = false`, ou SVG écrit à la main | natif ou réécrit | [GameTheory-14-DifferentialGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb) c. 17 ; [ChoixSocial-07-Committees-Core](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb) c. 14 |
+| `Plotly.NET`, `ScottPlot` (C#) | 5 (1, 2, 3c) | `plotters` 0.3.7 | natif | [Dynamics-07-Equilibres-par-Simulation](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Rust.ipynb) c. 18 ; [ChoixSocial-11-Vote-Par-Approbation](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb) c. 23 |
+| `graphviz` | 1 (2) | texte DOT écrit puis relu, ou SVG écrit à la main | réécrit | [amorce dot](rust-ecosystem-amorces.md#dot) |
+| `IPython` | 2 (2, 3a) | protocole d’affichage d’evcxr (`EVCXR_BEGIN_CONTENT image/svg+xml`) | natif | [GameTheory-02-NormalForm](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Rust.ipynb) c. 24 |
+| `tqdm` | 2 (3b) | aucune : un `println!` avant et après l’entraînement | sans objet | [GameTheory-13-ImperfectInfo-CFR](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Rust.ipynb) c. 25 et c. 32 |
+
+### Graphes et automates
+
+| Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `networkx` | 7 (2, 3a, 3b, 3c) | `petgraph` 0.8.3, ou structure écrite dans la cellule quand l’algorithme est le sujet | natif ou réécrit | [ChoixSocial-03-Voting-Methods](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Rust.ipynb) c. 35 ; [GameTheory-03-Topology2x2](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Rust.ipynb) c. 22 ; [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 62 |
+| `QuikGraph` (C#) | 4 (2, 3a, 3c) | `petgraph` 0.8.3, ou structure écrite dans la cellule | natif ou réécrit | [ChoixSocial-03-Voting-Methods](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Rust.ipynb) c. 35 ; [Search-02-Uninformed](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb) c. 10 |
+| `automata` | 1 (2) | automates finis écrits dans la cellule ; la crate `automata` 0.2.1 n’a pas été retenue | réécrit | [Automata-01-AutomatesFinis](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-01-AutomatesFinis-Rust.ipynb) c. 10 |
+| `dd` | 1 (1) | `biodivine-lib-bdd` 0.6.3 | natif | [amorce bdd](rust-ecosystem-amorces.md#bdd) |
+| `regex` | 1 (1) | `fancy-regex` 0.21.0 (récursion et anticipation, absentes de la crate `regex`) | natif | [amorce fancy-regex](rust-ecosystem-amorces.md#fancy-regex) |
+
+### Satisfaction, optimisation, recherche
+
+| Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `z3` | 6 (1, 2, 3b, 3c) | `z3` 0.24.0, `features = ["gh-release"]` | natif | [ChoixSocial-08-Kemeny-RankedPairs-Dodgson](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb) c. 18 |
+| `Microsoft.Z3` (C#) | 5 (2, 3b, 3c) | `z3` 0.24.0, `features = ["gh-release"]` | natif | [GameTheory-13e-Revision-Croyances-Adversaire](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb) c. 6 |
+| `pysat` | 2 (3c) | `rustsat` 0.7.5 + `rustsat-batsat` 0.7.5, second avis `varisat` 0.2.2 | natif | [ChoixSocial-01-Arrow-Impossibility-Theorem](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb) c. 29 |
+| `ortools` | 4 (1, 2) | `cp_sat` 0.4.1 (CP-SAT), `highs` 2.4.0 (linéaire et entier) | natif, bibliothèque OR-Tools requise | [CSP-04-Scheduling](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb) c. 3 |
+| `Google.OrTools` (C#) | 9 (1, 2, 3a, 3c) | `cp_sat` 0.4.1, `highs` 2.4.0 | natif, bibliothèque OR-Tools requise | [Sudoku-10-CP-SAT](../../MyIA.AI.Notebooks/Sudoku/Sudoku-10-CP-SAT-Rust.ipynb) c. 11 ; [Coalitions-07-Core-LP-Nucleole](../../MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb) c. 35 |
+| `pulp` | 2 (2, 3a) | `highs` 2.4.0, ou énumération quand l’instance est petite | natif ou réécrit | [GameTheory-09c-Stackelberg-SecurityGame](../../MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Rust.ipynb) c. 8 |
+| `cvxpy` | 2 (2) | `clarabel` 0.11.1 (quadratique et cône du second ordre) ; le cône semi-défini de Search-09b demande la feature `sdp` et une BLAS, non essayées | natif | [amorce clarabel](rust-ecosystem-amorces.md#clarabel) |
+| `constraint`, `pychoco` | 1 (2) | retour arrière et propagation écrits dans la cellule, ou `cp_sat` | réécrit | [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 48 |
+| `jpype`, `org` (paquets Java de Choco) | 1 (1) | même cible que Choco : recherche écrite dans la cellule, ou `cp_sat` ; pont `j4rs` si le sujet est la JVM | réécrit | [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 21 |
+| `IKVM`, `IKVM.Image` (C#) | 2 (1, 2) | même cible que Choco | réécrit | [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 21 |
+| `mealpy` | 1 (2) | métaheuristique écrite dans la cellule, ou `genetic_algorithm` 0.28.0 | réécrit ou natif | [MGS-28-BareBonesPSO-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb) c. 4 ; [MGS-29-GA-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `pygad` | 1 (2) | `genetic_algorithm` 0.28.0 | natif | [MGS-29-GA-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `GeneticSharp` (C#) | 2 (2) | `genetic_algorithm` 0.28.0 | natif | [MGS-29-GA-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `cma` | 1 (2) | stratégie d’évolution à matrice de covariance écrite dans la cellule ; `cmaes` 0.2.2 non retenue | réécrit | [amorce covariance](rust-ecosystem-amorces.md#covariance) |
+| `deap` | 1 (2) | programmation génétique sur un `enum` d’expressions | réécrit | [amorce programmation-genetique](rust-ecosystem-amorces.md#programmation-genetique) |
+
+### Théorie des jeux
+
+| Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `nashpy` | 7 (3a) | énumération des supports écrite dans la cellule ; pas d’équivalent en crate | réécrit | [GameTheory-02-NormalForm-Part2](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Rust.ipynb) c. 11 |
+| `pyspiel`, `open_spiel` | 5 (2, 3a, 3b) | jeu et solveur (CFR, MCCFR) écrits dans la cellule | réécrit | [GameTheory-13-ImperfectInfo-CFR](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Rust.ipynb) c. 17 ; [GameTheory-13d-Optimistic-CFR](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Rust.ipynb) c. 3 |
+| `axelrod` | 1 (3a) | stratégies en pointeurs de fonction, tournoi écrit dans la cellule | réécrit | [GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb) c. 13 ; [amorce tournoi](rust-ecosystem-amorces.md#tournoi) |
+| `ict` (paquet du dépôt) | 1 (3a) | jeu répété et seuil d’escompte écrits dans la cellule | réécrit | [amorce tournoi](rust-ecosystem-amorces.md#tournoi) |
+| `cooperative_games` (paquet du dépôt) | 3 (3b, 3c) | valeurs de Shapley écrites dans la cellule | réécrit | [GameTheory-15d-Shapley-Groupes](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Rust.ipynb) c. 13 |
+
+### Ponts, réseau, outillage
+
+| Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `pythonnet` (C#) | 14 (1, 2, 3a, 3b, 3c) | aucune : le pont C# → Python disparaît, le carnet Rust porte le calcul lui-même | sans objet | [GameTheory-13-ImperfectInfo-CFR](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Rust.ipynb) c. 17 |
+| `Microsoft.CodeAnalysis` (C#) | 1 (1) | aucune : il recompilait à la volée le modèle généré par Infer.NET, une cellule Rust est déjà compilée | sans objet | — |
+| `requests` | 1 (3b) | `ureq` 2 (2.12.1) | natif | [amorce http](rust-ecosystem-amorces.md#http) ; [SW-03b-Operations-Avancees](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb) c. 5 |
+| `openai` | 1 (2) | aucune crate retenue : clé d’API et réseau exigés, page Search-05e à traiter à part | hors périmètre | — |
+
+### Modules du dépôt importés par les sources
+
+Ces modules Python n’ont pas de crate équivalente : le carnet Rust porte lui-même la partie dont il se sert.
+
+| Module | Pages | Cible Rust | Preuve exécutée |
+|---|---|---|---|
+| `automata_core` | 1 (2) | automates finis écrits dans la cellule | [Automata-01-AutomatesFinis](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-01-AutomatesFinis-Rust.ipynb) c. 10 |
+| `bayesian_equilibria` | 1 (3b) | jeu bayésien et test d’équilibre écrits dans la cellule | [GameTheory-11-BayesianGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Rust.ipynb) c. 7 |
+| `corpus` | 3 (1) | lecture du corpus écrite dans la cellule | [Sudoku-22-SymmetryDistribution](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb) c. 3 |
+| `symmetry` | 1 (1) | symétries, forme canonique et orbites écrites dans la cellule | [Sudoku-22-SymmetryDistribution](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb) c. 3 |
+| `count_code_sorry` | 1 (3c) | `regex` 1.13.2 et `serde_json` 1.0.154 | [ChoixSocial-06b-Mobius-Coalitions-Lean](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb) c. 2 |
+| `dlx_certificates` | 1 (1) | `dlx` 0.8.5 (couverture exacte) | [Sudoku-18-Comparison](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) c. 20 ; [Sudoku-02-DancingLinks](../../MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb) c. 4 |
+| `game_theory_utils` | 2 (3a) | jeu en forme normale et équilibres purs écrits dans la cellule | [GameTheory-02e-IESDS-Rationalisation](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Rust.ipynb) c. 1 |
+| `search_helpers` | 4 (2) | tableau et figure de comparaison écrits dans la cellule | [GameTheory-17b-Asymmetric-Information](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb) c. 1 ; [GameTheory-14-DifferentialGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb) c. 17 |
+| `solvers` | 1 (1) | `dlx` 0.8.5 et retour arrière écrit dans la cellule | [Sudoku-18-Comparison](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) c. 20 |
+| `generate_certified_corpus` | 1 (1) | unicité certifiée : solutions comptées avec un plafond, dans la cellule ; `dlx` 0.8.5 sait aussi les énumérer (`next_solution`), aucun carnet fusionné ne s’en sert pour compter | [Sudoku-22-SymmetryDistribution](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb) c. 9 |
+| `inference_trace` | 1 (1) | trace d’inférence à écrire dans la cellule | aucune page portée |
+| `limit_sets` | 1 (3a) | ensembles limites à écrire dans la cellule | aucune page portée |
+
+### Bibliothèques des pages portées hors du lot
+
+Trois bibliothèques n’apparaissent, dans ces séries, que sur des pages déjà portées le 15 décembre.
+
+| Bibliothèque | Page | Cible Rust | Verdict | Preuve exécutée |
+|---|---|---|---|---|
+| `simanneal` | Sudoku-04 (Python) | boucle de recuit et règle de Metropolis écrites dans la cellule | réécrit | [Sudoku-04-SimulatedAnnealing](../../MyIA.AI.Notebooks/Sudoku/Sudoku-04-SimulatedAnnealing-Rust.ipynb) c. 23 |
+| `DlxLib` (C#) | Sudoku-02 | `dlx` 0.8.5 | natif | [Sudoku-02-DancingLinks](../../MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb) c. 4 |
+| `Microsoft.CodeAnalysis.CSharp.Scripting` (C#) | Dynamics-08 | aucune : la page exécute des programmes donnés en texte, un petit interpréteur écrit dans la cellule les charge | réécrit | [Dynamics-08-Institutions-Transparentes](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-08-Institutions-Transparentes-Rust.ipynb) c. 12 |
+
+D’autres pages des trois séries n’ont ni version C# ni version Rust. Leurs bibliothèques propres ne sont pas qualifiées ici : `gymnasium` et `pettingzoo` (GameTheory-17g), `sklearn` (GameTheory-18c), `dotenv` (Sudoku-17, GameTheory-18c), le dépôt `alexnot` (Sudoku-23). Elles le seront si ces pages entrent dans un lot.
+
+### Versions à épingler
+
+Versions relevées sur crates.io le 2026-12-22 ; écritures des carnets relevées le 2026-12-23 dans les 247 carnets Rust de `main` à `eb807e0c7f`. Aucune de ces versions n’est retirée, et toutes sont sous licence MIT ou Apache-2.0. « rustc » est la version minimale déclarée ; un tiret signifie que la crate n’en déclare pas.
+
+| Crate | Version | Publiée le | Licence | rustc | Remarque |
+|---|---|---|---|---|---|
+| `ndarray` | 0.17.2 | 2026-01-10 | MIT OR Apache-2.0 | 1.64 | six carnets fusionnés épinglent 0.17.2, Sudoku-00 écrit « 0.17 » ; GameTheory-02, GameTheory-22 et MGS-23 gardent la 0.16 |
+| `plotters` | 0.3.7 | 2024-09-08 | MIT | — | `default-features = false`, sinon la compilation demande `fontconfig` sous WSL ; Sudoku-18 et Sudoku-18b ne l’écrivent pas ; treize carnets épinglent 0.3.7, quinze écrivent « 0.3 » |
+| `petgraph` | 0.8.3 | 2025-09-30 | MIT OR Apache-2.0 | 1.64 | ChoixSocial-03 épingle 0.8.3, trois carnets écrivent « 0.8 » ; Search-01 garde la 0.7 et App-02 la 0.6 |
+| `rand` | 0.9.2 | 2025-07-20 | MIT OR Apache-2.0 | 1.63 | version retenue pour les nouveaux carnets ; quatorze carnets fusionnés gardent la 0.8 ; dernière : 0.10.5 (2026-12-09) |
+| `rand_distr` | 0.5.1 | 2025-02-20 | MIT OR Apache-2.0 | 1.63 | va avec `rand` 0.9 ; dernière : 0.6.0 (2026-02-10) |
+| `rand_chacha` | 0.3.1 | 2021-06-09 | MIT OR Apache-2.0 | — | va avec `rand` 0.8 ; dernière : 0.10.1 (2026-12-20) |
+| `argmin` | 0.11.0 | 2025-09-28 | MIT OR Apache-2.0 | — |  |
+| `argmin-math` | 0.5.1 | 2025-10-02 | MIT OR Apache-2.0 | — | `features = ["vec"]` ; les deux carnets écrivent « 0.5 » |
+| `libm` | 0.2.16 | 2026-01-24 | MIT | 1.63 | `erfc` pour la loi normale |
+| `num-rational` | 0.4.2 | 2024-05-08 | MIT OR Apache-2.0 | 1.60 | les deux carnets écrivent « 0.4 » |
+| `statrs` | 0.19.1 | 2026-08-11 | MIT | 1.89.0 |  |
+| `highs` | 2.4.0 | 2026-07-09 | MIT | — | compile HiGHS depuis ses sources C++ : compilateur C++ requis |
+| `cp_sat` | 0.4.1 | 2026-07-08 | Apache-2.0 | — | demande la bibliothèque OR-Tools : `ORTOOLS_PREFIX=/opt/ortools` et `RUSTFLAGS='-Clink-arg=-lprotobuf'` sous WSL ; pas d’énumération par fonction de rappel, on boucle en excluant chaque solution trouvée |
+| `clarabel` | 0.11.1 | 2025-06-11 | Apache-2.0 | 1.70.0 | cône semi-défini derrière la feature `sdp`, non essayée |
+| `z3` | 0.24.0 | 2026-11-20 | MIT | 1.88.0 | `features = ["gh-release"]` télécharge la bibliothèque z3 déjà compilée ; Sudoku-12 et Z3-09 écrivent 0.24.0 sans cette option ; les autres carnets de la série Z3-API emploient 0.23.0 (six), 0.24.0 (Z3-11) et 0.25.0 (Z3-12) ; dernière : 0.25.0 (2026-11-23) |
+| `rustsat` | 0.7.5 | 2026-01-30 | MIT | 1.76.0 |  |
+| `rustsat-batsat` | 0.7.5 | 2026-01-30 | MIT | 1.76.0 | va avec `rustsat` et `batsat` 0.6.0 |
+| `batsat` | 0.6.0 | 2025-01-20 | MIT | — |  |
+| `varisat` | 0.2.2 | 2020-09-09 | MIT OR Apache-2.0 | — | dernière version depuis 2020 ; sert de second avis |
+| `biodivine-lib-bdd` | 0.6.3 | 2026-02-14 | MIT | 1.88.0 |  |
+| `dlx` | 0.8.5 | 2025-12-13 | MIT OR Apache-2.0 | — | Sudoku-18 épingle 0.8.5, Sudoku-02 écrit « 0.8 » |
+| `pathfinding` | 4.17.0 | 2026-11-30 | MIT OR Apache-2.0 | 1.88.0 |  |
+| `genetic_algorithm` | 0.28.0 | 2026-10-08 | MIT OR Apache-2.0 | 1.78.0 | MGS-29 écrit « 0.28 » |
+| `regex` | 1.13.2 | 2026-11-18 | MIT OR Apache-2.0 | 1.65 | ni récursion ni anticipation |
+| `fancy-regex` | 0.21.0 | 2026-12-03 | MIT | 1.66 | récursion et anticipation ; dernière : 0.22.0 (2026-12-21) |
+| `serde_json` | 1.0.154 | 2026-10-11 | MIT OR Apache-2.0 | 1.71 | App-02 écrit « 1.0 », SW-03b « 1 », MGS-28 épingle 1.0.145 ; dernière : 1.0.157 (2026-12-07) |
+| `ureq` | 2.12.1 | 2024-12-04 | MIT OR Apache-2.0 | 1.71 | SW-03b et l’amorce http écrivent « 2 » ; la 3.x change l’API ; dernière : 3.6.0 (2026-12-05) |
+| `reqwest` | 0.12.24 | 2025-10-13 | MIT OR Apache-2.0 | 1.64.0 | `default-features = false, features = ["blocking"]` ; dernière : 0.13.5 (2026-09-08) |
+| `pyo3` | 0.23.5 | 2025-02-25 | MIT OR Apache-2.0 | 1.63 | pont Python, voir « Ponts » ; dernière : 0.30.1 (2026-10-14) |
+| `j4rs` | 0.25.3 | 2026-11-02 | MIT OR Apache-2.0 | — | pont JVM, voir « Ponts » |
+
+**Écartées après relevé.** `pumpkin-solver` 0.5.0 : ne compile pas sous le noyau Windows natif (22/12) : son `build.rs` construit des vérificateurs de preuve en C, et `drat-trim` y échoue sur `redefinition of 'timeval'` avec les en-têtes MinGW ; `cp_sat` couvre le même besoin. `cmaes` 0.2.2, `osqp` 1.0.1, `burn` 0.22.1 et `polars` : aucune page des stations 1 à 3 n’en a eu besoin. `burn` reste la cible proposée pour les carnets `torch` des autres séries, avec lecture des poids PyTorch ([relevé du 19/12](https://github.com/jsboige/CoursIA/issues/32250#issuecomment-7867663751)).
+
 ## Qualification de licence
 
 Règle du pli 1 (reprise du mandat), alignée sur la décision du mainteneur du 29/11 (#29310) : **MIT et Apache-2.0 passent**. **LGPL, MPL et EUPL passent aussi**, comme **dépendance crates.io sans vendoring**, avec une ligne dans `THIRD_PARTY_NOTICES.md`. **Toute clause additionnelle** à une licence standard se lit **en entier** avant adoption et se recopie dans la table.
@@ -238,10 +413,11 @@ Mis en regard de la distribution mesurée, l'écart est net : **la demande la pl
 
 ## Ponts
 
-Pour chaque domaine sans crate mûr, dire si un pont tient et si une implémentation brute est raisonnable :
+Les trois ponts ont été essayés dans une cellule evcxr, en décembre 2026. Un carnet n'y recourt que si la bibliothèque étrangère, ou le service, est elle-même son sujet ; sinon il réécrit le calcul.
 
-- **pyo3** (pont Python) : **fragile dans evcxr** — un import de module Python a déjà échoué depuis une cellule evcxr alors qu'il passait sous `cargo run` ([pyo3#2000](https://github.com/PyO3/pyo3/issues/2000), ticket fermé depuis). **Re tester le pont pyo3 dans evcxr avant de le recommander** (pli 0 / pli 2).
-- **j4rs** (pont JVM) : pour Tweety (`jpype`/`IKVM` → Tweety en Rust). C'est le seul chemin vers Tweety sans réécrire.
+- **pyo3** (pont Python) — **tient, au prix d'une installation dédiée**. Mesuré le 15/12 sous WSL avec `pyo3` 0.23.5 : `math.sqrt(81)` rend `Ok(9.0)`, un module absent est bien signalé ([relevé](https://github.com/jsboige/CoursIA/issues/32250#issuecomment-7732368487)), et `nashpy` 0.0.41 rend l'équilibre mixte (0.5, 0.5) du jeu *matching pennies* ([relevé](https://github.com/jsboige/CoursIA/issues/32250#issuecomment-7732523333)). Deux conditions : exposer au noyau le `site-packages` d'un environnement virtuel, et charger `libpython3.12` avec `RTLD_GLOBAL` avant tout import. Sans ce chargement, `import numpy` échoue sur `undefined symbol PyObject_SelfIter` ; le même genre d'erreur que [pyo3#2000](https://github.com/PyO3/pyo3/issues/2000), ticket fermé. Pas essayé sous Windows natif.
+- **j4rs** (pont JVM) — **tient sous Windows natif**. Le seul chemin vers Tweety sans réécrire. Avec `j4rs` 0.25.3, JDK 17 et Tweety 1.30, [Argumentation-00-Setup-Tweety](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb) démarre la JVM (cellule 7) puis interroge `SimplePlReasoner` (cellule 9) : de `rain ⇒ wet` et `rain`, il conclut `wet` et pas `!wet`.
+- **HTTP** — **tient**. Avec `ureq` 2 (`:dep ureq = "2"`), une cellule interroge le service [tts-api](../../docker-configurations/services/tts-api/README.md) du dépôt : `/health` et `/v1/models` répondent 200, une route absente rend 404, un port fermé rend `ConnectionFailed` ([amorce](rust-ecosystem-amorces.md#http)). `reqwest` 0.12.24 a passé le même essai le 15/12 sur un serveur local ([relevé](https://github.com/jsboige/CoursIA/issues/32250#issuecomment-7732649999)). Ni HTTPS ni authentification n'ont été essayés par ces deux relevés ; [SW-03b-Operations-Avancees](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb) lit DBpedia en HTTPS avec `ureq`.
 - **z3 natif** : `z3` en Rust est l'organe natif — pas de pont.
 
 ## Écueils de traduction par domaine
@@ -267,9 +443,9 @@ Ce qui change entre Python, C# et Rust, et que le carnet **doit enseigner, pas c
 
 Cette première tranche livre le **socle mesuré** (le recensement, ci-dessus) et la **table de correspondance orientée** (crates candidats + verdicts provisoires). Il reste, **famille par famille** et porteur par l'issue du pli 2 :
 
-1. **revérifier chaque crate à la source** — version, date de publication, licence, maturité (production / utilisable / expérimental / abandonné) lues au jour du relevé, pour chaque ligne de la table ; l'organe de qualification le fait désormais pour un projet entier (tranche 2) ;
+1. **revérifier chaque crate à la source** — version, date de publication, licence, maturité (production / utilisable / expérimental / abandonné) lues au jour du relevé, pour chaque ligne de la table. **Fait pour les stations 1 à 3** (section « Correspondance qualifiée ») ; reste les stations 4 à 7 ; l'organe de qualification le fait désormais pour un projet entier (tranche 2) ;
 2. **compléter les verbatims de licence** des crates sous LGPL/MPL/EUPL ou clause additionnelle ;
-3. **re tester les ponts** (pyo3 dans evcxr, j4rs) et qualifier le natif `z3` ;
+3. **ponts** : essayés tous les trois dans evcxr (section « Ponts »), et `z3` natif est en service dans les carnets fusionnés. Reste `pyo3` sous Windows natif, si une page en a besoin ;
 4. **lister les sources consultées par famille** avec URL et date ;
 5. **trancher la porte du rider** — obtenir de l'auteur une autorisation écrite nommant les acteurs autorisés et les usages autorisés, ou acter que la qualification documentaire est la seule forme de contribution possible sur les six projets Franken.
 

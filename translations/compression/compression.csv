@@ -1142,9 +1142,9 @@ Les chiffres du papier sont cités comme tels, jamais mêlés aux nôtres
 
 > *Provenance : carnet 2 de la sous-série Compression (format Origami), EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
 ",,,,,,,,3abd86a10e57cdca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,c4bd9fe3,markdown,fr,03d3ea6085801821,"# Compression-03 — LZ77 : compresser par références dans une fenêtre glissante
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,c4bd9fe3,markdown,fr,d45feba02b893539,"# Compression-03 — LZ77 : compresser par références dans une fenêtre glissante
 
-**Navigation** : [Index de la série](README.md) | [Compression-02 — Huffman canonique](Compression-02-HuffmanCanonique-Python.ipynb) | [Compression-04 — ANS](Compression-04-ANS-Python.ipynb) | [Jumeau C#](Compression-03-LZ77-CSharp.ipynb)
+**Navigation** : [Index de la série](README.md) | [Compression-02 — Huffman canonique](Compression-02-HuffmanCanonique-Python.ipynb) | [Compression-04 — ANS](Compression-04-ANS-Python.ipynb) | [Jumeau C#](Compression-03-LZ77-CSharp.ipynb) | [Compagnon Lean 03c — DEFLATE, zlib et gzip](Compression-03c-Deflate-zlib-Lean.ipynb) | [Suivant >>](Compression-03b-LZMA-LZMA2-Python.ipynb)
 
 > **Public : Licence.** Prérequis : [Compression-01](Compression-01-ShannonFano-Prefixe-Python.ipynb)
 > (codes préfixes, entropie de Shannon) et
@@ -1165,7 +1165,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Py
 > comme le font zstd et zlib ; chiffrer le coût d'un triplet ; mesurer honnêtement un débit
 > de recherche naïve contre une recherche par tableau de suffixes, et situer les deux face à
 > zlib.
-",,,,,,,,03d3ea6085801821,,,,,,,,,,,,,,,
+",,,,,,,,d45feba02b893539,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,bc7e4f93,code,fr,0ca4a60bb495d833,"import hashlib
 import math
 import statistics
@@ -1191,7 +1191,7 @@ Si la suite d'octets qui arrive est identique à une suite déjà vue à distanc
 émet le couple (décalage $= d$, longueur $= \ell$) : « recopie $\ell$ octets pris $d$
 positions en arrière ». Commençons par voir de propres répétitions dans le corpus.
 ",,,,,,,,06fab6fb1a4e8c86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,9d44da15,code,fr,597feac2efe1c0af,"CORPUS = Path(""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,9d44da15,code,fr,0765480f1df3650b,"CORPUS = Path(""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
 # Le corpus est stocké en LF ; un checkout Windows (core.autocrlf=true) le présente en
 # CRLF. Normaliser ici rend l'extrait — donc tous les chiffres du carnet — identique
 # quel que soit le poste, au lieu de dépendre des fins de ligne du checkout.
@@ -1212,7 +1212,7 @@ gram, positions = max(positions_par_gram.items(), key=lambda kv: len(kv[1]))
 print(f""\n16-gramme le plus répété : {len(positions)} occurrences"")
 print(f""  contenu  : {gram!r}"")
 print(f""  1re pos. : {positions[0]}, 2e pos. : {positions[1]}, ""
-      f""écart : {positions[1] - positions[0]} octets"")",,,,,,,,597feac2efe1c0af,,,,,,,,,,,,,,,
+      f""écart : {positions[1] - positions[0]} octets"")",,,,,,,,0765480f1df3650b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,aa1d03e0,markdown,fr,ec6112092cec4cf8,"### Lecture.
 
 Mesuré : dans les seuls 16 premiers Kio, le 16-gramme le plus fréquent revient trois
@@ -1599,11 +1599,10 @@ incrémentales). zlib, mesuré à côté sur la même tranche, est l'ordre de gr
 implémentation C soignée de la même idée — l'écart avec du Python pédagogique est le
 fait du langage autant que des algorithmes, et c'est affirmé ici plutôt que caché.
 ",,,,,,,,c1de3b3e1096ad7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,fb6e6e32,markdown,fr,f006402b07fe9bc6,"## Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,fb6e6e32,markdown,fr,0de677fc2b1fc90c,"## Exercices
 
-Trois exercices progressifs, directement outillés par les sections précédentes. Chaque
-stub s'exécute sans erreur ; complétez-le, la cellule de test affiche le verdict.
-",,,,,,,,f006402b07fe9bc6,,,,,,,,,,,,,,,
+Quatre exercices progressifs, directement outillés par les sections précédentes. Chaque
+stub s'exécute sans erreur ; complétez-le, la cellule de test affiche le verdict.",,,,,,,,0de677fc2b1fc90c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,643cc4dc,markdown,fr,498cdf4623e8a2c7,"### Exercice 1 — La taille du décodé, sans décoder
 
 Un flux de jetons LZ77 détermine exactement la taille de sa sortie : chaque littéral
@@ -1683,7 +1682,7 @@ if essai is not None:
 else:
     print(""Exercice à compléter"")
 ",,,,,,,,3b387cbb6afdff38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,2c5c0804,markdown,fr,beea0ec33422b6e1,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,2c5c0804,markdown,fr,467aba483f63d26e,"## À retenir
 
 | Notion | Ce qu'elle dit | Où la voir |
 |---|---|---|
@@ -1742,13 +1741,16 @@ mesure le langage et le modèle, pas la fenêtre (section 6).
 - **Carnet voisin** : [Compression-04b — codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb), où la double
   couche devient des codecs de production (zstd, brotli, lzma) mesurés sur
   banc.
+- **Compagnon formel** : [Compression-03c — DEFLATE, zlib et gzip sous Lean 4](Compression-03c-Deflate-zlib-Lean.ipynb) — la double
+  couche DEFLATE lue dans un vrai codec écrit en Lean 4 : aller-retour prouvé,
+  interop mesurée avec la zlib de Python.
 - La double couche en format publié : DEFLATE, RFC 1951 (zlib) — citée
   section 5.
 
 Le fil complet de la série : [EPIC #18706](https://github.com/jsboige/CoursIA/issues/18706).
 
 > *Provenance : carnet 3 de la sous-série Compression (format Origami), EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
-",,,,,,,,beea0ec33422b6e1,,,,,,,,,,,,,,,
+",,,,,,,,467aba483f63d26e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,c9f84e2a,markdown,fr,09c42ff60c0607ad,"# Compression 04 — Codage entropique ANS (rANS et tANS)
 
 **Navigation** : [Index de la série](README.md) | [Version C#](Compression-04-ANS-CSharp.ipynb) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-04b — Codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb) | [Compression-04c — Codage arithmétique](Compression-04c-CodageArithmetique-Python.ipynb)
@@ -4317,7 +4319,7 @@ La troisième section aborde ce que la théorie de l'information a de plus incon
 la complexité de Kolmogorov n'est **pas calculable**. On ne peut donc pas la mesurer ; on
 mesure ce qui en tient lieu, l'écart entre compresseurs, et on regarde honnêtement ce que cet
 écart vaut.",,,,,,,,c41736e939dedba6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_01,code,fr,9ae0c243ae5747ac,"import bz2
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_01,code,fr,df5dc7e8744bea90,"import bz2
 import hashlib
 import lzma
 import math
@@ -4329,7 +4331,7 @@ import matplotlib.pyplot as plt
 
 plt.rcParams[""figure.figsize""] = (9, 3.6)
 
-CORPUS = Path(""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
+CORPUS = Path(""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
 EXTRAIT = CORPUS.read_bytes()[:131072]   # 128 Kio, le même extrait déterministe que 01/02/03
 TRANCHE = EXTRAIT[:16384]                # 16 Kio, le banc de ce carnet
 
@@ -4338,7 +4340,7 @@ print(f""Extrait : {len(EXTRAIT)} octets - SHA-256 {hashlib.sha256(EXTRAIT).hexd
 print(f""Tranche : {len(TRANCHE)} octets"")
 compte = Counter(TRANCHE)
 print(f""Alphabet observe : {len(compte)} symboles distincts, entropie H0 = ""
-      f""{-sum(c/len(TRANCHE)*math.log2(c/len(TRANCHE)) for c in compte.values()):.3f} bits/octet"")",,,,,,,,9ae0c243ae5747ac,,,,,,,,,,,,,,,
+      f""{-sum(c/len(TRANCHE)*math.log2(c/len(TRANCHE)) for c in compte.values()):.3f} bits/octet"")",,,,,,,,df5dc7e8744bea90,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_02,markdown,fr,0775caf9e569fbc8,"### Lecture.
 
 Le corpus est en français : l'alphabet observé est bien plus petit que 256, et l'entropie
@@ -4365,36 +4367,52 @@ probabilité est un multiple de $2^{-b}$. Alors :
 - $L(D\mid H) = -\sum_i c_i \log_2 p_i$ bits, où les $c_i$ sont les effectifs observés.
 
 Le paramètre `b` est un vrai choix de conception, et c'est lui que le MDL arbitre.",,,,,,,,a10d4b6a9c839bda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_04,code,fr,4b0da49e6a09b4cb,"def cout_modele(k, b):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_04,code,fr,5a54a8e194109711,"# Coût de description (L(H)) et coût d'encodage des données (L(D|H)) pour un
+# modèle de probabilités quantifié sur b bits : le critère MDL retient le b
+# qui minimise le total des deux termes.
+def cout_modele(k, b):
     """"""Longueur de la description du modèle quantifié : k, puis k-1 probabilités à b bits.""""""
+    # k est codé sur 8 bits, puis chacune des k-1 probabilités sur b bits.
     return 8 + (k - 1) * b
 
 
 def cout_donnees(compte, b):
     """"""Longueur d'encodage des données sous le modèle quantifié à b bits.""""""
+    # Fréquences observées, puis version quantifiée sur b bits de chaque fréquence.
     n = sum(compte.values())
     p = {s: c / n for s, c in compte.items()}
     q = {s: max(2 ** -b, round(v * 2 ** b) / 2 ** b) for s, v in p.items()}
+    # Les fréquences quantifiées sont renormalisées pour sommer à 1.
     total = sum(q.values())
     q = {s: v / total for s, v in q.items()}
+    # Longueur codée = -sum c log2 q(s) : chaque symbole coûte -log2 q(s) bits.
     return -sum(c * math.log2(q[s]) for s, c in compte.items())
 
 
+# Balayage de b sur 20 valeurs : on retient (b, L(H), L(D|H), total).
 LIGNES = []
 for b in range(1, 21):
     lh = cout_modele(len(compte), b)
     ld = cout_donnees(compte, b)
     LIGNES.append((b, lh, ld, lh + ld))
 
+# Tableau comparatif : le total minimal est marqué par ""<- minimum"".
 print(f""{'b (bits)':>8} {'L(H)':>9} {'L(D|H)':>10} {'total':>10}"")
 for b, lh, ld, tot in LIGNES:
     marque = ""  <- minimum"" if tot == min(x[3] for x in LIGNES) else """"
     print(f""{b:>8} {lh:>9.1f} {ld:>10.1f} {tot:>10.1f}{marque}"")
 
+# Le critère MDL choisit le b qui minimise le total (ligne marquée ci-dessus).
 b_opt, _, _, l_min = min(LIGNES, key=lambda x: x[3])
 print(f""\nPrecision optimale au sens MDL : b* = {b_opt} bits, total {l_min:.1f} bits ""
-      f""= {l_min / 8:.1f} octets pour {len(TRANCHE)} octets de donnees"")",,,,,,,,4b0da49e6a09b4cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_05,markdown,fr,3e21f754d7645b39,"### Lecture.
+      f""= {l_min / 8:.1f} octets pour {len(TRANCHE)} octets de donnees"")
+# Comparaison marginale entre b = 11 et b = 12 : un bit de plus coûte 80 bits
+# de description mais ne fait gagner qu'environ 71 bits sur les données.
+lh11, ld11 = LIGNES[10][1], LIGNES[10][2]
+lh12, ld12 = LIGNES[11][1], LIGNES[11][2]
+print(f""Comparaison marginale 11 -> 12 : L(H) {lh12 - lh11:+.1f} bits, ""
+      f""L(D|H) {ld12 - ld11:+.2f} bits, total {(lh12 + ld12) - (lh11 + ld11):+.2f} bits"")",,,,,,,,5a54a8e194109711,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_05,markdown,fr,a8b51f0266cc76f0,"### Lecture.
 
 La colonne `L(D|H)` ne décroît pas régulièrement : elle **plafonne** d'abord, puis chute. Le
 plateau des petites précisions a une cause précise et vérifiable : le plancher de
@@ -4409,9 +4427,20 @@ un **minimum intérieur** — et c'est tout le principe MDL : ni la vraisemblanc
 (`b` infini, modèle qu'on ne peut pas transmettre) ni la simplicité maximale (`b = 1`,
 modèle grossier) ne sont le bon choix.
 
+Deux notions voisines se lisent sur ce tableau et répondent à des questions différentes. Le
+**minimum global sur la grille** (`b` de 1 à 20) est le plus petit total de la colonne
+`total` : il tombe à `b* = 11`, avec 75 865,1 bits. La **comparaison marginale** confronte
+deux précisions voisines, `b` et `b+1` : de 11 à 12, `L(D|H)` économise 70,84 bits
+(74 977,1 → 74 906,2) pendant que `L(H)` coûte 80 bits de plus (888 → 968), si bien que le
+total monte de 9,16 bits (75 865,1 → 75 874,2). C'est ce bilan marginal qui arrête le
+minimum à `b = 11` : le gain sur les données devient plus petit que les `k-1 = 80` bits que
+coûte un cran de précision. Le **gel** de `L(D|H)` est un troisième fait, distinct des deux
+autres : le coût des données se stabilise à `b = 14` (74 881,4), quand la quantification
+devient exacte — soit après le minimum, qu'il ne décide donc pas.
+
 Notez l'échelle : le modèle coûte quelques centaines de bits, l'encodage des données en coûte
 des dizaines de milliers. La conclusion dépend donc fortement de `n` — c'est l'objet de la
-section suivante.",,,,,,,,3e21f754d7645b39,,,,,,,,,,,,,,,
+section suivante.",,,,,,,,a8b51f0266cc76f0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_06,markdown,fr,9a1131aee7bff5b1,"## 2. Le coût du modèle se paie d'autant moins que les données sont longues
 
 Si `b*` minimise $L(H) + L(D\mid H)$ et que $L(H)$ croît de $(k-1)$ par bit de précision,
@@ -4600,25 +4629,35 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kol
 
 # TODO etudiant : calculer b* pour k = 8, 32, 128, 256 et afficher k -> b*.
 resultat_exercice_1 = None",,,,,,,,4d4ac41fe28f6abb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_14,markdown,fr,ecca70d09477efe2,"## Exercice 2 — Le MDL contre la vraisemblance
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_14,markdown,fr,7062ae52bcee7efb,"## Exercice 2 — Le MDL contre la vraisemblance
 
-La vraisemblance d'un modèle ne croît pas indéfiniment : à partir de la précision
-`b = log2(n)`, la quantification devient exacte et le coût d'encodage des données **gèle** —
-sur `n = 8192`, un modèle à `b = 20` bits n'explique donc pas mieux les données
-d'entraînement qu'un modèle à `b = 13` bits, alors qu'il coûte davantage à décrire. C'est ce
-gel, et non une préférence pour le modèle simple, qui rend le meilleur `b` intérieur.
-Montrez ensuite le phénomène de **sur-apprentissage MDL** : tirez un second échantillon
-du même alphabet (`tirage_zipf`, graine différente), et calculez pour chaque `b` le coût
-d'encodage de l'échantillon **de test** sous le modèle quantifié appris sur l'échantillon
-**d'entraînement**. Tracez les deux courbes (entraînement, test) et repérez le `b` où elles
-divergent.",,,,,,,,ecca70d09477efe2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_15,code,fr,fc0bf807e0b025ca,"rng_ex = random.Random(7)
+La cellule de code suivante tire **deux échantillons successifs** de `n = 8192` valeurs sur
+`k = 64` symboles (loi de Zipf) avec un seul générateur initialisé à la graine `7`
+(`rng_ex = random.Random(7)`, puis deux appels à `tirage_zipf`) : `train` d'abord, `test`
+ensuite. Les deux tirages diffèrent, mais ils ne sont pas de graines différentes.
+
+Distinguez deux coûts qui répondent à des questions différentes : la **vraisemblance** des
+données sous un modèle quantifié à `b` bits, `L(D|H)`, et le **coût de description** de ce
+modèle, `L(H) = 8 + (k-1) * b`. Sur `n = 8192`, la quantification devient exacte à
+`b = log2(8192) = 13` et `L(D|H)` **gèle** : un modèle à `b = 20` n'explique pas mieux les
+données d'entraînement qu'un modèle à `b = 13`, alors qu'il coûte davantage à décrire. Ce gel
+n'est pas ce qui fixe le meilleur `b` : sur la grille `b = 1` à `20`, le
+**minimum global sur la grille** est le `b` qui minimise le total `L(H) + L(D|H)`, et la
+**comparaison marginale** de `b` à `b+1` dit si un cran de précision se paie — un cran coûte `k-1 = 63` bits de modèle
+et n'est rentable que si `L(D|H)` baisse de plus de 63 bits.
+
+Pour chaque `b` de la grille 1 à 20, apprenez le modèle quantifié sur `train` et calculez le
+coût d'encodage de `test` sous ce même modèle ; tracez les deux courbes (entraînement, test)
+et repérez le `b` où elles divergent. C'est le comportement **hors échantillon** : le coût de
+test se mesure sous le modèle appris sur l'entraînement. La grille va jusqu'à 20 pour couvrir
+le gel du coût des données entre 13 et 20.",,,,,,,,7062ae52bcee7efb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_15,code,fr,762f35447c193086,"rng_ex = random.Random(7)
 train = tirage_zipf(8192, 64, rng_ex)
 test = tirage_zipf(8192, 64, rng_ex)
 
-# TODO etudiant : pour b de 1 a 12, apprendre le modele quantifie sur `train`,
+# TODO etudiant : pour b de 1 a 20, apprendre le modele quantifie sur `train`,
 # puis encoder `test` sous ce modele ; tracer les deux courbes et conclure.
-resultat_exercice_2 = None",,,,,,,,fc0bf807e0b025ca,,,,,,,,,,,,,,,
+resultat_exercice_2 = None",,,,,,,,762f35447c193086,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_16,markdown,fr,b2923d13e83b0d98,"## Exercice 3 — Ce que l'accord des compresseurs ne prouve pas
 
 La troisième section établit que `pi` et des chiffres tirés uniformément sortent à la même
@@ -4632,11 +4671,11 @@ complexité de la chaîne, ou seulement la difficulté que **ce** compresseur a 
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_17,code,fr,c1c0d4689a141ec7,"# TODO etudiant : construire la chaine transformee, mesurer avec `longueurs`,
 # comparer aux cas de la section 3, et repondre avec les chiffres.
 resultat_exercice_3 = None",,,,,,,,c1c0d4689a141ec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,7731d56c79985e67,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,cb638fcb76ff6295,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
-| Le MDL arbitre par la **somme** | `b*` intérieur, `L(H)` croissant, `L(D\|H)` en plateau puis en chute |
+| Le MDL arbitre par la **somme** | minimum global sur la grille 1–20 à `b* = 11` ; comparaison marginale de 11 à 12 : `L(H)` +80 bits pour `L(D\|H)` −70,84 bits, total +9,16 bits |
 | Le coût du modèle s'amortit avec `n` | `b*` croît avec la taille du bloc ; pente mesurée comparée à `0,5 log2(n)` |
 | `K(x)` n'est pas calculable | `pi` et des chiffres uniformes sortent à la même taille, à `K` radicalement différent |
 
@@ -4655,9 +4694,11 @@ compresseurs pour une mesure.
 
 Parce que la somme $L(H) + L(D|H)$ oppose deux termes : $L(H)$ croît
 linéairement avec $b$ (80 bits par cran de précision ici — soit $k-1$ sur les 81 symboles
-du corpus) pendant que
-$L(D|H)$ chute — le minimum est entre les deux (section 1 ; à
-$n = 16\,384$, $b^* = 11$).
+du corpus) pendant que $L(D|H)$ chute de moins en moins vite. Le
+**minimum global sur la grille** 1–20 est à $b^* = 11$ (total 75 865,1 bits, à $n = 16\,384$) ;
+la **comparaison marginale** de 11 à 12 le montre : $L(D|H)$ économise 70,84 bits pendant que $L(H)$ coûte
+80 bits de plus, soit 9,16 bits de plus au total. Le gel de $L(D|H)$ à $b = 14$ vient après
+le minimum et ne le décide pas (section 1, exercice 2).
 
 </details>
 
@@ -4700,8 +4741,7 @@ comme prérequis. Pour prolonger :
   où apprendre se lit comme compresser (pli de Thom, norme ‖w‖²) — le pont
   annoncé en tête de ce carnet.
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
-  (1978), citée en tête — le principe des deux parties posé à l'origine.
-",,,,,,,,7731d56c79985e67,,,,,,,,,,,,,,,
+  (1978), citée en tête — le principe des deux parties posé à l'origine.",,,,,,,,cb638fcb76ff6295,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,9d7d55e6,markdown,fr,ed26120de94004c5,"# Compression-01b — Kraft et McMillan en Lean 4 : le carnet compagnon du lake
 
 Ce carnet est le **compagnon exécutable** du lake `Compression_lean` (EPIC #18706, décision D4) : il importe les modules `PrefixCodes`, `Decode` et `McMillan` **réels** du lake et les fait travailler — aucune définition n'est recopiée, ce que vous voyez exécuter est le livrable formel lui-même.
@@ -12667,14 +12707,14 @@ la complexité de Kolmogorov n'est **pas calculable**. On ne peut donc pas la me
 mesure ce qui en tient lieu, l'écart entre compresseurs, et on regarde honnêtement ce que cet
 écart vaut.
 ",,,,,,,,31c6280889ba9230,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-001,code,fr,04f9be83a155efd4,"using System;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-001,code,fr,898232a11a65a81e,"using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Globalization;
 
-string CORPUS = ""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"";
+string CORPUS = ""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"";
 byte[] EXTRAIT = File.ReadAllBytes(CORPUS).Take(131072).ToArray();   // 128 Kio, le même extrait déterministe que 01/02/03
 byte[] TRANCHE = EXTRAIT.Take(16384).ToArray();                    // 16 Kio, le banc de ce carnet
 string shaExtrait = Convert.ToHexString(SHA256.HashData(EXTRAIT)).ToLowerInvariant();
@@ -12688,7 +12728,7 @@ Console.WriteLine($""Corpus  : {Path.GetFileName(CORPUS)}"");
 Console.WriteLine($""Extrait : {EXTRAIT.Length} octets - SHA-256 {shaExtrait.Substring(0,16)}"");
 Console.WriteLine($""Tranche : {TRANCHE.Length} octets"");
 Console.WriteLine($""Alphabet observe : {compte.Count} symboles distincts, entropie H0 = {H0.ToString(""F3"",CultureInfo.InvariantCulture)} bits/octet"");
-",,,,,,,,04f9be83a155efd4,,,,,,,,,,,,,,,
+",,,,,,,,898232a11a65a81e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-002,markdown,fr,0775caf9e569fbc8,"### Lecture.
 
 Le corpus est en français : l'alphabet observé est bien plus petit que 256, et l'entropie
@@ -12717,7 +12757,7 @@ probabilité est un multiple de $2^{-b}$. Alors :
 
 Le paramètre `b` est un vrai choix de conception, et c'est lui que le MDL arbitre.
 ",,,,,,,,a10d4b6a9c839bda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-004,code,fr,15adcdefcb8106b2,"public static class Mdl
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-004,code,fr,9fea7028502ad461,"public static class Mdl
 {
     public static double CoutModele(int k, int b) => 8 + (k - 1) * b;
 
@@ -12773,8 +12813,10 @@ foreach (var l in LIGNES)
 var optimum = LIGNES.OrderBy(x => x.total).First();
 Console.WriteLine();
 Console.WriteLine($""Precision optimale au sens MDL : b* = {optimum.b} bits, total {optimum.total.ToString(""F1"",CultureInfo.InvariantCulture)} bits = {(optimum.total/8).ToString(""F1"",CultureInfo.InvariantCulture)} octets pour {TRANCHE.Length} octets de donnees"");
-",,,,,,,,15adcdefcb8106b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-005,markdown,fr,61e7ae5083dcbf68,"### Lecture.
+var l11 = LIGNES.First(x => x.b == 11);
+var l12 = LIGNES.First(x => x.b == 12);
+Console.WriteLine($""Comparaison marginale 11 -> 12 : L(H) {(l12.lh - l11.lh).ToString(""+0.0;-0.0"",CultureInfo.InvariantCulture)} bits, L(D|H) {(l12.ld - l11.ld).ToString(""+0.00;-0.00"",CultureInfo.InvariantCulture)} bits, total {(l12.total - l11.total).ToString(""+0.00;-0.00"",CultureInfo.InvariantCulture)} bits"");",,,,,,,,9fea7028502ad461,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-005,markdown,fr,f24c020a13028eb7,"### Lecture.
 
 La colonne `L(D|H)` ne décroît pas régulièrement : elle **plafonne** d'abord, puis chute. Le
 plateau des petites précisions a une cause précise et vérifiable : le plancher de
@@ -12789,10 +12831,20 @@ un **minimum intérieur** — et c'est tout le principe MDL : ni la vraisemblanc
 (`b` infini, modèle qu'on ne peut pas transmettre) ni la simplicité maximale (`b = 1`,
 modèle grossier) ne sont le bon choix.
 
+Deux notions voisines se lisent sur ce tableau et répondent à des questions différentes. Le
+**minimum global sur la grille** (`b` de 1 à 20) est le plus petit total de la colonne
+`total` : il tombe à `b* = 11`, avec 75 865,1 bits. La **comparaison marginale** confronte
+deux précisions voisines, `b` et `b+1` : de 11 à 12, `L(D|H)` économise 70,84 bits
+(74 977,1 → 74 906,2) pendant que `L(H)` coûte 80 bits de plus (888 → 968), si bien que le
+total monte de 9,16 bits (75 865,1 → 75 874,2). C'est ce bilan marginal qui arrête le
+minimum à `b = 11` : le gain sur les données devient plus petit que les `k-1 = 80` bits que
+coûte un cran de précision. Le **gel** de `L(D|H)` est un troisième fait, distinct des deux
+autres : le coût des données se stabilise à `b = 14` (74 881,4), quand la quantification
+devient exacte — soit après le minimum, qu'il ne décide donc pas.
+
 Notez l'échelle : le modèle coûte quelques centaines de bits, l'encodage des données en coûte
 des dizaines de milliers. La conclusion dépend donc fortement de `n` — c'est l'objet de la
-section suivante.
-",,,,,,,,61e7ae5083dcbf68,,,,,,,,,,,,,,,
+section suivante.",,,,,,,,f24c020a13028eb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-006,markdown,fr,9a1131aee7bff5b1,"## 2. Le coût du modèle se paie d'autant moins que les données sont longues
 
 Si `b*` minimise $L(H) + L(D\mid H)$ et que $L(H)$ croît de $(k-1)$ par bit de précision,
@@ -13102,26 +13154,35 @@ var ex1 = BParAlphabet(16384, new[]{8, 32, 128, 256});
 if (ex1 == null) Console.WriteLine(""Exercice 1 à compléter"");
 else foreach (var kv in ex1) Console.WriteLine($""k={kv.Key} -> b*={kv.Value}"");
 ",,,,,,,,30acbd88fe3b2025,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-014,markdown,fr,731d8be1e31dbcf0,"## Exercice 2 — Le MDL contre la vraisemblance
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-014,markdown,fr,470beb9b7f757232,"## Exercice 2 — Le MDL contre la vraisemblance
 
-La vraisemblance d'un modèle ne croît pas indéfiniment : à partir de la précision
-`b = log2(n)`, la quantification devient exacte et le coût d'encodage des données **gèle** —
-sur `n = 8192`, un modèle à `b = 20` bits n'explique donc pas mieux les données
-d'entraînement qu'un modèle à `b = 13` bits, alors qu'il coûte davantage à décrire. C'est ce
-gel, et non une préférence pour le modèle simple, qui rend le meilleur `b` intérieur.
-Montrez ensuite le phénomène de **sur-apprentissage MDL** : tirez un second échantillon
-du même alphabet (`Zipf.Tirage`, graine différente), et calculez pour chaque `b` le coût
-d'encodage de l'échantillon **de test** sous le modèle quantifié appris sur l'échantillon
-**d'entraînement**. Tracez les deux courbes (entraînement, test) et repérez le `b` où elles
-divergent.
-",,,,,,,,731d8be1e31dbcf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-015,code,fr,3d3c6474c14b8037,"var rngEx = new Random(7);
+La cellule de code suivante tire **deux échantillons successifs** de `n = 8192` valeurs sur
+`k = 64` symboles (loi de Zipf) avec un seul générateur initialisé à la graine `7`
+(`var rngEx = new Random(7)`, puis deux appels à `Zipf.Tirage`) : `train` d'abord, `test`
+ensuite. Les deux tirages diffèrent, mais ils ne sont pas de graines différentes.
+
+Distinguez deux coûts qui répondent à des questions différentes : la **vraisemblance** des
+données sous un modèle quantifié à `b` bits, `L(D|H)`, et le **coût de description** de ce
+modèle, `L(H) = 8 + (k-1) * b`. Sur `n = 8192`, la quantification devient exacte à
+`b = log2(8192) = 13` et `L(D|H)` **gèle** : un modèle à `b = 20` n'explique pas mieux les
+données d'entraînement qu'un modèle à `b = 13`, alors qu'il coûte davantage à décrire. Ce gel
+n'est pas ce qui fixe le meilleur `b` : sur la grille `b = 1` à `20`, le
+**minimum global sur la grille** est le `b` qui minimise le total `L(H) + L(D|H)`, et la
+**comparaison marginale** de `b` à `b+1` dit si un cran de précision se paie — un cran coûte `k-1 = 63` bits de modèle
+et n'est rentable que si `L(D|H)` baisse de plus de 63 bits.
+
+Pour chaque `b` de la grille 1 à 20, apprenez le modèle quantifié sur `train` et calculez le
+coût d'encodage de `test` sous ce même modèle ; tracez les deux courbes (entraînement, test)
+et repérez le `b` où elles divergent. C'est le comportement **hors échantillon** : le coût de
+test se mesure sous le modèle appris sur l'entraînement. La grille va jusqu'à 20 pour couvrir
+le gel du coût des données entre 13 et 20.",,,,,,,,470beb9b7f757232,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-015,code,fr,88870777d64e4dc0,"var rngEx = new Random(7);
 byte[] train = Zipf.Tirage(8192, 64, rngEx);
 byte[] test = Zipf.Tirage(8192, 64, rngEx);
 
-// TODO etudiant : pour b de 1 a 12, apprendre le modele quantifie sur `train`,
+// TODO etudiant : pour b de 1 a 20, apprendre le modele quantifie sur `train`,
 // puis encoder `test` sous ce modele ; tracer les deux courbes et conclure.
-Dictionary<int,double> CourbesSurapprentissage(byte[] tr, byte[] te)
+Dictionary<int,(double entrainement,double test)> CourbesSurapprentissage(byte[] tr, byte[] te)
 {
     // TODO etudiant : renvoyer b -> (cout d'encodage de `tr`, cout d'encodage de `te` sous le modele quantifie appris sur `tr`)
     return null;
@@ -13129,8 +13190,7 @@ Dictionary<int,double> CourbesSurapprentissage(byte[] tr, byte[] te)
 
 var ex2 = CourbesSurapprentissage(train, test);
 if (ex2 == null) Console.WriteLine(""Exercice 2 à compléter"");
-else foreach (var kv in ex2) Console.WriteLine($""b={kv.Key} : {kv.Value.ToString(""F2"", CultureInfo.InvariantCulture)}"");
-",,,,,,,,3d3c6474c14b8037,,,,,,,,,,,,,,,
+else foreach (var kv in ex2.OrderBy(x => x.Key)) Console.WriteLine($""b={kv.Key} : entrainement {kv.Value.entrainement.ToString(""F2"", CultureInfo.InvariantCulture)} bits, test {kv.Value.test.ToString(""F2"", CultureInfo.InvariantCulture)} bits"");",,,,,,,,88870777d64e4dc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-016,markdown,fr,b2923d13e83b0d98,"## Exercice 3 — Ce que l'accord des compresseurs ne prouve pas
 
 La troisième section établit que `pi` et des chiffres tirés uniformément sortent à la même
@@ -13155,11 +13215,11 @@ var ex3 = MesurerChaineTransformee(System.Text.Encoding.ASCII.GetBytes(Machin.De
 if (ex3 == null) Console.WriteLine(""Exercice 3 à compléter"");
 else foreach (var kv in ex3) Console.WriteLine($""{kv.Key} : {kv.Value} octets"");
 ",,,,,,,,b0a9d81ed65b67a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,4ca953312debeedb,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,9d9610eee531b3b6,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
-| Le MDL arbitre par la **somme** | `b*` intérieur, `L(H)` croissant, `L(D\|H)` en plateau puis en chute |
+| Le MDL arbitre par la **somme** | minimum global sur la grille 1–20 à `b* = 11` ; comparaison marginale de 11 à 12 : `L(H)` +80 bits pour `L(D\|H)` −70,84 bits, total +9,16 bits |
 | Le coût du modèle s'amortit avec `n` | `b*` croît avec la taille du bloc ; pente mesurée comparée à `0,5 log2(n)` |
 | `K(x)` n'est pas calculable | `pi` et des chiffres uniformes sortent à la même taille, à `K` radicalement différent |
 
@@ -13178,9 +13238,11 @@ compresseurs pour une mesure.
 
 Parce que la somme $L(H) + L(D|H)$ oppose deux termes : $L(H)$ croît
 linéairement avec $b$ (80 bits par cran de précision ici — soit $k-1$ sur les 81 symboles
-du corpus) pendant que
-$L(D|H)$ chute — le minimum est entre les deux (section 1 ; à
-$n = 16\,384$, $b^* = 11$).
+du corpus) pendant que $L(D|H)$ chute de moins en moins vite. Le
+**minimum global sur la grille** 1–20 est à $b^* = 11$ (total 75 865,1 bits, à $n = 16\,384$) ;
+la **comparaison marginale** de 11 à 12 le montre : $L(D|H)$ économise 70,84 bits pendant que $L(H)$ coûte
+80 bits de plus, soit 9,16 bits de plus au total. Le gel de $L(D|H)$ à $b = 14$ vient après
+le minimum et ne le décide pas (section 1, exercice 2).
 
 </details>
 
@@ -13225,8 +13287,7 @@ comme prérequis. Pour prolonger :
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
   (1978), citée en tête — le principe des deux parties posé à l'origine.
 
-> Carnet issu de l'EPIC #26534.
-",,,,,,,,4ca953312debeedb,,,,,,,,,,,,,,,
+> Carnet issu de l'EPIC #26534.",,,,,,,,9d9610eee531b3b6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,a23644f6,markdown,fr,c522ff3178d77aea,"# Compression-07 — Le triage par le LLM : recettes inversables d'opérations réelles
 
 **Navigation** : [Index de la série](README.md) | [Compression-06 — MDL et complexité de Kolmogorov](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Version Python](Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb) | [07b — Triage sous Semantic Kernel](Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)
@@ -17919,3 +17980,430 @@ Les longueurs des feuilles de `sf4` sortent `[1, 2, 3, 3]` : quatre feuilles, de
 longueurs 1, 2, 3 et 3. Le comptage suit, un par un : `1`, `2`, `4` mots de
 longueur ≤ k pour k = 1, 2, 3, toujours strictement sous la borne `2 ^ k` (2, 4, 8).
 ",,,,,,,,d77856603f4d63f1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,17b2eb4a,markdown,fr,5f0fd71aa87329f6,"# Compression-03c — DEFLATE, zlib et gzip sous Lean 4 : le compagnon formel
+
+**Navigation** : [Index de la série](README.md) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-03b — LZMA et LZMA2](Compression-03b-LZMA-LZMA2-Python.ipynb) | [Compagnon Lean 01b — Kraft-McMillan](Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb) | [Le lac dédié](Compression_deflate_lean/)
+
+> **Public : Recherche.** Prérequis : [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) (fenêtre glissante, flux brut), [Compression-01 — codes préfixes](Compression-01-ShannonFano-Prefixe-Python.ipynb), et le compagnon [Compression-01b](Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb) (Lean 4 : noyau, `#check`, théorème).
+> **Durée estimée** : 60 minutes.
+> **Ce que vous saurez faire** : lire un théorème d'aller-retour universel et l'instancier ; lire `#print axioms` et nommer la base de confiance d'une preuve ; mesurer tailles, en-têtes et refus d'un codec DEFLATE réel, et distinguer ce qui est prouvé de ce qui est mesuré.
+> **Au fil des sections** : 1. le codec et son théorème · 2. le théorème instancié dans le noyau · 3. la base de confiance · 4. le corpus et l'aller-retour · 5. le niveau de compression · 6. les en-têtes zlib et gzip · 7. le plafond de sortie · 8. les contre-témoins · 9. l'interopérabilité avec Python · 10. les limites
+
+Ce carnet ne réécrit ni LZ77 ni Huffman : il lit le **vrai codec** [`kim-em/lean-zip`](https://github.com/kim-em/lean-zip), un encodeur et un décodeur DEFLATE, zlib et gzip écrits en Lean 4 pur, dont l'aller-retour est **prouvé** et vérifié par le noyau de Lean. Le lac [`Compression_deflate_lean`](Compression_deflate_lean/) (toolchain v4.37.0, révision épinglée) fournit cet environnement au carnet ; aucun code de `lean-zip` n'est recopié dans ce dépôt, il est tiré par Lake sous sa licence Apache-2.0.
+
+La question du carnet, en une phrase : **que garantit exactement le théorème d'aller-retour, et que reste-t-il à mesurer ?**",,,,,,,,5f0fd71aa87329f6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,f309a339,markdown,fr,a1b9b11eb5f21705,"**Convention d'exécution** — le carnet tourne sous le kernel `lean4-wsl` (Lean 4.37.0, la toolchain qu'exige `lean-zip`), démarré à la racine du lac [`Compression_deflate_lean`](Compression_deflate_lean/) : c'est là que se trouvent le `lakefile.lean`, le codec compilé et le programme `deflate_cli`. Ce lac ne contient aucun algorithme de compression : son module racine `CompressionDeflate` importe `Zip`, la bibliothèque de `lean-zip`, que Lake tire à la révision épinglée dans le `lakefile.lean` (Apache-2.0 ; aucun fichier de `lean-zip` n'est recopié dans ce dépôt). Il est distinct du lac `Compression_lean` du compagnon 01b, qui reste sur sa propre toolchain (v4.33.0).
+
+**Deux familles de cellules.** Les primitives rapides de `lean-zip` sont marquées `@[extern]` : leur corps Lean est la spécification, et c'est du C que le programme compilé exécute. L'interpréteur du kernel n'évalue pas `@[extern]` — il n'a pas d'implémentation native à appeler —, donc une cellule `#eval` qui comprimerait un tableau d'octets échouerait. Le carnet s'organise donc en deux familles. Dans les premières, le **noyau** travaille seul : `#check`, `#print axioms`, preuves, petits calculs sur les sommes de contrôle. Dans les secondes, une cellule lance le **programme compilé** `deflate_cli` par `IO.Process` et imprime sa sortie ; ce programme n'ajoute aucun algorithme, il prépare des échantillons, appelle les fonctions publiques de `Zip.Native` et met en forme leurs résultats. Les secondes mesurent ; seules les premières prouvent.",,,,,,,,a1b9b11eb5f21705,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,f32f56a4,markdown,fr,3121089f5b4e32b3,"## 1. Le codec et son théorème
+
+`lean-zip` expose, dans `Zip.Native`, des encodeurs et décodeurs pour les trois cadrages : zlib (RFC 1950 : en-tête de 2 octets, queue Adler-32), gzip (RFC 1952 : en-tête de 10 octets, queue CRC-32) et le flux **brut** DEFLATE (RFC 1951 : ni en-tête ni queue). La première cellule importe le module racine du lac, `CompressionDeflate`, qui importe `Zip`, puis fait afficher par le noyau la version de Lean, les types des fonctions du codec et ceux des trois théorèmes d'aller-retour.",,,,,,,,3121089f5b4e32b3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,b2ca3602,code,fr,3e51d0e4a230eb02,"import CompressionDeflate
+import Lean.Elab.Command
+
+open Zip.Native
+
+#eval Lean.versionString
+
+-- Les fonctions du codec, telles que le noyau les type
+#check ZlibEncode.compress
+#check ZlibDecode.decompressSingle
+#check GzipEncode.compress
+#check Deflate.deflateRaw
+#check Inflate.inflate
+
+-- Les trois theoremes d'aller-retour : zlib, gzip, flux brut
+#check Zip.Native.zlib_decompressSingle_compress
+#check Zip.Native.gzip_decompressSingle_compress
+#check Zip.Native.Deflate.inflate_deflateRaw",,,,,,,,3e51d0e4a230eb02,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3e6ce7aa,markdown,fr,7c0c55ec68fba6e7,"**Lecture** — le noyau tourne sous la toolchain attendue (`""4.37.0""`), et les trois théorèmes d'aller-retour ont la même forme. Pour zlib :
+
+- `Zip.Native.ZlibEncode.compress (data : ByteArray) (level : UInt8 := 1) : ByteArray` — le niveau vaut 1 par défaut ;
+- `Zip.Native.ZlibDecode.decompressSingle (data : ByteArray) (maxOutputSize : Nat := 1024 * 1024 * 1024) : Except String ByteArray` — le décodage rend les octets ou un message d'erreur, et le plafond vaut 1 Gio par défaut ;
+- `Zip.Native.zlib_decompressSingle_compress (data : ByteArray) (level : UInt8) (maxOutputSize : Nat) (hsize : data.size ≤ maxOutputSize) : ZlibDecode.decompressSingle (ZlibEncode.compress data level) maxOutputSize = Except.ok data`.
+
+Trois choses à lire dans cet énoncé. **C'est un théorème universel** : `data`, `level` et `maxOutputSize` sont quelconques, la seule hypothèse est `hsize`. **L'hypothèse porte sur la taille de la sortie**, pas sur le flux compressé : elle dit au décodeur combien d'octets il a le droit de produire au plus. **Il parle d'un tampon entier** : rien ici ne décrit un flux par morceaux. Les théorèmes `gzip_decompressSingle_compress` et `Deflate.inflate_deflateRaw` disent la même chose pour le cadrage gzip et pour le flux brut (avec `Inflate.inflate`).",,,,,,,,7c0c55ec68fba6e7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,22b6a55a,markdown,fr,8b3ac266880599f8,"## 2. Le théorème, instancié : une preuve acceptée par le noyau
+
+Un théorème universel se spécialise. Ci-dessous, `data` devient les 4 octets de `""Lean""`, `level` vaut `1`, `maxOutputSize` vaut `4` : il reste à fournir la preuve de l'hypothèse `hsize`, soit `4 ≤ 4`, et `decide` la tranche par un calcul du noyau. Les trois `theorem` ne produisent pas de sortie par eux-mêmes ; chaque `#check` qui suit imprime l'énoncé tel qu'il est dans l'environnement. Une preuve refusée produit un message d'erreur (`severity: error` dans la sortie brute de la cellule) sur le `theorem` lui-même — et, en Lean 4, la constante est tout de même ajoutée avec `sorryAx` par récupération d'erreur, si bien que le `#check` afficherait quand même un type. Ce qui atteste l'acceptation, c'est donc l'absence de toute erreur dans la sortie de la cellule 6 (ici, uniquement des messages `info`), ou un `#print axioms` sans `sorryAx`.",,,,,,,,8b3ac266880599f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,873f0b70,code,fr,805fc8825d5745a6,"-- zlib : ""Lean"" au niveau 1, plafond 4
+theorem allerRetourZlibLean :
+    ZlibDecode.decompressSingle (ZlibEncode.compress ""Lean"".toUTF8 1) 4 = Except.ok ""Lean"".toUTF8 :=
+  Zip.Native.zlib_decompressSingle_compress ""Lean"".toUTF8 1 4 (by decide)
+
+-- gzip : ""Lean"" au niveau 6, plafond 4
+theorem allerRetourGzipLean :
+    GzipDecode.decompressSingle (GzipEncode.compress ""Lean"".toUTF8 6) 4 = Except.ok ""Lean"".toUTF8 :=
+  Zip.Native.gzip_decompressSingle_compress ""Lean"".toUTF8 6 4 (by decide)
+
+-- flux brut : ""DEFLATE"" au niveau 0 (blocs stockes), plafond 7
+theorem allerRetourBrutLean :
+    Inflate.inflate (Deflate.deflateRaw ""DEFLATE"".toUTF8 0) 7 = Except.ok ""DEFLATE"".toUTF8 :=
+  Zip.Native.Deflate.inflate_deflateRaw ""DEFLATE"".toUTF8 0 7 (by decide)
+
+#check allerRetourZlibLean
+#check allerRetourGzipLean
+#check allerRetourBrutLean",,,,,,,,805fc8825d5745a6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,1d7273ac,markdown,fr,ae3e9b62729da08d,"**Lecture** — les trois types sont acceptés tels quels : pour ces trois entrées, compresser puis décompresser rend `.ok` avec les octets de départ. Ce n'est pas un test qui passe, c'est une preuve que le noyau a vérifiée : la cellule n'a rien exécuté du codec, elle a seulement contrôlé que le théorème général s'applique à ces données. Dans le type affiché de `allerRetourZlibLean`, le niveau `1` n'apparaît pas : c'est la valeur par défaut de `ZlibEncode.compress`, que l'affichage omet ; le `6` de `allerRetourGzipLean` diffère du défaut, il reste visible.
+
+Deux limites de ce que la cellule montre. La preuve **hérite de l'hypothèse `hsize`**, ici fournie pour `4` et `7` seulement : `decide` ne compare que deux tailles, il ne calcule rien sur le mot. Et le théorème ne dit **rien sur la taille du flux compressé**, ni sur sa conformité au format : il garantit que le décodeur Lean relit ce que l'encodeur Lean a écrit, pas qu'un autre logiciel lira ce flux. Tout le reste du carnet est consacré à ce que le théorème ne dit pas.",,,,,,,,ae3e9b62729da08d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3ae1b58d,markdown,fr,d29aa48d60bc89ed,"### Exercice 1 — Prouvez votre propre aller-retour
+
+Reprenez le modèle des trois théorèmes ci-dessus avec un mot de votre choix (par exemple `""DEFLATE""`, 7 octets), un niveau (`6`) et un plafond égal à la taille du mot. Écrivez l'énoncé sous forme de `theorem`, puis relevez son type par `#check`.
+
+**Indice** : le théorème général demande la preuve de `7 ≤ 7` quand le mot fait 7 octets ; `decide` la fournit. Observez ce que le noyau répond quand le plafond est trop petit (un plafond de `6` pour `""DEFLATE""`) : `decide` échoue sur `7 ≤ 6` — c'est l'hypothèse qui manque, pas la tactique.",,,,,,,,d29aa48d60bc89ed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,20cda678,code,fr,20ae4ff725997936,"-- Exercice 1 : votre aller-retour, a completer.
+-- TODO etudiant : ecrivez ci-dessous un theorem monAllerRetour pour un mot de votre choix,
+-- au niveau 6, avec un plafond egal a la taille du mot, puis relevez son type par #check.
+-- Indice : la preuve tient en une ligne -- le theoreme general, applique a vos arguments,
+-- suivi de la preuve de l'hypothese de taille par (by decide).
+#check Zip.Native.zlib_decompressSingle_compress   -- Exercice a completer",,,,,,,,20ae4ff725997936,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,0905ce35,markdown,fr,4d2069a7f880f947,"## 3. La base de confiance : de quoi la preuve dépend
+
+Une preuve mécanisée vaut ce que valent les axiomes qu'elle utilise. `#print axioms` les énumère, en remontant les dépendances d'un théorème jusqu'aux constantes que le noyau admet sans preuve. La cellule suivante l'imprime pour les trois théorèmes d'aller-retour — la sortie est longue, et c'est son contenu qu'il faut lire —, puis affiche les énoncés de quatre théorèmes de **cadrage**, qui relient le codec au format : `compress_size` (la taille d'un flux zlib : 2 octets d'en-tête + flux brut + 4 octets d'Adler-32), `compress_cmf` (premier octet = 120, soit `0x78`), `compress_header_check` (`(CMF * 256 + FLG) mod 31 = 0`) et `compress_header_bytes` (les 4 premiers octets du flux gzip : 31, 139, 8, 0).",,,,,,,,4d2069a7f880f947,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,a5d87a50,code,fr,33adbc08ac2f42ad,"-- Les axiomes des trois theoremes d'aller-retour (sortie longue)
+#print axioms Zip.Native.zlib_decompressSingle_compress
+#print axioms Zip.Native.gzip_decompressSingle_compress
+#print axioms Zip.Native.Deflate.inflate_deflateRaw
+
+-- Les theoremes de cadrage : taille, premier octet, controle des 31, en-tete gzip
+#check ZlibEncode.compress_size
+#check ZlibEncode.compress_cmf
+#check ZlibEncode.compress_header_check
+#check GzipEncode.compress_header_bytes
+#print axioms ZlibEncode.compress_size
+#print axioms ZlibEncode.compress_header_check
+#print axioms GzipEncode.compress_header_bytes",,,,,,,,33adbc08ac2f42ad,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,e0f034c7,markdown,fr,701d456939b7c891,"La cellule suivante refait le comptage en code : `Lean.collectAxioms` est la fonction que `#print axioms` appelle ; elle range les axiomes en trois tas — les certificats `bv_decide`, les autres, et la recherche de `sorryAx` — pour les trois théorèmes d'aller-retour et pour `compress_size`.",,,,,,,,701d456939b7c891,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,fc9c638b,code,fr,d914b898269c13d4,"-- Le meme calcul que #print axioms, compte et regroupe (Lean.collectAxioms est la fonction appelee)
+open Lean in
+run_cmd do
+  let isBv (n : Name) : Bool := n.toString.contains ""bv_decide""
+  for c in [`Zip.Native.zlib_decompressSingle_compress,
+            `Zip.Native.gzip_decompressSingle_compress,
+            `Zip.Native.Deflate.inflate_deflateRaw,
+            `Zip.Native.ZlibEncode.compress_size] do
+    let axs ← Lean.collectAxioms c
+    let l := axs.toList
+    let bv := (l.filter isBv).length
+    let autres := (l.filter fun n => !isBv n).map toString
+    let hasSorry := (l.map toString).contains ""sorryAx""
+    logInfo m!""{c} : {l.length} axiomes -- bv_decide : {bv} -- autres : {autres} -- sorryAx : {hasSorry}""",,,,,,,,d914b898269c13d4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3619e43b,markdown,fr,2cf80b36b77e97d8,"**Lecture** — les listes de `#print axioms` sont longues pour une raison : chaque certificat `bv_decide` cité par une preuve est un axiome de plus. Le comptage regroupé les classe :
+
+| Théorème | Axiomes au total | dont `bv_decide` | autres | `sorryAx` |
+|---|---|---|---|---|
+| `zlib_decompressSingle_compress` | 100 | 97 | 3 | absent |
+| `gzip_decompressSingle_compress` | 100 | 97 | 3 | absent |
+| `Deflate.inflate_deflateRaw` | 99 | 96 | 3 | absent |
+| `ZlibEncode.compress_size` | 5 | 2 | 3 | absent |
+
+Les trois axiomes « autres » sont toujours les mêmes : `propext`, `Classical.choice`, `Quot.sound` — les axiomes de base de Lean, présents dans presque toute bibliothèque. **Aucun `sorryAx`** : rien dans la chaîne ne repose sur une preuve manquante. Le théorème de cadrage compté ici, `ZlibEncode.compress_size`, ne compte que 5 axiomes : les trois de base et deux certificats `bv_decide`, que `#print axioms ZlibEncode.compress_size` nomme `ByteArray.uint32_le_roundtrip._native.bv_decide.ax_1_5` et `Deflate.codeIdx_packCode._native.bv_decide.ax_1_8`.
+
+**Ce que sont les axiomes `bv_decide`.** Chacun a la forme `Std.Tactic.BVDecide.Reflect.verifyBVExpr <expression> <certificat> = true`, où `<expression>` est une formule booléenne extraite de la preuve et `<certificat>` une preuve LRAT produite par un solveur SAT. La tactique `bv_decide` construit ce terme, le **compile et l'évalue en natif** (`Lean.Meta.nativeEqTrue`, le même mécanisme que `native_decide`) ; si le résultat vaut `true`, elle ajoute l'axiome `verifyBVExpr … = true`, et le théorème `unsat_of_verifyBVExpr_eq_true` en tire la preuve. La confiance placée dans les 97 axiomes `bv_decide` n'est donc pas une hypothèse sur DEFLATE : c'est la confiance dans le fait que le code compilé a bien exécuté `verifyBVExpr` et rendu `true`.",,,,,,,,2cf80b36b77e97d8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,e230dd60,markdown,fr,394a7c9281ae3999,"**La part native.** Les axiomes décrivent les *preuves* ; l'exécution, elle, a sa propre base de confiance. `lean-zip` marque 37 déclarations `@[extern]` dans `Zip/` : lectures de mots, copies, extension de tampon, inflate rapide — les primitives qu'un fichier C remplace à la compilation. Quatre fichiers C, rattachés au lac par quatre cibles `extern_lib` (`libcopy_within_ffi`, `libextend_within_ffi`, `libbytearray_wide_ffi`, `libinflate_fast_ffi`), en portent l'implémentation. Le README de la bibliothèque le dit sans détour : les preuves portent sur les corps Lean de référence, et le C est réputé leur être égal ; avec le runtime de Lean, ces primitives sont toute la base de confiance calculante du codec. La cellule suivante relit les sources tirées par Lake pour compter les déclarations marquées `@[extern]`, les fichiers C et les cibles `extern_lib` du `lakefile` ; le chiffre se lit dans la lecture qui suit sa sortie.",,,,,,,,394a7c9281ae3999,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,b4360e14,code,fr,ed93aab417bbb6f0,"-- Compter les primitives @[extern] de la bibliotheque dans ses sources (tirees par Lake)
+#eval show IO Unit from do
+  let py : String := ""import pathlib\nz = pathlib.Path('.lake/packages/lean-zip')\nn = sum(1 for p in (z / 'Zip').rglob('*.lean') for l in p.read_text(encoding='utf-8').splitlines() if '@[extern' in l)\nprint('declarations @[extern] dans Zip/ :', n)\nprint('fichiers C :', ', '.join(sorted(p.name for p in (z / 'c').iterdir() if p.suffix == '.c')))\nprint('cibles extern_lib dans le lakefile :', sum(1 for l in (z / 'lakefile.lean').read_text(encoding='utf-8').splitlines() if l.strip().startswith('extern_lib')))\n""
+  let r ← IO.Process.output { cmd := ""python3"", args := #[""-c"", py] }
+  IO.print r.stdout
+  if r.exitCode != 0 then IO.println s!""python3, code {r.exitCode} : {r.stderr}""",,,,,,,,ed93aab417bbb6f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,a6667839,markdown,fr,01d38d515756f18d,"**Lecture** — 37 déclarations `@[extern]` dans `Zip/`, les fichiers C qui les portent, 4 cibles `extern_lib` : c'est l'ordre de grandeur de ce que la preuve ne couvre pas. La preuve porte sur les corps Lean de référence de ces primitives, pas sur l'implémentation que le compilateur substitue ; les cibles portent les primitives que le README énumère (lectures de mots, copie sur place, extension de tampon, inflate rapide), et le README ajoute que la bibliothèque vérifie l'égalité par des balayages de conformance à l'exécution : un contrôle, pas une preuve.",,,,,,,,01d38d515756f18d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,1e85860c,markdown,fr,fd333638025d8099,"### Interpréteur et code compilé : deux exécutions de la même fonction
+
+Les sommes de contrôle sont un endroit commode pour regarder l'écart entre interpréteur et code compilé, car elles s'évaluent dans le noyau. `Crc32.Native.crc32` est du Lean pur — aucune marque `@[extern]` : sa définition est une table de 256 entrées et un `foldl` sur les octets. L'interpréteur du kernel exécute ce corps ; le programme compilé exécute la même fonction en code natif. La cellule fait les deux sur le même mot, `""DEFLATE""`, et définit au passage `moteur`, le raccourci qui lancera `deflate_cli` pour tout le reste du carnet.",,,,,,,,fd333638025d8099,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,5bbe7529,code,fr,97b122a437b796fd,"-- Le corps Lean de reference : aucune primitive @[extern] ici
+#print Crc32.Native.crc32
+
+-- L'interpreteur du kernel evalue ce corps
+#eval Crc32.Native.crc32 0 ""DEFLATE"".toUTF8
+#eval Adler32.Native.adler32 1 ""DEFLATE"".toUTF8
+
+-- Un raccourci pour la suite : lancer le programme compile et imprimer sa sortie.
+def moteur (args : Array String) : IO Unit := do
+  let r ← IO.Process.output
+    { cmd := ""./.lake/build/bin/deflate_cli"", args }
+  if r.exitCode != 0 then throw (IO.userError s!""deflate_cli, code {r.exitCode} : {r.stderr}"")
+  IO.print r.stdout
+
+-- Les memes sommes, par le code compile
+#eval moteur #[""checksums"", ""DEFLATE""]",,,,,,,,97b122a437b796fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,f396c1ed,markdown,fr,129d9022e206ab15,"**Lecture** — l'interpréteur rend `3723859231` = `0xDDF5951F` pour le CRC-32 et `129958390` = `0x07BF01F6` pour l'Adler-32 ; le code compilé imprime les deux mêmes valeurs en hexadécimal. Sur ce mot de 7 octets, interpréteur et compilateur sont d'accord. C'est une **mesure**, sur une entrée minuscule : elle rend l'accord plausible, elle ne l'établit pas pour tous les tableaux d'octets — et elle ne dit rien du C, puisque ces deux fonctions-là n'en appellent pas. La preuve qui couvre `crc32`, elle, porte sur le corps Lean que `#print` vient de montrer : la bibliothèque déclare ce corps équivalent à sa spécification (`updateBytes_eq_updateList`, `crc32_append`, dans `Crc32.lean` sous `Zip/Native/` du paquet tiré par Lake).",,,,,,,,129d9022e206ab15,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,b1c77c9f,markdown,fr,d4b21f6cbdc842fa,"## 4. Le corpus et l'aller-retour, mesurés
+
+Le théorème est universel ; les tailles, elles, dépendent des données. Le banc reprend les données du carnet 03 : un extrait déterministe de 128 Kio du *Horla* de Maupassant, fins de ligne normalisées en LF, dont on tire une tranche de 16 Kio ; des octets pseudo-aléatoires produits par un générateur xorshift64 à graine fixe (16 et 64 Kio) ; et un mélange de 16 Kio où trois blocs de texte sur quatre alternent avec un bloc aléatoire. S'y ajoutent le tampon vide et un tampon d'un seul octet. À partir d'ici, les cellules lancent le programme compilé par le raccourci `moteur` : il n'ajoute aucun algorithme, il prépare les échantillons, appelle les fonctions publiques de `Zip.Native` et met en forme leurs résultats.
+
+Le script Python de la section 9 affiche aussi le SHA-256 de l'extrait de 128 Kio — confronté à la valeur imprimée par le carnet 03 — et celui de la tranche de 16 Kio telle que Lean la compresse : on vérifie ainsi que les deux carnets travaillent sur les mêmes octets.",,,,,,,,d4b21f6cbdc842fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,cc197040,code,fr,824f1fe209da9af6,"-- Les echantillons du banc, et leur CRC-32 (code compile)
+#eval moteur #[""corpus""]",,,,,,,,824f1fe209da9af6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,b23c4208,markdown,fr,b13ad1b344afd706,"**Lecture** — sept échantillons, de 0 à 131 072 octets. La dernière colonne est le CRC-32 des données non compressées, calculé par le code compilé : elle identifie chaque échantillon, et l'on retrouvera `0x4D94AEA7` dans la queue du flux gzip de la section 6. Le corpus est trouvé en remontant depuis la racine du lac (`./../../../../../MyIA.AI.Notebooks/…`) : le programme ne dépend d'aucun chemin absolu.",,,,,,,,b13ad1b344afd706,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,d21b4620,code,fr,7e32f66616760579,"-- Aller-retour brut, zlib et gzip, niveaux 1 et 6 (code compile)
+#eval moteur #[""roundtrip""]",,,,,,,,7e32f66616760579,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,02b7a8e1,markdown,fr,fa12e1597b22ff9a,"**Lecture** — quatorze lignes, et quatorze fois `oui/oui/oui` dans les deux colonnes. La colonne **énoncé** mesure le décodeur du membre de gauche des théorèmes de la section 1 : `ZlibDecode.decompressSingle` pour zlib, `GzipDecode.decompressSingle` pour gzip, `Inflate.inflate` pour le flux brut (le `decodeProved` de `DeflateCLI.lean`). La colonne **production** mesure le décodeur général de la bibliothèque (`ZlibDecode.decompress`, `GzipDecode.decompress`), celui que la section 8 interroge ; les deux concordent sur ce banc. Les tailles se lisent en regard du théorème : l'hypothèse `data.size ≤ maxOutputSize` est satisfaite ici (plafond par défaut de 1 Gio, plus grande entrée 128 Kio), et le `oui` de la colonne énoncé est la contrepartie mesurée du `Except.ok data` de l'énoncé.
+
+Trois régimes apparaissent. Le **texte** se compresse : `horla-16k` passe de 16 384 à 8 138 octets en zlib au niveau 1 et 7 393 au niveau 6 ; `horla-128k` descend à 51 667 octets au niveau 6. Les **octets aléatoires** ne se compriment pas : `alea-16k` ressort à 16 395 octets, soit 11 de plus que l'entrée, à tous les niveaux. Le **mélange** est entre les deux : 11 196 puis 10 613 octets. Enfin l'écart entre cadrages est constant : le flux zlib pèse 6 octets de plus que le flux brut, et gzip 12 de plus que zlib — 18 de plus que le brut — ce sont les en-têtes et queues de la section 6.",,,,,,,,fa12e1597b22ff9a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,ee971e21,markdown,fr,730d85cedba58914,"## 5. Le niveau de compression
+
+Le paramètre `level` va de 0 à 10. Le niveau 0 émet des blocs **stockés** : les données sont recopiées telles quelles, précédées d'un cadrage de 5 octets (3 bits d'en-tête de bloc, puis `LEN` et `NLEN`, son complément à un, sur 2 octets chacun — RFC 1951, section 3.2.4). Un bloc stocké porte au plus 65 535 octets de données. De 1 à 10, le codec compresse : le README de `lean-zip` présente le niveau 1 comme le plus rapide et le niveau 10 comme un parcours optimal par programmation dynamique. Ce que la RFC impose est le format des blocs, pas la stratégie du compresseur : « un compresseur peut restreindre encore les plages de valeurs spécifiées » et rester conforme (RFC 1951, section 3.3).",,,,,,,,730d85cedba58914,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,497489e9,code,fr,fb10f13107225198,"-- Tailles compressees par niveau, sur la tranche de texte (code compile)
+#eval moteur #[""sizes"", ""horla-16k"", ""0"", ""1"", ""2"", ""6"", ""9""]",,,,,,,,fb10f13107225198,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3f733465,markdown,fr,e867d3516cca086d,"**Lecture** — sur la tranche de texte, chacun des niveaux mesurés (0, 1, 2, 6, 9) rend un flux plus court que le précédent : 16 395 octets au niveau 0 (le stocké : 16 384 + 5 octets de cadrage, plus les 6 octets zlib), 8 138 au niveau 1, 7 615 au niveau 2, 7 393 au niveau 6, 7 203 au niveau 9. Les gains se raréfient : passer de 0 à 1 enlève 8 257 octets, passer de 6 à 9 en enlève 190. Le théorème d'aller-retour, lui, est le même à tous les niveaux : `level` est un argument quelconque.",,,,,,,,e867d3516cca086d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,b42696b3,markdown,fr,36da90939d33d258,"### Le niveau sur des octets aléatoires
+
+Le texte se comprime ; des octets aléatoires, non. La même commande sur `alea-16k`, aux niveaux 0, 1 et 6 :",,,,,,,,36da90939d33d258,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,e9543f69,code,fr,3bb58e33ca2a2f9e,"#eval moteur #[""sizes"", ""alea-16k"", ""0"", ""1"", ""6""]",,,,,,,,3bb58e33ca2a2f9e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,7b1d9f2a,markdown,fr,30020667b3e5094d,"**Lecture** — la table est plate : 16 389 octets en brut, 16 395 en zlib, 16 407 en gzip, que le niveau demandé soit 0, 1 ou 6. Le codec retombe sur le stocké (5 octets de cadrage par bloc, plus l'en-tête et la queue du cadrage) : sur des octets aléatoires, il n'y a rien à trouver par LZ77, et le niveau ne change rien.",,,,,,,,30020667b3e5094d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,c9a99520,markdown,fr,1c40312fd826d642,"### Exercice 2 — Prédire la taille d'un flux stocké
+
+La mesure porte sur 200 000 octets pseudo-aléatoires, une taille absente des tables précédentes. Au niveau 0, le codec ne peut rien comprimer et émet des blocs stockés. **Avant d'exécuter**, donnez la taille du flux **brut** de niveau 0, en octets, et inscrivez votre prédiction dans `maPredictionStocke`. Tant que la valeur reste `0`, la cellule n'affiche rien ; une fois la prédiction inscrite, elle lance la mesure et la compare à votre valeur.
+
+**Indice** : un bloc stocké porte au plus 65 535 octets de données et 5 octets de cadrage. Combien de blocs faut-il pour 200 000 octets ?",,,,,,,,1c40312fd826d642,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,237f1f7a,code,fr,41c4988de67747b8,"-- Exercice 2 : taille du flux brut de niveau 0 pour 200000 octets aleatoires (plusieurs blocs stockes)
+-- TODO etudiant : remplacez 0 par votre prediction, en octets, puis executez.
+def maPredictionStocke : Nat := 0
+
+#eval show IO Unit from do
+  if maPredictionStocke == 0 then
+    IO.println ""remplacez 0 par votre prediction (en octets), puis relancez : la mesure ne s'affiche qu'apres""
+  else
+    let r ← IO.Process.output
+      { cmd := ""./.lake/build/bin/deflate_cli"", args := #[""stocke"", ""200000""] }
+    match (r.stdout.splitOn ""\n"").find? (fun ligne => ligne.startsWith ""0 "") with
+    | none => IO.println s!""mesure introuvable : {r.stdout}""
+    | some ligne =>
+      -- la ligne du niveau 0 : ""0      200020 (100.0 %)   ..."" — 2e colonne = flux brut
+      let brut := ((ligne.splitOn "" "").filter (fun w => !w.isEmpty)).getD 1 ""0"" |>.toNat? |>.getD 0
+      IO.println (s!""prediction : {maPredictionStocke} — mesure (flux brut) : {brut} — ""
+        ++ (if maPredictionStocke == brut then ""prediction juste"" else ""prediction fausse""))",,,,,,,,41c4988de67747b8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,a988fd27,markdown,fr,92289e0331b8c27c,"## 6. Les cadrages zlib et gzip, octet par octet
+
+Un flux zlib (RFC 1950, section 2.2) commence par deux octets. `CMF` porte la méthode dans ses 4 bits de poids faible (`CM` = 8 pour DEFLATE) et, dans ses 4 bits de poids fort, `CINFO`, le logarithme en base 2 de la fenêtre LZ77 diminué de 8 (7 pour une fenêtre de 32 Kio ; toute valeur supérieure est interdite). `FLG` se partage en `FCHECK` (5 bits), `FDICT` (1 bit : un dictionnaire prédéfini suit-il ?) et `FLEVEL` (2 bits, une indication du niveau employé). La contrainte à retenir : `CMF * 256 + FLG` doit être un multiple de 31. Le flux se termine par l'Adler-32 des données, 4 octets en gros boutiste (octet de poids fort en premier).
+
+Un flux gzip (RFC 1952, section 2.3) commence par `ID1 = 31`, `ID2 = 139`, `CM = 8`, `FLG`, puis `MTIME` (4 octets), `XFL` et `OS` ; il se termine par le CRC-32 des données et `ISIZE`, la taille d'entrée modulo 2^32, tous deux sur 4 octets. La cellule demande au code compilé l'en-tête et la queue d'un flux zlib de niveau 1 et d'un flux gzip de niveau 6, sur la tranche `horla-16k`.",,,,,,,,92289e0331b8c27c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,08906ccb,code,fr,132cdf66fe7ae55b,"#eval moteur #[""header"", ""zlib"", ""1"", ""horla-16k""]
+#eval moteur #[""header"", ""gzip"", ""6"", ""horla-16k""]",,,,,,,,132cdf66fe7ae55b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,37186fc6,markdown,fr,34290afed7251183,"**Lecture du flux zlib** — `78 5E` en tête. `CMF = 78` : `CM = 8`, `CINFO = 7` (fenêtre de 32 Kio). `FLG = 5E` : `FLEVEL = 1`, `FDICT = 0`, `FCHECK = 30`. Le contrôle passe : `(120 * 256 + 94) mod 31 = 0`. La queue `59 2D 6E 28` est l'Adler-32 des 16 Kio, écrit gros boutiste — la même valeur `0x592D6E28` que la ligne « Adler-32 des données ».
+
+**Lecture du flux gzip** — `1F 8B 08 00` en tête : les deux identifiants, la méthode 8, et un `FLG` nul (ni nom de fichier, ni en-tête additionnel). `MTIME = 0` : pas d'horodatage. `XFL = 2` : la valeur que la RFC 1952 associe à la compression maximale (le niveau 1 écrit `4`, algorithme le plus rapide, section suivante). `OS = 255` : système inconnu. La queue `A7 AE 94 4D 00 40 00 00` se lit petit boutiste : `0x4D94AEA7` est le CRC-32 des données — celui de l'échantillon `horla-16k` dans le banc de la section 4 — et `0x00004000` vaut 16 384, la taille d'entrée.",,,,,,,,34290afed7251183,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,6fc05dc3,markdown,fr,1e0a8b56d9f22c54,"### L'en-tête zlib raconte le niveau
+
+`FLEVEL` n'est pas nécessaire au décodage : la RFC le décrit comme une indication pour savoir si une recompression vaut la peine (0 : plus rapide, 1 : rapide, 2 : par défaut, 3 : compression maximale). Il participe pourtant au contrôle des 31, puisque `FCHECK` compense exactement ce que `CMF * 256 + FLEVEL * 64 + FDICT * 32` laisse comme reste.
+
+### Exercice 3 — Calculer FCHECK à la main
+
+Un compresseur écrit `CMF = 0x78`, `FDICT = 0`, `FLEVEL = 3` (compression maximale). Quel `FCHECK` (de 0 à 30) rend `CMF * 256 + FLG` multiple de 31 ? Inscrivez-le dans `monFCHECK`, exécutez la cellule : elle calcule le reste du nombre que vous proposez. La cellule qui suit la lecture est le **corrigé** : elle affiche les en-têtes que le codec écrit aux niveaux 6 et 9 — à ne lire qu'après avoir essayé.
+
+**Indice** : `0x78 * 256 = 30 720`, et `30 720 = 991 * 31 - 1`. Cherchez donc `FLG` tel que `FLG ≡ 1 (mod 31)` — et `FLG = FLEVEL * 64 + FCHECK` quand `FDICT = 0`.",,,,,,,,1e0a8b56d9f22c54,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,7f319833,code,fr,6b69431cc2110176,"-- Exercice 3 : le FCHECK d'un en-tete zlib de CMF 0x78, FLEVEL 3, FDICT 0
+-- TODO etudiant : remplacez 0 par votre FCHECK (de 0 a 30), puis executez.
+def monFCHECK : Nat := 0
+
+-- Le controle sur l'en-tete 78 5E observe plus haut : (120 * 256 + 94) mod 31
+#eval (120 * 256 + 94) % 31
+
+-- Puis sur l'en-tete que vous proposez : (120 * 256 + FLEVEL * 64 + FDICT * 32 + FCHECK) mod 31
+#eval (120 * 256 + 3 * 64 + 0 * 32 + monFCHECK) % 31
+#eval monFCHECK ≤ 30",,,,,,,,6b69431cc2110176,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,6783f03e,markdown,fr,cc653f59c72ef93e,"**Lecture** — sur l'en-tête `78 5E` observé, le calcul rend `0` : c'est le contrôle de la RFC. Avec `monFCHECK = 0` en revanche, le second calcul rend `5`, pas `0` — `FCHECK` vaut 0 mais `FLEVEL = 3` ajoute `3 * 64 = 192` à `30 720`, et `30 912 = 997 * 31 + 5`. La cellule suivante sert de **corrigé** : elle affiche les en-têtes que le codec écrit aux niveaux 6 et 9 pour ce cas exact.",,,,,,,,cc653f59c72ef93e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,7b8fb6d3,code,fr,d4c9827f48cafd86,"#eval moteur #[""header"", ""zlib"", ""6"", ""horla-16k""]
+#eval moteur #[""header"", ""zlib"", ""9"", ""horla-16k""]
+#eval moteur #[""header"", ""gzip"", ""1"", ""horla-16k""]",,,,,,,,d4c9827f48cafd86,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,f36db10e,markdown,fr,b8d6cc4ecb2f80e0,"**Lecture** — au niveau 6, l'en-tête est `78 9C` : `FLEVEL = 2`, `FCHECK = 28`. Au niveau 9, il est `78 DA` : `FLEVEL = 3`, `FCHECK = 26` — la réponse de l'exercice 3, et `(120 * 256 + 218) mod 31` vaut bien 0. Les charges compressées des niveaux 6 et 9 commencent pareil (`ED 7D`) puis divergent dès l'octet suivant (`CD 8E` contre `CB 8E`) : l'en-tête ne dit rien du contenu. Enfin le flux gzip de niveau 1 confirme la seconde valeur de `XFL` : `4` au niveau 1 (algorithme le plus rapide), contre `2` au niveau 6.",,,,,,,,b8d6cc4ecb2f80e0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,de59ded2,markdown,fr,ea629153c4d04d8c,"## 7. Le plafond de sortie : l'hypothèse du théorème
+
+Revenons à `hsize : data.size ≤ maxOutputSize`. Toute fonction de décodage de la bibliothèque prend un plafond, 1 Gio par défaut ; il n'existe pas de mode illimité, et `0` signifie zéro octet. C'est le garde contre une « zip bomb », un flux minuscule conçu pour se dilater en gigaoctets. La cellule fait varier le plafond autour de la taille exacte de la donnée, 16 384 octets, pour le flux zlib et pour le flux gzip.",,,,,,,,ea629153c4d04d8c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,8397f87b,code,fr,abc5a0664386505a,"#eval moteur #[""bound"", ""horla-16k"", ""1""]",,,,,,,,abc5a0664386505a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,06685f1b,markdown,fr,5c842ce060fa83b7,"**Lecture** — le théorème vaut quand `data.size ≤ maxOutputSize`, et la table — qui mesure le décodeur de l'énoncé, `ZlibDecode.decompressSingle` et `GzipDecode.decompressSingle`, le membre de gauche de l'égalité — montre la frontière exactement là. À 16 384 et 16 385, le décodage rend `ok (16384 octets)`. À 16 383 — un seul octet en dessous — il rend l'erreur `Inflate: output exceeds maximum size`, comme à 8 192 et à 0. Le plafond ne tronque pas : le décodeur refuse tout plutôt que de rendre une sortie partielle. C'est pourquoi l'hypothèse du théorème ne peut pas être retirée : sous le plafond exact, le membre de gauche de l'égalité vaut `.error`, et l'énoncé `.ok data` serait faux.",,,,,,,,5c842ce060fa83b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,5331735d,markdown,fr,7bfdc7eae83d791a,"## 8. Les contre-témoins : ce que le décodeur refuse
+
+Un décodeur fiable doit refuser ce qui est altéré : la RFC 1950 impose de contrôler `CMF`, `FLG` et `ADLER32`, et la RFC 1952 met un CRC-32 dans la queue. La cellule part des flux zlib et gzip de `horla-16k` au niveau 1, puis les abîme de vingt-et-une façons : troncature, bit retourné dans l'en-tête, dans la charge ou dans la queue, en-tête cohérent mais faux, plafond trop petit. Les contre-témoins interrogent le **décodeur de production** (`ZlibDecode.decompress`, `GzipDecode.decompress`), pas celui de l'énoncé : le théorème ne dit rien d'un flux altéré, et c'est le décodeur général que la bibliothèque livre.",,,,,,,,7bfdc7eae83d791a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,c5a61824,code,fr,c607b6d723de19a0,"#eval moteur #[""errors"", ""horla-16k"", ""1""]",,,,,,,,c607b6d723de19a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,186ca93b,markdown,fr,866d57da579470a0,"**Lecture** — vingt-et-une altérations, dix-neuf refus, et deux cas acceptés (`plafond = taille`). Quatre familles d'erreurs se dégagent :
+
+| Où est le défaut | Message rendu | Ce qui l'a détecté |
+|---|---|---|
+| l'en-tête | `Zlib: header check failed`, `unsupported compression method`, `invalid window size 8`, `preset dictionaries not supported` ; côté gzip, `invalid magic bytes` | le contrôle de `CMF`/`FLG`, l'octet `CM`, les identifiants `ID1`/`ID2` |
+| la longueur | `Zlib: input too short`, `Gzip: input too short for gzip header`, `Inflate: invalid Huffman code`, `truncated trailer` | un flux coupé n'offre plus des champs complets ni des codes valides |
+| la charge et la queue | `Adler32 mismatch: expected 1496149545, got 1496149544` ; `CRC32 mismatch` ; `Gzip: size mismatch` | la somme de contrôle ou l'`ISIZE` de la queue ne colle plus aux données décodées |
+| le plafond | `Inflate: output exceeds maximum size` | le garde de la section 7 |
+
+Trois lignes méritent un regard plus long. « `CM = 9`, contrôle d'en-tête valable » : le `FCHECK` a été recalculé pour que le nombre soit multiple de 31, et le décodeur refuse quand même — le contrôle des 31 ne protège que contre les accidents, pas contre un en-tête cohérent et faux. « `FDICT` armé » est refusé parce que la bibliothèque ne gère pas les dictionnaires prédéfinis. Et « un octet de charge retourné » ne provoque aucune erreur de Huffman : le flux décode vers d'autres octets, et c'est l'Adler-32 (le CRC-32 pour gzip) qui signale la corruption — la somme de contrôle n'est pas décorative.",,,,,,,,866d57da579470a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,18a1bbc0,markdown,fr,946fe6f49a0616a7,"## 9. Interopérabilité avec Python : mesurée, pas prouvée
+
+Le théorème d'aller-retour parle du décodeur Lean face à l'encodeur Lean. Rien n'y dit qu'un autre logiciel lira ces flux. La conformité au format se **mesure** : ici contre le module `zlib` de la bibliothèque standard de Python, dans les deux sens et sur deux échantillons (`horla-16k`, texte, et `alea-16k`, aléatoire), aux niveaux 1 et 6.
+
+1. Le programme compilé écrit les échantillons et les flux que `lean-zip` compresse.
+2. Un script Python lit ces flux avec `zlib.decompress` et `gzip.decompress`, les compare aux échantillons, et écrit à son tour les flux que `zlib.compress` et `gzip.compress` produisent.
+3. Le programme compilé relit les flux de Python et les décode.
+
+**1. Côté Lean : écrire.** Les fichiers sont écrits sous `.lake/interop`, à la racine du lac (dossier ignoré par git).",,,,,,,,946fe6f49a0616a7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,e1640fd5,code,fr,898cd3d44217f45b,"#eval moteur #[""interop-write"", "".lake/interop""]",,,,,,,,898cd3d44217f45b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,374d8756,markdown,fr,923207a232b13cf4,"**2. Côté Python : lire, comparer, écrire.** Le script est passé à `python3 -c` par le kernel ; il travaille dans `.lake/interop`, compare le décodage Python des flux Lean aux échantillons, et imprime une ligne par flux : taille Lean, taille Python, verdict. Il imprime ensuite le SHA-256 des 128 premiers Kio du corpus — les 16 premiers caractères hexadécimaux, la valeur que le carnet 03 imprime — et celui de la tranche de 16 Kio écrite par Lean, avec le verdict de leur identité.",,,,,,,,923207a232b13cf4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,1094777d,code,fr,c75efe476f027c57,"#eval show IO Unit from do
+  let py : String := ""import gzip, hashlib, pathlib, sys, zlib\nd = pathlib.Path(sys.argv[1])\ncodecs = {'zlib': (zlib.compress, zlib.decompress), 'gzip': (gzip.compress, gzip.decompress)}\nprint('echantillon  format niv  Lean    Python  Python lit le flux Lean')\nfor name in ('horla-16k', 'alea-16k'):\n    raw = (d / (name + '.bin')).read_bytes()\n    for level in (1, 6):\n        for fmt, (comp, decomp) in codecs.items():\n            lean = (d / ('lean-' + name + '.' + fmt + '-L' + str(level))).read_bytes()\n            pyb = comp(raw, level)\n            (d / ('py-' + name + '.' + fmt + '-L' + str(level))).write_bytes(pyb)\n            verdict = 'identique' if decomp(lean) == raw else 'DIFFERENT'\n            print(f'{name:13}{fmt:7}{level:<5}{len(lean):<8}{len(pyb):<8}{verdict}')\nrel = 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt'\np = pathlib.Path.cwd()\nwhile not (p / rel).exists() and p != p.parent:\n    p = p.parent\nextrait = (p / rel).read_bytes().replace(b'\\r\\n', b'\\n')[:131072]\nsha = hashlib.sha256(extrait).hexdigest()[:16]\nref = '248fb4ec30c05351'\ntranche = (d / 'horla-16k.bin').read_bytes()\nsha_t = hashlib.sha256(tranche).hexdigest()[:16]\nprint()\nprint('extrait 128 Kio : SHA-256 ' + sha + ' -- carnet 03 : ' + ref + ' -- ' + ('identique' if sha == ref else 'DIFFERENT'))\nprint('tranche 16 Kio compressee par Lean : SHA-256 ' + sha_t + ' -- egale extrait[:16384] : ' + ('oui' if tranche == extrait[:16384] else 'NON'))\n""
+  let r ← IO.Process.output { cmd := ""python3"", args := #[""-c"", py, "".lake/interop""] }
+  IO.print r.stdout
+  if r.exitCode != 0 then IO.println s!""python3, code {r.exitCode} : {r.stderr}""",,,,,,,,c75efe476f027c57,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,4de8a00b,markdown,fr,4b10f2e13ec79515,**3. Côté Lean : relire.** Le programme compilé décode les huit flux écrits par Python (`py-*`) et les compare aux échantillons d'origine.,,,,,,,,4b10f2e13ec79515,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,08b6dcd7,code,fr,f78e81628d869f5c,"#eval show IO Unit from do
+  let r ← IO.Process.output
+    { cmd := ""./.lake/build/bin/deflate_cli"", args := #[""interop-verify"", "".lake/interop""] }
+  IO.print r.stdout
+  if r.exitCode != 0 then IO.println s!""interop-verify, code {r.exitCode} : {r.stderr}""",,,,,,,,f78e81628d869f5c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,f54c8f00,markdown,fr,4bd8f536ab6ea131,"**Lecture** — les deux tableaux disent la même chose en sens inverse. *Python lit le flux Lean* : huit fois `identique`, sur du texte comme sur de l'aléatoire. *Lean lit le flux Python* : huit fois `oui`, les 16 384 octets d'origine revenus à chaque ligne. Les deux implémentations sont interopérables sur ce banc.
+
+La colonne des tailles ajoute une information que le théorème ne contenait pas : **deux codeurs conformes ne produisent pas le même flux**. Sur `horla-16k`, `lean-zip` rend 8 138 octets en zlib au niveau 1, Python 8 047 ; au niveau 6, 7 393 contre 7 369. Sur les données aléatoires, les tailles sont identiques (`16 395`, `16 407`) : les deux encodeurs renoncent à comprimer. L'écart sur le texte n'est pas une erreur : la RFC définit le format des blocs et le décodage, pas la stratégie du compresseur (section 3.3 de la RFC 1951, citée en section 5).
+
+**Même corpus.** Les deux dernières lignes font le lien avec le carnet 03. Le SHA-256 de l'extrait de 128 Kio vaut `248fb4ec30c05351` (préfixe de 16 caractères hexadécimaux), la valeur que le carnet 03 imprime : le banc comprime le texte du pli 03, pas un autre. La tranche de 16 Kio que `lean-zip` a comprimée a pour SHA-256 `6ad476a15b03231e`, et le script répond `oui` à `egale extrait[:16384]` : c'est le préfixe déterministe de l'extrait. Ces empreintes et les CRC-32 de la section 4 identifient les données ; ce sont des mesures, pas des théorèmes sur le codec.
+
+**Prouvé / mesuré.** Ce que ce carnet a établi par preuve : l'aller-retour des fonctions de `lean-zip`, sous son hypothèse de plafond, et les théorèmes de cadrage. Ce qu'il a mesuré : des tailles, des en-têtes, des refus, et huit lectures de flux dans chaque sens. Huit réussites ne font pas une conformité ; elles rendent un défaut de format très peu probable sur ce banc.",,,,,,,,4bd8f536ab6ea131,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,ff69abbf,markdown,fr,447876d3e97e0554,"## 10. Limites
+
+- **Tampon entier.** Les théorèmes et les fonctions utilisés prennent un `ByteArray` complet : pas de flux par morceaux, pas d'API de streaming dans ce carnet.
+- **Pas de dictionnaire prédéfini.** `FDICT` armé est refusé (section 8).
+- **Pas de LZMA.** `lean-zip` couvre DEFLATE, zlib et gzip ; le pli 03b (LZMA et LZMA2) reste hors de portée.
+- **Aucune mesure de vitesse.** Le programme compilé n'imprime aucune durée : un temps dépend de la machine qui l'exécute, et les sorties de ce carnet sont reproductibles d'une exécution à l'autre. Rien ici ne dit lequel de `lean-zip` ou de `zlib` est le plus rapide.
+- **Le C n'est pas prouvé.** Les preuves portent sur les corps Lean de référence des primitives `@[extern]` ; leur version C est réputée équivalente, contrôlée par les balayages de conformance de la bibliothèque (section 3).",,,,,,,,447876d3e97e0554,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,3b6568c9,markdown,fr,92bea1eaf3c1055e,"## À retenir
+
+| Ce que le carnet montre | Où | Statut |
+|---|---|---|
+| Aller-retour universel zlib, gzip, flux brut — `Except.ok data` sous l'hypothèse `data.size ≤ maxOutputSize` | section 1 | **prouvé** (noyau de Lean) |
+| Instances vérifiées par le noyau : `allerRetourZlibLean`, `allerRetourGzipLean`, `allerRetourBrutLean` | section 2 | **prouvé** |
+| Base de confiance : 3 axiomes de base + 97 (zlib, gzip) ou 96 (brut) certificats `bv_decide` ; aucun `sorryAx` | section 3 | **prouvé** (l'axiome natif est la part admise) |
+| Cadrage zlib/gzip : tailles, `CMF`/`FLG`, `FLEVEL`/`FCHECK`, Adler-32, CRC-32, ISIZE | sections 5–6 | prouvé pour les en-têtes (`compress_cmf`, `compress_header_check`, `compress_header_bytes`, `compress_size`), **mesuré** octet par octet |
+| 37 marques `@[extern]`, leurs fichiers C, 4 cibles `extern_lib` | section 3 | hors preuve : confiance C, contrôlée par conformance |
+| Aller-retour mesuré sur 7 échantillons × 2 niveaux × 3 cadrages, par le décodeur de l'énoncé et par le décodeur de production | section 4 | mesuré |
+| 21 altérations, 19 refus, 2 acceptations au plafond exact | sections 7–8 | mesuré |
+| Interop Python : 16 lectures (8 chaque sens) identiques ; les tailles, elles, diffèrent sur le texte | section 9 | mesuré |
+
+**La frontière, en une phrase** : le noyau garantit que `lean-zip` relit ce que `lean-zip` a écrit ; tout ce qui touche au format partagé — conformité aux RFC, interopérabilité, taille, refus — est mesuré ici sur un banc, pas prouvé.",,,,,,,,92bea1eaf3c1055e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,d9bc1a77,markdown,fr,b5d4e8a955349ecc,"## Vérifiez votre compréhension
+
+1. Que suppose exactement le théorème `zlib_decompressSingle_compress` ? Que conclut-il ?
+
+<details><summary>Réponse</summary>
+
+Il suppose `hsize : data.size ≤ maxOutputSize` — la taille de la **sortie** décompressée, pas celle du flux compressé — et conclut `ZlibDecode.decompressSingle (ZlibEncode.compress data level) maxOutputSize = Except.ok data`, pour tout `data`, tout `level` et tout `maxOutputSize`. Au plafond `data.size - 1`, le décodeur rend `Inflate: output exceeds maximum size` (section 7), donc sans `hsize` l'énoncé serait faux.
+
+</details>
+
+2. Que signifie la présence de 97 axiomes `…_native.bv_decide.ax_…` dans `#print axioms` ? Faut-il s'en inquiéter ?
+
+<details><summary>Réponse</summary>
+
+Chacun dit qu'une formule booléenne `verifyBVExpr <expression> <certificat>` a été évaluée à `true` par du code compilé (`Lean.Meta.nativeEqTrue`), et l'axiome est ajouté à ce titre. Ce n'est pas une hypothèse sur DEFLATE : la confiance porte sur l'exécution native du vérificateur. Aucun `sorryAx` n'apparaît dans la liste, et le théorème de cadrage `ZlibEncode.compress_size` n'en compte que deux (section 3).
+
+</details>
+
+3. Pourquoi la taille d'un flux zlib de niveau 0 vaut-elle 16 395 octets pour `horla-16k` ?
+
+<details><summary>Réponse</summary>
+
+Le niveau 0 émet des blocs stockés : 16 384 octets de données + 5 octets de cadrage (`LEN`, `NLEN` et 3 bits d'en-tête de bloc) + 6 octets zlib (2 d'en-tête, 4 d'Adler-32) = 16 395. Le flux brut correspondant pèse 16 389 octets, et le flux gzip 16 407 (10 + 8 = 18 octets de plus que le brut, soit 16 384 + 5 + 18) (sections 4–6).
+
+</details>
+
+4. Le flux gzip de niveau 6 commence par `1F 8B 08 00 00 00 00 00 02 FF`. Que dit `XFL = 2`, et où retrouve-t-on `0x4D94AEA7` ?
+
+<details><summary>Réponse</summary>
+
+`XFL = 2` signale un compresseur à compression maximale (RFC 1952) ; au niveau 1 il vaut `4` (le plus rapide). `0x4D94AEA7` est le CRC-32 des données de `horla-16k` (colonne `crc32` du banc, section 4), écrit dans la queue gzip en petit boutiste (`A7 AE 94 4D`), suivi d'`ISIZE = 0x00004000` = 16 384 (section 6).
+
+</details>",,,,,,,,b5d4e8a955349ecc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,24106a04,markdown,fr,f1377bc8b7e385f9,"## Pour aller plus loin
+
+- **Les spécifications** (références publiques sur rfc-editor.org) :
+  - L. P. Deutsch, J.-L. Gailly, *ZLIB Compressed Data Format Specification version 3.3*, RFC 1950, mai 1996 — https://www.rfc-editor.org/rfc/rfc1950 : l'en-tête zlib et l'Adler-32 (section 6) ;
+  - L. P. Deutsch, *DEFLATE Compressed Data Format Specification version 1.3*, RFC 1951, mai 1996 — https://www.rfc-editor.org/rfc/rfc1951 : les blocs stockés, `LEN`/`NLEN`, les blocs Huffman (sections 5 et 10) ;
+  - L. P. Deutsch, *GZIP file format specification version 4.3*, RFC 1952, mai 1996 — https://www.rfc-editor.org/rfc/rfc1952 : en-tête gzip, `XFL`, CRC-32, ISIZE (section 6).
+- **Le codec lui-même** : `kim-em/lean-zip` (https://github.com/kim-em/lean-zip, Apache-2.0), épinglé à la révision `7fed821e5befcde90be9d9e7f83cd44bf3ef12b3` dans le [lakefile](Compression_deflate_lean/lakefile.lean) ; son README documente les niveaux, les plafonds et les balayages de conformance.
+- **Carnets voisins** : [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) (le même corpus, en Python pur) ; [Compression-03b — LZMA et LZMA2](Compression-03b-LZMA-LZMA2-Python.ipynb) ; [Compression-01b — Kraft-McMillan](Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb) (l'autre compagnon Lean de la série).
+- **Le moteur compilé** : [DeflateCLI.lean](Compression_deflate_lean/DeflateCLI.lean) — les commandes `corpus`, `roundtrip`, `sizes`, `stocke`, `header`, `bound`, `errors`, `checksums`, `interop-write`, `interop-verify`, et leur mise en forme.
+
+**Navigation** : [Index de la série](README.md) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-03b — LZMA et LZMA2](Compression-03b-LZMA-LZMA2-Python.ipynb) | [Le lac dédié](Compression_deflate_lean/)",,,,,,,,f1377bc8b7e385f9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,8829dea1,markdown,fr,b13e3f0473a6224d,"### Exercice 4 — La distance de compression
+
+Deux textes se comparent sans aucune connaissance linguistique, par la seule
+co-compression. Pour un fragment $b$ de $B$ et une référence $A$, notez $L(X)$ la
+taille compressée de $X$ (ici `zlib`) : le coût du fragment sous le code de $A$ est
+$\Delta_{Ab} = L(A+b) - L(A)$. L'article de Benedetto, Caglioti et Loreto
+(*Language Trees and Zipping*, 2002) retranche le coût du fragment sous son propre
+code pour estimer l'entropie relative — équation 1 :
+$S_{AB} = (\Delta_{Ab} - \Delta_{Bb})/|b|$.
+
+Écrivez `distance_relative(a, b, taille_fragment)` qui renvoie cette quantité en
+octets par caractère, puis classez `INCONNU` en choisissant la référence qui donne
+le $S$ le plus faible : c'est la reconnaissance de langue de l'article, correcte
+dès une vingtaine de caractères.
+
+**Témoin négatif obligatoire.** Deux textes de la *même* langue doivent donner une
+distance plus faible que deux textes de langues différentes ; sinon l'exercice
+mesure le hasard, pas la langue.
+
+**Deux limites à garder à l'esprit.** `zlib` n'atteint pas la limite de Shannon : la
+valeur obtenue est une *estimation empirique*, pas la cross-entropy elle-même. Et
+$S_{AB}$ telle quelle ne satisfait pas l'inégalité triangulaire ; l'article
+symétrise et normalise autrement (équation 2),
+$S_{AB} = (\Delta_{Ab} - \Delta_{Bb})/\Delta_{Bb} + (\Delta_{Ba} - \Delta_{Aa})/\Delta_{Aa}$,
+pour en faire une distance propre à un arbre de parenté.
+
+Les deux textes français sont des tranches du *Horla* de Maupassant (le corpus du
+carnet) ; anglais et allemand viennent de la Déclaration universelle des droits de
+l'homme — le document sur lequel l'article de 2002 bâtit son arbre.",,,,,,,,b13e3f0473a6224d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb,a8116330,code,fr,265ddb23c1817664,"# Cinq textes : deux tranches du Horla (FR, le corpus du carnet), deux articles de
+# la DUDH (EN, DE), et un texte inconnu (EN) a classer parmi les references.
+FR_A = (""Quelle journée admirable! J'ai passé toute la matinée étendu sur l'herbe, ""
+        ""devant ma maison, sous l'énorme platane qui la couvre, l'abrite et l'ombrage ""
+        ""tout entière. J'aime ce pays, et j'aime y vivre parce que j'y ai mes racines, ""
+        ""ces profondes et délicates racines, qui attachent un homme à la terre où sont ""
+        ""nés et morts ses aïeux, qui l'attachent à ce qu'on pense et à ce qu'on mange, ""
+        ""aux usages comme aux nourritures, aux locutions locales, aux intonations des ""
+        ""paysans, aux odeurs du sol, des villag"")
+FR_B = (""un mont étrange, au milieu des sables. Le soleil venait de disparaître, et ""
+        ""sur l'horizon encore flamboyant se dessinait le profil de ce fantastique ""
+        ""rocher qui porte sur son sommet un fantastique monument. Dès l'aurore, ""
+        ""j'allai vers lui. La mer était basse, comme la veille au soir, et je ""
+        ""regardais se dresser devant moi, à mesure que j'approchais d'elle, la ""
+        ""surprenante abbaye. Après plusieurs heures de marche, j'atteignis l'énorme ""
+        ""bloc de pierres qui porte la petite cité dominée par la grande égl"")
+EN_A = (""All human beings are born free and equal in dignity and rights. They are ""
+        ""endowed with reason and conscience and should act towards one another in a ""
+        ""spirit of brotherhood."")
+DE_A = (""Alle Menschen sind frei und gleich an Würde und Rechten geboren. Sie sind ""
+        ""mit Vernunft und Gewissen begabt und sollen einander im Geiste der ""
+        ""Brüderlichkeit begegnen."")
+INCONNU = (""Everyone is entitled to all the rights and freedoms set forth in this ""
+           ""Declaration, without distinction of any kind, such as race, colour, sex, ""
+           ""language, religion, political or other opinion, national or social origin."")
+
+
+def distance_relative(a, b, taille_fragment=200):
+    """"""Estimation de l'entropie relative S_AB entre deux textes (équation 1).
+
+    `frag` est un début de `b` ; on renvoie le coût de ce fragment sous le code
+    de `a` moins son coût sous son propre code, en octets par caractère.
+    """"""
+    # TODO etudiant : L(x) = len(zlib.compress(x.encode(""utf-8"")))
+    #                 delta_ab = L(a + frag) - L(a) ; delta_bb = L(b + frag) - L(b)
+    # Indice : frag = b[:taille_fragment] ; renvoyer (delta_ab - delta_bb) / len(frag)
+    return None
+
+
+essai = distance_relative(FR_A, FR_B)
+if essai is not None:
+    d_fr_fr = essai
+    d_fr_en = distance_relative(FR_A, EN_A)
+    d_fr_de = distance_relative(FR_A, DE_A)
+    assert d_fr_fr < d_fr_en and d_fr_fr < d_fr_de, (
+        ""témoin négatif échoué : ""
+        f""FR-FR={d_fr_fr:.3f} contre FR-EN={d_fr_en:.3f} / FR-DE={d_fr_de:.3f}"")
+    references = {""FR_A"": FR_A, ""FR_B"": FR_B, ""EN_A"": EN_A, ""DE_A"": DE_A}
+    distances = {nom: distance_relative(ref, INCONNU)
+                 for nom, ref in references.items()}
+    classement = min(distances, key=distances.get)
+    assert classement == ""EN_A"", f""texte inconnu non reclassé : {distances}""
+    print(""Exercice 4 : OK — témoin négatif tenu et INCONNU classé"", classement)
+    print(""  distances :"", {nom: f""{v:.3f}"" for nom, v in distances.items()})
+else:
+    print(""Exercice à compléter"")",,,,,,,,265ddb23c1817664,,,,,,,,,,,,,,,

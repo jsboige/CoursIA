@@ -1,0 +1,18 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: da60bc02b661a8108d38df1b2bbf02fd69137ab8
+csharp_sha: dd89101021cf6380fd4f06af7e8ba298c7fb8d95
+content_python_sha: 6e48e036d10fb67232b66d9308e4b0c9631ad994cf38130579e60d2044e3b28e
+content_csharp_sha: ef5b887600cdfff0d8a8e4aa2c5f0d1c1f4e72e384f9844e2cdd4b18bb5e7cf8
+rust_sha: f25063ff0b94d5aa87c3f6a230bc470f9a2e091d
+content_rust_sha: c1c5d34db0ff82b568bed2ec0cfacd4303b210558addb27037279af2089b031d
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Search-02d-RRT-Recherche-Continue-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,26) ; comparée exactement au
+  jumeau du commit parent (blob fe84bc95d8d9, contenu identique au content_python_sha
+  attesté ec2096f23a74 — hors métadonnées de premier niveau, à canonicalisation près
+  ; blob attesté c97b8c79f192 non relu) / contenu ec2096f23a74 (attestation scripts/notebook_tools/twin_pairs.d/search-02d-rrt/0009-2026-12-04-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -216,17 +216,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Tokenisation BPE</p><p class="nb-what">Construire un Byte-Pair Encoding et le comparer au découpage par mots ou par caractères. Le token est l’unité de compte de tout le cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Tokenisation BPE</p><p class="nb-what">Construire un Byte-Pair Encoding et le comparer au découpage par mots ou par caractères. Le token est l’unité de compte de tout le cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">WordPiece et Unigram</p><p class="nb-what">Les deux autres familles de sous-mots : même texte, découpages différents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04b-Tokenisateurs-Compares.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04b-Tokenisateurs-Compares-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">WordPiece et Unigram</p><p class="nb-what">Les deux autres familles de sous-mots : même texte, découpages différents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Embeddings word2vec</p><p class="nb-what">Compter les co-occurrences, puis entraîner un skip-gram en NumPy : les mots de contextes proches deviennent voisins.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb" target="_blank" rel="noopener">03-Embeddings-From-Scratch</a></p></div>
+<div class="nb-card"><p class="nb-step">Embeddings word2vec</p><p class="nb-what">Compter les co-occurrences, puis entraîner un skip-gram en NumPy : les mots de contextes proches deviennent voisins.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb" target="_blank" rel="noopener">RAG-03-Embeddings-From-Scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Voir l’espace</p><p class="nb-what">Réduire la dimension pour regarder la géométrie, puis comparer plusieurs modèles d’embeddings.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/03b-Espace-Embeddings-Visualisation.ipynb" target="_blank" rel="noopener">03b-Espace-Embeddings-Visualisation</a></p></div>
+<div class="nb-card"><p class="nb-step">Voir l’espace</p><p class="nb-what">Réduire la dimension pour regarder la géométrie, puis comparer plusieurs modèles d’embeddings.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03b-Espace-Embeddings-Visualisation-Python.ipynb" target="_blank" rel="noopener">RAG-03b-Espace-Embeddings-Visualisation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Index approché (HNSW)</p><p class="nb-what">Persister les vecteurs et mesurer le compromis : répondre plus vite, au risque de manquer un voisin exact.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Index approché (HNSW)</p><p class="nb-what">Persister les vecteurs et mesurer le compromis : répondre plus vite, au risque de manquer un voisin exact.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Serveur vectoriel</p><p class="nb-what">Provisionner un serveur Qdrant et comparer trois moteurs sur le même corpus : rappel@10 et latence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05b-Stockage-Vectoriel-Serveur.ipynb" target="_blank" rel="noopener">05b-Stockage-Vectoriel-Serveur</a></p></div>
+<div class="nb-card"><p class="nb-step">Serveur vectoriel</p><p class="nb-what">Provisionner un serveur Qdrant et comparer trois moteurs sur le même corpus : rappel@10 et latence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb" target="_blank" rel="noopener">RAG-05b-Stockage-Vectoriel-Serveur-Python</a></p></div>
 
 </div>
 
@@ -955,7 +955,7 @@ flowchart LR
 
 </div>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb">08-KernelMemory-Hybrid-Search.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb">RAG-08-KernelMemory-Hybrid-Search-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -975,7 +975,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Reformuler la question dans une autre langue, puis exclure une source avec un filtre. Lire les trois premiers passages avant de regarder une réponse générée. À quelle étape la preuve disparaît-elle ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb" target="_blank" rel="noopener">01-Hands-On-Grounding.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb" target="_blank" rel="noopener">RAG-01-Hands-On-Grounding-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -987,17 +987,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Mesurer, puis HyDE et reranking</p><p class="nb-what">Calculer Recall@k et nDCG@k à la main, fixer une référence, puis chercher avec une réponse hypothétique et reclasser.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb" target="_blank" rel="noopener">02-Retrieval-Avance</a></p></div>
+<div class="nb-card"><p class="nb-step">Mesurer, puis HyDE et reranking</p><p class="nb-what">Calculer Recall@k et nDCG@k à la main, fixer une référence, puis chercher avec une réponse hypothétique et reclasser.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb" target="_blank" rel="noopener">RAG-02-Retrieval-Avance-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Kernel Memory</p><p class="nb-what">Une couche d’abstraction : ingestion, recherche et citations sans écrire soi-même les appels à la base vectorielle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/06-KernelMemory-InProcess.ipynb" target="_blank" rel="noopener">06-KernelMemory-InProcess</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb" target="_blank" rel="noopener">07-KernelMemory-Python-Quickstart</a></p></div>
+<div class="nb-card"><p class="nb-step">Kernel Memory</p><p class="nb-what">Une couche d’abstraction : ingestion, recherche et citations sans écrire soi-même les appels à la base vectorielle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-06-KernelMemory-InProcess-CSharp.ipynb" target="_blank" rel="noopener">RAG-06-KernelMemory-InProcess-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb" target="_blank" rel="noopener">RAG-07-KernelMemory-Quickstart-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Au-delà du texte</p><p class="nb-what">Ce que le service ne sait pas indexer, et le pont par un modèle de vision.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb" target="_blank" rel="noopener">09-KernelMemory-Multimodal</a></p></div>
+<div class="nb-card"><p class="nb-step">Au-delà du texte</p><p class="nb-what">Ce que le service ne sait pas indexer, et le pont par un modèle de vision.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb" target="_blank" rel="noopener">RAG-09-KernelMemory-Multimodal-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Retrouver une page par son image</p><p class="nb-what">Un embedding commun au texte et à l’image : chercher dans des pages sans OCR.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/10-RAG-Visuel-Embedding-Conjoint.ipynb" target="_blank" rel="noopener">10-RAG-Visuel-Embedding-Conjoint</a></p></div>
+<div class="nb-card"><p class="nb-step">Retrouver une page par son image</p><p class="nb-what">Un embedding commun au texte et à l’image : chercher dans des pages sans OCR.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-10-RAG-Visuel-Embedding-Conjoint-Python.ipynb" target="_blank" rel="noopener">RAG-10-RAG-Visuel-Embedding-Conjoint-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Les représentations convergent-elles ?</p><p class="nb-what">Mesurer l’alignement entre modèles de modalités différentes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/11-Alignement-Representationnel-Cross-Modal.ipynb" target="_blank" rel="noopener">11-Alignement-Representationnel-Cross-Modal</a></p></div>
+<div class="nb-card"><p class="nb-step">Les représentations convergent-elles ?</p><p class="nb-what">Mesurer l’alignement entre modèles de modalités différentes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb" target="_blank" rel="noopener">RAG-11-Alignement-Representationnel-Cross-Modal-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Rédiger un rapport cité</p><p class="nb-what">Le pipeline STORM, étape par étape, jusqu’au rapport avec citations.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/12-Redaction-Rapport-STORM.ipynb" target="_blank" rel="noopener">12-Redaction-Rapport-STORM</a></p></div>
+<div class="nb-card"><p class="nb-step">Rédiger un rapport cité</p><p class="nb-what">Le pipeline STORM, étape par étape, jusqu’au rapport avec citations.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb" target="_blank" rel="noopener">RAG-12-Redaction-Rapport-STORM-Python</a></p></div>
 
 </div>
 
@@ -1148,9 +1148,9 @@ class: nb-map nb-k104
 
 <div class="nb-card"><p class="nb-step">Prédire n’est pas savoir</p><p class="nb-what">Une réponse stable à basse température reste une prédiction de tokens.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb" target="_blank" rel="noopener">01_OpenAI_Intro</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Chercher peut échouer</p><p class="nb-what">Si le bon passage n’est pas retrouvé, aucun prompt ne le rattrape.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb" target="_blank" rel="noopener">01-Hands-On-Grounding</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb" target="_blank" rel="noopener">02-Retrieval-Avance</a></p></div>
+<div class="nb-card"><p class="nb-step">Chercher peut échouer</p><p class="nb-what">Si le bon passage n’est pas retrouvé, aucun prompt ne le rattrape.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb" target="_blank" rel="noopener">RAG-01-Hands-On-Grounding-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb" target="_blank" rel="noopener">RAG-02-Retrieval-Avance-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Citer n’est pas prouver</p><p class="nb-what">Une citation présente dans le texte peut ne pas justifier la réponse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/05_RAG_Modern.ipynb" target="_blank" rel="noopener">05_RAG_Modern</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/12-Redaction-Rapport-STORM.ipynb" target="_blank" rel="noopener">12-Redaction-Rapport-STORM</a></p></div>
+<div class="nb-card"><p class="nb-step">Citer n’est pas prouver</p><p class="nb-what">Une citation présente dans le texte peut ne pas justifier la réponse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/05_RAG_Modern.ipynb" target="_blank" rel="noopener">05_RAG_Modern</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb" target="_blank" rel="noopener">RAG-12-Redaction-Rapport-STORM-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Valide n’est pas vrai</p><p class="nb-what">Un schéma garantit la forme d’une sortie, jamais son contenu.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03_Structured_Outputs.ipynb" target="_blank" rel="noopener">03_Structured_Outputs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03c_Constrained_Decoding_Python.ipynb" target="_blank" rel="noopener">03c_Constrained_Decoding_Python</a></p></div>
 
@@ -1991,7 +1991,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Écouter un extrait et noter les mots attendus. Après filtrage, combien de mots faux ont disparu ? Combien de mots justes ont aussi été supprimés ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb" target="_blank" rel="noopener">Audio-01-4-Whisper-Local-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb" target="_blank" rel="noopener">Audio-01-4-STT-Local-GPU-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k104
@@ -2003,13 +2003,13 @@ class: nb-map nb-k104
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Du texte à la voix avec un service distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb" target="_blank" rel="noopener">Audio-01-1-OpenAI-TTS-Intro-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Du texte à la voix avec un service distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb" target="_blank" rel="noopener">Audio-01-1-TTS-Par-API-Intro-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Le signal audio</p><p class="nb-what">Les opérations de base sur un son.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb" target="_blank" rel="noopener">Audio-01-3-Basic-Audio-Operations-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">En local, léger</p><p class="nb-what">Kokoro : un petit modèle de synthèse sur sa machine, puis en flux avec pipecat.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb" target="_blank" rel="noopener">Audio-01-5-TTS-Local-ONNX-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb" target="_blank" rel="noopener">Audio-03-4-TTS-Streaming-Local-Pipecat-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Cloner une voix</p><p class="nb-what">XTTS v2 : imiter une voix sans réentraînement (zero-shot).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb" target="_blank" rel="noopener">Audio-02-02-XTTS-Voice-Cloning-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Cloner une voix</p><p class="nb-what">XTTS v2 : imiter une voix sans réentraînement (zero-shot).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb" target="_blank" rel="noopener">Audio-02-02-Clonage-Vocal-Zero-Shot-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Voix expressive</p><p class="nb-what">Des modèles expressifs récents ; une passerelle unique devant plusieurs moteurs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb" target="_blank" rel="noopener">Audio-02-08-Expressive-TTS-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb" target="_blank" rel="noopener">Audio-02-05-Multi-Model-TTS-Gateway-Python</a></p></div>
 
@@ -2117,7 +2117,7 @@ class: nb-map nb-k110
 
 </v-clicks>
 
-<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb">Audio-01-2-OpenAI-Whisper-STT-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb">Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/p5_tts.py">p5_tts.py</a>.</p>
+<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb">Audio-01-2-STT-Par-API-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb">Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/p5_tts.py">p5_tts.py</a>.</p>
 
 ---
 class: nb-map nb-k92
@@ -2129,7 +2129,7 @@ class: nb-map nb-k92
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Musique depuis un texte</p><p class="nb-what">MusicGen : décrire une ambiance, obtenir de la musique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb" target="_blank" rel="noopener">Audio-02-03-MusicGen-Generation-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Musique depuis un texte</p><p class="nb-what">MusicGen : décrire une ambiance, obtenir de la musique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb" target="_blank" rel="noopener">Audio-02-03-Generation-Musicale-Autoregressive-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Chansons avec paroles</p><p class="nb-what">YuE2 et Ace-Step : des chansons complètes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb" target="_blank" rel="noopener">Audio-02-07-Generation-Chanson-Complete-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb" target="_blank" rel="noopener">Audio-02-09-Text-to-Song-Multilingue-Python</a></p></div>
 
@@ -2155,7 +2155,7 @@ class: nb-map nb-k102
 
 <div class="nb-grid nb-cols-2">
 
-<div class="nb-card"><p class="nb-step">Séparer les sources</p><p class="nb-what">Demucs : isoler les pistes d’un morceau, puis mesurer la qualité sur un corpus de référence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb" target="_blank" rel="noopener">Audio-02-04-Demucs-Source-Separation-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb" target="_blank" rel="noopener">Audio-04-20-Separation-Avancee-Qualite-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Séparer les sources</p><p class="nb-what">Demucs : isoler les pistes d’un morceau, puis mesurer la qualité sur un corpus de référence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb" target="_blank" rel="noopener">Audio-02-04-Separation-Sources-Audio-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb" target="_blank" rel="noopener">Audio-04-20-Separation-Avancee-Qualite-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Analyse classique</p><p class="nb-what">Battue, tempo, tonalité, accords : l’analyse musicale par les méthodes classiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb" target="_blank" rel="noopener">Audio-04-17-MIR-Classique-Python</a></p></div>
 
@@ -2205,7 +2205,7 @@ class: nb-map nb-k110
 
 <div class="nb-card"><p class="nb-step">Vocodeur</p><p class="nb-what">Un mini HiFi-GAN : revenir de la représentation au signal qu’on entend.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/05-Diffusion-from-scratch/Audio-05-2-Vocoder-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Audio-05-2-Vocoder-From-Scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Le geste industriel</p><p class="nb-what">AudioLDM et un vocodeur pré-entraîné, en quelques lignes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb" target="_blank" rel="noopener">Audio-06-1-AudioLDM-SOTA-Comparison-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb" target="_blank" rel="noopener">Audio-06-2-HiFiGAN-SOTA-Comparison-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Le geste industriel</p><p class="nb-what">AudioLDM et un vocodeur pré-entraîné, en quelques lignes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb" target="_blank" rel="noopener">Audio-06-1-Diffusion-Audio-SOTA-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb" target="_blank" rel="noopener">Audio-06-2-Vocodeur-SOTA-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Comparer les deux</p><p class="nb-what">Fait main contre état de l’art : ce que l’un apprend, ce que l’autre produit.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb" target="_blank" rel="noopener">Audio-06-3-Diffusion-Comparison-A-vs-B-Python</a></p></div>
 

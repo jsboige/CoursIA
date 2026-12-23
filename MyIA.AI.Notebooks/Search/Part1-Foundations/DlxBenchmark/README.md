@@ -16,14 +16,16 @@ s'exécute pas sur .NET 10, donc on ne peut pas la charger. »* Cette affirmatio
 | Application console `net48` | DlxLib 1.3.0 | **3 solutions**, sans avertissement (le SDK .NET moderne compile `net48` grâce à `Microsoft.NETFramework.ReferenceAssemblies`) |
 | Kernel .NET Interactive du carnet [Sudoku-02-DancingLinks-CSharp](../../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb) | `#r "nuget: DlxLib"` | DlxLib **1.3.0.0** s'exécute sous **.NET 10.0.8** (sorties commises de la section 6.3) |
 
-Les trois coverings exacts de la matrice de référence de Knuth sont `{0, 3, 4}`,
-`{1, 2}` et `{2, 4, 5}` — les trois que la bibliothèque documente.
+La matrice utilisée est celle de `dlxRef` dans Search-08, avec les lignes
+`1000`, `0110`, `1001`, `0011`, `0100`, `0010` dans cet ordre. Ses trois
+couvertures exactes sont `{0, 3, 4}`, `{1, 2}` et `{2, 4, 5}` ; le test
+`test_reference_matrix.py` les vérifie par énumération indépendante.
 
 ## Ce que contient le dossier
 
 | Fichier | Rôle |
 |---|---|
-| `DlxBenchmark.csproj` | Banc `net48` qui référence DlxLib 1.3.0 |
+| `DlxBenchmark.csproj` | Projet du banc, qui référence DlxLib 1.3.0 : `net48` sous Windows, `net10.0` sous Linux et macOS |
 | `Program.cs` | Le banc : lit des instances sur l'entrée standard, rend le coût d'encodage **séparé** du coût de résolution |
 | `run_comparison.py` | Pilote : compile le banc, construit les instances, fait tourner les trois moteurs, compare et écrit les résultats |
 | `results/dlx_comparison.json` | Mesures brutes (machines, versions, temps, verdicts de concordance) |
@@ -31,9 +33,9 @@ Les trois coverings exacts de la matrice de référence de Knuth sont `{0, 3, 4}
 
 ## Les trois moteurs
 
-1. **DlxLib** (`net48`, processus séparé) : bibliothèque tierce, Algorithm X de Knuth avec
-   structure toroidale, sélection de la colonne de taille minimale, énumération paresseuse
-   de **toutes** les solutions.
+1. **DlxLib** (processus .NET séparé, `net48` ou `net10.0` selon le système) :
+   bibliothèque tierce, Algorithm X de Knuth avec structure toroidale, sélection de la
+   colonne de taille minimale, énumération paresseuse de **toutes** les solutions.
 2. **Moteur Python du dépôt** (`dlx_certificates.DancingLinks`) : même algorithme écrit à la
    main, dans le module qui sert les carnets Sudoku.
 3. **Témoins indépendants** : l'énumération par force brute du dépôt pour le 4 × 4
@@ -111,6 +113,14 @@ python run_comparison.py            # 5 répétitions mesurées, 2 échauffement
 python run_comparison.py --repeats 3 --warmup 1
 ```
 
-Le pilote compile le banc (`dotnet build`, SDK .NET requis), écrit
+Le pilote compile le banc (`dotnet build`), le lance, écrit
 `results/dlx_comparison.json` et `results/dlx_comparison.md`, et sort en code 1 si deux
 moteurs divergent sur une instance.
+
+| Système | Cible | Prérequis | Lancement du banc |
+|---|---|---|---|
+| Windows | `net48` | SDK .NET et .NET Framework 4.8 | `build/DlxBenchmark.exe` |
+| Linux, macOS | `net10.0` | SDK .NET 10 (Mono n'est pas nécessaire) | `dotnet build/DlxBenchmark.dll` |
+
+Les fichiers de `results/` versionnés ont été mesurés sous Windows (`net48`). Une
+exécution locale les remplace : ne les committez que pour publier de nouvelles mesures.

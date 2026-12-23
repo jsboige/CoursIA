@@ -27,7 +27,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "!pip install HIGH delta guard (#6314)",
@@ -63,7 +64,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Solution-leak HIGH delta (advisory, WARN phase, #8053)",
@@ -98,7 +100,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "prose-counts",
@@ -126,10 +129,11 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
-   "name": "perimeter-review-guard",
+   "name": "perimeter review guard (#11268)",
    "argv": [
     "python",
     "scripts/check_pr_perimeter.py",
@@ -144,13 +148,14 @@
    "delta_argv": [],
    "swap_paths": [],
    "iterates_paths": false,
-   "absorbed": false,
-   "shadow_reason": "phase pilote #11835, aucun autre emetteur : le workflow d'origine ne declenche pas sur `pull_request`. Critere de bascule : absorber, ou retirer la garde.",
+   "absorbed": true,
+   "shadow_reason": "",
    "warn_rc": [],
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": true
   },
   {
    "name": "hr-substitution-guard",
@@ -177,7 +182,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No bare cross-dir #load in changed notebooks",
@@ -205,7 +211,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "check-navlinks",
@@ -235,7 +242,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "check-nav-chain",
@@ -266,7 +274,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "check-nav-coverage (advisory, #24224)",
@@ -297,7 +306,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Audit README -> .ipynb links",
@@ -344,7 +354,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "check_interp_positioning.py",
@@ -374,7 +385,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "markdown-rendering guard (main-repo notebooks)",
@@ -406,7 +418,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "self-hosted-runner-policy",
@@ -436,7 +449,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "duplicate-notebook-index-guard",
@@ -466,7 +480,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "kernel-suffix-canon-guard",
@@ -497,7 +512,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "slot-reservation-guard",
@@ -529,7 +545,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "accretion-advisory",
@@ -562,7 +579,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "rename-ledger integrity (union merge guard)",
@@ -593,7 +611,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE1": [
@@ -640,7 +659,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "zero-pad guard (series declarees)",
@@ -690,7 +710,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Exercice-solution HIGH delta guard (#8053)",
@@ -725,7 +746,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE2": [
@@ -758,7 +780,8 @@
     "scripts/notebook_tools/check_output_failure_text.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Output-flood ratchet (base vs PR)",
@@ -789,7 +812,8 @@
     "scripts/notebook_tools/check_output_flood.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Output-collapse ratchet (base vs PR)",
@@ -820,7 +844,8 @@
     "scripts/notebook_tools/check_output_collapse.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No fabricated text output in changed notebooks",
@@ -850,7 +875,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No degenerate figure in changed notebooks",
@@ -880,7 +906,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Translation hot-drift (base vs PR, advisory)",
@@ -913,7 +940,8 @@
     "scripts/translation/check_pr_translation_drift.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE3": [
@@ -953,7 +981,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE4": [
@@ -987,7 +1016,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No SVG decimal-comma defect in changed notebooks",
@@ -1019,7 +1049,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No SVG empty-display defect in changed notebooks",
@@ -1051,7 +1082,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No offscreen-flat SVG in changed notebooks",
@@ -1083,7 +1115,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "No markdown content loss in changed notebooks",
@@ -1117,7 +1150,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE5": [
@@ -1158,7 +1192,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE6": [
@@ -1195,7 +1230,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE7": [
@@ -1236,7 +1272,8 @@
     "scripts/notebook_tools/detect_repeated_prose.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE8": [
@@ -1280,7 +1317,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Smart-contract standards and execution ratchet",
@@ -1322,7 +1360,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE9": [
@@ -1352,7 +1391,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE10": [
@@ -1388,7 +1428,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE11": [
@@ -1427,7 +1468,8 @@
     "scripts/notebook_tools/check_source_collapse.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE13": [
@@ -1468,7 +1510,8 @@
     "scripts/notebook_tools/check_reading_anchor.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE12": [
@@ -1502,7 +1545,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE14": [
@@ -1541,7 +1585,8 @@
     "scripts/notebook_tools/check_split_reading_cells.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE15": [
@@ -1575,7 +1620,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE16": [
@@ -1610,7 +1656,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE17": [
@@ -1646,7 +1693,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE19": [
@@ -1672,7 +1720,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE18": [
@@ -1703,7 +1752,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "detect-python-nu-jobs",
@@ -1736,7 +1786,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE20": [
@@ -1801,7 +1852,8 @@
     "scripts/notebook_tools/check_live_read_freshness.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE21": [
@@ -1834,7 +1886,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE22": [
@@ -1872,7 +1925,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE23": [
@@ -1904,7 +1958,8 @@
     "scripts/translation/check_duplicate_keys.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE24": [
@@ -1939,7 +1994,8 @@
     "scripts/notebook_tools/check_empty_verdict.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE25": [
@@ -1974,7 +2030,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE26": [
@@ -2008,7 +2065,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE27": [
@@ -2039,7 +2097,8 @@
     "**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Mermaid fill-without-color advisory (label, non-blocking)",
@@ -2081,7 +2140,8 @@
     "scripts/notebook_tools/detect_mermaid_fill_without_color.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Markdown table syntax advisory (label, non-blocking)",
@@ -2118,7 +2178,8 @@
     "**/*README*"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE33": [
@@ -2130,8 +2191,6 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/check_markdown_claims_output.py",
     "scripts/tests/test_check_markdown_claims_output.py",
-    "scripts/check_stale_claims.py",
-    "scripts/tests/test_check_stale_claims.py",
     "scripts/check_factual_mislabel.py",
     "scripts/tests/test_check_factual_mislabel.py",
     "scripts/check_listing_coherence.py",
@@ -2162,24 +2221,6 @@
      "body": "_body_claims_output",
      "artifact_name": "markdown-claims-output-report",
      "artifact_file": "claims-output.json",
-     "paths": [
-      "MyIA.AI.Notebooks/**/*.ipynb"
-     ],
-     "max_paths": 50,
-     "needs_pr_body": false,
-     "fatal_rc": []
-    },
-    {
-     "header": "stale-claim-advisory",
-     "argv": [
-      "python",
-      "scripts/check_stale_claims.py",
-      "--json",
-      "{changed_paths}"
-     ],
-     "body": "_body_stale_claim",
-     "artifact_name": "stale-claim-report",
-     "artifact_file": "stale-claim.json",
      "paths": [
       "MyIA.AI.Notebooks/**/*.ipynb"
      ],
@@ -2223,7 +2264,8 @@
      "needs_pr_body": false,
      "fatal_rc": []
     }
-   ]
+   ],
+   "body_lane": false
   },
   {
    "name": "Organ-duplication advisory (non-blocking)",
@@ -2270,7 +2312,8 @@
      "needs_pr_body": true,
      "fatal_rc": []
     }
-   ]
+   ],
+   "body_lane": false
   },
   {
    "name": "scan_md_hierarchy drift (advisory)",
@@ -2317,7 +2360,8 @@
       1
      ]
     }
-   ]
+   ],
+   "body_lane": false
   }
  ],
  "TRANCHE28": [
@@ -2351,7 +2395,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE31": [
@@ -2387,7 +2432,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE29": [
@@ -2419,7 +2465,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE30": [
@@ -2461,82 +2508,11 @@
     "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
     "scripts/notebook_tools/tests/test_obsolete_chat_model_bind.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE32": [
-  {
-   "name": "twin-index-collision-guard",
-   "argv": [
-    "python",
-    "scripts/notebook_tools/check_twin_index_collisions.py",
-    "--base",
-    "{base_ref}",
-    "--head",
-    "HEAD",
-    "--gate"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "scripts/notebook_tools/twin_pairs.d/**",
-    "scripts/notebook_tools/check_twin_index_collisions.py",
-    "scripts/notebook_tools/twin_open_claims.py",
-    "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/**"
-   ],
-   "blocking": true,
-   "needs_base": true,
-   "diff_bounded": false,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": true,
-   "shadow_reason": "",
-   "warn_rc": [
-    2
-   ],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [],
-   "commenters": []
-  },
-  {
-   "name": "twin-attestation-orphan-guard",
-   "argv": [
-    "python",
-    "scripts/ci/check_twin_attestation_orphans.py",
-    "--base",
-    "{base_ref}",
-    "--head",
-    "HEAD",
-    "--gate"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "scripts/notebook_tools/twin_pairs.d/**",
-    "scripts/ci/check_twin_attestation_orphans.py",
-    "scripts/notebook_tools/check_twin_parity.py",
-    "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/**"
-   ],
-   "blocking": true,
-   "needs_base": true,
-   "diff_bounded": true,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": true,
-   "shadow_reason": "",
-   "warn_rc": [
-    2
-   ],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [],
-   "commenters": []
-  },
   {
    "name": "twin-execution-heritage-guard",
    "argv": [
@@ -2570,7 +2546,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE37": [
@@ -2607,7 +2584,8 @@
     "python",
     "scripts/tests/test_check_series_denominator.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE34": [
@@ -2637,7 +2615,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE35": [
@@ -2668,7 +2647,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE36": [
@@ -2703,7 +2683,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE38": [
@@ -2744,7 +2725,8 @@
     "-q",
     "scripts/tests/test_scan_md_hierarchy_fail_kinds.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE41": [
@@ -2776,7 +2758,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE39": [
@@ -2816,7 +2799,8 @@
     "-q",
     "scripts/notebook_tools/tests/test_scan_cell_ordering.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE40": [
@@ -2865,7 +2849,8 @@
     "-q",
     "scripts/tests/test_check_harness_weight_delta.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Rule inventory invariant (base vs PR, bloquant)",
@@ -2899,7 +2884,8 @@
     "scripts/ci/check_rule_inventory.py",
     "--self"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE42": [
@@ -2947,7 +2933,8 @@
      "needs_pr_body": false,
      "fatal_rc": []
     }
-   ]
+   ],
+   "body_lane": false
   },
   {
    "name": "cell-source-parses",
@@ -2986,7 +2973,8 @@
     "scripts.tests.test_notebook_tools_check_cell_source_parses",
     "-v"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Papermill ratchet (base vs PR)",
@@ -3021,7 +3009,8 @@
     "-q",
     "scripts/notebook_tools/tests/test_check_papermill_ratchet.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Cell ID ratchet (base vs PR)",
@@ -3058,7 +3047,8 @@
     "-q",
     "scripts/notebook_tools/tests/test_cell_id_schema.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Companion coverage (ps1/sh + Setup bi-OS)",
@@ -3089,7 +3079,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE43": [
@@ -3132,7 +3123,8 @@
     "scripts.tests.test_check_latex_control_chars",
     "-v"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE44": [
@@ -3166,7 +3158,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE45": [
@@ -3204,7 +3197,8 @@
     "-q",
     "scripts/notebook_tools/tests/test_detect_notebook_plan_loss.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE46": [
@@ -3237,7 +3231,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE47": [
@@ -3278,7 +3273,8 @@
     "-q",
     "scripts/notebook_tools/tests/test_check_uncommented_code.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE48": [
@@ -3312,7 +3308,8 @@
     "scripts/notebook_tools/check_code_comment_density.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Comment-density readability (advisory)",
@@ -3345,7 +3342,8 @@
     "scripts/notebook_tools/check_code_comment_density.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE53": [
@@ -3380,7 +3378,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE51": [
@@ -3414,7 +3413,8 @@
     "MyIA.AI.Notebooks/**/*.ipynb"
    ],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE49": [
@@ -3450,7 +3450,8 @@
     "scripts/notebook_tools/detect_svg_html_only.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Rich output as text ratchet (base vs PR, advisory)",
@@ -3484,7 +3485,8 @@
     "scripts/notebook_tools/check_rich_output_as_text.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Figure rendering ratchet (base vs PR, advisory)",
@@ -3523,44 +3525,11 @@
     "scripts/notebook_tools/check_figure_rendering.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE50": [
-  {
-   "name": "Enrich-quality regression (base vs PR, advisory)",
-   "argv": [
-    "python",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "--base-ref",
-    "{base_ref}"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "**.ipynb",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "scripts/notebook_tools/enrich_quality_ci.py",
-    "scripts/notebook_tools/scan_enrich_quality.py",
-    "scripts/ci/filter_pr_introduced_notebooks.py"
-   ],
-   "blocking": false,
-   "needs_base": true,
-   "diff_bounded": true,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": false,
-   "shadow_reason": "",
-   "warn_rc": [],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [
-    "python",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "--self-test"
-   ],
-   "commenters": []
-  },
   {
    "name": "H1 ordinal agreement (changed notebooks, advisory)",
    "argv": [
@@ -3595,7 +3564,8 @@
     "scripts/notebook_tools/check_h1_ordinal_agreement.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "H1 hygiene scan (changed notebooks, advisory)",
@@ -3629,7 +3599,8 @@
     "scripts/notebook_tools/h1_hygiene_scan.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TOPLEVEL_SERIES_GUARDS": [
@@ -3665,7 +3636,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "RISK_KERNEL_GUARDS": [
@@ -3696,7 +3668,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "CURRICULUM_PREREQ_GUARDS": [
@@ -3730,7 +3703,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "curriculum-density-advisory",
@@ -3762,7 +3736,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "curriculum-prereq-gaps-advisory",
@@ -3802,7 +3777,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE52": [
@@ -3835,7 +3811,8 @@
     "scripts/notebook_tools/check_prose_output_numbers.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Exercises ratchet advisory (base vs PR, #32039)",
@@ -3880,7 +3857,8 @@
     "scripts/notebook_tools/tests/test_check_pr_exercises.py",
     "-q"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Palier advisory (base vs PR, #32039)",
@@ -3926,7 +3904,8 @@
     "scripts/notebook_tools/tests/test_check_pr_palier.py",
     "-q"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE54": [
@@ -3962,7 +3941,8 @@
     "scripts/notebook_tools/check_end_block_answers.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE55": [
@@ -3999,7 +3979,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Cell-ordering MED advisory ratchet (base vs PR)",
@@ -4040,7 +4021,8 @@
     "-q",
     "scripts/notebook_tools/tests/test_cell_order_ci.py"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE56": [
@@ -4074,7 +4056,8 @@
     "scripts/ci/check_path_length.py",
     "--self"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE57": [
@@ -4107,7 +4090,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE58": [
@@ -4141,7 +4125,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE59": [
@@ -4173,7 +4158,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Prose strata delta advisory",
@@ -4202,7 +4188,8 @@
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Density-anchor ratchet (base vs PR, advisory)",
@@ -4241,7 +4228,8 @@
     "scripts/notebook_tools/check_density_anchor.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   },
   {
    "name": "Duplicate-sections ratchet (base vs PR, advisory)",
@@ -4281,7 +4269,8 @@
     "scripts/notebook_tools/check_duplicate_sections.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE60": [
@@ -4313,7 +4302,1167 @@
     "scripts/ci/check_extraction_orphans.py",
     "--self-test"
    ],
-   "commenters": []
+   "commenters": [],
+   "body_lane": false
+  }
+ ],
+ "TRANCHE61": [
+  {
+   "name": "validate-notebooks",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "notebook-structure",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "notebook-validation.yml",
+   "paths": [
+    "**.ipynb",
+    ".github/workflows/notebook-validation.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Every PR-added notebook carries a stable id",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "new-notebook-ids",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "notebook-ids-gate.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "scripts/ci/check_new_notebook_ids.py",
+    "scripts/ci/filter_pr_introduced_notebooks.py",
+    "scripts/notebook_tools/notebook_ids.py",
+    ".github/workflows/notebook-ids-gate.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Exec-sequence ratchet (base vs PR)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_exec_ratchet.py",
+    "{base_ref}",
+    "--pr-number",
+    "{pr_number}",
+    "--head-sha",
+    "{head_sha}"
+   ],
+   "source": "notebook-exec-sequence-ratchet.yml",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_exec_sequence.py",
+    "scripts/notebook_tools/check_exec_ratchet.py",
+    "scripts/notebook_tools/tests/**",
+    "scripts/ci/exec_sequence_ack_required.py",
+    "scripts/tests/test_exec_sequence_ack_required.py",
+    ".github/workflows/notebook-exec-sequence-ratchet.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_exec_sequence.py",
+    "--self-test"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "No enrich-quality regression in changed notebooks",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/enrich_quality_delta.py",
+    "--base-ref",
+    "{base_ref}",
+    "--pr-body-file",
+    "{pr_body_file}"
+   ],
+   "source": "enrich-quality-gate.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "scripts/notebook_tools/enrich_quality_delta.py",
+    "scripts/notebook_tools/scan_enrich_quality.py",
+    "scripts/notebook_tools/enrich_quality_ci.py",
+    "scripts/ci/filter_pr_introduced_notebooks.py",
+    ".github/workflows/enrich-quality-gate.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/enrich_quality_delta.py",
+    "--self-test"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Kernel drift guard (base vs PR)",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "kernel-drift",
+    "--base",
+    "{base_ref}",
+    "--body-file",
+    "{pr_body_file}"
+   ],
+   "source": "notebook-kernel-drift-guard.yml",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_kernel_drift.py",
+    "scripts/notebook_tools/kernel_drift_measure.py",
+    "scripts/notebook_tools/tests/test_check_kernel_drift.py",
+    "scripts/notebook_tools/tests/test_kernel_drift_measure.py",
+    "scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py",
+    "scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py",
+    "scripts/notebook_tools/tests/test_check_kernel_drift_non_reproducible.py",
+    ".github/workflows/notebook-kernel-drift-guard.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": true
+  },
+  {
+   "name": "Factor-graph default labels ratchet (base vs PR)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_factor_graph_default_labels.py",
+    "{base_ref}",
+    "--json"
+   ],
+   "source": "notebook-factor-graph-labels-ratchet.yml",
+   "paths": [
+    "**/*.ipynb",
+    "scripts/notebook_tools/check_factor_graph_default_labels.py",
+    "scripts/notebook_tools/tests/test_check_factor_graph_default_labels.py",
+    ".github/workflows/notebook-factor-graph-labels-ratchet.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_factor_graph_default_labels.py",
+    "--self-test"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "math-render",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "math-render",
+    "--base",
+    "{base_sha}",
+    "--head",
+    "{head_sha}"
+   ],
+   "source": "notebook-math-render.yml",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_math_render.py",
+    ".github/workflows/notebook-math-render.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Pedagogy density baseline orphan guard (#13815, #16122)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/pedagogy_density.py",
+    "--check-orphans",
+    "--base",
+    "{base_sha}"
+   ],
+   "source": "pedagogy-density-advisory.yml",
+   "paths": [
+    "scripts/notebook_tools/pedagogy_density_baseline.json",
+    "MyIA.AI.Notebooks/**",
+    ".github/workflows/pedagogy-density-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "QuantConnect ML notebook freshness guard (#11433)",
+   "argv": [
+    "python",
+    "scripts/quantconnect/check_quantconnect_notebook_freshness.py"
+   ],
+   "source": "quantconnect-notebook-freshness.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/**/*.ipynb",
+    "scripts/quantconnect/check_quantconnect_notebook_freshness.py",
+    "scripts/tests/test_check_quantconnect_notebook_freshness.py",
+    ".github/workflows/quantconnect-notebook-freshness.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "GameTheory C# sibling-link gate (#30244)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_gametheory_cs_sibling_links.py",
+    "--check",
+    "--ref",
+    "{head_sha}",
+    "--diff-base",
+    "{base_sha}"
+   ],
+   "source": "gametheory-cs-sibling-gate.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/GameTheory/**",
+    "scripts/notebook_tools/check_gametheory_cs_sibling_links.py",
+    "scripts/tests/baseline_gametheory_cs_sibling_links.json",
+    ".github/workflows/gametheory-cs-sibling-gate.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "arXiv attributions registry",
+   "argv": [
+    "python",
+    "scripts/check_arxiv_attributions.py",
+    "--strict"
+   ],
+   "source": "arxiv-attributions-guard.yml",
+   "paths": [
+    "docs/reference/arxiv_attributions_registry.yaml",
+    "scripts/check_arxiv_attributions.py",
+    "scripts/tests/test_check_arxiv_attributions.py",
+    ".github/workflows/arxiv-attributions-guard.yml",
+    "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
+    "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+    "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "MANIFEST.md description_visuelle field enforced on changed files",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/detect_manifest_field.py",
+    "--check",
+    "{changed_paths}"
+   ],
+   "source": "manifest-description-visuelle-gate.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/**/assets/readme/MANIFEST.md",
+    "scripts/notebook_tools/detect_manifest_field.py",
+    ".github/workflows/manifest-description-visuelle-gate.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "MyIA.AI.Notebooks/**/assets/readme/MANIFEST.md"
+   ],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Twin attestation orphan gate (#27969)",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "twin-attestation-orphan",
+    "--base",
+    "{base_sha}",
+    "--head",
+    "{head_sha}"
+   ],
+   "source": "twin-attestation-orphan-gate.yml",
+   "paths": [
+    "scripts/notebook_tools/twin_pairs.d/**",
+    "scripts/ci/check_twin_attestation_orphans.py",
+    "scripts/notebook_tools/check_twin_parity.py",
+    ".github/workflows/twin-attestation-orphan-gate.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "No twin_pairs.d component >150 chars (#15112)",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "twin-attestation-name"
+   ],
+   "source": "twin-attestation-name-guard.yml",
+   "paths": [
+    "scripts/notebook_tools/twin_pairs.d/**",
+    ".github/workflows/twin-attestation-name-guard.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Twin index collision gate (#23208)",
+   "argv": [
+    "python",
+    "scripts/ci/run_absorbed_gate.py",
+    "twin-index-collision",
+    "--base",
+    "{base_sha}",
+    "--head",
+    "{head_sha}",
+    "--pr",
+    "{pr_number}"
+   ],
+   "source": "twin-index-collision-gate.yml",
+   "paths": [
+    "scripts/notebook_tools/twin_pairs.d/**",
+    "scripts/notebook_tools/check_twin_index_collisions.py",
+    "scripts/notebook_tools/check_twin_parity.py",
+    "scripts/notebook_tools/twin_open_claims.py",
+    ".github/workflows/twin-index-collision-gate.yml",
+    "scripts/ci/run_absorbed_gate.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "transients",
+   "argv": [
+    "python",
+    "scripts/check_docs_transients_lane.py",
+    "--base",
+    "{base_ref}",
+    "--distillation"
+   ],
+   "source": "docs-transients-guard.yml",
+   "paths": [
+    "docs/**/*.md",
+    "scripts/check_docs_transients_lane.py",
+    ".github/workflows/docs-transients-guard.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "reference",
+   "argv": [
+    "python",
+    "scripts/check_docs_reference_lane.py",
+    "--base",
+    "{base_ref}",
+    "--head",
+    "{head_sha}"
+   ],
+   "source": "docs-reference-guard.yml",
+   "paths": [
+    "docs/**/*.md",
+    "scripts/check_docs_reference_lane.py",
+    "scripts/tests/test_check_docs_reference_lane.py",
+    ".github/workflows/docs-reference-guard.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "cycle_time",
+   "argv": [
+    "python",
+    "scripts/ci/check_cycle_time_examples.py",
+    "--root",
+    "."
+   ],
+   "source": "cycle-time-guard.yml",
+   "paths": [
+    ".claude/skills/**",
+    ".claude/rules/**",
+    "docs/**",
+    "scripts/ci/check_cycle_time_examples.py",
+    "scripts/coordination/cycle_time.py",
+    ".github/workflows/cycle-time-guard.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Slides image provenance",
+   "argv": [
+    "python",
+    "slides/_tools/image_provenance.py",
+    "--repo-root",
+    ".",
+    "--check"
+   ],
+   "source": "slides-image-provenance.yml",
+   "paths": [
+    "slides/**",
+    "docs/reference/slides-image-provenance.*",
+    ".github/workflows/slides-image-provenance.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "_quarto.yml render list freshness (advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/regen_quarto_render.py",
+    "--check"
+   ],
+   "source": "quarto-render-list-freshness.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/**/README.md",
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "MyIA.AI.Notebooks/**/*.qmd",
+    "docs/**/*.md",
+    "docs/**/*.qmd",
+    "_quarto.yml",
+    "scripts/ci/regen_quarto_render.py",
+    ".github/workflows/quarto-render-list-freshness.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "i18n sibling drift",
+   "argv": [
+    "python",
+    "scripts/lean/check_i18n_siblings.py",
+    "--all",
+    "--allow-unbuilt",
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters/PetersTour_en.lean"
+   ],
+   "source": "lean-i18n-drift.yml",
+   "paths": [
+    "**/*.lean",
+    "scripts/lean/check_i18n_siblings.py",
+    ".github/workflows/lean-i18n-drift.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Lean derived pages (generateur casse, bloquant)",
+   "argv": [
+    "python",
+    "scripts/lean/check_lean_derived_pages.py",
+    "--base",
+    "{base_ref}",
+    "--generateur-casse"
+   ],
+   "source": "lean-derived-pages-gate.yml",
+   "paths": [
+    "**/*.lean",
+    "**/lakefile.toml",
+    "scripts/lean/lean_*.py",
+    "scripts/lean/check_lean_derived_pages.py",
+    "scripts/lean/notebook_lake_map.py",
+    "scripts/lean/notebook_lake_map_tree.py",
+    "scripts/ci/freshness_attribution.py",
+    "scripts/tests/test_freshness_attribution.py",
+    "docs/reference/lean-*.md",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb",
+    ".github/workflows/**",
+    "scripts/lean/ci_lakes.json",
+    "scripts/lean/lean_births.json",
+    "scripts/lean/check_axiom_gate_coverage.py",
+    "scripts/lean/count_code_sorry.py",
+    ".github/workflows/lean-derived-pages-gate.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Lean derived pages (read-only, advisory)",
+   "argv": [
+    "python",
+    "scripts/lean/check_lean_derived_pages.py",
+    "--base",
+    "{base_ref}",
+    "--advisory"
+   ],
+   "source": "lean-derived-pages-gate.yml",
+   "paths": [
+    "**/*.lean",
+    "**/lakefile.toml",
+    "scripts/lean/lean_*.py",
+    "scripts/lean/check_lean_derived_pages.py",
+    "scripts/lean/notebook_lake_map.py",
+    "scripts/lean/notebook_lake_map_tree.py",
+    "scripts/ci/freshness_attribution.py",
+    "scripts/tests/test_freshness_attribution.py",
+    "docs/reference/lean-*.md",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb",
+    ".github/workflows/**",
+    "scripts/lean/ci_lakes.json",
+    "scripts/lean/lean_births.json",
+    "scripts/lean/check_axiom_gate_coverage.py",
+    "scripts/lean/count_code_sorry.py",
+    ".github/workflows/lean-derived-pages-gate.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Assert secret egress guard (#17276)",
+   "argv": [
+    "python",
+    "scripts/secrets/check_assert_secret_egress.py",
+    "--check"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**/*.py",
+    "scripts/secrets/tests/baseline_assert_secret_egress.json",
+    "scripts/secrets/check_assert_secret_egress.py",
+    "scripts/secrets/tests/test_check_assert_secret_egress.py",
+    ".github/workflows/secret-egress-guard.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/ci/run_control_tests.py",
+    "--label",
+    "Assert secret egress guard",
+    "--pytest-arg=-v",
+    "scripts/secrets/tests/test_check_assert_secret_egress.py"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Require unique rendered check-run names across PR workflows (#11869)",
+   "argv": [
+    "python",
+    "scripts/ci/check_unique_check_run_names.py",
+    "--check"
+   ],
+   "source": "unique-check-run-names-guard.yml",
+   "paths": [
+    ".github/workflows/**",
+    "scripts/ci/check_unique_check_run_names.py",
+    "scripts/pr_gate.py",
+    ".github/workflows/unique-check-run-names-guard.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Label-poser workflows self-cover (blocking)",
+   "argv": [
+    "python",
+    "scripts/check_workflow_label_paths.py"
+   ],
+   "source": "label-paths-guard.yml",
+   "paths": [
+    ".github/workflows/**",
+    "scripts/check_workflow_label_paths.py",
+    "scripts/tests/test_check_workflow_label_paths.py",
+    ".github/workflows/label-paths-guard.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "No writes to frozen aggregates (#30822)",
+   "argv": [
+    "python",
+    "scripts/ci/check_frozen_aggregates.py",
+    "--base",
+    "{base_ref}",
+    "--head",
+    "HEAD"
+   ],
+   "source": "frozen-aggregates-witness.yml",
+   "paths": [
+    "scripts/notebook_tools/live_read_registry.json",
+    "scripts/tests/baseline_nb_nav_coverage.json",
+    "scripts/notebook_tools/pedagogy_density_baseline.json",
+    ".github/workflows/frozen-aggregates-witness.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Flat directories census (advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/flat_dirs/check_flat_dirs.py",
+    "{base_ref}"
+   ],
+   "source": "repertoires-plats-census.yml",
+   "paths": [
+    ".github/workflows/**",
+    ".claude/agents/**",
+    ".claude/rules/**",
+    "docs/reference/**",
+    "scripts/ci/**",
+    "scripts/coordination/**",
+    "scripts/notebook_tools/**",
+    "scripts/tests/**",
+    ".github/workflows/repertoires-plats-census.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [
+    "python",
+    "scripts/ci/flat_dirs/check_flat_dirs.py",
+    "--self-test"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Naming canon advisory (#31801, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_naming_canon_ratchet.py",
+    "--base",
+    "{merge_base}",
+    "--head",
+    "{head_sha}"
+   ],
+   "source": "naming-canon-advisory.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/**",
+    "docker-configurations/notebook-runner/witness/**",
+    "scripts/notebook_tools/**",
+    ".github/workflows/naming-canon-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Provenance des carnets neufs (advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/check_creation_provenance.py",
+    "--pr",
+    "{pr_number}",
+    "--strict"
+   ],
+   "source": "creation-provenance-advisory.yml",
+   "paths": [
+    "**/*.ipynb",
+    ".github/workflows/creation-provenance-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "No local-path waiver bodies",
+   "argv": [
+    "python",
+    "scripts/ci/check_local_path_waivers.py",
+    "{pr_number}",
+    "--report-only"
+   ],
+   "source": "local-path-waiver-guard.yml",
+   "paths": [],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Identite d'ouverture de la PR (advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/check_lane_pr_identity.py",
+    "--pr",
+    "{pr_number}",
+    "--strict"
+   ],
+   "source": "lane-pr-identity-advisory.yml",
+   "paths": [],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": true
   }
  ]
 }

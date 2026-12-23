@@ -77,10 +77,22 @@ def _git(cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
     )
 
 
-@pytest.fixture
-def origin(tmp_path):
-    """Un dépôt source, son miroir bare, et un clone shallow de référence."""
-    source = tmp_path / "source"
+@pytest.fixture(scope="module")
+def origin(tmp_path_factory):
+    """Un dépôt source, son miroir bare, et un clone shallow de référence.
+
+    **Portée module, pas fonction.** Ce dépôt est un ENTRÉE, pas un état de
+    test : les 20 tests qui l'utilisent le lisent (ils en font un clone) et
+    n'y écrivent jamais. Construit pour chaque test, il payait 20 fois le
+    même `git init` + 4 commits + `git clone --bare` — mesuré à 0,80 s de
+    setup par test, soit 25,8 s pour un fichier dont le travail utile tient
+    dans les appels (#25510 : ce qui se paie plusieurs fois).
+
+    Le miroir est donc construit une fois pour le module ; les clones, eux,
+    restent par test (c'est l'objet qu'ils observent).
+    """
+    base = tmp_path_factory.mktemp("origin")
+    source = base / "source"
     source.mkdir()
     _git(source, "init", "--quiet", "-b", "main")
     _git(source, "config", "user.email", "test@example.invalid")
@@ -89,8 +101,8 @@ def origin(tmp_path):
         (source / "history.txt").write_text(f"commit {index}\n", encoding="utf-8")
         _git(source, "add", "history.txt")
         _git(source, "commit", "--quiet", "-m", f"commit {index}")
-    bare = tmp_path / "origin.git"
-    _git(tmp_path, "clone", "--quiet", "--bare", str(source), str(bare))
+    bare = base / "origin.git"
+    _git(base, "clone", "--quiet", "--bare", str(source), str(bare))
     return bare
 
 

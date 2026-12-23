@@ -1886,10 +1886,20 @@ def test_derive_always_on_reads_real_workflows_and_excludes_self():
 
 
 def test_pr_gate_waits_on_the_named_perimeter_owner():
-    """The dedicated perimeter check remains a blocking PR-gate constituent."""
-    owner = "perimeter review guard (#11268)"
+    """The dedicated perimeter check remains a blocking PR-gate constituent.
+
+    Since #25510 the check-run is published by the fast lane inside the job
+    below: the gate waits on that JOB (in the canary), then reads the named
+    verdict."""
+    host = "Always-on guards -- metadata + body"
     jobs = pr_gate.derive_always_on_jobs()
-    assert owner in jobs, "PR gate canary no longer sees the perimeter owner"
+    assert host in jobs, "PR gate canary no longer sees the perimeter host job"
+    pending, _bad, _ok, _advisory = pr_gate.classify(
+        [run(host, None, status="in_progress")], "PR gate"
+    )
+    assert pending == [f"{host} [in_progress/none]"]
+
+    owner = "perimeter review guard (#11268)"
 
     pending, bad, _ok, advisory = pr_gate.classify(
         [run(owner, None, status="in_progress")], "PR gate"
@@ -3334,6 +3344,58 @@ def test_timeout_clause_is_reachable_from_a_fetched_check(monkeypatch):
     assert code == 1
     assert "hit their declared timeout-minutes" in msg
     assert "never concluded" not in msg
+
+
+@pytest.mark.parametrize("etat, retenue", [("success", False), ("failure", True)])
+def test_le_lot_vert_remplace_une_jambe_annulee(monkeypatch, etat, retenue):
+    """#25510 : le chemin reel, de la lecture au verdict.
+
+    Le statut est pose par le COORDINATEUR (#33864, point 2) : c'est le seul
+    auteur cru, comme dans `lot_reel.statut_du_lot`.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": etat, "id": 9,
+              "creator": {"login": "myia-ai-01"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            # La LISTE des statuts nomme l'auteur ; le resume `/status` ne le
+            # fait pas. C'est la surface que la porte lit pour attribuer.
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad) is retenue
+
+
+def test_le_lot_vert_pose_par_un_autre_ne_blanchit_pas_la_jambe(monkeypatch):
+    """#33864 (point 2) : le statut du lot n'est cru que s'il est du COORDINATEUR.
+
+    Temoin : sur l'ancien code, ce statut forge blanchissait la jambe
+    annulee (une suite lourde qui n'a rien mesure) et la porte passait. Elle
+    doit rester ROUGE.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": "success", "id": 9,
+              "creator": {"login": "autre-lane"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad)
 
 
 # --- #17031 : un `cancelled` de SUPERSESSION n'est pas un verdict -------------

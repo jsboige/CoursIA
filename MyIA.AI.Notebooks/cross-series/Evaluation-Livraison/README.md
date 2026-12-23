@@ -1,6 +1,8 @@
-# Évaluer avant de livrer — quand la moyenne donne le feu vert trop tôt
+# Évaluer avant de livrer — protocole d'évaluation reproductible
 
 [↑ Projets transversaux](../README.md) · [← Les systèmes d'agents](../AgentSystems/README.md) · [La banque de questions](../qcm/README.md)
+
+Ce projet transversal propose un protocole reproductible pour évaluer un modèle avant sa livraison, à partir d'une banque de questions publiée dans le dépôt. Son premier carnet relie l'appel d'un modèle local en GenAI à la référence et au correcteur de la série cross-séries ; il produit des mesures et un verdict comparés à des seuils déclarés à l'avance.
 
 Sur les 135 questions retenues, le modèle donne 86 bonnes réponses. Le contrat en exige au moins la moitié. Pourtant, la dernière ligne du rapport est `VERDICT : FAIL`.
 
@@ -31,6 +33,16 @@ Avant de voir la première réponse, le carnet fixe un plancher d'exactitude glo
 
 Le calcul décisif tient en une division. Sur le thème [Résolution de problèmes](../qcm/ia-2-resolution-problemes.yaml), 10 bonnes réponses sur 32 donnent 31,25 %. Même une réponse correcte de plus aurait laissé le score sous le seuil. Pour le franchir avec ces mêmes questions, il en aurait fallu au moins 12.
 
+## Les étapes du protocole
+
+- **Route** : déclarer l'adresse et l'accès au service dans l'environnement ou le trousseau local, sans inscrire les secrets dans le carnet.
+- **Référence** : lire la banque publiée sans la modifier et comparer son empreinte au manifeste.
+- **Juge** : appliquer la clé de correction déterministe, vérifiée par des auto-tests avant les questions.
+- **Seuils** : les fixer avant la mesure et ne pas les réécrire après avoir observé les résultats.
+- **Verdict** : comparer chaque mesure à son seuil et indiquer les conditions atteintes ou manquées.
+
+Le [manifeste](evaluation-livraison.json) rassemble la branche, son carnet, sa référence, son juge, ses seuils, son verdict et les mesures de plusieurs passes. Les chiffres ci-dessus décrivent une passe particulière : ils ne sont pas des propriétés stables du candidat.
+
 ## Approfondissements — Licence avancée
 
 ### Le choix des questions
@@ -53,18 +65,18 @@ Depuis la racine du dépôt, avec Papermill installé, écrivez le résultat dan
 
 ```bash
 mkdir -p .tmp
-python -m papermill \
+VLLM_BASE_URL='<route du service>' python -m papermill \
   MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/Evaluation-Livraison-01-Protocole-Python.ipynb \
   .tmp/evaluation-livraison-exec.ipynb
 ```
 
-Si le service est inaccessible au départ, le carnet s'arrête. Un incident de transport pendant une passe commencée est consigné et compte comme une abstention. Cette distinction permet de séparer une évaluation impossible à démarrer d'une évaluation incomplète en cours de route.
+Si la configuration manque ou si le service est inaccessible au départ, le carnet s'arrête à sa première cellule de code avec un message qui nomme ce qui manque ou la cause de l'incident ; aucun repli par abstention ne remplace la mesure. Un incident de transport pendant une passe commencée est consigné et compte comme une abstention. Cette distinction permet de séparer une évaluation impossible à démarrer d'une évaluation incomplète en cours de route.
 
 ## Pour aller plus loin — Recherche
 
 Les passes du manifeste oscillent entre 85 et 87 bonnes réponses. Le même thème reste sous le plancher. Avant de modifier le seuil, examinez les questions sur lesquelles les réponses changent, puis celles qui restent fausses. Ces deux ensembles appellent-ils le même travail ?
 
-Une réponse libre demanderait une autre méthode de correction. Si vous confiez cette tâche à un modèle, commencez par mesurer l'effet de l'ordre des réponses sur sa préférence. Le protocole actuel s'en tient aux questions à clé unique.
+Cette première branche du parcours vertical utilise un juge déterministe. Une suite envisagée est un juge probabiliste avec un garde-fou contre les biais ; ce juge n'est pas implémenté dans ce carnet. Une réponse libre demanderait une autre méthode de correction. Si vous confiez cette tâche à un modèle, commencez par mesurer l'effet de l'ordre des réponses sur sa préférence. Le protocole actuel s'en tient aux questions à clé unique.
 
 ## Ressources
 

@@ -23,6 +23,8 @@ Emplacement : `scripts/tests/` -- la convention du depot.
 import argparse
 import importlib.util
 import json
+import os
+import time
 from pathlib import Path
 
 import pytest
@@ -398,3 +400,90 @@ def test_le_temoin_declaratif_porte_le_meme_schema_de_verdict():
     assert temoin.is_async is True
     assert hasattr(temoin, "call_sync")
     assert hasattr(temoin, "call_async")
+
+
+# --------------------------------------------------------------------------
+# arbre de processus du moteur claude-cli (Windows et POSIX)
+# --------------------------------------------------------------------------
+def test_arbre_sous_windows_garde_les_memes_options_et_taskkill(monkeypatch):
+    appels = []
+    monkeypatch.setattr(aeb.sys, "platform", "win32")
+    monkeypatch.setattr(
+        aeb.subprocess, "CREATE_NEW_PROCESS_GROUP", 512, raising=False
+    )
+    monkeypatch.setattr(
+        aeb.subprocess, "run", lambda cmd, **kw: appels.append((cmd, kw))
+    )
+
+    assert aeb._tree_popen_options() == {"creationflags": 512}
+    aeb._kill_tree(4242)
+
+    assert appels == [(
+        ["taskkill", "/PID", "4242", "/T", "/F"],
+        {"capture_output": True, "text": True, "encoding": "utf-8",
+         "errors": "replace", "check": False},
+    )]
+
+
+def test_arbre_posix_ne_vise_jamais_son_propre_groupe(monkeypatch):
+    signaux = []
+    monkeypatch.setattr(aeb.sys, "platform", "linux")
+    monkeypatch.setattr(aeb.os, "getpgrp", lambda: 4242, raising=False)
+    monkeypatch.setattr(
+        aeb.os, "killpg", lambda *a: signaux.append(a), raising=False
+    )
+
+    for pid in (0, 1, 4242):
+        aeb._kill_tree(pid)
+
+    assert signaux == []
+    assert aeb._tree_popen_options() == {"start_new_session": True}
+
+
+def _vivant(pid):
+    """Vrai tant que le processus existe et n'est pas un zombie."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    stat = Path(f"/proc/{pid}/stat")
+    if stat.exists():
+        return stat.read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    return True
+
+
+@pytest.mark.skipif(os.name == "nt", reason="arbre POSIX (killpg)")
+@pytest.mark.parametrize(
+    "fin", ["sleep 60", "exit 0"], ids=["lanceur-bloque", "lanceur-sorti"]
+)
+def test_delai_depasse_tue_tout_l_arbre(tmp_path, monkeypatch, fin):
+    """L'enfant garde le tube ouvert et ignore SIGTERM : seul le groupe le tue."""
+    pids = tmp_path / "pids"
+    faux = tmp_path / "claude"
+    faux.write_text(
+        "#!/usr/bin/env bash\n"
+        "cat >/dev/null\n"
+        "(trap '' TERM; exec sleep 60) &\n"
+        f'echo "$$ $!" > "{pids}"\n'
+        f"{fin}\n",
+        encoding="utf-8",
+    )
+    faux.chmod(0o755)
+    prompt = tmp_path / "p.md"
+    prompt.write_text("run {run_id}", encoding="utf-8")
+    monkeypatch.setattr(aeb, "claude_executable", lambda: str(faux))
+    monkeypatch.setattr(aeb, "KILL_GRACE_S", 0.2)
+
+    records = aeb.run_claude_cli(argparse.Namespace(
+        prompt=str(prompt), runs=1, prefix="t", mcp_config="mcp.json",
+        settings=None, model=None, max_turns=None, cwd=None, timeout=2,
+        marker=aeb.MARKER,
+    ))
+
+    assert records[0]["verdict"] == "KO_TIMEOUT"
+    assert records[0]["stderr_tail"] != "timeout: arbre non clos"
+    arbre = [int(p) for p in pids.read_text().split()]
+    limite = time.monotonic() + 5
+    while any(map(_vivant, arbre)) and time.monotonic() < limite:
+        time.sleep(0.05)
+    assert [p for p in arbre if _vivant(p)] == []

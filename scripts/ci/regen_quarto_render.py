@@ -186,7 +186,7 @@ NOTEBOOKS_HORS_PERIMETRE = {
     # Outil interne de notation (GradeBookApp), pas un carnet de cours.
     "MyIA.AI.Notebooks/GradeBook.ipynb",
     # Recherche interne (validation e2e quant), hors publication pedagogique.
-    "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb",
     # Recherche interne (pilote RAG04-BPE, parite tokenizer C#/Qwen), hors
     # publication pedagogique -- precedent e2e_quant_validation ci-dessus.
     "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
@@ -204,6 +204,14 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
+    # Carnets temoins du test scan_media sur un vrai noyau (#30546) : donnees de
+    # test, jamais rendues pour le site.
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_et_texte_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_markdown_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_display.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_print.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par

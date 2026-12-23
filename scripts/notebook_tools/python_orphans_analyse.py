@@ -141,6 +141,9 @@ ENTREES_APPLICATIVES: dict[str, str] = {
     "MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py":
         "rapport d'equite execute par le lecteur : `python "
         "scripts/fairness_report.py` (README du projet, docs/FAIRNESS.md)",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/run_prover_bg.py":
+        "lanceur autonome documente dans agent_tests/prover/RUNBOOK.md "
+        "(section Quick Start) ; imports du moteur suivis statiquement",
 }
 
 

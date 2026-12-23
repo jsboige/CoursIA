@@ -2,6 +2,7 @@
   family: Search/Part4-Metaheuristics
   python: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
@@ -17,6 +18,7 @@
     carnet ; score de la composition trouvee plus de cent fois superieur a celui de la composition de depart).
     La reproduction locale du langage n'est pas un contournement du moteur : le moteur est appele a cote, et la
     reproduction sert de temoin pour mesurer ce que le langage coute et ce que le moteur economise.
+    Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy).
   known_differences:
     - "Asymetrie de pont, assumee et declaree : le jumeau Python n'invoque ni DEAP ni MetaGeneticSharp (numpy seul, aucune directive #r) ; seul le jumeau C# charge le moteur natif de la serie et mesure l'ecart avec la boucle du carnet. Le pont est l'apport propre du portage, pas une equivalence entre les deux carnets."
     - "Realisations aleatoires distinctes : les deux carnets tirent leurs compositions par le meme protocole mais avec des flux aleatoires independants, donc la composition gagnante differe d'un cote a l'autre. Aucune equivalence de composition, de score ni de courbe n'est revendiquee entre les jumeaux ; le jumeau C# l'ecrit dans ses limites."
@@ -24,3 +26,4 @@
     - "Sujet des exercices : un seul des trois est commun aux deux carnets. Exercice 1 : Python fait ecrire search_fast_first_hit, la recherche selon une nouvelle specification comportementale ; C# fait ecrire le combinateur Islands. Exercice 2 : Python fait ajouter le combinateur Islands ; C# fait ecrire la troisieme specification (CumulativeMin, ScoreBestEver). Exercice 3 : les deux remplacent le tirage aleatoire par une descente gloutonne. Le score fast-first-hit existe cote C# (ScoreFastFirstHit, cellule 16) sans exercice qui le fasse ecrire ; CumulativeMin et ScoreBestEver n'apparaissent pas dans le jumeau Python."
     - "Idiomes de figure : le jumeau Python trace avec matplotlib (plt.show, 3 cellules) ; le jumeau C# rend des SVG inline via SvgChartHelper charge par #load depuis ../../Probas/Infer/, sans JavaScript ni CDN, conformement a la regle de la serie."
     - "Structure : 33 cellules (13 de code) cote Python, 37 cellules (13 de code) cote C# -- l'ecart vient des cellules de transition et du pont, pas d'un contenu manquant d'un cote."
+    - "2026-12-22 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, MGS-20-Langage-de-Composition-Rust.ipynb, 33 cellules dont 13 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 3, 19, 21). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 15 mesure(s) dans rust_conformance.d/mgs-20-langage-de-composition.yaml. écarts et cellules non mesurées : c1: bannière d'environnement (versions) côté Python, non mesurée ; c3: figure côté Python, 1 ligne(s) de son texte mesurée(s) ; c19: figure côté Python, 2 ligne(s) de son texte mesurée(s) ; c21: figure côté Python, 3 ligne(s) de son texte mesurée(s)"

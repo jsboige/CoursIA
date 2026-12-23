@@ -18,7 +18,7 @@ Elle ne touche à aucune autre opération. Elle ne promeut ni ne dégrade le nom
 
 ## Attestation 1 — MGS-21, *Représentation contre algorithme* (empirique)
 
-`MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb`
+`MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb`
 État mécanique mesuré : **9 cellules code / 9 exécutées / 9 avec sorties / 0 erreur**, kernel `.net-csharp`.
 
 Plan factoriel **2 × 2** pré-enregistré — deux algorithmes (PSO à vélocité, GA) × deux représentations (R1 continue + arrondi, R2 permutation + échange) — à **problème, budget et graines identiques** (population 40 × 200 générations, graines {0, 1, 7, 42}, évaluations instrumentées). Le critère de dominance est fixé **avant** l'exécution.
