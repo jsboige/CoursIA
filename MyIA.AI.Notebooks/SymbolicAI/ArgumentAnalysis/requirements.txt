@@ -59,6 +59,15 @@ nest-asyncio==1.6.0            # Async in Jupyter
 requests==2.34.2               # HTTP calls
 pandas==3.0.6                  # TaxonomySophismDetector and its tests
 
+# Carnet 11 (debat et securite) : juge neuronal sur MNIST et recherche
+# arborescente compilee, sur processeur. torch et torchvision sont au couple de
+# versions qui a produit les sorties du carnet ; le lock de l'image porte
+# torch 2.15.0+cpu et ne contient pas torchvision.
+torch==2.14.0                  # juges, entrainement
+torchvision==0.29.1            # telechargement et lecture de MNIST
+numba==0.68.1                  # parties simulees en parallele
+matplotlib==3.10.9             # figures
+
 # Outillage de l'env dedie (kernel + witnesses de la serie).
 # Mêmes pins que le lock de l'image d'apprentissage.
 ipykernel==7.4.0               # noyau du kernelspec coursia-argumentanalysis

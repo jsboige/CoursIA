@@ -49,14 +49,17 @@ on n'est ni dans l'échec franc, ni dans l'edge miraculeux.
    donc moins de rendement contre moins de douleur — un compromis risk-return, pas
    un alpha.
 
-3. **Sharpe 1.287 mais PSR ~50 %.** Le Probabilistic Sharpe Ratio de 49.77 % signifie
-   que le Sharpe observé n'est **pas statistiquement distinguable du hasard** au seuil
-   usuel (on viserait PSR > 95 % pour un edge robuste). Sur un seul actif et une seule
-   période, ce n'est pas une preuve d'edge : c'est cohérent avec l'hypothèse qu'une
-   EMA cross est un filtre de tendance, pas un prédicteur.
+3. **Sharpe 1.287, PSR ~50 %.** QuantConnect mesure le Probabilistic Sharpe Ratio contre
+   un Sharpe de **1 annualisé** : 49.77 % signifie que le Sharpe estimé sur les
+   rendements quotidiens vaut à peu près 1, pas que le résultat se confond avec le
+   hasard ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
+   Ce n'est pas pour autant une preuve d'edge : il n'y a qu'un actif et qu'une période,
+   le BTC détenu y rend davantage, et aucun test de l'écart n'a été calculé. C'est
+   cohérent avec l'hypothèse qu'une EMA cross est un filtre de tendance, pas un
+   prédicteur.
 
 **Verdict honnête** : NO-BEATS en rendement brut (inférieur au buy-and-hold),
-drawdown réduit (54.6 % vs ~80 %), edge statistiquement non robuste (PSR ~50 %).
+drawdown réduit (54.6 % vs ~80 %), aucun avantage établi en Sharpe faute de test.
 Stratégie valable comme illustration pédagogique d'un croisement de moyennes avec
 filtre de marge et brokerage crypto — pas comme source d'alpha.
 
@@ -74,4 +77,4 @@ filtre de marge et brokerage crypto — pas comme source d'alpha.
 - Bande de marge anti-whipsaw (up/down cross margin)
 - Chart API (`Chart` / `Series` / `Plot`) + `Schedule.On`
 - Modèle de brokerage Binance, compte Cash, devise USDT
-- Lecture critique d'un backtest : rendement vs drawdown vs significance statistique (PSR)
+- Lecture critique d'un backtest : rendement, drawdown, et ce que le PSR mesure (un vrai Sharpe supérieur à 1)
