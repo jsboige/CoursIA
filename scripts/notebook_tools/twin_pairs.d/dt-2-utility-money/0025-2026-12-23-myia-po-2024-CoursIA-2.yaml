@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: d7a78eb183d269b9c3bd43e6e10acacc91bfd8ad
+csharp_sha: 025e6d520dcf9b699aa80d6024785b1537e95fd9
+content_python_sha: 5b6c4cba8b30ebf38e7708adddf98029bc7e621b98e506197bfd9d00609e2098
+content_csharp_sha: 58970a235f4e49cc8c026cbac105ef151b4e6bbff421f5bdf9d63d29591c1f82
+reason: 'Point 3 de la relecture ai-01 sur #33951 : le titre « ### Exemple guide »
+  de DecInfer-02 recoit son propre corps (le titre « ### Application pratique » qui
+  le suivait a ete retire) ; markdown seul, aucune cellule de code ni sortie touchee.'
+audit_kind: manual

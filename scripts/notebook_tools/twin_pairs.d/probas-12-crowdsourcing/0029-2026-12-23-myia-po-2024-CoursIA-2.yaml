@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 930cf98cffa527b2b9956d0a42ebb1329f9c82a4
+csharp_sha: 77c2a94956e7c5a554f3d2f849ba879c5749aefe
+content_python_sha: 496ebb6a7cf3df45de239e06293050cf043f526ad5542e3aee7a244bae167618
+content_csharp_sha: adfe968cee5a91ac45db511058d619cd68276779b5cf62595e2befd622cfa51a
+reason: 'Point 3 de la relecture ai-01 sur #33951 : le titre de meme niveau qui suivait
+  le titre Exemple guide est retire (les trois paragraphes qui introduisent la cellule
+  de demonstration deviennent le corps du titre de l''exemple) ; markdown seul, aucune
+  cellule de code ni sortie touchee.'
+audit_kind: manual
