@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-ai-01:CoursIA-2
+python_sha: 577f01a6dfcb844b984dc0573363a246d9aba9a2
+csharp_sha: d8a61eba677fea84ef173593ffcb21eead29b069
+content_python_sha: d83e6b3d681ec331e13238fa5471c2f3cebfbce1c120b9f92e27cec31359a942
+content_csharp_sha: 2fcb7892c83cbf59074b5c7255d0eb1b7a445eef59dab8a654357155fe85d490
+reason: 'tranche ordre #33471 (02e) : bloc References deplace apres le Resume dans
+  les editions Python et CSharp de la meme facon (cellule 1 -> 36, id et source conserves,
+  markdown seul) ; parite structurelle de la paire preservee'
+audit_kind: manual

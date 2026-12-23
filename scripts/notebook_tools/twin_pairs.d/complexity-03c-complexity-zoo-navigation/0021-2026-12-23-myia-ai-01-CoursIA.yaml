@@ -1,0 +1,15 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: afc3c48a130aac148c8a1a3017aea7562e70aa2b
+csharp_sha: dd7f587064074e378739451688ce80ebd00a81ae
+content_python_sha: 0ce72c67090d775505d3673230603612472dd2ba51a9adfa1ab7361098326482
+content_csharp_sha: 4cb1fefe98be18c1b53a2f686e859891e34bb7c61bc6cd0796dd0ac55d4d0d94
+reason: 'Attestation apres la fusion de main dans la PR #33904 : cote C# seulement,
+  la cellule markdown 26 qui portait encore le debut de la section Exercice 3 est
+  scindee en deux (cellule 27 = titre et enonce Exercice 3, deplacee dans sa propre
+  cellule). Le texte est preserve a l identique (seul un saut de ligne final s ajoute),
+  les 11 cellules de code (sources, sorties, execution_count) sont byte-identiques,
+  et le cote Python est inchange : il portait deja l Exercice 3 dans une cellule markdown
+  separee (cellule 24). Conformite Rust rejouee : 1 conforme, 0 divergence. La parite
+  semantic tient.'
+audit_kind: manual

@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 183e7171ba61746e78d4f954b03041652722401f
+csharp_sha: 412419092d89ee5eb875bf7683dfc1cabba23a0b
+content_python_sha: abf772e34464c8b84ca3db904dad6c71f450c96895ebe7f49018692fd6c8da21
+content_csharp_sha: addf7c33f1cfa965552ceaed53e65dfd4b1aa2f17819b154fcce794d4d44b001
+rust_sha: 93f61ac22bb9e4aac03feeb8c35584e1a1de2e93
+content_rust_sha: 52cbce75e5bcae1091c9497b4b7d087f543ee2593ddf032e1cf06cfe9fb44f85
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [RL-17-Reward-Tampering-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Python.ipynb
+  (libellé « Version Rust », cellules 0,29) ; comparée exactement au blob attesté
+  1a1b1282c1a1 / contenu 0f69ea13445c (attestation scripts/notebook_tools/twin_pairs.d/rl-17-reward-tampering/0007-2026-11-30-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

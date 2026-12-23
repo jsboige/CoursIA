@@ -54,6 +54,7 @@ Les images pleine-largeur utilisent le layout **`image-overlay`** (fond d'image 
 | 07 | Elargissements | `07-elargissements/` | ~642 | 9 | EPITA, EPF |
 | 08 | IA Generative | `08-ia-generative/` | ~464 | 36 | EPITA, ECE, EPF |
 | 09 | Traitement automatique des langues | `09-traitement-automatique-langues/` | - | - | - |
+| 10 | Audio IA (voix, musique, sons) | `10-audio/` | ~905 | 0 | GenAI/Audio |
 | S1 | Argumentation | `S1-argumentation/` | ~791 | 20 | Sessions avancees |
 | S2 | IA exploratoire/symbolique | `S2-ia-exploratoire-symbolique/` | ~1112 | 54 | Sessions avancees |
 | S3 | Acculturation IA | `S3-acculturation/` | ~2039 | 133 | Sessions avancees |
@@ -76,6 +77,7 @@ Chaque deck pointe vers les notebooks Jupyter pertinents dans `MyIA.AI.Notebooks
 | 06 Apprentissage | `ML/`, `RL/` | Demo partielle |
 | 07 Elargissements | (transversal) | References |
 | 08 IA Generative | `GenAI/` | Demo riche |
+| 10 Audio IA | `GenAI/Audio/` | Demo riche |
 | S1 Argumentation | `SymbolicAI/ArgumentAnalysis/` | Demo directe |
 | S2 IA exploratoire | `Search/`, `Sudoku/`, `SymbolicAI/` | TP pratique |
 | S3 Acculturation | (transversal) | Vulgarisation |
