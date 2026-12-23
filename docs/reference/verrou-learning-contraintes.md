@@ -1,6 +1,6 @@
 # Verrou d'exigences de l'image d'apprentissage — la chaine `semantic-kernel -> openapi-core -> werkzeug`
 
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 **Issue d'origine** : [#31519](https://github.com/jsboige/CoursIA/issues/31519) (montee `werkzeug` 3.1.1 -> 3.1.9 proposee par dependabot #27673).
 **Second axe** : [#32215](https://github.com/jsboige/CoursIA/issues/32215) (derive du verrou par rapport a ses sources).

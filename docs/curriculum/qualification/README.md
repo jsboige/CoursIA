@@ -1,6 +1,6 @@
 # Qualification des carnets — difficulté et dimension recherche
 
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 Ce répertoire qualifie chaque carnet du corpus sur **deux axes distincts** :
 
