@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: d423aa7fb2f2c96ca20099d7a91bd326d93f1c70
+csharp_sha: 26910bbcd90fb80e69713ee05f3cb4a500600f46
+content_python_sha: 6abea8316251619805f15792008fdfc9888b09379085d55ceff8dc5de820407d
+content_csharp_sha: f98769885754081d2ffb9b2e56b06c069ec557238c02ca50cfc7da2f0c6b9a40
+rust_sha: 8362b18d7cf6fc20afae7b353b09407c4645cfc5
+content_rust_sha: cb9977ed886145b8d968cc57b96fea12cc6d46a330eed085621dd6fdf4ae5db7
+reason: 'Corrections #33768 du texte des trois carnets (section 9.6, dette de vérification,
+  références) reportées sur l''ordre de cellules de #33521 : les références Python
+  et C# sont en fin de carnet. Code et sorties Python et C# inchangés ; dans le Rust,
+  énoncés des exercices 2 et 3 dits dans les types de Rust. Conformité Rust rejouée
+  (26 mesures, 0 divergence).'
+audit_kind: manual

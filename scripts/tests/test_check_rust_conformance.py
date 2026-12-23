@@ -141,7 +141,7 @@ def test_une_sortie_alteree_est_detectee(tmp_path):
             "reference": "python",
             "tolerance": 0,
             "sides": {
-                "python": {"cell": 16,
+                "python": {"cell": 17,
                            "pattern": r"Solution trouvee en [^\n]*:\n(.*?)Solution valide",
                            "transform": "digits"},
                 "rust": {"cell": 4, "pattern": r"((?:\d{9}\n){9})",
