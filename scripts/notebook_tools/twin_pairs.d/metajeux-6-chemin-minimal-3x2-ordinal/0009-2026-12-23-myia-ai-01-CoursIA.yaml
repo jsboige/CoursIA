@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 48d4eef2a395461525ccc5babff160d8b305caf0
+csharp_sha: 99e15358decc1b73378671093fc6e81ae8785bad
+content_python_sha: 4d07aa2d9101c272cb79c3a42affbb66396da5c290c395f6aedde31d46fe32e6
+content_csharp_sha: 44150faa8e6856a71caa08d1366a150d6812d4ef025d031a277ff0c9bd54d4e7
+reason: 'Fusion de main dans la branche : le Python est celui deja atteste par la
+  branche ; le C# reunit les deux versions attestees du 22/12 (texte et calculs de
+  la branche, directive #nullable enable annotations de #14122 prise sur main), relu
+  cellule a cellule. Memes resultats dans les trois langages, la parite tient.'
+audit_kind: manual
