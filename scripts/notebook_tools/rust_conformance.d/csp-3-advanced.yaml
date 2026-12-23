@@ -328,7 +328,7 @@
             Le jumeau C# n'a pas de section decomposition arborescente (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: map_treedecomp_width
-      description: "Largeur arborescente de la carte des regions (cellule 62)"
+      description: "Largeur arborescente de la carte des regions (cellule 59)"
       tolerance: 0
       reference: python
       sides:
