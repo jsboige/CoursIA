@@ -178,7 +178,7 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 05 | [Prévision par MLP](QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Réseau de neurones simple |
 | 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | Statistical arbitrage par composantes principales |
 | 07 | [CNN temporel](QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | Prédiction de direction (livre, ch. 6) |
-| 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) | Sélection multi-facteurs fondamentaux |
+| 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-08-ValueFactor-ZScore-Rust.ipynb) | Sélection multi-facteurs fondamentaux |
 | 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) | Le paradoxe du taux de réussite élevé |
 | 10 | [DQN](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | Renforcement profond (variante avancée) |
 | 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Régime switching |
