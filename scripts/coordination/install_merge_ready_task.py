@@ -574,14 +574,6 @@ def append_pass_timing(repo: Path, journal: Path, log_fh) -> str:
     return f"rc={getattr(res, 'returncode', 0)}"
 
 
-#: Le planificateur Windows lance ses taches sous la priorite normale (niveau 7
-#: par defaut), et un enfant en herite. Sur un siege qui porte aussi des runners
-#: CI, l'organe passe alors apres eux : le 22/12, les tests d'un arbre combine
-#: ont recu 10 a 30 s de CPU en 6 min, pour un delai de 600 s. Le drapeau
-#: n'existe que sous Windows ; ailleurs, 0 ne change rien.
-PRIORITE_NORMALE = getattr(subprocess, "NORMAL_PRIORITY_CLASS", 0)
-
-
 def tour_de_lot(repo: Path, log_fh) -> str:
     """Un pas de `lot_reel.py` (#25510) avant la passe : conclure, puis lancer.
 
@@ -676,7 +668,6 @@ def cmd_run(repo: Path) -> int:
             stdout=fh,
             stderr=subprocess.STDOUT,
             cwd=str(repo),
-            creationflags=PRIORITE_NORMALE,
         )
         # Battement de coeur : tant que l'enfant tourne, le journal avance.
         # La ligne dit ce qui est MESURE (la passe est vivante) et rien de
