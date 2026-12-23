@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 361593cb2fd4cb91b0777821dbfcdf78c9ee1d5e
+csharp_sha: b908623624154912fa1cc703bb3b3bd9138b05ab
+content_python_sha: e5e6d6287f3cb191c5faaa16065183356b54ab018a05960de73d2e4f0275dc4e
+content_csharp_sha: 51ed8ce6f7117f2b6699641767d1e5e85f9a563a20587ac6916104433c4d7bfa
+rust_sha: 27daa8f75cbb05805ea2386a20285df09fd68e09
+content_rust_sha: 0f59ddf3be4aff563fb48b6a834f9eb62b03abb39979e2ab9c30700c51723126
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer de [Dynamiques-02-Epidemies-sur-Reseau-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
+  (libellé « jumeau Rust », cellules 22) ; comparée exactement au blob attesté 92b9f9af1835
+  / contenu ce8eef12a1ac (attestation scripts/notebook_tools/twin_pairs.d/dynamiques-02-epidemies-sur-reseau-c/0003-2026-12-05-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
