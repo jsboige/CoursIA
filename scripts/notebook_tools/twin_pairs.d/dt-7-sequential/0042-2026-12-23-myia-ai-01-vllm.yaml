@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: de3014d4244fd50248c12f5b16a1e32da342653b
+csharp_sha: b923b21f340b9cb5ee32813d77da8894a0060f54
+content_python_sha: 8ec222e6a57ec45be88c76881d9577c2ddd4b1b39bd8d63a83f6c42bd0173b4e
+content_csharp_sha: b21b31ffc33590513ef214d442a2a13be003c2c294c078c6be8838a92a2c1c9a
+rust_sha: 80d5cd3345a1fa06a6bd34b9e850250c836fdcb3
+content_rust_sha: d4016afe64892cf3f827cf74937cbf0cad6f3104ac77253db3cd3310c32b2151
+reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [DecPyMC-07-Sequential-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb
+  (libellé « DecPyMC-07-Sequential-Rust », cellules 37) ; comparée exactement au blob
+  attesté 90425360c4e0 / contenu 6b1b55e0224e (attestation scripts/notebook_tools/twin_pairs.d/dt-7-sequential/0041-2026-12-20-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
