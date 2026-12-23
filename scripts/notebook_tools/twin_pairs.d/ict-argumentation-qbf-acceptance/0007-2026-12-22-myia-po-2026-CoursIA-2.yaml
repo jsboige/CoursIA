@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2026:CoursIA-2
+python_sha: 178e0ef1d99b4707051fd37645e3a72436fd3836
+csharp_sha: c5614abd625002ab092ad9a2b9e9ceba8fde2909
+content_python_sha: 23bfcecb4fd6e5578da3fa700d65712974de677f392ab455291f8a94d263a131
+content_csharp_sha: 0564520e0507be6ac2c193e77bf90670bba13159bf1b71c16cfb8c5a64ca0e30
+reason: 'Lecture intégrale des deux notebooks (33 cellules chacun) : seule la prose
+  Python de la cellule 5 a changé, de « (verdict, message) » à « un verdict et un
+  message » ; la cellule 5 C# décrit déjà ce même contrat. Aucun code ni output n’a
+  changé.'
+audit_kind: manual

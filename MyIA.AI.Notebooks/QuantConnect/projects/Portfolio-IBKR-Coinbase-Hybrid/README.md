@@ -123,8 +123,10 @@ Fenêtre 2018-01-01 → 2025-06-01, `main.py` avec ses paramètres par défaut.
 0.694). En revanche, il réduit le drawdown maximal d'une quinzaine de points (64.7 % contre
 79.9 %), et son Calmar est meilleur (0.46 contre 0.40) — sur cette fenêtre seulement : hors
 échantillon, le BTC détenu a le plus faible drawdown (voir la sensibilité à `ibkr_alloc`
-plus bas). Aucun PSR ne dépasse 10 % : aucune
-de ces différences n'est statistiquement significative. Le portefeuille 50/50 reste sous la
+plus bas). Ces écarts sont descriptifs : aucun
+test de différence n'a été calculé, et les PSR, tous sous 10 %, ne le remplacent pas (ils se
+lisent contre un Sharpe de 1, [lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
+Le portefeuille 50/50 reste sous la
 cible de Sharpe 1.0-1.3 de ce README.
 
 **Walk-forward et hors échantillon (compte USD, portefeuille 50/50, frais natifs).** Mêmes

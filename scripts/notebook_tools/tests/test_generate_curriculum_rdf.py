@@ -18,7 +18,7 @@ from generate_curriculum_rdf import (
 
 def test_catalogue_fixture_builds_and_passes_shacl():
     entries = [
-        {"path": "SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb",
+        {"path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb",
          "title": "Knowledge Graphs", "serie": "SymbolicAI",
          "sous_serie": "SemanticWeb", "requires_api": False,
          "requires_gpu": True, "requires_cloud": False, "requires_wsl": False,
@@ -37,7 +37,7 @@ def test_catalogue_fixture_builds_and_passes_shacl():
     # Les propriétés doivent suivre chaque carnet exact, pas seulement conserver
     # les mêmes compteurs si leur attribution ou leur polarité dérive.
     api = URIRef("https://github.com/jsboige/CoursIA/cursus/notebook/SymbolicAI%2FSemanticWeb%2FSW-8-Python-SHACL.ipynb")
-    no_api = URIRef("https://github.com/jsboige/CoursIA/cursus/notebook/SymbolicAI%2FSemanticWeb%2FSW-11-Python-KnowledgeGraphs.ipynb")
+    no_api = URIRef("https://github.com/jsboige/CoursIA/cursus/notebook/SymbolicAI%2FSemanticWeb%2FSW-11-KnowledgeGraphs-Python.ipynb")
     assert (api, VOCAB.requiresAPI, Literal(True)) in graph
     assert (no_api, VOCAB.requiresAPI, Literal(False)) in graph
     assert (api, VOCAB.requiresGPU, Literal(False)) in graph
@@ -196,8 +196,82 @@ def test_interfaces_reject_missing_usage():
         raise AssertionError("un contrat sans usage doit être refusé")
 
 
+def test_interfaces_exclude_test_files_from_cli_publication():
+    """Un chemin de test n'est pas une CLI publiable (#33679).
+
+    Les fichiers de test temoins sont exclus de la classe cli, tandis que
+    les CLI publiables, les entrees MCP et les passerelles (modules de
+    support) sont conservees telles quelles.
+    """
+    interfaces = [
+        {"class": "cli", "name": "count_code_sorry",
+         "path": "scripts/lean/count_code_sorry.py",
+         "contract": {"usage": "python scripts/lean/count_code_sorry.py --json"}},
+        {"class": "cli", "name": "test_witness",
+         "path": "scripts/tests/test_count_code_sorry.py",
+         "contract": {"usage": "pytest scripts/tests/test_count_code_sorry.py"}},
+        {"class": "cli", "name": "conftest_witness",
+         "path": "scripts/ci/conftest.py",
+         "contract": {"usage": "pytest"}},
+        {"class": "mcp", "name": "sk08", "path": "a/b/",
+         "contract": {"usage": "dotnet run"}},
+        {"class": "bridge", "name": "amd_lean_bridge",
+         "path": "MyIA.AI.Notebooks/GameTheory/amd_lean_bridge.py",
+         "contract": {"usage": "module Python"}},
+    ]
+    graph = build_interfaces_graph(interfaces)
+    published = {
+        str(next(graph.objects(subject, DCTERMS.identifier)))
+        for subject in graph.subjects(RDF.type, VOCAB.Interface)
+    }
+    assert published == {
+        "scripts/lean/count_code_sorry.py",
+        "a/b/",
+        "MyIA.AI.Notebooks/GameTheory/amd_lean_bridge.py",
+    }
+    assert not list(graph.subjects(DCTERMS.identifier, Literal("scripts/tests/test_count_code_sorry.py")))
+
+
+def test_is_test_path_recognises_test_and_support_files():
+    from generate_curriculum_rdf import is_test_path
+
+    assert is_test_path("scripts/tests/test_x.py")
+    assert is_test_path("scripts/ci/tests/test_x.py")
+    assert is_test_path("scripts/ci/test_x.py")
+    assert is_test_path("scripts/ci/x_test.py")
+    assert is_test_path("scripts/ci/conftest.py")
+    assert not is_test_path("scripts/ci/check_x.py")
+    assert not is_test_path("scripts/notebook_tools/agent_interfaces.json")
+
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TAXONOMY_DIR = REPO_ROOT / "docs" / "curriculum" / "taxonomy"
+
+
+def test_real_inventory_publishes_cli_by_path_and_passes_shacl():
+    """L'inventaire reel (#33679) : CLI retrouvables par chemin, MCP et
+    passerelles conservees, export valide par les formes."""
+    import json
+
+    inventory = json.loads(
+        (Path(__file__).resolve().parent.parent / "agent_interfaces.json").read_text(encoding="utf-8")
+    )
+    graph = build_interfaces_graph(inventory["interfaces"])
+    cli_paths = sorted(
+        str(identifier) for interface in graph.subjects(RDF.type, VOCAB.Interface)
+        if next(graph.objects(interface, VOCAB.interfaceClass)) == Literal("cli")
+        for identifier in graph.objects(interface, DCTERMS.identifier)
+    )
+    assert cli_paths == sorted(
+        entry["path"] for entry in inventory["interfaces"] if entry["class"] == "cli"
+    )
+    assert cli_paths, "l'inventaire reel ne porte plus de CLI"
+    classes = sorted(
+        str(value) for value in graph.objects(None, VOCAB.interfaceClass)
+    )
+    assert "mcp" in classes and "bridge" in classes
+    conforms, report = validate_graph(graph)
+    assert conforms, report
 
 
 def test_taxonomy_merge_emits_concepts_only_and_joins_catalogue_notebooks():

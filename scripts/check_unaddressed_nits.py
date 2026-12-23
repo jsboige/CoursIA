@@ -984,6 +984,14 @@ LIFT_MARKERS = (
     # l'aval (« corrige X et je leve » → la levee est conditionnelle, pas
     # acquise), comme deja pour « et je merge ».
     "je lève", "je leve",
+    # Passe compose a la 1re personne : « Je confirme que j'ai levé ma
+    # réserve » (auteur de la reserve, PR #32649, 2026-12-20) restait
+    # AUCUNE-LEVEE — seul le present « je lève » etait connu. Les deux
+    # apostrophes (droite et typographique) et la majuscule de tete de phrase
+    # sont enumerees : `_unaccent` normalise les accents, pas la casse ni
+    # l'apostrophe. La negation « je n'ai pas levé » ne contient pas la
+    # sous-chaine « j'ai levé » et reste donc hors du marqueur.
+    "j'ai levé", "J'ai levé", "j’ai levé", "J’ai levé",
     # #11542 : forme francaise SANS pronom en tete de phrase, avec un
     # verdict NON backquote — « Leve la CHANGES_REQUESTED de <auteur> ».
     # Le strip des verdicts cites (ci-dessus) couvre deja la variante
@@ -1126,6 +1134,7 @@ EXPLICIT_LIFT_MARKERS = (
     "Je lève", "Je leve", "je lève", "je leve",
     "Levée de", "Levee de", "levée de", "levee de",
     "Lève la", "Leve la", "lève la", "leve la",
+    "j'ai levé", "J'ai levé", "j’ai levé", "J’ai levé",
 )
 
 # #11246 — use vs mention : CONDITIONAL_LIFT lisait les exemples CITES du motif
@@ -3032,6 +3041,35 @@ def _closes_another_subject(scanned: str, i: int) -> bool:
     return True
 
 
+# Revue soeur de #33258 — « j'ai levé » (passe compose, 1re personne) vaut
+# levee en proposition principale (« Je confirme que j'ai levé ma réserve »),
+# jamais en subordonnee conditionnelle ou temporelle (« Si j'ai levé ma
+# réserve, ... », « Au cas où ... », « Depuis que ... » : fail-closed) ni cite
+# comme exemple entre guillemets ASCII ou typographiques anglais. « que » seul
+# (complétive) n'exclut rien : c'est la forme de la levee fondatrice.
+_PASSE_COMPOSE_LIFTS = frozenset({"j'ai leve", "j\u2019ai leve"})
+_PASSE_COMPOSE_SUBORDINATE_RE = re.compile(
+    r"\b(?:si|quand|lorsque|des\s+que|avant\s+que|apres\s+que|depuis\s+que"
+    r"|une\s+fois\s+que|pour\s+que|sans\s+que|a\s+moins\s+que|au\s+cas\s+o[u\u00f9]"
+    r"|jusqu['\u2019]a\s+ce\s+que)\s*$",
+    re.IGNORECASE,
+)
+_PASSE_COMPOSE_OPEN_QUOTES = ('"', "'", "\u201c", "\u2018")
+
+
+def _passe_compose_not_asserted(scanned: str, i: int) -> bool:
+    """Vrai si le hit « j'ai levé » en `i` est subordonne ou cite."""
+    if _PASSE_COMPOSE_SUBORDINATE_RE.search(scanned[max(0, i - 30):i]):
+        return True
+    cuts = [scanned.rfind(c, 0, i) for c in ".!?\n"]
+    sentence = scanned[max(cuts) + 1:i]
+    before = sentence.rstrip()
+    if before and before[-1] in _PASSE_COMPOSE_OPEN_QUOTES:
+        return True
+    return sentence.count('"') % 2 == 1 or (
+        sentence.count("\u201c") > sentence.count("\u201d"))
+
+
 def _live_lift_positions(normalised: str) -> list[int]:
     """Positions des occurrences de LIFT_MARKERS NON narrées ET NON niées.
 
@@ -3121,6 +3159,14 @@ def _live_lift_positions(normalised: str) -> list[int]:
             if (i > 0 and (scanned[i - 1] == "_"
                            or scanned[i - 1].isalpha())) \
                     or (i_end < len(scanned) and scanned[i_end] == "_"):
+                continue
+            # Garde (3ter) — le passe compose « j'ai levé » ne leve qu'en
+            # proposition principale assertee (revue de la lane soeur sur
+            # #33258) : subordonne (« si j'ai levé », « avant que j'ai
+            # levé ») ou cite entre guillemets ASCII (« "J'ai levé ma
+            # réserve" » donne en exemple), il ne leve rien.
+            if m.lower() in _PASSE_COMPOSE_LIFTS and _passe_compose_not_asserted(
+                    scanned, i):
                 continue
             window_before = scanned[max(0, i - 30):i]
             window_after = scanned[i_end:i_end + 15]
@@ -4066,7 +4112,7 @@ def gh_json(args: list[str]) -> object:
     # n'est jamais servi sans reponse du serveur), sinon `gh` en subprocess ;
     # sur rate-limit 403/429, bascule UNIQUE vers le jeton App de la lane.
     return _project_gh_payload(args, gh_app_failover.call(
-        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304))
+        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304, env=gh_identity.read_env))
 
 
 def _count_rest_304() -> None:

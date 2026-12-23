@@ -87,7 +87,7 @@ Provenance de chaque figure (convention d'indexation **all-cells** du module `ex
 |---|---------|---------------------|---------|--------|
 | 1 | `aw-exploration.png` | « Rendements et volatilité annualisés » | **FAUX** (heatmap corrélation) | Reformulé CONTENT-driven |
 | 2 | `aw-h1-parity.png` | « Static vs Risk Parity vs Tactical (equity curves) » | **TITLES-driven** (3 noms sans structure/values) | Enrichi avec dual-panel + Sharpe/DD concrets + sweet spot |
-| 3 | `aw-h3-rebalance.png` | « Fréquence de rebalancing » | **TITLES-driven** (concept, pas résultat) | Enrichi avec 3 lignes confondues + métriques identiques + conclusion aucun impact |
+| 3 | `aw-h3-rebalance.png` | « Fréquence de rebalancing » | **TITLES-driven** (concept, pas résultat) | Enrichi avec des lignes confondues + métriques identiques + conclusion aucun impact |
 | 4 | `aw-h4-sma200.png` | « Overlay tactique SMA200 (downscale) » | **TITLES-driven + MÉTA** | Enrichi avec 5 niveaux + Sharpe/DD + sweet spot 50% |
 | 5 | `aw-comparison.png` | « Comparaison Sharpe et drawdown entre configurations » | **TITLES-driven** (scatter Pareto non explicité) | Enrichi avec scatter Pareto + frontière + seuil 50% |
 | 6 | `aw-grid-optimal.png` | « Exploration de la grille de paramètres » | **FAUX** (rolling Sharpe, pas grille) | Reformulé CONTENT-driven |

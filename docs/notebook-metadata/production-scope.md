@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-21
 
 # Périmètre PRODUCTION — dérivation mécanique v1
 
@@ -42,10 +42,10 @@ Le détail par notebook suit en strate A ci-dessous : consultation, plus décisi
 |-------|-------|---------------|------------|---------|
 | QuantConnect Python | ECE IA Finance Ing4 + Partner Algo Trading | `QC-Py-02-Platform-Fundamentals-Python.ipynb` | 35 | |
 | GenAI Image — Foundation | EPF GenAI Bachelor 3A | `01-1-Generation-Image-Texte-API.ipynb` | 5 | |
-| GenAI Audio — Foundation | EPF GenAI Bachelor 3A | `Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` | 5 | |
+| GenAI Audio — Foundation | EPF GenAI Bachelor 3A | `Audio-01-1-TTS-Par-API-Intro-Python.ipynb` | 5 | |
 | GenAI Video — Foundation | EPF GenAI Bachelor 3A | `Video-01-1-Video-Operations-Basics-Python.ipynb` | 5 | |
 | GenAI Texte (1-8) | EPF GenAI Bachelor 3A | `01_OpenAI_Intro.ipynb` | 8 | |
-| Search — Part 1 Foundations | EPITA Programmation par Contraintes | `Search-01-StateSpace.ipynb` | 13 | |
+| Search — Part 1 Foundations | EPITA Programmation par Contraintes | `Search-01-StateSpace-Python.ipynb` | 13 | |
 | Search — Part 2 CSP | EPITA Programmation par Contraintes | `CSP-01-Fundamentals-Python.ipynb` | 9 | |
 | Argument Analysis | EPITA IA Symbolique | `Argumentation-01-Toulmin-Model-Python.ipynb` | 4 | |
 | Tweety | EPITA IA Symbolique | `Tweety-02-Basic-Logics-Python.ipynb` | 6 | |
@@ -69,10 +69,10 @@ Le détail par notebook suit en strate A ci-dessous : consultation, plus décisi
 - [ ] `MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb`
 <!-- MyIA.AI.Notebooks/GenAI/Audio/01-Foundation -->
 
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb`
 <!-- MyIA.AI.Notebooks/GenAI/Video/01-Foundation -->
 
@@ -137,19 +137,19 @@ Le détail par notebook suit en strate A ci-dessous : consultation, plus décisi
 
 <!-- MyIA.AI.Notebooks/Search/Part1-Foundations -->
 
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb`
 <!-- MyIA.AI.Notebooks/Search/Part2-CSP -->
 
 - [ ] `MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb`
@@ -214,9 +214,9 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 <!-- MyIA.AI.Notebooks/GenAI/Audio/02-Advanced -->
 
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb`
@@ -226,7 +226,7 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb`
@@ -316,7 +316,7 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb`
+- [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb`
@@ -330,7 +330,7 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb`
+- [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb`
 <!-- MyIA.AI.Notebooks/SymbolicAI/Planners -->

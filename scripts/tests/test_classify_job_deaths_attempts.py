@@ -11,6 +11,7 @@ Ces tests ne touchent pas le reseau : les fetches sont monkeypatchees.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -145,3 +146,119 @@ def test_le_watchdog_du_depot_est_lu_comme_une_mort_de_parc():
     )
     assert mod.worker_death_from_log(log) is True
     assert "short test summary" not in log
+
+
+def test_cli_sha_pagine_et_analyse_le_succes_rejoue(monkeypatch, capsys):
+    sha = "a750815c4b95a0a44e75657f64e9a429dabf3314"
+    calls = []
+    replay = dict(_run(50641666315), conclusion="success", run_attempt=2)
+
+    def fake_api(path, params=""):
+        calls.append(params)
+        if params.endswith("&page=1"):
+            return {"workflow_runs": [dict(_run(i), conclusion="success") for i in range(100)]}
+        return {"workflow_runs": [replay, replay, dict(_run(999), conclusion="skipped")]}
+
+    monkeypatch.setattr(mod, "gh_api", fake_api)
+    monkeypatch.setattr(mod, "fetch_run_jobs", lambda run_id: [
+        _job(1, 1, "failure"), _job(2, 2, "success")
+    ])
+    monkeypatch.setattr(mod, "fetch_annotations", lambda job_id: [])
+    monkeypatch.setattr(mod, "fetch_job_log", lambda job_id: "")
+    monkeypatch.setattr(sys, "argv", ["classify", "--sha", sha, "--json"])
+    assert mod.main() == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["runs_scanned"] == 1
+    assert any(row["class"] == "SUPERSEDED_DEATH" for row in payload["rows"])
+    assert len(calls) == 2
+    assert all(f"head_sha={sha}" in call for call in calls)
+    assert payload["rows"][0]["resolved"] is True
+
+
+def test_cli_hours_selection_et_priorite(monkeypatch, capsys):
+    calls = []
+
+    def fake_api(path, params=""):
+        calls.append(params)
+        if "status=failure" in params:
+            return {"workflow_runs": [_run(1)]}
+        if "status=cancelled" in params:
+            return {"workflow_runs": [dict(_run(1), conclusion="cancelled")]}
+        return {"workflow_runs": [dict(_run(2), conclusion="success", run_attempt="2"),
+                                  dict(_run(3), conclusion="success", run_attempt=1)]}
+
+    scanned = []
+    monkeypatch.setattr(mod, "gh_api", fake_api)
+    monkeypatch.setattr(mod, "fetch_run_jobs", lambda run_id: scanned.append(run_id) or [])
+    monkeypatch.setattr(sys, "argv", ["classify", "--hours", "24", "--json"])
+    assert mod.main() == 0
+    assert json.loads(capsys.readouterr().out)["runs_scanned"] == 2
+    assert scanned == [1, 2]
+    assert len(calls) == 3
+    assert all("created=" in call for call in calls)
+
+
+def test_succes_pagination_brute_et_plafond(monkeypatch, capsys):
+    calls = []
+
+    def fake_api(path, params=""):
+        calls.append(params)
+        if "status=success" not in params:
+            return {"workflow_runs": [_run(1)] if "status=failure" in params else []}
+        if params.endswith("&page=1"):
+            return {"workflow_runs": [dict(_run(i + 10), conclusion="success", run_attempt=1)
+                                      for i in range(100)]}
+        return {"workflow_runs": [dict(_run(2), conclusion="success", run_attempt=2)]}
+
+    monkeypatch.setattr(mod, "gh_api", fake_api)
+    assert [r["id"] for r in mod.iter_red_runs("main", "push", "a..b", 2)] == [1, 2]
+    assert any("status=success" in call and "page=2" in call for call in calls)
+    assert "cap --max-runs=2" in capsys.readouterr().err
+
+
+def test_limite_api_et_candidats_sha_historiques(monkeypatch, capsys):
+    def fake_api(path, params=""):
+        page = int(params.rsplit("=", 1)[1])
+        return {"workflow_runs": [dict(_run(page * 100 + i), conclusion=None)
+                                  for i in range(100)]}
+
+    monkeypatch.setattr(mod, "gh_api", fake_api)
+    monkeypatch.setattr(mod, "analyse_runs", lambda runs: {"rows": [], "counts": {}, "selected": len(runs)})
+    monkeypatch.setattr(mod, "render_markdown", lambda payload: "")
+    monkeypatch.setattr(sys, "argv", ["classify", "--sha", "a" * 40, "--json"])
+    assert mod.main() == 0
+    output = capsys.readouterr()
+    assert json.loads(output.out)["selected"] == 1000
+    assert "1000" in output.err
+
+
+def test_succes_et_skipped_sans_annotations_mais_resolution_conservee(monkeypatch):
+    jobs = [_job(1, 1, "failure"), _job(2, 2, "success"),
+            _job(3, 1, "skipped", name="autre")]
+    seen = []
+    monkeypatch.setattr(mod, "fetch_run_jobs", lambda run_id: jobs)
+    monkeypatch.setattr(mod, "fetch_annotations", lambda job_id: seen.append(job_id) or [])
+    monkeypatch.setattr(mod, "fetch_job_log", lambda job_id: "")
+    rows = mod.analyse_runs([_run()])["rows"]
+    assert seen == [1]
+    assert len(rows) == 1
+    assert rows[0]["class"] == "SUPERSEDED_DEATH"
+    assert rows[0]["resolved"] is True
+
+
+def test_cli_created_cap_priorite_rouge(monkeypatch, capsys):
+    calls = []
+
+    def fake_api(path, params=""):
+        calls.append(params)
+        return {"workflow_runs": [_run(1), _run(2)]}
+
+    monkeypatch.setattr(mod, "gh_api", fake_api)
+    monkeypatch.setattr(mod, "fetch_run_jobs", lambda run_id: [])
+    monkeypatch.setattr(sys, "argv", ["classify", "--created", "2026-12-19..2026-12-20",
+                                      "--max-runs", "1", "--json"])
+    assert mod.main() == 0
+    output = capsys.readouterr()
+    assert json.loads(output.out)["runs_scanned"] == 1
+    assert len(calls) == 1 and "status=failure" in calls[0]
+    assert "cap --max-runs=1" in output.err

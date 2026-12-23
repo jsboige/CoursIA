@@ -10,6 +10,10 @@
       "note": "Sonde d'outillage : carnet de reproduction d'un bug (ex dotnet-restore-bug-17361.ipynb), hors corpus pedagogique. Ce n'est pas un carnet de cours, son nom ne suit donc pas le canon des series."
     },
     {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/*",
+      "note": "Convention de serie documentee : les carnets de la serie Serre100 portent le nom nu NN-slug[-Kernel].ipynb, sans prefixe de serie alphabetique (preuve : tableau « Parcours principal » de MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/README.md, entrees 01 a 31, et la chaine de navigation portee par la ligne **Navigation** de chaque carnet : << NN precedent | Index | NN suivant >>). Les paliers d'accretion (01b, 20b, 20c, 30b) suivent la meme forme (NN + lettre). Renommer un seul carnet briserait la forme commune de la serie et ses liens de navigation ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#29835, palier 30b)."
+    },
+    {
       "path_glob": "MyIA.AI.Notebooks/QuantConnect/Python/*",
       "note": "Nom IMPOSE par QuantConnect Cloud : le nom du carnet est le nom du projet/algorithme QC Cloud, repris tel quel par la chaine QC (paths codees en dur, ex scripts/notebook_tools/_archive/_fix_leaks_batch4_remaining.py:32 ; catalogue genere COURSE_CATALOG.generated.*). Renommer casserait le lien avec le projet QC."
     },
@@ -20,10 +24,6 @@
     {
       "path_glob": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/*",
       "note": "Nom IMPOSE par l'outillage du pipeline ML : les chemins de ces carnets sont codes en dur dans les scripts qui les executent et les facturent (scripts/notebook_tools/scan_d2_window_openness.py:125, scripts/audit/populate_quantconnect_cost.py:115). Le nom est une cle de lookup, pas un titre de cours."
-    },
-    {
-      "path_glob": "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
-      "note": "Carnet de VALIDATION OPERATIONNELLE, hors corpus pedagogique : il interroge trois services GPU auto-heberges (vLLM Z-Image 8001, ComfyUI Qwen Image Edit 8188, ComfyUI Wan 2.1 8189) et se termine par un etat GPU ; les ports sont codes en dur dans les cellules et le nom est celui du script de validation. Le depot le declare deja hors publication pedagogique (scripts/ci/regen_quarto_render.py, NOTEBOOKS_HORS_PERIMETRE). Il porte en outre un appel subprocess.run(..., text=True) sans encoding= (defaut #12811) : le corriger imposerait de re-executer le carnet sur une machine qui heberge ces trois services GPU, absente de ce siege ; le carnet n'est donc pas touche par la campagne de renommage #31807."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-*",
@@ -42,8 +42,8 @@
       "note": "« hors sequence numerotee, phase-zero » (README.md:173, #5726) : substrat GOL certifie, calibration du module ict/life.py — place hors sequence par la carte de la serie."
     },
     {
-      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-*",
-      "note": "Capstone CROSS-STRATES : « La strate 3 se conclut par son capstone » (README.md:194) — un seul appareil applique a cinq substrats dont la strate 5 (SAE) : ne se range pas dans la plage ICT-11..13 de la strate 3."
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-*Synthese-*",
+      "note": "Capstone CROSS-STRATES : « La strate 3 se conclut par son capstone » (README.md:209) — un seul appareil applique a cinq substrats dont la strate 5 (SAE) : ne se range pas dans la plage ICT-11..13 de la strate 3. Son adresse de lecture est ICT-21 depuis l'arbitrage #32931 du 2026-12-22 (la place 10 revient a un carnet de la bande decalee ; ICT-21-SAETrajectoires garde provisoirement son numero, jusqu'au renommage de cette bande). L'exemption porte sur la LARGEUR DE PADDING, pas sur le contenu : la famille ICT compte plus de 100 carnets (variantes de noyau, annexes non numerotees, greffes), l'organe strict en deduit une largeur de 3 chiffres, alors que la plage numerotee de la serie reste a deux chiffres (ICT-01 … ICT-46, carte README.md:16). Le nom suit la convention lue par le lecteur, pas la largeur calculee par l'organe."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-*",
@@ -70,8 +70,16 @@
       "note": "Nom IMPOSÉ par l'outillage : scripts/notebook_tools/verify_kernel_env_runtime.py:55 fixe DEFAULT_SMOKE sur ce carnet et l'exécute comme sonde d'environnement (docs/reference/python-kernel-census.md:185 : « sonde — atteste l'environnement vérifié »). Hors périmètre de publication (scripts/ci/regen_quarto_render.py:196, NOTEBOOKS_HORS_PERIMETRE) : ce n'est pas un carnet de cours, son nom n'est pas une clé de série."
     },
     {
+      "path_glob": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-*",
+      "note": "Carnet de la famille 3.0 de la série 03-Deep-Learning, numéroté dans la séquence existante 3.0b / 3.0c / 3.1 (README.md de la série) : renommer un seul carnet de la famille casserait la lecture de la séquence. La campagne de renommage canon DL-NN de la série est portée par #33413 ; cette exemption déclare le nom transitoire, elle ne fige pas la famille hors canon."
+    },
+    {
       "path_glob": "MyIA.AI.Notebooks/GradeBook.ipynb",
       "note": "Fichier racine HORS SÉRIE : le compteur n'itère que les répertoires (docs/reference/notebook-counters.md:93), donc aucun numéro de série ne lui est attribuable. Carnet de données personnelles d'étudiants (cellule 1 : « les sorties restent vides, volontairement »), compagnon de l'app GradeBook .NET (dotnet/GradeBookApp/gradebook.py:1214) et « non-curé par design » (docs/archive/reference/notebook-counts-reconciliation.md:84)."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/*",
+      "note": "Convention de serie documentee : les 19 carnets (01 à 18 et 12b) de la serie Riemann200 portent le nom nu NN-slug.ipynb sans suffixe de noyau (preuve : tableau MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md, lignes 01 à 18 et 12b). Renommer un seul carnet briserait la forme commune de la serie ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#32476, carnet 18)."
     }
   ]
 }

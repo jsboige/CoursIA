@@ -9,7 +9,7 @@
 
 ## Notebook Details
 
-**Local Path**: `c:\dev\CoursIA\MyIA.AI.Notebooks\QuantConnect\partner-course-quant-trading\examples\CSharp-BTC-EMA-Cross\research_robustness.ipynb`
+**Local Path**: `c:\dev\CoursIA\MyIA.AI.Notebooks\QuantConnect\projects\CSharp-BTC-EMA-Cross\QCProjet-01-Research-Robustness-Python.ipynb`
 
 **Purpose**: Validate the robustness of the BTC-EMA-Cross strategy (Project 21193838) across extended market regimes (2019-2025).
 
@@ -50,7 +50,7 @@ The notebook contains the following cells:
 
 1. Go to https://www.quantconnect.com/research
 2. Open project **BTC-EMA-Cross-Robustness-Research** (ID: 28265073)
-3. Upload the notebook file: `research_robustness.ipynb`
+3. Upload the notebook file: `QCProjet-01-Research-Robustness-Python.ipynb`
 4. Execute all cells sequentially in the Research environment
 5. Download the results and `research_robustness_recommendations.json`
 
@@ -61,7 +61,7 @@ The notebook is ready for upload via QC MCP but requires handling large JSON pay
 ```python
 # Requires: mcp__qc-mcp__create_file
 # Project ID: 28265073
-# File name: research_robustness.ipynb
+# File name: QCProjet-01-Research-Robustness-Python.ipynb
 # Content: <18KB JSON string>
 ```
 
@@ -139,7 +139,7 @@ This change will:
 
 ## Files Generated
 
-- `research_robustness.ipynb` - Main research notebook
+- `QCProjet-01-Research-Robustness-Python.ipynb` - Main research notebook
 - `research_robustness_recommendations.json` - Automated recommendations
 - `RESEARCH_INSTRUCTIONS.md` - This file
 

@@ -42,9 +42,14 @@ set -e
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
+# shellcheck source=outils_systeme.sh
+source "$SCRIPT_DIR/outils_systeme.sh"
+coursia_exiger_bash4 || exit 1
 JAVA_HOME=$(coursia_resolve_java_home) || exit 1
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
+PYTHON=$(coursia_resolve_python) || exit 1
+CPSEP=$(coursia_classpath_separator "$JAVA_HOME")
 echo "JAVA_HOME=$JAVA_HOME"
 javac -version
 
@@ -159,10 +164,10 @@ if [ ! -f "sources-jar/commons-${COMMONS_V}-sources.jar" ]; then
   if [ ! -f "$TARBALL" ]; then
     curl -sL --retry 3 --retry-delay 2 "https://github.com/TweetyProjectTeam/TweetyProject/archive/refs/tags/v${COMMONS_V}.tar.gz" -o "$TARBALL"
   fi
-  TMPDIR=$(mktemp -d)
-  ( cd "$TMPDIR" && tar -xzf "$TARBALL" "TweetyProject-${COMMONS_V}/org-tweetyproject-commons/src/main/java/" )
-  ( cd "$TMPDIR/TweetyProject-${COMMONS_V}/org-tweetyproject-commons/src/main/java" && jar cf "$WORK/sources-jar/commons-${COMMONS_V}-sources.jar" . )
-  rm -rf "$TMPDIR"
+  EXTRACTION=$(mktemp -d)
+  ( cd "$EXTRACTION" && tar -xzf "$TARBALL" "TweetyProject-${COMMONS_V}/org-tweetyproject-commons/src/main/java/" )
+  ( cd "$EXTRACTION/TweetyProject-${COMMONS_V}/org-tweetyproject-commons/src/main/java" && jar cf "$WORK/sources-jar/commons-${COMMONS_V}-sources.jar" . )
+  rm -rf "$EXTRACTION"
   echo "  got: commons-${COMMONS_V}-sources.jar (from GitHub v${COMMONS_V}.tar.gz)"
 fi
 for m in "${COMPILE_ORDER[@]}"; do
@@ -200,14 +205,16 @@ done
 COMMONS_PARSER="sources-extracted/commons/org/tweetyproject/commons/Parser.java"
 if [ -f "$COMMONS_PARSER" ]; then
   if ! grep -q "\[c211 patch\]" "$COMMONS_PARSER"; then
-    sed -i 's/Path\.of(/Paths.get(/g' "$COMMONS_PARSER"
+    coursia_sed_sur_place 's/Path\.of(/Paths.get(/g' "$COMMONS_PARSER"
     # Match the full readString(Paths.get(X)) call so parens stay balanced.
-    sed -i 's/Files\.readString(\(Paths\.get([^)]*)\))/new String(Files.readAllBytes(\1))/g' "$COMMONS_PARSER"
-    sed -i 's/\.isBlank()/.trim().isEmpty()/g' "$COMMONS_PARSER"
+    coursia_sed_sur_place 's/Files\.readString(\(Paths\.get([^)]*)\))/new String(Files.readAllBytes(\1))/g' "$COMMONS_PARSER"
+    coursia_sed_sur_place 's/\.isBlank()/.trim().isEmpty()/g' "$COMMONS_PARSER"
     if ! grep -q "import java.nio.file.Paths;" "$COMMONS_PARSER"; then
-      sed -i '/^import java.nio.file.Path;/a import java.nio.file.Paths;' "$COMMONS_PARSER"
+      coursia_sed_sur_place 's/^import java.nio.file.Path;/&\
+import java.nio.file.Paths;/' "$COMMONS_PARSER"
     fi
-    sed -i '1i // [c211 patch] Parser.java downgraded to Java 8 (Paths.get/readAllBytes/trim.isEmpty)' "$COMMONS_PARSER"
+    coursia_sed_sur_place '1s|^|// [c211 patch] Parser.java downgraded to Java 8 (Paths.get/readAllBytes/trim.isEmpty)\
+|' "$COMMONS_PARSER"
     echo "  patched: commons-1.19 Parser.java -> Java 8"
   fi
 fi
@@ -331,7 +338,7 @@ for p in pathlib.Path(sys.argv[1]).rglob('*.java'):
         n += 1
 print(f'  Java 9+ collections/@Deprecated -> Java 8: {n} file(s)')
 PYEOF
-python "$PATCH_JAVA9" "$WORK/sources-extracted"
+"$PYTHON" "$PATCH_JAVA9" "$WORK/sources-extracted"
 
 # Patch: adf-1.21 stragglers — 4 files, 5 sites with Java 9+ collectors/optional
 # APIs that --release 8 lacks. Exact-string transforms (idempotent: sources are
@@ -381,7 +388,7 @@ for _ in range(2):
          'return execution.stream().findAny().isEmpty();',
          'return !execution.stream().findAny().isPresent();')
 PYEOF
-python "$PATCH_ADF_TAIL"
+"$PYTHON" "$PATCH_ADF_TAIL"
 
 # Patch: weighted-1.26 API skew vs dung-1.21 (weighted 1.26 was built against
 # dung 1.26). Three fixes, all verified against the compiler log (c.1065):
@@ -417,14 +424,14 @@ if src != orig:
 else:
     print('  WARN: weighted skew patterns not found (already patched / upstream shifted)')
 PYEOF
-python "$PATCH_WEIGHTED_SKEW"
+"$PYTHON" "$PATCH_WEIGHTED_SKEW"
 
 # Patch: remove the unused ojalgo SuperimposedStore import in dung-1.21's
 # ClaimBasedTheory.java (ojalgo class is package-private; the import is dead
 # code). Same fix as rebuild-5shades.sh / rebuild-causal-1.30.sh.
 DUNG_CB="sources-extracted/dung/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java"
 if [ -f "$DUNG_CB" ]; then
-  sed -i '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' "$DUNG_CB"
+  coursia_sed_sur_place '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' "$DUNG_CB"
   echo "  patched: removed unused ojalgo SuperimposedStore import (dung-1.21)"
 fi
 
@@ -454,11 +461,11 @@ for m in "${COMPILE_ORDER[@]}"; do
   # Classpath: external dep jars + previously compiled module classes.
   CP=""
   for j in jama-1.0.3 slf4j-api-1.7.36 commons-math-2.2 commons-math3-3.6.1 ojalgo-45.1.1 org.sat4j.core-2.3.1; do
-    [ -f "jars/$j.jar" ] && CP="$CP;jars/$j.jar"
+    [ -f "jars/$j.jar" ] && CP="$CP${CPSEP}jars/$j.jar"
   done
   for prev in "${COMPILE_ORDER[@]}"; do
     if [ "$prev" = "$m" ]; then break; fi
-    if [ -d "classes/$prev" ]; then CP="$CP;classes/$prev"; fi
+    if [ -d "classes/$prev" ]; then CP="$CP${CPSEP}classes/$prev"; fi
   done
   if ! javac --release 8 -encoding UTF-8 \
     -cp "$CP" \
@@ -496,7 +503,7 @@ ls -la "$LIBS_DIR/org.tweetyproject.tweety-7a-java8-shade.jar"
 
 echo ""
 echo "=== Step 7: bytecode audit (must be major 52 only) ==="
-python -c "
+"$PYTHON" -c "
 import zipfile
 from collections import Counter
 with zipfile.ZipFile('jars/org.tweetyproject.tweety-7a-java8-shade.jar') as z:

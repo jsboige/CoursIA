@@ -171,11 +171,11 @@ def test_le_rejeu_qui_reproduit_l_echec_herite_de_la_base():
     assert rows[0]["remede"]
 
 
-def test_le_rejeu_qui_ne_reproduit_rien_change_la_raison():
+def test_une_liste_vide_ne_prouve_pas_le_succes():
     rows = [_row("scripts/ci/tests/test_x.py::test_y", "candidat_introduit_par_la_pr")]
     decide.apply_replay(rows, {"scripts/ci/tests/test_x.py": []})
-    assert rows[0]["verdict"] == "candidat_introduit_par_la_pr"
-    assert "echoue seulement avec la PR" in rows[0]["raison"]
+    assert rows[0]["verdict"] == "inconnu"
+    assert "preuve" in rows[0]["raison"]
 
 
 def test_un_check_n_est_pas_rejoue():

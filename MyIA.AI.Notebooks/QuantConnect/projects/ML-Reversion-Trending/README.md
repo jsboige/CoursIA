@@ -1,35 +1,63 @@
-# ML-Reversion-Trending (HandsOn Ex03)
+# ML-Reversion-Trending — Deux chemins de 100 à 104
 
-**Classe d'actifs :** Actions/ETF US (5 actifs)
-**ID projet Cloud :** Aucun (local uniquement)
+Un cours gagne quatre points en une séance puis reste immobile. Un autre monte tous les jours et finit au même prix. Pour le portefeuille qui a conservé le titre, le gain est identique. Pour le classifieur de ce projet, seul le second trajet est une tendance. Cette distinction commande le choix entre accompagner le mouvement et miser sur un retour à la moyenne.
 
-## Description
+## Comment lire ce README — Découverte
 
-Mean-reversion-en-régime-tendance par `GradientBoostingClassifier`. Utilise la largeur des bandes de Bollinger, le RSI et les rendements décalés pour prédire la direction du lendemain.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Comment exécuter
+Commencez par [construire la classe](#objectif--reconnaître-un-trajet) sur des prix fictifs. Lisez ensuite le [rapport de classification](#mesures--les-tendances-qui-échappent-au-modèle) avant la courbe de capital. Vous pourrez alors dire à quelle fréquence le modèle reconnaît les tendances quand elles se produisent.
 
-**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Reversion-Trending"`
-**QC Cloud :** Pas encore déployé. Copier les fichiers dans un nouveau projet QC Cloud pour exécuter.
+## Objectif — Reconnaître un trajet
 
-## Métriques du backtest
+Dans [main.py](main.py), `_get_label` lit 21 cours successifs, soit **vingt variations**. Au-delà de 3 % de hausse, il faut au moins treize variations positives pour obtenir la classe tendance. Une baisse de plus de 3 % accompagnée d’au moins treize variations négatives convient aussi. Tous les autres trajets reçoivent la classe zéro. Cette classe rassemble donc aussi bien un marché oscillant qu’un saut isolé. L’appeler « retour à la moyenne » exprime le pari de la stratégie.
 
-| Métrique | Valeur |
-|----------|--------|
-| Sharpe Ratio | 0.495 |
-| CAGR | 9.85% |
-| Max Drawdown | 20.7% |
-| Fenêtre backtest | 2018-2025 (run frais aligné #1630, voir `docs/qc/qc-strategies-status.md` l.234/l.762 ; run d'origine tr.7 2015-2024 : Sharpe 0.571) |
-| Modèle | GradientBoostingClassifier |
-| Rebalancement | Hebdomadaire |
+Une fois par mois, un modèle de gradient boosting apprend cette distinction sur SPY. Les entrées décrivent le passé du cours, entre autres sa persistance, l’autocorrélation des rendements successifs et le rapport entre leur variance sur cinq séances et celle attendue à partir d’une séance. La cible décrit le trajet qui suit.
 
-Verdict de recherche (notebook) : walk-forward multi-seed **INCONCLUSIVE** (Sharpe moyen 0.301 ± 0.808, edge non significatif) ; PSR 4.6 % sur le run cloud — edge non validée à ce jour.
+Chaque jour, trente minutes après l’ouverture, le programme choisit la règle à appliquer. En tendance, il compare deux moyennes mobiles exponentielles et consulte le rendement à cinq séances. Dans l’autre cas, il cherche un excès conjoint du RSI et de la distance à la moyenne mobile, mesurée en largeurs de bande de Bollinger. **Ces indicateurs interviennent après la classification.** Le programme répartit alors le capital entre SPY, TLT et GLD. Il reçoit aussi les cours d’IWM et d’EFA sans leur attribuer de poids.
+
+<details>
+<summary>Refaire le calcul de la classe et d’une allocation</summary>
+
+Pour essayer les deux trajets dans `_get_label`, utilisez 21 valeurs de 100 à 104 régulièrement espacées, puis 100 suivi de vingt valeurs à 104. Ajoutez dans chaque cas un cours supplémentaire. La condition de longueur exige que l’indice suivant existe, bien que la tranche s’arrête avant lui. Avec `idx=0`, les réponses sont respectivement 1 et 0.
+
+Avant le premier ajustement, un exposant de Hurst supérieur à 0,55 oriente vers la tendance. Après ajustement, la probabilité de la classe choisie module certaines allocations. Par exemple, un signal de retour à la moyenne de 0,5 et une confiance de 0,8 donnent à SPY un poids de `(0,5 + 0,5 × 0,3) × 0,8`, soit 52 %. TLT reçoit 15 % et GLD les 33 % restants. En l’absence de signal marqué, les poids reviennent à 40 %, 30 % et 30 %.
+
+</details>
+
+## Mesures — Les tendances qui échappent au modèle
+
+Le [carnet](research.ipynb) utilise les cours `yfinance` de SPY, TLT et GLD de 2010 à 2025. Dans le test de classification 2020–2025, le modèle donne **74,8 % de réponses justes**. Sur les 1 423 exemples, 1 076 relèvent de la classe zéro. Toujours répondre zéro suffirait à atteindre 75,6 %. Pour les 347 tendances, le rappel tombe à **0,01**. Le modèle laisse ainsi passer presque tous les épisodes qui devraient déclencher l’autre règle.
+
+Le carnet évalue séparément le portefeuille, avec un coût de cinq points de base sur la rotation et un taux sans risque annuel de 4 % pour le Sharpe. Le recul maximal diminue, mais le rendement composé est presque divisé par deux.
+
+| Simulation du carnet | Sharpe | Rendement annualisé | Recul maximal |
+|---|---:|---:|---:|
+| Gradient boosting, graine 42 | 0,307 | 7,08 % | 20,43 % |
+| Forêt aléatoire sur la même période | 0,414 | 8,14 % | 20,42 % |
+| SPY conservé | 0,580 | 13,99 % | 33,72 % |
+
+La validation chronologique réutilise cinq périodes avec quatre graines. Le Sharpe moyen atteint 0,301, avec un écart-type de 0,808. Les moyennes par période vont de −0,516 à 1,300. Les vingt essais partagent les mêmes épisodes de marché et la comparaison finale reprend le Sharpe de SPY sur toute la série. Le verdict enregistré reste **`INCONCLUSIVE`**.
+
+<details>
+<summary>Situer la simulation Cloud</summary>
+
+Le [relevé des simulations](../../../../docs/qc/qc-strategies-status.md) rapporte pour le projet `35168132` un essai du 14 août 2026, du 1er janvier 2018 au 1er janvier 2025. Le Sharpe atteint 0,495, le rendement annualisé 9,85 %, le recul maximal 20,7 % et le PSR environ 4,6 %. L’ancienne fenêtre 2015–2024 donnait 0,571 de Sharpe. Le programme et le carnet diffèrent aussi par leurs entrées, la volatilité annualisée dans le premier et l’indicateur de force de tendance ADX dans le second.
+
+</details>
 
 ## Fichiers
 
-- main.py - Stratégie (v1.0, GBM reversion/tendance)
-- research.ipynb - Détection de régime et comparaison de modèles
+Suivez `_compute_regime_features`, `_get_label` et `rebalance` dans [main.py](main.py). Retrouvez dans [research.ipynb](research.ipynb) la répartition des régimes, les résultats par période et le rapport par classe. Le projet prolonge l’exemple 3 de la section 6 de *Hands-On AI Trading*.
 
-## Références
+## Exécution
 
-- Hands-On AI Trading, Section 06, Exemple 03
+Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la commande suivante.
+
+```bash
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Reversion-Trending"
+```
+
+Pour la recherche, exécutez le carnet dans l’ordre avec un accès aux cours. Gardez les mêmes dates quand vous remplacez le classifieur.
+
+[Retrouver les projets](../README.md) · [Mesurer la pente sur plusieurs horizons](../ML-Trend-Scanning/README.md)
