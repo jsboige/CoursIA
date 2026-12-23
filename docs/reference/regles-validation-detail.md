@@ -1,6 +1,6 @@
 # Règles validation H.1-H.7 — pas de complaisance sur notebooks (detail)
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Résumé opérationnel : CLAUDE.md section H.
 
@@ -64,7 +64,7 @@ Le repo inclut un hook pre-commit **local** dans `.pre-commit-config.yaml` qui s
 
 - **`strip-probeaddresses-banner`** — strip automatique du banner `probeAddresses` (data["text/html"] output du kernel `.NET Interactive` `dotnet-interactive`). Sans ce hook, le banner re-injecte à chaque kernel re-exec les IPs machine (LAN IPv4, WSL/Docker bridge, link-local IPv6, IPv6 publique GUA — ex: `2a01:e0a:...` Orange-FR `/32`). Strip output-only (pas de modification des sources, `execution_count` préservé). Régression de #2727/#2733 (scrub one-shot non-durable, 183 notebooks source re-affectés au moment du fix, 202 total incluant `_output` papermill) — fix structurel : voir #6309.
 
-- **`strip-dotnet-nuget-ext`** — strip automatique du message `Loading extensions from \`<NuGet cache>\`` (data["text/plain"] output du kernel `.NET Interactive` quand `#r "nuget:..."` charge une extension interactive). Le chemin cache NuGet local (`C:\Users\<user>\.nuget\packages\...`) leak le username machine (PII-lite, cf #6443). Même classe category-A kernel-injected que `probeAddresses` : re-injecté à chaque kernel re-exec → fix durable = strip output-only pre-commit. Signature FP-free (8/8 occurrences portent un path user-profile, 0 FP sur 53 notebooks leak). Strip CI/standalone : `python scripts/notebook_tools/environnement/strip_machine_paths.py --scan-all --check` (exit 1 si résiduel), `--apply-all` (fix repo-wide). Tests : `pytest scripts/notebook_tools/tests/test_strip_machine_paths.py` (17/17 PASS). Fix structurel : voir #6529.
+- **`strip-dotnet-nuget-ext`** — strip automatique du message `Loading extensions from \`<NuGet cache>\`` (data["text/plain"] output du kernel `.NET Interactive` quand `#r "nuget:..."` charge une extension interactive). Le chemin cache NuGet local (`C:\Users\<user>\.nuget\packages\...`) leak le username machine (PII-lite, cf #6443). Même classe category-A kernel-injected que `probeAddresses` : re-injecté à chaque kernel re-exec → fix durable = strip output-only pre-commit. Signature FP-free (8/8 occurrences portent un path user-profile, 0 FP sur les notebooks concernés). Strip CI/standalone : `python scripts/notebook_tools/environnement/strip_machine_paths.py --scan-all --check` (exit 1 si résiduel), `--apply-all` (fix repo-wide). Tests : `pytest scripts/notebook_tools/tests/test_strip_machine_paths.py` (17/17 PASS). Fix structurel : voir #6529.
 
 Activation : `pip install pre-commit && pre-commit install`. Exécution manuelle : `pre-commit run --all-files`. Strip CI/standalone : `python scripts/notebook_tools/environnement/strip_probe_banner.py --scan-all --check` (exit 1 si banners résiduels), `--apply-all` (fix repo-wide). Tests unitaires : `pytest scripts/notebook_tools/tests/test_strip_probe_banner.py` (18/18 PASS — couvre list-form, string-form, mixed list+string, idempotence, byte-stability, regression `]`-in-string via bracket scanner).
 

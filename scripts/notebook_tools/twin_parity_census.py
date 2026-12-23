@@ -389,8 +389,8 @@ def run_per_pair(args, organ, reg_path, repo_root):
     # (#22920) : le message de derive de contenu ne doit pas les viser.
     if args.check and (n_introduced > 0 or n_stale > 0):
         if args.per_pair:
-            # Le DRIFT d'une normalisation outillee (strip_probe_banner.py --apply,
-            # strip_machine_paths.py, scrub_papermill_paths.py) deplace le blob SHA
+            # Le DRIFT d'une normalisation outillee (environnement/strip_probe_banner.py --apply,
+            # environnement/strip_machine_paths.py, environnement/scrub_papermill_paths.py) deplace le blob SHA
             # SANS toucher le contenu calcule : la parite est vraie, c'est son
             # empreinte qui a bouge. Dans ce cas le rebaseline --update va EN DERNIER,
             # apres ces strips, sinon l'attestation est invalidee par le strip qui suit
@@ -424,8 +424,8 @@ def run_per_pair(args, organ, reg_path, repo_root):
                     )
                 print(
                     "\nRappel : si le DRIFT vient d'une normalisation outillee qui "
-                    "deplace le blob SHA (strip_probe_banner.py --apply, "
-                    "strip_machine_paths.py, scrub_papermill_paths.py), le rebaseline "
+                    "deplace le blob SHA (environnement/strip_probe_banner.py --apply, "
+                    "environnement/strip_machine_paths.py, environnement/scrub_papermill_paths.py), le rebaseline "
                     "--update va EN DERNIER, apres ces strips -- attester PUIS "
                     "stripper invalide l'attestation (#8957).",
                     file=sys.stderr,

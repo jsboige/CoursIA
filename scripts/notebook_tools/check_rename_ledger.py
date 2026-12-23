@@ -27,7 +27,7 @@ historique `docs/reference/rename-ledger.tsv` est gele (lu, jamais reecrit) et
 garde controle donc l'UNION des deux, avec les memes regles de forme et
 d'unicite, et refuse en plus que le fichier gele gagne une ligne au-dela de sa
 base de reference (`FROZEN_ROW_COUNT`) : une PR qui y aurait encore ajoute
-doit passer par `rename_ledger_io.py absorb`.
+doit passer par `nommage/rename_ledger_io.py absorb`.
 
 Codes retour : 0 = propre, 1 = constats, 2 = ledger illisible (chemin,
 encodage) ou registre introuvable. Convention des gardes du depot : un

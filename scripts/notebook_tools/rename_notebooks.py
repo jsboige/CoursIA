@@ -100,7 +100,7 @@ from nommage import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 
 # #31801 / c0337, #31973 : le filtre de serie --prefix et `STEM_RE` lisent le
 # prefixe par le canon partage. Les deux lisent depuis la couche de PLAN
-# (`rename_notebooks_plan.py`), ou `STEM_RE` et le filtre vivent desormais.
+# (`nommage/rename_notebooks_plan.py`), ou `STEM_RE` et le filtre vivent desormais.
 
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH

@@ -184,8 +184,8 @@ def cell_papermill_blocks(nb):
 # outputs without any re-execution. Two of them touch the code-cell outputs
 # this gate hashes:
 #
-#   strip-probeaddresses-banner -> strip_probe_banner.py --apply
-#   strip-dotnet-nuget-ext      -> strip_machine_paths.py --apply
+#   strip-probeaddresses-banner -> environnement/strip_probe_banner.py --apply
+#   strip-dotnet-nuget-ext      -> environnement/strip_machine_paths.py --apply
 #
 # (The third, scrub-papermill-paths, rewrites metadata.papermill and is
 # therefore already visible to the block comparison, not to exec_evidence.)

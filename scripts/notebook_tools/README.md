@@ -533,7 +533,7 @@ Le merge-gate d'une conversion #6927 (Plotly-CDN -> SVG inline) est une
 2. `detect_svg_decimal_commas.py == 0` (pas de virgule-coord fr-FR)
 3. `detect_blank_figures.py == 0` (pas de PNG degenere)
 4. `check_plotly_static_risk.py == 0` (plus de `<script src=cdn.plot.ly>`)
-5. banniere probeAddresses strippee (`strip_probe_banner.py --apply` post re-exec)
+5. banniere probeAddresses strippee (`environnement/strip_probe_banner.py --apply` post re-exec)
 
 **Design-gate tranche (ai-01 2026-07-17)** : ces gates deterministes SONT
 le merge-gate. Comma + blanc -- les deux seuls defauts vision-only -- sont
@@ -587,13 +587,13 @@ python scripts/notebook_tools/check_twin_parity.py --json
 > **Ordre des outils** (#8957) : `--update` ecrit le **git blob SHA** courant des
 > jumeaux. Toute edition du notebook deplace ce blob -- y compris une
 > normalisation outillee qui ne touche aucun contenu calcule
-> (`strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`).
+> (`environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`).
 > Le rebaseline va donc **en dernier**, apres toute mutation du notebook, sinon
 > l'attestation est invalidee par le strip qui suit et le gate `--per-pair` sort
 > DRIFT-INTRO :
 >
 >     1. re-exec locale (.net-csharp / papermill)
->     2. normalisations outillees (strip_probe_banner.py --apply, ...)
+>     2. normalisations outillees (environnement/strip_probe_banner.py --apply, ...)
 >     3. check_twin_parity.py --update   <-- TOUJOURS en dernier
 >
 > Inverser les etapes 2 et 3 (attester la parite PUIS stripper le banner) est le
@@ -681,7 +681,7 @@ exemple un fix doc-honesty sur un seul cote), le worker doit :
 
 1. **Re-auditer la paire firsthand** (lecture cellule-par-cellule des deux
    jumeaux, verdict ecrit dans `known_differences` du registre).
-2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
+2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`environnement/strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
 3. Committer le registre rebaseline **dans la meme PR** que l'edit du cote
    modifie (le PR porte a la fois le diff du notebook et le diff du
    registre).

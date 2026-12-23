@@ -347,7 +347,7 @@ def find_data_list_bounds(raw, key):
     """Return list of ``(body_start, body_end)`` for each ``"<key>": [...]``
     block in ``raw`` notebook JSON (JSON-string-aware bracket balancing).
 
-    Mirrors ``strip_probe_banner.py._find_text_html_list_bounds`` but
+    Mirrors ``environnement/strip_probe_banner.py._find_text_html_list_bounds`` but
     parameterized on the data key. ``body_start`` is the offset right after
     the opening ``[``, ``body_end`` is the closing ``]`` (exclusive).
 

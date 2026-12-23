@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-31
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 # GenAI Audio — pattern d'embed audio + leçons de réparation
 

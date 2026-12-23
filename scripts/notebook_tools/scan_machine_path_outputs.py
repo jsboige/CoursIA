@@ -4,7 +4,7 @@
 `D:\\Dev\\...`, `C:\\Users\\...` imprimés par un notebook (env_path absolu,
 `Path.cwd()`, `os.path.abspath`, `__file__`, chemin de modele local,
 `FileNotFoundError`...) leake le layout disque de l'auteur. Le pre-commit
-`strip_machine_paths.py` n'attrape que le nom d'utilisateur .NET ;
+`environnement/strip_machine_paths.py` n'attrape que le nom d'utilisateur .NET ;
 `detect_papermill_path_leak.py` ne lit que la metadata papermill. Aucun
 organe ne mesurait la classe dans les outputs eux-memes -- le compte de
 l'issue etait a re-mesurer a la main au lieu d'etre rejoue.
