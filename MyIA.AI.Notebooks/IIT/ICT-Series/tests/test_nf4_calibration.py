@@ -23,6 +23,7 @@ from ict.nf4_calibration import (  # noqa: E402
     pair_jlens_traces,
     trace_directory,
 )
+from scripts.nf4_loading import tensors_by_shard  # noqa: E402
 
 SETS = ("code_python", "dialogue", "math", "narrative_en", "prose_fr")
 
@@ -198,3 +199,24 @@ def test_producers_use_the_shared_guard_with_the_requested_precision(script):
     call = source.split("check_readout_quantization(\n" if "jlens" in script
                         else "check_readout_quantization(getattr", 1)[1]
     assert "args.quant" in call[:160]
+
+
+def test_shard_plan_strips_the_language_prefix_and_ignores_vision():
+    published = {
+        "model.language_model.layers.0.mlp.weight": "a",
+        "model.language_model.norm.weight": "b",
+        "model.visual.patch.weight": "a",
+        "lm_head.weight": "b",
+    }
+    known = {"model.layers.0.mlp.weight", "model.norm.weight", "lm_head.weight"}
+    plan = tensors_by_shard(published, known)
+    assert plan == {
+        "a": [("model.language_model.layers.0.mlp.weight", "model.layers.0.mlp.weight")],
+        "b": [("model.language_model.norm.weight", "model.norm.weight"),
+              ("lm_head.weight", "lm_head.weight")],
+    }
+
+
+def test_shard_plan_refuses_a_missing_weight():
+    with pytest.raises(RuntimeError, match="model.norm.weight"):
+        tensors_by_shard({"lm_head.weight": "a"}, {"lm_head.weight", "model.norm.weight"})

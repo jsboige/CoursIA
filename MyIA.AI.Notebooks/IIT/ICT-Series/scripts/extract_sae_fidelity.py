@@ -155,9 +155,9 @@ def main() -> None:
 
     print(f"[load] modele {args.model} ({args.quant}) ...")
     if args.quant == "nf4":
-        from scripts.nf4_loading import nf4_load_kwargs, quantized_linear_counts
+        from scripts.nf4_loading import load_nf4_by_shard, quantized_linear_counts
 
-        model = AutoModelForCausalLM.from_pretrained(args.model, **nf4_load_kwargs())
+        model = load_nf4_by_shard(args.model)
         print(f"[quant] couches lineaires {quantized_linear_counts(model)}")
     elif args.max_gpu_gib is not None:
         # Placement mixte GPU/CPU : les couches qui ne tiennent pas dans le

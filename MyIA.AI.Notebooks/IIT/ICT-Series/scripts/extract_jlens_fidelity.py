@@ -390,9 +390,9 @@ def main() -> None:
             flush=True,
         )
     elif args.quant == "nf4":
-        from nf4_loading import nf4_load_kwargs, quantized_linear_counts
+        from nf4_loading import load_nf4_by_shard, quantized_linear_counts
 
-        hf_model = AutoModelForCausalLM.from_pretrained(args.model, **nf4_load_kwargs())
+        hf_model = load_nf4_by_shard(args.model)
         print(f"[quant] couches lineaires {quantized_linear_counts(hf_model)}", flush=True)
     else:
         hf_model = AutoModelForCausalLM.from_pretrained(
