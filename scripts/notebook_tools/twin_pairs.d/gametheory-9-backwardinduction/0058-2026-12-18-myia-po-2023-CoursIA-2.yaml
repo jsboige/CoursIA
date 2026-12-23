@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2023:CoursIA-2
+python_sha: aaf3dfe698beae31dfa1745bdb62185f241651e4
+csharp_sha: 03694503dfdecbbbeff5c0a0ff8ea1e59e30873b
+content_python_sha: b82d9eeb00e3bdd04aadd68bc20b0ba93c535fd47b0f45f1540caea81a921ec5
+content_csharp_sha: 6d53b0f95e91eef71b68f3cb1f78a5eaaa649be081e2d114fcde381e263662dd
+reason: 'Cote C# seul : FigY1 echelle calculee sur carseTake (reponse P2-1 Hermes),
+  carnet re-execute (ec 1..14, 0 erreur), banner .NET re-injecte par la re-exec retire
+  par strip_probe_banner --variant both. Jumeau Python byte-identique (diff = C# +
+  attestation uniquement). Mesure firsthand : ticks SVG gauche [2,4,6,8] -> [3,4,5,6,7]
+  = autoscale du jumeau (donnees 3.3-6.7).'
+audit_kind: manual

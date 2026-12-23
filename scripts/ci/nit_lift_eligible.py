@@ -440,6 +440,21 @@ def lift_eligible(ctx: Contexte,
             return _refuse("OVERRIDE-ADJOINT-TETE")
         if not ctx.adjoint_liftable_reserve(nit_author, nit_body):
             return _refuse("OVERRIDE-ADJOINT-PERIMETRE", nit_author)
+    elif (lift_author in ctx.lift_override_logins
+          and m is None and not siege):
+        # #32549 (19/12, mesure du coordinateur) -- le compte EST un
+        # compte de levee nomme (le coordinateur), ce qui manque n'est pas
+        # l'AUTORITE mais la FORME. L'ancien message fusionnait les deux
+        # cas : « ni l'auteur de la reserve, ni un compte de levee nomme
+        # (coordinateur, adjoint, persona) » se lisait « je ne peux rien
+        # faire » alors que la forme `[OVERRIDE] lane <machine:workspace>`
+        # en tete leve (scenario D mesure : blocked=False). Nommer la
+        # distinction rend le diagnostic actionnable sans toucher au
+        # VERDICT : les deux refus restent `False`.
+        #
+        # La forme etant presente (`m` ou `siege`), la levee passe plus
+        # bas : ce refus ne concerne QUE l'absence de forme.
+        return _refuse("AUTEUR-TIERS-FORME", lift_author, nit_author)
     elif not (lift_author in ctx.lift_override_logins
               and (m is not None or siege)):
         return _refuse("AUTEUR-TIERS", lift_author, nit_author)

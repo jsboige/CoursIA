@@ -28,6 +28,7 @@ Two things are pinned here:
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -298,6 +299,109 @@ def test_main_surfaces_unreadable_paths_without_changing_rc(tmp_path, monkeypatc
     assert "chemin illisible" in captured.err
 
 
+def test_glob_iterator_error_does_not_kill_the_sweep(tmp_path, monkeypatch):
+    """The OSError can come out of the glob iterator itself, not only from `is_file()`.
+
+    Measured 2026-12-19 on Windows, Python 3.11 (#32974): before yielding a
+    candidate, `Path.glob` probes it (`exists` -> `os.stat`) and raised `OSError`
+    on `GameTheory/game_theory_lean/.lake/packages/batteries/docs/README.md` --
+    from inside the `for` of `iter_scan_files`, so the `is_file()` guard was never
+    reached and the organ died `rc=1` with no verdict at all.
+    """
+    lake_docs = tmp_path / ".lake" / "packages" / "batteries" / "docs"
+    lake_docs.mkdir(parents=True)
+    (lake_docs / "README.md").write_text("x", encoding="utf-8")
+    (tmp_path / "keep.md").write_text("x", encoding="utf-8")
+    real_glob = Path.glob
+
+    def fake_glob(self, pattern):
+        for hit in real_glob(self, pattern):
+            if ".lake" in hit.parts:
+                raise OSError(1920, "simulated: cannot access the file")
+            yield hit
+
+    monkeypatch.setattr(Path, "glob", fake_glob)
+    unreadable = []
+    scanned = list(organ.iter_scan_files(tmp_path, ("**/*.md",), unreadable))
+    assert [p.name for p in scanned] == ["keep.md"]
+
+
+def test_unreadable_directory_is_reported_and_sweep_continues(tmp_path, monkeypatch):
+    """A directory the OS refuses to list is surfaced, and the rest is still read.
+
+    `Path.glob` swallows a failing directory listing without a word: the files
+    under it vanish and nothing says so -- a cleaner verdict than the scan
+    deserves (#15867). The sweep must report the directory in `unreadable` and
+    go on with the others.
+    """
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    (locked / "hidden.md").write_text("x", encoding="utf-8")
+    (tmp_path / "keep.md").write_text("x", encoding="utf-8")
+    real_scandir = os.scandir
+
+    def fake_scandir(path="."):
+        if Path(path) == locked:
+            raise PermissionError(13, "simulated: permission denied", str(path))
+        return real_scandir(path)
+
+    monkeypatch.setattr(os, "scandir", fake_scandir)
+    unreadable = []
+    scanned = list(organ.iter_scan_files(tmp_path, ("**/*.md",), unreadable))
+    assert [p.name for p in scanned] == ["keep.md"]
+    assert [u["path"] for u in unreadable] == ["locked"]
+    assert "simulated" in unreadable[0]["error"]
+
+
+def test_surviving_glob_matches_pathlib_glob(tmp_path):
+    """The replacement sweep keeps the scope of `Path.glob` on the organ's patterns.
+
+    `**/` designates zero directory or more, the literal prefix is the root of
+    the walk, excluded parts are never entered, and directories are not matched.
+    The comparison is set equality, path by path: a sweep that quietly scanned
+    less would read as a cleaner corpus.
+
+    The zero-directory case of `**/` is DERIVED from each pattern, never spelled
+    as a literal: for the README pattern its relative name is also that of a
+    tracked file, and the read census of #31204 (volet b) takes a literal equal
+    to a tracked path for a read of that file. Nothing tracked is read here --
+    every case is written under tmp_path.
+    """
+    patterns = organ.SCAN_GLOBS + (organ.DECK_GLOB,)
+    zero_directory = sorted(
+        f"{head.removesuffix('**').rstrip('/')}/{tail.replace('*', 'C-1-x')}"
+        for head, _, tail in (pattern.rpartition("/") for pattern in patterns)
+    )
+    assert not any("*" in rel for rel in zero_directory)
+
+    for rel in (
+        "MyIA.AI.Notebooks/Serie/A-1-x.ipynb",
+        "MyIA.AI.Notebooks/Serie/notebook-deep/B-2-x.ipynb",
+        "MyIA.AI.Notebooks/B-1-x.ipynb",
+        "MyIA.AI.Notebooks/Serie/README.md",
+        "MyIA.AI.Notebooks/Serie/.lake/packages/batteries/docs/README.md",
+        "MyIA.AI.Notebooks/Serie/.lake/packages/X-3-x.ipynb",
+        "MyIA.AI.Notebooks/Serie/notes.txt",
+        "docs/reference/a.md",
+        "docs/b.md",
+        "slides/deck1/slides.md",
+        "README.md",
+        *zero_directory,
+    ):
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("x", encoding="utf-8")
+
+    def shown(paths):
+        return sorted(p.relative_to(tmp_path).as_posix() for p in paths)
+
+    for pattern in organ.SCAN_GLOBS + (organ.DECK_GLOB,):
+        expected = tmp_path.glob(pattern)
+        assert shown(organ._glob_surviving(tmp_path, pattern, [])) == shown(
+            p for p in expected if not organ.EXCLUDE_PARTS & set(p.parts)
+        ), pattern
+
+
 VIDEO_FAMILIES = {"video"}
 
 
@@ -389,6 +493,59 @@ def test_product_name_never_produces_a_finding_in_the_corpus():
             if finding["says"].startswith("video-"):
                 offenders.append(finding)
     assert offenders == [], f"le nom de modele ne doit jamais produire un desaccord: {offenders}"
+
+
+MLC_FAMILIES = {"mlc"}
+
+
+def test_old_numbering_label_fires_and_product_witnesses_stay_silent():
+    """#33251: the widening fires on the old decimal label and leaves the
+    #31857 product-name witnesses silent -- both acceptance cases in one test.
+
+    Sur `main` (7d99b871), parmi les libelles de forme
+    `<n>.<n><lettre ?>-<Mot>-<Mot>`, seuls les trois `2.3d-Modele-Gaussien`
+    du trio MLC-03c visent une cible renommee. Les formes a espace ou a tiret
+    long (`2.3b Naive Bayes`, `2.3 — …`) restent hors de portee. La borne
+    exclut aussi les versions, dates et titres d'un seul mot.
+    """
+    # (1) flag: an old decimal label naming a renamed target must fire.
+    src = "[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)"
+    findings = organ.check_text(src, "<test>", MLC_FAMILIES)
+    assert len(findings) == 1
+    assert findings[0]["says"] == "2.5b"
+    assert findings[0]["points_to"] == "mlc-5b"
+
+    # (2) witnesses: the #31857 product names stay silent (unchanged by this).
+    target = "Video-04-5b-Video-Cloud-API-v1-Python.ipynb"
+    for label in (
+        "04-5b MiniMax video-01 v1 >>",
+        "MiniMax video-01 (v1) — Service cloud generation video…",
+    ):
+        assert organ.check_text(f"[{label}]({target})", "<test>", VIDEO_FAMILIES) == [], label
+
+
+def test_version_and_date_labels_stay_silent():
+    """#33251 bound: a three-segment version and a date are not notebook ids."""
+    for src in (
+        "[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2024-01-Donnees](ICT-15j-NerveDiscriminant-Python.ipynb)",
+    ):
+        assert organ.check_text(src, "<test>", {"ict"}) == [], src
+
+
+def test_fail_flag_reds_on_old_numbering_label(tmp_path, monkeypatch):
+    """#33251 acceptance, `--fail` compris: the stale label makes `main` return 1."""
+    nb_dir = tmp_path / "MyIA.AI.Notebooks" / "ML" / "Cours"
+    nb_dir.mkdir(parents=True)
+    (nb_dir / "README.md").write_text(
+        "[2.5b-Calibration-Probabilites →](MLC-05b-Calibration-Probabilites-Python.ipynb)",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(organ, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["check_link_label_agreement.py", "--fail"])
+    assert organ.main() == 1
 
 
 if __name__ == "__main__":

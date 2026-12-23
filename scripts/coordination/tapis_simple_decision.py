@@ -54,6 +54,12 @@ try:
 except ImportError:  # importe en paquet : coordination.tapis_simple_decision
     from coordination import service_effectif
 
+try:
+    # La ligne de couverture D.7 (#29540, T5), module pur lui aussi.
+    import tapis_couverture
+except ImportError:  # importe en paquet : coordination.tapis_simple_decision
+    from coordination import tapis_couverture
+
 DEPOT = "jsboige/CoursIA"
 LABEL_CONSOLIDATION = "consolidation"
 CONTENEUR_RE = re.compile(r"\b(EPIC|Epic|epic|umbrella|Umbrella|Tracker|parapluie)\b")
@@ -393,6 +399,7 @@ def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: l
     courtes = sorted(n for n, d in decisions.items()
                      if d.get("cadence") and d["cadence"] < CADENCE_MIN)
     r = etat["remontee"]
+    mono = concentration(etat, maintenant, parents=parents)
     return {"actives": len(actives), "sans_pr_effective": sans_pr,
             "attente_plus_de_14j": longue, "retenues": len(tenues),
             "plus_longue_attente": ({"numero": tete["number"],
@@ -407,5 +414,8 @@ def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: l
                            "erreur": etat["erreur"],
                            "non_exactes": sum(1 for it in actives
                                               if not historique_exact(etat, it))},
-            "monoculture": concentration(etat, maintenant, parents=parents),
-            "decisions": len(decisions), "cadences_sous_7j": courtes}
+            "monoculture": mono,
+            "decisions": len(decisions), "cadences_sous_7j": courtes,
+            # D.7 (#29540, T5) : les metriques et leurs seuils, sur les actives.
+            "d7": tapis_couverture.mesurer(actives, etat, decisions, parents, maintenant,
+                                           mono, attente=attente, echeance_de=echeance_de)}

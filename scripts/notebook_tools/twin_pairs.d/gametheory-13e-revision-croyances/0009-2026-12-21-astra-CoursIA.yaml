@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: astra:CoursIA
+python_sha: 38bfc6aca77cdf8bb81257ce95a6e43c36ad0456
+csharp_sha: 269964c5d4f3da83d99128489fff6a273ccc18f7
+content_python_sha: f625281d9e4c9f9782043a17845afa4be75bc87a19dda51e8dadb2cda599cd81
+content_csharp_sha: 105680d76ce8cdfcdd0d8a400200fda7388588a35c9ed5e47474d98acb7870da
+rust_sha: 4bd0dcbce844c17b6558f2f77ffd7a491b2856f0
+content_rust_sha: e354d29454b26ff0d2bcc53f603c380dfebdfbda81a41f4c88191dc324483264
+reason: Les trois éditions distinguent le punisseur du bluffeur après un coup Milieu
+  et mènent à 13f. Les cellules de code et les exercices sont intacts. Le rejeu Python
+  retrouve les treize sorties. Les trajectoires du témoin aléatoire restent propres
+  à chaque noyau.
+audit_kind: manual

@@ -1,0 +1,14 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: 5da971855a090462607f940df95b58ba7ede3fef
+csharp_sha: 9b47308c8e64cdbce4e1a9f7aef13fcc64a2b3fc
+content_python_sha: 7b611d85f26d625c8efb36d5a5ae61ea3adfdbba264667a7290bc387ab2ab5bc
+content_csharp_sha: 4a969e4418500f782f78c1e4470eb89b0f95ccc1e5bb4e01c05c8c5f0af7821c
+rust_sha: c2d734946fff07500b8b40ebb3aa30c613eeb447
+content_rust_sha: 869aed636d5b5e195725d6e3d07429bd653c1372b36d09acbc08337c24bd5d59
+reason: 'Le carnet Rust Search-01-StateSpace-Rust.ipynb a recu 2 lignes de markdown
+  (arete de navigation entrante vers le jumeau Rust Search-02, PR #32545, P0 nav-chain)
+  ; le cote Python a bouge sur main (sha 5da97185, contenu identique). Attestation
+  : le cote Rust est celui de la branche ; markdown seul, donc pas de re-execution
+  (C.3) ; parite de contenu inchangee.'
+audit_kind: manual

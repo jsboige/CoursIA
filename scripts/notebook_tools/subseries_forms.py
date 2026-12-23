@@ -20,7 +20,9 @@ et l'organe qui la consomme le signale au lieu de la laisser passer en silence.
 
 Le registre ne classe que des sous-séries dont la forme a été lue dans leurs
 carnets ; l'analyse étendue aux autres séries racines (critère C1 de la revue
-de clôture de `myia-ai-01`) viendra alimenter ce même registre.
+de clôture de `myia-ai-01`) alimente ce même registre, tranche par tranche :
+la première (19/12, `GameTheory`, `Probas`, `IIT/ICT-Series`) est en place,
+les suivantes (séries racines restantes) viendront la compléter.
 """
 
 from __future__ import annotations
@@ -45,13 +47,32 @@ FORMES = (FORME_A, FORME_B, FORME_MIXTE)
 # Source des six premières entrées : issue #29933, commentaire « Livrable 1 »
 # du 2026-12-05 (analyse de la forme de chaque sous-série lue dans ses
 # carnets, sur `origin/main` au commit `ec99c4a8d0e`).
+#
+# Source des onze entrées suivantes : issue #29933, commentaire « Livrable 1
+# (suite) — tranche 1 » du 2026-12-19 (commentaire 7868375564), qui étend
+# l'analyse aux séries racines `GameTheory`, `Probas` et `IIT/ICT-Series`, sur
+# `origin/main` au commit `f78aa92a8a`.
 SUB_SERIES_FORMS: dict[str, str] = {
     "Probas/DecisionTheory": FORME_A,
     "Probas/Causalite": FORME_A,
     "Probas/Fondations": FORME_A,
     "Probas/Applications": FORME_MIXTE,
     "Probas/Applications/Percolation": FORME_B,
-    "RL/PostTraining": FORME_A,
+    "ML/ApprentissageParRenforcement/PostTraining": FORME_A,
+    # `GameTheory` — les cinq sous-séries du dossier.
+    "GameTheory/SocialChoice": FORME_A,
+    "GameTheory/Coalitions": FORME_MIXTE,
+    "GameTheory/Dynamics": FORME_A,
+    "GameTheory/Metajeux": FORME_B,
+    "GameTheory/GameTheory-17-MultiAgent-RL": FORME_MIXTE,
+    # `Probas` — les deux sous-séries que l'analyse du 05/12 n'avait pas lues.
+    "Probas/PyMC": FORME_A,
+    "Probas/Infer": FORME_A,
+    # `IIT/ICT-Series` — la série et trois de ses sous-dossiers.
+    "IIT/ICT-Series": FORME_B,
+    "IIT/ICT-Series/lentilles": FORME_MIXTE,
+    "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": FORME_A,
+    "IIT/ICT-Series/ICT-15-IntegratedComplexity": FORME_B,
 }
 
 

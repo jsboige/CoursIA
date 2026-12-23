@@ -71,7 +71,7 @@ def _is_machine_path(value: str) -> bool:
 
 
 def _git(*args: str) -> bytes:
-    result = subprocess.run(["git", *args], capture_output=True)
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True)
     if result.returncode != 0:
         message = result.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(f"git {' '.join(args)} -> rc={result.returncode}: {message}")

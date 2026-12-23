@@ -1,0 +1,18 @@
+date: '2026-12-18'
+by: myia-po-2027:CoursIA
+python_sha: 0b94af56cc33191591f81a9cf27513024582f97d
+csharp_sha: f27b26f2daf137175b579e14c695de511f45930f
+content_python_sha: 76d5346a9b7f2b64956af26889607f7a374ebadb515e71dfb365af1b520a533d
+content_csharp_sha: bfa0ebb2b3c41702a1836fd84e8ae5626e68e65695c1026eaca8ae7ba3f38d72
+rust_sha: 07681b49da34c09f2fa5f95f92d7c72abd60cbb4
+content_rust_sha: efbdf1a36759728314d9c24571e432793882a9278d120caccd33f05c2d57b675
+reason: 'troisieme cote rust declare dans le registre de paire (cle rust et ecart
+  connu date, commit 1) ; le jumeau Python ne change que par la ligne Navigation de
+  la cellule 0, qui gagne le lien Version Rust vers le portage (le reenregistrement
+  par le MCP jupyter-papermill ajoute le saut de ligne final que le blob main n''avait
+  pas) : aucune cellule de code, sortie ni metadata touchee ; jumeau C# inchange ;
+  parite lue sur les sorties committees des trois carnets : 17 valeurs numeriques
+  egales (registre de conformite, tolerance 0), 44 lignes de texte Rust identiques
+  au Python sur 46, les deux ecarts sont des bornes de dernier bit declarees dans
+  known_differences.'
+audit_kind: manual

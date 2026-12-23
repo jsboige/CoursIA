@@ -94,7 +94,7 @@ theorem abs_deriv_residualStack_ge (hc1 : c ≤ 1)
   rw [hA.deriv]
   exact hB
 
-/-- **Twin numeric anchor** (notebook `4.2-ConvNet-Profonde-Residuelles`, §6):
+/-- **Twin numeric anchor** (notebook `CV-02-ConvNet-Profonde-Residuelles-Python`, §6):
 at equal branch contraction `c = 0.4`, the residual stack lets through at
 least `0.6 ^ 20 ≈ 3.7e-5` — three orders of magnitude above the plain stack
 (`0.4 ^ 20 ≈ 1.1e-8`, see `GradientFlow.two_fifths_pow_twenty_lt`). -/

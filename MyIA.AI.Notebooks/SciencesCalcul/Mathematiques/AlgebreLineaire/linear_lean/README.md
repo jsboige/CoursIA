@@ -13,24 +13,28 @@ de 400 issues ouvertes n'est pas repassé (veto notebooks du 2026-11-03).
   (règle `bibliography-hygiene` : chaque énoncé est écrit depuis la copie
   archivée, jamais de mémoire).
 - **Aucune ligne recopiée** des compagnons (`rkirov/linear-algebra-done-right-lean`,
-  Apache-2.0 déclaré dans son README amont ; `blanketism/Axler-Solutions`, sans
-  licence déclarée) : consultés uniquement pour comparer les progressions, jamais vendues.
+  Apache-2.0 déclaré dans son README amont ; `blanketism/Axler-Solutions`, CC BY 4.0
+  déclarée dans son README amont) : consultés uniquement pour comparer les progressions,
+  jamais vendues.
 - Le lake distille **l'ordre** d'Axler (déterminants rejetés au chapitre 9),
   pas son texte : les définitions sont portées par les organes natifs de
   Mathlib, déclarées et citées.
 
-## Structure (marche 1 : chapitres 1-2)
+## Structure (marches 1-3 : chapitres 1-3)
 
 | Module | Contenu | Numéros Axler |
 |---|---|---|
 | `Linear/EspacesVectoriels.lean` | scalaires et vecteur nul, sommes, sommes directes | 1.31, 1.32, 1.44, 1.45 |
 | `Linear/DimensionFinie.lean` | familles libres, bases, dimension finie, Grassmann | 2.19, 2.22, 2.28, 2.33, 2.35, 2.37-2.43 |
+| `Linear/ApplicationsLineaires.lean` | applications linéaires, noyau, image, théorème fondamental 3.21, inversibilité, isomorphismes | 3.A, 3.B, 3.D |
+| `Linear/Matrices.lean` | matrices, matrice d'une application linéaire, produit matriciel, rang, transposée | 3.C (3.29-3.58) |
 | `Linear.lean` | agrégateur racine | — |
 
-Les marches suivantes (chapitres 3-9 : applications linéaires,
-polynômes, valeurs propres, produits scalaires, opérateurs, formes
-bilinéaires, déterminants) sont extraites verbatim dans `.tmp/` du dépôt
-principal (headers + exercices par chapitre) et attendent leurs issues.
+Les tranches suivantes (3.E produits et quotients, 3.F dualité, puis
+chapitres 4-9 : polynômes, valeurs propres, produits scalaires, opérateurs,
+formes bilinéaires, déterminants) sont extraites verbatim dans `.tmp/` du
+dépôt principal (headers + exercices par chapitre) et attendent leurs
+issues.
 
 ## Correspondance Axler → Mathlib
 
@@ -45,6 +49,11 @@ principal (headers + exercices par chapitre) et attendent leurs issues.
 | famille libre (2.15) | `LinearIndependent` |
 | base (2.26) | `Basis` |
 | dimension (2.35) | `finrank` |
+| matrice m×n (3.29) | `Matrix m n K` |
+| matrice ℳ(T) d'une application linéaire (3.31) | `LinearMap.toMatrix` |
+| produit matriciel (3.41) | `Matrix.mul` |
+| rang, rang des colonnes, rang des lignes (3.52) | `Matrix.rank` (`Matrix.rank_eq_finrank_span_cols`, `Matrix.rank_eq_finrank_span_row`) |
+| transposée (3.54) | `Matrix.transpose` |
 
 Chaque théorème du lake cite son numéro Axler en docstring et délègue à
 l'organe Mathlib (`smul_zero`, `Submodule.exists_isCompl`,
@@ -63,11 +72,16 @@ jamais certifiées.
 - `exercice_1B_3` (existence + unicité d'un antécédent par dilatation) ;
 - `exercice_2A_13` (familles translatées dépendantes) ;
 - `exercice_2C_12` (dim 8 = 3 + 5, supplémentaires) ;
-- `exercice_2C_13` (dim 9, deux sous-espaces de dim 5 s'intersectent).
+- `exercice_2C_13` (dim 9, deux sous-espaces de dim 5 s'intersectent) ;
+- `exercice_3C_5` (formes matricielles d'une application linéaire : bases
+  rendant la matrice diagonale à `dim range T` uns) ;
+- `exercice_3C_16` (rang 1 ssi la matrice est un produit extérieur `c dᵀ`) ;
+- `exercice_3C_17` (équivalence des caractérisations de l'injectivité par
+  les colonnes et les lignes de ℳ(T)).
 
-**Compte** : 4 `sorry` distincts (mode `real`), mesuré par
+**Compte** : 7 `sorry` distincts (mode `real`), mesuré par
 `python scripts/lean/count_code_sorry.py --json` (champ
-`distinct_code_sorry`) — baseline CI `4` dans `scripts/lean/ci_lakes.json`.
+`distinct_code_sorry`) — baseline CI `7` dans `scripts/lean/ci_lakes.json`.
 Les théorèmes du texte (tous les numéros ci-dessus) sont délégués ou prouvés,
 zéro sorry.
 
@@ -81,7 +95,7 @@ un gap tant que la tranche n'est pas déclarée (organ
 ## CI
 
 Lake déclaré dans `scripts/lean/ci_lakes.json` (`linear`,
-`sorry-baseline: "4"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
+`sorry-baseline: "7"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
 `lean-ci-matrix.yml` (chemins du répertoire, blocs push + PR).
 
 ## Build local

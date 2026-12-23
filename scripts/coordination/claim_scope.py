@@ -395,18 +395,18 @@ def _path_matches_pair(path: str, pattern: str) -> bool:
     """Match one immutable (path, pattern) pair, memoized above.
 
     The glob is compiled to a regex by ``_compiled_path_pattern`` and matched
-    with ``re.match`` against the ``os.path.normcase``-normalized FULL path
-    AND against the normalized BASENAME, so ``*.lean`` matches both
-    ``knot_lean/Foo.lean`` and a bare ``Foo.lean``. The verdict is a pure
-    function of its two immutable ``str`` arguments, so the (bounded,
-    ``maxsize=262144``) memo can never change it; the compiled-regex and
-    normcase helpers are cached separately. Windows normcase and separator
-    behavior are retained.
+    with ``re.match`` against the ``os.path.normcase``-normalized FULL path.
+    The BASENAME fallback applies ONLY to a glob-meta pattern (``*.lean``): a
+    LITERAL pattern -- the common dispatch form ``path/to/file.py`` --
+    designates the ROOT file of that name, so ``README.md`` no longer catches
+    every nested README. The verdict is a pure function of its two immutable
+    ``str`` arguments, so the (bounded, ``maxsize=262144``) memo can never
+    change it; Windows normcase and separator behavior are retained.
     """
-    basename = path.rsplit("/", 1)[-1]
+    fallback = path.rsplit("/", 1)[-1] if _GLOB_META.search(pattern) else path
     regex = _compiled_path_pattern(pattern)
     return (regex.match(_normcase_path(path)) is not None
-            or regex.match(_normcase_path(basename)) is not None)
+            or regex.match(_normcase_path(fallback)) is not None)
 
 
 @lru_cache(maxsize=8192)
@@ -420,19 +420,19 @@ def _path_matches(path: str, patterns: list[str]) -> bool:
 
     Each pattern is a glob (fnmatch.fnmatch case-sensitive, `*` / `?` /
     `[abc]`); plain substrings without glob meta are also matched (covers
-    the common dispatch form `path/to/file.py`). Symmetric with how GitHub
-    UI's PR-files search treats "filter" input -- a worker who filters the
-    web UI by filename and pastes the result here gets the same matches.
+    the common dispatch form `path/to/file.py`). A literal is anchored at
+    the ROOT; a worker who filters the web UI by filename pastes the glob
+    form (`*name`) to get the basename match.
 
     Brace groups (`{a,b}`) are expanded first, so `--paths
     'sel/{6,8}-*.yaml'` behaves like the fs-shell glob a worker means
     (#10597) instead of silently matching nothing.
 
-    The fnmatch patterns are anchored to the basename of the path AND to
-    the full path, so a pattern like `*.lean` matches `knot_lean/Foo.lean`
-    AND `Foo.lean` alone. This is the same convenience offered by the
-    existing `grep`/git commands used in the cluster for "where does this
-    file live" queries.
+    A glob-meta pattern is anchored to the basename of the path AND to the
+    full path, so `*.lean` matches `knot_lean/Foo.lean` AND `Foo.lean`
+    alone. A LITERAL pattern is anchored to the ROOT: `README.md` is the
+    root README, not every nested README -- the universal basename form is
+    explicit (`*README.md`).
     """
     return _path_matches_cached(path, tuple(patterns))
 
@@ -726,7 +726,7 @@ def _matching_tracked_indices(
     chemin est normalise une seule fois (par `_TrackedFiles`) et teste
     contre ces regex. La separation du basename se fait toujours sur le
     chemin brut, avant `normcase`, comme dans `fnmatch(path, pattern)` sous
-    Windows.
+    Windows -- un motif LITERAL est ancre a la RACINE (#32290).
 
     #24824 -- memoise par (motifs, identite de la liste suivie) : dans le
     batch, les memes perimetres sont recroises a chaque issue sur la meme
@@ -744,7 +744,8 @@ def _matching_tracked_indices(
             return set(hit[1])
     expanded = [p for pattern in patterns
                 for p in _expanded_path_pattern(pattern)]
-    regexes = [_compiled_path_pattern(p) for p in expanded]
+    regexes = [(_compiled_path_pattern(p), _GLOB_META.search(p) is not None)
+               for p in expanded]
     if not regexes:
         if is_tf:
             _matching_indices_store(key, tracked, frozenset())
@@ -752,7 +753,8 @@ def _matching_tracked_indices(
     pairs = _norm_pairs(tracked)
     result = {
         index for index, (path, basename) in enumerate(pairs)
-        if any(rx.match(path) or rx.match(basename) for rx in regexes)
+        if any(rx.match(path) or (meta and rx.match(basename))
+               for rx, meta in regexes)
     }
     if is_tf:
         _matching_indices_store(key, tracked, frozenset(result))

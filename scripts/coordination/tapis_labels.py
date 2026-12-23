@@ -7,8 +7,8 @@ et se voit dans GitHub ; il ecarte le grain la ou le grain se decide -- au
 tirage (`tapis_rapide._decider`) comme au claim
 (`tapis_qualification_fil.qualification_grain`).
 
-Ce module n'est qu'une TABLE : la DECISION reste dans l'organe de regles, qui
-donne le code (`LABEL`) et le motif.
+Ce module porte les exclusions en donnees et les doublons derives des cibles ;
+la DECISION reste dans l'organe de regles, qui donne le code et le motif.
 
 Deux labels, deux sens :
 
@@ -17,6 +17,11 @@ Deux labels, deux sens :
   ni souvenir d'agent (les pauses du 22/11 etaient filtreees a la main).
 """
 from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+
+import candidate_delivered_chemins as chemins
 
 #: Le label de l'urne de cloture : le grain livre appartient au coordinateur.
 LABEL_LIVRE = "candidate-delivered"
@@ -56,3 +61,57 @@ def ecartees(metas: list[dict]) -> list[dict]:
         if motif:
             out.append({"numero": int(it["number"]), "motif": motif})
     return out
+
+
+_CIBLE_CSHARP_RE = re.compile(r"^\s*[-*]\s*Cible\s+C#\s*:\s*(.*)$", re.IGNORECASE)
+
+
+def _cible_csharp(issue: dict) -> str | None:
+    """Cible .ipynb de la ligne `Cible C#`, sans confondre la source Python."""
+    chemins_cibles: set[str] = set()
+    for ligne in (issue.get("body") or "").splitlines():
+        match = _CIBLE_CSHARP_RE.match(ligne)
+        if match:
+            chemins_cibles.update(
+                chemin for chemin in chemins.nommes(match.group(1))
+                if chemin.lower().endswith(".ipynb")
+            )
+    return next(iter(chemins_cibles)) if len(chemins_cibles) == 1 else None
+
+
+def _ordre_creation(issue: dict) -> tuple[datetime, int] | None:
+    """Cle chronologique UTC ; sans date fiable, l'issue n'est pas dedoublonnee."""
+    date = chemins.instant(issue.get("created_at"))
+    if date is None:
+        return None
+    if date.tzinfo is None:
+        date = date.replace(tzinfo=timezone.utc)
+    else:
+        date = date.astimezone(timezone.utc)
+    return date, int(issue["number"])
+
+
+def ecarts_doublons(metas: list[dict]) -> dict[int, str]:
+    """Ecarte les issues recentes visant exactement le meme carnet C#.
+
+    L'issue la plus ancienne reste candidate. Un groupe dont une date manque,
+    ou dont une issue nomme plusieurs cibles C#, reste intact (fail-open).
+    """
+    groupes: dict[str, list[dict]] = {}
+    for issue in metas:
+        cible = _cible_csharp(issue)
+        if cible:
+            groupes.setdefault(cible, []).append(issue)
+
+    ecarts: dict[int, str] = {}
+    for cible, groupe in groupes.items():
+        if len(groupe) < 2 or any(_ordre_creation(it) is None for it in groupe):
+            continue
+        conservee = min(groupe, key=_ordre_creation)
+        for issue in groupe:
+            if issue is conservee:
+                continue
+            ecarts[int(issue["number"])] = (
+                f"doublon de cible C# {cible} ; issue la plus ancienne #{conservee['number']}"
+            )
+    return ecarts

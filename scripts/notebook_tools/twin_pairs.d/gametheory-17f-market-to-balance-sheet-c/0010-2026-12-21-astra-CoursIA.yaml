@@ -1,0 +1,19 @@
+date: '2026-12-21'
+by: astra:CoursIA
+python_sha: 96a614e2eef386f4d909ccb52163a7e49bc1fc42
+csharp_sha: 5476fc4f9340f1a295101b3a4e4f629d6ba58bf3
+content_python_sha: ce5d61a4208b4c2b0ee849c26818912e9b1f5e0f0c3ab83c3527db9a9919ce09
+content_csharp_sha: 90e041bdbaeee01a27dc1e90cd55283514beaa9a2d51ca0080d68ed60fb8887b
+rust_sha: bdaceaea85a34696d834478cff3fa9bc0584a9ad
+content_rust_sha: 4a644d052874b8c9f7ff09b01f9c83c90e316bb31b0d2bc00d0f5c26e5ff2eec
+reason: La cellule 7 du carnet Rust reprend la lecture des deux valeurs imprimées
+  en cellule 6, déjà explicites en Python et en C# (#33242). Sur chacun des trois
+  noyaux, les dix cellules de code ont été rejouées sans erreur. Pour le risque faible
+  (θ = 0,01), le chargement relatif maximal vaut 1,1619 et la prime maximale vaut
+  0,0216. Pour le risque élevé (θ = 0,04), ces valeurs sont 1,1461 et 0,0858. La moyenne
+  arithmétique des deux chargements vaut 1,1540. Son arrondi à 1,15 explique le coefficient
+  indiqué dans la lecture commune. La prime maximale inclut aussi la prime pure θ.
+  Les trois sources Markdown de la cellule 7 sont identiques. Le contrôle différentiel
+  Python et Rust retrouve les 48 mesures à tolérance nulle et les trois mesures simulées
+  de la cellule 12 dans leurs tolérances déclarées. Les sorties versionnées sont inchangées.
+audit_kind: measured

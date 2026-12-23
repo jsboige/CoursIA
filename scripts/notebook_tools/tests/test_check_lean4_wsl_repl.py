@@ -119,3 +119,15 @@ def test_main_renders_a_verdict_when_every_probe_times_out(capsys):
     assert report["verdict"] == "REPL_TIMEOUT"
     assert report["probes"] == []
     assert "expiration WSL" in report["detail"]
+
+
+def test_main_sans_wsl_rend_une_phrase_et_le_code_2(capsys):
+    with patch("check_lean4_wsl_repl.subprocess.run",
+               side_effect=FileNotFoundError("wsl.exe")), \
+            patch.object(sys, "argv", ["check_lean4_wsl_repl.py"]):
+        rc = main()
+    out = capsys.readouterr()
+    assert rc == 2
+    assert out.out == ""
+    assert len(out.err.strip().splitlines()) == 1
+    assert "wsl.exe est introuvable" in out.err

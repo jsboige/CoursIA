@@ -772,152 +772,63 @@ def test_scan_thread_composition_accepts_correct_thread():
 import pathlib
 
 
-def _read_perimeter_workflow() -> str:
-    """Read the sole live perimeter owner, independent of the current cwd."""
-    here = pathlib.Path(__file__).resolve()
-    # scripts/tests/test_check_pr_perimeter.py → repo root = parents[2]
-    repo_root = here.parents[2]
-    wf = repo_root / ".github" / "workflows" / "perimeter-review-guard.yml"
-    return wf.read_text(encoding="utf-8")
+def _workflow_text(name: str) -> str:
+    """Lit un workflow du depot, sans dependre du repertoire courant."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    return (root / ".github" / "workflows" / name).read_text(encoding="utf-8")
+
+
+def _triggers(name: str) -> dict:
+    """Le bloc `on:` d'un workflow (PyYAML lit la cle `on` comme `True`)."""
+    yaml = pytest.importorskip("yaml")
+    doc = yaml.safe_load(_workflow_text(name))
+    return doc.get("on", doc.get(True)) or {}
+
+
+#: Le workflow qui porte le garde depuis #25510 (tranche 61).
+PERIMETER_HOST = "always-on-guards-edited.yml"
+PERIMETER_SOURCE = "perimeter-review-guard.yml"
 
 
 def test_perimeter_trigger_routes_all_pr_body_events_to_single_owner():
-    """The perimeter owner must remeasure the body on all four PR events.
+    """Le porteur du garde doit remesurer le corps sur les quatre evenements
+    de PR, `edited` compris (#11648, #21922), et il est SEUL a le porter.
 
-    Keep `edited` off the always-on umbrella to preserve #22331's churn
-    constraint, while requiring the dedicated owner to carry the same named
-    check on pull request and review events.
-    """
-    text = _read_perimeter_workflow()
-    # Pull the ``on:`` block body: consecutive lines indented by >= 2 spaces.
-    # Single fixed-prefix branch (like the sibling sub-block regexes below) --
-    # CodeQL HIGH on the previous alternation ``(?:  [^\n]*\n|\s*\n)+?``:
-    # whitespace-only lines matched both branches, giving exponential
-    # backtracking on runs of blank lines.
-    import re
-    block = re.search(
-        r"^on:\s*\n(?P<body>(?:  [^\n]*\n)+)",
-        text,
-        re.MULTILINE,
-    )
-    assert block, "could not locate `on:` block in perimeter-review-guard.yml"
-    body = block.group("body")
-    # The pull_request sub-block must explicitly name edited.
-    pr_block = re.search(
-        r"^  pull_request:\s*\n((?:    [^\n]*\n)+)", body, re.MULTILINE
-    )
-    assert pr_block, "pull_request sub-block not found"
-    pr_body = pr_block.group(1)
-    assert "types:" in pr_body, (
-        "pull_request: block has no types: clause — GitHub will default to "
-        "[opened, synchronize, reopened] and silently drop `edited`. "
-        "Pin this so a re-eval on PR-body edit actually fires (#11648)."
-    )
-    assert set(re.findall(r"[a-z_]+", pr_body.split("types:", 1)[1])) == {
-        "opened", "synchronize", "edited", "reopened"
-    }, f"unexpected perimeter pull_request routing: {pr_body!r}"
+    Mesure fondatrice (#21922, PR #21893) : check-run rouge a 20:50:57Z, corps
+    corrige a ~21:15Z (le remede canonique d'une assertion fausse), et AUCUN
+    run sur cette tete -- l'etat bloquant survivait a sa correction. `edited`
+    reste hors de l'umbrella de contenu (#22331)."""
+    types = set(_triggers(PERIMETER_HOST)["pull_request"]["types"])
+    assert {"opened", "synchronize", "edited", "reopened"} <= types, types
+    assert "--body-lane" in _workflow_text(PERIMETER_HOST)
 
-    root = pathlib.Path(__file__).resolve().parents[2]
-    umbrella = (root / ".github/workflows/always-on-guards.yml").read_text(
-        encoding="utf-8"
-    )
+    umbrella = _workflow_text("always-on-guards.yml")
     assert "check_pr_perimeter.py" not in umbrella
-    assert 'steps.perimeter.outcome' not in umbrella
-    umbrella_types = re.search(
-        r"^    types:\s*\[([^\]]+)\]", umbrella, re.MULTILINE
-    )
-    assert umbrella_types and "edited" not in umbrella_types.group(1)
+    assert "steps.perimeter.outcome" not in umbrella
+    assert "run: python scripts/ci/fast_lane.py --body-lane" not in umbrella
+    assert "edited" not in _triggers("always-on-guards.yml")["pull_request"]["types"]
 
 
-def _read_review_trigger_workflow() -> str:
-    """Read the workflow that carries the ``pull_request_review`` trigger.
+def test_perimeter_source_workflow_no_longer_listens_to_pull_requests():
+    """#25510 : deux emetteurs du meme nom de check-run se recouvriraient (le
+    pli de `pr_gate.py` garde le plus recent par NOM). Le workflow d'origine ne
+    garde que la re-mesure manuelle.
 
-    #14283 : always-on-guards.yml a bascule sur le pool auto-heberge, et
-    `check_self_hosted_runner_policy.py` evalue les declencheurs au niveau
-    du FICHIER, pas du job -- un `pull_request_review` (fork-reachable)
-    n'importe ou dans le fichier rend TOUT le fichier inadmissible au pool.
-    Le declencheur a donc ete rendu a perimeter-review-guard.yml, qui reste
-    sur GitHub-hosted. Les deux surfaces ne se doublent pas : always-on-guards
-    ne garde que `pull_request`, perimeter-review-guard que
-    `pull_request_review` -- c'est la condition que l'en-tete de ce dernier
-    posait deja (« NE PAS reinscrire pull_request/pull_request_review ici sans
-    retirer l'organe perimeter d'always-on-guards »).
-
-    L'invariant teste est inchange : `types: [submitted, edited]` doit rester
-    declare, ou une review corrigee ne re-declenche pas le gate.
-    """
-    here = pathlib.Path(__file__).resolve()
-    repo_root = here.parents[2]
-    wf = repo_root / ".github" / "workflows" / "perimeter-review-guard.yml"
-    return wf.read_text(encoding="utf-8")
+    `pull_request_review` en particulier ne revient pas : une assertion de
+    revue SIGNALE (`test_third_party_review_assertion_is_signal_only`), elle ne
+    peut pas rougir ce check, et chaque revue postee ouvrait un run -- 199 des
+    794 runs en file le 22/12 a 02:55Z."""
+    assert set(_triggers(PERIMETER_SOURCE)) == {"workflow_dispatch"}
 
 
-def test_pull_request_review_trigger_includes_edited_type():
-    """Sibling invariant — the review trigger already had ``edited`` from the
-    start (c.342 acceptance), so this test pins that property against
-    accidental regression when editing the workflow.
-
-    Depuis #14283 le declencheur vit dans perimeter-review-guard.yml (cf
-    ``_read_review_trigger_workflow``) ; l'invariant, lui, ne bouge pas.
-    """
-    text = _read_review_trigger_workflow()
-    import re
-    rv_block = re.search(
-        r"^  pull_request_review:\s*\n((?:    [^\n]*\n)+)", text, re.MULTILINE
-    )
-    assert rv_block, "pull_request_review sub-block not found"
-    rv_body = rv_block.group(1)
-    assert "types:" in rv_body and set(re.findall(
-        r"[a-z_]+", rv_body.split("types:", 1)[1]
-    )) == {"submitted", "edited"}, (
-        "pull_request_review must keep `types: [submitted, edited]` so "
-        "new and corrected reviews re-trigger the gate."
-    )
-
-
-def test_perimeter_workflow_declares_pull_request_trigger_with_edited():
-    """#21922 : CE fichier doit redeclarer `pull_request` avec `edited`.
-
-    Le levier du garde est le NOM de check-run "perimeter review guard
-    (#11268)". Seul le run de ce fichier le publie -- une re-mesure faite
-    par always-on-guards porte le nom de l'umbrella et ne supersede pas le
-    rouge de la surface review (le repli de l'agregat du PR gate est
-    latest-wins PAR NOM).
-
-    Mesure fondatrice (#21922, PR #21893) : check-run rouge a 20:50:57Z,
-    body corrige a ~21:15Z (le remede canonique d'une assertion fausse),
-    et AUCUN run de ce fichier sur cette tete -- le rouge a disparu de la
-    tete par un mecanisme non etabli (pruning de suite), donc l'etat
-    bloquant se dissolvait de facon non deterministe.
-
-    Ce test rend l'invariant executable : un futur editeur qui retoucherait
-    le bloc `on:` et supprimerait le trigger reverait le defaut sans que
-    rien ne le dise.
-    """
-    here = pathlib.Path(__file__).resolve()
-    repo_root = here.parents[2]
-    wf = repo_root / ".github" / "workflows" / "perimeter-review-guard.yml"
-    text = wf.read_text(encoding="utf-8")
-    import re
-    block = re.search(r"^on:\s*\n(?P<body>(?:  [^\n]*\n)+)", text,
-                       re.MULTILINE)
-    assert block, "could not locate `on:` block in perimeter-review-guard.yml"
-    body = block.group("body")
-    pr_block = re.search(
-        r"^  pull_request:\s*\n((?:    [^\n]*\n)+)", body, re.MULTILINE
-    )
-    assert pr_block, (
-        "perimeter-review-guard.yml ne declare plus `pull_request:` -- une "
-        "correction de body ne re-mesure plus le nom de check-run que ce "
-        "fichier publie, et le rouge de la surface review survit jusqu'au "
-        "prochain evenement de review (#21922, mesure #21893)."
-    )
-    pr_body = pr_block.group(1)
-    assert "types:" in pr_body and "edited" in pr_body, (
-        "pull_request: doit lister explicitement `edited` -- sans lui, "
-        "GitHub l'exclut du defaut et une correction de body ne declenche "
-        "rien (cf. #11635)."
-    )
+def test_no_workflow_listens_to_reviews():
+    """Aucun workflow du depot n'ouvre un run par revue postee (#25510)."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    listeners = [
+        wf.name for wf in sorted((root / ".github" / "workflows").glob("*.yml"))
+        if "pull_request_review" in _triggers(wf.name)
+    ]
+    assert listeners == []
 
 
 def test_strip_closed_inline_comment_keeps_visible_title_text():
@@ -2192,11 +2103,16 @@ def test_perimeter_workflow_file_exists_on_main():
 
 
 def test_perimeter_workflow_invokes_scan_thread():
-    """The sole live gate must keep confronting body and review assertions."""
+    """The live gate (fast lane) and the manual re-measure must both keep
+    confronting body and review assertions."""
     wf = _repo_root() / ".github" / "workflows" / "perimeter-review-guard.yml"
     text = wf.read_text(encoding="utf-8")
     assert "check_pr_perimeter.py" in text
     assert "--scan-thread" in text
+    registry = (_repo_root() / "scripts" / "ci" / "fast_lane_registry.d" /
+                "pilot.yaml").read_text(encoding="utf-8")
+    assert ('"scripts/check_pr_perimeter.py", "{pr_number}", "--scan-thread"'
+            in registry)
     umbrella = (_repo_root() / ".github" / "workflows" /
                 "always-on-guards.yml").read_text(encoding="utf-8")
     assert "check_pr_perimeter.py" not in umbrella
@@ -2609,49 +2525,31 @@ def test_13246_paths_filter_excludes_pr_with_perimeter_assertion_off_workflow():
 
 
 def test_13246_metadata_dependent_guard_has_no_paths_filter():
-    """Verrou mecanique : apres le fix de #13246, le bloc `paths:` est absent
-    du declencheur `pull_request` de la surface LIVE du perimeter guard.
+    """Verrou mecanique (#13246) : la surface LIVE du garde de perimetre n'a
+    aucun filtre `paths:`.
 
-    #24231 : la surface live est `perimeter-review-guard.yml`, qui porte
-    `pull_request` et `pull_request_review`. Le verrou suit ce workflow : un
-    `paths:` ici desarmerait la re-mesure du body et des reviews.
+    Depuis #25510, cette surface est `always-on-guards-edited.yml` et l'entree
+    du registre de la voie rapide ; le verrou les suit toutes les deux.
 
     Meme contrat que `test_13232_metadata_dependent_guard_has_no_paths_filter`
-    dans `test_variation_tag_required.py` (cf. #13234 tranche 1c), cible
-    sur le 3eme garde METADONNEE-dependant : perimeter-review-guard lit une
-    METADONNEE (assertion dans le body / une review) et la confronte au DIFF
+    dans `test_variation_tag_required.py` (cf. #13234 tranche 1c) : le garde lit
+    une METADONNEE (assertion dans le body / une review) et la confronte au DIFF
     (gh pr view --json files). La surface nominale est toute PR portant une
-    assertion -- paths-filter DESARME le garde (#13232).
+    assertion -- un filtre par chemins DESARME le garde (#13232).
 
-    Si un futur editeur re-ajoute un `paths:` pour « gagner du CI », ce test
-    rougit.
+    Si un futur editeur ajoute un `paths:` pour « gagner du CI », ce test rougit.
     """
-    import re
-    from pathlib import Path
+    yaml = pytest.importorskip("yaml")
+    pr = _triggers(PERIMETER_HOST)["pull_request"]
+    assert "paths" not in pr and "paths-ignore" not in pr, pr
 
-    wf_path = (
-        Path(__file__).resolve().parent.parent.parent
-        / ".github" / "workflows" / "perimeter-review-guard.yml"
-    )
-    text = wf_path.read_text(encoding="utf-8")
+    registry = yaml.safe_load(
+        (_repo_root() / "scripts" / "ci" / "fast_lane_registry.d" /
+         "pilot.yaml").read_text(encoding="utf-8"))
+    guard = [g for g in registry["guards"]
+             if g["name"] == "perimeter review guard (#11268)"]
+    assert len(guard) == 1 and guard[0]["paths"] == []
 
-    # Sanity check #1 : le fichier existe et contient le declencheur.
-    assert "pull_request:" in text, "Workflow doit declarer pull_request."
-
-    # Recherche : `paths:` a exactement 4 espaces en debut de ligne (= sous
-    # `pull_request:` ou `pull_request_review:`). Ancre la fin de ligne pour
-    # eviter les faux positifs (commentaires contenant le mot).
-    paths_blocks = re.findall(r"^    paths:\s*$", text, flags=re.MULTILINE)
-    assert len(paths_blocks) == 0, (
-        f"always-on-guards.yml porte {len(paths_blocks)} bloc(s) `paths:` "
-        "a 4 espaces (= sous `pull_request:` ou `pull_request_review:`). "
-        "C'est le defaut que #13246 tranche : le verdict du garde perimeter "
-        "depend d'une METADONNEE (assertion dans le body / une review), pas "
-        "du diff. Un paths-filter sur l'umbrella desarmerait en bloc les "
-        "organes metadata qu'elle porte (tag, light-cap, genre-signals, "
-        "lane-claim) : un workflow saute par `paths:` ne poste AUCUN "
-        "check-run. Cf #13232."
-    )
 
 def test_normalize_rest_files_maps_filename_to_path():
     """#13357: fetch_report moved to the paginated REST endpoint (gh pr view
@@ -4409,7 +4307,11 @@ def test_no_workflow_collapses_the_three_outcomes():
 
 
 def test_perimeter_owner_branches_on_measurement_result():
-    """The sole live site keeps rc=1 distinct from rc=2 (unknown measurement)."""
+    """The manual site keeps rc=1 distinct from rc=2 (unknown measurement).
+
+    The live site (fast lane) publishes the organ's own log in the check-run,
+    so rc=2 is spelled by the organ; it stays a FAILURE there -- no `warn_rc`,
+    which would turn an unmeasured perimeter into a neutral pass."""
     from pathlib import Path as _Path
 
     root = _Path(__file__).resolve().parents[2]
@@ -4420,6 +4322,15 @@ def test_perimeter_owner_branches_on_measurement_result():
     assert "check_pr_perimeter.py" in owner
     assert '"$rc" -eq 1' in owner
     assert "check_pr_perimeter.py" not in umbrella
+
+    sys.path.insert(0, str(root / "scripts" / "ci"))
+    try:
+        from fast_lane_registry import PILOT
+    finally:
+        sys.path.remove(str(root / "scripts" / "ci"))
+    guard = {g.name: g for g in PILOT}["perimeter review guard (#11268)"]
+    assert guard.blocking and guard.absorbed and guard.body_lane
+    assert guard.warn_rc == ()
 
 
 # --- #20086 : prose descriptive chiffree ouverte par un verbe de constatation

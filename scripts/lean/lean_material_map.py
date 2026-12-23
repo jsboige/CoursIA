@@ -166,7 +166,7 @@ def _git(*args: str) -> str:
     """
     try:
         r = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(REPO_ROOT), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

@@ -1,6 +1,6 @@
 # Le grand tapis des portages Rust — la table par page, claims compris
 
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-20
 >
 > **Provenance** : [Origami Rust · Pli 2 bis #32251](https://github.com/jsboige/CoursIA/issues/32251) (Epic [Origami #26510](https://github.com/jsboige/CoursIA/issues/26510)). Organe : `scripts/coordination/rust_tapis.py` (PR #32270, lane `myia-ai-01:CoursIA-2`), tests `scripts/coordination/tests/test_rust_tapis.py`. Page de synthèse publiée : [#32251](https://github.com/jsboige/CoursIA/issues/32251). Page rédigée par la lane `myia-ai-01:vllm` depuis le code de l'organe sur `main` et la table qu'il a publiée le 15/12 ; les chiffres cités sont datés et ne se mettent pas à jour tout seuls.
 
@@ -54,7 +54,7 @@ Mesure du 15/12 (table publiée sur #32251 à 10:10Z) : **482 pages** à porter 
 | 3 | Théorie des jeux et sous-séries | `GameTheory` | #32246 | ndarray, plotters, petgraph, z3 ; nashpy réécrit |
 | 4 | SymbolicAI | `SymbolicAI/*` (SMT, SemanticWeb, ArgumentAnalysis, Planners, SymbolicLearning, SmartContracts, SymPy, Tweety) | — | z3, oxigraph, réserves de licence des lots 7 et 8 |
 | 5 | Search cas pratiques et frontières | `Search/Part3-Cas-pratiques`, `Search/Part4-Metaheuristics`, `Search/Part5-Frontieres` | — | cp_sat, highs, ndarray, plotters |
-| 6 | ML, RL et Probas | `ML/DataScienceWithAgents`, `RL`, `Probas` | — | linfa, smartcore, candle ou burn ; environnements RL écrits en Rust |
+| 6 | ML, RL et Probas | `ML/DataScienceWithAgents`, `ML/ApprentissageParRenforcement`, `Probas` | — | linfa, smartcore, candle ou burn ; environnements RL écrits en Rust |
 | 7 | SciencesCalcul | `SciencesCalcul/*` (Informatique, Physique, Mathematiques, Biologie, Droit) | — | std d'abord |
 
 Une série **non nommée** au trace n'est pas classée d'office : ses pages sortent en `hors chemin` **avec leur série**, pour arbitrage du coordinateur — l'écart est affiché, jamais tranché en silence. Le 15/12 10:00Z, le trace a nommé les trois séries qui manquaient (`SciencesCalcul/Droit` → station 7, `Search/Part4-Metaheuristics` → 5, `SymbolicAI/SymPy` → 4) : le total ne bouge pas (482 pages), la répartition si — 357 pages en stations et 125 hors chemin à la livraison de l'organe, 360 et 122 sur la table publiée à 10:10Z.

@@ -1,6 +1,6 @@
 # Lane claim protocol — détail (référencé depuis `.claude/rules/lane-claim-protocol.md`)
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 Documentation détaillée du protocole de claim cross-lane. Le **règle succincte** vit dans [`.claude/rules/lane-claim-protocol.md`](../../.claude/rules/lane-claim-protocol.md) ; ce fichier porte le **contexte, les incidents, les déviations sémantiques et le tie-break**.
 
@@ -79,7 +79,9 @@ Les gardes L898 (`git worktree list`, PRs ouvertes par branche/sujet/chemin) res
 
 ### Décision : restaurer la prémisse, ne pas étendre le marqueur
 
-La voie retenue est **un agent actif par lane**, appliquée au niveau des schedulers et des sessions : laisser finir ou arrêter la session existante avant d'en démarrer une autre sous le même couple `machine:workspace`. En cas de chevauchement constaté, les deux processus cessent d'éditer, comparent leur périmètre, puis conservent un seul propriétaire actif.
+La voie retenue est **un agent actif par lane**, appliquée au niveau des schedulers et des sessions : laisser finir ou arrêter la session existante avant d'en démarrer une autre sous le même couple `machine:workspace`. L'invariant visé reste **un seul propriétaire actif par lane**. Ce qui change avec #33188, c'est le **traitement du chevauchement constaté** : ce n'est plus un gel de la production (les deux processus cessent d'éditer pour comparer leur périmètre), mais une **information** — la session courante sauvegarde le verrou, le remplace et continue ; le doute se résout par coordination, jamais par la suppression d'un cron.
+
+**Précision #33188 — le verrou est une information, pas une interdiction.** L'organe `session_hygiene.py --lane` rendait ce chevauchement par un constat **ROUGE** `session-double`, assorti du remède « `CronList` puis `CronDelete` du cron double dans la session qui le porte ; cette session n'edite rien tant qu'il vit ». Mesure : une lane (`myia-po-2028:CoursIA-2`) en a été gelée plusieurs cycles sur ce seul constat, `main` en retard de 7 à 11 commits, pour un PID qui n'était pas un second pilote ; et le remède proposé sortait de la main de la session concernée — un doute de rôle ne peut pas autoriser une suppression. Depuis #33188, ce cas est un constat **AMBER** : la session courante **sauvegarde** le verrou (copie `.bak-<stamp>` portant l'entrée précédente), le **remplace** par le sien et **continue** ; l'échec de la sauvegarde laisse le verrou intact sans bloquer la lane. Un doute de rôle ne fait jamais supprimer un cron : le doublon se traite par coordination (`CronList` dans la session qui le porte). Le verdict `session-double` reste **AMBER**, jamais ROUGE — la sortie 1 de l'organe reste réservée à un ROUGE.
 
 L'alternative `[CLAIMED] lane <L> agent <session-id>` n'est pas retenue. Elle alourdirait un format déjà partagé par les issues, le picker et le merge-gate, tout en transformant chaque reprise après compaction en problème d'identité et chaque `RELEASED` manquant en blocage intra-lane. La règle d'exploitation rétablit l'invariant avec moins d'état et sans migration du parseur.
 

@@ -1,4 +1,8 @@
-name: Pedagogy Density Advisory
+# Le nom du workflow ne porte plus "Advisory" : `scripts/pr_gate.py` range en avis tout
+# check-run dont le job OU le workflow d'origine le porte, et ce fichier contient aussi
+# une garde BLOQUANTE (orphelins de la baseline). Le job de densite, lui, garde "advisory"
+# dans son propre nom et reste un avis.
+name: Pedagogy Density
 
 # The missing ORGAN for the pedagogy-density convention (#10479 Grain 2).
 # The user's observation (2026-08-11) -- introductive series notebooks can lack
@@ -28,6 +32,13 @@ name: Pedagogy Density Advisory
 # residual is at 0 and stable (issue #10479 "Hors scope").
 
 on:
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Seul le job des orphelins ecoutait `pull_request`.
+  # Reste ici : le cron, `push` a `main`, la relance manuelle.
   schedule:
     # Nocturnal sweep -- post-merge main verification.
     # Tranche 1 #12817 : sortir les advisory lourds de pull_request
@@ -41,14 +52,6 @@ on:
     paths:
       - 'scripts/notebook_tools/pedagogy_density_baseline.json'
       - 'MyIA.AI.Notebooks/**'
-  pull_request:
-    # Same rationale as push: a PR that touches either the baseline or the
-    # corpus must be checked at PR time -- otherwise the next push to main
-    # reintroduces an orphan (#13815 acceptance #2).
-    paths:
-      - 'scripts/notebook_tools/pedagogy_density_baseline.json'
-      - 'MyIA.AI.Notebooks/**'
-      - '.github/workflows/pedagogy-density-advisory.yml'   # self-cover (#8822)
   workflow_dispatch: {}
 permissions:
   contents: read

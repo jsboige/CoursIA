@@ -547,13 +547,11 @@ Tweety représente un MLN par un `MarkovLogicNetwork` de `MlnFormula`, chacune e
 ***
 
 **Navigation** : [← Tweety-9-Préférences](Tweety-09-Preferences-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [README](README.md)",,,,,,,,e122a1ba41a31f60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb,4b764a33,markdown,fr,0ca3b34647ee58e9,"# Tweety-10 — Markov Logic Networks (MLN) en .NET (C# / IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb,4b764a33,markdown,fr,a036b94508132308,"# Tweety-10 — Markov Logic Networks (MLN) en .NET (C# / IKVM)
 
 **Navigation** : [← Tweety-9-Préférences](Tweety-09-Preferences-Python.ipynb) | [Index](./README.md) | [Tweety-11-Causal-Python →](Tweety-11-Causal-Python.ipynb) | [Tweety-11c (C#)](Tweety-11-Causal-CSharp.ipynb)
 
 **Module** : `org.tweetyproject.logics.mln` (Tweety 1.30) — compilé via IKVM 8.14.0 + .NET 8.0
-
-**Clé** : `See #4667` (EPIC Tweety .NET — 11ème port C#)
 
 **Recette build** : `dotnet-build/build-tweety-mln-shade.pom.xml` (maven-shade-plugin 3.5.3) + `dotnet-build/build-TweetyMlnShade.csproj` (IKVM 8.14.0, net8.0)
 
@@ -572,14 +570,16 @@ A la fin de ce notebook, vous saurez :
 - Avoir exécuté [Tweety-03-ModalLogic-CSharp.ipynb](Tweety-03-ModalLogic-CSharp.ipynb) (notebook 3) pour la logique modale (transversale)
 - Notions de base en FOL et en réseaux de Markov (loi de Boltzmann sur les mondes possibles)
 
-> **Note de parité cross-langage** : le jumeau Python (JVM via JPype) de ce port C#/IKVM est [`Tweety-10-MLN-Python.ipynb`](Tweety-10-MLN-Python.ipynb).",,,,,,,,0ca3b34647ee58e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb,4f5ecc42,code,fr,5718bfab96b76c32,"// --- Initialisation runtime IKVM + chargement DLL MLN (rebuild C190 IKVM 8.14) ---
-#r ""nuget: IKVM, 8.14.0""
+> **Note de parité cross-langage** : le jumeau Python (JVM via JPype) de ce port C#/IKVM est [`Tweety-10-MLN-Python.ipynb`](Tweety-10-MLN-Python.ipynb).",,,,,,,,a036b94508132308,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb,4f5ecc42,code,fr,826c4e2b67bb687b,"// --- Initialisation runtime IKVM 8.15 + chargement DLL MLN (artefact ombre C190 compile contre IKVM 8.14) ---
+// L'artefact ombre reste compile contre IKVM 8.14.0 : le runtime .NET l'unifie sur 8.15.0 et
+// emet un avertissement CS1701 par assembly reference (sortie attendue, sans effet fonctionnel).
+#r ""nuget: IKVM, 8.15.0""
 #r ""org.tweetyproject.tweety-mln.dll""
 // IKVM.Home DOIT etre connu du static initializer (JVM.Properties) AVANT tout appel Java.
 using System.IO;
 // RID de la machine courante (win-x64, linux-x64, osx-arm64...) : IKVM.Image tire l'image native de chaque plateforme.
-string ikvmVer = ""8.14.0"", ikvmRid = (OperatingSystem.IsWindows() ? ""win"" : OperatingSystem.IsMacOS() ? ""osx"" : ""linux"") + ""-"" + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+string ikvmVer = ""8.15.0"", ikvmRid = (OperatingSystem.IsWindows() ? ""win"" : OperatingSystem.IsMacOS() ? ""osx"" : ""linux"") + ""-"" + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 string nugetRoot = Environment.GetEnvironmentVariable(""NUGET_PACKAGES"")
     ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "".nuget"", ""packages"");
 string ikvmBaseAny = Path.Combine(nugetRoot, ""ikvm.image"", ikvmVer, ""ikvm"", ""any"", ""any"");
@@ -606,9 +606,7 @@ Environment.SetEnvironmentVariable(""IKVM_HOME"", ikvmHome);
 AppContext.SetData(""IKVM.Home"", ikvmHome);
 AppContext.SetData(""ikvm.home"", ikvmHome);
 System.Console.WriteLine(""IKVM home="" + (File.Exists(Path.Combine(ikvmHome, ""lib"", ""tzdb.dat"")) ? ""OK (basename="" + Path.GetFileName(ikvmHome) + "")"" : ""MISSING""));
-System.Console.WriteLine($""DLL MLN reference chargee (chemin masque pour portabilite)."");
-
-",,,,,,,,5718bfab96b76c32,,,,,,,,,,,,,,,
+System.Console.WriteLine($""DLL MLN reference chargee (chemin masque pour portabilite)."");",,,,,,,,826c4e2b67bb687b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb,d0c6d2d9,markdown,fr,036527bf62a74f47,"### Interprétation de l'initialisation
 
 **Succès** : la DLL `org.tweetyproject.tweety-mln.dll` (≈14 MB) est chargée dans le runtime .NET via IKVM. Elle contient l'intégralité du module `logics-mln` de Tweety 1.30 (Markov Logic Networks) + ses dépendances transitives `logics-fol` (First-Order Logic) et `logics-pcl` (Probabilistic Conditional Logic), compilées depuis le JAR `tweety-mln-full-1.30.jar` (12.9 MB).
@@ -5392,9 +5390,9 @@ foreach (var atom in new[]{ ""a"", ""b"", ""c"", ""d"", ""e"" })
     Console.WriteLine($""KB |= {atom} ? (Exercice 3 a completer)"");
 }
 ",,,,,,,,80918ae76bb29aac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb,m328317,markdown,fr,bb0e43123dbcec57,"# Tweety-2c — Logique du premier ordre en C#/.NET (port natif IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb,m328317,markdown,fr,409bfb78400ec89b,"# Tweety-2c — Logique du premier ordre en C#/.NET (port natif IKVM)
 
-> **Série Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+> **Série Tweety — port C#/.NET natif.**
 > Ce notebook exploite la librairie Java [TweetyProject](https://tweetyproject.org/) **sans JVM** : les modules
 > sont compilés vers du bytecode Java puis exécutés sur le runtime .NET via [IKVM](https://github.com/ikvm-refined/ikvm).
 > Aucun `java` n'est requis à l'exécution — tout se passe dans le kernel `.net-csharp`.
@@ -5425,7 +5423,7 @@ Ce notebook montre comment **construire** des formules FOL de façon programmati
 puis **raisonner** dessus avec le raisonneur d'énumération de Tweety (`SimpleFolReasoner`) —
 le célèbre **syllogisme** de la mortalité de Socrate, jusqu'à la **généralisation existentielle**.
 
-",,,,,,,,bb0e43123dbcec57,,,,,,,,,,,,,,,
+",,,,,,,,409bfb78400ec89b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb,m412865,markdown,fr,949fe4f421f189a7,"## 1 — Runtime IKVM : exécuter Tweety sur .NET
 
 On installe le runtime IKVM (machine virtuelle Java réimplémentée en .NET) à partir des paquets NuGet,
@@ -5711,7 +5709,7 @@ bool? explosion = null;  // TODO etudiant
 Console.WriteLine(""KB inconsistante ⊨ Homme(Socrate) ? "" + (explosion?.ToString() ?? ""Exercice a completer""));
 
 ",,,,,,,,207e5164a804b559,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb,m641676,markdown,fr,eea168cab8793af4,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb,m641676,markdown,fr,69c15c1bd8492476,"***
 
 ## Conclusion
 
@@ -5740,7 +5738,10 @@ On a porté en C#/.NET natif (sans JVM) le raisonnement **du premier ordre** via
 - Port C#/.NET via IKVM — EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
 - Notebook compagnon propositionnel : [Tweety-2-Basic-Logics-Csharp](Tweety-02-Basic-Logics-CSharp.ipynb).
 
-",,,,,,,,eea168cab8793af4,,,,,,,,,,,,,,,
+***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,69c15c1bd8492476,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb,e69e7c37,markdown,fr,6e0862d43e121f35,"# Logiques Avancees - DL, Modale, QBF, Conditional
 
 **Navigation**: [← Tweety-2-Basic-Logics](Tweety-02-Basic-Logics-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-04-Belief-Revision-Python →](Tweety-04-Belief-Revision-Python.ipynb)
@@ -6841,9 +6842,9 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb,287e2
 # Etape 3 : Creer des assertions et verifier avec NaiveDlReasoner
 
 print(""Exercice a completer"")",,,,,,,,e82755e0d2fdc5d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,be0c0d13dba6,markdown,fr,525d1103df293031,"# Tweety-3 — Description Logics en C#/.NET (port natif IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,be0c0d13dba6,markdown,fr,fe23ac895d80e69f,"# Tweety-3 — Description Logics en C#/.NET (port natif IKVM)
 
-> **Serie Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+> **Serie Tweety — port C#/.NET natif.**
 > Ce notebook exploite le module **`logics-dl`** de [TweetyProject](https://tweetyproject.org/) **sans JVM** :
 > la librairie Java est compilee vers un fat-jar Maven shade puis executee sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -6868,7 +6869,7 @@ Dans ce notebook on manipule :
 - le **parser `DlParser`** : analyse syntaxique des expressions DL classiques (AL, ALC, SHIQ simplifie).
 
 L'objectif : faire valoir la specificite des DL face au propositionnel (Tweety-2) et a l'abstrait (Dung) — raisonner sur des **hiérarchies de concepts** plutot que sur des booléens ou des graphes d'attaque.
-",,,,,,,,525d1103df293031,,,,,,,,,,,,,,,
+",,,,,,,,fe23ac895d80e69f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,d0ef8ac315ce,markdown,fr,c4bd35af0f1ea8c9,"## 1 — Runtime IKVM : charger le module `logics-dl`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -7086,7 +7087,7 @@ System.Console.WriteLine($""KB entail (alice : Salarie) : {label}"");
 System.Console.WriteLine(""Exercice a completer"")
 
 ",,,,,,,,cfddfe00e3d9ea25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,4b71c541e959,markdown,fr,f437f1dbe07b0c32,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,4b71c541e959,markdown,fr,b5e4fa1cc9252d34,"***
 
 ## Conclusion
 
@@ -7123,10 +7124,15 @@ n'affecte pas le port pedagogique des DL.
   Logic Handbook*. Cambridge University Press, 2003.
 - TweetyProject — [logics-dl module](https://tweetyproject.org/api/dl/).
 - Port C#/.NET via IKVM — EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
-Et la taille de la DLL complète le tableau du port : `tweety-advanced-logics` se charge à **6,0 Mo** (v1.30.0.0, affichés par la cellule « Verification que la DLL chargee expose bien les classes DL cles ») quand ses frères de série affichent 7,0 Mo (ModalLogic), 8,0 Mo (QBF), 11,0 Mo (Conditional) et 13,0 Mo (RPCL) dans les autres notebooks du port — la surface IKVM facturée par module, pas une métrique de richesse logique : DL y ajoute la couche parser `.dlogic` que les sections 2 et 3 ont fait vivre sans JVM.",,,,,,,,f437f1dbe07b0c32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,c9b7809b,markdown,fr,57e884ea8b6720ab,"# Tweety-3 — Conditional Logics en C#/.NET (port natif IKVM)
+Et la taille de la DLL complète le tableau du port : `tweety-advanced-logics` se charge à **6,0 Mo** (v1.30.0.0, affichés par la cellule « Verification que la DLL chargee expose bien les classes DL cles ») quand ses frères de série affichent 7,0 Mo (ModalLogic), 8,0 Mo (QBF), 11,0 Mo (Conditional) et 13,0 Mo (RPCL) dans les autres notebooks du port — la surface IKVM facturée par module, pas une métrique de richesse logique : DL y ajoute la couche parser `.dlogic` que les sections 2 et 3 ont fait vivre sans JVM.
 
-> **Serie Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,b5e4fa1cc9252d34,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,c9b7809b,markdown,fr,f7a92a63e9f5d6bc,"# Tweety-3 — Conditional Logics en C#/.NET (port natif IKVM)
+
+> **Serie Tweety — port C#/.NET natif.**
 > Ce notebook exploite le module **`logics-cl`** de [TweetyProject](https://tweetyproject.org) **sans JVM** :
 > la librairie Java est compilee vers un fat-jar Maven shade puis executee sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -7156,7 +7162,7 @@ Dans ce notebook on manipule :
 
 L'objectif : faire valoir la specificite des CL face a PL (Tweety-2) et DL (Advanced-Logics) - raisonner sur
 des **règles contextuelles defeasibles** plutot que sur des booléens purs ou des hiérarchies de concepts.
-",,,,,,,,57e884ea8b6720ab,,,,,,,,,,,,,,,
+",,,,,,,,f7a92a63e9f5d6bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,3a064ee9,markdown,fr,500afcb7b5cb9c29,"## 1 - Runtime IKVM : charger le module `logics-cl`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -7314,7 +7320,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,8d
 object deriveChaine = null;   // TODO etudiant : bool, RB derive-t-il (a|c) par L-Monotonie ?
 Console.WriteLine($""Theorie [[a|b), (b|c]] ; query (a|c) via RuleBasedCReasoner : {deriveChaine ?? ""Exercice a completer""}"");
 ",,,,,,,,e2a6623c1944ee4b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,cc4c7ea8,markdown,fr,a2b6b67785b3769f,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,cc4c7ea8,markdown,fr,5631c4190b84db92,"***
 
 ## Conclusion
 
@@ -7363,10 +7369,14 @@ ceci n'affecte pas le port pedagogique des CL.
   TARK'90 Proceedings.
 - TweetyProject - [logics-cl module](https://tweetyproject.org/api/cl/).
 - Port C#/.NET via IKVM - EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
-",,,,,,,,a2b6b67785b3769f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb,m601032,markdown,fr,8dbd2f98c7978d94,"# Tweety-3 — Argumentation abstraite de Dung en C#/.NET (port natif IKVM)
 
-> **Série Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,5631c4190b84db92,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb,m601032,markdown,fr,551fca567239ee90,"# Tweety-3 — Argumentation abstraite de Dung en C#/.NET (port natif IKVM)
+
+> **Série Tweety — port C#/.NET natif.**
 > Ce notebook exploite le module **`arg-dung`** de [TweetyProject](https://tweetyproject.org/) **sans JVM** :
 > la librairie Java est compilée vers un fat-jar Maven shade puis exécutée sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -7402,7 +7412,7 @@ La question centrale : étant donné un AF, **quels arguments accepter** ? Dung 
 Ce notebook construit des AF en C#, calcule leurs extensions sous chaque sémantique, et teste
 l'**acceptation** (sceptique) d'un argument.
 
-",,,,,,,,8dbd2f98c7978d94,,,,,,,,,,,,,,,
+",,,,,,,,551fca567239ee90,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb,m121394,markdown,fr,3c0daa6a092f1fe4,"## 1 — Runtime IKVM : charger le module `arg-dung`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -7642,7 +7652,7 @@ string verdict = null;  // TODO etudiant : quelle extension est commune aux deux
 Console.WriteLine(""extension commune complète/préférée = "" + (verdict ?? ""Exercice a completer""));
 
 ",,,,,,,,069096119f5fbeed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb,m372034,markdown,fr,8af54232c4844970,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb,m372034,markdown,fr,4cd2f049ada0f2c7,"***
 
 ## Conclusion
 
@@ -7671,10 +7681,13 @@ TweetyProject — via le module `arg-dung` et IKVM :
 - TweetyProject — [arg-dung module](https://tweetyproject.org/api/dung/).
 - Port C#/.NET via IKVM — EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
 
-",,,,,,,,8af54232c4844970,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb,2b0f5fed,markdown,fr,4aade58a32c9567a,"# Tweety-3 Modal Logic en C#/.NET (port natif IKVM)
+***
 
-> **Serie Tweety - port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,4cd2f049ada0f2c7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb,2b0f5fed,markdown,fr,dd6cc7fbc21b8235,"# Tweety-3 Modal Logic en C#/.NET (port natif IKVM)
+
+> **Serie Tweety - port C#/.NET natif.**
 > Ce notebook exploite le module **`logics-ml`** de [TweetyProject](https://tweetyproject.org) **sans JVM** :
 > la librairie Java est compilee vers un fat-jar Maven shade puis executee sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -7684,7 +7697,7 @@ Navigation : [Tweety-03-Advanced-Logics-CSharp](Tweety-03-Advanced-Logics-CSharp
  **Tweety-03-ModalLogic-CSharp (ce notebook - ML avec K/D/T/S4/S5)** -
  [Tweety-03-QBF-CSharp](Tweety-03-QBF-CSharp.ipynb) (QBF module).
 
-C'est le **10eme port** de l'EPIC #4667 et le **dernier sous-module** de Tw-3 Advanced-Logics (DL/CL/QBF/ML completes).
+C'est le **dernier sous-module** de Tw-3 Advanced-Logics (DL/CL/QBF/ML completes).
 
 ***
 
@@ -7718,8 +7731,7 @@ Dans ce notebook on manipule :
 - les **bases de croyances** : `MlBeliefSet` (ensemble de formules modales) ;
 - les **raisonneurs** : `SimpleMlReasoner` (verification directe contre un modèle Kripke) ;
 - les **modèles** : `KripkeModel` (graphe de mondes + relation d'accessibilite) ;
-- le **parser** : `MlParser` (syntaxe `[]`, `<>` sur formules FOL).
-",,,,,,,,4aade58a32c9567a,,,,,,,,,,,,,,,
+- le **parser** : `MlParser` (syntaxe `[]`, `<>` sur formules FOL).",,,,,,,,dd6cc7fbc21b8235,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb,1f1626f5,markdown,fr,3a8dade4358014a9,"## 1 - Runtime IKVM : charger le module `logics-ml`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -7965,7 +7977,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb,6ef3c365,c
 object epistemicQueries = null;   // TODO etudiant : (1) Necessity(K agent1), (2) Necessity(K agent2)
 Console.WriteLine($""K(agent1) and K(agent2) construits = {epistemicQueries ?? ""Exercice a completer""}"");
 ",,,,,,,,91bfdf9a0a889993,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb,8be114aa,markdown,fr,273d73905b3ec3c9,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb,8be114aa,markdown,fr,f7b2997561229fc5,"***
 
 ## Conclusion
 
@@ -7977,7 +7989,7 @@ On a porte en C#/.NET natif (sans JVM) le module **`logics-ml`** de TweetyProjec
 - **Tweety-03-QBF-CSharp (#5202)** : Quantified Boolean Formulas (PSPACE-complet, model checking CTL).
 - **Tweety-3-ML-Csharp (ce notebook)** : **Modal Logic (K/D/T/S4/S5, epistemique, deontique, temporel)**.
 
-C'est le **10eme port** de l'EPIC #4667 sur 13 modules Tweety planifies. La logique modale est la
+La logique modale est la
 **brique de base** pour raisonner sur les **mondes possibles** (necessite, possibilite), avec des
 applications directes en **logique epistemique** (savoir), **deontique** (obligation), **temporelle**
 (toujours/eventuellement), et **verification de programmes** (invariants).
@@ -8018,7 +8030,11 @@ par ailleurs 17 des 20 problèmes multimodaux, tous en une fraction de seconde (
 - Otten, J. (2014). *MleanCoP: A Connection Prover for First-Order Modal Logic*. IJCAR 2014, LNAI 8562, pp. 269-276. Copie archivée dans le gisement partagé : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Automated Theorem Proving and Lean\2014 - Otten - MleanCoP - A Connection Prover for First-Order Modal Logic.pdf`.
 - TweetyProject - [logics-ml module](https://tweetyproject.org/).
 - Port C#/.NET via IKVM - EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
-",,,,,,,,273d73905b3ec3c9,,,,,,,,,,,,,,,
+
+***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,f7b2997561229fc5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb,2bdcd76a,markdown,fr,b6b3260945fb811c,"# Tweety-3 - Quantified Boolean Formulas en C#/.NET (port natif IKVM)
 
 > **Serie Tweety - port C#/.NET natif.**
@@ -8343,9 +8359,9 @@ Trois frontieres restent ouvertes :
 
 > Carnet issu de l'EPIC #4667.
 ",,,,,,,,fa5c52d04d2cb661,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m572265,markdown,fr,db103e7127dd8eaa,"# Tweety-4 — Argumentation structurée ASPIC+ en C#/.NET (port natif IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m572265,markdown,fr,69089e205d1a8b2d,"# Tweety-4 — Argumentation structurée ASPIC+ en C#/.NET (port natif IKVM)
 
-> **Série Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+> **Série Tweety — port C#/.NET natif.**
 > Ce notebook exploite le module **`arg-aspic`** de [TweetyProject](https://tweetyproject.org/) **sans JVM** :
 > la librairie Java est compilée vers un fat-jar Maven shade puis exécutée sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -8388,7 +8404,7 @@ Ce notebook construit des théories ASPIC+ en C#, génère l'AAF sous-jacente, e
 canonique (Tweety le pingouin) la **divergence des sémantiques** : prudente (fondée) vs tranchantes
 (préférée/stable).
 
-",,,,,,,,db103e7127dd8eaa,,,,,,,,,,,,,,,
+",,,,,,,,69089e205d1a8b2d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m873733,markdown,fr,843a84c853fcf992,"## 1 — Runtime IKVM : charger le module `arg-aspic`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -8668,7 +8684,7 @@ string predictionVerdict = null;   // TODO etudiant : ce que vous PREDISEZ pour 
 Console.WriteLine(""verdict fondee prédit = "" + (predictionVerdict ?? ""Exercice a completer""));
 
 ",,,,,,,,22481a2a71709964,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m28626,markdown,fr,be6e5f39b96fb5d4,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m28626,markdown,fr,dabab8a614a6421f,"***
 
 ## Conclusion
 
@@ -8703,7 +8719,12 @@ et IKVM, en montrant le pont vers l'argumentation **abstraite** de Dung :
 - TweetyProject — [arg-aspic module](https://tweetyproject.org/api/aspic/).
 - Port C#/.NET via IKVM — EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
 
-Le bilan du pont Dung en chiffres de sortie : théorie simple — trois arguments, **zéro** attaque, une extension fondée pleine ; théorie du pingouin — six arguments, **quatre** attaques en paires symétriques, une fondée sceptique et deux préférées/stables. Le même mécanisme de traduction produit l'unanimité ou le conflit selon l'ontologie : c'est la quantification exacte de la phrase d'ouverture — ASPIC+ génère le débat, la sémantique le juge.",,,,,,,,be6e5f39b96fb5d4,,,,,,,,,,,,,,,
+Le bilan du pont Dung en chiffres de sortie : théorie simple — trois arguments, **zéro** attaque, une extension fondée pleine ; théorie du pingouin — six arguments, **quatre** attaques en paires symétriques, une fondée sceptique et deux préférées/stables. Le même mécanisme de traduction produit l'unanimité ou le conflit selon l'ontologie : c'est la quantification exacte de la phrase d'ouverture — ASPIC+ génère le débat, la sémantique le juge.
+
+***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,dabab8a614a6421f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb,532d3c39,markdown,fr,4dc49ba4ccb35376,"# Révision de Croyances et Incohérence
 
 **Navigation**: [← Tweety-03-Advanced-Logics-Python](Tweety-03-Advanced-Logics-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-05-Abstract-Argumentation-Python →](Tweety-05-Abstract-Argumentation-Python.ipynb)
@@ -13200,7 +13221,7 @@ Chacune attaque l'autre via les contraires : `Pair(b,d)` combine avec `WPrefers(
 
 **Point cle ABA :**
 Les hypotheses sont ""attaquables"" via leurs contraires. C'est la principale différence avec ASPIC+ ou les attaques ciblent des règles ou conclusions.",,,,,,,,aef39946a22e4f09,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,06de9718,markdown,fr,6960d13cc28953ee,"### 4.5 Argumentation Déductive (PL)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,06de9718,markdown,fr,02ca74ac523c2480,"### 4.5 Argumentation Déductive (PL)
 <a id=""4.5""></a>
 
 ***
@@ -13239,7 +13260,7 @@ Cette approche, souvent associée à Besnard & Hunter, construit des arguments c
 Le `SimpleDeductiveReasoner` construit un arbre d'arguments/contre-arguments pour une requête donnée :
 
 1. **`Categorizer`** : Détermine la force initiale d'un argument
-   - Ex: `ClassicalCategorizer` donne +1 à tout argument valide
+   - `ClassicalCategorizer` marque une feuille non défaite `1`. En remontant l’arbre, un nœud vaut `0` si au moins un de ses enfants est non défait (`1`), et `1` si tous ses enfants sont défaits (`0`).
    
 2. **`Accumulator`** : Agrège la force des arguments/contre-arguments dans l'arbre
    - Ex: `SimpleAccumulator` fait la somme algébrique : force(pour) - force(contre)
@@ -13251,7 +13272,7 @@ Cette approche est utile pour des domaines où on veut **mesurer** la force des 
 - **Médecine légale** : Degré de culpabilité
 - **Analyse de risque** : Niveau de menace
 
-**Exemple :** Un suspect accusé par 1 témoin vs. 2 témoins innocentant → score -1 (plutôt innocent)",,,,,,,,6960d13cc28953ee,,,,,,,,,,,,,,,
+**Exemple :** Le score de `h` dans l’exemple ci-dessous s’obtient en catégorisant les racines des arbres, puis en additionnant les valeurs pour `h` et en soustrayant celles pour `!h`.",,,,,,,,02ca74ac523c2480,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,0c9ba855,code,fr,74f80334a183cf78,"# --- 4.5 Argumentation Déductive (PL) ---
 print(""\n--- 4.5 Argumentation Deductive (PL) ---"")
 
@@ -13297,24 +13318,27 @@ except Exception as e:
      print(f""Erreur lors de l'execution de l'exemple Deductif: {e}"")
      import traceback
      traceback.print_exc()",,,,,,,,74f80334a183cf78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,5loxyfjbhxa,markdown,fr,bc9366365007444c,"#### Interpretation du résultat Deductif
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,5loxyfjbhxa,markdown,fr,92ac57f9415c1bff,"#### Interpretation du résultat Deductif
 
 **Score de la requête `h` (coupable) : -2.0**
 
 Le score negatif indique que la requête est **refutee** par le système : le poids agrege des arguments *contre* `h` l'emporte sur celui des arguments *pour*.
 
-**Arguments en presence :**
+**Arguments en présence et valeurs des racines :**
 
-| Conclusion | Support | Rôle |
-|------------|---------|------|
-| `h` | `{s, !s \|\| h}` | un argument **pour** |
-| `!h` | `{f, !f \|\| !h}` | un argument **contre** |
-| `!h` | `{v, !v \|\| !h}` | un deuxieme argument **contre** |
+| Côté de la requête | Support | Valeur de la racine | Pourquoi |
+|---|---|---:|---|
+| Pour `h` | `{s, !s \|\| h}` | `0` | Son arbre a au moins un enfant non défait (`1`), donc la racine est défaite. |
+| Contre `h` (`!h`) | `{f, !f \|\| !h}` | `1` | Tous les enfants de la racine sont défaits (`0`) ; la racine est donc non défaite. |
+| Contre `h` (`!h`) | `{v, !v \|\| !h}` | `1` | Même calcul pour le second argument contre `h`. |
 
-**Comment le score est calcule (`ClassicalCategorizer` + `SimpleAccumulator`) :**
-- Le `ClassicalCategorizer` (Besnard & Hunter) attribue a chaque argument une valeur derivee de son **arbre dialectique** (les defeaters sont consideres recursivement) — ce n'est donc **pas** un simple comptage a +1 / -1 par argument.
-- Le `SimpleAccumulator` retourne ensuite la **différence** entre la somme des valeurs des arguments *pour* et celle des arguments *contre*.
-- Ici l'agregat calcule par Tweety vaut **-2.0** (cf. la sortie `Query 'h' (coupable)? -2.0` de la cellule ci-dessus). C'est le **signe** — et non la valeur exacte, qui depend de la recursion du categoriseur — qui porte la conclusion : **contre > pour**, donc `h` est refutee.
+`ClassicalCategorizer` attribue `1` à une feuille non défaite. Pour un nœud interne, il retourne `0` dès qu’au moins un enfant non défait vaut `1`, sinon `1`. Chaque arbre est donc ramené à la valeur de sa racine. `SimpleAccumulator` additionne les valeurs des arbres pour `h` et soustrait celles des arbres pour `!h` :
+
+```text
+score(h) = 0 - (1 + 1) = -2.0
+```
+
+Le score enregistré découle ainsi des trois valeurs racines `0`, `1` et `1` ; il ne s’obtient pas en donnant `+1` à chaque argument valide.
 
 **Interpretation :**
 Le suspect est accuse (`s` implique `h`), mais deux sources independantes (le temoin fiable `f` et la victime `v`) appuient l'innocence. Le bilan agrege penche du cote de `!h`.
@@ -13322,8 +13346,8 @@ Le suspect est accuse (`s` implique `h`), mais deux sources independantes (le te
 **Différence avec ASPIC+/DeLP :**
 - Ici, pas de notion de specificite ou de préférence entre arguments
 - Le `SimpleAccumulator` agrege quantitativement les valeurs de categorisation pour / contre
-- ASPIC+/DeLP raisonnent plutot **qualitativement** (relations de defaite, préférences entre arguments)",,,,,,,,bc9366365007444c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,57d237ec,markdown,fr,7afa47a261a36f3f,"### 4.6 Answer Set Programming (ASP)
+- ASPIC+/DeLP raisonnent plutot **qualitativement** (relations de defaite, préférences entre arguments)",,,,,,,,92ac57f9415c1bff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,57d237ec,markdown,fr,2f5e63e9baf653c9,"### 4.6 Answer Set Programming (ASP)
 <a id=""4.6""></a>
 
 ***
@@ -13361,7 +13385,16 @@ Permet aussi les **contraintes** (règles sans tête), les **règles de choix** 
 
 **Sémantique des Answer Sets :**
 
-Les **""answer sets""** sont des ensembles **minimaux** d'atomes vrais qui satisfont toutes les règles du programme. Un programme peut avoir :
+On fixe un candidat `M`, puis on forme son **réduit de Gelfond–Lifschitz** : on supprime les règles dont le corps contient `not A` avec `A ∈ M`, puis on efface les négations par défaut des règles restantes. `M` est un answer set (modèle stable) si c’est un modèle minimal de ce réduit. Pour `p :- not p.`, les deux candidats possibles donnent :
+
+| Candidat `M` | Réduit `P^M` | Modèle minimal du réduit | `M` stable ? |
+|---|---|---|---|
+| `∅` | `p.` | `{p}` | Non : `∅` ne satisfait pas le fait `p.` |
+| `{p}` | programme vide | `∅` | Non : `{p}` n’est pas minimal |
+
+Le programme n’a donc **aucun** answer set. Un answer set n’est pas simplement un modèle minimal du programme original.
+
+Un programme peut avoir :
 - **0 answer sets** : Programme inconsistant
 - **1 answer set** : Solution unique (déterministe)
 - **Plusieurs answer sets** : Plusieurs solutions possibles (choix non-déterministes)
@@ -13394,7 +13427,7 @@ ASP partage avec l'argumentation structurée :
 - Les **modèles stables** (sémantique de Gelfond-Lifschitz ≈ extensions de Dung)
 - L'**approche déclarative** (dire ""quoi"" pas ""comment"")
 
-Mais ASP est plus orienté **résolution de problèmes** que **justification d'arguments**.",,,,,,,,7afa47a261a36f3f,,,,,,,,,,,,,,,
+Mais ASP est plus orienté **résolution de problèmes** que **justification d'arguments**.",,,,,,,,2f5e63e9baf653c9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,83ff79c6,code,fr,e4f44aca743ed972,"# --- 4.6 Answer Set Programming (ASP) ---
 print(""\n--- 4.6 Answer Set Programming (ASP) ---"")
 
@@ -13505,7 +13538,7 @@ else:
     except ImportError as e: print(f""Erreur d'import pour ASP : {e}. Verifiez le JAR 'lp.asp'."")
     except jpype.JException as e_java: print(f""Erreur Java generale ASP: {e_java.message()}"")
     except Exception as e_gen: print(f""Erreur Python inattendue ASP: {e_gen}""); import traceback; traceback.print_exc()",,,,,,,,e4f44aca743ed972,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,9bdl1rhpgrn,markdown,fr,6fbfb27df0b4e77d,"#### Interpretation de l'Answer Set
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,9bdl1rhpgrn,markdown,fr,a6667d6e9faa64b5,"#### Interpretation de l'Answer Set
 
 Clingo a trouve **un seul Answer Set** pour le programme ""Suspects"" :
 
@@ -13526,13 +13559,14 @@ Clingo a trouve **un seul Answer Set** pour le programme ""Suspects"" :
    - Pour Sally : `motive(sally)` OK et `not guilty(sally)` VRAI -> **innocent(sally)**
 
 **Sémantique des modèles stables :**
-- ""not"" est la **negation par defaut** (Closed World Assumption)
-- `not guilty(sally)` est vrai car `guilty(sally)` n'est pas derivable
-- L'Answer Set est **minimal** : il ne contient que les atomes necessaires
+- `not` est la **négation par défaut**. Dans le candidat affiché, `guilty(sally)` n’est pas présent, donc `not guilty(sally)` conserve la règle de Sally dans le réduit.
+- En instanciant la règle, le réduit retire `innocent(harry) :- motive(harry), not guilty(harry)` parce que `guilty(harry)` est un fait du candidat. Il conserve `innocent(sally) :- motive(sally)` ; le fait `motive(sally)` entraîne alors `innocent(sally)`.
+- Le modèle minimal du réduit contient les trois faits (`guilty(harry)`, `motive(harry)`, `motive(sally)`) et `innocent(sally)`. Il n’ajoute ni `guilty(sally)` ni `innocent(harry)`, qui ne sont dérivés par aucune règle conservée.
 
-**Unicite du modèle :**
-- Un seul Answer Set car pas de choix non-déterministe dans le programme
-- Avec des règles de choix (`{a ; b}`), on aurait plusieurs Answer Sets",,,,,,,,6fbfb27df0b4e77d,,,,,,,,,,,,,,,
+**Unicité du modèle :**
+- Tout candidat stable doit contenir les faits `motive(harry)`, `motive(sally)` et `guilty(harry)`. `guilty(sally)` ne peut appartenir à un candidat stable : aucun fait ni aucune tête de règle ne le produit, donc il ne peut figurer dans le modèle minimal du réduit. La règle de Sally reste alors dans le réduit et impose `innocent(sally)`. Comme la règle de Harry est retirée, `innocent(harry)` n’est pas dérivé non plus. Le candidat stable est donc exactement l’ensemble affiché, qui est l’unique modèle minimal du réduit.
+- L’absence de règle de choix ne suffit pas, à elle seule, à démontrer l’unicité : c’est ici le calcul du réduit et de son modèle minimal qui l’établit.
+",,,,,,,,a6667d6e9faa64b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb,687f0852,markdown,fr,67daa52862ec3254,"## Exercice : Diagnostic de système avec Answer Set Programming (ASP)
 
 La section 4.6 a montre les **Answer Sets** (modèles stables) avec negation par defaut.
@@ -16620,9 +16654,9 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipyn
 # - Y a-t-il convergence entre les semantiques ?
 
 print(""Exercice a completer"")",,,,,,,,123caab7583bdf31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb,9597775b,markdown,fr,8ed71098b62f3e64,"# Tweety-7b - Ranking Probabilistic Conditional Logic en C#/.NET (port natif IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb,9597775b,markdown,fr,4068c2d06ce52302,"# Tweety-7b - Ranking Probabilistic Conditional Logic en C#/.NET (port natif IKVM)
 
-> **Serie Tweety - port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+> **Serie Tweety - port C#/.NET natif.**
 > Ce notebook exploite le module **`logics-rpcl`** de [TweetyProject](https://tweetyproject.org) **sans JVM** :
 > la librairie Java est compilee vers un fat-jar Maven shade puis executee sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -16662,7 +16696,7 @@ Dans ce notebook on manipule :
 - les **distributions** : `RpclProbabilityDistribution` (résultat = distribution de probabilite sur les mondes).
 
 
-> **Note de parité cross-langage** : le jumeau Python (JVM via JPype) de ce port C#/IKVM est [`Tweety-07b-Ranking-Probabilistic-Python.ipynb`](Tweety-07b-Ranking-Probabilistic-Python.ipynb).",,,,,,,,8ed71098b62f3e64,,,,,,,,,,,,,,,
+> **Note de parité cross-langage** : le jumeau Python (JVM via JPype) de ce port C#/IKVM est [`Tweety-07b-Ranking-Probabilistic-Python.ipynb`](Tweety-07b-Ranking-Probabilistic-Python.ipynb).",,,,,,,,4068c2d06ce52302,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb,8efedcce,markdown,fr,928576e014865b96,"## 1 - Runtime IKVM : charger le module `logics-rpcl`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
@@ -16909,7 +16943,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipyn
 object dividendProbs = null;   // TODO etudiant : (double high, double low)
 Console.WriteLine($""P(dividend_high), P(dividend_low) sous systeme expert = {dividendProbs ?? ""Exercice a completer""}"");
 ",,,,,,,,0b4f9da1ca261643,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb,2f8c658c,markdown,fr,dded0f1cfb1dcd53,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb,2f8c658c,markdown,fr,54d86fe0c256b697,"***
 
 ## Conclusion
 
@@ -16942,7 +16976,11 @@ reference pour calculer la distribution la moins informative compatible avec les
 - Jaynes, E. T. (1957). *Information Theory and Statistical Mechanics*. Physical Review 106(4).
 - TweetyProject - [logics-rpcl module](https://tweetyproject.org/).
 - Port C#/.NET via IKVM - EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
-",,,,,,,,dded0f1cfb1dcd53,,,,,,,,,,,,,,,
+
+***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,54d86fe0c256b697,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb,084aa5d9,markdown,fr,276cedf074337e2a,"# Dialogues Multi-Agents Argumentatifs
 
 **Navigation**: [← Tweety-7b-Ranking-Probabilistic](Tweety-07b-Ranking-Probabilistic-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-9-Préférences →](Tweety-09-Preferences-Python.ipynb)
@@ -17792,7 +17830,7 @@ La **sémantique grounded** est l'unique extension $E$ minimale pour l'inclusion
 
 On la calcule par **point fixe** : $E_0 = \{a \mid a \text{ non attaqué}\}$, puis $E_{k+1} = E_k \cup \{a \mid \forall b \text{ attaquant } a, \exists c \in E_k, (c, b) \in \mathcal{R}\}$.
 ",,,,,,,,72a9618e7b5caf41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb,56dd88f4-7eba-4366-bfd2-090eb0f9275b,code,fr,8287c84a70ffc210,"// --- Framework de Dung from-scratch (cf. Tweety-05-CSharp) ---
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb,56dd88f4-7eba-4366-bfd2-090eb0f9275b,code,fr,17dd878a27fc46e4,"// --- Framework de Dung from-scratch (cf. Tweety-05-CSharp) ---
 public sealed class Argument
 {
     public string Name { get; }
@@ -17863,22 +17901,20 @@ public sealed class DungTheory
 }
 
 // --- Demonstration : le classique A->B, A<-C, C<-D ---
-var af = new DungTheory();
 var A = new Argument(""A"", ""Le projet est rentable"");
 var B = new Argument(""B"", ""Le projet est trop risque"");
 var C = new Argument(""C"", ""Les risques sont maitrises"");
 var D = new Argument(""D"", ""etude de faisabilite positive"");
+var af = new DungTheory();
 af.Add(A, B);   // A attaque B (la rentabilite defait ""trop risque"")
-af.Add(C, A);   // C attaque A (risques maitrises defait la rentabilite ? contre-exemple)
+af.Add(C, A);   // C attaque A (les risques maitrises defient la rentabilite)
 af.Add(D, C);   // D attaque C (l'etude defait ""risques maitrises"")
-// Recomposons pour un exemple grounded propre : D non-attaque, D->C, C->A, A->B
-af = new DungTheory();
-af.Add(A, B); af.Add(C, A); af.Add(D, C);
-// D non-attaque => grounded commence par D, defait C, qui defait A => A ne peut pas entrer
 Show(""AF"", af.Describe());
 Show(""Extension grounded"", string.Join("", "", af.GroundedExtension()));
-// Attendu : {D} (D defait C, donc C exclu ; sans C, A est attaquant ? non, A attaque B, A n'est pas defait car C est defait -> A indefait mais attaquant par C defait => A entre. Re-calculons.)
-",,,,,,,,8287c84a70ffc210,,,,,,,,,,,,,,,
+// Attendu : {D, A} -- D est non attaque, donc dans E des le depart. C reste hors : son
+// attaquant D, meme dans E, n'a aucun attaquant, donc C n'est pas defait. A entre car son
+// unique attaquant C est defait (D dans E attaque C). B reste hors : son attaquant A est
+// dans E mais A n'est pas defait (C n'y est pas).",,,,,,,,17dd878a27fc46e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb,bf497e56-3021-422c-a715-7b419c404ac1,markdown,fr,04011190e8c2dbe8,"## Partie 2 — Modèle d'agent argumentatif
 
 Un **agent** dans un dialogue argumentatif possède :
@@ -19088,11 +19124,11 @@ else:
     grounded_apres = None     # TODO etudiant : grounded apres pref_env -> eco
     print(""Exercice a completer"")
 ",,,,,,,,477fba278bdfc32a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb,t9cs-md-title,markdown,fr,945fe7fe2dc0bf7a,"# Préférences et Théorie du Vote en C# / .NET (port natif IKVM)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb,t9cs-md-title,markdown,fr,0fd968dde3092e69,"# Préférences et Théorie du Vote en C# / .NET (port natif IKVM)
 
 **Navigation** : [<- Tweety-8-Agent-Dialogues](Tweety-08-Agent-Dialogues-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-10-MLN-CSharp ->](Tweety-10-MLN-CSharp.ipynb)
 
-> **Serie Tweety -- port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
+> **Serie Tweety -- port C#/.NET natif.**
 > Ce notebook exploite le module **`org.tweetyproject.preferences`** de [TweetyProject](https://tweetyproject.org/) **sans JVM** :
 > la librairie Java est compilee vers un fat-jar Maven shade puis executee sur le runtime .NET via
 > [IKVM](https://github.com/ikvm-refined/ikvm).
@@ -19117,7 +19153,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb,t9cs-md-t
 
 - `org.tweetyproject.preferences` -- Ordres de préférence et aggregation
 
-> **Note de parité cross-langage** : le jumeau Python (JVM via JPype) de ce port C#/IKVM est [`Tweety-09-Preferences-Python.ipynb`](Tweety-09-Preferences-Python.ipynb).",,,,,,,,945fe7fe2dc0bf7a,,,,,,,,,,,,,,,
+> **Note de parité cross-langage** : le jumeau Python (JVM via JPype) de ce port C#/IKVM est [`Tweety-09-Preferences-Python.ipynb`](Tweety-09-Preferences-Python.ipynb).",,,,,,,,0fd968dde3092e69,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb,t9cs-md-init,markdown,fr,55450a8f9827f137,"## Initialisation de l'environnement
 
 Cette cellule initialise le runtime **IKVM** (implementation .NET de la machine virtuelle Java) et charge la DLL
@@ -21647,16 +21683,15 @@ La théorie du pingouin met le pont Dung au travail. La liste des règles affich
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,bced66a4,markdown,fr,de33fc865788b4a8,"### Lecture des trois sémantiques : une fondée, deux préférées, deux stables
 
 Les onze lignes de sortie comparées font la leçon de la section 4.1. **Fondée** : une seule extension `{ -> bird, -> penguin, penguin -> bird [ -> penguin]}` — les faits et la taxonomie stricte, ni `flies` ni `!flies` : le scepticisme ne tranche pas sur le vol. **Préférée** : deux extensions — l'une avec `bird => flies [ -> bird]` (et sa dérivée), l'autre avec `penguin => !flies [ -> penguin]` — deux mondes maximaux, chacun excluant l'argument adverse. **Stable** : les deux mêmes ensembles — ici stable et préférée coïncident, car chaque extension attaque tout argument extérieur. Le « non tranché » de la fondée et le « il faut choisir » des préférées sont déjà imprimés par la cellule elle-même (section `-- Lecture --` de la sortie) : les extensions illustrent mot pour mot ces deux verdicts.",,,,,,,,de33fc865788b4a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb,5cdaab35,markdown,fr,834975ce8d819558,"# Tweety C# / IKVM - Revision de Croyances (Port .NET du notebook Python)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb,5cdaab35,markdown,fr,d62dea8d28381f35,"# Tweety C# / IKVM - Revision de Croyances (Port .NET du notebook Python)
 **Navigation** : [<< Tweety-3 Dung (C#)](Tweety-03-Dung-CSharp.ipynb) | [Tweety-04 ASPIC+ (C#)](Tweety-04-Aspic-CSharp.ipynb) | [Tweety-04 Python](Tweety-04-Belief-Revision-Python.ipynb) | [Index](README.md)
 
 
 Ce notebook porte en **C# / .NET** (via IKVM, sans JVM) le module **belief-revision** de
-[TweetyProject](https://tweetyproject.org/). Il fait partie de l'Epic #4667 (portage .NET de la
-serie Tweety) et prolonge les notebooks déjà portes : logiques de base, sémantique, FOL,
-argumentation de Dung et ASPIC+.
+[TweetyProject](https://tweetyproject.org/). Il prolonge les notebooks déjà portes : logiques
+de base, sémantique, FOL, argumentation de Dung et ASPIC+.
 
-Le pendant Python est [`Tweety-04-Belief-Revision-Python.ipynb`](Tweety-04-Belief-Revision-Python.ipynb).",,,,,,,,834975ce8d819558,,,,,,,,,,,,,,,
+Le pendant Python est [`Tweety-04-Belief-Revision-Python.ipynb`](Tweety-04-Belief-Revision-Python.ipynb).",,,,,,,,d62dea8d28381f35,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb,ab3c32f4,markdown,fr,048ddd0cf88b13a1,"## De quoi parle la revision de croyances ?
 
 Un agent rationnel doit parfois **integrer une information qui contredit ce qu'il croit déjà**.
@@ -23443,7 +23478,7 @@ Ce labo a croisé **trois moteurs de vérité** sur une même micro-théorie FOL
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb,3fb5dcb6,markdown,fr,46ed4f1fee2e0984,"***
 
 > Cadre de production : EPIC [#15066](https://github.com/jsboige/CoursIA/issues/15066), tranche B ; issue [#16877](https://github.com/jsboige/CoursIA/issues/16877).",,,,,,,,46ed4f1fee2e0984,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb,3c12b4db,markdown,fr,1b5e68d863628e72,"# Tweety-02e — Calculs de preuve : Hilbert, séquents, Hauptsatz
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb,3c12b4db,markdown,fr,647afbb87a4351a1,"# Tweety-02e — Calculs de preuve : Hilbert, séquents, Hauptsatz
 
 > **Série Tweety — laboratoires croisés Java ↔ Lean.**
 > Une même question — *comment calcule-t-on une preuve ?* — posée à trois moteurs : le système de
@@ -23475,10 +23510,10 @@ Navigation : [Tweety-02d-FOL-Lab-Lean-Python](Tweety-02d-FOL-Lab-Lean-Python.ipy
 ### Durée estimée : 45 minutes
 
 > **Position dans la série** : troisième labo croisé, après le propositionnel
-> ([Tweety-5e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb), Tranche A) et le FOL
-> ([Tweety-02d](Tweety-02d-FOL-Lab-Lean-Python.ipynb), Tranche B) — même patron *moteur exécuté ↔ noyau
+> ([Tweety-5e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb)) et le FOL
+> ([Tweety-02d](Tweety-02d-FOL-Lab-Lean-Python.ipynb)) — même patron *moteur exécuté ↔ noyau
 > certifiant*, mais le sujet n'est plus **le verdict** d'un raisonneur : c'est **l'objet preuve**
-> lui-même, mesuré dans deux calculs différents.",,,,,,,,1b5e68d863628e72,,,,,,,,,,,,,,,
+> lui-même, mesuré dans deux calculs différents.",,,,,,,,647afbb87a4351a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb,875621ad,markdown,fr,127a73effb2f5326,"## 1. La question du labo
 
 Trois traditions répondent à « pourquoi cette formule est-elle vraie ? » de trois façons irréductibles l'une à l'autre.
@@ -27415,3 +27450,11 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.
 ***
 
 **Navigation** : [<- Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb)",,,,,,,,94aba395449ad97b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb,d7c73c18,markdown,fr,2e38b0210cd01649,"***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,2e38b0210cd01649,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb,d60a93f2,markdown,fr,2e38b0210cd01649,"***
+
+> Carnet issu de l'EPIC #4667.
+",,,,,,,,2e38b0210cd01649,,,,,,,,,,,,,,,

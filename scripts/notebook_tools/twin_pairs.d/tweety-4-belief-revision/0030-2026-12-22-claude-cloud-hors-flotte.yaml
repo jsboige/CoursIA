@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 125a79d93e78d53bffdd65225a9f598296f3b867
+csharp_sha: dc43bac46bbf98b5cca2aa4fef9af6b41d1dd92e
+content_python_sha: a64c24ac86a52b79c2cdf1ad2a6e4763de3a2dfcfe210de3bca6c2b124e6315e
+content_csharp_sha: 3e773c66949a7a43dbad917ad18ce086950efdbd33584dd6db382b6a94177841
+reason: Le carnet Python appelle désormais tweety_init et s'arrête avec la commande
+  d'installation quand les JAR manquent ; carnet C# inchangé, même moteur TweetyProject.
+  La cellule CrMas choisit le solveur SAT et l'énumérateur MUS que Tweety prenait
+  par défaut ; résultats de révision identiques.
+audit_kind: manual

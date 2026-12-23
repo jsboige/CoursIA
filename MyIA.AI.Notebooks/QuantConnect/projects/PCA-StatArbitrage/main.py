@@ -62,6 +62,27 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
     Backtest window (issue #31791, tranche 2c). The default reproduces the
     original 2015-2024 window exactly:
     - start_date, end_date: "YYYY-MM-DD" (default "2015-01-01", "2024-01-01")
+
+    Conv-transformer extractor (issue #31791, tranche 3a), selected by
+    extractor="conv_transformer" (module ``conv_transformer``, PyTorch,
+    imported only in this mode). The network of the reference paper reads
+    30-session windows of the series and outputs the weights directly, so
+    z_score_threshold and allocation are not read in this mode; weights are
+    dollar-neutral with gross exposure 1. signal_input and permute_seed keep
+    their meaning:
+    - ct_seed: seed of the network initialisation and batches (default 0)
+    - ct_train_days: sessions of each training window (default 500)
+    - ct_retrain_months: months between two trainings (default 6)
+    - ct_horizon: holding sessions of the training objective (default 21)
+    - ct_stride: one training session every ct_stride sessions (default 5,
+      to keep each training within the time limit of a backtest)
+
+    Scheduled training (tranche 3b): the network is trained by LEAN's
+    ``self.train`` at 08:00 on each rebalancing date, before the trade of
+    09:31. Runs of the tranche 3b grid still stopped at 08:00 on a training
+    day on the 10-minute limit per time step, and the cause is not
+    established (QC bounds scheduled training by a 120-minute leaky bucket).
+    The trade only reads the last trained network.
     """
 
     def initialize(self):
@@ -88,8 +109,19 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         self._permute_rng = (
             np.random.default_rng(permute_seed) if permute_seed >= 0 else None
         )
-        if self._extractor not in ("zscore", "fourier"):
+        if self._extractor not in ("zscore", "fourier", "conv_transformer"):
             raise ValueError(f"unknown extractor: {self._extractor}")
+        if self._extractor == "conv_transformer":
+            # PyTorch is imported only here: the default paths never load it.
+            import conv_transformer
+            self._ct = conv_transformer
+            self._ct_seed = self.get_parameter("ct_seed", 0)
+            self._ct_train_days = self.get_parameter("ct_train_days", 500)
+            self._ct_retrain_months = self.get_parameter("ct_retrain_months", 6)
+            self._ct_horizon = self.get_parameter("ct_horizon", 21)
+            self._ct_stride = self.get_parameter("ct_stride", 5)
+            self._ct_model = None
+            self._ct_trained_at = None
         if self._signal_input not in ("residuals", "raw"):
             raise ValueError(f"unknown signal_input: {self._signal_input}")
         if self._allocation not in ALLOCATIONS:
@@ -108,6 +140,14 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
             self.time_rules.after_market_open(schedule_symbol, 1),
             self._trade
         )
+        if self._extractor == "conv_transformer":
+            # Scheduled training (tranche 3b): same dates as the trade, before
+            # the open. Grid runs still stopped at 08:00 on the 10-minute
+            # limit per time step; cause not established
+            self.train(
+                date_rule, self.time_rules.at(8, 0),
+                self._train_conv_transformer
+            )
 
         chart = Chart('Explained Variance Ratio')
         self.add_chart(chart)
@@ -138,9 +178,14 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         if len(tradeable_assets) < 10:
             return
 
-        # Get historical close prices, scaled for splits/dividends
+        # Get historical close prices, scaled for splits/dividends; the
+        # conv-transformer reads its whole training window
+        sessions = (
+            self._ct_train_days if self._extractor == "conv_transformer"
+            else self._lookback
+        )
         history = self.history(
-            tradeable_assets, self._lookback, Resolution.DAILY,
+            tradeable_assets, sessions, Resolution.DAILY,
             data_normalization_mode=DataNormalizationMode.SCALED_RAW
         ).close.unstack(level=0)
 
@@ -189,12 +234,10 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
                 result.explained_variance_ratio[i]
             )
 
-        if self._signal_input == "residuals":
-            series = result.residuals
-        else:
-            series = centered_log_prices(history)
-        if self._permute_rng is not None:
-            series = permute_rows(series, self._permute_rng)
+        series = self._signal_series(result, history)
+
+        if self._extractor == "conv_transformer":
+            return self._conv_transformer_weights(series)
 
         # Extract the signal of the last session (z-score by default)
         if self._extractor == "zscore":
@@ -215,5 +258,92 @@ class PCAStatArbitrageAlgorithm(QCAlgorithm):
         )
         self.plot('Selection', 'Selected', len(weights))
         if self._allocation != "long" and not weights.empty:
+            self.plot('Selection', 'Short', int((weights < 0).sum()))
+        return weights
+
+    def _signal_series(self, result, history):
+        """
+        Series read by the extractor: the PCA residuals by default, or the
+        centred log prices (``signal_input=raw``), optionally shuffled in
+        time (``permute_seed``, negative control of #31791).
+        """
+        if self._signal_input == "residuals":
+            series = result.residuals
+        elif self._extractor == "conv_transformer":
+            # Same stocks as the residuals, so that R1 and R2 trade the
+            # same cross-section
+            series = centered_log_prices(history[result.residuals.columns])
+        else:
+            series = centered_log_prices(history)
+        if self._permute_rng is not None:
+            series = permute_rows(series, self._permute_rng)
+        return series
+
+    def _train_conv_transformer(self):
+        """
+        Scheduled training of the conv-transformer (tranche 3b of #31791).
+
+        Called by ``self.train`` at 08:00 on each rebalancing date. The
+        network is retrained when none exists yet or when
+        ``ct_retrain_months`` months have passed since the last training, on
+        the windows of the series of the current selection and the forward
+        returns known today (nothing after the previous close is read).
+        Before the open no quote is known yet, so the cross-section is the
+        whole selection, not the stocks quoted at the trade.
+        """
+        ct = self._ct
+        if (
+            self._ct_model is not None
+            and ct.months_between(self._ct_trained_at, self.time)
+            < self._ct_retrain_months
+        ):
+            return
+        assets = list(self._universe.selected or [])
+        if len(assets) < 10:
+            return
+        history = self.history(
+            assets, self._ct_train_days, Resolution.DAILY,
+            data_normalization_mode=DataNormalizationMode.SCALED_RAW
+        ).close.unstack(level=0)
+        if history.empty or history.shape[0] < 20:
+            return
+        result = pca_residuals(history, self._num_components)
+        if result is None:
+            return
+        series = self._signal_series(result, history)
+        windows, targets = ct.training_panel(
+            series, history[series.columns], horizon=self._ct_horizon,
+            stride=self._ct_stride,
+        )
+        if windows.shape[0] < 2 or windows.shape[1] < 2:
+            return
+
+        import time
+        started = time.perf_counter()
+        self._ct_model, report = ct.train_conv_transformer(
+            windows, targets, seed=self._ct_seed
+        )
+        self._ct_trained_at = self.time
+        self.log(
+            f"conv_transformer trained: {report.samples} sessions x "
+            f"{report.stocks} stocks, in-sample Sharpe "
+            f"{report.in_sample_sharpe:.3f} per {self._ct_horizon} "
+            f"sessions, {time.perf_counter() - started:.0f} s"
+        )
+        self.plot(
+            'Conv-transformer', 'In-sample Sharpe', report.in_sample_sharpe
+        )
+
+    def _conv_transformer_weights(self, series):
+        """
+        Weights of the conv-transformer extractor (tranche 3a of #31791):
+        the last trained network weights the stocks of the current window.
+        No network yet (first date, or training skipped): no trade.
+        """
+        if self._ct_model is None:
+            return {}
+        weights = self._ct.conv_transformer_weights(self._ct_model, series)
+        self.plot('Selection', 'Selected', len(weights))
+        if not weights.empty:
             self.plot('Selection', 'Short', int((weights < 0).sum()))
         return weights

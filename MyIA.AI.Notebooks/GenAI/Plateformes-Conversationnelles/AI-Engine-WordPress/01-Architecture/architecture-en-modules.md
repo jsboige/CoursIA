@@ -29,14 +29,16 @@ Deux conséquences pratiques :
    configurent pas au même endroit — confusion fréquente.
 
 > **Notebook compagnon.** [`consommer-vs-exposer-le-mcp.ipynb`](../03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb)
-> rend exécutable cette distinction : il monte les **deux côtés du fil** sur un
-> même fixture synthétique (Maison Valmont) — un mini-serveur MCP exposé et un
-> mini-client MCP consommé — et mesure le chevauchement fonctionnel
-> cross-catalogue. La question opérationnelle qu'il formalise : *faut-il
-> brancher ce serveur MCP externe, ou ses outils sont-ils déjà couverts par le
-> catalogue interne ?* Indice de Jaccard sur les signatures `(verbe, cible)`,
-> avec un accent sur le sous-ensemble écriture (le double-écrit, risque réel
-> même sous un chevauchement global faible).
+> rend exécutable cette distinction : il monte les **deux côtés du fil** sur une
+> instance jetable (Maison Valmont) — le serveur MCP exposé par AI Engine, atteint
+> par HTTP, et un serveur MCP externe consommé par stdio — et mesure le
+> chevauchement fonctionnel cross-catalogue. La question opérationnelle qu'il
+> formalise : *faut-il brancher ce serveur MCP externe, ou ses outils sont-ils
+> déjà couverts par le catalogue interne ?* La mesure est comportementale : sur le
+> catalogue fusionné des deux côtés et sur les deux moteurs de la batterie, elle
+> compte les traversées — l'outil appelé appartient à l'autre système que l'outil
+> attendu — avec un accent sur le sous-ensemble écriture (le double-écrit, risque
+> réel même sous un chevauchement global faible).
 
 > **Notebook compagnon (module Client).**
 > [`configurer-chatbots-par-l-api.ipynb`](../03-Functional/03-1-Chatbots/configurer-chatbots-par-l-api.ipynb)

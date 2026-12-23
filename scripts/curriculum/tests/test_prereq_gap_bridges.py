@@ -16,7 +16,9 @@ Ce que chaque témoin protège :
   antérieur n'en est pas un ; un prérequis auto-déclaré (le carnet consommateur
   enseigne lui-même la notion) n'en est pas un non plus ; l'arc se compare
   NUMÉRIQUEMENT (`1.10` après `1.2`, un tri de chaînes l'inverserait) ; le
-  candidat d'introduction proposé est le premier producteur postérieur ;
+  candidat d'introduction proposé est le premier producteur postérieur ; un
+  prérequis qu'aucun carnet de l'arc n'enseigne (déclaré dans une autre
+  série) n'est pas un trou — tout trou a un producteur postérieur ;
 - **missing_bridges** : deux séries qui traitent la même notion sans pont
   sont un pont manquant ; un pont de citation ou d'alignement le ferme ; un
   pont est symétrique (X cité dans Y relie les deux dans les deux sens) ;
@@ -213,6 +215,41 @@ class TestTrousIntroduction:
         by_id, by_path = _index([serie])
         assert pmd.introduction_gaps([serie], by_id, by_path) == []
 
+    def test_un_prerequis_dune_autre_serie_n_est_pas_un_trou_d_arc(self):
+        """Témoin négatif : X (série alpha) exige Y, déclarée dans beta et
+        enseignée seulement par un carnet de beta.
+
+        Aucun carnet de l'arc d'alpha n'enseigne Y, ni avant ni après : il
+        n'y a pas de trou d'arc. Le cas fondateur (21/12/2026) : InfoQuant-03
+        requiert « Règle de Born », enseignée par la série Physique.
+        """
+        alpha = _series("alpha", [_concept("a-x", "Notion X", ["b-y"], [NB_B])], [("1", NB_A), ("2", NB_B)])
+        beta = _series("beta", [_concept("b-y", "Notion Y", [], [NB_C])], [("1", NB_C)])
+        series_list = [alpha, beta]
+        by_id, by_path = _index(series_list)
+        assert pmd.introduction_gaps(series_list, by_id, by_path) == []
+
+    def test_un_prerequis_partage_enseigne_plus_tard_dans_l_arc_est_un_trou(self):
+        """Témoin positif : la notion de beta est aussi citée par un carnet
+        POSTÉRIEUR de l'arc d'alpha.
+
+        Le prérequis est déclaré dans une autre série, mais l'arc du
+        consommateur porte un producteur postérieur : le trou est réel, et le
+        candidat est ce carnet de l'arc.
+        """
+        alpha = _series("alpha", [_concept("a-x", "Notion X", ["b-y"], [NB_B])], [("1", NB_A), ("2", NB_B), ("3", NB_C)])
+        beta = _series("beta", [_concept("b-y", "Notion Y", [], ["mini/Beta-1.ipynb", NB_C])], [("1", "mini/Beta-1.ipynb")])
+        series_list = [alpha, beta]
+        by_id, by_path = _index(series_list)
+        gaps = pmd.introduction_gaps(series_list, by_id, by_path)
+        assert len(gaps) == 1
+        assert gaps[0]["serie"] == "alpha"
+        assert gaps[0]["carnet"] == NB_B
+        assert gaps[0]["prereq_serie"] == "beta"
+        assert gaps[0]["producteurs_anterieurs"] == 0
+        assert gaps[0]["producteurs_posterieurs"] == 1
+        assert gaps[0]["candidat_introduction"] == NB_C
+
 
 # ------------------------------------------------------------------- les ponts --
 
@@ -373,15 +410,32 @@ class TestCorpusActuel:
         donnée : leur accord vaut preuve.
         """
         dossier = ROOT / "docs" / "curriculum" / "taxonomy"
+        fichiers = [
+            (path, json.loads(path.read_text(encoding="utf-8")))
+            for path in sorted(dossier.glob("*.json"))
+            if path.name != "schema.json"
+        ]
+        # Index GLOBAL, comme l'organe : un prérequis peut viser le concept
+        # d'une autre taxonomie, et ce concept être enseigné par plusieurs
+        # séries (notion partagée).
+        par_id: dict[str, dict] = {}
+        par_chemin: dict[str, dict] = {}
+        enseigne_tout: dict[str, set[str]] = {}
+        for _path, data in fichiers:
+            for concept in data.get("concepts") or []:
+                if concept.get("id"):
+                    par_id[concept["id"]] = concept
+                if concept.get("path"):
+                    par_chemin[concept["path"]] = concept
+                for citation in concept.get("citations") or []:
+                    nb = (citation.get("notebook") or "").replace("\\", "/")
+                    if nb:
+                        enseigne_tout.setdefault(concept["id"], set()).add(nb)
         trous = 0
-        for path in sorted(dossier.glob("*.json")):
-            if path.name == "schema.json":
-                continue
-            data = json.loads(path.read_text(encoding="utf-8"))
+        for _path, data in fichiers:
             concepts = data.get("concepts") or []
             if not concepts:
                 continue
-            par_id = {c["id"]: c for c in concepts if c.get("id")}
             enseigne: dict[str, set[str]] = {}
             for concept in concepts:
                 for citation in concept.get("citations") or []:
@@ -398,20 +452,25 @@ class TestCorpusActuel:
                 if not cid:
                     continue
                 for reference in concept.get("prerequisites") or []:
-                    cible = par_id.get(reference)
+                    cible = par_id.get(reference) or par_chemin.get(reference)
                     if cible is None:
                         continue
-                    producteurs = enseigne.get(cible["id"], set())
+                    producteurs = enseigne_tout.get(cible["id"], set())
                     if not producteurs:
                         continue
                     for consumer in enseigne.get(cid, set()):
-                        if consumer not in arc:
-                            continue
-                        if consumer in producteurs:
+                        if consumer not in arc or consumer in producteurs:
                             continue
                         position = arc[consumer]
                         if any(
                             p in arc and arc[p] < position for p in producteurs
+                        ):
+                            continue
+                        # Un trou exige un producteur postérieur de l'arc :
+                        # un prérequis enseigné seulement hors de l'arc n'en
+                        # est pas un.
+                        if not any(
+                            p in arc and arc[p] > position for p in producteurs
                         ):
                             continue
                         trous += 1

@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-ai-01:CoursIA-2
+python_sha: c035ea34e77c26ffe9266556e55f439096d08d63
+csharp_sha: 96259cbe6895be1963557950fc531a815a3a4f05
+content_python_sha: 86c4d2c12177fe18552aef8b560da3c26a95ffdb6a1c0331a154034d947df8ea
+content_csharp_sha: ef6e29c7286d68970e7a1a118b2792fc635f2fce182e60616f95eeca32e89a97
+reason: 'Reexecution Papermill 2.7.0 sur .net-csharp : 8 cellules de code, 0 erreur
+  ; sorties et SVG actualises, valeurs observees inchangees et les deux bannieres
+  HTTP retirees. Residuel P3 : timestamps globaux Papermill sans decalage explicite
+  ; known_differences[2] reste a traiter dans le grain distinct indique par le body
+  de PR, hors de ce perimetre.'
+audit_kind: manual

@@ -37,6 +37,13 @@ Les 5+1 gates falsifiables couvrent les substrats de la serie :
      est uniforme), ``sigma = 0`` (la reversibilisation laisse la matrice
      inchangee a la precision flottante pres) -- sanity check.
 
+  9. (Gate issue #30915) marche paresseuse et residu stationnaire vrai :
+     l'etoile periodique converge vers ``pi = (1/2, 1/4, 1/4)`` avec
+     ``sigma = 0`` ; le triangle bidirectionnel (3/4, 1/4) donne
+     ``sigma = ln 3 / 2`` ; refus quand le residu depasse ``max_residual`` ;
+     classes fermees multiples detectees, refusees par defaut, convention
+     explicite sinon.
+
 Implementation : aucune dependance externe ; un seul import numpy + import
 du package ``ict``. Les chaines concretes sont construites a la main pour
 chaque gate (pas besoin de tout le package).
@@ -410,3 +417,184 @@ def test_iid_trajectory_is_reversible():
     )
     assert out["sigma_reversibilized"] < 0.05
     assert out["dist_real_vs_reversibilized"] < 0.1
+
+
+# --------------------------------------------------------------------------- #
+#  Gate 9 (issue #30915) : marche paresseuse, residu vrai, refus, classes      #
+# --------------------------------------------------------------------------- #
+
+
+def _lazy(P):
+    """Marche paresseuse L = (I + P) / 2 (meme loi stationnaire, aperiodique)."""
+    return (np.eye(P.shape[0]) + P) / 2.0
+
+
+def test_star_periodic_chain_converges_and_sigma_zero():
+    """L'etoile a 3 etats (periode 2 sous P) : pi = (1/2, 1/4, 1/4), sigma = 0.
+
+    Const fondateur de #30915 : sur ``main``, l'iteration sur ``P`` oscillait
+    et rendait la uniforme (residu 0.33), donc sigma = ln 2 / 3 = 0.231 au
+    lieu de 0. La marche paresseuse converge vers la vraie loi, detailed
+    balance exacte (pi_0*P[0,1] = 1/4 = pi_1*P[1,0]).
+    """
+    P = np.array([
+        [0.0, 0.5, 0.5],
+        [1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+    ])
+    pi = time_arrow.stationary_distribution(P)
+    np.testing.assert_allclose(pi, [0.5, 0.25, 0.25], atol=1e-8)
+    # Residu stationnaire vrai de l'itere rendu, sous la marche paresseuse.
+    L = _lazy(P)
+    resid = 0.5 * float(np.sum(np.abs(L.T @ pi - pi)))
+    assert resid < 1e-9, f"residu stationnaire attendu < 1e-9, recu {resid}"
+    sigma = time_arrow.entropy_production(P, pi)
+    assert sigma < 1e-9, f"etoile reversible : sigma = 0 attendu, recu {sigma}"
+
+
+def test_directed_periodic_cycle_converges_to_uniform():
+    """Cycle deterministe de periode 3 (aucune boucle) : pi uniforme.
+
+    Meme famille de bug que l'etoile : l'iteration sur ``P`` ne converge pas
+    sur une chaine periodique ; la marche paresseuse, si.
+    """
+    P = np.array([
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [1.0, 0.0, 0.0],
+    ])
+    pi = time_arrow.stationary_distribution(P)
+    np.testing.assert_allclose(pi, np.ones(3) / 3.0, atol=1e-8)
+
+
+def test_triangle_bidirectional_sigma_is_ln3_over_2():
+    """Triangle parcouru dans les deux sens (3/4, 1/4) : sigma = ln 3 / 2.
+
+    Temoin positif du constat #30915 : ce resultat est CORRECT et doit
+    survivre au changement d'instrument. pi uniforme par symetrie ; chaque
+    arete porte flux 1/4 vs 1/12, d'ou sigma = 3 * (1/6) * ln 3 / 1 = ln 3 / 2.
+    """
+    P = np.zeros((3, 3))
+    for i in range(3):
+        P[i, (i + 1) % 3] = 0.75
+        P[i, (i - 1) % 3] = 0.25
+    pi = time_arrow.stationary_distribution(P)
+    np.testing.assert_allclose(pi, np.ones(3) / 3.0, atol=1e-8)
+    sigma = time_arrow.entropy_production(P, pi)
+    assert sigma == pytest.approx(np.log(3.0) / 2.0, abs=1e-9), (
+        f"sigma attendu = ln 3 / 2 = 0.549306..., recu {sigma}"
+    )
+
+
+def test_stationary_refuses_when_residual_above_max():
+    """Refus (code RESIDU_MAX_DEPASSE) quand le residu depasse le seuil.
+
+    Cas construit ou la convergence est impossible : matrice non stochastique
+    (lignes sommant a 2 -- aucune loi stationnaire n'existe), budget d'iterations
+    ridicule. Ni la marche paresseuse ni la resolution directe ne valident :
+    l'ancien code rendait le dernier itere en silence, le nouveau refuse.
+    """
+    P_bad = np.full((3, 3), 2.0 / 3.0)  # lignes sommant a 2
+    with pytest.raises(time_arrow.StationaryDistributionError) as excinfo:
+        time_arrow.stationary_distribution(P_bad, tol=1e-9, max_iter=50)
+    assert excinfo.value.code == "RESIDU_MAX_DEPASSE"
+
+
+def test_stationary_direct_solve_rescues_slow_chain():
+    """Budget d'iterations epuise : la resolution directe sauve le resultat.
+
+    Chaine lente (melange ~ 200 pas) avec ``max_iter=3`` : l'iteration ne
+    converge pas, le residu depasse ``max_residual``, la resolution lineaire
+    directe (petites dimensions) rend la loi exacte, validee par le meme
+    residu. C'est le chemin prevu pour les matrices quasi reductibles.
+    """
+    P = np.array([
+        [0.999, 0.001],
+        [0.01, 0.99],
+    ])
+    pi = time_arrow.stationary_distribution(P, tol=1e-9, max_iter=3)
+    # Loi exacte d'une chaine 2 etats : pi_0 = p10 / (p01 + p10).
+    np.testing.assert_allclose(pi, [0.01 / 0.011, 0.001 / 0.011], atol=1e-6)
+
+
+def test_closed_classes_detection_and_default_refusal():
+    """Classes fermees multiples : detection, refus par defaut, conventions explicites.
+
+    Deux classes fermees 2 etats (chaines disjointes) : la loi stationnaire
+    n'est pas unique. Le comportement PAR DEFAUT est le refus (code
+    CLASSES_FERMEES_MULTIPLES) ; les conventions explicites rendent ce qui
+    est demande : mixture = moyenne equiponderee des lois, first = loi de la
+    premiere classe par indice.
+    """
+    P = np.array([
+        [0.3, 0.7, 0.0, 0.0],
+        [0.9, 0.1, 0.0, 0.0],
+        [0.0, 0.0, 0.2, 0.8],
+        [0.0, 0.0, 0.6, 0.4],
+    ])
+    classes = time_arrow.closed_classes(P)
+    assert [list(c) for c in classes] == [[0, 1], [2, 3]]
+    with pytest.raises(time_arrow.StationaryDistributionError) as excinfo:
+        time_arrow.stationary_distribution(P)
+    assert excinfo.value.code == "CLASSES_FERMEES_MULTIPLES"
+    # Conventions explicites.
+    pi_a = time_arrow.stationary_distribution(P[np.ix_([0, 1], [0, 1])])
+    pi_b = time_arrow.stationary_distribution(P[np.ix_([2, 3], [2, 3])])
+    pi_mix = time_arrow.stationary_distribution(P, closed_class_policy="mixture")
+    expected_mix = np.zeros(4)
+    expected_mix[:2] = pi_a / 2.0
+    expected_mix[2:] = pi_b / 2.0
+    np.testing.assert_allclose(pi_mix, expected_mix, atol=1e-9)
+    pi_first = time_arrow.stationary_distribution(P, closed_class_policy="first")
+    expected_first = np.zeros(4)
+    expected_first[:2] = pi_a
+    np.testing.assert_allclose(pi_first, expected_first, atol=1e-9)
+    # Convention inconnue : erreur de contrat, pas un refus.
+    with pytest.raises(ValueError):
+        time_arrow.stationary_distribution(P, closed_class_policy="bogus")
+
+
+def test_absorbing_chain_single_closed_class():
+    """Chaine absorbante : UNE classe fermee -> loi unique, pas de refus.
+
+    Les etats transitoires portent une masse asymptotique nulle ; la classe
+    fermee {2} porte toute la masse. Le refus ne concerne que le cas MULTIPLE.
+    """
+    P = np.array([
+        [0.5, 0.5, 0.0],
+        [0.0, 0.3, 0.7],
+        [0.0, 0.0, 1.0],
+    ])
+    classes = time_arrow.closed_classes(P)
+    assert [list(c) for c in classes] == [[2]]
+    pi = time_arrow.stationary_distribution(P)
+    # La masse residuelle sur les transitoires est O(tol) (l'arret porte sur le
+    # residu stationnaire vrai, tol=1e-9 par defaut) -- pas exactement 0.
+    np.testing.assert_allclose(pi, [0.0, 0.0, 1.0], atol=1e-8)
+
+
+def test_reversible_sigma_zero_and_directed_cycle_sigma_positive():
+    """Non-regression de l'instrument apres le fix #30915.
+
+    La chaine reversible (dense) reste a sigma ~ 0 ; le cycle oriente
+    (avec boucles 0.1) garde sigma strictement positif -- le fix de la
+    stationnaire ne doit PAS aplatir le pouvoir discriminant de sigma.
+    """
+    P_rev = np.array([
+        [0.5, 0.25, 0.25],
+        [0.25, 0.5, 0.25],
+        [0.25, 0.25, 0.5],
+    ])
+    pi_rev = time_arrow.stationary_distribution(P_rev)
+    assert time_arrow.entropy_production(P_rev, pi_rev) < 1e-9
+    P_cyc = np.array([
+        [0.1, 0.9, 0.0, 0.0],
+        [0.0, 0.1, 0.9, 0.0],
+        [0.0, 0.0, 0.1, 0.9],
+        [0.9, 0.0, 0.0, 0.1],
+    ])
+    pi_cyc = time_arrow.stationary_distribution(P_cyc)
+    assert time_arrow.entropy_production(P_cyc, pi_cyc) > 0.5, (
+        f"cycle oriente : sigma doit rester >> 0, recu "
+        f"{time_arrow.entropy_production(P_cyc, pi_cyc)}"
+    )

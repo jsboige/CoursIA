@@ -141,6 +141,9 @@ ENTREES_APPLICATIVES: dict[str, str] = {
     "MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py":
         "rapport d'equite execute par le lecteur : `python "
         "scripts/fairness_report.py` (README du projet, docs/FAIRNESS.md)",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/run_prover_bg.py":
+        "lanceur autonome documente dans agent_tests/prover/RUNBOOK.md "
+        "(section Quick Start) ; imports du moteur suivis statiquement",
 }
 
 
@@ -531,13 +534,16 @@ class Index:
     def __init__(self, fichiers: list[str], serie: str | None = None) -> None:
         self.serie = serie
         prefixe = f"{SERIES_ROOT}/{serie}/" if serie else f"{SERIES_ROOT}/"
+        # Le graphe est global : un carnet ou un relais d'une autre série
+        # peut exposer un module de la série demandée.
         self.modules: set[str] = {
             f for f in fichiers
-            if f.startswith(prefixe) and f.endswith(".py") and not _exclu(f)
+            if f.startswith(f"{SERIES_ROOT}/") and f.endswith(".py") and not _exclu(f)
         }
+        self.modules_mesures = {f for f in self.modules if f.startswith(prefixe)}
         self.carnets = [
             f for f in fichiers
-            if f.startswith(prefixe) and f.endswith(".ipynb")
+            if f.startswith(f"{SERIES_ROOT}/") and f.endswith(".ipynb")
         ]
         self.tests = [
             f for f in fichiers if f.endswith(".py") and _est_test(f)
@@ -548,7 +554,7 @@ class Index:
         ]
         self.entrees = sorted(
             f for f in fichiers
-            if f in ENTREES_APPLICATIVES and f.startswith(prefixe)
+            if f in ENTREES_APPLICATIVES
         )
         # Index par SUFFIXE de chemin : le repli de resolution (regle 2).
         # Pour chaque module, tous les suffixes obtenus en retirant des
@@ -664,19 +670,23 @@ def analyser(index: Index, sources: Mapping[str, str],
     support.update(m for m in index.modules if "/data/" in f"/{m}/")
 
     # --- 5. LE RAPPORT ---------------------------------------------------
-    orphelins = sorted(index.modules - atteignables - support)
+    exposes = atteignables & index.modules_mesures
+    orphelins = sorted(index.modules_mesures - atteignables - support)
     orphelins_fond = sorted(set(orphelins) & fond)
     orphelins_nus = sorted(set(orphelins) - fond)
     return {
         "serie": index.serie,
         "carnets_lus": carnets_lis,
         "carnets_illisibles": carnets_illisibles,
-        "modules_univers": len(index.modules),
-        "modules_exposes": len(atteignables),
-        "modules_support_exclus": len(support & index.modules),
-        "entrees_applicatives": list(index.entrees),
+        "modules_univers": len(index.modules_mesures),
+        "modules_exposes": len(exposes),
+        "modules_support_exclus": len(support & index.modules_mesures),
+        "entrees_applicatives": [
+            entree for entree in index.entrees
+            if not index.serie or entree.startswith(f"{SERIES_ROOT}/{index.serie}/")
+        ],
         "orphelins_fond": orphelins_fond,
         "orphelins_non_couverts": orphelins_nus,
         "orphelins_total": len(orphelins_fond) + len(orphelins_nus),
-        "exposes": sorted(atteignables),
+        "exposes": sorted(exposes),
     }

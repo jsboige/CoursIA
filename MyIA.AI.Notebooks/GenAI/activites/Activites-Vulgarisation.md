@@ -158,7 +158,7 @@ Considérez un aspirateur autonome évoluant dans un environnement simplifié re
 
 *(Les 4 images de politiques sont dans la version PDF du gisement Drive.)*
 
-**Série du dépôt** : [`RL/`](../../RL/) (processus de décision de Markov).
+**Série du dépôt** : [`RL/`](../../ML/ApprentissageParRenforcement/) (processus de décision de Markov).
 
 ## 9. Théorie des jeux : bataille des Sexes
 

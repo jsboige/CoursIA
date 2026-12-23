@@ -341,7 +341,7 @@ def _git(args: list[str]) -> str:
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
     for tentative in range(_EAGAIN_ATTEMPTS):
         try:
-            r = subprocess.run(["git"] + args, capture_output=True, text=True,
+            r = subprocess.run(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", env=env)
             break
         except OSError as exc:

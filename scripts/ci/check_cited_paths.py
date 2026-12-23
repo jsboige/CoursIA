@@ -286,8 +286,8 @@ SORTIE_PREFIXES = (
 
 # Inventaire externe : les documents transients qui declarent l'inventaire
 # d'un depot tiers portent en en-tete le marqueur `inventaire externe
-# #<campagne>` (campagne #18220 du 2026-12-07 : `docs/transients/
-# 2026-12-07-18220-*`). Leurs jetons sont **relatifs au repertoire
+# #<campagne>` (campagne #18220 du 2026-12-07 ; documents retires le
+# 2026-12-18). Leurs jetons sont **relatifs au repertoire
 # d'execution du depot externe** — les commandes qu'ils decrivent tournent
 # la-bas — et l'organe resout depuis le document qui cite : ces jetons ne
 # peuvent pas resoudre contre notre arbre, et les « corriger » fabriquerait
@@ -395,6 +395,8 @@ class ScanResult:
     non_resolus: list[CitedToken] = field(default_factory=list)
     excuses: dict[str, int] = field(default_factory=dict)
     fichiers: int = 0
+    # Mode --base : noms retires par le diff, et la voie qui les a cherches.
+    preselection: dict[str, int] = field(default_factory=dict)
 
     def par_surface(self) -> dict[str, int]:
         """Compte des jetons non resolus par surface."""
@@ -765,6 +767,7 @@ def main(argv: list[str] | None = None) -> int:
             "nouveaux": len(nouveaux),
             "par_surface": resultat.par_surface(),
             "excusations": resultat.excuses,
+            "preselection": resultat.preselection,
             "jetons": [{"source": j.source, "line": j.line, "surface": j.surface,
                         "target": j.target} for j in nouveaux],
         }, indent=2, ensure_ascii=False))

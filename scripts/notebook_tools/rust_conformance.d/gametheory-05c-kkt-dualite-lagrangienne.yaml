@@ -1,0 +1,383 @@
+- name: "GameTheory-05c-KKT-Dualite-Lagrangienne C#"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb
+  measures:
+    - id: imports_ok
+      description: "Cellule 1 : en-tête commun des imports"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "^(Imports OK)"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "^(Imports OK)"
+          transform: "text"
+    - id: python_runtime
+      description: "Cellule 1 : versions Python affichées ; absentes côté Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(numpy 2\\.4\\.2 \\| scipy \\(linprog, minimize\\) \\| sympy 1\\.14\\.0)"
+          transform: "text"
+        rust:
+          absent: "numpy 2.4.2"
+    - id: rust_runtime
+      description: "Cellule 1 : dépendances Rust affichées ; absentes côté Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "highs 2.4.0"
+        rust:
+          cell: 1
+          pattern: "(highs 2\\.4\\.0 \\| argmin \\(NelderMead\\) \\| evcxr)"
+          transform: "text"
+    - id: fil_rouge_ecart
+      description: "Cellule 4 : écart max forme fermée contre grille"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "ecart max = (\\d+\\.\\d+e[+-]\\d+)"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "ecart max = (\\d+\\.\\d+e[+-]\\d+)"
+          transform: "text"
+    - id: dualite_faible
+      description: "Cellule 4 : ligne de dualité faible"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(Dualite faible : \\d+ valeurs de lambda testees, \\d+ violation\\(s\\) de theta <= p\\*)"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(Dualite faible : \\d+ valeurs de lambda testees, \\d+ violation\\(s\\) de theta <= p\\*)"
+          transform: "text"
+    - id: meilleure_borne
+      description: "Cellule 4 : meilleure borne duale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(Meilleure borne duale : max theta = [\\d.]+ en lambda = [\\d.]+)"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(Meilleure borne duale : max theta = [\\d.]+ en lambda = [\\d.]+)"
+          transform: "text"
+    - id: gap_dualite
+      description: "Cellule 4 : gap de dualité en lambda*"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(Gap de dualite en lambda\\* = 4 : p\\* - theta\\(4\\) = [+-]?[\\d.]+e[+-]\\d+  \\(dualite FORTE\\))"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(Gap de dualite en lambda\\* = 4 : p\\* - theta\\(4\\) = [+-]?[\\d.]+e[+-]\\d+  \\(dualite FORTE\\))"
+          transform: "text"
+    - id: tableau_entete
+      description: "Cellule 4 : en-tête du tableau remplaçant la figure (fait propre au Rust)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "theta fermee"
+        rust:
+          cell: 4
+          pattern: "(?m)^\\s*lambda \\|\\s*theta fermee \\|\\s*theta grille \\|\\s*p\\* = 4$"
+          transform: "text"
+    - id: tableau_lambda_0
+      description: "Cellule 4 : ligne lambda = 0 du tableau (fait propre au Rust)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "theta fermee"
+        rust:
+          cell: 4
+          pattern: "(?m)^\\s*0\\.0 \\|\\s*0\\.000000 \\|\\s*0\\.000000 \\|\\s*4\\.000000$"
+          transform: "text"
+    - id: tableau_lambda_4
+      description: "Cellule 4 : ligne lambda = 4 du tableau (fait propre au Rust)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "theta fermee"
+        rust:
+          cell: 4
+          pattern: "(?m)^\\s*4\\.0 \\|\\s*4\\.000000 \\|\\s*4\\.000000 \\|\\s*4\\.000000$"
+          transform: "text"
+    - id: tableau_lambda_6
+      description: "Cellule 4 : ligne lambda = 6 du tableau (fait propre au Rust)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "theta fermee"
+        rust:
+          cell: 4
+          pattern: "(?m)^\\s*6\\.0 \\|\\s*3\\.000000 \\|\\s*3\\.000000 \\|\\s*4\\.000000$"
+          transform: "text"
+    - id: kkt_fil_rouge
+      description: "Cellule 7 : rapport KKT du fil rouge, identique à la référence"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: lp_highs
+      description: "Cellule 9 : LP HiGHS, marginales et écarts complémentaires, identiques à la référence"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: alloc_x1
+      description: "Cellule 12 : x_1 du solveur numérique (SLSQP contre argmin NM)"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "SLSQP\\s+: x = \\[([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "argmin NM\\s+: x = \\[([\\d.]+)"
+          transform: "float"
+    - id: alloc_x2
+      description: "Cellule 12 : x_2 du solveur numérique (SLSQP contre argmin NM)"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "SLSQP\\s+: x = \\[[\\d.]+\\s+([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "argmin NM\\s+: x = \\[[\\d.]+\\s+([\\d.]+)"
+          transform: "float"
+    - id: alloc_x3
+      description: "Cellule 12 : x_3 du solveur numérique (SLSQP contre argmin NM)"
+      tolerance: 1e-09
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "SLSQP\\s+: x = \\[[\\d.]+\\s+[\\d.]+\\s+([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "argmin NM\\s+: x = \\[[\\d.]+\\s+[\\d.]+\\s+([\\d.]+)"
+          transform: "float"
+    - id: alloc_utilite
+      description: "Cellule 12 : utilité de l'allocation numérique"
+      tolerance: 1e-08
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "utilite = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "utilite = ([\\d.]+)"
+          transform: "float"
+    - id: alloc_ecart_mantisse
+      description: "Cellule 12 : mantisse de l'écart solveur contre water-filling"
+      tolerance: 0.5
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Ecart SLSQP vs water-filling : ([\\d.]+)e"
+          transform: "float"
+        rust:
+          cell: 12
+          pattern: "Ecart argmin NM vs water-filling : ([\\d.]+)e"
+          transform: "float"
+    - id: alloc_ecart_exposant
+      description: "Cellule 12 : exposant de l'écart solveur contre water-filling"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Ecart SLSQP vs water-filling : [\\d.]+e([+-]\\d+)"
+          transform: "int"
+        rust:
+          cell: 12
+          pattern: "Ecart argmin NM vs water-filling : [\\d.]+e([+-]\\d+)"
+          transform: "int"
+    - id: alloc_water_filling
+      description: "Cellule 12 : ligne water-filling (x et lambda)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(Water-filling\\s+: x = \\[[^\\]]+\\]\\s+\\|\\s+lambda = [\\d.]+\\s+\\(2/3 attendu\\))"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(Water-filling\\s+: x = \\[[^\\]]+\\]\\s+\\|\\s+lambda = [\\d.]+\\s+\\(2/3 attendu\\))"
+          transform: "text"
+    - id: alloc_prix_ombre
+      description: "Cellule 12 : ligne du prix d'ombre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(Prix d'ombre : differences finies dU/dB = [\\d.]+  vs  lambda = [\\d.]+)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(Prix d'ombre : differences finies dU/dB = [\\d.]+  vs  lambda = [\\d.]+)"
+          transform: "text"
+    - id: alloc_kkt_entete
+      description: "Cellule 12 : en-tête du rapport KKT de l'allocation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(Rapport KKT \\(allocation : x = \\(3\\.5, 0\\.5, 0\\), lambda_budget = 2/3, mu_3 = 1/6\\) :)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(Rapport KKT \\(allocation : x = \\(3\\.5, 0\\.5, 0\\), lambda_budget = 2/3, mu_3 = 1/6\\) :)"
+          transform: "text"
+    - id: alloc_kkt_stationarite
+      description: "Cellule 12 : résidu de stationnarité de l'allocation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "stationarite\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "stationarite\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+    - id: alloc_kkt_primale
+      description: "Cellule 12 : résidu de faisabilité primale de l'allocation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "faisabilite_primale\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "faisabilite_primale\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+    - id: alloc_kkt_duale
+      description: "Cellule 12 : résidu de faisabilité duale de l'allocation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "faisabilite_duale\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "faisabilite_duale\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+    - id: alloc_kkt_complementarite
+      description: "Cellule 12 : résidu de complémentarité de l'allocation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "complementarite\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "complementarite\\s+residu = ([+-][\\d.]+e[+-]\\d+)\\s+->\\s+OK"
+          transform: "text"
+    - id: convexite
+      description: "Cellule 15 : convexité et non-convexité, sortie identique à la référence"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice1
+      description: "Cellule 18 : message de complétion exercice 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice2
+      description: "Cellule 20 : message de complétion exercice 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice3
+      description: "Cellule 22 : message de complétion exercice 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"

@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: 62b4f5d585cdae7f04c974e2e3cb28cb9a482b59
+csharp_sha: 39d6f3d878d69e1f1b0b8c53d0e32dd19a7b0cc6
+content_python_sha: 274724dc506e3095f4d38a258a0508d5ee9ccc3beec700b1ab56744f90667f81
+content_csharp_sha: 91e1a380b1caa2a4de74161162f54acea5df6cda028dd5c1a65389e2a570bd50
+rust_sha: b59f256c5f6075034deab96591653d580f861531
+content_rust_sha: 4ab3fb7519759130798d17f728b9bac9d4bf2d64b5a426cc7da167ad90522605
+reason: 'Deplacement #28905 : les hubs Chaines-01 (editions Python et Rust) perdent
+  l item 17 de leur cellule de navigation 0 (markdown) et gagnent un renvoi vers ../Jauge/Jauge-04b
+  ; le hub C# ne porte pas cette liste et est inchange ; aucune cellule de code ni
+  sortie touchee.'
+audit_kind: manual

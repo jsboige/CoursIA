@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 12813d253d1135ba258f33d82508ae1599dcb5e6
+csharp_sha: 1454e7d4711532b9b8a570cb5496999cc296a1a2
+content_python_sha: 39a5f2befe42950e9ece3987fc856225e7b52fe11e17fc77e70c589d23f81385
+content_csharp_sha: bbc92e48517d26236cfef8c13a402b70ae04638324f090c4040f5fb65f16dabc
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Planners-03-State-Space-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,69) ; comparée exactement au blob attesté 0b993424a900
+  / contenu 550e22749eaf (attestation scripts/notebook_tools/twin_pairs.d/planners-3-state-space/0034-2026-12-16-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA-2
+python_sha: f39cd4269bffa701bedc15ad0738d54e960f8b86
+csharp_sha: 83ae06aad60f2a58f5190b54b46f476283e7b289
+content_python_sha: ece5ef1b0b35f5cc5e473f000730b51a6d67937f5ac51746d7dac453f8ba4fb7
+content_csharp_sha: 8e155e658f51c2747e533134b9366729b0f4db89c2640b2c9bd6c842ef227e19
+reason: 'Tranche A audit #32488 : markdown seul cote Python (cellules 23/30/50) —
+  table de benchmark c23 alignee sur la sortie commitee, rain/umbrella -> pluie/parapluie,
+  parser_pl -> pl_parser. 0 cellule de code, sorties byte-identiques a la base ; cote
+  C# sans section benchmark (unilateral par contenu).'
+audit_kind: manual

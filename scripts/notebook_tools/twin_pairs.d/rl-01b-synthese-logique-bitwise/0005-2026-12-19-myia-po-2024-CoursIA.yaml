@@ -1,0 +1,18 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: 19d239097a7ba84cdda4c597426541cbe08bbdee
+csharp_sha: 682c10146a786ea47022c1f4abbc703907d7305d
+content_python_sha: a6e6228377353e4c170f494c130a36311ad5a153b2879bc0598057f0cb079100
+content_csharp_sha: ff7041579efd88550ddd330c491d0f58e80c69e2d916fefb1c22062d15d89512
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Le jumeau Python est déplacé
+  et ne change que par un lien de prose (cellule md 44), il n''est pas ré-exécuté.
+  Le jumeau C# est déplacé ; sa cellule 3 porte `#load ../../Config/PythonNetLoader.cs`
+  et sa cellule md 44 le même lien que le jumeau Python ; ses sorties sont celles
+  de main (exécution du 2026-12-10) : la ré-exécution tentée le 2026-12-19 s''arrête
+  sur l''invariant de la cellule 20, le PPO au budget court mesurant 500.00 et 100/100
+  sur les deux blocs avec stable-baselines3 2.9.2 et torch 2.14.0 (456.16 et 452.63
+  sur main). Cet écart entre deux exécutions du même jumeau n''est pas un écart entre
+  jumeaux ; il n''est pas corrigé ici. Les écarts de la paire listés ci-dessous sont
+  inchangés.'
+audit_kind: manual

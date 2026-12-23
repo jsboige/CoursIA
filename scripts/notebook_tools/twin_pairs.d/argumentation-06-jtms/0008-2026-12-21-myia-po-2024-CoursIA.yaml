@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA
+python_sha: b71cddad83530ce8080325abd572041c03a69898
+csharp_sha: 355d4b21360d9f3f31c2a4af530fe7f69889f7f2
+content_python_sha: 1a77483d71d4698e95939be85d50b83aaac9328aebaa6e50fcc2fdcc40b98aef
+content_csharp_sha: 2a65a45db383bb1709af2445484eb68c631ea99c20193e7bc2e67570af143d64
+reason: 'tranche 1 #33274 : relecture premiere main des deux cotes apres rebasage
+  des liens ; 06-JTMS Python cellules 0 et 29 (markdown), C# cellules 0 et 27 (markdown)
+  = seuls liens de navigation rebases vers Argumentation-06-JTMS/, source des cellules
+  de code, sorties et execution_count inchanges ; pas de changement de structure ni
+  de semantique'
+audit_kind: measured

@@ -103,6 +103,11 @@ jobs:
             # module pur). Même dépense locale d'import : sans ce fichier,
             # l'organe sort « instrument incomplet » à chaque passe (#26458).
             scripts/ci/pr_gate_verdict.py
+            # #32688 : `pr_gate.py` importe aussi `pr_gate_skip_token`
+            # (le marqueur de saut de CI lu dans le corps du message de tête).
+            # Même dépense locale d'import : sans ce fichier, l'organe sort
+            # « instrument incomplet » à chaque passe (#26458).
+            scripts/ci/pr_gate_skip_token.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

@@ -37,7 +37,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 05 | [QC-Py-05-Universe-Selection-Python](Python/QC-Py-05-Universe-Selection-Python.ipynb) | 75 min | Sélection dynamique d'univers, coarse/fine, rebalancement | [05b — F-Score de Piotroski](Python/QC-Py-05b-FScore-Piotroski-Python.ipynb) |
 | 06 | [QC-Py-06-Options-Trading-Python](Python/QC-Py-06-Options-Trading-Python.ipynb) | 75 min | Chaînes d'options, grecques, covered calls, protective puts | [06b — valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb) |
 | 07 | [QC-Py-07-Futures-Forex-Python](Python/QC-Py-07-Futures-Forex-Python.ipynb) | 75 min | Contrats à terme, rollover, paires Forex, levier | |
-| 08 | [QC-Py-08-Multi-Asset-Strategies-Python](Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb) | 75 min | Portefeuille Equity + Options + Futures, corrélations | |
+| 08 | [QC-Py-08-Multi-Asset-Strategies-Python](Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb) | 75 min | Portefeuille Equity + Options + Futures, corrélations | [08b — Couvertures et All-Weather](Python/QC-Py-08b-Hedging-All-Weather-Python.ipynb) |
 | 09 | [QC-Py-09-Order-Types-Python](Python/QC-Py-09-Order-Types-Python.ipynb) | 75 min | Market, Limit, Stop, Stop-Limit, ordres combinés | |
 | 10 | [QC-Py-10-Risk-Portfolio-Management-Python](Python/QC-Py-10-Risk-Portfolio-Management-Python.ipynb) | 90 min | Position sizing (Kelly, fixed fractional), stop-loss, take-profit | |
 | 11 | [QC-Py-11-Technical-Indicators-Python](Python/QC-Py-11-Technical-Indicators-Python.ipynb) | 75 min | Indicateurs intégrés, indicateurs custom, génération de signaux | |
@@ -50,7 +50,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 18 | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | 90 min | Extraction de features, labellisation, train/test split, importance | |
 | 19 | [QC-Py-19-ML-Supervised-Classification-Python](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) | 75 min | Random Forest, XGBoost, prédiction de direction, walk-forward | |
 | 20 | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | [20b — Signal de trading](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb), [20c — Ancrage canonique](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) |
-| 21 | [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | 90 min | Markowitz augmenté ML, estimation de covariance par ML | |
+| 21 | [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | 80 min | Markowitz augmenté ML, estimation de covariance par ML | [21b — Intégration QuantConnect](Python/QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) |
 | 22 | [QC-Py-22-Deep-Learning-LSTM-Python](Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | 90 min | Architectures de séries temporelles (LSTM, Transformers, DLinear), fenêtres glissantes, baseline DLinear en PyTorch | [22b — TimeMixer et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb), [22c — Substrats de régime](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) |
 | 23 | [QC-Py-23-State-Space-Models-Python](Python/QC-Py-23-State-Space-Models-Python.ipynb) | 90 min | State Space Models (S4, Mamba) pour séries temporelles | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) |
 | 24 | [QC-Py-24-Autoencoders-Anomaly-Python](Python/QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | 75 min | Autoencodeurs pour détection d'anomalies et changement de régime | |
@@ -59,7 +59,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 27 | [QC-Py-27-Production-Deployment-Python](Python/QC-Py-27-Production-Deployment-Python.ipynb) | 75 min | Paper trading, passage en live, monitoring, déploiement | |
 | 28 | [QC-Py-28-Market-Regime-Detection-Python](Python/QC-Py-28-Market-Regime-Detection-Python.ipynb) | 75 min | HMM, détection de régime, allocation adaptative | |
 
-Temps de lecture du parcours principal : 36 h 15 au total — fondations 4 h 15, univers et classes d'actifs 5 h, trading avancé et gestion du risque 5 h 15, Algorithm Framework 4 h, données alternatives et préparation ML 4 h, machine learning classique 4 h, deep learning 4 h 15, IA avancée et production 5 h 30. Les compléments de la section [Approfondissements](#approfondissements) s'ajoutent selon la voie choisie.
+Temps de lecture du parcours principal : 36 h 05 au total — fondations 4 h 15, univers et classes d'actifs 5 h, trading avancé et gestion du risque 5 h 15, Algorithm Framework 4 h, données alternatives et préparation ML 4 h, machine learning classique 3 h 50, deep learning 4 h 15, IA avancée et production 5 h 30. Les compléments de la section [Approfondissements](#approfondissements) s'ajoutent selon la voie choisie.
 
 ### L'Algorithm Framework (paliers 13 à 15)
 
@@ -88,11 +88,13 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 | [05b — F-Score de Piotroski](Python/QC-Py-05b-FScore-Piotroski-Python.ipynb) | Palier 05 | Les neuf sous-scores du F-Score sur données réelles, convention de datation, critique de liquidité, variance d'un petit univers |
 | [06b — Valorisation from scratch](Python/QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb) | Palier 06 | Les trois moteurs de valorisation reconstruits à la main, put américain, asiatique arithmétique, variables de contrôle |
 | [06b C# — Valorisation from scratch (jumeau .NET)](CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb) | Palier 06 | Les mêmes trois moteurs de valorisation en C#/.NET — Black-Scholes à fonction normale implémentée depuis le bas, arbre CRR, Monte-Carlo — et les mêmes chiffres, en BCL pur sans package |
+| [08b — Couvertures et All-Weather](Python/QC-Py-08b-Hedging-All-Weather-Python.ipynb) | Palier 08 | Protective put, collar et hedge par futures : payoff à l'échéance sur un exemple résolu, lecture des backtests de référence, puis l'assemblage en portefeuille All-Weather |
 | [12b — Backtest Validity](Python/QC-Py-12b-Backtest-Validity-Python.ipynb) | Palier 12 | Erreur-type du Sharpe (Lo 2002), PSR (Bailey et López de Prado 2012) et ses pièges de saisie, signification statistique d'un backtest |
 | [12b C# — Validité du backtest (jumeau .NET)](CSharp/QC-12b-Validite-Backtests-CSharp.ipynb) | Palier 12 | Les mêmes tests de validité en C#/.NET — erreur-type du Sharpe, PSR et ses pièges de saisie, surapprentissage, fenêtre ouverte — avec les mêmes chiffres analytiques, en BCL pur sans package ; le carnet lit en plus dans la source de LEAN le seuil de référence que le moteur applique réellement |
 | [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
 | [20b — De la prédiction au signal](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Palier 20 | Seuil de signal, rendement brut et net de coûts, cadran de régime, stratégie QuantConnect de référence |
 | [20c — Ancrage canonique, mesuré](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | Palier 20 | Linéaire, arbres et réseau sous walk-forward, multi-graines et Diebold-Mariano, contrôle négatif, net de coûts, confrontés à Gu, Kelly et Xiu |
+| [21b — Intégration QuantConnect : le portefeuille ML en production](Python/QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) | Palier 21 | Portfolio Construction Model QuantConnect (garde-fous, plafond par actif), stratégie complète qui l'entoure, coût in-sample du plafond mesuré avec l'optimiseur du modèle |
 | [22b — TimeMixer, comparaison et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Palier 22 | TimeMixer face à DLinear sur le même protocole, contrôle CPU contre GPU, intégration QuantConnect (ObjectStore, alpha model) |
 | [22c — Le classement dépend-il du substrat ?](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) | Palier 22 | Cadran de régime, trois substrats et quatre graines face à la prévision naïve, régime à cible directement prévisible |
 | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
@@ -234,9 +236,9 @@ flowchart TD
     BT["Backtest in-sample<br/>(Sharpe brut)"] --> WF["Walk-forward<br/>5-fold"]
     WF --> OOS["Out-of-sample strict<br/>(fenetre alignee 2018-2025)"]
     OOS --> MS["Multi-seed<br/>0/1/7/42/99"]
-    MS --> PSR{"PSR > 50% ?"}
+    MS --> PSR{"PSR > 50% ?<br/>(vrai Sharpe > 1 probable)"}
     PSR -->|"oui"| FEES["Test frais reels<br/>5bps equity / 10bps crypto"]
-    PSR -->|"non"| ART["Artefact :<br/>edge illusoire"]
+    PSR -->|"non"| ART["Ecartee au tri<br/>(edge non juge)"]
     FEES --> VERD{"Sharpe net<br/>survit aux frais ?"}
     VERD -->|"oui"| KEEP["Strategie robuste"]
     VERD -->|"non"| DROP["Edge evapore"]
@@ -246,6 +248,8 @@ flowchart TD
     style ART fill:#ffebee,color:#721c24
     style DROP fill:#ffebee,color:#721c24
 ```
+
+L'étape du PSR est un **tri**, pas une preuve. QuantConnect y calcule la probabilité que le vrai Sharpe dépasse 1 : sous 50 %, ce niveau est moins probable que l'inverse, mais cela ne montre pas que la stratégie ne vaut rien. Savoir si elle bat son benchmark demande un test apparié sur plusieurs fenêtres ([lire le PSR](../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 
 Les meilleures performances vérifiées (fenêtre alignée 2018-2025) :
 
@@ -276,7 +280,7 @@ Le détail (registre des runs, checkpoints, carnets de recherche, curriculum) vi
 |-------|------|
 | [ML](../ML/README.md) | Les modèles de prédiction (régression, classification, XGBoost) s'appliquent directement aux stratégies (paliers 19 à 21) |
 | [GenAI](../GenAI/README.md) | L'analyse de sentiment (palier 17) et les signaux LLM (palier 26) utilisent les LLMs couverts dans GenAI/Texte |
-| [RL](../RL/README.md) | Les stratégies RL (palier 25, compléments 32 à 35) prolongent les fondamentaux RL de cette série |
+| [RL](../ML/ApprentissageParRenforcement/README.md) | Les stratégies RL (palier 25, compléments 32 à 35) prolongent les fondamentaux RL de cette série |
 | [Probas](../Probas/README.md) | La modélisation bayésienne des rendements et la gestion du risque s'appuient sur les modèles probabilistes |
 | [Search](../Search/README.md) | L'optimisation d'hyperparamètres (grid search, bayésienne) rejoint les techniques de recherche |
 | [ML.NET](../ML/ML.Net/README.md) | L'analyse technique (palier 11) partage les fondements du forecasting par SSA |

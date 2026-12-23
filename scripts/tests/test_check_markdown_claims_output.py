@@ -194,6 +194,65 @@ class TestLiteratureSkip:
         pos = _lit_marker_pos("Pre-prose with claims like 0,47.\n## Sources\n")
         assert pos > 0 and pos < 200  # marker at line start of line 2
 
+    @pytest.mark.parametrize("prefix", ["#", "##", "###", "####", "#####", "######"])
+    def test_literature_heading_depth(self, prefix):
+        source = f"Introduction.\n{prefix} References academiques\n- CC BY 4.0\n"
+        assert _lit_marker_pos(source) == len("Introduction.\n")
+
+    def test_literature_marker_rejects_non_heading(self):
+        assert _lit_marker_pos("####### References\n") == -1
+        assert _lit_marker_pos("###References\n") == -1
+
+    def test_h3_sources_preserves_preceding_numeric_check(self, tmp_path):
+        head = "Le résultat affiché est 0,47. " + "Contexte pédagogique. " * 12
+        source = head + "\n### References academiques\n- Manuel, CC BY 4.0.\n"
+        path = tmp_path / "references.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
+    def test_short_numeric_claim_before_bibliography_remains_checked(self, tmp_path):
+        source = "Le résultat affiché est 0,47.\n### References\n- CC BY 4.0.\n"
+        path = tmp_path / "avant.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
+    def test_numeric_claim_after_bibliography_remains_checked(self, tmp_path):
+        source = (
+            "### References\n- Manuel, CC BY 4.0.\n"
+            "### Interpretation\nLe résultat affiché est 0,47.\n"
+        )
+        path = tmp_path / "suivi.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
+    @pytest.mark.parametrize("source", [
+        "```markdown\n### References\n```\nLe résultat affiché est 0,47.\n",
+        "### References\n- CC BY 4.0\n```markdown\n### Autre\n```\n"
+        "- CC BY 3.0\n### Interpretation\nLe résultat affiché est 0,47.\n",
+        "### References\n- CC BY 4.0\n### Interpretation\n"
+        "Le résultat affiché est 0,47.\n### Sources\n- CC BY 3.0\n",
+    ])
+    def test_fenced_headings_and_multiple_bibliographies(self, tmp_path, source):
+        path = tmp_path / "sections.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
     def test_pedagogical_cell_with_sources_tail_NOT_skipped(self):
         """#17830: prose ending with ## Sources still gets scanned.
 
@@ -315,7 +374,7 @@ class TestFuzzyPresent:
     def test_rounding_anywhere_in_output(self):
         """Clause (b) is position-independent: a value cited from a multi-row
         results table matches on its rounding. Both pairs are verbatim from
-        `Search-11-Metaheuristics.ipynb` cell 32 vs its md[35] table (#22769)."""
+        `Search-11-Metaheuristics-Python.ipynb` cell 32 vs its md[35] table (#22769)."""
         assert _fuzzy_present("1.75", "SA | 1.7465 | 12.8907 | 17.2632")
         assert _fuzzy_present("5.69", "RandomSearch | 51.3552 | 5.6888")
 

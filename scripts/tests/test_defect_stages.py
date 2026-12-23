@@ -9,8 +9,11 @@ collecte, absents de la baseline d'inventaire).
 from __future__ import annotations
 
 import importlib.util
+import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import pytest
 
 MODULE = Path(__file__).resolve().parents[1] / "coordination" / "defect_stages.py"
 SPEC = importlib.util.spec_from_file_location("defect_stages", MODULE)
@@ -330,3 +333,78 @@ def test_une_erreur_de_lecture_du_pool_est_consignee(monkeypatch):
     resultat = subject._read_pool_verdicts()
     assert resultat["complete"] is False
     assert "502" in resultat["error"]
+
+
+def test_relations_censurees_distinctes_et_jeux_inconnus_independants():
+    now = _REF + timedelta(days=10)
+    records = [
+        _record(1, _REF, ("a",)),
+        _record(2, _REF + timedelta(days=5), ("b",)),
+        _record(3, _REF + timedelta(days=6), None),
+        _record(4, _REF + timedelta(days=1), ("a",), True),
+        _record(5, _REF + timedelta(days=6), ("b",), True),
+        _record(6, _REF + timedelta(days=7), ("b",), True),
+        _record(7, _REF + timedelta(days=11), ("b",), True),
+    ]
+    result = subject.correlate_corrections(records, now)
+    assert result["originals_observed"] == result["originals_reworked"] == 1
+    assert result["fraction"] == 1
+    assert result["censored_windows"] == [2, 3]
+    assert result["unknown_file_sets"] == [3]
+    assert [(r["origin"], r["correction"]) for r in result["censored_relations"]] == [(2, 5), (2, 6)]
+    assert len(result["censored_lines"]) == 2
+    rows = [{"number": 1}, {"number": 2}]
+    subject.attach_followups(rows, result)
+    assert rows[0]["post_merge_followup_prs"] == [4]
+    assert rows[1]["post_merge_followup_prs"] == []
+
+
+def test_cli_7_et_14_jours_sur_donnees_github_simulees(monkeypatch, tmp_path, capsys):
+    now = datetime.now(timezone.utc)
+    # measure transmet son identité aux lecteurs. Rétablir celle du processus après le test.
+    monkeypatch.setenv("GH_TOKEN", "simule")
+    monkeypatch.setattr(subject, "_CURRENT_ENV", {})
+
+    def pr(number, days, title, files):
+        return {"number": number, "title": title, "mergedAt": (now - timedelta(days=days)).isoformat(),
+                "_files": files, "reviews": {"nodes": []}, "comments": {"nodes": []}}
+
+    all_prs = [
+        pr(1, 10, "Add: ancien", ["a"]), pr(2, 5, "Add: recent", ["b"]),
+        pr(3, 4, "fix: recent", ["b"]), pr(4, 9, "fix: ancien", ["a"]),
+        pr(5, 2, "revert: autre reprise", ["b"]),
+    ]
+    monkeypatch.setattr(subject, "_gh_env", lambda: {"GH_TOKEN": "simule"})
+    monkeypatch.setattr(subject, "_read_seat_production", lambda *args: {})
+    monkeypatch.setattr(subject, "_read_pool_verdicts", lambda: {})
+    monkeypatch.setattr(subject, "fetch_closed_prs", lambda since, until, env: [
+        p for p in all_prs if subject._utc(p["mergedAt"]) >= subject._utc(since)])
+    journal = str(tmp_path / "absent")
+    assert subject.main(["--json", "--journal", journal]) == 0
+    seven = json.loads(capsys.readouterr().out)
+    assert seven["window_utc"]["days"] == 7
+    assert seven["post_merge_correction"]["fraction"] is None
+    assert "PR reprises après fusion 1 dont 1 à suivi incomplet" in seven["summary_line"]
+    assert "taux à 7 j indisponible" in seven["summary_line"]
+    assert "journal absent" in seven["summary_line"]
+    assert len(seven["post_merge_correction"]["censored_relations"]) == 2
+    Path(journal).write_text(json.dumps({
+        "ts": (now - timedelta(days=1)).isoformat(), "pr": 2,
+        "reason": "combined-tree-red", "verdict": "blocked",
+    }), encoding="utf-8")
+    assert subject.main(["--days", "14", "--json", "--journal", journal]) == 0
+    fourteen = json.loads(capsys.readouterr().out)
+    assert fourteen["post_merge_correction"]["fraction"] == 1
+    assert "14 j UTC" in fourteen["summary_line"]
+    assert "organes 1" in fourteen["summary_line"]
+    assert "taux à 7 j 1/1" in fourteen["summary_line"]
+    assert "PR reprises après fusion 2 dont 1 à suivi incomplet" in fourteen["summary_line"]
+    assert subject.main(["--journal", journal]) == 0
+    text = capsys.readouterr().out
+    assert "taux à 7 j indisponible" in text and "#2 <- #3" in text
+
+
+def test_aide_cli_indique_la_valeur_par_defaut(capsys):
+    with pytest.raises(SystemExit):
+        subject._args(["--help"])
+    assert "par défaut 7" in " ".join(capsys.readouterr().out.split())

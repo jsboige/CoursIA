@@ -1,0 +1,9 @@
+date: '2026-12-20'
+by: myia-po-2025:CoursIA
+python_sha: cce172c809bead708b5673192f0b26734f64a081
+csharp_sha: 914aca7b5ec85350d01cf9880e69aeb4210f8ec8
+content_python_sha: 6a5695de29fbed8032ea03bdac46cc15c88d8d1ed5edade5374084163169b3fb
+content_csharp_sha: 5d425faf4535f3c4e7301881ee7fe181f84372f365509cfbd1770d2b11e8d9ac
+reason: Identifiants stables ajoutes ; sources et sorties identiques apres reexecution.
+  Les trois mesures de conformance restent identiques.
+audit_kind: manual

@@ -262,7 +262,7 @@ def _build_count_patterns(units: str) -> tuple[re.Pattern, re.Pattern]:
     un compte. Sans cette garde, « Recompense moyenne sur 10 episodes:
     465.1 » donnait `episodes = 465` dans le stream, contredit par les « 10
     episodes » de la prose -- faux positif mesure sur
-    `RL/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb` cellules md 12 et
+    `ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb` cellules md 12 et
     18 (signale par la lane adjointe, cycle c2204).
 
     La meme garde, seule, ne suffit pas : le lookahead arretait le match au
