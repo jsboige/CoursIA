@@ -12,8 +12,13 @@
 # d'une PR suit les révisions du carnet).
 #
 # Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
-# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
-# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+# est l'index brut, soit le numéro de cellule plus 1. Deux numérotations
+# cohabitent ci-dessous et ne se confondent pas : les identifiants (`cN`)
+# et les notes suivent la numérotation du présent registre, alors que les
+# DESCRIPTIONS donnent le rang BRUT côté Python, vignette comprise — ex.
+# `c6_text` : « cellule 10 côté Python », soit numérotation + 4 (voir le
+# paragraphe suivant). Le côté Rust et le côté C# gardent leur propre
+# numérotation, citée entre parenthèses dans chaque description.
 #
 # Après l'insertion de la figure « espace des messages / espace des types »
 # (PR #33473 : 3 cellules insérées aux rangs bruts 6, 7 et 8 — annonce
