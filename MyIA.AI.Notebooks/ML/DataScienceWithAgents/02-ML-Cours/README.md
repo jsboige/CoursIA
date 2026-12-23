@@ -110,10 +110,11 @@ Au-delà du linéaire : les arbres, l'ensemble, et la réduction de variance ren
 - *Ce qu'on y apprend* : arbres, forêt aléatoire et gradient boosting — la frontière en escalier d'un arbre seul contre la frontière lissée de l'ensemble.
 - *Noyau* : python3. *Dataset* : réel `load_breast_cancer`.
 
-- **2.4b** — [MLC-04b-AdaBoost-From-Scratch-Python](MLC-04b-AdaBoost-From-Scratch-Python.ipynb)
+- **2.4b** — [MLC-04b-AdaBoost-From-Scratch-Python](MLC-04b-AdaBoost-From-Scratch-Python.ipynb) · [Rust](MLC-04b-AdaBoost-From-Scratch-Rust.ipynb)
   - *Ce qu'on y apprend* : AdaBoost (SAMME) écrit à la main — stump à erreur pondérée, vote α = ½ln((1−ε)/ε), repondération des exemples, borne d'erreur ∏2√(ε(1−ε)) vérifiée.
   - *Noyau* : python3. *Dataset* : réel `load_breast_cancer`.
   - *Mesure* : les poids rendus visibles — la masse migre vers les exemples difficiles, l'escalier du comité émerge des demi-plans pondérés.
+  - *Jumeau Rust* : le [2.4b — AdaBoost from scratch Rust](MLC-04b-AdaBoost-From-Scratch-Rust.ipynb) réécrit l'algorithme entier sous le kernel `rust` — recherche du stump à seuil optimal par sommes cumulées sur les poids courants, coefficient α = ½ln((1−ε)/ε), repondération des exemples, vote pondéré du comité — puis le confronte à `linfa-ensemble` 0.9.0 (`AdaBoostParams`, arbre de profondeur 1, 50 estimateurs, graine 42). Sur le même découpage stratifié du jeu de cancer du sein, les deux comités de 50 stumps atteignent 0,971 en test et s'accordent sur 0,965 des prédictions ; un balayage naïf rejoue les 50 tours et retrouve les mêmes stumps (50/50), ce qui valide la version triée. Deux écarts d'implémentation sont déclarés : la bibliothèque tire des rééchantillonnages pondérés des lignes au lieu de pondérer l'ajustement, et son coefficient α vaut le double du nôtre (même signe de vote). Les figures deviennent des cartes ASCII (l'escalier du comité sur les deux premières variables) ; les trois exercices restent à compléter.
 
 ### Autour de 2.5
 
@@ -503,7 +504,7 @@ Cinq noyaux portent la série. Aucun n'est optionnel pour les carnets qui le dé
 
 - **`python3`** : la majorité des carnets. Les dépendances heavier passent par `pip install -r requirements.txt` (scikit-learn, optuna, shap, lime, dice-ml, diffprivlib, cvxpy, imbalanced-learn, umap-learn, statsmodels, torch).
 - **`.net-csharp`** : les jumeaux C# — 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.8c, 2.11b, 2.11d, 2.11e et 2.13.
-- **`rust`** : les jumeaux Rust — 2.3b, 2.3c, 2.3d, 2.6 et 2.7 (crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; 2.3c et 2.3d n'utilisent que la bibliothèque standard).
+- **`rust`** : les jumeaux Rust — 2.3b, 2.3c, 2.3d, 2.4b, 2.6 et 2.7 (crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; 2.3c et 2.3d n'utilisent que la bibliothèque standard ; 2.4b écrit l'algorithme à la main sur des tableaux `ndarray` 0.16.1 et compare ensuite à `linfa-ensemble` 0.9.0).
 - **`lean4-wsl`** : les compagnons formels — 2.8b, 2.8d et 2.9f (le lake `learning_theory_lean` et son module `EffectiveTheory`).
 - **`coursia-ml-training`** : les carnets qui entraînent un vrai modèle — 2.8c, 2.9d, 2.9g, 2.9h et 2.14b. Le noyau **`coursia-drift`** porte 2.5d (détection de dérive).
 
