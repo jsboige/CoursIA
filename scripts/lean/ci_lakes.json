@@ -618,6 +618,7 @@
       "axiom-blocking-target-modules": "Conway.KochenSpecker,Conway.FreeWillTheorem",
       "axiom-blocking-allow-axioms": "Classical.choice,propext,funext,Quot.lift,Quot.mk,Quot.sound",
       "axiom-blocking-fail-on-sorry": "true",
+      "godel-rewrite": "true",
       "build-threads": "1",
       "paths": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean",
@@ -625,7 +626,10 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json",
-        "scripts/lean/allow_axioms_conway.txt"
+        "scripts/lean/allow_axioms_conway.txt",
+        "scripts/lean/godel_rewrite.py",
+        "scripts/lean/count_code_sorry.py",
+        "scripts/lean/tests/test_godel_rewrite.py"
       ]
     },
     {

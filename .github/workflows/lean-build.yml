@@ -540,6 +540,7 @@ jobs:
     # recompiler sous une seconde cle (le cout du workflow autonome).
     # `matrix.axiom-*` absent = '' -> valeur par defaut du composite via `||`.
     - name: Proof integrity (${{ matrix.display-name }})
+      id: axioms
       if: matrix.axiom-target-modules != ''
       uses: ./.github/actions/lean-axiom
       with:
@@ -568,6 +569,22 @@ jobs:
         target-modules: ${{ matrix.axiom-blocking-target-modules }}
         allow-axioms: ${{ matrix.axiom-blocking-allow-axioms || '' }}
         fail-on-sorry: ${{ matrix.axiom-blocking-fail-on-sorry || 'true' }}
+    # Godel rewrite (#16775) : organe de reecriture mesuree, opt-in par la
+    # cle `godel-rewrite` du manifeste (conway_lean seul ; hors conway la
+    # cle absente interpole en '' et le step est saute). Fail-closed : les
+    # deux preuves amont (build, proof-integrity) doivent valoir `success` ;
+    # l'organe ecrit la reecriture dans le checkout jetable du job, la fait
+    # accepter par `lake build`, produit son certificat Lean (equivalence +
+    # metrique prouvee par decide) et re-compte les sorry (une hausse echoue).
+    - name: Godel rewrite (${{ matrix.display-name }})
+      if: matrix.godel-rewrite == 'true'
+      run: |
+        python3 scripts/lean/godel_rewrite.py \
+          --lake "${{ matrix.lake }}" \
+          --build-status "${{ steps.build.outcome }}" \
+          --axiom-status "${{ steps.axioms.outcome }}" \
+          --apply \
+          --out-dir "$RUNNER_TEMP/godel-rewrite"
     # Contrat certifie (#17374, herite du wrapper lean-social-choice.yml
     # supprime) : opt-in par cle `certified-subdir` du manifeste -- une entree
     # sans la cle saute le step (comportement exact des autres lakes). Porte
