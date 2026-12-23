@@ -1,16 +1,11 @@
 date: '2026-12-23'
 by: myia-ai-01:vllm
-python_sha: 3c791f9dfef4475996aaac3e3e3e580984a515fc
+python_sha: 1f907f9a8abe105545b7aba68b12531f7cc58078
 csharp_sha: 3f26d49d0b16427ebe81414c8f59fe5d24b9923e
-content_python_sha: a4ac94b853b2af85542baa1fa0272fa0d2507b223f3e621edd3793bfa21b761b
+content_python_sha: aaf1b42d3c8f4635706acab6ff8e7136be3e9e6d1fb3707b6f4ad578a2427ff7
 content_csharp_sha: 8a5052aaddc666515c60cdd63d9870f36a1133c635e70e3f033c1d37fa34bfdb
-rust_sha: bbeea6cb213a706e3bbdc59433db4d54538ab0f8
-content_rust_sha: bdff41ead333c8c194be160750f853e5a958b923a0cb1ea5ee8bad9248a3cc41
-reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer de [Dynamiques-01-Populations-et-Epidemies-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
-  (libellé « jumeau Rust », cellules 30) ; comparée exactement au blob attesté c870638d5ace
-  / contenu 44419c2923b1 (attestation scripts/notebook_tools/twin_pairs.d/dynamiques-01-populations-et-epidemies-c/0002-2026-12-08-myia-po-2028-claudish.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: f0b91e3eda7c250f002006f21e29a327e8a4b1bb
+content_rust_sha: 97dc9f65cfa1ba94c142095932240c749c050f8c2f4b786cf610b5e9a80846bc
+reason: Portage Rust ajoute ; deux phrases corrigees dans le jumeau Python, sorties
+  inchangees ; jumeau C# non modifie
+audit_kind: manual
