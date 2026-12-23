@@ -4915,33 +4915,34 @@ Ce notebook présente le **parallèle d'implémentation** entre **Choco-solver 4
 
 Part of #4956 (marathon parité .NET ⇄ Python série CSP).
 See #4711 (jurisprudence IKVM 8.15.0 + Choco).",,,,,,,,24df5177bed66acc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nav-header,markdown,fr,709b12f6cf4d8699,"# CSP-3 : CSP Avance - Contraintes globales, OR-Tools et LNS
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nav-header,markdown,fr,30ef22c20f9ec29f,"# CSP-3 : CSP Avance - Contraintes globales, OR-Tools et LNS
 
-**Navigation** : [<< CSP-2-Consistance](CSP-2-Consistency.ipynb) | [Index CSP](README.md) | [CSP-4-Scheduling >>](CSP-4-Scheduling.ipynb) | [Applications](../Part3-Cas-pratiques/README.md)
+**Navigation** : [<< CSP-2-Consistance](CSP-02-Consistency-Python.ipynb) | [Index CSP](README.md) | [CSP-04-Scheduling-Python >>](CSP-04-Scheduling-Python.ipynb) | [Applications](../Part3-Cas-pratiques/README.md)
 
 > **Solveur** : CP-SAT (Google OR-Tools). Le fonctionnement interne du solveur — presolve, recherche à grand voisinage (LNS), portfolio de workers — est détaillé dans [*The CP-SAT Primer*](https://d-krupke.github.io/cpsat-primer/) (Krupke & Schmitt, 2023, CC-BY, lecture en ligne gratuite).
 
-> **Transition bibliographique** : jusqu'a CSP-2, la serie suit **Dechter**, *Constraint Processing* (2003) — les fondements et la consistance. A partir de ce chapitre, le bâton passe au ***CP-SAT Primer***, qui documente le solveur et l'optimisation. Les deux ne se recouvrent pas : Dechter explique *pourquoi* la propagation elague, le Primer *comment* on formule pour un solveur industriel.
+> **Transition bibliographique** : jusqu'a CSP-2, la serie suit **Dechter**, *Constraint Processing* (2003) — les fondements et la consistance. A partir de ce chapitre, le bâton passe au ***CP-SAT Primer***, qui documente le solveur et l'optimisation. Les deux ne se recouvrent pas : Dechter explique *pourquoi* la propagation elague, le Primer *comment* on formule pour un solveur industriel. La section 6 revient à Dechter (chapitres 4, 6, 9 et 10) : elle traite de la structure des problèmes — backjumping, coupe-cycle, décomposition arborescente — que le Primer ne couvre pas.
 
 
 ## Objectifs d'apprentissage
 
 A la fin de ce notebook, vous saurez :
 1. **Utiliser** les contraintes globales (AllDifferent, Cumulative, Circuit, Table)
-2. **Modeliser** des problemes avec Google OR-Tools CP-SAT
+2. **Modéliser** des problèmes avec Google OR-Tools CP-SAT
 3. **Appliquer** des techniques de cassage de symetries pour reduire l'espace de recherche
-4. **Comprendre** la recherche a grand voisinage (LNS) pour les problemes de grande taille
+4. **Comprendre** la recherche a grand voisinage (LNS) pour les problèmes de grande taille
 5. **Construire** un modèle complet combinant contraintes globales et objectif d'optimisation
+6. **Exploiter** la structure d'un problème : backjumping dirigé par les conflits, conditionnement par coupe-cycle, décomposition arborescente
 
-### Prerequis
-- [CSP-2-Consistance](CSP-2-Consistency.ipynb) : AC-3, Forward Checking, MAC
+### Prérequis
+- [CSP-2-Consistance](CSP-02-Consistency-Python.ipynb) : AC-3, Forward Checking, MAC
 - Bases de Python (classes, dictionnaires, comprehensions)
 
-### Duree estimee : 50 minutes
+### Durée estimee : 62 minutes
 
 ### Lien avec d'autres series
 
-Ce notebook conclut la sous-serie **Fondations**. Pour voir ces techniques en action sur des problemes du monde reel, explorez la sous-serie [Applications](../Part3-Cas-pratiques/README.md) (planification, ordonnancement, routage). Voir aussi la serie [Sudoku](../../Sudoku/README.md) pour une application complete des CSP.",,,,,,,,709b12f6cf4d8699,,,,,,,,,,,,,,,
+Ce notebook conclut la sous-serie **Fondations**. Pour voir ces techniques en action sur des problèmes du monde réel, explorez la sous-serie [Applications](../Part3-Cas-pratiques/README.md) (planification, ordonnancement, routage). Voir aussi la serie [Sudoku](../../Sudoku/README.md) pour une application complete des CSP.",,,,,,,,30ef22c20f9ec29f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,imports,code,fr,783d1917ec77578c,"# Imports pour tout le notebook
 import sys
 import time
