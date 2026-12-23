@@ -4,23 +4,23 @@
 # codees en bibliotheque standard (MRV + forward checking, DFS lexicographique
 # en masques, enumeration complete, CBJ, coupe-cycle, decomposition
 # arborescente). Les instances et le fil sont ceux du jumeau Python (structure
-# de 96 cellules conservee, correspondance par index) ; les valeurs-pivots
+# de 92 cellules conservee, correspondance par index) ; les valeurs-pivots
 # ci-dessous sont les grandeurs comparees, tolerance 0, reference python.
 #
 # Ecarts declares (detail dans le carnet Rust, le body de la PR et
 # twin_pairs.d/csp-3-advanced.yaml) :
 # - cellules a solveur OR-Tools CP-SAT cote Python -> recherche std cote Rust
-#   (cellules 5, 8, 14, 17, 27, 37, 41, 52, 57, 59, 62, 64, 70, 85, 87) ;
+#   (cellules 5, 8, 13, 16, 25, 35, 39, 49, 54, 56, 59, 61, 67, 81, 83) ;
 # - six services networkx remplaces par des fonctions std ;
-# - cellules invariants (2, 10, 14, 21, 23, 39, 43, 66, 70, 72, 83, 85, 87, 89, 91) ;
-# - cellules a durees en presence seule (5, 27, 37) : seules les grandeurs
+# - cellules invariants (2, 10, 13, 20, 22, 37, 41, 63, 67, 69, 79, 81, 83, 85, 87) ;
+# - cellules a durees en presence seule (5, 25, 35) : seules les grandeurs
 #   ci-dessous sont comparees, pas la ligne de temps ;
 # - coincidence declaree de la cellule 8 : sorties identiques mais optimum
 #   trouve par recherche std, pas par CP-SAT ;
-# - figure SVG de la cellule 66 : hors registre (invariant).
+# - figure SVG de la cellule 63 : hors registre (invariant).
 # Cote C# : jumeau a 31 cellules (12 de code) qui couvre Choco sur des instances
 # distinctes ; seules deux valeurs convergent (makespan 9, cout 18 : cellules
-# 85 et 87 cote Python/Rust contre 8 et 10 cote C#). Les autres cotes sont
+# 81 et 83 cote Python/Rust contre 8 et 10 cote C#). Les autres cotes sont
 # declares ABSENTS et motives (instance distincte ou section absente).
 - name: "CSP-03-Advanced"
   family: "Search/Part2-CSP"
@@ -72,11 +72,11 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 13
           pattern: "Distance totale : (\\d+) km"
           transform: int
         rust:
-          cell: 14
+          cell: 13
           pattern: "Distance totale : (\\d+) km"
           transform: int
         csharp:
@@ -92,11 +92,11 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 16
           pattern: "Combinaisons compatibles\\s*: (\\d+)"
           transform: int
         rust:
-          cell: 17
+          cell: 16
           pattern: "Combinaisons compatibles\\s*: (\\d+)"
           transform: int
         csharp:
@@ -105,16 +105,16 @@
             (HDD + 16GB + 750W) et 3 tuples autorises ; il n'imprime pas le
             produit cartesien compatible (64 -> 24) du cote Python/Rust.
     - id: nqueens_n12_solutions
-      description: "Nombre de solutions N-Reines a N = 12 (enumeration, cellule 27)"
+      description: "Nombre de solutions N-Reines a N = 12 (enumeration, cellule 25)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 25
           pattern: "\\n\\s*12\\s+(\\d+)\\s+[\\d.]+ OK"
           transform: int
         rust:
-          cell: 27
+          cell: 25
           pattern: "\\n\\s*12\\s+(\\d+)\\s+[\\d.]+ OK"
           transform: int
         csharp:
@@ -123,16 +123,16 @@
             cellules, 12 de code ; sa cellule 22 est un exercice N=8 a
             completer) : cote declare ABSENT.
     - id: nqueens_sym_break_n12
-      description: "Nombre de solutions N-Reines a N = 12 avec cassage de symetries (cellule 37)"
+      description: "Nombre de solutions N-Reines a N = 12 avec cassage de symetries (cellule 35)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 37
+          cell: 35
           pattern: "\\n\\s*12\\s+\\d+\\s+[\\d.]+ms\\s+(\\d+)\\s+[\\d.]+ms\\s+[\\d.]+x"
           transform: int
         rust:
-          cell: 37
+          cell: 35
           pattern: "\\n\\s*12\\s+\\d+\\s+[\\d.]+ms\\s+(\\d+)\\s+[\\d.]+ms\\s+[\\d.]+x"
           transform: int
         csharp:
@@ -140,16 +140,16 @@
             Le jumeau C# ne porte pas la section cassage de symetries sur
             N-Reines (31 cellules, 12 de code) : cote declare ABSENT.
     - id: lns_makespan
-      description: "Meilleur makespan de la recherche LNS a 12 taches / 4 machines (cellule 41)"
+      description: "Meilleur makespan de la recherche LNS a 12 taches / 4 machines (cellule 39)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 41
+          cell: 39
           pattern: "Meilleur makespan final : (\\d+)"
           transform: int
         rust:
-          cell: 41
+          cell: 39
           pattern: "Meilleur makespan final : (\\d+)"
           transform: int
         csharp:
@@ -158,16 +158,16 @@
             (cout = 18), pas un makespan d'ordonnancement ; grandeur non
             comparable : cote declare ABSENT.
     - id: map_bt_nodes
-      description: "Noeuds explores par le retour arriere sur la carte des regions (cellule 52)"
+      description: "Noeuds explores par le retour arriere sur la carte des regions (cellule 49)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 49
           pattern: "Retour arriere\\s+insatisfiable\\s+(\\d+)"
           transform: int
         rust:
-          cell: 52
+          cell: 49
           pattern: "Retour arriere\\s+insatisfiable\\s+(\\d+)"
           transform: int
         csharp:
@@ -175,16 +175,16 @@
             Le jumeau C# n'a pas de section carte des regions / CBJ (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: map_cbj_nodes
-      description: "Noeuds explores par la CBJ sur la carte des regions (cellule 52)"
+      description: "Noeuds explores par la CBJ sur la carte des regions (cellule 49)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 49
           pattern: "\\nCBJ\\s+insatisfiable\\s+(\\d+)"
           transform: int
         rust:
-          cell: 52
+          cell: 49
           pattern: "\\nCBJ\\s+insatisfiable\\s+(\\d+)"
           transform: int
         csharp:
@@ -192,16 +192,16 @@
             Le jumeau C# n'a pas de section carte des regions / CBJ (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: map_ratio_nodes
-      description: "Rapport retour arriere / CBJ en noeuds sur la carte (cellule 52)"
+      description: "Rapport retour arriere / CBJ en noeuds sur la carte (cellule 49)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 49
           pattern: "Rapport retour arriere / CBJ : (\\d+) en noeuds"
           transform: int
         rust:
-          cell: 52
+          cell: 49
           pattern: "Rapport retour arriere / CBJ : (\\d+) en noeuds"
           transform: int
         csharp:
@@ -209,16 +209,16 @@
             Le jumeau C# n'a pas de section carte des regions / CBJ (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: map_ratio_checks
-      description: "Rapport retour arriere / CBJ en verifications sur la carte (cellule 52)"
+      description: "Rapport retour arriere / CBJ en verifications sur la carte (cellule 49)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 49
           pattern: "Rapport retour arriere / CBJ : \\d+ en noeuds, (\\d+) en verifications"
           transform: int
         rust:
-          cell: 52
+          cell: 49
           pattern: "Rapport retour arriere / CBJ : \\d+ en noeuds, (\\d+) en verifications"
           transform: int
         csharp:
@@ -231,11 +231,11 @@
       reference: python
       sides:
         python:
-          cell: 57
+          cell: 54
           pattern: "Coupe-cycle gloutonne de la carte des regions : (\\[[^\\]]*\\])"
           transform: text
         rust:
-          cell: 57
+          cell: 54
           pattern: "Coupe-cycle gloutonne de la carte des regions : (\\[[^\\]]*\\])"
           transform: text
         csharp:
@@ -243,16 +243,16 @@
             Le jumeau C# n'a pas de section carte des regions (31 cellules, 12
             de code) : la grandeur n'existe pas cote C#.
     - id: map_3colors_assignments
-      description: "Affectations completes de la coupe pour 3 couleurs (insatisfiable, cellule 57)"
+      description: "Affectations completes de la coupe pour 3 couleurs (insatisfiable, cellule 54)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 57
+          cell: 54
           pattern: "3 couleurs : insatisfiable, (\\d+) affectations completes de la coupe"
           transform: int
         rust:
-          cell: 57
+          cell: 54
           pattern: "3 couleurs : insatisfiable, (\\d+) affectations completes de la coupe"
           transform: int
         csharp:
@@ -260,16 +260,16 @@
             Le jumeau C# n'a pas de section carte des regions (31 cellules, 12
             de code) : la grandeur n'existe pas cote C#.
     - id: bench12_cbj_total
-      description: "Total des verifications CBJ sur les 12 instances du banc (cellule 59)"
+      description: "Total des verifications CBJ sur les 12 instances du banc (cellule 56)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 59
+          cell: 56
           pattern: "CBJ (\\d+ \\d+), coupe-cycle"
           transform: digits
         rust:
-          cell: 59
+          cell: 56
           pattern: "CBJ (\\d+ \\d+), coupe-cycle"
           transform: digits
         csharp:
@@ -277,16 +277,16 @@
             Le jumeau C# n'a pas de banc comparatif CBJ / coupe-cycle (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: bench12_cutcycle_total
-      description: "Total des verifications coupe-cycle sur les 12 instances du banc (cellule 59)"
+      description: "Total des verifications coupe-cycle sur les 12 instances du banc (cellule 56)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 59
+          cell: 56
           pattern: ", coupe-cycle (\\d+ \\d+)"
           transform: digits
         rust:
-          cell: 59
+          cell: 56
           pattern: ", coupe-cycle (\\d+ \\d+)"
           transform: digits
         csharp:
@@ -294,16 +294,16 @@
             Le jumeau C# n'a pas de banc comparatif CBJ / coupe-cycle (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: treedecomp_width_m160
-      description: "Largeur de la decomposition arborescente a m = 160 (cellule 62)"
+      description: "Largeur de la decomposition arborescente a m = 160 (cellule 59)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 62
+          cell: 59
           pattern: "\\n\\s*160\\s+320\\s+80\\s+(\\d+)\\s+\\d+"
           transform: int
         rust:
-          cell: 62
+          cell: 59
           pattern: "\\n\\s*160\\s+320\\s+80\\s+(\\d+)\\s+\\d+"
           transform: int
         csharp:
@@ -311,16 +311,16 @@
             Le jumeau C# n'a pas de section decomposition arborescente (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: treedecomp_bags_m160
-      description: "Nombre de sacs de la decomposition arborescente a m = 160 (cellule 62)"
+      description: "Nombre de sacs de la decomposition arborescente a m = 160 (cellule 59)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 62
+          cell: 59
           pattern: "\\n\\s*160\\s+320\\s+80\\s+\\d+\\s+(\\d+)"
           transform: int
         rust:
-          cell: 62
+          cell: 59
           pattern: "\\n\\s*160\\s+320\\s+80\\s+\\d+\\s+(\\d+)"
           transform: int
         csharp:
@@ -328,16 +328,16 @@
             Le jumeau C# n'a pas de section decomposition arborescente (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: map_treedecomp_width
-      description: "Largeur arborescente de la carte des regions (cellule 62)"
+      description: "Largeur arborescente de la carte des regions (cellule 59)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 62
+          cell: 59
           pattern: "Carte des regions : coupe-cycle \\d+, largeur arborescente (\\d+)"
           transform: int
         rust:
-          cell: 62
+          cell: 59
           pattern: "Carte des regions : coupe-cycle \\d+, largeur arborescente (\\d+)"
           transform: int
         csharp:
@@ -345,16 +345,16 @@
             Le jumeau C# n'a pas de section decomposition arborescente (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: decomp_median_m160
-      description: "Mediane du cout de decomposition a m = 160 (cellule 64)"
+      description: "Mediane du cout de decomposition a m = 160 (cellule 61)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 64
+          cell: 61
           pattern: "160\\s+\\d+ / +1000000 \\(budget\\)\\s+\\d+ / +1000000 \\(budget\\)\\s+(\\d+) /"
           transform: int
         rust:
-          cell: 64
+          cell: 61
           pattern: "160\\s+\\d+ / +1000000 \\(budget\\)\\s+\\d+ / +1000000 \\(budget\\)\\s+(\\d+) /"
           transform: int
         csharp:
@@ -362,16 +362,16 @@
             Le jumeau C# n'a pas de section decomposition / banc a graines
             (31 cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: cours_preference_score
-      description: "Score de preference du planning de cours (cellule 70)"
+      description: "Score de preference du planning de cours (cellule 67)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 70
+          cell: 67
           pattern: "Preference: (\\d+) \\(max possible"
           transform: int
         rust:
-          cell: 70
+          cell: 67
           pattern: "Preference: (\\d+) \\(max possible"
           transform: int
         csharp:
@@ -379,16 +379,16 @@
             Le jumeau C# n'a pas de cellule de planification de cours (31
             cellules, 12 de code) : la grandeur n'existe pas cote C#.
     - id: cpp_cumulative_makespan
-      description: "Makespan 9 du Cumulative 4/2 convergent avec le jumeau C# (cellules 85 et 8)"
+      description: "Makespan 9 du Cumulative 4/2 convergent avec le jumeau C# (cellules 81 et 8)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 85
+          cell: 81
           pattern: "makespan = (\\d+)"
           transform: int
         rust:
-          cell: 85
+          cell: 81
           pattern: "makespan = (\\d+)"
           transform: int
         csharp:
@@ -396,16 +396,16 @@
           pattern: "makespan = (\\d+)"
           transform: int
     - id: cpp_tsp_cost
-      description: "Cout 18 du TSP 5 villes convergent avec le jumeau C# (cellules 87 et 10)"
+      description: "Cout 18 du TSP 5 villes convergent avec le jumeau C# (cellules 83 et 10)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 87
+          cell: 83
           pattern: "cout = (\\d+)"
           transform: int
         rust:
-          cell: 87
+          cell: 83
           pattern: "cout = (\\d+)"
           transform: int
         csharp:

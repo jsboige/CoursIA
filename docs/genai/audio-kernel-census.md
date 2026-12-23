@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 # Census du kernel d'exécution de la série GenAI/Audio
 
@@ -44,7 +44,7 @@ Les chemins de l'issue dataient d'avant le renommage de la série (PR #30531, 17
 
 | Tranche | Carnet d'origine | Carnet aujourd'hui | Version aujourd'hui |
 | --- | --- | --- | --- |
-| 1 | `01-Foundation/01-2-OpenAI-Whisper-STT.ipynb` | `01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` | 3.13.16 |
+| 1 | `01-Foundation/01-2-OpenAI-Whisper-STT.ipynb` | `01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb` | 3.13.16 |
 | 2 | `02-Advanced/02-4-Demucs-Source-Separation.ipynb` | `02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb` | 3.13.15 |
 | 3 | `02-Advanced/02-3-MusicGen-Generation.ipynb` | `02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb` | 3.13.15 |
 | 4 | `02-Advanced/02-7-YuE2-Song-Generation.ipynb` | `02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb` | 3.13.16 |

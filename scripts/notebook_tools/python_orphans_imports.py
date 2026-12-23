@@ -158,7 +158,15 @@ def _imports_de_sources(sources: list[str], *, cellule_python: bool = True) -> l
             continue
         imports.extend(_imports_table_dynamique(arbre))
         for noeud in ast.walk(arbre):
-            if isinstance(noeud, ast.Import):
+            if (isinstance(noeud, ast.Call)
+                    and isinstance(noeud.func, ast.Name)
+                    and noeud.func.id == "__import__" and 1 <= len(noeud.args) <= 4
+                    and all(mot.arg not in (None, "level") for mot in noeud.keywords)
+                    and isinstance(noeud.args[0], ast.Constant)
+                    and isinstance(noeud.args[0].value, str)
+                    and all(part.isidentifier() for part in noeud.args[0].value.split("."))):
+                imports.append(_Import(0, noeud.args[0].value, []))
+            elif isinstance(noeud, ast.Import):
                 for alias in noeud.names:
                     imports.append(_Import(0, alias.name, []))
             elif isinstance(noeud, ast.ImportFrom):
