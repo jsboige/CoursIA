@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 31bbcfa8f84b8df63e259c71e91d97b163f2b3dd
+csharp_sha: 380eb6353d5cbd3cfa3849d8d3799474cfe00624
+content_python_sha: 916c0b34b5e31136e575eabf525df41fe6f9e2ed83279ec9e85186b4992bf05f
+content_csharp_sha: 7f9ef3bdf61b68f0da3ce826174523edc6c14634f7b89337620b818bffbbb73d
+rust_sha: a4183d3f9fec89ebc59a99a41769ea4792722784
+content_rust_sha: e4495a3a5fb4280de8444c2bb525bac8e1c2969b39edd19b72e2dc1ececa8241
+reason: 'Lecture des sources et sorties textuelles Python, C# et Rust : deplacement
+  et fusion des references ; cellules de code et sorties conservees par rapport a
+  origin/main. Les variantes de gains et d''engagement C# restent distinctes ; Stag
+  Hunt et Burn Money partagent les comparaisons conditionnelles. Images non inspectees
+  visuellement, sorties identiques a la base.'
+audit_kind: manual
