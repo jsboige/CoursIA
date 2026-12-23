@@ -15,6 +15,8 @@ Cette série pédagogique vous guidera à travers la transition entre le prompt 
 
 **Fil rouge** : le NotebookMaker, un système à 3 agents (Admin, Coder, Reviewer) qui génère automatiquement des notebooks pédagogiques. Ce démonstrateur incarne l'essence même de Semantic Kernel : orchestrer des agents spécialisés pour résoudre des problèmes complexes.
 
+> **Et Microsoft Agent Framework ?** C'est le successeur de Semantic Kernel, qui reste maintenu jusqu'à début avril 2027. Les carnets portés sur ce moteur vivent dans un dossier distinct, [AgentFramework](../AgentFramework/README.md), sous le même numéro qu'ici : les deux versions se lisent côte à côte. Rien n'est remplacé dans la présente série.
+
 ## Comment lire ce README
 
 Le parcours principal suit les numéros nus ; les lettres approfondissent un palier et restent facultatives. Cette série applique le principe des [parcours à plusieurs vitesses](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) présenté dans le README racine.
@@ -77,7 +79,7 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 | [SemanticKernel-12-AutoInteractive-CSharp](SemanticKernel-12-AutoInteractive-CSharp.ipynb) | C# (.NET) | **Conception de notebook assistée** : SK + OpenAI function calling pour générer et exécuter d'autres notebooks .NET interactifs | 3 |
 | [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
 | [SemanticKernel-14-Fort-Boyard-CSharp](SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
-| [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (TerminationStrategy personnalisee) | 3 |
+| [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (`TerminationStrategy` personnalisée) ; [version Agent Framework](../AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb) | 3 |
 | [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
 | [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
 | [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |

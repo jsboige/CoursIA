@@ -1,10 +1,10 @@
 # AgentFramework - Microsoft Agent Framework
 
-[← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Génération de texte](../Texte/README.md)
+[← Documentation GenAI](../README.md) | [Série Semantic Kernel](../SemanticKernel/README.md) | [→ Génération de texte](../Texte/README.md)
 
 Ce dossier accueille les carnets migrés de **Semantic Kernel** vers **Microsoft Agent Framework**, le successeur du moteur : Semantic Kernel reste un moteur supporté à part entière (maintenance garantie jusqu'à début avril 2027), mais l'orchestration agentique se fait désormais sur `Agent` / `GroupChatBuilder`. La migration est pilotée par [#34061](https://github.com/jsboige/CoursIA/issues/34061).
 
-> **Pourquoi un dossier distinct.** Un carnet migré n'est plus un carnet Semantic Kernel : il s'exécute sur un autre SDK, avec un autre environnement et une autre API. Le demandeur de la distinction l'a formulé le 23/12 — *« ne pas migrer les carnets à l'intérieur du dossier Semantic Kernel, créer un dossier Agent-Framework distinct, rétablir les anciens carnets »* ([#34061](https://github.com/jsboige/CoursIA/issues/34061)). Les deux dossiers se lisent donc côte à côte, et un carnet Semantic Kernel reste **lu et exécutable** dans son dossier d'origine.
+> **Pourquoi un dossier distinct.** Un carnet migré n'est plus un carnet Semantic Kernel : il s'exécute sur un autre SDK, avec un autre environnement et une autre API, et ce qui a été établi pour l'un ne vaut pas d'office pour l'autre. Les deux moteurs gardent chacun leur intérêt. Les deux dossiers se lisent donc côte à côte, et chaque carnet Semantic Kernel reste **lu et exécutable** dans son dossier d'origine.
 
 ## Règle de correspondance
 
@@ -23,29 +23,29 @@ Certains carnets de la série Semantic Kernel n'ont **pas d'équivalent Agent Fr
 | Carnet Semantic Kernel | Pourquoi pas d'équivalent (mécanisme) |
 |---|---|
 | [SemanticKernel-10-NotebookMaker-Python](../SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb) | le démonstrateur NotebookMaker est écrit sur le `Kernel` et les agents SK ; le migrer serait réécrire le démonstrateur, pas porter un carnet |
-| [SemanticKernel-10a-NotebookMaker-Batch-Python](../SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) | idem — execution par lot du même demonstrateur |
-| [SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python](../SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | idem — execution parametrée du même demonstrateur |
-| [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](../SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | l'objet est le sous-module `semantic-fleet`, écrit sur SK .NET ; il porte l'orchestration multi-modeles du hub |
+| [SemanticKernel-10a-NotebookMaker-Batch-Python](../SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) | idem — exécution par lot du même démonstrateur |
+| [SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python](../SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | idem — exécution paramétrée du même démonstrateur |
+| [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](../SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | l'objet est le sous-module `semantic-fleet`, écrit sur SK .NET ; il porte l'orchestration multi-modèles du hub |
 | [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](../SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | idem — routage multi-connecteurs du sous-module `semantic-fleet` |
-| [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](../SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | idem — routage multi-modeles via la passerelle `claudish` du sous-module |
+| [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](../SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | idem — routage multi-modèles via la passerelle `claudish` du sous-module |
 
-Pour les autres carnets de la serie (09, 11, 12, 06, 07, 04, 05, 02, 03, 01, 08), l'equivalence **n'est pas encore tranchee** : la table de correspondance ne porte que les migrations livrees et verifiees.
+Pour les autres carnets de la série (01 à 09, 11, 12, 13 et le 14 en C#), l'équivalence **n'est pas encore tranchée** : la table de correspondance ne porte que les migrations livrées et vérifiées.
 
 ## Environnement
 
-Les carnets Agent Framework s'executent dans l'environnement conda dedie `coursia-maf` :
+Les carnets Agent Framework s'exécutent dans l'environnement conda dédié `coursia-maf` :
 
-| Paquet | Version | Role |
+| Paquet | Version | Rôle |
 |---|---|---|
 | `agent-framework-core` | 1.26.0 | SDK d'orchestration (agents, groupes de discussion, terminaison) |
 | `agent-framework-openai` | 1.18.2 | Connecteur OpenAI-compatible (service vLLM du cluster) |
 | `mcp` | >= 2.2.0 | SDK MCP (connexion aux serveurs d'outils) |
 
-**Pourquoi un environnement dedie et pas un environnement commun.** Semantic Kernel exige `mcp<2`, Agent Framework exige `mcp>=2.2` : les deux SDK ne tiennent pas dans le meme environnement conda sans que l'un des deux carnets s'execute avec un SDK MCP incompatible. D'ou l'environnement separe, et non un downgrade d'un des deux SDK.
+**Pourquoi un environnement dédié et pas un environnement commun.** Semantic Kernel exige `mcp<2`, Agent Framework exige `mcp>=2.2` : les deux SDK ne tiennent pas dans le même environnement conda sans que l'un des deux carnets s'exécute avec un SDK MCP incompatible. D'où l'environnement séparé, plutôt qu'une version ancienne de l'un des deux SDK.
 
 ```bash
 conda activate coursia-maf
 python -c "import agent_framework; print(agent_framework.__version__)"
 ```
 
-La cible de chat est le service **vLLM** du cluster, lu dans l'environnement depuis `COURSIA_VLLM_URL` (ou `VLLM_URL`) et expose en API OpenAI-compatible ; les carnets [SemanticKernel-08-MCP-Python](../SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) et [SemanticKernel-08a-MCP-Remote-HTTP-Python](../SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) documentent le branchement MCP cote serveur.
+La cible de chat est le service **vLLM** du cluster, lu dans l'environnement depuis `COURSIA_VLLM_URL` (ou `VLLM_URL`) et exposé en API compatible OpenAI ; les carnets [SemanticKernel-08-MCP-Python](../SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) et [SemanticKernel-08a-MCP-Remote-HTTP-Python](../SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) documentent le branchement MCP côté serveur.
