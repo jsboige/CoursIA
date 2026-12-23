@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA-2
+python_sha: 9992ff0a646fe54207977b10d6e8556a73562c57
+csharp_sha: ac6ac5cc96a846ab221c87763ac9bf344bfbeba2
+content_python_sha: 648e5dcdb3f8634f0a1978a71caf4bba460ebba76f0428230ffa5e81fe4d04f2
+content_csharp_sha: 0062b38eddf325ae11dc5c524c7354f0755f90a029d66110c8d4f8da0337013d
+reason: 'Manual visual review after fresh execution: the Python chart is legible and
+  unclipped; the registered C# twin presents benchmark results without a corresponding
+  chart.'
+audit_kind: manual
