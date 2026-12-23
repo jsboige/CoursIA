@@ -2,21 +2,27 @@
 #
 # PURPOSE
 # -------
-# Verbatim upstream files vendored in this directory:
+# Upstream files vendored in this directory (re-vendored together, #16457
+# lot 5 -- the pin of each is in its header and in NOTICE-EPITA):
 #
-#   - `_fallacy_workflow_plugin.py`  (commit ecfd9b9c)
-#   - `_exploration_plugin.py`        (commit ecfd9b9c)
-#   - `_taxonomy_navigator.py`        (commit ecfd9b9c)
-#   - `_taxonomy_local_overrides.py`  (commit ecfd9b9c)
-#   - `_taxonomy_tree.py`             (commit ecfd9b9c)
-#   - `_plaintext_destination.py`     (commit ecfd9b9c)
-#   - `_identification_models.py`     (commit ecfd9b9c)
+#   - `_fallacy_workflow_plugin.py`  (one declared adaptation, #20135)
+#   - `_exploration_plugin.py`
+#   - `_identification_models.py`
+#   - `_taxonomy_navigator.py`
+#   - `_taxonomy_local_overrides.py`
+#   - `_taxonomy_name_lookup.py`
+#   - `_taxonomy_tree.py`
+#   - `_plaintext_destination.py`
+#   - `_reading_window.py`
+#   - `_quote_fidelity.py`
+#   - `_cap_spelling.py`             (declared extract of invoke_callables)
+#   - `_fallacy_attribution.py`      (its own pin, import adapted)
 #
-# All seven contain literal imports of the form
-# `from argumentation_analysis.<sub>.<name> import ...`. Their bodies
-# are byte-identical to the upstream source at commit ecfd9b9c -- the
-# "Verbatim integrity: byte-for-byte identical" header on each file
-# is the contract documented in NOTICE-EPITA.
+# They contain literal imports of the form
+# `from argumentation_analysis.<sub>.<name> import ...`. Except for the
+# deviations named above, their bodies are identical to the upstream source
+# at the cited commit -- the "Verbatim integrity" header on each file is the
+# contract documented in NOTICE-EPITA.
 #
 # This module re-exposes each vendored CoursIA file as a virtual
 # `argumentation_analysis.<sub>.<name>` sys.modules entry, so the
@@ -50,21 +56,21 @@ _PROXY_INSTALLED: bool = False
 
 
 # Mapping : upstream_dotted_name -> local_vendored_module_name
-# Each local module is the byte-for-byte verbatim file we vendored
-# at commit ecfd9b9c (tronc EPITA fige). The mapping is deterministic
-# (one-line per file) and the SHA of each is recorded in NOTICE-EPITA.
+# The mapping is deterministic (one line per file); the upstream commit of
+# each file is recorded in its header and in NOTICE-EPITA.
 #
 # LOAD ORDER matters: leaf modules first (no internal deps), then
 # mid-level, then leaves-of-leaves-on-leaves that import them.
-# - `taxonomy_local_overrides`, `taxonomy_tree`, `plaintext_destination`,
-#   `identification_models` are pure utility modules (no internal
-#   `argumentation_analysis` imports in their bodies beyond the
-#   `from semantic_kernel...` lines they may share).
+# - `taxonomy_local_overrides`, `taxonomy_tree`, `taxonomy_name_lookup`,
+#   `plaintext_destination`, `quote_fidelity`, `invoke_callables` (extract)
+#   and `fallacy_attribution` import no other module of this map at load.
+# - `reading_window` reads `quote_fidelity` lazily, when it locates a quote.
+# - `identification_models` imports from `fallacy_attribution`.
 # - `taxonomy_navigator` imports from `taxonomy_local_overrides` and
-#   `taxonomy_tree` (verified at vendor time, body imports at L5-9).
-# - `exploration_plugin` imports from `taxonomy_navigator`.
-# - `fallacy_workflow_plugin` imports from all of the above plus
-#   `plaintext_destination` and `identification_models`.
+#   `taxonomy_tree`.
+# - `exploration_plugin` imports from `taxonomy_navigator`,
+#   `fallacy_attribution` and `identification_models`.
+# - `fallacy_workflow_plugin` imports from all of the above.
 # Hence: leaves first, then mid, then top.
 VENDOR_MAP: list[tuple[str, str]] = [
     # Leaves (no internal argumentation_analysis deps beyond stdlib/SK)
@@ -72,11 +78,23 @@ VENDOR_MAP: list[tuple[str, str]] = [
      "argumentation_lib._taxonomy_local_overrides"),
     ("argumentation_analysis.utils.taxonomy_tree",
      "argumentation_lib._taxonomy_tree"),
+    ("argumentation_analysis.utils.taxonomy_name_lookup",
+     "argumentation_lib._taxonomy_name_lookup"),
     ("argumentation_analysis.core.plaintext_destination",
      "argumentation_lib._plaintext_destination"),
+    ("argumentation_analysis.core.fallacy_attribution",
+     "argumentation_lib._fallacy_attribution"),
+    ("argumentation_analysis.reporting.restitution.quote_fidelity",
+     "argumentation_lib._quote_fidelity"),
+    ("argumentation_analysis.core.reading_window",
+     "argumentation_lib._reading_window"),
+    # The extract stands under the full module's name: a helper it does not
+    # carry raises an ImportError naming it, never a stand-in.
+    ("argumentation_analysis.orchestration.invoke_callables",
+     "argumentation_lib._cap_spelling"),
+    # Mid (depends on leaves)
     ("argumentation_analysis.plugins.identification_models",
      "argumentation_lib._identification_models"),
-    # Mid (depends on leaves)
     ("argumentation_analysis.agents.utils.taxonomy_navigator",
      "argumentation_lib._taxonomy_navigator"),
     ("argumentation_analysis.plugins.exploration_plugin",
@@ -92,7 +110,10 @@ def install_epita_vendor_shim() -> bool:
 
     Idempotent: returns False (no-op) if already installed in this
     process. Best-effort: if a single mapping fails to import, the
-    other six still install; the failure is logged but not raised.
+    others still install; the failure is logged but not raised, and the
+    installation stays open: a later call retries the skipped entries (same
+    rule as `install_informal_runtime_shim` -- a session that first imports
+    this module without `semantic_kernel` must be able to complete it).
 
     Returns:
         True if installation took place, False if already installed.
@@ -117,6 +138,9 @@ def install_epita_vendor_shim() -> bool:
     #   argumentation_analysis.agents.utils
     #   argumentation_analysis.utils
     #   argumentation_analysis.core
+    #   argumentation_analysis.orchestration
+    #   argumentation_analysis.reporting
+    #   argumentation_analysis.reporting.restitution
     for parent in {
         "argumentation_analysis",
         "argumentation_analysis.plugins",
@@ -124,23 +148,28 @@ def install_epita_vendor_shim() -> bool:
         "argumentation_analysis.agents.utils",
         "argumentation_analysis.utils",
         "argumentation_analysis.core",
+        "argumentation_analysis.orchestration",
+        "argumentation_analysis.reporting",
+        "argumentation_analysis.reporting.restitution",
     }:
         _ensure_package(parent)
 
+    skipped = False
     for upstream_name, local_name in VENDOR_MAP:
         try:
             local_mod = importlib.import_module(local_name)
         except Exception as exc:  # noqa: BLE001
             # Best-effort: a missing optional dep (semantic_kernel, etc.)
-            # may keep one of the seven from importing. Skip silently;
+            # may keep one of them from importing. Skip silently;
             # the verbatim import will then re-raise the G.9 fingerprint.
             sys.stderr.write(
                 f"[epita_vendor_shim] skip {upstream_name}: {exc!r}\n"
             )
+            skipped = True
             continue
         sys.modules[upstream_name] = local_mod
 
-    _PROXY_INSTALLED = True
+    _PROXY_INSTALLED = not skipped
     return True
 
 

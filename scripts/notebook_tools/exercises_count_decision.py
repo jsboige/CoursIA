@@ -108,7 +108,8 @@ KIND_MINIMUM: dict[str, int | None] = {
 
 #: Execution / research artifacts, matched on the notebook stem.
 #: Covers `research.ipynb`, `Research.ipynb`, `quantbook.ipynb`, `output_v2.ipynb`,
-#: `research_robustness.ipynb`, `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb`,
+#: `QCProjet-01-Research-Robustness-Python.ipynb`,
+#: `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb`,
 #: `sector_momentum_research_v2.ipynb`, `CrossSubmissionCaptureRepro.ipynb`.
 ARTIFACT_STEM_RE = re.compile(
     r"^(?:research|quantbook|output)(?:[_-]v?\d+)?$"
@@ -124,6 +125,21 @@ ARTIFACT_STEM_RE = re.compile(
     # `^notebook-generated$` stopped matching (measured: the stem fell back
     # to the standard kind).
     r"|(?:^|[_-])notebook[-_]generated(?:$|[_-])"
+    # (#31814 canon companions QCPartner/QCProjet, serie 4/4) The canon renames
+    # the research artifacts: `research_robustness.ipynb` ->
+    # `QCProjet-01-Research-Robustness-Python.ipynb`, `research_archive.ipynb`
+    # -> `QCPartner-01-Research-Archive-Python.ipynb`,
+    # `quantbook_composite_research.ipynb` ->
+    # `QCProjet-01-Quantbook-Composite-Research-Python.ipynb`. The canonical
+    # stem no longer carries the `research`/`quantbook` TOKEN the patterns
+    # above anchor on ("Research" is now mid-stem), so those artifacts would
+    # silently re-enter the pedagogical corpus and inflate the denominator --
+    # measured before this pattern: 8 notebooks flipped from out-of-corpus to
+    # standard. The canon family is matched explicitly, and ONLY for the
+    # artifacts that were out-of-corpus before the rename; `deep_research_
+    # optimization` and `qc_top4_oos_extension` were already IN and stay IN
+    # (behaviour preserved, not corrected).
+    r"|^qc(?:partner|projet)-\d+-(?:research-archive|research-robustness|quantbook-composite-research)-python(?:_en)?$"
     r"|repro$",
     re.IGNORECASE,
 )

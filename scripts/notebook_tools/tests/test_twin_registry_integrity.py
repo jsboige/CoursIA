@@ -25,7 +25,8 @@ from __future__ import annotations
 import json
 import re
 import sys
-from pathlib import Path
+import tempfile
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -37,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_twin_parity import (
     load_registry, _slug, _latest_audit, _content_sha, verify_recorded_sha,
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
-    _audit_filename, _AUDIT_LANE_SLUG_MAX,
+    _audit_filename, _AUDIT_LANE_SLUG_MAX, REBASELINE_TEMPLATE,
 )  # noqa: E402
 
 REGISTRY_DIR = Path(__file__).resolve().parents[1] / "twin_pairs.d"
@@ -715,6 +716,116 @@ def _content_matches_head(repo_root, latest: dict, sha_key: str, rel: str) -> bo
         return False
 
 
+# --- Attestation depassee par une fusion concurrente (#33360) -----------------
+#
+# Une PR atteste le blob de SA branche, exact. Une autre PR modifie le meme
+# carnet et passe avant elle. Le squash fusionne les deux changements : il pose
+# sur `main` un troisieme blob, et celui que l'attestation cite n'entre dans
+# aucun historique. Le sha n'est pas fabrique, mais il en a la forme, et le
+# contenu a bouge : `_content_matches_head` ne le reconcilie pas non plus.
+# Mesure du 21/12 : #32713 puis #33287 fusionnees a cinq minutes d'intervalle
+# ont rougi ce test sur `main` et sur toutes les PR pendant trois heures vingt.
+
+#: Racine du registre dans l'arbre git (toujours en `/`).
+_REGISTRE_GIT = "scripts/notebook_tools/twin_pairs.d"
+_NOM_D_AUDIT = re.compile(r"^\d{4}-\d{4}-\d{2}-\d{2}-.*\.yaml$")
+#: Blobs anterieurs essayes comme ancetre commun. Mesure sur les 26
+#: attestations depassees du 25/10 au 21/12 : 24 fois le premier, 2 fois le deuxieme.
+_ANCETRES_ESSAYES = 10
+
+
+def _git_octets(repo_root: Path, *args: str, entree: bytes | None = None) -> bytes | None:
+    """Sortie brute d'une lecture git ; ``None`` si git n'a pas repondu."""
+    import subprocess
+
+    proc = subprocess.run(
+        ["git", "-c", "core.quotePath=false", *args],
+        cwd=repo_root, input=entree, capture_output=True,
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _blob_avant_fusion(repo_root: Path, squash: str, rel: str, sha: str) -> bool:
+    """Vrai si ``sha`` est le blob que la branche portait avant ``squash``.
+
+    La branche a disparu, mais son carnet se recalcule : c'est celui que le
+    squash a pose, moins ce que `main` avait gagne entre l'ancetre commun et le
+    commit parent. La fusion a trois voies ``(pose, parent, ancetre)`` rend ces
+    octets, et l'empreinte git du resultat est comparee au sha atteste. L'egalite
+    est une preuve : un sha invente, emprunte, ou celui d'un commit
+    intermediaire de la branche n'est l'empreinte d'aucun de ces calculs.
+    """
+    pose = _git_octets(repo_root, "cat-file", "blob", f"{squash}:{rel}")
+    parent = _git_octets(repo_root, "cat-file", "blob", f"{squash}^:{rel}")
+    passe = _git_octets(repo_root, "log", "--format=", "--raw", "--no-renames",
+                        "--abbrev=40", f"{squash}^", "--", rel)
+    if pose is None or parent is None or passe is None or pose == parent:
+        return False
+    # Le premier blob est celui du parent : l'ancetre cherche est plus ancien.
+    anciens = list(dict.fromkeys(
+        ligne.split()[3] for ligne in passe.decode("utf-8", "replace").splitlines()
+        if ligne.startswith(":")
+    ))[1:1 + _ANCETRES_ESSAYES]
+    for ancien in anciens:
+        ancetre = _git_octets(repo_root, "cat-file", "blob", ancien)
+        if ancetre is None:
+            continue
+        with tempfile.TemporaryDirectory(prefix="attestation-") as dossier:
+            trois_voies = []
+            for nom, octets in (("pose", pose), ("parent", parent), ("ancetre", ancetre)):
+                fichier = Path(dossier) / nom
+                fichier.write_bytes(octets)
+                trois_voies.append(str(fichier))
+            branche = _git_octets(repo_root, "merge-file", "-p", *trois_voies)
+        if branche is None:  # conflit : rien de recalcule, rien de prouve
+            continue
+        empreinte = _git_octets(repo_root, "hash-object", "--stdin", entree=branche)
+        if empreinte is not None and empreinte.decode().strip() == sha:
+            return True
+    return False
+
+
+def _squash_qui_a_depasse(
+    repo_root: Path, nom: str, latest: dict, sha_key: str, rel: str
+) -> str | None:
+    """Commit de la BASE dont la fusion a depasse l'attestation, ou ``None``.
+
+    Quatre conditions, toutes constatees ; une lecture impossible rend ``None``
+    et le sha reste compte comme fabrique :
+
+    - l'attestation porte son empreinte de contenu : la forme legacy n'est
+      jamais reconciliee, ici comme dans ``_content_matches_head`` ;
+    - l'attestation est deja dans la base. Celle qu'une PR apporte elle-meme
+      reste rouge dans cette PR, ou sa lane peut encore re-attester ;
+    - le commit qui l'a introduite dans la base cite bien ``sha`` ;
+    - ``sha`` est, au bit pres, le carnet de la branche avant ce commit
+      (``_blob_avant_fusion``).
+    """
+    sha, contenu = latest[sha_key], latest.get("content_" + sha_key)
+    if not isinstance(contenu, str) or len(contenu) != 64:
+        return None
+    base = _resolve_base_commit(repo_root)
+    arbre = _git_octets(repo_root, "ls-tree", "-r", "--name-only", "HEAD",
+                        "--", _REGISTRE_GIT)
+    if base is None or arbre is None:
+        return None
+    slug = _slug(nom)
+    chemins = [PurePosixPath(c) for c in arbre.decode("utf-8", "replace").splitlines()]
+    audits = [c.name for c in chemins
+              if c.parent.name == slug and _NOM_D_AUDIT.match(c.name)]
+    if not audits:
+        return None
+    # `**` : le dossier de la paire est retrouve quelle que soit sa profondeur.
+    dernier = f":(glob){_REGISTRE_GIT}/**/{slug}/{max(audits)}"
+    introductions = _git_octets(repo_root, "log", "--diff-filter=A", "--format=%H",
+                                base, "--", dernier)
+    for commit in (introductions or b"").decode().split():
+        cite = _git_octets(repo_root, "grep", "-l", "-F", sha, commit, "--", dernier)
+        if cite and _blob_avant_fusion(repo_root, commit, rel, sha):
+            return commit
+    return None
+
+
 def test_audit_shas_exist_in_file_history():
     """Ferme la faille #9399 (4e manifestation) : le sha du DERNIER audit d'une
     paire doit etre un blob que le carnet a REELLEMENT eu dans son historique git
@@ -742,6 +853,12 @@ def test_audit_shas_exist_in_file_history():
     les sha qui ne correspondent JAMAIS au carnet (fabrication), qui ne
     rougiraient nulle part autrement. La reserve de drifts legittimes
     (Sudoku-08/14-BDD/9, ai-01) reste donc verte ici.
+
+    Une attestation exacte pour sa branche, puis depassee par une autre fusion
+    du meme carnet (``_squash_qui_a_depasse``), est un drift de cette famille :
+    la paire est a re-attester, et ``twin-parity-cron`` la nomme en rouge. Ici
+    elle rend un avertissement -- a condition d'etre deja sur la base et d'etre
+    recalculee au bit pres. Dans la PR qui l'apporte, elle reste un echec.
     """
     import subprocess
 
@@ -757,7 +874,7 @@ def test_audit_shas_exist_in_file_history():
 
     path_blobs, blob_paths = _build_blob_history(repo_root)
     declared = _declared_paths()
-    fabricated, crossfile, renamed, orphaned = [], [], [], []
+    fabricated, crossfile, renamed, orphaned, depassees = [], [], [], [], []
     for entry in _entries():
         latest = _latest_audit(entry)
         if not isinstance(latest, dict):
@@ -787,6 +904,12 @@ def test_audit_shas_exist_in_file_history():
                 # AUCUN content_sha concordant -> rougit toujours.
                 if _content_matches_head(repo_root, latest, sha_key, relf):
                     orphaned.append(label)
+                    continue
+                nom = str(entry.get("name", "?"))
+                squash = _squash_qui_a_depasse(repo_root, nom, latest, sha_key, relf)
+                if squash:
+                    depassees.append(f"{nom}.{sha_key} = {sha[:12]} (depasse par "
+                                     f"{squash[:12]}) : " + REBASELINE_TEMPLATE % nom)
                 else:
                     fabricated.append(label)
             elif verdict == "crossfile":
@@ -816,6 +939,12 @@ def test_audit_shas_exist_in_file_history():
         warnings.warn(
             "blob(s) orphelins par squash mais contenu atteste identique a HEAD "
             "(un --update re-baseline le git blob SHA) : " + "; ".join(orphaned)
+        )
+    if depassees:
+        import warnings
+        warnings.warn(
+            "attestation(s) depassee(s) par une fusion concurrente, parite a "
+            "relire puis re-attester : " + "; ".join(depassees)
         )
 
 
@@ -965,6 +1094,149 @@ def test_apres_un_squash_sans_empreinte_l_attestation_reste_fabriquee(
         sys.modules[__name__], "_entries", lambda: load_registry(registre)
     )
     with pytest.raises(AssertionError, match="jamais apparu.*csharp_sha"):
+        test_audit_shas_exist_in_file_history()
+
+
+# --- #33360 : une fusion concurrente depasse l'attestation, `main` reste vert ----
+#
+# Meme principe que ci-dessus : un depot synthetique, le VRAI test. Un cas doit
+# prevenir ; cinq cas voisins, qui ont la meme forme (un sha que l'historique de
+# la base ne contient pas), doivent rester rouges.
+
+def _depot_fusion_concurrente(tmp_path: Path, atteste: str = "branche",
+                              etat: str = "fusionnee", autres: int = 1,
+                              reecrit: str | None = None) -> tuple[Path, Path]:
+    """Depot ou deux PR modifient le jumeau Python, la seconde l'attestant.
+
+    ``atteste`` choisit le sha cite : le blob de la tete de la branche, celui de
+    son commit ``intermediaire``, ou un sha ``fabrique``. ``etat`` dit ou en est
+    la PR : ``fusionnee`` dans `main` ; ``ouverte``, HEAD etant son commit de
+    fusion comme ``refs/pull/N/merge`` en CI ; ``essai``, HEAD etant son squash
+    joue d'avance sur `main`, qui ne le porte pas encore. ``autres`` compte les PR
+    passees entre-temps sur le meme carnet : l'ancetre commun recule d'autant.
+    ``reecrit`` nomme le sha qu'un commit pose apres coup dans l'attestation.
+    Rend (racine du depot, repertoire du registre).
+    """
+    import subprocess
+
+    repo = tmp_path / "fusion-concurrente"
+    repo.mkdir()
+
+    def _git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(repo), *args], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", check=True,
+        ).stdout.strip()
+
+    def _commit(message: str, fichiers: dict[str, str]) -> None:
+        for path, texte in fichiers.items():
+            cible = repo / path
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            cible.write_bytes(texte.encode("utf-8"))
+        _git("add", "-A")
+        _git("commit", "-q", "-m", message)
+
+    cellules = ["# Titre", "Lien", "Corps", "Interpretation", "Conclusion"]
+    _git("init", "-q", "-b", "main")
+    for cle, valeur in (("user.name", "Test"), ("user.email", "test@example.invalid"),
+                        ("core.autocrlf", "false")):
+        _git("config", cle, valeur)
+    _commit("base", {
+        _SQ_PY: _carnet_json(cellules),
+        _SQ_CS: _carnet_json(["# Titre", "Cellule csharp"]),
+        f"{_SQ_REGISTRY}/_schema.yaml": "# schema du registre\n",
+        f"{_SQ_REGISTRY}/pair-x.yaml":
+            "name: \"Pair X\"\nfamily: Test\n"
+            f"python: {_SQ_PY}\ncsharp: {_SQ_CS}\nparity_level: native-both\n",
+    })
+
+    # La branche touche la fin du carnet en deux commits, puis atteste.
+    _git("checkout", "-q", "-b", "branche")
+    _commit("premier jet", {_SQ_PY: _carnet_json(cellules[:4] + ["Premier jet"])})
+    shas = {"fabrique": "a1" * 20,
+            "intermediaire": _git("rev-parse", f"HEAD:{_SQ_PY}")}
+    _commit("version finale", {_SQ_PY: _carnet_json(cellules[:4] + ["Version finale"])})
+    shas["branche"] = _git("rev-parse", f"HEAD:{_SQ_PY}")
+    audit = f"{_SQ_REGISTRY}/pair-x/0001-2026-12-21-lane.yaml"
+    attestation = (
+        "date: '2026-12-21'\nby: lane\n"
+        f"python_sha: {shas[atteste]}\n"
+        f"csharp_sha: {_git('rev-parse', 'HEAD:' + _SQ_CS)}\n"
+        f"content_python_sha: {_content_sha(repo, _SQ_PY, 'HEAD')}\n"
+        f"content_csharp_sha: {_content_sha(repo, _SQ_CS, 'HEAD')}\n"
+    )
+    _commit("attestation", {audit: attestation})
+
+    # Entre-temps `main` a recu l'autre PR, qui touche le debut du meme carnet.
+    _git("checkout", "-q", "main")
+    for n in range(autres):
+        _commit(f"autre PR {n}", {
+            _SQ_PY: _carnet_json(["# Titre", f"Lien Rust {n}"] + cellules[2:])})
+    if etat != "fusionnee":
+        _git("checkout", "-q", "-b", "a-part")
+    if etat == "ouverte":
+        _git("merge", "-q", "--no-ff", "-m", "commit de fusion de la PR", "branche")
+    else:
+        _git("merge", "-q", "--squash", "branche")
+        _git("commit", "-q", "-m", "squash de la PR")
+    if reecrit:
+        _commit("attestation reecrite sur place",
+                {audit: attestation.replace(shas[atteste], shas[reecrit])})
+    _git("branch", "-q", "-D", "branche")
+    return repo, repo / _SQ_REGISTRY
+
+
+def _brancher_sur(monkeypatch, repo: Path, registre: Path) -> None:
+    """Le vrai test lit le depot synthetique au lieu du depot reel."""
+    monkeypatch.setattr(sys.modules[__name__], "_repo_root", lambda: repo)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_entries", lambda: load_registry(registre)
+    )
+
+
+@pytest.mark.parametrize("autres", [1, 2], ids=["une-autre-pr", "deux-autres-pr"])
+def test_une_attestation_depassee_par_une_fusion_concurrente_previent(
+    tmp_path, monkeypatch, autres
+):
+    """`main` porte un blob que personne n'a atteste, et l'attestation cite le
+    blob exact de sa branche : avertissement qui nomme la paire, le commit et le
+    geste, pas un rouge sur toutes les PR. Avec deux autres PR passees entre-temps,
+    l'ancetre commun est le DEUXIEME blob anterieur, pas le premier."""
+    repo, registre = _depot_fusion_concurrente(tmp_path, autres=autres)
+    # Le cas est bien celui-la : sha absent de l'historique, contenu different.
+    dernier = _latest_audit(load_registry(registre)[0])
+    path_blobs, blob_paths = _build_blob_history(repo)
+    assert dernier["python_sha"] not in blob_paths
+    assert dernier["csharp_sha"] in path_blobs[_SQ_CS]
+    assert not _content_matches_head(repo, dernier, "python_sha", _SQ_PY)
+
+    _brancher_sur(monkeypatch, repo, registre)
+    with pytest.warns(UserWarning, match="fusion concurrente") as releve:
+        test_audit_shas_exist_in_file_history()
+    (message,) = [str(w.message) for w in releve if "concurrente" in str(w.message)]
+    assert f"Pair X.python_sha = {dernier['python_sha'][:12]}" in message, message
+    assert REBASELINE_TEMPLATE % "Pair X" in message, message
+    assert "csharp_sha" not in message, message
+
+
+@pytest.mark.parametrize("cas", [
+    {"atteste": "fabrique"},
+    {"atteste": "intermediaire"},
+    {"etat": "ouverte"},
+    {"etat": "essai"},
+    {"atteste": "intermediaire", "reecrit": "branche"},
+], ids=["sha-fabrique", "commit-intermediaire-de-branche", "pr-ouverte",
+        "squash-d-essai", "sha-pose-apres-coup"])
+def test_les_voisins_de_l_attestation_depassee_restent_rouges(
+    tmp_path, monkeypatch, cas
+):
+    """Temoins negatifs : un sha invente, un sha de commit intermediaire (perdu
+    au squash), une attestation deja depassee dans la PR qui l'apporte, vue par
+    la CI ou par un squash d'essai avant la fusion, et un sha de branche ecrit
+    apres coup : sur `main`, on n'atteste plus que le carnet de `main`."""
+    repo, registre = _depot_fusion_concurrente(tmp_path, **cas)
+    _brancher_sur(monkeypatch, repo, registre)
+    with pytest.raises(AssertionError, match="jamais apparu.*python_sha"):
         test_audit_shas_exist_in_file_history()
 
 

@@ -1,7 +1,7 @@
 # Research Findings: BTC-MACD-ADX Robustness Analysis
 
 **Date**: 2026-02-17
-**Notebook**: `research_robustness.ipynb`
+**Notebook**: `QCProjet-01-Research-Robustness-Python.ipynb`
 **Period Analyzed**: 2019-01-01 → 2026-02-17 (2417 days, 6.6 years)
 **Strategy**: CSharp-BTC-MACD-ADX with Adaptive ADX Percentile Thresholds
 
@@ -385,7 +385,7 @@ But remember: **Complexity is not always better**. The research proves it.
 
 ---
 
-**Research Notebook**: `research_robustness.ipynb`
+**Research Notebook**: `QCProjet-01-Research-Robustness-Python.ipynb`
 **Execution Time**: ~3 minutes
 **Data Source**: Yahoo Finance (BTC-USD)
 **Period**: 2019-01-01 → 2026-02-17 (2417 days)

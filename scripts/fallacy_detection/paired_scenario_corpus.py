@@ -36,7 +36,9 @@ import hashlib
 import json
 import os
 import random
+import re
 import sys
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -97,6 +99,35 @@ def load_corpus(path: Path = DEFAULT_CORPUS) -> list[dict]:
     if not records:
         raise ValueError(f"corpus vide : {path}")
     return records
+
+
+def _normalise_mention(value: str) -> str:
+    """Normalise casse, accents et apostrophes, sans modifier les frontières de mots."""
+    return "".join(
+        char for char in unicodedata.normalize("NFKD", value.casefold().replace("’", "'"))
+        if not unicodedata.combining(char)
+    )
+
+
+def audit_target_mentions(rows: Sequence[dict], texts: dict) -> dict:
+    """Compte les titres cibles reproduits litteralement dans les negatifs.
+
+    Ce controle lexical ne detecte ni synonymes ni autres sophismes, et ne
+    determine pas l'auteur d'un geste. Un resultat nul ne prouve donc pas
+    l'absence de sophisme rapporte.
+    """
+    negatives = [row for row in rows if row.get("arm") == "without_fallacy"]
+    if not negatives:
+        raise ValueError("aucun negatif publie a mesurer")
+    matched = []
+    for row in negatives:
+        title = texts["nodes"][row["target_node"]][row["lang"]][0].strip()
+        if not title:
+            raise ValueError(f"titre cible vide pour {row['pair_id']}")
+        pattern = r"(?<!\w)" + re.escape(_normalise_mention(title)) + r"(?!\w)"
+        if re.search(pattern, _normalise_mention(row["text"])):
+            matched.append(row["pair_id"])
+    return {"matched": len(matched), "total": len(negatives), "pair_ids": matched}
 
 
 def pair_from_record(record: dict) -> B.Pair:
@@ -550,6 +581,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS)
     parser.add_argument("--max-tokens", type=int, default=G.DEFAULT_MAX_TOKENS)
     parser.add_argument("--api-key-env", default=G.DEFAULT_API_KEY_ENV)
+    parser.add_argument("--audit-published", type=Path, metavar="JSONL",
+                        help="compte les titres cibles explicites sans reseau ni ecriture")
     parser.add_argument("--probe", action="store_true",
                         help="une generation et ses controles, sans ecrire de corpus")
     parser.add_argument("--report-only", action="store_true",
@@ -559,6 +592,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    if args.audit_published is not None:
+        if args.probe or args.report_only:
+            raise ValueError("--audit-published ne se combine pas avec --probe ou --report-only")
+        rows = load_corpus(args.audit_published)
+        result = audit_target_mentions(rows, B.load_texts())
+        result["corpus_sha256"] = sha256_file(args.audit_published)
+        result["scope"] = "titre cible exact, casse, accents et apostrophes normalises ; pas une mesure semantique"
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     records = select_positive_pairs(load_corpus(args.corpus), args.limit, args.seed)
     texts = B.load_texts()
     oppositions = load_virtue_oppositions()
