@@ -106,7 +106,7 @@ raw statistics, `measure.json`).
 | **Gate OOS** | 2022-01 → 2026-06 | **0.640** | 14.87% | **15.20%** | 14.3% |
 | QQQ-hold OOS (benchmark) | 2022-01 → 2026-06 | 0.426 | 15.25% | 34.70% | 5.9% |
 
-**Reading**: the gate beats the QQQ buy-and-hold on a risk-adjusted basis in **both** windows (OOS Sharpe +50%, OOS MaxDD cut by 2.3x — 15.2% vs 34.7%, while covering the 2022 bear) at equal CAGR. Honest caveats: OOS PSR 14.3% (the edge vs cash is not statistically established on the OOS window alone), and the repository's BTC tranche-11 cohort measured no **crypto → crypto** edge — the edge here lives on the **crypto → equity** face. Status: `Alive — risk-adjusted` (entry in `docs/qc/qc-strategies-status.md`).
+**Reading**: the gate beats the QQQ buy-and-hold on a risk-adjusted basis in **both** windows (OOS Sharpe +50%, OOS MaxDD cut by 2.3x — 15.2% vs 34.7%, while covering the 2022 bear) at equal CAGR. This reading is descriptive: the paired difference test of #19929, over the common 2016-2026 period, concludes **NO BEATS** (Sharpe gap of +0.353 vs QQQ, Holm p = 0.2952; tables in the [French README](README.md)). Honest caveats: OOS PSR 14.3% (the probability that the true Sharpe exceeds 1, not a test of the edge, [how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)), and the repository's BTC tranche-11 cohort measured no **crypto → crypto** edge — the edge here lives on the **crypto → equity** face. The `Alive — risk-adjusted` status (`docs/qc/qc-strategies-status.md`) reflects the descriptive reading, not the difference test.
 
 ## Structure
 

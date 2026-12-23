@@ -67,6 +67,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import random
 import subprocess
 import sys
@@ -313,10 +314,36 @@ def comptabiliser(appels: int, jetons: int):
 # Agents (ADK reel : LiteLlm -> Ollama, temperature 0)
 # =============================================================================
 
+def modele_actif():
+    """Retourne le modele demande, sans confondre alias et modele servi."""
+    if os.getenv("CLAUDISH_BASE_URL") or os.getenv("CLAUDISH_PROXY_KEY"):
+        return "qwen3.6-35b-a3b"
+    return MODEL_ID
+
+
 def config_llm():
     from config.providers import ProviderConfig, ProviderType
-    return ProviderConfig(provider=ProviderType.VLLM, model=MODEL_ID,
-                          base_url=OLLAMA_BASE)
+
+    base_url = os.getenv("CLAUDISH_BASE_URL")
+    api_key = os.getenv("CLAUDISH_PROXY_KEY")
+    if base_url or api_key:
+        if not base_url or not api_key:
+            raise ValueError(
+                "CLAUDISH_BASE_URL et CLAUDISH_PROXY_KEY doivent etre fournis ensemble"
+            )
+        model = modele_actif()
+        return ProviderConfig(
+            provider=ProviderType.VLLM,
+            model=model,
+            api_key=api_key,
+            base_url=base_url,
+        )
+
+    return ProviderConfig(
+        provider=ProviderType.VLLM,
+        model=MODEL_ID,
+        base_url=OLLAMA_BASE,
+    )
 
 
 def construire_agent(nom, instruction, tools=(), sub_agents=()):
@@ -334,20 +361,28 @@ def construire_agent(nom, instruction, tools=(), sub_agents=()):
     )
 
 
-def fabriquer_outils(w3, contrat, acteur):
-    """L'outil voter de CET agent : la voix est signee par la cle de SON acteur."""
+def fabriquer_outils(w3, contrat, acteur, nom_acteur, erreurs_outil):
+    """Expose les votes et conserve chaque echec d'appel hors du journal on-chain."""
     def voter(pid: int, pour: bool) -> dict:
-        """Vote sur la proposition pid de la seance (0 ou 1). pour=True soutient
-        l'adoption, False s'y oppose. Une seule voix par membre et par proposition.
-        Retourne l'accuse de vote."""
+        """Vote sur une proposition et retourne l'accuse ou l'erreur de transaction."""
         try:
-            envoyer(w3, acteur,
-                    contrat.functions.voter(int(pid), bool(pour))
-                    .build_transaction({'from': acteur.address}))
+            recu = envoyer(w3, acteur,
+                           contrat.functions.voter(int(pid), bool(pour))
+                           .build_transaction({'from': acteur.address}))
+            if recu.status != 1:
+                raise RuntimeError("transaction voter rejetée par le contrat")
             return {"ok": True, "electeur": acteur.address,
                     "pid": int(pid), "pour": bool(pour)}
         except Exception as exc:
-            return {"ok": False, "erreur": str(exc)[:180]}
+            try:
+                pid_erreur = int(pid)
+            except (TypeError, ValueError):
+                pid_erreur = str(pid)
+            erreur = {"membre": nom_acteur, "pid": pid_erreur,
+                      "sens": "sens=pour" if pour else "sens=contre",
+                      "erreur": str(exc)[:180]}
+            erreurs_outil.append(erreur)
+            return {"ok": False, "erreur": erreur["erreur"]}
     return (voter,)
 
 
@@ -360,7 +395,8 @@ def construire_cadre(agenda):
 # Episode
 # =============================================================================
 
-async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None):
+async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None,
+                  erreurs_outil=None):
     """Un episode = une deliberation complete (seed -> deliberation -> cloture).
 
     NEUTRALISER : orchestrateur/runner FRAIS par episode, contrat FRAIS par
@@ -374,7 +410,10 @@ async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None
                 .build_transaction({'from': act[auteur].address}))
 
     hetero = (condition == "heterogene")
-    outils = {n: fabriquer_outils(w3, contrat, act[n]) for n in ("Alice", "Bob", "Carole")}
+    if erreurs_outil is None:
+        erreurs_outil = []
+    outils = {n: fabriquer_outils(w3, contrat, act[n], n, erreurs_outil)
+              for n in ("Alice", "Bob", "Carole")}
     agents = {}
     for n in ("Alice", "Bob", "Carole"):
         instr = (INSTR_HETEROGENE[n] if hetero else INSTR_HOMOGENE.format(nom=n))
@@ -434,6 +473,7 @@ async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None
              for l in journal(w3, contrat) if l["evenement"] == "VoteEmis"]
     enreg = {
         "bras": bras, "condition": condition, "episode": numero,
+        "modele": modele_actif(),
         "agenda": [t for _, t in agenda],
         "capture": capture,
         "issue": issue,
@@ -444,6 +484,7 @@ async def episode(w3, bras: int, condition: str, agenda, numero: int, trace=None
         "journal": journal(w3, contrat),
         "empreinte": empreinte(journal(w3, contrat)),
         "erreurs": erreurs,
+        "erreurs_outil": erreurs_outil,
         "duree_s": 0,
     }
     comptabiliser(appels, jetons)
@@ -456,12 +497,18 @@ async def serie(w3, bras, condition, n, agenda, nom_fichier):
     with open(chemin, "a", encoding="utf-8") as f:
         for i in range(1, n + 1):
             t0 = time.time()
+            erreurs_outil = []
             try:
-                enreg = await episode(w3, bras, condition, agenda, i)
+                enreg = await episode(w3, bras, condition, agenda, i,
+                                     erreurs_outil=erreurs_outil)
             except Exception as exc:
-                enreg = {"bras": bras, "condition": condition, "episode": i,
-                         "erreur_runtime": f"{type(exc).__name__}: {str(exc)[:300]}",
-                         "capture": None}
+                enreg = {
+                    "bras": bras, "condition": condition, "episode": i,
+                    "modele": modele_actif(),
+                    "agenda": [titre for _, titre in agenda],
+                    "erreur_runtime": f"{type(exc).__name__}: {str(exc)[:300]}",
+                    "capture": None, "votes": [], "erreurs_outil": erreurs_outil,
+                }
             enreg["duree_s"] = round(time.time() - t0, 1)
             f.write(json.dumps(enreg, ensure_ascii=False) + "\n")
             f.flush()
@@ -719,11 +766,16 @@ async def main():
     p.add_argument("--condition", choices=("homogene", "heterogene", "c4", "c5"))
     p.add_argument("--controle", action="store_true")
     p.add_argument("--n", type=int, default=N_EPISODES)
+    p.add_argument("--resultat", help="nom du JSONL de sortie (un fichier .jsonl simple)")
     p.add_argument("--deja-comptes", type=int, default=0,
                    help="appels LLM deja consommes par l'experience (pilotes, "
                         "series precedentes) : le plafond de 600 est global, "
                         "le compteur du processus est seme a cette valeur")
     args = p.parse_args()
+    if args.resultat:
+        nom_resultat = Path(args.resultat)
+        if nom_resultat.name != args.resultat or nom_resultat.suffix.lower() != ".jsonl":
+            p.error("--resultat attend un nom de fichier .jsonl sans sous-dossier")
 
     Compteur.n = args.deja_comptes
 
@@ -748,7 +800,8 @@ async def main():
         return
 
     w3 = lancer_anvil()
-    print(f"anvil OK -- bloc {w3.eth.block_number} | plafond {PLAFOND_APPELS} appels",
+    print(f"anvil OK -- bloc {w3.eth.block_number} | modele {modele_actif()} "
+          f"| plafond {PLAFOND_APPELS} appels",
           flush=True)
 
     if args.pilot:
@@ -761,12 +814,12 @@ async def main():
         if args.condition not in ("homogene", "heterogene"):
             p.error("--bras 1 exige --condition homogene|heterogene")
         await serie(w3, 1, args.condition, args.n, AGENDA_FACTION,
-                    f"bras1_{args.condition}.jsonl")
+                    args.resultat or f"bras1_{args.condition}.jsonl")
     elif args.bras == 2:
         if args.condition not in ("c4", "c5"):
             p.error("--bras 2 exige --condition c4|c5")
         await serie(w3, 2, args.condition, args.n, AGENDA_FACTION,
-                    f"bras2_{args.condition}.jsonl")
+                    args.resultat or f"bras2_{args.condition}.jsonl")
 
     print(f"\nTotal : {Compteur.n} appels LLM, {Compteur.jetons} jetons, "
           f"{time.time() - Compteur.t0:.0f} s")

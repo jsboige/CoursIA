@@ -2,7 +2,7 @@
 
 [← ML (famille parente)](../README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [OrchestrationAgents (07) →](../OrchestrationAgents/README.md)
 
-**Kernel** : Python 3 (`coursia-ml-training` compatible ; le jumeau C# du 4.1 tourne sous `.net-csharp`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
+**Kernel** : Python 3 (`coursia-ml-training` compatible ; les jumeaux C# et Rust du 4.1 tournent sous `.net-csharp` et le noyau Rust `evcxr`, le 4.2b sous `lean4-wsl`, le 4.6c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (4.2, 4.3, 4.4, 4.4c, 4.5, 4.5b) ; les exécutions committées des carnets 4.2 à 4.6c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
 
 ## Pourquoi cette série — découverte
 
@@ -22,11 +22,11 @@ Chaque section annonce son public dans son titre : découverte, Licence, recherc
 
 ## Parcours principal — Licence
 
-Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents lus, sauf mention contraire dans sa colonne. Les carnets lettrés d'un palier ne sont pas des étapes : ils en approfondissent un aspect et se lisent sous « Approfondissements ». Les carnets Python tournent sous un noyau Python 3 (voir « Installation ») ; le jumeau C# du 4.1, sous `.net-csharp`.
+Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents lus, sauf mention contraire dans sa colonne. Les carnets lettrés d'un palier ne sont pas des étapes : ils en approfondissent un aspect et se lisent sous « Approfondissements ». Les carnets Python tournent sous un noyau Python 3 (voir « Installation ») ; les jumeaux C# et Rust du 4.1, sous `.net-csharp` et le noyau Rust `evcxr`.
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 4.1 | [4.1 — Le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) · [C#](CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | Le neurone convolutif écrit à la main : corrélation, gradient vérifié par différence finie, parité NumPy ↔ torch, puis ce que le pooling fait aux caractéristiques. | Licence. Entrée de la série : sa navigation cite 03-Deep-Learning comme prérequis. Le jumeau C# tourne sous `.net-csharp`. | [Autour de 4.1](#autour-de-41) : les mesures du carnet. |
+| 4.1 | [4.1 — Le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) · [C#](CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) · [Rust](CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | Le neurone convolutif écrit à la main : corrélation, gradient vérifié par différence finie, parité NumPy ↔ torch, puis ce que le pooling fait aux caractéristiques. | Licence. Entrée de la série : sa navigation cite 03-Deep-Learning comme prérequis. Les jumeaux C# et Rust tournent sous `.net-csharp` et le noyau Rust `evcxr`. | [Autour de 4.1](#autour-de-41) : les mesures du carnet. |
 | 4.2 | [4.2 — ConvNet profonde : pourquoi les résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | Pourquoi le gradient meurt dans une pile de convolutions nues, ce que le skip naïf répare et casse, et ce que le bloc pré-norme répare. | Licence. Après 4.1, que sa navigation cite ; elle renvoie aussi au 3.4 de 03-Deep-Learning. | [Autour de 4.2](#autour-de-42) : [4.2b](#autour-de-42). |
 | 4.3 | [4.3 — Transfer learning : réutiliser un ResNet18 pré-entraîné](CV-03-TransferLearning-ResNet-Python.ipynb) | Le transfer learning : greffer une tête sur un ResNet18 pré-entraîné, comparer le régime gelé au régime fine-tuné, mesurer l'écart apparié. | Licence. Sa navigation cite 4.1, 4.2 et le 3.4 de 03-Deep-Learning. | [Autour de 4.3](#autour-de-43) : les mesures du carnet. |
 | 4.4 | [4.4 — Détection d'objets from scratch : la grille d'anchors](4.4-Detection-Anchor-From-Scratch.ipynb) | La détection d'objets from scratch : une grille d'anchors, une loss, un décodage par NMS et un mAP calculé à la main. | Licence. Sa navigation cite 4.2 et 4.2b. Entraînement mesuré sur GPU CUDA, le même budget restant exécutable sur CPU (voir « Installation »). | [Autour de 4.4](#autour-de-44) : [4.4b](#autour-de-44) · [4.4c](#autour-de-44). |
@@ -41,10 +41,10 @@ Chaque palier a sa sous-section : ce que le carnet du palier montre et mesure, p
 
 La série ouvre par la primitive nouvelle que l'image demande : le neurone convolutif, écrit à la main avant d'être confié à PyTorch.
 
-**4.1** — [4.1 — Le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) · [C#](CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb)
+**4.1** — [4.1 — Le neurone convolutif from scratch](CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) · [C#](CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) · [Rust](CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb)
 
 - *Périmètre* : Corrélation manuelle, gradient, comparaison Conv2d f32/f64, équivariance et pooling sensible à la phase.
-- *Concept-phare* : Mêmes poids et données comparés avec des tolérances explicites ; Pillow prépare l’image figée dans les deux versions.
+- *Concept-phare* : Mêmes poids et données comparés avec des tolérances explicites ; Pillow prépare l’image figée dans les deux versions ; le jumeau Rust ajoute le témoin `candle` (candle-core / candle-nn 0.11.1) et imprime des grilles textuelles à la place des figures.
 - *Mesures dans le carnet* : Écarts de gradient et Conv2d mesurés, positions et cartes distinguées pour les translations.
 
 ### Autour de 4.2

@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 646992c41fd1ca3d725f2ffb6275f0e47aad6223
+csharp_sha: 4ab62c3287b92944fd1e79bffb8e1f1bfbbe4a49
+content_python_sha: 88f3e46630a9738f22fd3191a88ceb78c3a5a673205c47c133db453d67a4ceab
+content_csharp_sha: faa1330f9afc482c5da1174707ecf765ecefcd6ec85d9262d75e499ab7af90ec
+reason: 'relu sur main : cote Python, #33791 rend Popper installable sous Linux et
+  macOS (cellules 23 et 24) ; les regles apprises sont les memes, seul leur ordre
+  d''affichage change, la parite tient'
+audit_kind: manual

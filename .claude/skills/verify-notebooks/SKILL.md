@@ -24,7 +24,7 @@ Verify and test Jupyter notebooks in the CoursIA repository.
 4. **Execute tests**:
    - **Python (preferred)**: `python scripts/notebook_tools/notebook_tools.py execute {target} --timeout 300`
    - **Python (alternative)**: `python scripts/notebook_tools/notebook_helpers.py execute {path} --verbose` (cell-by-cell with output)
-   - **.NET**: MCP cell-by-cell only (see `mcp-jupyter` skill) - Papermill does NOT work
+   - **.NET**: Papermill `.net-csharp` preferred (whole notebook, `#!import` cells included) ; MCP cell-by-cell for interactive debugging (see `mcp-jupyter` skill)
 5. **Analyze errors** - `python scripts/notebook_tools/notebook_helpers.py list {path} --verbose` to inspect failed cells
 6. **If --fix**: Use notebook-cell-iterator agent (model: sonnet) for targeted cell corrections (max 3 attempts)
 7. **Generate summary report**
@@ -33,7 +33,7 @@ Verify and test Jupyter notebooks in the CoursIA repository.
 
 | Family | Path | Kernel | Notes |
 |--------|------|--------|-------|
-| Sudoku | Sudoku/ | Mixed | C# (`#!import`, cell-by-cell only) + Python, one twin per notebook |
+| Sudoku | Sudoku/ | Mixed | C# (`#!import` — Papermill `.net-csharp` les exécute ; MCP cellule par cellule pour la mise au point interactive) + Python, one twin per notebook |
 | Search | Search/ | Mixed | GeneticSharp=C#, PyGad=Python |
 | SymbolicAI | SymbolicAI/ | Mixed | Tweety=Python+JPype |
 | GenAI | GenAI/ | Python | API keys required, use `/validate-genai` first |

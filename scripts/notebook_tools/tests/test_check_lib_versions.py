@@ -1320,7 +1320,7 @@ def test_le_pin_pip_du_corpus_est_vraiment_relu(recensement_livre):
             f"{lib['library']} porte {lib['versions']}"
         )
         assert lib["floating_notebooks"] == [
-            "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics.ipynb",
+            "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb",
             "MyIA.AI.Notebooks/Sudoku/Sudoku-05-PSO-Python.ipynb",
         ], (
             "les deux declarations markdown de mealpy doivent etre vues : "

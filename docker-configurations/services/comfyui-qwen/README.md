@@ -1,13 +1,15 @@
 # ComfyUI + Qwen Image-Edit Docker Configuration
 
-Configuration Docker pour ComfyUI avec Qwen-Image-Edit-2511 (édition d'images) et Qwen-Image-Edit-2509 FP8 (génération texte→image des carnets). La carte se choisit par `GPU_PCI_INDEX` ; sa valeur par défaut est la RTX 3080 Ti (GPU 0 du banc, index `nvidia-smi`).
+Configuration Docker pour ComfyUI avec Qwen-Image-Edit-2511 (édition d'images) et Qwen-Image-Edit-2509 FP8 (génération texte→image des carnets). La carte se choisit par `GPU_PCI_INDEX` ; sa valeur par défaut est la RTX 3090 (GPU 1 du banc, index `nvidia-smi`) — décision d'arbitrage du 2026-12-21 sur #28423, choix (a).
 
 ## Architecture
 
 ```text
-GPU 0 (RTX 3080 Ti 16GB): ComfyUI + Qwen Image-Edit (port 8188), tts-api, serveur d'embeddings
-GPU 1 (RTX 3090 24GB):    comfyui-video, whisper-webui, whisper-api, demucs-api, tts-*, Forge
+GPU 0 (RTX 3080 Ti 16GB): tts-api, serveur d'embeddings
+GPU 1 (RTX 3090 24GB):    ComfyUI + Qwen Image-Edit (port 8188), comfyui-video, whisper-webui, whisper-api, demucs-api, tts-*, Forge
 ```
+
+**Exclusivité sur la 3090.** `comfyui-video` (18-20 Go) et `comfyui-qwen` (6-8 Go au repos) ne tiennent pas ensemble dans 24 576 Mio : les deux services sont **exclusifs** l'un de l'autre sur la 3090. La levée du 2026-11-24 valait parce qu'ils étaient sur deux cartes différentes ; l'arbitrage du 2026-12-21 les a réunis sur la 3090 et l'exclusivité redevient effective.
 
 ### Mapping GPU
 
@@ -16,14 +18,14 @@ l'index CUDA est celui de `nvidia-smi` — GPU0 = RTX 3080 Ti (16 Go),
 GPU1 = RTX 3090 (24 Go).
 
 ```text
-GPU 0 (nvidia-smi) = PyTorch GPU 0 = RTX 3080 Ti 16GB  <- utilisé par ComfyUI
-GPU 1 (nvidia-smi) = PyTorch GPU 1 = RTX 3090 24GB
+GPU 0 (nvidia-smi) = PyTorch GPU 0 = RTX 3080 Ti 16GB  <- tts-api, serveur d'embeddings
+GPU 1 (nvidia-smi) = PyTorch GPU 1 = RTX 3090 24GB  <- utilisé par ComfyUI
 ```
 
 Sans `CUDA_DEVICE_ORDER=PCI_BUS_ID`, l'index CUDA est l'inverse de `nvidia-smi`
 sur ce banc : un masque `0` désignerait la 3090. Le compose fixe cet ordre et
 dérive `device_ids`, `CUDA_VISIBLE_DEVICES` et `NVIDIA_VISIBLE_DEVICES` de
-`GPU_PCI_INDEX` (défaut `0`).
+`GPU_PCI_INDEX` (défaut `1`).
 
 ## Prérequis
 
@@ -112,9 +114,9 @@ cp .env.example .env
 
 ```bash
 # GPU Configuration
-# Index nvidia-smi sous CUDA_DEVICE_ORDER=PCI_BUS_ID : 0 = RTX 3080 Ti (cible), 1 = RTX 3090.
+# Index nvidia-smi sous CUDA_DEVICE_ORDER=PCI_BUS_ID : 0 = RTX 3080 Ti, 1 = RTX 3090 (cible).
 # Le compose en derive device_ids, CUDA_VISIBLE_DEVICES et NVIDIA_VISIBLE_DEVICES.
-GPU_PCI_INDEX=0
+GPU_PCI_INDEX=1
 
 # Port ComfyUI
 COMFYUI_PORT=8188
@@ -154,16 +156,16 @@ Activating virtual environment...
 Verifying PyTorch and CUDA...
 PyTorch: 2.6.0+cu124
 CUDA: True
-GPU: NVIDIA GeForce RTX 3080 Ti Laptop GPU
+GPU: NVIDIA GeForce RTX 3090
 Verifying Qwen model...
 Qwen model found: models/checkpoints/Qwen-Image-Edit-2509-FP8
 Verifying custom node...
 Qwen custom node found: custom_nodes/ComfyUI-QwenImageWanBridge
 === Starting ComfyUI on port 8188 ===
-GPU: RTX 3080 Ti (GPU_PCI_INDEX=0, CUDA_DEVICE_ORDER=PCI_BUS_ID)
+GPU: RTX 3090 (GPU_PCI_INDEX=1, CUDA_DEVICE_ORDER=PCI_BUS_ID)
 URL: http://localhost:8188
 ======================================
-Total VRAM 16384 MB, total RAM 31943 MB
+Total VRAM 24576 MB, total RAM 31943 MB
 To see the GUI go to: http://0.0.0.0:8188
 ```
 
@@ -239,7 +241,7 @@ docker-compose logs
 1. **Vérifier le mapping GPU**:
 ```bash
 docker exec comfyui-qwen nvidia-smi
-# Attendu sous la convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=0
+# Attendu sous la convention #28423 : CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=1
 docker exec comfyui-qwen printenv | grep -E 'CUDA_DEVICE_ORDER|CUDA_VISIBLE_DEVICES'
 ```
 
