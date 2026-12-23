@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 9f257ff889777b0ccbc31d9ecf846a7cdaa23415
+csharp_sha: 399f95d71e82ff2c26841bff2c15ed9af1873251
+content_python_sha: 97dacba92dbc07d6d0d18dc6c33c2473ed5a7a7252a8a4e22b8d905fbd8cae89
+content_csharp_sha: 529c5314f1f9939be42f5aa06350aae9b4610021f6524fd062c64981b9e9c3c7
+reason: 'Edition unilaterale cote Python : trois figures matplotlib ajoutees (fonction
+  de paiement, meilleure reponse, certificat de domination faible) aux premieres occurrences
+  des notions neuves (classe palier de #33473). Re-execution end-to-end 9 cellules
+  de code, 0 erreur, sorties committees. Cote C# : aucun changement (BCL .NET pur
+  0 NuGet, sans matplotlib) -- asymetrie de support visuel declaree, l''algorithme
+  et les etudes de cas restent identiques.'
+audit_kind: manual

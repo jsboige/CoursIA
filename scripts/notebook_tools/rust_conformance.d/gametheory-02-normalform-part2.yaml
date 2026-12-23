@@ -4,8 +4,8 @@
 # tranche 2 cellule pour cellule : esperances face a une strategie mixte,
 # elimination de Gauss, sous-ensembles de taille k, enumeration des supports,
 # puis les quatre jeux canoniques (RPS, RPS biaise, Prisonnier, Pile ou Face).
-# Le Python et le Rust ont les memes index de cellules ; le C# en a deux de
-# plus (cellules de transition), d'ou un decalage d'index cote C#.
+# Le Python et le C# ont des cellules de plus (figure et transitions), d'ou un
+# decalage d'index par rapport au Rust.
 #
 # Ecarts de FORME declares (le contenu est le meme, la mise en forme change) :
 #   - le C# termine ses profils par une espace ("S:0.333 ") ; les motifs ne
@@ -32,7 +32,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 10
           pattern: 'x=([-\d.]+),'
           transform: float
         csharp:
@@ -49,7 +49,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 16
           pattern: 'Pierre-Feuille-Ciseaux : (\d+) equilibre'
           transform: int
         csharp:
@@ -66,7 +66,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 16
           pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
           transform: text
         csharp:
@@ -83,7 +83,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 19
           pattern: 'Equilibres trouves : (\d+)'
           transform: int
         csharp:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 19
           pattern: 'sigma1 = (R:\S+ P:\S+ S:\S+)'
           transform: text
         csharp:
@@ -117,7 +117,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 19
           pattern: 'Valeur du jeu pour j1 : ([-\d.]+)'
           transform: float
         csharp:
@@ -134,7 +134,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 22
           pattern: 'Dilemme du Prisonnier : (\d+) equilibre'
           transform: int
         csharp:
@@ -151,7 +151,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 22
           pattern: 'sigma1 = (Coop:\S+ Defect:\S+)'
           transform: text
         csharp:
@@ -168,7 +168,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 25
           pattern: 'Pile ou Face : (\d+) equilibre'
           transform: int
         csharp:
@@ -185,7 +185,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 25
           pattern: 'sigma1 = (Heads:\S+ Tails:\S+)'
           transform: text
         csharp:

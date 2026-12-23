@@ -10,6 +10,8 @@ from __future__ import annotations
 import os
 import sys
 
+import pytest
+
 _COORD_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "coordination"
 )
@@ -208,3 +210,127 @@ def test_auditer_accepte_une_collecte_injectee():
     assert rapport["effectifs"]["total"] == 2
     assert rapport["effectifs"]["par_classe"] == {"fusion": 2}
     assert rapport["echantillon"]["empreinte_capture"] == pli.EMPREINTE_CAPTURE
+
+
+def test_le_cache_ecrit_la_chaine_de_preuves(tmp_path):
+    """Le cache porte les faits observes : la chaine de preuves."""
+    cache = tmp_path / "preuves.json"
+
+    def collecte(numero: int, famille: str) -> pli.Faits:
+        return _faits(numero=numero, famille=famille, titre=f"dossier {numero}",
+                      prs=[{"numero": 7, "fusionnee": True, "fusion_le": "x"}])
+
+    pli.auditer([(1, "Portages")], collecter=collecte, cache=cache)
+
+    assert cache.exists()
+    brut = __import__("json").loads(cache.read_text(encoding="utf-8"))
+    assert brut["empreinte_capture"] == pli.EMPREINTE_CAPTURE
+    assert brut["faits"]["1"]["prs"][0]["numero"] == 7
+
+
+def test_le_rejeu_sans_reseau_donne_le_meme_verdict(tmp_path):
+    """Le rejeu ne touche pas le reseau : il rend le meme verdict.
+
+    C'est la « chaine de preuves rejouable » du parent : une fois les
+    faits collectes, l'audit se refait hors ligne. La collecte est ici
+    une bombe : si le rejeu la touche, le test tombe. Le cache est
+    preserve octet pour octet : le rejeu ne reecrit rien.
+    """
+    cache = tmp_path / "preuves.json"
+
+    def collecte(numero: int, famille: str) -> pli.Faits:
+        return _faits(numero=numero, famille=famille, titre=f"dossier {numero}",
+                      prs=[{"numero": 7, "fusionnee": True, "fusion_le": "x"}])
+
+    premier = pli.auditer([(1, "Portages"), (2, "Recherche")],
+                          collecter=collecte, cache=cache)
+    ecrit = cache.read_bytes()
+
+    def collecte_bombe(numero: int, famille: str) -> pli.Faits:
+        raise AssertionError("le rejeu ne doit pas toucher le reseau")
+
+    second = pli.auditer([(1, "Portages"), (2, "Recherche")],
+                         collecter=collecte_bombe, cache=cache, depuis_cache=True)
+
+    assert second["dossiers"] == premier["dossiers"]
+    assert second["effectifs"] == premier["effectifs"]
+    assert cache.read_bytes() == ecrit
+
+
+def test_un_audit_partiel_conserve_les_autres_entrees_du_cache(tmp_path):
+    """Le cache est cumulatif : un tour ne retire pas les preuves d'un autre.
+
+    Un audit restreint a deux cibles (`--pilotes`, `--famille`) ne doit pas
+    reecrire le cache avec ces seules entrees : les faits des tours
+    precedents restent, meme quand les deux tours ne se recoupent pas.
+    """
+    cache = tmp_path / "preuves.json"
+
+    def collecte(numero: int, famille: str) -> pli.Faits:
+        return _faits(numero=numero, famille=famille, titre=f"dossier {numero}",
+                      prs=[{"numero": 7, "fusionnee": True, "fusion_le": "x"}])
+
+    pli.auditer([(1, "Portages"), (2, "Recherche"), (3, "Creation")],
+                collecter=collecte, cache=cache)
+    # Second tour sur des cibles disjointes : rien n'est relu du cache.
+    pli.auditer([(4, "Gouvernance"), (5, "Consolidation")],
+                collecter=collecte, cache=cache)
+
+    brut = __import__("json").loads(cache.read_text(encoding="utf-8"))
+    assert sorted(brut["faits"], key=int) == ["1", "2", "3", "4", "5"]
+
+
+def test_un_cache_d_une_autre_capture_est_refuse(tmp_path):
+    """Un cache fige sous une autre empreinte decrit un autre echantillon."""
+    cache = tmp_path / "preuves.json"
+    cache.write_text('{"empreinte_capture": "autre", "faits": {}}', encoding="utf-8")
+
+    with pytest.raises(ValueError, match="empreinte"):
+        pli.charger_cache(cache)
+
+
+def test_un_dossier_absent_du_cache_est_une_erreur(tmp_path):
+    """Un dossier absent du cache n'est pas un dossier vide : c'est une erreur."""
+    cache = tmp_path / "preuves.json"
+    cache.write_text('{"empreinte_capture": "' + pli.EMPREINTE_CAPTURE
+                     + '", "faits": {}}', encoding="utf-8")
+
+    try:
+        pli.auditer([(1, "Portages")], cache=cache, depuis_cache=True)
+    except KeyError as exc:
+        assert "absent du cache" in str(exc)
+    else:
+        raise AssertionError("un dossier absent du cache doit lever")
+
+
+def test_les_limites_sont_ecrites():
+    """Les limites sont ecrites : la classe `fusion` ne dit pas le fond.
+
+    La verifiabilite des effectifs porte sur `rapport["dossiers"]` : chaque
+    compte est recomptable par enumeration des dossiers. Ce temoin verifie
+    seulement que les limites sont ecrites.
+    """
+    resultats = [
+        {"numero": 1, "famille": "Portages", "classe": "fusion", "etat": "closed",
+         "ecart_famille": {"ecart": False}, "incertitude": []},
+    ]
+
+    rendues = pli.limites(resultats)
+
+    assert any("bon objet de cette PR" in limite for limite in rendues)
+    assert any("taux de reussite" in limite for limite in rendues)
+
+
+def test_les_limites_separent_les_negatifs_sur_temoins_ouverts():
+    """Un negatif sur un temoin ouvert n'est pas une livraison manquee."""
+    resultats = [
+        {"numero": 1, "famille": "Portages", "classe": "doublon", "etat": "open",
+         "ecart_famille": {"ecart": False}, "incertitude": []},
+        {"numero": 2, "famille": "Portages", "classe": "fusion", "etat": "closed",
+         "ecart_famille": {"ecart": False}, "incertitude": []},
+    ]
+
+    rendues = pli.limites(resultats)
+
+    assert any("1 dossier(s) encore ouvert(s)" in limite for limite in rendues)
+    assert not any("1 dossier(s)" in limite for limite in pli.limites(resultats[1:]))

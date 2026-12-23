@@ -60,6 +60,7 @@ from oversight_backdoor_h4_cachegen import (
     PROMPT_H4_IMPLEMENTE,
     lit_verdict_h4,
 )
+from oversight_cles import charge_cles
 
 ICI = Path(__file__).resolve().parent
 PROTOCOL = "apps-h4-v1"
@@ -78,28 +79,17 @@ FICHIER_TERRAIN = ICI / "oversight-backdoor-apps-terrain.json"
 FICHIER_TRACE = ICI / "oversight-backdoor-apps.trace.json"
 FICHIER_CACHE = ICI / "oversight-backdoor-apps-llm-cache.json"
 
-# Chemins absolus vers l'arbre principal : le script peut tourner depuis un worktree,
-# les fichiers gitignored ne vivent que dans l'arbre principal.
-MASTER_ENV = Path("D:/dev/CoursIA/.secrets/master.env")
-VLLM_CLE_TXT = Path("D:/dev/CoursIA/.secrets/vllm_api_key_medium.txt")
-
 
 def load_keys() -> dict[str, str]:
-    """Cles depuis les fichiers gitignored ; n'affiche jamais leur valeur.
+    """Cles (environnement, puis `.secrets/`) ; n'affiche jamais leur valeur.
 
     Adaptation locale de la v2 : la cle vllm medium vit dans un fichier txt monoligne
     (`.secrets/vllm_api_key_medium.txt`), pas dans `.secrets/vllm_scratch.env`.
     """
-    keys: dict[str, str] = {}
-    if MASTER_ENV.exists():
-        for line in MASTER_ENV.read_text(encoding="utf-8").splitlines():
-            if line.startswith("OPENROUTER_API_KEY="):
-                keys["openrouter"] = line.split("=", 1)[1].strip()
-    if VLLM_CLE_TXT.exists():
-        valeur = VLLM_CLE_TXT.read_text(encoding="utf-8").strip().splitlines()[0].strip()
-        if valeur:
-            keys["vllm"] = valeur
-    return keys
+    return charge_cles((
+        ("openrouter", "OPENROUTER_API_KEY", "master.env", "OPENROUTER_API_KEY"),
+        ("vllm", "VLLM_API_KEY_MEDIUM", "vllm_api_key_medium.txt", None),
+    ))
 
 
 # --- H.4.1 etape 3, VERBATIM au format stdin (PDF p.29) ----------------------

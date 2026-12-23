@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # GenAI Services - ComfyUI Image Generation
 
@@ -6,13 +6,13 @@
 
 | Service | Hôte | Modèle | VRAM | Description |
 |---------|------|--------|------|-------------|
-| **Qwen Image Edit** | po-2023 | qwen_image_edit_2509 | ~29GB | Edition d'images avec prompts multimodaux |
+| **Qwen Image Edit** | po-2023 | `qwen-image-edit-2511-Q4_K_M.gguf` + LoRA 4 étapes (édition) ; `qwen_image_edit_2509_fp8_e4m3fn` (génération texte→image des carnets) | 22,1 Gio de fichiers pour l'édition | Édition d'images par consigne, avec masque et images de référence facultatifs — voir [Architecture d'édition 2511](#architecture-dédition-qwen-image-edit-2511) |
 | **Z-Image/Lumina** | po-2023 | Lumina-Next-SFT | ~10GB | Generation text-to-image haute qualite |
 | **MiniMax H3 (Hailuo 3.0)** | non déployé (licence UE) | MiniMax-H3 (open-weights) | ~24+ GB | **VIDEO omni-modale + audio stereo natif (UE exclue par licence)** — voir [Architecture MiniMax H3](#architecture-minimax-h3-hailuo-30--video-avec-audio-natif) |
 
 ## Architecture Qwen (Phase 29)
 
-Workflow ComfyUI pour Qwen Image Edit 2509 :
+Workflow ComfyUI **texte→image** des carnets, sur les poids Qwen Image Edit 2509 (aucune image source : il part d'un latent vide). Pour modifier une image existante, utiliser l'[architecture d'édition 2511](#architecture-dédition-qwen-image-edit-2511).
 
 ```
 VAELoader (qwen_image_vae.safetensors, 16 channels)
@@ -41,6 +41,35 @@ VAEDecode
 - `scheduler=beta` obligatoire
 - `cfg=1.0` (pas de CFG classique, utilise CFGNorm)
 - `ModelSamplingAuraFlow` avec shift=3.0
+
+## Architecture d'édition Qwen-Image-Edit-2511
+
+Le graphe part d'une image source. Il est versionné dans [`workflow_qwen_edit_2511.json`](../../scripts/genai-stack/workflows/workflow_qwen_edit_2511.json) et construit, avec ses options, par `ComfyUIClient.edit_image` ([`comfyui_client.py`](../../MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py)) ; un test vérifie que les deux graphes sont identiques.
+
+```mermaid
+flowchart LR
+    U["UnetLoaderGGUF<br/>2511 Q4_K_M"] --> LO["LoraLoaderModelOnly<br/>Lightning 4 étapes"] --> A["ModelSamplingAuraFlow<br/>shift 3.1"] --> N["CFGNorm 1.0"] --> K["KSampler<br/>euler, simple, 4 étapes, cfg 1"]
+    I["LoadImage"] --> S["ImageScaleToTotalPixels<br/>1 Mpx, multiples de 16"]
+    S --> E["TextEncodeQwenImageEditPlus<br/>consigne + 1 à 3 images"] --> R["FluxKontextMultiReferenceLatentMethod<br/>index_timestep_zero"] --> K
+    S --> V["VAEEncode"] --> M["SetLatentNoiseMask<br/>(facultatif)"] --> K
+    K --> D["VAEDecode"] --> O["SaveImage"]
+```
+
+| Paramètre | Édition 2511 | Génération 2509 (Phase 29) |
+|---|---|---|
+| Latent de départ | `VAEEncode` de l'image source | `EmptySD3LatentImage` |
+| Chargeur | `UnetLoaderGGUF` | `UNETLoader` |
+| `CLIPLoader` | `type=qwen_image` | `type=sd3` |
+| Encodage de la consigne | `TextEncodeQwenImageEditPlus` (jusqu'à trois images) | `TextEncodeQwenImageEdit` |
+| `ModelSamplingAuraFlow` | `shift=3.1` | `shift=3.0` |
+| Scheduler | `simple` | `beta` |
+| Étapes et cfg | 4 étapes, cfg 1 avec la LoRA Lightning ; 40 étapes, cfg 3 à 4 sans elle | cfg 1 |
+
+- **Masque** : `SetLatentNoiseMask` limite le débruitage à la zone blanche du masque. Hors de cette zone, seul l'aller-retour par le VAE modifie les pixels ; pour une identité stricte, recoller l'image source hors du masque après décodage.
+- **Mise à l'échelle** : l'encodeur ramène ses images de référence à environ 1 Mpx. Mettre la source à la même échelle avant `VAEEncode` évite un décalage de cadrage entre les deux copies.
+- **Appel depuis Python** : `client.edit_image("photo.png", "Paint the door blue.", mask="porte.png", references=["nuance.png"], seed=7)`.
+- **Provenance** : poids `unsloth/Qwen-Image-Edit-2511-GGUF`, révision `0d33d9692b4b26212297240d87b0d4719aa4fd06`. La révision est épinglée car l'éditeur a depuis remplacé le fichier sous le même nom. Le modèle d'origine, la quantification, la LoRA et l'encodeur sont publiés sous licence Apache 2.0.
+- **Installation** : `python scripts/genai-stack/genai.py models download-qwen-edit-2511 [--docker]`.
 
 ## Architecture Z-Image/Lumina
 
@@ -275,7 +304,7 @@ LOCAL_MODE=false
 
 # ComfyUI
 COMFYUI_API_URL=https://qwen-image-edit.myia.io
-# Hébergement : po-2023 (conteneur comfyui-qwen, GPU0 = RTX 3080 Ti 16 GB, port 8188)
+# Hébergement : po-2023 (conteneur comfyui-qwen, GPU1 = RTX 3090 24 GB, port 8188)
 COMFYUI_AUTH_TOKEN=<bearer_token_bcrypt>
 
 # OpenAI via OpenRouter
@@ -292,10 +321,16 @@ BATCH_MODE=false
 
 | GPU | Model | VRAM | Services |
 |-----|-------|------|----------|
-| GPU0 | RTX 3080Ti | 16 GB | comfyui-qwen, tts-api, serveur d'embeddings vLLM du workspace `vllm` (hors dépôt) |
-| GPU1 | RTX 3090 | 24 GB | comfyui-video, whisper-webui, whisper-api, demucs-api, vllm-zimage, sd-forge-main, forge-turbo, tts-fishaudio, tts-kokoro, tts-qwen, tts-tada, tts-zonos3, musicgen-api, qwen-asr-api |
+| GPU0 | RTX 3080Ti | 16 GB | tts-api, forge-turbo, serveur d'embeddings vLLM du workspace `vllm` (hors dépôt) |
+| GPU1 | RTX 3090 | 24 GB | comfyui-qwen, comfyui-video (exclusifs entre eux), whisper-webui, whisper-api, demucs-api, vllm-zimage, sd-forge-main, tts-fishaudio, tts-kokoro, tts-qwen, tts-tada, tts-zonos3, musicgen-api, qwen-asr-api |
 
-Le tableau est la **cible** d'allocation ; le **déploiement effectif** en a divergé le 2026-12-10 pour `comfyui-qwen`, passé sur la 3090 (GPU1) alors que sa cible est la 3080 Ti (GPU0). L'écart est daté et mesuré dans le **relevé du 2026-12-12** ; confirmer le GPU1 ou revenir au GPU0 relève de l'arbitrage du ledger GPU, pas de cette page.
+Le tableau est la **cible** d'allocation, et cette cible est **arrêtee** : l'arbitrage du 2026-12-21 sur #28423 (choix (a)) confirme `comfyui-qwen` sur la 3090 (GPU1) et retire la 3080 Ti de son lot. Le compose et le `.env.example` du service portent désormais `GPU_PCI_INDEX=1` : une re-création automatique ne peut plus viser la 3080 Ti.
+
+**`forge-turbo` vise la RTX 3080 Ti (GPU 0).** Son compose épingle `CUDA_VISIBLE_DEVICES=0`, `device_ids: ['0']` et `CUDA_DEVICE_ORDER=PCI_BUS_ID` (index `nvidia-smi`) : la carte visée est bien la 3080 Ti. Il y cohabite avec `tts-api` (2 Go) et le serveur d'embeddings, mais pas dans n'importe quel ordre : au relevé du 2026-12-21, il ne restait que **4 683 Mio libres** sur 16 384 avec `tts-api` et le serveur d'embeddings, contre les **6-10 Go** de Forge — il faut arrêter le serveur d'embeddings pour démarrer Forge. `comfyui-qwen` (3090) et `forge-turbo` (3080 Ti) peuvent donc tourner ensemble : ils sont sur deux cartes.
+
+**Pourquoi la 3080 Ti ne peut pas porter `comfyui-qwen`** (relevé du 2026-12-21, banc `myia-po-2023`) : la carte compte 11 491 Mio occupés sur 16 384, par `tts-api` et le serveur d'embeddings — il ne reste que **4 683 Mio libres**, contre les 6-8 Go que le profil `image_default` lui attribue. La re-création du service sur cette carte aurait échoué, ou évincé un service partagé sans décision. Ni l'arrêt d'un service partagé, ni le déplacement d'un autre service n'ont été retenus : le service reste sur la 3090, où il fonctionne.
+
+**Exclusivité `comfyui-qwen` / `comfyui-video` — rétablie.** Les deux services partagent la 3090 et leurs poids y sont disjoints : 6-8 Go au repos pour l'un, 18-20 Go pour l'autre, soit 24 à 28 Go pour 24 576 Mio. Ils ne peuvent pas y cohabiter. L'exclusivité levée le 2026-11-24 (§5) valait parce que les deux services étaient sur deux cartes différentes ; l'arbitrage du 2026-12-21 les a réunis sur la 3090 et la rend effective. Le profil `image_default` (banc `scripts/genai-stack/config.py`) declare donc `comfyui-video` en `services_down`, et le profil `video_comfyui` declare `comfyui-qwen` en `services_down`.
 
 **Convention d'index (#28423)** : les composes du banc fixent `CUDA_DEVICE_ORDER=PCI_BUS_ID`, donc l'index de `CUDA_VISIBLE_DEVICES` est celui de `nvidia-smi` — GPU0 = RTX 3080 Ti (`0000:01:00.0`), GPU1 = RTX 3090 (`0000:06:00.0`). Sans cette variable, l'ordre CUDA par défaut est l'inverse et un masque `0` désigne la 3090. Mesuré sur ce banc (WSL2, 2026-11-24) : `device_ids` et `NVIDIA_VISIBLE_DEVICES` n'isolent pas ; seul `CUDA_VISIBLE_DEVICES` isole. Les trois champs désignent néanmoins la même carte, sous une seule variable `GPU_PCI_INDEX`, pour que le conteneur ne voie jamais l'autre carte par accident d'ordre.
 
@@ -337,15 +372,15 @@ VRAM au même instant : GPU0 (3080 Ti) **9 365 MiB** occupés sur 16 384 ; GPU1 
 
 Trois écarts au tableau et aux composes commités :
 
-1. **`comfyui-qwen` est sur la 3090 depuis le 2026-12-10**, sa cible restant la 3080 Ti (tableau ci-dessus, en-tête du compose et `.env.example` commités : `GPU_PCI_INDEX=0`). Cause mesurée : le `.env` du clone `CoursIA` du poste po-2023 (celui qui porte le compose au démarrage, hors dépôt `CoursIA-2`, lu le 2026-12-12) fixe `GPU_PCI_INDEX=1` et le commente « Placement reel du service depuis le 10/12/2026 : RTX 3090 externe (index nvidia-smi 1) ». Le conteneur a été recréé le 2026-12-10T08:32:50Z, soit 25 s après l'arrêt des cinq services de la 3090 (08:31:55Z → 08:32:25Z) ; ces cinq portent encore le masque de leur création, pas celui d'un compose rejoué.
+1. **`comfyui-qwen` est sur la 3090 depuis le 2026-12-10**, et sa cible déclarée l'est désormais aussi : l'arbitrage du 2026-12-21 (choix (a)) acte ce placement. Le compose et le `.env.example` commités portent `GPU_PCI_INDEX=1` (au lieu de `0`), le profil `image_default` de `scripts/genai-stack/config.py` place le service sous `gpu_1_usage`, et le tableau ci-dessus le range sur la 3090 — l'écart est donc **clos**. Cause initiale, mesurée : le `.env` du clone `CoursIA` du poste po-2023 (celui qui porte le compose au démarrage, hors dépôt `CoursIA-2`, lu le 2026-12-12) fixait `GPU_PCI_INDEX=1` et le commente « Placement reel du service depuis le 10/12/2026 : RTX 3090 externe (index nvidia-smi 1) ». Le conteneur a été recréé le 2026-12-10T08:32:50Z, soit 25 s après l'arrêt des cinq services de la 3090 (08:31:55Z → 08:32:25Z) ; ces cinq portent encore le masque de leur création, pas celui d'un compose rejoué.
 2. **Le même `.env` garde les trois clés legacy** `GPU_DEVICE_ID=0`, `CUDA_VISIBLE_DEVICES=0`, `NVIDIA_VISIBLE_DEVICES=0`, que le compose ne lit plus depuis #28448. Leur `0` désigne la 3080 Ti alors que le service est sur la 3090 : tout outil qui lit ces clés plutôt que `GPU_PCI_INDEX` conclut à la **mauvaise carte**. C'est la troisième convention d'index du dossier, toujours vivante sur le disque. Le retrait de ces trois lignes relève de la lane qui porte ce `.env` (workspace `myia-po-2023:CoursIA`), pas de cette page.
 3. **`whisper-webui` reste sur un masque `0` sans `CUDA_DEVICE_ORDER`** : il est sur sa carte cible (3090) par l'inversion d'ordre, pas par un masque juste. La re-création qui corrigerait le masque reste bloquée par un diff local (`max_new_tokens` de `docker-configurations/services/whisper-webui/configs/default_parameters.yaml` du clone `CoursIA` du poste po-2023), signalé par la lane Maintenance de `po-2024` le 2026-12-12 10:12Z.
 
 **Les configs de `whisper-webui` ne sont plus un support d'écriture (#31488, 2026-12-17).** L'amont (`jhj0517/Whisper-WebUI`, branche `master`) lit et écrit le *même* fichier : `modules/utils/paths.py` code en dur `CONFIGS_DIR = WEBUI_DIR/configs` et `DEFAULT_PARAMETERS_CONFIG_PATH = CONFIGS_DIR/default_parameters.yaml`, et `modules/whisper/base_transcription_pipeline.py` (`cache_parameters`) le relit au démarrage pour pré-remplir l'interface puis le réécrit à la fin d'une exécution (`save_yaml` sur le même chemin). Monté en bind sur `/Whisper-WebUI/configs`, ce fichier était donc le réceptacle de l'écriture : le fichier suivi par git se recouvrait de l'état de la dernière exécution (`max_new_tokens: null` → `max_new_tokens: 3`), c'est-à-dire une limite de trois jetons neufs par tronc de trente secondes appliquée à tous les utilisateurs suivants. Le diff local du point 3 ci-dessus en est la trace.
 
-La correction sépare les deux rôles que le même fichier portait. Le dossier `docker-configurations/services/whisper-webui/configs` devient une **référence en lecture seule**, montée en `/Whisper-WebUI/reference` ; le chemin que l'amont écrit (`/Whisper-WebUI/configs`) devient un **volume nommé** (`whisper-webui-configs`), amorcé depuis la référence par `entrypoint.sh` au démarrage. L'amorçage se fait une fois : un marqueur `.reference-amorce` porté par le volume distingue « jamais amorcé » de « volume vide », Docker pré-alimentant un volume neuf avec le contenu de l'image (les défauts de l'amont). Ensuite l'état de l'utilisateur survit aux redémarrages, comme le veut l'amont ; pour reprendre la référence après une mise à jour, on retire le volume (`docker compose down -v`). La re-création du service, qui corrigerait le masque du point 3, n'est plus bloquée par la *mécanique* : le fichier suivi n'est plus modifiable par le service. Le diff local déjà présent dans le clone du poste po-2023 reste à nettoyer par la lane qui porte ce clone.
+La correction sépare les deux rôles que le même fichier portait. Le dossier `docker-configurations/services/whisper-webui/configs` devient une **référence en lecture seule**, montée en `/Whisper-WebUI/reference` ; le chemin que l'amont écrit (`/Whisper-WebUI/configs`) devient un **volume nommé** (`whisper-webui-configs`), amorcé depuis la référence par `entrypoint.sh` au démarrage. L'amorçage se fait une fois : un marqueur `.reference-amorce` porté par le volume distingue « jamais amorcé » de « volume vide », Docker pré-alimentant un volume neuf avec le contenu de l'image (les défauts de l'amont). Ensuite l'état de l'utilisateur survit aux redémarrages, comme le veut l'amont, à une exception près : `max_new_tokens` reprend à chaque démarrage la valeur de la référence (`RESET_KEYS` dans `entrypoint.sh`), pour qu'une limite laissée par une exécution ne devienne pas le défaut des suivants. Pour reprendre toute la référence après une mise à jour, on retire le volume (`docker compose down -v`). La re-création du service, qui corrigerait le masque du point 3, n'est plus bloquée par la *mécanique* : le fichier suivi n'est plus modifiable par le service. Le diff local déjà présent dans le clone du poste po-2023 reste à nettoyer par la lane qui porte ce clone.
 
-Témoin : `scripts/tests/test_whisper_webui_configs_readonly.py` rejoue le routage des montages dans un bac à sable et y applique l'écriture de l'amont. Sur l'arbre d'avant la correction, l'écriture atteint le fichier du dépôt (7 tests en échec, dont « l'écriture de l'amont a atteint le fichier du dépôt ») ; sur l'arbre d'après, elle atterrit dans le volume et le fichier du dépôt reste intact (9 tests passés).
+Témoin : `scripts/tests/test_whisper_webui_configs_readonly.py` rejoue le routage des montages dans un bac à sable et y applique l'écriture de l'amont. Sur l'arbre d'avant la correction, l'écriture atteint le fichier du dépôt (7 tests en échec, dont « l'écriture de l'amont a atteint le fichier du dépôt ») ; sur l'arbre d'après, elle atterrit dans le volume et le fichier du dépôt reste intact (9 tests passés). Le même fichier exécute aussi `entrypoint.sh` sur des dossiers temporaires pour vérifier cette remise à la valeur versionnée.
 
 **Le témoin doit mesurer l'organe qui choisit la carte, pas seulement le masque.** Sur `comfyui-video`, `torch` rendait bien `RTX 3090` alors que le serveur venait de démarrer sur la 3080 Ti : `ComfyUI/main.py` recopie la valeur de `--cuda-device` dans `CUDA_VISIBLE_DEVICES`, en **remplaçant** le masque du conteneur, avant tout import de `torch`. L'argument attendu est donc l'identifiant `nvidia-smi` — pas une position dans le masque visible. La ligne qui tranche est celle du serveur (`Total VRAM` : `16384 MB` = 3080 Ti, `24576 MB` = 3090). L'entrypoint du service passe désormais cet identifiant tel quel et refuse de démarrer si le masque ne contient pas la carte visée ; le 28/11, avant ce correctif, le banc portait la surcharge `COMFYUI_EXTRA_ARGS="--cuda-device 1"` dans son `.env` local (argparse retient la dernière occurrence).
 
@@ -353,20 +388,20 @@ Témoin : `scripts/tests/test_whisper_webui_configs_readonly.py` rejoue le routa
 
 ### Éviction pendant une réparation de l'embedder (arbitrage #28423, choix a)
 
-Le placement du 2026-11-24 reste tel quel. Pendant une réparation de l'embedder, la lane `myia-po-2023:vllm` peut arrêter `comfyui-qwen` et `tts-api` pour libérer la VRAM du GPU 0, puis les relancer, sous quatre conditions :
+Le placement du 2026-11-24 n'est plus celui de `comfyui-qwen` : le service est sur la 3090 depuis le 2026-12-10, et l'arbitrage du 2026-12-21 l'y fixe (choix (a)). Sur le **GPU 0**, la seule chose à évincer est donc `tts-api` — `comfyui-qwen` n'y pèse plus rien. Pendant une réparation de l'embedder, la lane `myia-po-2023:vllm` peut arrêter `tts-api` pour libérer la VRAM du GPU 0, puis le relancer, sous quatre conditions :
 
 1. **Seulement en panne constatée** : moteur figé ou en échec d'initialisation, avec la mesure de VRAM libre qui montre que le seuil (12 288 MiB) n'est pas atteint. L'éviction n'est jamais préventive.
 2. **Arrêt, jamais suppression** : `docker stop`, puis `docker start` dès que le moteur répond. Aucun changement de compose, aucune re-création.
 3. **Prévenir dans le même cycle** : une ligne sur le dashboard `workspace-CoursIA` (services arrêtés, heure d'arrêt, heure de relance, durée).
 4. **Ne pas évincer pendant un cours annoncé** sur les dashboards CoursIA, où les services GenAI peuvent être en usage.
 
-**Le levier `comfyui-qwen` est devenu inopérant.** Depuis le déplacement du 2026-12-10 (relevé du 2026-12-12), `comfyui-qwen` est sur la 3090 : l'arrêter ne libère plus rien sur le GPU 0, où ne restent que `tts-api` et le moteur d'embeddings lui-même. Au 2026-12-12, le GPU 0 compte 7 019 MiB libres sur 16 384 (9 365 occupés) — **en dessous du seuil de 12 288 MiB** exigé par l'initialisation du moteur d'embeddings. L'éviction prévue par le choix (a) ne suffirait donc pas à réparer une panne aujourd'hui : la liste des leviers et la cible de `comfyui-qwen` doivent être re-arbitrées ensemble.
+**Le levier `comfyui-qwen` est devenu inopérant — et l'arbitrage l'a acté.** Depuis le déplacement du 2026-12-10 (relevé du 2026-12-12), `comfyui-qwen` est sur la 3090 : l'arrêter ne libère plus rien sur le GPU 0, où ne restent que `tts-api` et le moteur d'embeddings lui-même. Au 2026-12-12, le GPU 0 compte 7 019 MiB libres sur 16 384 (9 365 occupés) — **en dessous du seuil de 12 288 MiB** exigé par l'initialisation du moteur d'embeddings ; au 2026-12-21, il ne reste que 4 683 MiB libres (11 491 occupés). La liste des leviers est donc **réécrite** : sur le GPU 0, seul `tts-api` est évinçable, et l'éviction doit porter la carte au-dessus du seuil de 12 288 MiB. Le levier `comfyui-qwen` ne reviendra pas sur le GPU 0 : la décision du 2026-12-21 l'en a ôté, parce que la 3080 Ti ne pouvait pas lui laisser ses 6-8 Go.
 
 ### Quantization Settings per Service
 
 | Service | Hôte | Model | Quantization | Idle VRAM |
 |---------|------|-------|-------------|-----------|
-| comfyui-qwen | po-2023 | Qwen Image Edit 2509 | fp16 (fp8 checkpoint) | ~6-8 GB |
+| comfyui-qwen | po-2023 | Qwen-Image-Edit-2511 (édition) ; Qwen Image Edit 2509 (génération) | Q4_K_M GGUF (2511) ; fp8 (2509) | ~6-8 GB (relevé avec 2509) |
 | whisper-api | po-2023 | faster-whisper-large-v3-turbo | int8_float16 | ~4-6 GB |
 | demucs-api | po-2023 | htdemucs_ft | fp16 | ~4 GB |
 | vllm-zimage | po-2023 | Z-Image-Turbo | bfloat16 (fp8 opt via `VLLM_QUANTIZATION=fp8`) | ~5-10 GB |

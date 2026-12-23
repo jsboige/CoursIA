@@ -382,7 +382,7 @@ def test_parse_non_ascii_decorated_delivered_closes():
     # lane must register as a close (this is what po-2026's line should have
     # done before po-2027 delivered the same notebook).
     ev = clc.parse_claim_event(comment(
-        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed.ipynb",
+        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed-Python.ipynb",
         "2026-08-23T03:36:33Z",
     ))
     assert ev is not None
@@ -3593,7 +3593,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob

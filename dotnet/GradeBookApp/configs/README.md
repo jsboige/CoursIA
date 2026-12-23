@@ -36,18 +36,28 @@ if __name__ == '__main__':
     import sys, os
     from pathlib import Path
     # Engine lives in the repo (school-agnostic); resolved via COURSIA_ROOT.
-    sys.path.insert(0, str(Path(os.environ.get("COURSIA_ROOT", r"D:\CoursIA")) / "GradeBookApp"))
+    sys.path.insert(0, str(Path(os.environ.get("COURSIA_ROOT", r"D:\CoursIA")) / "dotnet" / "GradeBookApp"))
     from gradebook import run_pipeline
     run_pipeline(CONFIG)
 ```
 
 ## Exécution
 
-```bash
-# Définir COURSIA_ROOT si le dépôt n'est pas en D:\CoursIA
-setx COURSIA_ROOT "D:\CoursIA"          # une fois (Windows)
+Si le dépôt n'est pas en `D:\CoursIA`, définir `COURSIA_ROOT` une fois, puis ouvrir un nouveau terminal. Sous macOS et Linux, cette étape est toujours nécessaire.
 
-cd "G:\Mon Drive\MyIA\Formation\EPF\2026\grading"
+```powershell
+# Windows
+setx COURSIA_ROOT "C:\chemin\vers\CoursIA"
+```
+
+```bash
+# macOS (zsh) ; sous Linux avec bash, remplacer ~/.zshrc par ~/.bashrc
+echo 'export COURSIA_ROOT="$HOME/CoursIA"' >> ~/.zshrc
+```
+
+Lancer ensuite les configs depuis leur dossier `grading`, sur le Google Drive synchronisé (`G:\Mon Drive\MyIA\Formation\EPF\2026\grading` sous Windows) :
+
+```bash
 python epf_2026_ml.py
 python epf_2026_genai.py
 ```

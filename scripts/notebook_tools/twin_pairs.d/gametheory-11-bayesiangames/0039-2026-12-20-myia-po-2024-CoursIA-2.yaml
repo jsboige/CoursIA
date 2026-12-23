@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: c9367a5313888e034c5317361cb057f0a6f7378f
+csharp_sha: a827f7ce082081ff136accce84d1d55dbc4c12bf
+content_python_sha: 494d524c058ad39721a12987c7c17c6657c682845ce96910c0a9250b576fdb1b
+content_csharp_sha: bacab59ff4a6d8e2d9ef055ea9377a5c1432d9cefee35825d81b4c23f93d607f
+rust_sha: 5162f87a2bc0afb9aa07a2116eb173b67202fe40
+content_rust_sha: 46a91fcd56782f17615eaabb0a1b7e7366b8aba0582a45e814877cf1ccaa43d9
+reason: 'Vignette GameTheory ajoutee au cote Python (cellule raw en tete + asset PNG,
+  PR #33150) ; la ligne de navigation porte desormais le lien ''jumeau Rust'', venu
+  de origin/main fusionne dans la branche -- aucune modification du contenu pedagogique
+  ni des sorties ; asymetrie de la vignette assumee, aucun recalcul.'
+audit_kind: manual

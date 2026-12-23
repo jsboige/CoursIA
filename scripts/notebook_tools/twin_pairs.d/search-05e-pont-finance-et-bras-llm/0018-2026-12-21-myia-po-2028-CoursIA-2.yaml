@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: 067848045b44bd7aa9d2c720c87fdb392be5f24b
+csharp_sha: 16c625f8dbbf04594fe345459d863cc9013bfd0b
+content_python_sha: 7f3d02bf25946d3eb119839b636958dcdbd47464048b52a2ba54de3c2bba6c4f
+content_csharp_sha: cde4adbdf6bcfa3ab0d47bc56dc473f01550f084a8a19a380c174805ec4960ca
+reason: 'Rebaselining correctif : les audits 0007/0017 ont enregistré les SHA de la
+  base (blob main) au lieu des blobs de la tête de la PR (update lancé hors worktree)
+  ; re-mesure locale DRIFT sur les deux côtés, blobs actuels 05d py 6eea63b5/cs 54b86a2e'
+audit_kind: manual

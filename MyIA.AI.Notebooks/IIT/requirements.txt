@@ -13,7 +13,7 @@
 #   pip install -r requirements.txt
 #
 # Note: setup_pyphi_env.ps1 installe sa propre liste
-# (pyphi/numpy/scipy/ipykernel/matplotlib) et ignore ce fichier ; ce requirements.txt
+# (pyphi/numpy/scipy/ipykernel/matplotlib/pandas) et ignore ce fichier ; ce requirements.txt
 # est la source de verite complete pour un install manuel ou `pip install -e .`
 # (cf. ICT-Series/pyproject.toml).
 #
@@ -50,6 +50,13 @@ antropy<0.2                  # entropies non lineaires (Higuchi, Lempel-Ziv) --
                              # lziv_complexity(sequence, normalize=False) existent
                              # a signatures identiques depuis 0.1.9 (verifie wheel).
 
+# Utilitaires importes par quelques carnets ICT
+scikit-learn>=1.2            # lentilles ICT-35 et ICT-36h (sondes, validation imbriquee)
+joblib>=1.3.0                # ICT-36h (calculs en parallele)
+fooof>=1.1                   # ICT-36f (parametrisation de spectres)
+rdflib>=7.0                  # ICT-46b (graphe RDF)
+owlrl>=0.4.0                 # ICT-46b (inference OWL RL)
+
 # Visualisation (massivement utilisee par les notebooks ICT : trajectoires, heatmaps, EWS)
 matplotlib
 
@@ -63,6 +70,9 @@ cryptography>=3.4,<44        # ict/extracts_tiers.py (corpus chiffre de la parti
 # `pip install -e .[llm]` depuis ICT-Series/ (cf. pyproject extras).
 # torch
 # transformers
+# datasets>=5.0              # ICT-17 (jeu de donnees)
+# trl>=1.10                  # ICT-17 (entrainement GRPO)
+# peft>=0.13.0               # ICT-17 (adaptateurs LoRA)
 
 # --- Optionnel (utilitaires ponctuels, 1-2 usages) -------------------------
 # sympy                              # pip install -e .[extras]

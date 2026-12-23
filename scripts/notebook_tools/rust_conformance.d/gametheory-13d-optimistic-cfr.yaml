@@ -1,0 +1,974 @@
+# Conformité différentielle de GameTheory-13d-Optimistic-CFR (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties RÉELLES
+# exécutées des trois carnets (le carnet Rust est commité avec ses sorties dans la
+# même PR) : correspondance par index de cellule (le portage garde la structure du
+# jumeau Python, 20 cellules dont 7 de code : 03, 05, 07, 09, 11, 14, 16),
+# tolérance 0 sur les 71 mesures.
+#
+# Classes des 71 mesures (chiffrées sur ce fichier par la lane, générateur
+# gen_registre_gt13d.py ; 2026-12-21, revue Hermes de la PR #33239 : la ligne
+# « Classes » du jumeau Python devient un témoin _ref et la ligne réelle du
+# carnet Rust une mesure reference: rust ; 2026-12-22, revue ai-01 de la PR #33239 :
+# les indices de l'exercice 1 que le Rust exprime avec ses propres noms (boucles
+# imbriquees, exploitability() locale), l'indice de l'exercice 2 (tracer les couples)
+# et le libelle Rust du controle de determinisme (deux passes independantes) deviennent
+# des temoins _ref cote Python et des mesures reference: rust cote Rust ; les temps
+# d'horloge Python de la cellule 11 sont remis a jour apres re-execution (5.584s,
+# 0.948s)) :
+#   - 53 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
+#     \s+, groupe capturant unique) ; la cellule 11 compte 17 lignes dont 8 lignes de
+#     table comparées sur leur PRÉFIXE STABLE (colonnes mode, solveur, exploitabilité,
+#     stratégie Q), la colonne temps total (horloge) étant hors mesure ;
+#   - 11 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE côté
+#     Rust — 4 lignes de chargement du socle par exec (cellule 03 : c03_l21_ref,
+#     c03_l23_ref, c03_l24_ref, c03_l25_ref), la ligne « Classes » de la cellule 03
+#     (c03_l22_ref : elle cite CFRPlusSolver, type que le carnet Rust ne définit pas —
+#     le CFR+ y est CFRSolver::new(true)), 2 valeurs d'horloge Python de la
+#     cellule 11 (c11_t01_ref 5.584s, c11_t02_ref 0.948s), 2 indices Python de
+#     l'exercice 1 (c07_l02_ref, c07_l03_ref : grid search externe, get_exploitability),
+#     l'indice Python de l'exercice 2 (c14_l02_ref : plt.plot) et le libelle Python du
+#     controle de determinisme (c11_l15_ref : graines 0 et 42) ; une ligne Rust égale à
+#     la référence signale une sortie recopiée ;
+#   - 7 lignes propres au Rust en reference: rust : c03_r01 et c03_r02 (socle global
+#     redéclaré, exploitabilité locale sans OpenSpiel), c03_r03 (liste réelle des
+#     classes du carnet Rust), c07_r01 et c07_r02 (indices Rust de l'exercice 1),
+#     c11_r01 (libellé Rust du contrôle de déterminisme : deux passes indépendantes) et
+#     c14_r01 (indice Rust de l'exercice 2).
+# Côté C# : les 64 mesures Python (53 exactes + 11 _ref) sont déclarées `absent` sans
+# cellule (constat lexical sur toutes les sorties C#, structure et mise en forme propres
+# au jumeau -> pattern_not_found) ; les 7 mesures reference: rust n'ont pas de côté C#.
+# Les 11 témoins _ref sont confirmés (confirmed) côté Rust (motif de référence absent de
+# la cellule Rust homologue).
+#
+# Page de spécification : issue #32656 (station 3b), lot #32246.
+- name: "GameTheory-13d Optimistic CFR"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Rust.ipynb
+  known_differences:
+    # Écart de structure déclaré pour check_twin_alignment (sans cette clause, le
+    # triplet porte 4 section_absente non déclarés, Python/Rust et C#/Rust). Le
+    # titre Rust est conservé : il dit ce que fait la cellule.
+    - "2026-12-20 (myia-po-2027:CoursIA) #32656 (station 3b) : la section « Préambule : socle réutilisé » des jumeaux Python et C# (socle chargé par exec du carnet 13) porte, dans le jumeau Rust, le titre « Préambule : socle redéclaré localement » — le socle (KuhnPoker, RegretMatcher, CFRSolver CFR et CFR+, MCCFRSolver) y est redéclaré dans la cellule de code 03, faute d'exec ; même indice de cellule markdown, mêmes démonstrations en sortie (mesures c03_* ci-dessous)."
+    - "2026-12-22 (myia-po-2027:CoursIA) #32656 (station 3b) : socle Rust global en cellule 03 (OFTRLSolver, DCFRDiscountedSolver avec exploitability() inclus), oracles des exercices 1 et 2 portés en assert! cote Rust, indices Rust propres (boucles imbriquees, exploitability() locale, tracer les couples) et libelle Rust du controle de determinisme (deux passes independantes) : temoins _ref c07_l02_ref, c07_l03_ref, c14_l02_ref, c11_l15_ref et mesures reference: rust c07_r01, c07_r02, c11_r01, c14_r01."
+  measures:
+    - id: c03_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Test\s+Kuhn\s+Poker:)'
+        rust:
+          cell: 3
+          pattern: '(Test\s+Kuhn\s+Poker:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(''pp''\s+terminal\?\s+True)'
+        rust:
+          cell: 3
+          pattern: '(''pp''\s+terminal\?\s+True)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(''p''\s+terminal\?\s+False)'
+        rust:
+          cell: 3
+          pattern: '(''p''\s+terminal\?\s+False)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Payoff\s+''bb''\s+avec\s+K\s+vs\s+J:\s+2)'
+        rust:
+          cell: 3
+          pattern: '(Payoff\s+''bb''\s+avec\s+K\s+vs\s+J:\s+2)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Payoff\s+''bp''\s+\(fold\):\s+1)'
+        rust:
+          cell: 3
+          pattern: '(Payoff\s+''bp''\s+\(fold\):\s+1)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Info\s+set\s+J1\s+avec\s+Q\s+apres\s+'''':\s+Q)'
+        rust:
+          cell: 3
+          pattern: '(Info\s+set\s+J1\s+avec\s+Q\s+apres\s+'''':\s+Q)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Demo\s+Regret\s+Matching\s+sur\s+Pierre\-Feuille\-Ciseaux)'
+        rust:
+          cell: 3
+          pattern: '(Demo\s+Regret\s+Matching\s+sur\s+Pierre\-Feuille\-Ciseaux)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l08
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Strategie\s+moyenne\s+apres\s+1000\s+iterations:)'
+        rust:
+          cell: 3
+          pattern: '(Strategie\s+moyenne\s+apres\s+1000\s+iterations:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l09
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Rock:\s+0\.000,\s+Paper:\s+0\.999,\s+Scissors:\s+0\.000)'
+        rust:
+          cell: 3
+          pattern: '(Rock:\s+0\.000,\s+Paper:\s+0\.999,\s+Scissors:\s+0\.000)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l10
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(\->\s+Converge\s+vers\s+Paper\s+\(meilleure\s+reponse\s+a\s+Rock\))'
+        rust:
+          cell: 3
+          pattern: '(\->\s+Converge\s+vers\s+Paper\s+\(meilleure\s+reponse\s+a\s+Rock\))'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l11
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(CFRSolver\s+defini\s+avec\s+succes)'
+        rust:
+          cell: 3
+          pattern: '(CFRSolver\s+defini\s+avec\s+succes)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l12
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Comparaison\s+CFR\s+vs\s+CFR\+)'
+        rust:
+          cell: 3
+          pattern: '(Comparaison\s+CFR\s+vs\s+CFR\+)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l13
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Entrainement\s+CFR\s+vanilla\.\.\.)'
+        rust:
+          cell: 3
+          pattern: '(Entrainement\s+CFR\s+vanilla\.\.\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l14
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Entrainement\s+CFR\+\.\.\.)'
+        rust:
+          cell: 3
+          pattern: '(Entrainement\s+CFR\+\.\.\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l15
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Resultats\s+apres\s+5000\s+iterations:)'
+        rust:
+          cell: 3
+          pattern: '(Resultats\s+apres\s+5000\s+iterations:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l16
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(CFR:\s+utilite\s+finale\s+=\s+0\.2450,\s+exploitabilite\s+=\s+0\.002332)'
+        rust:
+          cell: 3
+          pattern: '(CFR:\s+utilite\s+finale\s+=\s+0\.2450,\s+exploitabilite\s+=\s+0\.002332)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l17
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(CFR\+:\s+utilite\s+finale\s+=\s+\-0\.0677,\s+exploitabilite\s+=\s+0\.002881)'
+        rust:
+          cell: 3
+          pattern: '(CFR\+:\s+utilite\s+finale\s+=\s+\-0\.0677,\s+exploitabilite\s+=\s+0\.002881)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l18
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Entrainement\s+MCCFR\.\.\.)'
+        rust:
+          cell: 3
+          pattern: '(Entrainement\s+MCCFR\.\.\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l19
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(MCCFR\s+apres\s+50000\s+iterations:)'
+        rust:
+          cell: 3
+          pattern: '(MCCFR\s+apres\s+50000\s+iterations:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l20
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Utilite\s+finale:\s+\-0\.0556)'
+        rust:
+          cell: 3
+          pattern: '(Utilite\s+finale:\s+\-0\.0556)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l21_ref
+      description: "Cellule 03, ligne 21 : ligne de chargement du jumeau Python, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Socle\s+charge\s+depuis\s+GameTheory\-13\-ImperfectInfo\-CFR\-Python\.ipynb)'
+        rust:
+          cell: 3
+          absent: >-
+            la source Python charge le socle GT-13 par exec du carnet compagnon et imprime ses lignes de chargement (invocation, OpenSpiel, CWD, tqdm) ; le portage Rust redeclare les classes localement et imprime ses propres lignes. Temoin negatif : une ligne egale a la reference est une sortie recopiee (les lignes Rust sont mesurees en reference: rust).
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l22_ref
+      description: "Cellule 03, ligne Classes du jumeau Python : cite CFRPlusSolver, type absent du carnet Rust, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Classes:\s+KuhnPoker,\s+RegretMatcher,\s+CFRSolver,\s+CFRPlusSolver,\s+MCCFRSolver)'
+        rust:
+          cell: 3
+          absent: >-
+            le jumeau Python charge le socle GT-13 et imprime la liste de ses classes, dont CFRPlusSolver ; le portage Rust ne definit pas ce type (le CFR+ y est CFRSolver::new(true)) et imprime la liste reelle de ses classes (mesure c03_r03). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l23_ref
+      description: "Cellule 03, ligne 23 : ligne de chargement du jumeau Python, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(OPENSPIEL_AVAILABLE:\s+True)'
+        rust:
+          cell: 3
+          absent: >-
+            la source Python charge le socle GT-13 par exec du carnet compagnon et imprime ses lignes de chargement (invocation, OpenSpiel, CWD, tqdm) ; le portage Rust redeclare les classes localement et imprime ses propres lignes. Temoin negatif : une ligne egale a la reference est une sortie recopiee (les lignes Rust sont mesurees en reference: rust).
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l24_ref
+      description: "Cellule 03, ligne 24 : ligne de chargement du jumeau Python, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(CWD\s+kernel:\s+GameTheory)'
+        rust:
+          cell: 3
+          absent: >-
+            la source Python charge le socle GT-13 par exec du carnet compagnon et imprime ses lignes de chargement (invocation, OpenSpiel, CWD, tqdm) ; le portage Rust redeclare les classes localement et imprime ses propres lignes. Temoin negatif : une ligne egale a la reference est une sortie recopiee (les lignes Rust sont mesurees en reference: rust).
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_l25_ref
+      description: "Cellule 03, ligne 25 : ligne de chargement du jumeau Python, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(tqdm\s+substitue\s+par\s+_TqdmSilent\s+\(Fix\s+Output\-flood\s+ratchet\))'
+        rust:
+          cell: 3
+          absent: >-
+            la source Python charge le socle GT-13 par exec du carnet compagnon et imprime ses lignes de chargement (invocation, OpenSpiel, CWD, tqdm) ; le portage Rust redeclare les classes localement et imprime ses propres lignes. Temoin negatif : une ligne egale a la reference est une sortie recopiee (les lignes Rust sont mesurees en reference: rust).
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c03_r01
+      description: "Cellule 03 : ligne de socle propre au jumeau Rust (definitions globales, sans OpenSpiel)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 3
+          pattern: '(Socle\s+Rust\s+:\s+definitions\s+globales\s+\(reutilisees\s+par\s+les\s+cellules\s+suivantes\))'
+    - id: c03_r02
+      description: "Cellule 03 : ligne de socle propre au jumeau Rust (definitions globales, sans OpenSpiel)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 3
+          pattern: '(OpenSpiel\s+non\s+requis\s+:\s+exploitabilite\s+locale)'
+    - id: c03_r03
+      description: "Cellule 03 : ligne de socle propre au jumeau Rust (liste reelle des classes ; CFR+ = CFRSolver::new(true), pas de struct CFRPlusSolver, OFTRLSolver et DCFRDiscountedSolver du socle)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 3
+          pattern: '(Classes:\s+KuhnPoker,\s+RegretMatcher,\s+CFRSolver\s+\(CFR\+\s+=\s+CFRSolver::new\(true\)\),\s+OFTRLSolver,\s+DCFRDiscountedSolver,\s+MCCFRSolver)'
+    - id: c05_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(iter\s+CFR\s+avg\s+CFR\+\s+avg\s+OFTRL\s+avg)'
+        rust:
+          cell: 5
+          pattern: '(iter\s+CFR\s+avg\s+CFR\+\s+avg\s+OFTRL\s+avg)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(1\s+\[0\.5,\s+0\.5\]\s+\[0\.5,\s+0\.5\]\s+\[0\.5,\s+0\.5\])'
+        rust:
+          cell: 5
+          pattern: '(1\s+\[0\.5,\s+0\.5\]\s+\[0\.5,\s+0\.5\]\s+\[0\.5,\s+0\.5\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(10\s+\[0\.05,\s+0\.95\]\s+\[0\.05,\s+0\.95\]\s+\[0\.03138505996565611,\s+0\.9686149400343439\])'
+        rust:
+          cell: 5
+          pattern: '(10\s+\[0\.05,\s+0\.95\]\s+\[0\.05,\s+0\.95\]\s+\[0\.03138505996565611,\s+0\.9686149400343439\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(50\s+\[0\.01,\s+0\.99\]\s+\[0\.01,\s+0\.99\]\s+\[0\.005212071535540358,\s+0\.9947879284644596\])'
+        rust:
+          cell: 5
+          pattern: '(50\s+\[0\.01,\s+0\.99\]\s+\[0\.01,\s+0\.99\]\s+\[0\.005212071535540358,\s+0\.9947879284644596\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(100\s+\[0\.005,\s+0\.995\]\s+\[0\.005,\s+0\.995\]\s+\[0\.002551916874750216,\s+0\.9974480831252498\])'
+        rust:
+          cell: 5
+          pattern: '(100\s+\[0\.005,\s+0\.995\]\s+\[0\.005,\s+0\.995\]\s+\[0\.002551916874750216,\s+0\.9974480831252498\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(200\s+\[0\.0025,\s+0\.9975\]\s+\[0\.0025,\s+0\.9975\]\s+\[0\.001262845835560384,\s+0\.9987371541644396\])'
+        rust:
+          cell: 5
+          pattern: '(200\s+\[0\.0025,\s+0\.9975\]\s+\[0\.0025,\s+0\.9975\]\s+\[0\.001262845835560384,\s+0\.9987371541644396\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(300\s+\[0\.0016666666666666668,\s+0\.9983333333333333\]\s+\[0\.0016666666666666668,\s+0\.9983333333333333\]\s+\[0\.0008390231029570693,\s+0\.999160976897043\])'
+        rust:
+          cell: 5
+          pattern: '(300\s+\[0\.0016666666666666668,\s+0\.9983333333333333\]\s+\[0\.0016666666666666668,\s+0\.9983333333333333\]\s+\[0\.0008390231029570693,\s+0\.999160976897043\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l08
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(400\s+\[0\.00125,\s+0\.99875\]\s+\[0\.00125,\s+0\.99875\]\s+\[0\.0006281950416979916,\s+0\.999371804958302\])'
+        rust:
+          cell: 5
+          pattern: '(400\s+\[0\.00125,\s+0\.99875\]\s+\[0\.00125,\s+0\.99875\]\s+\[0\.0006281950416979916,\s+0\.999371804958302\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l09
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(500\s+\[0\.001,\s+0\.999\]\s+\[0\.001,\s+0\.999\]\s+\[0\.0005020427381639588,\s+0\.999497957261836\])'
+        rust:
+          cell: 5
+          pattern: '(500\s+\[0\.001,\s+0\.999\]\s+\[0\.001,\s+0\.999\]\s+\[0\.0005020427381639588,\s+0\.999497957261836\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c05_l10
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(strategie\s+''Qp''\s+=\s+J2\s+carte\s+Q\s+face\s+a\s+un\s+check\s+\-\-\s+info\-set\s+visite\s+par\s+la\s+demo\))'
+        rust:
+          cell: 5
+          pattern: '(\(strategie\s+''Qp''\s+=\s+J2\s+carte\s+Q\s+face\s+a\s+un\s+check\s+\-\-\s+info\-set\s+visite\s+par\s+la\s+demo\))'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c07_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(Exercice\s+1\s+squelette\s+pret\.\s+A\s+completer\s+par\s+l''etudiant\.)'
+        rust:
+          cell: 7
+          pattern: '(Exercice\s+1\s+squelette\s+pret\.\s+A\s+completer\s+par\s+l''etudiant\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c07_l02_ref
+      description: "Cellule 07, indice du jumeau Python (grid search externe itertools.product) : le Rust a son propre indice, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(Indice\s+:\s+utiliser\s+une\s+grid\s+search\s+externe\s+sur\s+itertools\.product,)'
+        rust:
+          cell: 7
+          absent: >-
+            l'indice Rust est propre au jumeau (boucles imbriquees sur kappa, alpha, beta ; exploitability() locale, mesure c07_r01) ; il ne cite ni itertools ni get_exploitability. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c07_l03_ref
+      description: "Cellule 07, indice du jumeau Python (get_exploitability) : le Rust nomme exploitability(), reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(mesurer\s+get_exploitability\s+apres\s+100\s+iter,\s+retourner\s+le\s+meilleur\s+\(kappa,\s+alpha,\s+beta\)\.)'
+        rust:
+          cell: 7
+          absent: >-
+            l'indice Rust nomme exploitability() (methode du socle Rust, mesure c07_r02) ; get_exploitability est un nom Python absent du carnet Rust. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c07_r01
+      description: "Cellule 07 : indice propre au jumeau Rust (boucles imbriquees sur kappa, alpha, beta)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(Indice\s+:\s+boucles\s+imbriquees\s+sur\s+\(kappa,\s+alpha,\s+beta\),)'
+    - id: c07_r02
+      description: "Cellule 07 : indice propre au jumeau Rust (exploitability() locale)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(mesurer\s+exploitability\(\)\s+apres\s+100\s+iter,\s+retourner\s+le\s+meilleur\s+\(kappa,\s+alpha,\s+beta\)\.)'
+    - id: c09_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(DCFR\s+sanity\s+check:)'
+        rust:
+          cell: 9
+          pattern: '(DCFR\s+sanity\s+check:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c09_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(t=\s+10\s+CFR=\[0\.05,\s+0\.95\]\s+DCFR=\[0\.034,\s+0\.966\])'
+        rust:
+          cell: 9
+          pattern: '(t=\s+10\s+CFR=\[0\.05,\s+0\.95\]\s+DCFR=\[0\.034,\s+0\.966\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c09_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(t=\s+100\s+CFR=\[0\.005,\s+0\.995\]\s+DCFR=\[0\.003,\s+0\.997\])'
+        rust:
+          cell: 9
+          pattern: '(t=\s+100\s+CFR=\[0\.005,\s+0\.995\]\s+DCFR=\[0\.003,\s+0\.997\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c09_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(t=\s+500\s+CFR=\[0\.001,\s+0\.999\]\s+DCFR=\[0\.001,\s+0\.999\])'
+        rust:
+          cell: 9
+          pattern: '(t=\s+500\s+CFR=\[0\.001,\s+0\.999\]\s+DCFR=\[0\.001,\s+0\.999\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(Kuhn\s+poker,\s+1000\s+iterations,\s+six\s+donnes\.)'
+        rust:
+          cell: 11
+          pattern: '(Kuhn\s+poker,\s+1000\s+iterations,\s+six\s+donnes\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(Reference\s+:\s+valeur\s+de\s+jeu\s+du\s+joueur\s+0\s+=\s+\-0\.055556\s+;\s+Nash\s+sur\s+''Q''\s+=\s+\[1\.0,\s+0\.0\])'
+        rust:
+          cell: 11
+          pattern: '(Reference\s+:\s+valeur\s+de\s+jeu\s+du\s+joueur\s+0\s+=\s+\-0\.055556\s+;\s+Nash\s+sur\s+''Q''\s+=\s+\[1\.0,\s+0\.0\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(mode\s+solveur\s+exploitabilite\s+strategie\s+Q\s+temps\s+total)'
+        rust:
+          cell: 11
+          pattern: '(mode\s+solveur\s+exploitabilite\s+strategie\s+Q\s+temps\s+total)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l04
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(simultaneous\s+CFR\s+0\.006505\s+\[0\.9988,\s+0\.0012\])'
+        rust:
+          cell: 11
+          pattern: '(simultaneous\s+CFR\s+0\.006505\s+\[0\.9988,\s+0\.0012\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l05
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(simultaneous\s+CFR\+\s+0\.006784\s+\[0\.9889,\s+0\.0111\])'
+        rust:
+          cell: 11
+          pattern: '(simultaneous\s+CFR\+\s+0\.006784\s+\[0\.9889,\s+0\.0111\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l06
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(simultaneous\s+DCFR\s+0\.071657\s+\[0\.6208,\s+0\.3792\])'
+        rust:
+          cell: 11
+          pattern: '(simultaneous\s+DCFR\s+0\.071657\s+\[0\.6208,\s+0\.3792\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l07
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(simultaneous\s+OFTRL\s+0\.018525\s+\[0\.9986,\s+0\.0014\])'
+        rust:
+          cell: 11
+          pattern: '(simultaneous\s+OFTRL\s+0\.018525\s+\[0\.9986,\s+0\.0014\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l08
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(alternating\s+CFR\s+0\.018506\s+\[0\.9929,\s+0\.0071\])'
+        rust:
+          cell: 11
+          pattern: '(alternating\s+CFR\s+0\.018506\s+\[0\.9929,\s+0\.0071\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l09
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(alternating\s+CFR\+\s+0\.019493\s+\[0\.9655,\s+0\.0345\])'
+        rust:
+          cell: 11
+          pattern: '(alternating\s+CFR\+\s+0\.019493\s+\[0\.9655,\s+0\.0345\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l10
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(alternating\s+DCFR\s+0\.073547\s+\[0\.6184,\s+0\.3816\])'
+        rust:
+          cell: 11
+          pattern: '(alternating\s+DCFR\s+0\.073547\s+\[0\.6184,\s+0\.3816\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l11
+      description: "Cellule 11 : ligne de table, colonne temps horloge exclue (duree mesuree localement cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(alternating\s+OFTRL\s+0\.022055\s+\[0\.9924,\s+0\.0076\])'
+        rust:
+          cell: 11
+          pattern: '(alternating\s+OFTRL\s+0\.022055\s+\[0\.9924,\s+0\.0076\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l12
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(Classement\s+par\s+exploitabilite\s+\(plus\s+petit\s+=\s+plus\s+proche\s+de\s+Nash\)\s+:)'
+        rust:
+          cell: 11
+          pattern: '(Classement\s+par\s+exploitabilite\s+\(plus\s+petit\s+=\s+plus\s+proche\s+de\s+Nash\)\s+:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l13
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(simultaneous\s+:\s+CFR\s+\(0\.0065\)\s+<\s+CFR\+\s+\(0\.0068\)\s+<\s+OFTRL\s+\(0\.0185\)\s+<\s+DCFR\s+\(0\.0717\))'
+        rust:
+          cell: 11
+          pattern: '(simultaneous\s+:\s+CFR\s+\(0\.0065\)\s+<\s+CFR\+\s+\(0\.0068\)\s+<\s+OFTRL\s+\(0\.0185\)\s+<\s+DCFR\s+\(0\.0717\))'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l14
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(alternating\s+:\s+CFR\s+\(0\.0185\)\s+<\s+CFR\+\s+\(0\.0195\)\s+<\s+OFTRL\s+\(0\.0221\)\s+<\s+DCFR\s+\(0\.0735\))'
+        rust:
+          cell: 11
+          pattern: '(alternating\s+:\s+CFR\s+\(0\.0185\)\s+<\s+CFR\+\s+\(0\.0195\)\s+<\s+OFTRL\s+\(0\.0221\)\s+<\s+DCFR\s+\(0\.0735\))'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l15_ref
+      description: "Cellule 11, libelle du controle de determinisme cote Python (graines 0 et 42) : le Rust nomme deux passes independantes, reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(Controle\s+de\s+determinisme\s+\(300\s+iterations,\s+graines\s+0\s+et\s+42\)\s+:\s+strategies\s+identiques\s+=\s+True)'
+        rust:
+          cell: 11
+          absent: >-
+            les solveurs Rust n'ont aucune source aleatoire : le libelle Rust nomme deux passes independantes (mesure c11_r01), pas des graines 0 et 42. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_r01
+      description: "Cellule 11 : libelle propre au jumeau Rust du controle de determinisme (deux passes independantes)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 11
+          pattern: '(Controle\s+de\s+determinisme\s+\(300\s+iterations,\s+deux\s+passes\s+independantes\)\s+:\s+strategies\s+identiques\s+=\s+True)'
+    - id: c11_l16
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(3\s+donnes\s+CFR=0\.193655\s+CFR\+=0\.193131)'
+        rust:
+          cell: 11
+          pattern: '(3\s+donnes\s+CFR=0\.193655\s+CFR\+=0\.193131)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_l17
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(6\s+donnes\s+CFR=0\.006505\s+CFR\+=0\.006784)'
+        rust:
+          cell: 11
+          pattern: '(6\s+donnes\s+CFR=0\.006505\s+CFR\+=0\.006784)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_t01_ref
+      description: "Cellule 11 : valeur d'horloge Python (5.584s), hors mesure cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(5\.584s)'
+        rust:
+          cell: 11
+          absent: >-
+            la duree affichee est une mesure d'horloge de la machine Python ; le portage Rust mesure sa propre duree et n'emet pas cette valeur. Temoin negatif : une valeur egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c11_t02_ref
+      description: "Cellule 11 : valeur d'horloge Python (0.948s), hors mesure cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(0\.948s)'
+        rust:
+          cell: 11
+          absent: >-
+            la duree affichee est une mesure d'horloge de la machine Python ; le portage Rust mesure sa propre duree et n'emet pas cette valeur. Temoin negatif : une valeur egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c14_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(Exercice\s+2\s+squelette\s+pret\.\s+A\s+completer\s+par\s+l''etudiant\.)'
+        rust:
+          cell: 14
+          pattern: '(Exercice\s+2\s+squelette\s+pret\.\s+A\s+completer\s+par\s+l''etudiant\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c14_l02_ref
+      description: "Cellule 14, indice du jumeau Python (plt.plot) : le Rust a son propre indice (tracer les couples), reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(Indice\s+:\s+utiliser\s+plt\.plot\s+sur\s+les\s+resultats,\s+ajouter\s+un\s+label\s+par\s+mode\.)'
+        rust:
+          cell: 14
+          absent: >-
+            l'indice Rust est propre au jumeau (tracer les couples (iteration, exploitabilite), un label par mode ; mesure c14_r01) ; il ne cite pas plt.plot. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
+    - id: c14_r01
+      description: "Cellule 14 : indice propre au jumeau Rust (couples iteration, exploitabilite)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 14
+          pattern: '(Indice\s+:\s+tracer\s+les\s+couples\s+\(iteration,\s+exploitabilite\),\s+un\s+label\s+par\s+mode\.)'
+    - id: c16_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: '(Exercice\s+3\s+squelette\s+pret\.\s+Mini\-jeu\s+\+\s+predict\s+stub\.)'
+        rust:
+          cell: 16
+          pattern: '(Exercice\s+3\s+squelette\s+pret\.\s+Mini\-jeu\s+\+\s+predict\s+stub\.)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure et mise en forme propres au jumeau).
