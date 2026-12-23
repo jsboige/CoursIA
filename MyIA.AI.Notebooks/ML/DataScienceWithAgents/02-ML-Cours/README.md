@@ -506,7 +506,7 @@ Cinq noyaux portent la série. Aucun n'est optionnel pour les carnets qui le dé
 
 - **`python3`** : la majorité des carnets. Les dépendances heavier passent par `pip install -r requirements.txt` (scikit-learn, optuna, shap, lime, dice-ml, diffprivlib, cvxpy, imbalanced-learn, umap-learn, statsmodels, torch).
 - **`.net-csharp`** : les jumeaux C# — 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.8c, 2.11b, 2.11d, 2.11e et 2.13.
-- **`rust`** : les jumeaux Rust — 2.3, 2.3b, 2.3c, 2.3d, 2.4, 2.5b, 2.6 et 2.7 (crates `linfa` 0.9.0 pour 2.3 ; crates `linfa-trees` 0.9.0 et `smartcore` 0.7.0 pour 2.4 ; crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; crate du dépôt `myia_nb` pour 2.5b ; 2.3c et 2.3d n'utilisent que la bibliothèque standard).
+- **`rust`** : les jumeaux Rust — 2.3b, 2.3c, 2.3d, 2.4, 2.5b, 2.6 et 2.7 (crates `linfa-trees` 0.9.0 et `smartcore` 0.7.0 pour 2.4 ; crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; crate du dépôt `myia_nb` pour 2.5b ; 2.3c et 2.3d n'utilisent que la bibliothèque standard).
 - **`lean4-wsl`** : les compagnons formels — 2.8b, 2.8d et 2.9f (le lake `learning_theory_lean` et son module `EffectiveTheory`).
 - **`coursia-ml-training`** : les carnets qui entraînent un vrai modèle — 2.8c, 2.9d, 2.9g, 2.9h et 2.14b. Le noyau **`coursia-drift`** porte 2.5d (détection de dérive).
 
