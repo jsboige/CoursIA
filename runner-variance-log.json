@@ -1,10 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-22T19:07:25.191807Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-23T01:40:16.256818Z",
    "runners": {}
   },
@@ -66,6 +62,78 @@
   {
    "ts": "2026-12-23T17:09:28.535921Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-23T22:33:39.337770Z",
+   "runners": {
+    "myia-ai-01-wsl-5": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
+       "duration_minutes": 26.48,
+       "pool_median_minutes": 7.43,
+       "ratio": 3.56,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-7": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Twin Parity Check :: Twin parity audit (#8057)",
+       "duration_minutes": 13.17,
+       "pool_median_minutes": 4.16,
+       "ratio": 3.17,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-3": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Twin Parity Check :: Twin parity audit (#8057)",
+       "duration_minutes": 12.73,
+       "pool_median_minutes": 4.16,
+       "ratio": 3.06,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-6": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "notebook-link-render-check :: check_notebook_link_render.py (advisory)",
+       "duration_minutes": 2.8,
+       "pool_median_minutes": 0.85,
+       "ratio": 3.29,
+       "conclusion": "success"
+      },
+      {
+       "job": "Twin alignment advisory :: Twin alignment advisory (label, non-blocking)",
+       "duration_minutes": 3.77,
+       "pool_median_minutes": 1.23,
+       "ratio": 3.05,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-1": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 1.57,
+       "pool_median_minutes": 0.52,
+       "ratio": 3.03,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
