@@ -57,11 +57,11 @@ un avec `lean -o` (son `replay.py`). Deux consequences, mesurees sur Lake
   **vert sans elaborer aucun module amont**.
 
 Le lac prend donc la forme d'une **bibliotheque du consommateur**
-(`lean_lib «NF185»`) qui porte les 268 modules amont par leurs noms
+(`lean_lib «NF185»`) qui porte les modules amont par leurs noms
 explicites, sous leur `srcDir` extrait, **et qui est une cible par defaut
 au meme titre que le temoin**. Ce point s'est mesure : avec le seul temoin
 pour cible par defaut, `lake build` ne construit que sa fermeture par
-imports, soit 267 modules : un module amont qu'aucun autre n'importe reste
+imports, si bien qu'un module amont qu'aucun autre n'importe reste
 incompile -- cas de `Table185Order`, retrouve sans ligne de build ni
 `.olean` dans quatre builds consecutifs. `fetch_upstream.py` telecharge
 l'archive au pin, la confronte a son empreinte, n'en extrait que les sources Lean et
@@ -131,7 +131,7 @@ allow-list, soit 14 axiomes chacune ; aucun `sorryAx`. Mesures du
 22/12/2026 sous WSL (20 coeurs, 8 fils, borne 12 Go), noyau Lean 4.35.0 :
 avec les deux bibliotheques en cible par defaut, build a froid (aucun
 `.olean` amont prealable, oleans Mathlib presents) en 6 min 39, 3411
-taches, les 268 modules amont compiles et le temoin avec ; re-build a chaud
+taches, tous les modules amont compiles et le temoin avec ; re-build a chaud
 en 2 s, `Built NfBb185 (2.4s)`. Ici les oleans des paquets avaient ete
 prealablement copies depuis le lac voisin `busybeaver_lean`, a la meme
 revision Mathlib : `lake exe cache get` n'a donc pas ete rejoue sur ce lac
