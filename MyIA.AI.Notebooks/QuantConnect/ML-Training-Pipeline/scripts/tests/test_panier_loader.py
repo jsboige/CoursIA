@@ -155,3 +155,86 @@ class TestCrossAssetFeatures:
         assert any("rel_mom" in c for c in features.columns)
         assert any("corr_spy" in c for c in features.columns)
         assert any("vol_" in c for c in features.columns)
+
+
+class TestTradingCalendar:
+    """Panel mixing a 5-day asset (SPY, TLT) and a 7-day asset (BTC-USD)."""
+
+    @pytest.fixture
+    def panier_dir(self, tmp_path):
+        rng = np.random.default_rng(0)
+        business = pd.date_range("2015-01-01", "2015-12-31", freq="B")
+        daily = pd.date_range("2015-01-01", "2015-12-31", freq="D")
+        calendars = {"SPY": business, "TLT": business[10:], "BTC-USD": daily}
+        for symbol, dates in calendars.items():
+            close = 100.0 * np.exp(np.cumsum(rng.normal(0.0002, 0.012, len(dates))))
+            df = pd.DataFrame({"Close": close}, index=dates)
+            df.index.name = "Date"
+            safe_name = symbol.replace("-", "_")
+            df.to_csv(tmp_path / f"{safe_name}_2015-01-01_2016-01-01.csv")
+        return tmp_path
+
+    def test_length_is_reference_trading_days(self, panier_dir):
+        closes = load_panier_closes(panier_dir=panier_dir, calendar="trading")
+        assert len(closes) == len(pd.date_range("2015-01-01", "2015-12-31", freq="B"))
+
+    def test_no_gap_after_first_quote(self, panier_dir):
+        closes = load_panier_closes(panier_dir=panier_dir, calendar="trading")
+        for symbol in closes.columns:
+            assert closes[symbol].loc[closes[symbol].first_valid_index():].notna().all()
+
+    def test_nothing_before_first_quote(self, panier_dir):
+        closes = load_panier_closes(panier_dir=panier_dir, calendar="trading")
+        assert closes["TLT"].iloc[:10].isna().all()
+        assert closes["TLT"].iloc[10:].notna().all()
+
+    def test_missing_reference_raises(self, panier_dir):
+        next(panier_dir.glob("SPY_*.csv")).unlink()
+        with pytest.raises(ValueError, match="SPY"):
+            load_panier_closes(panier_dir=panier_dir, calendar="trading")
+
+    def test_default_calendar_unchanged(self, panier_dir):
+        closes = load_panier_closes(panier_dir=panier_dir)
+        assert len(closes) == 365
+        assert closes["SPY"].isna().any()
+
+    def test_unknown_calendar_raises(self, panier_dir):
+        with pytest.raises(ValueError, match="calendar"):
+            load_panier_closes(panier_dir=panier_dir, calendar="weekly")
+
+    def test_l1_volatility_defined_for_equity_and_crypto(self, panier_dir):
+        from L1_tsmom import compute_vol_scale
+
+        closes = load_panier_closes(panier_dir=panier_dir, calendar="trading")
+        for symbol in ("SPY", "BTC-USD"):
+            assert compute_vol_scale(closes[symbol]).notna().any(), symbol
+
+    def test_run_functions_refuse_union_calendar(self, panier_dir):
+        from L1_tsmom import run_tsmom_single_lookback
+        from L2_dual_momentum import run_cross_sectional
+
+        closes = load_panier_closes(panier_dir=panier_dir)
+        with pytest.raises(ValueError, match="calendar='trading'"):
+            run_tsmom_single_lookback(closes, 63, [0])
+        with pytest.raises(ValueError, match="calendar='trading'"):
+            run_cross_sectional(closes, 63, 2, [0])
+
+    def test_returns_keep_every_date(self, panier_dir):
+        closes = load_panier_closes(panier_dir=panier_dir)
+        returns = load_panier_returns(panier_dir=panier_dir)
+        youngest = max(closes[s].first_valid_index() for s in closes.columns)
+        assert returns.index.equals(closes.index[closes.index > youngest])
+        assert (returns.index.dayofweek == 0).any()
+        # The compounded returns give back the last price.
+        last = closes.loc[youngest:].ffill()
+        np.testing.assert_allclose((1 + returns).prod(), last.iloc[-1] / last.iloc[0])
+
+    def test_returns_accept_trading_calendar(self, panier_dir):
+        returns = load_panier_returns(panier_dir=panier_dir, calendar="trading")
+        assert (returns.index.dayofweek < 5).all()
+
+    def test_cross_asset_features_need_trading_calendar(self, panier_dir):
+        with pytest.raises(ValueError, match="calendar='trading'"):
+            compute_cross_asset_features(load_panier_closes(panier_dir=panier_dir))
+        closes = load_panier_closes(panier_dir=panier_dir, calendar="trading")
+        assert len(compute_cross_asset_features(closes)) > 200

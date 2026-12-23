@@ -47,7 +47,17 @@ PANIER_GROUPS = {
 
 FORBIDDEN_SYMBOLS = {"AAPL", "MSFT", "GOOG", "AMZN", "NVDA", "TSLA", "META"}
 
+# Series that cannot be bought: kept in the panier as features, never traded.
+NON_TRADABLE_SYMBOLS = frozenset({"VIX"})
+
+# Longest signal lookback of the rule-based strategies (L1, L1b, L2), in rows.
+WARMUP_DAYS = 252
+
 TICKER_MAP = {"VIX": "^VIX"}
+
+CALENDARS = ("union", "trading")
+# Actif dont les jours cotes definissent le calendrier "trading".
+CALENDAR_REFERENCE = "SPY"
 
 STAGE_3A_SYMBOLS = list(dict.fromkeys(
     PANIER_GROUPS["us_equity_sectors"]  # 10 sectors
@@ -155,6 +165,44 @@ def ensure_symbol(
     return out_path
 
 
+def get_tradable_symbols(group: str | None = None) -> list[str]:
+    """Panier symbols a portfolio can hold (without NON_TRADABLE_SYMBOLS)."""
+    return [s for s in get_panier_symbols(group) if s not in NON_TRADABLE_SYMBOLS]
+
+
+def contiguous_test_folds(
+    n_rows: int,
+    warmup: int = WARMUP_DAYS,
+    n_splits: int = 5,
+    gap: int = 21,
+) -> list[np.ndarray]:
+    """Cut rows [warmup, n_rows) into contiguous test windows of equal size.
+
+    For strategies with nothing to train: every date after the warm-up must be
+    judged. ``WalkForwardSplitter`` without ``train_size`` only tests half of
+    the sample, in windows separated by long holes. With ``train_size`` and
+    ``test_size`` chosen below, its windows follow each other and end on the last
+    row; the remainder of the division (at most ``n_splits - 1`` rows) is
+    dropped right after the warm-up. ``gap`` only shortens the unused train
+    window, it does not move the test windows.
+    """
+    from walk_forward import WalkForwardSplitter
+
+    test_size = (n_rows - warmup) // n_splits
+    if test_size < 1:
+        raise ValueError(
+            f"{n_rows} rows leave nothing to test after a warm-up of {warmup}")
+    first = n_rows - n_splits * test_size
+    # The splitter needs a non-empty train window before the gap: when the
+    # caller already removed the warm-up, pad the start and shift back.
+    lead = max(0, gap + 1 - first)
+    splitter = WalkForwardSplitter(
+        n_splits=n_splits, gap=gap,
+        train_size=first + lead - gap, test_size=test_size,
+    )
+    return [test - lead for _, test in splitter.split(np.arange(n_rows + lead))]
+
+
 def load_panier(
     group: str | None = None,
     start: str | None = None,
@@ -204,12 +252,57 @@ def load_panier(
     return result
 
 
+def align_trading_calendar(
+    closes: pd.DataFrame,
+    reference: str = CALENDAR_REFERENCE,
+) -> pd.DataFrame:
+    """Align a mixed panel on the trading days of ``reference``.
+
+    Keeps the rows where ``reference`` has a close, then carries the last known
+    close of each asset forward. Nothing is filled before an asset's first
+    quote. Crypto moves over a week-end end up in the next trading day return.
+    """
+    if reference not in closes.columns or closes[reference].isna().all():
+        raise ValueError(
+            f"calendar='trading' needs the reference asset {reference!r} in the "
+            "panel. Rebuild the data with "
+            "scripts/datasets/build_panier_anti_bias.py, or use calendar='union'."
+        )
+    # Forward-fill before dropping rows: a quote from a dropped day still counts.
+    return closes.ffill().loc[closes[reference].notna()]
+
+
+def require_gapless_window(closes: pd.DataFrame, window: int) -> None:
+    """Refuse a panel where a quoted asset never has ``window`` complete returns.
+
+    With pandas 3, ``pct_change`` no longer forward-fills, and a rolling window
+    that contains a gap returns NaN. On a union calendar (crypto quoted 7 days a
+    week, equities 5) the equity windows are therefore never defined, and those
+    assets silently never get a position.
+    """
+    broken = []
+    for symbol in closes.columns:
+        quoted = closes[symbol].notna()
+        if quoted.sum() <= window:
+            continue
+        longest_run = quoted.astype(int).groupby((~quoted).cumsum()).sum().max()
+        if longest_run <= window:  # window returns need window + 1 prices
+            broken.append(symbol)
+    if broken:
+        raise ValueError(
+            f"{len(broken)} quoted assets never have {window} consecutive returns "
+            f"(calendar gaps): {', '.join(broken)}. Load the panel with "
+            "load_panier_closes(calendar='trading')."
+        )
+
+
 def load_panier_closes(
     group: str | None = None,
     start: str | None = None,
     end: str | None = None,
     panier_dir: Path | None = None,
     auto_fetch: bool = False,
+    calendar: str = "union",
 ) -> pd.DataFrame:
     """Load aligned close prices for panier symbols.
 
@@ -218,7 +311,16 @@ def load_panier_closes(
     auto_fetch: when True, missing per-symbol CSVs are fetched via yfinance
     (lazy import) before assembly. The pre-computed summary path always
     bypasses fetch — delete panier_close_all.csv to force per-symbol rebuild.
+
+    calendar: "union" (default) keeps every date quoted by any asset, so
+    equities have NaN on week-ends when crypto is in the panel. Beware:
+    ``pct_change`` no longer forward-fills since pandas 3, and any rolling
+    window containing a gap returns NaN. "trading" keeps the days where SPY is
+    quoted and carries the last known close forward (see
+    ``align_trading_calendar``); use it for daily windows and sqrt(252).
     """
+    if calendar not in CALENDARS:
+        raise ValueError(f"Unknown calendar: {calendar!r}. Valid: {list(CALENDARS)}")
     panier_dir = panier_dir or PANIER_DIR
 
     # Try pre-computed summary first
@@ -229,7 +331,7 @@ def load_panier_closes(
             df = df[df.index >= start]
         if end:
             df = df[df.index <= end]
-        return df
+        return align_trading_calendar(df) if calendar == "trading" else df
 
     # Build from individual files
     data = load_panier(
@@ -260,7 +362,7 @@ def load_panier_closes(
             f"reproducibility path). Alternatively call "
             f"load_panier_closes(auto_fetch=True) to fetch via yfinance."
         )
-    return panel
+    return align_trading_calendar(panel) if calendar == "trading" else panel
 
 
 def load_panier_returns(
@@ -269,12 +371,17 @@ def load_panier_returns(
     end: str | None = None,
     panier_dir: Path | None = None,
     auto_fetch: bool = False,
+    calendar: str = "union",
 ) -> pd.DataFrame:
     """Load aligned daily returns for panier symbols.
 
-    Returns DataFrame of pct_change() values, dropping the first row.
+    The last known close is carried forward before computing returns: an asset
+    that is not quoted on a given day has a zero return that day, and its move
+    since the last quote lands on the next quoted day. Without it, pandas 3
+    leaves a NaN after each closing and every Monday is dropped. Rows before the
+    first return of the youngest asset are dropped.
 
-    auto_fetch: propagated to load_panier_closes().
+    auto_fetch, calendar: propagated to load_panier_closes().
     """
     closes = load_panier_closes(
         group=group,
@@ -282,8 +389,9 @@ def load_panier_returns(
         end=end,
         panier_dir=panier_dir,
         auto_fetch=auto_fetch,
+        calendar=calendar,
     )
-    return closes.pct_change().dropna()
+    return closes.ffill().pct_change().dropna()
 
 
 def validate_panier_integrity(panier_dir: Path | None = None) -> dict:
@@ -347,7 +455,9 @@ def compute_cross_asset_features(
     Parameters
     ----------
     closes : DataFrame
-        Aligned close prices from load_panier_closes().
+        Aligned close prices from load_panier_closes(calendar="trading"). A
+        panel with calendar gaps is refused: its windows would all be undefined
+        and the result silently empty.
     lookback : int
         Rolling window for feature computation.
 
@@ -355,6 +465,7 @@ def compute_cross_asset_features(
     -------
     DataFrame with cross-asset features, indexed by Date.
     """
+    require_gapless_window(closes, lookback)
     features = pd.DataFrame(index=closes.index)
 
     # Returns

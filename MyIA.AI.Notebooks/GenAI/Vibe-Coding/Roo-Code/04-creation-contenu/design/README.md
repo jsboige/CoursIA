@@ -110,6 +110,14 @@ portraits et événements. Mon nom est Thomas Dubois, et je veux un design minim
 mais mémorable. Quels éléments, couleurs et typographie me recommandes-tu?
 ```
 
+## Contrôler les décisions de design
+
+Reprenez la palette de l'affiche de jazz ou de l'interface de méditation. Si vous répartissez les couleurs selon la règle 60–30–10, attribuez d'abord les rôles : fond dominant, surfaces secondaires, accents. Ces proportions guident la composition ; elles ne disent pas si une étiquette est lisible. Vérifiez séparément chaque paire texte–fond réellement utilisée, y compris les boutons et leurs états.
+
+Pour deux couleurs sRGB opaques, normalisez chaque canal sur [0, 1], puis linéarisez-le : `x / 12.92` si `x <= 0.04045`, sinon `((x + 0.055) / 1.055) ** 2.4`. Calculez la luminance avec `0.2126*r + 0.7152*v + 0.0722*b`, puis le rapport `(L_claire + 0.05) / (L_sombre + 0.05)`. Pour du texte ordinaire, comparez au seuil de 4,5:1 **avant** d'arrondir.
+
+Demandez à Roo de mettre en tableau le bleu marine sur fond clair, le bleu d'accent sur fond clair, le blanc sur bleu d'accent et le blanc sur bleu marine. Pour chaque paire, notez son usage, son rapport et la correction retenue si nécessaire. Un logotype ne se juge pas comme le texte courant, mais la date du festival et le libellé d'un bouton ne sont pas des logos. Enfin, ouvrez le rendu en largeur étroite : un contraste suffisant ne garantit ni l'absence de débordement ni une hiérarchie visuelle lisible.
+
 ## Ressources complémentaires
 
 Pour approfondir vos connaissances en design graphique, consultez les fichiers suivants dans ce répertoire:
