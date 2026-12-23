@@ -4,10 +4,9 @@ python_sha: 640514dac053ef9117ffc8f6d01ec4ccfdd3738e
 csharp_sha: 5768b43c1344954667d86ff0c630db976ed2f5f5
 content_python_sha: 624fde44aa6965b1ab5183bb92f047068d013771bf2366b5a84584dd68e5726c
 content_csharp_sha: 3a081aa1cde25640626996599716fbe61f83a2ae35d65c5edb32bdd58f15eed8
-rust_sha: 5dff7202d581eb70a968f2bccd1b9d643a8bd0e5
-content_rust_sha: 3036ff66cbf04788b88852cc99893537234842208c0121d3aaa6a8f52b373e34
-reason: 'Diff du carnet Python relu : une seule ligne ajoutee en cellule 0, le lien
-  vers le jumeau Rust, sous le lien du jumeau C#. Aucune cellule de code, sortie ou
-  phrase ne change. Le carnet C# ne change pas. Cote Rust declare : 7 mesures de conformite
-  rejouees, 0 divergence.'
+rust_sha: 5b21b2d59b81f3eb3fb9a1a0aab5610239d2620e
+content_rust_sha: ddf127be14c8655da38dd8ba9f02850ebe2fdc104d9c70ac87d998debc79012a
+reason: 'Cote Rust : le texte et les commentaires sont relus contre les sorties imprimees,
+  aucune instruction ni sortie ne change. Cote Python : seul le lien vers le jumeau
+  Rust s''ajoute a la navigation. Le carnet C# ne change pas.'
 audit_kind: manual
