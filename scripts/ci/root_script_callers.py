@@ -33,7 +33,7 @@ INVOCATION_HINT = re.compile(
 def _git(root: Path, *args: str) -> bytes:
     """Renvoyer la sortie de Git ou lever une erreur avec son diagnostic."""
     result = subprocess.run(
-        ["git", "-C", str(root), *args],
+        ["git", "-C", str(root), "-c", "core.quotePath=false", *args],
         check=False,
         capture_output=True,
     )
