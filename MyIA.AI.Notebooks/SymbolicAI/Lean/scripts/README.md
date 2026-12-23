@@ -49,6 +49,8 @@ Sous Linux ou macOS, `--wsl` n'a pas d'objet : la validation habituelle est lanc
 
 Le code de retour vaut 0 si tous les composants sont présents, 1 sinon. Sur un clone neuf, `.env` manque : copiez `.env.example` vers `.env` et renseignez vos clés.
 
+Un noyau est reconnu par son nom exact, sans tenir compte de la casse. Un autre noyau qui commence par le même nom ne compte pas : `python3-wsl` et `python3-lean` ne remplacent pas `python3`, que la validation Linux et macOS contrôle. Les variantes connues de la série sont nommées dans le script : les noyaux `lean4-wsl-<projet>` (`lean4-wsl-conway`, `lean4-wsl-groth16200`, `lean4-wsl-linear`, `lean4-wsl-perc`, etc.) valent pour `lean4-wsl`, et sous Windows `lean4` accepte le noyau `lean4-wsl` et ses variantes.
+
 ### verify_lean.py
 
 Vérification des notebooks `Lean-*.ipynb` du dossier de la série (les sous-dossiers ne sont pas parcourus).
@@ -106,7 +108,7 @@ python scripts/notebook_utils.py format Lean-09-SK-Multi-Agents-Lean-Python.ipyn
 python scripts/notebook_utils.py format Lean-09-SK-Multi-Agents-Lean-Python.ipynb
 ```
 
-`format` ajoute les lignes vides manquantes autour des titres et des blocs de code, et réduit les lignes vides doublées. Il ne touche pas au contenu des blocs de code. Relisez la liste donnée par `--dry-run` avant d'appliquer.
+`format` ajoute les lignes vides manquantes autour des titres et des blocs de code, et réduit les lignes vides doublées. Il ne touche pas au contenu des blocs de code. Relisez la liste donnée par `--dry-run` avant d'appliquer. Les textes générés par `demo_manager.py` sont déjà à la forme que `format` laisse.
 
 ### demo_manager.py
 
@@ -126,7 +128,7 @@ python scripts/demo_manager.py update
 python scripts/demo_manager.py reorder 2 3
 ```
 
-Sur le notebook du dépôt, `update --dry-run` n'annonce aucune cellule à réécrire. Une annonce différente signifie que le notebook a été corrigé à la main : reportez la correction dans `demo_manager.py` avant de lancer `update`, sinon elle serait écrasée. Après un `update` qui change une cellule de code, ré-exécutez le notebook.
+Sur le notebook du dépôt, `update --dry-run` n'annonce aucune cellule à réécrire. Les lignes vides relèvent de `format` : `update` ne réécrit pas une cellule markdown que `format` ramène au texte de sa définition. Après `format`, `update --dry-run` n'annonce donc rien non plus. Une annonce différente signifie que le notebook a été corrigé à la main : reportez la correction dans `demo_manager.py` avant de lancer `update`, sinon elle serait écrasée. Après un `update` qui change une cellule de code, ré-exécutez le notebook.
 
 ### setup_wsl_python.sh
 

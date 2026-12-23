@@ -200,8 +200,29 @@ class TestConstants:
         assert vl.LEAN_NOTEBOOKS == sorted(p.name for p in lean_dir.glob("Lean-*.ipynb"))
         assert len(vl.LEAN_NOTEBOOKS) > 8
 
-    def test_lean_notebooks_start_with_setup(self):
-        assert vl.LEAN_NOTEBOOKS[0] == "Lean-01-Setup-Lean-Python.ipynb"
+    def test_lean_notebooks_start_with_the_game_then_setup(self):
+        assert vl.LEAN_NOTEBOOKS[:2] == [
+            "Lean-00-Entrer-Par-Le-Jeu-Python.ipynb",
+            "Lean-01-Setup-Lean-Python.ipynb",
+        ]
+
+    def test_validator_is_loaded_by_path_under_its_own_name(self):
+        """Deux series ont un `validate_lean_setup.py` : aucun nom n'est squatte."""
+        module = sys.modules[vl.list_kernel_specs.__module__]
+        assert module is not sys.modules.get("validate_lean_setup")
+        assert Path(module.__file__).resolve() == (SCRIPTS_DIR / "validate_lean_setup.py").resolve()
+
+    def test_importing_verify_lean_leaves_no_validator_in_sys_modules(self):
+        """Dans un interpreteur neuf, le nom `validate_lean_setup` reste libre."""
+        code = (
+            "import sys; sys.path.insert(0, sys.argv[1]); import verify_lean; "
+            "assert 'validate_lean_setup' not in sys.modules"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(SCRIPTS_DIR)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        assert result.returncode == 0, result.stderr
 
     def test_python_notebooks_subset_of_lean_notebooks(self):
         for nb in vl.PYTHON_NOTEBOOKS:

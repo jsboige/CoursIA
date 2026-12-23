@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import List, Dict, Any
 from dataclasses import dataclass, field, asdict
 
+from notebook_utils import MarkdownFormatter
+
 
 # =============================================================================
 # Configuration
@@ -178,7 +180,10 @@ def generate_markdown_cell(demo: DemoDefinition) -> str:
 **Comportement attendu** : {demo.md_behavior}
 """
     if demo.md_reading:
-        text += "\n\n" + demo.md_reading
+        # Une seule ligne vide separe les deux paragraphes : c'est aussi ce que
+        # `notebook_utils format` laisse. Avec deux, `format` en retirerait une
+        # et `update` la remettrait.
+        text = text.rstrip("\n") + "\n\n" + demo.md_reading
     return text
 
 
@@ -371,6 +376,11 @@ def generate_sources(demos: List[DemoDefinition]) -> Dict[str, str]:
     return sources
 
 
+def _as_formatted(text: str) -> str:
+    """Texte d'une cellule markdown tel que `notebook_utils format` le laisse."""
+    return "".join(MarkdownFormatter().format_source(text.splitlines(keepends=True)))
+
+
 def cmd_update(demos: List[DemoDefinition], dry_run: bool = False):
     """Rewrite the notebook cells whose text differs from the definitions."""
     print(f"\n{'='*70}")
@@ -385,7 +395,13 @@ def cmd_update(demos: List[DemoDefinition], dry_run: bool = False):
     code_changes = 0
     for key, source in generate_sources(demos).items():
         index = indices[key]
-        if ''.join(cells[index]['source']) == source:
+        current = ''.join(cells[index]['source'])
+        if current == source:
+            continue
+        # Les lignes vides relevent de `format` : une cellule markdown qu'il
+        # ramene au texte attendu est a jour, sinon les deux outils se
+        # renverraient la balle.
+        if cells[index]['cell_type'] == 'markdown' and _as_formatted(current) == source:
             continue
         print(f"  {'Would update' if dry_run else 'Updated'} cell {index}: {key}")
         cells[index]['source'] = source_to_lines(source)

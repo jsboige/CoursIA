@@ -183,14 +183,38 @@ def list_kernel_specs() -> dict:
     return {name: info.get("spec", {}) for name, info in specs.items()}
 
 
+# Un suffixe n'est accepte que pour un noyau specialise que la serie nomme.
+# En particulier, `python3-wsl` et `python3-lean` ne sont pas `python3` :
+# ce dernier designe un noyau natif que `validate_native` controle.
+_LEAN4_WSL_VARIANTS = (
+    "lean4-wsl-conway",
+    "lean4-wsl-gkdim",
+    "lean4-wsl-groth",
+    "lean4-wsl-groth16200",
+    "lean4-wsl-linear",
+    "lean4-wsl-perc",
+    "lean4-wsl-torchlean",
+)
+
+KERNEL_NAME_ALIASES = {
+    # Sous Windows, le noyau Lean de la serie est enregistre sous lean4-wsl
+    # (wrapper WSL) ; `validate_windows` demande `lean4`.
+    "lean4": ("lean4-wsl",) + _LEAN4_WSL_VARIANTS,
+    "lean4-wsl": _LEAN4_WSL_VARIANTS,
+}
+
+
 def check_jupyter_kernel(kernel_name):
-    """Verifie si un kernel Jupyter est enregistre"""
+    """Verifie le noyau par nom exact, sauf variantes connues de la serie."""
     try:
         names = list_kernel_specs()
     except Exception as e:
         print_error(f"Kernel Jupyter: Erreur verification ({e})")
         return False
-    if any(kernel_name.lower() in name.lower() for name in names):
+    requested = kernel_name.casefold()
+    accepted = {requested}
+    accepted.update(name.casefold() for name in KERNEL_NAME_ALIASES.get(requested, ()))
+    if any(name.casefold() in accepted for name in names):
         print_ok(f"Kernel Jupyter: {kernel_name}")
         return True
     print_error(f"Kernel Jupyter: {kernel_name} non trouve")

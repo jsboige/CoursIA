@@ -616,7 +616,12 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # ce relevement ne pretend pas ajouter une couverture CI : le dossier reste
 # exclu tant que lean_dojo y est exige. 59 + 2 = 61 fichiers,
 # 1017 + 23 = 1040 items, mesure par cet organe sur la branche.
-CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 61, "items": 1040}
+# Reprise de la PR #34039 : 5 tests de plus dans ce dossier (validateur
+# charge par son chemin, convergence de `format` et de `update` sur une
+# copie de Lean-09), stdlib et pytest seuls. Marqueurs et fichiers ne
+# bougent pas. 1040 + 5 = 1045 items, mesure par cet organe sur l'arbre
+# fusionne avec main le 23/12.
+CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 61, "items": 1045}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

@@ -38,6 +38,7 @@ Examples:
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import platform
@@ -52,9 +53,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Any, Tuple
 
-# Lecture des noyaux Jupyter partagee avec le validateur voisin
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validate_lean_setup import lean4_jupyter_in_kernel, list_kernel_specs  # noqa: E402
+# Le validateur voisin porte le meme nom de module que son homologue de
+# GameTheory. Charge par son chemin sous un nom qui lui est propre, il ne
+# laisse pas `validate_lean_setup` dans `sys.modules` : l'autre serie garde
+# le sien, quel que soit l'ordre des tests.
+_validator_spec = importlib.util.spec_from_file_location(
+    "lean_series_validate_setup", Path(__file__).resolve().parent / "validate_lean_setup.py"
+)
+_lean_validator = importlib.util.module_from_spec(_validator_spec)
+sys.modules[_validator_spec.name] = _lean_validator
+_validator_spec.loader.exec_module(_lean_validator)
+lean4_jupyter_in_kernel = _lean_validator.lean4_jupyter_in_kernel
+list_kernel_specs = _lean_validator.list_kernel_specs
 
 
 LEAN_DIR = Path(__file__).resolve().parent.parent
