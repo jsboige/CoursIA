@@ -128,7 +128,7 @@ flowchart LR
 | **Erreur typique** | hallucination sur audio muet | voix plate, prosodie absente |
 | **Contre-mesure** | langue forcée, `condition_on_previous_text=False` | tags prosodiques, choix de moteur |
 
-> **Notebooks** : `Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` (TTS cloud) · `Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` (STT cloud) · `Audio-01-4-Whisper-Local-Python.ipynb` (STT local)
+> **Notebooks** : `Audio-01-1-TTS-Par-API-Intro-Python.ipynb` (TTS cloud) · `Audio-01-2-STT-Par-API-Python.ipynb` (STT cloud) · `Audio-01-4-STT-Local-GPU-Python.ipynb` (STT local)
 
 ---
 layout: section
@@ -150,7 +150,7 @@ layout: section
 - Comment mesurer ce que produit l'API : durée du fichier, fréquence d'échantillonnage
 - Pourquoi une même phrase sonne différemment selon la ponctuation
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` — service `OpenAI API`, VRAM 0
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb` — service `OpenAI API`, VRAM 0
 
 ---
 
@@ -164,7 +164,7 @@ layout: section
 
 Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du texte plausible. La parade est en amont (normaliser le volume, couper les silences avec `pydub`, cf. 01-3) et en paramètre (`condition_on_previous_text=False`, réglage du Whisper local présenté en 01-4).
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` — service `OpenAI API`, VRAM 0
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb` — service `OpenAI API`, VRAM 0
 
 ---
 
@@ -180,7 +180,7 @@ Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du 
 - Le débit doit rester stable sur un lot long
 - Le modèle doit être ajusté (fine-tuning) plutôt que prompted
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb` — local GPU, ~6 Go (`large-v3-turbo`)
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb` — local GPU, ~6 Go (`large-v3-turbo`)
 
 ---
 
@@ -807,7 +807,7 @@ flowchart LR
 - Le carnet l'exécute, en compare les sorties, et en discute les limites
 - Le lien avec 05-1 : même famille d'architecture, pré-entraînée plutôt que réécrite
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb` — local GPU
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb` — local GPU
 
 ---
 
@@ -819,7 +819,7 @@ flowchart LR
 - La décision tient à la donnée, pas à l'architecture : le pré-entraîné a **moins** de paramètres (13,94 M contre 30,76 M) et fait deux fois mieux en MCD
 - En régime établi : 25 ms par inférence (122,3x le temps réel), 0,11 GiB de VRAM
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb` — local GPU
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb` — local GPU
 
 ---
 
