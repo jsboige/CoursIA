@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1679** carnets Python, **691** eligibles, **988** refuses.
+Census : **1707** carnets Python, **710** eligibles, **997** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -70,22 +70,23 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 00-GenAI-Environment | 10 | 2 | 8 | 1 | 4 | 7 | 1 | 7 |
 | 3D | 12 | 3 | 9 | 9 | 0 | 1 | 1 | 2 |
-| AgentSystems | 4 | 2 | 2 | 0 | 0 | 2 | 0 | 2 |
+| AgentSystems | 5 | 3 | 2 | 0 | 0 | 2 | 0 | 2 |
+| AgentsDonnees | 7 | 2 | 5 | 0 | 3 | 0 | 0 | 5 |
 | Applications | 13 | 11 | 2 | 2 | 0 | 0 | 2 | 0 |
 | ApprentissageParRenforcement | 42 | 11 | 31 | 23 | 1 | 0 | 4 | 22 |
-| ApprentissageSymbolique | 20 | 7 | 13 | 7 | 2 | 2 | 6 | 6 |
-| ArgumentAnalysis | 44 | 18 | 26 | 1 | 8 | 11 | 13 | 19 |
+| ApprentissageSymbolique | 21 | 7 | 14 | 7 | 2 | 2 | 6 | 7 |
+| ArgumentAnalysis | 46 | 19 | 27 | 1 | 8 | 11 | 13 | 20 |
 | Audio | 51 | 1 | 50 | 29 | 21 | 18 | 20 | 48 |
 | Audit-Algorithme | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
-| Biologie | 16 | 9 | 7 | 0 | 0 | 0 | 4 | 4 |
+| Biologie | 17 | 9 | 8 | 1 | 0 | 1 | 5 | 5 |
 | CLIPS | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | CaseStudies | 4 | 0 | 4 | 0 | 4 | 0 | 0 | 4 |
 | Causalite | 13 | 2 | 11 | 2 | 0 | 1 | 0 | 10 |
-| Coalitions | 6 | 4 | 2 | 0 | 0 | 0 | 2 | 1 |
-| DataScienceWithAgents | 113 | 40 | 73 | 47 | 5 | 3 | 26 | 29 |
+| Coalitions | 6 | 4 | 2 | 0 | 0 | 0 | 1 | 1 |
+| DataScienceWithAgents | 68 | 24 | 44 | 34 | 0 | 0 | 17 | 9 |
 | DecisionTheory | 17 | 3 | 14 | 0 | 0 | 0 | 0 | 14 |
 | Diagnostic-Medical | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 2 |
-| Droit | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Droit | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Dynamics | 11 | 10 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Evaluation-Livraison | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | FallacyDetection | 5 | 2 | 3 | 0 | 0 | 1 | 1 | 1 |
@@ -94,55 +95,59 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | GameTheory-17-MultiAgent-RL | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Geographie | 3 | 1 | 2 | 0 | 0 | 2 | 2 | 0 |
 | HumorDetection | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ICT-Series | 113 | 89 | 24 | 9 | 1 | 3 | 1 | 18 |
+| ICT-Series | 114 | 88 | 26 | 9 | 1 | 3 | 1 | 20 |
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Informatique | 76 | 65 | 11 | 2 | 0 | 1 | 4 | 6 |
-| Lean | 128 | 97 | 31 | 1 | 6 | 5 | 19 | 21 |
+| Informatique | 82 | 67 | 15 | 2 | 0 | 1 | 7 | 7 |
+| Lean | 130 | 99 | 31 | 1 | 6 | 5 | 19 | 21 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
-| Mathematiques | 41 | 37 | 4 | 0 | 0 | 1 | 1 | 3 |
+| Mathematiques | 45 | 41 | 4 | 0 | 0 | 1 | 1 | 3 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
-| MyIA.AI.Notebooks/CaseStudies | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| MyIA.AI.Notebooks/CaseStudies | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | MyIA.AI.Notebooks/GameTheory | 66 | 44 | 22 | 2 | 3 | 3 | 8 | 12 |
 | MyIA.AI.Notebooks/IIT | 7 | 1 | 6 | 0 | 0 | 0 | 0 | 6 |
 | MyIA.AI.Notebooks/NLP | 12 | 9 | 3 | 0 | 0 | 0 | 3 | 1 |
 | MyIA.AI.Notebooks/Probas | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | MyIA.AI.Notebooks/Sudoku | 24 | 9 | 15 | 2 | 1 | 1 | 6 | 8 |
 | NotionsInteractives | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| OrchestrationAgents | 14 | 10 | 4 | 0 | 1 | 1 | 0 | 3 |
 | Part1-Foundations | 33 | 20 | 13 | 0 | 1 | 1 | 7 | 7 |
 | Part2-CSP | 10 | 1 | 9 | 0 | 1 | 0 | 9 | 0 |
 | Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
-| Physique | 50 | 43 | 7 | 5 | 0 | 0 | 1 | 2 |
+| Physique | 52 | 45 | 7 | 5 | 0 | 0 | 1 | 2 |
 | Planification-Oncologie | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 2 |
-| Planners | 16 | 3 | 13 | 1 | 2 | 3 | 4 | 11 |
+| Planners | 16 | 3 | 13 | 1 | 2 | 3 | 4 | 10 |
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
 | PostTraining | 27 | 4 | 23 | 20 | 1 | 1 | 10 | 13 |
 | PyMC | 21 | 1 | 20 | 0 | 0 | 0 | 1 | 20 |
 | Python | 76 | 16 | 60 | 15 | 4 | 4 | 42 | 31 |
+| PythonDonnees | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 2 |
 | RAG-et-Memoire-Semantique | 14 | 0 | 14 | 4 | 1 | 5 | 3 | 14 |
 | Reseau-Electrique-Intelligent | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
 | SMT | 26 | 0 | 26 | 0 | 0 | 1 | 25 | 2 |
 | Security | 12 | 4 | 8 | 3 | 3 | 6 | 0 | 2 |
 | SemanticKernel | 20 | 2 | 18 | 0 | 11 | 10 | 3 | 17 |
 | SemanticWeb | 24 | 1 | 23 | 0 | 4 | 7 | 2 | 22 |
-| SmartContracts | 31 | 9 | 22 | 0 | 3 | 17 | 20 | 17 |
+| SmartContracts | 32 | 9 | 23 | 0 | 3 | 17 | 20 | 18 |
 | SocialChoice | 15 | 8 | 7 | 0 | 0 | 1 | 5 | 1 |
 | SymPy | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Texte | 54 | 5 | 49 | 22 | 21 | 25 | 5 | 37 |
-| Tweety | 19 | 1 | 18 | 0 | 0 | 2 | 18 | 6 |
+| Tweety | 19 | 0 | 19 | 0 | 0 | 2 | 18 | 9 |
 | Vibe-Coding | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Video | 23 | 3 | 20 | 16 | 11 | 14 | 6 | 19 |
+| Vision | 17 | 0 | 17 | 15 | 1 | 2 | 6 | 10 |
 | _research | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 1 |
 | docker-configurations/notebook-runner | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | gateway | 2 | 0 | 2 | 0 | 0 | 0 | 1 | 1 |
 | kelly_lean | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| matching-cv | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | partner-course-quant-trading | 7 | 0 | 7 | 0 | 0 | 0 | 5 | 4 |
 | projects | 114 | 5 | 109 | 10 | 0 | 3 | 66 | 54 |
 | research | 27 | 5 | 22 | 4 | 0 | 0 | 4 | 18 |
-| scripts/notebook_tools | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scripts/notebook_tools | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Classes d'ecart de suffisance
 
@@ -154,9 +159,9 @@ par classe :
 
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
-| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 19 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 37 |
-| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 188 |
+| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 20 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 42 |
+| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 189 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
 **avant** l'alignement -- un carnet deja refuse pour un GPU ou une cle n'y
@@ -165,7 +170,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 925 | 691 |
+| Carnets eligibles | 951 | 710 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -180,17 +185,20 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GenAI/3D/Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb` | 3D | python3 | numpy==2.4.6, rasterio==1.5.0 | - |
 | `MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-Python.ipynb` | AgentSystems | python3 | - | - |
 | `MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb` | AgentSystems | python3 | - | - |
+| `MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02b-Perception-Active-Deux-Etapes-Python.ipynb` | AgentSystems | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb` | AgentsDonnees | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb` | AgentsDonnees | python3 | pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Drake-01-Propagation-Incertitude-Python.ipynb` | Applications | python3 | numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/Probas/Applications/KLS-01-Concentration-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb` | Applications | python3 | mpmath==1.4.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-02-TempsRetour-PremierRetour-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-01-Supercritique-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, scipy==1.18.0 | - |
-| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, scipy==1.18.0 | - |
-| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03c-Critique-L512-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-04-Sharpness-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-05-Dimension-Fractale-Effondrement-Python.ipynb` | Applications | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
-| `MyIA.AI.Notebooks/Probas/Applications/Probas-KLS-Concentration.ipynb` | Applications | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
-| `MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb` | Applications | python3 | numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-Python.ipynb` | Applications | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb` | ApprentissageParRenforcement | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb` | ApprentissageParRenforcement | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb` | ApprentissageParRenforcement | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -223,6 +231,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb` | ArgumentAnalysis | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-10-Privacy-Export-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | numpy==2.4.6 | - |
@@ -243,21 +252,9 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb` | Coalitions | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-06-Topologie-Jeux-Simples-Python.ipynb` | Coalitions | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb` | Coalitions | coursia-ml-training | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
-| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb` | DataScienceWithAgents | python3 | pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb` | DataScienceWithAgents | coursia-ml-training | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0, scipy==1.18.0, statsmodels==0.14.6 | - |
@@ -266,27 +263,24 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb` | DataScienceWithAgents | coursia-ml-training | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb` | DataScienceWithAgents | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb` | DataScienceWithAgents | python3 | pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-10-File-Analyzer-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12-DS-Star-Workshop-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12b-Sequential-Orchestration-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12c-Agent-Handoff-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12e-Session-Persistence-Python.ipynb` | DataScienceWithAgents | python3 | - | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0, xgboost==2.1.4 | - |
-| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day7-Production/OA-17-Final-Project-Python.ipynb` | DataScienceWithAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb` | DecisionTheory | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb` | DecisionTheory | arviz110 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb` | DecisionTheory | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb` | Droit | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb` | Droit | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-04-Reouverture-Revision-Probatoire-Python.ipynb` | Droit | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb` | Dynamics | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb` | Dynamics | python3 | - | - |
@@ -351,6 +345,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb` | ICT-Series | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb` | ICT-Series | pyphi-iit | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -365,7 +360,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb` | ICT-Series | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb` | ICT-Series | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | ICT-Series | python3 | - | - |
-| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-48-WolframClasses-ThermoSignature-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-Python.ipynb` | ICT-Series | python3 | - | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb` | ICT-Series | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -377,7 +371,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb` | ICT-Series | python3 | - | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb` | ICT-Series | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-FibreTegmark-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb` | ICT-Series | pyphi-iit | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb` | ICT-Series | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
@@ -426,6 +419,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03n-PrixEuclidiens-Tenseurs-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03p-TroisCorps-PSPACE-ReductionTQBF-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04-OnlineAlgorithms-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04c-KServer-WorkFunction-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
@@ -449,14 +443,15 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb` | Informatique | python3 | brotli==1.2.0, lz4==4.4.5, matplotlib==3.10.8, numpy==2.4.6, zstandard==0.25.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04c-CodageArithmetique-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04d-BitsBack-ANS-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb` | Informatique | python3 | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb` | Informatique | python3 | lxml==6.1.3 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-11-Hutter-Banc-Intelligence-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-12-AIXI-Induction-Solomonoff-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais-Python.ipynb` | Informatique | python3 | zstandard==0.25.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
@@ -483,6 +478,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` | Lean | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -560,6 +556,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30b-identites-rogers-ramanujan-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb` | Lean | python3 | - | - |
@@ -596,6 +593,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04-DD-AR-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb` | Mathematiques | python3 | numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | Mathematiques | python3 | numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6 | - |
@@ -603,6 +601,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/05-szpiro-pasten-2026.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/07-chabauty-kim-iwasawa-python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
@@ -620,17 +619,20 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/11-riemann-roch.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12-zeros-simples-ligne-critique.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12b-grh-ce-quon-peut-calculer.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12c-grh-polynomes-de-jensen.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-les-courbes.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/18-deux-annonces-familles-383-384.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb` | Metajeux | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb` | Metajeux | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb` | Metajeux | python3 | - | - |
+| `MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb` | MyIA.AI.Notebooks/CaseStudies | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-02c-Travelers-Dilemma-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/GameTheory/GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | - | - |
+| `MyIA.AI.Notebooks/GameTheory/GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | ipython==9.12.0, matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-03b-Chambres-Murs-Chemins-Lean-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | - | - |
@@ -647,14 +649,14 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-08c-CombinatorialGames-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/GameTheory/GameTheory-09b-Commitment-Stackelberg-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | - | - |
+| `MyIA.AI.Notebooks/GameTheory/GameTheory-09b-Commitment-Stackelberg-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-11e-Global-Games-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-11f-Jeux-Globaux-Selection-Equilibre-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | coursia-ml-training | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | coursia-ml-training | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
@@ -692,6 +694,16 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Python.ipynb` | MyIA.AI.Notebooks/Sudoku | python3 | - | - |
 | `MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb` | MyIA.AI.Notebooks/Sudoku | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb` | MyIA.AI.Notebooks/Sudoku | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb` | OrchestrationAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-10-File-Analyzer-Python.ipynb` | OrchestrationAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb` | OrchestrationAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12-DS-Star-Workshop-Python.ipynb` | OrchestrationAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12b-Sequential-Orchestration-Python.ipynb` | OrchestrationAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12c-Agent-Handoff-Python.ipynb` | OrchestrationAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day5-DS-Star/OA-12e-Session-Persistence-Python.ipynb` | OrchestrationAgents | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb` | OrchestrationAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb` | OrchestrationAgents | python3 | numpy==2.4.6, pandas==3.0.2, scikit-learn==1.8.0, xgboost==2.1.4 | - |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day7-Production/OA-17-Final-Project-Python.ipynb` | OrchestrationAgents | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb` | Part1-Foundations | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb` | Part1-Foundations | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb` | Part1-Foundations | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
@@ -744,6 +756,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb` | Physique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb` | Physique | python3 | ipython==9.12.0, matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb` | Physique | python3 | - | - |
@@ -767,6 +780,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb` | Physique | python3 | numpy==2.4.6, pandas==3.0.2, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb` | Planners | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb` | Planners | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb` | Planners | python3 | - | unified_planning |
@@ -799,6 +813,10 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb` | Python | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb` | Python | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb` | Python | python3 | matplotlib==3.10.8, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb` | PythonDonnees | python3 | - | - |
+| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb` | PythonDonnees | python3 | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb` | PythonDonnees | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb` | PythonDonnees | python3 | pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb` | Reseau-Electrique-Intelligent | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb` | Security | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb` | Security | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
@@ -837,7 +855,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-Python.ipynb` | Texte | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GenAI/Texte/14b_Paginated_Memory-Python.ipynb` | Texte | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-06-WhiteMatter-Python.ipynb` | Texte | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb` | Tweety | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb` | Vibe-Coding | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb` | Vibe-Coding | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-03-Claude-CLI-References-Python.ipynb` | Vibe-Coding | python3 | - | - |
@@ -847,12 +864,13 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb` | Video | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb` | Video | python3 | - | - |
 | `docker-configurations/notebook-runner/witness/witness-global-313.ipynb` | docker-configurations/notebook-runner | global-3.13 | - | - |
-| `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | docker-configurations/notebook-runner | python3 | numpy==2.4.6, pandas==3.0.2 | - |
+| `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | docker-configurations/notebook-runner | python3 | geopandas==1.1.3, numpy==2.4.6, pandas==3.0.2, pyarrow==22.0.0, pyproj==3.7.2, shapely==2.1.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Python.ipynb` | kelly_lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-Python.ipynb` | kelly_lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-Python.ipynb` | kelly_lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-03-Companion-Multi-Issue-Python.ipynb` | kelly_lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-04-Companion-Cotes-Dynamiques-Python.ipynb` | kelly_lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/cross-series/matching-cv/Matching-CV-01-Equite-Sous-Groupes-Python.ipynb` | matching-cv | python3 | pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Congress-Trades-Copy/research.ipynb` | projects | python3 | - | - |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather/quantbook.ipynb` | projects | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research.ipynb` | projects | python3 | - | - |
@@ -863,6 +881,12 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/QuantConnect/research/QCResearch-07-Quality-Lowvol-Python.ipynb` | research | python3 | numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/research/QCResearch-21-RL-Intro-Python.ipynb` | research | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/QuantConnect/research/QCResearch-22-RL-PPO-Python.ipynb` | research | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
+| `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_et_texte_meme_uri.ipynb` | scripts/notebook_tools | python3 | ipython==9.12.0 | - |
+| `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_markdown_meme_uri.ipynb` | scripts/notebook_tools | python3 | ipython==9.12.0 | - |
+| `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_display.ipynb` | scripts/notebook_tools | python3 | ipython==9.12.0 | - |
+| `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_expression_finale.ipynb` | scripts/notebook_tools | python3 | ipython==9.12.0 | - |
+| `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_expression_finale.ipynb` | scripts/notebook_tools | python3 | ipython==9.12.0 | - |
+| `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_print.ipynb` | scripts/notebook_tools | python3 | ipython==9.12.0 | - |
 | `scripts/notebook_tools/verify_runtime_smoke.ipynb` | scripts/notebook_tools | python3 | - | - |
 
 ## Refuses : motifs par serie
@@ -875,18 +899,19 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | 00-GenAI-Environment | cle, gpu, import_absent, reseau, suffisance | psutil (1) |
 | 3D | gpu, import_absent, reseau, suffisance | lpips (1) |
 | AgentSystems | reseau, suffisance | - |
+| AgentsDonnees | cle, suffisance | - |
 | Applications | gpu, import_absent | botorch (1), botorch.acquisition.analytic (1), botorch.fit (1), botorch.models (1), gpytorch (1), gpytorch.mlls (1) |
 | ApprentissageParRenforcement | cle, gpu, import_absent, suffisance | kernel_gateway (2), tokenizers (2) |
 | ApprentissageSymbolique | cle, gpu, import_absent, reseau, suffisance | janus_swi (3), popper (2), popper.loop (2), popper.util (2), aifeynman (1), lernd.classes (1) |
 | ArgumentAnalysis | cle, gpu, import_absent, reseau, suffisance | jpype (8), java.util (3), spacy (2), argumentation_analysis.plugins.fallacy_workflow_plugin (1), org.tweetyproject.arg.aspic.ruleformulagenerator (1), org.tweetyproject.arg.aspic.syntax (1) |
 | Audio | cle, gpu, import_absent, reseau, suffisance | torchaudio (8), audiocraft.models (3), chatterbox.tts (2), MIDI (1), TTS.api (1), acestep.pipeline_ace_step (1) |
 | Audit-Algorithme | import_absent | lime.lime_tabular (2), shap (2) |
-| Biologie | import_absent, suffisance | Bio (2), Bio.Align (1), Bio.Seq (1), Bio.motifs.matrix (1), brian2 (1), dit (1) |
+| Biologie | gpu, import_absent, reseau, suffisance | Bio (2), Bio.Align (1), Bio.Seq (1), Bio.motifs.matrix (1), brian2 (1), dit (1) |
 | CLIPS | import_absent | clips (2) |
 | CaseStudies | cle, suffisance | - |
 | Causalite | gpu, reseau, suffisance | - |
-| Coalitions | import_absent, suffisance | pulp (1), z3 (1) |
-| DataScienceWithAgents | cle, gpu, import_absent, reseau, suffisance | torchvision (14), cvxpy (4), torchvision.datasets (4), pywt (3), lime.lime_tabular (2), shap (2) |
+| Coalitions | import_absent, suffisance | z3 (1) |
+| DataScienceWithAgents | gpu, import_absent, suffisance | torchvision (10), cvxpy (4), lime.lime_tabular (2), shap (2), lime (1), umap (1) |
 | DecisionTheory | suffisance | - |
 | Diagnostic-Medical | import_absent, suffisance | z3 (2) |
 | Dynamics | cle, reseau | - |
@@ -897,19 +922,19 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Geographie | import_absent, reseau | mapclassify (1), ortools.linear_solver (1), ortools.sat.python (1) |
 | ICT-Series | cle, gpu, import_absent, reseau, suffisance | org.tweetyproject.arg.dung.reasoner (1) |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
-| Informatique | gpu, import_absent, reseau, suffisance | OAI.NumberTheory.Transcendence.Schanuel.Proof (1), gqsat.models (1), pulp (1), stim (1) |
+| Informatique | gpu, import_absent, reseau, suffisance | pywt (3), OAI.NumberTheory.Transcendence.Schanuel.Proof (1), gqsat.models (1), pulp (1), stim (1) |
 | Lean | cle, gpu, import_absent, reseau, suffisance | lean_interact (4), snappy (4), lean_interact.interface (3), Actual (1), Analysis.Section_9_7 (1), Converse (1) |
 | ML-Training-Pipeline | import_absent, suffisance | hmmlearn (1) |
 | ML.Net | gpu, import_absent, suffisance | onnx (1), shap (1) |
 | Mathematiques | import_absent, reseau, suffisance | New.LiteratureInputs.DasguptaKakde (1), New.LiteratureInputs.DasguptaKakdeLiteral (1), New.LiteratureInputs.DyadicUnitAdapter (1), New.LiteratureInputs.DyadicUnitStatement (1), New.Main (1), New.Reduction.EndpointInputs (1) |
 | Metajeux | gpu, import_absent | Abstraction (1) |
-| MyIA.AI.Notebooks/CaseStudies | suffisance | - |
 | MyIA.AI.Notebooks/GameTheory | cle, gpu, import_absent, reseau, suffisance | pyspiel (5), open_spiel.python (2), open_spiel.python.algorithms (2), humour_banc.organ (1), pulp (1), z3 (1) |
 | MyIA.AI.Notebooks/IIT | suffisance | - |
 | MyIA.AI.Notebooks/NLP | import_absent, suffisance | hmmlearn (1), hmmlearn.hmm (1), seqeval.metrics (1), spacy (1) |
 | MyIA.AI.Notebooks/Probas | suffisance | - |
 | MyIA.AI.Notebooks/Sudoku | cle, gpu, import_absent, reseau, suffisance | ortools.sat.python (2), z3 (2), alexnot.main_solver (1), dd.autoref (1), jpype (1), jpype.imports (1) |
 | NotionsInteractives | suffisance | - |
+| OrchestrationAgents | cle, reseau, suffisance | - |
 | Part1-Foundations | cle, import_absent, reseau, suffisance | cvxpy (2), ortools.sat.python (2), z3 (2), automata.fa.dfa (1), automata.fa.nfa (1), open_spiel.python.algorithms (1) |
 | Part2-CSP | cle, import_absent | ortools.sat.python (6), pychoco (4), constraint (2), z3 (1) |
 | Part3-Cas-pratiques | import_absent, suffisance | ortools.sat.python (14), ortools.constraint_solver (3), __main__ (1), constraint (1), cvxpy (1), ortools (1) |
@@ -921,6 +946,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | PostTraining | cle, gpu, import_absent, reseau, suffisance | z3 (8), rewardspy (5), rewardspy.integrations (4), rewardspy.store (1) |
 | PyMC | import_absent, suffisance | opentelemetry (1), opentelemetry.sdk (1), opentelemetry.sdk.trace (1), opentelemetry.sdk.trace.export (1), opentelemetry.sdk.trace.export.in_memory_span_exporter (1) |
 | Python | cle, gpu, import_absent, reseau, suffisance | AlgorithmImports (42), Portfolio.MeanVarianceOptimizationPortfolioConstructionModel (1), hmmlearn (1) |
+| PythonDonnees | suffisance | - |
 | RAG-et-Memoire-Semantique | cle, gpu, import_absent, reseau, suffisance | faiss (1), pypdfium2 (1), tokenizers (1) |
 | Reseau-Electrique-Intelligent | import_absent | ortools.sat.python (1) |
 | SMT | import_absent, reseau, suffisance | z3 (25) |
@@ -933,6 +959,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Tweety | import_absent, reseau, suffisance | jpype (16), jpype.types (14), jpype.imports (11), java.util (10), org.tweetyproject.arg.dung.syntax (8), org.tweetyproject.logics.pl.syntax (8) |
 | Vibe-Coding | suffisance | - |
 | Video | cle, gpu, import_absent, reseau, suffisance | basicsr.archs.rrdbnet_arch (2), bitsandbytes (2), decord (2), ffmpeg (1), imageio_ffmpeg (1) |
+| Vision | cle, gpu, import_absent, reseau, suffisance | torchvision (4), torchvision.datasets (4), torchvision.models (2), torchvision.models.detection (1), torchvision.transforms (1) |
 | _research | cle, gpu, reseau, suffisance | - |
 | gateway | import_absent, suffisance | kernel_gateway (1) |
 | partner-course-quant-trading | import_absent, suffisance | AlgorithmImports (5) |
