@@ -110,3 +110,47 @@ def test_cell_counts_uses_id_then_positional():
     assert counts == {"x": 2, "@1": 1}
     assert _cell_key(cells[0], 0) == "x"
     assert _cell_key(cells[1], 1) == "@1"
+
+
+def _nb_with_source(pairs):
+    """Notebook from [(id, source, outputs)]; source as nbformat list."""
+    return {"cells": [{"cell_type": "code", "id": k,
+                       "source": [ln + "\n" for ln in src.splitlines()],
+                       "outputs": [{}] * n}
+                      for k, src, n in pairs]}
+
+
+def test_import_only_cell_growth_silent():
+    # Sudoku-04 irhgn2rrl3 (2026-12-23): source is a single #!import line;
+    # 45 -> 52 is kernel replay (imported notebook's markdown + nested
+    # import), not authored growth -- the ratchet must stay silent.
+    got = analyze(_nb_with_source([("irhgn2rrl3", "#!import Sudoku-01.ipynb", 45)]),
+                  _nb_with_source([("irhgn2rrl3", "#!import Sudoku-01.ipynb", 52)]))
+    assert got["cells"] == []
+    assert not got["regressed"]
+
+
+def test_import_only_cell_added_above_cap_silent():
+    got = analyze(_nb_with_source([("a", "display(1)", 3)]),
+                  _nb_with_source([("a", "display(1)", 3),
+                                   ("imp", "#!import Socle.ipynb\n#!import Autre.ipynb", 80)]))
+    assert got["cells"] == []
+    assert not got["regressed"]
+
+
+def test_import_plus_authored_output_still_counted():
+    # An import mixed with authored statements is not import-only: its
+    # outputs still measure the author.
+    got = analyze(_nb_with_source([("a", "#!import Socle.ipynb", 3)]),
+                  _nb_with_source([("a", "#!import Socle.ipynb\ndisplay(1)", 60)]))
+    # Base side was import-only (excluded), so the head cell reads as added.
+    assert got["cells"] == [{"cell": "a", "kind": "added", "head": 60}]
+    assert got["regressed"]
+
+
+def test_import_only_detection_string_source_and_blank_lines():
+    from check_output_flood import _is_import_only_cell
+    assert _is_import_only_cell({"source": "#!import A.ipynb\n\n#!import B.ipynb\n"})
+    assert not _is_import_only_cell({"source": "#!import A.ipynb\ndisplay(1)\n"})
+    assert not _is_import_only_cell({"source": ""})
+    assert not _is_import_only_cell({"source": "# un commentaire\n"})

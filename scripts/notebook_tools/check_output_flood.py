@@ -110,17 +110,37 @@ def _is_refresh_write(output):
     return text.startswith("\r") and "\n" not in text
 
 
+def _is_import_only_cell(cell):
+    """True when the cell source is only ``#!import`` directives.
+
+    A ``#!import`` cell authors no display of its own: the kernel replays
+    the imported notebook's cells, markdown included, so its output
+    objects measure the imported notebook's size, not this author's
+    flood. Measured on Sudoku-04 ``irhgn2rrl3`` (2026-12-23): the cell
+    source is a single ``#!import`` line, yet it carries 52 objects
+    (Sudoku-01's replay, nested Sudoku-00 import included) against 45
+    at the merge base -- a kernel replay delta, not authored growth.
+    """
+    src = cell.get("source", "")
+    if isinstance(src, list):
+        src = "".join(src)
+    lines = [ln.strip() for ln in src.splitlines() if ln.strip()]
+    return bool(lines) and all(ln.startswith("#!import") for ln in lines)
+
+
 def _cell_counts(nb):
     """{(id-or-positional-key): CONTENT-object count} for every code cell.
 
     Terminal repaint writes (see _is_refresh_write) are excluded: they
     are excluded on both sides of every comparison this module makes.
+    Import-only cells (see _is_import_only_cell) are excluded too: their
+    outputs are the imported notebook replayed, on both sides.
     """
     if not nb:
         return {}
     counts = {}
     for i, c in enumerate(nb.get("cells", []) or []):
-        if c.get("cell_type") != "code":
+        if c.get("cell_type") != "code" or _is_import_only_cell(c):
             continue
         counts[_cell_key(c, i)] = sum(
             1 for o in (c.get("outputs", []) or [])
