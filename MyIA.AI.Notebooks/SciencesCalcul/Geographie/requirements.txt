@@ -7,16 +7,11 @@ folium>=0.16
 # Planchers : ceux de l'image d'apprentissage du dépôt
 # (docker-configurations/notebook-runner/requirements-learning.txt), abaissés quand la version
 # imprimée dans les sorties committées d'un carnet leur est antérieure (pyarrow : 25.0.1 dans SIG-03).
-# mapclassify : plancher 2.10, et non 2.11 (version imprimée dans les sorties committées de SIG-02).
-# mapclassify 2.11 exige numpy>=2.0, alors que l'image fige numpy<2.0 (borne venue de
-# IIT/requirements.txt) : la projection de l'image serait alors irrésoluble. Avec numpy 1.26.4,
-# l'image installe mapclassify 2.10.0, dont les trois schémas utilisés par SIG-02 (Quantiles,
-# EqualInterval, NaturalBreaks) donnent des bornes identiques à celles de 2.11.0 sous le même
-# numpy (mesuré sur 35 014 densités synthétiques, k=5).
+# mapclassify n'a pas de plancher dans l'image : 2.11 est la version imprimée dans les sorties de SIG-02.
 matplotlib>=3.8
 pandas>=2.0.0
 numpy>=1.24
 scipy>=1.13
 pyarrow>=25
-mapclassify>=2.10
+mapclassify>=2.11
 ortools>=9.11

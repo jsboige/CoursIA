@@ -155,6 +155,116 @@ def test_every_exclusion_carries_a_motif_and_a_source() -> None:
         assert item["source"], f"exclusion sans source : {item['package']}"
 
 
+def test_a_declared_bound_overrides_the_manifest_bound() -> None:
+    """Une borne declaree par la politique remplace celle du manifeste (#32215)."""
+    manifest = _manifest(
+        [{"package": "numpy", "specs": [">=1.24,<2.0"], "version": ""}]
+    )
+    policy = {
+        "target": {"interpreter": "python3", "version": "3.12"},
+        "bounds": [
+            {
+                "package": "numpy",
+                "spec": ">=1.24,<2.5",
+                "motif": "mapclassify exige numpy>=2.0",
+                "source": "decision (a) du coordinateur sur #32215",
+            }
+        ],
+    }
+    plan = emitter.build_plan(manifest, policy)
+    installs = {item["package"]: item for item in plan["installs"]}
+    assert installs["numpy"]["spec"] == ">=1.24,<2.5"
+    assert installs["numpy"]["origin"] == "politique:borne"
+    assert plan["bounds_applied"] == [
+        {
+            "package": "numpy",
+            "from": ">=1.24,<2.0",
+            "to": ">=1.24,<2.5",
+            "motif": "mapclassify exige numpy>=2.0",
+            "source": "decision (a) du coordinateur sur #32215",
+        }
+    ]
+    rendered = emitter.render_requirements(plan, "manifeste-dependances.json")
+    assert "numpy>=1.24,<2.5" in rendered
+    assert "# Bornes declarees par la politique : 1" in rendered
+
+
+def test_a_bound_naming_a_package_absent_from_the_manifest_is_an_error(
+    tmp_path: Path,
+) -> None:
+    """Une declaration muette n'est pas une declaration : elle sort en erreur."""
+    manifest_path = tmp_path / "manifeste-dependances.json"
+    manifest_path.write_text(
+        json.dumps(_manifest([{"package": "numpy", "specs": [">=1.24"], "version": ""}])),
+        encoding="utf-8",
+    )
+    policy_path = tmp_path / "learning_image_policy.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "target": {"interpreter": "python3", "version": "3.12"},
+                "bounds": [
+                    {
+                        "package": "paquet-inexistant",
+                        "spec": ">=1.0",
+                        "motif": "essai",
+                        "source": "essai",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert (
+        emitter.main(
+            [
+                "--manifest",
+                str(manifest_path),
+                "--policy",
+                str(policy_path),
+                "--out",
+                str(tmp_path / "requirements-learning.txt"),
+                "--write",
+            ]
+        )
+        == 2
+    )
+    assert not (tmp_path / "requirements-learning.txt").exists()
+
+
+def test_invalid_bounds_fail_before_writing(tmp_path: Path, capsys) -> None:
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(_manifest([
+        {"package": "numpy", "specs": [">=1"], "version": ""},
+        {"package": "pyphi", "specs": [], "version": ""},
+    ])), encoding="utf-8")
+    policy_path = tmp_path / "policy.json"
+    out = tmp_path / "requirements.txt"
+    for policy, reason in [
+        ({"bounds": [{"package": "numpy", "spec": "  "}]}, "spec absente"),
+        ({"bounds": [{"package": "pyphi", "spec": ">=1"}],
+          "exclude": [{"package": "pyphi"}]}, "paquet ecarte"),
+    ]:
+        policy_path.write_text(json.dumps(policy), encoding="utf-8")
+        assert emitter.main(["--manifest", str(manifest_path), "--policy",
+                             str(policy_path), "--out", str(out), "--write"]) == 2
+        assert reason in capsys.readouterr().err
+        assert not out.exists()
+
+
+def test_every_declared_bound_carries_a_motif_and_a_source() -> None:
+    """Meme contrat que pour les exclusions : motif et source obligatoires."""
+    policy = json.loads(
+        emitter.DEFAULT_POLICY.read_text(encoding="utf-8")
+    )
+    bounds = policy.get("bounds") or []
+    assert bounds, "la politique doit porter au moins une borne declaree"
+    for bound in bounds:
+        assert bound.get("motif"), f"borne sans motif : {bound.get('package')}"
+        assert bound.get("source"), f"borne sans source : {bound.get('package')}"
+        assert str(bound.get("spec") or "").strip(), f"borne sans spec : {bound.get('package')}"
+
+
 def test_check_lock_detects_a_stale_lock(tmp_path: Path) -> None:
     manifest_path = tmp_path / "manifeste-dependances.json"
     manifest_path.write_text(json.dumps(_manifest([])), encoding="utf-8")
@@ -164,6 +274,24 @@ def test_check_lock_detects_a_stale_lock(tmp_path: Path) -> None:
     lock_path.write_text(
         f"# manifeste sha256 : {emitter._sha256(manifest_path)}\n", encoding="utf-8"
     )
+    assert emitter.check_lock(lock_path, manifest_path) == 0
+
+
+def test_lock_fingerprint_ignores_line_endings(tmp_path: Path) -> None:
+    """L'empreinte du verrou ne depend pas des fins de ligne du poste.
+
+    Un checkout Windows (`core.autocrlf=true`) rend le manifeste en CRLF :
+    mesuree sur les octets bruts, l'empreinte differerait de celle de la CI
+    Linux alors que le contenu versionne est identique. R5 verrait une derive
+    de FORME. Le test echoue si `_sha256` cesse de normaliser en LF.
+    """
+    manifest_path = tmp_path / "manifeste-dependances.json"
+    manifest_path.write_bytes(b'{\n  "a": 1\n}\n')
+    reference = emitter._sha256(manifest_path)
+    manifest_path.write_bytes(b'{\r\n  "a": 1\r\n}\r\n')
+    assert emitter._sha256(manifest_path) == reference
+    lock_path = tmp_path / "requirements-learning.lock.txt"
+    lock_path.write_text(f"# manifeste sha256 : {reference}\n", encoding="utf-8")
     assert emitter.check_lock(lock_path, manifest_path) == 0
 
 

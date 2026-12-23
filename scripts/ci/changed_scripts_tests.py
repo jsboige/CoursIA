@@ -208,7 +208,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
     # stables, tranche 1) met scripts/notebook_tools/ sur sys.path pour charger
     # le lecteur d'identifiant que la garde reutilise -- arete hors du parent-dir
     # scripts/ci/, que la derivation ne voit pas (garde #22468).
-    "scripts/ci/tests": ("scripts/notebook_tools/",),
+    # arete #33539 : test_lot_reel.py met scripts/coordination/ sur sys.path pour
+    # charger install_merge_ready_task, dont il verifie l'action planifiee.
+    "scripts/ci/tests": ("scripts/notebook_tools/", "scripts/coordination/"),
     # arete #13737 V3 : test_quarto_csharp_kernel_fix.py relit scripts/ci/ via
     # une ancre __file__ (SCRIPT_DIR = parents[2] / "ci") -- le relogement V3
     # de quarto_csharp_kernel_fix.py en scripts/ci/ a cree cette arete, que la
