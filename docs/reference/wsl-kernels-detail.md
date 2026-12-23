@@ -1,6 +1,6 @@
 # WSL Kernels — Diagnostic et workarounds
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Document de référence détaillant les règles auto-loaded de [.claude/rules/wsl-kernels.md](../../.claude/rules/wsl-kernels.md).
 
@@ -60,7 +60,7 @@ aucun des deux chemins ne retombe plus sur un lake stub sans rapport.
 
 ## Lean 4 — setup consolidé (issue #1618)
 
-Point d'entrée unique pour installer/valider le kernel `lean4-wsl` :
+Sous Windows, point d'entrée unique pour installer/valider le kernel `lean4-wsl` (sous Linux et macOS : `bash MyIA.AI.Notebooks/GameTheory/scripts/setup_lean4_native.sh`, cf [setup-linux-macos.md](setup-linux-macos.md)) :
 
 ```powershell
 python scripts/lean/setup_lean4_all.py              # WSL install + registration + validation

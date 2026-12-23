@@ -16,9 +16,20 @@ name: Always-on guards -- edited
 #       (Grain tag, prev:, close-keyword, genre, claim -- issue #22331,
 #       extraction de always-on-guards.yml).
 #
+# DEPUIS #25510 (tranche 61), ce job porte aussi les gardes de la VOIE RAPIDE
+# dont le verdict depend du corps de la PR (`body_lane: true` dans
+# scripts/ci/fast_lane_registry.d/) : `perimeter review guard (#11268)`
+# (bloquant), `Kernel drift guard (base vs PR)` (bloquant, son exemption
+# `## Diagnostic derive` vit dans le corps) et l'avis d'identite
+# d'ouverture. Chacun publie son propre
+# check-run nomme, d'ou `checks: write`. Leur place est ici, pas dans
+# l'umbrella : seul ce workflow ecoute `edited`, et corriger le corps est le
+# remede de leurs rouges (#21922).
+#
 # POURQUOI PAS UNE ABSORPTION DANS `always-on-guards.yml`
 # ------------------------------------------------------
-# `always-on-guards.yml` declare `types: [ opened, synchronize, reopened ]`.
+# `always-on-guards.yml` declare `types: [ opened, synchronize, reopened,
+# ready_for_review ]`.
 # Les organes de metadonnees ont besoin de `edited` : RETARGETER LA BASE
 # d'une PR est un evenement `edited`. Ajouter `edited` a l'umbrella de
 # contenu reintroduirait #22331 : une edition de body annulait le run de
@@ -81,6 +92,7 @@ permissions:
   contents: read
   pull-requests: write
   issues: write
+  checks: write         # voie rapide : un check-run nomme par garde du corps
 
 concurrency:
   group: always-on-guards-edited-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && (github.event.changes.base != null && 'base-edit' || github.event.changes.body != null && 'body-edit' || 'meta-edit') || '' }}
@@ -312,6 +324,25 @@ jobs:
       - name: "Organes de body (Grain, prev:, close-keyword, genre, claim, #22331)"
         if: github.event_name == 'pull_request'
         run: bash scripts/ci/always_on_body_organs.sh
+
+      # ------------------------------------------------------------------
+      # GARDES DU CORPS DE LA VOIE RAPIDE (#25510, tranche 61). Pas de garde
+      # d'etape au-dela de `pull_request` : le `if:` du job a deja ecarte les
+      # editions qui ne parlent ni a la base ni au corps, et ces gardes parlent
+      # aux deux (la base change la liste de fichiers). `!cancelled()` : un
+      # organe rouge plus haut ne doit pas laisser l'ancien verdict de ces
+      # gardes sur la tete. Un bloquant rouge fait sortir le moteur en 1, donc
+      # rougit AUSSI ce job : une publication refusee par l'API ne peut pas
+      # rendre la PR verte.
+      # ------------------------------------------------------------------
+      - name: "Voie rapide : gardes du corps de la PR (perimetre, derive de kernel, identite)"
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          FAST_LANE_BASE: origin/${{ github.base_ref }}
+          FAST_LANE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FAST_LANE_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FAST_LANE_PR: ${{ github.event.pull_request.number }}
+        run: python scripts/ci/fast_lane.py --body-lane
 
       # ------------------------------------------------------------------
       # AGREGAT (patron #13384) : fait rougir le job si l'organe bloquant a

@@ -2,6 +2,8 @@
   family: SymbolicAI/ArgumentAnalysis
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Port C# BCL ; l'ajout d'une proposition homonyme remplace ses métadonnées conformément au code et au notebook Python."
+    - "2026-12-22 (myia-ai-01:vllm, #33768) : la cellule 20 des jumeaux Python et Rust imprime aussi entails(P) et entails(¬¬P) ; le carnet C# imprime les deux appartenances dans sa cellule 24 (« présents=True »). La cellule 29 des trois carnets ne montre la réponse qu'une fois deux prédictions écrites, avec le même texte. Le côté Rust est déclaré dans la paire."

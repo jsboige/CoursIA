@@ -17,10 +17,19 @@ défini mais invalide (par exemple une JRE sans compilateur) arrête la recette 
 n'est pas remplacé silencieusement par un autre JDK. Le chemin du JDK peut contenir des espaces et
 les liens symboliques de `javac` ou de `JAVA_HOME` sont résolus avant de calculer sa racine.
 
-Le contrat du résolveur se vérifie sans lancer les téléchargements ou compilations des recettes :
+Les recettes tournent sous Linux, sous macOS et, sous Windows, dans Git Bash. Elles demandent Python 3,
+`curl` et `unzip` en plus du JDK (`familyA-maven` demande `git`, Maven et le SDK .NET à la place des deux
+derniers). [`outils_systeme.sh`](outils_systeme.sh) réunit ce qui change d'un système à l'autre : nom de
+la commande Python (`python3` ou `python`, ou la variable `PYTHON`), séparateur de classpath, notation
+des chemins, modification de fichiers sur place, emplacement du cache IKVM. Les recettes `5shades`, `7a`,
+`causal-1.30` et `dialogues` demandent bash 4 ou plus : sous macOS, `brew install bash`, puis les lancer
+avec le `bash` de Homebrew.
+
+Ces deux fichiers partagés se vérifient sans lancer les téléchargements ou compilations des recettes :
 
 ```bash
 bash test_resolve_java_home.sh
+bash test_outils_systeme.sh
 ```
 
 ## Fichiers — cluster `pl` (notebook [`../Tweety-02-Basic-Logics-CSharp.ipynb`](../Tweety-02-Basic-Logics-CSharp.ipynb))
@@ -65,7 +74,9 @@ Prérequis : JDK 17 (`JAVA_HOME`), Maven 3.9+, .NET SDK 8.0+, git. Tout le reste
    logics-pl, graphs, arg-dung, arg-deductive, comparator, beliefdynamics, arg-aspic), tous vérifiés bytecode major 52.
 4. **Shade** des 4 poms (`mvn -f build-tweety-*-shade.pom.xml clean package`), copie immédiate du fat-jar —
    les 4 poms partagent `target/`, chaque `clean` efface le précédent.
-5. **`dotnet build`** des 4 csproj (vider `$TMP/ikvm/cache/1/` avant — cache MSBuild keyé sur le hash du jar).
+   Ceux d'`aspic`, `dung` et `beliefdynamics` écartent `org/jgrapht`, compilé pour Java 11, que l'étape 6 refuse.
+5. **`dotnet build`** des 4 csproj (vider avant le cache MSBuild, keyé sur le hash du jar : `$TMP/ikvm/cache/1/` sous Windows,
+   `${TMPDIR:-/tmp}/ikvm/cache/1/` sous Linux et macOS).
 6. **Audit bytecode** des fat-jars (major ≤ 52 exigé).
 
 ```bash

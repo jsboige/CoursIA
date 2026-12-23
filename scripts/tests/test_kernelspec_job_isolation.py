@@ -42,6 +42,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -245,27 +246,28 @@ def _dump(node: object) -> str:
     return yaml.safe_dump(node, width=1000000, sort_keys=False)
 
 
-def _installing_job() -> tuple[str, dict]:
-    """Le job qui appelle le script d'installation partage."""
-    jobs = _workflow_jobs()
-    installing = [
-        name for name, job in jobs.items() if INSTALL_SCRIPT in _dump(job)
-    ]
-    assert len(installing) == 1, (
-        f"le workflow doit avoir exactement un job qui appelle "
-        f"{INSTALL_SCRIPT} : {installing}"
+#: Les jobs qui installent l'environnement partage, donc qui doivent isoler leur
+#: noyau : la suite, et la recherche du coupable d'un lot, qui en rejoue les tests
+#: (#25510). Un job de plus se declare ici -- et passe alors les memes controles.
+INSTALLING_JOBS = ("scripts-tests", "attribution")
+
+
+def test_every_installing_job_is_declared():
+    """Aucun job n'installe l'environnement partage sans etre controle ci-dessous."""
+    installing = tuple(
+        name for name, job in _workflow_jobs().items() if INSTALL_SCRIPT in _dump(job)
     )
-    return installing[0], jobs[installing[0]]
+    assert installing == INSTALLING_JOBS
 
 
-def test_the_installing_job_declares_the_isolation():
+@pytest.mark.parametrize("name", INSTALLING_JOBS)
+def test_the_installing_job_declares_the_isolation(name):
     """CABLAGE : le job qui installe l'environnement isole le kernelspec.
 
     Temoin ROUGE sur `main` : sans cette declaration, deux jobs
     concurrents ecrivent le meme fichier.
     """
-    name, job = _installing_job()
-    steps = job["steps"]
+    steps = _workflow_jobs()[name]["steps"]
     install_index = next(
         index
         for index, step in enumerate(steps)
@@ -274,7 +276,7 @@ def test_the_installing_job_declares_the_isolation():
 
     # L'isolation doit etre declaree AVANT l'etape d'installation : sinon
     # l'enregistrement part dans le repertoire partage.
-    isolation = _dump(job.get("env", {})) + _dump(steps[:install_index])
+    isolation = _dump(_workflow_jobs()[name].get("env", {})) + _dump(steps[:install_index])
     for variable in ISOLATION_VARS:
         assert variable in isolation, (
             f"{name} ne declare pas {variable} avant l'etape d'installation "
@@ -292,7 +294,8 @@ def test_the_installing_job_declares_the_isolation():
     )
 
 
-def test_the_registration_happens_after_the_installation():
+@pytest.mark.parametrize("name", INSTALLING_JOBS)
+def test_the_registration_happens_after_the_installation(name):
     """L'enregistrement se fait APRES l'installation de `ipykernel`.
 
     Declarer l'isolation avant l'installation est necessaire (le script
@@ -303,8 +306,7 @@ def test_the_registration_happens_after_the_installation():
 
     Temoin ROUGE sur `main` : aucune etape d'enregistrement n'y existe.
     """
-    name, job = _installing_job()
-    steps = job["steps"]
+    steps = _workflow_jobs()[name]["steps"]
 
     install_index = next(
         index for index, step in enumerate(steps) if INSTALL_SCRIPT in _dump(step)
@@ -325,7 +327,8 @@ def test_the_registration_happens_after_the_installation():
         )
 
 
-def test_the_registration_cannot_swallow_a_failure():
+@pytest.mark.parametrize("name", INSTALLING_JOBS)
+def test_the_registration_cannot_swallow_a_failure(name):
     """L'enregistrement passe par le script, qui rend l'echec FATAL.
 
     Le geste precedent etait un shell :
@@ -345,8 +348,7 @@ def test_the_registration_cannot_swallow_a_failure():
 
     Temoin ROUGE sur `main` : aucune etape d'enregistrement n'y existe.
     """
-    name, job = _installing_job()
-    steps = job["steps"]
+    steps = _workflow_jobs()[name]["steps"]
 
     registration = [
         step for step in steps if VERIFY_SCRIPT in _dump(step)
@@ -376,24 +378,13 @@ def test_the_isolated_job_is_the_one_that_launches_the_kernel():
     `JUPYTER_PATH` n'agit que sur les etapes du job qui le declare : un
     lancement de noyau dans un autre job viserait le repertoire partage.
     """
-    name, job = _installing_job()
+    name = "scripts-tests"
 
-    assert KERNEL_ARG in _dump(job), (
+    assert KERNEL_ARG in _dump(_workflow_jobs()[name]), (
         f"le job {name} ne lance pas papermill avec `{KERNEL_ARG}` -- le "
         f"couplage noyau/kernelspec ne serait pas mesurable"
     )
 
 
 if __name__ == "__main__":
-    for fn in (
-        test_two_jobs_sharing_one_kernelspec_dir_cross_talk,
-        test_two_jobs_with_isolated_dirs_do_not_cross_talk,
-        test_an_isolated_job_does_not_write_the_shared_directory,
-        test_the_installing_job_declares_the_isolation,
-        test_the_registration_happens_after_the_installation,
-        test_the_registration_cannot_swallow_a_failure,
-        test_the_isolated_job_is_the_one_that_launches_the_kernel,
-    ):
-        fn()
-        print(f"OK: {fn.__name__}")
-    print("All tests passed.")
+    raise SystemExit(pytest.main([__file__, "-q"]))

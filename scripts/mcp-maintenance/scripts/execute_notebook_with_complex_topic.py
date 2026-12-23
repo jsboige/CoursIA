@@ -39,7 +39,7 @@ def execute_notebook_with_complex_topic(
         
     Example:
         result = execute_notebook_with_complex_topic(
-            notebook_path="MyIA.AI.Notebooks/GenAI/SemanticKernel/05-SemanticKernel-NotebookMaker-batch.ipynb",
+            notebook_path="MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb",
             topic="Créer un notebook d'analyse de données avec pandas et visualisations interactives pour explorer un dataset de ventes e-commerce avec prédiction de tendances via machine learning",
             complexity="complex",
             framework="python",
