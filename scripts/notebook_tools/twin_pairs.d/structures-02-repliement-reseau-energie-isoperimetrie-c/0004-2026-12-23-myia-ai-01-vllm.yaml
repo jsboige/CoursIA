@@ -1,0 +1,17 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: aca2ba377883e34074f4b44621e717e34e414921
+csharp_sha: 69c2a8a8f66285513182c698e1ee2cd5e2e638f8
+content_python_sha: 22509f67c5a4e4b878953b550f6a0fd53a6a1b4e7cd65fbc5b9f18c20e2aa95a
+content_csharp_sha: 4bf9223a359fa3fe61251afa8a7137ac8f3c86e6896a0ae3319e0873bc1e9bdf
+rust_sha: 61693658053d6dac0db945b8dcfa036690c6e387
+content_rust_sha: a691e37e649f7a9df1bf96fac85fb7eca8b71c7307fa0c7310500bd5683033bd
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Rust.ipynb] dans le jumeau
+  Python MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,51,52) ; comparée exactement
+  au blob attesté dab1cdda0801 / contenu 19e40bf98f98 (attestation scripts/notebook_tools/twin_pairs.d/structures-02-repliement-reseau-energie-isoperimetrie-c/0003-2026-12-07-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
