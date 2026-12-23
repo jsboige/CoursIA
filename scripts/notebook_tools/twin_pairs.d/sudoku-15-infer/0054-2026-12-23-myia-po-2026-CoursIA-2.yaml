@@ -1,0 +1,17 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA-2
+python_sha: aebff518d187ced5995d132efd437761439a4334
+csharp_sha: 39866cba967962e500235d94ca20d2a010aa18f7
+content_python_sha: 110f70bea28a0dee93ca6f41c1f708bfdbda461a7f3a17d5ada8008ca9ad11a3
+content_csharp_sha: 936d3333a66afa8bc303be4c3912fe7c786273fa42fb7218db8fd0f5717a27f2
+rust_sha: 0b304d0a6b2864f4eeaa86e7a6d961181108d76a
+content_rust_sha: 1b693764d10b4e26be33d640f96a874b86c947f8288179113c925a9df9796b9b
+reason: 'Lecture croisee des implementations et benchmarks Python, C# et Rust : les
+  trois versions emploient 27 facteurs AllDiff, des couplages hongrois max-product
+  sur mineurs 8x8, des messages extrinseques, amortissement et decimation avec redemarrages
+  randomises ; Rust ajoute un oracle exact 3x3 et un temoin de Hall. Easy51 = 51/51
+  et hardest = 9/11 dans les trois versions ; top95 = 10/15 en Rust contre 9/15 en
+  Python et C#. L ecart top95 est explicitement attribue aux sequences RNG et details
+  d implementation, sans claim de superiorite ni equivalence des sorties. Les temps
+  ne sont pas compares.'
+audit_kind: manual
