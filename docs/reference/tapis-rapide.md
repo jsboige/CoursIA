@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -755,6 +755,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_compte.py` | le **compte historique** des visites — extrait de `tapis_equilibre.py` pour tenir son plafond (19/11) |
 | `scripts/coordination/tapis_etat_issue.py` | le dataclass `Etat` de l'issue servie — extrait de `tapis_rapide.py` (19/11) |
 | `scripts/coordination/plafond_epic.py` | le **plafond hebdomadaire des EPICs** (#22500 point 3) : la visite qui arme le plafond, et le motif rendu — module **partagé** avec le contrôle de claim, une seule règle pour les deux organes (#30488) |
+| `scripts/coordination/requalify_merged_exclusions.py` | le **détecteur de la famille du reste** : `preuves_reste_fenetre` conjoint le mot du reste à son contexte ; appelé par `tapis_livree.reste_annonce` pour le marqueur de livraison (#32138) |
 | `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvée** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnée**, et qui livre ce que sa propre lane avait réclamé, retire l'issue de la rotation (#33309) — le module lui-même ne décide rien : il rend le verdict, le tapis l'applique |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient

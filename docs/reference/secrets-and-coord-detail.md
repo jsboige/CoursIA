@@ -1,6 +1,6 @@
 # Secrets hygiene & coordinator discipline — detail
 
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 
 
@@ -209,7 +209,7 @@ gh pr merge <N> --squash   # x N PRs
 
 
 
-`gh auth switch -u jsboige` est reserve aux operations qui l'exigent reellement : lecture/ecriture de la protection de branche, et le cas des PRs etudiantes (cf [student-pr-reviews.md](../../.claude/rules/student-pr-reviews.md)).
+`gh auth switch -u jsboige` est reserve aux operations qui l'exigent reellement : lecture/ecriture de la protection de branche. Le merge des PRs etudiantes n'en fait plus partie (exception retiree, Q16) : jeton epinge par commande — `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash` (cf [student-pr-reviews.md](../../.claude/rules/student-pr-reviews.md)).
 
 
 
