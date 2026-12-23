@@ -2,7 +2,7 @@
 
 [↑ Physique](../README.md)
 
-Une loi physique s'énonce d'habitude comme une dynamique : un état, une équation de mouvement, des conditions initiales. La théorie du constructeur (Deutsch 2013 ; Deutsch & Marletto 2015) part d'ailleurs. Elle dit quelles transformations sont **possibles**, lesquelles sont **impossibles**, et pourquoi. Cette sous-série présente ce changement de point de vue sur des systèmes jouets, en Python, sans calcul lourd.
+Une loi physique s'énonce d'habitude comme une dynamique : un état, une équation de mouvement, des conditions initiales. La théorie du constructeur (Deutsch 2013 ; Deutsch & Marletto 2015) part d'ailleurs. Elle dit quelles transformations sont **possibles**, lesquelles sont **impossibles**, et pourquoi. Cette sous-série présente ce changement de point de vue sur des systèmes jouets, en Python, C# et Rust, sans calcul lourd.
 
 Elle s'adresse à un lecteur qui connaît les bases de Python et qui a déjà rencontré une loi de conservation. La dernière partie du carnet manipule deux qubits et une mesure d'intrication : des notions d'algèbre linéaire aident à la suivre, mais le code est donné et commenté. Les autres sous-séries de [Physique](../README.md) font calculer contre une référence exacte ; celle-ci est conceptuelle et leur sert de contrepoint.
 
@@ -10,9 +10,9 @@ Elle s'adresse à un lecteur qui connaît les bases de Python et qui a déjà re
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
 
-- **Vous découvrez** : lisez le carnet du parcours principal dans l'ordre. Chaque notion est suivie d'une courte cellule qui l'illustre.
-- **Vous creusez** : la section « Approfondissements » décrit le témoin de non-classicité simulé et les exercices.
-- **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce que le carnet laisse de côté et où lire les tests proposés pour cette théorie.
+- **Vous découvrez** : suivez les deux premières étapes, du vocabulaire des tâches à leur composition.
+- **Vous creusez** : comparez l'effacement d'un bit et la copie d'états, puis revenez au témoin de non-classicité et aux exercices du premier carnet.
+- **Vous cherchez la recherche en cours** : « Pour aller plus loin » situe les limites des modèles et les tests proposés pour cette théorie.
 
 ## Parcours principal — Découverte
 
