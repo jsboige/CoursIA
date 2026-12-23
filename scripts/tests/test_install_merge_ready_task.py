@@ -28,10 +28,11 @@ _spec.loader.exec_module(imod)
 
 def _redirect_cablage(monkeypatch, tmp_path):
     """Pointe LOG_DIR/VBS_PATH sous tmp_path : aucun test d'ecriture ne
-    touche le vrai %LOCALAPPDATA% de la machine."""
+    touche le vrai %LOCALAPPDATA% de la machine, et aucun lot ne part."""
     base = tmp_path / "cablage"
     monkeypatch.setattr(imod, "LOG_DIR", base / "logs")
     monkeypatch.setattr(imod, "VBS_PATH", base / "run_hidden.vbs")
+    monkeypatch.setattr(imod, "tour_de_lot", lambda repo, fh: "[lot] simule")
     return base
 
 
@@ -333,6 +334,31 @@ def test_le_journal_avance_pendant_la_passe(tmp_path, monkeypatch):
     # La ligne de fin reste la DERNIERE : le controle d'hygiene la lit.
     derniere = texte.rstrip().splitlines()[-1]
     assert "run end rc=0" in derniere, derniere
+
+
+# --- le pas de lot avant la passe (#25510) ----------------------------------------
+
+
+@pytest.mark.parametrize("scenario, attendu", [
+    ("rend", "[lot] lot/x parti"),
+    ("bloque", "[lot] ERREUR : plus de"),
+])
+def test_le_pas_de_lot_ecrit_au_journal_et_ne_bloque_pas(tmp_path, monkeypatch, scenario, attendu):
+    def fake_run(cmd, **kw):
+        # `--auto` : c'est la variable de depot qui decide, pas la tache.
+        assert cmd[2:] == [str(tmp_path / "scripts" / "ci" / "lot_reel.py"), "tour", "--auto"]
+        assert kw["cwd"] == str(tmp_path)
+        if scenario == "bloque":
+            raise subprocess.TimeoutExpired(cmd=cmd, timeout=kw["timeout"])
+        # Pas de tube : un `gh` survivant au processus coupe retiendrait la passe.
+        kw["stdout"].write("[lot] lot/x parti\n")
+        return _Res()
+
+    monkeypatch.setattr(imod.subprocess, "run", fake_run)
+    journal = tmp_path / "tache.log"
+    with journal.open("w", encoding="utf-8") as fh:
+        imod.tour_de_lot(tmp_path, fh)
+    assert attendu in journal.read_text(encoding="utf-8")
 
 
 # --- miroir du journal (23/11) ----------------------------------------------------

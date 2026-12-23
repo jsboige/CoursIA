@@ -34,7 +34,7 @@ Ce verdict corrobore [`RESEARCH_FINDINGS.md`](RESEARCH_FINDINGS.md) (2026-02-17)
 |---------|-------------|
 | `Main.cs` | Implémentation C# (paramètres optimisés Window=40, percentiles 10/90) |
 | `Research.ipynb` | Notebook de recherche principal |
-| `research_robustness.ipynb` | Analyse de robustesse (grid search 2019-2025) |
+| `QCProjet-01-Research-Robustness-Python.ipynb` | Analyse de robustesse (grid search 2019-2025) |
 | `RESEARCH_FINDINGS.md` | Conclusions de recherche (hypothèses H1-H5 rejetées) |
 | `RESEARCH_SUMMARY.md` | Résumé exécutif |
 
