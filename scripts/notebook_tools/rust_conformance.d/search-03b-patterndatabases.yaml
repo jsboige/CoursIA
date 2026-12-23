@@ -15,7 +15,7 @@
 #   - c24: figure côté Python, aucune ligne chiffrée à comparer
 - name: "Search-03b-PatternDatabases"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Rust.ipynb
   measures:
