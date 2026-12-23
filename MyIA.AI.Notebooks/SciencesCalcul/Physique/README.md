@@ -187,6 +187,7 @@ Sous Windows, activer l'environnement avec `.\.venv-physique\Scripts\Activate.ps
 Certains carnets demandent davantage :
 
 - **Jauge-04** utilise PyTorch : `python -m pip install torch`. Aucun GPU n'est requis.
+- **PhysiqueML** utilise aussi PyTorch pour ses réseaux ; les carnets 10 et 11 ajoutent PyMC et ArviZ, et le carnet 13 ajoute DeepXDE : `python -m pip install torch pymc arviz deepxde`. Aucun GPU n'est requis.
 - **Numérique-02** demande un compilateur C (`cc`, `gcc` ou `clang`, ou `gcc` dans WSL sur un poste Windows) et un accès réseau pour télécharger le fichier amont. Sans compilateur, il s'arrête sur une erreur explicite.
 
 Les jumeaux C# tournent sur le noyau `.net-csharp` (.NET Interactive) et les jumeaux Rust sur le noyau `rust` (evcxr). Ni les uns ni les autres ne chargent de dépendance externe :

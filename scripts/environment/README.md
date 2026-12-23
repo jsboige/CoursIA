@@ -47,9 +47,21 @@ manquent), `2` (usage). Procédure d'installation associée :
 
 ## Usage
 
+### Avant de commencer
+
+- **Python 3.10 ou plus.** Debian, Ubuntu et Homebrew protègent leur Python
+  (PEP 668) : `pip` y refuse toute installation, `--user` compris. Le script
+  s'arrête alors aussitôt et demande un environnement virtuel ; la création du
+  venv figure dans les commandes ci-dessous. Conda reste facultatif.
+- **SDK .NET 9 et 10.** Les carnets C# ciblent .NET 9, mais l'outil .NET
+  Interactive 1.0.712001 ne s'installe qu'avec le SDK 10
+  ([`kernels-runtime.md`](../../docs/reference/kernels-runtime.md)).
+
 ### Windows (PowerShell)
 
 ```powershell
+python -m venv venv
+venv\Scripts\activate
 .\scripts\environment\setup_environment.ps1 -AutoFix
 # Optionnels (torch, tensorflow, ...) :
 .\scripts\environment\setup_environment.ps1 -AutoFix -InstallOptional
@@ -60,6 +72,8 @@ manquent), `2` (usage). Procédure d'installation associée :
 ### Linux / macOS (bash)
 
 ```bash
+python3 -m venv venv          # Debian/Ubuntu : sudo apt install python3-venv
+source venv/bin/activate
 ./scripts/environment/setup_environment.sh --auto-fix
 # Optionnels :
 ./scripts/environment/setup_environment.sh --install-optional
@@ -68,8 +82,13 @@ manquent), `2` (usage). Procédure d'installation associée :
 ```
 
 Codes de sortie (identiques des deux côtés) :
-`0` = succès complet · `1` = avertissements (≤ 2 packages requis en échec) ·
-`2` = échec.
+`0` = succès complet · `1` = avertissements (≤ 2 packages requis en échec) ou
+Python inutilisable · `2` = échec. Chaque étape en échec affiche sa cause.
+
+Le noyau C# exige que `~/.dotnet/tools` figure dans le `PATH`, à l'installation
+comme à l'ouverture d'un carnet. Le script l'ajoute pour sa propre exécution et
+affiche la ligne à copier dans `~/.bashrc` ou `~/.zshrc`. L'audit vérifie
+ensuite que les noyaux `python3` et `.net-csharp` sont enregistrés.
 
 ## Différences d'implémentation (notes de port)
 
@@ -81,9 +100,9 @@ spécifiques Unix :
   n'expose souvent que `python3`).
 - **Répertoire kernels Jupyter** : résolu via `jupyter --data-dir` (pas de
   `APPDATA`, qui n'existe pas sur Unix).
-- **Permissions** : pas de contrôle d'administrateur — sur Unix, pip recommande
-  un environnement utilisateur (`venv` ou `--user`) ; un avertissement est émis
-  si le script tourne en `root`.
+- **Permissions** : pas de contrôle d'administrateur — sur Unix, les paquets
+  vont dans un venv ; un avertissement est émis si le script tourne en `root`,
+  et le script s'arrête si le Python du système refuse `pip`.
 - **Checkpoints** : fichier texte simple (un nom par ligne), sans dépendance JSON.
 
 ## Cas intrinsèquement Windows
