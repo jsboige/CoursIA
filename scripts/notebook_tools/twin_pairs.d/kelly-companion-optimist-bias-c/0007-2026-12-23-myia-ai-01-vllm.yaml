@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: d8e9820442d6ad1daa3962da5e998e7990aebc00
+csharp_sha: 1f360af60b8ea93b08d68508be8d7c8ac4235452
+content_python_sha: e8c1fbeee8e102c02a8a5db4b8c058849683bc5ae7d9a395a608093c63f3cba8
+content_csharp_sha: 88fc737d118b4b8fd78de752278f68ca1fd03db1ef049f336696e9a64ac45445
+rust_sha: d708e17363bb560398c207e64d95b01e6ac8fd62
+content_rust_sha: 81aebb097ee8766580e8230ad1475271fabb774f6e09e9aa9a29659f663aeef6
+reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [Kelly-02-Companion-Optimist-Bias-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 120edfcc90e7
+  / contenu 78bf9d1cdaba (attestation scripts/notebook_tools/twin_pairs.d/kelly-companion-optimist-bias-c/0006-2026-12-22-hors-flotte-cloud.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
