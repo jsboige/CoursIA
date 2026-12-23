@@ -9,11 +9,9 @@ PR (revue du 19/11, DM `night-27242-unknown-scope-stays-in-rotation`).
 Un etat **inconnu** rend la preuve **incomplete** : fail-CLOSED, elle
 n'atteste pas une livraison complete.
 
-**La sonde se paie** : une qualification qui applique la preuve doit rester
-dans son budget, sinon des grains sortent de la fenetre par **echeance** et
-rien ne les a ecarte. La preuve est donc lue en **un appel par PR**
-(`gh pr view --json state,mergedAt,files`) et **memoisee** par numero --
-mesure du 23/12 : dix appels pour trois PR avant, trois apres.
+**La sonde se paie** : la qualification partage le mur du tirage, donc des grains
+sortent de la fenetre par echeance si la preuve coute trop cher (mesure du 23/12 : dix
+appels pour trois PR avant). D'ou : **un appel par PR** et **memoisation**.
 
 Ce module est extrait de `coordination.tapis_diff` (le verdict) pour tenir
 le plafond de lignes de la serie.
@@ -59,11 +57,8 @@ class Preuve:
 
 
 def comme_preuve(preuve) -> Preuve:
-    """Normalise une preuve : une liste de fichiers seule n'en est pas une.
-
-    Sans l'etat de la PR, la preuve est **incomplete** -- fail-CLOSED, elle
-    ne peut pas attester une livraison complete.
-    """
+    """Normalise une preuve : une liste de fichiers seule n'en est pas une --
+    sans l'etat de la PR, la preuve est **incomplete** (fail-CLOSED)."""
     if isinstance(preuve, Preuve):
         return preuve
     return Preuve(tuple(preuve or ()))
@@ -72,15 +67,12 @@ def comme_preuve(preuve) -> Preuve:
 def _pr_une_lecture(depot: str, numero: int, run) -> Preuve | None:
     """L'etat ET les fichiers d'une PR, en **un seul** appel.
 
-    La sonde coutait DEUX appels REST par PR (`/pulls/N/files` puis
-    `/pulls/N`). Mesure du 23/12, sur un tirage leger reel : **dix appels
-    pour trois PR**, soit 7,6 s -- de quoi faire sortir des grains de la
-    fenetre par **echeance** (le mur de qualification), alors que rien ne
-    les avait ecarte. `gh pr view --json state,mergedAt,files` rend les deux
-    en un appel (motif de la maison : `scripts/audit/check_orphan_merged_pr.py`).
-
-    None quand la lecture echoue : une preuve absente ne vaut jamais
-    exclusion, l'issue reste dans la rotation.
+    La sonde coutait DEUX appels REST par PR (`/pulls/N/files` puis `/pulls/N`) :
+    mesure du 23/12, dix appels pour trois PR dans un tirage leger, soit 7,6 s -- de
+    quoi faire sortir des grains de la fenetre par echeance, alors que rien ne les
+    avait ecarte. `gh pr view --json state,mergedAt,files` rend les deux en un appel
+    (motif de la maison : `scripts/audit/check_orphan_merged_pr.py`). None quand la
+    lecture echoue : une preuve absente ne vaut jamais exclusion.
     """
     argv = ["gh", "pr", "view", str(numero), "--repo", depot,
             "--json", "state,mergedAt,files"]
@@ -101,12 +93,10 @@ def preuve_gh(run, depot: str = gh_bulk.DEPOT_GH):
     """Le callable de preuve : le diff ET l'etat de la PR, lus sur GitHub.
 
     Rend `None` quand la lecture echoue (preuve absente) : fail-CLOSED vers
-    l'exclusion, l'issue reste alors dans la rotation.
-
-    **Une PR designee est lue UNE fois** (memoisation par numero) : la meme
-    qualification relit le fil d'un grain deux fois (fenetre, puis fil
-    complet), et la meme PR peut etre designee par plusieurs grains. Sans
-    memo, la mesure du 23/12 comptait dix appels pour trois PR.
+    l'exclusion, l'issue reste alors dans la rotation. **Une PR designee est
+    lue UNE fois** (memoisation par numero) : la qualification relit le fil d'un
+    grain deux fois, et la meme PR peut etre designee par plusieurs grains --
+    sans memo, la mesure du 23/12 comptait dix appels pour trois PR.
     """
     cache: dict[int, Preuve | None] = {}
 
