@@ -101,7 +101,7 @@ from count_exercises import count_exercises_in_notebook  # noqa: E402
 from check_interp_positioning import INTERP_HEADER_RE  # noqa: E402
 
 # #26364 tranche T7 : la DECISION des ecarts d'alignement sort dans un module
-# PUR (`twin_alignment_gaps.py`) -- l'organe garde la lecture des carnets et
+# PUR (`jumeaux/twin_alignment_gaps.py`) -- l'organe garde la lecture des carnets et
 # des registres, et les effets (le rapport). Le module ne lit rien.
 from jumeaux import twin_alignment_gaps as _gaps  # noqa: E402
 

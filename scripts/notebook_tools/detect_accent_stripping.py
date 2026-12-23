@@ -435,7 +435,7 @@ ACCENT_PAIRS = {
     #   (c) les cognats anglais (`coherence`, `interpretable`, `reference`)
     #       n'entrent PAS ici : la detection s'en servirait pour signaler des
     #       carnets anglais. Ils sont cures par `CONTEXTUAL_PAIRS`, dans
-    #       `restore_accents_canonical.py`, sur preuve de contexte FR.
+    #       `prose/restore_accents_canonical.py`, sur preuve de contexte FR.
     "completude": "complétude",
     "entite": "entité",
     "entites": "entités",

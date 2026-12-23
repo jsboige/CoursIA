@@ -129,7 +129,7 @@ def _is_example_header(source: str) -> bool:
 
     Un separateur de section (`***`, `---`, `___`) peut ouvrir la cellule
     avant le titre : il ne porte pas de titre et ne masque donc pas l'exemple
-    (#23397, cf. `_markdown_headings.py`). Sans cette lecture, un exemple
+    (#23397, cf. `prose/_markdown_headings.py`). Sans cette lecture, un exemple
     guide credite dont l'en-tete s'ouvre sur un separateur etait invisible a
     l'organe -- et sa disparition n'etait pas signalee (#29112).
 
@@ -137,7 +137,7 @@ def _is_example_header(source: str) -> bool:
     d'attribution reconnait un en-tete dont la cellule ouvre sur le titre,
     pas sur une ancre (#26851, convention ecrite et testee). Le separateur et
     l'ancre ne sont donc pas traites de la meme facon -- voir
-    `_markdown_headings.py` pour les deux lectures, cote a cote.
+    `prose/_markdown_headings.py` pour les deux lectures, cote a cote.
     """
     if not source:
         return False

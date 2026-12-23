@@ -42,7 +42,7 @@ ne dit PAS quel carnet est absent de git. `check_split_reading_cells.py`
 reste la seule entrée : elle mesure, puis applique ce que ce module décide.
 
 Le vocabulaire partagé est RELU, jamais recopié : la lecture d'un titre
-markdown vient de `_markdown_headings.py`, l'attribution d'un exemple guide de
+markdown vient de `prose/_markdown_headings.py`, l'attribution d'un exemple guide de
 `check_credited_examples.py`, les mots pleins d'un carnet de
 `detect_repeated_prose.py` -- une seule définition, plusieurs consommateurs.
 
@@ -123,7 +123,7 @@ EXERCISE_STATEMENT_TITLE_RE = re.compile(
 # soit la position de l'ancre : on saute donc les lignes d'ancre seules
 # avant de tester le titre.
 #
-# La DEFINITION vit desormais dans `_markdown_headings.py`, partagee avec
+# La DEFINITION vit desormais dans `prose/_markdown_headings.py`, partagee avec
 # `check_credited_examples.py` : les deux organes lisaient l'ancre et le
 # separateur de section differemment, et l'angle mort qui en resultait
 # rendait invisibles des exemples guides credites (#29112). L'import est
@@ -203,7 +203,7 @@ CLOSING_NAV_TITLE_RE = re.compile(
 # lecture, un titre d'interpretation dissimule dans le corps et une citation de
 # sortie (`OUTPUT_CITATION_RE`) disqualifient le carve-out.
 # Le separateur de section n'est plus redefini ici : la definition vient du
-# module partage `_markdown_headings.py` (importe en haut de fichier, ligne
+# module partage `prose/_markdown_headings.py` (importe en haut de fichier, ligne
 # 160). Deux definitions du meme concept divergeaient — la locale n'acceptait
 # pas la forme espacee (`* * *`) que la lecture de titre accepte deja depuis
 # #23397. Unification mesuree SANS EFFET sur le corpus : 2 257 carnets,
@@ -420,7 +420,7 @@ def looks_like_reading_after_exercise(cell: dict) -> bool:
 # avant son titre -- c'est le cas des titres d'exercice poses juste apres la
 # section precedante. (#23397)
 # La definition du separateur et la lecture du titre sont desormais celles de
-# `_markdown_headings.py`, partagees avec `check_credited_examples.py`
+# `prose/_markdown_headings.py`, partagees avec `check_credited_examples.py`
 # (#29112) : deux definitions divergentes d'un meme concept etaient la cause
 # de l'angle mort sur les exemples guides credites.
 
@@ -436,7 +436,7 @@ def _first_title_line(src: str) -> str:
     au-dessus du titre d'exercice et rattachait son stub a l'en-tete credite
     deux cellules plus haut, blanchissant un vrai exercice. (#23397)
 
-    Implementation : `first_title_line` de `_markdown_headings.py` -- la
+    Implementation : `first_title_line` de `prose/_markdown_headings.py` -- la
     definition partagee (cf. le commentaire de rappel plus haut).
     """
     return first_title_line(src)

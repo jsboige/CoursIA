@@ -174,7 +174,7 @@ except ImportError:  # pragma: no cover
     yaml = None
 
 # L'organe des revendications d'ordinal portees par les PRs ouvertes vit a cote
-# de ce fichier (`twin_open_claims.py`) : on l'**importe**, on ne le
+# de ce fichier (`jumeaux/twin_open_claims.py`) : on l'**importe**, on ne le
 # reimplemente pas (#22299, constat du coordinateur du 2026-11-09 22:50Z).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jumeaux.twin_open_claims import GhError as OpenClaimsError  # noqa: E402
@@ -1781,7 +1781,7 @@ def _open_claim_floors(repo_root: Path) -> dict[str, int]:
     qu'apres le push. Le plancher de la ref ne voit pas une PR encore
     ouverte : il faut aussi lire les **revendications** des PRs ouvertes.
 
-    L'organe natif de cette lecture est `twin_open_claims.py` : on l'appelle,
+    L'organe natif de cette lecture est `jumeaux/twin_open_claims.py` : on l'appelle,
     on ne reimplemente ni le parsing du nom de fichier ni le controle de
     troncature. Rend `{<dossier de paire>: <ordinal le plus haut revendique>}`.
 

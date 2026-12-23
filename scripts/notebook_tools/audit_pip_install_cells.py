@@ -293,7 +293,7 @@ def _force_utf8_stdio() -> None:
 
     Two outputs of this audit are not cp1252-representable: a cell preview may
     carry any glyph of the notebook it quotes, and ``--json`` documents are
-    consumed by ``pip_leak_delta.py``, which opens them with
+    consumed by ``dependances/pip_leak_delta.py``, which opens them with
     ``encoding="utf-8"``. Under a cp1252 pipe the ``print`` raises
     ``UnicodeEncodeError`` (measured 2026-12-03: U+2713 in a preview on the
     local fast lane, PR #30179 -- the guard went red while its delta was zero),
