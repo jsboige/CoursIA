@@ -60,6 +60,54 @@ fn candidats_initiaux_excluent_ligne_colonne_et_bloc() {
 }
 
 #[test]
+fn paire_nue_elimine_dans_la_premiere_unite() {
+    let mut state = empty();
+    let pair = (1 << 2) | (1 << 7);
+    state.candidates[0][0] = pair;
+    state.candidates[0][1] = pair;
+    let step = state.naked_pair().expect("paire nue attendue");
+    assert_eq!(step.rule, "naked_pair");
+    assert!(step.placements.is_empty());
+    assert_eq!(step.eliminations.len(), 14);
+    assert!(step.eliminations.contains(&(0, 2, 2)));
+    assert!(step.eliminations.contains(&(0, 8, 7)));
+    assert_eq!(state.candidates[0][0], pair);
+    assert_eq!(state.candidates[0][1], pair);
+    assert_eq!(state.candidates[1][0] & pair, pair);
+    assert_eq!(step.grid_after, "0".repeat(81));
+}
+
+#[test]
+fn paire_sans_elimination_ne_change_rien() {
+    let mut state = empty();
+    let pair = (1 << 2) | (1 << 7);
+    state.candidates[0][0] = pair;
+    state.candidates[0][1] = pair;
+    for r in 0..9 {
+        for c in 0..9 {
+            if (r == 0 && c > 1) || (r > 0 && c < 2) || (r < 3 && c == 2) {
+                state.candidates[r][c] &= !pair;
+            }
+        }
+    }
+    let before = state.clone();
+    assert_eq!(state.naked_pair(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
+fn trois_cases_identiques_ne_forment_pas_une_paire() {
+    let mut state = empty();
+    let pair = (1 << 2) | (1 << 7);
+    for c in 0..3 {
+        state.candidates[0][c] = pair;
+    }
+    let before = state.clone();
+    assert_eq!(state.naked_pair(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());

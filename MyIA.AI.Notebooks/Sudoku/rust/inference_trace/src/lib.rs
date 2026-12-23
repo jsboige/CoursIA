@@ -1,7 +1,7 @@
 //! Premières règles d'inférence Sudoku, sans recherche.
 //!
-//! Ce module couvre les singles uniquement : il ne fournit pas encore les
-//! autres règles, le rejeu de trace ni l'oracle de solution unique.
+//! Ce module couvre les singles et les paires nues : les autres règles,
+//! le rejeu de trace et l'oracle de solution unique restent à implémenter.
 
 const ALL: u16 = 0x03fe;
 
@@ -102,6 +102,66 @@ impl State {
                             "hidden_single",
                             format!("valeur {v} n'apparait qu'en ({r},{c}) dans son unite"),
                         ));
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// Élimine les candidats d'une paire nue dans la première unité concernée.
+    pub fn naked_pair(&mut self) -> Option<Step> {
+        for unit in 0..27 {
+            for i in 0..9 {
+                let (r1, c1) = unit_cell(unit, i);
+                let mask = self.candidates[r1][c1];
+                if self.grid[r1][c1] != 0 || mask.count_ones() != 2 || mask & ALL != mask {
+                    continue;
+                }
+                let occurrences = (0..9)
+                    .map(|k| unit_cell(unit, k))
+                    .filter(|&(r, c)| self.grid[r][c] == 0 && self.candidates[r][c] == mask)
+                    .count();
+                if occurrences != 2 {
+                    continue;
+                }
+                for j in i + 1..9 {
+                    let (r2, c2) = unit_cell(unit, j);
+                    if self.grid[r2][c2] != 0 || self.candidates[r2][c2] != mask {
+                        continue;
+                    }
+                    let mut eliminations = Vec::new();
+                    for k in 0..9 {
+                        if k == i || k == j {
+                            continue;
+                        }
+                        let (r, c) = unit_cell(unit, k);
+                        if self.grid[r][c] != 0 {
+                            continue;
+                        }
+                        for value in 1..=9 {
+                            let bit = 1 << value;
+                            if mask & bit != 0 && self.candidates[r][c] & bit != 0 {
+                                self.candidates[r][c] &= !bit;
+                                eliminations.push((r, c, value));
+                            }
+                        }
+                    }
+                    if !eliminations.is_empty() {
+                        let grid_after = self
+                            .grid
+                            .iter()
+                            .flatten()
+                            .map(|v| char::from(b'0' + *v))
+                            .collect();
+                        return Some(Step {
+                            index: 0,
+                            rule: "naked_pair",
+                            premises: format!("({r1},{c1}) et ({r2},{c2}) partagent une paire nue"),
+                            placements: Vec::new(),
+                            eliminations,
+                            grid_after,
+                        });
                     }
                 }
             }
