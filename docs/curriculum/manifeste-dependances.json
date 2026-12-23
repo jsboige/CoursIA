@@ -8470,7 +8470,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb"
+          "MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb"
         ],
         "api_key_count": 4,
         "network_services": [
