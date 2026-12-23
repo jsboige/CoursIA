@@ -1445,7 +1445,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-02-Data-Features-CSharp.ipynb,refs-bibliography-m
 
 **Framework (ML.NET)**
 - Ahmed, Z., Amizadeh, S., Bilenko, M., et al. (2019). DOI: 10.1145/3292500.3330667 — *Machine Learning at Microsoft with ML.NET*. ACM SIGKDD (KDD).",,,,,,,,cb49bdd4aae01970,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-03-Entrainement-AutoML-CSharp.ipynb,0990f8c6,markdown,fr,f6883d909c85a075,"# ML-03 : Entraînement et AutoML
+MyIA.AI.Notebooks/ML/ML.Net/ML-03-Entrainement-AutoML-CSharp.ipynb,0990f8c6,markdown,fr,36dc8b34ade3295e,"# ML-03 : Entraînement et AutoML
 
 **Navigation** : [Index](README.md) | [<< ML-02](ML-02-Data-Features-CSharp.ipynb) | [Suivant >>](ML-04-Evaluation-CSharp.ipynb)
 
@@ -1460,6 +1460,8 @@ A la fin de ce notebook, vous saurez :
 ### Prérequis
 - ML-02-Data-Features-CSharp complété
 - Comprendre les concepts de features et pipelines
+- OpenMP pour `LightGbm` : `sudo apt install libgomp1` sous Linux, `brew install libomp` sur un Mac Intel. Rien à installer sous Windows
+- Un processeur x64 : le paquet NuGet de `LightGbm` n'a pas de version ARM64 (Mac Apple Silicon par exemple). Sur ces machines, suivre le jumeau [ML-03 en Python](ML-03-Entrainement-AutoML-Python.ipynb)
 
 ### Durée estimée : 45-60 minutes
 
@@ -1480,7 +1482,7 @@ Dans ML.Net, ""entraîner un modèle"" signifie généralement appeler `model.Fi
 
 En apprentissage automatique, la différence ou la distance entre l'étiquette prédite et l'étiquette réelle est généralement appelée **perte** et vous utilisez différentes mesures de perte en fonction de la tâche. Pour la classification, softmax est une mesure de perte courante. Pour la régression, l'erreur quadratique moyenne (RMSE) est une mesure de perte courante. En général, elles sont toutes des métriques pour quantifier la distance entre l'étiquette prédite et l'étiquette réelle. Dans la plupart des cas, une **perte plus faible signifie un meilleur modèle**. Pour plus d'informations, consultez le [guide des métriques d'évaluation ML.NET](https://docs.microsoft.com/dotnet/machine-learning/resources/metrics).
 
-Ainsi, ce que fait `Fit` est d'appliquer un algorithme à vos données pour identifier des motifs et ajuster les paramètres dans cet algorithme pour réduire la perte. Lorsque vous entraînez un modèle, vous voulez réduire sa perte pour rendre la prédiction de ce modèle plus proche de l'étiquette réelle.",,,,,,,,f6883d909c85a075,,,,,,,,,,,,,,,
+Ainsi, ce que fait `Fit` est d'appliquer un algorithme à vos données pour identifier des motifs et ajuster les paramètres dans cet algorithme pour réduire la perte. Lorsque vous entraînez un modèle, vous voulez réduire sa perte pour rendre la prédiction de ce modèle plus proche de l'étiquette réelle.",,,,,,,,36dc8b34ade3295e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-03-Entrainement-AutoML-CSharp.ipynb,83cce9f7,code,fr,e0027bd5f20bfeef,"#i ""nuget:https://pkgs.dev.azure.com/dnceng/public/_packaging/MachineLearning/nuget/v3/index.json""
 #r ""nuget: Microsoft.ML, 5.0.0""
 #r ""nuget: Microsoft.ML.AutoML, 0.23.0""
@@ -3017,11 +3019,11 @@ Console.WriteLine($""Moyennes - R2: {avgRSquared:F4}, RMSE: {avgRMSE:F2}, MAE: {
 Console.WriteLine(""Top 2 Features (PFI, Mean ± StdErr) - a implementer"");
 
 // TODO: Interpretez les résultats - quelles features sont les plus pertinentes pour predire la duree ?",,,,,,,,0e31cf7900965395,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,41d14f6b,markdown,fr,61708d2f2d4fcbea,"# ML-05 (Python) : Prévision de séries temporelles (STL + SARIMA)
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,41d14f6b,markdown,fr,cd2deb7bb7089a0f,"# ML-05 (Python) : Prévision de séries temporelles (STL + SARIMA)
 
-**Navigation** : [Index](README.md) | [<< ML-04-Evaluation](ML-04-Evaluation-Python.ipynb) | [Jumeau .NET (ML.NET)](ML-05-TimeSeries-CSharp.ipynb) | [Suivant >> ML-06-ONNX](ML-06-ONNX-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-04-Evaluation](ML-04-Evaluation-Python.ipynb) | [Jumeau .NET (ML.NET)](ML-05-TimeSeries-CSharp.ipynb) | [Socle 05b >>](ML-05b-Series-Temporelles-Classiques-Python.ipynb) | [Suivant >> ML-06-ONNX](ML-06-ONNX-Python.ipynb)
 
-**Fondements statistiques** : [ML-05b — Séries temporelles classiques](ML-05b-Series-Temporelles-Classiques-Python.ipynb).
+**Fondements statistiques** : [ML-05b — Séries temporelles classiques](ML-05b-Series-Temporelles-Classiques-Python.ipynb) — le socle que ce notebook applique (stationnarité, ACF/PACF, ARIMA/SARIMA, lissage exponentiel). Le lire avant, c'est savoir *pourquoi* on différencie et *comment* on lit les ordres `p`/`q` ; ce carnet montre l'application mécanique, pas la justification.
 
 > Ce notebook est le **jumeau Python (statsmodels)** de [ML-05-TimeSeries-CSharp.ipynb](ML-05-TimeSeries-CSharp.ipynb) (ML.NET `ForecastBySsa`). Il couvre la même pédagogie (décomposition tendance / saisonnalité / bruit, prévision, intervalles de confiance, comparaison de configurations) avec les outils canoniques Python. Contrairement au jumeau .NET (dont les cellules ML.NET nécessitent un environnement SDK complet), **ce notebook s'exécute de bout en bout**.
 
@@ -3035,7 +3037,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,41d14f6b,markdown,fr,6
 4. Prévoir l'avenir avec un modèle **SARIMA** (saisonnier)
 5. Évaluer une prévision (RMSE, MAE, **MAPE**) et la comparer à une **baseline**
 6. Interpréter les **intervalles de confiance** des prévisions
-7. Comparer plusieurs configurations et choisir la meilleure",,,,,,,,61708d2f2d4fcbea,,,,,,,,,,,,,,,
+7. Comparer plusieurs configurations et choisir la meilleure",,,,,,,,cd2deb7bb7089a0f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,248cce5e,markdown,fr,1926c198832a31bd,"## Introduction au Time Series Forecasting
 
 Le **forecasting** (prévision) de séries temporelles consiste à prédire les valeurs futures d'une variable à partir de ses valeurs passées. Une série temporelle se décompose typiquement en trois composantes :
@@ -3317,9 +3319,9 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb,fedfbc9c,markdown,fr,4
 - Cleveland, R. B., Cleveland, W. S., McRae, J. E., & Terpenning, I. (1990). *STL: A Seasonal-Trend Decomposition Procedure Based on Loess*. Journal of Official Statistics. — la décomposition STL.
 - Box, G. E. P., & Jenkins, G. M. (1976). *Time Series Analysis: Forecasting and Control*. — SARIMA / méthodologie Box-Jenkins.
 - Hyndman, R. J., & Athanasopoulos, G. (2018). *Forecasting: Principles and Practice* (2nd ed.). OTexts. — manuel de référence (gratuit en ligne), évaluation des prévisions, walk-forward.",,,,,,,,4b37dc39384f2e2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,454beeca,markdown,fr,fbe8e0c99ce6df24,"# ML-05 : Time Series Forecasting avec ML.NET
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,454beeca,markdown,fr,83fd204c8cf0a7a3,"# ML-05 : Time Series Forecasting avec ML.NET
 
-**Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Suivant >> ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-04-Evaluation-CSharp](ML-04-Evaluation-CSharp.ipynb) | [Socle 05b >>](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb) | [Suivant >> ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -3334,6 +3336,9 @@ A la fin de ce notebook, vous saurez :
 - .NET SDK 9.0
 - Notebooks ML-01 à ML-04 complétées
 - Connaissances de base en séries temporelles
+- Sous Linux : `sudo apt install libomp-dev`. `ForecastBySsa` s'appuie sur la bibliothèque de calcul MKL, qui réclame OpenMP (`libiomp5.so`) ; le paquet NuGet ne la fournit que pour Windows
+- Un processeur x64 : `ForecastBySsa` [n'existe pas en ARM64](https://github.com/dotnet/machinelearning/blob/main/docs/project-docs/platform-limitations.md) (Mac Apple Silicon par exemple). Sur ces machines, suivre le jumeau [ML-05 en Python](ML-05-TimeSeries-Python.ipynb), qui n'utilise pas ML.NET
+- Pour le socle statistique (stationnarité, ACF/PACF, ARIMA, lissage exponentiel) : [ML-05b](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb)
 
 ### Durée estimée : 45-60 minutes
 
@@ -3365,7 +3370,7 @@ Série Temporelle = Trend + Saisonnalité + Bruit
 - Fonctionne avec des données non stationnaires
 - Capture automatiquement la saisonnalité
 - Fournit des intervalles de confiance
-- Peu de paramètres à régler",,,,,,,,fbe8e0c99ce6df24,,,,,,,,,,,,,,,
+- Peu de paramètres à régler",,,,,,,,83fd204c8cf0a7a3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,48ce9392,code,fr,985398c45b12f0ad,"#r ""nuget: Microsoft.ML, 5.0.0""
 #r ""nuget: Microsoft.ML.TimeSeries, 5.0.0""
 ",,,,,,,,985398c45b12f0ad,,,,,,,,,,,,,,,
@@ -3377,10 +3382,10 @@ using Microsoft.ML.Data;
 using System.Collections.Generic;
 
 Console.WriteLine(""Packages et using charges avec succes !"");",,,,,,,,dcf4b32f6ec13f3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,01794d9d,markdown,fr,acd7dab281c949ca,"Les packages nécessaires sont :
+MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,01794d9d,markdown,fr,e87e16d7e47e4099,"Les packages nécessaires sont :
 - **Microsoft.ML** : framework principal de machine learning
 - **Microsoft.ML.TimeSeries** : algorithmes de séries temporelles (ForecastBySsa)
-- **SvgChartHelper.Bar (déjà charge via #load).Interactive** : visualisations interactives",,,,,,,,acd7dab281c949ca,,,,,,,,,,,,,,,
+- **SvgChartHelper.cs** (chargé par `#load`) : graphiques SVG",,,,,,,,e87e16d7e47e4099,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,c9b3ec50,markdown,fr,28baba35764f6ff1,"## Partie 1 : Chargement et exploration des données
 
 Nous utilisons un dataset de **ventes quotidiennes** sur 2 ans (2023-2024) avec une tendance et une saisonnalité hebdomadaire.
@@ -4289,7 +4294,7 @@ Python (PyTorch/Scikit-learn) → ONNX → ML.NET → Application .NET
 | Modèles pré-entraînés Hugging Face | Accès à des milliers de modèles SOTA |
 | Multi-framework | Combiner des modèles de différentes sources |
 | Edge computing | ONNX Runtime optimisé pour CPU/GPU |",,,,,,,,912aac2849f77a4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-CSharp.ipynb,34280e27,code,fr,ef486b7d323f28e9,"#r ""nuget: Microsoft.ML, 5.0.0""
+MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-CSharp.ipynb,34280e27,code,fr,7a23d95231dad725,"#r ""nuget: Microsoft.ML, 5.0.0""
 #r ""nuget: Microsoft.ML.OnnxTransformer, 5.0.0""
 // Microsoft.ML.OnnxTransformer 5.0.0 épingle Microsoft.ML = 5.0.0 et OnnxRuntime.Managed = 1.23.2
 // (lockstep exact, nuspec NuGet) : le trio bouge ensemble ou pas du tout.
@@ -4310,20 +4315,25 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 
-// dotnet-interactive ne câble pas le sondage natif des packages #r : onnxruntime.dll
-// (runtimes/win-x64/native) n'est pas trouvé par le P/Invoke et le kernel meurt au
-// premier appel ONNX (OrtGetCompileApi, exception non gérée sur le thread scheduler).
+// dotnet-interactive ne câble pas le sondage natif des packages #r : la bibliothèque
+// onnxruntime (dossier runtimes/<rid>/native) n'est pas trouvée par le P/Invoke et le kernel
+// meurt au premier appel ONNX (OrtGetCompileApi, exception non gérée sur le thread scheduler).
 // Préchargement explicite, version déduite de l'assemblée managée réellement chargée :
 var managedOnnxAsm = typeof(Microsoft.ML.OnnxRuntime.InferenceSession).Assembly.Location;
 var onnxRuntimeVer = new DirectoryInfo(Path.GetDirectoryName(managedOnnxAsm)).Parent.Parent.Name;
-var nativeOnnxPath = Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-    "".nuget"", ""packages"", ""microsoft.ml.onnxruntime"", onnxRuntimeVer,
-    ""runtimes"", ""win-x64"", ""native"", ""onnxruntime.dll"");
+// RID de la machine courante (win-x64, linux-x64, osx-arm64...) : le package livre un dossier natif par plateforme.
+string onnxRid = (OperatingSystem.IsWindows() ? ""win"" : OperatingSystem.IsMacOS() ? ""osx"" : ""linux"")
+    + ""-"" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+string onnxLib = OperatingSystem.IsWindows() ? ""onnxruntime.dll""
+    : OperatingSystem.IsMacOS() ? ""libonnxruntime.dylib"" : ""libonnxruntime.so"";
+string nugetRoot = Environment.GetEnvironmentVariable(""NUGET_PACKAGES"")
+    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "".nuget"", ""packages"");
+var nativeOnnxPath = Path.Combine(nugetRoot, ""microsoft.ml.onnxruntime"", onnxRuntimeVer,
+    ""runtimes"", onnxRid, ""native"", onnxLib);
 var nativeLoaded = NativeLibrary.TryLoad(nativeOnnxPath, out _);
-Console.WriteLine($""[diag] onnxruntime natif {onnxRuntimeVer} (win-x64) préchargé = {nativeLoaded}"");
+Console.WriteLine($""[diag] onnxruntime natif {onnxRuntimeVer} ({onnxRid}) préchargé = {nativeLoaded}"");
 
-Console.WriteLine(""Packages ONNX chargés avec succès !"");",,,,,,,,ef486b7d323f28e9,,,,,,,,,,,,,,,
+Console.WriteLine(""Packages ONNX chargés avec succès !"");",,,,,,,,7a23d95231dad725,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-CSharp.ipynb,fe729948,markdown,fr,290d35438784c714,"## Exemple 1 : Charger un modèle ONNX externe
 
 Dans cet exemple, nous allons charger un modèle ONNX dans ML.NET.
@@ -5129,9 +5139,8 @@ Item X est un → Action, Sci-Fi
 - Exemple : Netflix (vos préférences + préférences similaires)
 
 **Dans ce notebook**, nous nous concentrerons sur **Matrix Factorization** (Collaborative Filtering).",,,,,,,,d32acd2c55d26ea6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,38885aae,code,fr,27bd87a4584e6877,"#r ""nuget: Microsoft.ML, 5.0.0""
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,38885aae,code,fr,e54a2603beab3360,"#r ""nuget: Microsoft.ML, 5.0.0""
 #r ""nuget: Microsoft.ML.Recommender, 0.23.0""
-#r ""nuget: XPlot.Plotly.Interactive, 3.0.2""
 
 using Microsoft.ML;
 using Microsoft.ML.Data;
@@ -5139,10 +5148,9 @@ using Microsoft.ML.Trainers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using XPlot.Plotly;
 
 Console.WriteLine(""Packages de recommandation chargés !"");
-",,,,,,,,27bd87a4584e6877,,,,,,,,,,,,,,,
+",,,,,,,,e54a2603beab3360,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,e44eac9b,markdown,fr,333228efbf0daeae,"## Exemple 1 : Recommandation de films
 
 Nous allons construire un système de recommandation de films basé sur les notes des utilisateurs.
@@ -5729,16 +5737,15 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,refs-bibliography-
 
 **Contexte historique**
 - Bennett, J., & Lanning, S. (2007). *The Netflix Prize*. KDD Cup and Workshop.",,,,,,,,9eb704955e47f0b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-Python.ipynb,a1ff5f84,markdown,fr,f8a08da9d6872ade,"# ML-08 (Python) : Clustering non-supervisé avec K-Means
+MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-Python.ipynb,a1ff5f84,markdown,fr,a3235ad523d3b28f,"# ML-08 (Python) : Clustering non-supervisé avec K-Means
 
-**Navigation** : [Index](README.md) | [<< ML-07c-Sona](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | [Jumeau .NET (ML.NET)](ML-08-Clustering-CSharp.ipynb) | [Suivant >> ML-09-Anomaly-Detection](ML-09-Anomaly-Detection-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-07-Recommendation](ML-07-Recommendation-Python.ipynb) | [Jumeau .NET (ML.NET)](ML-08-Clustering-CSharp.ipynb) | [Suivant >> ML-09-Anomaly-Detection](ML-09-Anomaly-Detection-Python.ipynb)
+
+**Parcours principal** : ML-08 suit directement ML-07 dans le tronc avancé. ML-07b (identifiants sémantiques) et ML-07c (digestion du rapport Sona) sont des approfondissements optionnels, non des prérequis de ce carnet.
 
 > Ce notebook est le **jumeau Python (scikit-learn)** de [ML-08-Clustering-CSharp.ipynb](ML-08-Clustering-CSharp.ipynb). Il couvre exactement le même parcours pédagogique — segmentation RFM, K-Means, normalisation, méthode du coude, silhouette — avec l'API idiomatique de scikit-learn au lieu de ML.NET. Le clustering est un problème **non-supervisé** : on ne dispose d'aucune étiquette, l'algorithme doit découvrir seul la structure des données.
 
-**Prérequis** : `scikit-learn`, `numpy`, `matplotlib` (CPU-viable, aucun GPU requis).
-
-
-",,,,,,,,f8a08da9d6872ade,,,,,,,,,,,,,,,
+**Prérequis** : `scikit-learn`, `numpy`, `matplotlib` (CPU-viable, aucun GPU requis).",,,,,,,,a3235ad523d3b28f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-Python.ipynb,6b1fc86f,markdown,fr,967b441a6e509b7b,"## Du supervisé au non-supervisé
 
 Les notebooks précédents (ML-01 à ML-07) traitaient du **supervisé** : on dispose d'étiquettes cibles et l'objectif est d'apprendre une fonction f: X -> y. Le **clustering** bascule dans le régime **non-supervisé** :
@@ -6034,9 +6041,9 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-Python.ipynb,75ccdd3e,markdown,fr,1
 **Jumeau .NET** : [ML-08-Clustering-CSharp.ipynb](ML-08-Clustering-CSharp.ipynb) (ML.NET, API équivalente).
 
 ",,,,,,,,13f0aa675b8cd5e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,ml8-md-1,markdown,fr,db63d2206f7aa11a,"# ML-08 : Clustering non-supervise avec K-Means
+MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,ml8-md-1,markdown,fr,616b3f7d8993456d,"# ML-08 : Clustering non-supervise avec K-Means
 
-**Navigation** : [Index](README.md) | [<< précédent](ML-07-Recommendation-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-07-Recommendation-CSharp](ML-07-Recommendation-CSharp.ipynb) | [Jumeau Python](ML-08-Clustering-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -6050,7 +6057,7 @@ A la fin de ce notebook, vous saurez :
 6. Predire le segment (cluster) d'un nouveau client (segmentation RFM)
 
 
-",,,,,,,,db63d2206f7aa11a,,,,,,,,,,,,,,,
+",,,,,,,,616b3f7d8993456d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,ml8-md-2,markdown,fr,efdc3b840aaec623,"## Du supervise au non-supervise
 
 Les notebooks [ML-01](ML-01-Introduction-CSharp.ipynb) a [ML-04](ML-04-Evaluation-CSharp.ipynb) traitent l'apprentissage **supervise** : on dispose d'etiquettes (prix d'une maison, transaction suspecte) et l'on apprend a les predire. Le **clustering** est **non-supervise** : aucune etiquette n'est fournie, l'algorithme doit seul decouvrir une structure de groupes dans les données.
@@ -6660,7 +6667,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-Python.ipynb,6c104624,markdo
 **Cas d'usage (maintenance prédictive)**
 
 - Lei, Y., Li, N., Guo, L., Li, N., Yan, T., & Lin, J. (2018). *Machinery health prognostics: A systematic review from data acquisition to RUL prediction*. Mechanical Systems and Signal Processing, 104. — les capteurs industriels (température, pression, vibration) comme signaux de défaillance.",,,,,,,,c6aa6c7aa5b41542,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb,ml9-md-1,markdown,fr,7166e91400d75ecb,"# ML-09 : Detection d'anomalies avec Randomized PCA
+MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb,ml9-md-1,markdown,fr,4a51720e8e35e588,"# ML-09 : Detection d'anomalies avec Randomized PCA
 
 **Navigation** : [Index](README.md) | [<< Précédent](ML-08-Clustering-CSharp.ipynb) | [TP capstone](ML-10-Prevision-Ventes-CSharp.ipynb)
 
@@ -6677,7 +6684,7 @@ A la fin de ce notebook, vous saurez :
 
 
 
-",,,,,,,,7166e91400d75ecb,,,,,,,,,,,,,,,
+",,,,,,,,4a51720e8e35e588,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb,ml9-md-2,markdown,fr,4ac4d191b3b1f4fa,"## Du clustering a la detection d'anomalies
 
 Le [ML-08](ML-08-Clustering-CSharp.ipynb) regroupait des points en clusters sans etiquettes. La **detection d'anomalies** repond a une question différente : etant donne un regime de fonctionnement **normal** (apprentissage), quels points s'en ecartent suffisamment pour etre soupconnes anormaux ? C'est encore de l'apprentissage **non-supervise** au sens ou le modèle n'apprend qu'a partir de données normales — mais la tâche est un **test** (chaque point est-il dans la distribution normale ?), pas une partition.
@@ -8233,16 +8240,16 @@ Par construction, le filtrage collaboratif **ne sait rien faire** pour un item (
 
 **Leçon à retenir** pour l'évaluation qui suit : un système purement collaboratif est **aveugle aux nouveautés** — une contrainte structurelle à intégrer dans le choix des métriques et le design du système.
 ",,,,,,,,a635e466575983e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,5b023bd6-c2f6-4b91-9cfa-8af6d6f70d2d,markdown,fr,beaf29d566ae9866,"### Pourquoi MF echoue sur 15 notes mais reussit sur 500
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,5b023bd6-c2f6-4b91-9cfa-8af6d6f70d2d,markdown,fr,04c8cfa28b38cd59,"### Pourquoi MF echoue sur 15 notes mais reussit sur 500
 
-L'evaluation ci-dessus (cellule 18) donne un **R² de −34** : sur 15 notes, Matrix Factorization predit *moins bien* que la simple moyenne. Ce n'est pas un bug du moteur — c'est une limite fondamentale des facteurs latents : avec 5 utilisateurs et 3 films, la matrice utilisateur×film est **pleine** (15 cases sur 15), il n'y a **aucune structure latente a decouvrir**. Le modèle sur-ajuste un exemple unique par case.
+L'evaluation ci-dessus donne un **R² de −39** : sur 15 notes, Matrix Factorization predit *moins bien* que la simple moyenne. Ce n'est pas un bug du moteur — c'est une limite fondamentale des facteurs latents : avec 5 utilisateurs et 3 films, la matrice utilisateur×film est **pleine** (15 cases sur 15), il n'y a **aucune structure latente a decouvrir**. Le modèle sur-ajuste un exemple unique par case.
 
-La capacite distinctive de MF — extraire des **facteurs latents** (genres, affinites) a partir d'une matrice **sparse** (majorite de cases vides, remplissage ~10%) — ne s'exerce que sur un volume suffisant. On applique donc le **même moteur** sur un jeu de données reel sparse (`product-ratings.csv` : 500 notes, 99 utilisateurs × 50 produits). Sur ce volume, les facteurs latents capturent enfin la structure, et MF **bat la baseline de la moyenne**.",,,,,,,,beaf29d566ae9866,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,b79eb0f6-266f-4d50-af9b-aff4148e4644,code,fr,32d00330de9935cc,"using System.Globalization;
+La capacite distinctive de MF — extraire des **facteurs latents** (genres, affinites) a partir d'une matrice **sparse** (majorite de cases vides, remplissage ~10%) — ne s'exerce que sur un volume suffisant. On applique donc le **même moteur** sur un jeu de données reel sparse (`product-ratings.csv` : 500 notes, 99 utilisateurs × 50 produits). Sur ce volume, les facteurs latents capturent enfin la structure, et MF **bat la baseline de la moyenne**.",,,,,,,,04c8cfa28b38cd59,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,b79eb0f6-266f-4d50-af9b-aff4148e4644,code,fr,706a1c913a1f5ae9,"using System.Globalization;
 using System.IO;
 
 // --- Redemption : le MEME moteur MF sur un jeu de donnees reel sparse ---
-// Sur 15 notes, MF ne battait pas la moyenne (R2 = -34, sur-ajustement d'une matrice pleine).
+// Sur 15 notes, MF ne battait pas la moyenne (R2 negatif, sur-ajustement d'une matrice pleine).
 // Sur 500 notes sparse (densite ~10%), les facteurs latents captent la structure.
 public class ProdRating { public float UserID; public float ProductID; public float Rating; }
 
@@ -8287,18 +8294,18 @@ Console.WriteLine($""MF RMSE = {prodMetrics.RootMeanSquaredError:F3} | MAE = {pr
 Console.WriteLine($""MF bat la moyenne ? RMSE {prodMetrics.RootMeanSquaredError:F3} < {meanRMSE:F3} => {(prodMetrics.RootMeanSquaredError < meanRMSE ? ""OUI"" : ""NON"")}"");
 Console.WriteLine($""Gain relatif : {(1 - prodMetrics.RootMeanSquaredError / meanRMSE) * 100:F1}% de RMSE en moins vs la baseline moyenne."");
 Console.WriteLine();
-Console.WriteLine(""Contraste avec l'exemple jouet (cellule 18, 15 notes) : R2 = -34 (MF < moyenne)."");
-Console.WriteLine(""=> Les facteurs latents de MF ne sont utiles QUE sur une matrice sparse suffisamment remplie."");",,,,,,,,32d00330de9935cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,f23888b3,markdown,fr,0e798b7ad597ac75,"### Lecture : `Score` (marge) vs `Probability` (probabilite calibree)
+Console.WriteLine($""Contraste avec l'evaluation precedente (15 notes) : R2 = {metrics.RSquared:F3} (MF {(metrics.RSquared < 0 ? ""<"" : "">"")} moyenne)."");
+Console.WriteLine(""=> Les facteurs latents de MF ne sont utiles QUE sur une matrice sparse suffisamment remplie."");",,,,,,,,706a1c913a1f5ae9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,f23888b3,markdown,fr,aa1aeffa4a94f467,"### Lecture : `Score` (marge) vs `Probability` (probabilite calibree)
 
 Les valeurs affichees meritent une remarque importante. `SdcaLogisticRegression` est un classifieur binaire **calibre** : sa sortie expose **deux champs** distincts, qu'il ne faut pas confondre :
 
-- **`Score`** -- la **marge brute** (log-odds), une valeur reelle **non bornee** qui peut etre negative (ex. $-0{,}729$). Plus elle est elevee, plus le modèle est confiant dans la classe positive.
+- **`Score`** -- la **marge brute** (log-odds), une valeur reelle **non bornee** qui peut etre negative (ex. $-0{,}709$). Plus elle est elevee, plus le modèle est confiant dans la classe positive.
 - **`Probability`** -- la **probabilite calibree** par la fonction sigmoid $\sigma(\text{Score}) = 1/(1+e^{-\text{Score}})$, bornee dans $[0, 1]$. **C'est elle** que l'on veut afficher sous le nom « probabilite d'achat ».
 
-> **Piege evite** : afficher `Score` en l'etiquetant « probabilite » aurait montre des valeurs negatives ($-0{,}729 \dots -0{,}839$) -- une absurdite pour une probabilite. La correction (utiliser `Probability`) donne des valeurs valides, ici faibles ($\approx 0{,}30$) car, pour l'Utilisateur 1, aucun produit n'est fortement predict comme « sera achete » avec le jeu d'entraînement synthetique.
+> **Piege evite** : afficher `Score` en l'etiquetant « probabilite » aurait montre des valeurs negatives ($-0{,}709 \dots -0{,}791$) -- une absurdite pour une probabilite. La correction (utiliser `Probability`) donne des valeurs valides, ici faibles (autour de $0{,}32$) car, pour l'Utilisateur 1, aucun produit n'est fortement predict comme « sera achete » avec le jeu d'entraînement synthetique.
 
-L'**ordre** des recommandations (Top-5) est heureusement **identique** que l'on trie par `Score` ou par `Probability` : la sigmoid etant strictement croissante, $\text{Score}_a > \text{Score}_b \iff \text{Probability}_a > \text{Probability}_b$. Le classement etait donc juste ; seules les valeurs affichees etaient erronees.",,,,,,,,0e798b7ad597ac75,,,,,,,,,,,,,,,
+L'**ordre** des recommandations (Top-5) est heureusement **identique** que l'on trie par `Score` ou par `Probability` : la sigmoid etant strictement croissante, $\text{Score}_a > \text{Score}_b \iff \text{Probability}_a > \text{Probability}_b$. Le classement etait donc juste ; seules les valeurs affichees etaient erronees.",,,,,,,,aa1aeffa4a94f467,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,622d153e-a605-49f8-8b2c-d329d795934e,markdown,fr,bab35863931c972e,"### Redemption : la ou K-Means multivarie est vraiment indispensable
 
 Le jeu principal ci-dessus (3 segments Dormants / Reguliers / VIP) est **presqu'unidimensionnel** : la depense `Monetary` seule (50 / 150 / 500 EUR) separe déjà les trois segments. L'[Exercice 3](#exercice-3-normalisation) le reconnait (« sans normalisation, le clustering reflete surtout la depense »). Sur un tel cas, K-Means n'apporte pas grand-chose qu'un simple seuil sur `Monetary` ne donnerait pas.
@@ -9505,7 +9512,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,c1
 
 **Politique de portage** : statsmodels conserve les vraies décompositions, tests, SARIMA/ARIMA et lissages via Python.NET. SSA de ML.NET est un autre modèle et ne fournit pas cette leçon exacte. Les données, grilles, métriques, backtests et figures sont orchestrés en C#. Les tirages NumPy servent à conserver les mêmes innovations synthétiques. Aucun script Python ne rejoue le carnet entier.
 ",,,,,,,,fc97cdd56feee4eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,210fa05f,code,fr,ecd3ea2f49969adf,"// Les fonctions C# convertissent les tableaux et appellent les vraies API statsmodels.
+MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,210fa05f,code,fr,e2b84d648d5d127a,"// Les fonctions C# convertissent les tableaux et appellent les vraies API statsmodels.
 // Chaque conversion et Dispose de PyObject reste sous GIL ; aucune erreur de modèle ne devient un repli naïf.
 #r ""nuget: pythonnet,3.1.0""
 #load ""../../Config/PythonNetLoader.cs""
@@ -9603,7 +9610,8 @@ PyObject FitSmoothing(double[] values, string kind)
     {
         dynamic sm = Py.Import(""statsmodels.tsa.holtwinters"");
         using PyObject a = ArrayPy(values);
-        using PyObject model = kind == ""HW"" ? sm.ExponentialSmoothing(a, trend: ""add"", seasonal: ""add"", seasonal_periods: 7) : kind == ""Holt"" ? sm.Holt(a) : sm.SimpleExpSmoothing(a);
+        // Holt et simple : initialisation nommée. C'était le défaut implicite de statsmodels 0.14 ; la 0.15 refuse l'appel sans elle.
+        using PyObject model = kind == ""HW"" ? sm.ExponentialSmoothing(a, trend: ""add"", seasonal: ""add"", seasonal_periods: 7) : kind == ""Holt"" ? sm.Holt(a, initialization_method: ""legacy-heuristic"") : sm.SimpleExpSmoothing(a, initialization_method: ""legacy-heuristic"");
         return ((dynamic)model).fit();
     }
 }
@@ -9697,7 +9705,7 @@ Console.WriteLine(""Statsmodels réel : décomposition, ADF/ACF/PACF, SARIMA/ARI
         return (v, ci);
     }
 }
-",,,,,,,,ecd3ea2f49969adf,,,,,,,,,,,,,,,
+",,,,,,,,e2b84d648d5d127a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,e8a1f04c,markdown,fr,e8db51e28b225dd7,"### Interprétation de l’amorçage
 
 La première ligne de sortie identifie le banc d’exécution : le runtime .NET, le pont Python.NET, l’interpréteur CPython et les trois bibliothèques numériques effectivement chargées (statsmodels, NumPy, SciPy). Ces versions dépendent de la machine qui exécute le notebook ; ce qui compte ici, c’est que la ligne s’affiche, preuve que le pont C# vers Python est opérationnel. La seconde ligne annonce « Statsmodels réel : décomposition, ADF/ACF/PACF, SARIMA/ARIMA et trois lissages ; orchestration et métriques C# prêtes » : les vrais modèles statistiques sont appelés depuis le C#, sans repli naïf.
@@ -9826,13 +9834,14 @@ série(t) = tendance(t) + saisonnalité(t) + résidu(t)
 ### Exemple guidé — série synthétique franche
 
 La cellule ci-dessous fabrique la série : une tendance linéaire de pente 0,4, une saisonnalité sinusoïdale de période 12, et un bruit gaussien.",,,,,,,,939d466b8ce7cdaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,663a7c9d,code,fr,1994ecbe7c058e30,"// Le générateur ajoute séparément tendance, saison annuelle et bruit de graine fixe.
+MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,663a7c9d,code,fr,32864c6598c302b2,"// Le générateur ajoute séparément tendance, saison annuelle et bruit de graine fixe.
 // La décomposition retrouve des composantes estimées ; leurs moments ne démontrent pas à eux seuls la stationnarité.
 double[] noise;
 using (Py.GIL())
 {
-    dynamic np = Py.Import(""numpy"");
-    using PyObject z = np.random.default_rng(7).normal(0.0, 4.0, 120);
+    // Le sous-module est importé par son nom : NumPy charge numpy.random à la demande, ce que Python.NET ne voit pas.
+    dynamic nprandom = Py.Import(""numpy.random"");
+    using PyObject z = nprandom.default_rng(7).normal(0.0, 4.0, 120);
     noise = Vector(z);
 }
 
@@ -9847,7 +9856,7 @@ var partNames = new[]
 };
 AfficherSvg(new PlotSvg(Stack(synthParts.Select((v, i) => Plot(""Série synthétique — "" + partNames[i], new[] { (partNames[i], v, ""#2677aa"") }, ""indice mensuel"", ""unités"")).ToArray())));
 Console.WriteLine($""120 mois, période 12, pente 0,4/mois ; tendance moyenne {MeanFinite(synthParts[1]):F1}, amplitude saisonnière {synthParts[2].Max() - synthParts[2].Min():F1}, résidu moyenne {MeanFinite(synthParts[3]):F3}, écart-type {StdFinite(synthParts[3]):F2}"");
-",,,,,,,,1994ecbe7c058e30,,,,,,,,,,,,,,,
+",,,,,,,,32864c6598c302b2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,68bf7c80,markdown,fr,e40d8cd468727827,"### Interprétation de la décomposition synthétique
 
 La tendance croît de **0,4 par mois** dans le générateur. La décomposition donne une tendance moyenne voisine de 73 et une amplitude saisonnière proche de 30 ; les valeurs exactes sont imprimées. La composante saisonnière est périodique par construction de l'algorithme : cela ne prouve pas une périodicité parfaite d'une série observée. Le résidu, de moyenne proche de zéro et d'écart-type proche de 3, reste de l'ordre du bruit injecté (écart-type 4), dont la décomposition absorbe une partie. Une moyenne et une variance empiriques ne suffisent pas à établir la stationnarité ; celle du bruit est ici une hypothèse du générateur.
@@ -9963,13 +9972,13 @@ Les graphiques montrent les intervalles ponctuels statsmodels à 95 % (ACF : app
 
 On conserve 400 observations et la récurrence 0,6 y[t−1] − 0,3 y[t−2] + bruit. Les retards 1 et 2 doivent être lus dans leur contexte ; un résultat fini reste une estimation.
 ",,,,,,,,aa583f33baf06a28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,be353551,code,fr,4e618dc11c8b38ad,"// Les innovations NumPy sont communes aux deux langues ; la récurrence AR(2) est calculée en C#.
+MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,be353551,code,fr,fcff75882b4ea9de,"// Les innovations NumPy sont communes aux deux langues ; la récurrence AR(2) est calculée en C#.
 // Les intervalles statsmodels sont distincts du repère approximatif2/sqrt(n), qui exclut le retard zéro.
 double[] innovations;
 using (Py.GIL())
 {
-    dynamic np = Py.Import(""numpy"");
-    using PyObject z = np.random.default_rng(11).normal(0.0, 1.0, 398);
+    dynamic nprandom = Py.Import(""numpy.random"");
+    using PyObject z = nprandom.default_rng(11).normal(0.0, 1.0, 398);
     innovations = Vector(z);
 }
 
@@ -9984,7 +9993,7 @@ AfficherSvg(new PlotSvg(Stack(new[] { Plot(""AR(2) — ACF"", new[] { (""ACF"", 
 Console.WriteLine(""PACF retards1..5 : "" + string.Join("", "", arCorr.Pacf.Skip(1).Take(5).Select(x => x.ToString(""F3""))));
 Console.WriteLine($""Bande repère ±{arBand:F3} ; retards positifs hors bande : {string.Join("", "", Enumerable.Range(1, 20).Where(k => Math.Abs(arCorr.Pacf[k]) > arBand))}"");
 Console.WriteLine(""Le retard zéro est exclu : corrélation avec soi-même =1. Les franchissements isolés ne constituent pas une sélection d'ordre certaine."");
-",,,,,,,,4e618dc11c8b38ad,,,,,,,,,,,,,,,
+",,,,,,,,fcff75882b4ea9de,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-CSharp.ipynb,47fea36c,markdown,fr,0c448dc5125191a6,"### Interprétation de la PACF de l'AR(2)
 
 Les estimations aux retards 1 et 2 sont voisines de **0,438** et **−0,336**, bien au-delà du repère ±0,100. Un autre franchissement apparaît au retard 10 : il ne suffit pas à transformer le générateur AR(2) connu en AR(10). C'est une illustration de l'incertitude et de la multiplicité des retards inspectés, pas une sélection automatique de modèle.
@@ -10773,10 +10782,11 @@ Le lissage exponentiel pondère les observations passées avec des poids décroi
 
 On ajuste les trois vraies classes statsmodels sur les mêmes 365 jours, puis on prévoit les 30 premiers jours de 2024. La forme additive et la période 7 sont des choix explicites ; elles ne sont pas automatiquement correctes pour toute série hebdomadaire.
 ",,,,,,,,93ebd423c3862fde,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-Python.ipynb,087a08b3,code,fr,b4a15d14eb04f041,"# Lissage exponentiel sur l'entraînement 2023 : simple, Holt (tendance), Holt-Winters (saisonnalité 7).
+MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-Python.ipynb,087a08b3,code,fr,d4360deba079984f,"# Lissage exponentiel sur l'entraînement 2023 : simple, Holt (tendance), Holt-Winters (saisonnalité 7).
 hw = ExponentialSmoothing(train_w, trend=""add"", seasonal=""add"", seasonal_periods=7).fit()
-holt = Holt(train_w).fit()  # Holt de statsmodels 0.14 : pas de kwarg trend=, le mode par défaut est additif
-simple = SimpleExpSmoothing(train_w).fit()
+# Initialisation nommée : c'était le défaut implicite de statsmodels 0.14 ; la 0.15 refuse l'appel sans elle.
+holt = Holt(train_w, initialization_method=""legacy-heuristic"").fit()  # Holt : pas de kwarg trend=, le mode par défaut est additif
+simple = SimpleExpSmoothing(train_w, initialization_method=""legacy-heuristic"").fit()
 
 print(""=== Lissage exponentiel — AIC ==="")
 print(""  SimpleExpSmoothing : AIC = {:.1f}"".format(simple.aic))
@@ -10801,7 +10811,7 @@ ax.plot(test.index[:30], fc_simple, label=""Simple"", color=""gray"")
 ax.legend()
 ax.set_title(""Lissage exponentiel : prévisions sur 30 jours"")
 plt.tight_layout()
-plt.show()",,,,,,,,b4a15d14eb04f041,,,,,,,,,,,,,,,
+plt.show()",,,,,,,,d4360deba079984f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05b-Series-Temporelles-Classiques-Python.ipynb,37a89815,markdown,fr,967f7c3098e710f8,"### Interprétation — comparaison hors échantillon
 
 Sur les 30 premiers jours du run, Holt–Winters et SARIMA ont des MAPE proches de **5,6 %**, contre environ **17,5 %** pour Holt et **16,6 %** pour le lissage simple. Ce résultat descriptif concerne cette fenêtre et ces réglages ; il motive une comparaison multi-fenêtre. Holt–Winters estime aussi des états initiaux et une structure saisonnière, pas seulement trois nombres. Les AIC internes affichés ne sont pas utilisés pour classer des familles à conventions de vraisemblance différentes.
@@ -10943,10 +10953,10 @@ ADF non rejeté ne prouve pas H0 ; un seuil d'ACF/PACF ne sélectionne pas seul 
 
 Comparer d'autres horizons, contrôler une différenciation saisonnière et ajuster les degrés de liberté du diagnostic ; suivre les trois liens du tableau pour les applications.
 ",,,,,,,,648c91ad9f47f290,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-CSharp.ipynb,ml6read01,markdown,fr,a6bdf9bb09a9a694,"### Lecture — packages NuGet et DLL native chargés
+MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-CSharp.ipynb,ml6read01,markdown,fr,079cdc99f21328ed,"### Lecture — packages NuGet et bibliothèque native chargés
 
-La sortie affiche deux confirmations : le diagnostic indique que la DLL native d'onnxruntime est préchargée (`préchargé = True` ; la version et la plateforme qu'il nomme dépendent du paquet restauré et de la machine), puis « Packages ONNX chargés avec succès ! » — le préchargement explicite de la DLL native a réussi et les trois packages ONNX sont résolus.
-",,,,,,,,a6bdf9bb09a9a694,,,,,,,,,,,,,,,
+La sortie affiche deux confirmations : le diagnostic indique que la bibliothèque native d'onnxruntime est préchargée (`préchargé = True` ; la version et la plateforme qu'il nomme dépendent du paquet restauré et de la machine), puis « Packages ONNX chargés avec succès ! » — le préchargement explicite de cette bibliothèque a réussi et les trois packages ONNX sont résolus.
+",,,,,,,,079cdc99f21328ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-CSharp.ipynb,ml6read02,markdown,fr,abe6aee9a95aab7b,"### Lecture — le vecteur d'exemple est affiché
 
 La sortie imprime « Données d'exemple créées » puis « Features: [5,1, 3,5, 1,4, 0,2] » : les quatre mesures de l'échantillon, rendues avec des virgules décimales par la culture du kernel .NET.
@@ -11003,9 +11013,9 @@ Dans ce notebook, vous avez exporté un modèle **scikit-learn vers ONNX** puis 
 3. Pourquoi valider le graphe avec `onnx.checker` **avant** l'inférence, et que risquerait-on de découvrir trop tard (à l'inférence) sans cette validation structurelle ?
 
 4. Le paramètre `zipmap=False` force la sortie en tenseur `[batch, n_classes]` au lieu d'un dictionnaire de probabilités. Pourquoi cette forme de sortie est-elle plus pratique pour la consommation par un runtime ou un framework aval ?",,,,,,,,d9f2a4f63cea93eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,5146246a,markdown,fr,4b8929bd367831eb,"### Lecture de la sortie
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,5146246a,markdown,fr,4c53678a5ff7c271,"### Lecture de la sortie
 
-Le panneau « Installing Packages » est le journal de la restauration NuGet : les packages référencés par les directives `#r` sont résolus et le noyau est prêt pour les cellules suivantes. Il n'y a rien de plus à y lire.",,,,,,,,4b8929bd367831eb,,,,,,,,,,,,,,,
+Le panneau « Installed Packages » est le journal de la restauration NuGet : les packages référencés par les directives `#r` sont résolus et le noyau est prêt pour les cellules suivantes. Il n'y a rien de plus à y lire.",,,,,,,,4c53678a5ff7c271,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,448fa6d0,markdown,fr,02ebaac035fe5380,"### Lecture de la sortie
 
 Le jeu jouet tient dans une matrice pleine : chaque utilisateur a noté chaque film, aucune case n'est vide. C'est précisément ce substrat plein qui condamnera la factorisation à l'évaluation, plus bas dans le notebook.",,,,,,,,02ebaac035fe5380,,,,,,,,,,,,,,,
@@ -11018,38 +11028,40 @@ La sortie rappelle les deux hyperparamètres du pipeline : 20 itérations et un 
 MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,a1394dab,markdown,fr,2c20b0f5ac3a8c81,"### Lecture de la sortie
 
 Les deux notes prédites restent proches des vraies notes, mais ce sont des notes du jeu d'entraînement lui-même : le modèle retrouve ce qu'il a vu, ce qui ne dit rien encore de sa capacité à prédire. Le film jamais noté ressort en `NaN` : c'est le cold start, analysé plus bas.",,,,,,,,2c20b0f5ac3a8c81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,f5704d53,markdown,fr,7f8d95ee4d7db1d0,"### Lecture du classement sur les deux regimes
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,f5704d53,markdown,fr,40829ae115c07ab1,"### Lecture du classement sur les deux regimes
 
 Le meme moteur Matrix Factorization change de rang selon le substrat. Classement sur les DEUX regimes, lu dans les sorties commitees ci-dessus :
 
 | Regime | Substrat | Baseline (moyenne) | Matrix Factorization | Gagnant |
 |---|---|---|---|---|
-| Jouet (cellule 18) | 15 notes, matrice pleine 5x3, 0% de cases vides | model de reference implicite | **R2 = -34,933** (RMSE 2,997) : MF predit moins bien que la moyenne | **Moyenne** |
-| Sparse (cellule 20) | 500 notes, 99x50, ~10% remplie | **RMSE = 0,613** (moyenne 4,21) | **RMSE = 0,388**, MAE 0,313, R2 0,591 | **MF** (-36,6% de RMSE) |
+| Jouet (section « Évaluation du système de recommandation ») | 15 notes, matrice pleine 5x3, 0% de cases vides | model de reference implicite | **R2 = -38,744** (RMSE 3,152) : MF predit moins bien que la moyenne | **Moyenne** |
+| Sparse (section « Pourquoi MF echoue sur 15 notes mais reussit sur 500 ») | 500 notes, 99x50, ~10% remplie | **RMSE = 0,613** (moyenne 4,21) | **RMSE = 0,384**, MAE 0,312, R2 0,600 | **MF** (-37,3% de RMSE) |
+
+Ces valeurs changent un peu d'une exécution à l'autre : l'entraînement se fait en parallèle sur plusieurs processeurs. Le classement, lui, ne change pas.
 
 Le contre-resultat du regime jouet n est pas un defaut du moteur : c est la signature d un substrat sans structure latente a decouvrir (matrice pleine, une observation par case -- le mecanisme est detaille dans la cellule precedente). Sur le regime sparse, la capacite distinctive de MF -- extraire des facteurs latents d une matrice creuse -- s exerce enfin et le classement s inverse nettement. Un systeme de recommandation reel vit dans ce second regime, pas le premier : les deux resultats restent instructifs, mais c est le second qui est le terrain du moteur.
 
 Ce changement de classement selon le substrat est le motif de l Epic #24282 : un substrat ou la baseline triviale gagne n invalide pas le moteur, il montre seulement que le terrain ne lui est pas favorable.
-",,,,,,,,7f8d95ee4d7db1d0,,,,,,,,,,,,,,,
+",,,,,,,,40829ae115c07ab1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,e92c1336,markdown,fr,592e7574971f1b90,"### Lecture de la sortie
 
 Les films 1 et 3 arrivent à égalité, à 3,40, alors que la matrice les montre opposés : les fans d'action notent le film 1 à 5 et le film 3 à 1 ou 2, les fans de romance font l'inverse. La moyenne écrase cette polarisation et recommande les deux au nouvel utilisateur sans rien savoir de ses goûts. C'est la limite que les options 2 et 3 cherchent à contourner, en demandant des préférences ou en partant du contenu.",,,,,,,,592e7574971f1b90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,d3fd3f7a,markdown,fr,0ef701850753b93c,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-CSharp.ipynb,d3fd3f7a,markdown,fr,ba3bfa768080da16,"## Vérifiez votre compréhension
 
-1. Sur le jeu jouet de 15 notes le modèle de factorisation atteint un R² de -34,933, alors que sur le jeu réel de 500 notes il atteint un R² de 0,591. Qu'est-ce que ce contraste met en évidence sur la factorisation de matrice ?
-2. Sur le jeu réel, la baseline « prédire la moyenne 4,21 » donne un RMSE de 0,613 contre 0,388 pour le modèle MF. Quel est le gain relatif du modèle sur la baseline, et comment le calcule-t-on ?
-3. La section « Lecture » oppose le `Score` (marge) à la `Probability` (probabilité calibrée) de l'exemple e-commerce. Pourquoi ordonner les recommandations sur la probabilité calibrée plutôt que sur la marge brute ?",,,,,,,,0ef701850753b93c,,,,,,,,,,,,,,,
+1. Sur le jeu jouet de 15 notes le modèle de factorisation atteint un R² de -38,744, alors que sur le jeu réel de 500 notes il atteint un R² de 0,600. Qu'est-ce que ce contraste met en évidence sur la factorisation de matrice ?
+2. Sur le jeu réel, la baseline « prédire la moyenne 4,21 » donne un RMSE de 0,613 contre 0,384 pour le modèle MF. Quel est le gain relatif du modèle sur la baseline, et comment le calcule-t-on ?
+3. La section « Lecture » oppose le `Score` (marge) à la `Probability` (probabilité calibrée) de l'exemple e-commerce. Pourquoi ordonner les recommandations sur la probabilité calibrée plutôt que sur la marge brute ?",,,,,,,,ba3bfa768080da16,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb,8d98e3df,markdown,fr,85b4de6e56021f4a,**Lecture des métriques (verdict calculé ci-dessus).** Le RMSE et le MAE ci-dessus sont calculés sur les seules notes observées ; le verdict affiché est déduit du RMSE effectivement obtenu (et non d'une valeur fixée à l'avance). Un RMSE de cet ordre sur une matrice aussi structurée montre que K=2 facteurs latents suffisent à reconstruire les notes : l'axe Sci-Fi vs Romance est bien capté par la factorisation.,,,,,,,,85b4de6e56021f4a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb,c4b97fd7,markdown,fr,7bf000f1bd0b8c2d,"## Vérifiez votre compréhension
 
 1. L'exercice 3 fait varier le nombre de facteurs latents $K$. L'évaluation du carnet donne un RMSE de 0,297 sur les notes observées pour $K=2$. Que risque-on à augmenter $K$ jusqu'au nombre de films de la matrice, et comment le RMSE se comporte-t-il alors ?
 2. La matrice utilisateur-film jouet est remplie à 23/25 (92 %). Pourquoi un tel taux de complétude rend-il l'interprétation des facteurs latents moins pertinente qu'un vrai système de recommandation, où la matrice est très creuse ?
 3. Le facteur 1 regroupe Titanic et Le Notebook (Romance) et le facteur 2 regroupe Matrix, Inception et Interstellar (Sci-Fi). Qu'est-ce que cela montre sur la façon dont NMF apprend les préférences à partir des notes seules ?",,,,,,,,7bf000f1bd0b8c2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,393e610e,markdown,fr,11e86e4578081907,"# ML-07b — Identifiants sémantiques : recommander un item que personne n'a noté
+MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,393e610e,markdown,fr,a5640759bb82d1ed,"# ML-07b — Identifiants sémantiques : recommander un item que personne n'a noté
 
-**Navigation** : [Index](README.md) | [<< ML-07](ML-07-Recommendation-Python.ipynb) | [Suivant >> ML-08-Clustering](ML-08-Clustering-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-07](ML-07-Recommendation-CSharp.ipynb) | [Approfondissement 07c >>](ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb) | [Suivant >> ML-08-Clustering](ML-08-Clustering-CSharp.ipynb)
 
-Ce carnet prolonge [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb). La factorisation matricielle y prédit des notes à partir de la **matrice d'interactions** : un item que personne n’a encore noté ne fournit aucun signal d’interaction permettant d’apprendre ses coordonnées. Un score par défaut, un départage ou un autre signal peut toutefois le faire entrer dans un classement. C'est la faiblesse structurelle du filtrage collaboratif, et c'est précisément ce que la génération de candidats par le contenu cherche à couvrir.
+Ce carnet prolonge [ML-07-Recommendation-CSharp](ML-07-Recommendation-CSharp.ipynb). La factorisation matricielle y prédit des notes à partir de la **matrice d'interactions** : un item que personne n’a encore noté ne fournit aucun signal d’interaction permettant d’apprendre ses coordonnées. Un score par défaut, un départage ou un autre signal peut toutefois le faire entrer dans un classement. C'est la faiblesse structurelle du filtrage collaboratif, et c'est précisément ce que la génération de candidats par le contenu cherche à couvrir.
 
 Les recommandateurs génératifs récents franchissent un pas de plus : ils **tokenisent chaque item en un identifiant sémantique** — une suite de codes obtenue en quantifiant un plongement de son contenu — puis apprennent à générer ou à ranger ces identifiants. Le rapport technique Sona (équipe Yandex Music, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015)) documente ce dispositif en production : un encodeur multimodal figé produit le plongement, un objectif contrastif collaboratif l'ajuste, une quantification résiduelle à plusieurs niveaux le compresse en tuples de codes.
 
@@ -11064,14 +11076,15 @@ Le carnet isole la question mesurable, et rien d'autre : **que gagne-t-on, et qu
 **Navigation** : [Version Python](ML-07b-SemanticIDs-Recommandation-Python.ipynb) · [Index](README.md).
 
 
-**Kernel** : .NET C# ; MathNet pour les tirages, Python.NET pour les vrais SVD/KMeans sklearn et le témoin SciPy. Corpus .NET de graine42 distinct du corpus NumPy : mêmes paramètres et budgets, valeurs différentes. SVD collaborative calculée en float32, puis U/V transférés et produit en double C# ; aucune égalité bit à bit des rangs n’est revendiquée. Définir PYTHONNET_PYDLL et les chemins CPython de son environnement.
-",,,,,,,,11e86e4578081907,,,,,,,,,,,,,,,
+**Kernel** : .NET C# ; MathNet pour les tirages, Python.NET pour les vrais SVD/KMeans sklearn et le témoin SciPy. Corpus .NET de graine42 distinct du corpus NumPy : mêmes paramètres et budgets, valeurs différentes. SVD collaborative calculée en float32, puis U/V transférés et produit en double C# ; aucune égalité bit à bit des rangs n’est revendiquée. Le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe scikit-learn, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini.
+",,,,,,,,a5640759bb82d1ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,135f95bf,markdown,fr,12efb75216a75ac0,"## Ce que le carnet mesure, en une phrase
 
 Quatre représentations d'items — populaire, collaborative, contenu, quantifiée — sont confrontées sur **deux populations de cible distinctes** : les items chauds (présents dans les interactions d'entraînement) et les items froids (présents au catalogue, absents de l'entraînement). Le résultat intéresse les deux, et le désaccord entre les deux est le contenu pédagogique.",,,,,,,,12efb75216a75ac0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,7798c1ee,code,fr,0f3331a5d301ff46,"// Pont Python.NET : calculs et corpus en C#, SVD/KMeans reels via sklearn (GIL acquis par appel).
+MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,7798c1ee,code,fr,731e135e40e5419a,"// Pont Python.NET : calculs et corpus en C#, SVD/KMeans reels via sklearn (GIL acquis par appel).
 #r ""nuget: MathNet.Numerics, 5.0.0""
 #r ""nuget: PythonNet, 3.1.0""
+#load ""../../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -11080,11 +11093,8 @@ using System.Text.Json;
 using MathNet.Numerics.Distributions;
 using Python.Runtime;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if (!PythonEngine.IsInitialized) {
-    Runtime.PythonDLL = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
-    PythonEngine.Initialize();
-    PythonEngine.BeginAllowThreads();
-}
+// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe sklearn (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
 var rng = new Random(42);
 double Dot(double[] a, double[] b) => a.Zip(b, (x,y) => x*y).Sum();
 double[] Unit(double[] a) { double n=Math.Sqrt(Dot(a,a)); return a.Select(v=>v/Math.Max(n,1e-12)).ToArray(); }
@@ -11108,7 +11118,7 @@ PyObject ArrayPy(double[][] values,bool single=false) {
 }
 using(Py.GIL()){dynamic sys=Py.Import(""sys""),np=Py.Import(""numpy""),sk=Py.Import(""sklearn""),sp=Py.Import(""scipy"");Console.WriteLine($"".NET {Environment.Version} | CPython {sys.version} | NumPy {np.__version__} | sklearn {sk.__version__} | SciPy {sp.__version__} | MathNet {typeof(Gamma).Assembly.GetName().Version} | Python.NET {typeof(Py).Assembly.GetName().Version}"");}
 Console.WriteLine(""Calculs et corpus en C# ; SVD/KMeans réels sklearn par Python.NET ; RNG .NET graine42 (distinct de NumPy)."");
-",,,,,,,,0f3331a5d301ff46,,,,,,,,,,,,,,,
+",,,,,,,,731e135e40e5419a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,9e491886,markdown,fr,fca6099acfa41620,"### Pourquoi un corpus contrôlé
 
 Un jeu de données réel ne dirait pas *pourquoi* un modèle gagne : les facteurs — qualité du contenu, densité des interactions, part d'items froids — y sont confondus. On génère donc un corpus dont la **vérité terrain est connue puis cachée aux algorithmes**, exactement comme [ML-08-Clustering-Python](ML-08-Clustering-Python.ipynb) génère sa vérité terrain par un mélange gaussien avant de la retirer.
@@ -11298,7 +11308,7 @@ foreach(var (label,aName,bName,targets) in contrasts){var a=HitVector(MODELS[aNa
 if(BootstrapDiff(new[]{true,false,true},new[]{true,false,true})!=(0d,0d)||McNemar(7,3)!=McNemar(3,7)||McNemar(0,0)!=1||!(McNemar(0,800)>0))throw new Exception(""contrats statistiques"");
 Console.WriteLine(""4000 réplications appariées par contraste ; IC et p-values individuels, sans correction de multiplicité. Témoins identique/symétrie/800 discordances : OK."");
 ",,,,,,,,913f6b516cb37be7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,bbbbcba0,markdown,fr,6939ad6dfeab7d64,"## Ce que les tests autorisent à écrire
+MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,bbbbcba0,markdown,fr,93e96fff26d5fecd,"## Ce que les tests autorisent à écrire
 
 Sur ces quatre contrastes exploratoires, seul le populaire contre le contenu chez les items chauds franchit ici le seuil individuel de 5 % : +3,37 points de rappel, IC bootstrap [1,88 ; 5,00], McNemar p = 4,1934×10⁻⁵. Les 35 succès propres au populaire contre 8 au contenu expliquent ce verdict. Les autres comparaisons restent non concluantes :
 
@@ -11310,8 +11320,8 @@ Ces valeurs viennent du corpus .NET courant : ses tirages diffèrent de NumPy ma
 
 Un écart de rappel affiché seul ne porte pas sa propre incertitude. Le nombre de succès discordants importe : c’est pourquoi un petit écart n’a pas un seuil universel de « deux points et demi ». Un intervalle contenant zéro laisse plusieurs signes compatibles avec ces données ; ce n’est ni une preuve d’équivalence ni une supériorité cachée.
 
-Les colonnes d’entraînement froides sont exactement vides, mais cette propriété ne garantit pas un rappel nul pour tout classement. La SVD float32 laisse ici des résidus de score jusqu’à 4,274×10⁻⁷ ; le modèle idéal n’a aucun signal collaboratif sur ces colonnes. Le top-k dépend encore des candidats mieux classés et des ex aequo. Le contre-exemple du classement construit un hit froid malgré un score nul. Les zéros observés ici sont des résultats de ce corpus, pas une impossibilité générale.
-",,,,,,,,6939ad6dfeab7d64,,,,,,,,,,,,,,,
+Les colonnes d’entraînement froides sont exactement vides, mais cette propriété ne garantit pas un rappel nul pour tout classement. La SVD float32 laisse ici des résidus de score jusqu’à 3,458×10⁻⁷ ; le modèle idéal n’a aucun signal collaboratif sur ces colonnes. Le top-k dépend encore des candidats mieux classés et des ex aequo. Le contre-exemple du classement construit un hit froid malgré un score nul. Les zéros observés ici sont des résultats de ce corpus, pas une impossibilité générale.
+",,,,,,,,93e96fff26d5fecd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,8357c403,markdown,fr,36e3336bb2867e4f,"Deux lectures se dégagent, et elles ne vont pas dans le même sens — c’est le résultat du carnet.
 
 **Sur les items froids**, populaire et collaboratif obtiennent 0 % dans ce run. Leurs colonnes d’interactions sont vides ; le contenu et les identifiants utilisent au contraire les métadonnées du catalogue et atteignent chacun 1,75 % de rappel, contre environ 1,02 % attendu pour un rang uniforme. Ce dernier écart est descriptif : aucun test contenu-contre-hasard n’a été exécuté ici. L’absence de signal collaboratif explique la difficulté, mais ne constitue pas un théorème de rappel zéro : le départage et l’univers de candidats comptent.
@@ -11439,13 +11449,13 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-CSharp.ipynb,afbd1
 - **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015) : recommandeur génératif mono-modèle, tokenisation sémantique par quantification résiduelle, compression d'historique. Cité pour le paradigme et le vocabulaire ; aucune valeur numérique n'en est reprise.
 - [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb) — la factorisation matricielle dont ce carnet mesure la limite froide.
 - [ML-08-Clustering-Python](ML-08-Clustering-Python.ipynb) — le précédent du corpus contrôlé à vérité terrain cachée.",,,,,,,,c163de22770d9c1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-Python.ipynb,393e610e,markdown,fr,b317b959bf0510a5,"# ML-07b — Identifiants sémantiques : recommander un item que personne n'a noté
+MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-Python.ipynb,393e610e,markdown,fr,df4b990f2ee3c0bd,"# ML-07b — Identifiants sémantiques : recommander un item que personne n'a noté
 
-**Navigation** : [Index](README.md) | [<< ML-07](ML-07-Recommendation-Python.ipynb) | [Suivant >> ML-07c-Sona](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-07](ML-07-Recommendation-Python.ipynb) | [Approfondissement 07c >>](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | [Suivant >> ML-08-Clustering](ML-08-Clustering-Python.ipynb)
 
-Ce carnet prolonge [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb). La factorisation matricielle y prédit des notes à partir de la **matrice d'interactions** : un item que personne n’a encore noté ne fournit aucun signal d’interaction permettant d’apprendre ses coordonnées. Un score par défaut, un départage ou un autre signal peut toutefois le faire entrer dans un classement. C'est la faiblesse structurelle du filtrage collaboratif, et c'est précisément ce que la génération de candidats par le contenu cherche à couvrir.
+Ce carnet prolonge [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb). La factorisation matricielle y prédit des notes à partir de la **matrice d'interactions** : un item que personne n’a encore noté ne fournit aucun signal d'interaction permettant d'apprendre ses coordonnées. Un score par défaut, un départage ou un autre signal peut toutefois le faire entrer dans un classement. C'est la faiblesse structurelle du filtrage collaboratif, et c'est précisément ce que la génération de candidats par le contenu cherche à couvrir.
 
-Les recommandateurs génératifs récents franchissent un pas de plus : ils **tokenisent chaque item en un identifiant sémantique** — une suite de codes obtenue en quantifiant un plongement de son contenu — puis apprennent à générer ou à ranger ces identifiants. Le rapport technique Sona (équipe Yandex Music, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015)) documente ce dispositif en production : un encodeur multimodal figé produit le plongement, un objectif contrastif collaboratif l'ajuste, une quantification résiduelle à plusieurs niveaux le compresse en tuples de codes.
+Les recommandeurs génératifs récents franchissent un pas de plus : ils **tokenisent chaque item en un identifiant sémantique** — une suite de codes obtenue en quantifiant un plongement de son contenu — puis apprennent à générer ou à ranger ces identifiants. Le rapport technique Sona (équipe Yandex Music, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015)) documente ce dispositif en production : un encodeur multimodal figé produit le plongement, un objectif contrastif collaboratif l'ajuste, une quantification résiduelle à plusieurs niveaux le compresse en tuples de codes.
 
 Le carnet isole la question mesurable, et rien d'autre : **que gagne-t-on, et que perd-on, à ranger les items dans un espace d'identifiants quantifiés plutôt que directement dans l'espace de contenu ?** La réponse est mesurée, contre des baselines qui ne sont pas des hommes de paille.
 
@@ -11456,7 +11466,8 @@ Le carnet isole la question mesurable, et rien d'autre : **que gagne-t-on, et qu
 **Prérequis** : ML-07, tableaux NumPy, produit scalaire et notions de SVD/KMeans. **Durée indicative** : 90 minutes.
 
 **Navigation** : [Version C#](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb) · [Index](README.md).
-",,,,,,,,b317b959bf0510a5,,,,,,,,,,,,,,,
+
+**Place dans le parcours** : approfondissement optionnel du tronc ML-07 → ML-08. La suite principale reste ML-07 puis ML-08 ; [ML-07c](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) est un approfondissement de ce carnet, pas une étape obligatoire.",,,,,,,,df4b990f2ee3c0bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-Python.ipynb,135f95bf,markdown,fr,12efb75216a75ac0,"## Ce que le carnet mesure, en une phrase
 
 Quatre représentations d'items — populaire, collaborative, contenu, quantifiée — sont confrontées sur **deux populations de cible distinctes** : les items chauds (présents dans les interactions d'entraînement) et les items froids (présents au catalogue, absents de l'entraînement). Le résultat intéresse les deux, et le désaccord entre les deux est le contenu pédagogique.",,,,,,,,12efb75216a75ac0,,,,,,,,,,,,,,,
@@ -12103,15 +12114,17 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07b-SemanticIDs-Recommandation-Python.ipynb,afbd1
 - **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015) : recommandeur génératif mono-modèle, tokenisation sémantique par quantification résiduelle, compression d'historique. Cité pour le paradigme et le vocabulaire ; aucune valeur numérique n'en est reprise.
 - [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb) — la factorisation matricielle dont ce carnet mesure la limite froide.
 - [ML-08-Clustering-Python](ML-08-Clustering-Python.ipynb) — le précédent du corpus contrôlé à vérité terrain cachée.",,,,,,,,c163de22770d9c1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,cde21462,markdown,fr,ea3cb85ea16c247c,"# ML-07c — Sona : le recommandeur génératif mono-modèle, à l'échelle de la production
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,cde21462,markdown,fr,ff618ce1eb02c7d1,"# ML-07c — Sona : le recommandeur génératif mono-modèle, à l'échelle de la production
 
-**Navigation** : [Index](README.md) | [<< ML-07b](ML-07b-SemanticIDs-Recommandation-Python.ipynb) | [Suivant >> ML-08-Clustering](ML-08-Clustering-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ML-07b](ML-07b-SemanticIDs-Recommandation-Python.ipynb) | [Version C#](ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb) | [Retour au tronc ML-08](ML-08-Clustering-Python.ipynb)
+
+**Place dans le parcours** : approfondissement de ML-07b, qui prolonge ML-07. Ce carnet digère le rapport technique Sona et met en relation plusieurs pistes du dépôt ; il n'est pas un prérequis de ML-08. Le tronc principal va directement de ML-07 à ML-08.
 
 Ce carnet **digère** le *Sona Technical Report* (Yandex Music, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015)) et relie son architecture aux quatre fils que le dépôt explore déjà en parallèle : **ML-07/07b** (recommandation + identifiants sémantiques), **Infer-14** (recommandation probabiliste), **RAG-02** (retrieval + reranking) et la **stack Qwen-Omni locale**.
 
 > **Provenance** — la digestion est écrite depuis la copie archivée du papier au gisement partagé :
 > `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf` (30 pages, vérifié à la première page).
-> Comme ML-07b, ce carnet cite le paradigme et le vocabulaire du rapport ; **aucune valeur numérique** (métriques A/B, tailles de modèle) n'en est reprise ici.",,,,,,,,ea3cb85ea16c247c,,,,,,,,,,,,,,,
+> Comme ML-07b, ce carnet cite le paradigme et le vocabulaire du rapport ; **aucune valeur numérique** (métriques A/B, tailles de modèle) n'en est reprise ici.",,,,,,,,ff618ce1eb02c7d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,24ba600a,markdown,fr,6db2d80a4a3eb9ea,"## 1. Sona en un paragraphe
 
 Sona est un **recommandeur génératif mono-modèle** servi en production sur Yandex Music (plateforme de test : *My Vibe* sur haut-parleurs intelligents — un flux 100 % recommandé, sans requête utilisateur). Un **seul** modèle, un transformer sur l'**historique d'événements chronologique** de l'utilisateur, remplace à lui seul les trois étages d'une cascade mature : **génération de candidats**, **pré-rank** et **rank** — un ensemble de modèles séparés consommant des centaines de features, dont des signaux de gros transformeurs (Argus, scoreurs target-attention). Sur le trafic réel, ce modèle unique a dépassé la cascade sur les métriques d'engagement clés (A/B en ligne).
@@ -13367,7 +13380,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-09b-TSAD-Benchmark-Flaws-Python.ipynb,c7b4b2eb,ma
 - Liu, Q. & Paparrizos, J. (2024). *The Elephant in the Room: Towards A Reliable Time-Series Anomaly Detection Benchmark*. NeurIPS 2024, *Datasets & Benchmarks Track* (TSB-AD-U / TSB-AD-M) — [actes NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2024/hash/c3f3c690b7a99fba16d0efd35cb83b2c-Abstract-Datasets_and_Benchmarks_Track.html) · [page du benchmark](https://thedatumorg.github.io/TSB-AD/).
 - UCR Time Series Anomaly Archive : <https://www.cs.ucr.edu/~eamonn/time_series_data_2018/> — les données réelles utilisées ici.
 - **Note compagnon :** [Flaws des benchmarks TSAD et Matrix Profile](../../../docs/ml/tsad-benchmark-flaws.md) — synthèse croisée Wu-Keogh 2020 / TSB-AD 2024 / Yeh 2024 / Fu ICLR 2025, et lecture du fil pédagogique ML-09 → ML-09b → ML-09c dans la série.",,,,,,,,703f48851bab9e6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,9471d79a,markdown,fr,530db7af6c11ad5e,"**Navigation** : [Version Python](ML-09c-MatrixProfile-Multidim-Python.ipynb) | [ML-09b](ML-09b-TSAD-Benchmark-Flaws-Python.ipynb) | [Index](README.md)
+MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,9471d79a,markdown,fr,4f68027c25a52175,"**Navigation** : [Version Python](ML-09c-MatrixProfile-Multidim-Python.ipynb) | [ML-09b](ML-09b-TSAD-Benchmark-Flaws-Python.ipynb) | [Index](README.md)
 
 # ML-09c — Matrix Profile multidimensionnel en C#
 
@@ -13375,10 +13388,11 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,9471d79a,
 
 Le [carnet Python](ML-09c-MatrixProfile-Multidim-Python.ipynb) est la source pédagogique de ce port et présente le contexte bibliographique et l'annexe descriptive. Les expériences synthétiques ci-dessous ne reproduisent pas les évaluations externes et ne démontrent pas une performance générale.
 
-Le code C# construit les signaux, classe les discords, compare les résultats et trace les figures. Python.NET appelle les implémentations réelles `stumpy.stump`, `stumpy.mstump` et `sklearn.decomposition.PCA` ; NumPy fournit les tirages du générateur de référence. Avant le lancement du noyau, configurez `PYTHONNET_PYDLL` vers la bibliothèque CPython et, si nécessaire, `PYTHONHOME` vers son installation et `PYTHONPATH` vers les paquets du même environnement (NumPy, STUMPY, Numba, scikit-learn).",,,,,,,,530db7af6c11ad5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,71d6295f,code,fr,93fc925c65cd0b78,"// STUMPY et sklearn sont les moteurs scientifiques exacts, hébergés par Python.NET.
+Le code C# construit les signaux, classe les discords, compare les résultats et trace les figures. Python.NET appelle les implémentations réelles `stumpy.stump`, `stumpy.mstump` et `sklearn.decomposition.PCA` ; NumPy fournit les tirages du générateur de référence. Installez NumPy, STUMPY, Numba et scikit-learn dans un même environnement CPython : le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe STUMPY, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini.",,,,,,,,4f68027c25a52175,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,71d6295f,code,fr,84b6380c0b11e25b,"// STUMPY et sklearn sont les moteurs scientifiques exacts, hébergés par Python.NET.
 // Les appels acquièrent le GIL ; les données, les profils retournés et leurs rangs restent pilotés par C#.
 #r ""nuget: PythonNet, 3.1.0""
+#load ""../../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -13389,15 +13403,8 @@ using Python.Runtime;
 using Microsoft.DotNet.Interactive.Formatting;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
-if (!PythonEngine.IsInitialized)
-{
-    var dll = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
-    if (string.IsNullOrWhiteSpace(dll))
-        throw new InvalidOperationException(""Définir PYTHONNET_PYDLL vers la bibliothèque CPython et installer STUMPY et scikit-learn."");
-    Runtime.PythonDLL = dll;
-    PythonEngine.Initialize();
-    PythonEngine.BeginAllowThreads();
-}
+// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe stumpy (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""stumpy"") != null) PythonEngine.BeginAllowThreads();
 
 string Infos()
 {
@@ -13412,8 +13419,8 @@ result = f'Python {sys.version.split()[0]} ; NumPy {numpy.__version__} ; STUMPY 
 
 Console.WriteLine($"".NET {Environment.Version} ; Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
 Console.WriteLine(Infos());
-",,,,,,,,93fc925c65cd0b78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,3f9c2a71-8e4b-4d6a-9c15-7a2b8e4f6d01,markdown,fr,ab6a61ee253fd7e0,"**Lecture du résultat :** la sortie confirme l'environnement de la démonstration — « .NET 10.0.15 ; Python.NET 3.1.0.0 » côté hôte, et côté Python.NET « Python 3.13.16 ; NumPy 2.5.2 », « Numba 0.68.0 » et « scikit-learn 1.6.1 ». Pour STUMPY, la chaîne de version affichée est « Please install this project with setup.py » : le paquet s'importe, mais il n'expose pas son numéro de version, que cette sortie n'établit donc pas.",,,,,,,,ab6a61ee253fd7e0,,,,,,,,,,,,,,,
+",,,,,,,,84b6380c0b11e25b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,3f9c2a71-8e4b-4d6a-9c15-7a2b8e4f6d01,markdown,fr,2f48eb8dba80ba2e,"**Lecture du résultat :** la sortie confirme l'environnement de la démonstration — « .NET 10.0.16 ; Python.NET 3.1.0.0 » côté hôte, et côté Python.NET « Python 3.13.18 ; NumPy 2.5.2 ; STUMPY 1.14.1 ; Numba 0.68.0 ; scikit-learn 1.6.1 ». STUMPY lit son numéro dans les métadonnées d'installation du paquet. Quand elles manquent, ou que Python charge le paquet depuis un autre dossier que son premier `site-packages`, il s'importe quand même et sa version vaut « Please install this project with setup.py » : lisez cette chaîne comme une version inconnue, pas comme un échec d'import.",,,,,,,,2f48eb8dba80ba2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-09c-MatrixProfile-Multidim-CSharp.ipynb,40dbaea5,markdown,fr,092778b3c0938598,"## 1. Anomalie de cadence dans un capteur
 Le profil d'une fenêtre mesure la distance z-normalisée à son plus proche voisin. STUMPY exclut par défaut une zone de rayon ceil(m/4) autour de la fenêtre : les fenêtres qui se chevauchent ne sont pas toutes exclues. Une méthode sans entraînement peut toujours être surajustée par choix répétés de fenêtre ou de seuil.
 
@@ -15041,3 +15048,317 @@ Sur les sept premiers jours, la largeur de l'intervalle est quasiment constante 
 MyIA.AI.Notebooks/ML/ML.Net/ML-04b-ModelComparison-Validity-CSharp.ipynb,889429a0,markdown,fr,0fe6d9f8d43586dc,"### Lecture du pont
 
 La ligne résume ce que le pont Python a transmis : les dimensions du jeu, le test réservé, les 25 splits et les 10 plis du protocole. Tous les modèles entraînés côté C# réutilisent exactement ces mêmes indices, ce qui rend leurs comparaisons appariées.",,,,,,,,0fe6d9f8d43586dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,csharp-header,markdown,fr,5e09b9efb1c09343,"# ML-07c — Sona : le recommandeur génératif mono-modèle, à l'échelle de la production
+
+**Navigation** : [Index](README.md) | [<< ML-07b](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb) | [Version Python](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | [Retour au tronc ML-08](ML-08-Clustering-CSharp.ipynb)
+
+**Variante jumelle** : [version Python](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) · correspondance : équivalence vérifiée · noyau : `.net-csharp` · différence utile : NumPy tire les nombres aléatoires ; cette version BCL vérifie leurs invariants et établit exactement le pipeline jouet déterministe.
+
+**Place dans le parcours** : approfondissement de ML-07b, qui prolonge ML-07. Ce carnet digère le rapport technique Sona et met en relation plusieurs pistes du dépôt ; il n'est pas un prérequis de ML-08. Le tronc principal va directement de ML-07 à ML-08.
+
+Ce carnet **digère** le *Sona Technical Report* (Yandex Music, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015)) et relie son architecture aux quatre fils que le dépôt explore déjà en parallèle : **ML-07/07b** (recommandation + identifiants sémantiques), **Infer-14** (recommandation probabiliste), **RAG-02** (retrieval + reranking) et la **stack Qwen-Omni locale**.
+
+> **Provenance** — la digestion est écrite depuis la copie archivée du papier au gisement partagé : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf` (30 pages, vérifié à la première page). Comme ML-07b, ce carnet cite le paradigme et le vocabulaire du rapport ; **aucune valeur numérique** (métriques A/B, tailles de modèle) n'en est reprise ici.",,,,,,,,5e09b9efb1c09343,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,sona-paragraph,markdown,fr,860663e9e08a26ff,"## 1. Sona en un paragraphe
+
+La version C# reprend les mêmes formes de données que la source Python, vérifie les invariants des tirages aléatoires sans prétendre reproduire le générateur NumPy, puis calcule intégralement le petit catalogue déterministe et ses recommandations.
+
+Sona est un **recommandeur génératif mono-modèle** servi en production sur Yandex Music (plateforme de test : *My Vibe* sur haut-parleurs intelligents — un flux 100 % recommandé, sans requête utilisateur). Un **seul** modèle, un transformer sur l'**historique d'événements chronologique** de l'utilisateur, remplace à lui seul les trois étages d'une cascade mature : **génération de candidats**, **pré-rank** et **rank** — un ensemble de modèles séparés consommant des centaines de features, dont des signaux de gros transformeurs (Argus, scoreurs target-attention). Sur le trafic réel, ce modèle unique a dépassé la cascade sur les métriques d'engagement clés (A/B en ligne).
+
+L'idée centrale : ce que la factorisation matricielle de [ML-07](ML-07-Recommendation-CSharp.ipynb) et la tokenisation sémantique de [ML-07b](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb) font à petite échelle, Sona le fait **en un seul backbone**, avec un coût d'encodeur payé **une fois** par requête et réutilisé pour générer *et* classer.",,,,,,,,860663e9e08a26ff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,architecture,markdown,fr,92b87cbff69e8734,"## 2. L'architecture : un transformer, deux modules de sortie
+
+Le rapport (§3) décompose Sona en cinq blocs :
+
+| Bloc | Rôle | Résonance dépôt |
+|---|---|---|
+| **Semantic Tokenizer** (§3.1) | convertit chaque piste en une **séquence d'identifiants sémantiques (Semantic IDs)** courts, via **quantification résiduelle** partant d'un **Qwen2.5-Omni multimodal figé** (mélogrammes + métadonnées textuelles) | **ML-07b** (RQ → Semantic IDs) + **stack Qwen-Omni locale** |
+| **User History Representation** (§3.2) | encode l'historique chronologique, avec **compression d'historique** | — |
+| **Encoder** (§3.3) | un transformer sur l'historique → **représentation partagée** | le « un seul backbone » |
+| **Decoder** (§3.4) | **auto-régressif**, émet un **faisceau de tuples de Semantic IDs** (génération de candidats) | **ML-07** (générer des items) |
+| **Ranking Module** (§3.5) | **score et ordonnance** les candidats en réutilisant les **états de l'encodeur partagé** (design **Gryphon**) | **RAG-02** (reranking) |
+
+Trois principes de design guident l'ensemble (§2.1) : **(1)** un seul modèle pour génération *et* rank ; **(2)** une représentation utilisateur unique, partagée à toutes les tâches ; **(3)** pas de features manuelles.
+
+> **Au service** : encodeur → décodeur → mapping déterministe SID→piste → ranking. Le tokeniseur et le teacher ranker ne servent qu'à l'entraînement.",,,,,,,,92b87cbff69e8734,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,bf9b72f7,code,fr,cb675241a45345a4,"// Démonstrations BCL uniquement ; .NET 9 fournit UInt128 pour les calculs modulo 2^128.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+static void Require(bool condition, string message)
+{
+    if (!condition) throw new InvalidOperationException(message);
+}
+
+static string FormatShape(params int[] dimensions) => ""("" + string.Join("", "", dimensions) + "")"";
+static string FormatList<T>(IEnumerable<T> values) => ""["" + string.Join("", "", values) + ""]"";
+
+// Cellule 5 source — graine NumPy : 1 ; même codebook (64, 16), piste (1, 16), RQ à 3 niveaux.
+// La sortie exacte de default_rng(1) est différente ; on vérifie les invariants de quantification résiduelle.
+var rqRng = new Random(1);
+var codebook = new double[64, 16];
+var track = new double[16];
+for (int i = 0; i < 64; i++)
+    for (int d = 0; d < 16; d++) codebook[i, d] = rqRng.NextDouble() * 2.0 - 1.0;
+for (int d = 0; d < 16; d++) track[d] = rqRng.NextDouble() * 2.0 - 1.0;
+(int[] ids, double[] residual) rq_quantize(double[] x, int levels = 3)
+{
+    var resid = (double[])x.Clone();
+    var ids = new int[levels];
+    for (int level = 0; level < levels; level++)
+    {
+        double best = double.PositiveInfinity;
+        int bestIndex = -1;
+        for (int row = 0; row < 64; row++)
+        {
+            double distance = 0;
+            for (int d = 0; d < 16; d++) distance += Math.Pow(codebook[row, d] - resid[d], 2);
+            if (distance < best) { best = distance; bestIndex = row; }
+        }
+        ids[level] = bestIndex;
+        for (int d = 0; d < 16; d++) resid[d] -= codebook[bestIndex, d];
+    }
+    return (ids, resid);
+}
+var rq = rq_quantize(track);
+Require(rq.ids.Length == 3 && rq.ids.All(id => id >= 0 && id < 64), ""RQ ids hors plage"");
+Require(rq.residual.Length == 16 && rq.residual.All(double.IsFinite), ""résidu RQ invalide"");
+Console.WriteLine(""Semantic ID de la piste (tuple de 3 ids) : "" + FormatList(rq.ids));
+Console.WriteLine(""→ un identifiant court et structuré, pas une cle opaque."");",,,,,,,,cb675241a45345a4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,66832d3e,markdown,fr,5c2cfa63a653aa81,"### Lecture du résultat
+
+Le tuple de trois identifiants est produit en quantifiant successivement le résidu du vecteur précédent. Les valeurs exactes de NumPy ne sont pas copiées : elles dépendent de son générateur et de son codebook tiré. Les assertions vérifient que chaque niveau sélectionne un des 64 codes et qu'il reste un résidu fini de dimension 16. Le codebook reste aléatoire et non entraîné ; ses régions n'ont pas de sens appris.",,,,,,,,5c2cfa63a653aa81,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,two-heads,code,fr,85cf303f0eb4185c,"// Cellule 2 source — graine NumPy : 0 ; entrées : historique (1, 40, 32), deux matrices (32, 8).
+// La séquence exacte de tirages de default_rng(0) n'est pas reproduite par System.Random.
+// Invariants exécutables : réduction du temps, partage de l'encodeur, deux têtes de largeur 8.
+const int batch = 1, events = 40, embedding = 32, outputs = 8;
+var history = new double[batch, events, embedding];
+var rngHeads = new Random(0);
+for (int b = 0; b < batch; b++)
+    for (int t = 0; t < events; t++)
+        for (int d = 0; d < embedding; d++) history[b, t, d] = rngHeads.NextDouble() * 2.0 - 1.0;
+var hidden = new double[batch, embedding];
+for (int b = 0; b < batch; b++)
+    for (int d = 0; d < embedding; d++)
+    {
+        double mean = 0;
+        for (int t = 0; t < events; t++) mean += history[b, t, d] / events;
+        hidden[b, d] = Math.Tanh(mean);
+    }
+var genWeights = new double[embedding, outputs];
+var rankWeights = new double[embedding, outputs];
+for (int d = 0; d < embedding; d++)
+    for (int j = 0; j < outputs; j++)
+    {
+        genWeights[d, j] = rngHeads.NextDouble() * 2.0 - 1.0;
+        rankWeights[d, j] = rngHeads.NextDouble() * 2.0 - 1.0;
+    }
+double[,] Head(double[,] state, double[,] weights)
+{
+    var result = new double[batch, outputs];
+    for (int b = 0; b < batch; b++)
+        for (int j = 0; j < outputs; j++)
+            for (int d = 0; d < embedding; d++) result[b, j] += state[b, d] * weights[d, j];
+    return result;
+}
+var genLogits = Head(hidden, genWeights);
+var rankScores = Head(hidden, rankWeights);
+Require(hidden.GetLength(0) == 1 && hidden.GetLength(1) == 32, ""shape encodeur"");
+Require(genLogits.GetLength(0) == 1 && genLogits.GetLength(1) == 8, ""shape génération"");
+Require(rankScores.GetLength(0) == 1 && rankScores.GetLength(1) == 8, ""shape ranking"");
+Console.WriteLine(""representation partagee : "" + FormatShape(1, 32));
+Console.WriteLine(""tete generation  : "" + FormatShape(1, 8) + ""  tete ranking : "" + FormatShape(1, 8));",,,,,,,,85cf303f0eb4185c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,read-two-heads,markdown,fr,1972375284e13b63,"### Lecture du résultat
+
+Les trois nombres affichés sont des **formes**, pas des mesures. La représentation partagée est un seul vecteur de 32 nombres pour un utilisateur (`(1, 32)`), bien que l'historique compte 40 événements : la moyenne a réduit la dimension du temps. Chaque tête rend 8 valeurs à partir de ce même vecteur.
+
+Rien dans cette sortie ne prouve que le modèle est bon. Les poids sont pseudo-aléatoires, et les deux têtes obtiennent des poids distincts. Ce que la cellule établit est plus modeste : la moyenne sur l'historique est calculée **une fois**, et les deux têtes consomment ce même état.
+
+La « représentation » n'est qu'une moyenne, pas un transformer : l'ordre chronologique est perdu. Le décodeur de Sona est auto-régressif, alors que la tête dite « génération » calcule ici ses 8 valeurs en un seul produit matriciel.",,,,,,,,1972375284e13b63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,serving,markdown,fr,17bc64e0423aba90,"## 3. Le pipeline de service, lu comme un RAG : retrieval puis rerank
+
+Lu par-dessus, le chemin de service de Sona est exactement la forme **retrieve → rerank** que [RAG-02](../../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) développe pour la génération augmentée par retrieval :
+
+1. **Retrieval** — le décodeur émet un faisceau de tuples de Semantic IDs ; l'index catalogue mappe chaque tuple vers une ou plusieurs pistes.
+2. **Rerank** — le Ranking Module score et ré-ordonne ces candidats en s'appuyant sur les états de l'encodeur.
+
+La différence d'avec un RAG classique : la « query » n'est pas un prompt texte mais l'histoire de l'utilisateur, et le « générateur » décode des identifiants d'items.",,,,,,,,17bc64e0423aba90,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,retrieve-rerank,code,fr,cb47c2bc30cc6a74,"// Cellule 8 source — graine NumPy : 2 ; mêmes cardinalités (20 candidats, top-8).
+// Les identifiants exacts dépendent de default_rng(2) et ne sont donc pas copiés.
+// Invariants : le faisceau est un sous-ensemble sans doublon et le rerank est une permutation.
+var retrieveRng = new Random(2);
+var candidates = Enumerable.Range(0, 20).ToArray();
+var retrieveScores = candidates.Select(_ => retrieveRng.NextDouble() * 2.0 - 1.0).ToArray();
+var topk = candidates.OrderByDescending(i => retrieveScores[i]).Take(8).ToArray();
+var rerankScores = topk.Select(_ => retrieveRng.NextDouble() * 2.0 - 1.0).ToArray();
+var final = topk.Select((item, index) => (item, score: rerankScores[index]))
+    .OrderByDescending(x => x.score).Select(x => x.item).ToArray();
+Require(topk.Length == 8 && topk.Distinct().Count() == 8 && topk.All(i => i >= 0 && i < 20), ""faisceau retrieval invalide"");
+Require(final.Length == 8 && final.OrderBy(x => x).SequenceEqual(topk.OrderBy(x => x)), ""rerank non permutation"");
+Console.WriteLine(""faisceau apres retrieval : "" + FormatList(topk));
+Console.WriteLine(""ordre final apres rerank : "" + FormatList(final));",,,,,,,,cb47c2bc30cc6a74,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,read-retrieve,markdown,fr,6f250d9547a0bc0b,"### Lecture du résultat
+
+Les listes affichées dépendent du générateur pseudo-aléatoire .NET, et **ne sont pas** présentées comme les sorties NumPy. Les assertions portent sur le mécanisme : 8 candidats distincts parmi 20, puis un reclassement qui conserve exactement ces 8 éléments. Chez Sona, le reranker réutilise les états de l'encodeur, de sorte que les deux étages partagent une information sur l'utilisateur.",,,,,,,,6f250d9547a0bc0b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,cross-series,markdown,fr,57f9e1962351accd,"## 4. Les résonances cross-séries — ce que Sona unifie
+
+Le carnet relie quatre fils explorés séparément :
+
+| Fils du dépôt | Ce qu'il couvre | Ce que Sona en fait |
+|---|---|---|
+| **ML-07 / ML-07b** | recommandation par factorisation ; Semantic IDs par RQ | génération de candidats par décodage auto-régressif |
+| **Infer-14** | recommandation probabiliste | contraste avec une séquence générée |
+| **RAG-02** | retrieval avancé et reranking | squelette retrieve → rerank du service |
+| **stack Qwen-Omni locale** | exécution de Qwen en local | tokeniseur figé multimodal de la famille Qwen |
+
+Sona montre qu'un backbone peut porter génération de candidats et reranking, en s'appuyant sur un tokeniseur multimodal figé.",,,,,,,,57f9e1962351accd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,generative-vs-prob,code,fr,b32d2d33427d6423,"// Cellule 11 source — graine NumPy : 3 ; faisceau manuel identique à la source.
+// La distribution déterministe est reconstruite par sa formule, sans générateur aléatoire.
+int[] beam = { 12, 7, 3, 19, 5 };
+double[] dist = Enumerable.Range(0, 20).Select(i => Math.Exp(-Math.Abs(i - 7) / 3.0)).ToArray();
+double totalProbability = dist.Sum();
+for (int i = 0; i < dist.Length; i++) dist[i] /= totalProbability;
+int argmax = Array.IndexOf(dist, dist.Max());
+Require(beam.SequenceEqual(new[] { 12, 7, 3, 19, 5 }), ""faisceau source changé"");
+Require(argmax == 7 && Math.Round(dist[argmax], 3) == 0.173, ""distribution marginale différente"");
+Console.WriteLine(""faisceau generatif (ordre) : "" + FormatList(beam));
+Console.WriteLine(""probabilite marginale max (Infer) : item "" + argmax + "" p = "" + dist[argmax].ToString(""F3"", CultureInfo.InvariantCulture));
+Console.WriteLine(""→ le generatif donne un RANG, le probabiliste une CREDIBILITE."");",,,,,,,,b32d2d33427d6423,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,read-generative,markdown,fr,598350ea897d54ff,"### Lecture du résultat
+
+Le faisceau `[12, 7, 3, 19, 5]` indique un ordre, sans en donner l'écart de confiance. La distribution déterministe donne une masse à chaque item ; son maximum vaut 0,173 pour l'item 7. Le rapprochement porte sur le format de sortie, pas sur un résultat de modèle : le faisceau est écrit à la main et la distribution est une courbe posée.",,,,,,,,598350ea897d54ff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,synthesis,markdown,fr,d01d42afcdf2b0ea,"## 5. Synthèse
+
+Sona condense en **un seul modèle** trois capacités que le dépôt cultive en parallèle : générer des candidats par Semantic IDs (ML-07b), les réordonner comme un RAG (RAG-02), et s'appuyer sur un Qwen comme tokeniseur multimodal figé. Le pari de production est un backbone dont le coût d'encodeur est payé une fois, avec génération et ranking partageant la représentation.
+
+Ce carnet n'aborde pas les valeurs des expériences A/B, la recette d'entraînement détaillée ou l'inférence d'infrastructure. Ses premières cellules illustrent des formes et invariants ; le pipeline déterministe qui suit établit un mécanisme jouet vérifiable.",,,,,,,,d01d42afcdf2b0ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,toy-pipeline-intro,markdown,fr,82bb0b1d1dfd0476,"## 6. Un pipeline jouet, de bout en bout, sur un catalogue déterministe
+
+Tout est fixé à la main pour que chaque étape se vérifie : 12 pistes en 4 genres, un Semantic ID à deux niveaux, une moyenne des vecteurs d'historique, un retrieval du genre le plus proche puis un rerank par similarité cosinus.",,,,,,,,82bb0b1d1dfd0476,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,toy-pipeline,code,fr,90afbcaa9a1afeb8,"// Cellule 15 source — préambule : catalogue fixé à la main, aucun tirage aléatoire.
+string[] GENRES = { ""pop"", ""classique"", ""jazz"", ""electro"" };
+double[][] CENTRES = { new[] { 0.8, 0.1 }, new[] { 0.1, 0.8 }, new[] { -0.8, 0.1 }, new[] { 0.1, -0.8 } };
+double[][] DECALAGES = { new[] { 0.2, 0.0 }, new[] { 0.0, 0.2 }, new[] { -0.2, 0.0 } };
+double[][] PISTES = CENTRES.SelectMany(c => DECALAGES.Select(d => new[] { c[0] + d[0], c[1] + d[1] })).ToArray();
+double[][] CODEBOOK2 = DECALAGES;
+
+int plus_proche(double[] x, double[][] codebook)
+{
+    return Enumerable.Range(0, codebook.Length)
+        .OrderBy(i => Math.Pow(codebook[i][0] - x[0], 2) + Math.Pow(codebook[i][1] - x[1], 2))
+        .First();
+}
+(int, int) sid_de(int piste)
+{
+    int n1 = plus_proche(PISTES[piste], CENTRES);
+    var residu = new[] { PISTES[piste][0] - CENTRES[n1][0], PISTES[piste][1] - CENTRES[n1][1] };
+    return (n1, plus_proche(residu, CODEBOOK2));
+}
+double[] representation(int[] historique)
+{
+    Require(historique.Length > 0, ""historique vide"");
+    return new[] { historique.Average(p => PISTES[p][0]), historique.Average(p => PISTES[p][1]) };
+}
+int[] retrieval(int[] historique)
+{
+    int prefixe = plus_proche(representation(historique), CENTRES);
+    var vus = historique.ToHashSet();
+    return Enumerable.Range(0, PISTES.Length).Where(p => sid_de(p).Item1 == prefixe && !vus.Contains(p)).ToArray();
+}
+(int[] ordre, Dictionary<int, double> scores) rerank(int[] historique, int[] candidats)
+{
+    var h = representation(historique);
+    var scores = candidats.ToDictionary(p => p, p =>
+    {
+        double dot = h[0] * PISTES[p][0] + h[1] * PISTES[p][1];
+        double normH = Math.Sqrt(h[0] * h[0] + h[1] * h[1]);
+        double normP = Math.Sqrt(PISTES[p][0] * PISTES[p][0] + PISTES[p][1] * PISTES[p][1]);
+        return dot / (normH * normP);
+    });
+    return (candidats.OrderByDescending(p => scores[p]).ToArray(), scores);
+}
+Console.WriteLine(""Semantic IDs des 12 pistes : "" + FormatList(Enumerable.Range(0, 12).Select(sid_de)));
+var UTILISATEURS = new Dictionary<string, int[]> {
+    [""A""] = new[] { 0, 1, 2, 11 }, [""B""] = new[] { 3, 4 },
+    [""C""] = new[] { 6, 7, 8, 9 }, [""D""] = new[] { 3, 9 }
+};
+var resultats = new Dictionary<string, (int[] candidats, int[] final, Dictionary<int, double> scores)>();
+foreach (var (nom, hist) in UTILISATEURS)
+{
+    var candidats = retrieval(hist);
+    var (ordre, scores) = rerank(hist, candidats);
+    resultats[nom] = (candidats, ordre, scores);
+    string scoresTexte = ""{"" + string.Join("", "", scores.OrderBy(x => x.Key).Select(x => x.Key + "": "" + x.Value.ToString(""F3"", CultureInfo.InvariantCulture))) + ""}"";
+    Console.WriteLine($""{nom} | historique {FormatList(hist)} | candidats {FormatList(candidats)} | final {FormatList(ordre)} | scores {scoresTexte}"");
+}
+Require(Enumerable.Range(0, 12).Select(sid_de).SequenceEqual(Enumerable.Range(0, 12).Select(p => (p / 3, p % 3))), ""Semantic IDs catalogue"");
+Require(resultats[""A""].candidats.Length == 0 && resultats[""C""].candidats.Length == 0, ""faisceau vide A/C"");
+Require(resultats[""B""].candidats.SequenceEqual(new[] { 5 }) && Math.Round(resultats[""B""].scores[5], 3) == 0.942, ""résultat B"");
+Require(resultats[""D""].candidats.SequenceEqual(new[] { 0, 1, 2 }) && resultats[""D""].final.SequenceEqual(new[] { 0, 2, 1 }), ""ordre D"");
+Require(Math.Round(resultats[""D""].scores[0], 3) == 0.995 && Math.Round(resultats[""D""].scores[1], 3) == 0.936 && Math.Round(resultats[""D""].scores[2], 3) == 0.986, ""scores D"");",,,,,,,,90afbcaa9a1afeb8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,read-toy,markdown,fr,90f512fb5d118821,"### Lecture du résultat
+
+Les quatre utilisateurs ne se ressemblent pas, et deux d'entre eux révèlent les limites du pipeline jouet.
+
+- **B** `[3, 4]` — deux pistes classiques : la représentation tombe dans le genre classique, une seule piste reste à proposer (la piste 5), score 0,942. Le rerank n'a rien à classer.
+- **D** `[3, 9]` — une classique et une électro : la moyenne tombe du côté *pop*, un genre que l'utilisateur n'a jamais écouté. Le retrieval propose `[0, 1, 2]`, et le rerank les réordonne en `[0, 2, 1]` (scores 0,995 / 0,986 / 0,936). Deux choses à lire ici : un historique mixte donne une moyenne qui n'appartient à aucun des deux genres d'origine, et le rerank **ne retire rien** — il ne fait que classer ce que le retrieval a fourni.
+- **A** et **C** — trois pistes d'un genre plus une d'un autre : la moyenne reste dans le genre majoritaire, mais les trois pistes en ont déjà été écoutées. **Le faisceau de candidats est vide**, et la recommandation s'arrête là : il n'y a rien à reranker.
+
+Trois leçons pour lire Sona. (1) Un identifiant sémantique à deux niveaux crée un **voisinage** : le premier niveau sert de requête dans l'index catalogue. (2) L'étage de rerank dépend entièrement de l'étage de retrieval : une liste vide en entrée reste vide en sortie, un genre erroné en entrée reste erroné en sortie. (3) Une moyenne n'est pas un encodeur : elle mélange les genres au lieu de tenir compte de l'ordre et de la diversité de l'historique — c'est précisément le rôle que tient le transformer de Sona (§3.2–3.3).",,,,,,,,90f512fb5d118821,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercises,markdown,fr,e31f35b5f3d6e166,"## 7. Exercices
+
+Trois exercices sur le pipeline jouet de la section 6. Les fonctions `sid_de`, `representation`, `retrieval` et `rerank` restent définies : réutilisez-les plutôt que de les recopier. Aucune valeur du rapport Sona n'est nécessaire ; tout se vérifie sur les 12 pistes du catalogue.",,,,,,,,e31f35b5f3d6e166,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise1-text,markdown,fr,486a404cc20c657e,"### Exercice 1 — l'index catalogue
+
+Écrire `pistes_du_genre(prefixe)`, qui rend la liste des numéros de pistes dont le Semantic ID commence par `prefixe`.
+
+- **Etape 1** — parcourir les 12 pistes.
+- **Etape 2** — garder celles dont `sid_de(p)[0] == prefixe`.
+- **Indice** — une liste en compréhension suffit.
+
+C'est le rôle du mapping déterministe SID → piste du service.",,,,,,,,486a404cc20c657e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise1,code,fr,d9d61c0323d9f2c1,"// TODO etudiant : écrire pistes_du_genre(prefixe), les pistes dont sid_de(p).Item1 == prefixe.
+Func<int, int[]> pistes_du_genre = prefixe => null;
+Console.WriteLine(""Exercice 1 a completer"");",,,,,,,,d9d61c0323d9f2c1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise2-text,markdown,fr,9834e84ecd674d89,"### Exercice 2 — le pipeline complet
+
+Écrire `recommande(historique, k)`, qui rend la liste des `k` meilleures pistes pour un utilisateur, dans l'ordre du rerank.
+
+- **Etape 1** — appeler `retrieval(historique)`.
+- **Etape 2** — appeler `rerank` sur le résultat.
+- **Etape 3** — garder les `k` premiers.
+- **Indice** — `rerank` rend un couple `(ordre, scores)` ; seul le premier élément sert ici.
+
+Si le faisceau est vide, la fonction rend une liste vide : c'est le comportement attendu, pas une erreur.",,,,,,,,9834e84ecd674d89,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise2,code,fr,3bc1a517c7c45455,"// TODO etudiant : appeler retrieval, rerank, puis garder les k premiers.
+Func<int[], int, int[]> recommande = (historique, k) => null;
+Console.WriteLine(""Exercice 2 a completer"");",,,,,,,,3bc1a517c7c45455,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise3-text,markdown,fr,30cab3a41a4b937f,"### Exercice 3 — quand le faisceau est vide
+
+L'utilisateur A n'obtient aucune recommandation : son genre est épuisé. Écrire `recommande_repli(historique)`, qui applique la règle suivante.
+
+- **Etape 1** — appeler `retrieval(historique)` ; si la liste n'est pas vide, la rendre telle quelle.
+- **Etape 2** — sinon, chercher le **deuxième** genre le plus proche de `representation(historique)` : ordonner les quatre centres par distance croissante et prendre le deuxième.
+- **Etape 3** — rendre les pistes de ce genre que l'utilisateur n'a pas écoutées.
+- **Indice** — `np.argsort(((CENTRES - h) ** 2).sum(axis=1))` donne les indices des genres du plus proche au plus lointain.
+
+**Question de réflexion** : ce repli élargit le faisceau. Pourquoi un rerank ne peut-il pas, à lui seul, produire le même effet ?",,,,,,,,30cab3a41a4b937f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise3,code,fr,703e351199e7156d,"// TODO etudiant : si retrieval est vide, rendre les pistes non vues du deuxième genre le plus proche.
+Func<int[], int[]> recommande_repli = historique => null;
+Console.WriteLine(""Exercice 3 a completer"");",,,,,,,,703e351199e7156d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,references,markdown,fr,2df4bcab57df89b8,"## Références
+
+- **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015). Copie archivée : `G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\MachineLearning\\Agents and ML Engineering\\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf`.
+- [ML-07-Recommendation-CSharp](ML-07-Recommendation-CSharp.ipynb) — recommandation par factorisation matricielle.
+- [ML-07b-SemanticIDs-Recommandation-CSharp](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb) — identifiants sémantiques par quantification résiduelle.
+- [Infer-14-Recommenders](../../Probas/Infer/Infer-14-Recommenders.ipynb) — recommandation probabiliste.
+- [RAG-02-Retrieval-Avance-Python](../../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) — retrieval et reranking.
+- [ML-08-Clustering-CSharp](ML-08-Clustering-CSharp.ipynb) — suite de la série.
+
+Part of #30765 · See #19341",,,,,,,,2df4bcab57df89b8,,,,,,,,,,,,,,,
