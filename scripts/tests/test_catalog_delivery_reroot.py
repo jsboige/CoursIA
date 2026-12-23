@@ -60,7 +60,7 @@ def _write(repo: Path, path: str, content: str) -> None:
     target.write_text(content, encoding="utf-8")
 
 
-def _make_repo(tmp_path: Path) -> Path:
+def _make_repo(tmp_path: Path, base_quarto: str = "render:\n  - a.txt\n") -> Path:
     """Depot minimal : une branche `main`, une branche de livraison."""
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -70,7 +70,7 @@ def _make_repo(tmp_path: Path) -> Path:
 
     # Un contenu, et le fichier genere que le cron regenere.
     _write(repo, "a.txt", "contenu\n")
-    _write(repo, "_quarto.yml", "render:\n  - a.txt\n")
+    _write(repo, "_quarto.yml", base_quarto)
     _git(repo, "add", "-A")
     _git(repo, "commit", "-m", "etat initial")
 
@@ -179,6 +179,82 @@ def test_reroot_is_idempotent_when_main_did_not_move(tmp_path: Path) -> None:
     code, payload = _run_reroot(repo)
     assert code == 0, payload
     assert payload.get("action") == "already-current"
+
+
+def test_reroot_refuses_a_dirty_tree(tmp_path: Path) -> None:
+    """L'ordre reel du workflow : une regeneration non commitee fait echouer l'organe.
+
+    Piege mesure le 23/12 (revue de la PR #34212) : appele avant l'etape de
+    commit du workflow, l'organe voyait l'arbre sale, git refusait la fusion
+    (« local changes would be overwritten »), aucun chemin n'etait en conflit
+    -- et l'organe rendait `rerooted` avec le code 0. Un echec sans conflit
+    est un echec.
+    """
+    repo = _make_repo(tmp_path)
+    _advance_main_with_rename(repo)
+
+    # La regeneration laisse les fichiers laisses non commites.
+    _git(repo, "checkout", "chore/catalog-refresh-pending")
+    _write(repo, "_quarto.yml", "render:\n  - a.txt\n  - b.txt\n  - c.txt\n")
+
+    code, payload = _run_reroot(repo)
+    assert code == 1, payload
+    assert "modifications non commitees" in payload.get("error", "")
+    assert payload.get("action") != "rerooted"
+
+    # Aucune fusion n'a ete tentee : pas de `MERGE_HEAD` laisse derriere.
+    assert not (repo / ".git" / "MERGE_HEAD").exists()
+
+
+def test_conflicts_are_resolved_by_hunk(tmp_path: Path) -> None:
+    """La resolution se fait par bloc : le travail de `main` hors conflit survit.
+
+    Reprise de la revue de #34212 : notre version du fichier **entier**
+    (`git show :2:<chemin>`) perdait les lignes que `main` avait changees
+    ailleurs dans le meme fichier ; la resolution par bloc
+    (`git merge-file --ours`) les garde.
+    """
+    base = (
+        "render:\n  - a.txt\n"
+        "middle:\n  - m1\n  - m2\n  - m3\n  - m4\n"
+        "footer:\n  - z\n"
+    )
+    repo = _make_repo(tmp_path, base_quarto=base)
+
+    # Notre version change le bloc `render` (conflit avec `main`).
+    _git(repo, "checkout", "chore/catalog-refresh-pending")
+    _write(
+        repo,
+        "_quarto.yml",
+        "render:\n  - a.txt\n  - b.txt\n"
+        "middle:\n  - m1\n  - m2\n  - m3\n  - m4\n"
+        "footer:\n  - z\n",
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "la livraison change le bloc render")
+    _git(repo, "checkout", "main")
+
+    # `main` change le meme bloc (conflit) ET ajoute une ligne dans le bloc
+    # `footer` (hors conflit) : elle doit survivre a la resolution.
+    _write(
+        repo,
+        "_quarto.yml",
+        "render:\n  - b.txt\n"
+        "middle:\n  - m1\n  - m2\n  - m3\n  - m4\n"
+        "footer:\n  - z\n  - y\n",
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "main touche le fichier genere")
+
+    code, payload = _run_reroot(repo)
+    assert code == 0, payload
+    assert payload.get("conflicts"), "le scenario ne produisait pas de conflit"
+
+    merged = (repo / "_quarto.yml").read_text(encoding="utf-8")
+    # Le bloc en conflit est pris a notre version...
+    assert "render:\n  - a.txt\n  - b.txt\n" in merged
+    # ...et la ligne ajoutee par `main` hors conflit est conservee.
+    assert "footer:\n  - z\n  - y\n" in merged
 
 
 def test_reroot_refuses_a_conflict_outside_the_generated_set(tmp_path: Path) -> None:

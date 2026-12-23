@@ -1,0 +1,201 @@
+name: catalog-delivery-reroot
+
+# Remet la branche de livraison du catalogue (`chore/catalog-refresh-pending`)
+# a jour de `main`, en **deux minutes trente**, quand `main` touche le
+# perimetre genere que le cron et les PR de renommage ecrivent a deux mains
+# (`_quarto.yml`, `docs/curriculum/**`).
+#
+# Pourquoi ce travail separe (issue #26198, revue de la PR #34212, 23/12)
+# ------------------------------------------------------------------------
+# La regeneration du cron dure 47 min (run 51313007709 : regeneration
+# 11:06:37Z -> 11:54:00Z, push a 11:54:42Z). Entre le debut du job et le
+# push, `main` avance : la tete poussee est un **frere** de `main`, et la PR
+# de livraison (#32823) sort alors CONFLICTING.
+#
+# Mais le conflit de #32823 est ne **apres** la poussee : tete poussee a
+# 11:54Z, renommages de `main` a 15:39Z et 15:41Z. A 11:54Z la branche
+# re-enracinee aurait ete propre -- exactement ce que l'ancienne sonde
+# constatait. **Aucune racination au moment du push n'aurait evite ce
+# conflit-la.** Le bon moment pour re-raciner est donc *apres* que `main` a
+# touche le perimetre genere : c'est ce que declenche ce travail.
+#
+# Deux depotements, et pourquoi
+# ----------------------------
+# L'organe (`scripts/ci/catalog_delivery_reroot.py`) vit sur `main` ; la
+# branche de livraison est, elle, **en retard** sur `main` -- c'est tout son
+# probleme. Un checkout unique de la branche de livraison rendrait donc
+# l'organe **absent** (mesure du 23/12 : `can't open file
+# .../scripts/ci/catalog_delivery_reroot.py`) : le travail echouerait avant
+# meme de commencer. D'ou deux depotements :
+#
+#   * `main` a la racine du workspace -- il porte l'organe **et** l'action
+#     composite `./.github/actions/gh-app-token` (une action locale se
+#     resout depuis la racine du workspace) ;
+#   * la branche de livraison dans `delivery/` -- c'est elle que l'organe
+#     traite (`--repo delivery`) et que le push vise.
+#
+# Ce que fait l'organe
+# --------------------
+# 1. exige un **arbre propre** (une regeneration non commitee fait echouer
+#    la fusion : l'organe le dit, il ne rend pas un succes trompeur) ;
+# 2. fusionne `origin/main` dans la branche de livraison ;
+# 3. resout les conflits **par bloc** (`git merge -X ours`), et seulement
+#    pour les fichiers **generes** ; un conflit hors de ce perimetre annule
+#    la fusion et nomme l'echec ;
+# 4. rejoue les generateurs **rapides** (2 min 30) sur l'arbre fusionne ;
+# 5. conclut la fusion par un commit, puis la branche est poussee.
+#
+# Le resultat : la branche contient `main` comme ancetre, donc la PR de
+# livraison est une **avancee rapide** et n'est plus CONFLICTING -- jusqu'au
+# prochain commit de `main` qui touche le perimetre genere, ou jusqu'au
+# prochain passage du cron (qui re-racine la branche depuis zero par
+# conception). Le catalogue lui-meme n'est **pas** regenere ici (19 min 41 s
+# de scan de l'historique) : sa derive est bornee et se corrige au passage
+# suivant du cron.
+#
+# Temoin : `scripts/tests/test_catalog_delivery_reroot.py`.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      # Le perimetre que le cron et les PR de renommage ecrivent a deux mains.
+      - "_quarto.yml"
+      - "docs/curriculum/**"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: catalog-delivery-reroot
+  cancel-in-progress: false
+
+jobs:
+  reroot:
+    name: Re-root the catalog delivery on the current main
+    # Job court (2 min 30 mesurees) : le runner heberge est pris par la file
+    # des tests, on ne lui ajoute pas un travail de 2 min sur son pool.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # `main` a la racine : l'organe et l'action composite locale s'y
+      # trouvent. La branche de livraison, elle, est checkoutee a part.
+      - name: Checkout main (the organ lives here)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Checkout the delivery branch (full history)
+        uses: actions/checkout@v4
+        with:
+          ref: chore/catalog-refresh-pending
+          path: delivery
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Memes dependances que le cron (memes generateurs, memes versions
+      # bornees : une montee de major reecrirait les exports).
+      - name: Install catalogue dependencies
+        run: pip install pyyaml "rdflib>=7.0.0,<8.0.0" "pyshacl>=0.27.0"
+
+      - name: Resolve the delivery token
+        id: delivery-token
+        uses: ./.github/actions/gh-app-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Re-root the delivery branch on the current main
+        run: |
+          set -euo pipefail
+          BRANCH="chore/catalog-refresh-pending"
+          git -C delivery config user.name "github-actions[bot]"
+          git -C delivery config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/ci/catalog_delivery_reroot.py \
+            --repo "$GITHUB_WORKSPACE/delivery" \
+            --remote origin \
+            --main-ref origin/main \
+            --branch "$BRANCH" \
+            --commit \
+            --commit-message "chore(catalog): la livraison est re-enracinee sur le main courant"
+
+      - name: Push the re-rooted delivery branch
+        id: push
+        env:
+          DELIVERY_TOKEN: ${{ steps.delivery-token.outputs.token }}
+          DELIVERY_SOURCE: ${{ steps.delivery-token.outputs.source }}
+        run: |
+          set -euo pipefail
+          BRANCH="chore/catalog-refresh-pending"
+          # Le lease : la branche est un vehicule de l'automatisation, le cron
+          # peut l'avoir bougee entre notre fetch et ce push.
+          git -C delivery fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+          # Un seul en-tete d'autorisation doit sortir (#29825) : on retire
+          # celui du job le temps du push, on met celui de l'App, puis on
+          # remet l'ancien.
+          delivery_identity="github-token"
+          if [ "${DELIVERY_SOURCE}" = "app" ]; then
+            header_key="http.https://github.com/.extraheader"
+            job_header="$(git -C delivery config --get "$header_key" || true)"
+            job_scopes=""
+            for scope in local global system; do
+              git -C delivery config "--${scope}" --get-all "$header_key" >/dev/null 2>&1 && job_scopes="${job_scopes} ${scope}"
+            done
+            for scope in ${job_scopes}; do
+              git -C delivery config "--${scope}" --unset-all "$header_key" || true
+            done
+            git -C delivery config --local "$header_key" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "${DELIVERY_TOKEN}" | base64 --wrap=0)"
+            if git -C delivery push --force-with-lease origin "HEAD:$BRANCH"; then
+              delivery_identity="app"
+            else
+              echo "::warning title=Catalog delivery token::push refuse avec le jeton d'installation de l'App GitHub -- repli sur l'identite du job ; les runs de la livraison naitront action_required (#29825)."
+            fi
+            git -C delivery config --local --unset-all "$header_key" || true
+            if [ -n "${job_header}" ]; then
+              for scope in ${job_scopes}; do
+                git -C delivery config "--${scope}" "$header_key" "${job_header}" || true
+              done
+            fi
+          fi
+          if [ "${delivery_identity}" != "app" ]; then
+            if ! git -C delivery push --force-with-lease origin "HEAD:$BRANCH"; then
+              echo "::error title=Catalog push rejected::push de $BRANCH refuse. Le lease a echoue (la branche a bouge apres notre fetch) ou l'identite de livraison n'a pas le droit d'ecrire sur chore/*. Reexecuter ce travail."
+              exit 1
+            fi
+          fi
+          echo "delivery_identity=${delivery_identity}" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Catalog delivery::$BRANCH re-enracinee sur main et poussee (identite : ${delivery_identity})."
+
+      - name: Ping the delivery PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const branch = 'chore/catalog-refresh-pending';
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', head: `${owner}:${branch}`
+            });
+            if (!prs.length) {
+              core.info('aucune PR ouverte pour la branche de livraison -- rien a prevenir');
+              return;
+            }
+            const body = [
+              '**Livraison re-enracinee.** Un travail separe (`catalog-delivery-reroot.yml`) a fusionne `main` dans `chore/catalog-refresh-pending` : la branche contient maintenant `main` comme ancetre, donc cette PR est une **avancee rapide** et n\'est plus `CONFLICTING`.',
+              '',
+              'Ce travail rejoue les generateurs rapides (2 min 30) sur l\'arbre fusionne ; il ne regenere pas le catalogue lui-meme (19 min 41 s), dont la derive reste bornee au prochain passage du cron.',
+            ].join('\n');
+            for (const pr of prs) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: pr.number, body
+              });
+              core.info(`PR #${pr.number} prevenuee`);
+            }
