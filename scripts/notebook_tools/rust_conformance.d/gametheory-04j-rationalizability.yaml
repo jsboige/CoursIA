@@ -210,17 +210,17 @@
           pattern: "\\[\\d+\\.\\d*\\s+\\d+\\.\\d*\\s+([\\d.]+)"
           transform: "float"
     - id: idsds_trace
-      description: "Cellule 10 : trace IDSDS calculée par HiGHS, identique à la référence"
+      description: "Cellule 10 : trace IDSDS calculée par HiGHS, identique à la référence ; la figure qui suit le texte est hors mesure (le jumeau Rust ne porte pas matplotlib)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 10
-          pattern: "(?s)^(.*)"
+          pattern: "\\A(.*?)(?:<Figure size|\\Z)"
           transform: "text"
         rust:
           cell: 10
-          pattern: "(?s)^(.*)"
+          pattern: "\\A(.*?)(?:<Figure size|\\Z)"
           transform: "text"
     - id: nash_profile
       description: "Cellule 12 : profil d'équilibre pur (A,D) de G0"

@@ -1,0 +1,22 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: abdd20d5c818a0559d8579a46c92d15badf0dca7
+csharp_sha: d770a97cc1c72fdbf75bec69f37050dd7a5a9cf9
+content_python_sha: db439ecaa4561a2b5773e29c88b73b266b5113b4c881956e821ddb5d2793317f
+content_csharp_sha: eab01ca4c6fc15f9133f5297c5e8bb16733f48507904651e385ea0cbacb2d2e6
+reason: 'Attestation apres la PR #32149 (palier 0) : les deux cotes ont ete edites
+  en parallele, relus cellules par cellule. (1) Retrait de la dependance en aval :
+  Python n importe plus que ict.life (plus d import de ict.causal_emergence), C# retire
+  la classe inline CausalEmergence ; la section 5 devient un comptage par destin/population
+  (tore 3x3 : 512 graines, 128 destins, 10 classes de population, 1/10 melange plusieurs
+  destins, classe 4 = 126 etats / 126 destins tous points fixes), valeurs et sorties
+  identiques des deux cotes. (2) La section 4 reste les deux temoins de collision
+  glider-glider (offset 0 annihilation, offset 8 1-glider), sorties identiques, C#
+  corrige le format numeric en InvariantCulture et le controle imprime remplace les
+  assertions. (3) C# corrige l encodage de TorusEnsembleTpm (val |= nxt[i,j] << (k*i+j))
+  pour le rendre coherent avec son decodage. (4) Prose alignee (palier 0, navigation,
+  exerciseurs 1 et 3 remplaces par population d un motif canonique et periode de retour
+  exact, memes enonces des deux cotes). Les 25 cellules (9 code) ont la meme structure
+  ; les seuls ecarts de sorties sont les bandeaux d environnement (numpy/matplotlib
+  et BCL). La parite semantic tient.'
+audit_kind: manual

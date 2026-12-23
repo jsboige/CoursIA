@@ -89,7 +89,7 @@ Ce que disent les deux bras de lecture :
 
 Ce qui tempère le verdict :
 
-- **L'écart est descriptif.** Le protocole ne prévoyait aucun test statistique. Le *Probabilistic Sharpe Ratio* rapporté par QuantConnect reste bas pour le signal : 11,9 % en F1, 10,6 % en F2.
+- **L'écart est descriptif.** Le protocole ne prévoyait aucun test statistique. Le *Probabilistic Sharpe Ratio* rapporté par QuantConnect vaut 11,9 % en F1 et 10,6 % en F2 pour le signal : c'est la probabilité que le vrai Sharpe dépasse 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)), pas un test de l'écart.
 - **Le portefeuille est concentré.** Il compte une quinzaine de titres en moyenne, quatre au plus bas. Quelques titres peuvent donc porter l'écart.
 - **La perte maximale ne baisse pas.** En F1, elle est même plus forte que celle des pairs (33,1 % contre 25,4 %).
 - **Le signal tourne davantage.** Son volume échangé vaut environ cinq fois celui des pairs en F1, et quatre fois en F2. Avec les frais par défaut, l'effet reste faible, mais il faut le vérifier avec des frais doublés.

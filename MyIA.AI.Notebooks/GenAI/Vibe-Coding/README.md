@@ -39,7 +39,7 @@ Assistant de codage agentique développé par Anthropic. Interface CLI + Extensi
 
 ### Ressources supplémentaires Claude Code
 
-- `Scripts/` - Scripts PowerShell de preparation des workspaces
+- `Scripts/` - Scripts de préparation des workspaces : `.ps1` (Windows) et `.sh` (Linux / macOS)
 - `workspaces/` - Espaces de travail par participant
 - `docs/` - Documentation spécifique Claude Code
 
@@ -72,18 +72,28 @@ Framework de codage IA avec interface VS Code uniquement. Idéal pour les début
 - `Ateliers avances/` - Modules supplémentaires avancés
 - `Corrections/` - Solutions des exercices
 - `Demo-Roo-Capabilities/` - Démonstrations des capacités Roo
-- `Scripts/` - Scripts de preparation
+- `Scripts/` - Scripts de préparation : `.ps1` (Windows) et `.sh` (Linux / macOS)
 - `workspaces/` - Espaces de travail par participant
 - `docs/` - Documentation spécifique Roo Code
 
 ### Préparation de l'environnement
 
+Depuis le dossier `Roo-Code/` :
+
 ```powershell
-# Creer son workspace
+# Windows - créer son workspace
 ./Scripts/prepare-workspaces.ps1 -UserName "VotreNom"
 
 # Nettoyer après la formation
 ./Scripts/clean-workspaces.ps1 -UserName "VotreNom"
+```
+
+```bash
+# Linux / macOS - créer son workspace
+./Scripts/prepare-workspaces.sh --user-name "VotreNom"
+
+# Nettoyer après la formation
+./Scripts/clean-workspaces.sh --user-name "VotreNom"
 ```
 
 ## Claw Systems - Agents Autonomes
@@ -485,8 +495,9 @@ npm install -g @anthropic-ai/claude-code
 
 # Si toujours introuvable, verifier le PATH npm
 npm config get prefix
-# Ajouter au PATH si necessaire (Windows)
-# $env:PATH += ";$(npm config get prefix)"
+# Ajouter au PATH si necessaire
+#   Windows (PowerShell) : $env:PATH += ";$(npm config get prefix)"
+#   Linux / macOS        : export PATH="$PATH:$(npm config get prefix)/bin"
 ```
 
 Si vous utilisez VS Code uniquement (sans CLI), l'extension Claude Code dans le Marketplace suffit. Le module [01](Claude-Code/01-decouverte/) couvre les deux modes d'installation.
@@ -509,9 +520,15 @@ Si vous utilisez VS Code uniquement (sans CLI), l'extension Claude Code dans le 
 Les ateliers Claude Code et Roo Code utilisent OpenRouter comme fournisseur LLM. Si erreur 401 :
 
 ```powershell
-# Verifier les variables d'environnement
+# Windows - vérifier les variables d'environnement
 $env:ANTHROPIC_BASE_URL    # doit etre "https://openrouter.ai/api" (direct, sans proxy local, cf OPENROUTER_SETUP.md)
 $env:ANTHROPIC_AUTH_TOKEN   # doit commencer par "sk-or-v1-..."
+```
+
+```bash
+# Linux / macOS - mêmes valeurs attendues
+echo "$ANTHROPIC_BASE_URL"
+echo "$ANTHROPIC_AUTH_TOKEN"
 ```
 
 Points fréquents :
@@ -520,12 +537,12 @@ Points fréquents :
 - Ne pas confondre clé OpenAI (`sk-...`) et clé OpenRouter (`sk-or-v1-...`) -- les deux commencent par `sk-` mais ne sont pas interchangeables.
 - Le guide d'installation ([INSTALLATION-CLAUDE-CODE.md](Claude-Code/docs/INSTALLATION-CLAUDE-CODE.md)) détaille la configuration pas-a-pas.
 
-### Les scripts PowerShell de preparation échouent
+### Les scripts de préparation échouent
 
-Les scripts `Scripts/prepare-workspaces.ps1` et `Scripts/clean-workspaces.ps1` (référencés dans les modules Claude Code et Roo Code) préparent les espaces de travail individuels. Si erreur :
+Les scripts `prepare-workspaces` et `clean-workspaces` des dossiers `Claude-Code/Scripts/` et `Roo-Code/Scripts/` préparent les espaces de travail individuels. Chacun existe en PowerShell (`.ps1`, Windows) et en Bash (`.sh`, Linux et macOS). Si erreur :
 
 ```powershell
-# Verifier la politique d'execution PowerShell
+# Windows - vérifier la politique d'execution PowerShell
 Get-ExecutionPolicy
 # Si "Restricted", autoriser les scripts locaux
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
@@ -535,9 +552,18 @@ cd MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code
 ./Scripts/prepare-workspaces.ps1 -UserName "VotreNom"
 ```
 
-> **macOS / Linux** : `prepare-workspaces.ps1` est un script PowerShell (Windows-only). Le setup du poste contributeur Mac/Linux (kernels, clés, stack GenAI) : [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
+```bash
+# Linux / macOS - exécuter depuis le bon répertoire
+cd MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code
+./Scripts/prepare-workspaces.sh --user-name "VotreNom"
 
-Si `UserName` contient des espaces, l'entourer de guillemets. Les workspaces sont créés dans le dossier `workspaces/` de chaque sous-répertoire (Claude Code et Roo Code séparent leurs espaces).
+# "Permission denied" (droit d'exécution perdu lors d'une copie) : passer par bash
+bash ./Scripts/prepare-workspaces.sh --user-name "VotreNom"
+```
+
+Le setup du poste contributeur Mac/Linux (kernels, clés, stack GenAI) : [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
+
+Si le nom d'utilisateur contient des espaces, l'entourer de guillemets. Les workspaces sont créés dans le dossier `workspaces/` de chaque sous-répertoire (Claude Code et Roo Code séparent leurs espaces).
 
 ### NanoClaw / OpenClaw : comment déployer un agent autonome ?
 
@@ -553,7 +579,7 @@ Les Claw Systems ([README](Claw-Systems/README.md)) sont des agents IA conteneur
 
 Oui, partiellement. OpenRouter est le fournisseur par défaut car il aggrege plusieurs modèles (Claude, GPT, Gemini) sous une seule clé. Alternatives :
 
-- **API Anthropic directe** : `$env:ANTHROPIC_API_KEY = "sk-ant-..."` (sans `ANTHROPIC_BASE_URL`). Fonctionne avec les modèles Claude uniquement.
+- **API Anthropic directe** : `$env:ANTHROPIC_API_KEY = "sk-ant-..."` sous PowerShell, `export ANTHROPIC_API_KEY="sk-ant-..."` sous Linux et macOS (sans `ANTHROPIC_BASE_URL`). Fonctionne avec les modèles Claude uniquement.
 - **API OpenAI directe** : configurée via les settings Claude Code (sans OpenRouter). Modèles GPT uniquement.
 - **Mode hors-ligne** : les modules [01](Claude-Code/01-decouverte/) et [02](Claude-Code/02-orchestration-taches/) contiennent des exercices de découverte qui ne nécessitent pas d'API (exploration de l'interface, configuration CLAUDE.md, gestion de sessions).
 

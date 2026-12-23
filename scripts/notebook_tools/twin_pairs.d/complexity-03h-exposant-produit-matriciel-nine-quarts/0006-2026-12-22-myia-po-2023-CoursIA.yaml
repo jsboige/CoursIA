@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: d674b73a01524a39864a37514babe4ce121335b0
+csharp_sha: 3bc9f37ca846ecf6e2a8b4871a47c6a86cc4737e
+content_python_sha: 30e25ae42df765b619811893ed90d5b1ccf3dec7c68c66bf5077964086dc1a02
+content_csharp_sha: 93cc2c4fcaadef3dc27f67888b7ab008622837d7c673c0e51853d7484b6d3961
+reason: 'relu les deux cotes : meme tirage de 1600 entiers (identite stricte avec
+  random.seed(0) verifiee), meme plancher corrige a beta = 2/3 et meme texte de lecture
+  ; le C# ajoute des tolerances nommees et 192 valeurs controlees a l''execution,
+  sans changer les autres resultats'
+audit_kind: manual

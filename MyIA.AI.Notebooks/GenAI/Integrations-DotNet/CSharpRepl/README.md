@@ -1,6 +1,8 @@
-# CSharpRepl — le prix change, l'application continue
+# CSharpRepl — Modifier et rétablir une méthode dans une application .NET en cours d’exécution
 
 [↑ Intégrations .NET](../README.md) · [Retrouver un état avec Orleans →](../Orleans/README.md)
+
+Le [carnet de modification à chaud](CSharpRepl-Live-Patching.ipynb) utilise CSharpRepl pour interroger et modifier `LiveOrderApp` pendant son exécution. Vous apprenez à remplacer une méthode avec `#replace`, à l’envelopper avec `#wrap`, à examiner les interventions avec `#patches` puis à les retirer avec `#revert`. Le carnet compare ces opérations au débogage avec `pdb` et au rechargement par `%autoreload` dans IPython.
 
 Toutes les demi-secondes, une petite application de commandes recalcule le prix de trois articles à dix euros. La quantité reste la même, le prix unitaire aussi. Pourtant, à partir d'une certaine ligne du journal, le total passe de 30 à 24 euros. Le numéro de ligne, lui, poursuit sa course.
 
@@ -38,9 +40,15 @@ Le carnet active le mécanisme d'attachement avec `DOTNET_STARTUP_HOOKS` dans le
 
 ## Pour aller plus loin — Conception
 
-La comparaison avec `pdb` et `%autoreload` dans le carnet invite à préciser ce que vous cherchez à faire. Suivre une exécution pas à pas, recharger un module et changer le comportement d'une méthode déjà chargée répondent à des questions différentes. Avec [Orleans](../Orleans/README.md), posez la question complémentaire. Si le processus lui-même disparaît, où retrouver l'état de la session ?
+Suivre une exécution pas à pas, recharger un module et changer le comportement d'une méthode déjà chargée répondent à des questions différentes. Avec [Orleans](../Orleans/README.md), posez la question complémentaire. Si le processus lui-même disparaît, où retrouver l'état de la session ?
 
 ## Ressources
 
 - [Le calcul du prix et le compteur d'appels](csharprepl-demo/Program.cs)
 - [CSharpRepl, documentation et exemples](https://github.com/waf/CSharpRepl)
+
+### Place dans la série .NET
+
+Le carnet exécute l’application compagnon `LiveOrderApp` dans `csharprepl-demo/`. C’est pourquoi il conserve son dossier selon la [règle de rangement des intégrations .NET](../README.md). Il a rejoint cette série depuis `Vibe-Coding/docs/` ([#27237](https://github.com/jsboige/CoursIA/issues/27237)).
+
+Les expériences sont documentées dans [#10802](https://github.com/jsboige/CoursIA/issues/10802), [#10971](https://github.com/jsboige/CoursIA/issues/10971) et la [PR #10806](https://github.com/jsboige/CoursIA/pull/10806).
