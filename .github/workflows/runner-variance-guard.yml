@@ -93,12 +93,18 @@ jobs:
           set -euo pipefail
           # Le log se lit AVANT la mesure : la fenetre courante se fusionne
           # avec le log deja accumule (criterium "2 fois sur 24 h").
-          if gh api "repos/${GITHUB_REPOSITORY}/contents/${LOG_PATH}?ref=${DATA_BRANCH}" --jq '.content' 2>/dev/null | base64 -d > log.json; then
-            echo "log lu sur ${DATA_BRANCH} : $(wc -c < log.json) octets"
-          else
-            echo "pas de log sur ${DATA_BRANCH} -- log vide (premier passage)"
-            : > log.json
-          fi
+          #
+          # Le LECTEUR distingue l'absence du log (404 -- premier passage)
+          # d'une LECTURE IMPOSSIBLE (jeton, reseau, 5xx) : sur une panne il
+          # sort en erreur et n'ecrit AUCUN log. L'ancien etat de fait
+          # `gh api ... 2>/dev/null | base64 -d > log.json` dans un `if` : le
+          # statut d'un pipeline est celui de sa derniere commande et
+          # `base64` reussit sur une entree vide -- l'echec de `gh` etait
+          # donc lu comme « log vide », et la garde mesurait une fenetre
+          # VIDE en silence.
+          python3 scripts/ci/read_runner_variance_log.py \
+            --repo "${GITHUB_REPOSITORY}" --path "${LOG_PATH}" \
+            --ref "${DATA_BRANCH}" --out log.json
 
       - name: Measure the window and decide
         env:
