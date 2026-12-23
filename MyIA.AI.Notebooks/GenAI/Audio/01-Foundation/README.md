@@ -8,18 +8,18 @@ Ce module pose les deux briques de l'audio génératif : la synthèse vocale, qu
 
 Les carnets se lisent dans l'ordre de leurs identifiants `01-1` à `01-5`. Trois entrées selon votre but :
 
-- **Commencer par l'API** : [01-1](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) pour la synthèse vocale, [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) pour la reconnaissance. Deux clés suffisent, aucune carte graphique n'est nécessaire.
+- **Commencer par l'API** : [01-1](Audio-01-1-TTS-Par-API-Intro-Python.ipynb) pour la synthèse vocale, [01-2](Audio-01-2-STT-Par-API-Python.ipynb) pour la reconnaissance. Deux clés suffisent, aucune carte graphique n'est nécessaire.
 - **Comprendre ce que manipulent les modèles** : [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) déroule les représentations du signal, de la forme d'onde aux coefficients MFCC. Il tourne sur CPU et ne demande une clé que pour générer l'échantillon de test.
-- **Passer en local** : [01-4](Audio-01-4-Whisper-Local-Python.ipynb) charge Whisper sur un GPU avec faster-whisper ; [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) fait tourner Kokoro sur CPU. Chacun compare ensuite local et API.
+- **Passer en local** : [01-4](Audio-01-4-STT-Local-GPU-Python.ipynb) charge Whisper sur un GPU avec faster-whisper ; [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) fait tourner Kokoro sur CPU. Chacun compare ensuite local et API.
 
 ## Parcours principal — Découverte
 
 | Notebook | Ce qu'on y apprend | Place dans le parcours |
 |---|---|---|
-| [01-1 — Synthèse vocale par API](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) | Appeler l'API de synthèse vocale d'OpenAI : choisir une voix, un modèle (`tts-1` ou `tts-1-hd`), un format de sortie et une vitesse de lecture, comparer ces réglages et estimer le coût d'une narration. | Premier contact avec la synthèse vocale. |
-| [01-2 — Reconnaissance vocale par API](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) | Transcrire un enregistrement avec l'API Whisper, lire les horodatages au niveau du mot, écrire des sous-titres lisibles, traduire vers l'anglais et mesurer la fidélité d'une transcription par son taux d'erreur par mot. | Le pendant « écoute » de 01-1 ; il fabrique ses échantillons par synthèse vocale. |
+| [01-1 — Synthèse vocale par API](Audio-01-1-TTS-Par-API-Intro-Python.ipynb) | Appeler l'API de synthèse vocale d'OpenAI : choisir une voix, un modèle (`tts-1` ou `tts-1-hd`), un format de sortie et une vitesse de lecture, comparer ces réglages et estimer le coût d'une narration. | Premier contact avec la synthèse vocale. |
+| [01-2 — Reconnaissance vocale par API](Audio-01-2-STT-Par-API-Python.ipynb) | Transcrire un enregistrement avec l'API Whisper, lire les horodatages au niveau du mot, écrire des sous-titres lisibles, traduire vers l'anglais et mesurer la fidélité d'une transcription par son taux d'erreur par mot. | Le pendant « écoute » de 01-1 ; il fabrique ses échantillons par synthèse vocale. |
 | [01-3 — Opérations de base sur l'audio](Audio-01-3-Basic-Audio-Operations-Python.ipynb) | Lire un signal audio avant tout modèle : forme d'onde, spectrogrammes, coefficients MFCC, découpe et conversion avec pydub, descripteurs tels que le tempo, l'énergie ou le centroïde spectral. | Les représentations que manipulent les modèles de parole. |
-| [01-4 — Whisper en local](Audio-01-4-Whisper-Local-Python.ipynb) | Charger un modèle Whisper sur sa propre machine avec faster-whisper, choisir sa taille et son type de calcul, transcrire par lot, filtrer les segments peu fiables et comparer local et API. | Premier passage en local ; demande un GPU NVIDIA. |
+| [01-4 — Whisper en local](Audio-01-4-STT-Local-GPU-Python.ipynb) | Charger un modèle Whisper sur sa propre machine avec faster-whisper, choisir sa taille et son type de calcul, transcrire par lot, filtrer les segments peu fiables et comparer local et API. | Premier passage en local ; demande un GPU NVIDIA. |
 | [01-5 — Kokoro en local](Audio-01-5-TTS-Local-ONNX-Python.ipynb) | Faire tourner un modèle de synthèse léger sur CPU : plusieurs voix en anglais et en français, effet de la vitesse sur la durée et l'intelligibilité, latence, coût du local contre celui de l'API. | Le pendant local de 01-1, sans GPU obligatoire. |
 
 ## Quatre lectures du même signal — sorties de 01-3
@@ -64,7 +64,7 @@ Le carnet [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) déroule la cha
 | Repère | Valeur |
 |---|---|
 | Kernel | Python 3 |
-| GPU | aucun, sauf pour [01-4](Audio-01-4-Whisper-Local-Python.ipynb) ; pour [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb), il est facultatif |
+| GPU | aucun, sauf pour [01-4](Audio-01-4-STT-Local-GPU-Python.ipynb) ; pour [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb), il est facultatif |
 | Durée estimée | de 30 à 45 minutes de lecture par carnet, hors exécution |
 | Services | API OpenAI (synthèse et transcription) dans 01-1 et 01-2 ; modèles chargés localement dans 01-4 et 01-5 |
 
@@ -74,15 +74,15 @@ Le catalogue du dépôt (`COURSE_CATALOG.generated.md`) est la source des décom
 
 ### Local ou API : le même arbitrage, deux fois
 
-Le module pose la question pour la transcription, dans [01-4](Audio-01-4-Whisper-Local-Python.ipynb), puis pour la synthèse, dans [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb). Dans les deux carnets, une section est consacrée à ce choix. Chacun porte son outil de décision : un estimateur de coût de transcription pour un volume mensuel donné dans 01-4, un arbre de décision local contre cloud dans 01-5. Les valeurs mesurées sont dans leurs sorties ; la grille tarifaire citée par un carnet est celle relevée à sa date d'exécution.
+Le module pose la question pour la transcription, dans [01-4](Audio-01-4-STT-Local-GPU-Python.ipynb), puis pour la synthèse, dans [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb). Dans les deux carnets, une section est consacrée à ce choix. Chacun porte son outil de décision : un estimateur de coût de transcription pour un volume mensuel donné dans 01-4, un arbre de décision local contre cloud dans 01-5. Les valeurs mesurées sont dans leurs sorties ; la grille tarifaire citée par un carnet est celle relevée à sa date d'exécution.
 
 ### Du mot au sous-titre lisible
 
-Une transcription horodatée mot à mot ne fait pas un sous-titre. [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) construit d'abord un fichier SRT à partir des horodatages, puis regroupe les mots sur les pauses et borne la durée de chaque bloc ; un exercice prolonge dans la pause suivante les sous-titres qui défilent trop vite. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) retrouve la contrainte pour une voix synthétique, avec une largeur de bloc bornée et une vitesse de lecture à contrôler.
+Une transcription horodatée mot à mot ne fait pas un sous-titre. [01-2](Audio-01-2-STT-Par-API-Python.ipynb) construit d'abord un fichier SRT à partir des horodatages, puis regroupe les mots sur les pauses et borne la durée de chaque bloc ; un exercice prolonge dans la pause suivante les sous-titres qui défilent trop vite. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) retrouve la contrainte pour une voix synthétique, avec une largeur de bloc bornée et une vitesse de lecture à contrôler.
 
 ### Mesurer une transcription
 
-Le taux d'erreur par mot ramène la distance d'édition entre une transcription et son texte de référence à la longueur de cette référence. [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) montre ce que change la normalisation du texte avant la mesure. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) s'en sert pour juger l'intelligibilité d'une synthèse selon la vitesse, avec Whisper pour reconnaisseur, puis demande si le verdict change avec un autre reconnaisseur : la mesure dépend elle aussi d'un modèle.
+Le taux d'erreur par mot ramène la distance d'édition entre une transcription et son texte de référence à la longueur de cette référence. [01-2](Audio-01-2-STT-Par-API-Python.ipynb) montre ce que change la normalisation du texte avant la mesure. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) s'en sert pour juger l'intelligibilité d'une synthèse selon la vitesse, avec Whisper pour reconnaisseur, puis demande si le verdict change avec un autre reconnaisseur : la mesure dépend elle aussi d'un modèle.
 
 ### Parties facultatives de 01-5
 
@@ -90,7 +90,7 @@ Le parcours principal de [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) ne deman
 
 ### Bonnes pratiques et défis
 
-Trois carnets proposent un défi bonus : narration multi-voix dans [01-1](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb), sous-titrage automatique dans [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb), analyse et transformation conditionnelle dans [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb). [01-4](Audio-01-4-Whisper-Local-Python.ipynb) propose en exemple guidé un pipeline de transcription avec segmentation. Chaque carnet apporte aussi ses bonnes pratiques : choix du modèle et du format, optimisation des performances, arbitrage coût et qualité.
+Trois carnets proposent un défi bonus : narration multi-voix dans [01-1](Audio-01-1-TTS-Par-API-Intro-Python.ipynb), sous-titrage automatique dans [01-2](Audio-01-2-STT-Par-API-Python.ipynb), analyse et transformation conditionnelle dans [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb). [01-4](Audio-01-4-STT-Local-GPU-Python.ipynb) propose en exemple guidé un pipeline de transcription avec segmentation. Chaque carnet apporte aussi ses bonnes pratiques : choix du modèle et du format, optimisation des performances, arbitrage coût et qualité.
 
 ## Installation — pratique, tous niveaux
 
@@ -109,11 +109,11 @@ pip install -r requirements.txt
 pip install -r requirements-audio.txt
 ```
 
-[01-4](Audio-01-4-Whisper-Local-Python.ipynb) utilise `faster-whisper`, à installer dans l'environnement du carnet. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) installe lui-même ses dépendances, aux versions figées, par une cellule prévue à cet effet ; un environnement déjà pourvu ne déclenche aucune installation.
+[01-4](Audio-01-4-STT-Local-GPU-Python.ipynb) utilise `faster-whisper`, à installer dans l'environnement du carnet. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) installe lui-même ses dépendances, aux versions figées, par une cellule prévue à cet effet ; un environnement déjà pourvu ne déclenche aucune installation.
 
 ### Matériel
 
-[01-1](Audio-01-1-OpenAI-TTS-Intro-Python.ipynb), [01-2](Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) et [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) tournent sur CPU. [01-4](Audio-01-4-Whisper-Local-Python.ipynb) demande un GPU NVIDIA et le toolkit CUDA ; la mémoire nécessaire dépend de la taille du modèle choisi. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) est prévu pour CPU, avec un GPU facultatif.
+[01-1](Audio-01-1-TTS-Par-API-Intro-Python.ipynb), [01-2](Audio-01-2-STT-Par-API-Python.ipynb) et [01-3](Audio-01-3-Basic-Audio-Operations-Python.ipynb) tournent sur CPU. [01-4](Audio-01-4-STT-Local-GPU-Python.ipynb) demande un GPU NVIDIA et le toolkit CUDA ; la mémoire nécessaire dépend de la taille du modèle choisi. [01-5](Audio-01-5-TTS-Local-ONNX-Python.ipynb) est prévu pour CPU, avec un GPU facultatif.
 
 ## Pour aller plus loin — Recherche
 

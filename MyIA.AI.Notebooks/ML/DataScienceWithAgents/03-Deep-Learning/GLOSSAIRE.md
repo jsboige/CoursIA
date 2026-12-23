@@ -1,8 +1,8 @@
 # Glossaire — 3.0 Théorie de l'information · 3.1 Rétropropagation · 3.2 Optimisateurs · 3.3 Régularisation · 3.4 Attention & Transformer
 
 > **Volet** : module 03-Deep-Learning de la série DataScienceWithAgents/ML.
-> **Carnets couverts** : `3.0-Theorie-Information.ipynb`, `3.1-Retropropagation.ipynb`,
-> `3.2-Optimisateurs.ipynb`, `3.3-Regularisation.ipynb`,
+> **Carnets couverts** : `DL-00-Theorie-Information-Python.ipynb`, `DL-01-Retropropagation-Python.ipynb`,
+> `DL-02-Optimisateurs-Python.ipynb`, `DL-03-Regularisation-Python.ipynb`,
 > `3.4-Attention-Transformer-From-Scratch.ipynb`. Les autres carnets du module
 > (3.4c, 3.4d, 3.5 et suivants) ne sont pas couverts par cette note.
 > **Statut** : référentiel de termes tel qu'employé dans les carnets ;

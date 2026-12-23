@@ -54,9 +54,9 @@ projet 37363274, conditions du livre 2018-12-31 → 2024-04-01, 100 k, frais IBK
 
 La comparaison à trois (stop fixe 06/08/01 · stop appris 06/08/02 · couverture
 par put 06/08/03) se lit dans `BOOK_MAPPING.md` lignes 08/01 à 08/03 — les
-métriques 08/01 rejoignent la table avec le backtest du mode `fixed`. Le PSR
-rappelle qu'un Sharpe faiblement positif sur cinq ans n'est pas un avantage
-établi.
+métriques 08/01 rejoignent la table avec le backtest du mode `fixed`. Un
+Sharpe faiblement positif sur cinq ans n'est pas un avantage établi ; le PSR,
+lui, se lit contre un Sharpe de 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 
 ## Références
 

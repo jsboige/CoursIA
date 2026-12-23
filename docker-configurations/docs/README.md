@@ -11,13 +11,12 @@ docker-configurations/
 ├── services/           # Services Docker actifs
 │   ├── comfyui-qwen/    # Service ComfyUI avec modèle Qwen
 │   ├── orchestrator/      # Service d'orchestration central
-│   └── development/       # Environnements de développement
+│   └── ...                # Autres services (un dossier par service)
 ├── shared/             # Volumes partagés entre services
 │   ├── models/           # Modèles d'IA (partagés)
 │   ├── cache/            # Cache temporaires (partagé)
 │   └── outputs/          # Sorties générées (partagées)
-├── archive/            # Configurations archivées par date
-│   └── 2025-11-26/    # Archive du 26 novembre 2025
+├── _archive-20251125/  # Configurations archivées
 └── docs/              # Documentation
     └── README.md         # Ce fichier
 ```
@@ -36,12 +35,13 @@ Service ComfyUI préconfiguré avec le modèle Qwen pour la génération d'image
 - `README.md` : Documentation spécifique au service
 
 **Volumes partagés utilisés :**
-- `../shared/models` → `/workspace/ComfyUI/models`
-- `../shared/cache` → `/workspace/ComfyUI/cache`
-- `../shared/outputs` → `/workspace/ComfyUI/output`
+- `../../shared/models` → `/workspace/ComfyUI/models`
+- `../../shared/cache` → `/workspace/ComfyUI/cache`
+- `../../shared/outputs` → `/workspace/ComfyUI/output`
 
 **Démarrage :**
 ```bash
+# depuis docker-configurations/
 cd services/comfyui-qwen
 docker compose up -d
 ```
@@ -65,17 +65,26 @@ Service central d'orchestration pour gérer multiples services d'IA.
 
 **Démarrage :**
 ```bash
+# depuis docker-configurations/
 cd services/orchestrator
 docker compose up -d
 ```
 
 **API de l'orchestrateur :**
-- Port : 8000
+- Port : 8090
 - Endpoints disponibles :
-  - `GET /` : Statut des services
+  - `GET /health` : État de l'orchestrateur
+  - `GET /status` : Statut des services
   - `GET /services` : Liste des services
-  - `POST /services/{service_name}/start` : Démarrer un service
-  - `POST /services/{service_name}/stop` : Arrêter un service
+  - `GET /start/{id}` et `GET /stop/{id}` : Démarrer ou arrêter un service (voir les limites dans [le README du service](../services/orchestrator/README.md))
+
+Les autres services se pilotent avec [`scripts/genai-stack/genai.py`](../../scripts/genai-stack/README.md) :
+
+```bash
+# depuis la racine du dépôt
+pip install -r scripts/genai-stack/requirements.txt
+python scripts/genai-stack/genai.py docker status
+```
 
 ## Volumes partagés
 
@@ -86,9 +95,11 @@ Contient les modèles d'IA partagés entre tous les services.
 **Structure :**
 ```
 shared/models/
-├── qwen/          # Modèles Qwen
-├── flux/           # Modèles Flux
-├── stable-diffusion/ # Modèles Stable Diffusion
+├── checkpoints/       # Modèles complets
+├── diffusion_models/  # Modèles de diffusion seuls
+├── loras/             # Adaptateurs LoRA
+├── text_encoders/     # Encodeurs de texte
+├── vae/               # VAE
 └── .gitkeep        # Fichier pour maintenir le répertoire dans Git
 ```
 
@@ -96,36 +107,27 @@ shared/models/
 
 Cache temporaire partagé entre les services pour optimiser les performances.
 
-**Structure :**
-```
-shared/cache/
-└── .gitkeep        # Fichier pour maintenir le répertoire dans Git
-```
+Git ne suit pas ce dossier `shared/cache/`.
 
 ### Outputs (`shared/outputs/`)
 
 Répertoire de sortie partagé pour les fichiers générés par les services.
 
-**Structure :**
-```
-shared/outputs/
-└── .gitkeep        # Fichier pour maintenir le répertoire dans Git
-```
+Git ne suit pas ce dossier `shared/outputs/`.
 
 ## Archive
 
-Les configurations obsolètes sont archivées par date dans le répertoire `archive/`.
+Les configurations obsolètes sont archivées dans le répertoire `_archive-20251125/`.
 
 **Structure actuelle :**
 ```
-archive/2025-11-26/
+_archive-20251125/
 ├── comfyui-workflows/          # Ancienne configuration ComfyUI workflows
 ├── flux-1-dev/               # Ancienne configuration Flux
 ├── stable-diffusion-35/        # Ancienne configuration SD3.5
 ├── docker-compose-no-auth.yml  # Configuration sans authentification
 ├── docker-compose.yml.backup-*  # Sauvegardes automatiques
 ├── docker-compose.yml.obsolete # Configuration obsolète
-├── .env.backup-SECURE        # Sauvegarde sécurisée des variables
 └── README.md                 # Documentation de l'archive
 ```
 
@@ -135,6 +137,7 @@ archive/2025-11-26/
 
 1. **Service ComfyUI-Qwen :**
    ```bash
+   # depuis la racine du dépôt
    cd docker-configurations/services/comfyui-qwen
    cp .env.example .env  # Éditer les variables si nécessaire
    docker compose up -d
@@ -142,6 +145,7 @@ archive/2025-11-26/
 
 2. **Service Orchestrator :**
    ```bash
+   # depuis la racine du dépôt
    cd docker-configurations/services/orchestrator
    docker compose up -d
    ```
@@ -149,11 +153,11 @@ archive/2025-11-26/
 ### Arrêt des services
 
 ```bash
-# Pour un service spécifique
+# Pour un service spécifique (dont l'orchestrateur), depuis son dossier
 docker compose down
 
-# Pour tous les services
-docker compose down --remove-orphans
+# Pour les services gérés par genai.py, depuis la racine du dépôt
+python scripts/genai-stack/genai.py docker stop all
 ```
 
 ### Surveillance des services
@@ -170,7 +174,7 @@ docker compose down --remove-orphans
 
 3. **API de l'orchestrateur :**
    ```bash
-   curl http://localhost:8000/services
+   curl http://localhost:8090/services
    ```
 
 ### Maintenance
@@ -180,13 +184,13 @@ docker compose down --remove-orphans
    # Vider le cache (avec précaution)
    docker compose exec service_name rm -rf /workspace/cache/*
    
-   # Nettoyer les outputs anciens
+   # Nettoyer les outputs anciens, depuis docker-configurations/
    find shared/outputs/ -type f -mtime +7 -delete
    ```
 
 2. **Mise à jour des modèles :**
    ```bash
-   # Copier les nouveaux modèles dans le volume partagé
+   # Copier les nouveaux modèles dans le volume partagé, depuis docker-configurations/
    cp /path/to/new/model shared/models/
    ```
 
@@ -200,7 +204,7 @@ docker compose down --remove-orphans
 
 ### Gestion des tokens
 
-- Les tokens d'authentification sont archivés dans `archive/`
+- Les tokens d'authentification vivent dans `.secrets/`, à la racine du dépôt, hors Git
 - Utiliser des tokens temporaires pour le développement
 - Regénérer les tokens régulièrement en production
 

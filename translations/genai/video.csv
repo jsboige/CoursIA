@@ -17654,12 +17654,12 @@ scheduler = HybridVideoScheduler(config)
 for req in test_requests:
     result = scheduler.generate(req)
     print(f""Request: budget=${req['budget']}, deadline={req['deadline']}s -> Method: {result['method']}, Status: {result['status']}"")",,,,,,,,d25dae649585058a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-0,markdown,fr,c5ec36963f580a3f,"# Pipeline Video de Production
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-0,markdown,fr,4eb54e36ddb594e8,"# Pipeline Video de Production
 
 **Module :** 04-Applications  
 **Niveau :** Applications  
 **Technologies :** OpenAI API, diffusers, moviepy, pydub, Pillow  
-**Duree estimee :** 55 minutes  
+**Durée estimee :** 55 minutes  
 **VRAM :** ~18 GB (optionnel, CPU possible pour l'essentiel)  
 
 ## Objectifs d'Apprentissage
@@ -17670,9 +17670,9 @@ MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeli
 - [ ] Generer une narration vocale avec OpenAI TTS
 - [ ] Créer des sous-titres synchronises a partir du texte de narration
 - [ ] Assembler le pipeline complet : video + audio + sous-titres
-- [ ] Evaluer la qualite avec des metriques de production
+- [ ] Evaluer la qualité avec des metriques de production
 
-## Prerequis
+## Prérequis
 
 - Python 3.10+
 - Ensemble des notebooks Video 01-1 a 04-3
@@ -17681,10 +17681,10 @@ MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeli
 - Optionnel : `diffusers`, `torch` pour la generation d'images locale
 - Cle API OpenAI pour TTS et generation de contenu
 
-Ce notebook est le **point culminant** de la serie Video et fait reference
+Ce notebook est le **point culminant** de la série Video et fait référence
 aux techniques des series Video et Audio.
 
-**Navigation** : [<< 04-3 Sora API](Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | [Audio 01-1 >>](../../Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb)",,,,,,,,c5ec36963f580a3f,,,,,,,,,,,,,,,
+**Navigation** : [<< 04-3 Sora API](Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | [Audio 01-1 >>](../../Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb)",,,,,,,,4eb54e36ddb594e8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-1,code,fr,ed6efdc8e64248e5,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -17709,9 +17709,9 @@ enable_subtitles = True            # Generer les sous-titres
 enable_assembly = True             # Assembler le tout
 use_mock_api = True                # Utiliser des reponses simulees si API indisponible
 save_results = True                # Sauvegarder les resultats",,,,,,,,ed6efdc8e64248e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,elqzn5r84gc,markdown,fr,fce377b6046fe6c9,"On importe ensuite toutes les bibliotheques du pipeline de production : client OpenAI pour le LLM et le TTS, moviepy pour l'assemblage video, et PIL pour la manipulation des images.
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,elqzn5r84gc,markdown,fr,a26ba71a423cdd9c,"On importe ensuite toutes les bibliothèques du pipeline de production : client OpenAI pour le LLM et le TTS, moviepy pour l'assemblage video, et PIL pour la manipulation des images.
 
-Chaque import de cette cellule est une **étape du pipeline** qui se déclare : `openai` fournit à la fois le LLM qui écrit le script et le TTS qui le met en voix ; `PIL` sert au rendu d'images de repli et à la fabrication des frames d'animation ; `moviepy`/`imageio` assemblent et exportent la vidéo finale ; `pydub` manipule l'audio produit ; `diffusers` est l'option locale de génération d'images (SDXL sur GPU) quand on ne passe pas par DALL-E. La cellule de vérification des dépendances, deux cellules plus loin (après le chargement du `.env`), testera cette topologie en la pratiquant : sept dépendances, chacune nommée pour le rôle qu'elle tient. Noter aussi le `GPU: True` que la vérification affichera à côté de `diffusers` : la voie locale de génération d'images est **vivante** sur cette machine, pas théorique — le choix DALL-E (API, facturée à l'image) ou SDXL (local, facturé en VRAM et en temps) est un vrai arbitrage de production que le carnet laisse ouvert.",,,,,,,,fce377b6046fe6c9,,,,,,,,,,,,,,,
+Chaque import de cette cellule est une **étape du pipeline** qui se déclare : `openai` fournit à la fois le LLM qui écrit le script et le TTS qui le met en voix ; `PIL` sert au rendu d'images de repli et à la fabrication des frames d'animation ; `moviepy`/`imageio` assemblent et exportent la vidéo finale ; `pydub` manipule l'audio produit ; `diffusers` est l'option locale de génération d'images (SDXL sur GPU) quand on ne passe pas par DALL-E. La cellule de vérification des dépendances, deux cellules plus loin (après le chargement du `.env`), testera cette topologie en la pratiquant : sept dépendances, chacune nommée pour le rôle qu'elle tient. Noter aussi le `GPU: True` que la vérification affichera à côté de `diffusers` : la voie locale de génération d'images est **vivante** sur cette machine, pas théorique — le choix DALL-E (API, facturée à l'image) ou SDXL (local, facturé en VRAM et en temps) est un vrai arbitrage de production que le carnet laisse ouvert.",,,,,,,,a26ba71a423cdd9c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-2,code,fr,392ce8fdc9172366,"# Setup environnement et imports
 import os
 import sys
@@ -17795,13 +17795,13 @@ try:
 except ValueError:
     sortie_affichee = PIPELINE_DIR.name
 print(f""Sortie : {sortie_affichee}"")",,,,,,,,392ce8fdc9172366,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,a7cibtkc1m,markdown,fr,17ca5aec2af49be2,"Les variables d'environnement sont ensuite chargees : cles OpenAI pour le LLM et le TTS, chemins de sortie, et indicateurs d'activation des étapes du pipeline (generation, animation, narration).
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,a7cibtkc1m,markdown,fr,7cb54bae0e7dc223,"Les variables d'environnement sont ensuite chargees : clés OpenAI pour le LLM et le TTS, chemins de sortie, et indicateurs d'activation des étapes du pipeline (generation, animation, narration).
 
 Un seul `.env` pour toute la série, cherché en remontant jusqu'à la racine `GenAI/` (convention du dépôt : la clé n'est jamais dans le carnet). Ce qu'il pilote ici : la clé OpenAI (script LLM + TTS), les chemins de sortie, et les drapeaux d'activation de chaque étape. La sortie suivante porte la ligne `Mode mock : True` — et c'est le régime dans lequel ce carnet est committé : le pipeline se déroule de bout en bout sans appel facturé, avec des médias produits localement. La clé change la **qualité** des médias, jamais la **structure** du pipeline : les mêmes cinq étapes, le même contrat de scènes, les mêmes sorties.
 
 La ligne `Dependances disponibles : 7/7` vérifie que cette voie locale est complète — et c'est cette vérification, pas une promesse de prose, qui autorise le carnet à produire des médias réels sans réseau : Pillow pour les images, imageio et imageio-ffmpeg pour l'encodage puis le mux audio, pyttsx3 pour la voix hors ligne, plus moviepy, pydub et diffusers pour les usages voisins de la série.
 
-C'est un choix de production assumé, pas un pis-aller : DALL-E facture chaque image, SDXL consomme de la VRAM et du temps, et une vidéo de démonstration pédagogique n'a pas besoin de photoréalisme pour montrer comment un pipeline s'articule. Les deux branches (locale et API) restent écrites dans le code, sélectionnées par `use_mock_api` et par la disponibilité réelle de la clé.",,,,,,,,17ca5aec2af49be2,,,,,,,,,,,,,,,
+C'est un choix de production assumé, pas un pis-aller : DALL-E facture chaque image, SDXL consomme de la VRAM et du temps, et une vidéo de démonstration pédagogique n'a pas besoin de photoréalisme pour montrer comment un pipeline s'articule. Les deux branches (locale et API) restent écrites dans le code, sélectionnées par `use_mock_api` et par la disponibilité réelle de la clé.",,,,,,,,7cb54bae0e7dc223,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-3,code,fr,839bd7fd99aa4e17,"# Chargement .env et verification des dependances
 from dotenv import load_dotenv
 import os
@@ -17906,10 +17906,10 @@ print(f""Mode mock : {use_mock_api or not api_available}"")
 available_count = sum(dependencies.values())
 total_count = len(dependencies)
 print(f""Dependances disponibles : {available_count}/{total_count}"")",,,,,,,,839bd7fd99aa4e17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-4,markdown,fr,6b65d205b675b798,"## 1. Generation du script video avec LLM
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-4,markdown,fr,de877f643410dfcf,"## 1. Generation du script video avec LLM
 
 Le pipeline commence par la generation d'un script structure.
-Un LLM (GPT-4 ou equivalent) produit une liste de scenes avec :
+Un LLM (GPT-4 ou équivalent) produit une liste de scenes avec :
 - Description visuelle (pour la generation d'images)
 - Texte de narration (pour le TTS)
 - Instructions de camera (pour l'animation)
@@ -17918,7 +17918,7 @@ Le script est le **contrat** du pipeline : la liste de scènes produite ici est 
 
 En mode démonstration, le plan narratif est écrit dans la cellule — cinq scènes, un arc qui va de l'accroche à la perspective, un mouvement de caméra par scène. Il est déterministe : la vidéo committée est reproductible, et un lecteur peut comparer deux exécutions sans qu'une graine aléatoire s'en mêle. En production, `use_mock_api = False` et la clé disponible suffisent à basculer sur l'appel OpenAI, qui rend le même JSON.
 
-Pourquoi un LLM pour cette étape plutôt qu'un gabarit : un script tient par sa **causalité narrative** — accroche, développement, chute — et cette structure doit être réinventée pour chaque sujet ; un gabarit remplirait les mêmes cases avec le même squelette pour n'importe quel topic. Le plan de démonstration est justement le gabarit, et le carnet le montre pour ce qu'il est : suffisant pour entraîner le reste du pipeline, sans prétendre à la dramaturgie.",,,,,,,,6b65d205b675b798,,,,,,,,,,,,,,,
+Pourquoi un LLM pour cette étape plutôt qu'un gabarit : un script tient par sa **causalité narrative** — accroche, développement, chute — et cette structure doit être réinventée pour chaque sujet ; un gabarit remplirait les mêmes cases avec le même squelette pour n'importe quel topic. Le plan de démonstration est justement le gabarit, et le carnet le montre pour ce qu'il est : suffisant pour entraîner le reste du pipeline, sans prétendre à la dramaturgie.",,,,,,,,de877f643410dfcf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-5,code,fr,172b3540c4599863,"# Etape 1 : Generation du script
 print(""\n--- ETAPE 1 : GENERATION DU SCRIPT ---"")
 print(""="" * 45)
@@ -18016,7 +18016,7 @@ for i, scene in enumerate(script_scenes):
     print(f""    Visuel : {scene['visual_description'][:60]}..."")
     print(f""    Narration : {scene['narration'][:60]}..."")
     print(f""    Camera : {scene['camera_motion']}"")",,,,,,,,172b3540c4599863,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-6,markdown,fr,a19c848b61f887f5,"### Interpretation : Generation du script
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-6,markdown,fr,1590b5e33574b835,"### Interprétation : Generation du script
 
 | Élément du script | Rôle dans le pipeline |
 |-------------------|----------------------|
@@ -18025,16 +18025,16 @@ MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeli
 | `narration` | Texte pour le TTS (voix off) et les sous-titres |
 | `camera_motion` | Instruction d'animation (zoom, pan, etc.) |
 
-**Points cles** :
+**Points clés** :
 1. Le script structure sert de plan directeur pour toutes les étapes suivantes
-2. La qualite du prompt LLM influence directement la coherence de la video finale
-3. Un bon script equilibre la duree des narrations avec le temps d'affichage des visuels
+2. La qualité du prompt LLM influence directement la cohérence de la video finale
+3. Un bon script équilibre la durée des narrations avec le temps d'affichage des visuels
 
 ## 2. Generation des images de chaque scene
 
 A partir des descriptions visuelles du script, nous generons une image
 representant chaque scene. En production, on utiliserait DALL-E 3 ou
-un modèle local comme SDXL. Ici, nous generons des images stylisees avec Pillow.",,,,,,,,a19c848b61f887f5,,,,,,,,,,,,,,,
+un modèle local comme SDXL. Ici, nous generons des images stylisees avec Pillow.",,,,,,,,1590b5e33574b835,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-7,code,fr,4e134e3552182be5,"# Etape 2 : Generation des images
 print(""\n--- ETAPE 2 : GENERATION DES IMAGES ---"")
 print(""="" * 45)
@@ -18249,15 +18249,15 @@ else:
         static = [np.array(image)] * (scene_duration * video_fps) if image is not None else []
         animated_scenes.append(static)
     print(""Animation desactivee - frames statiques"")",,,,,,,,8319ed4c61440fcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-10,markdown,fr,7a92e698311f6225,"## 4. Generation de la narration TTS
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-10,markdown,fr,da1294e73de9bc7b,"## 4. Generation de la narration TTS
 
-La narration vocale est generee a partir du texte de chaque scene. Le carnet produit une **voix réelle hors ligne** : `pyttsx3` s'appuie sur SAPI5 sous Windows (voix francaise installee sur le systeme), et rend un WAV mono en 22050 Hz. Aucun appel réseau, aucun crédit consommé — et la sortie contient de la parole, pas un signal de synthèse.
+La narration vocale est generee a partir du texte de chaque scene. Le carnet produit une **voix réelle hors ligne** : `pyttsx3` s'appuie sur SAPI5 sous Windows (voix française installee sur le système), et rend un WAV mono en 22050 Hz. Aucun appel réseau, aucun crédit consommé — et la sortie contient de la parole, pas un signal de synthèse.
 
 La contrainte de synchronisation est le vrai sujet de cette étape. La fenêtre de scène est fixée par `scene_duration` : c'est elle qui décide du nombre de frames animées et des bornes du fichier SRT. La narration doit donc tenir **dans** cette fenêtre, et la fonction procède en trois temps : une première synthèse mesure la durée réelle ; si elle dépasse la cible, une seconde synthèse accélère le débit dans le rapport mesuré ; si la voix reste plus courte, un silence complète jusqu'au bord. Le résultat est un signal exactement de la longueur de la scène, donc un sous-titre qui tombe juste.
 
 L'ordre de grandeur est l'inverse en production : quand la voix est enregistrée par un comédien, c'est la durée mesurée de l'audio qui fixe celle du plan, jamais le contraire. Le carnet choisit ici la fenêtre fixe parce qu'elle rend le pipeline déterministe et l'assemblage vérifiable ; l'alternative (mesurer puis allonger le plan) est un simple changement de l'ordre des étapes, pas un autre pipeline.
 
-Le fichier `narration_combined.wav` est la concaténation des cinq scènes, dans l'ordre : c'est lui que l'export final greffera sur le flux vidéo.",,,,,,,,7a92e698311f6225,,,,,,,,,,,,,,,
+Le fichier `narration_combined.wav` est la concaténation des cinq scènes, dans l'ordre : c'est lui que l'export final greffera sur le flux vidéo.",,,,,,,,da1294e73de9bc7b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-11,code,fr,460527559efb4127,"# Etape 4 : Generation de la narration TTS
 if enable_tts:
     print(""\n--- ETAPE 4 : GENERATION NARRATION TTS ---"")
@@ -18564,13 +18564,13 @@ print(f""Frames finales : {len(final_frames)}"")
 print(f""Duree video : {len(final_frames) / video_fps:.1f}s"")
 print(f""Fondus : {transition_frames_count} frames entre scenes ""
       f""({transition_seconds:.2f}s chacun)"")",,,,,,,,2062706637aef29b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,4ad1g6y57qo,markdown,fr,91b153a8d616b4d0,"Une fois l'assemblage avec sous-titres termine, on exporte le fichier video final en MP4 avec les paramètres de codec et de qualite adaptes a la distribution.
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,4ad1g6y57qo,markdown,fr,babbfa4da29a40fd,"Une fois l'assemblage avec sous-titres termine, on exporte le fichier video final en MP4 avec les paramètres de codec et de qualité adaptes a la distribution.
 
 L'export se fait en deux temps, et c'est le point que cette étape a à enseigner. `imageio` encode d'abord le flux vidéo en H.264 (`libx264`, CRF 20, preset `medium` : le standard de distribution, lu partout, bon compromis qualité/poids). Puis, **si une narration existe**, `ffmpeg` — fourni par `imageio-ffmpeg`, aucun binaire à installer séparément — greffe la piste audio AAC en **copiant le flux vidéo** (`-c:v copy`) : l'audio ne coûte qu'une passe AAC, jamais un second encodage x264.
 
 La question de la durée se pose alors, et la réponse n'est pas symétrique. La vidéo compte les fondus entre scènes ; la narration, elle, ne couvre que les scènes. Prendre la plus courte (`-shortest`) amputerait donc la fin du film pour s'aligner sur la voix — un défaut discret, mais qui coupe la dernière scène. L'export retient l'inverse : la **vidéo** donne la durée de référence, et `-af apad -t <durée vidéo>` complète la piste par du silence sur les fondus. L'audio ne bouge pas d'un échantillon, l'image non plus, et les deux flux finissent ensemble.
 
-Le résultat est un seul fichier qui porte l'image, le son et les sous-titres incrustés : c'est ce qui distingue un livrable d'un dossier de fichiers intermédiaires. Les scènes PNG, les WAV et le SRT restent dans `outputs/video/pipeline/` — ils sont la trace du pipeline, pas le produit. En cas d'échec du mux, l'exception est levée avec la sortie d'erreur de ffmpeg plutôt que d'écrire un fichier muet en silence.",,,,,,,,91b153a8d616b4d0,,,,,,,,,,,,,,,
+Le résultat est un seul fichier qui porte l'image, le son et les sous-titres incrustés : c'est ce qui distingue un livrable d'un dossier de fichiers intermédiaires. Les scènes PNG, les WAV et le SRT restent dans `outputs/video/pipeline/` — ils sont la trace du pipeline, pas le produit. En cas d'échec du mux, l'exception est levée avec la sortie d'erreur de ffmpeg plutôt que d'écrire un fichier muet en silence.",,,,,,,,babbfa4da29a40fd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-14,code,fr,76dd664f0143800b,"# Export de la video finale
 print(""\n--- EXPORT VIDEO FINALE ---"")
 print(""="" * 40)
@@ -18695,11 +18695,11 @@ print(f""{'Metrique':<25} {'Valeur':<30}"")
 print(""-"" * 55)
 for key, value in metrics.items():
     print(f""  {key:<23} {str(value):<30}"")",,,,,,,,76dd664f0143800b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-15,markdown,fr,7845af1165ae4bca,"### Interpretation : Pipeline complet
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-15,markdown,fr,775af2f8cdbe44dc,"### Interprétation : Pipeline complet
 
 | Étape | Entree | Sortie | Outil |
 |-------|--------|--------|-------|
-| 1. Script | Sujet (texte) | Scenes structurees | LLM (GPT-4) / plan deterministe |
+| 1. Script | Sujet (texte) | Scenes structurees | LLM (GPT-4) / plan déterministe |
 | 2. Images | Descriptions visuelles | PNG par scene | DALL-E / Pillow |
 | 3. Animation | Images + instructions camera | Sequences de frames | Pillow (Ken Burns) |
 | 4. Narration | Texte de narration | Audio WAV | OpenAI TTS / pyttsx3 |
@@ -18708,24 +18708,24 @@ MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeli
 
 Chaque ligne porte **deux** outils : celui du régime de démonstration (local, gratuit, déterministe) et celui de la production (facturé, meilleur rendu). Le carnet exécute le premier et laisse le second écrit dans le code — un lecteur qui dispose d'une clé n'a qu'un drapeau à basculer.
 
-**Points cles** :
-1. Chaque étape est independante et peut etre amelioree separement
+**Points clés** :
+1. Chaque étape est independante et peut être amelioree separement
 2. Le script est le contrat : quatre champs consommés par cinq étapes
 3. La fenêtre de scène (`scene_duration`) synchronise animation, narration et sous-titres — trois sorties qui doivent tomber juste ensemble
 4. Le fichier final n'est un livrable que lorsque le son y est **muxé**, pas seulement écrit à côté
 
 Les trois exercices qui suivent ne refont pas ces étapes : ils les **étendent** — pipeline paramétrable multi-cas d'usage, plateforme d'A/B testing, validation automatique de la qualité. Le code du carnet est leur brique de base.
 
-## Recapitulatif de la serie Video
+## Recapitulatif de la série Video
 
-Ce notebook conclut la serie Video. Voici un resume des competences acquises :
+Ce notebook conclut la série Video. Voici un resume des competences acquises :
 
 | Tier | Notebooks | Competences |
 |------|-----------|-------------|
 | 01-Foundation | 01-1 a 01-5 | Opérations de base, extraction, analyse, amelioration, generation |
 | 02-Advanced | 02-1 a 02-7 | Modèles avancés, contrôle fin, évaluation qualité ; LTX-2 audiovisuel (02-5), architecture et licences MiniMax H3 (02-6), CogVideoX local (02-7) |
 | 03-Orchestration | 03-1 a 03-3 | Multi-modèles, workflows, ComfyUI |
-| 04-Applications | 04-1 a 04-5b | Vidéos éducatives, workflows créatifs, API cloud (Sora, MiniMax H3 et MiniMax video-01), pipeline de production |",,,,,,,,7845af1165ae4bca,,,,,,,,,,,,,,,
+| 04-Applications | 04-1 a 04-5b | Vidéos éducatives, workflows créatifs, API cloud (Sora, MiniMax H3 et MiniMax video-01), pipeline de production |",,,,,,,,775af2f8cdbe44dc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-16,code,fr,1fdf1ff624ea188a,"# Mode interactif - Choix du sujet
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""\n--- MODE INTERACTIF ---"")
@@ -18759,7 +18759,7 @@ Ce que ces statistiques vérifient, et pourquoi elles sont la preuve de fin d'ex
 Trois compteurs se lisent ensemble : `Scenes`, `Frames finales` et la durée. `Scenes = 5` dit que le script a produit son contrat ; `Frames finales` doit valoir cinq scènes de `scene_duration x video_fps` frames plus les fondus de transition — soit, à 5 s et 15 fps, 375 frames de scènes et 4 x 7 frames de fondu. Un écart se lit comme une étape qui a perdu des données, pas comme un arrondi.
 
 La table ne chronomètre pas les étapes et ne mesure pas la VRAM : elle dit quels organes ont tourné (`activee` par étape, `utilisee` par dépendance) et combien ils ont produit. Le `GPU: True` de la vérification des dépendances atteste que la voie locale `diffusers` est **disponible**, pas que le pipeline l'utilise — la génération d'images passe ici par Pillow. Les optimisations (cache des images, TTS en parallèle, export en résolution réduite) supposent d'ajouter un chronomètre par étape, que cette table ne porte pas.",,,,,,,,de5bb5c323e944db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-17,code,fr,7f4ce548156b2a19,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,cell-17,code,fr,e2fa886f0495d450,"# Statistiques de session
 print(""\n--- STATISTIQUES DE SESSION ---"")
 print(""="" * 40)
 
@@ -18801,25 +18801,26 @@ for dep, available in dependencies.items():
 print(f""\n--- FIN DE LA SERIE VIDEO ---"")
 print(f""Ce notebook conclut la serie Video (04-Applications)."")
 print(f""Pour combiner audio et video, consultez la serie Audio :"")
-print(f""  -> Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"")
+print(f""  -> Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"")
 
-print(f""\nNotebook 04-4 Production Video Pipeline termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,7f4ce548156b2a19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,ewr7y1erz9h,markdown,fr,485dd9034cd12ee6,"***
+print(f""\nNotebook 04-4 Production Video Pipeline termine - {datetime.now().strftime('%H:%M:%S')}"")
+",,,,,,,,e2fa886f0495d450,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,ewr7y1erz9h,markdown,fr,0824c4ee75cfe799,"***
 
 ## Exercice : Pipeline Production End-to-End
 
-**Duree estimee :** 90-120 minutes
+**Durée estimee :** 90-120 minutes
 
 ### Objectif
 
-Créer un pipeline de production video complet de bout en bout pour un cas d'usage reel (ex: demo produit, contenu social, formation), en integrant generation de script, visuels, audio et assemblage.
+Créer un pipeline de production video complet de bout en bout pour un cas d'usage réel (ex: demo produit, contenu social, formation), en integrant generation de script, visuels, audio et assemblage.
 
 ### Instructions
 
 1. **Définir le cas d'usage**
    - Type de contenu et public cible
-   - Contraintes (duree, budget, plateforme)
-   - KPIs de succes (engagement, conversion)
+   - Contraintes (durée, budget, plateforme)
+   - KPIs de succès (engagement, conversion)
 
 2. **Concevoir le pipeline**
    - Architecture : étapes, outils, interdependencies
@@ -18829,7 +18830,7 @@ Créer un pipeline de production video complet de bout en bout pour un cas d'usa
 3. **Implementer et tester**
    - Pipeline fonctionnel de bout en bout
    - Tests sur 3 contenus différents
-   - Mesure des performances (temps, cout, qualite)
+   - Mesure des performances (temps, coût, qualité)
 
 4. **Optimiser et documenter**
    - Identification des goulots d'etranglement
@@ -18840,27 +18841,27 @@ Créer un pipeline de production video complet de bout en bout pour un cas d'usa
 
 - Cas d'usage : demo produit (60s), content social (15s), formation (5min)
 - Étapes : script -> visuels -> audio -> assemblage -> export
-- Optimisations : cache LLM, parallelisation generations, compression intermediaires
+- Optimisations : cache LLM, parallelisation générations, compression intermediaires
 
-### Code de depart
+### Code de départ
 
 Voir la cellule de code suivante pour le squelette de la classe `ProductionPipeline`.
 
-### Critères de succes
+### Critères de succès
 
 - [ ] Cas d'usage défini avec KPIs
 - [ ] Pipeline complet implemente (6+ étapes)
 - [ ] Tests fonctionnels sur 3 cas
-- [ ] Performances mesurees (temps, cout, qualite)
+- [ ] Performances mesurees (temps, coût, qualité)
 - [ ] Optimisations identifiees et appliquees
 - [ ] Documentation reutilisable
-- [ ] Video exportee de qualite
+- [ ] Video exportee de qualité
 
 ***
 
 ## Exercice Avance : Système de A/B Testing Video
 
-**Duree estimee :** 180-240 minutes
+**Durée estimee :** 180-240 minutes
 
 ### Objectif
 
@@ -18869,7 +18870,7 @@ Developper une plateforme de A/B testing pour videos qui permet de generer autom
 ### Instructions
 
 1. **Etudier les principes du A/B testing**
-   - Variations controlables (visuels, audio, duree, style)
+   - Variations controlables (visuels, audio, durée, style)
    - Metriques d'engagement (retention, click-through, completion)
    - Signification statistique et taille d'echantillon
 
@@ -18884,32 +18885,32 @@ Developper une plateforme de A/B testing pour videos qui permet de generer autom
    - Analyse statistique des résultats
 
 4. **Prouver la valeur**
-   - Cas d'usage reel (ex: video marketing)
+   - Cas d'usage réel (ex: video marketing)
    - Experimentation avec 5+ variations
    - Analyse des résultats et recommandations
 
 > **Indices :**
 
-- Variations : visuels (palette, composition), audio (voix, ton), duree (15s, 30s, 60s), style (animations, transitions)
+- Variations : visuels (palette, composition), audio (voix, ton), durée (15s, 30s, 60s), style (animations, transitions)
 - Metriques : completion rate, engagement rate, click-through rate
 - Signification statistique : test du chi-carre, t-test, ANOVA
 
-### Code de depart
+### Code de départ
 
 Voir la cellule de code suivante pour le squelette de la classe `VideoABTestPlatform`.
 
-### Critères de succes
+### Critères de succès
 
 - [ ] Étude des principes du A/B testing
 - [ ] Plateforme concue et documentee
 - [ ] Generation de variations fonctionnelle
 - [ ] Tracking des metriques (ou simulation)
 - [ ] Analyse statistique implementee
-- [ ] Cas d'usage reel teste
+- [ ] Cas d'usage réel teste
 - [ ] Résultats avec recommandations
 - [ ] ROI demontre
 
-***",,,,,,,,485dd9034cd12ee6,,,,,,,,,,,,,,,
+***",,,,,,,,0824c4ee75cfe799,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,d4plx71wg2s,code,fr,430fdf2e570b80ac,"# TODO: Exercice - Pipeline Production End-to-End
 class ProductionPipeline:
     """"""
@@ -18980,9 +18981,9 @@ for case in test_cases:
     # print(f""  Video: {result['video_path']}"")
     # print(f""  Cout: ${result['cost']:.2f}, Temps: {result['time']:.0f}s"")
 ",,,,,,,,430fdf2e570b80ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,pjaff2luigp,markdown,fr,59e7358a8c194c5c,"Le système de A/B testing permet de comparer deux approches de generation video sur les mêmes prompts et de mesurer objectivement la qualite percue par des metriques automatiques.
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,pjaff2luigp,markdown,fr,93a76f1aee980095,"Le système de A/B testing permet de comparer deux approches de generation video sur les mêmes prompts et de mesurer objectivement la qualité percue par des metriques automatiques.
 
-Ce que le A/B testing teste : deux approches de génération sur les **mêmes prompts** — une seule variable d'écart entre les deux branches, tout le reste tenu égal. Les métriques automatiques d'engagement jouent le rôle du jury : l'ossature de l'expérience contrôlée (une variable, des mesures, une décision) appliquée à la génération vidéo, là où l'œil nu comparerait deux vidéos différentes pour dix raisons à la fois.",,,,,,,,59e7358a8c194c5c,,,,,,,,,,,,,,,
+Ce que le A/B testing teste : deux approches de génération sur les **mêmes prompts** — une seule variable d'écart entre les deux branches, tout le reste tenu égal. Les métriques automatiques d'engagement jouent le rôle du jury : l'ossature de l'expérience contrôlée (une variable, des mesures, une décision) appliquée à la génération vidéo, là où l'œil nu comparerait deux vidéos différentes pour dix raisons à la fois.",,,,,,,,93a76f1aee980095,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,0jxokv9u7zii,code,fr,96fc6fc3b4606fd0,"# TODO: Exercice Avance - Systeme de A/B Testing Video
 class VideoABTestPlatform:
     """"""
@@ -19059,47 +19060,47 @@ class VideoABTestPlatform:
 # - Cout vs benefice
 # - Recommandations pour futurs tests
 ",,,,,,,,96fc6fc3b4606fd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,926db261,markdown,fr,c6189c38dc241725,"***
+MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,926db261,markdown,fr,84d60e539b9c40fc,"***
 
 ## Exercice : Automatisation des Metriques Qualite Pipeline
 
-**Duree estimee :** 40-50 minutes
+**Durée estimee :** 40-50 minutes
 
 ### Objectif
-Implementer un système de validation automatique de la qualite a chaque étape du pipeline de production, generant un rapport de qualite global avec des scores et des alertes.
+Implementer un système de validation automatique de la qualité a chaque étape du pipeline de production, generant un rapport de qualité global avec des scores et des alertes.
 
 ### Contexte
 
-En production, la qualite de chaque étape doit etre verifiee automatiquement avant de passer a la suivante. Par exemple :
-- **Script** : verifier la coherence narrative, la duree estimee vs cible, le nombre de scenes
-- **Images** : verifier la resolution, le contraste, l'absence d'artefacts
-- **Assemblage** : verifier la synchronisation audio/video, la duree totale, la taille du fichier
+En production, la qualité de chaque étape doit être verifiee automatiquement avant de passer a la suivante. Par exemple :
+- **Script** : vérifier la cohérence narrative, la durée estimee vs cible, le nombre de scenes
+- **Images** : vérifier la résolution, le contraste, l'absence d'artefacts
+- **Assemblage** : vérifier la synchronisation audio/video, la durée totale, la taille du fichier
 
-Un rapport de qualite automatique permet de detecter les problemes sans relecture manuelle.
+Un rapport de qualité automatique permet de détecter les problèmes sans relecture manuelle.
 
 ### Instructions
 
 1. **Implementer les fonctions de validation par étape**
-   - `validate_script(script_scenes, target_duration)` : coherence, duree, structure
-   - `validate_images(images, min_resolution)` : resolution, contraste, luminosite
-   - `validate_assembly(frames, audio, fps)` : sync, duree, artefacts
+   - `validate_script(script_scenes, target_duration)` : cohérence, durée, structure
+   - `validate_images(images, min_resolution)` : résolution, contraste, luminosite
+   - `validate_assembly(frames, audio, fps)` : sync, durée, artefacts
 
-2. **Implementer le rapport de qualite**
+2. **Implementer le rapport de qualité**
    - `generate_quality_report(validations)` : compiler les résultats en rapport structure
    - Score global (0-100) pondere par étape
-   - Alertes pour les problemes critiques (resolution insuffisante, duree non conforme)
+   - Alertes pour les problèmes critiques (résolution insuffisante, durée non conforme)
 
 3. **Tester sur le pipeline existant**
    - Valider les sorties du pipeline de production déjà execute
-   - Injecter des problemes (image basse resolution, scene trop courte) et verifier la detection
-   - Generer et afficher le rapport de qualite
+   - Injecter des problèmes (image basse résolution, scene trop courte) et vérifier la detection
+   - Generer et afficher le rapport de qualité
 
 > **Indices :**
 
-- Pour le contraste : calculer l'ecart-type des pixels de l'image ( faible = image plate)
+- Pour le contraste : calculer l'écart-type des pixels de l'image ( faible = image plate)
 - Pour la luminosite : calculer la moyenne des pixels (trop sombre/clair = problème)
-- Pour la sync audio/video : comparer la duree de l'audio avec le nombre de frames / fps
-- Le score peut etre pondere : script (20%), images (30%), animation (20%), assemblage (30%)",,,,,,,,c6189c38dc241725,,,,,,,,,,,,,,,
+- Pour la sync audio/video : comparer la durée de l'audio avec le nombre de frames / fps
+- Le score peut être pondere : script (20%), images (30%), animation (20%), assemblage (30%)",,,,,,,,84d60e539b9c40fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb,71f885f2,code,fr,7f0c1bd6159a16c6,"# TODO: Implementer les fonctions de validation qualite
 
 def validate_script(script_scenes: List[Dict], target_duration: float) -> Dict:

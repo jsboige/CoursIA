@@ -3153,12 +3153,12 @@ _etat.ingredients = [""noix de pecan"", ""surizu"", ""courgette""]
 _etat_corrige, _restent = reparer_etat(_etat)
 print(""Erreurs restantes :"", _restent)
 print(""Exercice a completer : reparer_etat"")",,,,,,,,89d6a3eba393c2bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,45b14f7a,markdown,fr,12071d4c3e4cd7c8,"### Démonstration : enregistrer une préférence culinaire dans l'état
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,45b14f7a,markdown,fr,12071d4c3e4cd7c8,"### Démonstration : enregistrer une préférence culinaire dans l'état
 
 L'exemple ci-dessus définit `ExtendedRecipeState` sans jamais l'appeler. On crée une instance et on y enregistre les trois nouveaux champs — un niveau de difficulté, un temps de préparation maximum et un **type de cuisine**. Chaque setter retourne son message de confirmation : on voit la valeur retenue après normalisation (`.strip()`), puis le refus d'un niveau hors de la liste, qui laisse l'état inchangé.","### Demonstration: recording a culinary preference in the state
 
 The example above defines `ExtendedRecipeState` without ever calling it. We create an instance and record the three new fields in it - a difficulty level, a maximum preparation time and a **cuisine type**. Each setter returns its confirmation message: we see the value retained after normalization (`.strip()`), then the refusal of a level outside the list, which leaves the state unchanged.",,,,,,,12071d4c3e4cd7c8,023b03ab5da3f1b5,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,e0547470,code,fr,7064f6ae2ab3da20,"# Démonstration : ExtendedRecipeState sur un cas réel
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,e0547470,code,fr,7064f6ae2ab3da20,"# Démonstration : ExtendedRecipeState sur un cas réel
 _demo_ext = ExtendedRecipeState()
 print(_demo_ext.set_difficulty(""Debutant""))
 print(_demo_ext.set_max_prep_time(45))
@@ -3168,12 +3168,12 @@ print(_demo_ext.set_difficulty(""maitre""))
 print(""état final : cuisine ="", _demo_ext.cuisine_type,
       ""| difficulty ="", _demo_ext.difficulty,
       ""| max_prep_time ="", _demo_ext.max_prep_time)",,,,,,,,7064f6ae2ab3da20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,9f3f76fd,markdown,fr,afd5a418d81faacf,"### Démonstration : estimer les calories d'une liste d'ingrédients réelle
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,9f3f76fd,markdown,fr,afd5a418d81faacf,"### Démonstration : estimer les calories d'une liste d'ingrédients réelle
 
 Le `NutritionPlugin` ci-dessus est défini sans jamais être appelé. On l'utilise ici sur une vraie liste : chaque ligne porte une masse en grammes, le plugin en extrait la quantité par expression régulière, reconnaît l'ingrédient dans son référentiel `CALORIES_REF` (insensible à la casse et aux accents), somme les calories, puis divise par le nombre de convives de l'état.","### Demonstration: estimating the calories of a real ingredient list
 
 The `NutritionPlugin` above is defined without ever being called. We use it here on a real list: each line carries a mass in grams, the plugin extracts the quantity with a regular expression, recognizes the ingredient in its `CALORIES_REF` table (case- and accent-insensitive), sums the calories, then divides by the number of guests in the state.",,,,,,,afd5a418d81faacf,12164873577a313c,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,6165370a,code,fr,11d5d5d967c2118f,"# Démonstration : NutritionPlugin sur une liste réelle
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,6165370a,code,fr,11d5d5d967c2118f,"# Démonstration : NutritionPlugin sur une liste réelle
 _demo_state = RecipeState()
 _demo_state.guests = 4
 _demo_ingredients = (
@@ -3184,12 +3184,12 @@ _demo_ingredients = (
 )
 _demo_nutrition = NutritionPlugin(_demo_state)
 print(_demo_nutrition.estimate_nutrition(_demo_ingredients))",,,,,,,,11d5d5d967c2118f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,0f4b6cea,markdown,fr,c1db528e2a135c34,"### Démonstration : valider les contraintes d'un état réel
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,0f4b6cea,markdown,fr,c1db528e2a135c34,"### Démonstration : valider les contraintes d'un état réel
 
 `valider_contraintes` est défini sans jamais être appelé. On l'appelle sur deux états : un **incohérent** (un ingrédient exclu qui réapparaît dans la recette) et un **cohérent**. La fonction accumule toutes les incohérences au lieu de s'arrêter à la première, et ne retourne `True` que quand la liste d'erreurs est vide.","### Demonstration: validating the constraints of a real state
 
 `valider_contraintes` is defined without ever being called. We call it on two states: an **incoherent** one (an excluded ingredient that reappears in the recipe) and a **coherent** one. The function accumulates every incoherence instead of stopping at the first, and returns `True` only when the error list is empty.",,,,,,,c1db528e2a135c34,e9485f0c31c46606,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb,d59dd06a,code,fr,35438314ceee1e7f,"# Démonstration : valider_contraintes sur un état incohérent puis cohérent
+MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb,d59dd06a,code,fr,35438314ceee1e7f,"# Démonstration : valider_contraintes sur un état incohérent puis cohérent
 _demo_bad = RecipeState()
 _demo_bad.guests = 6
 _demo_bad.cooking_time = 30
