@@ -71,6 +71,8 @@ LINUX_RUNNER_LABELS = _runs_on.LINUX_RUNNER_LABELS
 HEAVY_RUNNER_LABELS = _runs_on.HEAVY_RUNNER_LABELS
 MAIN_RUNNER_LABELS = _runs_on.MAIN_RUNNER_LABELS
 MAIN_PUSH_GUARD = _runs_on.MAIN_PUSH_GUARD
+LOT_MAIN_GUARD = _runs_on.LOT_MAIN_GUARD
+MAIN_RESERVED_GUARDS = _runs_on.MAIN_RESERVED_GUARDS
 MAIN_PUSH_FALLBACK_LABELS = _runs_on.MAIN_PUSH_FALLBACK_LABELS
 CI_HEAVY_PERSISTENT_VAR = _runs_on.CI_HEAVY_PERSISTENT_VAR
 CI_OVERFLOW_LOCAL_VAR = _runs_on.CI_OVERFLOW_LOCAL_VAR
@@ -1416,8 +1418,11 @@ def _main_audit_defect(runs_on: Any) -> str:
     """
     base = (
         "the reserved `main` label set {self-hosted, coursia-main, coursia-linux} "
-        "is admitted only in the audited hybrid form: the guard "
-        "`github.event_name == 'push'` and the enumerated fallback to the PR "
+        "is admitted only in the audited form: the guard "
+        "`github.event_name == 'push'`, or the lot guard "
+        "`github.event_name == 'workflow_dispatch' && "
+        "startsWith(github.ref, 'refs/heads/lot/')` as a leg of the routing "
+        "chain, and the enumerated fallback to the PR "
         "pool {self-hosted, coursia-ephemeral, coursia-linux} (a routing chain "
         "that also carries the overflow leg may fall back to a hosted label)"
     )
@@ -1427,7 +1432,7 @@ def _main_audit_defect(runs_on: Any) -> str:
             "any trigger reach the reserved slot"
         )
     text = " ".join(str(runs_on).split())
-    if MAIN_PUSH_GUARD not in text:
+    if MAIN_PUSH_GUARD not in text and LOT_MAIN_GUARD not in text:
         return base + "; the push guard is missing"
     return (
         base + "; the enumerated fallback to the PR pool is missing, or names "
@@ -2064,13 +2069,13 @@ def scan_workflows(
             )
             main_audited = (
                 hybrid is not None
-                and hybrid["guard"] == MAIN_PUSH_GUARD
+                and hybrid["guard"] in MAIN_RESERVED_GUARDS
                 and hybrid["labels"] == MAIN_RUNNER_LABELS
                 and hybrid.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
             ) or (
                 chain is not None
                 and any(
-                    leg["guard"] == MAIN_PUSH_GUARD
+                    leg["guard"] in MAIN_RESERVED_GUARDS
                     and leg["labels"] == MAIN_RUNNER_LABELS
                     for leg in chain["legs"]
                 )

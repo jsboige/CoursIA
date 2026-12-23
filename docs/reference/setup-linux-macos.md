@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -72,8 +72,10 @@ eval "$($HOME/miniforge3/bin/conda shell.bash hook)"
 # Création d'un env dédié (équivalent de coursia-ml-training sur ai-01)
 conda create -n coursia python=3.11 -y
 conda activate coursia
-pip install numpy scipy pandas scikit-learn matplotlib papermill
+pip install jupyter ipykernel papermill numpy scipy pandas scikit-learn matplotlib
 ```
+
+Dans cet environnement, le noyau s'appelle `python3`. Si un carnet en demande un autre (`NoSuchKernel`), voir [kernels-runtime.md](kernels-runtime.md#le-carnet-demande-un-noyau-que-vous-navez-pas-nosuchkernel).
 
 Sur Mac, préférer **Miniforge** à Miniconda : les wheels conda-forge sont natives Apple Silicon (`arm64`), évitant les traductions Rosetta.
 
