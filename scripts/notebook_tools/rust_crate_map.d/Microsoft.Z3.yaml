@@ -1,0 +1,10 @@
+bibliotheque: Microsoft.Z3
+cote: csharp
+cibles:
+  - type: crate
+    description: Solveur SMT. `gh-release` télécharge la bibliothèque z3 déjà compilée.
+    crate: z3
+    version: 0.24.0
+    amorce: :dep z3 = { version = "0.24.0", features = ["gh-release"] }
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
