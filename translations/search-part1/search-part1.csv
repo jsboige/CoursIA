@@ -4714,7 +4714,7 @@ Au lieu d'Automata.Net, nous utilisons :
    - Classe `SymbolicAutomaton` ce notebook
    - Adaptation aux besoins spécifiques
    - Flexibilite pour l'extension",,,,,,,,3c645218c767acc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,816404b2,markdown,fr,959a2be0a2e12feb,"## 8. Resume
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,816404b2,markdown,fr,24c03c3928d6c9d8,"## 8. Resume
 
 ### Concepts clés
 
@@ -4753,7 +4753,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipy
 - **SymbolicAI** : [SymbolicAI/SymbolicAI](../../SymbolicAI/README.md)
 - **Applications** : [App-01-NQueens-Python](../Part3-Cas-pratiques/App-01-NQueens-Python.ipynb)
 
-- **Génération de témoin** : [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) — ce carnet décide l'appartenance ; le notebook 10 **produit** un mot du langage, la case que la reconnaissance laisse vide.",,,,,,,,959a2be0a2e12feb,,,,,,,,,,,,,,,
+- **Génération de témoin** : [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) — ce carnet décide l'appartenance ; le notebook 10 **produit** un mot du langage, la case que la reconnaissance laisse vide.",,,,,,,,24c03c3928d6c9d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,05b6c839,markdown,fr,46684d09c6fd13ef,"## 9. Exemple guide
 
 ### Exemple guide 1 : Automate pour multiples de 3
@@ -31082,7 +31082,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipy
 - Verdict SOTA (Prong A) : **SOTA-OK** — le vrai moteur (`automata-lib` 9.2.0, celui du jumeau
   Python) est installé et invoqué via PythonNet 3.1.0 ; les sorties committées sont ses sorties
   réelles. La parité de la paire passe de `surface` à pont-vivant.",,,,,,,,518e762e2ae82331,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,e3095c98,markdown,fr,c9bdeddce627d801,"## References
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,e3095c98,markdown,fr,cb221972ed12fc16,"## References
 
 * Veanes, M. (2013). *Applications of Symbolic Finite Automata* (CIAA) -- vérification PyMuPDF 2026-10-05, 8 pages.
 Veanes, M., Bjørner, N. & de Moura, L. (2010). *Symbolic Automata Constraint Solving* (CAV) -- vérification PyMuPDF 2026-10-05, 15 pages.
@@ -31090,8 +31090,8 @@ Veanes, M., de Halleux, P. & Tillmann, N. (2010). *Rex -- Symbolic Regular Expre
 
 Jumeau Python : `Search-10-SymbolicAutomata-Python.ipynb`. Ce carnet C# est aligne sur le Python pour les citations (le carnet C# ne citait pas Veanes avant cette PR -- c'est le gap comble par #19277).
 
-**Voir aussi** — [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) : passer de la reconnaissance à la **production** d'un témoin depuis `A & ~B`.
-",,,,,,,,c9bdeddce627d801,,,,,,,,,,,,,,,
+**Voir aussi** — [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) : passer de la reconnaissance à la **production** d'un témoin depuis `A & ~B`.
+",,,,,,,,cb221972ed12fc16,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb,s11-landscapes-lecture,markdown,fr,d9c0f13d440dc244,"### Lecture des quatre paysages : chaque fonction est un diagnostic
 
 Le tableau de sortie n'est pas une liste : c'est une trousse d'outils de diagnostic. **Sphere** (unimodale, convexe) : tout marche, y compris un gradient — elle sert de *sanity check*. **Rastrigin** (multimodale : cosinus superposés à la sphère) : piège à bassins secondaires — elle teste la capacité à *échapper* aux optima locaux. **Rosenbrock** (vallée parabolique étroite) : le gradient existe partout mais zigzague d'une paroi à l'autre — elle teste la *progression dans un couloir*. **Ackley** (plateau quasi plat + puits central) : presque aucun signal de pente — elle teste l'*exploration* quand le paysage ne guide pas. À chaque paysage son échec caractéristique : c'est pour cela qu'aucun algorithme ne domine le tableau final du §6.",,,,,,,,d9c0f13d440dc244,,,,,,,,,,,,,,,
