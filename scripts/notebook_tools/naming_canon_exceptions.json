@@ -26,10 +26,6 @@
       "note": "Nom IMPOSE par l'outillage du pipeline ML : les chemins de ces carnets sont codes en dur dans les scripts qui les executent et les facturent (scripts/notebook_tools/scan_d2_window_openness.py:125, scripts/audit/populate_quantconnect_cost.py:115). Le nom est une cle de lookup, pas un titre de cours."
     },
     {
-      "path_glob": "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
-      "note": "Carnet de VALIDATION OPERATIONNELLE, hors corpus pedagogique : il interroge trois services GPU auto-heberges (vLLM Z-Image 8001, ComfyUI Qwen Image Edit 8188, ComfyUI Wan 2.1 8189) et se termine par un etat GPU ; les ports sont codes en dur dans les cellules et le nom est celui du script de validation. Le depot le declare deja hors publication pedagogique (scripts/ci/regen_quarto_render.py, NOTEBOOKS_HORS_PERIMETRE). Il porte en outre un appel subprocess.run(..., text=True) sans encoding= (defaut #12811) : le corriger imposerait de re-executer le carnet sur une machine qui heberge ces trois services GPU, absente de ce siege ; le carnet n'est donc pas touche par la campagne de renommage #31807."
-    },
-    {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-*",
       "note": "Annexe speculative NON NUMEROTEE par la carte de reference de la serie (MyIA.AI.Notebooks/IIT/ICT-Series/README.md:257, arbitrage #13908) : elle instruit le transfert vers CSP (#7290) sans etre un jalon de strate. La renommer ICT-NN contredirait la carte."
     },
@@ -72,6 +68,10 @@
     {
       "path_glob": "scripts/notebook_tools/verify_runtime_smoke.ipynb",
       "note": "Nom IMPOSÉ par l'outillage : scripts/notebook_tools/verify_kernel_env_runtime.py:55 fixe DEFAULT_SMOKE sur ce carnet et l'exécute comme sonde d'environnement (docs/reference/python-kernel-census.md:185 : « sonde — atteste l'environnement vérifié »). Hors périmètre de publication (scripts/ci/regen_quarto_render.py:196, NOTEBOOKS_HORS_PERIMETRE) : ce n'est pas un carnet de cours, son nom n'est pas une clé de série."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-*",
+      "note": "Carnet de la famille 3.0 de la série 03-Deep-Learning, numéroté dans la séquence existante 3.0b / 3.0c / 3.1 (README.md de la série) : renommer un seul carnet de la famille casserait la lecture de la séquence. La campagne de renommage canon DL-NN de la série est portée par #33413 ; cette exemption déclare le nom transitoire, elle ne fige pas la famille hors canon."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/GradeBook.ipynb",

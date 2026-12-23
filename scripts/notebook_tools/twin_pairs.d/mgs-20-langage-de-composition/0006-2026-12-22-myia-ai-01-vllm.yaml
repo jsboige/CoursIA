@@ -1,0 +1,18 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 450f382d1c544f0349eec5c763ed029e4a090bc1
+csharp_sha: 6631185b88855735108a212d4484a440c14620c7
+content_python_sha: 9da803e5f968abd6daa5c0f75bf353c3cef572cedead262cff44affd9dbd95da
+content_csharp_sha: 52528b3918060b7848acabb358cc2fe606dbe4f700baf2c826dc2fcaecc3be32
+rust_sha: 088a13c0733bcb505eff7e7ba224e0b3b1210b2d
+content_rust_sha: e44bd79cfa55a7a311edcbeb3c61e1fa139f7e89d461c7c898fe2f3d7fb2067f
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [MGS-20-Langage-de-Composition-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition.ipynb
+  (libellé « jumeau Rust », cellules 0,32) ; comparée exactement au jumeau du commit
+  parent (blob aaafde443f7f, contenu identique au content_python_sha attesté e38a05c8d49c
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 8d6c79870875
+  non relu) / contenu e38a05c8d49c (attestation scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition/0003-2026-11-27-myia-po-2028-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

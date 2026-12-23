@@ -1418,7 +1418,8 @@ def _main_audit_defect(runs_on: Any) -> str:
         "`github.event_name == 'workflow_dispatch' && "
         "startsWith(github.ref, 'refs/heads/lot/')` as a leg of the routing "
         "chain, and the enumerated fallback to the PR "
-        "pool {self-hosted, coursia-ephemeral, coursia-linux}"
+        "pool {self-hosted, coursia-ephemeral, coursia-linux} (a routing chain "
+        "that also carries the overflow leg may fall back to a hosted label)"
     )
     if not _contains_expression(runs_on):
         return (
@@ -2073,7 +2074,20 @@ def scan_workflows(
                     and leg["labels"] == MAIN_RUNNER_LABELS
                     for leg in chain["legs"]
                 )
-                and chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                and (
+                    chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                    # Jobs courts de `main` : jambe reservee sur push, puis
+                    # la forme de debordement (#22461) INCHANGEE pour les
+                    # PRs. Le repli heberge n'est admis que derriere cette
+                    # jambe ; la forme hybride a deux morceaux reste refusee.
+                    or (
+                        chain.get("fallback") in HYBRID_RUNS_ON_FALLBACKS
+                        and any(
+                            leg["guard"] == HYBRID_RUNS_ON_OVERFLOW_GUARD
+                            for leg in chain["legs"]
+                        )
+                    )
+                )
             )
             if main_set:
                 missing: list[str] = []

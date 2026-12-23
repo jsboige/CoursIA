@@ -5,6 +5,8 @@ import sys
 import textwrap
 from pathlib import Path
 
+import yaml
+
 CI_DIR = Path(__file__).resolve().parents[1] / "ci"
 sys.path.insert(0, str(CI_DIR))
 
@@ -2090,6 +2092,62 @@ def test_le_jeu_reserve_sans_le_repli_est_refuse(tmp_path):
     result = policy.scan_workflows(tmp_path)
     assert codes(result) == {"MAIN_LABEL_SET_UNAUDITED"}
     assert "fallback" in result.violations[0].message
+
+
+MAIN_CHAINE_COURTE = (
+    "${{ (github.event_name == 'push')"
+    " && fromJSON('[\"self-hosted\",\"coursia-main\",\"coursia-linux\"]')"
+    " || (github.event.pull_request.head.repo.full_name == github.repository"
+    " && vars.CI_OVERFLOW_LOCAL == 'true')"
+    " && fromJSON('[\"self-hosted\",\"coursia-ephemeral\",\"coursia-linux\"]')"
+    " || 'ubuntu-latest' }}"
+)
+
+
+def test_la_chaine_courte_de_main_est_admise(tmp_path):
+    """CONTROLE POSITIF : un job court de `main` prend le slot reserve sur un
+    push ; une PR garde la forme de debordement (#22461) et son repli
+    heberge. Une PR de fork n'atteint donc aucun runner local."""
+    _ecrire_forme_main(
+        tmp_path,
+        MAIN_CHAINE_COURTE,
+        "  push:\n    branches: [main]\n  pull_request:\n    branches: [main]",
+    )
+    result = policy.scan_workflows(tmp_path)
+    assert result.broken == []
+    assert result.violations == []
+    assert result.self_hosted_jobs == 1
+
+
+def test_la_chaine_de_main_sans_jambe_de_debordement_est_refusee(tmp_path):
+    """CONTROLE NEGATIF : le repli heberge n'est admis que derriere la jambe
+    de debordement. Avec la seule jambe lourde a la place, la chaine reste
+    hors audit."""
+    chaine = MAIN_CHAINE_COURTE.replace(
+        "vars.CI_OVERFLOW_LOCAL", "vars.CI_HEAVY_PERSISTENT"
+    ).replace("coursia-ephemeral", "coursia-persistent")
+    _ecrire_forme_main(tmp_path, chaine, "  push:\n    branches: [main]")
+    result = policy.scan_workflows(tmp_path)
+    assert codes(result) == {"MAIN_LABEL_SET_UNAUDITED"}
+
+
+def test_les_jobs_requis_de_main_prennent_tous_le_slot_reserve():
+    """Le verdict de `main` attend TOUS les jobs de `scripts-tests.yml`. Un
+    seul job laisse dans la file hebergee retarde le verdict entier (mesure
+    du 2026-12-22 : deux jobs courts en file depuis 11:38Z, un slot reserve
+    libre)."""
+    chemin = (
+        Path(__file__).resolve().parents[2]
+        / ".github" / "workflows" / "scripts-tests.yml"
+    )
+    jobs = yaml.safe_load(chemin.read_text(encoding="utf-8"))["jobs"]
+    for nom in ("scripts-tests", "qc-mcp-lite-tests", "adk-contracts"):
+        chaine = policy._chain_runs_on(jobs[nom]["runs-on"])
+        assert chaine is not None, nom
+        assert chaine["legs"][0] == {
+            "guard": policy.MAIN_PUSH_GUARD,
+            "labels": policy.MAIN_RUNNER_LABELS,
+        }, nom
 
 
 def test_le_jeu_reserve_en_selection_statique_est_refuse(tmp_path):

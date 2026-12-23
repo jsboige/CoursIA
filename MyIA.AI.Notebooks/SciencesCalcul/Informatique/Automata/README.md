@@ -139,7 +139,7 @@ pondérés), 06 (automates d'arbres) et 07 (synthèse) de la trame de l'EPIC
 
 - [Complexity](../Complexity/README.md) : machines, coût du calcul et frontières de la
   calculabilité ; les automates finis fournissent ici le premier modèle exécutable.
-- [Search-10 — automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb)
+- [Search-10 — automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb)
   : généraliser les transitions à des prédicats.
 - [SL-10 — apprentissage actif d'automates](../../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb)
   : apprendre un AFD par requêtes plutôt que le donner explicitement.
