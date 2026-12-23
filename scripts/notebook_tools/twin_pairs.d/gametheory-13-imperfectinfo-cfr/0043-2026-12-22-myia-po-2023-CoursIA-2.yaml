@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: f26460e0c56a2baaed1c80bd9f85ba92ca87907a
+csharp_sha: 2483478d9d916eeb2ece9efa29285df030c0b0f8
+content_python_sha: 7a9256b4ae96e9b1d1f22037135956c0c520f9d562686e24017d14b0d3b7c2aa
+content_csharp_sha: 8158009c0cac0837b453209024acc5169a1c28ae041181b7f5cdd51a8ccbf65b
+reason: Figure matplotlib du regret contrefactuel cote Python ; le jumeau C# (BCL
+  .NET pur, aucun NuGet) ne peut pas produire la figure, asymetrie de support visuel
+  declaree, algorithme inchange.
+audit_kind: manual
