@@ -8,7 +8,7 @@ qu'elle annonce etait indistinguable d'une reservation pre-run.
 
 Ce fichier porte deux temoins :
 
-* les **fonctions pures** du module `scripts/coordination/debt_ledger_prerun.py`
+* les **fonctions pures** du module `scripts/coordination/ledger/debt_ledger_prerun.py`
   -- l'ecart, le refus, les fenetres deja annoncees (le renouvellement) ;
 * le **temoin de discrimination** : sur la meme entite, une observation
   pre-run est ADMISE et une observation publiee 12 h 44 apres le debut de sa
@@ -28,7 +28,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 import debt_ledger_prerun as prerun  # noqa: E402

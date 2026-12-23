@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le coeur de decision de la gate GPU (`check_pending`), en fonctions PURES.
 
-`scripts/coordination/debt_ledger.py` garde ce qui parle au monde -- le
+`scripts/coordination/ledger/debt_ledger.py` garde ce qui parle au monde -- le
 disque, le depot git, l'horloge. Ce module garde ce qui se DECIDE : chaque
 fonction ici est une fonction de ses arguments, sans appel reseau, sans acces
 disque, sans horloge implicite, sans `sys.exit` et sans ecriture. Un test les
