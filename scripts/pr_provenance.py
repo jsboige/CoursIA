@@ -134,8 +134,22 @@ def is_shallow_repo() -> bool:
     if hit is not None:
         return hit
     git_dir = _git_dir()
-    shallow = git_dir is not None and os.path.isfile(
-        os.path.join(git_dir, "shallow"))
+    # En worktree, le fichier `shallow` vit dans le commondir (le `.git`
+    # principal), pas dans le gitdir propre au worktree : le fichier
+    # `commondir` de ce dernier porte le chemin relatif vers lui (#34171).
+    common_dir = git_dir
+    if git_dir is not None:
+        try:
+            with open(os.path.join(git_dir, "commondir"),
+                      encoding="utf-8", errors="replace") as handle:
+                target = handle.readline().strip()
+        except OSError:
+            target = ""
+        if target:
+            common_dir = (target if os.path.isabs(target)
+                          else os.path.normpath(os.path.join(git_dir, target)))
+    shallow = common_dir is not None and os.path.isfile(
+        os.path.join(common_dir, "shallow"))
     _SHALLOW_MEMO.clear()
     _SHALLOW_MEMO[_root()] = shallow
     return shallow

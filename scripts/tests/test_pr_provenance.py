@@ -880,6 +880,43 @@ def test_shallow_clone_is_detected_and_provenance_refused(tmp_path, monkeypatch)
         {"number": 1, "headRefOid": head}) is None
 
 
+def test_shallow_clone_worktree_detected_via_commondir(tmp_path, monkeypatch):
+    # Worktree d'un clone --depth 1 : le fichier `shallow` vit dans le
+    # commondir, pas dans le gitdir du worktree (`.git/worktrees/<nom>`)
+    # ; la detection doit suivre le fichier `commondir` (#34171).
+    _source, head = _source_with_pr_branch(tmp_path)
+    target = tmp_path / "shallow"
+    _clone(_source, target, "--depth", "1")
+    worktree = tmp_path / "shallow-wt"
+    subprocess.run(["git", "-C", str(target), "worktree", "add", "-q",
+                    str(worktree)], check=True, capture_output=True,
+                   text=True, encoding="utf-8", errors="replace")
+    monkeypatch.chdir(worktree)
+
+    assert (target / ".git" / "shallow").is_file()
+    assert not (worktree / ".git").is_dir()  # `.git` = fichier `gitdir:`
+    assert pp.is_shallow_repo() is True
+    assert pp.files_against_main({"number": 1, "headRefOid": head}) is None
+    assert pp.files_changed_against_main(
+        {"number": 1, "headRefOid": head}) is None
+
+
+def test_full_clone_worktree_is_not_shallow(tmp_path, monkeypatch):
+    # Controle : worktree d'un clone complet, detection negative.
+    _source, head = _source_with_pr_branch(tmp_path)
+    target = tmp_path / "full"
+    _clone(_source, target)
+    worktree = tmp_path / "full-wt"
+    subprocess.run(["git", "-C", str(target), "worktree", "add", "-q",
+                    str(worktree)], check=True, capture_output=True,
+                   text=True, encoding="utf-8", errors="replace")
+    monkeypatch.chdir(worktree)
+
+    assert pp.is_shallow_repo() is False
+    assert pp.files_against_main({"number": 1, "headRefOid": head}) == [
+        "own/pr.txt"]
+
+
 def test_full_clone_is_not_shallow_and_provenance_measures(tmp_path, monkeypatch):
     # Controle sur le meme depot, clone complet : detection negative et
     # chemins reels de la branche `pr` (et non tout l'arbre).
