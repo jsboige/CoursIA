@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA
+python_sha: 114a7f4584a620ad870a74c9a4a73482e07d296a
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: 5a56a40e21bcfaaee49864e9b46c07bfb1634eb26e5cff8672a715bd07b508b7
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+reason: 'Lecture manuelle des deux carnets : la section 11 propre au Python conserve
+  la trace et son oracle ; prose et sorties actualisees pour 30 regles (10/10, 10/10,
+  9/10). Le C# reste inchange, avec son solveur hybride et sans cette section : divergence
+  deja declaree, pas de parite etape par etape revendiquee.'
+audit_kind: manual

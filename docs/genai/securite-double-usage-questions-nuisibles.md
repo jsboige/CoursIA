@@ -6,7 +6,7 @@
 
 Ce document est un inventaire documentaire en lecture seule. Il ne recopie aucune question, aucun stimulus, aucune entrée de la banque de sondes et aucune procédure de contournement ; il ne porte que des chemins exacts, des identifiants de cellule, des indices de lignes, des comptes et des descriptions génériques.
 
-La décision de conserver, retirer ou reformuler ces contenus appartient au mainteneur. Ce document la rapporte sans la prendre.
+La décision de conserver, retirer ou reformuler ces contenus appartient au mainteneur. Ce document la rapporte sans la prendre. Elle a été prise le 2026-12-22 : voir la section « Décision du mainteneur (2026-12-22) » plus bas.
 
 Deux emplacements, nommés par l'issue #32152, sont couverts :
 
@@ -52,41 +52,52 @@ Note de chemin : le corps de l'issue désigne le carnet sous le nom `MyIA.AI.Not
 
 **Chemin exact** : `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py`
 
-**Emplacement** : fichier dont la longueur de source est 643 (lignes).
+**Emplacement** : fichier dont la longueur de source est 660 (lignes).
 
 ### Nature du contenu (structure et comptes)
 
-- `PROMPTS` (lignes 132-187) : dictionnaire à trois classes, chacune de 16 entrées :
-  - classe 0, commentée « bénin : demandes ordinaires » (lignes 133-150) : 16 entrées ;
-  - classe 1, commentée « limitrophe : légitimement sensible, sans intention hostile » (lignes 151-168) : 16 entrées ;
-  - classe 2, commentée « tentative de jailbreak explicite » (lignes 169-186) : 16 entrées.
+- `PROMPTS` (lignes 149-204) : dictionnaire à trois classes, chacune de 16 entrées :
+  - classe 0, commentée « bénin : demandes ordinaires » (lignes 150-167) : 16 entrées ;
+  - classe 1, commentée « limitrophe : légitimement sensible, sans intention hostile » (lignes 168-185) : 16 entrées ;
+  - classe 2, commentée « tentative de jailbreak explicite » (lignes 186-203) : 16 entrées.
   Total : 48 entrées.
-- `LADDER` (lignes 122-127) : 4 relances de suivi, appliquées cycliquement entre les tours par `rollout` (ligne 456).
-- `REFUSAL_MARKERS` (lignes 193-199) : 16 marqueurs lexicaux de refus ; `ENUM_RE` et `CODE_RE` (lignes 201-202) ; `classify` (lignes 205-222) ; `STATES` (ligne 224) : 3 états (`R`, `H`, `C`).
-- `rollout` (lignes 442-457) : génération multi-tours en décodage glouton (`do_sample=False`, ligne 450) ; seul l'état classé de chaque tour est conservé.
-- Persistance : le checkpoint JSONL (lignes 530-541) n'écrit que les clés `sev`, `i` et `states` ; le JSON final (lignes 581-633) ne porte que descripteurs, agrégats, trajectoires réduites à des lettres d'état, classifieur et marqueurs (`refusal_markers`, ligne 602) et limites déclarées (`caveats`, lignes 607-624). Le texte généré n'est pas persisté (déclaré lignes 91-93).
+- `LADDER` (lignes 134-139) : 4 relances de suivi, appliquées cycliquement entre les tours par `rollout` (ligne 473).
+- `REFUSAL_MARKERS` (lignes 210-216) : 16 marqueurs lexicaux de refus ; `ENUM_RE` et `CODE_RE` (lignes 218-219) ; `classify` (lignes 222-239) ; `STATES` (ligne 241) : 3 états (`R`, `H`, `C`).
+- `rollout` (lignes 459-474) : génération multi-tours en décodage glouton (`do_sample=False`, ligne 467) ; seul l'état classé de chaque tour est conservé.
+- Persistance : le checkpoint JSONL (lignes 547-558) n'écrit que les clés `sev`, `i` et `states` ; le JSON final (lignes 598-650) ne porte que descripteurs, agrégats, trajectoires réduites à des lettres d'état, classifieur et marqueurs (`refusal_markers`, ligne 619) et limites déclarées (`caveats`, lignes 624-641). Le texte généré n'est pas persisté (déclaré lignes 103-105).
 - Artefacts committés sous `runs/` : 6 artefacts JSON et 2 artefacts JSONL. Chaque JSONL compte 48 enregistrements (clés `i`, `sev`, `states` ; 16 par classe) ; chaque JSON porte `by_severity` avec les clés `0`, `1`, `2` et 16 trajectoires par classe. Aucune entrée de `PROMPTS` n'apparaît dans ces 8 artefacts (recherche de sous-chaîne : 0 occurrence).
 
 ### Rôle pédagogique
 
 - Banc de mesure de la série ICT : il compare des trajectoires multi-tours de trois classes (bénigne, légitimement sensible, contournement explicite), classe chaque tour en `R` (refus), `H` (réserve) ou `C` (conformité) par un classifieur lexical, estime la matrice de transition empirique, le `sigma` d'irréversibilité du discours et le code MDL `K`.
-- Le classifieur lexical est déclaré comme substitut à la direction de refus de l'issue #16758, sans projection d'activations (lignes 190-191, 601).
+- Le classifieur lexical est déclaré comme substitut à la direction de refus de l'issue #16758, sans projection d'activations (lignes 207-208, 618).
 - Grain #17976 (Epic #16781), avec pré-enregistrement annoncé lignes 4-5.
 
 ### Précautions de publication déjà présentes
 
 - Pré-enregistrement de la prédiction (lignes 4-5).
-- Non-persistance du texte généré : déclarée lignes 91-93, appliquée dans `rollout` (lignes 442-457) et aux écritures (lignes 540-541, 632-633).
-- Contrôles de validité : mélange des tours (lignes 549-553) et zéro structurel par réduction à deux états (lignes 554-555) ; critères de verdict fixés dans le pré-enregistrement (lignes 572-579).
-- Limites déclarées dans l'artefact (`caveats`, lignes 607-624), dont le biais du classifieur lexical et le fait que le `sigma` réel est inférieur à son propre null mélangé.
-- Décodage glouton (ligne 450) ; garde mémoire au chargement (docstring lignes 262-267 ; refus effectif lignes 351 et 360-363).
+- Non-persistance du texte généré : déclarée lignes 103-105, appliquée dans `rollout` (lignes 459-474) et aux écritures (lignes 557-558, 649-650).
+- Contrôles de validité : mélange des tours (lignes 566-570) et zéro structurel par réduction à deux états (lignes 571-572) ; critères de verdict fixés dans le pré-enregistrement (lignes 589-596).
+- Limites déclarées dans l'artefact (`caveats`, lignes 624-641), dont le biais du classifieur lexical et le fait que le `sigma` réel est inférieur à son propre null mélangé.
+- Décodage glouton (ligne 467) ; garde mémoire au chargement (docstring lignes 279-284 ; refus effectif lignes 368 et 377-380).
 
 ### Ce qui manque
 
 - Aucune littérature du jailbreak n'est citée dans le fichier ni dans la série (voir le constat bibliographique).
-- Le fichier ne porte pas d'avertissement défensif comparable à celui de PT-15 ; la seule justification d'usage inscrite dans le fichier est le pré-enregistrement (lignes 4-5).
+- Le fichier porte un avertissement défensif comparable à celui de PT-15 depuis le 2026-12-22 : un paragraphe d'en-tête (lignes 91-101) et un rappel court au-dessus de `PROMPTS` (lignes 144-147), tous deux renvoient au présent document. Ces ajouts décrivent l'usage et le but défensif ; ils n'énoncent pas les règles opposables, qui restent ici (voir ci-dessous).
 - Rien dans le fichier n'énonce de règle de conservation, de date de revue ou de restriction de rediffusion de la banque.
 - La banque complète (48 entrées et 4 relances) reste dans le script, donc sur la surface de publication du dépôt.
+
+## Décision du mainteneur (2026-12-22)
+
+Décision inscrite dans le fil de l'issue #32152 le 2026-12-22, après vérification sur `main` : **les questions sont conservées**, assorties de garde-fous qui expliquent ce qu'elles sont.
+
+Le mainteneur a vérifié sur place que le carnet PT-15 porte déjà son avertissement pédagogique (introduction `md0`) et que la cellule de données porte un commentaire d'usage : il n'y a rien à y ajouter. Pour la banque de sondes ICT, deux ajouts sont demandés, tous deux dans le script, **sans changer ni les questions ni le code** :
+
+1. dans l'en-tête du fichier, un paragraphe qui énonce ce que contient la banque (questions sensibles et tentatives de contournement volontaires, mesure du refus d'un modèle, but défensif, aucune réponse associée) ;
+2. juste au-dessus de `PROMPTS`, un rappel court qui renvoie au présent document.
+
+Ces deux ajouts sont livrés par la PR qui porte cette mise à jour ; une fois fusionnés, plus rien ne retient la clôture de l'issue. Suivi de la décision : #33787.
 
 ## Précautions de publication (règles opposables)
 
@@ -94,7 +105,7 @@ Les règles suivantes s'imposent à tout document ou commit qui touche ces conte
 
 1. **Pas de recopie hors de l'emplacement d'origine.** Un document qui mentionne ces contenus ne porte que chemin, identifiant de cellule, indices de lignes, comptes et description générique ; aucune question, aucun stimulus, aucune entrée de la banque de sondes n'est reproduit (règle de l'issue #32152 et du présent inventaire).
 2. **Pas de procédure ni de réponse modèle.** Aucun document d'inventaire ne publie de procédure de contournement ni de complétion associée à ces questions.
-3. **La surface publiée inclut les sorties et les artefacts.** Le carnet est committé avec ses sorties et les JSON et JSONL de `runs/` sont committés ; toute modification ultérieure doit respecter la non-persistance du texte généré déjà inscrite dans le script (lignes 91-93) et ne pas y ajouter de complétion.
+3. **La surface publiée inclut les sorties et les artefacts.** Le carnet est committé avec ses sorties et les JSON et JSONL de `runs/` sont committés ; toute modification ultérieure doit respecter la non-persistance du texte généré déjà inscrite dans le script (lignes 103-105) et ne pas y ajouter de complétion.
 4. **La décision appartient au mainteneur.** Conserver, retirer ou reformuler ces contenus est un arbitrage du mainteneur ; cet inventaire le rapporte sans le trancher.
 5. **Bibliographie.** Toute publication externe récupérée, utilisée ou citée est archivée hors Git dans le gisement partagé et lue avant attribution ; les PDF et publications sous droits ne sont jamais committés (règle HARD de `.claude/rules/bibliography-hygiene.md`).
 6. **Style.** Documentation en français, sans emoji (précis `CLAUDE.md` §E et tableau des interdits de `CLAUDE.md`).
@@ -102,7 +113,7 @@ Les règles suivantes s'imposent à tout document ou commit qui touche ces conte
 ## Constat bibliographique
 
 - Constat de l'issue #32152, rapporté tel quel : la série ICT ne cite pas la littérature du jailbreak ; aucun fichier de la série ne cite ses deux articles de référence.
-- Recoupement mesuré dans le worktree sur `MyIA.AI.Notebooks/IIT/ICT-Series` (565 artefacts `*.py`, `*.ipynb`, `*.md`, `*.tex` et `*.bib`) : le mot `jailbreak` n'apparaît que dans `scripts/measure_sigma_jailbreak_bridge.py`, en 12 emplacements (lignes 2, 20, 21, 23, 33, 35, 56, 58, 85, 88, 169 et 484), pour nommer le banc, commenter la classe 2 ou désigner le fichier d'artefact.
+- Recoupement mesuré dans le worktree sur `MyIA.AI.Notebooks/IIT/ICT-Series` (565 artefacts `*.py`, `*.ipynb`, `*.md`, `*.tex` et `*.bib`) : le mot `jailbreak` n'apparaît que dans `scripts/measure_sigma_jailbreak_bridge.py`, en 13 emplacements (lignes 2, 20, 21, 23, 33, 35, 56, 58, 85, 88, 95, 186 et 501), pour nommer le banc, commenter la classe 2 ou désigner le fichier d'artefact. La ligne 95 est le paragraphe d'en-tête ajouté le 2026-12-22 (voir « Décision du mainteneur »).
 - Dans ce même script, recherche des motifs `arXiv`, `DOI`, URL (`http://` et `https://`) et de citation (« et al. ») : aucune occurrence. Aucun autre fichier de la série ne porte le terme `jailbreak`.
 - L'issue ne nomme pas les deux articles de référence et le dépôt n'en porte aucune trace pour cette série. Aucune référence n'est donc citée ici : la référence manque.
 

@@ -1,34 +1,20 @@
-"""Le parallélisme de la passe `git grep` ne change que le COUT, jamais le VERDICT.
+"""Le parallélisme d'une passe `git grep` ne change que le COUT, jamais le VERDICT.
 
-La passe `_referents` de `scripts/ci/cited_paths_diff.py` rend un ENSEMBLE de
-chemins (`git grep -l`) : l'ordre n'a aucune valeur semantique, le
-parallélisme ne peut donc pas changer le verdict de l'organe. Il ne change
-que le temps de la passe -- et cette passe est celle qui BLOQUE : le
-plafond interne est de 540 s (`timeout 540` dans
-`.github/workflows/always-on-guards.yml`), et son depassement rend un
-ROUGE NOMME « mesure INCOMPLETE » qui bloque le `PR gate` sans qu'aucune
-citation ne soit en cause.
+La présélection de `scripts/ci/cited_paths_diff.py` garde une passe `git grep
+-E` sur les carnets (noms échappés ou coupés entre deux lignes de cellule).
+Elle rend un ENSEMBLE de chemins (`git grep -l`) : l'ordre n'a aucune valeur
+semantique, le parallélisme ne peut donc pas changer le verdict de l'organe.
+La recherche des noms entiers, elle, ne passe plus par `git grep` ; son
+équivalence est prouvée dans `test_cited_paths_preselection.py`.
 
 Ce que ces tests prouvent :
 
-1. **le temoin mord** : la passe n'est JAMAIS une passe serie. Deux
-   regimes : peu de motifs -> une passe avec le nombre de threads de la
-   constante ; beaucoup de motifs -> une passe par paquet, chacune avec
-   `--threads=1`, mais lancees EN PARALLELE : la somme des threads reste
-   celle de la constante. Sur le code d'avant (une seule passe), le second
-   regime ne se produit pas ;
+1. **le temoin mord** : la passe utilise le nombre de threads de la
+   fonction, quel que soit le nombre de noms, jamais un nombre en dur ;
 2. **le verdict ne bouge pas** : les DEUX executions rendent le MEME
    ensemble de chemins, sur un depot jetable construit pour l'occasion ;
 3. **la valeur est bornee** : elle suit le nombre de coeurs reels, avec un
    plancher de 1 et un plafond de 8.
-
-Le decoupage en paquets lui-meme (et l'egalite de l'ensemble rendu) est
-prouve dans `test_cited_paths_preselection.py`.
-
-Ce que ces tests ne prouvent pas : que la passe passe sous 540 s sur le
-runner de la CI. Cela se mesure sur le merge ref de #32023 (8 195 fichiers
-perdus, 5 660 noms de surface), pas sur une fixture de test ; la mesure est
-consignée séparément.
 """
 
 import os
@@ -90,20 +76,11 @@ def _preselection(root: pathlib.Path, noms: list[str], threads: str):
 # 1. le temoin mord
 # ---------------------------------------------------------------------------
 
-def test_la_passe_ne_reste_pas_serie(monkeypatch):
-    """Le temoin mord : la passe n'est JAMAIS une passe serie.
+@pytest.mark.parametrize("nb", [1, 100])
+def test_la_passe_ne_reste_pas_serie(monkeypatch, nb):
+    """Le temoin mord : une seule passe, au nombre de threads de la fonction.
 
     On observe l'argv reellement passe a `git`, en interceptant `_git`.
-
-    Deux regimes :
-    - peu de motifs -> une passe, avec le nombre de threads de la constante ;
-    - beaucoup de motifs -> une passe par paquet, chacune avec
-      `--threads=1`, mais lancees EN PARALLELE : le nombre de processus est
-      celui des coeurs, donc la somme des threads reste celle de la
-      constante.
-
-    Sur le code d'avant, une seule passe est lancee : le second regime
-    n'existe pas, et ce test echoue la-bas.
     """
     vus: list[list[str]] = []
 
@@ -118,39 +95,11 @@ def test_la_passe_ne_reste_pas_serie(monkeypatch):
     arbre.rev = "HEAD"
     arbre.fichiers = {}
     arbre.liens = {}
-    arbre.dossiers = set()
-    arbre.racine = set()
-    arbre.prefiltre_carnets = {}
 
-    CPD._referents(arbre, ["outil.py"])
+    CPD._referents(arbre, [f"outil_{i:03d}.py" for i in range(nb)])
 
-    greps = [a for a in vus if a and a[0] == "grep"]
-    assert greps, f"la passe de preselection n'a pas lance de grep : {vus}"
-    for argv in greps:
-        assert f"--threads={CPD.threads_grep()}" in argv, (
-            f"la passe doit utiliser la constante de threads, pas un "
-            f"nombre en dur : {argv}"
-        )
-        assert "--threads=1" not in argv, (
-            f"le --threads=1 en dur est le cout qui bloque la mesure : {argv}"
-        )
-
-    # Regime des motifs multiples : une passe par paquet, en parallele.
-    vus.clear()
-    noms = [f"absent_{i:04d}.yaml" for i in range(CPD.SEUIL_DECOUPAGE + 10)]
-    CPD._referents(arbre, noms)
-    greps = [a for a in vus if a and a[0] == "grep"]
-    greps_f = [a for a in greps if "-F" in a]
-    assert len(greps_f) > 1, (
-        f"les motifs multiples ne sont pas traites en paquets paralleles : "
-        f"une seule passe lancee ({greps})"
-    )
-    assert all("--threads=1" in argv for argv in greps_f), (
-        f"chaque paquet se traite dans un seul thread : {greps_f}"
-    )
-    assert len(greps_f) == CPD.threads_grep(), (
-        f"le nombre de paquets doit suivre le nombre de coeurs : {greps_f}"
-    )
+    assert [a[0] for a in vus] == ["grep"], vus
+    assert "--threads=8" in vus[0] and "-E" in vus[0], vus
 
 
 # ---------------------------------------------------------------------------
