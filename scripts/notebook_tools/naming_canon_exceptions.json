@@ -80,6 +80,26 @@
     {
       "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/*",
       "note": "Convention de serie documentee : les 19 carnets (01 à 18 et 12b) de la serie Riemann200 portent le nom nu NN-slug.ipynb sans suffixe de noyau (preuve : tableau MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md, lignes 01 à 18 et 12b). Renommer un seul carnet briserait la forme commune de la serie ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#32476, carnet 18)."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/research.ipynb",
+      "note": "Nom impose par la structure d'un projet QuantConnect : chaque dossier MyIA.AI.Notebooks/QuantConnect/projects/<projet>/ porte son carnet de recherche sous le nom nu research.ipynb (54 occurrences mesurees le 2026-12-23) ; le renommage du carnet briserait les references au projet. La campagne #31814 classe ces carnets en exemption (livrable 1) ; les carnets descriptifs de Research-Executor sont renommes QCProjet a la place."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/quantbook.ipynb",
+      "note": "Nom impose par la structure d'un projet QuantConnect : chaque dossier MyIA.AI.Notebooks/QuantConnect/projects/<projet>/ porte son quantbook sous le nom nu quantbook.ipynb (46 occurrences mesurees le 2026-12-23). Meme motif que research.ipynb : renommer briserait les references au projet ; campagne #31814, livrable 1."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/research_output.ipynb",
+      "note": "Produit d'execution du carnet research.ipynb d'un projet QuantConnect (2 occurrences mesurees le 2026-12-23) : nom derive du carnet source, pas un carnet pedagogique autonome ; meme famille que research.ipynb, campagne #31814."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/Research.ipynb",
+      "note": "Variante en casse majuscule du nom impose research.ipynb d'un projet QuantConnect (1 occurrence mesuree le 2026-12-23) ; meme motif, campagne #31814."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/runner.ipynb",
+      "note": "Carnet d'outillage : lanceur de la serie Research-Executor (1 cellule, MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/runner.ipynb), pas un carnet pedagogique ; hors corpus pedagogique, meme statut que les sondes d'outillage. Campagne #31814."
     }
   ]
 }

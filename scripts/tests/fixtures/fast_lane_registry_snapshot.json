@@ -2514,80 +2514,6 @@
  ],
  "TRANCHE32": [
   {
-   "name": "twin-index-collision-guard",
-   "argv": [
-    "python",
-    "scripts/notebook_tools/check_twin_index_collisions.py",
-    "--base",
-    "{base_ref}",
-    "--head",
-    "HEAD",
-    "--gate"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "scripts/notebook_tools/twin_pairs.d/**",
-    "scripts/notebook_tools/check_twin_index_collisions.py",
-    "scripts/notebook_tools/twin_open_claims.py",
-    "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/**"
-   ],
-   "blocking": true,
-   "needs_base": true,
-   "diff_bounded": false,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": true,
-   "shadow_reason": "",
-   "warn_rc": [
-    2
-   ],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [],
-   "commenters": [],
-   "body_lane": false
-  },
-  {
-   "name": "twin-attestation-orphan-guard",
-   "argv": [
-    "python",
-    "scripts/ci/check_twin_attestation_orphans.py",
-    "--base",
-    "{base_ref}",
-    "--head",
-    "HEAD",
-    "--gate"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "scripts/notebook_tools/twin_pairs.d/**",
-    "scripts/ci/check_twin_attestation_orphans.py",
-    "scripts/notebook_tools/check_twin_parity.py",
-    "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/**"
-   ],
-   "blocking": true,
-   "needs_base": true,
-   "diff_bounded": true,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": true,
-   "shadow_reason": "",
-   "warn_rc": [
-    2
-   ],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [],
-   "commenters": [],
-   "body_lane": false
-  },
-  {
    "name": "twin-execution-heritage-guard",
    "argv": [
     "python",
@@ -3604,41 +3530,6 @@
   }
  ],
  "TRANCHE50": [
-  {
-   "name": "Enrich-quality regression (base vs PR, advisory)",
-   "argv": [
-    "python",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "--base-ref",
-    "{base_ref}"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "**.ipynb",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "scripts/notebook_tools/enrich_quality_ci.py",
-    "scripts/notebook_tools/scan_enrich_quality.py",
-    "scripts/ci/filter_pr_introduced_notebooks.py"
-   ],
-   "blocking": false,
-   "needs_base": true,
-   "diff_bounded": true,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": false,
-   "shadow_reason": "",
-   "warn_rc": [],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [
-    "python",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "--self-test"
-   ],
-   "commenters": [],
-   "body_lane": false
-  },
   {
    "name": "H1 ordinal agreement (changed notebooks, advisory)",
    "argv": [
@@ -4804,7 +4695,7 @@
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb",
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
@@ -5572,6 +5463,81 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": true
+  }
+ ],
+ "TRANCHE63": [
+  {
+   "name": "Pyodide census freshness (read-only, advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/check_pyodide_census_fresh.py",
+    "--base",
+    "{base_ref}",
+    "--advisory"
+   ],
+   "source": "pyodide-census-freshness.yml",
+   "paths": [
+    "docs/reference/pyodide-eligibilite.md",
+    "docs/reference/pyodide-refus.tsv",
+    "docs/reference/pyodide-lock.json",
+    "docs/reference/pyodide-wheel-cache.json",
+    "scripts/notebook_tools/pyodide_eligibility.py",
+    "scripts/notebook_tools/pyodide_target_stdlib.py",
+    "scripts/ci/check_pyodide_census_fresh.py",
+    "scripts/ci/freshness_attribution.py",
+    "scripts/tests/test_check_pyodide_census_fresh.py",
+    "scripts/tests/test_freshness_attribution.py",
+    "scripts/tests/test_pyodide_census_freshness_workflow.py",
+    ".github/workflows/pyodide-census-freshness.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche63.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "parity gate",
+   "argv": [
+    "python",
+    "scripts/check_hooks_parity.py"
+   ],
+   "source": "hooks-parity.yml",
+   "paths": [
+    ".pre-commit-config.yaml",
+    ".github/workflows/hooks-parity.yml",
+    "scripts/check_hooks_parity.py",
+    "scripts/setup_hooks.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche63.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ]
 }
