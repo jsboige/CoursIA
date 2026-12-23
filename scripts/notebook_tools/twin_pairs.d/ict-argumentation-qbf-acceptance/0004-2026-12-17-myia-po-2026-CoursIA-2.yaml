@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA-2
+python_sha: f0a953336853598f3e7422ed485feee7044450a1
+csharp_sha: bd55e6c67ee1fc253fb62f4cd23babfc301a364b
+content_python_sha: 1363f9b9b644566bb2bec2dfef1e5ff57ba22010575add262dd047216acd0048
+content_csharp_sha: a737e9e96b8d9ed0d7d75a047f2c5e2f6970dc2a55d469d713cd7181a01acbe7
+reason: 'Lecture complete des 33 cellules de chaque notebook. Les dix surfaces partagees
+  concordent sur verdicts, temoins et metriques. Differences de forme documentees
+  dans le C# : controles CONFORME, refus nullable au-dela de 15 arguments, impression
+  Nixon une fois par extension. Aucune divergence semantique observee.'
+audit_kind: manual

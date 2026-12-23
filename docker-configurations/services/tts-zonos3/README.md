@@ -75,7 +75,7 @@ Les poids ne sont **jamais** dans l'image : ils vivent dans un répertoire hôte
 monté en lecture seule.
 
 ```bash
-python fetch_models.py --dest D:/hf-models/zonos3
+python fetch_models.py --dest ./models
 ```
 
 Le jeu par défaut suffit au service. Tailles mesurées sur le téléchargement de
@@ -111,8 +111,8 @@ pas, n'a pas d'équivalent dans ce runtime (section « Veille et résidence »).
 Compagnons **optionnels**, nommés par ce qu'ils ouvrent :
 
 ```bash
-python fetch_models.py --dest D:/hf-models/zonos3 --with raw-reference
-python fetch_models.py --dest D:/hf-models/zonos3 --with raw-reference --with edit
+python fetch_models.py --dest ./models --with raw-reference
+python fetch_models.py --dest ./models --with raw-reference --with edit
 ```
 
 - `raw-reference` : `zac-encoder.gguf` + `ssl-teacher.gguf`, pour le clonage
@@ -140,6 +140,22 @@ qu'on ne l'arrête pas. On l'arrête à la fin de chaque session de travail —
 d'autant plus que la VRAM croît avec le trafic sans se rendre (section
 « Mesures du conteneur »).
 
+**Sous Linux (Docker Engine).** Pour que la passerelle `tts-multi` atteigne le
+service, ajouter la surcharge `docker-compose-linux.yml`, qui publie aussi le
+port sur l'adresse du pont Docker (la passerelle a la sienne, voir son README) :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose-linux.yml up -d --build
+```
+
+Ou bien écrire `COMPOSE_FILE=docker-compose.yml:docker-compose-linux.yml` dans
+`.env` : `docker compose up -d` suffit alors (sans option `-f`, qui l'ignore).
+L'adresse par défaut est `172.17.0.1` ; la vérifier par
+`docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}'` et, si
+elle diffère, la donner dans `ZONOS3_BRIDGE_IP`. Le service devient joignable
+par tous les conteneurs de l'hôte : définir `ZONOS3_ACCESS_TOKEN` si besoin.
+Docker Desktop n'a pas besoin de cette surcharge.
+
 ```bash
 docker compose stop        # libère la VRAM ; docker compose start recharge le modèle
 docker compose down        # retire aussi le conteneur et son réseau
@@ -151,7 +167,8 @@ Côté notebook, le démarrage à la demande se fait par l'appelant :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `ZONOS3_PORT` | `1919` | port hôte (publié sur `127.0.0.1` seulement) |
+| `ZONOS3_PORT` | `1919` | port hôte (publié sur `127.0.0.1` seulement, hors surcharge Linux) |
+| `ZONOS3_BRIDGE_IP` | `172.17.0.1` | adresse du pont Docker, lue par la seule surcharge `docker-compose-linux.yml` |
 | `ZONOS3_MODELS_PATH` | — (obligatoire) | répertoire hôte du jeu de poids, monté sur `/models:ro` |
 | `ZONOS3_GPU_ID` | `1` | GPU réservé (1 = RTX 3090 sur ce siège) |
 | `ZONOS3_BATCH` | vide (= défaut amont, 8) | synthèses simultanées |
@@ -177,7 +194,11 @@ La passerelle `tts-multi` l'atteint par le même port publié, sous la route
 `/zonos3/*` (tranche 4, même issue) : elle joint `host.docker.internal:1919` et
 ne rejoint **pas** `zonos3-network`. Mesuré depuis le conteneur de la passerelle
 (2026-11-30) : `GET /v2/health` → 200 `{"status":"ok"}`, `GET /v2/speakers` →
-27 voix, `POST /v2/generate` → 200 `audio/wav` portant l'en-tête `X-Seed`. Une
+27 voix, `POST /v2/generate` → 200 `audio/wav` portant l'en-tête `X-Seed`. Sous
+Docker Engine (Linux), cette atteinte demande en plus la surcharge
+`docker-compose-linux.yml` (section « Démarrage ») et celle de la passerelle ;
+sans la première, la connexion est refusée (mesuré le 2026-12-22 avec des images
+de remplacement). Une
 adhésion en `external: true` lierait en plus la résurrection du service à la
 présence du projet compose `tts-multi`, ce qui ne va pas avec un service
 `restart: "no"` démarré à la demande. Deux conséquences pour qui arme

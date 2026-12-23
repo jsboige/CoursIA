@@ -16,6 +16,17 @@ import pytest
 SWEEP_PATH = Path(__file__).resolve().parents[1] / "sudoku" / "overnight_sweep.py"
 
 
+def _cached_core_modules():
+    """Snapshot of the cached `core` package and its submodules only."""
+    return {k: v for k, v in sys.modules.items() if k == "core" or k.startswith("core.")}
+
+
+def _purge_cached_core():
+    """Drop the cached `core` package and its submodules from sys.modules."""
+    for name in [k for k in sys.modules if k == "core" or k.startswith("core.")]:
+        del sys.modules[name]
+
+
 @pytest.fixture()
 def sweep():
     """Exec overnight_sweep.py in an isolated import context.
@@ -24,11 +35,19 @@ def sweep():
     which collides with scripts/genai-stack/core when another test has
     already imported `core` in the same worker (seen in CI: ImportError
     'cannot import name SudokuRRN from core (genai-stack)'). Purge any
-    cached `core`, put scripts/sudoku first on sys.path, and restore both
-    sys.path and sys.modules afterwards so the suite stays order-agnostic.
+    cached `core` and `core.*`, put scripts/sudoku first on sys.path, and
+    restore both sys.path and the `core` entries afterwards so the suite
+    stays order-agnostic.
+
+    The purge and the restore cover submodules too (`core.solvers`, ...):
+    a partial purge would leave a worker holding a never-seen mixture of
+    the two homonymous packages (see
+    `test_import_survives_foreign_core_cached`). Only the `core` /
+    `core.*` keys are touched; the rest of sys.modules is left in place.
     """
-    saved_core = sys.modules.pop("core", None)
+    saved_core = _cached_core_modules()
     saved_path = sys.path[:]
+    _purge_cached_core()
     sys.path.insert(0, str(SWEEP_PATH.parent))
     try:
         spec = importlib.util.spec_from_file_location("overnight_sweep_under_test", SWEEP_PATH)
@@ -37,9 +56,8 @@ def sweep():
         return mod
     finally:
         sys.path[:] = saved_path
-        sys.modules.pop("core", None)
-        if saved_core is not None:
-            sys.modules["core"] = saved_core
+        _purge_cached_core()
+        sys.modules.update(saved_core)
 
 
 def _arr(n=4):
@@ -113,12 +131,13 @@ def test_import_survives_foreign_core_cached():
     sweep module's own `from core import ...` (CI run 35502987573). Validates
     the same purge-then-exec recipe the `sweep` fixture applies.
     """
+    saved_core = _cached_core_modules()
+    saved_path = sys.path[:]
     foreign = types.ModuleType("core")
     foreign.__file__ = "scripts/genai-stack/core/__init__.py"  # deliberately NOT sudoku's
     sys.modules["core"] = foreign
-    saved_path = sys.path[:]
     sys.path.insert(0, str(SWEEP_PATH.parent))
-    sys.modules.pop("core", None)  # the purge that neutralizes the poison
+    _purge_cached_core()  # the purge that neutralizes the poison (and any stale core.*)
     try:
         spec = importlib.util.spec_from_file_location("overnight_sweep_poisoned", SWEEP_PATH)
         mod = importlib.util.module_from_spec(spec)
@@ -126,4 +145,12 @@ def test_import_survives_foreign_core_cached():
         assert hasattr(mod, "load_experiment_data")
     finally:
         sys.path[:] = saved_path
-        sys.modules.pop("core", None)
+        # Restaure AUSSI les sous-modules (`core.solvers`, ...) que l'exec a
+        # attaches : un retrait partiel laissait une combinaison inedite aux
+        # tests suivants du meme worker, qui relisaient alors `core` depuis
+        # le paquet genai-stack (collision d'homonymes, scripts/sudoku/core).
+        # La sauvegarde a ete prise AVANT l'insertion de `foreign` : le module
+        # factice ne revient donc jamais dans sys.modules.
+        _purge_cached_core()
+        sys.modules.update(saved_core)
+    assert sys.modules.get("core") is not foreign
