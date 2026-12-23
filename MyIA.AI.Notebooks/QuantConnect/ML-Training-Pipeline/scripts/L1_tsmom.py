@@ -2,12 +2,19 @@
 L1 — Time-Series Momentum (TSMOM) baseline on anti-bias panier.
 
 Moskowitz-Ooi-Pedersen (2012) style TSMOM: signal = sign(past return) for
-lookbacks 1/3/6/12 months, vol-scaled positions, walk-forward expanding
-validation with 5 folds x 4 seeds.
+lookbacks 1/3/6/12 months, vol-scaled positions, 4 seeds.
+
+Nothing is trained, so every date after a 252-day warm-up is judged, in 5
+contiguous windows (``contiguous_test_folds``). A lookback longer than the
+warm-up simply holds no position until it is defined. VIX cannot be bought and
+is left out.
 
 Compares TSMOM portfolio (equal-weight across assets) vs equal-weight
 buy-and-hold benchmark. Transaction costs: 5bps equity, 10bps crypto,
 50bps stress test.
+
+Data are aligned on US trading days (``calendar="trading"``): on the union
+calendar, week-end gaps left every equity volatility window undefined.
 
 Seeds are LIVE (#14470): each seed draws a sub-basket (80% of symbols,
 without replacement) and an origin offset (0-40 business days). The same
@@ -38,15 +45,17 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from panier_loader import (
     PANIER_GROUPS,
+    WARMUP_DAYS,
+    contiguous_test_folds,
+    get_tradable_symbols,
     load_panier_closes,
-    get_panier_symbols,
+    require_gapless_window,
 )
-from walk_forward import WalkForwardSplitter
 from transaction_costs import TransactionCostModel, compare_gross_vs_net
 from baselines import sharpe_from_returns
 
-# All 26 symbols flat
-ALL_SYMBOLS = get_panier_symbols()
+# Tradable symbols of the panier (25: VIX is an index)
+ALL_SYMBOLS = get_tradable_symbols()
 
 # Cost models per asset class
 EQUITY_COST = TransactionCostModel(
@@ -124,6 +133,7 @@ def run_tsmom_single_lookback(
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
     if not symbols:
         return {"lookback": lookback, "error": "no valid symbols"}
+    require_gapless_window(closes[symbols], VOL_LOOKBACK)
 
     # Build TSMOM signals + vol scales for each asset
     signals = {}
@@ -155,9 +165,6 @@ def run_tsmom_single_lookback(
         view_signals = signals_df[subset].iloc[offset:]
         view_vol = vol_df[subset].iloc[offset:]
 
-        # Walk-forward expanding
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
-
         # Use aligned numpy arrays
         ret_arr = view_returns.values
         sig_arr = view_signals.values
@@ -169,10 +176,7 @@ def run_tsmom_single_lookback(
         fold_trades = []
         fold_turnover = []
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             # TSMOM portfolio return: equal-weight of (signal * vol_scale * asset return)
             # Signal from last training observation applied to test period
             test_sig = sig_arr[test_idx]
@@ -277,6 +281,7 @@ def run_buyhold_baseline(
 ) -> dict:
     """Equal-weight buy-and-hold baseline for comparison."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], VOL_LOOKBACK)
     returns = closes[symbols].pct_change().shift(-1).dropna(how="all")
 
     all_seed_results = []
@@ -286,14 +291,11 @@ def run_buyhold_baseline(
         subset, offset = draw_seed_view(rng, symbols)
         view_returns = returns[subset].iloc[offset:]
 
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = view_returns.values
         n_assets = ret_arr.shape[1]
 
         fold_returns = []
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             # Equal-weight B&H: no trading signal, just hold
             port_ret = np.nanmean(ret_arr[test_idx], axis=1)
             valid = ~np.isnan(port_ret)
@@ -364,7 +366,7 @@ def compute_verdict(tsmom_results: dict, bh_results: dict) -> dict:
 def print_results_table(all_results: list[dict], bh_result: dict):
     """Print summary verdict table."""
     print("\n" + "=" * 100)
-    print("L1 TSMOM BASELINE — VERDICT TABLE (anti-bias panier 26 symbols)")
+    print(f"L1 TSMOM BASELINE — VERDICT TABLE (anti-bias panier {len(ALL_SYMBOLS)} symbols)")
     print("=" * 100)
 
     bh_sharpes = {s["seed"]: s["sharpe"] for s in bh_result["seeds"]}
@@ -413,7 +415,7 @@ def main():
                              "(default: auto-fetch on, see PR #1726)")
     args = parser.parse_args()
 
-    print("L1 TSMOM Baseline — Anti-Bias Panier (26 symbols, 7 asset classes)")
+    print(f"L1 TSMOM Baseline — Anti-Bias Panier ({len(ALL_SYMBOLS)} tradable symbols)")
     print(f"Lookbacks: {args.lookbacks} days")
     print(f"Seeds: {args.seeds} | WF folds: {args.n_splits} | Gap: {args.gap}d")
     print(f"Target vol: {TARGET_VOL:.0%} annualized | Vol lookback: {VOL_LOOKBACK}d")
@@ -430,7 +432,8 @@ def main():
         )
     else:
         print("\nLoading panier data...")
-        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch)
+        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch,
+                                    calendar="trading")
         closes = closes.dropna(how="all")
         print(f"  Loaded {len(closes.columns)} symbols, {len(closes)} rows "
               f"({closes.index.min().date()} -> {closes.index.max().date()})")

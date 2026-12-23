@@ -443,6 +443,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "translation-parity.yml",
     "twin-parity-cron.yml",
     "twin-parity-drift-audit.yml",
+    # twin-rebaseline-cron.yml (#32027) : cron quotidien pure-Python qui
+    # rebaseline les attestations orphelines par squash (contenu identique
+    # prouve par content_<side>_sha) ; declencheurs schedule +
+    # workflow_dispatch uniquement, jamais de payload de fork.
+    "twin-rebaseline-cron.yml",
     "workflow-path-filter-audit.yml",
 
     # - tranche 5 (#13378/#14283, decision ai-01 2026-09-02) : le solde des
@@ -1413,7 +1418,8 @@ def _main_audit_defect(runs_on: Any) -> str:
         "the reserved `main` label set {self-hosted, coursia-main, coursia-linux} "
         "is admitted only in the audited hybrid form: the guard "
         "`github.event_name == 'push'` and the enumerated fallback to the PR "
-        "pool {self-hosted, coursia-ephemeral, coursia-linux}"
+        "pool {self-hosted, coursia-ephemeral, coursia-linux} (a routing chain "
+        "that also carries the overflow leg may fall back to a hosted label)"
     )
     if not _contains_expression(runs_on):
         return (
@@ -2068,7 +2074,20 @@ def scan_workflows(
                     and leg["labels"] == MAIN_RUNNER_LABELS
                     for leg in chain["legs"]
                 )
-                and chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                and (
+                    chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                    # Jobs courts de `main` : jambe reservee sur push, puis
+                    # la forme de debordement (#22461) INCHANGEE pour les
+                    # PRs. Le repli heberge n'est admis que derriere cette
+                    # jambe ; la forme hybride a deux morceaux reste refusee.
+                    or (
+                        chain.get("fallback") in HYBRID_RUNS_ON_FALLBACKS
+                        and any(
+                            leg["guard"] == HYBRID_RUNS_ON_OVERFLOW_GUARD
+                            for leg in chain["legs"]
+                        )
+                    )
+                )
             )
             if main_set:
                 missing: list[str] = []
