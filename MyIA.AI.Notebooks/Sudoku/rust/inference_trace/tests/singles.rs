@@ -310,6 +310,63 @@ fn triplet_nu_exclut_les_singles_de_la_combinaison() {
 }
 
 #[test]
+fn triplet_cache_restreint_les_trois_cases() {
+    let mut state = empty();
+    let selected = mask(&[7, 8, 9]);
+    for c in 0..9 {
+        state.candidates[0][c] &= !selected;
+    }
+    state.candidates[0][0] |= mask(&[7]);
+    state.candidates[0][1] |= mask(&[8]);
+    state.candidates[0][2] |= selected;
+    let step = state.hidden_triple().expect("triplet cache attendu");
+    assert_eq!(step.rule, "hidden_triple");
+    assert_eq!(state.candidates[0][0], mask(&[7]));
+    assert_eq!(state.candidates[0][1], mask(&[8]));
+    assert_eq!(state.candidates[0][2], selected);
+    let expected: Vec<_> = (0..3)
+        .flat_map(|c| (1..=6).map(move |value| (0, c, value)))
+        .collect();
+    assert_eq!(step.eliminations, expected);
+}
+
+#[test]
+fn quadruplet_cache_restreint_les_quatre_cases() {
+    let mut state = empty();
+    let selected = mask(&[6, 7, 8, 9]);
+    for c in 0..9 {
+        state.candidates[0][c] &= !selected;
+    }
+    for (c, values) in [
+        (0, &[6, 7][..]),
+        (1, &[8][..]),
+        (2, &[6, 9][..]),
+        (3, &[7, 8, 9][..]),
+    ] {
+        state.candidates[0][c] |= mask(values);
+    }
+    let step = state.hidden_quad().expect("quadruplet cache attendu");
+    assert_eq!(step.rule, "hidden_quad");
+    for (c, values) in [
+        (0, &[6, 7][..]),
+        (1, &[8][..]),
+        (2, &[6, 9][..]),
+        (3, &[7, 8, 9][..]),
+    ] {
+        assert_eq!(state.candidates[0][c], mask(values));
+    }
+}
+
+#[test]
+fn tuples_caches_absents_ne_changent_pas_etat() {
+    let mut state = empty();
+    let before = state.clone();
+    assert_eq!(state.hidden_triple(), None);
+    assert_eq!(state.hidden_quad(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());

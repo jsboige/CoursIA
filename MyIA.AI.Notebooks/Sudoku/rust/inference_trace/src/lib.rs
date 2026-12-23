@@ -295,6 +295,72 @@ impl State {
         None
     }
 
+    /// Restreint les cases d'un triplet caché à ses trois valeurs.
+    pub fn hidden_triple(&mut self) -> Option<Step> {
+        self.hidden_tuple(3, "hidden_triple")
+    }
+
+    /// Restreint les cases d'un quadruplet caché à ses quatre valeurs.
+    pub fn hidden_quad(&mut self) -> Option<Step> {
+        self.hidden_tuple(4, "hidden_quad")
+    }
+
+    fn hidden_tuple(&mut self, n: usize, rule: &'static str) -> Option<Step> {
+        for unit in 0..27 {
+            let digits: Vec<u8> = (1..=9)
+                .filter(|&value| {
+                    (0..9).any(|i| {
+                        let (r, c) = unit_cell(unit, i);
+                        self.grid[r][c] == 0 && self.candidates[r][c] & (1 << value) != 0
+                    })
+                })
+                .collect();
+            if digits.len() < n {
+                continue;
+            }
+            let mut indices: Vec<usize> = (0..n).collect();
+            loop {
+                let selected: Vec<u8> = indices.iter().map(|&i| digits[i]).collect();
+                let mask = selected.iter().fold(0u16, |acc, &v| acc | (1 << v));
+                let mut spots: Vec<_> = (0..9)
+                    .map(|i| unit_cell(unit, i))
+                    .filter(|&(r, c)| self.grid[r][c] == 0 && self.candidates[r][c] & mask != 0)
+                    .collect();
+                if spots.len() == n {
+                    spots.sort_unstable();
+                    let mut eliminations = Vec::new();
+                    for &(r, c) in &spots {
+                        for value in 1..=9 {
+                            let bit = 1 << value;
+                            if mask & bit == 0 && self.candidates[r][c] & bit != 0 {
+                                self.candidates[r][c] &= !bit;
+                                eliminations.push((r, c, value));
+                            }
+                        }
+                    }
+                    if !eliminations.is_empty() {
+                        return Some(Step {
+                            index: 0,
+                            rule,
+                            premises: format!("valeurs {selected:?} confinees a {spots:?}, tuple cache d'ordre {n}"),
+                            placements: Vec::new(),
+                            eliminations,
+                            grid_after: self.grid.iter().flatten().map(|v| char::from(b'0' + *v)).collect(),
+                        });
+                    }
+                }
+                let Some(pos) = (0..n).rev().find(|&i| indices[i] < digits.len() - n + i) else {
+                    break;
+                };
+                indices[pos] += 1;
+                for i in pos + 1..n {
+                    indices[i] = indices[i - 1] + 1;
+                }
+            }
+        }
+        None
+    }
+
     /// Recherche un X-Wing, d'abord par lignes puis par colonnes.
     pub fn x_wing(&mut self) -> Option<Step> {
         for rows in [true, false] {
