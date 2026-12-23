@@ -20981,9 +20981,9 @@ La synthèse a été exécutée avec le modèle **gratuit** `fish-audio/s2.1-pro
 - La mesure de la prosodie (section 10 ici, et l'accrétion 04-10b qui la développe) porte sur des signaux synthétiques : elle ne mesure pas encore l'effet des annotations sur une voix TTS réelle.
 - La validation par synthèse porte sur 6 extraits (3 segments × 2 syntaxes) au modèle gratuit, sans référence de voix : elle prouve que les balises ne sont pas prononcées, pas que chaque personnage est distingué.
 - Les mesures de la prosodie dépendent de la version de librosa : la sortie committée a été produite avec librosa 1.0.1 (sortie de la cellule d'import) et donne 17,4 notes effectives pour la mélodie ; les valeurs notées à la rédaction sous la 0.11.0 différaient de ce chiffre (verdicts inchangés).",,,,,,,,f583d3ae4eba1f33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,ab3609d0,markdown,fr,0d12abbd4f73e353,"# P4 — Generation TTS pour Audiobook
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,ab3609d0,markdown,fr,be896faa26a80330,"# P4 — Generation TTS pour Audiobook
 
-**Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [Suivant >>](Audio-04-12-Compilation-Audio-Python.ipynb)
+**Navigation** : [Index](../README.md) | [<< Précédent](Audio-04-10b-Mesure-Syllabique-Python.ipynb) | [Suivant >>](Audio-04-12-Compilation-Audio-Python.ipynb)
 
 Ce carnet transforme les annotations prosodiques P3 et la configuration vocale P2 en fichiers audio pour le texte, puis exporte les métadonnées de génération. Kokoro TTS sert à la démonstration et FishAudio S2-Pro à la production.
 
@@ -20994,7 +20994,7 @@ Le **capstone** de la chaîne est [04-13](Audio-04-13-Audiobook-Agentique-Python
 2. Mapper chaque segment au bon modèle/voix TTS
 3. Generer les fichiers audio pour les 342 segments du texte
 4. Exporter les metadonnees de generation (durées, tailles, paths)
-",,,,,,,,0d12abbd4f73e353,,,,,,,,,,,,,,,
+",,,,,,,,be896faa26a80330,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,c84ee935,code,fr,dcf1852d92adec3c,"# Import guards - availability flags for external dependencies
 
 try:
@@ -21294,32 +21294,43 @@ elapsed = time.time() - t_start
 success_count = sum(1 for r in generated if r.status == ""success"")
 print(f""\nGenerated {success_count}/{len(generated)} segments in {elapsed:.1f}s ""
       f""({cached_count} reloaded from disk cache, {success_count - cached_count} newly generated)"")",,,,,,,,030537a012d22239,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,c9ed5f80,markdown,fr,ffc1e2e62910f3b9,"## Résultats de la generation
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,c9ed5f80,markdown,fr,24eb828abd3fbec0,"## Résultats de la generation
 
-**Tableau recapitulatif** des 342 segments audio generes par Kokoro TTS (texte integral de « Boule de Suif »).
+**Tableau recapitulatif** des 342 segments audio de « Boule de Suif » (texte integral).
 
-### Bilan quantitatif (mesures verbatim issues des journaux de generation ci-dessus et du tableau recapitulatif de la cellule suivante)
+### Bilan quantitatif
 
-| Métrique | Valeur | Interprétation |
+Les mesures vivent dans les sorties, pas dans cette page : chaque ligne dit **où la lire** dans le journal ou dans la cellule suivante. Une prose qui recopie les chiffres raconte, à la prochaine exécution, une passe qui n'est plus celle affichée.
+
+| Métrique | Où la lire | Interprétation |
 |---|---|---|
-| Segments générés | 342/342 (100 %) | Aucune erreur API Kokoro sur ce corpus — pile locale stable |
-| Durée totale audio | 6129,7 s (~102 min) | Audiobook complet de *Boule de Suif*, écoutable d'une traite |
-| Re-génération | 342/342 segments rechargés du cache disque `tts_output/` en quelques secondes | La génération à froid n'a lieu qu'au premier passage |
-| Taille moyenne par segment | ~280 KB | MP3 128 kbps → ratio taille/durée ~15,6 KB/s cohérent (95 777 KB au total pour 102 min d'audio) |
-| Voix distinctes utilisées | 5 (bf_isabella, bm_george, af_bella, am_michael, bf_emma) | Le routeur voix P2 attribue les voix de personnage aux dialogues ; le narrateur porte l'essentiel du texte (analyse detaillee ci-dessous) |
+| Segments demandés | « Total segments to generate » (cellule de construction des segments) | 342 : le corpus découpé par P1, celui que P5 attend — un nombre fixé par le texte, pas par la machine |
+| Segments générés (Kokoro) | dernière ligne du journal de la cellule précédente (« Generated … ») et colonne `Status` du tableau ci-dessous | un segment `failed` n'a pas de MP3 : sa durée et sa taille s'affichent `N/A`. La cause est écrite dans le journal (« TTS error for voice=… ») : erreur renvoyée par le service local ou délai de 30 s dépassé |
+| Cache disque ou génération | lignes `CACHED` et `OK` du journal, puis la parenthèse de la dernière ligne (« … reloaded from disk cache, … newly generated ») | `CACHED` : un MP3 déjà présent est relu ; `OK` : le segment vient d'être synthétisé. Les deux comptes distinguent une **reprise** d'une **génération fraîche** |
+| Durée totale audio | ligne « Total duration » en bas du tableau ci-dessous | audiobook complet de *Boule de Suif* ; elle dépend du moteur et varie légèrement d'une synthèse à l'autre |
+| Voix distinctes utilisées | cellule « Voice usage » (analyse de l'utilisation des voix) | le routeur voix P2 attribue les voix de personnage aux dialogues ; le narrateur porte l'essentiel du texte (analyse detaillée ci-dessous) |
+
+> **Note d'exécution.** Elle décrit le journal committé dans ce carnet ; à relire si les sorties sont régénérées.
+>
+> - **Tous les segments demandés ont un fichier** : aucune ligne `FAILED` dans le journal, aucune durée `N/A` dans le tableau.
+> - **Kokoro : une reprise, pas une génération intégrale.** Le journal commence par des lignes `CACHED` (segments relus depuis le disque), puis ne montre que des lignes `OK` (segments synthétisés pendant la passe) : la dernière ligne donne la part de chacun. La génération FishAudio, plus bas, a au contraire synthétisé tout le corpus pendant cette passe.
+> - **Limite du cache Kokoro.** Il ne connaît que la présence du fichier, nommé par l'index du segment et la voix : deux versions du texte d'un même segment ne s'y distinguent pas. Le cache FishAudio, lui, est indexé sur la stratégie de découpage (voir la section correspondante).
 
 ### Pourquoi ces résultats sont exploitables
 
-La generation a reussi du premier coup pour les 342 segments parce que (a) Kokoro accepte les balises XML-style (`<s>`, `<\|...\|>`) qui delimitent les interlocuteurs dans le texte annote P3, (b) le rate-limit de 0.2 s evite de saturer la file de requêtes du service local (single-threaded), (c) le parsing WAV/MP3 implementé dans `audio_duration_s` recupere la durée **reelle** du buffer (pas une estimation). Si un segment echouait, son `status` resterait `failed`, `output_file` resterait vide, et la cellule suivante ignorerait ce segment.
+Un segment qui échoue n'arrête pas la chaîne, mais il n'entre pas non plus dans le livre : son `status` reste `failed`, son `output_file` reste vide, et les cellules suivantes l'ignorent (durée et taille affichées `N/A`). P5, lui, refuse alors de compiler (voir l'export des metadonnees plus bas).
+
+La reussite d'un appel tient a trois choix de la cellule de generation : (a) Kokoro recoit le **texte original** du segment (`req.text`) — le texte annote P3 (`annotated_text`) et ses balises de prosodie sont reserves a FishAudio ; (b) une pause de 0,2 s entre deux appels evite de saturer la file du service local ; (c) `audio_duration_s` lit la duree dans l'en-tete d'un WAV au lieu de l'estimer — pour un MP3, il l'estime depuis la taille du fichier au debit du service.
+
+Un segment absent du disque n'est pas perdu pour autant : la cellule de generation recharge un MP3 deja present plutot que de le refaire — relancer la passe sur le meme poste ne reessaie que les segments en echec, qui n'ont pas de fichier a recharger.
 
 ### Lecture pédagogique des résultats
 
-La distribution des durées (1,7 s pour le seg 26 de 7 mots, 88,9 s pour le seg 11 de 202 mots) reflete directement la longueur des textes P3 : une replique courte tient en quelques secondes, un passage narratif dense depasse la minute. Le seg 1 (68,1 s, 143 mots) est le départ de la diligence dans la neige — un passage narratif dense typique de Maupassant, qui sert de banc d'essai naturel pour la prosodie Kokoro.
+La distribution des durées reflète directement la longueur des textes P3 (colonne `mots` de l'exemple guidé, plus bas) : une réplique courte tient en quelques secondes, un passage narratif dense dépasse la minute — du seg 26 (2 mots) au seg 11 (202 mots). Le seg 1 (143 mots) est le départ de la diligence dans la neige — un passage narratif dense typique de Maupassant, qui sert de banc d'essai naturel pour la prosodie Kokoro.
 
 ### Suite logique
 
-Les fichiers MP3 sont maintenant disponibles dans `tts_output/`, les metadonnees seront exportees dans la cellule suivante pour que P5 (Compilation audio) puisse les assembler en livre audio.
-",,,,,,,,ffc1e2e62910f3b9,,,,,,,,,,,,,,,
+Les fichiers MP3 sont maintenant disponibles dans `tts_output/`, les metadonnees seront exportees dans la cellule suivante pour que P5 (Compilation audio) puisse les assembler en livre audio.",,,,,,,,24eb828abd3fbec0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,c57ad4ce,code,fr,eabb18b76d75bd42,"print(f""{'Seg':>4} | {'Type':12s} | {'Voice':15s} | {'Speaker':25s} | ""
       f""{'Duration':>8s} | {'Size':>7s} | {'Status':>7s}"")
 print(""-"" * 100)
@@ -21508,7 +21519,7 @@ if _source.exists():
         _debit = _co[TYPE_GLOBAL][0]
         _s = compter_mots(_texte) / _debit
         print(f""Boule de Suif complet : {compter_mots(_texte)} mots -> ~{_s / 60:.0f} min d'audio ({_nom}, {_debit:.2f} mots/s)"")",,,,,,,,6a07ba4ea1601de5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,7f303d5f,markdown,fr,d6ae30c600188b35,"## Export des metadonnees
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,7f303d5f,markdown,fr,4eb5497896199a92,"## Export des metadonnees
 
 Les metadonnees de generation sont exportees en JSON pour P5 (Compilation audio). Cette étape formalise le **contrat d'interface** entre la passe P4 (generation TTS) et la passe P5 (assemblage audiobook) : tout ce que P5 doit savoir pour assembler le livre audio tient dans ce fichier.
 
@@ -21517,7 +21528,7 @@ Les metadonnees de generation sont exportees en JSON pour P5 (Compilation audio)
 Le JSON exporte comporte quatre blocs principaux :
 
 - **`epic`, `pass`, `description`** : métadonnées de traçabilité (Epic #1028, Pass P4, source « Boule de Suif »). Permet de retrouver à quelle itération de pipeline correspond le fichier.
-- **`tts_model`, `tts_service_url`** : identifica­tion du moteur utilisé (ici Kokoro sur `http://localhost:8191`). P5 choisit entre Kokoro et FishAudio selon ce champ — c'est le discriminateur en aval.
+- **`tts_model`, `tts_service_url`** : identification du moteur utilisé (ici Kokoro sur `http://localhost:8191`). P5 choisit entre Kokoro et FishAudio selon ce champ — c'est le discriminateur en aval.
 - **`stats`** : compteurs agregees (`total_segments`, `successful`, `failed`, `total_duration_s`). Utilise pour les dashboards et la vérification de completion du pipeline.
 - **`segments`** : liste des 342 `TTSRequest` serialises via `asdict(r)`. Chaque élément contient `seg_index`, `seg_type`, `speaker`, `kokoro_voice`, `output_file`, `duration_s`, `file_size_kb`, `status`. C'est la **source de verite** pour P5, qui charge ce JSON puis itere les segments pour assembler le livre audio.
 
@@ -21531,7 +21542,9 @@ La cellule verifie que `asdict(r)` capture bien **tous** les champs du `@datacla
 
 ### Sortie attendue
 
-A l'issue de cette cellule, `tts_output/tts_generation_metadata.json` existe et contient `stats.successful = 342`, `stats.total_duration_s = 6129.7`. C'est le signal de succès minimal — P5 refusera de demarrer si ce fichier est absent ou si `stats.successful != 342`.",,,,,,,,d6ae30c600188b35,,,,,,,,,,,,,,,
+A l'issue de cette cellule, `tts_output/tts_generation_metadata.json` existe, et ses compteurs disent la vérité de la passe : `stats.successful` compte les segments qui ont un fichier, `stats.failed` ceux qui n'en ont pas, `stats.total_duration_s` la durée des seuls segments réussis — les valeurs sont celles qu'affichent les deux lignes « Segments: » et « Total audio: ». Elles ne sont pas recopiées ici : elles changent à chaque synthèse.
+
+Ces compteurs sont le **contrat** que P5 vérifie avant de compiler : il refuse de démarrer si le fichier est absent, ou si `stats.successful != stats.total_segments`. Une passe partielle ne produit donc pas un livre amputé en silence — il faut rejouer la génération, qui ne reprend que les segments sans fichier.",,,,,,,,4eb5497896199a92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,d80c4ab3,code,fr,2d6a2a6219be31bc,"tts_metadata = {
     ""epic"": ""1028"",
     ""pass"": ""P4"",
@@ -21555,37 +21568,9 @@ with open(meta_path, ""w"", encoding=""utf-8"") as f:
 print(f""Metadata saved: {meta_path.name}"")
 print(f""Segments: {tts_metadata['stats']['successful']}/{tts_metadata['stats']['total_segments']}"")
 print(f""Total audio: {total_duration:.1f}s"")",,,,,,,,2d6a2a6219be31bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,b3551146,markdown,fr,09101e59d8c40de2,"## Analyse de l'utilisation des voix
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,b3551146,markdown,fr,0ba60248212e395f,"## Analyse de l'utilisation des voix
 
-Repartition des segments par voix et par type. Cette cellule agrege les résultats par voix Kokoro et par type de segment — deux axes complémentaires qui servent a la fois au **debug** (identifier les voix sous-utilisees ou les types surrepresentes) et a la **planification** (estimer la charge d'une prochaine generation).
-
-### Lecture des résultats (mesures verbatim)
-
-| Voix Kokoro | Segments | Durée totale | Type dominant |
-|---|---|---|---|
-| `bf_isabella` | 325 | 5986.0s | narration + transitions du narrateur |
-| `bm_george` | 12 | 115.9s | repliques des personnages masculins (comte, loiseau, cornudet, carre_lamadon partagent la voix) |
-| `am_michael` | 2 | 15.6s | repliques de l'officier prussien |
-| `af_bella` | 2 | 5.0s | repliques de la comtesse et de Mme Loiseau |
-| `bf_emma` | 1 | 2.7s | replique des bonnes soeurs |
-| `af_sky` | 0 | — | mappée à Élisabeth Rousset, mais aucune replique ne lui est attribuée par le découpage P3 |
-
-**Par type** : 302 narrations, 39 dialogues, 1 description. C'est coherent avec la structure de « Boule de Suif » ou les passages narratifs relient des repliques breves.
-
-### Interprétation pédagogique
-
-La concentration sur `bf_isabella` (325/342 segments, 5986.0s) reflete deux realites du corpus : (a) Maupassant utilise frequemment le narrateur pour relier les repliques, donc la voix du narrateur domine en volume ; (b) le cast P2 attribue `bf_isabella` au narrateur, et toute replique sans personnage distinct (eg. formule de transition) retombe sur le narrateur par defaut (`resolve_speaker_id` fallback).
-
-Les voix de personnage partagent les repliques disponibles : `bm_george` porte quatre personnages masculins (12 repliques au total), les voix feminines une a deux repliques chacune. Même sur le texte integral (~102 min d'audio), le narrateur reste au-dessus de 95 % — dans une nouvelle de Maupassant, la prose narrative porte le recit.
-
-### Pourquoi `Counter` ici plutot qu'un groupby pandas
-
-Le recours a `collections.Counter` (et non a `pandas.DataFrame.groupby`) est delibere : la structure de sortie reste minimale (compteur `{cle: nombre}`), aucune dépendance lourde (pandas absent de ce notebook), et la complexité est O(N) sur 342 segments. P5 ne consomme **pas** cette cellule — c'est une **inspection humaine** au notebook, pas une donnee de pipeline. L'analyse vit dans la sortie stdout, pas dans un fichier JSON.
-
-### Garanties et limites
-
-L'agregation filtre `status == ""success""`. Si la generation Kokoro avait partiellement echoue, les segments `failed` ne seraient pas comptes dans `voice_usage` ni dans `type_usage`. C'est desirable : on analyse la production effective, pas la production théorique. La durée affichée correspond a `req.duration_s` (mesuree par parsing WAV/MP3), pas a une estimation word-count.
-",,,,,,,,09101e59d8c40de2,,,,,,,,,,,,,,,
+Repartition des segments par voix et par type. Cette cellule agrege les résultats par voix Kokoro et par type de segment — deux axes complémentaires qui servent a la fois au **debug** (identifier les voix sous-utilisees ou les types surrepresentes) et a la **planification** (estimer la charge d'une prochaine generation). La cellule suivante affiche le compteur ; sa lecture vient juste après la sortie.",,,,,,,,0ba60248212e395f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,836fd92f,code,fr,9837e18eb7d9e4dc,"from collections import Counter
 
 voice_usage = Counter(r.kokoro_voice for r in generated if r.status == ""success"")
@@ -21791,7 +21776,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
 Les segments longs (>55 mots) doivent être decoupes pour FishAudio. Un decoupage naïf par comptage de mots coupe au milieu d'une phrase ou d'une scene. Cette étape utilise un LLM pour decouper aux **frontières naturelles** du texte : fins de phrase, changements de scene, transitions narratif/dialogue.
 
 La fonction `llm_split_segment()` envoie le texte a `gpt-5.6-luna` qui identifie les points de coupure optimaux, avec un fallback sur le decoupage par phrase si le LLM est indisponible.",,,,,,,,eeb8a153dbbebea3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,5bd5cead,code,fr,8b6b50f42f1ef2b7,"from openai import OpenAI
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,5bd5cead,code,fr,1983cf16e6088ab6,"from openai import OpenAI
 
 # Cle optionnelle : sans OPENAI_API_KEY le client reste absent et le decoupage
 # deterministe de repli s'applique (le carnet reste executable de bout en bout).
@@ -21800,6 +21785,32 @@ try:
     openai_client = OpenAI(api_key=_openai_key) if _openai_key else None
 except Exception:
     openai_client = None
+
+# Parametres de la strategie de decoupage LLM : modele de decoupage et borne
+# de mots par partie. Ils alimentent la cle de cache SPLIT_VERSION (cellule
+# suivante) : toute modification change la cle et vide le cache, sans jamais
+# recharger en silence des segments coupes par l'ancienne strategie (classe
+# d'echec #31179).
+SPLIT_MODEL = ""gpt-5.6-luna""
+SPLIT_MAX_WORDS = 55
+
+# Template du prompt de decoupage : la partie STATIQUE du prompt (le texte de
+# chaque segment entre au point {text}). Son empreinte SPLIT_PROMPT_FP rejoint
+# la cle de cache SPLIT_VERSION (cellule suivante) : toute modification du
+# prompt change la cle et vide le cache, sans jamais recharger en silence des
+# segments coupes par l'ancien prompt (classe d'echec #31179, demande #31268
+# point 2). Le prompt effectif reste byte-identique au pre-fix : {text} est
+# substitue au texte du segment, comme le faisait l'ancien f-string inline.
+SPLIT_PROMPT_TEMPLATE = (
+    ""Decoupe le texte suivant en 2 a 3 parties pour la synthese vocale.\n""
+    ""Chaque partie doit avoir un sens narratif complet (fin de phrase, fin de scene).\n""
+    ""Conserve exactement le meme texte, coupes aux positions naturelles.\n""
+    ""Ne reformule rien. Respecte les balises emotion (parentheses).\n""
+    ""Texte: {text}\n""
+    ""Reponds UNIQUEMENT avec les parties separees par |||""
+)
+import hashlib
+SPLIT_PROMPT_FP = hashlib.sha256(SPLIT_PROMPT_TEMPLATE.encode(""utf-8"")).hexdigest()[:12]
 
 # Voie du decoupage : declaree sur cette ligne. Le chemin effectif est mesure
 # par le journal de la boucle FishAudio (2-3 chunk(s) = LLM, 1 chunk sur 56
@@ -21810,20 +21821,24 @@ SPLIT_VOIES = {""llm"": 0, ""repli"": 0, ""court"": 0}
 # audio amputé sans aucun signal dans la sortie ; le controle compare le
 # texte renvoye a l'entree avant l'appel TTS.
 SPLIT_RESTITUTION_ECHECS = 0
+# Nombre d'appels LLM en echec (quota, delai, contenu nul) : avant ce compteur,
+# une erreur d'API basculait le segment sur le repli en silence, indistinguishable
+# d'un refus de restitution ; le bilan final les distingue maintenant.
+SPLIT_ERREURS_LLM = 0
 if openai_client is None:
     print(""decoupage : repli deterministe (pas de client LLM configure)"")
 else:
-    print(""decoupage : LLM (gpt-5.6-luna)"")
+    print(f""decoupage : LLM ({SPLIT_MODEL})"")
 
 
-def llm_split_segment(text, max_words=55):
+def llm_split_segment(text, max_words=SPLIT_MAX_WORDS):
     """"""Split a long text at natural narrative boundaries using an LLM.
 
     Falls back to sentence-based splitting if the LLM is unavailable. Silencieux :
     le journal est porte par l'appelant (un print par appel inonderait la sortie :
     #27177).
     """"""
-    global SPLIT_RESTITUTION_ECHECS
+    global SPLIT_RESTITUTION_ECHECS, SPLIT_ERREURS_LLM
     words = text.split()
     if len(words) <= max_words:
         SPLIT_VOIES[""court""] += 1
@@ -21833,19 +21848,15 @@ def llm_split_segment(text, max_words=55):
         SPLIT_VOIES[""repli""] += 1
         return split_text_for_fishaudio(text, max_words=max_words)
 
-    prompt = (
-        ""Decoupe le texte suivant en 2 a 3 parties pour la synthese vocale.\n""
-        ""Chaque partie doit avoir un sens narratif complet (fin de phrase, fin de scene).\n""
-        ""Conserve exactement le meme texte, coupes aux positions naturelles.\n""
-        ""Ne reformule rien. Respecte les balises emotion (parentheses).\n""
-        f""Texte: {text}\n""
-        ""Reponds UNIQUEMENT avec les parties separees par |||""
-    )
+    # Prompt effectif : template statique + texte du segment au point {text}.
+    # Byte-identique au f-string inline d'avant le fix ; l'empreinte du
+    # template (SPLIT_PROMPT_FP, ci-dessus) porte la cle de cache.
+    prompt = SPLIT_PROMPT_TEMPLATE.replace(""{text}"", text)
     try:
         resp = openai_client.chat.completions.create(
             # Cible chat-mini de la generation courante : table de correspondance
             # docs/genai/model-mapping-openai.md (tranche 1 de #14755).
-            model=""gpt-5.6-luna"",
+            model=SPLIT_MODEL,
             messages=[{""role"": ""user"", ""content"": prompt}],
             # La famille gpt-5 refuse deux parametres que les familles 4.x acceptent
             # (mesure live du 2026-11-07, table de reference
@@ -21874,7 +21885,10 @@ def llm_split_segment(text, max_words=55):
                 SPLIT_VOIES[""llm""] += 1
                 return parts
     except Exception:
-        pass
+        # Une erreur d'appel LLM (quota, delai, contenu nul) n'est pas un refus de
+        # restitution : le compteur SPLIT_ERREURS_LLM la distingue, le segment
+        # bascule sur le repli deterministe comme avant.
+        SPLIT_ERREURS_LLM += 1
 
     SPLIT_VOIES[""repli""] += 1
     return split_text_for_fishaudio(text, max_words=max_words)
@@ -21884,37 +21898,31 @@ def llm_split_segment(text, max_words=55):
 test_long = ""La diligence partit dans la neige. Dans la voiture, neuf passagers se tenaient serres : le marchand de vins Loiseau et sa femme, le republican Cornudet, la comtesse de Breville, le manufacturier Carre-Lamadon et son epouse, le comte Hubert de Breville, les bonnes soeurs, et Elisabeth Rousset, dite Boule de Suif, une prostituee de grand renom.""
 parts = llm_split_segment(test_long)
 for i, p in enumerate(parts):
-    print(f""  Part {i+1} ({len(p.split())} mots): {p[:60]}..."")
-",,,,,,,,8b6b50f42f1ef2b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,63be896a,markdown,fr,38a20002fda0d7f5,"Le découpage par LLM vise à respecter les frontières narratives naturelles du texte (fins de phrase, changements de scène) plutôt que de couper mécaniquement après N mots.
+    print(f""  Part {i+1} ({len(p.split())} mots): {p[:60]}..."")",,,,,,,,1983cf16e6088ab6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,63be896a,markdown,fr,d3a812ed23c90249,"Le découpage par LLM vise à respecter les frontières narratives naturelles du texte (fins de phrase, changements de scène) plutôt que de couper mécaniquement après N mots.
 
-Le chemin LLM est **armé et vérifié** dans la cellule précédente : le client est configuré (`gpt-5.6-luna`) et le test sur un segment long renvoie bien deux parties coupées à une frontière de phrase.
+Le chemin LLM est **armé et vérifié** dans la cellule précédente : le client est configuré et le test sur un segment long doit renvoyer deux parties coupées à une frontière de phrase.
 
-Cette exécution l'**exerce sur les 342 segments**. La première ligne de la cellule suivante le dit : « Cache audio : aucun segment produit par la stratégie `llm-gpt-5.6-luna-restitution-v1` » — le disque portait les 342 segments de la passe précédente, produits en découpage déterministe, et le marqueur `split_version.json` le signale. La boucle va donc **régénérer les 342 segments** (≈ 4 h 33 min de génération, aucun rechargement disque), et c'est le LLM qui coupe les segments longs : 82 dans la boucle, plus le segment de test de la cellule précédente qui compte pour 1 dans le compteur.
-
-Le **contrôle de restitution** est la condition d'acceptation de chaque découpage LLM : le texte renvoyé par le modèle doit restituer l'entrée, partie par partie. Une réponse qui n'y parvient pas est **refusée** et le segment bascule sur le repli déterministe (coupe sur la ponctuation et la longueur, sans interprétation narrative) — le filet de sécurité reste ainsi armé, et il sera réellement sollicité une fois sur les 83 découpages LLM de cette exécution.",,,,,,,,38a20002fda0d7f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,40b77d53,code,fr,130fb956007fe7bc,"import json
+La cellule suivante lance la génération FishAudio et imprime son journal. La clé de lecture de ce journal, le bilan du découpage et le contrôle de restitution sont donnés juste après ses sorties.",,,,,,,,d3a812ed23c90249,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,40b77d53,code,fr,b4d351bb54fb4bfa,"import json
 
 FISH_OUTPUT_DIR = BASE_DIR / ""tts_output_fishaudio""
 FISH_OUTPUT_DIR.mkdir(exist_ok=True, parents=True)
 SUB_DIR = FISH_OUTPUT_DIR / ""sub_segments""
 SUB_DIR.mkdir(exist_ok=True)
 
-# Version de la strategie de decoupage. Le cache audio est indexe sur cette
-# version : le marqueur `split_version.json` liste les segments dont le WAV a
-# ete produit par la strategie courante. Sans ce marqueur, une relecture
-# recharge l'audio produit par une AUTRE strategie en laissant le nouveau
-# chemin muet -- c'est exactement ce qui s'est produit dans la PR #31149
-# (issue #31179). Le marqueur est reecrit apres chaque segment synthetise :
-# une execution interrompue est ainsi reprise sur les seuls segments restants.
-# La version est volontairement MANUELLE (pas derivee des parametres) :
-# il faut lui donner une NOUVELLE valeur a tout changement de max_words
-# (55, ci-dessous) ou du prompt / du modele de decoupage (cellule 28).
-# Une version en retard alors que les parametres ont bouge ferait recharger
-# silencieusement par le cache des segments decoupes par l'ancienne strategie
-# -- la classe d'echec #31179. Le marqueur verifie l'egalite exacte de
-# SPLIT_VERSION, d'ou l'increment de la valeur a chaque evolution.
-SPLIT_VERSION = ""llm-gpt-5.6-luna-restitution-v1""
+# Version de la strategie de decoupage, DERIVEE des parametres qui la
+# definissent (SPLIT_MODEL + SPLIT_MAX_WORDS + empreinte du prompt de
+# decoupage SPLIT_PROMPT_FP, declares en cellule 28) : tout changement de ces
+# parametres — y compris du prompt — change la cle et vide le cache, sans
+# jamais recharger en silence des segments coupes par l'ancienne strategie --
+# la classe d'echec que le marqueur de #31179 existait a fermer, et que
+# #31268 point 2 complete en y ajoutant le prompt. Le cache audio est indexe
+# sur cette version : le marqueur `split_version.json` liste les segments dont
+# le WAV a ete produit par la strategie courante et est reecrit apres chaque
+# segment synthetise ; une execution interrompue est reprise sur les seuls
+# segments restants.
+SPLIT_VERSION = f""llm-{SPLIT_MODEL}-w{SPLIT_MAX_WORDS}-p{SPLIT_PROMPT_FP}-restitution-v1""
 SPLIT_MARKER = FISH_OUTPUT_DIR / ""split_version.json""
 _marker = {}
 if SPLIT_MARKER.exists():
@@ -21961,7 +21969,7 @@ if fishaudio_available:
             continue
 
         # Use LLM-based splitting for natural narrative boundaries
-        chunks = llm_split_segment(fish_text, max_words=55)
+        chunks = llm_split_segment(fish_text)
         if i % JOURNAL_EVERY == 0 or i == len(tts_requests):
             print(f""[{i}/{len(tts_requests)}] seg {req.seg_index:2d} ({req.seg_type:12s}, {req.speaker}): ""
                   f""{len(chunks)} chunk(s), {len(req.text.split())} mots"")
@@ -22063,6 +22071,7 @@ if fishaudio_available:
     print(f""  SPLIT_VOIES = {SPLIT_VOIES}"")
     print(f""  Sous-parties synthetisees par cette execution : {fish_subparts}"")
     print(f""  Reponses LLM refusees par le controle de restitution : {SPLIT_RESTITUTION_ECHECS}"")
+    print(f""  Erreurs d'appel LLM (basculées sur le repli) : {SPLIT_ERREURS_LLM}"")
     print(f""  Cache de la strategie courante : {len(MADE)}/{len(tts_requests)} segments"")
 else:
     print(""FishAudio S2-Pro non disponible — generation skippee"")
@@ -22071,18 +22080,39 @@ else:
     print(f""Bilan du decoupage (strategie {SPLIT_VERSION}) :"")
     print(f""  SPLIT_VOIES = {SPLIT_VOIES}"")
     print(f""  Sous-parties synthetisees par cette execution : {fish_subparts}"")
-",,,,,,,,130fb956007fe7bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a7ffaaaf,markdown,fr,f98657c6bfedef85,"Les 342 segments ont été **régénérés de zéro** par cette exécution : le journal de la cellule précédente affiche « FishAudio: 342/342 segments in 16404s (0 reloaded from disk cache) » — aucun rechargement disque, le cache de la passe précédente n'étant valable pour aucune des stratégies courantes (marqueur `split_version.json`).
+    print(f""  Reponses LLM refusees par le controle de restitution : {SPLIT_RESTITUTION_ECHECS}"")
+    print(f""  Erreurs d'appel LLM (basculées sur le repli) : {SPLIT_ERREURS_LLM}"")",,,,,,,,b4d351bb54fb4bfa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a7ffaaaf,markdown,fr,03f43966d8104b63,"La cellule de génération a deux issues, et le journal les distingue :
 
-Le **bilan du découpage** (même cellule) vaut :
+- **Génération** : le cache de la stratégie courante était vide (première ligne `Cache audio : aucun segment produit par la strategie ...`). Chaque segment est découpé, ses sous-parties sont synthétisées par FishAudio puis recollées en un seul WAV par segment, écrit dans `tts_output_fishaudio/`.
+- **Rechargement** : les segments déjà produits par la stratégie courante sont repris du disque (lignes `CACHED`, mention `reloaded from disk cache` de la ligne finale). Aucune synthèse n'a lieu, les compteurs du bilan de découpage ne portent alors que sur le segment de test qui suit la définition du découpage, et les WAV de `tts_output_fishaudio/sub_segments/` sont ceux de la passe qui les a produits.
 
-- `SPLIT_VOIES = {'llm': 83, 'repli': 1, 'court': 259}` — 83 = les 82 segments longs coupés par le LLM dans la boucle + le segment de test de la cellule 28 ; 1 = le segment dont la réponse LLM a été **refusée par le contrôle de restitution** (« le texte renvoyé ne restitue pas l'entrée (2 parties) ») et basculé sur le repli déterministe ; 259 = segments courts, synthétisés tels quels.
-- **448 sous-parties** synthétisées par cette exécution dans `tts_output_fishaudio/sub_segments/` — même ordre de grandeur que les 450 de la passe précédente, mais des coupes différentes : le LLM coupe à des frontières de phrase, le repli à la ponctuation.
-- **1 refus** sur 83 réponses LLM par le contrôle de restitution — le contrôle fonctionne comme conçu : aucun découpage non reconstruisible ne passe.
-- **Cache de la stratégie courante : 342/342** à la fin de la boucle : le marqueur `split_version.json` est à jour, une exécution suivante rechargera ces 342 segments sans régénérer.
+**Comment lire le journal** de la cellule précédente :
 
-Les **5 049,4 s** d'audio FishAudio (cellule 34, ≈ 84,2 min) face aux **6 129,7 s** de Kokoro (cellule 18) : le découpage LLM n'a pas pour but d'égaler les durées, mais de rendre les pauses naturelles aux segments longs. Chaque segment bénéficie des tags expressifs convertis depuis la notation P3 (15 000+ dans le tableau de la cellule suivante).",,,,,,,,f98657c6bfedef85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,eaa745da,code,fr,c69b3f86038900da,"if fish_generated:
+- une **première ligne** `Cache audio : aucun segment produit par la strategie ...` n'apparaît que si le cache de la stratégie courante est vide : tous les segments seront alors synthétisés. Sans elle, les segments déjà produits par cette stratégie sont rechargés du disque (lignes `CACHED`).
+- les lignes `[N/342] seg ...` et `=> Seg ...: SUCCESS (...)` sont échantillonnées tous les 25 segments ; un segment en échec n'est pas imprimé ligne à ligne, il est compté dans le bilan final ;
+- les lignes `[restitution]` signalent chaque réponse du LLM refusée par le contrôle de restitution ;
+- la ligne `FishAudio: ok/total segments ...` résume la passe : sa parenthèse distingue les segments **rechargés du disque** (`reloaded from disk cache`) des segments réellement générés, et compte les échecs ;
+- le **bilan du découpage** donne `SPLIT_VOIES` : par segment, la voie suivie — `'court'` si le segment est resté entier, `'llm'` s'il a été coupé par le LLM, `'repli'` si le découpage déterministe a pris le relais (refus de restitution ou erreur d'appel). Ce compteur inclut le segment de test de la cellule de découpage (plus haut) : sa somme vaut donc le nombre de segments plus un.
+
+**Note d'exécution (journal committé)** : la passe dont les sorties sont affichées est une **génération** — le cache de la stratégie courante était vide, tous les segments ont été synthétisés par cette exécution, et la voie `llm` a été exercée sur le corpus, pas seulement sur le segment de test. Le bilan du découpage s'y lit ainsi :
+
+- `SPLIT_VOIES` : les segments courts y sont les plus nombreux, la voie `llm` a été réellement exercée, et quelques segments sont passés par le `repli` ;
+- **sous-parties synthétisées par cette exécution** : c'est le volume que FishAudio a réellement produit ; ce chiffre varie d'une exécution à l'autre, car les décisions de coupure du LLM ne sont pas déterministes — chaque coupure d'un segment long en N parties compte N morceaux ;
+- **réponses refusées par le contrôle de restitution** et **erreurs d'appel LLM** : deux causes de repli distinctes. Dans le journal committé, les replis viennent du contrôle de restitution, pas d'une panne d'appel : le filet de sécurité a été réellement sollicité ;
+- **cache de la stratégie courante** : en fin de passe complète, il couvre tous les segments et le marqueur `split_version.json` est réécrit au fil de la passe ; une exécution suivante les rechargera sans régénérer, et son bilan de découpage ne comptera plus que le segment de test.
+
+Le **contrôle de restitution** est la condition d'acceptation de chaque découpage LLM : le texte renvoyé par le modèle doit restituer l'entrée, partie par partie. Une réponse qui n'y parvient pas est **refusée** et le segment bascule sur le repli déterministe (coupe sur la ponctuation et la longueur, sans interprétation narrative) — le filet de sécurité reste ainsi armé, et les lignes `[restitution]` du journal committé en portent la trace : ce sont les refus survenus pendant la génération.
+
+Les durées des deux moteurs (cellule suivante) ne se comparent pas à une valeur de référence : le découpage LLM n'a pas pour but d'égaler les durées de Kokoro, mais de rendre les pauses naturelles aux segments longs. Chaque segment bénéficie des tags expressifs convertis depuis la notation P3 (15 000+ dans le tableau de la cellule suivante).",,,,,,,,03f43966d8104b63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,eaa745da,code,fr,a8ca3f124b40e7be,"if fish_generated:
+    # Compter les segments REUSSIS (status == ""success""), pas la taille brute de
+    # la liste : celle-ci inclut les segments en echec (timeout API), ce qui
+    # faussait le compte et la duree moyenne quand un segment echouait (#31328
+    # point 1) — le tableau doit refléter le livre audio reellement produit,
+    # pas le nombre de requêtes envoyées.
+    kokoro_ok = sum(1 for r in generated if r.status == ""success"")
+    fish_ok = sum(1 for r in fish_generated if r.status == ""success"")
     kokoro_dur = sum(r.duration_s for r in generated if r.status == ""success"")
     fish_dur = sum(r.duration_s for r in fish_generated if r.status == ""success"")
     kokoro_size = sum(r.file_size_kb for r in generated if r.status == ""success"")
@@ -22090,10 +22120,10 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
 
     print(""Comparaison Kokoro vs FishAudio S2-Pro:"")
     print(f""  {'':20s} | {'Kokoro':>10s} | {'FishAudio':>10s}"")
-    print(f""  {'Segments':20s} | {len(generated):>10d} | {len(fish_generated):>10d}"")
+    print(f""  {'Segments (reussis)':20s} | {kokoro_ok:>10d} | {fish_ok:>10d}"")
     print(f""  {'Duree totale':20s} | {kokoro_dur:>9.1f}s | {fish_dur:>9.1f}s"")
     print(f""  {'Taille totale':20s} | {kokoro_size:>8.0f}KB | {fish_size:>8.0f}KB"")
-    print(f""  {'Duree moy/seg':20s} | {kokoro_dur/len(generated):>9.1f}s | {fish_dur/max(len(fish_generated),1):>9.1f}s"")
+    print(f""  {'Duree moy/seg':20s} | {kokoro_dur/max(kokoro_ok,1):>9.1f}s | {fish_dur/max(fish_ok,1):>9.1f}s"")
     print(f""  {'Format audio':20s} | {'MP3':>10s} | {'WAV':>10s}"")
     print(f""  {'Tags expressifs':20s} | {'Non':>10s} | {'Oui (15000+)':>10s}"")
     # Le decoupage en sous-parties est propre a FishAudio (Kokoro synthetise
@@ -22103,10 +22133,12 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
     print(f""  {'Voie de decoupage':20s} | {'n/a':>10s} | {SPLIT_VOIES}"")
 else:
     print(""FishAudio non disponible — comparaison impossible"")
-    print(""Le service FishAudio S2-Pro doit tourner sur le port 8197"")
-",,,,,,,,c69b3f86038900da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a41ef228,markdown,fr,1bdf2a03ed6348c3,"Le tableau comparatif met en evidence un écart significatif sur la taille des fichiers : FishAudio genere des WAV non compresses (434 934 KB au total, ~1272 KB par segment en moyenne) contre des MP3 compresses pour Kokoro (95 777 KB, ~280 KB par segment), soit un ratio de ~4,5x. La durée totale differe aussi : 5049,4 s pour FishAudio contre 6129,7 s pour Kokoro (-17,6 %) — sur ce corpus a dominante narrative, FishAudio synthetise sensiblement plus vite que Kokoro.
-",,,,,,,,1bdf2a03ed6348c3,,,,,,,,,,,,,,,
+    print(""Le service FishAudio S2-Pro doit tourner sur le port 8197"")",,,,,,,,a8ca3f124b40e7be,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a41ef228,markdown,fr,125bbce30d4a6db8,"Le tableau comparatif met en évidence un écart de **taille** qui vient du format, pas du contenu : FishAudio livre des WAV non compressés, Kokoro des MP3 à 128 kbps. À durée égale, le WAV pèse environ cinq fois et demie le MP3 (c'est le rapport des débits binaires — et la durée d'un MP3 Kokoro est elle-même estimée depuis la taille du fichier à ce débit). Sur les totaux du tableau, l'écart est d'un peu plus de quatre fois, parce que l'audio FishAudio est aussi plus court. Ce rapport ne dit rien de la qualité perçue. Lisez les valeurs dans le tableau : elles changent à chaque génération.
+
+La **durée totale** diffère aussi : dans la passe dont les sorties sont affichées, l'audio FishAudio est plus court d'environ un sixième que l'audio Kokoro, et la durée moyenne par segment le confirme. **Un audio plus court ne démontre pas une synthèse plus rapide** : la durée du son produit et le temps de calcul sont deux grandeurs distinctes, et ce carnet ne mesure pas le temps de calcul des deux moteurs. L'écart de durée établit la longueur du rendu, pas la vitesse du moteur.
+
+**Sans sur-interpréter** : les deux moteurs ne reçoivent pas le même texte. FishAudio reçoit le texte annoté (ses tags expressifs accompagnent le découpage en sous-parties) ; Kokoro reçoit le texte brut. L'écart de durée est donc celui de deux moteurs **et** de deux traitements, pas la mesure d'un débit intrinsèque.",,,,,,,,125bbce30d4a6db8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,42378a32,code,fr,a49121b7ff895a83,"# Export FishAudio generation metadata for P5
 fish_meta = {
     ""epic"": ""1273"",
@@ -22225,36 +22257,9 @@ if _kokoro_meta_c.exists():
 else:
     print(""Metadonnees Kokoro absentes — compilation MP3 ignoree"")
 ",,,,,,,,a8fab163d05b1088,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,b5aff9ea,markdown,fr,7c8f5521c9d02851,"## Comparaison detaillee Kokoro vs FishAudio (segment par segment)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,b5aff9ea,markdown,fr,bbb767d0623abdec,"## Comparaison detaillee Kokoro vs FishAudio (segment par segment)
 
-Pour chaque segment, vous pouvez **ecouter les deux versions** et comparer la qualité, l'expressivite et le naturel de la synthese. Cette cellule produit a la fois un **tableau quantitatif** (durées, tailles, delta) et un **comparateur audio interactif** (balise HTML `<audio controls>`) chargeant le MP3 Kokoro et le WAV FishAudio cote a cote. Les players embarquent des **extraits de 20 s** pour un **echantillon de 4 segments** : sur le corpus integral (342 segments), l'embarquement complet depasserait la taille de fichier maximale du dépôt — les fichiers complets restent sur disque (`tts_output/`, `tts_output_fishaudio/`).
-
-### Lecture du tableau quantitatif (mesures de la cellule)
-
-Le tableau de la cellule liste les **14 premières lignes** du corpus : TOT **449,9 s Kokoro vs 367,7 s FishAudio** (delta -82,2 s, soit -18,3 %) — même direction que l'agrege du corpus complet etabli en section précédente (**6129,7 s vs 5049,4 s**, delta -1080,3 s, soit -17,6 %) : FishAudio est systematiquement plus court. Sur l'extrait segment par segment affiche par la cellule (le bloc narratif d'ouverture), l'écart **croit avec la longueur du segment** : -0,8 s sur un segment de 4,2 s, -22,0 s sur un segment de 88,9 s. FishAudio S2-Pro densifie la diction avec ses `(emotion tags)` ; Kokoro, qui ignore les tags `[whisper]`, garde une prosodie linéaire, plus lente ici sur la narration. Les durées d'un TTS neural varient legerement a chaque generation : les chiffres cites sont les mesures de la cellule ci-dessous.
-
-| Segment | Type | Kokoro | FishAudio | Delta | Observation pédagogique |
-|---|---|---|---|---|---|
-| 0 | narration | 2.2s | 1.3s | -0.9s | Écart marginal sur l'intro très courte |
-| 4 | narration | 4.2s | 3.4s | -0.8s | Petit segment, petit écart |
-| 10 | narration | 41.0s | 35.5s | -5.4s | L'écart absolu grossit avec la durée |
-| 13 | narration | 78.2s | 66.8s | -11.4s | Long passage narratif, grand écart |
-| 11 | narration | 88.9s | 66.9s | -22.0s | Plus long segment, plus grand delta |
-
-### Interprétations de l'écart
-
-L'écart n'est pas un bruit de mesure : il s'accumule sur les longues plages **narratives** qui dominent ce corpus, la ou FishAudio exploite ses tags expressifs pour un rythme plus serre, tandis que Kokoro maintient une diction reguliere et lisible. Le tableau n'affiche qu'un extrait (les premières lignes, toutes narratives) ; les repliques de dialogue, plus courtes, contribuent peu au total.
-
-### Cote taille, ratio de ~4.5x
-
-FishAudio genere des WAV non compresses (434 934 KB au total) contre MP3 128 kbps pour Kokoro (95 777 KB). Pour la diffusion web ou mobile, on **recompressera** les WAV en AAC ou Opus avant publication — sinon le coût de bande passante est prohibitif. Pour une archive de production, garder le WAV preserve la qualité.
-
-### Cas d'usage typique
-
-- **Demo locale rapide / itération rapide** → Kokoro (latence ~2s, ratio MP3 raisonnable, pas besoin de GPU dedie).
-- **Livraison finale audio (livrable audiobook)** → FishAudio S2-Pro (qualité expressive, taille WAV acceptable pour archivage).
-- **Cas hybride** → utiliser Kokoro pour les segments techniques (transitions, listes) et FishAudio pour les passages narratifs critiques (intro, climax, fin).
-",,,,,,,,7c8f5521c9d02851,,,,,,,,,,,,,,,
+Pour chaque segment, vous pouvez **ecouter les deux versions** et comparer la qualite, l'expressivite et le naturel de la synthese. La cellule suivante produit a la fois un **tableau quantitatif** (durées, tailles, delta) et un **comparateur audio interactif** (balise HTML `<audio controls>`) chargeant le MP3 Kokoro et le WAV FishAudio cote a cote. Les players embarquent des **extraits de 20 s** pour un **echantillon de 4 segments** : sur le corpus integral (342 segments), l'embarquement complet depasserait la taille de fichier maximale du dépôt — les fichiers complets restent sur disque (`tts_output/`, `tts_output_fishaudio/`). La lecture du tableau et des ecoutes vient juste apres la sortie.",,,,,,,,bbb767d0623abdec,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,78861a32,code,fr,6a495d15912d423e,"from IPython.display import Audio, HTML, display
 import json
 
@@ -33664,27 +33669,31 @@ tenue par les moteurs se lit dans `nvidia-smi`. Cette cellule est
 enchaînerait plusieurs notebooks risquerait des OOM en cascade. Elle
 sert aussi d'ancre de **débogage temporel** (les timestamps encadrent
 la fenêtre d'exécution).",,,,,,,,a3ffee42d495c773,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3a9019c3,markdown,fr,294c03d0323c422a,"### Lecture du résultat — estimation de durée audio
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3a9019c3,markdown,fr,a19bbd3a6902bbca,"### Lecture du résultat — estimation de durée audio
 
-**Le modèle.** `durée = nb_mots / débit + biais(type)`, avec un **débit commun** (mots/s) et un **biais par type** de segment (`dialogue`, `narration`, `description`). Pourquoi pas un coefficient par type ? Sur 342 segments, le type `description` n'en compte qu'un seul : une pente estimée sur un point n'a aucun sens. La voix et la vitesse (`speed=1.0`) étant les mêmes, le débit est une propriété du moteur ; ce qui change d'un type à l'autre, ce sont les **pauses** (dialogues), la **diction** (descriptions) et les silences d'attaque et de fin du MP3, que capte le biais. C'est une régression linéaire à pente commune (ANCOVA), estimée par moindres carrés intra-type.
+**Le modèle.** `durée = nb_mots / débit + biais(type)`, avec un **débit commun** (mots/s) et un **biais par type** de segment (`dialogue`, `narration`, `description`). Pourquoi pas un coefficient par type ? Sur les 342 segments, le type `description` n'en compte qu'un seul : une pente estimée sur un point n'a aucun sens. **Le corpus n'emploie pas une voix unique** : cinq voix Kokoro y servent (323 segments sur 342 en `bf_isabella`, la voix du narrateur ; `bm_george` 11, `af_bella` 5, `am_michael` 2, `bf_emma` 1 — voir l'analyse de l'utilisation des voix plus bas). La vitesse (`speed=1.0`) est la même pour tous les segments, mais le **débit commun** suppose que des voix différentes partagent un débit comparable : c'est une **approximation du modèle**, pas une propriété du moteur établie. Les voix de personnage ne portent que des dialogues, de sorte que le biais par type absorbe une partie de leur effet ; l'erreur leave-one-out affichée ci-dessous est ce qui donne la portée du modèle. Ce qui change d'un type à l'autre, ce sont les **pauses** (dialogues), la **diction** (descriptions) et les silences d'attaque et de fin du MP3, que capte le biais. C'est une régression linéaire à pente commune (ANCOVA), estimée par moindres carrés intra-type.
 
 **Comment lire les sorties.**
 
-1. **Segments Kokoro générés** : le tableau compare la durée réelle (lue dans le MP3), la prédiction en apprentissage et la prédiction en **leave-one-out** (le segment prédit est retiré de l'apprentissage). Sur 342 points, la MAE d'apprentissage est optimiste ; seule la **MAE leave-one-out** estime l'erreur sur un segment nouveau. La **baseline 2,5 mots/s** (indice de l'énoncé, sans biais) sert de référence : le modèle n'apporte quelque chose que s'il fait mieux qu'elle en leave-one-out. Le segment `description`, seul de son type, est prédit en leave-one-out par le modèle `_global` (repli prévu pour un type jamais vu).
+1. **Segments Kokoro générés** : le tableau compare la durée réelle (lue dans le MP3), la prédiction en apprentissage et la prédiction en **leave-one-out** (le segment prédit est retiré de l'apprentissage). La MAE d'apprentissage est optimiste ; seule la **MAE leave-one-out** estime l'erreur sur un segment nouveau. La **baseline 2,5 mots/s** (indice de l'énoncé, sans biais) sert de référence : le modèle n'apporte quelque chose que s'il fait mieux qu'elle en leave-one-out — comparer les trois lignes `MAE` de la sortie ; dans la passe committée, la MAE leave-one-out est plus de deux fois plus petite que celle de la baseline. Le segment `description`, seul de son type, est prédit en leave-one-out par le modèle `_global` (repli prévu pour un type jamais vu).
 2. **Contrôle synthétique** : 30 segments fabriqués avec un débit connu (2,40 mots/s) et des biais connus, plus un bruit gaussien. L'estimation retrouve le débit (≈ 2,42) et les biais à ~0,1 s près : le code d'estimation est correct, indépendamment de la disponibilité du service TTS.
 3. **Cas limites** : texte vide → 0 s ; type inconnu → modèle `_global` ; balises de prosodie (`<s>`, `[whisper]`, `(cold)`) ignorées au comptage (elles ne sont pas prononcées) ; mots composés et élisions comptés comme un mot ; aucun segment réussi → repli sur l'a priori de 2,5 mots/s, sans planter.
-4. **Planification** : appliqué au texte intégral de *Boule de Suif* (~17 000 mots), le modèle donne l'ordre de grandeur de l'audiobook complet (≈ 2 h à 2,3–2,5 mots/s) **avant** toute génération : c'est l'usage visé par l'énoncé. Les durées réellement produites par la suite sont les trois mesures du carnet : **6 129,7 s** de segments Kokoro (cellule 18, ≈ 102 min), **5 049,4 s** de segments FishAudio (cellule 34, ≈ 84,2 min) et **5 219,9 s** pour le WAV complet concaténé (cellule 36, ≈ 87,0 min, silences de 0,5 s entre segments inclus) — les deux moteurs ne produisent pas la même chose, l'un chiffre des segments, l'autre le fichier final.
+4. **Planification** : la ligne « Planification » applique le modèle au fichier `boule_de_suif_full.txt`, **avant** toute génération — c'est l'usage visé par l'énoncé. Elle **surestime** la durée du livre réellement produit, et les sorties du carnet montrent pourquoi : le fichier vendored porte deux contes (*Boule de Suif*, puis *L'Épave*) et cette cellule en compte tous les mots, alors que P1 (04-08) borne le corpus au seul *Boule de Suif* ; et le biais par segment n'y est pas ajouté. La durée produite se lit aux trois endroits du carnet qui la mesurent — total des segments Kokoro (cellule d'export du manifeste), total des segments FishAudio (cellule d'export P4b) et WAV complet concaténé (cellule de compilation, silences de 0,5 s entre segments inclus) — sans être recopiée ici : les deux moteurs ne produisent pas la même chose, l'un chiffre des segments, l'autre le fichier final, et ces durées bougent à chaque synthèse.
 
 **Limites honnêtes.**
 
-- Le corpus couvre tout *Boule de Suif* (342 segments), mais la repartition des types reste déséquilibrée (302 narration, 39 dialogue, 1 description) : le biais `description` repose sur un segment unique — c'est le point le plus fragile du modèle.
+- Le corpus couvre tout *Boule de Suif* (342 segments, dont un seul `description`), mais la repartition des types reste déséquilibrée (302 narration, 39 dialogue, 1 description) : le biais `description` repose sur un segment unique — c'est le point le plus fragile du modèle.
 - La durée « réelle » est elle-même estimée par `audio_duration_s` à partir de la taille du MP3 à 128 kbps : un débit variable (VBR) fausserait la cible.
 - Le nombre de mots ignore la ponctuation, alors qu'une virgule ou un point induit une pause ; le nombre de signes de ponctuation serait une variable explicative naturelle à ajouter.
-- Pour l'estimation du livre complet, on n'ajoute pas le biais par segment (le découpage en segments n'est pas encore connu) : l'estimation est donc un peu basse.
+- Pour l'estimation du livre complet, on n'ajoute pas le biais par segment (le découpage en segments n'est pas encore connu) : l'estimation est donc un peu basse de ce fait — sans compenser la surestimation du point 4.
 
-> **Note d'exécution.** La sortie ci-dessus provient d'une exécution complète avec la pile locale : les 342/342 segments FishAudio ont été **régénérés de zéro** par cette exécution — le cache ne contenait aucun segment produit par la stratégie de découpage courante (`llm-gpt-5.6-luna-restitution-v1`), si bien que la boucle a généré les 342 segments en 16 404 s (≈ 4 h 33 min) sans aucun rechargement disque. Le découpage LLM (`gpt-5.6-luna`) est **armé** (cellule de test dans la section FishAudio) et **exercé sur les 342 segments** : 82 segments longs ont été coupés par le LLM, 1 a basculé sur le repli déterministe après un refus du contrôle de restitution, et 259 étaient courts (synthétisés tels quels), pour 448 sous-parties au total.
+> **Note d'exécution.** Elle décrit les sorties committées dans ce carnet ; à relire si elles sont régénérées.
 >
-> **Le piège du cache, et sa cure.** L'exécution précédente avait démontré le piège : le cache était indexé sur l'index de segment et le preset, **jamais sur la stratégie de découpage** — changer de stratégie rechargait l'ancien audio au lieu de l'exercer. La cure est le marqueur `split_version.json` : le test de cache compare maintenant aussi la stratégie qui a produit chaque fichier. Cette exécution la met en œuvre — « aucun segment produit par la stratégie courante » au départ, 342/342 régénérés, et « cache de la stratégie courante : 342/342 » à la fin. Un futur changement de stratégie déclenchera de nouveau une régénération complète, visible, au lieu d'un rechargement muet.",,,,,,,,294c03d0323c422a,,,,,,,,,,,,,,,
+> **Où le LLM a été exercé.** Le découpage LLM (`gpt-5.6-luna`) est **armé** par le test de la section FishAudio (un segment long coupé en deux à une frontière de phrase) et, dans la passe dont les sorties sont affichées ici, il a été **exercé sur le corpus** : le journal de la génération FishAudio annonce un cache vide au départ, puis synthétise chaque segment, en montrant pour les segments longs la voie de découpage suivie. Le contrôle de restitution a refusé certaines réponses, basculées sur le repli déterministe ; le bilan de découpage en fin de journal compte ces cas.
+>
+> **Le piège du cache, et sa cure.** Avant le marqueur (#31179), le cache était indexé sur l'index de segment et le preset, **jamais sur la stratégie de découpage** — changer de stratégie rechargeait l'ancien audio au lieu de l'exercer. La cure est le marqueur `split_version.json` : le test de cache compare maintenant aussi la stratégie qui a produit chaque fichier, et cette clé dérive du **prompt** de découpage, pas seulement du modèle et de la borne en mots. Un changement de template invalide donc le cache — visible (la première ligne du journal l'annonce), et non un rechargement muet.
+>
+> **La limite honnête du mécanisme.** Le marqueur est une attestation **locale**, écrite par la passe de génération : le carnet ne peut pas détecter un marqueur réécrit à la main. La preuve de production par segment (une empreinte écrite au moment de la synthèse, validée à la relecture) serait la suite logique ; en attendant, la clé protège le cache contre un changement de stratégie, pas contre une intervention humaine sur le fichier d'attestation.",,,,,,,,a19bbd3a6902bbca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,g20-ex-punct-md,markdown,fr,ff1383d40174f0e9,"### Exercice : la ponctuation — un régresseur de plus ?
 
 **Durée estimée :** 20 minutes
@@ -33737,36 +33746,84 @@ def evaluer_ponctuation(requests, coefficients_exemple):
 
 print(""Exercice a completer"")
 ",,,,,,,,9f845d9815657e0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,9f7b47b6,markdown,fr,672f6407e44bf76e,"### Lecture du tableau voix : concentration du narrateur et dispersion des voix de personnage
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,9f7b47b6,markdown,fr,eab92d5e9ea2642d,"### Lecture des résultats
 
-**Observation cle** : `bf_isabella` (le narrateur) concentre **325 des 342 segments et 5986,0 s**, soit **95 % des segments et 97,7 % de la durée totale** generee. Les voix de personnage se partagent les **17 segments restants** : `bm_george` 12 segments (115,9 s), `am_michael` 2 (15,6 s), `af_bella` 2 (5,0 s), `bf_emma` 1 (2,7 s). Cette distribution reflete directement la structure du corpus « Boule de Suif » : Maupassant alterne **repliques courtes** et **passages narratifs d atmosphere**, le narrateur servant de fil conducteur entre les scenes.
+| Voix Kokoro | Segments | Ce qu'elle porte |
+|---|---|---|
+| `bf_isabella` | 323 | les 302 segments de narration, l'unique `description`, et 20 dialogues : 19 dont le locuteur n'est pas résolu (repli sur le narrateur) et 1 attribué à Élisabeth Rousset (voir la limite relevée plus bas) |
+| `bm_george` | 11 | répliques de Monsieur Loiseau et du comte Hubert de Bréville |
+| `am_michael` | 2 | répliques de l'officier prussien |
+| `af_bella` | 5 | répliques de Mme Loiseau |
+| `bf_emma` | 1 | réplique des bonnes soeurs |
+| `af_sky` | 0 | mappée à Élisabeth Rousset, mais aucun segment ne lui est attribué (voir la limite relevée plus bas) |
 
-**Pourquoi cette concentration tient aussi sur le corpus complet** : on pourrait croire que la domination du narrateur est un artefact de corpus court. L'exécution sur le texte integral (342 segments, ~102 min) montre le contraire : dans une nouvelle de Maupassant, la prose narrative porte le recit et les repliques restent breves — le narrateur reste au-dessus de 95 % quelle que soit la longueur du texte. La distribution en « escalier » (une voix a 325 segments, quatre voix a 1-12) est donc une propriete du **texte source**, pas de la taille du corpus.
+Les durées, elles, ne sont pas recopiées ici : elles changent à chaque synthèse — la cellule précédente affiche, pour chaque voix, son nombre de segments et sa durée totale.
 
-**Implications pour le casting** : le routeur voix P2 fonctionne correctement — chaque speaker P3 mappé dans `voice_map` obtient sa voix, et `resolve_speaker_id` retombe sur le narrateur (`bf_isabella`) pour les transitions narratives et les descriptions de paysage. Aucune voix de personnage n'apparait avec un compte anormal : les quelques repliques adressees du texte correspondent aux faibles comptes observes.
+**Par type** : 302 narrations, 39 dialogues, 1 description — soit les 342 segments générés. C'est coherent avec la structure de « Boule de Suif » ou les passages narratifs relient des repliques breves. Ces comptes sont fixés par le texte découpé (P1) et son annotation (P3) : ils ne bougent pas d'une exécution à l'autre quand la passe est complète.
+
+**Concentration du narrateur.** `bf_isabella` concentre **323 des 342 segments**, soit **plus de 9 segments sur 10**, et une part encore plus forte de la durée totale — les répliques de personnage sont plus brèves en moyenne que la narration (durée totale divisée par nombre de segments, dans la cellule précédente). Les voix de personnage se partagent les **19 segments restants** : `bm_george` 11 segments, `af_bella` 5, `am_michael` 2, `bf_emma` 1. Cette distribution reflete directement la structure du corpus « Boule de Suif » : Maupassant alterne **repliques courtes** et **passages narratifs d atmosphere**, le narrateur servant de fil conducteur entre les scenes.
+
+### Interprétation pédagogique
+
+La concentration sur `bf_isabella` (323 des 342 segments) reflete deux realites du corpus : (a) Maupassant utilise frequemment le narrateur pour relier les repliques, donc la voix du narrateur domine en volume ; (b) le cast P2 attribue `bf_isabella` au narrateur, et toute replique sans personnage distinct (eg. formule de transition) retombe sur le narrateur par defaut (`resolve_speaker_id` fallback).
+
+Les voix de personnage partagent les repliques disponibles : `bm_george` porte deux personnages masculins (Monsieur Loiseau et le comte : 11 répliques au total), les voix féminines une à cinq répliques chacune. Sur ce seul texte (342 segments), le narrateur porte 323 segments, soit un peu plus de 9 sur 10 ; on ne peut pas en tirer une loi sur d'autres textes ou d'autres longueurs — il faudrait d'autres corpus pour le montrer.
+
+**Ce que ce corpus permet — et ne permet pas — de dire** : on ne dispose que d'un seul texte (« Boule de Suif », 342 segments) ; il n'y a pas de comparaison entre un texte court et le texte intégral qui établirait que la concentration du narrateur vaut quelle que soit la longueur du texte. Ce que l'exécution montre : sur ce texte, le narrateur porte 323 segments sur 342 et les 19 répliques de personnage se partagent le reste (bm_george 11, af_bella 5, am_michael 2, bf_emma 1). La distribution en « escalier » est une propriété de **ce texte source** ; la généraliser à d'autres textes ou à d'autres longueurs demanderait d'autres corpus.
+
+**Implications pour le casting** : le routeur voix attribue sa voix à chaque personnage qu'il reconnaît (par son identifiant dans `voice_map`) et retombe sur le narrateur (`bf_isabella`) pour les transitions narratives, les descriptions de paysage et les répliques dont le locuteur n'est pas résolu. Les faibles comptes des voix de personnage reflètent le texte : les répliques y sont rares et brèves. Une réplique échappe à ce routage : celle qu'Élisabeth Rousset prononce, portée par la voix du narrateur (voir la limite relevée ci-dessous).
+
+### Pourquoi `Counter` ici plutot qu'un groupby pandas
+
+Le recours a `collections.Counter` (et non a `pandas.DataFrame.groupby`) est delibere : la structure de sortie reste minimale (compteur `{cle: nombre}`), aucune dépendance lourde (pandas absent de ce notebook), et la complexité est O(N) sur 342 segments. P5 ne consomme **pas** cette cellule — c'est une **inspection humaine** au notebook, pas une donnee de pipeline. L'analyse vit dans la sortie stdout, pas dans un fichier JSON.
+
+### Garanties et limites
+
+L'agregation filtre `status == ""success""`. Si la generation Kokoro avait partiellement echoue, les segments `failed` ne seraient pas comptes dans `voice_usage` ni dans `type_usage`. C'est desirable : on analyse la production effective, pas la production theorique — les compteurs ci-dessus sont donc les comptes des segments **reussis**, et non des segments demandes. Ils ne valent pour tout le corpus que si la passe est complete : c'est le cas du tableau affiche, dont la somme egale le nombre de segments demandes (342). La durée affichée correspond a `req.duration_s` (durée lue par `audio_duration_s` : en-tête RIFF pour un WAV, estimation depuis la taille du fichier à 128 kbps pour un MP3), pas a une estimation word-count.
 
 **Limite de cette agregation** : la voix du narrateur pourrait être **subdivisee** en variantes (description vs dialogue vs transition) si la prosodie Kokoro le permettait — mais Kokoro ne supporte pas le morphing de voix mid-stream. FishAudio S2-Pro, avec ses 15000+ tags expressifs, ouvre cette voie : une voix `bf_isabella` + tag `(cold tone)` pour la description de la neige, `(gentle)` pour les transitions. C est une piste d evolution au-delà de ce notebook.
-",,,,,,,,672f6407e44bf76e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3e060d4f,markdown,fr,60188163112595b4,"### Lecture de la concatenation WAV : coût de stockage vs flexibilite d edition
 
-**Observation cle** : `boule_de_suif_fishaudio_complete.wav` pese **449 605 KB** pour **5219.9s** audio (ratio ~86 KB/s) et l assemblage Kokoro MP3 pese **98428 KB** pour **6299.4s** (ratio ~15.6 KB/s). Le facteur **~4.5x** entre les deux formats est determine par le codec (WAV PCM 16-bit non compresse vs MP3 128 kbps), pas par le contenu. Pour 342 segments + 341 silences de 0.5s (170.5s d audio silencieux), l overhead d assemblage est marginal.
+**Une réplique mal routée (limite relevée).** `af_sky` est mappée à Élisabeth Rousset, l'héroïne du conte, mais ne porte aucun segment : la réplique que P3 lui attribue (segment 260, dialogue « Elisabeth Rousset » dans les sorties) est synthétisée par la voix du narrateur. Cause lue dans le code de construction des requêtes : `resolve_speaker_id` reconnaît un personnage par son **identifiant** dans `voice_map` (`boule_de_suif`), pas par son nom d'affichage (« Elisabeth Rousset ») ; faute de correspondance, elle retombe sur `narrateur`. Corriger ce routage est un changement de code, donc une ré-exécution de la génération : il n'est pas fait dans cette version du carnet.",,,,,,,,eab92d5e9ea2642d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3e060d4f,markdown,fr,b0e0253e1f94a6d5,"### Lecture de la concatenation WAV : coût de stockage vs flexibilite d edition
+
+**Observation cle** : la cellule assemble deux livres complets, l'un en WAV (FishAudio, assemblage maison) et l'autre en MP3 (Kokoro, assemblage ffmpeg). Le rapport de taille entre les deux est **fixé par le codec** (WAV PCM non compressé contre MP3 128 kbps — voir la lecture du tableau comparatif), pas par le contenu ; les durées et les tailles à citer sont celles que la cellule affiche. Le coût de l'assemblage lui-même est marginal : un silence de 0,5 s est inséré entre chaque paire de segments consécutifs.
 
 **Pourquoi WAV non compresse ici plutot que FLAC** : la concatenation maison utilise le format PCM brut (header WAV + données PCM concatenees avec un silence zero-insert). FLAC necessiterait un encodeur, une entete par sous-stream et un re-muxing. Le WAV est le plus simple chemin pour assembler 342 segments **sans dépendance externe lourde** (hors `struct` du stdlib). Pour une archive de production, on **reconvertira** en AAC/Opus/FLAC ulterieurement avec ffmpeg, en gardant le WAV comme source de verite.
 
-**Limites de la concatenation maison** : (1) **pas de normalisation de volume** entre segments — si Kokoro seg4 sort a -3 dB et seg5 a -10 dB, la concatenation preserve l écart (audible comme une saute de volume). FishAudio est plus stable en niveau mais pas garanti constant non plus. (2) **pas de crossfade** entre segments — les silences de 0.5s sont **nets** (zero-crossing brutal), pas un fondu. Pour une expérience d ecoute agreable, un crossfade de 50ms masquerait mieux les jonctions. (3) **header WAV ecrit a la main** : si le futur pipeline veut ajouter des metadonnees (titre, artiste, chapitre), il faudra soit regenerer le header soit basculer sur un muxer (pydub, soundfile).
+**Limites de la concatenation maison** : (1) **pas de normalisation de volume** entre segments — si Kokoro seg4 sort a -3 dB et seg5 a -10 dB, la concatenation preserve l écart (audible comme une saute de volume) ; FishAudio n'est pas garanti constant non plus, et aucun niveau n'est mesuré ici. (2) **pas de crossfade** entre segments — les silences de 0.5s sont **nets** (des zeros insérés sans transition), pas un fondu. Pour une expérience d ecoute agreable, un crossfade de 50ms masquerait mieux les jonctions. (3) **header WAV ecrit a la main** : si le futur pipeline veut ajouter des metadonnees (titre, artiste, chapitre), il faudra soit regenerer le header soit basculer sur un muxer (pydub, soundfile).
 
-**Implications pour P5 (Compilation)** : la cellule de concatenation produit un **artefact de production** sur disque, pas un livrable utilisateur final. Le notebook suivant (04-12) prend ce WAV en entree, applique les corrections de volume et de crossfade, et exporte le MP3 final avec metadonnees ID3. Le WAV reste disponible comme source pour des regenerations ou des variantes (AAC, Opus, version stereo).
-",,,,,,,,60188163112595b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,fe5aec89,markdown,fr,8145800b4cbe069e,"### Lecture du tableau : un écart de durée systématique, pas une simple vitesse de lecture
+**Implications pour P5 (Compilation)** : la cellule de concatenation produit un **artefact de production** sur disque, pas un livrable utilisateur final. Le notebook suivant (04-12) repart des segments MP3 de P4 : il les concatene avec des transitions (silences, fades), normalise le volume (cible -16 LUFS) et exporte l'audiobook final avec son manifest JSON. Le WAV assemblé ici reste disponible comme source pour des regenerations ou des variantes (AAC, Opus, version stereo).",,,,,,,,b0e0253e1f94a6d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,fe5aec89,markdown,fr,8e0b888487a4d2fc,"### Lecture du tableau : un écart de durée systématique, pas une simple vitesse de lecture
 
-**Observation cle** : l'agrege du corpus complet (section précédente) donne **6129,7 s Kokoro vs 5049,4 s FishAudio** (delta global -1080,3 s, soit -17,6 %) ; le tableau de la cellule ci-dessus (14 premières lignes, TOT **449,9 s vs 367,7 s**, -18,3 %) montre la même pente sur son extrait. L'extrait segment par segment (premières lignes du tableau, toutes narratives) montre que FishAudio est **systematiquement plus court**, et que l'écart absolu **croit avec la longueur du segment** : -0,8 s sur un segment de 4,2 s, -22,0 s sur un segment de 88,9 s. Ce n'est pas un bruit de mesure : la différence s'accumule sur les longues plages narratives qui dominent ce corpus.
+**Observation cle** : l'agrege du corpus complet (section precedente) et la ligne `TOT` du tableau ci-dessus ont la même pente : dans la passe dont les sorties sont affichées, l'audio FishAudio est plus court d'environ un sixième que l'audio Kokoro, sur le corpus entier comme sur l'extrait des **14 premiers segments** listés par la cellule. Segment par segment, FishAudio est **systematiquement plus court** sur les lignes affichées, et l'écart absolu **tend à croître** avec la longueur du segment : de l'ordre de la seconde sur les segments courts, plusieurs secondes au-delà d'une demi-minute. Ce n'est pas un bruit de mesure : la différence s'accumule sur les longues plages narratives qui dominent ce corpus.
 
-**Ce que l'écart de durée ne dit pas** : la vraie redistribution structurelle entre les deux moteurs se lit sur la **taille** (WAV ~4,5x MP3 a durée comparable), pas sur le temps. FishAudio exploite ses tags expressifs pour densifier la diction (rythme adapte au contenu), tandis que Kokoro, qui ignore les tags P3, garde une prosodie linéaire et lisible — la ou l'original attendait une parité de durée entre les deux moteurs, l'exécution complete sur *Boule de Suif* montre un FishAudio plus concis.
+| Segment | Type | Observation pédagogique |
+|---|---|---|
+| 0 | narration | Segment d'intro très court : écart marginal |
+| 4 | narration | Petit segment, petit écart |
+| 10 | narration | L'écart absolu grossit avec la durée |
+| 13 | narration | Long passage narratif, grand écart |
+| 11 | narration | Plus long segment de l'extrait, plus grand delta |
 
-**Implications pratiques** : (1) le **budget temps audiobook** depend du moteur choisi, pas seulement du texte : sur un corpus narratif, prevoir Kokoro ~+20 % de durée par rapport a FishAudio ; (2) pour une **restitution pédagogique** (clarte > naturel), Kokoro reste preferable malgre l'absence de tags ; (3) le **ratio de taille ~4,5x** (WAV non compresse vs MP3 128 kbps) reste un facteur de bande passante pour la diffusion.
+### Interprétations de l'écart
 
-**Lien avec P5** : la compilation des livres audio (cellule de la section précédente) preserve la durée reelle de chaque moteur — P5 peut choisir l'un ou l'autre pour l'assemblage final selon la cible (web mobile = Kokoro MP3, archive studio = FishAudio WAV).
-",,,,,,,,8145800b4cbe069e,,,,,,,,,,,,,,,
+L'écart n'est pas un bruit de mesure : il s'accumule sur les longues plages **narratives** qui dominent ce corpus. Interprétation proposée (non mesurée ici) : FishAudio densifie la diction grace à ses tags expressifs (rythme adapté au contenu), tandis que Kokoro, qui reçoit le texte sans tags, garde une prosodie régulière et lisible. Le tableau n'affiche qu'un extrait (les premières lignes, toutes narratives) ; les repliques de dialogue, plus courtes, contribuent peu au total.
+
+**Ce que l'écart de durée ne dit pas** : la redistribution structurelle entre les deux moteurs se lit sur la **taille** (à durée égale, un WAV non compressé pèse plusieurs fois le poids d'un MP3 128 kbps), pas sur le temps. Les durées d'un TTS neuronal varient d'une génération à l'autre : les mesures à citer sont celles du tableau, pas celles d'un commentaire.
+
+### Cote taille, un rapport fixé par les formats
+
+FishAudio genere des WAV non compresses contre MP3 128 kbps pour Kokoro : le rapport de taille vient des codecs (voir la lecture du tableau comparatif). Pour la diffusion web ou mobile, on **recompressera** les WAV en AAC ou Opus avant publication — sinon le coût de bande passante est prohibitif. Pour une archive de production, garder le WAV preserve la qualité.
+
+### Cas d'usage typique
+
+- **Demo locale rapide / itération rapide** → Kokoro (un MP3 par segment, directement lisible, sans étape de recompression).
+- **Livraison finale audio (livrable audiobook)** → FishAudio S2-Pro (qualité expressive, taille WAV acceptable pour archivage).
+- **Cas hybride** → utiliser Kokoro pour les segments techniques (transitions, listes) et FishAudio pour les passages narratifs critiques (intro, climax, fin).
+
+**Implications pratiques** : (1) le **budget temps audiobook** depend du moteur choisi, pas seulement du texte : sur un corpus narratif, la durée Kokoro dépasse celle de FishAudio d'environ un cinquième — lisez les deux durées totales dans les cellules qui les affichent ; (2) pour une **restitution pédagogique** (clarte > naturel), Kokoro reste preferable malgre l'absence de tags ; (3) le **rapport de taille** (WAV non compresse contre MP3 128 kbps) reste un facteur de bande passante pour la diffusion.
+
+**Lien avec P5** : la compilation des livres audio (cellule de la section precedente) preserve la durée reelle de chaque moteur. P5 (04-12) assemble les segments Kokoro en MP3 ; le carnet suivant (04-13) porte, lui, sur le livre audio FishAudio.",,,,,,,,8e0b888487a4d2fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,d68cfbdd,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
