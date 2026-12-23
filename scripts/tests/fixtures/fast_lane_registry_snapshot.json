@@ -2514,80 +2514,6 @@
  ],
  "TRANCHE32": [
   {
-   "name": "twin-index-collision-guard",
-   "argv": [
-    "python",
-    "scripts/notebook_tools/check_twin_index_collisions.py",
-    "--base",
-    "{base_ref}",
-    "--head",
-    "HEAD",
-    "--gate"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "scripts/notebook_tools/twin_pairs.d/**",
-    "scripts/notebook_tools/check_twin_index_collisions.py",
-    "scripts/notebook_tools/twin_open_claims.py",
-    "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/**"
-   ],
-   "blocking": true,
-   "needs_base": true,
-   "diff_bounded": false,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": true,
-   "shadow_reason": "",
-   "warn_rc": [
-    2
-   ],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [],
-   "commenters": [],
-   "body_lane": false
-  },
-  {
-   "name": "twin-attestation-orphan-guard",
-   "argv": [
-    "python",
-    "scripts/ci/check_twin_attestation_orphans.py",
-    "--base",
-    "{base_ref}",
-    "--head",
-    "HEAD",
-    "--gate"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "scripts/notebook_tools/twin_pairs.d/**",
-    "scripts/ci/check_twin_attestation_orphans.py",
-    "scripts/notebook_tools/check_twin_parity.py",
-    "scripts/ci/fast_lane.py",
-    "scripts/ci/fast_lane_registry.py",
-    "scripts/ci/fast_lane_registry.d/**"
-   ],
-   "blocking": true,
-   "needs_base": true,
-   "diff_bounded": true,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": true,
-   "shadow_reason": "",
-   "warn_rc": [
-    2
-   ],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [],
-   "commenters": [],
-   "body_lane": false
-  },
-  {
    "name": "twin-execution-heritage-guard",
    "argv": [
     "python",
@@ -3604,41 +3530,6 @@
   }
  ],
  "TRANCHE50": [
-  {
-   "name": "Enrich-quality regression (base vs PR, advisory)",
-   "argv": [
-    "python",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "--base-ref",
-    "{base_ref}"
-   ],
-   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
-   "paths": [
-    "**.ipynb",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "scripts/notebook_tools/enrich_quality_ci.py",
-    "scripts/notebook_tools/scan_enrich_quality.py",
-    "scripts/ci/filter_pr_introduced_notebooks.py"
-   ],
-   "blocking": false,
-   "needs_base": true,
-   "diff_bounded": true,
-   "delta_argv": [],
-   "swap_paths": [],
-   "iterates_paths": false,
-   "absorbed": false,
-   "shadow_reason": "",
-   "warn_rc": [],
-   "fail_on_all_warn": false,
-   "iterate_paths": [],
-   "pre_argv": [
-    "python",
-    "scripts/notebook_tools/enrich_quality_delta.py",
-    "--self-test"
-   ],
-   "commenters": [],
-   "body_lane": false
-  },
   {
    "name": "H1 ordinal agreement (changed notebooks, advisory)",
    "argv": [
