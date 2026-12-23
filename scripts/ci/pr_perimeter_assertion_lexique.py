@@ -701,6 +701,14 @@ def _count_is_separated_measurement(line: str, m: re.Match) -> bool:
     IMPLEMENTEE puis MESUREE : elle rompait 29 controles fail-loud du
     corpus (« 13 fichiers » nu doit rester bloquant -- #13471). Le defaut
     reste donc bruyant, et la regle s'applique a la forme mesuree.
+
+    Deux consommateurs, a garder alignes :
+
+    - `evaluate_assertion` (`pr_perimeter_assertion.py`), a la SELECTION du
+      compte revendique : c'est le chemin qui bloque, et il ne consulte pas
+      `_count_is_exempt` ;
+    - `_count_is_exempt`, lu par `_count_is_incidental` (d'ou `Candidate`,
+      `pr_perimeter_candidates.py`) et par `_additive_line_sum`.
     """
     brut = m.group(1)
     if not re.search(r"[\s\u00a0\u202f]\d", brut):

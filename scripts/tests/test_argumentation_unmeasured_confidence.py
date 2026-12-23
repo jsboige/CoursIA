@@ -75,10 +75,14 @@ class _StubLoader:
         module = types.ModuleType(self.fullname)
         module.__getattr__ = lambda name: MagicMock(name=f"{self.fullname}.{name}")
         module.__path__ = []
-        if self.fullname == "semantic_kernel.functions":
-            # `from semantic_kernel.functions import kernel_function` est
-            # l'import que font les plugins de la serie : il doit
-            # resoudre vers un decorateur, pas vers un mock.
+        if self.fullname in (
+            "semantic_kernel.functions",
+            "semantic_kernel.functions.kernel_function_decorator",
+        ):
+            # Les deux formes d'import des plugins de la serie
+            # (`from semantic_kernel.functions import kernel_function` et
+            # `from ...kernel_function_decorator import kernel_function`)
+            # doivent resoudre vers un decorateur, pas vers un mock.
             module.kernel_function = _no_op_kernel_function
         return module
 
@@ -87,7 +91,9 @@ class _StubLoader:
 
 
 def _load_models():
-    sys.path.insert(0, str(ARGUMENT_ANALYSIS_DIR))
+    # The upstream body imports `core.fallacy_attribution` at load (#3754):
+    # the bridge must be installed first, which `_load_plugin` does.
+    _load_plugin()
     from argumentation_lib import _identification_models
 
     return _identification_models

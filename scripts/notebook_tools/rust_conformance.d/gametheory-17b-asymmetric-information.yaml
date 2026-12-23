@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: "(Environnement prêt :)"
           transform: "text"
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "Seuil analytique : pi_min = (0\\.333)"
           transform: "float"
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m)^0\\s+faible part de H\\s+(0\\.200000)\\s+lemons_only\\s+\\(L,\\)\\s+1\\.0\\s+1\\s+seuil exact.*?\\n0\\s+3\\.0\\s+True\\s+3\\.0"
           transform: "float"
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m)^1\\s+seuil exact\\s+(0\\.333333)\\s+lemons_only\\s+\\(L,\\)\\s+1\\.0\\s+2\\s+seuil exact.*?\\n1\\s+3\\.0\\s+True\\s+3\\.0"
           transform: "float"
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m)^2\\s+seuil exact\\s+(0\\.333333)\\s+pooling\\s+\\(L, H\\)\\s+5\\.0\\s+3\\s+forte part de H.*?\\n2\\s+5\\.0\\s+True\\s+5\\.0"
           transform: "float"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m)^3\\s+forte part de H\\s+(0\\.500000)\\s+lemons_only\\s+\\(L,\\)\\s+1\\.0\\s+4\\s+forte part de H.*?\\n3\\s+3\\.0\\s+True\\s+3\\.0"
           transform: "float"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m)^4\\s+forte part de H\\s+(0\\.500000)\\s+pooling\\s+\\(L, H\\)\\s+5\\.0\\s+5\\s+aucun échange.*?\\n4\\s+6\\.0\\s+True\\s+6\\.0"
           transform: "float"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "(?m)^5\\s+aucun échange\\s+(0\\.500000)\\s+no_trade\\s+\\(\\)\\s+NaN\\s+.*?\\n5\\s+NaN\\s+NaN\\s+NaN"
           transform: "float"
         rust:
@@ -114,7 +114,7 @@
       sides:
         python:
           absent: "le carnet Python trace une figure PNG sans table de grandeurs"
-          cell: 3
+          cell: 4
         rust:
           cell: 3
           pattern: "Figure du carnet Python, panneau gauche \\(tableau des grandeurs tracées\\) :\\n \\| pi \\| valeur du pooling \\| c_H \\| pooling possible \\| repère\\n(?:.*\\n){4}4 \\| (0\\.333) \\| 5\\.000 \\| 5\\.0 \\| True \\| seuil exact"
@@ -126,7 +126,7 @@
       sides:
         python:
           absent: "le carnet Python trace une figure PNG sans table de grandeurs"
-          cell: 3
+          cell: 4
         rust:
           cell: 3
           pattern: "Figure du carnet Python, panneau droit \\(tableau des grandeurs tracées\\) :\\n \\| plage de pi \\| lemons_only \\| pooling \\| nombre_regimes\\n0 \\| pi < pi_min \\| True \\| False \\| (1)\\n1 \\| pi = pi_min \\(seuil exact\\) \\| True \\| True \\| 2\\n2 \\| pi > pi_min \\| True \\| True \\| 2"
@@ -137,7 +137,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -150,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -163,7 +163,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -176,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Intervalle IC sans IR contraignante : \\[(3\\.0), 6\\.0\\]"
           transform: "float"
         rust:
@@ -190,7 +190,7 @@
       sides:
         python:
           absent: "le carnet Python les trace dans sa figure PNG"
-          cell: 12
+          cell: 13
         rust:
           cell: 12
           pattern: "Bande séparatrice IC : \\[3\\.0, 6\\.0\\] ; borne de Riley : s_H = (3\\.0)"
@@ -202,7 +202,7 @@
       sides:
         python:
           absent: "le carnet Python trace une figure PNG sans table de grandeurs"
-          cell: 12
+          cell: 13
         rust:
           cell: 12
           pattern: "Figure du carnet Python, panneau gauche \\(tableau des grandeurs tracées\\) :\\n \\| signal s \\| w de L \\(u = 2\\.0\\) \\| w de H \\(u = 2\\.0\\) \\| w de L \\(u = 3\\.0\\) \\| w de H \\(u = 3\\.0\\) \\| w de L \\(u = 4\\.0\\) \\| w de H \\(u = 4\\.0\\)\\n(?:.*\\n){7}7 \\| 7\\.0 \\| 9\\.0 \\| 5\\.5 \\| 10\\.0 \\| 6\\.5 \\| 11\\.0 \\| (7\\.5)"
@@ -214,7 +214,7 @@
       sides:
         python:
           absent: "le carnet Python trace une figure PNG sans texte équivalent"
-          cell: 12
+          cell: 13
         rust:
           cell: 12
           pattern: "Figure du carnet Python, panneau droit : un segment par option extérieure de H \\(lignes de spence_results, de signal_high_lower a signal_high_upper\\) ; borne de Riley au point \\(s_H = (3\\.0), option extérieure = 0\\.0\\) ; intervalle vide au point \\(s_H = 4\\.0, option extérieure = 4\\.0\\)\\."
@@ -225,7 +225,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^0\\s+IC_H\\s+(3\\.5)\\s+2\\.0\\s+True"
           transform: "float"
         rust:
@@ -238,7 +238,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^1\\s+IC_L\\s+(2\\.0)\\s+2\\.0\\s+True"
           transform: "float"
         rust:
@@ -251,7 +251,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^2\\s+IR_H\\s+(3\\.5)\\s+0\\.0\\s+True"
           transform: "float"
         rust:
@@ -264,7 +264,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^3\\s+IR_L\\s+(2\\.0)\\s+1\\.0\\s+True"
           transform: "float"
         rust:
@@ -277,7 +277,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^0\\s+0\\.0\\s+0\\.0\\s+(3\\.0)\\s+6\\.0\\s+.*?\\n0\\s+3\\.0\\s+NaN"
           transform: "float"
         rust:
@@ -290,7 +290,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^1\\s+3\\.0\\s+0\\.0\\s+(3\\.0)\\s+4\\.0\\s+.*?\\n1\\s+3\\.0\\s+NaN"
           transform: "float"
         rust:
@@ -303,7 +303,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(?m)^2\\s+4\\.0\\s+NaN\\s+NaN\\s+NaN\\s+.*?\\n2\\s+NaN\\s+(vide)"
           transform: "text"
         rust:
@@ -316,7 +316,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -329,7 +329,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Déviations profitables : (319) ; cream-skimming L seul : 176"
           transform: "int"
         rust:
@@ -342,7 +342,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "cream-skimming L seul : (176)"
           transform: "int"
         rust:
@@ -355,7 +355,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Meilleure déviation L seul : couverture=(0\\.90), prime=2\\.15, profit=1\\.430"
           transform: "float"
         rust:
@@ -369,7 +369,7 @@
       sides:
         python:
           absent: "le carnet Python les trace en lignes pointillées dans sa figure PNG"
-          cell: 17
+          cell: 18
         rust:
           cell: 17
           pattern: "Figure du carnet Python \\(tableau des grandeurs tracées\\), lignes break-even :\\n \\| couverture \\| prime break-even L \\| prime break-even H\\n0 \\| 0\\.00 \\| 0\\.00 \\| 0\\.00\\n1 \\| 0\\.25 \\| 0\\.20 \\| 0\\.60\\n2 \\| 0\\.50 \\| 0\\.40 \\| 1\\.20\\n3 \\| 0\\.75 \\| 0\\.60 \\| 1\\.80\\n4 \\| 1\\.00 \\| 0\\.80 \\| (2\\.40)"
@@ -381,7 +381,7 @@
       sides:
         python:
           absent: "le carnet Python les trace en croix noires dans sa figure PNG"
-          cell: 17
+          cell: 18
         rust:
           cell: 17
           pattern: "Contrats équitables candidats \\(croix noires du carnet Python\\) : couverture=0\\.10, prime=(0\\.08) ; couverture=1\\.00, prime=2\\.40"
@@ -393,7 +393,7 @@
       sides:
         python:
           absent: "le carnet Python trace un nuage de points sans table équivalente"
-          cell: 17
+          cell: 18
         rust:
           cell: 17
           pattern: "Figure du carnet Python, nuage des déviations \\(tableau des grandeurs tracées, résumé par couverture\\) :\\n \\| couverture \\| deviations \\| dont L seul \\| prime min \\| prime max \\| profit min \\| profit max\\n(?:.*\\n){15}15 \\| 0\\.90 \\| 22 \\| 1 \\| 1\\.10 \\| 2\\.15 \\| 0\\.02 \\| (1\\.43)"
@@ -404,7 +404,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^0\\s+0\\.15\\s+0\\.15\\s+True\\s+False\\s+(0\\.03)"
           transform: "float"
         rust:
@@ -417,7 +417,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^1\\s+0\\.15\\s+0\\.20\\s+True\\s+False\\s+(0\\.08)"
           transform: "float"
         rust:
@@ -430,7 +430,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^2\\s+0\\.15\\s+0\\.25\\s+True\\s+False\\s+(0\\.13)"
           transform: "float"
         rust:
@@ -443,7 +443,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^3\\s+0\\.15\\s+0\\.30\\s+True\\s+False\\s+(0\\.18)"
           transform: "float"
         rust:
@@ -456,7 +456,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^4\\s+0\\.20\\s+0\\.20\\s+True\\s+False\\s+(0\\.04)"
           transform: "float"
         rust:
@@ -469,7 +469,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^5\\s+0\\.20\\s+0\\.25\\s+True\\s+False\\s+(0\\.09)"
           transform: "float"
         rust:
@@ -482,7 +482,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^6\\s+0\\.20\\s+0\\.30\\s+True\\s+False\\s+(0\\.14)"
           transform: "float"
         rust:
@@ -495,7 +495,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^7\\s+0\\.20\\s+0\\.35\\s+True\\s+False\\s+(0\\.19)"
           transform: "float"
         rust:
@@ -508,7 +508,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^8\\s+0\\.20\\s+0\\.40\\s+True\\s+False\\s+(0\\.24)"
           transform: "float"
         rust:
@@ -521,7 +521,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(?m)^9\\s+0\\.20\\s+0\\.45\\s+True\\s+False\\s+(0\\.29)"
           transform: "float"
         rust:
@@ -534,7 +534,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -547,7 +547,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "Menus anticipatifs retenus : (9) sur une grille finie de 12 contrats"
           transform: "int"
         rust:
@@ -560,7 +560,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "Exemple avant/après : (2) retrait\\(s\\), profit final entrant=1\\.000"
           transform: "int"
         rust:
@@ -573,7 +573,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^0\\s+0\\s+(3)\\s+\\(0\\.75, 0\\.4\\)\\s+\\(0\\.75, 0\\.4\\)\\s+\\[\\(0\\.75, 0\\.4\\)\\]"
           transform: "int"
         rust:
@@ -586,7 +586,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^1\\s+1\\s+(2)\\s+\\(0\\.5, 0\\.4\\)\\s+\\(0\\.5, 0\\.4\\)\\s+\\[\\(0\\.5, 0\\.4\\)\\]"
           transform: "int"
         rust:
@@ -599,7 +599,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^2\\s+2\\s+(1)\\s+\\(0\\.5, 1\\.6\\)\\s+\\(0\\.5, 1\\.6\\)\\s+\\[\\]"
           transform: "int"
         rust:
@@ -613,7 +613,7 @@
       sides:
         python:
           absent: "le carnet Python trace une figure PNG sans table de grandeurs"
-          cell: 22
+          cell: 23
         rust:
           cell: 22
           pattern: "Figure du carnet Python, panneau gauche \\(tableau des grandeurs tracées, menus retenus\\) :\\n \\| profit_agrege \\| subvention_croisee \\| subvention_0_1\\n(?:.*\\n){8}8 \\| (0\\.3) \\| True \\| 1"
@@ -625,7 +625,7 @@
       sides:
         python:
           absent: "le carnet Python trace une figure PNG sans table de grandeurs"
-          cell: 22
+          cell: 23
         rust:
           cell: 22
           pattern: "Figure du carnet Python, panneau droit \\(tableau des grandeurs tracées\\) :\\n \\| situation \\| menu \\| choix_L \\| choix_H \\| entrant\\n0 \\| avant réaction \\| \\[\\(0\\.5, 0\\.4\\), \\(0\\.75, 0\\.4\\), \\(0\\.5, 1\\.6\\)\\] \\| \\(0\\.75, 0\\.4\\) \\| \\(0\\.75, 0\\.4\\) \\| \\(0\\.5, 1\\.6\\)\\n1 \\| après le point fixe de retrait \\| \\[\\(0\\.5, 1\\.6\\)\\] \\| \\(0\\.5, 1\\.6\\) \\| \\(0\\.5, 1\\.6\\) \\| \\(0\\.5, (1\\.6)\\)"
@@ -637,7 +637,7 @@
       sides:
         python:
           absent: "le carnet Python marque les retraits par des croix dans sa figure PNG"
-          cell: 22
+          cell: 23
         rust:
           cell: 22
           pattern: "Contrats retirés : \\[\\(0\\.75, 0\\.4\\), \\(0\\.5, (0\\.4)\\)\\]"
@@ -648,7 +648,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^0\\s+\\[\\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n0\\s+True"
           transform: "float"
         rust:
@@ -661,7 +661,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^1\\s+\\[\\(0\\.25, 0\\.4\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n1\\s+True"
           transform: "float"
         rust:
@@ -674,7 +674,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^2\\s+\\[\\(0\\.25, 0\\.8\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n2\\s+True"
           transform: "float"
         rust:
@@ -687,7 +687,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^3\\s+\\[\\(0\\.25, 1\\.2\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n3\\s+True"
           transform: "float"
         rust:
@@ -700,7 +700,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^4\\s+\\[\\(0\\.25, 1\\.6\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n4\\s+True"
           transform: "float"
         rust:
@@ -713,7 +713,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^5\\s+\\[\\(0\\.5, 0\\.8\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n5\\s+True"
           transform: "float"
         rust:
@@ -726,7 +726,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^6\\s+\\[\\(0\\.5, 1\\.2\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n6\\s+True"
           transform: "float"
         rust:
@@ -739,7 +739,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^7\\s+\\[\\(0\\.5, 1\\.6\\), \\(0\\.75, 1\\.2\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n7\\s+True"
           transform: "float"
         rust:
@@ -752,7 +752,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m)^8\\s+\\[\\(0\\.75, 1\\.2\\), \\(0\\.75, 1\\.6\\)\\]\\s+\\(0\\.75, 1\\.2\\)\\s+\\(0\\.75, 1\\.2\\)\\s+(0\\.3)\\s+.*?\\n8\\s+True"
           transform: "float"
         rust:
@@ -765,7 +765,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:

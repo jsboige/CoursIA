@@ -33,7 +33,7 @@ losange sur des sous-termes stricts plus profonds que les fils immédiats.
 ## Construction
 
 Toolchain `leanprover/lean4:v4.33.0`, Mathlib épinglé `v4.33.0` (voir
-`lakefile.lean`). Depuis WSL (build borné mémoire, cf. règles du dépôt) :
+`lakefile.lean`). Depuis un terminal (sous Windows : dans WSL ; build borné mémoire, cf. règles du dépôt) :
 
 ```bash
 lake exe cache get   # oleans Mathlib pré-compilés

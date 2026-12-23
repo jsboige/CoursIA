@@ -103,7 +103,7 @@ precise statement preserved in its docstring) rather than silently weakened.
 ## Build
 
 ```bash
-# From this directory (WSL required)
+# From this directory (on Windows: inside WSL)
 lake build Gittins
 # Depends on Mathlib4 — first build is heavy, subsequent builds use the cache
 ```

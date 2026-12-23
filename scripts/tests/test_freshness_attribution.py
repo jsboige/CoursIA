@@ -246,8 +246,9 @@ def test_les_carnets_racine_de_la_serie_lean_sont_des_entrees():
     de maturite -- echappaient a l'entree, et une PR qui les ecrivait sans
     regenerer le README etait classee `heritee` au lieu de `causee`.
 
-    Le test fige les DEUX listes -- le module et le `paths:` du workflow --
-    pour que le motif racine ne disparaisse pas en silence d'un seul cote.
+    Le test fige les DEUX listes -- le module et les `paths` des gardes de la
+    voie rapide (tranche 61 de #25510) -- pour que le motif racine ne
+    disparaisse pas en silence d'un seul cote.
     """
     sys.path.insert(0, os.path.join(RACINE, "scripts", "lean"))
     from check_lean_derived_pages import MOTIFS_ENTREE
@@ -257,9 +258,13 @@ def test_les_carnets_racine_de_la_serie_lean_sont_des_entrees():
     assert attribuer(True, [carnet_racine], MOTIFS_ENTREE)["verdict"] == "causee"
     assert "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb" in MOTIFS_ENTREE
 
-    workflow = os.path.join(RACINE, ".github", "workflows",
-                            "lean-derived-pages-gate.yml")
-    with open(workflow, encoding="utf-8") as flux:
-        contenu = flux.read()
-    assert "'MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb'" in contenu
-    assert "'MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb'" in contenu
+    yaml = pytest.importorskip("yaml")
+    tranche = os.path.join(RACINE, "scripts", "ci", "fast_lane_registry.d",
+                           "tranche61.yaml")
+    with open(tranche, encoding="utf-8") as flux:
+        gardes = [g for g in yaml.safe_load(flux)["guards"]
+                  if g["source"] == "lean-derived-pages-gate.yml"]
+    assert len(gardes) == 2
+    for garde in gardes:
+        assert "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb" in garde["paths"]
+        assert "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb" in garde["paths"]

@@ -168,7 +168,9 @@ l'historique.
 **Lecture corrigée par #19759.**
 - **Baseline alignée.** Le run `readme` (`base` sur 2018-01-01 → 2025-01-01, 1760 séances)
   la reproduit : Sharpe QC 0,614, CAGR 16,73 %, pire baisse 27,9 %, 8396 ordres. Le PSR
-  diffère (8,95 % contre 19,8 %) ; la cause n'a pas été mesurée. Ces chiffres mesuraient le
+  diffère (8,95 % contre 19,8 %) ; la cause n'a pas été mesurée. LEAN soustrait le taux sans risque dans le PSR depuis juillet 2026,
+  ce qui peut expliquer une partie de l'écart ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
+  Ces chiffres mesuraient le
   code `base`, dont les parts ne s'additionnaient pas sur les titres communs.
 - **« Le MultiStrategyPCM combine additivement les poids. »** C'était faux sous `base` ;
   c'est vrai sous `intent`.
@@ -213,4 +215,4 @@ concentré Mag7. Voir Key-finding #36 dans `docs/qc/qc-comparative-backtests.md`
 - `alpha_models.py` — EMACrossAlpha + TrendStocksAlpha
 - `SharedPCM/pouches_pcm.py` (bibliothèque de projet QC) — `MultiStrategyPouchesPCM`, PCM par poches canonique importé par `main.py` (extraction #19821 brique 1)
 - `quantbook.ipynb` — QuantBook de recherche du composite (sweep d'allocation cellule 12 : EMA70/Trend30 élu, Sharpe 0.497)
-- `quantbook_composite_research.ipynb` — QuantBook pré-composite (corrélation des signaux EMA-Cross × TrendStocks)
+- `QCProjet-01-Quantbook-Composite-Research-Python.ipynb` — QuantBook pré-composite (corrélation des signaux EMA-Cross × TrendStocks)

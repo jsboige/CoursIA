@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 0feefb0678a1833f66982787fe49cf1b703d921e
+csharp_sha: 1e6ea25da7e0fe947316218b291da735bfc0dac9
+content_python_sha: 8abc1bfd3f9df7d549e96b67132c4841776d3910e9943e23be7436dcaf855fbd
+content_csharp_sha: 90101a2667f71ffc6e0b89869ea89d5e609ff1012de94d82f95d4bc61c0b7a0c
+reason: 'Relecture des deux carnets et de leurs sorties. Seule la cellule d''import
+  du cote Python change de code : elle remonte jusqu''au paquet ict au lieu de supposer
+  le dossier de lancement, et affiche la racine trouvee. Le jumeau C# ne lit aucun
+  fichier. Toutes les valeurs Python re-executees sont identiques. Verdict CONFONDU_AVEC_LA_DIMENSION
+  des deux cotes, R0 nul des deux cotes.'
+audit_kind: manual

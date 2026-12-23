@@ -197,9 +197,16 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
-      - 'MyIA.AI.Notebooks/RL/gateway/**'
+      # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
+      # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
+      - 'MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/**'
       - 'MyIA.AI.Notebooks/Probas/Infer/gateway/**'
+      # Cible dossier ArgumentAnalysis : seul son fichier de test racine
+      # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
+      - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py'
   workflow_dispatch:
 
 permissions:
@@ -265,8 +272,13 @@ jobs:
     # `scripts/ci/check_self_hosted_runner_policy.py` : chaque jambe porte sa
     # garde enumeratee, le repli reste le pool PR (auto-heberge) -- donc la
     # garde meme-depot du job reste obligatoire.
+    #
+    # #25510 : avec la variable de depot `CI_HEAVY_IN_LOT` a `true`, ce job et
+    # les deux suites plus bas sont SAUTES sur les PRs. Ils tournent pour un lot
+    # de PRs, sur une branche `lot/*` poussee par `scripts/ci/lot_reel.py`, et
+    # `merge_ready` attend le verdict du lot. Retour arriere : la variable.
     runs-on: ${{ (github.event_name == 'push') && fromJSON('["self-hosted","coursia-main","coursia-linux"]') || (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_HEAVY_PERSISTENT == 'true') && fromJSON('["self-hosted","coursia-persistent","coursia-linux"]') || fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') }}
-    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && (github.event_name != 'pull_request' || vars.CI_HEAVY_IN_LOT != 'true')
     # Plafond 20 -> 30 (#15853) -> 40 (2026-11-12). Grandeur mesuree : le
     # mur du JOB (started_at -> completed_at du job nomme exactement
     # "Scripts Tests (CPU)"), celle sur laquelle timeout-minutes agit --
@@ -595,33 +607,12 @@ jobs:
           exit 1
 
       - name: "T-K : ascendance de la tete + la base, sans les 1 606 branches"
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Le clone de checkout est superficiel (profondeur 1). On elargit
-          # l'historique a CE QUE la jambe lit :
-          #   - la tete : son ascendance complete (historique des carnets
-          #     jumeaux, merge-base du fast-lane) ;
-          #   - la base : `origin/main` (candidat de `_resolve_base_commit`).
-          #
-          # `--unshallow` porte sur les refs donnees : il fait disparaitre le
-          # bord du clone pour elles, sans toucher aux autres. Sur un work
-          # dir reutilise, les objets sont deja la : la negociation
-          # serveur ne renvoie rien et le cout est celui du reseau, pas
-          # celui du volume.
-          #
-          # La tete est tiree par son SHA et non par sa ref : c'est le
-          # precedence de checkout lui-meme (`getRefSpecForAllHistory` fait
-          # `+${commit}:refs/remotes/pull/<N>/merge` -- l'API accepte un
-          # SHA comme source), et la ref `refs/pull/<N>/merge` peut ne pas
-          # exister (PR en conflit).
-          deepen="--unshallow"
-          if [ ! -f .git/shallow ]; then
-            deepen=""
-          fi
-          git fetch --filter=blob:none --no-tags ${deepen} origin \
-            "+${GITHUB_SHA}:refs/remotes/origin/tete" \
-            "+refs/heads/main:refs/remotes/origin/main"
+        # Le clone de checkout est superficiel (profondeur 1). On elargit
+        # l'historique a ce que la jambe lit : l'ascendance de la tete
+        # (historique des carnets jumeaux, merge-base du fast-lane) et
+        # `origin/main` (candidat de `_resolve_base_commit`). Motifs et
+        # reprises sur panne de reseau : en tete du script.
+        run: bash scripts/ci/ascendance.sh
 
       - name: "T-K : controle -- l'historique de la base est lu"
         shell: bash
@@ -1262,6 +1253,7 @@ jobs:
           echo "OK: $N tests collected (floor=$ARGUMENT_ANALYSIS_TESTS_FLOOR)."
 
       - name: Plancher explicite des tests @requires_jvm (#23542)
+        id: jvm_census
         # Aucun workflow n'installe jpype et les jars Tweety sont gitignores :
         # tous les tests @requires_jvm de cette suite sont SAUTES en CI. Le
         # plancher de collecte ci-dessus ne peut pas voir ce trou -- un test
@@ -1286,6 +1278,7 @@ jobs:
       # stdlib-only, pas de dep a ajouter au pip install. if: always() pour
       # que la garde rougisse meme si pytest est rouge.
       - name: guard_test_root (#18888 anti-recidive)
+        id: guard_test_root
         if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
         run: |
           python scripts/ci/guard_test_root.py
@@ -1301,6 +1294,7 @@ jobs:
       # registre ou retire un declencheur. Mesure locale 2026-10-10 :
       # PARITY_OK (1 garde verifie, 19 ecartes deja consolides).
       - name: absorbed-path-parity (#20181)
+        id: absorbed_path_parity
         if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
         run: |
           python scripts/ci/check_absorbed_path_parity.py --base origin/main
@@ -1318,12 +1312,34 @@ jobs:
       # il entre donc dans les constituants du `PR gate` sans job
       # supplementaire.
       - name: Recensement des lectures hors filtre (#31204)
+        id: census_lectures
         if: always() && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
         run: |
           python scripts/ci/census_test_reads_outside_filter.py \
             --repo-root . \
             --ref HEAD \
             --baseline scripts/tests/baseline_census_reads_outside_filter.json
+
+      # #25510 : chaque jambe d'un lot dit son etat et CE QUI est rouge, pour
+      # que le job `attribution` ne rejoue que cela, PR par PR. Une jambe verte
+      # le dit aussi : une jambe muette est une jambe morte.
+      - name: Lot -- noter les verifications rouges de la jambe
+        if: always() && startsWith(github.ref, 'refs/heads/lot/')
+        env:
+          ETAPES: ${{ toJSON(steps) }}
+        run: >
+          python scripts/ci/lot_arbre.py echecs --jambe ${{ matrix.shard }}
+          --etat "${{ job.status }}" --sortie "${RUNNER_TEMP}/echecs/${{ matrix.shard }}.json"
+
+      - name: Lot -- publier les verifications rouges de la jambe
+        if: always() && startsWith(github.ref, 'refs/heads/lot/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: echecs-${{ matrix.shard }}
+          path: ${{ runner.temp }}/echecs/${{ matrix.shard }}.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
 
   qc-mcp-lite-tests:
     name: qc-mcp-lite suite (113)
@@ -1359,8 +1375,8 @@ jobs:
     # Mesure d'hermetisme (2026-10-27, venv Python 3.11 vide) : avec
     # `mcp==1.30.0` + `pytest>=8` + `requests>=2.31`, la suite passe --
     # c'est le triplet exact du `pip install` ci-dessous.
-    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
-    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ${{ (github.event_name == 'push') && fromJSON('["self-hosted","coursia-main","coursia-linux"]') || (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && (github.event_name != 'pull_request' || vars.CI_HEAVY_IN_LOT != 'true')
     timeout-minutes: 15
 
     steps:
@@ -1412,8 +1428,8 @@ jobs:
     # Retour arriere = variable `false` ou supprimee, sans toucher ce fichier.
     # Seul ce job est concerne : `scripts-tests` reste sur la jambe locale
     # STATIQUE (sa suite est couplee a la forme du runner, #22820).
-    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
-    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ${{ (github.event_name == 'push') && fromJSON('["self-hosted","coursia-main","coursia-linux"]') || (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && (github.event_name != 'pull_request' || vars.CI_HEAVY_IN_LOT != 'true')
     timeout-minutes: 15
 
     steps:
@@ -1503,3 +1519,59 @@ jobs:
           if [ -z "$N" ] || [ "$N" -eq 0 ]; then echo "::error::--collect-only returned no tests — the collection crashed (distinct from a coverage drop)."; exit 1; fi
           if [ "$N" -lt "$ADK_PROVIDERS_FLOOR" ]; then echo "::error::Coverage regression: $N tests collected, floor=$ADK_PROVIDERS_FLOOR."; exit 1; fi
           echo "OK: $N tests collected (floor=$ADK_PROVIDERS_FLOOR)."
+
+  # #25510 : un lot rouge doit nommer SA PR. Ce job rejoue les seules
+  # verifications rouges sur `main` seul, puis sur `main` + chaque PR du lot,
+  # dans le meme environnement que la suite. `lot_reel.py` lit l'artefact et
+  # pose un verdict sur chaque PR.
+  attribution:
+    name: Lot -- recherche du coupable
+    needs: [scripts-tests, qc-mcp-lite-tests, adk-contracts]
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null) && failure() && startsWith(github.ref, 'refs/heads/lot/')
+    runs-on: ["self-hosted", "coursia-ephemeral", "coursia-linux"]
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+      NUMEXPR_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Meme forme que la suite (T-K) : profondeur 1, puis la seule
+          # ascendance de la tete et de `main`.
+          fetch-depth: 1
+          filter: blob:none
+      - name: Ascendance du lot et de main
+        run: bash scripts/ci/ascendance.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Isoler le kernelspec du job (#28501)
+        run: |
+          ks="${RUNNER_TEMP}/ks-lot-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$ks"
+          echo "JUPYTER_DATA_DIR=$ks" >> "$GITHUB_ENV"
+          echo "JUPYTER_PATH=$ks" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: bash scripts/ci/install_scripts_tests_deps.sh
+      - name: Enregistrer et verifier le noyau du job (#28501)
+        run: python scripts/ci/verify_job_kernelspec.py --register
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: echecs-*
+          path: ${{ runner.temp }}/echecs
+      - name: Rejouer les rouges, PR par PR
+        run: >
+          python scripts/ci/lot_arbre.py attribuer
+          --echecs "${RUNNER_TEMP}/echecs" --jambes 3
+          --autre-suite "qc-mcp-lite=${{ needs.qc-mcp-lite-tests.result }}"
+          --autre-suite "adk-contracts=${{ needs.adk-contracts.result }}"
+          --sortie "${RUNNER_TEMP}/attribution.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lot-attribution
+          path: ${{ runner.temp }}/attribution.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7

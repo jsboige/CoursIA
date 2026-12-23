@@ -42,6 +42,7 @@ non numerique n'est jamais traite comme une jambe.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Collection
 from typing import Mapping
 
 #: Suffixe de matrice GitHub accepte : ` (1)`, ` (1, 2)`.
@@ -84,3 +85,61 @@ def resolve_declared_limit(name: str | None, limits: Mapping[str, int]) -> int |
     if name in limits:
         return limits[name]
     return limits.get(base_leg_name(name))
+
+
+# --- jambes jugees par un lot (#25510) --------------------------------------------------
+
+#: Statut de commit pose sur chaque tete testee dans un lot (organe du lot, #33539).
+CONTEXTE_DU_LOT = "Lot (tests mutualises)"
+#: Jobs de `scripts-tests.yml` qu'un lot joue a la place de la PR, sans leur suffixe.
+JOBS_DU_LOT = frozenset({"Scripts Tests (CPU)", "qc-mcp-lite suite", "ADK runtime contracts"})
+#: Login du COORDINATEUR : seul auteur admis a poser le statut du lot (#33864).
+#: Source UNIQUE -- `scripts/ci/lot_reel.py` l'importe, il ne le recopie pas.
+COORDINATEUR = "myia-ai-01"
+
+
+def est_du_lot(nom: str | None) -> bool:
+    """Le check-run est-il une jambe des tests mutualises ?"""
+    return base_leg_name(nom) in JOBS_DU_LOT
+
+
+def lot_credible(check: Mapping[str, object] | None) -> bool:
+    """Ce check porte-t-il le verdict du lot pose par le COORDINATEUR ?
+
+    Un statut de commit portant le contexte du lot peut etre pose par
+    n'importe quel jeton du depot : c'est ce que la porte constatait (#33864,
+    point 2). Seul le statut du COORDINATEUR fait foi -- c'est le meme controle
+    que `lot_reel.statut_du_lot` applique deja.
+
+    Fail-CLOSED : un check SANS auteur attribue (un check-run, un statut dont
+    l'auteur n'a pas pu etre lu) n'est PAS cru. Les jambes annulees restent
+    alors bloquantes, ce qui est le sens d'une porte.
+    """
+    if not check:
+        return False
+    if check.get("name") != CONTEXTE_DU_LOT:
+        return False
+    if str(check.get("conclusion") or "").lower() != "success":
+        return False
+    return check.get("auteur") == COORDINATEUR
+
+
+def sans_jambes_jugees_par_le_lot(
+    checks: list[dict], jamais_conclu: Collection[str], dire: Callable[[str], None] = print
+) -> list[dict]:
+    """Retire les jambes lourdes qui n'ont jamais conclu quand le lot est vert a cette tete.
+
+    Une jambe annulee n'a rien mesure. Le lot a joue la meme suite sur `main` +
+    cette tete : son verdict la remplace. Une jambe ROUGE a mesure quelque chose
+    et reste bloquante. Sans statut de lot vert, rien ne change.
+
+    Le statut n'est cru que s'il est pose par le COORDINATEUR (#33864, point
+    2) : `lot_credible` porte ce controle, la porte ne fait que l'appeler.
+    """
+    if not any(lot_credible(c) for c in checks):
+        return checks
+    retirees = [c for c in checks
+                if est_du_lot(c.get("name")) and (c.get("conclusion") or "").lower() in jamais_conclu]
+    for check in retirees:
+        dire(f"[pr-gate] jugee par le lot a cette tete : {check['name']} ({check['conclusion']})")
+    return [c for c in checks if c not in retirees]
