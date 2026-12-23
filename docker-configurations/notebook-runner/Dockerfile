@@ -16,13 +16,20 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS base
 #   `cat /etc/os-release` -> Ubuntu 24.04.5 LTS, `python3 --version` -> 3.12.3,
 #   `which python3` -> /usr/bin/python3). Le commentaire anterieur annoncait
 #   bookworm/3.11 : c'etait faux, et l'ecart etait invisible parce que la
-#   borne `numpy<2` du manifeste tient sur 3.11 comme sur 3.12.
+#   borne `numpy<2` du manifeste tenait sur 3.11 comme sur 3.12.
 # - Le Dockerfile d'origine demandait python3.12 via apt, qui n'existe dans
 #   AUCUN repo Debian (bookworm = 3.11) -- image inconstructible depuis main
 #   (mesure 2026-10-06 : "E: Unable to locate package python3.12"). Sur Ubuntu
 #   24.04 le python3 du systeme EST deja 3.12 : rien a installer pour lui.
-# - 3.12 est le dernier interpreteur ou la borne `numpy>=1.24,<2.0` du
-#   manifeste tient (numpy 1.26.x ne publie pas de roue cp313).
+# - 3.12 est la version MESUREE de cette image (`python3 --version` -> 3.12.3
+#   dans l'image construite le 2026-11-20), pas une version choisie pour une
+#   contrainte de paquet. Le motif precedent -- « dernier interpreteur ou la
+#   borne `numpy>=1.24,<2.0` du manifeste tient » -- est tombe le 2026-12-21
+#   (#32215) : la borne `numpy<2` est levee pour l'image (section `bounds` de
+#   `learning_image_policy.json` : `numpy>=1.24,<2.5`), parce que ses motifs
+#   (`pyemd`, `pyphi`) sont écartés de l'image et que la serie SIG exige
+#   `numpy>=2` (via `mapclassify>=2.11`). Le passage a 3.13 n'est PAS mesure
+#   pour cette image : le motif honnete reste « version mesuree ».
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-venv python3-pip \
     wget curl git ca-certificates \

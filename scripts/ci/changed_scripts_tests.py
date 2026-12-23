@@ -202,6 +202,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # argumentation_lib (_bipolar_insight, _shared_state) depuis
         # ArgumentAnalysis via une ancre __file__ (parents[2]) -- #29772
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
+        # arete #33637 : test_lean_python_setup_shell.py execute le script
+        # d'installation du noyau python3-wsl via une ancre __file__
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #30906 : test_check_new_notebook_ids.py (garde cliquet des ids

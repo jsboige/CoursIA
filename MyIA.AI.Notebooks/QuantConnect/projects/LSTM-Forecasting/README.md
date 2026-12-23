@@ -47,7 +47,7 @@ La stratégie cède 1,8 point de rendement annuel composé à SPY. Elle fluctue 
 <details>
 <summary>Retrouver la mesure antérieure</summary>
 
-La version 2.1 indiquait un Sharpe de 0,525, un rendement annualisé de 11,3 % et un recul de 32,5 %. Le projet `29443476` donnait le 16 juin 2026 ce même Sharpe et un PSR de 13,4 %. Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) consigne cette période de mesures. Le code de calcul est resté identique entre juin et novembre. Une révision des prix ajustés pourrait contribuer à l’écart, sans que les données disponibles permettent de l’établir.
+La version 2.1 indiquait un Sharpe de 0,525, un rendement annualisé de 11,3 % et un recul de 32,5 %. Le projet `29443476` donnait le 16 juin 2026 ce même Sharpe et un PSR de 13,4 %. Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) consigne cette période de mesures. Le code de calcul est resté identique entre juin et novembre. Pour le PSR, LEAN soustrait le taux sans risque depuis juillet 2026, ce qui peut expliquer une partie de la baisse de 13,4 % à 3,2 % ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Une révision des prix ajustés pourrait aussi contribuer à l’écart, sans que les données disponibles permettent de l’établir.
 
 </details>
 

@@ -19,7 +19,7 @@
 #   - c13: figure côté Python, 5 ligne(s) de son texte mesurée(s)
 - name: "Search-02d-RRT-Recherche-Continue"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Rust.ipynb
   measures:
