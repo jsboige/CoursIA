@@ -255,42 +255,104 @@ jobs:
           # clean, 1 conflict, 128+ unusable). The phantom probe is the
           # freshness organ in its new `--revision` mode, which reads the TWO
           # exports (JSON and Markdown) against the tree of that revision.
+          #
+          # AMENDMENT 2026-12-23 (lane myia-ai-01:CoursIA-2, issue #26198) :
+          # the mergeability probe measured the WRONG MOMENT. It answered
+          # "does the delivery merge with the main of THIS INSTANT ?", and
+          # the answer was yes -- but the delivery PR is merged by a HUMAN
+          # (or by the coordinator) MINUTES OR HOURS later, when `main` has
+          # moved again. The probe therefore certified a mergeability that
+          # expired before the merge : the pushed head stayed a sibling of
+          # `main`, and the PR stayed CONFLICTING. Measured on PR #32823
+          # (2026-12-23) : the head was pushed at 11:54:42Z from a base of
+          # 11:06, and `main` carried a rename at 15:39 and 15:41 -- the two
+          # commits that edit `_quarto.yml` -- which made the delivery
+          # conflict, permanently.
+          #
+          # The mergeability probe is REPLACED by a structural guarantee : the
+          # delivery branch is re-rooted on the CURRENT `main` by MERGING it
+          # in (`scripts/ci/catalog_delivery_reroot.py`). The branch then
+          # CONTAINS `main` as an ancestor, so the delivery PR is a
+          # fast-forward -- it can never be CONFLICTING, whatever `main`
+          # does afterwards. The phantom probe is kept : it is the measure
+          # that catches a delivery publishing a path the tree no longer has
+          # (a rename that landed during the regeneration window).
+          #
+          # The witness : `scripts/tests/test_catalog_delivery_reroot.py`
+          # (4 tests, 4 passes) builds the scenario -- a rename that edits
+          # the generated file -- and shows that the delivery of BEFORE
+          # conflicts while the delivery of AFTER is a fast-forward.
           for attempt in 1 2 3; do
+            # A previous attempt may have left the re-rooting merge in
+            # progress (it is concluded by the commit step below) : abort it
+            # before re-rooting the branch on the base.
+            git merge --abort 2>/dev/null || true
             git fetch origin main
             base="$(git rev-parse origin/main)"
             git checkout -f -B "$BRANCH" "$base"
             regen
+
+            # RE-ROOTING (#26198, lane myia-ai-01:CoursIA-2).
+            #
+            # The branch was re-rooted on `main` at the START of this job,
+            # and the regeneration takes 47 min (measured, run 51313007709 :
+            # 11:06:37Z -> 11:54:00Z, push at 11:54:42Z). By the time the
+            # head is pushed, `main` has moved : the pushed head is a
+            # SIBLING of `main`, never its descendant. The delivery PR is
+            # then merged by a three-way merge on a stale base, and it
+            # CONFLICTS on the files TWO actors write -- this cron (the
+            # regeneration) and the rename PRs (which edit `_quarto.yml` and
+            # `docs/curriculum/*.md` by hand).
+            #
+            # Measured 2026-12-23 on PR #32823 :
+            #   merge-base (livraison, main)      = eb43b0b7
+            #   ours   (livraison) vs merge-base  = _quarto.yml 618 lignes
+            #   theirs (main)       vs merge-base  = _quarto.yml  56 lignes
+            #   git merge-tree --write-tree <livraison> <main> -> rc=1,
+            #   conflits : `_quarto.yml`,
+            #   `docs/curriculum/ia-symbolique.md`, `docs/curriculum/trading.md`
+            # Since 2026-12-20 the delivery has not landed on `main`, and
+            # the daily promise (`catalog_delivery_age.py`) fails every day.
+            #
+            # The re-rooting merges the CURRENT `main` INTO the delivery
+            # branch : the branch then CONTAINS `main`, so the delivery PR
+            # is a fast-forward and can never be CONFLICTING. The conflicts
+            # are resolved by OUR version, and only for the generated files
+            # ; a conflict outside that perimeter aborts the merge and names
+            # the failure -- another lane's work is never reverted.
+            #
+            # The fast generators (the ones that read the tree, not the git
+            # history) are re-run on the merged tree, so the generated files
+            # describe the tree that is actually being delivered. The
+            # catalogue itself (`generate_catalog.py`, which scans the whole
+            # history -- 47 min) is not re-run : its drift is bounded by the
+            # regeneration window and the next run corrects it.
+            if ! python3 scripts/ci/catalog_delivery_reroot.py \
+                 --repo "$GITHUB_WORKSPACE" \
+                 --remote origin --main-ref origin/main \
+                 --branch "$BRANCH" --json; then
+              echo "::error title=Catalog re-rooting failed::the delivery branch could not be re-rooted on the current main (conflict outside the generated set, or a git failure) -- the report above names it."
+              exit 1
+            fi
+
+            # The mergeability probe is gone : the branch contains the
+            # current `main`, so the delivery merges by fast-forward. What
+            # remains to be measured is the PHANTOM path -- the two exports
+            # must not publish a path the current tree has deleted or
+            # renamed. An unmeasurable probe (exit 2) is a failure, not a
+            # clean bill : the guard is fail-CLOSED.
             git fetch origin main
             head="$(git rev-parse origin/main)"
-            if [ "$head" = "$base" ]; then
-              echo "::notice title=Catalog::regenerated on $base, still current after generation (attempt $attempt/3)"
-              break
-            fi
-
-            # (a) Mergeability probe. `git stash create` snapshots the
-            # regenerated tree WITHOUT touching the index nor the working
-            # tree (the commit step below stages its own list, untouched).
-            git config user.name  "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            probe="$(git stash create "sonde de fusion (temporaire)" 2>/dev/null || true)"
-            merge_rc=0
-            if [ -n "$probe" ]; then
-              git merge-tree --write-tree "$probe" "$head" >/dev/null 2>&1 || merge_rc=$?
-            fi
-
-            # (b) Phantom probe -- the two exports, against the current main.
-            # An unmeasurable probe (exit 2) is a failure, not a clean bill :
-            # the guard is fail-CLOSED, like everywhere else in this repo.
             phantom_rc=0
             python scripts/ci/check_catalog_freshness.py --revision "$head" || phantom_rc=$?
 
-            if [ "$merge_rc" -eq 0 ] && [ "$phantom_rc" -eq 0 ]; then
-              echo "::notice title=Catalog::main moved during the regeneration (${base} -> ${head}) but the delivery merges cleanly and publishes no phantom path -- delivered ; it is stale by the commits of the window, and the next run corrects it."
+            if [ "$phantom_rc" -eq 0 ]; then
+              echo "::notice title=Catalog::regenerated and re-rooted on $head -- the delivery is a fast-forward of main, and publishes no phantom path."
               break
             fi
-            echo "::warning title=Catalog base moved::main advanced from $base to $head during regeneration (merge_rc=$merge_rc, phantom_rc=$phantom_rc) -- re-rooting (attempt $attempt/3)"
+            echo "::warning title=Catalog phantom::the delivery publishes a path the current main no longer has (phantom_rc=$phantom_rc) -- re-rooting and regenerating (attempt $attempt/3)"
             if [ "$attempt" = "3" ]; then
-              echo "::error title=Catalog base unstable::after three regeneration attempts the delivery still conflicts with the current main (merge_rc=$merge_rc) or publishes a phantom path (phantom_rc=$phantom_rc) -- re-run this workflow."
+              echo "::error title=Catalog phantom::after three regeneration attempts the delivery still publishes a phantom path -- re-run this workflow."
               exit 1
             fi
           done
@@ -381,8 +443,16 @@ jobs:
 
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The re-rooting (#26198) leaves its merge in progress : this step
+          # concludes it, and the commit is then a merge commit carrying the
+          # current `main` -- which is what makes the delivery a fast-forward
+          # of `main` instead of a conflicting three-way merge.
+          commit_title="chore(catalog): scheduled auto-regenerate"
+          if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
+            commit_title="$commit_title (re-rooted on the current main)"
+          fi
           git commit \
-            -m "chore(catalog): scheduled auto-regenerate" \
+            -m "$commit_title" \
             -m "Refresh COURSE_CATALOG.generated.{json,md} + CATALOG-STATUS markers." \
             -m "Catalog is owned by automation; agents must not regenerate it on feature branches (see .claude/rules/catalog-pr-hygiene.md, #2433, #10136)."
 

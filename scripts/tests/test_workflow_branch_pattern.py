@@ -385,14 +385,20 @@ def _regenerate_run_block(yaml_text: str) -> str:
 def test_regenerate_step_reroots_on_moving_main(
     catalog_cron_text: str,
 ) -> None:
-    """#28962: regeneration happens on a base proved current, in a bounded loop.
+    """#28962 + #26198: the delivery branch contains the current main, in a bounded loop.
 
     Measured 2026-12-05 on delivery PR #30616: head `705e411ec9` was pushed
     from base `7febc74a` (main 17:03Z) at 18:39:47Z while main already carried
     `c8fd01d989` (18:36Z, `_quarto.yml`). The PR was therefore conflicting at
     push time, `actions/runs?head_sha=705e411` returned 0 run, and the sweep
     posted `PR gate: FAIL -- platform did not deliver: no always-on check
-    observed`. The head must be a child of the main it was generated from, at
+    observed`.
+
+    Measured 2026-12-23 on delivery PR #32823 (#26198): the regeneration takes
+    47 min, so the pushed head was ALWAYS a sibling of `main` -- never its
+    descendant. The delivery PR was then merged by a three-way merge on a
+    stale base, and it conflicted on the files two actors write (this cron and
+    the rename PRs). The head must CONTAIN the main it is generated against, at
     push time.
     """
     block = _regenerate_run_block(catalog_cron_text)
@@ -414,7 +420,8 @@ def test_regenerate_step_reroots_on_moving_main(
             f"catalog-cron.yml: `{command}` is not invoked by the regeneration "
             f"step any more. Found:\n{block}"
         )
-    # The loop: fetch, prove the base, regenerate, re-fetch, compare.
+    # The loop: fetch, prove the base, regenerate, re-root on the CURRENT
+    # main, probe the phantom paths.
     assert "for attempt in 1 2 3" in block, (
         "catalog-cron.yml: the regeneration step has no bounded re-root loop; "
         "a slow job pushes a child of an older main, which is conflicting at "
@@ -424,19 +431,39 @@ def test_regenerate_step_reroots_on_moving_main(
         "catalog-cron.yml: the re-root must reset the branch onto the fetched "
         "`origin/main` base (never rebase the bot commit, #10373)."
     )
-    assert 'head="$(git rev-parse origin/main)"' in block and 'if [ "$head" = "$base" ]' in block, (
-        "catalog-cron.yml: the loop does not re-read origin/main after "
-        "generation; the base is never proved current before the push."
+    # #26198 (2026-12-23) : the delivery branch must CONTAIN the current
+    # `main` when the head is pushed, not merely be regenerated from a base
+    # that has since moved. The regeneration takes 47 min (measured, run
+    # 51313007709), so the pushed head was always a SIBLING of `main`; the
+    # delivery PR was then merged by a three-way merge on a stale base, and
+    # it CONFLICTED on the files two actors write (this cron and the rename
+    # PRs) -- measured on PR #32823, conflicts in `_quarto.yml`,
+    # `docs/curriculum/ia-symbolique.md`, `docs/curriculum/trading.md`.
+    # Since 2026-12-20 the delivery has not landed and the daily promise
+    # fails every day.
+    assert "catalog_delivery_reroot.py" in block, (
+        "catalog-cron.yml: the loop must re-root the delivery branch on the "
+        "CURRENT main after the regeneration (merge it in), so the pushed "
+        "head contains main and the delivery PR is a fast-forward instead of "
+        "a conflicting three-way merge (#26198)."
     )
-    # A movement of `main` is not a conflict -- a conflict is. The loop must
-    # decide on the current main with two probes (2026-12-09, #28962) : the
-    # mergeability of the delivery, and the absence of published phantom
-    # paths. Measured on origin/main : 534 commits in 4 days, so the former
-    # condition ("main did not move") could never hold.
-    assert "git merge-tree --write-tree" in block, (
-        "catalog-cron.yml: the loop must probe whether the delivery merges "
-        "cleanly with the current main; a conflicting PR gets no CI run and "
-        "therefore no required `PR gate` (#28962)."
+    assert "--main-ref origin/main" in block, (
+        "catalog-cron.yml: the re-rooting must target the current "
+        "`origin/main`."
+    )
+    # The mergeability probe is GONE (#26198) : it measured the mergeability
+    # at the instant of the push, which expires before the merge happens.
+    # It is replaced by a structural guarantee -- the branch contains main.
+    # The check reads the COMMENTS OUT : the block still cites the probe in
+    # the amendment that explains its removal.
+    executed = "\n".join(
+        line for line in block.splitlines() if not line.strip().startswith("#")
+    )
+    assert "git merge-tree --write-tree" not in executed, (
+        "catalog-cron.yml: the mergeability probe measures a mergeability "
+        "that expires before the delivery PR is merged (main moves in "
+        "minutes) -- it certified a PR that was CONFLICTING hours later "
+        "(#26198). The structural guarantee replaces it."
     )
     assert "check_catalog_freshness.py --revision" in block, (
         "catalog-cron.yml: the loop must probe whether the delivery publishes "
@@ -444,7 +471,7 @@ def test_regenerate_step_reroots_on_moving_main(
         "of the audit of 2026-12-08 (#28962)."
     )
     # Exhausting the bound is a named failure, not a silent stale push.
-    assert "Catalog base unstable" in block and "exit 1" in block, (
+    assert "Catalog phantom" in block and "exit 1" in block, (
         "catalog-cron.yml: exhausting the re-root attempts must fail the job "
         "with a named ::error carrying the reason (#28962)."
     )
