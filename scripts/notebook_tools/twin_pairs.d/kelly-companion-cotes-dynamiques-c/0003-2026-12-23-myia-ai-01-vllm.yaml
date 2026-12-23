@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 4d223cbe2950f00344bf66a9b25ad5b17c52f112
+csharp_sha: c2eebf94b167a6dc32dc91295528557a167a86c4
+content_python_sha: 25d6085481abb0c4c38e3601ecfc798acd0a96186fd52c120f8407865f333d3f
+content_csharp_sha: b0c63e8cf6126e3123aa63c3a916f2cd6845e56c918be1aca1b259e0c20ab199
+rust_sha: 1134a067857ff6e39bb32df1f7d754fb323a2f2b
+content_rust_sha: 82ee7e567d15a4149a35af112a16e213652670e9dba20bef6a46a108df88f73c
+reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [Kelly-04-Companion-Cotes-Dynamiques-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-04-Companion-Cotes-Dynamiques-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 4005f9346e24
+  / contenu efce604a2a1c (attestation scripts/notebook_tools/twin_pairs.d/kelly-companion-cotes-dynamiques-c/0002-2026-12-14-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
