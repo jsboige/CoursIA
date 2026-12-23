@@ -10,7 +10,7 @@
 # reference python.
 #
 # Ecarts declares (detail dans le carnet Rust, le body de la PR et
-# twin_pairs.d/csp-3-advanced.yaml) :
+# twin_pairs.d/Search/Part2-CSP/csp-3-advanced.yaml) :
 # - cellules a solveur OR-Tools CP-SAT cote Python -> recherche std cote Rust
 #   (cellules 5, 8, 13, 16, 25, 35, 39, 49, 54, 56, 59, 61, 67, 81, 83) ;
 # - six services networkx remplaces par des fonctions std ;

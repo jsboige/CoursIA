@@ -114,7 +114,7 @@
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-CSharp.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-Rust.ipynb
   known_differences:
-    - "2026-12-20 (myia-po-2027:CoursIA, revue Hermes #32835) : la section « Lecture du dénombrement » (cellule markdown 24 côté Python, 23 côté Rust, titre « ### Lecture du denombrement ») existe côté Python et côté Rust, pas côté C# ; le portage Rust garde la structure de cellules du jumeau Python d'avant sa vignette (#33150 : cellule raw en position 0, côté Python seul). Écart hérité du 2026-12-03 (#18874, tranche 2), déjà déclaré dans twin_pairs.d/gametheory-11d-raffinements-sequentiels.yaml ; il est déclaré ici parce que check_twin_alignment.py lit la famille rust_conformance.d comme une famille à part. Aucune autre divergence de structure de sections entre Python et Rust."
+    - "2026-12-20 (myia-po-2027:CoursIA, revue Hermes #32835) : la section « Lecture du dénombrement » (cellule markdown 24 côté Python, 23 côté Rust, titre « ### Lecture du denombrement ») existe côté Python et côté Rust, pas côté C# ; le portage Rust garde la structure de cellules du jumeau Python d'avant sa vignette (#33150 : cellule raw en position 0, côté Python seul). Écart hérité du 2026-12-03 (#18874, tranche 2), déjà déclaré dans twin_pairs.d/GameTheory/gametheory-11d-raffinements-sequentiels.yaml ; il est déclaré ici parce que check_twin_alignment.py lit la famille rust_conformance.d comme une famille à part. Aucune autre divergence de structure de sections entre Python et Rust."
   measures:
     - id: c04_l01
       description: "Cellule 04, ligne 1 de la sortie texte"
