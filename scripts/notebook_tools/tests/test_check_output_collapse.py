@@ -692,3 +692,50 @@ def test_history_tolerant_compare_keeps_diff_scale_moved_exemption(monkeypatch, 
     assert "bad.ipynb" in capsys.readouterr().err
     with pytest.raises(AttributeError):
         module.compare("base", "head", ["bad.ipynb"])
+
+
+class _RecordingStream:
+    """Stand-in for a Windows cp1252 console stream.
+
+    Records ``reconfigure`` calls and raises ``UnicodeEncodeError`` when
+    a non-cp1252 character (``Δ``) is written while the encoding is
+    still cp1252 — the crash measured on #21424 (first ``--history``
+    finding printed, line ~811).
+    """
+
+    def __init__(self):
+        self.encoding = "cp1252"
+        self.reconfigure_calls = []
+        self.written = []
+
+    def reconfigure(self, **kwargs):
+        self.reconfigure_calls.append(kwargs)
+        if "encoding" in kwargs:
+            self.encoding = kwargs["encoding"]
+
+    def write(self, text):
+        if self.encoding == "cp1252" and any(ord(ch) > 255 for ch in text):
+            raise UnicodeEncodeError("cp1252", text.encode("utf-8"), 0, 1,
+                                     "illegal multibyte sequence")
+        self.written.append(text)
+
+    def flush(self):
+        pass
+
+
+def test_main_reconfigure_stdout_stderr_utf8(monkeypatch):
+    """main() must reconfigure stdout/stderr to UTF-8 before printing.
+
+    Without it, the first ``--history --json`` finding carrying a Greek
+    or accented character crashes on a cp1252 Windows console. The
+    reconfigure must happen unconditionally at entry, before any print.
+    """
+    import check_output_collapse as module
+
+    out, err = _RecordingStream(), _RecordingStream()
+    monkeypatch.setattr(sys, "stdout", out)
+    monkeypatch.setattr(sys, "stderr", err)
+    assert module.main(["--self-test"]) == 0
+    assert out.reconfigure_calls == [{"encoding": "utf-8", "errors": "replace"}]
+    assert err.reconfigure_calls == [{"encoding": "utf-8", "errors": "replace"}]
+    assert out.encoding == "utf-8" and err.encoding == "utf-8"
