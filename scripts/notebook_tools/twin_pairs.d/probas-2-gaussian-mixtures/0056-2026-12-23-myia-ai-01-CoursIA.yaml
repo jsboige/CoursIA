@@ -1,13 +1,14 @@
 date: '2026-12-23'
 by: myia-ai-01:CoursIA
-python_sha: f4a854096b46f725a4ae9adf7e0745225e733592
+python_sha: e9b15e97e0920bb7d6c23e40748624f7b49fbd86
 csharp_sha: adf61c6b841e3fbcbff7bbc63c0756a3f0a91c99
-content_python_sha: 17e1d9fec77f31ed70f446c882d659bb08e259b0aa732346bfb644d118004976
+content_python_sha: a554458f9100c52e997efb7085d1d6f647c1b1eb84c27cbd615a62b0f3cc403c
 content_csharp_sha: 0adcfa0a453ed952242350a107d28c405232c36f13d2fe31d8e5e40e21ebf80a
 reason: Corrections cote PyMC (etiquettes moyennees sans tri, conjugaison jointe,
   role de la troncature, fourchette de probabilite) ; le carnet C# aligne deja les
   etiquettes entre VMP et EP et n annonce pas de posterieur joint analytique. Memes
   priors independants sur moyenne et precision, inference par messages d un cote et
   NUTS de l autre, donnees et nombres propres a chaque exemple. Attestation refaite
-  apres fusion de main, sur les deux carnets fusionnes.
+  apres fusion de main, sur les deux carnets fusionnes. Attestation refaite apres
+  fusion de main, sur les deux carnets fusionnes.
 audit_kind: manual
