@@ -16,7 +16,7 @@ Sur les onze fonds étudiés dans le carnet, la dernière observation admissible
 
 ## Du classement aux ordres
 
-[Le programme LEAN](main.py) raccourcit l’horizon à dix séances et déplace les bornes à −0,8 % et +1,2 %. Il classe les candidats sur la seule probabilité de `BUY`. En régime ordinaire, au plus quatre des huit fonds se partagent le capital à parts égales. Quand SPY passe sous sa moyenne à 200 séances, seuls XLU, XLP et XLV restent en lice. Le programme retient au plus deux fonds. Si le meilleur score reste sous 0,35 en régime baissier, le portefeuille revient en liquidités. Si aucun score n’est calculable, le programme conserve les positions en cours, quel que soit le régime. SPY sert de repère et de filtre.
+[Le programme LEAN](main.py) raccourcit l’horizon à dix séances et déplace les bornes à −0,8 % et +1,2 %. Dans le code, les trois classes portent les numéros 2 pour `BUY`, 0 pour `AVOID` et 1 pour `HOLD`. Il classe les candidats sur la seule probabilité de `BUY`. En régime ordinaire, au plus quatre des huit fonds sectoriels SPDR se partagent le capital à parts égales. Seules les lignes qui sortent de la sélection sont liquidées. Quand SPY passe sous sa moyenne à 200 séances, seuls XLU, XLP et XLV restent en lice. Le programme retient au plus deux fonds. Si le meilleur score reste sous 0,35 en régime baissier, le portefeuille revient en liquidités. Si aucun score n’est calculable, le programme conserve les positions en cours, quel que soit le régime. SPY sert de repère et de filtre : le programme le déclare comme référence avec `set_benchmark` et ne le détient jamais.
 
 <details>
 <summary>Retrouver les fonds, les variables et l’ordre des opérations</summary>
@@ -32,9 +32,9 @@ Sur les onze fonds étudiés dans le carnet, la dernière observation admissible
 | XLI | Industrie | |
 | XLU | Services publics | oui |
 
-Après 220 séances de mise en route, le programme rééquilibre trente minutes après l’ouverture, le premier jour de bourse du mois et quatorze séances plus tard. Il programme l’apprentissage mensuel soixante minutes après la première ouverture. Le premier arbitrage peut donc encore utiliser le modèle précédent. Si aucun modèle n’est disponible, `rebalance` tente d’en ajuster un sur place.
+Après 220 séances de mise en route, le programme rééquilibre trente minutes après l’ouverture, le premier jour de bourse du mois et quatorze séances plus tard (`month_start("SPY")` pour la première date, `month_start("SPY", 14)` pour la seconde). Il programme l’apprentissage mensuel soixante minutes après la première ouverture. Le premier arbitrage peut donc encore utiliser le modèle précédent. Si aucun modèle n’est disponible, `rebalance` tente d’en ajuster un sur place.
 
-L’historique s’arrête quinze jours avant le calcul. `timedelta` remonte de 1 008 jours **civils**, soit environ 2,8 ans. Le programme prélève un exemple toutes les cinq séances. Après standardisation, il ajuste cent arbres de profondeur maximale cinq, avec un minimum de dix exemples par feuille et la graine 42.
+L’historique s’arrête quinze jours avant le calcul. `timedelta` remonte de 1 008 jours **civils**, soit environ 2,8 ans. Cette durée vient de la constante `TRAIN_LOOKBACK_DAYS = 252 * 4` : le commentaire du code annonce une fenêtre de quatre ans, mais la valeur est passée à `timedelta` en jours civils. Le programme prélève un exemple toutes les cinq séances. Après standardisation, par un `StandardScaler`, il ajuste cent arbres de profondeur maximale cinq, avec un minimum de dix exemples par feuille et la graine 42. La classe `RandomForestClassifier` de la bibliothèque `scikit-learn` reçoit ces réglages sous la forme `RandomForestClassifier(n_estimators=100, max_depth=5, min_samples_leaf=10, random_state=42)`. La graine est fixée : deux exécutions du même code sur les mêmes données donnent les mêmes ordres.
 
 Les onze entrées combinent les rendements à 5, 10, 20 et 50 séances, la volatilité sur 20 séances, le RSI à 14 séances recentré et divisé par 50, le rapport des moyennes à 20 et 50 séances, la position dans l’intervalle des 20 dernières séances, le prix rapporté au sommet sur 52 semaines et deux rendements relatifs à SPY sur 5 et 10 séances.
 
@@ -53,7 +53,7 @@ Les onze entrées combinent les rendements à 5, 10, 20 et 50 séances, la volat
 
 Sur les 8 052 exemples de test, la forêt trouve la bonne classe dans 39,39 % des cas. Répondre toujours `BUY`, classe majoritaire de l’apprentissage, donne 41,49 %. Le carnet explore cinq graines sur cette même période. Pour juger la stabilité dans le temps, il faudrait changer aussi les mois observés.
 
-**Calcul du RSI dans LEAN.** La simulation Cloud du 4 novembre 2026 compare deux versions sur la période 2015–2024 avec 100 000 de capital initial sur marge. Le RSI historique, autrefois constant, utilise désormais la moyenne simple des hausses et des baisses. L’indicateur de prédiction conserve le lissage de Wilder.
+**Calcul du RSI dans LEAN.** La simulation Cloud du 4 novembre 2026 compare deux versions sur la période 2015–2024 avec 100 000 de capital initial sur marge, les paramètres par défaut et le modèle de courtage du code (`set_brokerage_model`, chez Interactive Brokers). La fenêtre codée va du 1er janvier 2015 au 31 décembre 2024. Les deux versions ne diffèrent que par le calcul du RSI d’entraînement. Le RSI historique, autrefois constant, utilise désormais la moyenne simple des hausses et des baisses. C’est l’objet du correctif de la [pull request #23329](https://github.com/jsboige/CoursIA/pull/23329). L’indicateur de prédiction conserve le lissage de Wilder.
 
 | Variante | Simulation | Sharpe (QC) | CAGR | Pire baisse | Ordres |
 |------|----------|-------------|------|-------------|--------|
@@ -61,7 +61,7 @@ Sur les 8 052 exemples de test, la forêt trouve la bonne classe dans 39,39 % de
 | Ancien RSI constant | `c9ba4426833348253d1b31b2285b99a3` | 0,46 | 11,20 % | 35,3 % | 1024 |
 | SPY détenu seul | `6c2bce7882ff4af927e3bd67fc84847b` | 0,535 | 12,99 % | 33,5 % | 1 |
 
-Le Sharpe après déduction du taux sans risque baisse avec la correction. Une fenêtre et une graine ne suffisent pas à déterminer si la variable est utile en général. Les versions v2b à v5 commentées dans le code portent sur d’autres périodes, jusqu’en 2026.
+Le Sharpe après déduction du taux sans risque baisse avec la correction. Sur cette fenêtre, aucune des deux versions ne fait mieux que SPY détenu seul, et le correctif n’améliore pas la mesure : rendre au modèle une variable informative ne suffit donc pas ici. Une fenêtre et une graine ne suffisent pas à déterminer si la variable est utile en général : l’écart entre les deux versions, qui porte sur une seule variable sur onze, n’est pas une preuve que cette variable nuit. Les versions v2b à v5 commentées dans le code portent sur d’autres périodes, jusqu’en 2026. Ce journal d’itération a été mesuré avant le correctif du RSI, sur des fenêtres qui ne sont plus celle du code, et le code actuel ne le reproduit pas. Ces chiffres décrivent une stratégie de recherche ; ils ne valent pas recommandation.
 
 ## Fichiers
 
