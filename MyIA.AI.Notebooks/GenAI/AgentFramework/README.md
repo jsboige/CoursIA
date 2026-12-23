@@ -15,6 +15,7 @@ Le **numéro** d'un carnet ne change pas lors d'une migration : `AgentFramework-
 | Carnet Agent Framework | Origine Semantic Kernel | Lang | Ce qui change |
 |---|---|---|---|
 | [AgentFramework-14-Fort-Boyard-Python](AgentFramework-14-Fort-Boyard-Python.ipynb) | [SemanticKernel-14-Fort-Boyard-Python](../SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | `Kernel` + `OpenAIChatCompletion` → `OpenAIChatCompletionClient` ; `ChatCompletionAgent` → `Agent` ; `AgentGroupChat` → `GroupChatBuilder` + `selection_func` ; `TerminationStrategy` (une classe) → `termination(messages) -> bool` ; la portée du critère (`agents=[laurent_jalabert]`) devient un test sur `author_name` |
+| [AgentFramework-14-Fort-Boyard-CSharp](AgentFramework-14-Fort-Boyard-CSharp.ipynb) | [SemanticKernel-14-Fort-Boyard-CSharp](../SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# | `Kernel` + `AddOpenAIChatCompletion` → `OpenAIClient` + `OpenAIClientOptions.Endpoint` (vLLM local) ; `ChatCompletionAgent` → `ChatClientAgent` (`chatClient.AsAIAgent(instructions:, name:)`) ; `AgentGroupChat` → `AgentWorkflowBuilder.CreateGroupChatBuilderWith` + `RoundRobinGroupChatManager` — l'alternance est **native** ; `TerminationStrategy` (une classe) → un **délégué** de terminaison passé au manager, qui porte aussi le garde-fou `maxTours` ; exécution `RunAsync` → `InProcessExecution.RunStreamingAsync` + `TurnToken(emitEvents: true)` + `WatchStreamAsync()` |
 
 ## Carnets sans équivalent Agent Framework
 
@@ -42,6 +43,8 @@ Les carnets Agent Framework s'executent dans l'environnement conda dedie `coursi
 | `mcp` | >= 2.2.0 | SDK MCP (connexion aux serveurs d'outils) |
 
 **Pourquoi un environnement dedie et pas un environnement commun.** Semantic Kernel exige `mcp<2`, Agent Framework exige `mcp>=2.2` : les deux SDK ne tiennent pas dans le meme environnement conda sans que l'un des deux carnets s'execute avec un SDK MCP incompatible. D'ou l'environnement separe, et non un downgrade d'un des deux SDK.
+
+**Côté C# (.NET Interactive)**, l'environnement conda n'intervient pas : le carnet charge ses paquets **NuGet** dans la cellule (`#r "nuget: Microsoft.Agents.AI, 1.26.0"`, `Microsoft.Agents.AI.OpenAI`, `Microsoft.Agents.AI.Workflows` en 1.26.0, `Microsoft.Extensions.AI` en 10.10.0, `OpenAI` en 2.14.0) ; il lui faut le kernel `.net-csharp`, et les mêmes variables que le jumeau Python (`VLLM_API_KEY`, `COURSIA_VLLM_URL`, `COURSIA_VLLM_MODEL`) lues dans le `.env` de `GenAI/`.
 
 ```bash
 conda activate coursia-maf
