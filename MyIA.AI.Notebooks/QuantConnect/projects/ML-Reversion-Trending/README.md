@@ -37,7 +37,7 @@ Le carnet évalue séparément le portefeuille, avec un coût de cinq points de 
 | Forêt aléatoire sur la même période | 0,414 | 8,14 % | 20,42 % |
 | SPY conservé | 0,580 | 13,99 % | 33,72 % |
 
-La validation chronologique réutilise cinq périodes avec quatre graines. Le Sharpe moyen atteint 0,301, avec un écart-type de 0,808. Les moyennes par période vont de −0,516 à 1,300. Les vingt essais partagent les mêmes épisodes de marché et la comparaison finale reprend le Sharpe de SPY sur toute la série. Le verdict enregistré reste **`INCONCLUSIVE`**. L’écart au témoin n’y est pas significatif : le Sharpe moyen reste inférieur de 0,279 à celui de SPY, avec un score z de −0,35. L’avantage reste donc à valider.
+La validation chronologique réutilise cinq périodes avec quatre graines. Le Sharpe moyen atteint 0,301, avec un écart-type de 0,808. Les moyennes par période vont de −0,516 à 1,300. Les vingt essais partagent les mêmes épisodes de marché et la comparaison finale reprend le Sharpe de SPY sur toute la série. Le verdict enregistré reste **`INCONCLUSIVE`**. L’écart au témoin n’y est pas significatif : le Sharpe moyen reste inférieur de 0,279 à celui de SPY, avec un score z de −0,35. Aucun avantage n’est donc établi.
 
 <details>
 <summary>Situer la simulation Cloud</summary>
