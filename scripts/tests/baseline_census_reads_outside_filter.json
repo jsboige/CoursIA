@@ -28,6 +28,11 @@
     },
     {
       "test": "scripts/ci/tests/test_changed_scripts_tests.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_changed_scripts_tests.py",
       "path": "MyIA.AI.Notebooks/NLP/README.md",
       "resolution": "racine"
     },
@@ -1174,6 +1179,11 @@
     {
       "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
       "path": "docs/reference/procedures-recurrentes.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gametheory_openspiel_setup_shell.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
       "resolution": "racine"
     },
     {
