@@ -40,8 +40,8 @@ Un jeton est un chemin : au moins un `/`, une extension connue
 ou un tiret bas. La forme est celle de l'organe des liens, dont elle étend
 seulement l'ensemble des extensions.
 
-**Mesure sur `main` (`2d21085536`, 22/12, après le merge de #33751) :
-27 153 occurrences dans 10 718 fichiers** — 16 067 excusées par famille
+**Mesure sur `main` (`5b11ab3812`, 23/12, après le rebase de #33901) :
+27 173 occurrences dans 10 735 fichiers** — 16 066 excusées par famille
 et **391 non résolues**
 (la baseline est réécrite à cette mesure, § La baseline).
 
@@ -76,13 +76,13 @@ exclusion plus générale ne masque jamais une raison plus précise.
 | `arbre-de-test` | le fichier qui cite est une fixture : une fixture est une valeur, pas une citation | 1 860 |
 | `outil-embarque` | le fichier vit dans l'arbre d'un outil tiers livré dans le dépôt (`Roo-Code/`, `Claude-Code/`, `Claw-Systems/`) : ses chemins sont ceux de l'outil | 4 061 |
 | `page-generee` | la page porte l'en-tête de production (`<!-- FICHIER GENERE -->`) : elle est régénérée après le merge, la corriger à la main est interdit | 232 |
-| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 1 238 |
+| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 1 233 |
 | `sortie-prefixe` | le chemin commence par un répertoire de sortie (`results/`, `outputs/`, `cache/`, `.tmp/`…) | 146 |
-| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 8 489 |
+| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 8 493 |
 | `gabarit-illustratif` | la tige du nom de base est un gabarit (`notebook`, `foo`, …) : « corriger » fabriquerait une citation | 34 |
 | `local-non-versionne` | chemin propre à une machine, non versionné (`.claude/local/`, …) | 7 |
 
-**Total excusé : 16 067 occurrences.**
+**Total excusé : 16 066 occurrences.**
 
 ## Le reliquat : 391 jetons non résolus
 
